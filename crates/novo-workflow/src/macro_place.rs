@@ -573,6 +573,28 @@ pub fn origin_in_view(
             return (to_origin(at), false);
         }
     }
+    // No room where the person is looking: the first free place on the sheet
+    // (beside what is drawn when that is still inside it), so circuits do not
+    // pile up outside the frame or over the title block.
+    if let Some((w, h)) = view.sheet {
+        let same = |a: Point, b: Point| (a.x - b.x).abs() < 0.5 && (a.y - b.y).abs() < 0.5;
+        let beside_at = free_origin(project, page, gap);
+        if same(fit_on_sheet(beside_at, extent, view.sheet, 0.0), beside_at) {
+            return (beside, true);
+        }
+        let mut y = 10.0;
+        while y + extent.1 <= h - 10.0 {
+            let mut x = 10.0;
+            while x + extent.0 <= w - 10.0 {
+                let at = Point::new(x, y);
+                if same(fit_on_sheet(at, extent, view.sheet, 0.0), at) && !blocked(at) {
+                    return (to_origin(at), true);
+                }
+                x += 10.0;
+            }
+            y += 10.0;
+        }
+    }
     (beside, true)
 }
 
