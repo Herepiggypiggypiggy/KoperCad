@@ -1007,6 +1007,11 @@ impl View3d {
             self.transition = None;
             self.inertia.stop();
             self.camera.pan(touch_pan.x, touch_pan.y, rect.height());
+            // A pan never carries the whole scene out of the view.
+            let bounds = scene.bounds();
+            if !bounds.is_empty() {
+                self.camera.target = self.camera.target.clamp(bounds.min, bounds.max);
+            }
         }
 
         // A notch is spread over a few frames, as egui does for scrolling.
@@ -1027,8 +1032,19 @@ impl View3d {
             let anchor = self.pick_at(rect, scene, pointer).map(|h| h.point);
             self.transition = None;
             self.inertia.stop();
+            // The scene stays within ten times its diagonal, and zooming out
+            // never slides its middle off the view.
+            let bounds = scene.bounds();
+            let farthest = if bounds.is_empty() {
+                crate::camera::MAX_DISTANCE
+            } else {
+                (bounds.max - bounds.min).length() * 10.0
+            };
             self.camera
-                .zoom_at(factor, Self::ndc(rect, pointer), aspect, anchor);
+                .zoom_at_within(factor, Self::ndc(rect, pointer), aspect, anchor, farthest);
+            if !bounds.is_empty() && factor > 1.0 {
+                self.camera.target = self.camera.target.clamp(bounds.min, bounds.max);
+            }
         }
 
         // Marquee: a plain left drag.

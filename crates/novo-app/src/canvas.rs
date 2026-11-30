@@ -100,6 +100,14 @@ pub trait CanvasView {
     /// Fits the whole sheet into the view, empty paper included.
     fn zoom_to_sheet(&mut self) {}
 
+    /// The view now as `[x, y, zoom]`, when this canvas has one to remember.
+    fn view_state(&self) -> Option<[f32; 3]> {
+        None
+    }
+
+    /// Shows a remembered view on the next frame instead of a fit.
+    fn restore_view(&mut self, _state: [f32; 3]) {}
+
     /// Short text for the status bar, such as cursor coordinates.
     fn status_text(&self) -> Option<String> {
         None

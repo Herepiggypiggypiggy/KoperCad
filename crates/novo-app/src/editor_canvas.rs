@@ -76,6 +76,14 @@ impl CanvasView for EditorCanvas {
         self.view.zoom_to_sheet();
     }
 
+    fn view_state(&self) -> Option<[f32; 3]> {
+        Some(self.view.view_state())
+    }
+
+    fn restore_view(&mut self, state: [f32; 3]) {
+        self.view.restore_view(state);
+    }
+
     fn status_text(&self) -> Option<String> {
         self.view.status_text()
     }

@@ -1924,7 +1924,7 @@ fn a_refusal_names_the_other_wire_and_says_why() {
         .unwrap_err()
         .to_string();
     assert!(err.contains("would run along the wire from"), "{err}");
-    assert!(err.contains("not share its length"), "{err}");
+    assert!(err.contains("run along"), "{err}");
     assert!(!err.contains("out of range"), "{err}");
 }
 

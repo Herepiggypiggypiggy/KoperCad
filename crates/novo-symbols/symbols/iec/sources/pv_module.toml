@@ -1,0 +1,31 @@
+format = 1
+id = "iec/sources/pv_module"
+name = "Solar panel (PV module)"
+description = "Photovoltaic module or string. Pin + is the positive terminal, pin - the negative one."
+standard = "IEC 60617"
+category = "sources"
+function = "source.pv"
+keywords = ["solar panel", "pv", "photovoltaic", "module", "string", "solar"]
+aliases = ["pv", "solar"]
+
+connections = [
+  { id = "+", at = [0, 0], dir = "up" },
+  { id = "-", at = [0, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "rect", at = [-4, 4], size = [12, 16] },
+  { kind = "text", at = [2, 9.3], text = "PV", size = 3.5 },
+  { kind = "text", at = [2, 14.7], text = "solar", size = 1.8 },
+]
+
+[behavior]
+kind = "source"
+type = "pv"
+poles = [["+", "-"]]

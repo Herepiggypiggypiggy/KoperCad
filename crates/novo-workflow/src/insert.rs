@@ -354,6 +354,59 @@ mod tests {
     }
 
     #[test]
+    fn library_gap_words_find_their_symbols_and_nothing_else() {
+        let lib = library();
+        let search = InsertSearch::default();
+        for (query, id) in [
+            ("ups", "iec/sources/ups_1ph"),
+            ("solar panel", "iec/sources/pv_module"),
+            ("mppt", "iec/supplies/mppt_charge_controller"),
+            ("battery bank", "iec/sources/battery_bank"),
+            ("pv inverter", "iec/supplies/pv_inverter_1ph"),
+            (
+                "isolation transformer",
+                "iec/transformers/transformer_isolation",
+            ),
+            ("insulation monitor", "iec/measuring/insulation_monitor"),
+            ("bonding bar", "iec/distribution/bonding_bar"),
+            ("dimmer", "iec/loads/dimmer"),
+            ("humidity", "iec/sensors/humidity"),
+            ("oxygen", "iec/sensors/oxygen"),
+            ("damper", "iec/loads/damper_actuator"),
+            ("bacnet", "iec/network/bacnet_controller"),
+            ("transfer switch", "iec/distribution/ats_3p"),
+            ("ssr", "iec/loads/ssr"),
+            ("vibration", "iec/contacts/vibration_co"),
+        ] {
+            let hits = search.search(&lib, query);
+            assert!(
+                hits.iter().take(3).any(|h| h.symbol.id == id),
+                "{query} does not find {id}: {:?}",
+                hits.iter()
+                    .take(4)
+                    .map(|h| &h.symbol.id)
+                    .collect::<Vec<_>>()
+            );
+        }
+        // A short word is not scattered over other names: "ups" must not
+        // list a push button because it holds a u, a p and an s. Only a
+        // word that holds the letters in order can follow the real hits.
+        let hits = search.search(&lib, "ups");
+        for hit in hits.iter().take(3) {
+            let s = hit.symbol;
+            let text = format!(
+                "{} {} {} {}",
+                s.name,
+                s.id,
+                s.function,
+                s.keywords.join(" ")
+            )
+            .to_lowercase();
+            assert!(text.contains("ups"), "ups lists {}", s.id);
+        }
+    }
+
+    #[test]
     fn safety_plc_and_network_words_find_their_symbols() {
         let lib = library();
         let search = InsertSearch::default();

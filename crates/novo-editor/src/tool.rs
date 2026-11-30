@@ -657,6 +657,11 @@ impl Editor {
         self.notice.as_deref()
     }
 
+    /// Says why a key did nothing; shown like any refused edit.
+    pub(crate) fn refuse(&mut self, why: impl Into<String>) {
+        self.notice = Some(why.into());
+    }
+
     /// What changed since the last call, for the canvas to redraw.
     pub fn take_changes(&mut self) -> ChangeSet {
         std::mem::take(&mut self.changes)

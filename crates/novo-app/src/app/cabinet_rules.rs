@@ -562,6 +562,7 @@ pub(super) fn show_cut_window(
         .open(super::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
             let Some(lists) = lists else {
+                ui.label("Nothing to cut: no mounting plate yet.");
                 super::window_help::add(ui.ctx(), "This panel has no mounting plate yet.");
                 return;
             };
@@ -585,11 +586,19 @@ pub(super) fn show_cut_window(
                     })
                     .copied()
                     .collect();
-                if !changes.is_empty()
-                    && ui
-                        .button(format!("Cut {} rails to these lengths", changes.len()))
-                        .on_hover_text("Shortens the rails on the plate; one undo step")
-                        .clicked()
+                let label = if changes.is_empty() {
+                    "Apply lengths".to_owned()
+                } else {
+                    format!("Apply lengths ({} rails)", changes.len())
+                };
+                if ui
+                    .add_enabled(!changes.is_empty(), egui::Button::new(label))
+                    .on_hover_text(if changes.is_empty() {
+                        "The rails already have these lengths"
+                    } else {
+                        "Shortens the rails on the plate to the lengths above; one undo step"
+                    })
+                    .clicked()
                 {
                     ask = Some(Ask::SetRailLengths(changes));
                 }
@@ -611,6 +620,7 @@ pub(super) fn show_cut_window(
                 ui.add_space(6.0);
             }
             if lists.rails.is_none() && lists.ducts.is_empty() {
+                ui.label("Nothing to cut: no rails or ducts on the plate yet.");
                 super::window_help::add(ui.ctx(), "No rails or ducts on the plate yet. Place all adds them.");
             }
         });

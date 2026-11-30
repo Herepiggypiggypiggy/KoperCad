@@ -347,6 +347,8 @@ pub(crate) fn category_icon(id: &str) -> Glyph {
         "signalling" => "lamp",
         "sources" => "potential",
         "supplies" => "psu",
+        "distribution" => "breaker",
+        "loads" => "lamp",
         "terminals" => "terminal",
         "transformers" => "transformer",
         _ => "place",

@@ -1,0 +1,35 @@
+@title New library folders, search words and wrapped tile names in the Place palette
+@area Schematic
+click_text "New project"
+wait 20
+key q
+wait 15
+expect "Circuits"
+shot palette-open
+click_text Distribution
+wait 10
+shot distribution
+key Escape
+wait 6
+key q
+wait 15
+text load
+wait 10
+shot search-load
+expect "Load, three-phase"
+key ctrl+a
+text ups
+wait 10
+shot search-ups
+expect "UPS, single-phase"
+key ctrl+a
+text solar
+wait 10
+shot search-solar
+expect "Solar panel"
+key ctrl+a
+text solid
+wait 10
+shot search-solid
+check_layout
+key Escape

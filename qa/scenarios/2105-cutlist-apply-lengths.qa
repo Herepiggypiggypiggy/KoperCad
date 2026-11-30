@@ -1,0 +1,34 @@
+@title Cabinet cut list: Apply lengths, and the empty list says nothing to cut
+@area Cabinet
+# Example project, Place all, Rail and duct cut list: the Apply lengths button; a new project says "Nothing to cut".
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Rail and duct cut list
+wait 6
+key Enter
+wait 30
+expect "Apply lengths"
+shot cutlist-apply-lengths
+check_layout
+fresh
+key ctrl+n
+wait 20
+key ctrl+k
+wait 4
+text Rail and duct cut list
+wait 6
+key Enter
+wait 20
+expect "Nothing to cut"
+shot cutlist-nothing-to-cut
+check_layout

@@ -640,7 +640,8 @@ fn the_3d_workspace_opens_once_the_cabinet_has_a_plate() {
     d.app.run(&ctx, Action::NewProject);
     d.frame();
     add_cabinet(&mut d);
-    assert!(d.app.workspace_unavailable(Workspace::View3d).is_some());
+    // 3D opens without a plate too: it shows the empty state with its button.
+    assert!(d.app.workspace_unavailable(Workspace::View3d).is_none());
     d.app.run(&ctx, Action::ShowCabinet);
     d.frame();
     let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
@@ -654,7 +655,7 @@ fn the_3d_workspace_opens_once_the_cabinet_has_a_plate() {
 }
 
 #[test]
-fn a_new_project_or_a_closed_one_does_not_stay_on_the_greyed_3d_tab() {
+fn a_new_project_stays_on_3d_and_shows_the_empty_state() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
@@ -669,11 +670,12 @@ fn a_new_project_or_a_closed_one_does_not_stay_on_the_greyed_3d_tab() {
     d.app.run_command(&ctx, "view.3d", None);
     d.frame();
     assert_eq!(d.app.workspace(), Workspace::View3d);
-    // Ctrl+N: the new project has no plate, so 3D is greyed: the schematic shows.
+    // Ctrl+N: the new project has no plate; 3D stays and shows the empty state.
     d.app.run(&ctx, Action::NewProject);
     d.app.answer_save_changes(&ctx, Some(false));
     d.frame();
-    assert_eq!(d.app.workspace(), Workspace::Schematic);
+    assert_eq!(d.app.workspace(), Workspace::View3d);
+    assert!(!d.app.view3d_has_cabinet());
 }
 
 #[test]
