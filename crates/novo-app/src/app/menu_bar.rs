@@ -253,6 +253,19 @@ impl NovoApp {
 
     /// The text of a command's row; "Next lesson" names the lesson.
     pub(super) fn command_label(&self, info: &'static CommandInfo) -> String {
+        if info.id == "edit.undo" || info.id == "edit.redo" {
+            // The row names the step it takes back or brings back.
+            let doc = self.backend.document();
+            let step = if info.id == "edit.undo" {
+                doc.and_then(|d| d.undo_label())
+            } else {
+                doc.and_then(|d| d.redo_label())
+            };
+            return match step {
+                Some(step) if !step.is_empty() => format!("{} {step}", info.label),
+                _ => info.label.to_owned(),
+            };
+        }
         if info.id != "help.next_lesson" {
             return info.label.to_owned();
         }

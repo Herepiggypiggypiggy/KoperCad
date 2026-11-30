@@ -450,6 +450,8 @@ mod cabinet_group_tests;
 #[cfg(test)]
 mod cabinet_overflow_tests;
 #[cfg(test)]
+mod cabinet_place_fix_tests;
+#[cfg(test)]
 mod cabinet_rails_tests;
 #[cfg(test)]
 mod cabinet_routes_tests;
@@ -601,6 +603,8 @@ mod variants_tests;
 mod whats_new_tests;
 #[cfg(test)]
 mod wire_set_tests;
+#[cfg(test)]
+mod wiring_fix_tests;
 #[cfg(test)]
 mod workpack_tests;
 #[cfg(test)]
@@ -1234,6 +1238,17 @@ impl NovoApp {
 
     fn message(&mut self, level: Level, text: impl Into<String>) {
         self.raise(level, text.into(), None);
+    }
+
+    /// Takes the "Not placed: ..." notices of an earlier Place all off the
+    /// screen: a new result says what is placed now, and the old line would
+    /// stand next to it saying the opposite. They stay in the log.
+    pub(super) fn dismiss_not_placed(&mut self) {
+        for m in &mut self.messages {
+            if m.text.starts_with("Not placed") {
+                m.dismissed = true;
+            }
+        }
     }
 
     /// Takes every toast off the screen (they stay in the log). A dialog that

@@ -1045,6 +1045,16 @@ impl NovoApp {
                 supply_feeds::join_starter(tx, page, copy.instance)?;
                 copies.push(copy.instance);
             }
+            // The wires it brought are numbered by the engine, as the
+            // wires of a hand-drawn circuit are; numbers already there stay.
+            let scheme = novo_numbering::Scheme::load(tx.project());
+            novo_numbering::plan(
+                tx.project(),
+                &scheme,
+                novo_numbering::Mode::Fill,
+                &novo_numbering::Scope::Pages(vec![page]),
+            )
+            .apply(tx)?;
             Ok(placed)
         });
         match result {

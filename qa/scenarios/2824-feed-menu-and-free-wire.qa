@@ -1,0 +1,33 @@
+@title Feed right-click has Rename and Number automatically; a free wire needs no pin
+@area Schematic
+@sizes 1366x768 1920x1080
+# Feature tests SCH-216, SCH-120 (PR 2023).
+click_text "New project"
+wait 20
+key q
+text "potential feed"
+key Return
+click 500 200
+wait 10
+click 560 200
+wait 10
+key Escape
+wait 5
+click 500 205 right
+wait 10
+shot feed-menu
+expect "Number automatically"
+expect "Rename"
+check_layout
+key Escape
+key Escape
+wait 5
+double_click 700 400
+wait 5
+move 800 500
+wait 5
+double_click 800 500
+wait 10
+shot free-wire
+expect_not "needs a page"
+check_layout

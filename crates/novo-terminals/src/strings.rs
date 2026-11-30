@@ -2,7 +2,9 @@
 //! can be translated later. Nothing else in the crate builds text for people
 //! to read; identifiers and property keys are not here.
 
-use novo_core::{JoinLink, SameName, SymbolKey, TerminalKind, TerminalRules, WireId};
+use novo_core::{
+    Endpoint, JoinLink, Project, SameName, SymbolKey, TerminalKind, TerminalRules, WireId,
+};
 
 use crate::occurrence::State;
 
@@ -223,8 +225,36 @@ pub fn terminals_on(count: usize, strip: &str) -> String {
 
 // ----- refusals ----------------------------------------------------------------
 
-pub fn no_room(wire: WireId, length: f64) -> String {
-    format!("no room for a terminal on {wire}: it needs a straight stretch longer than {length} mm")
+pub fn no_room(project: &Project, wire: WireId, length: f64) -> String {
+    format!(
+        "no room for a terminal on {}: it needs a straight stretch longer than {length} mm",
+        wire_description(project, wire)
+    )
+}
+
+/// How a person names a wire: its number, else the pins it joins
+/// (`-K1:14 to -M1:U1`), else the page it is on.
+pub fn wire_description(project: &Project, wire: WireId) -> String {
+    let Some(w) = project.wire(wire) else {
+        return "a wire that no longer exists".to_owned();
+    };
+    if let Some(number) = w.number.as_deref().filter(|n| !n.is_empty()) {
+        return format!("wire {number}");
+    }
+    let end = |e: &Endpoint| match e {
+        Endpoint::Pin { .. } => e
+            .as_pin()
+            .and_then(|p| project.pin_designation(p))
+            .unwrap_or_else(|| "a pin".to_owned()),
+        Endpoint::Junction { .. } => "a junction".to_owned(),
+        Endpoint::Free { .. } => "an open end".to_owned(),
+    };
+    let page = project.page(w.page).map_or("?", |p| p.name.as_str());
+    format!(
+        "the wire from {} to {} on page {page}",
+        end(&w.from),
+        end(&w.to)
+    )
 }
 
 pub fn not_a_terminal_symbol(symbol: &SymbolKey) -> String {

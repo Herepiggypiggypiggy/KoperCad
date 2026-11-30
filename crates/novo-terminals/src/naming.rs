@@ -25,6 +25,21 @@ pub fn kind_for_name(project: &Project, name: &str) -> Option<TerminalKind> {
     (kind != TerminalKind::Feedthrough).then_some(kind)
 }
 
+/// The kind a terminal name stands for: what [`kind_for_name`] says, else
+/// the plain names `PE`, `PEN` and `N` (also numbered, `PE2`, `N3`), the
+/// ones [`base_name_for_potential`] gives to new terminals.
+pub fn kind_for_terminal_name(project: &Project, name: &str) -> Option<TerminalKind> {
+    if let Some(kind) = kind_for_name(project, name) {
+        return Some(kind);
+    }
+    let digits = name.trim_end_matches(|c: char| c.is_ascii_digit());
+    match digits {
+        "PE" | "PEN" => Some(TerminalKind::ProtectiveEarth),
+        "N" => Some(TerminalKind::Neutral),
+        _ => None,
+    }
+}
+
 /// The terminal kind that suits a wire of this potential kind. A PEN
 /// conductor lands on a PE terminal: it must never be disconnected or
 /// fused, and it carries the protective function first (IEC 60364-5-54).

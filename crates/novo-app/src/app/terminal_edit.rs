@@ -466,17 +466,19 @@ impl NovoApp {
                                         ui,
                                         novo_flags::Severity::Red,
                                         false,
-                                        &line,
+                                        &format!("{line}: the new name is empty"),
                                         &["The new name is empty".to_owned()],
                                     );
                                 }
                                 Some(RenameProblem::Taken(o)) => {
+                                    let why =
+                                        format!("{} is already used by {}", c.new, name_of(o));
                                     super::flags_inline::note_row(
                                         ui,
                                         novo_flags::Severity::Red,
                                         false,
-                                        &line,
-                                        &[format!("{} is already used by {}", c.new, name_of(o))],
+                                        &format!("{line}: {why}"),
+                                        &[why],
                                     );
                                 }
                                 None => {
@@ -805,13 +807,7 @@ fn strip_toolbar_row(
                     ui.close();
                 }
                 for &w in declined {
-                    let name = project.wire(w).map_or_else(String::new, |wire| {
-                        let page = project.page(wire.page).map_or("?", |p| p.name.as_str());
-                        format!(
-                            "wire {} on page {page}",
-                            wire.number.as_deref().unwrap_or("")
-                        )
-                    });
+                    let name = novo_terminals::wire_description(project, w);
                     if ui.button(format!("Restore {name}")).clicked() {
                         out.push(ToolbarAction::Restore(vec![w]));
                         ui.close();

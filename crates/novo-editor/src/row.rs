@@ -250,6 +250,39 @@ fn overlaps(a: (Point, Point), b: (Point, Point)) -> bool {
     a.0.x < b.1.x - TOUCH && b.0.x < a.1.x - TOUCH && a.0.y < b.1.y - TOUCH && b.0.y < a.1.y - TOUCH
 }
 
+/// The first device symbol among `mine` that lies on another device's symbol
+/// (touching is fine): `(mine, other)`. Only devices count; terminals, feeds
+/// and interruption points sit on wires and pins by design.
+pub fn device_clash(
+    project: &Project,
+    catalog: &Catalog,
+    page: PageId,
+    mine: &[novo_core::SymbolId],
+) -> Option<(novo_core::SymbolId, novo_core::SymbolId)> {
+    let device_box = |id: novo_core::SymbolId| {
+        let s = project.symbol(id)?;
+        if !matches!(s.role, SymbolRole::Device { .. }) {
+            return None;
+        }
+        let def = catalog.get(&s.symbol.0)?;
+        Some(bounds_on_page(def, &s.placement))
+    };
+    let others: Vec<_> = project
+        .page_contents(page)
+        .symbols
+        .into_iter()
+        .filter(|id| !mine.contains(id))
+        .filter_map(|id| device_box(id).map(|b| (id, b)))
+        .collect();
+    for &m in mine {
+        let Some(here) = device_box(m) else { continue };
+        if let Some((other, _)) = others.iter().find(|(_, b)| overlaps(here, *b)) {
+            return Some((m, *other));
+        }
+    }
+    None
+}
+
 /// Where the symbols of the row go, and the first position that was left
 /// out because it would overlap another device (if the row stopped short).
 pub fn positions(
