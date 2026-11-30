@@ -1040,7 +1040,7 @@ impl Report for WireCut {
         // Duct fill after routing, with the wires that lie in each duct.
         let mut ducts = Section::new(
             "ducts",
-            "Duct fill",
+            "Duct fill (a wire number counts once per duct)",
             vec![
                 Column::new("duct", "Duct", 24.0),
                 Column::new("wires", "Wires", 8.0).right(),
@@ -1071,6 +1071,7 @@ impl Report for WireCut {
                     .map(|j| j.number.as_str())
                     .collect();
                 numbers.sort_by(|a, b| natural_cmp(a, b));
+                numbers.dedup();
                 let status = if !sized {
                     "unsized"
                 } else if fill.ratio > 1.0 {
@@ -1081,7 +1082,7 @@ impl Report for WireCut {
                 ducts.push(
                     vec![
                         Cell::text(name),
-                        Cell::Int(fill.jobs.len() as i64),
+                        Cell::Int(numbers.len() as i64),
                         Cell::Number((fill.used_mm2 * 10.0).round() / 10.0),
                         sized
                             .then(|| (fill.capacity_mm2 * 10.0).round() / 10.0)

@@ -143,8 +143,7 @@ impl NovoApp {
                     format!("pages {}", choice.ranges.trim().replace(' ', ""))
                 };
                 let (dir, stem) = self.pdf_base()?;
-                let file = format!("{stem} {tail}.pdf")
-                    .replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "-");
+                let file = super::workshop::clean(&format!("{stem} {tail}.pdf"));
                 self.own_pdf_path(&dir.join(file))
             }
         };
