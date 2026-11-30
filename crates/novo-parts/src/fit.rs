@@ -55,6 +55,138 @@ pub enum Role {
     Disconnector,
     /// Pilot lamp or indicator light.
     Lamp,
+    /// A kind named in words only, with no recipe of its own: UPS, solar
+    /// panel, humidity sensor. Two parts and devices match when the words
+    /// are the same (see `NAMED`).
+    Named(&'static str),
+}
+
+/// Kinds named in words: the label, the library functions (prefixes) of the
+/// devices that are this kind and the exact `function` texts of the catalog
+/// parts that are. Exact texts on purpose: a keyword or a description
+/// that merely mentions a UPS does not make a part one.
+const NAMED: &[(&str, &[&str], &[&str])] = &[
+    ("solar panel", &["source.pv"], &["solar panel"]),
+    ("battery bank", &["source.dc.battery"], &["battery bank"]),
+    ("UPS", &["source.ups"], &["ups", "dc ups"]),
+    (
+        "battery charger",
+        &["converter.charger"],
+        &["battery charger"],
+    ),
+    (
+        "solar charge controller",
+        &["converter.mppt"],
+        &["solar charge controller"],
+    ),
+    ("inverter", &["converter.inverter"], &["inverter"]),
+    ("PV inverter", &["converter.pv_inverter"], &["pv inverter"]),
+    (
+        "redundancy module",
+        &["converter.redundancy"],
+        &["redundancy module"],
+    ),
+    ("dimmer", &["converter.dimmer"], &["dimmer"]),
+    (
+        "automatic transfer switch",
+        &["switch.ats"],
+        &["automatic transfer switch"],
+    ),
+    (
+        "power distribution unit",
+        &["distribution.pdu"],
+        &["power distribution unit"],
+    ),
+    ("busbar", &["busbar."], &["busbar trunking"]),
+    (
+        "bonding bar",
+        &["distribution.bonding_bar"],
+        &["bonding bar"],
+    ),
+    (
+        "transformer",
+        &["transformer.1ph", "transformer.3ph"],
+        &["control transformer", "isolation transformer"],
+    ),
+    (
+        "insulation monitor",
+        &["sensor.insulation"],
+        &["insulation monitor"],
+    ),
+    (
+        "earth-leakage monitor",
+        &["protection.rcm"],
+        &["earth leakage monitor"],
+    ),
+    ("phase monitor", &["protection.monitor"], &["phase monitor"]),
+    ("MV breaker", &["protection.mv"], &["mv breaker"]),
+    (
+        "solid-state switch",
+        &["switch.ssr"],
+        &["solid state switch"],
+    ),
+    ("projector", &["load.projector"], &["projector"]),
+    ("refrigerator", &["load.compressor"], &["refrigerator"]),
+    (
+        "damper actuator",
+        &["load.actuator.damper"],
+        &["damper actuator"],
+    ),
+    ("door operator", &["load.actuator.door"], &["door operator"]),
+    ("DMX node", &["network.node.dmx"], &["dmx node"]),
+    (
+        "BACnet controller",
+        &["network.node.bacnet"],
+        &["bacnet controller"],
+    ),
+    (
+        "humidity sensor",
+        &["sensor.humidity"],
+        &["humidity sensor"],
+    ),
+    ("CO2 sensor", &["sensor.co2"], &["co2 sensor"]),
+    ("CO gas sensor", &["sensor.gas.co"], &["co gas sensor"]),
+    ("oxygen sensor", &["sensor.oxygen"], &["oxygen sensor"]),
+    (
+        "visibility sensor",
+        &["sensor.visibility"],
+        &["visibility sensor"],
+    ),
+    ("level sensor", &["sensor.level"], &["level sensor"]),
+    ("wind sensor", &["sensor.wind"], &["wind sensor"]),
+    ("rain sensor", &["sensor.rain"], &["rain sensor"]),
+    ("light sensor", &["sensor.light"], &["light sensor"]),
+    ("smoke detector", &["sensor.smoke"], &["smoke detector"]),
+    (
+        "vibration switch",
+        &["contact.co.vibration"],
+        &["vibration switch"],
+    ),
+    ("diode", &["passive.diode"], &["diode"]),
+    ("capacitor", &["passive.capacitor"], &["capacitor"]),
+    (
+        "bridge rectifier",
+        &["passive.rectifier"],
+        &["bridge rectifier"],
+    ),
+];
+
+fn named_for_function(function: &str) -> Option<Role> {
+    NAMED
+        .iter()
+        .find(|(_, devices, _)| {
+            devices
+                .iter()
+                .any(|d| function == d.trim_end_matches('.') || function.starts_with(d))
+        })
+        .map(|(label, _, _)| Role::Named(label))
+}
+
+fn named_for_part(text: &str) -> Option<Role> {
+    NAMED
+        .iter()
+        .find(|(_, _, parts)| parts.contains(&text))
+        .map(|(label, _, _)| Role::Named(label))
 }
 
 impl Role {
@@ -88,6 +220,7 @@ impl Role {
             Role::Enclosure => "enclosure",
             Role::Disconnector => "main switch",
             Role::Lamp => "pilot lamp",
+            Role::Named(label) => label,
         }
     }
 
@@ -124,6 +257,9 @@ pub fn part_role(part: &CatalogPart) -> Option<Role> {
 
 fn role_of_text(text: &str) -> Option<Role> {
     let text = text.to_lowercase();
+    if let Some(named) = named_for_part(text.trim()) {
+        return Some(named);
+    }
     let has = |w: &str| text.contains(w);
     let word = |w: &str| words(&text).any(|t| t == w);
     // The kinds a letter code cannot tell apart come first, and the
@@ -241,9 +377,13 @@ pub fn device_role(project: &Project, device: DeviceId) -> Option<Role> {
 }
 
 fn role_of_function(function: &str) -> Option<Role> {
+    if let Some(named) = named_for_function(function) {
+        return Some(named);
+    }
     let parts: Vec<&str> = function.split('.').collect();
     let has = |p: &str| parts.contains(&p);
     match parts[0] {
+        "load" if has("fan") => Some(Role::Fan),
         "converter" => match parts.get(1).copied() {
             Some("vfd") => Some(Role::Drive),
             Some("soft_starter") => Some(Role::SoftStarter),

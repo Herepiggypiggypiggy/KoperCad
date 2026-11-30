@@ -1,0 +1,31 @@
+format = 1
+id = "iec/loads/load_dc"
+name = "Load, DC (12 V / 24 V)"
+description = "Generic DC load: + and -. For low-voltage consumers on a battery or 24 V rail."
+standard = "IEC 60617"
+category = "loads"
+function = "load.generic.dc"
+keywords = ["load", "dc load", "12 v", "24 v", "48 v", "consumer", "12v socket", "low voltage"]
+aliases = ["loaddc"]
+
+connections = [
+  { id = "+", at = [0, 0], dir = "up" },
+  { id = "-", at = [0, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "rect", at = [-4, 4], size = [12, 16] },
+  { kind = "text", at = [2, 9.3], text = "LOAD", size = 3 },
+  { kind = "text", at = [2, 14.7], text = "DC", size = 2 },
+]
+
+[behavior]
+kind = "load"
+type = "generic"
+poles = [["+", "-"]]

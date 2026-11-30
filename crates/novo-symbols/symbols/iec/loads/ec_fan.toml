@@ -1,0 +1,37 @@
+format = 1
+id = "iec/loads/ec_fan"
+name = "EC fan (0-10 V control)"
+description = "Electronically commutated (EC) fan: supply L, N, PE, speed control Y (0-10 V or PWM) and GND."
+standard = "IEC 60617"
+category = "loads"
+function = "load.fan.ec"
+keywords = ["ec fan", "fan", "ventilator", "electronically commutated", "0-10 v", "speed control", "hvac", "tunnel fan"]
+aliases = ["ecfan"]
+
+connections = [
+  { id = "L", at = [0, 0], dir = "up" },
+  { id = "N", at = [8, 0], dir = "up", role = "n" },
+  { id = "PE", at = [16, 0], dir = "up", role = "pe" },
+  { id = "Y", at = [24, 0], dir = "up" },
+  { id = "GND", at = [32, 0], dir = "up" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [32, 0], to = [32, 4] },
+  { kind = "rect", at = [-4, 4], size = [40, 8] },
+  { kind = "text", at = [16, 6.7], text = "EC FAN", size = 3 },
+  { kind = "text", at = [16, 9.3], text = "0-10 V", size = 2 },
+]
+
+[behavior]
+kind = "load"
+type = "fan"
+poles = [["L", "N"]]

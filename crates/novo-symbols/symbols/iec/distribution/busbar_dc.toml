@@ -1,0 +1,33 @@
+format = 1
+id = "iec/distribution/busbar_dc"
+name = "Busbar section, DC"
+description = "DC busbar with through connections + and -: top and bottom pins of one polarity are one conductor."
+standard = "IEC 60617"
+category = "distribution"
+function = "busbar.dc"
+keywords = ["busbar", "dc busbar", "battery busbar", "bus", "distribution", "12 v", "24 v", "48 v"]
+aliases = ["busdc"]
+
+connections = [
+  { id = "+", at = [0, 0], dir = "up" },
+  { id = "-", at = [8, 0], dir = "up" },
+  { id = "+'", at = [0, 24], dir = "down" },
+  { id = "-'", at = [8, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "rect", at = [-4, 4], size = [20, 16] },
+  { kind = "text", at = [6, 12], text = "DC BUSBAR", size = 2.6 },
+]
+
+[behavior]
+kind = "conductor"
+poles = [["+", "+'"], ["-", "-'"]]

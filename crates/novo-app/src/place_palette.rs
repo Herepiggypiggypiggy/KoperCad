@@ -347,6 +347,8 @@ pub(crate) fn category_icon(id: &str) -> Glyph {
         "signalling" => "lamp",
         "sources" => "potential",
         "supplies" => "psu",
+        "distribution" => "breaker",
+        "loads" => "lamp",
         "terminals" => "terminal",
         "transformers" => "transformer",
         _ => "place",
@@ -631,7 +633,7 @@ pub(crate) fn symbol_thumbnail(ui: &mut egui::Ui, symbol: &Symbol, size: Vec2) -
 // ---------------------------------------------------------------------------
 // Widgets
 
-pub(crate) const CARD: Vec2 = Vec2::new(98.0, 84.0);
+pub(crate) const CARD: Vec2 = Vec2::new(98.0, 98.0);
 const CARD_ART: Vec2 = Vec2::new(90.0, 54.0);
 
 /// The category column. Returns the category clicked.
@@ -881,13 +883,21 @@ pub(crate) fn card_grid(
                         );
                     }
                 }
-                novo_theme::widgets::paint_text_ellipsis(
-                    ui.painter(),
-                    Pos2::new(rect.left() + 6.0, rect.bottom() - 11.0),
-                    &row.label,
-                    FontId::proportional(11.5),
+                // Two lines, so "Solid-state relay (SSR)" is not cut at
+                // "Solid-state re…"; the full name is still the tooltip.
+                let mut job = egui::text::LayoutJob::simple(
+                    row.label.clone(),
+                    FontId::proportional(11.0),
                     ink,
                     CARD.x - 12.0,
+                );
+                job.wrap.max_rows = 2;
+                job.wrap.break_anywhere = false;
+                let galley = ui.painter().layout_job(job);
+                ui.painter().galley(
+                    Pos2::new(rect.left() + 6.0, rect.bottom() - 4.0 - galley.size().y),
+                    galley,
+                    ink,
                 );
                 if let Some(key) = &row.shortcut {
                     ui.painter().text(

@@ -1,0 +1,42 @@
+format = 1
+id = "iec/plc/landing_io"
+name = "Floor I/O module (call and indicator)"
+description = "Small remote I/O block for one landing or floor: 24 V supply L+, M, bus A, B, inputs I0, I1 (call buttons), outputs Q0, Q1 (call lamps)."
+standard = "IEC 60617"
+category = "plc"
+function = "plc.remote_io.floor"
+keywords = ["floor io", "landing io", "elevator", "lift", "call button", "i/o block", "floor", "remote io"]
+aliases = ["flr"]
+
+connections = [
+  { id = "L+", at = [0, 0], dir = "up" },
+  { id = "M", at = [8, 0], dir = "up" },
+  { id = "A", at = [16, 0], dir = "up" },
+  { id = "B", at = [24, 0], dir = "up" },
+  { id = "I0", at = [0, 24], dir = "down" },
+  { id = "I1", at = [8, 24], dir = "down" },
+  { id = "Q0", at = [16, 24], dir = "down" },
+  { id = "Q1", at = [24, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "line", from = [16, 24], to = [16, 20] },
+  { kind = "line", from = [24, 24], to = [24, 20] },
+  { kind = "rect", at = [-4, 4], size = [32, 16] },
+  { kind = "text", at = [12, 12], text = "FLOOR I/O", size = 2.8 },
+]
+
+[behavior]
+kind = "load"
+type = "plc_cpu"
+poles = [["L+", "M"]]

@@ -493,6 +493,8 @@ pub fn recipe_id(role: Role) -> &'static str {
         Role::Enclosure => "enclosure",
         Role::Disconnector => "disconnector",
         Role::Lamp => "lamp",
+        // No recipe of its own: the part's description stays.
+        Role::Named(_) => "named",
     }
 }
 
