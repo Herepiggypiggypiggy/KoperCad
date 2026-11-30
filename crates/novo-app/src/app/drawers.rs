@@ -635,7 +635,7 @@ fn devices_tab(
             .num_columns(5)
             .spacing([24.0, 4.0])
             .show(ui, |ui| {
-                for head in ["Device", "Description", "Part", "Location", ""] {
+                for head in ["Device", "Description", "Part", "Location", "Tick"] {
                     ui.small(head);
                 }
                 ui.end_row();

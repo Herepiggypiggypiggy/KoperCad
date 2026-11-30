@@ -56,3 +56,41 @@ fn ticked_devices_get_their_location_in_one_undo_step() {
         assert_eq!(location_of(&d, tag), "", "undone together: {tag}");
     }
 }
+
+#[test]
+fn ticks_do_not_follow_into_another_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let ids: Vec<u64> = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Devices", |tx| {
+            Ok(vec![
+                tx.add_device(DeviceTag::parse("-B1").unwrap(), "")?.raw(),
+            ])
+        })
+        .unwrap()
+        .0;
+    d.app.wb.devices_checked.extend(ids.iter().copied());
+    // Another project replaces this one; its first device has a small id too.
+    d.app.new_project();
+    d.frame();
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Devices", |tx| {
+            tx.add_device(DeviceTag::parse("-B1").unwrap(), "")?;
+            Ok(())
+        })
+        .unwrap();
+    assert!(d.app.wb.devices_checked.is_empty());
+    d.app.set_selection_location("FIELD");
+    d.frame();
+    assert_eq!(location_of(&d, "-B1"), "");
+}
