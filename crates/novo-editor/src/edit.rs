@@ -113,6 +113,7 @@ pub fn place(
     let mut renumber_after: Option<DeviceId> = None;
     let role = match classify(symbol) {
         SymbolClass::Main { letter } => {
+            let letter = crate::catalog::letter_for(symbol, tx.project(), letter);
             let device = match &options.parent {
                 // `coil K1`: the main function of that device, created when
                 // it does not exist yet. A device has one main function, so

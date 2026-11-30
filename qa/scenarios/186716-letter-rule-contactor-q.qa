@@ -1,0 +1,23 @@
+@title Project rules: coding contactors Q gives a new contactor the letter Q
+@area Schematic
+click_text "New project"
+wait 20
+key ctrl+k
+text project rules
+wait 8
+key Return
+wait 20
+expect "TAG LETTERS"
+shot tag-letters
+check_layout
+click_text "Q"
+wait 8
+click_text "Done"
+wait 10
+key q
+text contactor
+key Return
+click 600 150
+wait 10
+shot contactor-is-q
+expect "-Q1"

@@ -73,6 +73,38 @@ pub fn letter_code(function: &str) -> Option<&'static str> {
     novo_symbols::letter_code(function)
 }
 
+/// The project's letter rules, from the `letter.contactor` (`q`) and
+/// `letter.breaker` (`q` or `f`) properties; a missing or unknown value
+/// means the default.
+pub fn letter_rules(project: &novo_core::Project) -> novo_symbols::LetterRules {
+    use novo_symbols::{BreakerCode, ContactorCode};
+    let text = |key: &str| match project.info().properties.get(key) {
+        Some(novo_core::Value::Text(t)) => t.as_str(),
+        _ => "",
+    };
+    novo_symbols::LetterRules {
+        contactors: match text("letter.contactor") {
+            "q" => ContactorCode::Q,
+            _ => ContactorCode::K,
+        },
+        breakers: match text("letter.breaker") {
+            "q" => BreakerCode::AlwaysQ,
+            "f" => BreakerCode::AlwaysF,
+            _ => BreakerCode::ByPurpose,
+        },
+    }
+}
+
+/// The letter a new device of `symbol` gets in this project: `fallback`
+/// (the default-rules letter) for symbols the rules do not code.
+pub fn letter_for(
+    symbol: &Symbol,
+    project: &novo_core::Project,
+    fallback: &'static str,
+) -> &'static str {
+    novo_symbols::letter_code_with(&symbol.function, letter_rules(project)).unwrap_or(fallback)
+}
+
 /// `id` in the pack of `library`; unchanged when the library has no single
 /// pack (a company library).
 fn localize(library: &Library, id: &str) -> String {
