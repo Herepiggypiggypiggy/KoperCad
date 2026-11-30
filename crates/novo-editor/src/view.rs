@@ -622,6 +622,18 @@ impl SchematicView {
         self.canvas.zoom_to_sheet();
     }
 
+    /// The view now as `[x, y, zoom]`, to be remembered.
+    pub fn view_state(&self) -> [f32; 3] {
+        let (c, z) = self.canvas.view();
+        [c.x, c.y, z]
+    }
+
+    /// Shows a remembered view on the next frame.
+    pub fn restore_view(&mut self, state: [f32; 3]) {
+        self.canvas
+            .set_view(novo_canvas::Vec2::new(state[0], state[1]), state[2]);
+    }
+
     /// What the next click does, for the status bar.
     pub fn status_text(&self) -> Option<String> {
         self.status.clone()
@@ -1931,7 +1943,11 @@ impl SchematicView {
                 focus: true,
             });
         }
-        if pressed(Key::F2) {
+        let f2 = pressed(Key::F2);
+        if f2 && selection.len() > 1 {
+            // The menu row is greyed for this; the key says why too.
+            self.editor.refuse("Select one device first");
+        } else if f2 {
             let device = selection
                 .iter()
                 .find_map(|&id| device_of(document.project(), id));
@@ -3181,6 +3197,25 @@ mod tests {
                 .scene()
                 .contains(item_id(sym))
         );
+    }
+
+    #[test]
+    fn f2_with_several_objects_selected_is_refused_with_a_reason() {
+        let mut h = Harness::new();
+        h.view.editor.begin_place("iec/coils/relay", None);
+        h.click(100.0, 100.0, egui::PointerButton::Primary);
+        h.click(140.0, 100.0, egui::PointerButton::Primary);
+        h.hover(150.0, 150.0);
+        h.key(Key::Escape);
+        let all: Vec<_> = h.doc.project().symbols().map(|s| item_id(s.id)).collect();
+        h.view
+            .canvas
+            .selection
+            .apply(all, novo_canvas::SelectOp::Replace);
+        h.frame(Vec::new());
+        h.key(Key::F2);
+        assert!(h.view.rename.is_none(), "no rename box for two devices");
+        assert_eq!(h.view.editor.notice(), Some("Select one device first"));
     }
 
     #[test]

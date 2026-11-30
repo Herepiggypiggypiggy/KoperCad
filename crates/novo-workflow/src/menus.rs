@@ -448,6 +448,24 @@ pub fn layout(menu: &str) -> Vec<MenuItem> {
             out.extend(block);
         }
     }
+    // File > Open sits right under New project, where the eye looks for it.
+    if menu == "File"
+        && let Some(at) = out
+            .iter()
+            .position(|i| matches!(i, MenuItem::Submenu { name: "Open", .. }))
+    {
+        let open = out.remove(at);
+        // Remove the separator that preceded it if it is now doubled.
+        let first_break = out
+            .iter()
+            .position(|i| matches!(i, MenuItem::Separator))
+            .unwrap_or(out.len());
+        out.insert(first_break, open);
+        out.dedup_by(|a, b| matches!((&*a, &*b), (MenuItem::Separator, MenuItem::Separator)));
+        while matches!(out.last(), Some(MenuItem::Separator)) {
+            out.pop();
+        }
+    }
     out
 }
 
@@ -557,7 +575,10 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
 
 /// Submenus drawn first, in this order, for the menus named here; the
 /// others follow in the order [`layout`] gives them.
-const SUB_FIRST: &[(&str, &[&str])] = &[("File", &["Revisions"]), ("Edit", &["Paste special"])];
+const SUB_FIRST: &[(&str, &[&str])] = &[
+    ("File", &["Open", "Revisions"]),
+    ("Edit", &["Paste special"]),
+];
 
 /// What the menu bar draws: [`layout`] with the plain rows in their
 /// [`BLOCKS`] (a separator between blocks) and the submenus in

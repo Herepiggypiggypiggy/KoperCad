@@ -568,6 +568,8 @@ mod recover_tests;
 #[cfg(test)]
 mod reopen_fit_tests;
 #[cfg(test)]
+mod reopen_state_tests;
+#[cfg(test)]
 mod review_notes_tests;
 #[cfg(test)]
 mod route_all_tests;
@@ -1130,6 +1132,13 @@ impl NovoApp {
     /// Runs an action as if the user had picked it.
     pub fn run(&mut self, ctx: &egui::Context, action: Action) {
         if !self.is_enabled(action) {
+            // A key that does nothing says why.
+            if self.is_open() && self.backend.is_read_only() && action == Action::SaveProject {
+                self.message(
+                    Level::Info,
+                    "This project is open read-only. Use File > Save as to keep an editable copy.",
+                );
+            }
             return;
         }
         self.learn_command(action.id());
@@ -1473,6 +1482,51 @@ impl NovoApp {
         self.open_path_as(path, false);
     }
 
+    /// Back to the page and zoom a project was left at.
+    fn restore_saved_view(&mut self, path: &Path) {
+        let Some(saved) = self.settings.saved_view(path).cloned() else {
+            return;
+        };
+        let page = self
+            .backend
+            .document()
+            .and_then(|d| d.project().pages_in_order().get(saved.page).map(|p| p.id));
+        if let Some(page) = page {
+            self.current_page = Some(page);
+        }
+        self.canvas.restore_view(saved.view);
+    }
+
+    /// Notes where the open project is, for the next time it opens.
+    fn remember_view(&mut self) {
+        let (Some(path), Some(page), Some(view)) = (
+            self.project_path.clone(),
+            self.current_page,
+            self.canvas.view_state(),
+        ) else {
+            return;
+        };
+        if !self.is_open() || self.workspace() != workspace::Workspace::Schematic {
+            return;
+        }
+        let Some(index) = self.backend.document().and_then(|d| {
+            d.project()
+                .pages_in_order()
+                .iter()
+                .position(|p| p.id == page)
+        }) else {
+            return;
+        };
+        if !view.iter().all(|v| v.is_finite()) {
+            return;
+        }
+        self.settings.remember_view(crate::settings::SavedView {
+            path,
+            page: index,
+            view,
+        });
+    }
+
     /// Opens `path`; with `read_only` the project can be looked at but not
     /// changed or written (File > Open read-only).
     fn open_path_as(&mut self, path: &Path, read_only: bool) {
@@ -1493,6 +1547,7 @@ impl NovoApp {
                     if !read_only {
                         self.settings.remember_recent(path);
                     }
+                    self.restore_saved_view(path);
                     let how = if read_only { " read-only" } else { "" };
                     let legacy = path.extension().is_some_and(|e| {
                         e.eq_ignore_ascii_case(novo_storage::LEGACY_PROJECT_EXTENSION)
@@ -1645,6 +1700,8 @@ impl NovoApp {
     /// is no start screen.
     fn start(&mut self) {
         if let Some(path) = self.open_on_start.take() {
+            // Unsaved new projects from a crash go to the Unsaved list.
+            self.backend.shelve_untitled();
             self.open_path(&path);
         } else if !self.restore_untitled()
             && let Some(last) = self.settings.last_open.clone()
@@ -1888,6 +1945,7 @@ impl NovoApp {
         self.fix_current_page();
         self.tick(&ctx);
         self.settings.last_open = self.backend.file();
+        self.remember_view();
         self.update_title(&ctx);
 
         let mut picked: Vec<Action> = Vec::new();
