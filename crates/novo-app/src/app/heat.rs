@@ -520,6 +520,11 @@ impl HeatState {
                 }
                 Event::Finished(outcome) => {
                     done = true;
+                    // A run that failed leaves no numbers behind: the last
+                    // snapshot of a diverged solve holds absurd values.
+                    if matches!(outcome, Outcome::Failed(_)) {
+                        self.solution = None;
+                    }
                     self.notice = match outcome {
                         Outcome::Completed => None,
                         // A run replaced by one for the edited cabinet is

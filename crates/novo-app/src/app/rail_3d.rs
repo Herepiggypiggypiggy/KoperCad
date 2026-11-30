@@ -217,6 +217,7 @@ impl NovoApp {
                             ],
                             true,
                         );
+                        entry.note = self.view3d.controls.models_text.clone();
                         entry.enabled = true;
                     }
                     "rail.hide" => {
