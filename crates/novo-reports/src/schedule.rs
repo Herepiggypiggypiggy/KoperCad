@@ -29,7 +29,10 @@ impl CableSchedule {
 fn layout_lengths(project: &Project) -> HashMap<CableId, f64> {
     let mut connections = Vec::new();
     let mut owner = Vec::new();
-    for cable in project.cables().filter(|c| c.length_m.is_none()) {
+    for cable in project
+        .cables()
+        .filter(|c| !c.length_m.is_some_and(crate::lengths::usable_cable_m))
+    {
         for core in cable.cores.iter().filter(|c| !c.shield) {
             let Some(wire) = core.wire.and_then(|w| project.wire(w)) else {
                 continue;
@@ -100,10 +103,11 @@ impl Report for CableSchedule {
         );
         let calculated = layout_lengths(project);
         for screen in novo_cables::cable_screens(project) {
-            let calc = screen.length_m.is_none() && calculated.contains_key(&screen.cable);
-            let length = screen
+            let stated = screen
                 .length_m
-                .or_else(|| calculated.get(&screen.cable).copied());
+                .filter(|m| crate::lengths::usable_cable_m(*m));
+            let calc = stated.is_none() && calculated.contains_key(&screen.cable);
+            let length = stated.or_else(|| calculated.get(&screen.cable).copied());
             let target = |end: &Option<novo_cables::CoreEnd>| {
                 Cell::text(end.as_ref().map_or(String::new(), |e| e.target.clone()))
             };

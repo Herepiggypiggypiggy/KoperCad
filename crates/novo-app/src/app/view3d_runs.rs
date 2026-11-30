@@ -25,18 +25,6 @@ use novo_view3d::{Overlay, OverlayLines, Scene};
 use super::cabinet_routes::Tone;
 use super::view3d_wires::WireFacts;
 
-/// Basis texts that are not a measurement of the finished wire: the card
-/// says in words what is still missing.
-const WEAK_BASES: [&str; 7] = [
-    "estimate",
-    "free air",
-    "routed, no depth",
-    "door, no gap",
-    "~ door + depth (catalogue)",
-    "~ door, spec has no depth",
-    "~ routed (catalogue)",
-];
-
 /// How the length of one wire was found, as the wire list states it.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Basis {
@@ -54,7 +42,7 @@ impl Basis {
     /// Not a measurement of the finished wire: an estimate, a straight line
     /// or a length that leaves something out.
     pub(super) fn is_weak(&self) -> bool {
-        WEAK_BASES.contains(&self.text.as_str())
+        novo_reports::is_estimate(&self.text)
     }
 }
 

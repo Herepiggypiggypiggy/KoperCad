@@ -184,7 +184,9 @@ fn lookup_takes_the_next_larger_size_for_an_odd_conductor() {
     assert_eq!(s.lookup(1.5).map(|x| x.mm2), Some(1.5));
     assert_eq!(s.lookup(1.2).map(|x| x.mm2), Some(1.5));
     assert_eq!(s.lookup(0.3).map(|x| x.mm2), Some(0.5));
-    assert_eq!(s.lookup(70.0).map(|x| x.mm2), Some(35.0));
+    // Larger than every listed size: no ferrule, not the largest one.
+    assert_eq!(s.lookup(70.0), None);
+    assert_eq!(s.lookup(35.0).map(|x| x.mm2), Some(35.0));
 }
 
 #[test]
@@ -219,14 +221,14 @@ fn the_bench_cut_list_groups_ticks_and_marks_estimates() {
         let n = |t: &str| t.trim_start_matches('~').parse::<f64>().expect("number");
         assert_eq!(n(&cut), n(&route) + 20.0);
     }
-    // The routed wires and the four cores of the motor cable (its stated
-    // 12 m) count as stated, the rest are estimates.
+    // The four cores of the motor cable (its stated 12 m) count as stated; the
+    // three wires routed without a depth and the rest are estimates.
     let exact = group
         .rows
         .iter()
         .filter(|r| !text(&r.cells[2]).starts_with('~'))
         .count();
-    assert_eq!(exact, 7);
+    assert_eq!(exact, 4);
     // Longest first within the group.
     let cuts: Vec<f64> = group
         .rows
@@ -253,7 +255,7 @@ fn the_bench_cut_list_groups_ticks_and_marks_estimates() {
     };
     assert!(longest < 10_000.0, "{longest}");
     assert!(group_title(&out).contains("+4 cable cores"));
-    assert!(out.sections[0].title.contains("18 of 25"));
+    assert!(out.sections[0].title.contains("21 of 25"));
     let estimated: i64 = out.sections[0]
         .rows
         .iter()
@@ -262,7 +264,7 @@ fn the_bench_cut_list_groups_ticks_and_marks_estimates() {
             other => panic!("{other:?}"),
         })
         .sum();
-    assert_eq!(estimated, 18);
+    assert_eq!(estimated, 21);
 }
 
 #[test]

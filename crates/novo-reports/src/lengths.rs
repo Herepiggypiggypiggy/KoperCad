@@ -109,6 +109,18 @@ pub(crate) struct Connection {
     pub cable_mm: Option<f64>,
 }
 
+/// Shortest and longest cable length, in metres, the reports take as stated.
+/// A file value outside it (a negative, 1e9 or a millimetre) is not a cable
+/// as bought: the core falls back to its routed length or an estimate, and
+/// the report says so.
+pub const CABLE_M_MIN: f64 = 0.05;
+pub const CABLE_M_MAX: f64 = 5000.0;
+
+/// Whether a stated cable length can be believed.
+pub fn usable_cable_m(m: f64) -> bool {
+    m.is_finite() && (CABLE_M_MIN..=CABLE_M_MAX).contains(&m)
+}
+
 /// The stated length in mm of the cable a connection's wires lie in. When
 /// its wires are on several cables the longest cable wins (the connection is
 /// one wire to cut, and the longer cable is the safer length). `None` when no
@@ -118,7 +130,7 @@ pub(crate) fn cable_mm(project: &Project, wires: &[&novo_core::Wire]) -> Option<
         .iter()
         .filter_map(|w| project.core_of_wire(w.id))
         .filter_map(|(cable, _)| project.cable(cable)?.length_m)
-        .filter(|m| m.is_finite() && *m > 0.0)
+        .filter(|m| usable_cable_m(*m))
         .map(|m| m * 1000.0)
         .max_by(f64::total_cmp)
 }

@@ -184,7 +184,8 @@ impl FerruleStandard {
 
     /// The size a conductor of `mm2` takes: the listed size when it is
     /// listed, else the next larger one (a 1.2 mm² conductor takes a 1.5
-    /// ferrule), else the largest.
+    /// ferrule). A conductor larger than every listed size takes none: a
+    /// 50 mm² cable end is not crimped with a 35 mm² ferrule.
     pub fn lookup(&self, mm2: f64) -> Option<&FerruleSize> {
         if let Some(exact) = self.sizes.iter().find(|s| same(s.mm2, mm2)) {
             return Some(exact);
@@ -193,7 +194,6 @@ impl FerruleStandard {
             .iter()
             .filter(|s| s.mm2 > mm2)
             .min_by(|a, b| a.mm2.total_cmp(&b.mm2))
-            .or_else(|| self.sizes.iter().max_by(|a, b| a.mm2.total_cmp(&b.mm2)))
     }
 
     /// The contact length for `mm2`, if the standard lists a size for it.
@@ -222,11 +222,13 @@ pub fn bench_jobs(project: &Project) -> Vec<WireCutJob> {
 }
 
 /// Whether a length basis is an estimate to check on the plate, not a
-/// length found by routing (`routed`, `routed, no depth`) or from a length the
-/// designer states (the cable's, or the wire outside the entry).
+/// measurement of the finished wire. The one definition every report and
+/// window uses (Bench cut list, Wire-it, 3D wire cards): only a length found
+/// by routing with the depth counted (`routed`), or one the designer states
+/// (the cable's, the wire outside the entry, a stated distance), is not an
+/// estimate. `routed, no depth` leaves the vertical run out, so it is one.
 pub fn is_estimate(basis: &str) -> bool {
     !(basis == "routed"
-        || basis == "routed, no depth"
         || basis == "cable length"
         || basis == "to entry + stated outside"
         || basis == "stated distance")

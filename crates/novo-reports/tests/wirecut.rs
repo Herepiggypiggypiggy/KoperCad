@@ -472,3 +472,32 @@ fn a_cable_core_says_it_is_in_the_cable_and_bundles_are_explained_as_direction_f
     let note = bench.sections.iter().find(|s| s.key == "check").unwrap();
     assert_eq!(note.columns[0].header, "Note");
 }
+
+#[test]
+fn a_conductor_larger_than_the_ferrule_standard_gets_its_strip_and_no_ferrule() {
+    let (mut doc, _) = cabinet();
+    let wires: Vec<_> = doc.project().wires().map(|w| w.id).collect();
+    doc.transact("Sizes", |tx| {
+        for (i, id) in wires.into_iter().enumerate() {
+            let size = [50.0, 70.0, 95.0, 0.25][i % 4];
+            tx.update::<Wire>(id, |w| w.cross_section_mm2 = Some(size))?;
+        }
+        Ok(())
+    })
+    .expect("sizes");
+    for j in wire_cut_jobs(doc.project()) {
+        let s = j.cross_section_mm2.expect("sized");
+        if s > 35.0 {
+            assert_eq!(j.end_a.ferrule, None, "{s}: no A{s}-16");
+            assert_eq!(j.end_a.strip_mm, Some(typical_strip_mm(s)), "{s}");
+            assert!(
+                j.end_a.processing.starts_with("Strip "),
+                "{}",
+                j.end_a.processing
+            );
+        } else {
+            // A conductor below the first row takes the first size's name.
+            assert_eq!(j.end_a.ferrule.as_deref(), Some("A0.5-8"));
+        }
+    }
+}

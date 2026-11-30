@@ -407,11 +407,13 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             basis: basis_kind,
         });
     }
-    let (mut feeds, mut field, mut unplaced, mut surfaced) = (0, 0, 0, 0);
+    let (mut feeds, mut field, mut unplaced, mut surfaced, mut flat) = (0, 0, 0, 0, 0);
     let mut need_entry: BTreeSet<novo_core::StructureId> = BTreeSet::new();
     for job in jobs.iter().filter(|j| is_estimate(&j.basis)) {
         let (a, b) = (&job.end_a.designation, &job.end_b.designation);
-        if a.ends_with("(feed)") || b.ends_with("(feed)") {
+        if job.basis == "routed, no depth" {
+            flat += 1;
+        } else if a.ends_with("(feed)") || b.ends_with("(feed)") {
             feeds += 1;
             for pin in [job.end_a.pin, job.end_b.pin] {
                 if let Some(plate) = placed_plate(project, pin)
@@ -452,6 +454,10 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
     left(
         feeds,
         "the wire comes in from outside the drawing (a supply lead with no device at the other end). Set the cabinet entry and the wire length outside it (Cabinet > Routes): the lead is then routed to the entry and its length uses your figure.",
+    );
+    left(
+        flat,
+        "the wire is routed along the ducts but a device on it has no depth, so the vertical run is left out. Give the part its depth (Parts) and the length counts it.",
     );
     for plate in need_entry {
         let Some(structure) = project.get::<novo_core::Structure>(plate) else {
