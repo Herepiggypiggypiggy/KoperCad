@@ -2978,7 +2978,7 @@ impl Editor {
                     .into()
             }
             Tool::Cable(c) if c.points.is_empty() => {
-                "Cable: click over one wire of the feed, Enter · all wires between the same two parts join · Esc to stop".into()
+                "Cable: click over one wire of the feed, Enter".into()
             }
             Tool::Cable(_) => {
                 "Click the next point · Enter or click the last point again to finish · Esc or right-click cancels"
