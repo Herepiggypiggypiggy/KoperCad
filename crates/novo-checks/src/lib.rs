@@ -60,6 +60,7 @@
 //! | [`CoilSupply`](ProblemKind::CoilSupply) | warning | A coil not fed between a control voltage and its return |
 //! | [`PlugPinOneSided`](ProblemKind::PlugPinOneSided) | warning | A plug pin wired on one half only |
 //! | [`RelaySize`](ProblemKind::RelaySize) | warning | A relay larger than the contacts drawn need, when its sizes are declared |
+//! | [`PartRating`](ProblemKind::PartRating) | warning | A part assigned to a device that is rated or set below the current the device's own values ask for (a 7-10 A overload relay on a 30 kW motor) |
 //! | [`CoilOnPowerFeed`](ProblemKind::CoilOnPowerFeed) | warning | A one-pole coil wired to a three-phase feed; the power contacts belong there |
 //! | [`CableText`](ProblemKind::CableText) | warning | A cable whose cores, cross-section or protective core disagree with its `4G1.5` text |
 //! | [`NeutralUse`](ProblemKind::NeutralUse) | warning | A device on a neutral net that is neither supply nor external (opt-in) |
@@ -285,6 +286,8 @@ pub enum ProblemKind {
     RelaySize,
     /// A one-pole coil wired to a three-phase power feed.
     CoilOnPowerFeed,
+    /// A part rated or set below the current its device has to carry.
+    PartRating,
     /// A cable whose cores disagree with its text such as `4G1.5` (C12).
     CableText,
     /// A device on a neutral net that is neither supply nor external, when selected (C16).
@@ -381,7 +384,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 77] = [
+    pub const ALL: [ProblemKind; 78] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -449,6 +452,7 @@ impl ProblemKind {
         ProblemKind::PlugPinOneSided,
         ProblemKind::RelaySize,
         ProblemKind::CoilOnPowerFeed,
+        ProblemKind::PartRating,
         ProblemKind::CableText,
         ProblemKind::NeutralUse,
         ProblemKind::PlugPins,
@@ -520,6 +524,7 @@ impl ProblemKind {
             | ProblemKind::PlugPinOneSided
             | ProblemKind::RelaySize
             | ProblemKind::CoilOnPowerFeed
+            | ProblemKind::PartRating
             | ProblemKind::CableText
             | ProblemKind::NeutralUse
             | ProblemKind::TagRule
@@ -613,6 +618,7 @@ impl ProblemKind {
             ProblemKind::PlugPinOneSided => "Plug pin on one half",
             ProblemKind::RelaySize => "Relay too large",
             ProblemKind::CoilOnPowerFeed => "Coil on a power feed",
+            ProblemKind::PartRating => "Part too small",
             ProblemKind::CableText => "Cable text",
             ProblemKind::NeutralUse => "Neutral use",
             ProblemKind::PlugPins => "Plug pins",
@@ -696,6 +702,7 @@ impl ProblemKind {
             ProblemKind::PlugPinOneSided => "check.plug_pin_one_sided",
             ProblemKind::RelaySize => "check.relay_size",
             ProblemKind::CoilOnPowerFeed => "check.coil_on_power_feed",
+            ProblemKind::PartRating => "check.part_rating",
             ProblemKind::CableText => "check.cable_text",
             ProblemKind::NeutralUse => "check.neutral_use",
             ProblemKind::PlugPins => "check.plug_pins",
@@ -851,6 +858,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     house_rules::coil_supply(&cx, netlist, &mut problems);
     more_rules::relay_size(&cx, &mut problems);
     more_rules::coil_on_power_feed(&cx, &mut problems);
+    more_rules::part_rating(&cx, &mut problems);
     more_rules::cable_text(&cx, &mut problems);
     more_rules::neutral_use(&cx, netlist, &mut problems);
     more_rules::plug_overview(&cx, &mut problems);

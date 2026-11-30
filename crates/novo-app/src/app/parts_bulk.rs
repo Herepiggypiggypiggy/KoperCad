@@ -32,6 +32,8 @@ struct AssignOption {
     part: CatalogPart,
     confidence: Confidence,
     reason: String,
+    /// The part's size could not be compared with the device.
+    size_unchecked: bool,
 }
 
 /// One device in the "Assign parts to all devices" dialog.
@@ -85,14 +87,15 @@ pub(crate) fn open_folder(path: &Path) -> Result<(), String> {
         .map_err(|e| format!("could not open {}: {e}", path.display()))
 }
 
+/// A part that may be ticked for the person: its kind agrees and, where the
+/// part is chosen by size, the size was compared.
+fn is_sure(option: &AssignOption) -> bool {
+    option.confidence != Confidence::Unsure && !option.size_unchecked
+}
+
 /// The option a row takes when its tick is set: the sure one, else the first.
 fn best_sure(row: &AssignRow) -> Option<usize> {
-    let sure = |c: Confidence| c != Confidence::Unsure;
-    let mut sure_options = row
-        .options
-        .iter()
-        .enumerate()
-        .filter(|(_, o)| sure(o.confidence));
+    let mut sure_options = row.options.iter().enumerate().filter(|(_, o)| is_sure(o));
     match (sure_options.next(), sure_options.next()) {
         (Some((at, _)), None) => Some(at),
         _ => None,
@@ -101,11 +104,7 @@ fn best_sure(row: &AssignRow) -> Option<usize> {
 
 /// More than one sure part fits, so nothing is ticked on the user's behalf.
 fn several_sure(row: &AssignRow) -> bool {
-    row.options
-        .iter()
-        .filter(|o| o.confidence != Confidence::Unsure)
-        .count()
-        > 1
+    row.options.iter().filter(|o| is_sure(o)).count() > 1
 }
 
 fn confidence_colour(p: &novo_theme::Palette, c: Confidence) -> egui::Color32 {
@@ -406,6 +405,7 @@ impl NovoApp {
                             part: c.part.clone(),
                             confidence: c.confidence,
                             reason: c.reason.clone(),
+                            size_unchecked: c.size_unchecked,
                         })
                         .collect(),
                     chosen,
@@ -556,13 +556,20 @@ impl NovoApp {
                                         );
                                         super::parts_flags::inline(ui, &flag);
                                     }
+                                    // "Certain" next to "several parts fit" reads as a
+                                    // contradiction: the kind is certain, the part is not.
+                                    let pick = row.chosen.is_none() && several_sure(row);
                                     ui.colored_label(
                                         confidence_colour(palette, o.confidence),
-                                        o.confidence.label(),
+                                        if pick {
+                                            "Pick one"
+                                        } else {
+                                            o.confidence.label()
+                                        },
                                     );
                                 });
                                 let why = if row.chosen.is_none() && several_sure(row) {
-                                    format!("{} Several parts fit: pick one to tick.", o.reason)
+                                    format!("{}. Several parts fit: pick one to tick.", o.reason)
                                 } else {
                                     o.reason.clone()
                                 };
