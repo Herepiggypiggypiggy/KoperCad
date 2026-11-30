@@ -43,6 +43,7 @@ pub(super) enum DrawerAction {
 
 /// One row of the Devices tab.
 struct DeviceRow {
+    id: u64,
     tag: String,
     description: String,
     part: String,
@@ -260,7 +261,17 @@ impl NovoApp {
                     }
                     Drawer::Devices => {
                         let rows = device_rows(project, &selected);
-                        devices_tab(ui, &rows, &mut self.wb.location_edit, &mut actions);
+                        // A ticked device that was deleted is not kept.
+                        self.wb
+                            .devices_checked
+                            .retain(|id| rows.iter().any(|r| r.id == *id));
+                        devices_tab(
+                            ui,
+                            &rows,
+                            &mut self.wb.location_edit,
+                            &mut self.wb.devices_checked,
+                            &mut actions,
+                        );
                     }
                 }
             });
@@ -531,6 +542,7 @@ fn device_rows(project: &Project, selected: &[AnyId]) -> Vec<DeviceRow> {
                 .map(|l| format!("+{l}"))
                 .collect::<String>();
             DeviceRow {
+                id: d.id.raw(),
                 tag: d.tag.to_string(),
                 description: d.description.clone(),
                 part,
@@ -550,25 +562,51 @@ fn device_rows(project: &Project, selected: &[AnyId]) -> Vec<DeviceRow> {
     rows
 }
 
+/// "Tick all" and "Tick none" at the end of the Devices bar, so the fields
+/// before them keep their place.
+fn tick_buttons(
+    ui: &mut egui::Ui,
+    rows: &[DeviceRow],
+    checked: &mut std::collections::BTreeSet<u64>,
+) {
+    ui.separator();
+    if ui
+        .small_button("Tick all")
+        .on_hover_text("Tick every device, to set a location on all of them at once")
+        .clicked()
+    {
+        checked.extend(rows.iter().map(|r| r.id));
+    }
+    if ui.small_button("Tick none").clicked() {
+        checked.clear();
+    }
+}
+
 fn devices_tab(
     ui: &mut egui::Ui,
     rows: &[DeviceRow],
     location: &mut String,
+    checked: &mut std::collections::BTreeSet<u64>,
     actions: &mut Vec<DrawerAction>,
 ) {
     if rows.is_empty() {
         ui.weak("No devices yet. Place a symbol with I.");
         return;
     }
-    let selected = rows.iter().filter(|r| r.selected).count();
+    // Ticked rows and the drawing selection, each device once.
+    let selected = rows
+        .iter()
+        .filter(|r| r.selected || checked.contains(&r.id))
+        .count();
     ui.horizontal(|ui| {
         ui.weak(format!("{} devices", rows.len()));
         ui.separator();
         if selected == 0 {
             super::window_help::mark(
                 ui,
-                "Select devices (click, or drag a box) to set their location",
+                "Tick devices (or click, or drag a box on the drawing) to set their location",
             );
+            tick_buttons(ui, rows, checked);
             return;
         }
         ui.label(format!("Set location of {selected} selected:"));
@@ -589,14 +627,15 @@ fn devices_tab(
         {
             actions.push(DrawerAction::SetLocation(String::new()));
         }
+        tick_buttons(ui, rows, checked);
     });
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
         egui::Grid::new("devices")
             .striped(true)
-            .num_columns(4)
+            .num_columns(5)
             .spacing([24.0, 4.0])
             .show(ui, |ui| {
-                for head in ["Device", "Description", "Part", "Location"] {
+                for head in ["Device", "Description", "Part", "Location", "Tick"] {
                     ui.small(head);
                 }
                 ui.end_row();
@@ -618,6 +657,14 @@ fn devices_tab(
                     ui.label(&row.description);
                     ui.label(&row.part);
                     ui.label(&row.location);
+                    let mut on = checked.contains(&row.id);
+                    if ui.checkbox(&mut on, "").changed() {
+                        if on {
+                            checked.insert(row.id);
+                        } else {
+                            checked.remove(&row.id);
+                        }
+                    }
                     ui.end_row();
                 }
             });

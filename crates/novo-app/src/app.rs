@@ -490,6 +490,8 @@ mod compare_tests;
 #[cfg(test)]
 mod context_menu_tests;
 #[cfg(test)]
+mod devices_drawer_tests;
+#[cfg(test)]
 mod eplan_ui_tests;
 #[cfg(test)]
 mod error_words_tests;
@@ -1825,6 +1827,8 @@ impl NovoApp {
         self.standards_open = false;
         self.emc = emc::EmcState::default();
         self.cabinet.result = None;
+        // Ticked devices are ids of the old project: a new one starts with none.
+        self.wb.devices_checked.clear();
         // Opening a file shows it as it was saved: pages the file lacks are
         // not added behind the person's back (that made a just-saved project
         // open as "Unsaved changes" with more pages than it was saved with).

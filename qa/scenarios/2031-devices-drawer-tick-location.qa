@@ -1,0 +1,26 @@
+@title Devices drawer: tick several devices and set their location in one step
+@area Schematic
+@sizes 1366x768
+# Follow-up of the field-device pain in the brewery QA run: rows can be ticked (Tick all / Tick none), and Set location acts on every ticked device at once.
+open_starter_example
+wait 30
+key ctrl+5
+wait 20
+expect "8 devices"
+expect "Tick all"
+click_text "Tick all"
+wait 10
+expect "Set location of 8 selected"
+shot all-ticked
+click_text "Tick none"
+wait 10
+expect_not "Set location of"
+click_text "Tick all"
+wait 10
+click 375 568
+text FIELD
+key Enter
+wait 20
+expect "Location set on 8: +FIELD"
+shot location-set
+check_layout

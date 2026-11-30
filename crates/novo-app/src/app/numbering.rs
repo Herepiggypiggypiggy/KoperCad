@@ -306,11 +306,10 @@ impl NovoApp {
                     "{}, {mode_name}, {wires_name}",
                     win.scheme.kind.label().to_lowercase()
                 );
-                // The title stays short: a long one cannot wrap and made the
-                // whole docked window wider than the screen allows.
-                let title = "Scheme and mode";
-                // Collapsed by default so the net list gets the height.
-                let header = egui::CollapsingHeader::new(title)
+                // Collapsed by default so the net list gets the height. The
+                // summary is a line of its own: in the header it was one long
+                // line that made the whole window wider than a docked strip.
+                let header = egui::CollapsingHeader::new("Scheme and mode")
                     .id_salt("wirenum_settings")
                     .open(Some(win.settings_open))
                     .show(ui, |ui| {
@@ -379,7 +378,7 @@ impl NovoApp {
                 if header.header_response.clicked() {
                     win.settings_open = !win.settings_open;
                 }
-                ui.add(egui::Label::new(egui::RichText::new(summary).weak()).wrap());
+                ui.weak(summary);
                 let Some(shown) = win.shown.take() else {
                     return;
                 };
@@ -531,10 +530,12 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         ui.label("Digits");
         ui.add(egui::DragValue::new(&mut scheme.digits).range(1..=8));
     });
-    ui.checkbox(&mut scheme.bare_potentials, "PE and N keep their name")
-        .on_hover_text("PE, N and PEN wires are numbered PE, N, PEN on every net");
-    ui.checkbox(&mut scheme.reuse_gaps, "Reuse freed numbers")
-        .on_hover_text("A deleted wire's number may go to a new wire");
+    ui.horizontal_wrapped(|ui| {
+        ui.checkbox(&mut scheme.bare_potentials, "PE and N keep their name")
+            .on_hover_text("PE, N and PEN wires are numbered PE, N, PEN on every net");
+        ui.checkbox(&mut scheme.reuse_gaps, "Reuse freed numbers")
+            .on_hover_text("A deleted wire's number may go to a new wire");
+    });
 }
 
 /// The Numbers tab: every net with its number, a click types a new one,
@@ -552,7 +553,7 @@ fn numbers_ui(
         .filter(|c| c.kind != ConflictKind::OffScheme)
         .flat_map(|c| c.wires.iter().copied())
         .collect();
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Show");
         let filters = [
             Filter::All,

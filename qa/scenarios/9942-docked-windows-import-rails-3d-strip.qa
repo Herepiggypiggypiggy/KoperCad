@@ -1,0 +1,57 @@
+@title Docked windows: EPLAN import, rails and ducts, terminal rename, 3D align strip and calculations stay on screen
+@sizes 1366x768 1920x1080
+@area Windows
+# Where they are: File > Import > EPLAN project, Cabinet > Rails and ducts, Edit > Terminals (Rename
+# terminals), 3D with two or more devices selected (Align and spread), Check > Calculations. The app is
+# restarted between them so they do not stack.
+open_starter_example
+wait 20
+answer_dialog crates/novo-interop/tests/fixtures/pxf/synthetic-small.epj
+key ctrl+k
+wait 4
+text Import EPLAN project
+wait 6
+key Enter
+wait 20
+shot eplan-import
+check_layout
+click_text Import #1 Button
+wait 20
+expect_scene Q1
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+k
+wait 3
+text rails and ducts
+wait 4
+key Enter
+wait 20
+shot rails
+check_layout
+expect "Carries"
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+click_text 3D #1
+wait 60
+key ctrl+k
+wait 3
+text Select all devices
+wait 4
+key Enter
+wait 20
+shot align-strip
+check_layout
+expect_enabled "Spread down"
+expect_enabled "Bottom"
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 3
+text calculations
+wait 4
+key Enter
+wait 30
+shot calculations
+check_layout

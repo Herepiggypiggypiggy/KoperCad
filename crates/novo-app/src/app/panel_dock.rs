@@ -406,9 +406,56 @@ fn pane_height(ctx: &egui::Context, name: &str) -> f32 {
     let all: Vec<(String, f32)> = ctx
         .data_mut(|d| d.get_persisted(heights_id()))
         .unwrap_or_default();
-    all.into_iter()
-        .find(|(n, _)| n == name)
-        .map_or(PANE_DEFAULT_HEIGHT, |(_, h)| h)
+    all.into_iter().find(|(n, _)| n == name).map_or_else(
+        || {
+            // A pane the person never sized opens as tall as its content
+            // needs (up to its slot): a form whose buttons sit below the
+            // fold used to end at the default height with them cut off.
+            let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
+            PANE_DEFAULT_HEIGHT.max(want).min(PANE_MAX_HEIGHT)
+        },
+        |(_, h)| h,
+    )
+}
+
+/// Header and padding around the body of a docked pane.
+const FORM_CHROME: f32 = HEADER + 1.0 + 12.0;
+
+fn wanted_id(name: &str) -> egui::Id {
+    egui::Id::new(("dock_wanted", name))
+}
+
+/// The size the body of a pane used last pass (content, not clipped).
+fn wanted(ctx: &egui::Context, name: &str) -> Option<egui::Vec2> {
+    ctx.data(|d| d.get_temp(wanted_id(name)))
+}
+
+fn widen_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_widen", slot.code()))
+}
+
+/// Notes what a pane's body used. A side pane whose content is wider than its
+/// strip asks the strip to open wider (once per width; the person can still
+/// drag it back), up to the most a strip may be. A table wider than that
+/// scrolls sideways in the pane.
+fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, strip_width: f32) {
+    let prev = wanted(ctx, name);
+    ctx.data_mut(|d| d.insert_temp(wanted_id(name), used));
+    if prev.is_none_or(|p| (p.y - used.y).abs() > 1.0) {
+        ctx.request_repaint();
+    }
+    if slot == Slot::Bottom {
+        return;
+    }
+    let need = used.x + 12.0;
+    let most = SIDE_MAX.min(ctx.content_rect().width() * 0.5);
+    if need > strip_width + 2.0 && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0) {
+        let asked = need.min(most);
+        if asked > strip_width + 2.0 {
+            ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
+            ctx.request_repaint();
+        }
+    }
 }
 
 /// A pane that asked for the whole height of its slot (a long form with a
@@ -682,6 +729,21 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
             .min(screen.width() * 0.5)
             .min(ui.available_width() - MIN_CANVAS)
             .max(SIDE_MIN);
+        if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(widen_id(slot)))
+            && slot != Slot::Bottom
+        {
+            let asked = asked.min(side_max);
+            let id = egui::Id::new(slot.name());
+            if let Some(mut state) = egui::containers::panel::PanelState::load(&ctx, id) {
+                let r = &mut state.outer_rect;
+                if slot == Slot::Right {
+                    r.min.x = r.max.x - asked;
+                } else {
+                    r.max.x = r.min.x + asked;
+                }
+                ctx.data_mut(|d| d.insert_persisted(id, state));
+            }
+        }
         let panel = match slot {
             Slot::Left => egui::Panel::left(slot.name())
                 .default_size(SIDE_DEFAULT.min(side_max))
@@ -894,6 +956,7 @@ pub(super) fn show_docked<R>(
                 .shrink(6.0);
                 // `scrolls`: the pane scrolls its body; otherwise the content
                 // brings its own scrolling (the Pages list and its header).
+                let mut used = None;
                 let inner = ui
                     .scope_builder(egui::UiBuilder::new().max_rect(body), |ui| {
                         if is_fold {
@@ -901,26 +964,31 @@ pub(super) fn show_docked<R>(
                             // not built (a hidden window costs nothing).
                             None
                         } else if scrolls {
-                            // Text wraps at the pane's width (a scroll area
-                            // that is free both ways would let it run off
-                            // the edge); a widget with a width of its own
-                            // still scrolls sideways.
+                            // The scroll area hands its content unlimited width, so
+                            // rows never wrapped and long text ran off the edge:
+                            // the content gets the pane's width, and only a widget
+                            // of a fixed, larger width still scrolls sideways.
                             let wrap_at = (body.width() - 12.0).max(120.0);
-                            Some(
-                                egui::ScrollArea::both()
-                                    .auto_shrink([false, false])
-                                    .show(ui, |ui| {
-                                        ui.set_max_width(wrap_at);
-                                        add(ui)
-                                    })
-                                    .inner,
-                            )
+                            let out = egui::ScrollArea::both().auto_shrink([false, false]).show(
+                                ui,
+                                |ui| {
+                                    ui.set_max_width(wrap_at);
+                                    add(ui)
+                                },
+                            );
+                            used = Some(out.content_size);
+                            Some(out.inner)
                         } else {
                             ui.set_clip_rect(body);
-                            Some(add(ui))
+                            let r = add(ui);
+                            used = Some(ui.min_rect().size());
+                            Some(r)
                         }
                     })
                     .inner;
+                if let Some(used) = used {
+                    remember_want(ctx, name, slot, used, slot_area.width());
+                }
                 if slot == Slot::Bottom {
                     if at + 1 < of && !is_fold && !folded.get(at + 1).copied().unwrap_or(false) {
                         divider(ui, id, slot, slot_area, sub, at, &w);
@@ -1104,6 +1172,8 @@ mod tests {
         t: f64,
         /// The panels fit their content, like the small cards do.
         fit: bool,
+        /// A body of this size instead of one label.
+        body: Option<egui::Vec2>,
     }
 
     struct Out {
@@ -1118,6 +1188,7 @@ mod tests {
                 ctx,
                 t: 100.0,
                 fit: false,
+                body: None,
             }
         }
 
@@ -1144,8 +1215,14 @@ mod tests {
                 for name in names {
                     let panel = Panel::new(name, *name, canvas, Side::Right, 300.0).dockable();
                     let panel = if self.fit { panel.fit() } else { panel };
-                    let shown = panel.show(&ctx, |ui| {
-                        ui.label("body");
+                    let body = self.body;
+                    let shown = panel.show(&ctx, |ui| match body {
+                        Some(size) => {
+                            ui.allocate_space(size);
+                        }
+                        None => {
+                            ui.label("body");
+                        }
                     });
                     out.panels.push(shown.map(|r| r.response.rect));
                 }
@@ -1224,6 +1301,36 @@ mod tests {
         assert!(pane.top() < 1.0, "{pane:?}");
         assert!(
             (pane.height() - PANE_DEFAULT_HEIGHT).abs() < 2.0,
+            "{pane:?}"
+        );
+    }
+
+    #[test]
+    fn a_pane_grows_to_its_content_and_widens_for_a_wider_form() {
+        // A form taller than the default pane opens as tall as it needs (its
+        // buttons used to sit below the cut).
+        let mut h = Harness::new();
+        h.body = Some(egui::vec2(100.0, 520.0));
+        h.settle(ONE);
+        set(&h.ctx, "dock_test_a", Some(Slot::Left));
+        let pane = h.settle(ONE).panels[0].expect("the docked panel is shown");
+        assert!(pane.height() > PANE_DEFAULT_HEIGHT + 100.0, "{pane:?}");
+        // A body a little wider than the strip widens the strip.
+        let mut h = Harness::new();
+        h.body = Some(egui::vec2(400.0, 100.0));
+        h.settle(ONE);
+        set(&h.ctx, "dock_test_a", Some(Slot::Left));
+        let pane = h.settle(ONE).panels[0].expect("the docked panel is shown");
+        assert!(pane.width() >= 400.0, "{pane:?}");
+        // One wider than a strip may ever be keeps the widest strip and scrolls.
+        let mut h = Harness::new();
+        h.body = Some(egui::vec2(900.0, 100.0));
+        h.settle(ONE);
+        set(&h.ctx, "dock_test_a", Some(Slot::Left));
+        let pane = h.settle(ONE).panels[0].expect("the docked panel is shown");
+        assert_eq!(slot_of(&h.ctx, "dock_test_a"), Some(Slot::Left));
+        assert!(
+            pane.width() > 400.0 && pane.width() <= SIDE_MAX + 1.0,
             "{pane:?}"
         );
     }
