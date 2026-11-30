@@ -195,24 +195,15 @@ pub fn circuit_library() -> Result<Vec<(String, MacroFile)>, CircuitError> {
 }
 
 impl MacroLibrary {
-    /// Adds the shipped circuits that are not in the library yet, each in
-    /// the folder of its chapter. A circuit the user renamed, moved or
-    /// deleted is not put back over their work: one that already exists is
-    /// left alone.
+    /// Adds the shipped circuits that were never installed in this library, each
+    /// in the folder of its chapter. One the user renamed, moved or deleted is
+    /// not put back (`.installed-circuits` lists what was installed).
     pub fn install_circuits(&self) -> Result<Vec<Imported>, MacroError> {
         let circuits = circuit_library().map_err(|e| MacroError::Format {
             path: self.root().to_path_buf(),
             reason: e.to_string(),
         })?;
-        let mut done = Vec::new();
-        for (folder, file) in circuits {
-            match self.save(&folder, &file) {
-                Ok(path) => done.push(Imported::Added(path)),
-                Err(MacroError::Exists(name)) => done.push(Imported::Skipped(name)),
-                Err(e) => return Err(e),
-            }
-        }
-        Ok(done)
+        self.install_once(circuits, ".installed-circuits")
     }
 
     /// The starters and the circuit library, put in the library the first

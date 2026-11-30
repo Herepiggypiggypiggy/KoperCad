@@ -238,15 +238,20 @@ pub(super) fn picker_ui(
             .hint_text("Search order number, type or description")
             .desired_width(f32::INFINITY),
     );
-    if std::mem::take(&mut picker.focus_search) {
+    // Opened in a short drawer the field and the list may sit below the fold:
+    // bring them to the top of the visible area once, so rows can be clicked.
+    let opened = std::mem::take(&mut picker.focus_search);
+    if opened {
         search.request_focus();
     }
     if candidates.is_empty() {
         ui.weak(empty_hint);
     }
-    egui::ScrollArea::vertical()
+    let list = egui::ScrollArea::vertical()
         .id_salt("part_picker_list")
         .max_height(220.0)
+        // A short drawer must not squeeze the list to a row and a half.
+        .min_scrolled_height(150.0)
         .show(ui, |ui| {
             let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
             for c in candidates {
@@ -341,6 +346,9 @@ pub(super) fn picker_ui(
                 }
             }
         });
+    if opened {
+        ui.scroll_to_rect(search.rect.union(list.inner_rect), Some(egui::Align::Min));
+    }
     chosen
 }
 
