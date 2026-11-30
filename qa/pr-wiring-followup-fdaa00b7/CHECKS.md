@@ -2,3 +2,5 @@ Scenarios 2835-rename-terminals-both-fields and 2836-numbering-window-fits, prog
 Sizes 1366x768 and 1920x1080: 0 failed. check_layout ok at both sizes; one S4 "maybe overlap" at 1920x1080 in 2835 is the Learn panel docked above the Rename form, on purpose (same as scenario 1923).
 Baseline on clean main: scenarios 24 and 25 fail the same steps on main and on this branch (no number yet, would be numbered, Number Button, locked pages left alone: scenario drift, not touched); scenario 24 now clicks "Scheme and mode" because the header title is shorter. 65 and 1923 pass.
 Tests: novo-app full suite passed before the last main merge; after it the lesson, toast-ceiling, terminal tests pass (53); fmt and clippy -D warnings clean.
+
+Merge of main (after #2020) at 88a2bc27d: scenario 24 keeps "Scheme and mode" and fails only the same steps as on clean main (no number yet, would be numbered, Number Button) at both sizes; 2835 and 2836 pass at both sizes; novo-app numbering, lesson and terminal tests pass; fmt and clippy clean.
