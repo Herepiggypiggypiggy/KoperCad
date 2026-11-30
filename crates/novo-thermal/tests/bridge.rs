@@ -255,6 +255,7 @@ fn a_stored_wall_thickness_is_used_and_a_stored_inside_is_not_assumed() {
     .unwrap();
     let b = scenario_from_project(&p, cab, &o).unwrap();
     assert_eq!(b.scenario.enclosure.wall_mm, 1.5);
+    assert_eq!(b.scenario.enclosure.width_mm, 500.0 + 3.0);
     for bad in [Value::Float(5000.0), Value::Float(-3.0), Value::Int(10_000)] {
         p.transact("hostile wall", |tx| {
             tx.set_property(
@@ -267,15 +268,6 @@ fn a_stored_wall_thickness_is_used_and_a_stored_inside_is_not_assumed() {
         let b = scenario_from_project(&p, cab, &o).unwrap();
         assert_eq!(b.scenario.enclosure.wall_mm, o.wall_mm, "{bad:?}");
     }
-    p.transact("wall", |tx| {
-        tx.set_property(
-            cab,
-            novo_layout::model::keys::WALL_THICKNESS,
-            Some(Value::Float(1.5)),
-        )
-    })
-    .unwrap();
-    assert_eq!(b.scenario.enclosure.width_mm, 500.0 + 3.0);
 }
 
 #[test]
