@@ -1,6 +1,6 @@
-@title Hand drilling plan: a rail longer than the plate has no holes past the plate
+@title Hand drilling plan: exports on a file whose rail is longer than the plate
 @area Cabinet
-# A 1000 mm rail on a 600 mm plate: holes beyond the plate go to the Not read list, not to the plan.
+# Opens the odd-rails fixture and exports the drill plan; the off-plate rows themselves are covered by the layout tests and the CLI notes in the evidence folder.
 open qa/fixtures/rails-odd.novo
 wait 20
 key ctrl+k
