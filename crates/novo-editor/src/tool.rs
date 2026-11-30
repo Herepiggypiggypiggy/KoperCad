@@ -1382,6 +1382,12 @@ impl Editor {
                             edit::transform_interactive(tx, &m.ids, Transform::Mirror(c))?;
                         }
                     }
+                    // Nothing is put on top of another device: the whole move is
+                    // taken back, with the reason.
+                    if let Some(reason) = self.device_clash(tx.project(), page, &edit::symbols_in(&m.ids))
+                    {
+                        return Err(reason);
+                    }
                     if self.auto_connect {
                         edit::settle(tx, &edit::symbols_in(&m.ids))?;
                         self.draw_facing(tx, &edit::symbols_in(&m.ids));
@@ -1406,6 +1412,30 @@ impl Editor {
                 r
             }
         }
+    }
+
+    /// The refusal for a symbol that would lie on another device's symbol, in
+    /// the project as the edit has left it.
+    fn device_clash(
+        &self,
+        project: &Project,
+        page: PageId,
+        mine: &[SymbolId],
+    ) -> Option<novo_core::ModelError> {
+        let (a, b) = row::device_clash(project, &self.catalog, page, mine)?;
+        let tag = |s: SymbolId| {
+            project
+                .symbol(s)
+                .and_then(|s| match s.role {
+                    SymbolRole::Device { device, .. } => project.device(device),
+                    _ => None,
+                })
+                .map_or_else(|| "a device".to_owned(), |d| d.tag.to_string())
+        };
+        Some(novo_core::ModelError::Refused {
+            what: "Not placed".into(),
+            reason: format!("{} would lie on {}", tag(a), tag(b)),
+        })
     }
 
     fn commit_place(
@@ -1465,6 +1495,9 @@ impl Editor {
         let defaults = self.catalog.device_defaults(&p.symbol).cloned();
         let result = doc.transact(format!("Place {}", symbol.name), |tx| {
             let id = edit::place(tx, page, &symbol, placement, &options)?;
+            if let Some(reason) = self.device_clash(tx.project(), page, &[id]) {
+                return Err(reason);
+            }
             if let Some(defaults) = &defaults {
                 edit::apply_device_defaults(tx, id, defaults)?;
             }

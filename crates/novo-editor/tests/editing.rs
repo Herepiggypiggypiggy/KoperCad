@@ -3375,4 +3375,41 @@ fn placing_proposes_by_default_and_draws_nothing_on_its_own() {
         !editor.proposals().is_empty(),
         "the facing pins are proposed"
     );
+
+fn a_device_is_not_placed_on_top_of_another_and_the_refusal_says_which() {
+    let (mut doc, page, mut editor) = setup();
+    let hit = &editor.catalog.search("con")[0];
+    assert!(editor.begin_place(&hit.symbol.clone(), None));
+    assert_eq!(editor.click(&mut doc, page, p(100.0, 100.0), TOL), Clicked::Edited);
+    let before = doc.project().page_contents(page).symbols.len();
+    // Four millimetres lower: the bodies overlap.
+    assert_eq!(editor.click(&mut doc, page, p(100.0, 104.0), TOL), Clicked::Refused);
+    assert_eq!(doc.project().page_contents(page).symbols.len(), before, "nothing placed");
+    assert_eq!(doc.project().devices().count(), 1, "no device was made either");
+    let notice = editor.notice().unwrap_or_default().to_owned();
+    assert!(notice.contains("would lie on"), "{notice}");
+    // Well clear of it, it is placed.
+    assert_eq!(editor.click(&mut doc, page, p(160.0, 100.0), TOL), Clicked::Edited);
+}
+
+#[test]
+fn a_device_moved_onto_another_goes_back_with_a_reason() {
+    let (mut doc, page, mut editor) = setup();
+    let hit = &editor.catalog.search("con")[0];
+    assert!(editor.begin_place(&hit.symbol.clone(), None));
+    for x in [100.0, 160.0] {
+        assert_eq!(editor.click(&mut doc, page, p(x, 100.0), TOL), Clicked::Edited);
+    }
+    let moving = symbol_at(&doc, page, p(160.0, 100.0));
+    editor.hover(&mut doc, page, p(160.0, 100.0), TOL);
+    assert!(editor.begin_move(&[AnyId::Symbol(moving)]));
+    editor.hover(&mut doc, page, p(104.0, 100.0), TOL);
+    assert_eq!(editor.click(&mut doc, page, p(104.0, 100.0), TOL), Clicked::Refused);
+    assert_eq!(
+        doc.project().symbol(moving).unwrap().placement.origin,
+        p(160.0, 100.0),
+        "it stayed where it was"
+    );
+    let notice = editor.notice().unwrap_or_default().to_owned();
+    assert!(notice.contains("would lie on"), "{notice}");
 }
