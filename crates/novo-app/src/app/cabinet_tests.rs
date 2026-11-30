@@ -1835,7 +1835,8 @@ fn a_drop_on_a_rail_line_stays_mounted_and_one_off_it_leaves_the_rail() {
         .into_iter()
         .find(|dx| {
             let lay = l.as_ref().unwrap();
-            lay.drop_refusal(device, p.size, p.x + dx, p.y, p.rotated).is_none()
+            lay.drop_refusal(device, p.size, p.x + dx, p.y, p.rotated)
+                .is_none()
                 && lay
                     .drop_refusal(device, p.size, p.x + dx, p.y + 4.0, p.rotated)
                     .is_none()
@@ -1855,12 +1856,8 @@ fn a_drop_on_a_rail_line_stays_mounted_and_one_off_it_leaves_the_rail() {
 
     // Off the line by a few millimetres: not mounted any more.
     let l = layout_of(&d, cab);
-    d.app.cabinet_ask(
-        Ask::Drop(device, p.x + dx, p.y + 4.0),
-        Some(cab),
-        l,
-        &cands,
-    );
+    d.app
+        .cabinet_ask(Ask::Drop(device, p.x + dx, p.y + 4.0), Some(cab), l, &cands);
     assert_eq!(on(&d).0.rail, None);
 }
 

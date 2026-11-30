@@ -1384,7 +1384,8 @@ impl Editor {
                     }
                     // Nothing is put on top of another device: the whole move is
                     // taken back, with the reason.
-                    if let Some(reason) = self.device_clash(tx.project(), page, &edit::symbols_in(&m.ids))
+                    if let Some(reason) =
+                        self.device_clash(tx.project(), page, &edit::symbols_in(&m.ids))
                     {
                         return Err(reason);
                     }

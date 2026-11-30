@@ -70,7 +70,8 @@ fn one_removed_device_is_placed_back_by_place_all() {
     let cab = example_cabinet(&mut d);
     let before = placed_ids(&d, cab);
     let gone = before[0];
-    d.app.cabinet_ask(Ask::Remove(vec![gone]), Some(cab), None, &[]);
+    d.app
+        .cabinet_ask(Ask::Remove(vec![gone]), Some(cab), None, &[]);
     d.frame();
     assert!(!placed_ids(&d, cab).contains(&gone));
     let layout = novo_layout::model::load(project(&d), cab);
@@ -84,7 +85,11 @@ fn one_removed_device_is_placed_back_by_place_all() {
     // Nothing lies on anything else.
     let layout = novo_layout::model::load(project(&d), cab).unwrap();
     let report = layout.report();
-    assert!(report.collisions.is_empty() && report.duct_overlaps.is_empty(), "{:?}", report.collisions);
+    assert!(
+        report.collisions.is_empty() && report.duct_overlaps.is_empty(),
+        "{:?}",
+        report.collisions
+    );
 }
 
 #[test]
@@ -189,7 +194,11 @@ fn typed_rail_values_that_leave_the_plate_are_refused_with_the_rail_values_notic
         .clone();
     let id = rail.id;
     let stored = (rail.x, rail.y, rail.length);
-    for (x, y, length) in [(rail.x, -50.0, rail.length), (rail.x, 0.0, rail.length), (rail.x, rail.y, 99999.0)] {
+    for (x, y, length) in [
+        (rail.x, -50.0, rail.length),
+        (rail.x, 0.0, rail.length),
+        (rail.x, rail.y, 99999.0),
+    ] {
         let why = plate_refusal(
             project(&d),
             cab,
@@ -198,7 +207,8 @@ fn typed_rail_values_that_leave_the_plate_are_refused_with_the_rail_values_notic
             true,
         );
         assert!(
-            why.as_deref().is_some_and(|t| t.contains("Rail values clash")),
+            why.as_deref()
+                .is_some_and(|t| t.contains("Rail values clash")),
             "{x} {y} {length}: {why:?}"
         );
         let edit = super::cabinet_rails::RailEdit {
@@ -246,7 +256,11 @@ fn shift_arrow_nudges_a_device_by_one_millimetre() {
         moved_by.iter().any(|dy| (*dy - 1.0).abs() < 1e-9),
         "{moved_by:?}"
     );
-    assert!(moved_by.iter().all(|dy| *dy == 0.0 || (*dy - 1.0).abs() < 1e-9));
+    assert!(
+        moved_by
+            .iter()
+            .all(|dy| *dy == 0.0 || (*dy - 1.0).abs() < 1e-9)
+    );
 }
 
 #[test]
@@ -256,10 +270,16 @@ fn putting_a_device_in_the_field_says_where_it_went() {
     let mut d = Drive::new(&dir.path().join("untitled"));
     let cab = example_cabinet(&mut d);
     let id = placed_ids(&d, cab)[0];
-    d.app.cabinet_ask(Ask::SetSite(id, Site::Field), Some(cab), None, &[]);
+    d.app
+        .cabinet_ask(Ask::SetSite(id, Site::Field), Some(cab), None, &[]);
     d.frame();
     assert!(!placed_ids(&d, cab).contains(&id));
-    let text = d.app.messages().last().map(|m| m.text.clone()).unwrap_or_default();
+    let text = d
+        .app
+        .messages()
+        .last()
+        .map(|m| m.text.clone())
+        .unwrap_or_default();
     assert!(text.contains("in the field now"), "{text}");
 }
 

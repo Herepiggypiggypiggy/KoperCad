@@ -335,7 +335,11 @@ pub(super) fn plate_refusal(
         w,
         h,
     };
-    let word = if r.kind == RailKind::Duct { "Duct" } else { "Rail" };
+    let word = if r.kind == RailKind::Duct {
+        "Duct"
+    } else {
+        "Rail"
+    };
     if !usable.contains(&me) {
         return Some(format!(
             "{word} values clash: it would leave the plate (it has to stay inside the margin, {:.0} to {:.0} mm across, {:.0} to {:.0} mm down)",
