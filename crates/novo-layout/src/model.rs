@@ -66,7 +66,85 @@ pub fn device_size(project: &Project, device: &Device) -> Size {
             }
         }
     }
-    power_class_size(project, device).unwrap_or_else(|| Size::from_part(None, None))
+    power_class_size(project, device)
+        .or_else(|| transformer_size(project, device))
+        .or_else(|| function_class_size(device))
+        .unwrap_or_else(|| Size::from_part(None, None))
+}
+
+/// Planning footprints of small parts by function, (letter code, width,
+/// height) in mm, for parts that have no size of their own. They stop a
+/// capacitor, diode or lamp from being planned as a 45 x 90 mm DIN module
+/// (a hobby box then holds three of nineteen devices). Marked as guessed
+/// like every fallback; a part with a real size wins.
+const FUNCTION_FOOTPRINTS: [(&str, f64, f64); 6] = [
+    ("C", 20.0, 35.0),
+    ("V", 15.0, 25.0),
+    ("R", 15.0, 30.0),
+    ("H", 25.0, 40.0),
+    ("P", 72.0, 90.0),
+    ("G", 100.0, 150.0),
+];
+
+fn function_class_size(device: &Device) -> Option<Size> {
+    let code = device.tag.letter_code().to_ascii_uppercase();
+    let (_, w, h) = FUNCTION_FOOTPRINTS.iter().find(|(c, ..)| *c == code)?;
+    Some(Size {
+        width: *w,
+        height: *h,
+        guessed: true,
+    })
+}
+
+/// Planning footprints of a transformer by rating, (largest kVA, width,
+/// height) in mm: bands for dry-type control and distribution transformers,
+/// not taken from a maker.
+const TRANSFORMER_FOOTPRINTS: [(f64, f64, f64); 6] = [
+    (0.1, 60.0, 70.0),
+    (1.0, 125.0, 120.0),
+    (10.0, 250.0, 250.0),
+    (100.0, 500.0, 500.0),
+    (1000.0, 1000.0, 1100.0),
+    (f64::INFINITY, 1500.0, 1600.0),
+];
+
+/// A transformer's footprint from `power_kva` / `rated_power_kva` (or
+/// `power_va` / `rated_power_va`), when the part gives none.
+fn transformer_size(project: &Project, device: &Device) -> Option<Size> {
+    let read = |value: &Value| match value {
+        Value::Float(v) => Some(*v),
+        Value::Int(v) => Some(*v as f64),
+        Value::Text(t) => t.trim().replace(',', ".").parse::<f64>().ok(),
+        _ => None,
+    };
+    let find = |props: &novo_core::Properties| {
+        ["power_kva", "rated_power_kva"]
+            .iter()
+            .find_map(|k| props.get(*k).and_then(read))
+            .or_else(|| {
+                ["power_va", "rated_power_va"]
+                    .iter()
+                    .find_map(|k| props.get(*k).and_then(read))
+                    .map(|va| va / 1000.0)
+            })
+    };
+    let kva = find(&device.properties)
+        .or_else(|| {
+            device.parts.iter().find_map(|p| {
+                project
+                    .get::<novo_core::Part>(*p)
+                    .and_then(|p| find(&p.properties))
+            })
+        })
+        .filter(|v| v.is_finite() && *v > 0.0)?;
+    let (_, w, h) = TRANSFORMER_FOOTPRINTS
+        .iter()
+        .find(|(max, ..)| kva <= *max)?;
+    Some(Size {
+        width: *w,
+        height: *h,
+        guessed: true,
+    })
 }
 
 /// Planning footprints of a drive or soft starter by motor power, (largest
@@ -596,6 +674,83 @@ pub fn set_plate_following(
         })?;
     }
     Ok(follow.len())
+}
+
+/// Moves devices that do not fit to a new cabinet that copies the plate and
+/// every property (the chosen enclosure) of `id`, so a project with more
+/// devices than one plate holds grows by cabinets instead of failing. The new
+/// cabinet's location is the old one with `_2`, `_3`, ... added; `devices`
+/// are re-tagged to it (their function and product levels stay). Devices
+/// with no location, which only belong to the single cabinet of a project,
+/// are first given the old cabinet's location so they keep their home.
+/// One undo step with the caller's transaction. Returns the new cabinet, its
+/// tag and how many devices moved; `None` when there is nothing to move.
+pub fn move_to_new_cabinet(
+    tx: &mut Tx<'_>,
+    id: StructureId,
+    devices: &[u64],
+) -> Result<Option<(StructureId, novo_core::DeviceTag, usize)>> {
+    if devices.is_empty() {
+        return Ok(None);
+    }
+    let Some(old) = structure(tx.project(), id).cloned() else {
+        return Ok(None);
+    };
+    let mut location = old.tag.location.clone();
+    if location.is_empty() {
+        location.push("CAB".to_owned());
+    }
+    // Homeless devices of a lone cabinet keep their home once there are two.
+    let homeless: Vec<DeviceId> = belonging(tx.project(), id)
+        .into_iter()
+        .filter(|d| d.tag.location.is_empty())
+        .map(|d| d.id)
+        .collect();
+    let base = location.last().cloned().unwrap_or_default();
+    let base = base.split('_').next().unwrap_or("CAB").to_owned();
+    let mut n = 2;
+    let new_location = loop {
+        let mut candidate = location.clone();
+        *candidate.last_mut().unwrap_or(&mut String::new()) = format!("{base}_{n}");
+        if !tx
+            .project()
+            .all::<Structure>()
+            .any(|s| s.tag.location == candidate)
+        {
+            break candidate;
+        }
+        n += 1;
+    };
+    let mut tag = old.tag.clone();
+    tag.location = new_location.clone();
+    let new_id = tx.add_structure(tag.clone(), old.description.clone(), true)?;
+    if let Some(plate) = old.plate {
+        set_plate(tx, new_id, plate)?;
+    }
+    for (key, value) in &old.properties {
+        tx.set_property(new_id, key.clone(), Some(value.clone()))?;
+    }
+    if old.tag.location.is_empty() {
+        for device in homeless {
+            let mut t = tx.project().get::<Device>(device).map(|d| d.tag.clone());
+            if let Some(t) = t.as_mut() {
+                t.location = location.clone();
+                tx.set_tag(device, t.clone())?;
+            }
+        }
+        tx.update::<Structure>(id, |s| s.tag.location = location.clone())?;
+    }
+    let mut moved = 0;
+    for raw in devices {
+        let device = DeviceId::from(*raw);
+        let Some(mut t) = tx.project().get::<Device>(device).map(|d| d.tag.clone()) else {
+            continue;
+        };
+        t.location = new_location.clone();
+        tx.set_tag(device, t)?;
+        moved += 1;
+    }
+    Ok(Some((new_id, tag, moved)))
 }
 
 /// Applies a plan inside one edit, so `place all` is one undo step: adds the

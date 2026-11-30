@@ -116,6 +116,8 @@ fn heat_and_sizing_quotes_the_sizing_window() {
         plate_height: 750.0,
         margin: 10.0,
         material: Material::Steel,
+        wall: 0.0,
+        ip: String::new(),
     });
     let at = |ambient_max| SizingRequest {
         free_space: 0.2,

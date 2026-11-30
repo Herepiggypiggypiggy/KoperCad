@@ -207,6 +207,9 @@ pub(super) enum Ask {
     SetPlate(StructureId),
     /// Set the plate to new dimensions from the inspector.
     SetPlateSize(StructureId, MountingPlate),
+    /// Move the devices that do not fit to a new cabinet with the same plate
+    /// and enclosure.
+    MoveToNewCabinet(StructureId),
     /// Use a maker's mounting plate part: its size and its factory holes.
     UsePlatePart(StructureId, super::cabinet_maker_plate::PlateChoice),
     PlaceAll,
@@ -699,10 +702,18 @@ impl NovoApp {
                         cabinet_rules::plate_that_holds(project, s, l, &self.cabinet.rules.rules);
                     self.cabinet.fit = Some((key, found));
                 }
-                self.cabinet.fit.as_ref().and_then(|(_, p)| *p)
+                // A plate wider than the enclosure's inside is no answer: the
+                // devices need another cabinet instead (offered below).
+                let inside = l.enclosure.as_ref().map(|e| (e.width, e.height));
+                self.cabinet
+                    .fit
+                    .as_ref()
+                    .and_then(|(_, p)| *p)
+                    .filter(|p| inside.is_none_or(|(w, h)| p.width <= w && p.height <= h))
             }
             _ => None,
         };
+        let more_cabinet = (unplaced > 0 && plate_offer.is_none()).then_some(unplaced);
         let homeless = structure.map_or(0, |s| {
             novo_layout::model::without_enclosure(project, s).len()
         });
@@ -1370,22 +1381,54 @@ impl NovoApp {
                 {
                     accept = Some(Ask::SetPlateSize(s, plate));
                 }
+                if let Some(n) = more_cabinet
+                    && let Some(s) = structure
+                    && ui
+                        .button(format!("Move {n} to a new cabinet"))
+                        .on_hover_text(
+                            "Cancels this preview, makes a cabinet with the same plate and \
+                             enclosure and moves the devices that do not fit into it",
+                        )
+                        .clicked()
+                {
+                    accept = Some(Ask::MoveToNewCabinet(s));
+                }
             });
             ask = accept.or(ask);
-        } else if let Some(plate) = plate_offer {
-            let text = format!(
-                "Plate too small: {} x {} mm",
-                current_plate.map_or(0.0, |c| c.width),
-                current_plate.map_or(0.0, |c| c.height)
-            );
+        } else if plate_offer.is_some() || more_cabinet.is_some() {
+            let text = match (plate_offer, more_cabinet) {
+                (None, Some(n)) => format!(
+                    "{n} {} not fit on this plate and no plate that fits the enclosure holds {}",
+                    if n == 1 { "device does" } else { "devices do" },
+                    if n == 1 { "it" } else { "them" },
+                ),
+                _ => format!(
+                    "Plate too small: {} x {} mm",
+                    current_plate.map_or(0.0, |c| c.width),
+                    current_plate.map_or(0.0, |c| c.height)
+                ),
+            };
             novo_theme::widgets::banner(ui, novo_theme::widgets::Level::Warning, &text, |ui| {
-                if ui
-                    .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
-                    .on_hover_text("Sets the plate of this panel to that size (one undo step)")
-                    .clicked()
+                if let Some(plate) = plate_offer
+                    && ui
+                        .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
+                        .on_hover_text("Sets the plate of this panel to that size (one undo step)")
+                        .clicked()
                     && let Some(s) = structure
                 {
                     ask = Some(Ask::SetPlateSize(s, plate));
+                }
+                if plate_offer.is_none()
+                    && let Some(n) = more_cabinet
+                    && let Some(s) = structure
+                    && ui
+                        .button(format!("Move {n} to a new cabinet"))
+                        .on_hover_text(
+                            "Makes a cabinet with the same plate and enclosure and moves them into it (one undo step)",
+                        )
+                        .clicked()
+                {
+                    ask = Some(Ask::MoveToNewCabinet(s));
                 }
             });
         }
@@ -2971,6 +3014,7 @@ impl NovoApp {
                         | Ask::CoolerLayout(..)
                         | Ask::SetPlate(_)
                         | Ask::SetPlateSize(..)
+                        | Ask::MoveToNewCabinet(_)
                         | Ask::UsePlatePart(..)
                         | Ask::SetEnclosure(_)
                 ))
@@ -3317,15 +3361,25 @@ impl NovoApp {
                 });
             }
             Ask::SetPlateSize(s, plate) => {
-                // A preview was made for the old plate.
+                // A preview was made for the old plate; when there was one the
+                // person was placing devices, so plan again on the new plate
+                // instead of leaving an empty plate and no hint to press Place all.
+                let had_preview = self.cabinet.preview.is_some();
                 self.cabinet.preview = None;
                 self.cabinet.surface_preview.clear();
                 let mut resized = 0;
-                if self.cabinet_edit("Set plate size", |tx| {
+                let applied = self.cabinet_edit("Set plate size", |tx| {
                     resized = novo_layout::model::set_plate_following(tx, s, plate)?;
                     Ok(())
-                }) && resized > 0
-                {
+                });
+                if applied && had_preview {
+                    let fresh = self
+                        .backend
+                        .document()
+                        .and_then(|d| novo_layout::model::load(d.project(), s));
+                    self.cabinet_ask(Ask::PlaceAll, Some(s), fresh, cands);
+                }
+                if applied && resized > 0 {
                     self.message(
                         Level::Info,
                         format!(
@@ -3333,6 +3387,34 @@ impl NovoApp {
                             if resized == 1 { "rail or duct" } else { "rails and ducts" },
                             if resized == 1 { "follows" } else { "follow" },
                             if resized == 1 { "rail or duct" } else { "rails and ducts" },
+                        ),
+                    );
+                }
+            }
+            Ask::MoveToNewCabinet(s) => {
+                // The devices the plan could not place (the preview's list when
+                // one is up), else those with no placement.
+                let ids: Vec<u64> = match &self.cabinet.preview {
+                    Some(plan) => plan.unplaced.clone(),
+                    None => layout
+                        .as_ref()
+                        .map(|l| l.unplaced(cands).iter().map(|c| c.id).collect())
+                        .unwrap_or_default(),
+                };
+                self.cabinet.preview = None;
+                self.cabinet.surface_preview.clear();
+                let mut made = None;
+                if self.cabinet_edit("Move devices to a new cabinet", |tx| {
+                    made = novo_layout::model::move_to_new_cabinet(tx, s, &ids)?;
+                    Ok(())
+                }) && let Some((_, tag, moved)) = made
+                {
+                    self.message(
+                        Level::Info,
+                        format!(
+                            "Moved {moved} {} to the new cabinet {}. Switch the Panel list to it and press Place all. Undo puts them back.",
+                            if moved == 1 { "device" } else { "devices" },
+                            tag.location.join("")
                         ),
                     );
                 }

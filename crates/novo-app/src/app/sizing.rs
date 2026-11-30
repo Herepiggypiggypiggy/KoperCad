@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use eframe::egui;
 use novo_core::MountingPlate;
 use novo_layout::sizing::{
-    EnclosureCatalog, EnclosureSize, Installation, Material, Note, Recommendation, SizingDevice,
-    SizingRequest, recommend,
+    EnclosureCatalog, EnclosureKind, EnclosureSize, Installation, Material, Note, Recommendation,
+    SizingDevice, SizingRequest, recommend,
 };
 
 /// File name inside the KoperCAD folder under `%APPDATA%`.
@@ -496,51 +496,70 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
         .show(ctx, |ui| {
             super::dialog_ui::explained(ui, "Enclosure sizes", "Your own list of enclosure sizes, in mm. Outside size sets the cooling surface; the plate is the mounting plate inside.");
             ui.add_space(4.0);
-            egui::Grid::new("enclosure_list")
-                .num_columns(9)
-                .striped(true)
-                .show(ui, |ui| {
-                    for head in ["Name", "W (mm)", "H (mm)", "D (mm)", "Plate W (mm)", "Plate H (mm)", "Margin (mm)", "Material", ""] {
-                        ui.label(egui::RichText::new(head).size(12.0).weak());
-                    }
-                    ui.end_row();
-                    for (i, e) in state.catalog.items.iter_mut().enumerate() {
-                        changed |= ui
-                            .add(egui::TextEdit::singleline(&mut e.name).desired_width(120.0))
-                            .changed();
-                        for value in [
-                            &mut e.width,
-                            &mut e.height,
-                            &mut e.depth,
-                            &mut e.plate_width,
-                            &mut e.plate_height,
-                            &mut e.margin,
-                        ] {
+            // One card per enclosure, two short rows, so nothing runs off the
+            // window at 1366 x 768 (a nine column table did).
+            egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+                for (i, e) in state.catalog.items.iter_mut().enumerate() {
+                    egui::Frame::group(ui.style()).show(ui, |ui| {
+                        ui.horizontal(|ui| {
                             changed |= ui
-                                .add(egui::DragValue::new(value).range(0.0..=novo_layout::sizing::MAX_SIZE_MM).speed(1.0))
+                                .add(
+                                    egui::TextEdit::singleline(&mut e.name)
+                                        .desired_width(220.0)
+                                        .hint_text("Name"),
+                                )
                                 .changed();
-                        }
-                        egui::ComboBox::from_id_salt(("enclosure_material", i))
-                            .selected_text(e.material.name())
-                            .width(90.0)
-                            .show_ui(ui, |ui| {
-                                for m in [
-                                    Material::Steel,
-                                    Material::Stainless,
-                                    Material::Aluminium,
-                                    Material::Plastic,
-                                ] {
-                                    changed |= ui
-                                        .selectable_value(&mut e.material, m, m.name())
-                                        .changed();
+                            changed |= ui
+                                .add(
+                                    egui::TextEdit::singleline(&mut e.ip)
+                                        .desired_width(50.0)
+                                        .hint_text("IP66"),
+                                )
+                                .on_hover_text("Ingress protection, for example IP55 or IP66")
+                                .changed();
+                            egui::ComboBox::from_id_salt(("enclosure_material", i))
+                                .selected_text(e.material.name())
+                                .width(90.0)
+                                .show_ui(ui, |ui| {
+                                    for m in [
+                                        Material::Steel,
+                                        Material::Stainless,
+                                        Material::Aluminium,
+                                        Material::Plastic,
+                                    ] {
+                                        changed |= ui
+                                            .selectable_value(&mut e.material, m, m.name())
+                                            .changed();
+                                    }
+                                });
+                            if novo_theme::widgets::ghost_button(ui, "Remove").clicked() {
+                                remove = Some(i);
+                            }
+                        });
+                        ui.horizontal_wrapped(|ui| {
+                            let max = novo_layout::sizing::MAX_SIZE_MM;
+                            for (label, value, hi) in [
+                                ("W", &mut e.width, max),
+                                ("H", &mut e.height, max),
+                                ("D", &mut e.depth, max),
+                                ("Plate W", &mut e.plate_width, max),
+                                ("Plate H", &mut e.plate_height, max),
+                                ("Margin", &mut e.margin, max),
+                                ("Wall", &mut e.wall, 100.0),
+                            ] {
+                                ui.weak(label);
+                                let mut drag = egui::DragValue::new(value).range(0.0..=hi).speed(1.0).suffix(" mm");
+                                if label == "Wall" {
+                                    drag = drag.custom_formatter(|v, _| {
+                                        if v > 0.0 { format!("{v} mm") } else { "default".to_owned() }
+                                    });
                                 }
-                            });
-                        if novo_theme::widgets::ghost_button(ui, "Remove").clicked() {
-                            remove = Some(i);
-                        }
-                        ui.end_row();
-                    }
-                });
+                                changed |= ui.add(drag).changed();
+                            }
+                        });
+                    });
+                }
+            });
             if state.catalog.items.is_empty() {
                 ui.weak("No enclosures yet. Add one, or import a CSV file.");
             }
@@ -556,9 +575,21 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                         plate_height: 750.0,
                         margin: 10.0,
                         material: Material::Steel,
+                        wall: 0.0,
+                        ip: "IP55".to_owned(),
                     });
                     changed = true;
                 }
+                ui.menu_button("Add type...", |ui| {
+                    for kind in EnclosureKind::ALL {
+                        if ui.button(kind.label()).clicked() {
+                            let n = state.catalog.items.len() + 1;
+                            state.catalog.items.push(kind.make(n));
+                            changed = true;
+                            ui.close();
+                        }
+                    }
+                });
                 import = ui.button("Import CSV...").clicked();
                 export = ui.button("Export CSV...").clicked();
             });

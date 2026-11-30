@@ -65,6 +65,8 @@ pub fn thermal_for(
         plate_height: 0.0,
         margin: 0.0,
         material,
+        wall: 0.0,
+        ip: String::new(),
     };
     Ok(SpecThermal {
         thermal: thermal(&size, loss, req),
