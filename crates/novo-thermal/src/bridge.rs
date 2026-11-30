@@ -49,6 +49,9 @@ pub const RAIL_WIDTH_MM: f64 = 35.0;
 pub const DEFAULT_AMBIENT_C: f64 = 35.0;
 /// Wall thickness used when the caller gives none, mm.
 pub const DEFAULT_WALL_MM: f64 = 2.0;
+/// The line for a run on the plate size as inside: a caveat behind the "?",
+/// with the short (estimate) tag beside the result.
+pub const INTERIOR_ASSUMED_LINE: &str = "Enclosure inside size not stored: the plate size and 250 mm depth are used. Set it in Cabinet > Inside and door.";
 /// Inside depth and plate setback assumed while none is stored, mm. The same
 /// numbers the Cabinet "Inside and door" form starts from.
 pub const ASSUMED_DEPTH_MM: f64 = 250.0;
@@ -168,9 +171,6 @@ impl BridgeReport {
             })
         };
         [
-            self.interior_assumed.then(|| {
-                "The inside size is not stored: the plate size and 250 mm depth are used (estimate). Set it in Cabinet > Inside and door".to_owned()
-            }),
             line(self.without_loss.len(), "no loss data"),
             line(
                 self.guessed_size.len(),
@@ -204,6 +204,10 @@ impl BridgeReport {
     /// notice while any is a catalogue or default value).
     pub fn messages_with_enclosure(&self) -> Vec<String> {
         let mut m = self.messages();
+        if self.interior_assumed {
+            m.push(INTERIOR_ASSUMED_LINE.to_owned());
+            m.push(novo_layout::spec::ESTIMATE_NOTICE.to_owned());
+        }
         if let Some(src) = self.enclosure_source {
             let article = if self.enclosure_article.is_empty() {
                 "chosen enclosure"

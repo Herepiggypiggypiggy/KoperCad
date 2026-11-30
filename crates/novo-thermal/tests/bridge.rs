@@ -230,12 +230,12 @@ fn refuses_what_is_not_an_enclosure_with_a_plate_and_interior() {
     let b = scenario_from_project(&p, plated, &o).unwrap();
     assert!(b.report.interior_assumed);
     assert_eq!(b.scenario.enclosure.width_mm, 300.0 + 2.0 * o.wall_mm);
+    let all = b.report.messages_with_enclosure();
     assert!(
-        b.report
-            .messages()
-            .iter()
-            .any(|m| m.contains("inside size is not stored"))
+        all.iter()
+            .any(|m| m == novo_thermal::bridge::INTERIOR_ASSUMED_LINE)
     );
+    assert!(all.iter().any(|m| m == novo_layout::spec::ESTIMATE_NOTICE));
 }
 
 #[test]

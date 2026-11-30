@@ -15,6 +15,17 @@ click_text 3D #1
 wait 30
 click_text Heat #1
 wait 20
+try click_text Cancel
+wait_s 5
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait_s 3
+click_text Simulate #2
+wait_s 150
+expect "(estimate)"
 shot heat-plate-size-estimate
 expect_not "enclosure interior (width, height, depth) is not set"
 check_layout
