@@ -1,0 +1,16 @@
+@title Place palette: a symbol just placed leads the empty field under Recent
+@area Schematic
+# PRT follow-up: the empty place field listed the favourites only; recents come first.
+click_text "New project"
+wait 20
+key q
+text mcb
+key Return
+click 600 150
+wait 10
+key q
+wait 10
+expect "Recent"
+shot place-recents
+check_layout
+key Escape

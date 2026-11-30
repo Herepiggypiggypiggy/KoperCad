@@ -45,7 +45,7 @@ pub enum UnderlayError {
     #[error("the drawing has nothing KoperCAD can show (only unsupported entities)")]
     Empty,
     #[error(
-        "the drawing is {size} KB, more than the {max} KB a page can hold; hide or purge layers in the source and export again"
+        "the drawing, once its blocks are expanded, is {size} KB (the file on disk is smaller), more than the {max} KB a page can hold; hide or purge layers in the source and export again"
     )]
     TooLarge { size: usize, max: usize },
 }
