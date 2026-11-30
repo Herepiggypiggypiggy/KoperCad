@@ -100,9 +100,6 @@ pub(super) struct Overlay {
     pub(super) wall: Option<novo_routing::entry::EntryWall>,
     /// Stated wire length outside the entry for wires without a cable, mm.
     pub(super) outside_mm: Option<f64>,
-    /// Connections in the whole project's wire list, so the panel can say
-    /// how many of them this plate routes.
-    pub(super) project_connections: usize,
 }
 
 impl Overlay {
@@ -196,14 +193,7 @@ pub(super) fn overlay(project: &Project, structure: StructureId) -> Overlay {
         entry_hidden,
         outside_mm,
         wall,
-        project_connections: project_connections(project),
     }
-}
-
-/// How many connections the wire list holds for the whole project.
-fn project_connections(project: &Project) -> usize {
-    use novo_reports::Report as _;
-    novo_reports::WireList.generate(project).row_count()
 }
 
 /// Every duct of `structure` with how full the plan leaves it.
@@ -602,13 +592,6 @@ pub(super) fn panel(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) ->
                 return;
             }
             ui.weak(overlay.summary());
-            let routed_here = overlay.routes.len();
-            if overlay.project_connections > routed_here {
-                ui.weak(format!(
-                    "The wire list holds {} connections: the rest are on other plates, in the field or not placed",
-                    overlay.project_connections
-                ));
-            }
             if let Some(a) = chips_row(ui, overlay, plate) {
                 ask = Some(a);
             }
