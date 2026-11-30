@@ -515,8 +515,10 @@ fn gate1_motor_starter_through_the_window() {
     e.app.open_path(&file);
     e.frame();
     assert_eq!(summary(e.doc().project()), before, "the reopened project");
-    // Opening gave it its generated pages, after the drawing pages, and
-    // still shows the first drawing page.
+    // Opening adds nothing; the report pages come with the project rules
+    // (or Reports > Add as page) and sit after the drawing pages, and the
+    // first drawing page stays shown.
+    e.app.add_generated_pages();
     let generated: Vec<String> = e
         .doc()
         .project()

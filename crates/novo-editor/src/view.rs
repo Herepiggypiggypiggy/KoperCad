@@ -479,7 +479,7 @@ impl SchematicView {
         self.revision = None;
         self.previews.clear();
         self.leave_page();
-        self.canvas.zoom_to_fit();
+        self.canvas.zoom_to_sheet();
     }
 
     /// Drops everything tied to the page shown so far.
