@@ -1,0 +1,24 @@
+@title Project rules: a tag letter change is one named Undo step
+@area Schematic
+click_text "New project"
+wait 20
+key ctrl+k
+text project rules
+wait 8
+key Return
+wait 20
+click_text "Always Q"
+wait 8
+click_text "Done"
+wait 10
+click_text "Edit"
+wait 8
+expect "Undo Tag letters"
+shot undo-names-tag-letters
+check_layout
+click_text "Undo Tag letters"
+wait 10
+click_text "Edit"
+wait 8
+expect_not "Undo Tag letters"
+shot one-undo-took-it
