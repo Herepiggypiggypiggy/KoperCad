@@ -885,7 +885,10 @@ mod tests {
             // centre, the templates and examples in the Start centre.
             ("File", 22),
             ("Edit", 19),
-            ("Draw", 12),
+            // 13: "Create custom device" needs a menu row. It was reachable only from the
+            // palette and the empty-search button, which the feature tests found
+            // undiscoverable (PRT-G-02); no rail or panel holds it.
+            ("Draw", 13),
             ("View", 65),
             ("Check", 11),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
@@ -911,7 +914,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 187, "the menus hold {total} rows");
+        assert!(total <= 188, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File
