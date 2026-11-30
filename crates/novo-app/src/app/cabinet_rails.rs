@@ -323,12 +323,52 @@ pub(super) fn new_rail_at(
         };
         novo_layout::clear_duct_spot(&layout.ducts, &duct, &usable).map(|d| (d.x, d.y, d.length))
     };
+    // Nothing may lie on a device, a rail or a duct: the first free place wins.
+    let on_plate = layout.on_plate();
+    let free = |r: novo_layout::Rect| -> bool {
+        let band = novo_layout::RAIL_BAND_MM / 2.0;
+        !on_plate.iter().any(|p| p.footprint().overlaps(&r))
+            && !layout.ducts.iter().any(|d| d.footprint().overlaps(&r))
+            && !layout.rails.iter().any(|x| {
+                let b = if x.vertical {
+                    novo_layout::Rect {
+                        x: x.x - band,
+                        y: x.y,
+                        w: 2.0 * band,
+                        h: x.length,
+                    }
+                } else {
+                    novo_layout::Rect {
+                        x: x.x,
+                        y: x.y - band,
+                        w: x.length,
+                        h: 2.0 * band,
+                    }
+                };
+                b.overlaps(&r)
+            })
+    };
     if vertical {
-        let x = round(usable.x + width.max(35.0) / 2.0);
-        let (x, y, length) = clear(x, usable.y, usable.h)?;
-        return Some((x, y, length, width, height));
+        let half = width.max(35.0) / 2.0;
+        let first = round(usable.x + half);
+        let mut x = first;
+        while x + half <= usable.right() + 1e-9 {
+            if let Some((cx, cy, length)) = clear(x, usable.y, usable.h) {
+                let rect = novo_layout::Rect {
+                    x: cx - half,
+                    y: cy,
+                    w: 2.0 * half,
+                    h: length,
+                };
+                if free(rect) {
+                    return Some((cx, cy, length, width, height));
+                }
+            }
+            x += 5.0;
+        }
+        return None;
     }
-    // Under the lowest device and rail.
+    // Under the lowest device and rail, else the first free band from the top.
     let mut bottom = usable.y;
     for p in &layout.placements {
         bottom = bottom.max(p.footprint().bottom());
@@ -344,9 +384,31 @@ pub(super) fn new_rail_at(
         }
     }
     let half = if kind == RailKind::Duct { width } else { 35.0 } / 2.0;
-    let y = round(bottom + 10.0 + half).min(usable.y + usable.h - half);
-    let (x, y, length) = clear(usable.x, y.max(usable.y + half), usable.w)?;
-    Some((x, y, length, width, height))
+    let preferred = round(bottom + 10.0 + half);
+    let lowest = usable.y + usable.h - half;
+    let mut tries: Vec<f64> = Vec::new();
+    if preferred <= lowest {
+        tries.push(preferred);
+    }
+    let mut y = round(usable.y + half);
+    while y <= lowest {
+        tries.push(y);
+        y += 5.0;
+    }
+    for y in tries {
+        if let Some((cx, cy, length)) = clear(usable.x, y.max(usable.y + half), usable.w) {
+            let rect = novo_layout::Rect {
+                x: cx,
+                y: cy - half,
+                w: length,
+                h: 2.0 * half,
+            };
+            if free(rect) {
+                return Some((cx, cy, length, width, height));
+            }
+        }
+    }
+    None
 }
 
 /// How a duct's slots read in the list: empty for anywhere, `closed`, or the
@@ -722,7 +784,7 @@ impl super::NovoApp {
                 else {
                     self.message(
                         super::Level::Warning,
-                        "No room for another duct on the plate: ducts cannot lie over each other",
+                        "No room for another duct or rail on the plate: it would lie on a device, a rail or a duct",
                     );
                     return;
                 };

@@ -136,3 +136,33 @@ fn drop_refusal_names_what_is_in_the_way() {
     let text = d.app.drop_refusal_text(a.id, DropRefusal::OnDevice(b.id));
     assert!(text.starts_with("Not placed:") && text.contains("would lie on"));
 }
+
+#[test]
+fn a_new_rail_or_duct_never_lands_on_a_device_and_says_so_when_there_is_no_room() {
+    use super::cabinet_rails::{RailAsk, new_rail_at};
+    use novo_core::RailKind;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let cab = example_cabinet(&mut d);
+    for (kind, vertical) in [
+        (RailKind::DinRail, false),
+        (RailKind::Duct, false),
+        (RailKind::Duct, true),
+    ] {
+        let before = project(&d).all::<novo_core::Rail>().count();
+        d.app
+            .cabinet_rail_ask(Some(cab), RailAsk::Add { kind, vertical });
+        d.frame();
+        let layout = novo_layout::model::load(project(&d), cab).unwrap();
+        let report = layout.report();
+        assert!(
+            report.duct_overlaps.is_empty(),
+            "{kind:?} vertical={vertical}: {:?}",
+            report.duct_overlaps
+        );
+        let after = project(&d).all::<novo_core::Rail>().count();
+        assert!(after <= before + 1);
+    }
+    // A plate full of ducts and devices has no room for a full-height duct.
+    assert!(new_rail_at(project(&d), cab, RailKind::Duct, true).is_none());
+}

@@ -147,6 +147,7 @@ fn a_click_picks_the_duct_over_the_rail_and_delete_removes_the_selected_one() {
     // On the rail strip, 12 mm off its centre line, and well off it.
     assert_eq!(pick(project(&d), cab, 100.0, y + 12.0, 0.0), Some(rail));
     assert_eq!(pick(project(&d), cab, 100.0, y + 40.0, 0.0), None);
+    // A full-height duct would run over the rail: no room, nothing added.
     d.app.cabinet_rail_ask(
         Some(cab),
         RailAsk::Add {
@@ -154,10 +155,18 @@ fn a_click_picks_the_duct_over_the_rail_and_delete_removes_the_selected_one() {
             vertical: true,
         },
     );
-    let duct = rails(&d)[1].id.raw();
-    // Where they cross the duct is on top.
-    let dx = rails(&d)[1].x;
-    assert_eq!(pick(project(&d), cab, dx, y, 0.0), Some(duct));
+    assert_eq!(rails(&d).len(), 1);
+    d.app.cabinet_rail_ask(Some(cab), RailAsk::Delete(rail));
+    d.app.cabinet_rail_ask(
+        Some(cab),
+        RailAsk::Add {
+            kind: RailKind::Duct,
+            vertical: true,
+        },
+    );
+    let duct = rails(&d)[0].id.raw();
+    let dx = rails(&d)[0].x;
+    assert_eq!(pick(project(&d), cab, dx, 100.0, 0.0), Some(duct));
 
     // Delete key: nothing selected, nothing happens; selected, it goes.
     d.app.cabinet.rails.selected = None;
@@ -165,7 +174,7 @@ fn a_click_picks_the_duct_over_the_rail_and_delete_removes_the_selected_one() {
     d.app.cabinet.rails.selected = Some(duct);
     let id = d.app.cabinet.rails.deletable(project(&d)).unwrap();
     d.app.cabinet_rail_ask(Some(cab), RailAsk::Delete(id));
-    assert_eq!(rails(&d).len(), 1);
+    assert_eq!(rails(&d).len(), 0);
     assert_eq!(d.app.cabinet.rails.selected, None);
 }
 
