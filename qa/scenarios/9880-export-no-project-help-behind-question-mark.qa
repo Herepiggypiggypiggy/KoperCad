@@ -1,0 +1,15 @@
+@title Export with no project: the explanations are behind the question mark
+@area Search
+fresh
+wait 20
+key ctrl+k
+wait 6
+text export
+wait 8
+key Enter
+wait 12
+expect_not "Choose a format on the left"
+expect_not "The schematic, the plate and the cabinet"
+shot export-no-project
+check_layout
+key Escape

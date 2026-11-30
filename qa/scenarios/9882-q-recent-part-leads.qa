@@ -1,0 +1,15 @@
+@title Q: the part placed last leads the empty field
+@area Search
+@sizes 1366x768
+click_text "New project"
+wait 20
+key q
+text mcb
+key Return
+click 600 150
+wait 10
+key q
+wait 8
+shot q-recent-leads
+check_layout
+key Escape
