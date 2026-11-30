@@ -154,6 +154,8 @@ pub(crate) struct Fields {
     /// A turn asked for in the last `show`, for the caller to take.
     pub(super) turned: Option<super::view3d_models::Turn>,
     for_device: Option<(u64, Position)>,
+    /// The last typed value would have put the device off the plate.
+    refused: bool,
     x: String,
     y: String,
 }
@@ -225,6 +227,9 @@ impl Fields {
                     "Free to the right {:.1} mm, to the bottom {:.1} mm",
                     pos.to_right, pos.to_bottom
                 ));
+                if self.refused {
+                    ui.colored_label(ui.visuals().warn_fg_color, "Off the plate: not moved");
+                }
                 ui.weak("Arrows nudge: grid, Ctrl 5 mm, Shift 1 mm");
                 if let Some(row) = &self.model {
                     model_row(ui, row, &mut self.turned);
@@ -234,6 +239,16 @@ impl Fields {
         if typed == (None, None) {
             return None;
         }
+        // A typed value that would carry the device off the plate is refused
+        // (a device on a wall or the door counts in that surface's mm).
+        let leaves = typed.0.is_some_and(|x| x < 0.0 || x - pos.x > pos.to_right)
+            || typed.1.is_some_and(|y| y < 0.0 || y - pos.y > pos.to_bottom);
+        if leaves && !layout.off_plate.contains_key(&device) {
+            self.refused = true;
+            self.for_device = None;
+            return None;
+        }
+        self.refused = false;
         set_position(layout, device, typed.0, typed.1)
     }
 }
