@@ -120,13 +120,15 @@ impl WireList {
                     .on_screen(8.0)
                     .optional(),
                 Column::new("cross_section_mm2", "mm²", 10.0).right(),
-                Column::new("cable", "Cable", 20.0).on_screen(16.0),
+                Column::new("cable", "Cable", 20.0).on_screen(11.0),
                 Column::new("location", "Location", 15.0).on_screen(8.0),
                 Column::new("length_mm", "Route length mm", 14.0)
                     .right()
                     .on_screen(11.0),
-                Column::new("length_basis", "Length basis", 22.0).on_screen(18.0),
-                Column::new("torque", "Torque", 14.0).optional(),
+                Column::new("length_basis", "Length basis", 22.0).on_screen(14.0),
+                Column::new("torque", "Torque", 14.0)
+                    .on_screen(8.0)
+                    .optional(),
             ],
         );
         // The wire's own cross-section, else its cable core's.

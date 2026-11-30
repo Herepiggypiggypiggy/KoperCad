@@ -2346,6 +2346,7 @@ impl NovoApp {
         self.designer_window(&ctx);
         self.parts_window(&ctx);
         self.parts_bulk_dialog(&ctx);
+        self.dxf_report_dialog(&ctx);
         self.auto_assign_dialog(&ctx);
         self.pin_offer_dialog(&ctx);
         self.company_pin_offer_dialog(&ctx);

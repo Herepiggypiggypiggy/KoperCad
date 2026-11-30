@@ -210,6 +210,11 @@ pub(super) enum Ask {
     SetPlate(StructureId),
     /// Set the plate to new dimensions from the inspector.
     SetPlateSize(StructureId, MountingPlate),
+    /// Store the wall thickness of the enclosure, mm (heat needs it).
+    SetWall(f64),
+    /// "Use this enclosure" from Size the enclosure: plate, inside size and
+    /// wall in one undo step.
+    UseEnclosure(MountingPlate, novo_layout::enclosure::Enclosure, f64),
     /// Use a maker's mounting plate part: its size and its factory holes.
     UsePlatePart(StructureId, super::cabinet_maker_plate::PlateChoice),
     PlaceAll,
@@ -2038,7 +2043,19 @@ impl NovoApp {
                         project,
                         &mut self.cabinet.panel_fields,
                         cabinet_inspector::DoorView {
-                            state: &mut self.cabinet.door,
+                            state: {
+                                self.cabinet.door.stored_wall = structure
+                                    .and_then(|s| project.get::<novo_core::Structure>(s))
+                                    .and_then(|s| {
+                                        s.properties.get(novo_layout::model::keys::WALL_THICKNESS)
+                                    })
+                                    .and_then(|v| match v {
+                                        novo_core::Value::Float(f) => Some(*f),
+                                        novo_core::Value::Int(i) => Some(*i as f64),
+                                        _ => None,
+                                    });
+                                &mut self.cabinet.door
+                            },
                             layout: &shown,
                             tag_of: &tag_of,
                             plates: &mut self.cabinet.maker_plates,
@@ -2743,6 +2760,21 @@ impl NovoApp {
             .unwrap_or_default();
         let sizing_chip = self.learn.chip("sizing");
         let rails_chip = self.learn.chip("rails");
+        let missing_loss: Vec<(u64, String)> = structure
+            .and_then(|s| novo_layout::model::load(project, s))
+            .map(|l| {
+                l.placements
+                    .iter()
+                    .filter_map(|p| {
+                        let d =
+                            project.get::<novo_core::Device>(novo_core::DeviceId::from(p.id))?;
+                        novo_thermal::bridge::device_loss_w(project, d)
+                            .is_none()
+                            .then(|| (p.id, d.tag.to_string()))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         let sizing_lesson = super::sizing::show_window(
             ui.ctx(),
             &mut self.sizing,
@@ -2750,9 +2782,20 @@ impl NovoApp {
             current_plate,
             plate_offer,
             sizing_chip.as_ref(),
+            &missing_loss,
         );
         if let (Some(plate), Some(s)) = (self.sizing.apply.take(), structure) {
             ask = Some(Ask::SetPlateSize(s, plate));
+        }
+        if let (Some(e), Some(_)) = (self.sizing.use_enclosure.take(), structure) {
+            ask = Some(super::sizing::use_enclosure_ask(&e));
+        }
+        if let (Some((device, text)), Some(_)) = (self.sizing.set_loss.take(), structure) {
+            ask = Some(Ask::SetPanelValue(super::cabinet_panel::PanelEdit {
+                device,
+                key: novo_parts::keys::POWER_LOSS_W,
+                text,
+            }));
         }
         super::sizing::show_editor(ui.ctx(), &mut self.sizing);
         let rules_canvas = self
@@ -3015,6 +3058,8 @@ impl NovoApp {
                         | Ask::CoolerLayout(..)
                         | Ask::SetPlate(_)
                         | Ask::SetPlateSize(..)
+                        | Ask::SetWall(_)
+                        | Ask::UseEnclosure(..)
                         | Ask::UsePlatePart(..)
                         | Ask::SetEnclosure(_)
                 ))
@@ -3321,6 +3366,34 @@ impl NovoApp {
                 }) {
                     self.learn_signal("cabinet_removed");
                 }
+            }
+            Ask::SetWall(wall) => {
+                let Some(structure) = structure else {
+                    return;
+                };
+                self.cabinet_edit("Set wall thickness", move |tx| {
+                    tx.set_property(
+                        structure,
+                        novo_layout::model::keys::WALL_THICKNESS,
+                        Some(novo_core::Value::Float(wall)),
+                    )
+                });
+            }
+            Ask::UseEnclosure(plate, enclosure, wall) => {
+                let Some(structure) = structure else {
+                    return;
+                };
+                self.cabinet.preview = None;
+                self.cabinet.surface_preview.clear();
+                self.cabinet_edit("Use enclosure", move |tx| {
+                    novo_layout::model::set_plate_following(tx, structure, plate)?;
+                    set_enclosure(tx, structure, &enclosure)?;
+                    tx.set_property(
+                        structure,
+                        novo_layout::model::keys::WALL_THICKNESS,
+                        Some(novo_core::Value::Float(wall)),
+                    )
+                });
             }
             Ask::SetEnclosure(enclosure) => {
                 let Some(structure) = structure else {

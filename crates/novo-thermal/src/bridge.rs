@@ -49,6 +49,16 @@ pub const RAIL_WIDTH_MM: f64 = 35.0;
 pub const DEFAULT_AMBIENT_C: f64 = 35.0;
 /// Wall thickness used when the caller gives none, mm.
 pub const DEFAULT_WALL_MM: f64 = 2.0;
+/// The line for a run on the plate size as inside: a caveat behind the "?",
+/// with the short (estimate) tag beside the result.
+pub const INTERIOR_ASSUMED_LINE: &str = "Enclosure inside size not stored: the plate size and 250 mm depth are used. Set it in Cabinet > Inside and door.";
+/// The thickest wall taken from a project file, mm: more is a typing mistake
+/// or a hostile value, and the default wall is used instead.
+pub const MAX_WALL_MM: f64 = 200.0;
+/// Inside depth and plate setback assumed while none is stored, mm. The same
+/// numbers the Cabinet "Inside and door" form starts from.
+pub const ASSUMED_DEPTH_MM: f64 = 250.0;
+pub const ASSUMED_SETBACK_MM: f64 = 20.0;
 
 /// What the caller chooses about the surroundings; none of it is stored in
 /// the project yet.
@@ -144,6 +154,9 @@ pub struct BridgeReport {
     /// True while any number of the record is a catalogue or default value
     /// (not only the weakest one): the estimate notice is then shown.
     pub enclosure_estimate: bool,
+    /// No inside size is stored: the plate size and the default depth were
+    /// used. Store the real one in Cabinet > Inside and door.
+    pub interior_assumed: bool,
 }
 
 impl BridgeReport {
@@ -194,6 +207,10 @@ impl BridgeReport {
     /// notice while any is a catalogue or default value).
     pub fn messages_with_enclosure(&self) -> Vec<String> {
         let mut m = self.messages();
+        if self.interior_assumed {
+            m.push(INTERIOR_ASSUMED_LINE.to_owned());
+            m.push(novo_layout::spec::ESTIMATE_NOTICE.to_owned());
+        }
         if let Some(src) = self.enclosure_source {
             let article = if self.enclosure_article.is_empty() {
                 "chosen enclosure"
@@ -341,8 +358,27 @@ pub fn scenario_from_project(
         }
         interior = Some(e);
     }
-    let interior = interior.ok_or(BridgeError::NoInterior)?;
     let layout = load(project, enclosure).ok_or(BridgeError::NoPlate)?;
+    // No inside size stored and no chosen enclosure: the inside follows the
+    // plate (the same default the Cabinet "Inside and door" form shows), so
+    // a run never dead-ends on a number nobody typed. The report says so.
+    let mut interior_assumed = false;
+    let interior = match interior {
+        Some(i) => i,
+        None if !from_spec && layout.plate.width > 0.0 && layout.plate.height > 0.0 => {
+            interior_assumed = true;
+            novo_layout::enclosure::Enclosure {
+                width: layout.plate.width,
+                height: layout.plate.height,
+                depth: ASSUMED_DEPTH_MM,
+                plate_setback: ASSUMED_SETBACK_MM,
+                door: None,
+                front_clearance: None,
+                hinge_side_clearance: None,
+            }
+        }
+        None => return Err(BridgeError::NoInterior),
+    };
 
     let plate_x = interior.plate_left(&layout.plate);
     let plate_y = ((interior.height - layout.plate.height) / 2.0).max(0.0);
@@ -353,7 +389,15 @@ pub fn scenario_from_project(
         h: r.h,
     };
 
-    let wall = spec_wall.unwrap_or(options.wall_mm).max(0.0);
+    let stored_wall = structure
+        .properties
+        .get(novo_layout::model::keys::WALL_THICKNESS)
+        .and_then(number)
+        .filter(|w| w.is_finite() && *w > 0.0 && *w <= MAX_WALL_MM);
+    let wall = spec_wall
+        .or(stored_wall)
+        .unwrap_or(options.wall_mm)
+        .max(0.0);
     let enclosure_model = Enclosure {
         width_mm: interior.width + 2.0 * wall,
         height_mm: interior.height + 2.0 * wall,
@@ -369,7 +413,10 @@ pub fn scenario_from_project(
         }),
     };
 
-    let mut report = BridgeReport::default();
+    let mut report = BridgeReport {
+        interior_assumed,
+        ..BridgeReport::default()
+    };
     if from_spec {
         report.enclosure_source = spec.weakest();
         report.enclosure_article = spec.article.clone();
