@@ -19,3 +19,12 @@ Next:
 - 5 mm snap that creates its own too-close warning (snap should respect clearance).
 - Hand-added empty rail ignored by Place all (CAB-210).
 - Far-off 3D Place click: covered by the drop refusal, re-test with evidence.
+
+Backlog from role B reports (CAB D-F-B, G-I-B), for the follow-up PR(s):
+- CAB-115: a second Place all with unplaceable devices shows no preview and no message; stale "Not placed" lines pile up.
+- CAB-077: editing the plate while a Place all preview is up drops the preview silently (should say so or accept first).
+- Opening Plate setup on cabinet-3d-no-room.novo resized a rail, marked the project unsaved and enabled Undo: opening must not mutate.
+- S4: "Plate used -0 %" with nothing placed; unlabelled door check boxes; "1 placed devices" grammar.
+- Escape does not cancel a drag (device is dropped).
+- Place rules "Edit as text": a partial or empty text silently resets unmentioned values; typing e-acute in an emptied box may lose focus.
+- #2012 follow-up (done locally on branch followup-2012, commit 6bd2229, waiting for the owner's OK to push a second branch).
