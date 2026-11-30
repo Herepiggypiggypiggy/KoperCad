@@ -604,6 +604,8 @@ mod whats_new_tests;
 #[cfg(test)]
 mod wire_set_tests;
 #[cfg(test)]
+mod wiring_fix_tests;
+#[cfg(test)]
 mod workpack_tests;
 #[cfg(test)]
 mod workshop_tests;

@@ -47,6 +47,10 @@ pub struct PlaceOptions {
     pub auto_connect: bool,
     /// How a new device is numbered.
     pub numbering: Numbering,
+    /// A numbered terminal drawn before the first of its strip takes number
+    /// 1 and the strip is renumbered after it (the editor sets it; scripts
+    /// and examples number by hand).
+    pub renumber_before_first: bool,
 }
 
 impl PlaceOptions {
@@ -106,6 +110,7 @@ pub fn place(
     let mut pins = model_pins(symbol);
     let (bridges, pass_through) = model_groups(symbol);
     let mut provisional_feed: Option<String> = None;
+    let mut renumber_after: Option<DeviceId> = None;
     let role = match classify(symbol) {
         SymbolClass::Main { letter } => {
             let device = match &options.parent {
@@ -163,15 +168,33 @@ pub fn place(
             };
             let levels = bridges.len().max(1);
             let name = next_terminal_name(tx.project(), strip, kind);
+            // A numbered terminal drawn before the first one of its strip
+            // goes first and the strip is renumbered after it.
+            let first = matches!(
+                kind,
+                TerminalKind::Feedthrough | TerminalKind::Fuse | TerminalKind::Disconnect
+            ) && options.renumber_before_first
+                && drawn_before_the_strip(tx.project(), page, strip, placement.origin);
+            let first_order = tx
+                .project()
+                .terminals_of_strip(strip)
+                .iter()
+                .map(|t| t.order)
+                .min()
+                .map(|o| o - 10);
             let mut terminals = Vec::with_capacity(levels);
             for level in 0..levels {
                 let t = tx.add_terminal(strip, name.clone())?;
                 tx.update::<Terminal>(t, |t| {
                     t.kind = kind;
                     t.level = u8::try_from(level + 1).unwrap_or(u8::MAX);
+                    if let Some(order) = first_order.filter(|_| first) {
+                        t.order = order;
+                    }
                 })?;
                 terminals.push(t);
             }
+            renumber_after = first.then_some(strip);
             SymbolRole::Terminal { terminals }
         }
         SymbolClass::PotentialFeed => {
@@ -213,6 +236,9 @@ pub fn place(
         feeds: Vec::new(),
         properties: Default::default(),
     })?;
+    if let Some(strip) = renumber_after {
+        novo_terminals::renumber(tx, strip)?;
+    }
     if options.auto_connect {
         auto_connect(tx, id)?;
     } else {
@@ -299,6 +325,40 @@ fn strip_for(tx: &mut Tx<'_>, page: PageId, at: Point) -> Result<DeviceId> {
     tx.add_terminal_strip(tag.with_number(n))
 }
 
+/// Whether a terminal drawn at `at` comes before every numbered terminal of
+/// `strip` already drawn on the page, along the way the strip runs.
+fn drawn_before_the_strip(project: &Project, page: PageId, strip: DeviceId, at: Point) -> bool {
+    let existing: Vec<Point> = project
+        .page_contents(page)
+        .symbols
+        .into_iter()
+        .filter_map(|s| project.symbol(s))
+        .filter(|s| match &s.role {
+            SymbolRole::Terminal { terminals } => terminals
+                .first()
+                .and_then(|t| project.terminal(*t))
+                .is_some_and(|t| {
+                    t.strip == strip
+                        && !t.name.is_empty()
+                        && t.name.bytes().all(|b| b.is_ascii_digit())
+                }),
+            _ => false,
+        })
+        .map(|s| s.placement.origin)
+        .collect();
+    if existing.is_empty() {
+        return false;
+    }
+    let spread = |f: fn(&Point) -> f64| {
+        let all = existing.iter().chain(std::iter::once(&at)).map(f);
+        let (lo, hi) = all.fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
+        hi - lo
+    };
+    let down = spread(|p| p.y) >= spread(|p| p.x);
+    let key = |p: &Point| if down { p.y } else { p.x };
+    existing.iter().all(|p| key(&at) < key(p) - EPS)
+}
+
 /// Next terminal name on a strip: `PE` / `N` for those kinds (then `PE2`),
 /// otherwise one more than the highest number.
 pub fn next_terminal_name(project: &Project, strip: DeviceId, kind: TerminalKind) -> String {
@@ -382,9 +442,18 @@ pub fn rename_label(
                     return Err(format!("{name} is already used on this strip"));
                 }
             }
+            let implied = novo_terminals::kind_for_terminal_name(tx.project(), name);
             for t in mine {
                 tx.update::<novo_core::Terminal>(t, |t| t.name = name.to_string())
                     .map_err(fail)?;
+                // N and PE name their kind: a plain terminal becomes it.
+                let plain = tx
+                    .project()
+                    .terminal(t)
+                    .is_some_and(|t| t.kind == TerminalKind::Feedthrough);
+                if let Some(kind) = implied.filter(|_| plain) {
+                    novo_terminals::set_kind(tx, t, kind).map_err(fail)?;
+                }
             }
             Ok(())
         }
@@ -1004,6 +1073,45 @@ pub fn resolve_target(tx: &mut Tx<'_>, page: PageId, target: Target) -> Result<E
     }
 }
 
+/// The potentials the net at `end` carries.
+pub(crate) fn potentials_at(project: &Project, end: Endpoint) -> Vec<PotentialId> {
+    let netlist = project.netlist();
+    netlist
+        .net_of(end)
+        .map(|n| netlist.net(n).potentials.clone())
+        .unwrap_or_default()
+}
+
+/// Refuses a wire that just joined two nets which each carried their own
+/// potential and still carry both: that is a short, never a feed renaming
+/// another one. `before` is [`potentials_at`] for both ends before the wire.
+pub(crate) fn refuse_mixed_potentials(
+    project: &Project,
+    from: Endpoint,
+    before: &(Vec<PotentialId>, Vec<PotentialId>),
+) -> Result<()> {
+    if before.0.is_empty() || before.1.is_empty() {
+        return Ok(());
+    }
+    let after = potentials_at(project, from);
+    if after.len() < 2 {
+        return Ok(());
+    }
+    let name = |id: &PotentialId| {
+        project
+            .potential(*id)
+            .map_or_else(|| "?".to_owned(), |p| p.name.clone())
+    };
+    let names: Vec<String> = after.iter().map(name).collect();
+    Err(ModelError::Refused {
+        what: "Wire".into(),
+        reason: format!(
+            "it would join {}, which are different potentials; change the potential of one side first",
+            names.join(" and ")
+        ),
+    })
+}
+
 /// The model error a refused route fails with, for callers that cannot use
 /// [`Refusal`] as data (scripts, [`draw_wire`]). The reason names the other
 /// wire by its ends and says in plain words what is wrong.
@@ -1184,12 +1292,19 @@ pub fn draw_wire(
         &[],
     )
     .map_err(|r| refusal_error(Some(project), r))?;
-    let wire = tx.connect(from, to)?;
+    let before = (potentials_at(project, from), potentials_at(project, to));
+    let wire = tx.connect_on(page, from, to)?;
     if !bends.is_empty() {
         tx.update::<Wire>(wire, |w| w.route = bends)?;
     }
     join_coincident(tx, page)?;
     feed_name::retarget(tx, page)?;
+    // A caller that keeps going after a refusal (examples, scripts) must not
+    // be left with the refused wire.
+    if let Err(refusal) = refuse_mixed_potentials(tx.project(), from, &before) {
+        tx.remove(wire)?;
+        return Err(refusal);
+    }
     Ok(wire)
 }
 

@@ -130,17 +130,63 @@ impl NovoApp {
     }
 
     pub(super) fn accept_all_proposals(&mut self) {
+        // Connections proposed after a drop come first, in one step.
+        let wires = self
+            .with_editor(|editor, doc| {
+                (!editor.proposals().is_empty()).then(|| editor.accept_all_proposals(doc))
+            })
+            .flatten();
+        if let Some(drawn) = wires {
+            let text = match drawn {
+                0 => "No connection could be drawn".to_owned(),
+                1 => "Drew 1 connection (Ctrl+Z undoes it)".to_owned(),
+                n => format!("Drew {n} connections (Ctrl+Z undoes them)"),
+            };
+            self.message(Level::Info, text);
+        }
         let all = match self.backend.document() {
             Some(doc) => novo_terminals::suggest_terminals(doc.project()),
             None => return,
         };
         if all.is_empty() {
-            self.message(Level::Info, "No terminal proposals");
+            if wires.is_none() {
+                self.message(Level::Info, "No terminal proposals");
+            }
             return;
         }
         let summary = novo_terminals::summarize_suggestions(&all);
+        let no_room: Vec<String> = self
+            .backend
+            .document()
+            .map(|doc| {
+                let project = doc.project();
+                all.iter()
+                    .filter(|s| {
+                        !novo_terminals::has_room(
+                            project,
+                            novo_terminals::Drop {
+                                wire: s.wire,
+                                at: s.at,
+                            },
+                            novo_core::TerminalKind::Feedthrough,
+                        )
+                    })
+                    .map(|s| novo_terminals::wire_description(project, s.wire))
+                    .collect()
+            })
+            .unwrap_or_default();
         self.accept_terminals("Accept all terminals", &all);
-        self.message(Level::Info, format!("Accepted {summary}"));
+        if no_room.is_empty() {
+            self.message(Level::Info, format!("Accepted {summary}"));
+        } else {
+            self.message(
+                Level::Info,
+                format!(
+                    "Accepted {summary}; no room for a terminal on {}",
+                    no_room.join(", ")
+                ),
+            );
+        }
     }
 
     /// Saves how new terminals are spread over strips (one undo step).
@@ -626,6 +672,19 @@ impl NovoApp {
                     view.editor.strip = Some(strip);
                 }
                 self.changed_outside_canvas(&changes);
+                if id == "terminal.connect"
+                    && let Some(doc) = self.backend.document()
+                    && let Some(first) = terminals.first().and_then(|&t| doc.project().terminal(t))
+                {
+                    let skipped =
+                        novo_terminals::skipped_by_bridge(doc.project(), first.strip, &terminals);
+                    if !skipped.is_empty() {
+                        self.message(
+                            Level::Info,
+                            format!("Bridged, skipping terminal {}", skipped.join(", ")),
+                        );
+                    }
+                }
             }
             Err(e) => self.message(Level::Error, format!("{label}: {e}")),
         }

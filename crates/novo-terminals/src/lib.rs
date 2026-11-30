@@ -70,23 +70,24 @@ pub use geometry::{redraw, symbol_length, symbol_pins};
 pub use grouping::{GROUPING_KEY, Grouping, StripClass, grouping, set_grouping};
 pub use move_strip::{MoveTo, move_to_strip};
 pub use naming::{
-    base_name_for_potential, compare_names, kind_for_name, kind_for_potential, kind_key,
-    named_potential, next_free_name, next_free_number, next_order, potential_fits,
+    base_name_for_potential, compare_names, kind_for_name, kind_for_potential,
+    kind_for_terminal_name, kind_key, named_potential, next_free_name, next_free_number,
+    next_order, potential_fits,
 };
 pub use occurrence::{Occurrence, Side, State, Target, occurrence_in, occurrences};
 pub use place::{
-    Drop, Placed, place_named, place_terminals, strip_by_tag, strip_in_use, terminal_length,
-    terminal_pins,
+    Drop, Placed, has_room, place_named, place_terminals, strip_by_tag, strip_in_use,
+    terminal_length, terminal_pins,
 };
 pub use rules::{
     LEGACY_JOIN_LINK_KEY, LEGACY_SAME_NAME_KEY, migrate_legacy_rules, rules, set_rules,
 };
 pub use screen::{Screen, ScreenRow, screen};
-pub use strings::{kind_label, rule_sentence};
+pub use strings::{kind_label, rule_sentence, wire_description};
 pub use strip::{
     Build, RenameChange, RenameProblem, Row, StripView, add_spares, connect_terminals, explain,
     free_jumper, join_duplicates, rename, rename_preview, renumber, renumber_preview, reorder,
-    set_jumper, set_kind, set_level, strip_view, strips,
+    set_jumper, set_kind, set_level, skipped_by_bridge, strip_view, strips,
 };
 pub use style::{
     Style, clear_override, default_symbol, overrides, set_strip_style, strip_part_key, strip_style,

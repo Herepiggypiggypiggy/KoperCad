@@ -104,6 +104,34 @@ impl WireEdit {
     }
 }
 
+/// The IEC 60757 colour codes of a conductor.
+const COLOUR_CODES: [&str; 13] = [
+    "BK", "BN", "RD", "OG", "YE", "GN", "BU", "VT", "GY", "WH", "PK", "TQ", "GNYE",
+];
+
+/// A conductor colour as IEC 60757 codes (`BK`, `GNYE`, a two-colour mix
+/// such as `BNWH`): upper-cased, or an error naming what is accepted.
+/// Empty clears the colour.
+fn colour_code(text: &str) -> Result<String, String> {
+    let code = text
+        .trim()
+        .to_ascii_uppercase()
+        .replace(['/', '-', ' '], "");
+    let mut rest = code.as_str();
+    while !rest.is_empty() {
+        // GNYE first: it starts like GN.
+        let Some(found) = COLOUR_CODES.iter().rev().find(|c| rest.starts_with(**c)) else {
+            return Err(format!(
+                "\"{}\" is not a colour code; use {}",
+                text.trim(),
+                COLOUR_CODES.join(", ")
+            ));
+        };
+        rest = &rest[found.len()..];
+    }
+    Ok(code)
+}
+
 /// A positive number as a property value; empty clears it.
 fn positive(text: &str, what: &str) -> Result<Option<Value>, String> {
     let text = text.trim().replace(',', ".");
@@ -121,7 +149,7 @@ pub(super) fn apply(tx: &mut Tx<'_>, wires: &[WireId], edit: &WireEdit) -> Resul
     for &wire in wires {
         match edit {
             WireEdit::Colour(text) => {
-                let text = text.trim().to_owned();
+                let text = colour_code(text)?;
                 tx.update::<Wire>(wire, |w| w.color = (!text.is_empty()).then(|| text.clone()))
                     .map_err(|e| e.to_string())?;
             }
@@ -504,5 +532,21 @@ impl NovoApp {
             self.wb.flags.open = Some(asked);
         }
         true
+    }
+}
+
+#[cfg(test)]
+mod colour_tests {
+    use super::colour_code;
+
+    #[test]
+    fn a_colour_is_an_iec_code_or_a_mix_of_them() {
+        assert_eq!(colour_code("bk").unwrap(), "BK");
+        assert_eq!(colour_code(" GNYE ").unwrap(), "GNYE");
+        assert_eq!(colour_code("bn/wh").unwrap(), "BNWH");
+        assert_eq!(colour_code("").unwrap(), "");
+        let err = colour_code("xx").unwrap_err();
+        assert!(err.contains("\"xx\"") && err.contains("BU"), "{err}");
+        assert!(colour_code("BKX").is_err());
     }
 }

@@ -55,56 +55,73 @@ pub fn retarget(tx: &mut Tx<'_>, page: PageId) -> Result<()> {
             }
         })
         .collect();
+    // Feeds attached to something (not alone on their net) that still carry
+    // the name they were given.
+    let mut attached: Vec<(SymbolId, PotentialId)> = Vec::new();
     for (feed, name) in provisional {
-        retarget_one(tx, feed, &name)?;
+        if !still_untouched(tx.project(), feed, &name) {
+            // A person changed it since: theirs now.
+            tx.set_property(feed, PROVISIONAL, None)?;
+        } else if let Some(potential) = attached_potential(tx.project(), feed) {
+            attached.push((feed, potential));
+        }
+        // Alone on its own net there is nothing to go by: untouched.
+    }
+    // A provisional name says nothing about a net (two feeds wired together
+    // must not rename each other), so all attached provisional feeds are
+    // taken out of the picture while each one looks at its net.
+    for &(feed, _) in &attached {
+        tx.set_role(feed, SymbolRole::Unassigned)?;
+    }
+    let picks: Vec<Option<Pick>> = {
+        let project = tx.project();
+        let netlist = project.netlist();
+        attached
+            .iter()
+            .map(|&(feed, _)| infer(project, &netlist, feed))
+            .collect()
+    };
+    for ((feed, potential), pick) in attached.into_iter().zip(picks) {
+        let Some(pick) = pick else {
+            tx.set_role(feed, SymbolRole::PotentialFeed { potential })?;
+            continue;
+        };
+        let target = match pick {
+            Pick::Existing(id) => id,
+            Pick::Spec(spec) => find_or_add_potential(tx, &spec.name, spec.kind, spec.voltage)?,
+        };
+        tx.set_role(feed, SymbolRole::PotentialFeed { potential: target })?;
+        tx.set_property(feed, PROVISIONAL, None)?;
+        if target != potential {
+            retire(tx, feed, potential, target)?;
+        }
     }
     Ok(())
 }
 
-fn retarget_one(tx: &mut Tx<'_>, feed: SymbolId, name: &str) -> Result<()> {
-    let project = tx.project();
-    let Some(sym) = project.symbol(feed) else {
-        return Ok(());
+/// Whether `feed` is a feed that still carries the provisional `name`.
+fn still_untouched(project: &Project, feed: SymbolId, name: &str) -> bool {
+    matches!(
+        project.symbol(feed).map(|s| s.role.clone()),
+        Some(SymbolRole::PotentialFeed { potential })
+            if project.potential(potential).is_some_and(|p| p.name == name)
+    )
+}
+
+/// The potential `feed` carries when it is attached to something; `None`
+/// when it is alone on its net.
+fn attached_potential(project: &Project, feed: SymbolId) -> Option<PotentialId> {
+    let Some(SymbolRole::PotentialFeed { potential }) =
+        project.symbol(feed).map(|s| s.role.clone())
+    else {
+        return None;
     };
-    let SymbolRole::PotentialFeed { potential } = sym.role else {
-        return tx.set_property(feed, PROVISIONAL, None);
-    };
-    // A person changed it since: theirs now.
-    if project.potential(potential).is_none_or(|p| p.name != name) {
-        return tx.set_property(feed, PROVISIONAL, None);
-    }
-    // Alone on its own net there is nothing to go by: leave it untouched
-    // (no role writes, no second netlist).
-    let alone = {
-        let netlist = project.netlist();
-        netlist
-            .net_of(Endpoint::pin(feed, 0))
-            .map(|n| netlist.net(n))
-            .is_none_or(|net| net.endpoints.len() <= 1 && net.wires.is_empty())
-    };
-    if alone {
-        return Ok(());
-    }
-    // The net as the rest of the drawing makes it, without this feed's own
-    // provisional definition.
-    tx.set_role(feed, SymbolRole::Unassigned)?;
-    let pick = {
-        let project = tx.project();
-        infer(project, &project.netlist(), feed)
-    };
-    let Some(pick) = pick else {
-        return tx.set_role(feed, SymbolRole::PotentialFeed { potential });
-    };
-    let target = match pick {
-        Pick::Existing(id) => id,
-        Pick::Spec(spec) => find_or_add_potential(tx, &spec.name, spec.kind, spec.voltage)?,
-    };
-    tx.set_role(feed, SymbolRole::PotentialFeed { potential: target })?;
-    tx.set_property(feed, PROVISIONAL, None)?;
-    if target != potential {
-        retire(tx, feed, potential, target)?;
-    }
-    Ok(())
+    let netlist = project.netlist();
+    let alone = netlist
+        .net_of(Endpoint::pin(feed, 0))
+        .map(|n| netlist.net(n))
+        .is_none_or(|net| net.endpoints.len() <= 1 && net.wires.is_empty());
+    (!alone).then_some(potential)
 }
 
 /// After a feed moved from the provisional potential to `target`: draws it
