@@ -97,6 +97,9 @@ mod crane_model_load;
 mod crane_model_state;
 mod crane_model_ui;
 mod crane_setup;
+mod custom_device;
+#[cfg(test)]
+mod custom_device_tests;
 mod defects_card;
 #[cfg(test)]
 mod defects_card_tests;
@@ -2266,6 +2269,7 @@ impl NovoApp {
         self.macro_save_dialog(&ctx);
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
+        self.custom_device_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);
         self.place_list_window(&ctx);

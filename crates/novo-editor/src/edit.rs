@@ -58,6 +58,32 @@ impl PlaceOptions {
     }
 }
 
+/// Gives the device of a freshly placed main symbol the properties a custom
+/// device starts with. A key the device already has is kept, and a symbol
+/// that is not the main function of its device (a contact of an existing
+/// device) changes nothing.
+pub fn apply_device_defaults(
+    tx: &mut Tx<'_>,
+    symbol: SymbolId,
+    defaults: &novo_core::Properties,
+) -> Result<()> {
+    let Some(SymbolRole::Device { device, main: true }) =
+        tx.project().symbol(symbol).map(|s| s.role.clone())
+    else {
+        return Ok(());
+    };
+    for (key, value) in defaults {
+        let has = tx
+            .project()
+            .device(device)
+            .is_some_and(|d| d.properties.contains_key(key));
+        if !has {
+            tx.set_property(device, key.clone(), Some(value.clone()))?;
+        }
+    }
+    Ok(())
+}
+
 /// The symbol carrying `device`'s main function, if it has one.
 pub fn main_symbol(project: &Project, device: DeviceId) -> Option<SymbolId> {
     project

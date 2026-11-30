@@ -39,6 +39,7 @@ mod bundle;
 mod cadmatch;
 mod catalog;
 mod csv;
+pub mod custom_device;
 mod dataportal;
 pub mod describe;
 mod etim;

@@ -130,6 +130,10 @@ struct NewPartForm {
     width: String,
     height: String,
     depth: String,
+    /// Power loss at rated load, W (feeds the heat estimate).
+    loss: String,
+    voltage: String,
+    current: String,
     error: Option<String>,
 }
 
@@ -175,6 +179,25 @@ impl NewPartForm {
                 });
             }
             _ => return Err("Give width, height and depth together, or none".into()),
+        }
+        // What the person types is stated as typed, never as the maker's.
+        for (text, name, key, zero_ok) in [
+            (&self.loss, "Power loss", "power_loss_w", true),
+            (&self.voltage, "Voltage", "rated_voltage_v", false),
+            (&self.current, "Current", "rated_current_a", false),
+        ] {
+            let t = text.trim().replace(',', ".");
+            if t.is_empty() {
+                continue;
+            }
+            match t.parse::<f64>() {
+                Ok(v) if v.is_finite() && (v > 0.0 || (zero_ok && v == 0.0)) => {
+                    part.data.insert(key.to_owned(), novo_core::Value::Float(v));
+                    part.sources
+                        .insert(key.to_owned(), novo_parts::DataSource::Typed);
+                }
+                _ => return Err(format!("{name} must be a positive number")),
+            }
         }
         Ok(part)
     }
@@ -1602,6 +1625,9 @@ fn new_part_ui(ui: &mut egui::Ui, win: &mut PartsWindow) {
                 ("Width (mm)", &mut form.width, ""),
                 ("Height (mm)", &mut form.height, ""),
                 ("Depth (mm)", &mut form.depth, ""),
+                ("Power loss (W)", &mut form.loss, "heat at rated load"),
+                ("Voltage (V)", &mut form.voltage, ""),
+                ("Current (A)", &mut form.current, ""),
             ] {
                 ui.label(label);
                 ui.add(egui::TextEdit::singleline(text).hint_text(hint));

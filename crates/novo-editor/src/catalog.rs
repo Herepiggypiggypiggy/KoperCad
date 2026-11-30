@@ -152,6 +152,9 @@ pub struct Catalog {
     library: Library,
     recent: Vec<String>,
     favourites: Vec<String>,
+    /// Properties a new device of a symbol starts with (the figures typed
+    /// into the custom device creator), by symbol id.
+    device_defaults: std::collections::BTreeMap<String, novo_core::Properties>,
 }
 
 /// How many recently used symbols are remembered.
@@ -179,6 +182,7 @@ impl Catalog {
             library,
             recent: Vec::new(),
             favourites,
+            device_defaults: Default::default(),
         }
     }
 
@@ -212,6 +216,27 @@ impl Catalog {
     /// The favourites row (up to nine), in key order 1 to 9.
     pub fn favourites(&self) -> &[String] {
         &self.favourites
+    }
+
+    /// Sets the properties a new device of `symbol` starts with; empty
+    /// removes them. Placing the symbol then carries them (loss, voltage,
+    /// current, size of a custom device) in the same undo step.
+    pub fn set_device_defaults(&mut self, symbol: &str, properties: novo_core::Properties) {
+        if properties.is_empty() {
+            self.device_defaults.remove(symbol);
+        } else {
+            self.device_defaults.insert(symbol.to_owned(), properties);
+        }
+    }
+
+    /// The properties a new device of `symbol` starts with.
+    pub fn device_defaults(&self, symbol: &str) -> Option<&novo_core::Properties> {
+        self.device_defaults.get(symbol)
+    }
+
+    /// All device defaults, to carry over when the catalog is rebuilt.
+    pub fn all_device_defaults(&self) -> impl Iterator<Item = (&String, &novo_core::Properties)> {
+        self.device_defaults.iter()
     }
 
     /// Replaces the favourites; unknown ids are dropped, at most nine kept.

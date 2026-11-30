@@ -122,7 +122,7 @@ pub fn letter_code_with(function: &str, rules: LetterRules) -> Option<&'static s
         // An actuator, a fan or a compressor moves something (81346-2 class M).
         "load" if has("actuator") || has("fan") || has("compressor") => "M",
         "load" => "E",
-        // Busbars and busway guide energy (81346-2 class W, like cables).
+        // A busbar guides energy (81346-2 class W).
         "busbar" => "W",
         // 81346-2 class K: a PLC processes signals.
         "plc" => "K",
