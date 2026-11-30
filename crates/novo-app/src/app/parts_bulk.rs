@@ -330,17 +330,23 @@ impl NovoApp {
                     ui.label(format!("{} without parts", report.rejected));
                 });
             }
-            ui.add_space(4.0);
-            egui::ScrollArea::vertical()
-                .max_height(360.0)
-                .show(ui, |ui| {
-                    ui.add(egui::Label::new(egui::RichText::new(&report.text).monospace()).wrap());
-                });
-            ui.add_space(8.0);
+            // The buttons come first so a narrow docked pane never hides them.
             ui.horizontal(|ui| {
                 close = ui.button("Close").clicked();
                 open_inbox = ui.button("Open inbox folder").clicked();
             });
+            ui.add_space(4.0);
+            // The per-maker table keeps its columns: it scrolls sideways
+            // instead of wrapping into broken rows.
+            egui::ScrollArea::both()
+                .max_height(360.0)
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    ui.add(
+                        egui::Label::new(egui::RichText::new(&report.text).monospace())
+                            .wrap_mode(egui::TextWrapMode::Extend),
+                    );
+                });
         });
         if open_inbox && let Some(dir) = default_inbox() {
             match open_folder(&dir) {

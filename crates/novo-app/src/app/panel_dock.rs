@@ -891,10 +891,18 @@ pub(super) fn show_docked<R>(
                             // not built (a hidden window costs nothing).
                             None
                         } else if scrolls {
+                            // Text wraps at the pane's width (a scroll area
+                            // that is free both ways would let it run off
+                            // the edge); a widget with a width of its own
+                            // still scrolls sideways.
+                            let wrap_at = (body.width() - 12.0).max(120.0);
                             Some(
                                 egui::ScrollArea::both()
                                     .auto_shrink([false, false])
-                                    .show(ui, add)
+                                    .show(ui, |ui| {
+                                        ui.set_max_width(wrap_at);
+                                        add(ui)
+                                    })
                                     .inner,
                             )
                         } else {

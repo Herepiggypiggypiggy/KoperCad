@@ -1272,7 +1272,12 @@ fn modal_impl<R: Default>(
         // sets the height. A long form is kept to what the slot can give by
         // the stack, which shares a shortage so a short form keeps its size.
         let measure_id = egui::Id::new(("form_content_height", name));
-        if let Some(h) = ctx.data(|d| d.get_temp::<f32>(measure_id)) {
+        if !own_scroll {
+            // A form that scrolls its own body (`modal_fill`) would measure
+            // only the strip its scroll area was given: it docks as tall as
+            // the window it would have been, and the stack trims that.
+            super::panel_dock::open_at(ctx, &dock_name, size[1].max(FORM_PANE_MIN));
+        } else if let Some(h) = ctx.data(|d| d.get_temp::<f32>(measure_id)) {
             super::panel_dock::open_at(ctx, &dock_name, (h + FORM_PANE_CHROME).max(FORM_PANE_MIN));
         }
         let shown = super::panel_dock::show_docked(
