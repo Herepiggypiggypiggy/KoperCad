@@ -636,7 +636,7 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     }
     // The scheme and mode block is collapsed on the Numbers tab: open it to read the scheme.
     assert!(!lv.has_label("Renumber all"));
-    lv.click_label("Scheme and mode: sequential, number new wires, whole project");
+    lv.click_label("Scheme and mode");
     for label in ["Number new wires", "Renumber all"] {
         assert!(lv.has_label(label), "the window shows `{label}`");
     }

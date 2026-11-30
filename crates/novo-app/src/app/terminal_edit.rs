@@ -444,12 +444,18 @@ impl NovoApp {
                 .open(super::panel::esc(ctx, &mut keep))
                 .show(ctx, |ui| match &mut window {
                     EditWindow::Rename { find, replace } => {
-                        ui.horizontal(|ui| {
-                            ui.label("Find");
-                            ui.text_edit_singleline(find);
-                            ui.label("Replace with");
-                            ui.text_edit_singleline(replace);
-                        });
+                        // Two rows: side by side the second field sat past the
+                        // edge of a docked window at 1366 px.
+                        egui::Grid::new("terminal_rename_fields")
+                            .num_columns(2)
+                            .show(ui, |ui| {
+                                ui.label("Find");
+                                ui.text_edit_singleline(find);
+                                ui.end_row();
+                                ui.label("Replace with");
+                                ui.text_edit_singleline(replace);
+                                ui.end_row();
+                            });
                         let changes = novo_terminals::rename_preview(project, strip, find, replace);
                         let blocked = changes.iter().any(|c| c.problem.is_some());
                         if changes.is_empty() {
