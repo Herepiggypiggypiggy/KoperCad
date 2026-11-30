@@ -395,6 +395,13 @@ impl NovoApp {
         let p = ui_palette();
         let rect = ui.max_rect();
         ui.painter().rect_filled(rect, 0.0, p.sunken);
+        // Q is the place key; with no project it says why nothing happens.
+        let ctx = ui.ctx().clone();
+        if !ctx.egui_wants_keyboard_input()
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Q))
+        {
+            self.message(Level::Info, "Open a project to place symbols");
+        }
         if rect.width() >= TWO_COLUMNS_FROM {
             let split = rect.left() + LEFT_WIDTH;
             let left = Rect::from_min_max(rect.min, egui::pos2(split, rect.bottom()));

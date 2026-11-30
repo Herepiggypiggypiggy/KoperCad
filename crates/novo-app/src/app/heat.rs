@@ -2354,6 +2354,10 @@ fn legend(
                 &format!("{unknown} {noun} {verb} no loss data (shown dashed)"),
                 crate::theme::ui_palette().warning,
             ));
+            super::window_help::add(
+                ctx,
+                "Type a power loss per device: Cabinet, select the device, Power loss; or Cabinet, Size the enclosure, Power loss missing.",
+            );
         }
         match &cache.source {
             Source::Synthetic => {}

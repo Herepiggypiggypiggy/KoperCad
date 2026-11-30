@@ -1,0 +1,13 @@
+@title Wire list: the Torque column is in view or its header shows at 1366
+@area Reports
+# Reports > Wire list: Colour and Torque headers both show, at the same time as Length basis.
+open_starter_example
+wait 20
+click_text Reports
+wait 10
+click_text "Wire list"
+wait 10
+expect "Torque"
+expect "Length basis"
+shot wire-list-columns
+check_layout

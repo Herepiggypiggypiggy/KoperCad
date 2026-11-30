@@ -1,0 +1,8 @@
+@title Q with no project open says to open a project
+@area Schematic
+fresh
+key q
+wait 6
+expect "Open a project to place symbols"
+shot q-no-project
+check_layout

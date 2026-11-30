@@ -1,0 +1,22 @@
+@title All panels result does not stand next to an old "Not placed" line
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Follow-up to the field devices and next cabinet PR: the preview raised "Not placed: N devices",
+# which stayed on screen next to the "Placed ..." result.
+open qa/fixtures/cabinet-field-overflow.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Set plate"
+wait 20
+click_text "Place all" #1
+wait 40
+shot preview-with-not-placed
+key Enter
+wait 40
+click_text "All panels"
+wait 60
+shot result
+expect "+CAB2"
+expect_not "Not placed"
+check_layout

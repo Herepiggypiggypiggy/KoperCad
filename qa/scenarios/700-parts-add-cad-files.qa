@@ -26,6 +26,6 @@ click_text "Done"
 wait 10
 click_text "Add CAD files"
 wait 30
-expect "No part in your catalog matches"
+expect "No matching part"
 shot no-part
 check_layout

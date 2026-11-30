@@ -29,21 +29,21 @@ key Enter
 wait 30
 expect "Nothing matches yet"
 shot rename-docked
-click 1061 72
+click 1061 301
 wait 30
 expect_not "Nothing matches yet"
 shot rename-folded
-click 1061 72
+click 1061 501
 wait 30
 expect "Nothing matches yet"
 shot rename-unfolded
 # Type a search into the form, then close the pane: nothing is applied.
-click 1220 86
+click 1190 360
 wait 4
 text "1"
 wait 10
 shot typed-not-applied
-click 1351 72
+click 1351 301
 wait 30
 expect_not "Nothing matches yet"
 expect_not "Renamed"

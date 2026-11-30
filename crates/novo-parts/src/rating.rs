@@ -173,10 +173,11 @@ pub fn sizing(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing
                 ))
             } else {
                 Sizing::TooSmall(format!(
-                    "sets {}-{}, the load draws {est}{}",
+                    "sets {}-{}, the load draws {est}{}: the range is {} the load",
                     lo,
                     amps(hi),
-                    amps(d.amps)
+                    amps(d.amps),
+                    if hi_ok { "above" } else { "below" }
                 ))
             }
         }

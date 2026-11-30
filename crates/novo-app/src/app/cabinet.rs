@@ -210,6 +210,11 @@ pub(super) enum Ask {
     SetPlate(StructureId),
     /// Set the plate to new dimensions from the inspector.
     SetPlateSize(StructureId, MountingPlate),
+    /// Store the wall thickness of the enclosure, mm (heat needs it).
+    SetWall(f64),
+    /// "Use this enclosure" from Size the enclosure: plate, inside size and
+    /// wall in one undo step.
+    UseEnclosure(MountingPlate, novo_layout::enclosure::Enclosure, f64),
     /// Use a maker's mounting plate part: its size and its factory holes.
     UsePlatePart(StructureId, super::cabinet_maker_plate::PlateChoice),
     PlaceAll,
@@ -423,7 +428,10 @@ pub(super) fn cabinet_table(
                     let size = format!("{} x {}", c.size.width, c.size.height);
                     match layout.placements.iter().find(|p| p.id == c.id) {
                         Some(p) => {
-                            num(ui, size);
+                            // As it stands on the plate: a turned device is
+                            // shown with its sides swapped.
+                            let f = p.footprint();
+                            num(ui, format!("{} x {}", f.w, f.h));
                             num(ui, format!("{}", p.x));
                             num(ui, format!("{}", p.y));
                             ui.label(if p.rotated { "yes" } else { "" });
@@ -2038,7 +2046,19 @@ impl NovoApp {
                         project,
                         &mut self.cabinet.panel_fields,
                         cabinet_inspector::DoorView {
-                            state: &mut self.cabinet.door,
+                            state: {
+                                self.cabinet.door.stored_wall = structure
+                                    .and_then(|s| project.get::<novo_core::Structure>(s))
+                                    .and_then(|s| {
+                                        s.properties.get(novo_layout::model::keys::WALL_THICKNESS)
+                                    })
+                                    .and_then(|v| match v {
+                                        novo_core::Value::Float(f) => Some(*f),
+                                        novo_core::Value::Int(i) => Some(*i as f64),
+                                        _ => None,
+                                    });
+                                &mut self.cabinet.door
+                            },
                             layout: &shown,
                             tag_of: &tag_of,
                             plates: &mut self.cabinet.maker_plates,
@@ -2540,7 +2560,13 @@ impl NovoApp {
                             (
                                 key(egui::Key::ArrowRight) - key(egui::Key::ArrowLeft),
                                 key(egui::Key::ArrowDown) - key(egui::Key::ArrowUp),
-                                i.modifiers.shift,
+                                // Shift as held, or as the arrow key itself
+                                // says it was pressed (a key event carries its
+                                // own modifiers).
+                                i.modifiers.shift
+                                    || i.events.iter().any(|e| {
+                                        matches!(e, egui::Event::Key { pressed: true, modifiers, .. } if modifiers.shift)
+                                    }),
                             )
                         });
                         if dx != 0.0 || dy != 0.0 {
@@ -2743,6 +2769,21 @@ impl NovoApp {
             .unwrap_or_default();
         let sizing_chip = self.learn.chip("sizing");
         let rails_chip = self.learn.chip("rails");
+        let missing_loss: Vec<(u64, String)> = structure
+            .and_then(|s| novo_layout::model::load(project, s))
+            .map(|l| {
+                l.placements
+                    .iter()
+                    .filter_map(|p| {
+                        let d =
+                            project.get::<novo_core::Device>(novo_core::DeviceId::from(p.id))?;
+                        novo_thermal::bridge::device_loss_w(project, d)
+                            .is_none()
+                            .then(|| (p.id, d.tag.to_string()))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         let sizing_lesson = super::sizing::show_window(
             ui.ctx(),
             &mut self.sizing,
@@ -2750,9 +2791,20 @@ impl NovoApp {
             current_plate,
             plate_offer,
             sizing_chip.as_ref(),
+            &missing_loss,
         );
         if let (Some(plate), Some(s)) = (self.sizing.apply.take(), structure) {
             ask = Some(Ask::SetPlateSize(s, plate));
+        }
+        if let (Some(e), Some(_)) = (self.sizing.use_enclosure.take(), structure) {
+            ask = Some(super::sizing::use_enclosure_ask(&e));
+        }
+        if let (Some((device, text)), Some(_)) = (self.sizing.set_loss.take(), structure) {
+            ask = Some(Ask::SetPanelValue(super::cabinet_panel::PanelEdit {
+                device,
+                key: novo_parts::keys::POWER_LOSS_W,
+                text,
+            }));
         }
         super::sizing::show_editor(ui.ctx(), &mut self.sizing);
         let rules_canvas = self
@@ -2988,6 +3040,30 @@ impl NovoApp {
         ))
     }
 
+    /// The sentence for a refused drop: nothing was changed.
+    pub(super) fn drop_refusal_text(
+        &self,
+        device: u64,
+        why: novo_layout::state::DropRefusal,
+    ) -> String {
+        use novo_layout::state::DropRefusal;
+        let tag = |id: u64| {
+            self.backend
+                .document()
+                .and_then(|d| d.project().get::<Device>(DeviceId::from(id)))
+                .and_then(|d| d.tag.device_code().map(str::to_owned))
+                .unwrap_or_else(|| "a device".to_owned())
+        };
+        let me = tag(device);
+        match why {
+            DropRefusal::OnDevice(other) => {
+                format!("Not placed: {me} would lie on {}.", tag(other))
+            }
+            DropRefusal::OnDuct(_) => format!("Not placed: {me} would lie on a duct."),
+            DropRefusal::OffPlate => format!("Not placed: {me} would be off the plate."),
+        }
+    }
+
     pub(super) fn cabinet_ask(
         &mut self,
         ask: Ask,
@@ -3015,6 +3091,8 @@ impl NovoApp {
                         | Ask::CoolerLayout(..)
                         | Ask::SetPlate(_)
                         | Ask::SetPlateSize(..)
+                        | Ask::SetWall(_)
+                        | Ask::UseEnclosure(..)
                         | Ask::UsePlatePart(..)
                         | Ask::SetEnclosure(_)
                 ))
@@ -3224,6 +3302,21 @@ impl NovoApp {
                     .as_ref()
                     .and_then(|l| l.placements.iter().find(|p| p.id == device))
                     .is_some_and(|p| p.rotated);
+                if let Some(l) = &layout {
+                    let size = l
+                        .placements
+                        .iter()
+                        .find(|p| p.id == device)
+                        .map(|p| p.size)
+                        .or_else(|| cands.iter().find(|c| c.id == device).map(|c| c.size));
+                    if let Some(why) =
+                        size.and_then(|size| l.drop_refusal(device, size, x, y, rotated))
+                    {
+                        let text = self.drop_refusal_text(device, why);
+                        self.message(Level::Info, text);
+                        return;
+                    }
+                }
                 if self.cabinet_edit("Place device", move |tx| {
                     place_device(tx, structure, device, x, y, rotated)
                 }) {
@@ -3322,6 +3415,34 @@ impl NovoApp {
                     self.learn_signal("cabinet_removed");
                 }
             }
+            Ask::SetWall(wall) => {
+                let Some(structure) = structure else {
+                    return;
+                };
+                self.cabinet_edit("Set wall thickness", move |tx| {
+                    tx.set_property(
+                        structure,
+                        novo_layout::model::keys::WALL_THICKNESS,
+                        Some(novo_core::Value::Float(wall)),
+                    )
+                });
+            }
+            Ask::UseEnclosure(plate, enclosure, wall) => {
+                let Some(structure) = structure else {
+                    return;
+                };
+                self.cabinet.preview = None;
+                self.cabinet.surface_preview.clear();
+                self.cabinet_edit("Use enclosure", move |tx| {
+                    novo_layout::model::set_plate_following(tx, structure, plate)?;
+                    set_enclosure(tx, structure, &enclosure)?;
+                    tx.set_property(
+                        structure,
+                        novo_layout::model::keys::WALL_THICKNESS,
+                        Some(novo_core::Value::Float(wall)),
+                    )
+                });
+            }
             Ask::SetEnclosure(enclosure) => {
                 let Some(structure) = structure else {
                     return;
@@ -3345,9 +3466,25 @@ impl NovoApp {
                 }
             }
             Ask::SetSite(device, site) => {
-                self.cabinet_edit("Set mounting site", move |tx| {
+                let tag = self
+                    .backend
+                    .document()
+                    .and_then(|d| d.project().get::<Device>(DeviceId::from(device)))
+                    .and_then(|d| d.tag.device_code().map(str::to_owned))
+                    .unwrap_or_else(|| "The device".to_owned());
+                if self.cabinet_edit("Set mounting site", move |tx| {
                     super::cabinet_surface_move::set_site(tx, device, site)
-                });
+                }) && site == novo_layout::site::Site::Field
+                {
+                    // It is off the plate and not on the Unplaced list: said
+                    // once, so it does not look as if it vanished.
+                    self.message(
+                        Level::Info,
+                        format!(
+                            "{tag} is in the field now, off the plate. Mounted > In the cabinet brings it back; Undo does too."
+                        ),
+                    );
+                }
             }
             Ask::SetSurface(device, surface) => {
                 let Some(structure) = structure else {
@@ -3532,7 +3669,7 @@ impl NovoApp {
                 let mut overflow = 0;
                 if !plan.unplaced.is_empty()
                     && !plan.placements.is_empty()
-                    && queue.len() + added < MAX_OVERFLOW_CABINETS
+                    && added < MAX_OVERFLOW_CABINETS
                     && let Some((next, next_tag, moved)) =
                         super::cabinet_overflow::move_to_next(tx, id, &plan.unplaced)?
                 {
@@ -3627,6 +3764,7 @@ impl NovoApp {
         }
         line.push('.');
         self.cabinet.result = Some((line, level == Level::Warning));
+        self.dismiss_not_placed();
         self.message(level, text);
     }
 

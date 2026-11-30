@@ -378,6 +378,7 @@ pub fn assign(
             feed
         };
         edit::place(tx, page, art, placement, &options)?;
+        novo_terminals::mark_earthed(tx)?;
     }
     Ok(())
 }
@@ -445,6 +446,64 @@ pub fn set_feed_potential(
             tx.set_symbol_key(feed, key.into())?;
         }
         changed.push(feed);
+    }
+    if !changed.is_empty() {
+        // A terminal already on the wire becomes a PE terminal when the net
+        // turns into PE, as it would have been had the PE feed come first.
+        novo_terminals::mark_earthed(tx)?;
+    }
+    Ok(changed)
+}
+
+/// "Number automatically" on feeds: the line feeds among `feeds` (all of
+/// them when `feeds` holds none) are named `L1`, `L2`, ... in drawing order,
+/// page by page and left to right. Other potentials (PE, N, 24 V) keep their
+/// names. Returns how many feeds got a different name.
+pub fn renumber_feeds(tx: &mut Tx<'_>, feeds: &[SymbolId]) -> Result<usize> {
+    let project = tx.project();
+    let is_line = |s: &novo_core::SymbolInstance| match s.role {
+        SymbolRole::PotentialFeed { potential } => project
+            .potential(potential)
+            .is_some_and(|p| p.kind == PotentialKind::Line),
+        _ => false,
+    };
+    let mut picked: Vec<(usize, f64, f64, SymbolId)> = project
+        .symbols()
+        .filter(|s| is_line(s) && (feeds.is_empty() || feeds.contains(&s.id)))
+        .map(|s| {
+            let page = project
+                .pages_in_order()
+                .iter()
+                .position(|p| p.id == s.page)
+                .unwrap_or(usize::MAX);
+            (page, s.placement.origin.x, s.placement.origin.y, s.id)
+        })
+        .collect();
+    picked.sort_by(|a, b| {
+        a.0.cmp(&b.0)
+            .then(a.1.total_cmp(&b.1))
+            .then(a.2.total_cmp(&b.2))
+            .then(a.3.cmp(&b.3))
+    });
+    let mut changed = 0;
+    for (n, (_, _, _, feed)) in picked.into_iter().enumerate() {
+        let name = format!("L{}", n + 1);
+        let Some(SymbolRole::PotentialFeed { potential }) =
+            tx.project().symbol(feed).map(|s| s.role.clone())
+        else {
+            continue;
+        };
+        let Some(old) = tx.project().potential(potential).cloned() else {
+            continue;
+        };
+        if old.name == name {
+            continue;
+        }
+        let target = find_or_add_potential(tx, &name, old.kind, old.voltage)?;
+        tx.set_role(feed, SymbolRole::PotentialFeed { potential: target })?;
+        // A numbered feed is the person's own now, not a provisional name.
+        tx.set_property(feed, crate::feed_name::PROVISIONAL, None)?;
+        changed += 1;
     }
     Ok(changed)
 }

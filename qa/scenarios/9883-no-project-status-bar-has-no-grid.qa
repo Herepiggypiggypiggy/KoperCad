@@ -1,0 +1,7 @@
+@title No project open: the status bar shows no grid or zoom
+@area Search
+fresh
+wait 20
+expect_not "Grid 4 mm"
+shot start-status-bar
+check_layout

@@ -441,10 +441,11 @@ impl NovoApp {
             };
             super::panel::dialog(ctx, format!("{title} {tag}"), [420.0, 0.0])
                 .id(super::panel::keep_id(ctx, egui::Id::new(id)))
+                .scroll([false, true])
                 .open(super::panel::esc(ctx, &mut keep))
                 .show(ctx, |ui| match &mut window {
                     EditWindow::Rename { find, replace } => {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.label("Find");
                             ui.text_edit_singleline(find);
                             ui.label("Replace with");
@@ -465,17 +466,19 @@ impl NovoApp {
                                         ui,
                                         novo_flags::Severity::Red,
                                         false,
-                                        &line,
+                                        &format!("{line}: the new name is empty"),
                                         &["The new name is empty".to_owned()],
                                     );
                                 }
                                 Some(RenameProblem::Taken(o)) => {
+                                    let why =
+                                        format!("{} is already used by {}", c.new, name_of(o));
                                     super::flags_inline::note_row(
                                         ui,
                                         novo_flags::Severity::Red,
                                         false,
-                                        &line,
-                                        &[format!("{} is already used by {}", c.new, name_of(o))],
+                                        &format!("{line}: {why}"),
+                                        &[why],
                                     );
                                 }
                                 None => {
@@ -527,7 +530,7 @@ impl NovoApp {
                             ui.ctx(),
                             "Applies to the ticked rows and the selected terminals",
                         );
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             for kind in KINDS {
                                 if ui.button(novo_terminals::kind_label(kind)).clicked() {
                                     apply = Some(Apply::Kind(kind));
@@ -544,7 +547,7 @@ impl NovoApp {
                             ui.ctx(),
                             "Level 1 is the lowest level of a multi-level terminal",
                         );
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.label("Level");
                             ui.add(egui::DragValue::new(level).range(1..=8));
                             if novo_theme::widgets::primary_button(ui, "Set level").clicked() {
@@ -563,7 +566,7 @@ impl NovoApp {
                         );
                         let groups = jumper_groups(project, strip);
                         for (n, names) in &groups {
-                            ui.horizontal(|ui| {
+                            ui.horizontal_wrapped(|ui| {
                                 ui.label(format!("J{n}: {}", names.join(", ")));
                                 if ui.small_button("Join").clicked() {
                                     apply = Some(Apply::Jumper(Some(*n)));
@@ -574,7 +577,7 @@ impl NovoApp {
                             ui.weak("No jumper on this strip yet");
                         }
                         ui.separator();
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.label("Number");
                             ui.add(egui::DragValue::new(number).range(1..=9999).prefix("J"));
                             let joins = groups.iter().any(|(n, _)| n == number);
@@ -598,7 +601,7 @@ impl NovoApp {
                         );
                         for kind in KINDS {
                             let style = novo_terminals::strip_style(project, strip, kind);
-                            ui.horizontal(|ui| {
+                            ui.horizontal_wrapped(|ui| {
                                 ui.label(novo_terminals::kind_label(kind));
                                 egui::ComboBox::from_id_salt(("strip_style", kind as u8))
                                     .selected_text(style.symbol.0.clone())
@@ -627,7 +630,7 @@ impl NovoApp {
                             ui.weak("No terminal differs from the strip style");
                         }
                         for t in overrides {
-                            ui.horizontal(|ui| {
+                            ui.horizontal_wrapped(|ui| {
                                 ui.label(format!("{} has its own symbol or part", name_of(t)));
                                 if ui.small_button("Clear override").clicked() {
                                     apply = Some(Apply::ClearOverride(t));
@@ -804,13 +807,7 @@ fn strip_toolbar_row(
                     ui.close();
                 }
                 for &w in declined {
-                    let name = project.wire(w).map_or_else(String::new, |wire| {
-                        let page = project.page(wire.page).map_or("?", |p| p.name.as_str());
-                        format!(
-                            "wire {} on page {page}",
-                            wire.number.as_deref().unwrap_or("")
-                        )
-                    });
+                    let name = novo_terminals::wire_description(project, w);
                     if ui.button(format!("Restore {name}")).clicked() {
                         out.push(ToolbarAction::Restore(vec![w]));
                         ui.close();

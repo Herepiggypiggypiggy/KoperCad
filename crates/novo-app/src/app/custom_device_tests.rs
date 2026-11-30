@@ -209,3 +209,42 @@ fn a_second_device_with_the_same_name_gets_its_own_id() {
         .collect();
     assert_eq!(slugs, vec!["charger".to_owned(), "charger-2".to_owned()]);
 }
+
+#[test]
+fn quick_add_past_the_pin_limit_says_so() {
+    let (_dir, mut d) = drive();
+    let names: Vec<String> = (1..=70).map(|n| format!("P{n}")).collect();
+    d.app.wb.custom_device.quick_add_for_test(&names.join(" "));
+    let ui = &d.app.wb.custom_device;
+    assert_eq!(ui.pin_count_for_test(), cd::MAX_PINS);
+    assert!(
+        ui.status_for_test().contains("not added"),
+        "{}",
+        ui.status_for_test()
+    );
+}
+
+#[test]
+fn a_bar_moves_side_pins_and_says_so() {
+    let (_dir, mut d) = drive();
+    // A pin on the left; a bar has no such side.
+    d.app.wb.custom_device.bar_for_test();
+    let status = d.app.wb.custom_device.status_for_test().to_owned();
+    assert!(status.contains("top and bottom"), "{status}");
+}
+
+#[test]
+fn renaming_onto_another_device_is_refused_not_overwritten() {
+    let (_dir, mut d) = drive();
+    for name in ["Charger", "Pump"] {
+        d.app.wb.custom_device.new_for_test();
+        fill(&mut d, name);
+        d.app.wb.custom_device.set_targets_for_test(true, false);
+        d.app.save_custom_device_for_test().unwrap();
+    }
+    // Pump is still the form; Edit then a rename to the first one's name.
+    d.app.wb.custom_device.rename_for_test("charger");
+    let err = d.app.save_custom_device_for_test().unwrap_err();
+    assert!(err.contains("pick another name"), "{err}");
+    assert_eq!(d.app.project_custom_specs().len(), 2);
+}

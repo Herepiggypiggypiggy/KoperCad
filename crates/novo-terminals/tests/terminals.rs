@@ -1949,11 +1949,12 @@ fn terminals_on_an_earthed_net_become_pe_and_toggle_back() {
     assert!(has_pe_override(doc.project(), a));
     let (again, _) = doc.transact("Auto PE", mark_earthed).unwrap();
     assert!(!again.contains(&a));
-    // Reset hands it back to the automatic rule.
+    // Reset hands it back to the automatic rule, which decides right away.
     doc.transact("Reset", |tx| reset_pe_override(tx, &[a]))
         .unwrap();
+    assert_eq!(kind(&doc, a), TerminalKind::ProtectiveEarth);
     let (again, _) = doc.transact("Auto PE", mark_earthed).unwrap();
-    assert_eq!(again, vec![a]);
+    assert!(again.is_empty());
 }
 
 #[test]
