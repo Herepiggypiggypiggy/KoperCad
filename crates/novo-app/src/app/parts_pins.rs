@@ -93,6 +93,14 @@ pub(crate) fn rows(d: &Detection) -> Vec<PinRow> {
 /// A one-line summary: counts per kind of fix.
 pub(crate) fn summary(d: &Detection) -> String {
     let m = &d.mapping;
+    if d.openings == 0 && d.pins == 0 {
+        // Say what the scan looks for, so the person can judge the model.
+        return format!(
+            "Nothing in the model looks like a wire opening (a hole of 0.8 to 14 mm in a face) or a pin (a cylinder of 0.6 to 6 mm across that reaches the outline). {} estimated, {} not placed.",
+            m.count(Fix::Estimated),
+            m.unplaced.len()
+        );
+    }
     format!(
         "{} openings and {} pins in the model. {} measured, {} partial, {} estimated, {} not placed.",
         d.openings,

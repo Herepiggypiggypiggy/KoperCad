@@ -1,0 +1,31 @@
+@title Heat runs when no inside size is stored; Inside and door, Use enclosure and Power loss missing
+@area Heat
+@sizes 1366x768 1920x1080
+# PR 2006. A cabinet with plate and devices but no stored inside size: Heat must not dead-end, the inside form has Apply in view and a wall field.
+open qa/fixtures/cabinet-no-inside.novo
+wait 20
+click_text Cabinet #1
+wait 30
+shot cabinet-start
+click_text "Plate setup"
+wait 20
+shot cabinet-inside-and-door
+check_layout
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+try click_text Cancel
+wait_s 5
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait_s 3
+click_text Simulate #2
+wait_s 150
+expect "(estimate)"
+shot heat-plate-size-estimate
+expect_not "enclosure interior (width, height, depth) is not set"
+check_layout

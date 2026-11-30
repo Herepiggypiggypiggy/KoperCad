@@ -1,0 +1,21 @@
+@title Devices drawer stays open and docked under the canvas when the window is resized
+@area Layout
+@sizes 1366x768 1920x1080
+# Feature test SCH-V-X issue 3: the drawer closed after a resize and did not sit under the canvas at 1920x1080.
+open_starter_example
+wait 30
+key ctrl+5
+wait 20
+expect "8 devices"
+shot drawer-open
+check_layout
+resize 1100 700
+wait 30
+expect "8 devices"
+shot drawer-small
+check_layout
+resize 1600 900
+wait 30
+expect "8 devices"
+shot drawer-large
+check_layout
