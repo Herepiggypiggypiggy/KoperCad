@@ -350,3 +350,29 @@ fn a_tag_that_would_cross_the_plate_edge_goes_below_its_device() {
     // The device spans y 10..90: the tag sits under it, not across the edge line.
     assert!(tag.pos.1 > 90.0, "{:?}", tag.pos);
 }
+
+#[test]
+fn a_wiring_opening_on_the_plate_is_drawn_and_numbered_like_a_cutout() {
+    use novo_layout::openings::{Opening, OpeningShape};
+    use novo_layout::plate_drawing::{Layer, Shape};
+    let mut l = layout();
+    l.openings.push(Opening {
+        name: "grommet".into(),
+        surface: "plate".into(),
+        shape: OpeningShape::Round { dia: 30.0 },
+        x: 300.0,
+        y: 600.0,
+        keep: 5.0,
+        exit: None,
+    });
+    let t = drill_table(&l, &[]);
+    assert_eq!(t.cutouts.len(), 1, "{:?}", t.problems);
+    assert_eq!(t.cutouts[0].source, "Opening grommet");
+    let d = plate_drawing(&l, &[], &t, &Surface::Plate, 5.0);
+    let circle = d.marks.shapes.iter().any(|(layer, s)| {
+        *layer == Layer::Cutouts
+            && matches!(s, Shape::Circle { centre, radius } if *centre == (300.0, 600.0) && *radius == 15.0)
+    });
+    assert!(circle, "the opening's outline is on the plate drawing");
+    assert!(d.marks.texts.iter().any(|x| x.text == "C1"));
+}

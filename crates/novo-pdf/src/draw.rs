@@ -36,6 +36,38 @@ pub struct PageWriter<'a> {
 /// Thinnest line a scaled-down sheet prints, in paper millimetres.
 const MIN_PEN_MM: f32 = 0.15;
 
+/// Whether a value can be written to a page: finite and within the page range.
+fn in_range(v: f32) -> bool {
+    v.is_finite() && v.abs() <= MAX_COORD_MM
+}
+
+fn point_in_range(p: Vec2) -> bool {
+    in_range(p.x) && in_range(p.y)
+}
+
+/// Whether every number a shape writes is in range. A hostile project value
+/// (1e30, NaN, infinity) must not reach the PDF writer, whose number
+/// formatter panics on it: such a shape is off any page, so it is not drawn.
+fn shape_in_range(shape: &Shape) -> bool {
+    match shape {
+        Shape::Line { a, b } => point_in_range(*a) && point_in_range(*b),
+        Shape::Polyline { points, .. } => points.iter().all(|p| point_in_range(*p)),
+        Shape::Rect { min, max } => {
+            point_in_range(*min)
+                && point_in_range(*max)
+                && in_range(max.x - min.x)
+                && in_range(max.y - min.y)
+        }
+        Shape::Circle { center, radius } => point_in_range(*center) && in_range(*radius),
+        Shape::Arc {
+            center,
+            radius,
+            start,
+            sweep,
+        } => point_in_range(*center) && in_range(*radius) && in_range(*start) && in_range(*sweep),
+    }
+}
+
 /// Largest position or size, in mm, that is written to a page: a page is a few
 /// metres at most, and numbers beyond this overflow the PDF number formatter.
 const MAX_COORD_MM: f32 = 1.0e6;
@@ -154,8 +186,10 @@ impl<'a> PageWriter<'a> {
             Shape::Rect { .. } | Shape::Circle { .. } | Shape::Polyline { closed: true, .. }
         );
         let fill = p.fill.filter(|c| closed && c.0[3] > 0);
-        let stroke = p.stroke.filter(|s| s.color.0[3] > 0 && s.width > 0.0);
-        if fill.is_none() && stroke.is_none() {
+        let stroke = p
+            .stroke
+            .filter(|s| s.color.0[3] > 0 && s.width > 0.0 && in_range(s.width));
+        if fill.is_none() && stroke.is_none() || !shape_in_range(&p.shape) {
             return;
         }
         if let Some(c) = fill {
@@ -430,5 +464,69 @@ mod tests {
             let s = text(w);
             assert!(!s.contains("(-K1) Tj"), "{pos:?} {size}: {s}");
         }
+    }
+
+    #[test]
+    fn shapes_with_hostile_numbers_are_not_drawn_and_never_crash() {
+        let bad = [1.0e30, f32::NAN, f32::INFINITY, f32::MIN, f32::MAX];
+        for v in bad {
+            let shapes = [
+                Shape::Line {
+                    a: Vec2::new(v, 0.0),
+                    b: Vec2::new(1.0, 1.0),
+                },
+                Shape::Polyline {
+                    points: vec![Vec2::ZERO, Vec2::new(0.0, v)],
+                    closed: true,
+                },
+                Shape::Rect {
+                    min: Vec2::new(v, 0.0),
+                    max: Vec2::new(5.0, 5.0),
+                },
+                Shape::Circle {
+                    center: Vec2::ZERO,
+                    radius: v,
+                },
+                Shape::Arc {
+                    center: Vec2::ZERO,
+                    radius: 5.0,
+                    start: 0.0,
+                    sweep: v,
+                },
+            ];
+            for shape in shapes {
+                let mut inter = Inter::new();
+                let mut w = PageWriter::new(100.0, &mut inter);
+                w.primitive(&Primitive::stroked(shape.clone(), Stroke::default()));
+                let s = text(w);
+                assert!(
+                    !s.lines().any(|l| l.ends_with(" m") || l.ends_with(" re")),
+                    "{shape:?}: {s}"
+                );
+            }
+        }
+        // A sane shape still draws, and a hostile stroke width does not.
+        let mut inter = Inter::new();
+        let mut w = PageWriter::new(100.0, &mut inter);
+        w.primitive(&Primitive::stroked(
+            Shape::Line {
+                a: Vec2::ZERO,
+                b: Vec2::new(10.0, 10.0),
+            },
+            Stroke::default(),
+        ));
+        assert!(text(w).lines().any(|l| l.ends_with(" m")));
+        let mut inter = Inter::new();
+        let mut w = PageWriter::new(100.0, &mut inter);
+        let mut stroke = Stroke::default();
+        stroke.width = f32::MAX;
+        w.primitive(&Primitive::stroked(
+            Shape::Line {
+                a: Vec2::ZERO,
+                b: Vec2::new(10.0, 10.0),
+            },
+            stroke,
+        ));
+        assert!(!text(w).lines().any(|l| l.ends_with(" m")));
     }
 }
