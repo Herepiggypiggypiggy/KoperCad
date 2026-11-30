@@ -72,6 +72,7 @@
 //! | [`PointOccupied`](ProblemKind::PointOccupied) | warning | More conductors on a connection point than its part says it takes |
 //! | [`FerruleUse`](ProblemKind::FerruleUse) | warning | A ferrule missing where the part asks for one, or fitted where the part forbids it |
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
+//! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
 //! | [`Standard`](ProblemKind::Standard) | per rule | A rule of a selected standard (IEC 60204-1, NFPA 79, UL 508A) is not met; see [`standards`] |
 //! | [`DeviceCollision`](ProblemKind::DeviceCollision) | error | Two devices overlapping on a mounting plate |
 //! | [`DeviceOutsidePlate`](ProblemKind::DeviceOutsidePlate) | error | A device beyond the usable area of its plate |
@@ -125,6 +126,7 @@ mod more_rules;
 mod net_shorts;
 mod physical;
 mod pin_names;
+pub mod plant;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod protection;
 pub mod safety;
@@ -312,6 +314,12 @@ pub enum ProblemKind {
     /// differently from the pin template of its class (coil `A1 A2`, motor
     /// `U1 V1 W1`, brake `BD1 BD2`; novo-symbols `pin_template`).
     PinNames,
+    /// The plant data does not fit the drawing: a part not made for the
+    /// voltage, frequency or phases of its network, a network that is not
+    /// defined, a device in a hazardous zone without an Ex marking, a part
+    /// below the protection class of its place, or a load with no current
+    /// (`plant`).
+    PlantData,
     /// A device drawn in the schematic but not placed on any mounting plate,
     /// in a project where the cabinet layout has been started.
     UnplacedDevice,
@@ -463,6 +471,7 @@ impl ProblemKind {
         ProblemKind::PointOccupied,
         ProblemKind::FerruleUse,
         ProblemKind::PinNames,
+        ProblemKind::PlantData,
     ];
 
     pub fn severity(self) -> Severity {
@@ -535,6 +544,7 @@ impl ProblemKind {
             | ProblemKind::FerruleUse
             | ProblemKind::SafetyBinding
             | ProblemKind::Emc
+            | ProblemKind::PlantData
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -573,6 +583,7 @@ impl ProblemKind {
             ProblemKind::DisconnectionTime => "Disconnection time",
             ProblemKind::ThermalWithstand => "Thermal withstand",
             ProblemKind::MotorStarter => "Motor starter",
+            ProblemKind::PlantData => "Plant data",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::UnplacedDevice => "Unplaced device",
             ProblemKind::WireWithoutDuct => "Wire without duct",
@@ -657,6 +668,7 @@ impl ProblemKind {
             ProblemKind::DisconnectionTime => "check.disconnection_time",
             ProblemKind::ThermalWithstand => "check.thermal_withstand",
             ProblemKind::MotorStarter => "check.motor_starter",
+            ProblemKind::PlantData => "check.plant_data",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::CableRating => "check.cable_rating",
             ProblemKind::UnplacedDevice => "check.unplaced_device",
@@ -868,6 +880,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     conn_points::run(&cx, &mut problems);
     pin_names::pin_names(&cx, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
+    plant::run(&cx, netlist, &mut problems);
     physical::unplaced_devices(&cx, &mut problems);
     physical::routing(&cx, &mut problems);
     standards::problems(&cx, netlist, &mut problems);

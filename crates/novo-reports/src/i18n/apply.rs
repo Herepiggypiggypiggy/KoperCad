@@ -100,6 +100,7 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "routed, no depth",
     "cable length",
     "to entry + stated outside",
+    "stated distance",
     "Built by (name)",
     "Cut DIN rail",
     "Cut Wiring duct",

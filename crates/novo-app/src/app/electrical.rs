@@ -183,6 +183,7 @@ fn estop_of(project: &Project) -> Stated {
 #[derive(Debug, Default)]
 pub(super) struct ElectricalWindow {
     buffers: HashMap<&'static str, String>,
+    plant_buffers: HashMap<&'static str, String>,
 }
 
 impl NovoApp {
@@ -200,6 +201,7 @@ impl NovoApp {
             return;
         };
         let mut commits: Vec<(Field, String)> = Vec::new();
+        let mut text_commits: Vec<super::electrical_plant::TextCommit> = Vec::new();
         let mut estop = estop_of(&project);
         let estop_before = estop;
         let mut open = true;
@@ -224,6 +226,13 @@ impl NovoApp {
                 widgets::section_label(ui, "Supply");
                 grid(ui, "electrical_supply", &SUPPLY, &project, &mut win, &mut commits);
                 ui.weak("A transformer (kVA and uk) replaces the Ik value; the network's Sk is optional.");
+                super::electrical_plant::plant_section(
+                    ui,
+                    &project,
+                    &mut win.plant_buffers,
+                    &mut text_commits,
+                );
+                super::dialog_ui::explained(ui, "Networks and distance", "One network per line: name; volts; hertz or DC; phases. Name each voltage network (3.3 kV, 1 kV drive side, 440 V 60 Hz, 12 V DC) on its own line. A device says which one it is on, and how far it sits from its supply, under Calculation inputs in the Inspector. Drop figures are a model: copper at working temperature, planning reactance, nominal voltage.");
                 widgets::section_label(ui, "Limits");
                 grid(ui, "electrical_limits", &LIMITS, &project, &mut win, &mut commits);
                 widgets::section_label(ui, "Distribution");
@@ -261,6 +270,11 @@ impl NovoApp {
             });
         for (field, text) in commits {
             self.apply_electrical_input(&field, &text);
+        }
+        for (key, label, value) in text_commits {
+            self.edit_project(&format!("Set {label}"), |tx| {
+                standards::set_info_property(tx, key, value)
+            });
         }
         if estop != estop_before {
             let value = match estop {

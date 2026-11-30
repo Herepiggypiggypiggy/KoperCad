@@ -256,6 +256,21 @@ fn cross_section(wires: &[&Wire], conductors: &[Conductor]) -> f64 {
     }
 }
 
+/// Device property: cable distance from the supply panel, m (novo-checks
+/// `plant::DEVICE_DISTANCE_M`).
+const DISTANCE_KEY: &str = "distance_m";
+
+fn is_remote(project: &Project, device: DeviceId) -> bool {
+    project.device(device).is_some_and(|d| {
+        let own = match d.properties.get(DISTANCE_KEY) {
+            Some(Value::Float(f)) => *f,
+            Some(Value::Int(i)) => *i as f64,
+            _ => 0.0,
+        };
+        own > 0.0
+    })
+}
+
 /// Cables to propose: wires that cross a location boundary, run straight
 /// from pin to pin, are on no cable and were not declined, grouped by the
 /// two devices they connect. Ordered by cabinet-side device tag, then
@@ -275,15 +290,21 @@ pub fn propose_cables(project: &Project) -> Vec<CableProposal> {
         let (Some(da), Some(db)) = (ends::owner(project, from), ends::owner(project, to)) else {
             continue;
         };
-        let (Some(la), Some(lb)) = (ends::location(project, from), ends::location(project, to))
-        else {
-            continue;
+        // A device that states its distance from the supply (`distance_m`) is
+        // remote: its wires leave the cabinet whatever the location tags say.
+        let (remote_a, remote_b) = (is_remote(project, da), is_remote(project, db));
+        let (la, lb) = match (ends::location(project, from), ends::location(project, to)) {
+            (Some(la), Some(lb)) => (la, lb),
+            (la, lb) if remote_a || remote_b => (la.unwrap_or_default(), lb.unwrap_or_default()),
+            _ => continue,
         };
-        if la == lb {
+        if la == lb && !(remote_a || remote_b) {
             continue;
         }
         let (ra, rb) = (ends::rank(project, &la), ends::rank(project, &lb));
-        let key = if ra > rb || (ra == rb && da < db) {
+        let key = if remote_a != remote_b {
+            if remote_b { (da, db) } else { (db, da) }
+        } else if ra > rb || (ra == rb && da < db) {
             (da, db)
         } else {
             (db, da)
