@@ -1130,6 +1130,17 @@ impl NovoApp {
     /// Runs an action as if the user had picked it.
     pub fn run(&mut self, ctx: &egui::Context, action: Action) {
         if !self.is_enabled(action) {
+            // A key that does nothing says why when the reason is the
+            // read-only file.
+            if self.is_open()
+                && self.backend.is_read_only()
+                && matches!(action, Action::SaveProject | Action::Undo | Action::Redo)
+            {
+                self.message(
+                    Level::Info,
+                    "This project is open read-only, so nothing is changed or saved. Use File > Save as to keep an editable copy.",
+                );
+            }
             return;
         }
         self.learn_command(action.id());
@@ -1811,6 +1822,13 @@ impl NovoApp {
     /// Saves to the current file, asking for one if there is none.
     /// Returns true when the project ended up saved.
     fn save(&mut self) -> bool {
+        if self.backend.is_read_only() {
+            self.message(
+                Level::Info,
+                "This project is open read-only, so it is not saved. Use File > Save as to keep an editable copy.",
+            );
+            return false;
+        }
         match self.project_path.clone() {
             Some(path) => self.save_to(&path),
             None => self.save_as(),

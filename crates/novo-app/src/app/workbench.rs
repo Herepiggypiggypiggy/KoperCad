@@ -586,6 +586,7 @@ pub(super) const APP_COMMANDS: &[&str] = &[
     "view.cables_drawer",
     "view.devices_drawer",
     "view.toggle_marks",
+    "view.grid",
     "view.toggle_references",
     "view.hide_references_page",
     "view.hide_references_device",
@@ -929,6 +930,11 @@ impl NovoApp {
             clipboard: self.wb.clip.last.is_some(),
             can_go_back: self.wb.nav.history.can_go_back(),
             can_go_forward: self.wb.nav.history.can_go_forward(),
+            workspace_prefix: match self.workspace() {
+                Workspace::Cabinet => "cabinet.",
+                Workspace::View3d => "view.3d",
+                _ => "",
+            },
         }
     }
 
@@ -1382,6 +1388,7 @@ impl NovoApp {
             "view.cables_drawer" => self.toggle_drawer(Drawer::Cables),
             "view.devices_drawer" => self.toggle_drawer(Drawer::Devices),
             "view.toggle_marks" => self.wb.marks ^= true,
+            "view.grid" => self.grid_command(argument),
             "view.toggle_references" => self.cycle_xref_view(),
             "view.hide_references_page" => self.toggle_page_references(),
             "view.hide_references_device" => self.toggle_device_references(),
@@ -1898,6 +1905,11 @@ impl NovoApp {
             Target::Lesson(id) => self.learn_run_command_lesson(&id),
             // The circuit follows the pointer; a click places it.
             Target::Macro(name) => self.begin_macro_ghost(&name),
+            Target::MacroRun {
+                name,
+                count,
+                values,
+            } => self.begin_macro_ghost_with(&name, count, &values),
             Target::Addon(id) => self.run_addon_command(&id),
             Target::Cable(cable) => self.show_cable(cable),
             Target::Wire(wire) => self.go_to_wire(wire),
@@ -1969,12 +1981,56 @@ impl NovoApp {
         if let Some(question) = self.wb.field.asked.take() {
             self.ask_claude(ctx, question);
         }
+        if let Some(why) = self.wb.field.refused.take() {
+            self.message(Level::Info, why);
+        }
         if let Some(name) = self.wb.field.make_device.take() {
             self.open_custom_device(Some(&name));
         }
         if let Some(target) = picked {
             self.run_target(ctx, target);
         }
+    }
+
+    /// `grid`: shows or hides the grid, or `grid 2.5` sets the spacing in mm
+    /// for drawing and snapping; the status bar shows what is set.
+    fn grid_command(&mut self, argument: Option<&str>) {
+        let arg = argument.map(str::trim).unwrap_or_default();
+        let Some(view) = self.canvas.schematic() else {
+            return;
+        };
+        let wanted = match arg {
+            "" => None,
+            "on" => Some(true),
+            "off" => Some(false),
+            number => match number.trim_end_matches("mm").trim().parse::<f32>() {
+                Ok(mm) if (0.5..=50.0).contains(&mm) => {
+                    view.canvas.grid.spacing = mm;
+                    view.editor.grid = f64::from(mm);
+                    view.canvas.grid.visible = true;
+                    view.canvas.snap.grid = true;
+                    let text = format!("Grid {mm} mm");
+                    self.message(Level::Info, text);
+                    return;
+                }
+                _ => {
+                    self.message(
+                        Level::Info,
+                        "Grid: type on, off or a spacing from 0.5 to 50 mm",
+                    );
+                    return;
+                }
+            },
+        };
+        let on = wanted.unwrap_or(!view.canvas.grid.visible);
+        view.canvas.grid.visible = on;
+        view.canvas.snap.grid = on;
+        let text = if on {
+            "Grid and snap on"
+        } else {
+            "Grid and snap off"
+        };
+        self.message(Level::Info, text);
     }
 
     /// Opens the command field, types `query` and presses Enter, as a user
