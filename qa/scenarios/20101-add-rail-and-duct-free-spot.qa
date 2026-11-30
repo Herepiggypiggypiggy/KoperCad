@@ -1,6 +1,6 @@
 @title Add DIN rail and Add duct never land on devices and say when there is no room
 @area Cabinet
-click_text "Open example"
+open_starter_example
 wait 20
 click_text Cabinet #1
 wait 30

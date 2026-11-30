@@ -1,7 +1,7 @@
 @title Place all after clearing the plate keeps breakers above relays above terminals
 @area Cabinet
 # Ducts left on the plate cut it into bands; each band used to plan its zones alone.
-click_text "Open example"
+open_starter_example
 wait 20
 click_text Cabinet #1
 wait 30
