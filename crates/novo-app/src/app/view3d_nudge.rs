@@ -156,7 +156,9 @@ pub(super) fn leaves_plate(
         return false;
     }
     typed.0.is_some_and(|x| x < 0.0 || x - pos.x > pos.to_right)
-        || typed.1.is_some_and(|y| y < 0.0 || y - pos.y > pos.to_bottom)
+        || typed
+            .1
+            .is_some_and(|y| y < 0.0 || y - pos.y > pos.to_bottom)
 }
 
 /// The text fields of the Position box.
