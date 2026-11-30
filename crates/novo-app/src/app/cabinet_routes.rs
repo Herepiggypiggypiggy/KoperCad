@@ -112,6 +112,7 @@ impl Overlay {
     pub(super) fn help_text(&self) -> String {
         let mut parts = vec![
             "Routes: every wire with both ends on this plate, through the ducts. Lengths are measured along the ducts, loops included.",
+            "The header counts wires on this plate; \"more in the project\" are wires whose devices are in the field, on another panel or not placed yet.",
             "Wire rules are kept in the project. They set cut lengths, the wire list and the wire cut file.",
             "Entry point: where wires from outside come in (origin top left). Wires to the outside are routed to it.",
         ];
@@ -138,7 +139,7 @@ impl Overlay {
         }
         if self.drawn > self.routes.len() {
             text.push_str(&format!(
-                ", {} more in the project not on this plate (field devices, other panels or not placed)",
+                ", {} more in the project",
                 self.drawn - self.routes.len()
             ));
         }
@@ -1080,7 +1081,7 @@ mod tests {
             }
         );
         // The header says where the other wires of the project are.
-        assert!(drawn == 0 || o.summary().contains("not on this plate"));
+        assert!(drawn == 0 || o.summary().contains("more in the project"));
     }
 
     #[test]
