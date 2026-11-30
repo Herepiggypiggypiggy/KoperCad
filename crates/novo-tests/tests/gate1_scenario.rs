@@ -1046,14 +1046,16 @@ fn scenario_through_the_window() {
     // A fresh window opens the same starter.
     let window = Window::open(&path);
     assert!(window.problems().is_empty(), "{:?}", window.problems());
-    // Opening adds the generated pages the starter now needs (G2-1); the
-    // drawing itself comes back unchanged.
+    // Opening shows the file as it was saved: no pages are added behind the
+    // person's back (the project stays "Saved"); the drawing comes back unchanged.
     assert_eq!(drawing_json(window.doc().project()), before);
     assert!(
-        window.doc().project().pages().any(
-            |p| matches!(&p.kind, PageKind::Generated { generator } if generator == "terminals")
-        ),
-        "no terminal diagram page"
+        !window
+            .doc()
+            .project()
+            .pages()
+            .any(|p| matches!(&p.kind, PageKind::Generated { .. })),
+        "opening added a generated page"
     );
     let reflow = Flow::new(window, &library);
     assert_eq!(
