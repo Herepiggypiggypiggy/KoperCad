@@ -186,6 +186,29 @@ fn place_mode_shows_favourites_and_only_symbols() {
 }
 
 #[test]
+fn recent_symbols_lead_the_empty_place_field_and_keep_their_digit() {
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let project = Project::new("empty");
+    let mut palette = Palette::default();
+    palette.picked(Target::Symbol("iec/signalling/lamp".into()));
+    palette.picked(Target::Symbol("iec/contacts/no".into()));
+    let src = sources(&project, &library, &keymap);
+    let rows = palette.search_in(Mode::Place, "", &src);
+    // Newest first; the make contact is favourite 1 and keeps the digit.
+    assert_eq!(rows[0].target, Target::Symbol("iec/contacts/no".into()));
+    assert_eq!(rows[0].shortcut.as_deref(), Some("1"));
+    assert_eq!(rows[0].group, novo_workflow::palette::RECENT_GROUP);
+    assert_eq!(rows[1].target, Target::Symbol("iec/signalling/lamp".into()));
+    let ids: Vec<_> = rows.iter().map(|r| r.target.clone()).collect();
+    for (i, id) in ids.iter().enumerate() {
+        assert!(!ids[i + 1..].contains(id), "listed twice");
+    }
+    let slots: Vec<_> = rows.iter().filter_map(|r| r.shortcut.clone()).collect();
+    assert_eq!(slots.len(), 9, "every favourite digit stays reachable");
+}
+
+#[test]
 fn dutch_and_english_command_words_both_work() {
     let mut doc = Document::default();
     let gate = motor_starter(&mut doc).unwrap();

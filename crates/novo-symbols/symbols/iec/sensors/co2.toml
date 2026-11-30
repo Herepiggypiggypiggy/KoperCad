@@ -1,0 +1,32 @@
+format = 1
+id = "iec/sensors/co2"
+name = "CO2 sensor"
+description = "Carbon dioxide (CO2) transmitter with a 24 V supply: L+ (+24 V), M (0 V) and an analog output OUT (0-10 V or 4-20 mA)."
+standard = "IEC 60617"
+category = "sensors"
+function = "sensor.co2"
+keywords = ["co2", "carbon dioxide", "air quality", "gas", "ventilation", "transmitter"]
+aliases = ["co2"]
+
+connections = [
+  { id = "L+", at = [0, 0], dir = "up" },
+  { id = "M", at = [8, 0], dir = "up" },
+  { id = "OUT", at = [16, 0], dir = "up" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "rect", at = [-4, 4], size = [24, 8] },
+  { kind = "text", at = [8, 8], text = "CO2", size = 3 },
+]
+
+[behavior]
+kind = "load"
+type = "sensor"
+poles = [["L+", "M"]]

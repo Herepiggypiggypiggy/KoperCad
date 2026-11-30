@@ -1,0 +1,39 @@
+format = 1
+id = "iec/network/bacnet_controller"
+name = "BACnet controller (BMS)"
+description = "Building automation controller or gateway: 24 V supply L+, M, Ethernet P1 (BACnet/IP) and RS-485 A, B, SH (BACnet MS/TP or Modbus)."
+standard = "IEC 60617"
+category = "network"
+function = "network.node.bacnet"
+keywords = ["bacnet", "bms", "building automation", "gateway", "modbus", "hvac", "controller", "ddc"]
+aliases = ["bacnet"]
+
+connections = [
+  { id = "L+", at = [0, 0], dir = "up" },
+  { id = "M", at = [8, 0], dir = "up" },
+  { id = "P1", at = [16, 0], dir = "up" },
+  { id = "A", at = [0, 24], dir = "down" },
+  { id = "B", at = [8, 24], dir = "down" },
+  { id = "SH", at = [16, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "line", from = [16, 24], to = [16, 20] },
+  { kind = "rect", at = [-4, 4], size = [24, 16] },
+  { kind = "text", at = [8, 9.3], text = "BACnet", size = 3.2 },
+  { kind = "text", at = [8, 14.7], text = "BMS", size = 2 },
+]
+
+[behavior]
+kind = "load"
+type = "node"
+poles = [["L+", "M"]]

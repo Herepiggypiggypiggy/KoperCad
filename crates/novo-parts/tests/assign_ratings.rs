@@ -117,8 +117,15 @@ fn a_transformer_meter_generator_and_battery_get_nothing_of_another_family() {
     let p = add(&mut doc, page, "-P1", "iec/measuring/energy_meter");
     let g2 = add(&mut doc, page, "-G2", "iec/motors/generator_3ph");
     let g1 = add(&mut doc, page, "-G1", "iec/sources/battery");
-    // Transformer: no frequency converter (T carries the drive and supply).
-    assert!(orders(&catalog, &doc, t).is_empty(), "transformer");
+    // Transformer: only transformers, no frequency converter (T carries the
+    // drive and supply).
+    let found = orders(&catalog, &doc, t);
+    assert!(
+        found
+            .iter()
+            .all(|(o, _)| o.starts_with("GEN-ISOTR") || o.starts_with("GEN-TR-")),
+        "transformer {found:?}"
+    );
     // Meter: no pilot lamp.
     assert!(orders(&catalog, &doc, p).is_empty(), "meter");
     // Generator and battery: no power supply.

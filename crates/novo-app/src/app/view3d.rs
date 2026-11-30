@@ -756,6 +756,7 @@ impl NovoApp {
             mode.surfaces_shown = Some(panes_key);
             ghost_changed = true;
         }
+        let mut pins_note = false;
         let pins_key = (id, revision, scene.pose_revision, mode.controls.pins);
         if mode.pins_shown != Some(pins_key) {
             mode.pin_marks = if mode.controls.pins {
@@ -763,6 +764,8 @@ impl NovoApp {
             } else {
                 Vec::new()
             };
+            // The layer is on and nothing shows: say why, once.
+            pins_note = mode.controls.pins && mode.pin_marks.is_empty();
             mode.pins_shown = Some(pins_key);
             ghost_changed = true;
         }
@@ -1885,6 +1888,12 @@ impl NovoApp {
             } else if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
                 mode.place.armed = None;
             }
+        } else if mode.place.open
+            && !ui.ctx().text_edit_focused()
+            && ui.input(|i| i.key_pressed(egui::Key::Escape))
+        {
+            // Nothing armed: a second Esc closes the list and Select is back.
+            mode.place.open = false;
         }
         let state = &mut mode.view.state;
         if mode.probe.on
@@ -2090,7 +2099,19 @@ impl NovoApp {
                 && !mode.position.hidden
             {
                 mode.position.model = mode.models.row(*one);
-                edits.extend(mode.position.show(ui.ctx(), out.rect, &stored, *one));
+                // A device on the door or another surface reads and types its
+                // place on that surface, not on the plate.
+                let on_surface = stored.off_plate.get(one).and_then(|name| {
+                    super::cabinet_surfaces::summarize(project, id).and_then(|sum| {
+                        super::cabinet_surfaces::surface_layout(&stored, &sum, name)
+                    })
+                });
+                edits.extend(mode.position.show(
+                    ui.ctx(),
+                    out.rect,
+                    on_surface.as_ref().unwrap_or(&stored),
+                    *one,
+                ));
                 if let Some(turn) = mode.position.turned.take() {
                     model_message = mode.models.turn(*one, turn);
                 }
@@ -2200,6 +2221,12 @@ impl NovoApp {
         }
         if let Some(message) = model_message {
             self.message(super::Level::Warning, message);
+        }
+        if pins_note {
+            self.message(
+                super::Level::Info,
+                "No connection points yet: the parts here have none (Parts window > Connection points)",
+            );
         }
         for edit in edits {
             if let view3d_move::Edit::Group { devices, rails } = edit {

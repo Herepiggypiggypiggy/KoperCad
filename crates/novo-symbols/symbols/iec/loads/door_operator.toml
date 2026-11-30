@@ -1,0 +1,43 @@
+format = 1
+id = "iec/loads/door_operator"
+name = "Door operator"
+description = "Automatic door operator or drive: supply L, N, PE, commands OPEN and CLOSE, feedback contacts COM, FCL (closed) and FOP (open)."
+standard = "IEC 60617"
+category = "loads"
+function = "load.actuator.door"
+keywords = ["door operator", "door drive", "automatic door", "door", "lift door", "elevator door", "landing door"]
+aliases = ["door"]
+
+connections = [
+  { id = "L", at = [0, 0], dir = "up" },
+  { id = "N", at = [8, 0], dir = "up", role = "n" },
+  { id = "PE", at = [16, 0], dir = "up", role = "pe" },
+  { id = "OPEN", at = [24, 0], dir = "up" },
+  { id = "CLOSE", at = [32, 0], dir = "up" },
+  { id = "COM", at = [8, 24], dir = "down" },
+  { id = "FCL", at = [16, 24], dir = "down" },
+  { id = "FOP", at = [24, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [32, 0], to = [32, 4] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "line", from = [16, 24], to = [16, 20] },
+  { kind = "line", from = [24, 24], to = [24, 20] },
+  { kind = "rect", at = [-4, 4], size = [40, 16] },
+  { kind = "text", at = [16, 9.3], text = "DOOR", size = 3.5 },
+  { kind = "text", at = [16, 14.7], text = "operator", size = 2 },
+]
+
+[behavior]
+kind = "load"
+type = "actuator"
+poles = [["L", "N"]]

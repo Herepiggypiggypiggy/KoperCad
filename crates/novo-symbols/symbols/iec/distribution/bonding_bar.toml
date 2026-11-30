@@ -1,0 +1,41 @@
+format = 1
+id = "iec/distribution/bonding_bar"
+name = "Bonding bar"
+description = "Earth or equipotential bonding bar with 4 + 4 connections, all one conductor. For medical IT rooms, cabinets and cleanrooms."
+standard = "IEC 60617"
+category = "distribution"
+function = "distribution.bonding_bar"
+keywords = ["bonding bar", "equipotential bonding", "earth bar", "pe bar", "ebb", "main earthing terminal", "potential equalization"]
+aliases = ["ebb"]
+
+connections = [
+  { id = "PE1", at = [0, 0], dir = "up", role = "pe" },
+  { id = "PE2", at = [8, 0], dir = "up", role = "pe" },
+  { id = "PE3", at = [16, 0], dir = "up", role = "pe" },
+  { id = "PE4", at = [24, 0], dir = "up", role = "pe" },
+  { id = "PE5", at = [0, 20], dir = "down", role = "pe" },
+  { id = "PE6", at = [8, 20], dir = "down", role = "pe" },
+  { id = "PE7", at = [16, 20], dir = "down", role = "pe" },
+  { id = "PE8", at = [24, 20], dir = "down", role = "pe" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 10], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [0, 20], to = [0, 16] },
+  { kind = "line", from = [8, 20], to = [8, 16] },
+  { kind = "line", from = [16, 20], to = [16, 16] },
+  { kind = "line", from = [24, 20], to = [24, 16] },
+  { kind = "rect", at = [-4, 4], size = [32, 12] },
+  { kind = "text", at = [12, 10], text = "EBB", size = 3 },
+]
+
+[behavior]
+kind = "conductor"
+poles = [["PE1", "PE2", "PE3", "PE4", "PE5", "PE6", "PE7", "PE8"]]

@@ -1010,6 +1010,14 @@ pub(super) fn dialog_on_top(ctx: &egui::Context) -> bool {
         })
 }
 
+/// Whether a form or command window docked as a pane would take Escape
+/// (the drawing must leave the key to it).
+pub(super) fn docked_form_takes_escape(ctx: &egui::Context) -> bool {
+    super::panel_dock::last_window(ctx).is_some()
+        && !egui::Popup::is_any_open(ctx)
+        && !ctx.egui_wants_keyboard_input()
+}
+
 /// The floating window on top that was drawn last frame. A window that was
 /// closed keeps its remembered layer (and its place on top of the others),
 /// so the area order alone would leave Escape
@@ -1181,6 +1189,8 @@ pub(super) struct ModalOut<R> {
     ctx: egui::Context,
     clicked_outside: bool,
     escape_ok: bool,
+    /// Escape is taken once; later calls in the frame give the same answer.
+    escape_taken: std::cell::Cell<bool>,
 }
 
 impl<R> ModalOut<R> {
@@ -1188,11 +1198,15 @@ impl<R> ModalOut<R> {
     /// is open. Call it only when Escape should close the window: it takes
     /// the key.
     pub(super) fn should_close(&self) -> bool {
-        self.clicked_outside
-            || (self.escape_ok
-                && self
-                    .ctx
-                    .input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)))
+        if self.clicked_outside || self.escape_taken.get() {
+            return true;
+        }
+        let taken = self.escape_ok
+            && self
+                .ctx
+                .input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        self.escape_taken.set(taken);
+        taken
     }
 }
 
@@ -1225,6 +1239,14 @@ pub(super) fn modal_fill<R: Default>(
     modal_impl(ctx, name, title, size, false, add)
 }
 
+fn docked_form_id() -> egui::Id {
+    egui::Id::new("docked_form_content")
+}
+
+fn natural_height_id() -> egui::Id {
+    egui::Id::new("docked_form_natural_height")
+}
+
 /// A vertical scroll area for the body of a [`modal_fill`] window: it takes
 /// the height that is left above `footer` points of buttons.
 pub(super) fn fill_above<R>(
@@ -1232,11 +1254,20 @@ pub(super) fn fill_above<R>(
     footer: f32,
     add: impl FnOnce(&mut egui::Ui) -> R,
 ) -> R {
-    egui::ScrollArea::vertical()
+    // Both ways: a row wider than the window scrolls sideways instead of
+    // widening the window's own area, which pushed the footer buttons off.
+    let out = egui::ScrollArea::both()
         .max_height((ui.available_height() - footer).max(60.0))
         .auto_shrink([false, false])
-        .show(ui, add)
-        .inner
+        .show(ui, add);
+    // Docked, the pane is sized from the content: tell it how tall the form
+    // really is, not how tall this scroll area happens to be.
+    ui.ctx().data_mut(|d| {
+        if d.get_temp::<bool>(docked_form_id()).unwrap_or(false) {
+            d.insert_temp(natural_height_id(), out.content_size.y + footer);
+        }
+    });
+    out.inner
 }
 
 fn modal_impl<R: Default>(
@@ -1268,10 +1299,10 @@ fn modal_impl<R: Default>(
         // the stack, which shares a shortage so a short form keeps its size.
         let measure_id = egui::Id::new(("form_content_height", name));
         if !own_scroll {
-            // A form that scrolls a list of its own measures only the height it
-            // was given (Preferences stopped after its first rows): it opens as
-            // tall as its slot.
-            super::panel_dock::open_tall(ctx, &dock_name);
+            // A form that scrolls its own body (`modal_fill`) would measure
+            // only the strip its scroll area was given: it docks as tall as
+            // the window it would have been, and the stack trims that.
+            super::panel_dock::open_at(ctx, &dock_name, size[1].max(120.0));
         }
         // Otherwise the pane opens as tall as the form is, measured every pass
         // until the person sizes it (see `panel_dock::pane_height`): a height
@@ -1286,14 +1317,27 @@ fn modal_impl<R: Default>(
             super::panel_dock::PaneOptions {
                 closable: true,
                 float_tip: "Float this window",
-                // The pane scrolls the whole form, footer buttons included:
-                // a form that lays itself out to fill a window would push
-                // its footer out of a narrow strip.
-                scrolls: true,
+                // A form that lays itself out (modal_fill) keeps its footer in
+                // view and scrolls its own body; the others scroll whole.
+                scrolls: own_scroll,
             },
             |ui| {
+                // A `fill_above` scroll area sizes from the pane's height,
+                // which is measured from the content: it reports the real
+                // height of the form instead (else it locks at a few rows).
+                // Nothing is wider than the pane: the footer buttons stay in it.
+                ui.set_max_width(ui.available_width());
+                let flag = docked_form_id();
+                ui.ctx().data_mut(|d| {
+                    d.insert_temp(flag, true);
+                    d.remove::<f32>(natural_height_id());
+                });
                 let out = add(ui);
-                let h = ui.min_rect().height();
+                let natural = ui.ctx().data_mut(|d| {
+                    d.insert_temp(flag, false);
+                    d.get_temp::<f32>(natural_height_id())
+                });
+                let h = natural.unwrap_or_else(|| ui.min_rect().height());
                 ui.ctx().data_mut(|d| d.insert_temp(measure_id, h));
                 out
             },
@@ -1309,6 +1353,7 @@ fn modal_impl<R: Default>(
             escape_ok: super::panel_dock::last_window(ctx).as_deref() == Some(dock_name.as_str())
                 && !egui::Popup::is_any_open(ctx)
                 && !ctx.egui_wants_keyboard_input(),
+            escape_taken: Default::default(),
         };
     }
     let layer = egui::LayerId::new(egui::Order::Foreground, id);
@@ -1439,6 +1484,7 @@ fn modal_impl<R: Default>(
         ctx: ctx.clone(),
         clicked_outside,
         escape_ok: top_modal && !any_popup,
+        escape_taken: Default::default(),
     }
 }
 

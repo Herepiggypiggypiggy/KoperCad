@@ -1,0 +1,40 @@
+format = 1
+id = "iec/loads/dimmer"
+name = "Dimmer, 0-10 V"
+description = "Lighting dimmer: mains L, N in, dimmed output LD, N' to the lamps, control input D+, D- (0-10 V or DALI)."
+standard = "IEC 60617"
+category = "loads"
+function = "converter.dimmer"
+keywords = ["dimmer", "lighting", "house lights", "0-10 v", "dali", "phase cut", "light control"]
+aliases = ["dim"]
+
+connections = [
+  { id = "L", at = [0, 0], dir = "up" },
+  { id = "N", at = [8, 0], dir = "up", role = "n" },
+  { id = "D+", at = [16, 0], dir = "up" },
+  { id = "D-", at = [24, 0], dir = "up" },
+  { id = "LD", at = [8, 24], dir = "down" },
+  { id = "N'", at = [16, 24], dir = "down", role = "n" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "line", from = [16, 24], to = [16, 20] },
+  { kind = "rect", at = [-4, 4], size = [32, 16] },
+  { kind = "text", at = [12, 9.3], text = "DIM", size = 3.5 },
+  { kind = "text", at = [12, 14.7], text = "0-10 V", size = 2 },
+]
+
+[behavior]
+kind = "converter"
+input = "ac"
+output = "ac"
+ports = [["L", "N"], ["LD", "N'"]]

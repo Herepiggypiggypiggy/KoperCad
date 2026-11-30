@@ -347,6 +347,8 @@ pub(crate) fn category_icon(id: &str) -> Glyph {
         "signalling" => "lamp",
         "sources" => "potential",
         "supplies" => "psu",
+        "distribution" => "breaker",
+        "loads" => "lamp",
         "terminals" => "terminal",
         "transformers" => "transformer",
         _ => "place",
@@ -518,12 +520,19 @@ pub(crate) fn parts_for<'c>(
         .into_iter()
         .filter(|p| {
             let f = p.function.to_lowercase();
-            !f.is_empty()
-                && (words
-                    .iter()
-                    .any(|w| f.contains(w) || w.contains(f.as_str()))
-                    || symbol.id.contains(f.as_str())
-                    || symbol.keywords.iter().any(|k| k.to_lowercase() == f))
+            if f.is_empty() {
+                // The starter parts name no function: their keywords
+                // (`contactor`) are matched to the symbol's own keywords.
+                return p.keywords.iter().any(|k| {
+                    let k = k.to_lowercase();
+                    symbol.keywords.iter().any(|sk| sk.to_lowercase() == k)
+                });
+            }
+            words
+                .iter()
+                .any(|w| f.contains(w) || w.contains(f.as_str()))
+                || symbol.id.contains(f.as_str())
+                || symbol.keywords.iter().any(|k| k.to_lowercase() == f)
         })
         .take(limit)
         .collect()
@@ -1280,6 +1289,16 @@ mod tests {
             }
         });
         out.textures_delta.clear();
+    }
+
+    #[test]
+    fn the_main_contactor_symbol_lists_the_starter_contactors() {
+        let lib = library();
+        let catalog = Catalog::starter();
+        let symbol = lib.get("iec/contactors/main_3p").unwrap();
+        let parts = parts_for(&catalog, symbol, 3);
+        assert!(!parts.is_empty(), "no part for the 3-pole main contactor");
+        assert!(parts.iter().all(|p| p.description.contains("ontactor")));
     }
 
     #[test]

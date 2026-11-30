@@ -676,3 +676,157 @@ fn auto_reconfigure_and_the_autogroup_commands_each_rank_first_for_their_own_wor
         assert_eq!(rows[0].target, Target::Command(command), "{query}");
     }
 }
+
+fn search_with(
+    palette: &Palette,
+    keymap: &Keymap,
+    query: &str,
+    ctx: Context,
+    macros: &[MacroEntry],
+) -> Vec<Row> {
+    let library = Library::builtin().unwrap();
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap,
+        context: ctx,
+        lessons: &[],
+        macros,
+        addons: &[],
+    };
+    palette.search(query, &sources)
+}
+
+#[test]
+fn cabinet_words_find_their_commands() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    for (query, command) in [
+        ("fill plate", "cabinet.place-all"),
+        ("list", "cabinet.enclosures"),
+        ("catalog", "cabinet.enclosures"),
+        ("din rail", "cabinet.place-all"),
+    ] {
+        let rows = search(&palette, &keymap, query);
+        assert!(
+            position(&rows, command).is_some(),
+            "{query} finds {command}"
+        );
+    }
+}
+
+#[test]
+fn in_the_cabinet_workspace_its_commands_lead() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let ctx = Context {
+        workspace_prefix: "cabinet.",
+        ..context()
+    };
+    for query in ["din rail", "enclosure"] {
+        let rows = search_with(&palette, &keymap, query, ctx, &[]);
+        let first = &rows[0];
+        assert!(
+            matches!(&first.target, Target::Command(id) if id.starts_with("cabinet.")),
+            "{query}: first is {} ({:?})",
+            first.label,
+            first.target
+        );
+    }
+}
+
+#[test]
+fn layout_in_the_cabinet_lists_place_all_near_the_top() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let ctx = Context {
+        workspace_prefix: "cabinet.",
+        ..context()
+    };
+    let rows = search_with(&palette, &keymap, "layout", ctx, &[]);
+    assert!(position(&rows, "cabinet.place-all").is_some_and(|p| p < 10));
+}
+
+#[test]
+fn a_greyed_row_never_leads_a_match_that_can_run() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let none = Context::default();
+    let rows = search_with(&palette, &keymap, "import parts folder", none, &[]);
+    assert!(rows[0].disabled.is_none(), "{} is greyed", rows[0].label);
+    let rows = search_with(&palette, &keymap, "import", none, &[]);
+    assert!(rows[0].disabled.is_none(), "{} is greyed", rows[0].label);
+}
+
+#[test]
+fn a_command_id_typed_in_full_finds_the_command() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "report.toc");
+    assert_eq!(rows[0].target, Target::Command("report.toc"));
+}
+
+#[test]
+fn grid_is_a_command_with_chips() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "grid");
+    assert_eq!(rows[0].target, Target::Command("view.grid"));
+    let rows = search(&palette, &keymap, "grid 2.5");
+    assert!(rows.iter().any(
+        |r| matches!(&r.target, Target::Run { command: "view.grid", argument } if argument == "2.5")
+    ));
+}
+
+#[test]
+fn a_macro_typed_with_values_and_a_repeat_runs_with_them() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let dol = MacroEntry {
+        name: "Motor starter DOL".into(),
+        folder: String::new(),
+        detail: "Direct on line".into(),
+        words: "motor starter dol".into(),
+    };
+    let supply = MacroEntry {
+        name: "Three-phase supply".into(),
+        folder: String::new(),
+        detail: "Main switch".into(),
+        words: "supply".into(),
+    };
+    let macros = [dol, supply];
+    let rows = search_with(&palette, &keymap, "dol 4kW x3", context(), &macros);
+    assert_eq!(
+        rows[0].target,
+        Target::MacroRun {
+            name: "Motor starter DOL".into(),
+            count: 3,
+            values: vec!["4kw".into()]
+        }
+    );
+    let rows = search_with(&palette, &keymap, "voeding 400V 32A", context(), &macros);
+    assert_eq!(
+        rows[0].target,
+        Target::MacroRun {
+            name: "Three-phase supply".into(),
+            count: 1,
+            values: vec!["400v".into(), "32a".into()]
+        }
+    );
+}
+
+#[test]
+fn commands_run_from_keys_and_menus_lead_the_empty_field() {
+    let keymap = Keymap::workflow();
+    let mut palette = Palette::default();
+    palette.sync_recent_commands(["view.grid", "edit.duplicate"]);
+    let rows = search(&palette, &keymap, "");
+    let recent: Vec<_> = rows.iter().filter(|r| r.group == "Recent").collect();
+    assert_eq!(recent[0].target, Target::Command("view.grid"));
+    assert_eq!(recent[1].target, Target::Command("edit.duplicate"));
+}
+
+#[test]
+fn save_as_ranks_first_with_a_project_and_export_does_not_lead_it() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "save as");
+    assert_eq!(
+        rows[0].target,
+        Target::Command("file.save_as"),
+        "{}",
+        rows[0].label
+    );
+}

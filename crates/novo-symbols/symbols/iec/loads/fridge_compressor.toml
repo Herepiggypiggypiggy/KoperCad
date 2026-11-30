@@ -1,0 +1,31 @@
+format = 1
+id = "iec/loads/fridge_compressor"
+name = "Fridge / compressor"
+description = "Refrigerator, freezer or compressor unit on a DC rail (12 V/24 V) or a single-phase supply: + and - (or L and N)."
+standard = "IEC 60617"
+category = "loads"
+function = "load.compressor"
+keywords = ["fridge", "refrigerator", "freezer", "compressor", "cooling", "cold room"]
+aliases = ["fridge"]
+
+connections = [
+  { id = "+", at = [4, 0], dir = "up" },
+  { id = "-", at = [4, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [4, 0], to = [4, 4] },
+  { kind = "line", from = [4, 24], to = [4, 20] },
+  { kind = "rect", at = [-4, 4], size = [16, 16] },
+  { kind = "text", at = [4, 9.3], text = "FRIDGE", size = 3 },
+  { kind = "text", at = [4, 14.7], text = "comp.", size = 1.8 },
+]
+
+[behavior]
+kind = "load"
+type = "compressor"
+poles = [["+", "-"]]

@@ -65,6 +65,8 @@ pub enum PxfError {
     Empty,
     #[error("this is not a PXF file (it starts with <{0}>, not <EplanPxfRoot>)")]
     NotPxf(String),
+    #[error("this is not a PXF file: it holds no XML tags")]
+    NoTags,
     #[error("line {0}: the file is cut off")]
     Truncated(usize),
     #[error("line {0}: a tag has no name")]

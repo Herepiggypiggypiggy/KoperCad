@@ -1,0 +1,14 @@
+@title Plate drawing PDF: wiring openings are drawn and numbered as cut-outs
+@area Cabinet
+# Export plate drawing on the wiring openings fixture: each opening is an outline with a C number.
+open qa/fixtures/cabinet-wiring-openings.novo
+wait 20
+key ctrl+k
+wait 4
+text Export plate drawing
+wait 6
+key Return
+wait 30
+expect_file "/tmp/kopercad-qa-open-*/*plate.pdf" 1500
+keep_file "/tmp/kopercad-qa-open-*/*plate.pdf"
+shot exported

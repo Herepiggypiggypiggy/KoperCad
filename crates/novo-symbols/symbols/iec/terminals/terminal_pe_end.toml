@@ -1,6 +1,6 @@
 format = 1
 id = "iec/terminals/terminal_pe_end"
-name = "PE terminal"
+name = "PE terminal, end"
 description = "One-ended protective earth terminal of a terminal strip."
 standard = "IEC 60617"
 category = "terminals"

@@ -1,0 +1,37 @@
+format = 1
+id = "iec/loads/load_3ph"
+name = "Load, three-phase"
+description = "Generic three-phase load: L1, L2, L3, N, PE."
+standard = "IEC 60617"
+category = "loads"
+function = "load.generic.3ph"
+keywords = ["load", "generic load", "consumer", "3 phase", "three phase", "400 v"]
+aliases = ["load3"]
+
+connections = [
+  { id = "L1", at = [0, 0], dir = "up" },
+  { id = "L2", at = [8, 0], dir = "up" },
+  { id = "L3", at = [16, 0], dir = "up" },
+  { id = "N", at = [24, 0], dir = "up", role = "n" },
+  { id = "PE", at = [32, 0], dir = "up", role = "pe" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [32, 0], to = [32, 4] },
+  { kind = "rect", at = [-4, 4], size = [40, 8] },
+  { kind = "text", at = [16, 6.7], text = "LOAD", size = 3 },
+  { kind = "text", at = [16, 9.3], text = "3~", size = 2 },
+]
+
+[behavior]
+kind = "load"
+type = "generic"
+poles = [["L1", "L2"]]

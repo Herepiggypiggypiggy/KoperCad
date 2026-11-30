@@ -1,0 +1,22 @@
+@title Router widening: an accepted facing wire is not refused (smoke)
+@area Schematic
+@sizes 1366x768 1920x1080
+# Router PR: the wider cross-over search must not change plain routes. The busy-rows
+# case itself is covered by the unit test a_busy_band_of_rows_is_crossed_at_the_nearest_free_row.
+click_text "New project"
+wait 20
+key q
+text mcb
+key Return
+click 300 150
+wait 10
+key q
+text contactor
+key Return
+click 300 300
+wait 10
+key Return
+wait 10
+expect_not "run along"
+shot accepted-wire
+check_layout

@@ -210,6 +210,11 @@ pub(super) enum Ask {
     SetPlate(StructureId),
     /// Set the plate to new dimensions from the inspector.
     SetPlateSize(StructureId, MountingPlate),
+    /// Store the wall thickness of the enclosure, mm (heat needs it).
+    SetWall(f64),
+    /// "Use this enclosure" from Size the enclosure: plate, inside size and
+    /// wall in one undo step.
+    UseEnclosure(MountingPlate, novo_layout::enclosure::Enclosure, f64),
     /// Use a maker's mounting plate part: its size and its factory holes.
     UsePlatePart(StructureId, super::cabinet_maker_plate::PlateChoice),
     PlaceAll,
@@ -242,8 +247,9 @@ pub(super) enum Ask {
     SetEntryWall(StructureId, Option<novo_routing::entry::Wall>),
     ExportWireProduction,
     OpenBench,
-    /// Open the Parts window (a chip's fix for parts without terminal data).
-    OpenParts,
+    /// The chips' fixes: the same windows, with the next step said.
+    SizeWires,
+    DetectPins,
     ExportWiringDxf(StructureId),
     /// Select a placed device (from the problems list), on the plate.
     Select(u64),
@@ -2037,7 +2043,19 @@ impl NovoApp {
                         project,
                         &mut self.cabinet.panel_fields,
                         cabinet_inspector::DoorView {
-                            state: &mut self.cabinet.door,
+                            state: {
+                                self.cabinet.door.stored_wall = structure
+                                    .and_then(|s| project.get::<novo_core::Structure>(s))
+                                    .and_then(|s| {
+                                        s.properties.get(novo_layout::model::keys::WALL_THICKNESS)
+                                    })
+                                    .and_then(|v| match v {
+                                        novo_core::Value::Float(f) => Some(*f),
+                                        novo_core::Value::Int(i) => Some(*i as f64),
+                                        _ => None,
+                                    });
+                                &mut self.cabinet.door
+                            },
                             layout: &shown,
                             tag_of: &tag_of,
                             plates: &mut self.cabinet.maker_plates,
@@ -2150,6 +2168,20 @@ impl NovoApp {
                         !typing && i.key_pressed(egui::Key::Escape),
                     )
                 });
+                // Escape closes the plate card, then the rules panel, before
+                // it does anything else.
+                if escape
+                    && !has_plan
+                    && (self.cabinet.plate_card || self.cabinet.rules.editor_open)
+                {
+                    ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+                    if self.cabinet.plate_card {
+                        self.cabinet.plate_card = false;
+                        self.cabinet.maker_plates.reset();
+                    } else {
+                        self.cabinet.rules.editor_open = false;
+                    }
+                }
                 if has_plan && enter {
                     ask = Some(Ask::Accept);
                 } else if has_plan && escape {
@@ -2728,6 +2760,21 @@ impl NovoApp {
             .unwrap_or_default();
         let sizing_chip = self.learn.chip("sizing");
         let rails_chip = self.learn.chip("rails");
+        let missing_loss: Vec<(u64, String)> = structure
+            .and_then(|s| novo_layout::model::load(project, s))
+            .map(|l| {
+                l.placements
+                    .iter()
+                    .filter_map(|p| {
+                        let d =
+                            project.get::<novo_core::Device>(novo_core::DeviceId::from(p.id))?;
+                        novo_thermal::bridge::device_loss_w(project, d)
+                            .is_none()
+                            .then(|| (p.id, d.tag.to_string()))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         let sizing_lesson = super::sizing::show_window(
             ui.ctx(),
             &mut self.sizing,
@@ -2735,9 +2782,20 @@ impl NovoApp {
             current_plate,
             plate_offer,
             sizing_chip.as_ref(),
+            &missing_loss,
         );
         if let (Some(plate), Some(s)) = (self.sizing.apply.take(), structure) {
             ask = Some(Ask::SetPlateSize(s, plate));
+        }
+        if let (Some(e), Some(_)) = (self.sizing.use_enclosure.take(), structure) {
+            ask = Some(super::sizing::use_enclosure_ask(&e));
+        }
+        if let (Some((device, text)), Some(_)) = (self.sizing.set_loss.take(), structure) {
+            ask = Some(Ask::SetPanelValue(super::cabinet_panel::PanelEdit {
+                device,
+                key: novo_parts::keys::POWER_LOSS_W,
+                text,
+            }));
         }
         super::sizing::show_editor(ui.ctx(), &mut self.sizing);
         let rules_canvas = self
@@ -3000,6 +3058,8 @@ impl NovoApp {
                         | Ask::CoolerLayout(..)
                         | Ask::SetPlate(_)
                         | Ask::SetPlateSize(..)
+                        | Ask::SetWall(_)
+                        | Ask::UseEnclosure(..)
                         | Ask::UsePlatePart(..)
                         | Ask::SetEnclosure(_)
                 ))
@@ -3095,7 +3155,20 @@ impl NovoApp {
                 self.export_wire_production();
             }
             Ask::OpenBench => self.open_bench(),
-            Ask::OpenParts => self.open_parts_browser(),
+            Ask::SizeWires => {
+                self.open_bench();
+                self.message(
+                    Level::Info,
+                    "Bench output: pick a size under \"Wire size or colour not set\", then Fill in",
+                );
+            }
+            Ask::DetectPins => {
+                self.open_parts_browser();
+                self.message(
+                    Level::Info,
+                    "Parts: pick the part and use Detect connection points",
+                );
+            }
             Ask::ExportWiringDxf(s) => {
                 self.export_wiring_dxf(s);
             }
@@ -3293,6 +3366,34 @@ impl NovoApp {
                 }) {
                     self.learn_signal("cabinet_removed");
                 }
+            }
+            Ask::SetWall(wall) => {
+                let Some(structure) = structure else {
+                    return;
+                };
+                self.cabinet_edit("Set wall thickness", move |tx| {
+                    tx.set_property(
+                        structure,
+                        novo_layout::model::keys::WALL_THICKNESS,
+                        Some(novo_core::Value::Float(wall)),
+                    )
+                });
+            }
+            Ask::UseEnclosure(plate, enclosure, wall) => {
+                let Some(structure) = structure else {
+                    return;
+                };
+                self.cabinet.preview = None;
+                self.cabinet.surface_preview.clear();
+                self.cabinet_edit("Use enclosure", move |tx| {
+                    novo_layout::model::set_plate_following(tx, structure, plate)?;
+                    set_enclosure(tx, structure, &enclosure)?;
+                    tx.set_property(
+                        structure,
+                        novo_layout::model::keys::WALL_THICKNESS,
+                        Some(novo_core::Value::Float(wall)),
+                    )
+                });
             }
             Ask::SetEnclosure(enclosure) => {
                 let Some(structure) = structure else {
