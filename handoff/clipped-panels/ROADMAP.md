@@ -13,5 +13,5 @@ Done:
 - Macros window scrolls. 3D Align and spread strip wraps.
 - Scenarios 9941 and 9942 (real app, both sizes, check_layout).
 
-Next (not done): Wire-it strip last line, 3D pane Open door row with saved views, Inspector with two devices
+Next: nothing open from the feature tests list; scenario 9943 guards the Wire-it strip.
 (CAB-256, not clipped any more but shows two full blocks), Esc on stacked docked windows.

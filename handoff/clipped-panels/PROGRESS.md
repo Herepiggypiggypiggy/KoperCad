@@ -1,1 +1,2 @@
 2026-11-30 17:10 UTC docked panes wrap/grow/float, wire numbering, terminal edit, enclosure windows, macros, align strip fixed; scenarios 9941 and 9942; novo-app tests green
+2026-11-30 21:43 UTC #2020 merged. Follow-up items: Wire-it strip last line is fixed by #2020 (pane grows to content), Open door row and Esc on stacked windows by #2017 and #2015. Added scenario 9943 (Wire it strip, both sizes) as the regression check.
