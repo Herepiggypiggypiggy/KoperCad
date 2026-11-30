@@ -36,6 +36,7 @@ mod cabinet_group;
 mod cabinet_inspector;
 mod cabinet_maker_plate;
 mod cabinet_menu;
+mod cabinet_overflow;
 mod cabinet_panel;
 mod cabinet_rail_ends;
 mod cabinet_rails;
@@ -445,6 +446,8 @@ mod cabinet_arrange_tests;
 mod cabinet_flags_tests;
 #[cfg(test)]
 mod cabinet_group_tests;
+#[cfg(test)]
+mod cabinet_overflow_tests;
 #[cfg(test)]
 mod cabinet_rails_tests;
 #[cfg(test)]
