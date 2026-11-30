@@ -485,9 +485,10 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             }
         }
 
-        // A load without its current cannot be sized.
+        // A remote load without its current cannot be sized.
         let letter = tag.letter_code();
         if matches!(letter, "M" | "E" | "R")
+            && device_distance_m(project, device.id).is_some()
             && project.rated_current_a(device.id).is_none()
             && ["flc_a", "load_current_a", "power_w", "power_kw"]
                 .iter()

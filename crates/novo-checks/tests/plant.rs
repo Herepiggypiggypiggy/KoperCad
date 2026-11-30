@@ -30,10 +30,7 @@ fn plant_msgs(doc: &Document) -> Vec<String> {
 #[test]
 fn a_project_with_no_plant_data_gets_no_plant_findings() {
     let (doc, _) = starter();
-    let msgs: Vec<String> = plant_msgs(&doc)
-        .into_iter()
-        .filter(|m| !m.contains("no current or power"))
-        .collect();
+    let msgs = plant_msgs(&doc);
     assert!(msgs.is_empty(), "{msgs:?}");
 }
 
@@ -191,4 +188,26 @@ fn a_cable_much_shorter_than_the_stated_distance_is_a_warning() {
     .unwrap();
     // The fixture's cable states 12 m.
     assert!(plant_msgs(&doc).iter().any(|m| m.contains("states 12 m")));
+}
+
+#[test]
+fn a_remote_motor_with_no_current_or_power_says_it_cannot_be_sized() {
+    let (mut doc, ms) = starter();
+    doc.transact("Plant", |tx| {
+        tx.set_property(ms.m1, "distance_m", Some(400.0.into()))
+    })
+    .unwrap();
+    // The fixture's motor states 2.2 kW: nothing to say.
+    assert!(
+        !plant_msgs(&doc)
+            .iter()
+            .any(|m| m.contains("no current or power"))
+    );
+    doc.transact("No power", |tx| tx.set_property(ms.m1, "power_kw", None))
+        .unwrap();
+    assert!(
+        plant_msgs(&doc)
+            .iter()
+            .any(|m| m.contains("no current or power"))
+    );
 }
