@@ -695,6 +695,7 @@ impl NovoApp {
     /// while the unpinned flyout already shows the issues closes it.
     pub(super) fn show_issues(&mut self, toggle: bool) {
         let showing = self.outline_mode == super::OutlineMode::Issues;
+        self.wb.outline_asked = true;
         self.outline_mode = super::OutlineMode::Issues;
         if !self.outline_pinned() {
             self.outline_open = !(toggle && showing && self.outline_open);
