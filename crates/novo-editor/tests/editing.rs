@@ -2952,11 +2952,14 @@ fn a_cable_line_collects_the_wires_it_touches() {
     assert!(editor.take_cable_request().is_none(), "taken once");
     assert!(!editor.in_progress(), "the next line starts clean");
 
-    // A short line over one run takes only that wire.
+    // A short line over one run takes the whole feed: the other wires
+    // between the same two parts are its cores.
     editor.click(&mut doc, page, p(96.0, 108.0), TOL);
     editor.click(&mut doc, page, p(104.0, 108.0), TOL);
     assert!(editor.key(&mut doc, EditorKey::Finish, &[]));
-    assert_eq!(editor.take_cable_request(), Some(vec![wires[0]]));
+    let mut got = editor.take_cable_request().expect("a request");
+    got.sort();
+    assert_eq!(got, want, "one touched wire brings its sibling cores");
 
     // A line over nothing makes no request and says so.
     editor.click(&mut doc, page, p(300.0, 20.0), TOL);
@@ -3351,5 +3354,25 @@ fn feed_below_a_pin(mode: novo_editor::tool::ConnectMode, gap: f64) {
     assert!(
         connected(&doc, pin(&doc, fuse, "2"), Endpoint::pin(feed, 0)),
         "{mode:?} gap {gap}: the feed's pin faces the fuse's output pin and is joined to it"
+    );
+}
+
+#[test]
+fn placing_proposes_by_default_and_draws_nothing_on_its_own() {
+    use novo_editor::tool::ConnectMode;
+    let (mut doc, page, mut editor) = setup();
+    assert_eq!(editor.connect_mode(), ConnectMode::Ask);
+    editor.begin_place("iec/protection/fuse_3p", None);
+    editor.click(&mut doc, page, p(40.0, 40.0), TOL);
+    editor.begin_place("iec/contactors/main_3p", None);
+    editor.click(&mut doc, page, p(40.0, 120.0), TOL);
+    assert_eq!(
+        doc.project().wires().count(),
+        0,
+        "no wire without accepting"
+    );
+    assert!(
+        !editor.proposals().is_empty(),
+        "the facing pins are proposed"
     );
 }

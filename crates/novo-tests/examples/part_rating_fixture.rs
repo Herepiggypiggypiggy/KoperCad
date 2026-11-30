@@ -1,0 +1,59 @@
+//! Builds the "Part too small" QA fixture: an overload relay -F1 on a 30 kW
+//! motor feeder with the 7 to 10 A starter part assigned, so Check > Issues
+//! lists one "Part too small" row.
+//!
+//!   cargo run -p novo-tests --example part_rating_fixture -- qa/fixtures
+
+use novo_core::{DeviceTag, Document, Rotation, Value};
+use novo_editor::catalog::Catalog;
+use novo_editor::edit::PlaceOptions;
+use novo_parts::{AssignMode, assign_part};
+use novo_storage::Session;
+use novo_tests::text_stress::Builder;
+
+fn main() {
+    let out = std::path::PathBuf::from(std::env::args().nth(1).unwrap_or_else(|| ".".into()));
+    std::fs::create_dir_all(&out).unwrap();
+    let catalog = Catalog::builtin();
+    let mut doc = Document::default();
+    doc.transact("Part rating", |tx| {
+        let mut b = Builder {
+            tx,
+            catalog: &catalog,
+        };
+        let opts = PlaceOptions {
+            parent: DeviceTag::parse("-F1").ok(),
+            ..PlaceOptions::new()
+        };
+        let page = b.page("1")?;
+        b.put(
+            page,
+            "iec/protection/overload_relay",
+            (100.0, 60.0),
+            (Rotation::R0, false),
+            &opts,
+        );
+        Ok(())
+    })
+    .expect("fixture builds");
+    let f1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == "-F1")
+        .expect("-F1")
+        .id;
+    doc.execute(novo_core::Command::SetProperty {
+        target: f1.into(),
+        key: "power_kw".into(),
+        value: Some(Value::Float(30.0)),
+    })
+    .unwrap();
+    let starter = novo_parts::Catalog::starter();
+    let lrd = starter.find("Schneider Electric", "LRD14").expect("LRD14");
+    let command = assign_part(doc.project(), &[f1], lrd, AssignMode::Replace).expect("assign");
+    doc.execute(command).unwrap();
+    let path = out.join("part-too-small.kopercad");
+    let _ = std::fs::remove_file(&path);
+    Session::create(&path, doc.project()).expect("project file");
+    println!("wrote {}", path.display());
+}

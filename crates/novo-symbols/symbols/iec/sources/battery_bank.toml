@@ -1,0 +1,31 @@
+format = 1
+id = "iec/sources/battery_bank"
+name = "Battery bank"
+description = "Battery bank of several cells or modules (lead-acid, AGM, Li-ion, LiFePO4). Pin + positive, pin - negative."
+standard = "IEC 60617"
+category = "sources"
+function = "source.dc.battery"
+keywords = ["battery bank", "battery", "lifepo4", "lithium", "lead acid", "agm", "accumulator", "storage"]
+aliases = ["bank"]
+
+connections = [
+  { id = "+", at = [0, 0], dir = "up" },
+  { id = "-", at = [0, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "rect", at = [-4, 4], size = [12, 16] },
+  { kind = "text", at = [2, 9.3], text = "BATT", size = 3 },
+  { kind = "text", at = [2, 14.7], text = "bank", size = 1.8 },
+]
+
+[behavior]
+kind = "source"
+type = "dc"
+poles = [["+", "-"]]

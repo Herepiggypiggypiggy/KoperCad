@@ -60,6 +60,7 @@
 //! | [`CoilSupply`](ProblemKind::CoilSupply) | warning | A coil not fed between a control voltage and its return |
 //! | [`PlugPinOneSided`](ProblemKind::PlugPinOneSided) | warning | A plug pin wired on one half only |
 //! | [`RelaySize`](ProblemKind::RelaySize) | warning | A relay larger than the contacts drawn need, when its sizes are declared |
+//! | [`PartRating`](ProblemKind::PartRating) | warning | A part assigned to a device that is rated or set below the current the device's own values ask for (a 7-10 A overload relay on a 30 kW motor) |
 //! | [`CoilOnPowerFeed`](ProblemKind::CoilOnPowerFeed) | warning | A one-pole coil wired to a three-phase feed; the power contacts belong there |
 //! | [`CableText`](ProblemKind::CableText) | warning | A cable whose cores, cross-section or protective core disagree with its `4G1.5` text |
 //! | [`NeutralUse`](ProblemKind::NeutralUse) | warning | A device on a neutral net that is neither supply nor external (opt-in) |
@@ -71,6 +72,7 @@
 //! | [`PointOccupied`](ProblemKind::PointOccupied) | warning | More conductors on a connection point than its part says it takes |
 //! | [`FerruleUse`](ProblemKind::FerruleUse) | warning | A ferrule missing where the part asks for one, or fitted where the part forbids it |
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
+//! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
 //! | [`Standard`](ProblemKind::Standard) | per rule | A rule of a selected standard (IEC 60204-1, NFPA 79, UL 508A) is not met; see [`standards`] |
 //! | [`DeviceCollision`](ProblemKind::DeviceCollision) | error | Two devices overlapping on a mounting plate |
 //! | [`DeviceOutsidePlate`](ProblemKind::DeviceOutsidePlate) | error | A device beyond the usable area of its plate |
@@ -124,6 +126,7 @@ mod more_rules;
 mod net_shorts;
 mod physical;
 mod pin_names;
+pub mod plant;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod protection;
 pub mod safety;
@@ -285,6 +288,8 @@ pub enum ProblemKind {
     RelaySize,
     /// A one-pole coil wired to a three-phase power feed.
     CoilOnPowerFeed,
+    /// A part rated or set below the current its device has to carry.
+    PartRating,
     /// A cable whose cores disagree with its text such as `4G1.5` (C12).
     CableText,
     /// A device on a neutral net that is neither supply nor external, when selected (C16).
@@ -309,6 +314,12 @@ pub enum ProblemKind {
     /// differently from the pin template of its class (coil `A1 A2`, motor
     /// `U1 V1 W1`, brake `BD1 BD2`; novo-symbols `pin_template`).
     PinNames,
+    /// The plant data does not fit the drawing: a part not made for the
+    /// voltage, frequency or phases of its network, a network that is not
+    /// defined, a device in a hazardous zone without an Ex marking, a part
+    /// below the protection class of its place, or a load with no current
+    /// (`plant`).
+    PlantData,
     /// A device drawn in the schematic but not placed on any mounting plate,
     /// in a project where the cabinet layout has been started.
     UnplacedDevice,
@@ -381,7 +392,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 77] = [
+    pub const ALL: [ProblemKind; 79] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -449,6 +460,7 @@ impl ProblemKind {
         ProblemKind::PlugPinOneSided,
         ProblemKind::RelaySize,
         ProblemKind::CoilOnPowerFeed,
+        ProblemKind::PartRating,
         ProblemKind::CableText,
         ProblemKind::NeutralUse,
         ProblemKind::PlugPins,
@@ -459,6 +471,7 @@ impl ProblemKind {
         ProblemKind::PointOccupied,
         ProblemKind::FerruleUse,
         ProblemKind::PinNames,
+        ProblemKind::PlantData,
     ];
 
     pub fn severity(self) -> Severity {
@@ -520,6 +533,7 @@ impl ProblemKind {
             | ProblemKind::PlugPinOneSided
             | ProblemKind::RelaySize
             | ProblemKind::CoilOnPowerFeed
+            | ProblemKind::PartRating
             | ProblemKind::CableText
             | ProblemKind::NeutralUse
             | ProblemKind::TagRule
@@ -530,6 +544,7 @@ impl ProblemKind {
             | ProblemKind::FerruleUse
             | ProblemKind::SafetyBinding
             | ProblemKind::Emc
+            | ProblemKind::PlantData
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -568,6 +583,7 @@ impl ProblemKind {
             ProblemKind::DisconnectionTime => "Disconnection time",
             ProblemKind::ThermalWithstand => "Thermal withstand",
             ProblemKind::MotorStarter => "Motor starter",
+            ProblemKind::PlantData => "Plant data",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::UnplacedDevice => "Unplaced device",
             ProblemKind::WireWithoutDuct => "Wire without duct",
@@ -613,6 +629,7 @@ impl ProblemKind {
             ProblemKind::PlugPinOneSided => "Plug pin on one half",
             ProblemKind::RelaySize => "Relay too large",
             ProblemKind::CoilOnPowerFeed => "Coil on a power feed",
+            ProblemKind::PartRating => "Part too small",
             ProblemKind::CableText => "Cable text",
             ProblemKind::NeutralUse => "Neutral use",
             ProblemKind::PlugPins => "Plug pins",
@@ -651,6 +668,7 @@ impl ProblemKind {
             ProblemKind::DisconnectionTime => "check.disconnection_time",
             ProblemKind::ThermalWithstand => "check.thermal_withstand",
             ProblemKind::MotorStarter => "check.motor_starter",
+            ProblemKind::PlantData => "check.plant_data",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::CableRating => "check.cable_rating",
             ProblemKind::UnplacedDevice => "check.unplaced_device",
@@ -696,6 +714,7 @@ impl ProblemKind {
             ProblemKind::PlugPinOneSided => "check.plug_pin_one_sided",
             ProblemKind::RelaySize => "check.relay_size",
             ProblemKind::CoilOnPowerFeed => "check.coil_on_power_feed",
+            ProblemKind::PartRating => "check.part_rating",
             ProblemKind::CableText => "check.cable_text",
             ProblemKind::NeutralUse => "check.neutral_use",
             ProblemKind::PlugPins => "check.plug_pins",
@@ -851,6 +870,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     house_rules::coil_supply(&cx, netlist, &mut problems);
     more_rules::relay_size(&cx, &mut problems);
     more_rules::coil_on_power_feed(&cx, &mut problems);
+    more_rules::part_rating(&cx, &mut problems);
     more_rules::cable_text(&cx, &mut problems);
     more_rules::neutral_use(&cx, netlist, &mut problems);
     more_rules::plug_overview(&cx, &mut problems);
@@ -860,6 +880,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     conn_points::run(&cx, &mut problems);
     pin_names::pin_names(&cx, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
+    plant::run(&cx, netlist, &mut problems);
     physical::unplaced_devices(&cx, &mut problems);
     physical::routing(&cx, &mut problems);
     standards::problems(&cx, netlist, &mut problems);

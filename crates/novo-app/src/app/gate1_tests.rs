@@ -2009,8 +2009,8 @@ fn the_preferences_window_sets_the_auto_connection_mode() {
     d.frame();
     assert_eq!(
         d.app.canvas.schematic().unwrap().editor.connect_mode(),
-        ConnectMode::Draw,
-        "drawn by default"
+        ConnectMode::Ask,
+        "proposed by default, never drawn silently"
     );
     assert!(super::workbench::app_runs("app.preferences"));
     d.app.run_command(&ctx, "app.preferences", None);

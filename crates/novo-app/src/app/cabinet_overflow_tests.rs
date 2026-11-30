@@ -1,0 +1,104 @@
+//! Place all with a full plate: the rest moves to a next cabinet.
+
+use novo_core::{CabinetPlacement, DeviceTag, Project, Value};
+
+use super::cabinet::Ask;
+use super::gate1_tests::Drive;
+use crate::actions::Action;
+
+fn project(d: &Drive) -> &Project {
+    d.app.backend.document().unwrap().project()
+}
+
+#[test]
+fn a_full_plate_at_its_biggest_moves_the_rest_to_a_next_cabinet() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Big devices", |tx| {
+            tx.add_structure(DeviceTag::parse("+CAB").unwrap(), "", true)?;
+            let big = tx.add_part("ACME", "Big")?;
+            tx.set_property(big, "width_mm", Some(Value::Float(400.0)))?;
+            tx.set_property(big, "height_mm", Some(Value::Float(400.0)))?;
+            for n in 1..=60 {
+                let device = tx.add_device(DeviceTag::parse(&format!("+CAB-K{n}")).unwrap(), "")?;
+                tx.assign_part(device, big)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    d.app
+        .cabinet_ask(Ask::PlaceEveryPanel, Some(cab), None, &[]);
+    d.frame();
+    let cabinets = project(&d).structures().filter(|s| s.enclosure).count();
+    let texts: Vec<_> = d.app.messages().iter().map(|m| m.text.clone()).collect();
+    assert!(cabinets >= 2, "{cabinets} cabinets {texts:?}");
+    assert_eq!(
+        project(&d).all::<CabinetPlacement>().count(),
+        60,
+        "{cabinets} {texts:?}"
+    );
+    let tags: Vec<_> = project(&d)
+        .structures()
+        .map(|s| s.tag.to_string())
+        .collect();
+    assert!(tags.contains(&"+CAB2".to_owned()), "{tags:?}");
+}
+
+fn fixture_path() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/cabinet-field-overflow.novo")
+}
+
+/// Rewrites the fixture: `cargo test -p novo-app write_overflow_fixture -- --ignored`.
+/// A cabinet +CAB with a PT100, a battery, a generator and 60 large relays.
+#[test]
+#[ignore = "writes qa/fixtures/cabinet-field-overflow.novo"]
+fn write_overflow_fixture() {
+    use crate::backend::ProjectBackend;
+    use novo_core::{Pin, Placement, Point, SymbolRole};
+    let mut backend = crate::backend::StorageBackend::default();
+    backend.new_project("Field and overflow (QA)").unwrap();
+    backend
+        .document_mut()
+        .unwrap()
+        .transact("Fixture", |tx| {
+            tx.add_structure(DeviceTag::parse("+CAB").unwrap(), "Cabinet", true)?;
+            let page = tx.add_page("P1")?;
+            let big = tx.add_part("ACME", "Relay box")?;
+            tx.set_property(big, "width_mm", Some(Value::Float(400.0)))?;
+            tx.set_property(big, "height_mm", Some(Value::Float(400.0)))?;
+            for n in 1..=60 {
+                let device = tx.add_device(DeviceTag::parse(&format!("+CAB-K{n}")).unwrap(), "")?;
+                tx.assign_part(device, big)?;
+            }
+            for (tag, key) in [
+                ("+CAB-B1", "iec/sensors/pt100"),
+                ("+CAB-G1", "iec/sources/battery"),
+                ("+CAB-G2", "iec/motors/generator_3ph"),
+            ] {
+                let device = tx.add_device(DeviceTag::parse(tag).unwrap(), "")?;
+                tx.place_symbol(
+                    page,
+                    key,
+                    Placement::at(Point::new(40.0, 40.0)),
+                    vec![Pin::new("1", 0.0, 0.0)],
+                    SymbolRole::Device { device, main: true },
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    let path = fixture_path();
+    let _ = std::fs::remove_file(&path);
+    backend.save(&path).unwrap();
+}
