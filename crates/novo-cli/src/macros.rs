@@ -144,8 +144,22 @@ pub(crate) fn run(cmd: Macros, out: &mut dyn Write) -> Result<i32, Failure> {
             output,
         } => {
             let lib = library(&lib)?;
-            let pack = macros.len() > 1 || has_pack_extension(&output);
-            if pack {
+            let mut macros = macros;
+            let mut seen = std::collections::HashSet::new();
+            macros.retain(|m| seen.insert(m.clone()));
+            if macros.len() > 1 && !has_pack_extension(&output) {
+                // Several macros go into a pack; under a single-macro name
+                // `import` would refuse the file.
+                return Err(Failure::new(
+                    exit::USAGE,
+                    format!(
+                        "{} macros make a pack: name the output file .{}",
+                        macros.len(),
+                        MACRO_PACK_EXTENSION
+                    ),
+                ));
+            }
+            if has_pack_extension(&output) {
                 let paths: Vec<&str> = macros.iter().map(String::as_str).collect();
                 lib.export_pack(&paths, &output).map_err(write_failure)?;
             } else {

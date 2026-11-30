@@ -149,6 +149,11 @@ fn lessons() -> Vec<LessonEntry> {
             "Wire numbers",
             "wire numbering potentials draadnummers",
         ),
+        entry(
+            "blocks-and-macros",
+            "Save a circuit once, place it anywhere",
+            "save a circuit as a macro and place it anywhere macros block reuse",
+        ),
     ]
 }
 
@@ -829,4 +834,35 @@ fn save_as_ranks_first_with_a_project_and_export_does_not_lead_it() {
         "{}",
         rows[0].label
     );
+}
+
+#[test]
+fn a_greyed_command_still_ranks_above_the_lesson_about_it() {
+    // Nothing is selected, so "Save selection as macro" is greyed; the lesson
+    // about macros must not lead the list over the command that was asked for.
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let lessons = lessons();
+    let none = Context {
+        has_project: true,
+        has_page: true,
+        ..Context::default()
+    };
+    for query in ["save as macro", "save macro"] {
+        let sources = Sources {
+            project: None,
+            library: Some(&library),
+            keymap: &keymap,
+            context: none,
+            lessons: &lessons,
+            macros: &[],
+            addons: &[],
+        };
+        let rows = Palette::default().search(query, &sources);
+        assert_eq!(
+            rows[0].target,
+            Target::Command("macro.save"),
+            "{query}: {rows:?}"
+        );
+    }
 }

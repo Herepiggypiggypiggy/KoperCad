@@ -38,18 +38,45 @@ pub fn starter_macros() -> Vec<(String, MacroFile)> {
 }
 
 impl MacroLibrary {
-    /// Adds the starter macros that are not in the library yet. A starter
-    /// the user renamed, moved or deleted is not put back over their work
-    /// except by name: one that already exists is left alone.
+    /// Adds the starter macros that were never installed in this library. The
+    /// names installed so far are kept in the library (`.installed-starters`),
+    /// so a starter the user deleted, renamed or moved is not put back, and
+    /// one that exists under its name is left alone.
     pub fn install_starters(&self) -> std::result::Result<Vec<Imported>, MacroError> {
+        self.install_once(starter_macros(), ".installed-starters")
+    }
+
+    /// Installs `items` that `ledger` does not list yet, then lists them.
+    pub(super) fn install_once(
+        &self,
+        items: Vec<(String, MacroFile)>,
+        ledger: &str,
+    ) -> std::result::Result<Vec<Imported>, MacroError> {
+        let path = self.root().join(ledger);
+        let known: std::collections::HashSet<String> = std::fs::read_to_string(&path)
+            .unwrap_or_default()
+            .lines()
+            .map(str::to_owned)
+            .collect();
+        let mut names: Vec<String> = known.iter().cloned().collect();
         let mut done = Vec::new();
-        for (folder, file) in starter_macros() {
+        for (folder, file) in items {
+            if known.contains(&file.name) {
+                done.push(Imported::Skipped(file.name.clone()));
+                continue;
+            }
             match self.save(&folder, &file) {
                 Ok(path) => done.push(Imported::Added(path)),
                 Err(MacroError::Exists(name)) => done.push(Imported::Skipped(name)),
                 Err(e) => return Err(e),
             }
+            names.push(file.name.clone());
         }
+        names.sort();
+        names.dedup();
+        // A ledger that cannot be written only means the next start tries again.
+        let _ = std::fs::create_dir_all(self.root())
+            .and_then(|()| std::fs::write(&path, names.join("\n")));
         Ok(done)
     }
 }
