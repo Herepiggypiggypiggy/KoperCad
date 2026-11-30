@@ -14,7 +14,7 @@ use novo_interop::part3d::cache::MeshCache;
 use novo_interop::part3d::service::{GeometryJob, GeometryService, GeometryState, TIME_LIMIT};
 use novo_interop::part3d::{self, MeshOrigin, PartRotation, Quality};
 use novo_parts::{FileKind, LocalLibrary, PartKey, SourceRecord};
-use novo_view3d::scene::{ItemKind, Shape};
+use novo_view3d::scene::{ItemKind, Mark, Shape};
 use novo_view3d::{Aabb, GeometryKey, MeshData, MeshLibrary, PartGeometry, Scene};
 
 /// How many unused meshes the library may hold before it is pruned.
@@ -59,6 +59,22 @@ pub(super) fn turned(now: [u8; 3], how: Turn) -> [u8; 3] {
     t
 }
 
+/// Whether a model's size differs from the footprint the part data gives by
+/// more than half in some direction. Turns and a lying-down file are allowed
+/// for by comparing the sorted sides.
+pub(super) fn size_mismatch(model: Vec3, footprint: Vec3) -> bool {
+    let sorted = |v: Vec3| {
+        let mut a = [v.x.abs(), v.y.abs(), v.z.abs()];
+        a.sort_by(f32::total_cmp);
+        a
+    };
+    let (m, f) = (sorted(model), sorted(footprint));
+    m.iter().zip(&f).any(|(m, f)| {
+        let (lo, hi) = (m.min(*f), m.max(*f));
+        hi > 5.0 && hi > lo * 1.5
+    })
+}
+
 /// What the Position box shows about the selected device's maker model.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct ModelRow {
@@ -84,6 +100,11 @@ pub(super) struct Models {
     jobs: BTreeMap<u64, (u64, Outcome)>,
     /// The part of each device that has a model, and its stored turns.
     parts: BTreeMap<u64, (PartKey, [u8; 3])>,
+    /// Size of each arrived model as its file has it (mm), by service key.
+    sizes: BTreeMap<u64, Vec3>,
+    /// Devices whose drawn model differs in size from the part data (set
+    /// while the scene is built, read by the Position box).
+    mismatched: std::cell::RefCell<std::collections::BTreeSet<u64>>,
     /// Bumped whenever a model arrives, so the scene is built again.
     pub(super) revision: u64,
     /// The STEP records as last read, and the records file's modified time
@@ -252,6 +273,9 @@ impl Models {
         let (_, turns) = self.parts.get(&device)?;
         let status = match self.jobs.get(&device)?.1 {
             Outcome::Waiting => "Building the maker model",
+            Outcome::Drawn(_) if self.mismatched.borrow().contains(&device) => {
+                "Maker model, its size differs from the part data"
+            }
             Outcome::Drawn(_) => "Maker model",
             Outcome::Unusable => "Maker model not usable (see the Parts window)",
         };
@@ -293,7 +317,11 @@ impl Models {
             match service.geometry(*key) {
                 GeometryState::Ready(g) if matches!(g.origin, MeshOrigin::Step { .. }) => {
                     let k = GeometryKey(*key);
-                    Arc::make_mut(library).insert(k, convert(&g));
+                    let converted = convert(&g);
+                    if let Some(lod) = converted.lods.first() {
+                        self.sizes.insert(*key, lod.bounds.size());
+                    }
+                    Arc::make_mut(library).insert(k, converted);
                     *outcome = Outcome::Drawn(k);
                     arrived = true;
                 }
@@ -318,8 +346,22 @@ impl Models {
             if item.id.kind != ItemKind::Device {
                 continue;
             }
-            if let Some((_, Outcome::Drawn(k))) = self.jobs.get(&item.id.raw) {
+            if let Some((key, Outcome::Drawn(k))) = self.jobs.get(&item.id.raw) {
                 item.shape = Shape::Part(*k);
+                // A file much bigger or smaller than the part's data says is
+                // still fitted into the footprint, but marked.
+                let differs = self
+                    .sizes
+                    .get(key)
+                    .is_some_and(|m| size_mismatch(*m, item.size));
+                if differs {
+                    self.mismatched.borrow_mut().insert(item.id.raw);
+                    if item.mark == Mark::None {
+                        item.mark = Mark::GeometryMismatch;
+                    }
+                } else {
+                    self.mismatched.borrow_mut().remove(&item.id.raw);
+                }
                 changed = true;
             }
         }
@@ -421,6 +463,19 @@ mod tests {
         assert!(lib.get(GeometryKey(100)).is_some(), "an item's mesh stays");
         assert!(lib.get(GeometryKey(900)).is_some(), "a drawn model stays");
         assert_eq!(lib.len(), 2);
+    }
+
+    #[test]
+    fn a_model_far_from_the_footprint_is_a_mismatch() {
+        let foot = Vec3::new(45.0, 90.0, 60.0);
+        assert!(!size_mismatch(Vec3::new(45.0, 90.0, 60.0), foot));
+        // Lying down: same sides in another order.
+        assert!(!size_mismatch(Vec3::new(90.0, 60.0, 45.0), foot));
+        // A little off is fine.
+        assert!(!size_mismatch(Vec3::new(50.0, 95.0, 65.0), foot));
+        // Three times too big, or far too small.
+        assert!(size_mismatch(Vec3::new(135.0, 270.0, 180.0), foot));
+        assert!(size_mismatch(Vec3::new(10.0, 20.0, 15.0), foot));
     }
 
     #[test]
