@@ -818,3 +818,15 @@ fn commands_run_from_keys_and_menus_lead_the_empty_field() {
     assert_eq!(recent[0].target, Target::Command("view.grid"));
     assert_eq!(recent[1].target, Target::Command("edit.duplicate"));
 }
+
+#[test]
+fn save_as_ranks_first_with_a_project_and_export_does_not_lead_it() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "save as");
+    assert_eq!(
+        rows[0].target,
+        Target::Command("file.save_as"),
+        "{}",
+        rows[0].label
+    );
+}
