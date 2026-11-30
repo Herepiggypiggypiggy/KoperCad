@@ -319,11 +319,22 @@ impl NovoApp {
                         novo_theme::widgets::section_label(ui, "What to number");
                         let modes = [Mode::Fill, Mode::FillStrict, Mode::Renumber];
                         let mut mode = modes.iter().position(|m| *m == win.mode).unwrap_or(0);
-                        if novo_theme::widgets::segmented(
-                            ui,
-                            &mut mode,
-                            &["Number new wires", "Also fix off-scheme", "Renumber all"],
-                        ) {
+                        let names = ["Number new wires", "Also fix off-scheme", "Renumber all"];
+                        if ui.available_width() < 440.0 {
+                            // Three segments need about 440 px; a docked window
+                            // at 1366 px is narrower, so they were cut off.
+                            let before = mode;
+                            egui::ComboBox::from_id_salt("wirenum_mode")
+                                .selected_text(names[mode])
+                                .show_ui(ui, |ui| {
+                                    for (i, name) in names.iter().enumerate() {
+                                        ui.selectable_value(&mut mode, i, *name);
+                                    }
+                                });
+                            if mode != before {
+                                win.mode = modes[mode];
+                            }
+                        } else if novo_theme::widgets::segmented(ui, &mut mode, &names) {
                             win.mode = modes[mode];
                         }
                         ui.weak(match win.mode {
@@ -334,7 +345,7 @@ impl NovoApp {
                             Mode::Renumber => "Start over in reading order; typed numbers stay.",
                         });
                         ui.add_space(6.0);
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.label("Wires");
                             let scopes = [
                                 ScopeChoice::Project,
@@ -439,7 +450,9 @@ impl NovoApp {
         if apply || save_only {
             self.apply_numbering(&mut win, apply);
         }
-        if open && !ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+        // Esc belongs to the "Set wire number" prompt while it is open.
+        let prompt_open = self.wb.number_prompt.is_some();
+        if open && (prompt_open || !ctx.input(|i| i.key_pressed(egui::Key::Escape))) {
             self.wb.numbering = Some(win);
         }
     }
@@ -552,6 +565,8 @@ fn numbers_ui(
         if novo_theme::widgets::segmented(ui, &mut f, &["All", "Fixed", "Problems", "No number"]) {
             win.filter = filters[f];
         }
+    });
+    ui.horizontal(|ui| {
         ui.label("Order");
         let orders = [Order::Reading, Order::Number, Order::Potential];
         let mut o = orders.iter().position(|x| *x == win.order).unwrap_or(0);
@@ -776,6 +791,8 @@ fn conflicts_ui(ui: &mut egui::Ui, conflicts: &[Conflict], reveal: &mut Option<W
             if ui.selectable_label(false, kind).clicked() {
                 *reveal = c.wires.first().copied();
             }
+            // What is wrong, in the row itself (was only the kind).
+            ui.add(egui::Label::new(egui::RichText::new(&c.message).weak()).wrap());
         });
     }
 }

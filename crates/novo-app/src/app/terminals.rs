@@ -6,7 +6,7 @@
 use super::terminal_edit::{ToolbarAction, row_menu};
 use eframe::egui;
 use novo_canvas::{Aabb, Mark, MarkKind, MarkTarget, Vec2};
-use novo_core::{AnyId, DeviceId, SymbolRole};
+use novo_core::{AnyId, DeviceId, SymbolRole, TerminalId, TerminalKind};
 use novo_terminals::{Occurrence, Suggestion};
 
 use super::workbench::Drawer;
@@ -678,17 +678,37 @@ impl NovoApp {
                 {
                     let skipped =
                         novo_terminals::skipped_by_bridge(doc.project(), first.strip, &terminals);
+                    let mixed = mixed_earth_bridge(doc.project(), &terminals);
                     if !skipped.is_empty() {
                         self.message(
                             Level::Info,
                             format!("Bridged, skipping terminal {}", skipped.join(", ")),
                         );
                     }
+                    if let Some(why) = mixed {
+                        self.refuse_titled(Level::Warning, "Bridge", why);
+                    }
                 }
             }
             Err(e) => self.message(Level::Error, format!("{label}: {e}")),
         }
     }
+}
+
+/// A jumper that ties a protective-earth terminal to one that is not: the
+/// bridge carries earth onto a live or feed-through terminal. Names the pair.
+fn mixed_earth_bridge(project: &novo_core::Project, terminals: &[TerminalId]) -> Option<String> {
+    let kinds: Vec<(String, bool)> = terminals
+        .iter()
+        .filter_map(|&t| project.terminal(t))
+        .map(|t| (t.name.clone(), t.kind == TerminalKind::ProtectiveEarth))
+        .collect();
+    let pe = kinds.iter().find(|k| k.1)?;
+    let other = kinds.iter().find(|k| !k.1)?;
+    Some(format!(
+        "Bridged PE terminal {} with {}, which is not PE",
+        pe.0, other.0
+    ))
 }
 
 #[cfg(test)]
@@ -711,6 +731,24 @@ mod tests {
                 link: JoinLink::Connector,
             },
         }
+    }
+
+    #[test]
+    fn bridging_pe_with_a_feed_through_terminal_is_named() {
+        let mut doc = novo_core::Document::default();
+        let (ids, _) = doc
+            .transact("strip", |tx| {
+                let strip = tx.add_terminal_strip(novo_core::DeviceTag::parse("-X1")?)?;
+                let a = tx.add_terminal(strip, "1")?;
+                let b = tx.add_terminal(strip, "PE")?;
+                tx.update::<novo_core::Terminal>(b, |t| t.kind = TerminalKind::ProtectiveEarth)?;
+                Ok(vec![a, b])
+            })
+            .unwrap();
+        let why = mixed_earth_bridge(doc.project(), &ids).expect("a warning");
+        assert!(why.contains("PE") && why.contains('1'), "{why}");
+        assert!(mixed_earth_bridge(doc.project(), &ids[..1]).is_none());
+        assert!(mixed_earth_bridge(doc.project(), &ids[1..]).is_none());
     }
 
     #[test]

@@ -1,0 +1,33 @@
+@title Rename terminals: both fields are on screen and the form is not clipped
+@sizes 1366x768 1920x1080
+@area Windows
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+key ctrl+k
+wait 4
+text rename terminals
+wait 8
+key Enter
+wait 30
+expect "Nothing matches yet"
+expect "Replace with"
+shot rename-fields
+check_layout
