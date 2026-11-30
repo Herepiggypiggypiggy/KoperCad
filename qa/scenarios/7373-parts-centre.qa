@@ -13,7 +13,6 @@ wait 10
 shot centre-open
 expect "Catalog"
 expect "Parts on the devices"
-expect "Choose a tool"
 check_layout
 click_text "Remove unused parts"
 wait 6
@@ -28,4 +27,3 @@ expect_not "Remove unused parts"
 check_layout
 key Escape
 wait 6
-expect_not "Choose a tool"

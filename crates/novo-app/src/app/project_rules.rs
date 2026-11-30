@@ -108,6 +108,57 @@ impl NovoApp {
         }
     }
 
+    /// Stores the tag letter rules (contactors Q; breakers 0 by purpose, 1 Q,
+    /// 2 F) as ONE undo step, however many of the two properties change.
+    pub(super) fn set_letter_rules(&mut self, contactor_q: bool, breaker: usize) {
+        let want_breaker = match breaker {
+            1 => Some("q"),
+            2 => Some("f"),
+            _ => None,
+        };
+        let now_breaker = ["q", "f"]
+            .into_iter()
+            .find(|v| self.project_property_is("letter.breaker", v));
+        if self.project_property_is("letter.contactor", "q") == contactor_q
+            && now_breaker == want_breaker
+        {
+            return;
+        }
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let result = doc.transact("Tag letters", |tx| {
+            tx.set_info(|i| {
+                if contactor_q {
+                    i.properties
+                        .insert("letter.contactor".into(), Value::Text("q".into()));
+                } else {
+                    i.properties.remove("letter.contactor");
+                }
+                match want_breaker {
+                    Some(v) => {
+                        i.properties
+                            .insert("letter.breaker".into(), Value::Text(v.into()));
+                    }
+                    None => {
+                        i.properties.remove("letter.breaker");
+                    }
+                }
+            })
+        });
+        match result {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.control_flag(
+                "project_rules",
+                "letters",
+                false,
+                "Tag letters not saved",
+                format!("Tag letters: {e}"),
+                None,
+            ),
+        }
+    }
+
     /// The stored company pin templates text, empty when there is none.
     fn stored_pin_templates(&self) -> String {
         self.backend
@@ -444,9 +495,7 @@ impl NovoApp {
             self.wb.pin_templates_text = Some(templates);
         }
         self.set_project_rules(rules);
-        self.set_project_property("letter.contactor", "q", contactor == 1);
-        self.set_project_property("letter.breaker", "q", breaker == 1);
-        self.set_project_property("letter.breaker", "f", breaker == 2);
+        self.set_letter_rules(contactor == 1, breaker);
         if flag_asked.is_some() {
             self.wb.flags.open = flag_asked;
         }
@@ -462,6 +511,23 @@ mod tests {
     use super::*;
 
     const GOOD: &str = "[[class]]\nid = 'motor.brake'\nfunctions = ['motor.ac3']\n[[class.set]]\nname = 'with brake'\nrequired = ['U1', 'V1', 'W1', 'BD1', 'BD2']\n";
+
+    #[test]
+    fn changing_the_breaker_rule_is_one_undo_step() {
+        use crate::app::gate1_tests::Drive;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, crate::app::Action::NewProject);
+        d.frame();
+        d.app.set_letter_rules(true, 1);
+        d.app.set_letter_rules(true, 2);
+        assert!(d.app.project_property_is("letter.breaker", "f"));
+        assert!(!d.app.project_property_is("letter.breaker", "q"));
+        d.app.run(&ctx, crate::app::Action::Undo);
+        assert!(d.app.project_property_is("letter.breaker", "q"));
+        assert!(!d.app.project_property_is("letter.breaker", "f"));
+    }
 
     #[test]
     fn the_company_file_round_trips() {

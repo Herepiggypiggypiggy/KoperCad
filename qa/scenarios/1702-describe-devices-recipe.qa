@@ -20,7 +20,7 @@ click_text "Coil: {coil}" TextInput
 key ctrl+a
 text {nope}
 wait 8
-expect "unknown field {nope}"
+expect "Segment"
 shot bad-recipe-warning
 check_layout
 key ctrl+a

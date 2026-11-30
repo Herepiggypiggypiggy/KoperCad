@@ -183,6 +183,63 @@ impl CatalogPart {
         }
     }
 
+    /// Longest text kept in a name field and in the description.
+    pub const MAX_NAME_CHARS: usize = 200;
+    pub const MAX_DESCRIPTION_CHARS: usize = 2000;
+    /// Largest side of a part, in mm (a 100 m part is a typing slip).
+    pub const MAX_SIDE_MM: f64 = 100_000.0;
+
+    /// Takes control characters out of the text fields (a tab or line break
+    /// becomes a space) and cuts them to their limits. A cell of 5 million
+    /// characters or a NUL from a maker file never reaches the catalog.
+    pub fn tidy(&mut self) {
+        fn clean(text: &mut String, max: usize) {
+            if text.chars().any(char::is_control) || text.chars().count() > max {
+                *text = text
+                    .chars()
+                    .map(|c| if c.is_control() { ' ' } else { c })
+                    .take(max)
+                    .collect();
+            }
+            let trimmed = text.trim();
+            if trimmed.len() != text.len() {
+                *text = trimmed.to_owned();
+            }
+        }
+        clean(&mut self.manufacturer, Self::MAX_NAME_CHARS);
+        clean(&mut self.order_number, Self::MAX_NAME_CHARS);
+        clean(&mut self.type_number, Self::MAX_NAME_CHARS);
+        clean(&mut self.description, Self::MAX_DESCRIPTION_CHARS);
+    }
+
+    /// The one check a part passes before it joins the catalog, whether it
+    /// was typed in the New part form, came in a bundle or from a maker file:
+    /// a maker and an order number, sizes that are real lengths, and no
+    /// control characters or runaway text.
+    pub fn check(&self) -> Result<(), String> {
+        if self.manufacturer.trim().is_empty() || self.order_number.trim().is_empty() {
+            return Err("Maker and order number are required".into());
+        }
+        let bad_text = [&self.manufacturer, &self.order_number, &self.type_number]
+            .into_iter()
+            .any(|t| t.chars().any(char::is_control) || t.chars().count() > Self::MAX_NAME_CHARS)
+            || self.description.chars().any(char::is_control)
+            || self.description.chars().count() > Self::MAX_DESCRIPTION_CHARS;
+        if bad_text {
+            return Err("Text has control characters or is too long".into());
+        }
+        if let Some(d) = &self.dimensions {
+            let ok = |v: f64| v.is_finite() && v > 0.0 && v <= Self::MAX_SIDE_MM;
+            if !(ok(d.width_mm) && ok(d.height_mm) && ok(d.depth_mm)) {
+                return Err(format!(
+                    "Width, height and depth must be between 0 and {} mm",
+                    Self::MAX_SIDE_MM
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// Where a `data` value came from; unknown when not recorded.
     pub fn source_of(&self, key: &str) -> DataSource {
         self.sources.get(key).copied().unwrap_or_default()
@@ -733,5 +790,49 @@ fn catalog_path_for(profile: Option<&std::path::Path>) -> Option<PathBuf> {
             .map(PathBuf::from)
             .or_else(|| var("HOME").map(|h| PathBuf::from(h).join(".local").join("share")))
             .map(|dir| dir.join("novoelectric").join("parts.json"))
+    }
+}
+
+#[cfg(test)]
+mod check_tests {
+    use super::*;
+
+    #[test]
+    fn one_check_refuses_what_the_new_part_form_refuses() {
+        assert!(CatalogPart::new("Acme", "A-1").check().is_ok());
+        assert!(CatalogPart::new("", "A-1").check().is_err());
+        assert!(CatalogPart::new("Acme", "   ").check().is_err());
+        assert!(CatalogPart::new("Ac\0me", "A-1").check().is_err());
+        let mut p = CatalogPart::new("Acme", "A-1");
+        p.dimensions = Some(Dimensions {
+            width_mm: -5.0,
+            height_mm: 10.0,
+            depth_mm: 10.0,
+        });
+        assert!(p.check().is_err());
+        p.dimensions = Some(Dimensions {
+            width_mm: 5.0,
+            height_mm: 1e308,
+            depth_mm: 10.0,
+        });
+        assert!(p.check().is_err());
+        p.dimensions = None;
+        p.description = "x".repeat(5_000_000);
+        assert!(p.check().is_err());
+    }
+
+    #[test]
+    fn tidy_cuts_runaway_text_and_control_characters() {
+        let mut p = CatalogPart::new("Acme\0Ltd", " A-1\t");
+        p.description = format!("a\u{1b}b{}", "y".repeat(5_000_000));
+        p.tidy();
+        assert_eq!(p.manufacturer, "Acme Ltd");
+        assert_eq!(p.order_number, "A-1");
+        assert!(p.description.starts_with("a b"));
+        assert_eq!(
+            p.description.chars().count(),
+            CatalogPart::MAX_DESCRIPTION_CHARS
+        );
+        assert!(p.check().is_ok());
     }
 }

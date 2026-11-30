@@ -615,6 +615,14 @@ impl Bundle {
         }
         let mut done = Applied::default();
         for part in &self.parts {
+            if let Err(why) = part.check() {
+                done.notes.push(format!(
+                    "{} {} was not added: {why}",
+                    part.manufacturer.trim(),
+                    part.order_number.trim()
+                ));
+                continue;
+            }
             match catalog.get(&part.key()) {
                 None => {
                     catalog.upsert(part.clone());

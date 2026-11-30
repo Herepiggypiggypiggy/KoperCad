@@ -346,7 +346,30 @@ pub fn import_inbox(
         }
         unique.insert(p.key(), p);
     }
-    let parts: Vec<CatalogPart> = unique.into_values().collect();
+    let mut parts: Vec<CatalogPart> = Vec::new();
+    for mut p in unique.into_values() {
+        p.tidy();
+        // A size that is not a real length is left out; the part is kept.
+        let bad_size = p.dimensions.as_ref().is_some_and(|d| {
+            ![d.width_mm, d.height_mm, d.depth_mm]
+                .iter()
+                .all(|v| v.is_finite() && *v > 0.0 && *v <= CatalogPart::MAX_SIDE_MM)
+        });
+        if bad_size {
+            p.dimensions = None;
+            run.report.warnings.push(format!(
+                "{} {}: a dimension is zero, negative or absurdly large, so the size was left out",
+                p.manufacturer, p.order_number
+            ));
+        }
+        match p.check() {
+            Ok(()) => parts.push(p),
+            Err(why) => run.report.warnings.push(format!(
+                "{} {} was not added: {why}",
+                p.manufacturer, p.order_number
+            )),
+        }
+    }
     // Only the files of parts that are kept.
     let kept: std::collections::BTreeSet<_> = parts.iter().map(CatalogPart::key).collect();
     let listed: Vec<_> = std::mem::take(&mut run.listed)
@@ -1370,6 +1393,6 @@ mod tests {
         assert!(all.contains("left out"), "{all}");
         assert!(all.contains("2002-12\" is built differently"), "{all}");
         assert!(all.contains("over 3000"), "{all}");
-        assert!(all.contains("zero or negative"), "{all}");
+        assert!(all.contains("zero, negative"), "{all}");
     }
 }

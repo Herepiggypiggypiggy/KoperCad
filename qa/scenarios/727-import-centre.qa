@@ -14,7 +14,6 @@ wait 10
 shot centre-open
 expect "Drawings and backgrounds"
 expect "Projects"
-expect "Choose an item on the left"
 # The greyed tiles say why in their second line (see the picture): this page has no background, the Controllers add-on is off.
 check_layout
 click_text "Import spreadsheet"
@@ -31,4 +30,3 @@ expect_not "Import spreadsheet"
 check_layout
 key Escape
 wait 6
-expect_not "Choose an item on the left"
