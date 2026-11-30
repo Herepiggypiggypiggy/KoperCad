@@ -294,7 +294,9 @@ fn body(
     }
     if total > 0 {
         ui.add_space(6.0);
-        ui.horizontal(|ui| {
+        // Wraps: in a dock 300 points wide the buttons go on a second line
+        // instead of running off the edge.
+        ui.horizontal_wrapped(|ui| {
             let ticked = state.ticked.len();
             let sure = default_ticked(&state.plan);
             let label = if sure.len() < total {
@@ -362,7 +364,7 @@ fn group_view(
         .id_salt(("autopilot-group", &g.title))
         .default_open(false)
         .show(ui, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if ui
                     .add_enabled(
                         ticked > 0,

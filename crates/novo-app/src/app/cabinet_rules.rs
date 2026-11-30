@@ -224,6 +224,22 @@ pub(super) fn plan(
 /// Largest side offered, mm.
 pub(super) const MAX_PLATE_SIDE_MM: f64 = 2500.0;
 
+/// The biggest plate Place all will make, in the shape of the current one;
+/// `None` when the plate already is that big.
+pub(super) fn biggest_plate(layout: &CabinetLayout) -> Option<novo_core::MountingPlate> {
+    let side = layout.plate.width.max(layout.plate.height);
+    let scale = MAX_PLATE_SIDE_MM / side;
+    let round = |v: f64| (v * scale / 50.0).floor() * 50.0;
+    let (width, height) = (round(layout.plate.width), round(layout.plate.height));
+    (width > layout.plate.width || height > layout.plate.height).then_some(
+        novo_core::MountingPlate {
+            width,
+            height,
+            margin: layout.plate.margin,
+        },
+    )
+}
+
 /// The smallest plate, in the proportions of the current one, on which
 /// `Place all` puts every device by the rules. Tried by planning on bigger
 /// and bigger copies of the layout, so it is what Place all will really do

@@ -302,6 +302,8 @@ pub struct CanvasView {
     band_ids: Vec<ItemId>,
     right_drag: Option<RightDrag>,
     fit_pending: Option<Fit>,
+    /// A remembered view to show on the next frame instead of a fit.
+    view_pending: Option<(Vec2, f32)>,
     /// Screen points at the bottom of the canvas that something floats
     /// over (the tool dock); a fit leaves them clear.
     pub fit_reserve_bottom: f32,
@@ -523,6 +525,7 @@ impl CanvasView {
             band_ids: Vec::new(),
             right_drag: None,
             fit_pending: Some(Fit::Content),
+            view_pending: None,
             fit_reserve_bottom: 0.0,
             card_room: [0.0; 2],
             card_shift: None,
@@ -571,6 +574,19 @@ impl CanvasView {
     /// scene).
     pub fn zoom_to_fit(&mut self) {
         self.fit_pending = Some(Fit::Content);
+    }
+
+    /// The view now: world point at the centre, screen points per unit.
+    pub fn view(&self) -> (Vec2, f32) {
+        self.view_pending
+            .unwrap_or((self.viewport.center, self.viewport.zoom))
+    }
+
+    /// Shows this view on the next frame instead of fitting (a project
+    /// reopened where it was left).
+    pub fn set_view(&mut self, center: Vec2, zoom: f32) {
+        self.fit_pending = None;
+        self.view_pending = Some((center, zoom));
     }
 
     /// Fits the whole sheet into view on the next frame.
@@ -846,6 +862,16 @@ impl CanvasView {
         self.last_size = Some(new_size);
         self.viewport.size = new_size;
         if rect.width() > 1.0
+            && let Some((center, zoom)) = self.view_pending.take()
+        {
+            self.card_shift = None;
+            self.glide = None;
+            self.fit_settle = None;
+            // A fit asked for while the view waited (a panel opening) is moot.
+            self.fit_pending = None;
+            self.viewport.center = center;
+            self.viewport.zoom = zoom.clamp(self.viewport.min_zoom, self.viewport.max_zoom);
+        } else if rect.width() > 1.0
             && let Some(kind) = self.fit_pending.take()
         {
             self.card_shift = None;

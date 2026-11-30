@@ -106,6 +106,13 @@ pub enum Issue {
     NoStart { card: DeviceId, space: Space },
     /// A drawn channel with no wire on any of its pins.
     Unconnected { symbol: SymbolId, card: DeviceId },
+    /// A channel symbol (PLC input or output) whose device is not a PLC
+    /// card, so it has no address and is not in any card's channels.
+    NoCard {
+        symbol: SymbolId,
+        device: DeviceId,
+        kind: ChannelType,
+    },
     /// Two cards of one station in the same slot. `clash` is set under
     /// the Rockwell style, where slot and channel are the address, so the
     /// cards' addresses collide and it is an error.
@@ -128,6 +135,7 @@ impl Issue {
             Issue::NoSuchChannel { symbol, .. }
             | Issue::Unnumbered { symbol, .. }
             | Issue::TypeMismatch { symbol, .. }
+            | Issue::NoCard { symbol, .. }
             | Issue::Unconnected { symbol, .. } => vec![(*symbol).into()],
             Issue::NoLayout { card }
             | Issue::BadLayout { card, .. }
@@ -201,6 +209,10 @@ impl Issue {
             Issue::Unconnected { card, .. } => {
                 format!("This channel of {} is connected to nothing", tag(card))
             }
+            Issue::NoCard { device, kind, .. } => format!(
+                "{} draws a {kind} channel but is not a PLC card: it has no address (set its type to PLC card or assign a card part)",
+                tag(device)
+            ),
             Issue::SharedSlot { cards, slot, .. } => format!(
                 "{} and {} are both in slot {slot}",
                 tag(&cards[0]),
@@ -231,7 +243,19 @@ pub struct PlcIndex {
     cards: Vec<Card>,
     channels: Vec<DrawnChannel>,
     by_symbol: BTreeMap<SymbolId, usize>,
+    /// Channel symbols of devices that are not PLC cards.
+    loose: Vec<LooseChannel>,
     issues: Vec<Issue>,
+}
+
+/// A channel symbol drawn for a device that is not a PLC card (a sensor
+/// symbol from the library's PLC group, say). It is listed in the I/O list
+/// without an address and reported by the checks.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LooseChannel {
+    pub symbol: SymbolId,
+    pub device: DeviceId,
+    pub kind: ChannelType,
 }
 
 /// What [`sync_address_texts`] would change: each channel symbol that carries
@@ -339,6 +363,26 @@ impl PlcIndex {
                 });
             }
         }
+        let mut loose = Vec::new();
+        for symbol in project.symbols() {
+            let SymbolRole::Device { device, .. } = symbol.role else {
+                continue;
+            };
+            if cards.iter().any(|c| c.device == device) {
+                continue;
+            }
+            if let Some(kind) = functions
+                .function(&symbol.symbol)
+                .and_then(ChannelType::from_function)
+            {
+                loose.push(LooseChannel {
+                    symbol: symbol.id,
+                    device,
+                    kind,
+                });
+            }
+        }
+        loose.sort_by_key(|l| (l.device, l.kind, l.symbol));
         channels.sort_by_key(|c| (c.card, c.kind, c.number, c.symbol));
         let by_symbol = channels
             .iter()
@@ -350,10 +394,16 @@ impl PlcIndex {
             cards,
             channels,
             by_symbol,
+            loose,
             issues: Vec::new(),
         };
         index.issues = index.find_issues(project);
         index
+    }
+
+    /// Channel symbols of devices that are not PLC cards.
+    pub fn loose_channels(&self) -> &[LooseChannel] {
+        &self.loose
     }
 
     /// Cards by station and slot.
@@ -474,6 +524,13 @@ impl PlcIndex {
                     });
                 }
             }
+        }
+        for l in &self.loose {
+            issues.push(Issue::NoCard {
+                symbol: l.symbol,
+                device: l.device,
+                kind: l.kind,
+            });
         }
         let mut seen: BTreeMap<(DeviceId, ChannelType, u16), Vec<SymbolId>> = BTreeMap::new();
         for ch in &self.channels {

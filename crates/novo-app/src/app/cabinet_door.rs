@@ -169,8 +169,21 @@ impl DoorState {
             ui.ctx(),
             "Depth and door swing are checked against these. The plate is taken as centred.",
         );
+        let changed = layout.enclosure != Some(draft.enclosure());
+        let valid = draft.width > 0.0 && draft.height > 0.0 && draft.depth > 0.0;
+        let apply = ui
+            .add_enabled(changed && valid, egui::Button::new("Apply"))
+            .on_disabled_hover_text(if valid {
+                "Nothing changed"
+            } else {
+                "Width, height and depth are needed"
+            });
+        super::cabinet_bar::note_ctx(ui.ctx(), "cabinet.door.apply", "Apply", &apply);
+        if apply.clicked() {
+            ask = Some(Ask::SetEnclosure(draft.enclosure()));
+        }
         ui.add_space(4.0);
-        egui::Grid::new("cabinet_door_form")
+        let grid = egui::Grid::new("cabinet_door_form")
             .num_columns(2)
             .spacing([8.0, 4.0])
             .show(ui, |ui| {
@@ -223,26 +236,13 @@ impl DoorState {
                     ui.end_row();
                 }
             });
-        let changed = layout.enclosure != Some(draft.enclosure());
-        let valid = draft.width > 0.0 && draft.height > 0.0 && draft.depth > 0.0;
-        ui.add_space(4.0);
-        let apply = ui
-            .add_enabled(changed && valid, egui::Button::new("Apply"))
-            .on_disabled_hover_text(if valid {
-                "Nothing changed"
-            } else {
-                "Width, height and depth are needed"
-            });
-        super::cabinet_bar::note_ctx(ui.ctx(), "cabinet.door.apply", "Apply", &apply);
-        if apply.clicked() {
-            ask = Some(Ask::SetEnclosure(draft.enclosure()));
-        }
+        let grid_bottom = grid.response.rect.right_bottom();
         match self.reveal.take() {
             Some("cabinet.door.apply") => {
                 ui.scroll_to_rect(apply.rect, Some(egui::Align::Center));
             }
             Some(_) => {
-                let form = Rect::from_min_max(top, apply.rect.right_bottom());
+                let form = Rect::from_min_max(top, grid_bottom);
                 ui.scroll_to_rect(form, Some(egui::Align::Min));
             }
             None => {}
