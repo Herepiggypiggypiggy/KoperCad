@@ -579,7 +579,13 @@ pub fn origin_in_view(
     if let Some((w, h)) = view.sheet {
         let same = |a: Point, b: Point| (a.x - b.x).abs() < 0.5 && (a.y - b.y).abs() < 0.5;
         let beside_at = free_origin(project, page, gap);
-        if same(fit_on_sheet(beside_at, extent, view.sheet, 0.0), beside_at) {
+        let on_sheet = beside_at.x >= 0.0
+            && beside_at.y >= 0.0
+            && beside_at.x + extent.0 <= w
+            && beside_at.y + extent.1 <= h
+            && !(beside_at.x + extent.0 > w - TITLE_BLOCK_WIDTH
+                && beside_at.y + extent.1 > h - TITLE_BLOCK_HEIGHT);
+        if on_sheet {
             return (beside, true);
         }
         let mut y = 10.0;

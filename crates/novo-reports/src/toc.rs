@@ -172,22 +172,6 @@ fn contents(
             Column::new("locked", "Locked", 12.0),
         ],
     );
-    // Pages of different groups and panels each count from 1: where a number
-    // repeats in the list, the page carries its group and panel too, so no
-    // two rows read the same.
-    let mut seen: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
-    for page in project.pages_in_order() {
-        *seen.entry(page.name.as_str()).or_default() += 1;
-    }
-    let numbered = |page: &Page| -> String {
-        if seen.get(page.name.as_str()).copied().unwrap_or(0) > 1 {
-            let place = format!("{}{}", group_of(page), panel_of(page));
-            if !place.is_empty() {
-                return format!("{place} {}", page.name);
-            }
-        }
-        page.name.clone()
-    };
     for page in project.pages_in_order() {
         if scope.is_some_and(|s| page.structure.location != s.location) {
             continue;
@@ -233,7 +217,7 @@ fn contents(
         };
         section.push(
             vec![
-                Cell::text(numbered(page)),
+                Cell::text(page.name.clone()),
                 Cell::text(if page.title.is_empty() {
                     "(untitled)".to_owned()
                 } else {
