@@ -306,11 +306,21 @@ impl NovoApp {
     /// The cursor, in the workspaces that have one.
     fn status_values(&self) -> Option<String> {
         match self.workspace() {
-            Workspace::Schematic => self
-                .canvas
-                .schematic_ref()
-                .and_then(|view| view.editor.cursor())
-                .map(|p| format!("X {:.1} mm  Y {:.1} mm", p.x, p.y)),
+            Workspace::Schematic => self.canvas.schematic_ref().map(|view| {
+                let grid = if view.canvas.grid.visible {
+                    format!("Grid {} mm", view.canvas.grid.spacing)
+                } else {
+                    "Grid off".to_owned()
+                };
+                // 100 % is true size on a 96 dpi screen.
+                let zoom = view.canvas.viewport.zoom / (96.0 / 25.4) * 100.0;
+                let at = view
+                    .editor
+                    .cursor()
+                    .map(|p| format!("X {:.1} mm  Y {:.1} mm  ", p.x, p.y))
+                    .unwrap_or_default();
+                format!("{at}{grid}  Zoom {zoom:.0}%")
+            }),
             Workspace::Cabinet => self.canvas.status_text(),
             _ => None,
         }

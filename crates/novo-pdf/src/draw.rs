@@ -518,8 +518,10 @@ mod tests {
         assert!(text(w).lines().any(|l| l.ends_with(" m")));
         let mut inter = Inter::new();
         let mut w = PageWriter::new(100.0, &mut inter);
-        let mut stroke = Stroke::default();
-        stroke.width = f32::MAX;
+        let stroke = Stroke {
+            width: f32::MAX,
+            ..Stroke::default()
+        };
         w.primitive(&Primitive::stroked(
             Shape::Line {
                 a: Vec2::ZERO,
