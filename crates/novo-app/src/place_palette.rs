@@ -633,7 +633,7 @@ pub(crate) fn symbol_thumbnail(ui: &mut egui::Ui, symbol: &Symbol, size: Vec2) -
 // ---------------------------------------------------------------------------
 // Widgets
 
-pub(crate) const CARD: Vec2 = Vec2::new(98.0, 98.0);
+pub(crate) const CARD: Vec2 = Vec2::new(98.0, 108.0);
 const CARD_ART: Vec2 = Vec2::new(90.0, 54.0);
 
 /// The category column. Returns the category clicked.
@@ -883,7 +883,7 @@ pub(crate) fn card_grid(
                         );
                     }
                 }
-                // Two lines, so "Solid-state relay (SSR)" is not cut at
+                // Three lines, so "Solid-state relay (SSR)" is not cut at
                 // "Solid-state re…"; the full name is still the tooltip.
                 let mut job = egui::text::LayoutJob::simple(
                     row.label.clone(),
@@ -891,7 +891,7 @@ pub(crate) fn card_grid(
                     ink,
                     CARD.x - 12.0,
                 );
-                job.wrap.max_rows = 2;
+                job.wrap.max_rows = 3;
                 job.wrap.break_anywhere = false;
                 let galley = ui.painter().layout_job(job);
                 ui.painter().galley(
