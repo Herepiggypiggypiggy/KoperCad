@@ -1,0 +1,43 @@
+format = 1
+id = "iec/measuring/insulation_monitor"
+name = "Insulation monitor (IMD)"
+description = "Insulation monitor for an IT system: supply A1, A2, connection to the monitored network L1, L2 and to earth KE, alarm relay 11, 12, 14."
+standard = "IEC 60617"
+category = "measuring"
+function = "sensor.insulation"
+keywords = ["insulation monitor", "insulation monitoring device", "imd", "isolation monitor", "it system", "medical it", "earth fault"]
+aliases = ["imd"]
+
+connections = [
+  { id = "A1", at = [0, 0], dir = "up" },
+  { id = "A2", at = [8, 0], dir = "up" },
+  { id = "L1", at = [16, 0], dir = "up" },
+  { id = "L2", at = [24, 0], dir = "up" },
+  { id = "KE", at = [32, 0], dir = "up" },
+  { id = "11", at = [8, 24], dir = "down" },
+  { id = "12", at = [16, 24], dir = "down" },
+  { id = "14", at = [24, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [32, 0], to = [32, 4] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "line", from = [16, 24], to = [16, 20] },
+  { kind = "line", from = [24, 24], to = [24, 20] },
+  { kind = "rect", at = [-4, 4], size = [40, 16] },
+  { kind = "text", at = [16, 9.3], text = "IMD", size = 3.5 },
+  { kind = "text", at = [16, 14.7], text = "R iso", size = 2 },
+]
+
+[behavior]
+kind = "load"
+type = "imd"
+poles = [["A1", "A2"]]

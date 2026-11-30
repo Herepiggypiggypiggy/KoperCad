@@ -1,0 +1,42 @@
+format = 1
+id = "iec/sources/ups_1ph"
+name = "UPS, single-phase"
+description = "Uninterruptible power supply, 1 phase in and out: input L, N, PE, protected output L', N', PE'. The battery is inside; use a DC UPS or a battery bank for a separate one."
+standard = "IEC 60617"
+category = "sources"
+function = "source.ups"
+keywords = ["ups", "uninterruptible power supply", "backup power", "battery backup", "emergency power", "1 phase"]
+aliases = ["ups"]
+
+connections = [
+  { id = "L", at = [0, 0], dir = "up" },
+  { id = "N", at = [8, 0], dir = "up", role = "n" },
+  { id = "PE", at = [16, 0], dir = "up", role = "pe" },
+  { id = "L'", at = [0, 24], dir = "down" },
+  { id = "N'", at = [8, 24], dir = "down", role = "n" },
+  { id = "PE'", at = [16, 24], dir = "down", role = "pe" },
+]
+
+bridges = [["PE", "PE'"]]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "line", from = [16, 24], to = [16, 20] },
+  { kind = "rect", at = [-4, 4], size = [24, 16] },
+  { kind = "text", at = [8, 9.3], text = "UPS", size = 3.5 },
+  { kind = "text", at = [8, 14.7], text = "1~", size = 2 },
+]
+
+[behavior]
+kind = "converter"
+input = "ac"
+output = "ac"
+ports = [["L", "N"], ["L'", "N'"]]

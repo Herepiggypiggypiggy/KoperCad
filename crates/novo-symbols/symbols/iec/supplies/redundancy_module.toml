@@ -1,0 +1,40 @@
+format = 1
+id = "iec/supplies/redundancy_module"
+name = "Redundancy module (24 V)"
+description = "Diode or MOSFET redundancy module that joins two 24 V supplies: inputs +IN1/-IN1 and +IN2/-IN2, common output +OUT/-OUT."
+standard = "IEC 60617"
+category = "supplies"
+function = "converter.redundancy"
+keywords = ["redundancy module", "redundancy", "diode", "oring", "24 v", "dual supply", "decoupling"]
+aliases = ["red24"]
+
+connections = [
+  { id = "+IN1", at = [0, 0], dir = "up" },
+  { id = "-IN1", at = [8, 0], dir = "up" },
+  { id = "+IN2", at = [16, 0], dir = "up" },
+  { id = "-IN2", at = [24, 0], dir = "up" },
+  { id = "+OUT", at = [8, 24], dir = "down" },
+  { id = "-OUT", at = [16, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "line", from = [16, 24], to = [16, 20] },
+  { kind = "rect", at = [-4, 4], size = [32, 16] },
+  { kind = "text", at = [12, 9.3], text = "REDUNDANCY", size = 2.4 },
+  { kind = "text", at = [12, 14.7], text = "24 V", size = 2 },
+]
+
+[behavior]
+kind = "converter"
+input = "dc"
+output = "dc"
+ports = [["+IN1", "-IN1"], ["+IN2", "-IN2"], ["+OUT", "-OUT"]]
