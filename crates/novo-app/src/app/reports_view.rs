@@ -1572,7 +1572,7 @@ fn wide_minimums(mins: &mut [f32], weights: &[f64], fit_content: bool) {
 fn empty_report_hint(id: &str) -> &'static str {
     match id {
         "io" => {
-            "Nothing to list yet: this project has no PLC channels. Add a PLC card (Ctrl+K, type \"add plc card\") or import a signal list (Ctrl+K, type \"import io list\")."
+            "Nothing to list yet: no PLC card and no PLC channel symbol is drawn. Add a PLC card (Ctrl+K, type \"add plc card\") or import a signal list (Ctrl+K, type \"import io list\")."
         }
         "plugs" => {
             "Nothing to list yet: no plug or socket is drawn. Place a plug or socket symbol (Q, then type \"plug\") and its pins are listed here with their wires."

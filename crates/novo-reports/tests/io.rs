@@ -98,3 +98,36 @@ fn a_project_with_plc_cards_gets_an_io_page() {
             .all(|s| s.generator != "io")
     );
 }
+
+/// Analog input symbols of ordinary devices (no PLC card) still show up.
+#[test]
+fn channel_symbols_without_a_card_are_listed() {
+    let mut doc = Document::default();
+    doc.transact("sensors", |tx| {
+        let page = tx.add_page("1")?;
+        for n in 1..=3 {
+            let d = tx.add_device(DeviceTag::parse(&format!("-B{n}"))?, "Temperature")?;
+            tx.place_symbol(
+                page,
+                "iec/plc/analog_input",
+                Placement::at(Point::new(40.0 * f64::from(n), 50.0)),
+                vec![Pin::new("AI", 0.0, 0.0)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+        }
+        Ok(())
+    })
+    .expect("sensors");
+    let output = IoList.generate(doc.project());
+    assert_eq!(output.sections.len(), 1, "{output:#?}");
+    let section = &output.sections[0];
+    assert!(section.title.contains("without a PLC card"));
+    let rows = section.text_rows();
+    assert_eq!(rows.len(), 3, "{rows:#?}");
+    assert!(rows.iter().all(|r| r[1] == "AI"));
+    let problems = novo_plc::PlcIndex::build(doc.project(), &novo_plc::FromKey);
+    assert_eq!(problems.issues().len(), 3);
+}
