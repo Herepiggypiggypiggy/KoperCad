@@ -232,7 +232,7 @@ impl NovoApp {
                     &mut win.plant_buffers,
                     &mut text_commits,
                 );
-                super::dialog_ui::explained(ui, "Networks and distance", "Name each voltage network (3.3 kV, 1 kV drive side, 440 V 60 Hz, 12 V DC) on its own line. A device says which one it is on, and how far it sits from its supply, under Calculation inputs in the Inspector. Drop figures are a model: copper at working temperature, planning reactance, nominal voltage.");
+                super::dialog_ui::explained(ui, "Networks and distance", "One network per line: name; volts; hertz or DC; phases. Name each voltage network (3.3 kV, 1 kV drive side, 440 V 60 Hz, 12 V DC) on its own line. A device says which one it is on, and how far it sits from its supply, under Calculation inputs in the Inspector. Drop figures are a model: copper at working temperature, planning reactance, nominal voltage.");
                 widgets::section_label(ui, "Limits");
                 grid(ui, "electrical_limits", &LIMITS, &project, &mut win, &mut commits);
                 widgets::section_label(ui, "Distribution");

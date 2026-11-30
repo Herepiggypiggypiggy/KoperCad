@@ -113,7 +113,7 @@ pub(super) fn plant_section(
     let r = ui.add(
         egui::TextEdit::multiline(buffer)
             .id(id)
-            .hint_text("name; volts; Hz or DC; phases")
+            .hint_text("Drive; 1000; 50; 3")
             .desired_rows(3)
             .desired_width(f32::INFINITY),
     );
@@ -141,7 +141,13 @@ pub(super) fn plant_section(
             .num_columns(5)
             .striped(true)
             .show(ui, |ui| {
-                for head in ["Device", "Distance", "Section", "Current", "Drop"] {
+                for head in [
+                    "Device",
+                    "Distance",
+                    "Section",
+                    "Current",
+                    "Drop (estimate)",
+                ] {
                     ui.strong(head);
                 }
                 ui.end_row();
@@ -158,7 +164,7 @@ pub(super) fn plant_section(
                     };
                     match r.drop_percent {
                         Some(d) => {
-                            let text = format!("{d:.1} % of {} (estimate)", r.limit_percent);
+                            let text = format!("{d:.1} % of {}", r.limit_percent);
                             let colour = if d > r.limit_percent {
                                 crate::theme::ui_palette().warning
                             } else {
