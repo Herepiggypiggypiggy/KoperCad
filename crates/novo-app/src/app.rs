@@ -112,6 +112,7 @@ mod drive_run;
 mod duplicate;
 mod dxf;
 mod electrical;
+mod electrical_plant;
 mod emc;
 mod emc_adapter;
 mod emc_demo;

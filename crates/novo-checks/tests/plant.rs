@@ -1,0 +1,194 @@
+//! Plant data: networks, distance, voltage drop of a remote motor, parts
+//! against their supply.
+
+use novo_checks::plant::{self, NetworkOf};
+use novo_checks::standards::set_info_property;
+use novo_checks::{Problem, ProblemKind, Severity, check};
+use novo_core::*;
+use novo_tests::{MotorStarter, motor_starter};
+
+fn starter() -> (Document, MotorStarter) {
+    let mut doc = Document::default();
+    let ms = motor_starter(&mut doc).unwrap();
+    (doc, ms)
+}
+
+fn of_kind(doc: &Document, kind: ProblemKind) -> Vec<Problem> {
+    check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == kind)
+        .collect()
+}
+
+fn plant_msgs(doc: &Document) -> Vec<String> {
+    of_kind(doc, ProblemKind::PlantData)
+        .into_iter()
+        .map(|p| p.message)
+        .collect()
+}
+
+#[test]
+fn a_project_with_no_plant_data_gets_no_plant_findings() {
+    let (doc, _) = starter();
+    let msgs: Vec<String> = plant_msgs(&doc)
+        .into_iter()
+        .filter(|m| !m.contains("no current or power"))
+        .collect();
+    assert!(msgs.is_empty(), "{msgs:?}");
+}
+
+#[test]
+fn a_motor_400_m_away_on_the_drive_network_drops_voltage_and_says_so() {
+    let (mut doc, ms) = starter();
+    doc.transact("Plant", |tx| {
+        set_info_property(
+            tx,
+            plant::NETWORKS,
+            Some(Value::Text("Drive; 1000; 50; 3".into())),
+        )?;
+        tx.set_property(ms.m1, "network", Some(Value::Text("Drive".into())))?;
+        tx.set_property(ms.m1, "distance_m", Some(400.0.into()))?;
+        tx.set_property(ms.m1, "flc_a", Some(40.0.into()))?;
+        tx.update::<Cable>(ms.w1, |c| c.length_m = None)?;
+        tx.update::<Wire>(ms.motor_wires[0], |w| w.cross_section_mm2 = Some(6.0))
+    })
+    .unwrap();
+    let project = doc.project();
+    assert!(matches!(
+        plant::network_of(project, ms.m1),
+        NetworkOf::Named(n) if n.volts == 1000.0
+    ));
+    let runs = plant::remote_runs(project);
+    assert_eq!(runs.len(), 1);
+    let run = &runs[0];
+    assert_eq!(run.distance_m, 400.0);
+    assert_eq!(run.network, "1 kV 50 Hz 3~");
+    let drop = run.drop_percent.expect("section and current are known");
+    // 40 A over 400 m of 6 mm2 copper is about 5 percent of 1 kV, far
+    // beyond what the same run costs at a few metres.
+    assert!(drop > 4.0, "{drop}");
+    assert!(run.missing.is_empty());
+    let drops = of_kind(&doc, ProblemKind::VoltageDrop);
+    assert!(
+        drops
+            .iter()
+            .any(|p| p.at == vec![AnyId::Wire(ms.motor_wires[0])]),
+        "{drops:#?}"
+    );
+}
+
+#[test]
+fn a_remote_run_without_a_section_or_current_names_what_is_missing() {
+    let (mut doc, ms) = starter();
+    doc.transact("Plant", |tx| {
+        tx.set_property(ms.m1, "distance_m", Some(400.0.into()))
+    })
+    .unwrap();
+    let runs = plant::remote_runs(doc.project());
+    assert_eq!(runs.len(), 1);
+    assert!(runs[0].drop_percent.is_none());
+    assert!(runs[0].missing.contains(&"a current or power"));
+}
+
+#[test]
+fn an_undefined_network_is_flagged() {
+    let (mut doc, ms) = starter();
+    doc.transact("Plant", |tx| {
+        tx.set_property(ms.m1, "network", Some(Value::Text("Nowhere".into())))
+    })
+    .unwrap();
+    let msgs = plant_msgs(&doc);
+    assert!(msgs.iter().any(|m| m.contains("Nowhere")), "{msgs:?}");
+}
+
+#[test]
+fn a_230_v_part_on_a_440_v_network_is_an_error_and_a_400_v_part_is_not() {
+    let (mut doc, ms) = starter();
+    let part = |tx: &mut Tx<'_>, order: &str, volts: f64| -> Result<PartId> {
+        let id = tx.add_part("Acme", order)?;
+        tx.update::<Part>(id, |p| {
+            p.properties.insert("rated_voltage_v".into(), volts.into());
+        })?;
+        Ok(id)
+    };
+    doc.transact("Plant", |tx| {
+        set_info_property(
+            tx,
+            plant::NETWORKS,
+            Some(Value::Text("Ship; 440; 60; 3".into())),
+        )?;
+        tx.set_property(ms.m1, "network", Some(Value::Text("Ship".into())))?;
+        let low = part(tx, "PSU-230", 230.0)?;
+        tx.assign_part(ms.m1, low)
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::PlantData);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert_eq!(found[0].severity, Severity::Error);
+    assert!(found[0].message.contains("230 V"), "{}", found[0].message);
+    assert!(found[0].message.contains("440 V 60 Hz 3~"));
+
+    let id = doc.project().device(ms.m1).unwrap().parts[0];
+    doc.transact("Right part", |tx| {
+        tx.update::<Part>(id, |p| {
+            p.properties.insert("rated_voltage_v".into(), 440.0.into());
+        })
+    })
+    .unwrap();
+    assert!(of_kind(&doc, ProblemKind::PlantData).is_empty());
+}
+
+#[test]
+fn a_50_hz_part_on_a_60_hz_network_is_a_warning() {
+    let (mut doc, ms) = starter();
+    doc.transact("Plant", |tx| {
+        set_info_property(
+            tx,
+            plant::NETWORKS,
+            Some(Value::Text("Ship; 440; 60; 3".into())),
+        )?;
+        tx.set_property(ms.m1, "network", Some(Value::Text("Ship".into())))?;
+        tx.set_property(ms.m1, "frequency_hz", Some(50.0.into()))
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::PlantData);
+    assert!(
+        found
+            .iter()
+            .any(|p| p.message.contains("50 Hz") && p.severity == Severity::Warning),
+        "{found:#?}"
+    );
+}
+
+#[test]
+fn a_zone_device_needs_an_ex_marking() {
+    let (mut doc, ms) = starter();
+    doc.transact("Plant", |tx| {
+        tx.set_property(ms.m1, "zone", Some(Value::Text("1".into())))
+    })
+    .unwrap();
+    assert!(plant_msgs(&doc).iter().any(|m| m.contains("zone 1")));
+}
+
+#[test]
+fn a_remote_device_below_the_plant_ip_class_is_flagged() {
+    let (mut doc, ms) = starter();
+    doc.transact("Plant", |tx| {
+        set_info_property(tx, plant::IP_MIN, Some(Value::Text("IP65".into())))?;
+        tx.set_property(ms.m1, "distance_m", Some(50.0.into()))?;
+        tx.set_property(ms.m1, "ip_rating", Some(Value::Text("IP54".into())))
+    })
+    .unwrap();
+    assert!(plant_msgs(&doc).iter().any(|m| m.contains("needs IP65")));
+}
+
+#[test]
+fn a_cable_much_shorter_than_the_stated_distance_is_a_warning() {
+    let (mut doc, ms) = starter();
+    doc.transact("Plant", |tx| {
+        tx.set_property(ms.m1, "distance_m", Some(400.0.into()))
+    })
+    .unwrap();
+    // The fixture's cable states 12 m.
+    assert!(plant_msgs(&doc).iter().any(|m| m.contains("states 12 m")));
+}

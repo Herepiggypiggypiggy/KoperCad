@@ -58,7 +58,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 8] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 12] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -72,6 +72,10 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 8] = [
     ("setting_min_a", "Relay setting min", "A", "6"),
     ("setting_max_a", "Relay setting max", "A", "10"),
     ("ac3_current_a", "AC-3 current", "A", "25"),
+    ("flc_a", "Full-load current", "A", "40"),
+    ("power_w", "Power", "W", "1500"),
+    ("distance_m", "Distance from supply", "m", "400"),
+    ("network", "Voltage network", "name", "Drive"),
 ];
 
 /// Whether a calculation input makes sense for a device with this letter
@@ -128,6 +132,9 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
     let text = text.trim();
     if text.is_empty() {
         return Ok(None);
+    }
+    if key == "network" {
+        return Ok(Some(Value::Text(text.to_owned())));
     }
     if key == "trip_curve" {
         return match text.to_ascii_uppercase().as_str() {
