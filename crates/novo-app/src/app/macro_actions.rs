@@ -945,14 +945,10 @@ impl NovoApp {
                     let origin =
                         novo_core::Point::new(top_left.x - bounds.min.x, top_left.y - bounds.min.y);
                     let step = bounds.size.0 + PLACE_GAP;
-                    for n in 0..ghost.copies {
-                        let at = novo_core::Point::new(origin.x + step * n as f64, origin.y);
-                        self.place_definition(
-                            ghost.definition.clone(),
-                            ghost.options.clone(),
-                            Some(at),
-                        );
-                    }
+                    let more: Vec<novo_core::Point> = (1..ghost.copies)
+                        .map(|n| novo_core::Point::new(origin.x + step * n as f64, origin.y))
+                        .collect();
+                    self.place_definition(ghost.definition, ghost.options, Some(origin), &more);
                 }
             }
             None if !pasting => self.wb.macro_place.ghost = None,
@@ -992,7 +988,7 @@ impl NovoApp {
             return;
         };
         let options = self.wb.macro_place.options();
-        self.place_definition(shown.definition, options, None);
+        self.place_definition(shown.definition, options, None, &[]);
     }
 
     /// Places `definition` as one undo step and selects it: at `at` when the
@@ -1002,6 +998,7 @@ impl NovoApp {
         definition: BlockDefinition,
         options: PlaceOptions,
         at: Option<novo_core::Point>,
+        more: &[novo_core::Point],
     ) {
         let Some(page) = self.macro_target_page() else {
             self.refuse_tool(Level::Error,
@@ -1034,13 +1031,20 @@ impl NovoApp {
             name == supply_feeds::SUPPLY_MACRO && !supply_feeds::has_supply(doc.project());
         let mut fed = 0;
         let mut joined = 0;
+        let mut copies = Vec::new();
         let result = doc.transact("Place macro", |tx| {
-            let placed = macro_place::place_macro(tx, definition, page, origin, &options)?;
+            let placed = macro_place::place_macro(tx, definition.clone(), page, origin, &options)?;
             if feed_supply {
                 fed = supply_feeds::feed_open_points(tx, page, placed.instance)?;
             }
             // The supply and the circuit it feeds, in either order.
             joined = supply_feeds::join_starter(tx, page, placed.instance)?;
+            // `dol 4kW x3`: the other copies go in the same undo step.
+            for &at in more {
+                let copy = macro_place::place_macro(tx, definition.clone(), page, at, &options)?;
+                supply_feeds::join_starter(tx, page, copy.instance)?;
+                copies.push(copy.instance);
+            }
             // The wires it brought are numbered by the engine, as the
             // wires of a hand-drawn circuit are; numbers already there stay.
             let scheme = novo_numbering::Scheme::load(tx.project());
@@ -1055,11 +1059,12 @@ impl NovoApp {
         });
         match result {
             Ok((placed, changes)) => {
-                let ids: Vec<AnyId> = doc
-                    .project()
-                    .block_instance(placed.instance)
-                    .map(|i| i.members.iter().map(|m| m.actual).collect())
-                    .unwrap_or_default();
+                let ids: Vec<AnyId> = copies
+                    .iter()
+                    .chain([&placed.instance])
+                    .filter_map(|&inst| doc.project().block_instance(inst))
+                    .flat_map(|i| i.members.iter().map(|m| m.actual))
+                    .collect();
                 // Symbols that landed beyond the sheet edge print nowhere.
                 let off_sheet = off_sheet_count(doc.project(), page, &ids);
                 self.changed_outside_canvas(&changes);

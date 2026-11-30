@@ -306,6 +306,7 @@ impl NovoApp {
     /// The cursor, in the workspaces that have one.
     fn status_values(&self) -> Option<String> {
         match self.workspace() {
+            Workspace::Schematic if self.backend.document().is_none() => None,
             Workspace::Schematic => self.canvas.schematic_ref().map(|view| {
                 let grid = if view.canvas.grid.visible {
                     format!("Grid {} mm", view.canvas.grid.spacing)

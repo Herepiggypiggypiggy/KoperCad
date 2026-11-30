@@ -3468,7 +3468,7 @@ pub const COMMANDS: &[CommandInfo] = &[
                 "bench",
                 "handover",
             ],
-            Needs::Project,
+            Needs::Nothing,
         ),
         &["export", "export centre"],
     ),

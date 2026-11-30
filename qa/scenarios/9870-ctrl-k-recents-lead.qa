@@ -1,0 +1,16 @@
+@title Ctrl+K lists the commands just run first
+@area Search
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text grid 2.5
+wait 8
+key Enter
+wait 10
+key ctrl+k
+wait 8
+expect "Grid and snap"
+shot recents
+check_layout
+key Escape
