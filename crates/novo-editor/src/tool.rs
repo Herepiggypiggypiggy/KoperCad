@@ -3050,8 +3050,13 @@ impl Editor {
                         .parent
                     {
                         Some(t) => naming::complete_tag(doc.project(), page, t).to_string(),
-                        None => naming::new_device_tag(doc.project(), page, letter, self.numbering)
-                            .to_string(),
+                        None => naming::new_device_tag(
+                            doc.project(),
+                            page,
+                            crate::catalog::letter_for(s, doc.project(), letter),
+                            self.numbering,
+                        )
+                        .to_string(),
                     }),
                     _ => None,
                 });
