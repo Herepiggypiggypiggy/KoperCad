@@ -675,13 +675,20 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
             continue;
         }
         let screen = ctx.content_rect();
+        // What the other side panels left, less a canvas worth working on: a
+        // docked form next to the inspector must not squeeze the canvas to
+        // a thumbnail.
+        let side_max = SIDE_MAX
+            .min(screen.width() * 0.5)
+            .min(ui.available_width() - MIN_CANVAS)
+            .max(SIDE_MIN);
         let panel = match slot {
             Slot::Left => egui::Panel::left(slot.name())
-                .default_size(SIDE_DEFAULT)
-                .size_range(SIDE_MIN..=SIDE_MAX.min(screen.width() * 0.5)),
+                .default_size(SIDE_DEFAULT.min(side_max))
+                .size_range(SIDE_MIN..=side_max),
             Slot::Right => egui::Panel::right(slot.name())
-                .default_size(SIDE_DEFAULT)
-                .size_range(SIDE_MIN..=SIDE_MAX.min(screen.width() * 0.5)),
+                .default_size(SIDE_DEFAULT.min(side_max))
+                .size_range(SIDE_MIN..=side_max),
             Slot::Bottom => egui::Panel::bottom(slot.name())
                 .default_size(BOTTOM_DEFAULT)
                 .size_range(BOTTOM_MIN..=(screen.height() * 0.5).max(BOTTOM_MIN)),
@@ -694,6 +701,9 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
         ctx.data_mut(|d| d.insert_temp(rect_id(slot), rect));
     }
 }
+
+/// The canvas width the side slots leave at least (points).
+const MIN_CANVAS: f32 = 560.0;
 
 /// What a header button asked for.
 enum Ask {

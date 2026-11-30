@@ -142,6 +142,22 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("view.front", under("View", "3D")),
     ("view.top", under("View", "3D")),
     ("cabinet.door", under("View", "Cabinet")),
+    // Tester feedback: the View menus list what the rails carry too.
+    ("view.3d_measure", under("View", "3D")),
+    ("view.3d_align_left", under("View", "3D align")),
+    ("view.3d_align_hcentre", under("View", "3D align")),
+    ("view.3d_align_right", under("View", "3D align")),
+    ("view.3d_align_top", under("View", "3D align")),
+    ("view.3d_align_vcentre", under("View", "3D align")),
+    ("view.3d_align_bottom", under("View", "3D align")),
+    ("view.3d_spread_h", under("View", "3D align")),
+    ("view.3d_spread_v", under("View", "3D align")),
+    ("view.3d_move", under("View", "3D")),
+    ("view.3d_section", under("View", "3D")),
+    ("view.3d_hide", under("View", "3D")),
+    ("view.3d_isolate", under("View", "3D")),
+    ("view.3d_show_all", under("View", "3D")),
+    ("cabinet.routes", under("View", "Cabinet")),
     ("view.pin_outline", under("View", "Panels")),
     ("view.reports", under("View", "Workspace")),
     ("view.commissioning", under("View", "Workspace")),
@@ -273,25 +289,11 @@ pub const MOVED: &[&str] = &[
     "view.3d_pins",
     "view.3d_missing_data",
     "view.3d_trackpad_pans",
-    "view.3d_measure",
-    "view.3d_align_left",
-    "view.3d_align_hcentre",
-    "view.3d_align_right",
-    "view.3d_align_top",
-    "view.3d_align_vcentre",
-    "view.3d_align_bottom",
-    "view.3d_spread_h",
-    "view.3d_spread_v",
     "view.emc",
-    "view.3d_move",
     "view.3d_position",
     "view.3d_place",
     "view.3d_stats",
-    "view.3d_section",
     "view.3d_save_view",
-    "view.3d_hide",
-    "view.3d_isolate",
-    "view.3d_show_all",
     // The Cabinet rail.
     "cabinet.rails",
     "cabinet.rules",
@@ -308,7 +310,6 @@ pub const MOVED: &[&str] = &[
     "cabinet.arrange_tight",
     "cabinet.arrange_even",
     "cabinet.surface",
-    "cabinet.routes",
     "cabinet.emc",
     "view.cabinet_table",
     // The Place tool of the schematic rail opens the Place macro window.
@@ -889,7 +890,7 @@ mod tests {
             // palette and the empty-search button, which the feature tests found
             // undiscoverable (PRT-G-02); no rail or panel holds it.
             ("Draw", 13),
-            ("View", 65),
+            ("View", 81),
             ("Check", 11),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
             // workspace entry, not a rail or palette-only command.
@@ -914,7 +915,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 188, "the menus hold {total} rows");
+        assert!(total <= 204, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

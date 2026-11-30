@@ -7,3 +7,6 @@
 2026-10-17 01:40 UTC #895 READY. #807 nits (unplaced-device message, fit test) in a PR.
 2026-10-17 01:30 UTC #885 merged; #886 READY. #814 stale-heat tooltip nit in a PR.
 2026-10-17 02:05 UTC #885, #895, #897, #898 merged; #886 waiting on R7 re-confirm. Handoff refreshed.
+
+## 2026-11-30 fixes from the 3D feature tests (PR 2017)
+Zoom limit 10x diagonal and pan keeps the scene in view; 3D opens without a plate (empty state); Esc closes Place; door row first and Forget as text; door devices nudge and have a Position box; typed fields commit on Tab. Open: landing box size while dragging not reproduced; reopen zoom is the Schematic fit.

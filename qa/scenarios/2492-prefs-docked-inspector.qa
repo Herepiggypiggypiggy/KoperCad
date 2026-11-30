@@ -1,0 +1,33 @@
+@title Preferences docked beside the Inspector: every section and Done in view, Esc closes (1366x768)
+@area Layout
+@sizes 1366x768
+# Feature tests SCH-357, SCH-346, SCH-355: the docked Preferences panel stopped
+# painting after "Menu names in the top bar", Done was cut off, and next to the
+# Inspector the canvas shrank to a thumbnail.
+open_starter_example
+wait 30
+click 353 246
+wait 40
+key ctrl+k
+wait 6
+text preferences
+wait 8
+key Enter
+wait 20
+shot prefs-with-inspector
+expect "Menu names in the top bar"
+expect "Reduce motion"
+expect_enabled Done
+check_layout
+key Escape
+wait 10
+expect_not "Reduce motion"
+key ctrl+k
+wait 6
+text preferences
+wait 8
+key Enter
+wait 20
+click_text Done
+wait 10
+expect_not "Reduce motion"

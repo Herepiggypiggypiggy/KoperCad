@@ -196,6 +196,7 @@ pub(super) fn toolbar(
     )
     .top(MARGIN)
     .fit()
+    .scrolls()
     .dockable()
     .dock_by_default();
     panel.show(ctx, |ui| {
@@ -203,27 +204,7 @@ pub(super) fn toolbar(
         // live on the 3D rail; this pane keeps what the rail cannot hold:
         // saved views, the section plane while it is on, the door and the
         // quality warning.
-        changed.views = super::view3d_views::list(ui, views);
-        if values.get(ViewOption::Section) {
-            ui.separator();
-            section_controls(ui, values, section, bounds);
-        }
-        if controls.reduced {
-            ui.separator();
-            ui.label(
-                egui::RichText::new("Reduced quality")
-                    .color(ui.visuals().warn_fg_color)
-                    .small(),
-            )
-            .on_hover_text("The view stayed slow, so it draws at lower resolution while it moves.");
-            if ui
-                .button("Restore quality")
-                .on_hover_text("Draw at full quality again (View > 3D > Restore 3D quality).")
-                .clicked()
-            {
-                controls.restore = true;
-            }
-        }
+        // The door comes first: it stays in reach with the section on.
         if let Some(limit) = limit
             && values.get(ViewOption::Door)
         {
@@ -257,6 +238,27 @@ pub(super) fn toolbar(
                     changed.door = true;
                 }
             });
+        }
+        changed.views = super::view3d_views::list(ui, views);
+        if values.get(ViewOption::Section) {
+            ui.separator();
+            section_controls(ui, values, section, bounds);
+        }
+        if controls.reduced {
+            ui.separator();
+            ui.label(
+                egui::RichText::new("Reduced quality")
+                    .color(ui.visuals().warn_fg_color)
+                    .small(),
+            )
+            .on_hover_text("The view stayed slow, so it draws at lower resolution while it moves.");
+            if ui
+                .button("Restore quality")
+                .on_hover_text("Draw at full quality again (View > 3D > Restore 3D quality).")
+                .clicked()
+            {
+                controls.restore = true;
+            }
         }
     });
     changed
