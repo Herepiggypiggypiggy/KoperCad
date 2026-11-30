@@ -1,0 +1,3 @@
+476ffa9f
+source at git 476ffa9f
+note: 1366x768 only (scenario size); 1920 not applicable, same layout code
