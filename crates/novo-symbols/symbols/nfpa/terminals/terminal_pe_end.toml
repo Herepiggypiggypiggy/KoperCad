@@ -1,6 +1,6 @@
 format = 1
 id = "nfpa/terminals/terminal_pe_end"
-name = "PE terminal"
+name = "PE terminal, end"
 description = "One-ended protective earth terminal of a terminal strip."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"

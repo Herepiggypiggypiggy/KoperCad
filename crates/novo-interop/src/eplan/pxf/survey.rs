@@ -105,12 +105,15 @@ pub fn survey_pxf<R: BufRead>(r: R) -> Result<PxfSurvey, PxfError> {
     // Open elements: Some(kind) for an object.
     let mut stack: Vec<Option<u32>> = Vec::new();
     let mut started = false;
+    let mut saw_text = false;
     while let Some(ev) = tokens.next_event()? {
         match ev {
             Event::Start { name, attrs } => {
                 if !started {
                     if name != "EplanPxfRoot" {
-                        return Err(PxfError::NotPxf(name));
+                        return Err(PxfError::NotPxf(
+                            name.chars().filter(|c| !c.is_control()).take(24).collect(),
+                        ));
                     }
                     started = true;
                     stack.push(None);
@@ -140,11 +143,15 @@ pub fn survey_pxf<R: BufRead>(r: R) -> Result<PxfSurvey, PxfError> {
                     break;
                 }
             }
-            Event::Text(_) => {}
+            Event::Text(t) => saw_text |= !t.trim().is_empty(),
         }
     }
     if !started {
-        return Err(PxfError::Empty);
+        return Err(if saw_text {
+            PxfError::NoTags
+        } else {
+            PxfError::Empty
+        });
     }
     if !stack.is_empty() {
         return Err(PxfError::Truncated(tokens.line()));

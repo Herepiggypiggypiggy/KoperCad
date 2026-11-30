@@ -1,6 +1,6 @@
 format = 1
 id = "nfpa/terminals/terminal_n_end"
-name = "Neutral terminal"
+name = "Neutral terminal, end"
 description = "One-ended neutral (N) terminal of a terminal strip."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"
