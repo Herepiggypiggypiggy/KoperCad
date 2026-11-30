@@ -88,6 +88,7 @@ pub(super) fn source_of(kind: ProblemKind, key: &str) -> Source {
         | ProblemKind::DisconnectionTime
         | ProblemKind::ThermalWithstand
         | ProblemKind::VoltageDrop
+        | ProblemKind::PlantData
         | ProblemKind::MotorStarter
         | ProblemKind::ProtectiveConductor => Source::Calc,
         _ => Source::Issues(key.to_owned()),

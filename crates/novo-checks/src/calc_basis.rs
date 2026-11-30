@@ -76,6 +76,10 @@ pub struct WireBasis {
     /// Kind and voltage of the potential the wire's net carries.
     pub kind: Option<PotentialKind>,
     pub potential_voltage: Option<f64>,
+    /// A direct-current wire at the voltage of a DC network the plant
+    /// declares (a 12 V battery system) and not part of a control circuit:
+    /// it carries load current, so a size cannot be assumed for it.
+    pub dc_power: bool,
 }
 
 /// The voltage-drop limit in percent: the project's, else the default.
@@ -142,6 +146,11 @@ pub fn wire_basis(project: &Project, netlist: &Netlist) -> BTreeMap<WireId, Wire
         _ => None,
     };
     let supply = supply_voltage(project);
+    let dc_voltages: Vec<f64> = crate::plant::networks(project)
+        .into_iter()
+        .filter(|n| n.is_dc() && n.stated)
+        .map(|n| n.volts)
+        .collect();
     let mut by_net: BTreeMap<NetId, (Circuit, Vec<Rated>)> = BTreeMap::new();
     let mut out = BTreeMap::new();
     for wire in project.wires() {
@@ -158,6 +167,18 @@ pub fn wire_basis(project: &Project, netlist: &Netlist) -> BTreeMap<WireId, Wire
             .net_of_wire(wire)
             .and_then(|n| netlist.net(n).potential())
             .and_then(|p| project.potential(p));
+        let kind = potential.map(|p| p.kind);
+        let potential_voltage = potential.and_then(|p| p.voltage).filter(|v| *v > 0.0);
+        let dc_power = circuit != Circuit::Control
+            && matches!(
+                kind,
+                Some(PotentialKind::DcPositive | PotentialKind::DcNegative)
+            )
+            && potential_voltage.is_some_and(|v| {
+                dc_voltages
+                    .iter()
+                    .any(|d| (d - v).abs() <= 0.01 * d.max(1.0))
+            });
         out.insert(
             wire.id,
             WireBasis {
@@ -174,8 +195,9 @@ pub fn wire_basis(project: &Project, netlist: &Netlist) -> BTreeMap<WireId, Wire
                 grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
                     .filter(|n| *n >= 1.0)
                     .map_or(1, |n| n as u32),
-                kind: potential.map(|p| p.kind),
-                potential_voltage: potential.and_then(|p| p.voltage).filter(|v| *v > 0.0),
+                kind,
+                potential_voltage,
+                dc_power,
             },
         );
     }

@@ -1,0 +1,32 @@
+@title Cabinet: sensors, battery and generator are field devices; a full plate sends the rest to a next cabinet
+@area Cabinet
+@sizes 1366x768 1920x1080
+# qa/fixtures/cabinet-field-overflow.novo (written by write_overflow_fixture): cabinet +CAB, a PT100 -B1, a battery -G1, a generator -G2 and 60 large relays that do not fit on any plate.
+open qa/fixtures/cabinet-field-overflow.novo
+wait 20
+click_text Cabinet #1
+wait 30
+shot before
+click_text "Set plate"
+wait 20
+click_text "Place all" #1
+wait 40
+shot place-all-preview
+key Enter
+wait 40
+shot placed-but-full
+click_text "All panels"
+wait 60
+shot next-cabinet
+expect "+CAB2"
+check_layout
+key ctrl+k
+wait 4
+text device list
+wait 6
+key Enter
+wait 30
+shot device-list-mounted
+expect "Mounted"
+expect "In the field"
+check_layout

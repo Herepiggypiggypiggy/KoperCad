@@ -77,9 +77,10 @@ pub enum WiringMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ConnectMode {
     /// Draw them with the drop, as one undo step.
-    #[default]
     Draw,
-    /// Propose each one; Enter accepts, Delete declines.
+    /// Propose each one; Enter accepts, Delete declines. The default: a
+    /// placement never draws a wire the person did not accept.
+    #[default]
     Ask,
     /// Draw and propose nothing.
     Never,
@@ -1417,6 +1418,12 @@ impl Editor {
         let Some(symbol) = self.catalog.get(&p.symbol).cloned() else {
             return Clicked::Refused;
         };
+        // A symbol outside the frame prints nowhere: it is placed, and the
+        // status line says so.
+        let outside = doc.project().page(page).is_some_and(|pg| {
+            let (w, h) = pg.format.size_mm();
+            at.x < 0.0 || at.y < 0.0 || at.x > w || at.y > h
+        });
         let placement = Placement {
             origin: at,
             rotation: p.rotation,
@@ -1480,6 +1487,9 @@ impl Editor {
         if let Some(AnyId::Symbol(s)) = placed {
             self.propose(doc, &[s]);
             self.explain_facing(doc, &[s], wires_before);
+            if outside {
+                self.notice = Some("Placed outside the sheet: it will not print".to_owned());
+            }
         }
         r
     }
@@ -2059,6 +2069,24 @@ impl Editor {
         if wires.is_empty() {
             self.notice = Some("The line touches no wire that is free for a cable".into());
             return false;
+        }
+        // A feed runs as one bundle: the free wires between the same two
+        // parts as a wire the line touched are its other cores, so a line
+        // over one of four wires takes all four.
+        let ends = |w: WireId| -> Option<(SymbolId, SymbolId)> {
+            let w = project.wire(w)?;
+            let (a, b) = (w.from.as_pin()?.symbol, w.to.as_pin()?.symbol);
+            Some(if a <= b { (a, b) } else { (b, a) })
+        };
+        let pairs: Vec<(SymbolId, SymbolId)> = wires.iter().filter_map(|&w| ends(w)).collect();
+        let mut wires = wires;
+        for w in project.page_contents(page).wires {
+            if !wires.contains(&w)
+                && project.cable_of_wire(w).is_none()
+                && ends(w).is_some_and(|p| pairs.contains(&p))
+            {
+                wires.push(w);
+            }
         }
         self.notice = None;
         self.cable_request = Some(wires);
@@ -2967,7 +2995,7 @@ impl Editor {
                     .into()
             }
             Tool::Cable(c) if c.points.is_empty() => {
-                "Cable: click along the wires that belong to it · Esc to stop".into()
+                "Cable: click over one wire of the feed, Enter".into()
             }
             Tool::Cable(_) => {
                 "Click the next point · Enter or click the last point again to finish · Esc or right-click cancels"

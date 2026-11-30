@@ -100,6 +100,9 @@ pub(super) struct Overlay {
     pub(super) wall: Option<novo_routing::entry::EntryWall>,
     /// Stated wire length outside the entry for wires without a cable, mm.
     pub(super) outside_mm: Option<f64>,
+    /// Wires with a pin at both ends in the whole project: what the reports
+    /// count, so the header can say why the routed count is smaller.
+    pub(super) drawn: usize,
 }
 
 impl Overlay {
@@ -109,6 +112,7 @@ impl Overlay {
     pub(super) fn help_text(&self) -> String {
         let mut parts = vec![
             "Routes: every wire with both ends on this plate, through the ducts. Lengths are measured along the ducts, loops included.",
+            "The header counts wires on this plate; \"more in the project\" are wires whose devices are in the field, on another panel or not placed yet.",
             "Wire rules are kept in the project. They set cut lengths, the wire list and the wire cut file.",
             "Entry point: where wires from outside come in (origin top left). Wires to the outside are routed to it.",
         ];
@@ -133,6 +137,12 @@ impl Overlay {
         if free > 0 {
             text.push_str(&format!(", {free} without a duct path"));
         }
+        if self.drawn > self.routes.len() {
+            text.push_str(&format!(
+                ", {} more in the project",
+                self.drawn - self.routes.len()
+            ));
+        }
         let fullest = self
             .ducts
             .iter()
@@ -149,6 +159,7 @@ impl Overlay {
 /// overlay. Empty when no wire has both ends placed on this plate.
 pub(super) fn overlay(project: &Project, structure: StructureId) -> Overlay {
     let routed = route_project(project);
+    let drawn = novo_routing::model::wire_connections(project).len();
     let rules = WireRules::of(project);
     let plate = project
         .get::<novo_core::Structure>(structure)
@@ -166,6 +177,7 @@ pub(super) fn overlay(project: &Project, structure: StructureId) -> Overlay {
             entry_hidden,
             outside_mm,
             wall,
+            drawn,
             ..Overlay::default()
         };
     };
@@ -193,6 +205,7 @@ pub(super) fn overlay(project: &Project, structure: StructureId) -> Overlay {
         entry_hidden,
         outside_mm,
         wall,
+        drawn,
     }
 }
 
@@ -1076,7 +1089,17 @@ mod tests {
     #[test]
     fn a_plate_nothing_is_routed_on_has_an_empty_overlay() {
         let (p, _) = cabinet(None);
-        assert_eq!(overlay(&p, StructureId::from(9999)), Overlay::default());
+        let drawn = novo_routing::model::wire_connections(&p).len();
+        let o = overlay(&p, StructureId::from(9999));
+        assert_eq!(
+            o,
+            Overlay {
+                drawn,
+                ..Overlay::default()
+            }
+        );
+        // The header says where the other wires of the project are.
+        assert!(drawn == 0 || o.summary().contains("more in the project"));
     }
 
     #[test]

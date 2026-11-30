@@ -702,11 +702,11 @@ impl Replay {
     fn open(doc: &Document) -> Replay {
         let doc = Document::new(Project::from_json(&doc.project().to_json()).unwrap());
         let page = doc.project().pages_in_order()[0].id;
-        Replay {
-            doc,
-            page,
-            editor: Editor::default(),
-        }
+        // Lessons run with the facing wires drawn (the app forces Draw while
+        // one runs); the editor's own default is to propose them.
+        let mut editor = Editor::default();
+        editor.set_connect_mode(novo_editor::tool::ConnectMode::Draw);
+        Replay { doc, page, editor }
     }
 
     /// Page Down / Page Up to the page with this name.

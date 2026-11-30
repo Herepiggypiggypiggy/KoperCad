@@ -13,6 +13,7 @@ use novo_core::{
 
 use crate::catalog::{Catalog, CatalogPart, PartKey};
 use crate::fit::{DeviceNeed, Fit, PartFacts, Role, fit};
+use crate::rating::Sizing;
 use std::collections::HashMap;
 
 /// How a part is assigned to a device that may already have parts.
@@ -617,6 +618,11 @@ pub struct PartCandidate<'c> {
     pub confidence: Confidence,
     /// One short sentence: what agrees, or what is unconfirmed.
     pub reason: String,
+    /// The part is one that is chosen by size, and its size could not be
+    /// compared with the device (the device states no current or power, or
+    /// the part states no rating). Such a part is never taken without
+    /// asking, however well the kind fits.
+    pub size_unchecked: bool,
 }
 
 /// Catalog parts that could be a device's part, for a proposal.
@@ -635,7 +641,10 @@ impl<'c> PartProposal<'c> {
     /// [`Confidence::Likely`] one. Unsure parts are never taken.
     pub fn default_choice(&self) -> Option<&PartCandidate<'c>> {
         for level in [Confidence::Certain, Confidence::Likely] {
-            let mut at_level = self.candidates.iter().filter(|c| c.confidence == level);
+            let mut at_level = self
+                .candidates
+                .iter()
+                .filter(|c| c.confidence == level && !c.size_unchecked);
             match (at_level.next(), at_level.next()) {
                 (Some(only), None) => return Some(only),
                 (None, _) => continue,
@@ -765,11 +774,28 @@ pub fn propose_parts<'c>(
                     let facts = facts
                         .entry(std::ptr::from_ref(part) as usize)
                         .or_insert_with(|| PartFacts::of(part));
-                    let (confidence, reason) = judge(facts, &need)?;
+                    let (mut confidence, mut reason) = judge(facts, &need)?;
+                    let mut size_unchecked = false;
+                    match crate::rating::sizing(part, device, need.role) {
+                        // Too small, or a range that misses: not a worse
+                        // choice, a wrong one.
+                        Sizing::TooSmall(_) => return None,
+                        Sizing::Fits(how) => reason = format!("{reason}; {how}"),
+                        Sizing::Unchecked(why) if !why.is_empty() => {
+                            // Certain means the kind and the size agree.
+                            size_unchecked = true;
+                            if confidence == Confidence::Certain {
+                                confidence = Confidence::Likely;
+                            }
+                            reason = format!("{reason}; {why}");
+                        }
+                        Sizing::Unchecked(_) => {}
+                    }
                     Some(PartCandidate {
                         part,
                         confidence,
                         reason,
+                        size_unchecked,
                     })
                 })
                 .collect();
