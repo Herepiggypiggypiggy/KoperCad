@@ -1,0 +1,56 @@
+@title Docked windows: macros, wire numbering, enclosure size and enclosure list reach their buttons
+@sizes 1366x768 1920x1080
+@area Windows
+# Where they are: File > Macros, Edit > Wires > Wire numbering, Cabinet > Size the enclosure and its
+# Enclosures list. Each opens docked at the right (the Enclosures list floats: its table is wider than
+# a strip) and every button stays on screen. The app is restarted between them so they do not stack.
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text macros
+wait 6
+key Enter
+wait 30
+shot macros
+check_layout
+expect_enabled "Import..."
+expect_enabled "Export pack..."
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text wire numbering
+wait 6
+key Enter
+wait 30
+shot numbering
+check_layout
+click_text "Scheme and mode"
+wait 10
+shot numbering-settings
+check_layout
+expect "Renumber all"
+expect "Digits"
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+k
+wait 4
+text size the enclosure
+wait 6
+key Enter
+wait 30
+shot size
+check_layout
+expect_enabled "Enclosures..."
+click_text "Enclosures..."
+wait 30
+shot enclosures
+check_layout
+click_text "Add"
+wait 20
+expect "Remove"
+shot enclosures-added
+check_layout

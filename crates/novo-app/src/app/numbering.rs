@@ -302,12 +302,14 @@ impl NovoApp {
                     ScopeChoice::ThisPage => "this page".to_owned(),
                     ScopeChoice::Selection => format!("selection ({} selected)", selected.len()),
                 };
-                let title = format!(
-                    "Scheme and mode: {}, {mode_name}, {wires_name}",
+                let summary = format!(
+                    "{}, {mode_name}, {wires_name}",
                     win.scheme.kind.label().to_lowercase()
                 );
-                // Collapsed by default so the net list gets the height.
-                let header = egui::CollapsingHeader::new(title)
+                // Collapsed by default so the net list gets the height. The
+                // summary is a line of its own: in the header it was one long
+                // line that made the whole window wider than a docked strip.
+                let header = egui::CollapsingHeader::new("Scheme and mode")
                     .id_salt("wirenum_settings")
                     .open(Some(win.settings_open))
                     .show(ui, |ui| {
@@ -365,6 +367,7 @@ impl NovoApp {
                 if header.header_response.clicked() {
                     win.settings_open = !win.settings_open;
                 }
+                ui.weak(summary);
                 let Some(shown) = win.shown.take() else {
                     return;
                 };
@@ -491,7 +494,7 @@ impl NovoApp {
 }
 
 fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Scheme");
         egui::ComboBox::from_id_salt("wirenum_scheme")
             .selected_text(scheme.kind.label())
@@ -502,7 +505,7 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
             });
         ui.weak(scheme.sample());
     });
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Prefix");
         ui.add(egui::TextEdit::singleline(&mut scheme.prefix).desired_width(48.0));
         ui.label("Separator");
@@ -514,7 +517,7 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         ui.label("Digits");
         ui.add(egui::DragValue::new(&mut scheme.digits).range(1..=8));
     });
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.checkbox(&mut scheme.bare_potentials, "PE and N keep their name")
             .on_hover_text("PE, N and PEN wires are numbered PE, N, PEN on every net");
         ui.checkbox(&mut scheme.reuse_gaps, "Reuse freed numbers")
@@ -537,7 +540,7 @@ fn numbers_ui(
         .filter(|c| c.kind != ConflictKind::OffScheme)
         .flat_map(|c| c.wires.iter().copied())
         .collect();
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Show");
         let filters = [
             Filter::All,

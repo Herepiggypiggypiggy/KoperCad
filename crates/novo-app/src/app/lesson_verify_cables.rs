@@ -118,10 +118,17 @@ impl Lv {
         let app = &mut self.d.app;
         let out = self.d.ctx.run_ui(input, |ui| app.show(ui));
         let update = out.platform_output.accesskit_update.expect("accesskit");
+        // Several controls can carry one label ("Number" is the order button
+        // and the action at the foot of the window): the lowest one is the
+        // action, and the order of the nodes is not the order on screen.
         let (_, node) = update
             .nodes
             .iter()
-            .find(|(_, n)| n.label() == Some(label))
+            .filter(|(_, n)| n.label() == Some(label))
+            .max_by(|(_, a), (_, b)| {
+                let y = |n: &egui::accesskit::Node| n.bounds().map_or(0.0, |r| r.y0);
+                y(a).total_cmp(&y(b))
+            })
             .unwrap_or_else(|| panic!("no control labelled `{label}`"));
         node.is_disabled()
     }
@@ -636,7 +643,7 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     }
     // The scheme and mode block is collapsed on the Numbers tab: open it to read the scheme.
     assert!(!lv.has_label("Renumber all"));
-    lv.click_label("Scheme and mode: sequential, number new wires, whole project");
+    lv.click_label("Scheme and mode");
     for label in ["Number new wires", "Renumber all"] {
         assert!(lv.has_label(label), "the window shows `{label}`");
     }
