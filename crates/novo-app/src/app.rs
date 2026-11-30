@@ -2183,7 +2183,9 @@ impl NovoApp {
         self.flag_popover(&ctx);
         if !self.focus_mode && !pinned && !reports && self.is_open() {
             self.outline_flyout(&ctx, canvas_rect, &mut picked);
+            self.wb.outline_asked = false;
         } else {
+            self.wb.outline_asked = false;
             // No flyout this frame (pinned, Reports, focus mode): the width
             // stored by an earlier frame must not keep panels pushed aside.
             panel::reserve_left(&ctx, 0.0);
@@ -2937,6 +2939,7 @@ impl NovoApp {
             && !opener(&toggle)
             && !on_pill
             && !on_popup
+            && !self.wb.outline_asked
             && !self.breadcrumb_link.as_ref().is_some_and(opener);
         if escape || elsewhere {
             self.outline_open = false;
