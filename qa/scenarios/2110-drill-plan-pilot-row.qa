@@ -1,0 +1,14 @@
+@title Hand drilling plan: a 4 mm pilot row before the hole saw of a round cut-out
+@area Cabinet
+# File > Export > Export hand drilling plan on the door cut-outs fixture: the Tools list has a Drill dia 4 mm pilot row, then the Hole saw row.
+open qa/fixtures/door-cutouts.novo
+wait 20
+key ctrl+k
+wait 4
+text Export hand drilling plan
+wait 6
+key Return
+wait 30
+expect_file "/tmp/kopercad-qa-open-*/*drill plan.pdf" 1500
+keep_file "/tmp/kopercad-qa-open-*/*drill plan.pdf"
+shot exported
