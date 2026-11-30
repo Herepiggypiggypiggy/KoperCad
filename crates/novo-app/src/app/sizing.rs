@@ -322,6 +322,8 @@ pub(super) fn show_window(
     // Tall by default: the result and notes sit below the inputs, and a
     // window sized to its first frame cut them off.
     let window = super::panel::dialog(ctx, "Size the enclosure", [380.0, 620.0])
+        .tall()
+        .scroll([false, true])
         .open(super::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
             show_panel(ui, state, devices, plate, fit);
@@ -492,6 +494,8 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
     let mut import = false;
     let mut export = false;
     super::panel::dialog(ctx, "Enclosures", [620.0, 0.0])
+        .floating()
+        .default_pos([70.0, 100.0])
         .open(super::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
             super::dialog_ui::explained(ui, "Enclosure sizes", "Your own list of enclosure sizes, in mm. Outside size sets the cooling surface; the plate is the mounting plate inside.");
@@ -506,7 +510,7 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                     ui.end_row();
                     for (i, e) in state.catalog.items.iter_mut().enumerate() {
                         changed |= ui
-                            .add(egui::TextEdit::singleline(&mut e.name).desired_width(120.0))
+                            .add_sized([120.0, 22.0], egui::TextEdit::singleline(&mut e.name))
                             .changed();
                         for value in [
                             &mut e.width,
