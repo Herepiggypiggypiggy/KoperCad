@@ -1,0 +1,34 @@
+@title Wire numbering: Conflicts rows name the problem at 1920x1080
+@area Schematic
+@sizes 1920x1080
+# Where it is: Ctrl+K "wire numbering", Conflicts tab. A prefix typed after the wires were numbered makes them off scheme.
+click_text "New project"
+wait 20
+key ctrl+k
+text "motor starter dol"
+wait 5
+key Enter
+wait 10
+click_text Options
+wait 10
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+key ctrl+k
+text "wire numbering"
+wait 5
+key Enter
+wait 10
+click_text "Scheme and mode"
+wait 5
+click 1690 176
+wait 3
+text W
+wait 5
+click_text Conflicts
+wait 8
+shot conflicts
+expect "Off scheme"
+expect "would give here"
+check_layout
