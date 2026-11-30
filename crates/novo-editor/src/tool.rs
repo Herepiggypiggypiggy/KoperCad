@@ -77,9 +77,10 @@ pub enum WiringMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ConnectMode {
     /// Draw them with the drop, as one undo step.
-    #[default]
     Draw,
-    /// Propose each one; Enter accepts, Delete declines.
+    /// Propose each one; Enter accepts, Delete declines. The default: a
+    /// placement never draws a wire the person did not accept.
+    #[default]
     Ask,
     /// Draw and propose nothing.
     Never,
@@ -2069,6 +2070,24 @@ impl Editor {
             self.notice = Some("The line touches no wire that is free for a cable".into());
             return false;
         }
+        // A feed runs as one bundle: the free wires between the same two
+        // parts as a wire the line touched are its other cores, so a line
+        // over one of four wires takes all four.
+        let ends = |w: WireId| -> Option<(SymbolId, SymbolId)> {
+            let w = project.wire(w)?;
+            let (a, b) = (w.from.as_pin()?.symbol, w.to.as_pin()?.symbol);
+            Some(if a <= b { (a, b) } else { (b, a) })
+        };
+        let pairs: Vec<(SymbolId, SymbolId)> = wires.iter().filter_map(|&w| ends(w)).collect();
+        let mut wires = wires;
+        for w in project.page_contents(page).wires {
+            if !wires.contains(&w)
+                && project.cable_of_wire(w).is_none()
+                && ends(w).is_some_and(|p| pairs.contains(&p))
+            {
+                wires.push(w);
+            }
+        }
         self.notice = None;
         self.cable_request = Some(wires);
         true
@@ -2976,7 +2995,7 @@ impl Editor {
                     .into()
             }
             Tool::Cable(c) if c.points.is_empty() => {
-                "Cable: click along the wires that belong to it · Esc to stop".into()
+                "Cable: click over one wire of the feed, Enter".into()
             }
             Tool::Cable(_) => {
                 "Click the next point · Enter or click the last point again to finish · Esc or right-click cancels"
