@@ -1208,6 +1208,9 @@ impl SchematicView {
         self.canvas.interaction.select =
             !self.editor.tool_active() && !popup_before && !self.swallow;
         self.canvas.interaction.escape_on_hover = false;
+        // The wheel changes the pitch of a row in progress; it does not zoom.
+        let row_wheel = self.editor.row_active();
+        self.canvas.interaction.zoom = !row_wheel;
         let Some(scene) = &self.scene else {
             return ChangeSet::default();
         };
@@ -1293,8 +1296,17 @@ impl SchematicView {
                     i.key_pressed(Key::Minus),
                 )
             });
-            if more {
+            let wheel = ui.input(|i| {
+                i.events.iter().fold(0.0_f32, |acc, e| match e {
+                    egui::Event::MouseWheel { delta, .. } => acc + delta.y,
+                    _ => acc,
+                })
+            });
+            if more || wheel > 0.0 {
                 self.editor.row_step(1);
+            }
+            if wheel < 0.0 {
+                self.editor.row_step(-1);
             }
             if less {
                 self.editor.row_step(-1);

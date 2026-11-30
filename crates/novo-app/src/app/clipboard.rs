@@ -210,7 +210,11 @@ impl NovoApp {
         let result = doc.transact("Paste", |tx| {
             let pasted = paste(tx, clip, page, offset, mode, &source)?;
             let symbols: Vec<SymbolId> = pasted.copied.symbols.values().copied().collect();
-            edit::settle(tx, &symbols)?;
+            // A paste in place lies exactly on its original: settling would
+            // join every pin of the copy to the pin under it.
+            if offset != Point::ZERO {
+                edit::settle(tx, &symbols)?;
+            }
             Ok(pasted)
         });
         match result {
@@ -228,7 +232,12 @@ impl NovoApp {
                     .take(4)
                     .collect();
                 if !tags.is_empty() {
-                    text += &format!(" · new tags {}", tags.join(", "));
+                    let why = if mode == TagMode::KeepIfFree && !clip.cut {
+                        " (the original tag is in use)"
+                    } else {
+                        ""
+                    };
+                    text += &format!(" · new tags {}{why}", tags.join(", "));
                     if pasted.renamed.len() > tags.len() {
                         text += ", …";
                     }

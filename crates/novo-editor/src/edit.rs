@@ -1503,6 +1503,25 @@ pub fn remove_corner(tx: &mut Tx<'_>, wire: WireId, index: usize) -> Result<()> 
     tx.update::<Wire>(wire, |w| {
         w.route.remove(index);
     })?;
+    // Neighbours that are not in line would be joined by a diagonal: a
+    // right-angle elbow goes between them instead. A wire left with no bend
+    // at all is the straight line the person asked for.
+    if tx.project().wire(wire).is_some_and(|w| !w.route.is_empty())
+        && let Some(points) = wire_points(tx.project(), wire)
+    {
+        let mut route: Vec<Point> = Vec::new();
+        for pair in points.windows(2) {
+            let (a, b) = (pair[0], pair[1]);
+            if (a.x - b.x).abs() > 1e-6 && (a.y - b.y).abs() > 1e-6 {
+                route.push(Point::new(b.x, a.y));
+            }
+            route.push(b);
+        }
+        route.pop();
+        if route.len() != points.len().saturating_sub(2) {
+            tx.update::<Wire>(wire, |w| w.route = route)?;
+        }
+    }
     check_kept(tx.project(), wire, &[wire])
 }
 

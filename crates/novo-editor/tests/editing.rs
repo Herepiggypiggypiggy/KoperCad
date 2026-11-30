@@ -3353,3 +3353,32 @@ fn feed_below_a_pin(mode: novo_editor::tool::ConnectMode, gap: f64) {
         "{mode:?} gap {gap}: the feed's pin faces the fuse's output pin and is joined to it"
     );
 }
+
+#[test]
+fn deleting_a_corner_of_a_u_bend_leaves_no_diagonal() {
+    let (mut doc, page, _) = setup();
+    let (wire, _) = doc
+        .transact("Wire", |tx| {
+            let wire = tx.connect_on(
+                page,
+                Endpoint::Free { at: p(0.0, 0.0) },
+                Endpoint::Free { at: p(40.0, 0.0) },
+            )?;
+            // A U-bend: down, across, up.
+            tx.update::<novo_core::Wire>(wire, |w| {
+                w.route = vec![p(0.0, 20.0), p(40.0, 20.0)];
+            })?;
+            Ok(wire)
+        })
+        .unwrap();
+    doc.transact("Delete corner", |tx| edit::remove_corner(tx, wire, 1))
+        .unwrap();
+    let points = novo_editor::geometry::wire_points(doc.project(), wire).unwrap();
+    for pair in points.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        assert!(
+            (a.x - b.x).abs() < 1e-6 || (a.y - b.y).abs() < 1e-6,
+            "diagonal from {a:?} to {b:?}"
+        );
+    }
+}

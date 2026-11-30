@@ -188,3 +188,22 @@ fn a_library_knows_its_pack() {
     }
     assert_eq!(Library::default().pack(), None);
 }
+
+#[test]
+fn nfpa_has_controllers_network_and_safety_like_iec() {
+    let iec = pack(Pack::Iec);
+    let nfpa = pack(Pack::Nfpa);
+    for symbol in iec.iter() {
+        let id = Pack::counterpart(&symbol.id, Pack::Nfpa).expect("an iec id");
+        assert!(
+            nfpa.get(&id).is_some(),
+            "{id} is missing from the NFPA pack"
+        );
+    }
+    for category in ["controllers", "network", "safety"] {
+        assert!(
+            nfpa.iter().any(|s| s.category == category),
+            "NFPA has no {category} category"
+        );
+    }
+}
