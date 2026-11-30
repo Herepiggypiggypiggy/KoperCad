@@ -166,3 +166,54 @@ fn a_new_rail_or_duct_never_lands_on_a_device_and_says_so_when_there_is_no_room(
     // A plate full of ducts and devices has no room for a full-height duct.
     assert!(new_rail_at(project(&d), cab, RailKind::Duct, true).is_none());
 }
+
+#[test]
+fn typed_rail_values_that_leave_the_plate_are_refused_with_the_rail_values_notice() {
+    use super::cabinet_rails::{RailAsk, plate_refusal};
+    use novo_core::RailKind;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let cab = example_cabinet(&mut d);
+    d.app.cabinet_rail_ask(
+        Some(cab),
+        RailAsk::Add {
+            kind: RailKind::DinRail,
+            vertical: false,
+        },
+    );
+    let rail = project(&d)
+        .all::<novo_core::Rail>()
+        .filter(|r| r.kind == RailKind::DinRail)
+        .max_by(|a, b| a.y.total_cmp(&b.y))
+        .unwrap()
+        .clone();
+    let id = rail.id;
+    let stored = (rail.x, rail.y, rail.length);
+    for (x, y, length) in [(rail.x, -50.0, rail.length), (rail.x, 0.0, rail.length), (rail.x, rail.y, 99999.0)] {
+        let why = plate_refusal(
+            project(&d),
+            cab,
+            id,
+            Some((x, y, length, rail.width, false)),
+            true,
+        );
+        assert!(
+            why.as_deref().is_some_and(|t| t.contains("Rail values clash")),
+            "{x} {y} {length}: {why:?}"
+        );
+        let edit = super::cabinet_rails::RailEdit {
+            id: id.raw(),
+            x,
+            y,
+            length,
+            width: rail.width,
+            height: rail.height,
+        };
+        d.app.cabinet_rail_ask(Some(cab), RailAsk::Set(edit));
+        let now = project(&d).get::<novo_core::Rail>(id).unwrap();
+        assert_eq!((now.x, now.y, now.length), stored, "nothing stored");
+    }
+    // Turning a rail near the bottom edge would run it off the plate.
+    d.app.cabinet_rail_ask(Some(cab), RailAsk::Turn(id.raw()));
+    assert!(!project(&d).get::<novo_core::Rail>(id).unwrap().vertical);
+}

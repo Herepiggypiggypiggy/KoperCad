@@ -240,8 +240,11 @@ fn keys_in_the_cabinet_toggle_the_list_and_nudge_the_selected_rail() {
     d.key(egui::Key::ArrowDown, egui::Modifiers::NONE);
     let moved = rails(&d)[0].clone();
     assert_eq!((moved.x, moved.y), (rail.x, rail.y + grid));
+    d.key(egui::Key::ArrowDown, egui::Modifiers::SHIFT);
+    assert_eq!(rails(&d)[0].y, rail.y + grid + 1.0);
+    // A rail as wide as the plate cannot be nudged sideways: it would leave it.
     d.key(egui::Key::ArrowRight, egui::Modifiers::SHIFT);
-    assert_eq!(rails(&d)[0].x, rail.x + 1.0);
+    assert_eq!(rails(&d)[0].x, rail.x);
 }
 
 /// The grip at a rail's start is grabbable where devices cover the rail, and
