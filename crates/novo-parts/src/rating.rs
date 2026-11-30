@@ -197,10 +197,10 @@ pub fn sizing(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing
                 ))
             }
         }
-        (Some(_), None) => Sizing::Unchecked("the part states no rating".to_owned()),
-        (None, Some(_)) => Sizing::Unchecked(
-            "the device states no current or power, so the part's rating is not checked".to_owned(),
-        ),
+        (Some(_), None) => Sizing::Unchecked("the part states no rating, not checked".to_owned()),
+        (None, Some(_)) => {
+            Sizing::Unchecked("the device states no size, rating not checked".to_owned())
+        }
         (None, None) => Sizing::Unchecked(String::new()),
     }
 }
