@@ -1,6 +1,5 @@
-@title Esc closes the Place rules panel and the plate card; a letter used twice is flagged (1366x768)
+@title Esc closes the Place rules panel and the plate card; a letter used twice is flagged
 @area Cabinet
-@sizes 1366x768
 # Feature tests CAB-010 and CAB-G12: Esc left the Rules panel and the plate card open, and a letter code
 # on two rules was accepted without a word.
 open qa/fixtures/cabinet-unplaced-plate.novo

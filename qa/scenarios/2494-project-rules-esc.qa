@@ -1,6 +1,5 @@
-@title Esc closes the Project rules panel (1366x768)
+@title Esc closes the Project rules panel
 @area Layout
-@sizes 1366x768
 # Feature test SCH-369: Esc did not close Project rules.
 open_starter_example
 wait 30
