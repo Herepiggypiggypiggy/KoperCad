@@ -3669,7 +3669,7 @@ impl NovoApp {
                 let mut overflow = 0;
                 if !plan.unplaced.is_empty()
                     && !plan.placements.is_empty()
-                    && queue.len() + added < MAX_OVERFLOW_CABINETS
+                    && added < MAX_OVERFLOW_CABINETS
                     && let Some((next, next_tag, moved)) =
                         super::cabinet_overflow::move_to_next(tx, id, &plan.unplaced)?
                 {
@@ -3764,6 +3764,7 @@ impl NovoApp {
         }
         line.push('.');
         self.cabinet.result = Some((line, level == Level::Warning));
+        self.dismiss_not_placed();
         self.message(level, text);
     }
 

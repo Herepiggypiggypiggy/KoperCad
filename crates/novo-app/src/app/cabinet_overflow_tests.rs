@@ -102,3 +102,80 @@ fn write_overflow_fixture() {
     let _ = std::fs::remove_file(&path);
     backend.save(&path).unwrap();
 }
+
+/// Twenty other panels wait in the queue when the first one overflows: only
+/// the cabinets added count against the cap, not the panels waiting.
+#[test]
+fn waiting_panels_do_not_use_up_the_overflow_cap() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Many panels", |tx| {
+            let huge = tx.add_part("ACME", "Huge")?;
+            tx.set_property(huge, "width_mm", Some(Value::Float(1200.0)))?;
+            tx.set_property(huge, "height_mm", Some(Value::Float(1200.0)))?;
+            let small = tx.add_part("ACME", "Small")?;
+            tx.set_property(small, "width_mm", Some(Value::Float(40.0)))?;
+            tx.set_property(small, "height_mm", Some(Value::Float(40.0)))?;
+            tx.add_structure(DeviceTag::parse("+A1").unwrap(), "", true)?;
+            for n in 1..=10 {
+                let device = tx.add_device(DeviceTag::parse(&format!("+A1-K{n}")).unwrap(), "")?;
+                tx.assign_part(device, huge)?;
+            }
+            for c in 2..=22 {
+                tx.add_structure(DeviceTag::parse(&format!("+B{c}")).unwrap(), "", true)?;
+                let device = tx.add_device(DeviceTag::parse(&format!("+B{c}-K1")).unwrap(), "")?;
+                tx.assign_part(device, small)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d)
+        .structures()
+        .find(|s| s.tag.to_string() == "+A1")
+        .unwrap()
+        .id;
+    d.app
+        .cabinet_ask(Ask::PlaceEveryPanel, Some(cab), None, &[]);
+    d.frame();
+    let texts: Vec<_> = d.app.messages().iter().map(|m| m.text.clone()).collect();
+    assert_eq!(
+        project(&d).all::<CabinetPlacement>().count(),
+        10 + 21,
+        "every device placed: {texts:?}"
+    );
+}
+
+#[test]
+fn the_result_of_place_all_removes_an_earlier_not_placed_notice() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    d.app.message(
+        crate::app::Level::Warning,
+        "Not placed: 59 devices (no room left on the plate)",
+    );
+    d.app
+        .cabinet_ask(Ask::PlaceEveryPanel, Some(cab), None, &[]);
+    d.frame();
+    let stale: Vec<_> = d
+        .app
+        .messages()
+        .iter()
+        .filter(|m| !m.dismissed && m.text.starts_with("Not placed"))
+        .collect();
+    assert!(stale.is_empty(), "{stale:?}");
+}
