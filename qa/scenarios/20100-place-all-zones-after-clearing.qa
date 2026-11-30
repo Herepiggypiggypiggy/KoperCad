@@ -1,0 +1,18 @@
+@title Place all after clearing the plate keeps breakers above relays above terminals
+@area Cabinet
+# Ducts left on the plate cut it into bands; each band used to plan its zones alone.
+click_text "Open example"
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+a
+key Delete
+wait 5
+key ctrl+shift+p
+wait 20
+shot place-all-preview
+key Enter
+wait 20
+shot place-all-accepted
+expect_not "wrong zone"
+check_layout

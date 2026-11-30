@@ -3375,7 +3375,9 @@ fn placing_proposes_by_default_and_draws_nothing_on_its_own() {
         !editor.proposals().is_empty(),
         "the facing pins are proposed"
     );
+}
 
+#[test]
 fn a_device_is_not_placed_on_top_of_another_and_the_refusal_says_which() {
     let (mut doc, page, mut editor) = setup();
     let hit = &editor.catalog.search("con")[0];
