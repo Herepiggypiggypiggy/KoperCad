@@ -1,0 +1,14 @@
+@title Hand drilling plan: a rail longer than the plate has no holes past the plate
+@area Cabinet
+# A 1000 mm rail on a 600 mm plate: holes beyond the plate go to the Not read list, not to the plan.
+open qa/fixtures/rails-odd.novo
+wait 20
+key ctrl+k
+wait 4
+text Export hand drilling plan
+wait 6
+key Return
+wait 30
+expect_file "/tmp/kopercad-qa-open-*/*drill plan.pdf" 1500
+keep_file "/tmp/kopercad-qa-open-*/*drill plan.pdf"
+shot exported

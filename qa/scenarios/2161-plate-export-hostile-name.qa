@@ -1,0 +1,14 @@
+@title Plate drawing PDF: a project name with * ? " < > | still exports to a Windows-safe file name
+@area Cabinet
+# The project name holds every character Windows cannot store in a file name: the file is written with them replaced.
+open qa/fixtures/name-hostile.novo
+wait 20
+key ctrl+k
+wait 4
+text Export plate drawing
+wait 6
+key Return
+wait 30
+expect_file "/tmp/kopercad-qa-open-*/*plate.pdf" 1500
+keep_file "/tmp/kopercad-qa-open-*/*plate.pdf"
+shot exported

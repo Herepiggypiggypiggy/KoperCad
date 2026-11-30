@@ -315,7 +315,7 @@ fn the_device_tag_is_short_and_sits_above_the_outline_with_the_ducts_drawn() {
         width: 40.0,
         vertical: false,
     });
-    let f = features_from_text(7, "=A1+CAB-K1", None, Some("5,5,4.2"), None);
+    let f = features_from_text(7, "=A1+CAB-K1", None, Some("5,30,4.2"), None);
     let t = drill_table(&l, std::slice::from_ref(&f));
     let d = plate_drawing(&l, &[f], &t, &Surface::Plate, 5.0);
     let tag = d
@@ -375,4 +375,28 @@ fn a_wiring_opening_on_the_plate_is_drawn_and_numbered_like_a_cutout() {
     });
     assert!(circle, "the opening's outline is on the plate drawing");
     assert!(d.marks.texts.iter().any(|x| x.text == "C1"));
+}
+
+#[test]
+fn a_tag_never_lies_on_a_hole_number_and_a_long_tag_stays_on_the_sheet() {
+    // A hole at the top of the device puts its number above the outline: the
+    // tag moves below the device instead of printing over it.
+    let l = layout();
+    let f = features_from_text(7, "=A1+CAB-K1", None, Some("5,5,4.2"), None);
+    let t = drill_table(&l, std::slice::from_ref(&f));
+    let d = plate_drawing(&l, &[f], &t, &Surface::Plate, 5.0);
+    let tag = d.marks.texts.iter().find(|x| x.text == "-K1").unwrap();
+    assert!(tag.pos.1 > 200.0, "{:?}", tag.pos);
+    // A very long tag is cut to fit and stays between the sheet edges.
+    let long = format!("-{}", "X".repeat(200));
+    let f = features_from_text(7, long, None, None, None);
+    let t = drill_table(&l, std::slice::from_ref(&f));
+    let d = plate_drawing(&l, &[f], &t, &Surface::Plate, 5.0);
+    let tag = d
+        .marks
+        .texts
+        .iter()
+        .find(|x| x.text.starts_with("-X"))
+        .unwrap();
+    assert!(tag.text.chars().count() <= 24, "{}", tag.text);
 }
