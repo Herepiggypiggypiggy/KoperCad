@@ -12,6 +12,15 @@ wait 6
 click 450 200
 wait 6
 key Escape
+key q
+wait 4
+text circuit breaker
+wait 6
+click_text "Miniature circuit breaker, 3-pole" Button
+wait 6
+click 450 400
+wait 6
+key Escape
 answer_dialog ~/Documents/KoperCAD/reopen-state.kopercad
 key ctrl+s
 wait 20
