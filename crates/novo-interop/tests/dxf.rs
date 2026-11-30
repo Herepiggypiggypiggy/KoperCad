@@ -401,3 +401,15 @@ fn layer_table_gives_colour_and_off_state() {
     assert_eq!(d.layer("B").unwrap().color, 4);
     assert!(d.layer("B").unwrap().hidden);
 }
+
+#[test]
+fn a_bad_group_code_is_shown_without_control_characters_and_cut_short() {
+    let text = format!("%PDF\u{1}\u{7}{}\n1 0 obj\n", "y".repeat(50));
+    let Err(DxfError::BadCode { line, text }) = read_dxf(text.as_bytes()) else {
+        panic!("not a DXF");
+    };
+    assert_eq!(line, 1);
+    assert!(!text.chars().any(char::is_control));
+    assert_eq!(text.chars().count(), 24);
+    assert!(text.starts_with("%PDF"));
+}
