@@ -1,0 +1,25 @@
+@title Make a custom device from an empty search (busbar), place it
+@area Schematic
+open_starter_example
+wait 20
+key q
+wait 6
+text "busbar zzq"
+wait 10
+shot search-no-match
+expect "No match"
+expect "as a custom device"
+click_text "as a custom device"
+wait 12
+shot creator
+expect "Connection points"
+expect "busbar zzq"
+check_layout
+click_text "Save and place"
+wait 12
+shot placing
+click 700 420
+wait 12
+shot placed
+expect_scene "busbar zzq"
+check_layout
