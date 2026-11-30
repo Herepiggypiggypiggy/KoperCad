@@ -28,6 +28,9 @@ use crate::theme;
 use novo_theme::icons;
 
 /// The plate a new cabinet gets, in millimetres: a common 600 x 800 panel.
+/// The most cabinets Place all adds for one project in one go.
+const MAX_OVERFLOW_CABINETS: usize = 20;
+
 const DEFAULT_PLATE: MountingPlate = MountingPlate {
     width: 600.0,
     height: 800.0,
@@ -3420,15 +3423,17 @@ impl NovoApp {
         // the one with the most devices.
         let mut land: Option<(bool, usize, DeviceTag)> = None;
         let mut enlarged = 0;
+        let mut added = 0;
+        let mut new_cabinets: Vec<String> = Vec::new();
         let mut empty: Vec<String> = Vec::new();
         let done = self.cabinet_edit("Place all panels", |tx| {
-            let all: Vec<_> = tx
+            let mut queue: std::collections::VecDeque<_> = tx
                 .project()
                 .structures()
                 .filter(|s| s.enclosure)
                 .map(|s| (s.id, s.tag.clone()))
                 .collect();
-            for (id, panel) in all {
+            while let Some((id, panel)) = queue.pop_front() {
                 let tag = panel.to_string();
                 let cands = novo_layout::model::candidates(tx.project(), id);
                 if cands.is_empty() {
@@ -3452,13 +3457,37 @@ impl NovoApp {
                     if let Some(layout) = load(tx.project(), id) {
                         plan = cabinet_rules::plan(tx.project(), id, &layout, &rules).0;
                     }
+                } else if !plan.unplaced.is_empty()
+                    && let Some(biggest) = cabinet_rules::biggest_plate(&layout)
+                {
+                    // Nothing up to the limit holds them all: fill the biggest
+                    // plate and let the rest go to a next cabinet.
+                    set_plate(tx, id, biggest)?;
+                    enlarged += 1;
+                    if let Some(layout) = load(tx.project(), id) {
+                        plan = cabinet_rules::plan(tx.project(), id, &layout, &rules).0;
+                    }
                 }
                 if !plan.placements.is_empty() {
                     panels += 1;
                     placed += plan.placements.len();
                     apply_plan(tx, id, &plan)?;
                 }
-                left_out += plan.unplaced.len();
+                // A plate at its biggest that is still full gets a next cabinet
+                // for what is left, as long as each round places something.
+                let mut overflow = 0;
+                if !plan.unplaced.is_empty()
+                    && !plan.placements.is_empty()
+                    && queue.len() + added < MAX_OVERFLOW_CABINETS
+                    && let Some((next, next_tag, moved)) =
+                        super::cabinet_overflow::move_to_next(tx, id, &plan.unplaced)?
+                {
+                    added += 1;
+                    overflow = moved;
+                    new_cabinets.push(next_tag.to_string());
+                    queue.push_back((next, next_tag));
+                }
+                left_out += plan.unplaced.len() - overflow;
                 let (left, count) = (!plan.unplaced.is_empty(), plan.placements.len());
                 if lands_before(land.as_ref().map(|&(l, n, _)| (l, n)), left, count) {
                     land = Some((left, count, panel));
@@ -3487,6 +3516,12 @@ impl NovoApp {
             text.push_str(&format!(
                 " {enlarged} {} enlarged.",
                 if enlarged == 1 { "plate" } else { "plates" }
+            ));
+        }
+        if !new_cabinets.is_empty() {
+            text.push_str(&format!(
+                " The plate was full, so the rest moved to {}: set its plate and enclosure.",
+                new_cabinets.join(", ")
             ));
         }
         if !empty.is_empty() {
