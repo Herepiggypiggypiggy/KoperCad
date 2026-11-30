@@ -91,6 +91,9 @@ pub(crate) enum ReportFormat {
     Pdf,
 }
 
+/// Toast text for a report row that no page shows.
+const NOT_DRAWN: &str = "That row is not drawn on a page";
+
 impl ReportFormat {
     fn extension(self) -> &'static str {
         match self {
@@ -307,6 +310,7 @@ impl NovoApp {
         let mut export = None;
         let mut add_page = false;
         let mut preview = false;
+        let mut more: Option<&'static str> = None;
         let mut lesson = None;
         let mut style_pick = None;
         let current_style = self.plc_address_style();
@@ -340,6 +344,10 @@ impl NovoApp {
         }
         ui.horizontal(|ui| {
             ui.heading(&output.title);
+            super::window_help::mark(
+                ui,
+                "Reports are made from the project and follow your edits. Click a row to jump to it, and add a report as a page to put it in the drawing set.",
+            );
             let (n, noun) = novo_reports::headline_count(&id, &output);
             ui.weak(novo_reports::count_text(n, noun));
             if id == "io" {
@@ -349,6 +357,12 @@ impl NovoApp {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(8.0);
                 lesson = chip_button(ui, chip.as_ref());
+                super::window_help::mark(
+                    ui,
+                    "Reports: every list the project makes, counted from the drawing. Pick one on the left; \
+                     double-click a row to jump to what it describes. Click a column header to sort. \
+                     Export writes the whole report (the filter and sort are ignored). Values marked ~ are estimates.",
+                );
                 ui.menu_button("Export", |ui| {
                     if ui
                         .button("PDF")
@@ -404,6 +418,19 @@ impl NovoApp {
                     {
                         add_page = true;
                         ui.close();
+                    }
+                    // The same whole-project exports the left rail offers, so the
+                    // two Export menus say the same things.
+                    ui.separator();
+                    for (label, command) in [
+                        ("All reports to Excel", "export.reports"),
+                        ("Bill of materials", "export.bom"),
+                        ("Project PDF", "export.pdf"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            more = Some(command);
+                            ui.close();
+                        }
                     }
                 });
                 self.template_picker(ui);
@@ -477,6 +504,9 @@ impl NovoApp {
         }
         if preview {
             self.open_print_preview();
+        }
+        if let Some(command) = more {
+            self.run_command(ui.ctx(), command, None);
         }
         if let Some(lesson) = lesson {
             self.learn_run_command_lesson(&lesson);
@@ -625,32 +655,10 @@ impl NovoApp {
         let bar = ui.spacing().scroll.allocated_width() + 4.0;
         let available = ui.available_width() - bar;
         let all: Vec<usize> = (0..section.columns.len()).collect();
-        let wide_all = all.len() > WIDE_TABLE_COLUMNS;
-        let mut keep = all.clone();
-        let mut layout = self.table_layout(ui, section, &keep);
-        if wide_all && layout.total > available {
-            // Too wide for the window: hide the low-value columns first.
-            keep.retain(|&i| !section.columns[i].optional);
-            layout = self.table_layout(ui, section, &keep);
-            let hidden: Vec<&str> = section
-                .columns
-                .iter()
-                .filter(|c| c.optional)
-                .map(|c| c.header.as_str())
-                .collect();
-            // Say so, and never leave the sort on a column that is not shown.
-            ui.label(
-                egui::RichText::new(format!("{} hidden (window narrow)", hidden.join(", ")))
-                    .small()
-                    .color(crate::theme::ui_palette().text_secondary),
-            );
-            if let Some((key, col, _)) = &self.reports_view.sort
-                && *key == section.key
-                && !keep.contains(col)
-            {
-                self.reports_view.sort = None;
-            }
-        }
+        // Every column stays: a table too wide for the window scrolls
+        // sideways instead of hiding Colour or Torque.
+        let keep = all.clone();
+        let layout = self.table_layout(ui, section, &keep);
         if layout.wide && layout.total > available {
             let mut jump = None;
             egui::ScrollArea::horizontal()
@@ -831,8 +839,16 @@ impl NovoApp {
             _ => None,
         };
         match place {
-            Some(place) => self.jump(place, true),
-            None => self.message(Level::Info, "That row is not drawn on a page"),
+            Some(place) => {
+                // The jump worked: an earlier "not drawn" toast is stale.
+                for m in &mut self.messages {
+                    if m.text == NOT_DRAWN {
+                        m.dismissed = true;
+                    }
+                }
+                self.jump(place, true)
+            }
+            None => self.message(Level::Info, NOT_DRAWN),
         }
     }
 
@@ -1572,7 +1588,7 @@ fn wide_minimums(mins: &mut [f32], weights: &[f64], fit_content: bool) {
 fn empty_report_hint(id: &str) -> &'static str {
     match id {
         "io" => {
-            "Nothing to list yet: this project has no PLC channels. Add a PLC card (Ctrl+K, type \"add plc card\") or import a signal list (Ctrl+K, type \"import io list\")."
+            "Nothing to list yet: no PLC card and no PLC channel symbol is drawn. Add a PLC card (Ctrl+K, type \"add plc card\") or import a signal list (Ctrl+K, type \"import io list\")."
         }
         "plugs" => {
             "Nothing to list yet: no plug or socket is drawn. Place a plug or socket symbol (Q, then type \"plug\") and its pins are listed here with their wires."

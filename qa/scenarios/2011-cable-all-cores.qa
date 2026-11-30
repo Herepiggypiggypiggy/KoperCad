@@ -1,0 +1,31 @@
+@title Cable over one wire of a feed takes every core
+@area Schematic
+@sizes 1366x768 1920x1080
+# qa-weird 18 #5 (PR 2010): three wires between the same two parts, one click.
+click_text "New project"
+wait 20
+key q
+text "fuse 3"
+key Return
+click 500 150
+wait 10
+key q
+text "main contactor"
+key Return
+click 500 300
+wait 10
+shot three-proposals
+key Return
+key Return
+key Return
+wait 10
+shot three-wires
+key Escape
+key c
+wait 5
+click 490 225
+click 500 225
+key Return
+wait 20
+shot cable-with-all-cores
+check_layout

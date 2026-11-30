@@ -253,7 +253,7 @@ fn the_rules_file_is_read_saved_and_a_bad_one_falls_back_with_the_reason() {
 }
 
 #[test]
-fn place_all_keeps_clear_of_a_duct_already_on_the_plate_and_a_hand_edit_onto_it_is_a_problem() {
+fn place_all_keeps_clear_of_a_duct_already_on_the_plate_and_a_drop_onto_it_is_refused() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let cab = cabinet(&mut d);
@@ -305,15 +305,10 @@ fn place_all_keeps_clear_of_a_duct_already_on_the_plate_and_a_hand_edit_onto_it_
     d.app
         .cabinet_ask(Ask::Drop(k1, duct.x - 10.0, 300.0), Some(cab), l, &[]);
     d.frame();
-    let layout = novo_layout::model::load(project(&d), cab).unwrap();
-    assert!(!layout.report().duct_overlaps.is_empty());
-    let _ = d.app.shown_problems();
-    d.app.sync_flags();
-    let flags = super::cabinet_flags::device_flags(&d.app.wb.flags.store, &layout, cab, k1);
-    assert!(
-        flags.iter().any(|f| f.detail.contains("under a duct")),
-        "{flags:?}"
-    );
+    // The drop is refused: nothing moved, nothing is flagged.
+    let after = novo_layout::model::load(project(&d), cab).unwrap();
+    assert_eq!(after.placements, layout.placements);
+    assert!(after.report().duct_overlaps.is_empty());
 }
 
 #[test]

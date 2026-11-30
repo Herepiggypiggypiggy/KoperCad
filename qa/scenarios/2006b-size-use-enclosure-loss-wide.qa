@@ -1,0 +1,33 @@
+@title (wide) Size the enclosure: Use enclosure stores the inside size, and Power loss missing rows
+@area Cabinet
+@sizes 1920x1080
+# PR 2006. Fixture cabinet-no-loss-data has devices without a power loss.
+open qa/fixtures/cabinet-no-loss-data.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Size enclosure"
+wait 20
+scroll 1750 200 -300
+wait 10
+shot loss-rows
+scroll 1750 200 -600
+wait 10
+click_text "Enclosures..."
+wait 10
+answer_dialog qa/fixtures/enclosures-pr2006.csv
+click_text "Import CSV..."
+wait 20
+key Escape
+wait 10
+shot size-use-enclosure
+scroll 1750 200 600
+wait 10
+shot size-use-enclosure-top
+expect "Power loss missing"
+scroll 1750 200 -150
+wait 10
+click_text "Use Box 1000x1500"
+wait 20
+shot use-enclosure-clicked
+check_layout

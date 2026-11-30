@@ -368,6 +368,17 @@ pub const DUTCH: &[Aliases] = &[
         &["herhaal laatste", "herhalen", "opnieuw"],
     ),
     nl("tool.place", &[], &["plaatsen", "invoegen", "component"]),
+    nl(
+        "device.create",
+        &["eigen component"],
+        &[
+            "eigen symbool",
+            "nieuw component",
+            "zelf maken",
+            "rail",
+            "lader",
+        ],
+    ),
     nl("tool.connect", &[], &["verbinden", "draad"]),
     nl(
         "wire.mode",
@@ -854,6 +865,11 @@ pub const DUTCH: &[Aliases] = &[
             "veldverzwakking",
             "motor op frequentie",
         ],
+    ),
+    nl(
+        "view.grid",
+        &["raster"],
+        &["raster", "rasterafstand", "magneet", "uitlijnen"],
     ),
     nl(
         "view.toggle_marks",

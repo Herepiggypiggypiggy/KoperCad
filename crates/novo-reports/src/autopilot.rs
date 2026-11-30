@@ -670,6 +670,12 @@ fn size_wire(
                 .map(|a| (a, format!("its stated load is {} A", fmt(a))))
         })
     else {
+        if b.dc_power {
+            return Err(
+                "a battery or DC power wire has no fuse rating in front of it and no load current stated; the smallest control size would be dangerous at battery current, so set the fuse rating or load_current_a (DC cable is usually 4 to 50 mm²)"
+                    .to_owned(),
+            );
+        }
         let section = if control { SMALL[0].0 } else { 1.5 };
         return Ok(Sized {
             section,
@@ -1227,6 +1233,7 @@ mod tests {
             grouped_circuits: 1,
             kind: Some(kind),
             potential_voltage: Some(voltage),
+            dc_power: false,
         }
     }
 
@@ -1337,6 +1344,23 @@ mod tests {
         assert_eq!((got.section, got.basis), (1.5, Basis::Assumed));
         b.circuit = Circuit::Control;
         assert_eq!(size(&b, None).section, 0.75);
+    }
+
+    #[test]
+    fn a_declared_dc_power_wire_with_no_current_is_not_given_the_smallest_size() {
+        let mut b = basis(6.0, PotentialKind::DcPositive, 12.0);
+        b.protecting = None;
+        b.circuit = Circuit::Unknown;
+        b.dc_power = true;
+        let err = size_wire(&b, None, false, &TableSet::builtin(), 400.0, 5.0)
+            .err()
+            .expect("no size without a current");
+        assert!(err.contains("battery"), "{err}");
+        // With a fuse in front it is sized from the fuse.
+        let mut with_fuse = basis(100.0, PotentialKind::DcPositive, 12.0);
+        with_fuse.dc_power = true;
+        with_fuse.circuit = Circuit::Unknown;
+        assert!(size(&with_fuse, Some(2.0)).section >= 25.0);
     }
 
     #[test]

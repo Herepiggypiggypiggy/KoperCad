@@ -361,6 +361,27 @@ pub fn connect_terminals(tx: &mut Tx<'_>, terminals: &[TerminalId]) -> Result<u3
     Ok(group)
 }
 
+/// The terminals of the strip that lie between the first and the last of
+/// `ids` without being in `ids`: a bridge over them skips them. Their names,
+/// so the app can say so.
+pub fn skipped_by_bridge(project: &Project, strip: DeviceId, ids: &[TerminalId]) -> Vec<String> {
+    let all = project.terminals_of_strip(strip);
+    let places: Vec<usize> = all
+        .iter()
+        .enumerate()
+        .filter(|(_, t)| ids.contains(&t.id))
+        .map(|(i, _)| i)
+        .collect();
+    let (Some(&first), Some(&last)) = (places.first(), places.last()) else {
+        return Vec::new();
+    };
+    all[first..=last]
+        .iter()
+        .filter(|t| !ids.contains(&t.id))
+        .map(|t| t.name.clone())
+        .collect()
+}
+
 /// Changes the kind of a terminal and redraws it with its strip's symbol for
 /// that kind, refitting the connection points to the new symbol. A terminal
 /// with a symbol override of its own keeps its drawing. Refused, with
@@ -656,5 +677,17 @@ pub fn rename(tx: &mut Tx<'_>, strip: DeviceId, find: &str, replace: &str) -> Re
         .map(|c| (c.terminal, c.new.clone()))
         .collect();
     set_names(tx, strip, &names)?;
+    // A name that stands for a kind (N, PE) gives a plain terminal that kind.
+    for (id, name) in &names {
+        let plain = tx
+            .project()
+            .terminal(*id)
+            .is_some_and(|t| t.kind == TerminalKind::Feedthrough);
+        if let Some(kind) = crate::naming::kind_for_terminal_name(tx.project(), name)
+            && plain
+        {
+            set_kind(tx, *id, kind)?;
+        }
+    }
     Ok(changes.len())
 }

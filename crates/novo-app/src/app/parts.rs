@@ -69,6 +69,10 @@ pub(crate) struct PartsWindow {
     /// The part whose Remove from library awaits a second click.
     confirm_remove: Option<PartKey>,
     focus_search: bool,
+    /// The search box had the keyboard last frame: egui drops focus on
+    /// Escape before the window looks, so this is what tells it that Escape
+    /// belongs to the search.
+    search_had_focus: bool,
     /// Triangles of catalogue actions that failed, shown beside More.
     job_flags: Vec<novo_flags::Flag>,
     /// The ones the person dismissed since the last frame.
@@ -130,6 +134,10 @@ struct NewPartForm {
     width: String,
     height: String,
     depth: String,
+    /// Power loss at rated load, W (feeds the heat estimate).
+    loss: String,
+    voltage: String,
+    current: String,
     error: Option<String>,
 }
 
@@ -176,6 +184,25 @@ impl NewPartForm {
             }
             _ => return Err("Give width, height and depth together, or none".into()),
         }
+        // What the person types is stated as typed, never as the maker's.
+        for (text, name, key, zero_ok) in [
+            (&self.loss, "Power loss", "power_loss_w", true),
+            (&self.voltage, "Voltage", "rated_voltage_v", false),
+            (&self.current, "Current", "rated_current_a", false),
+        ] {
+            let t = text.trim().replace(',', ".");
+            if t.is_empty() {
+                continue;
+            }
+            match t.parse::<f64>() {
+                Ok(v) if v.is_finite() && (v > 0.0 || (zero_ok && v == 0.0)) => {
+                    part.data.insert(key.to_owned(), novo_core::Value::Float(v));
+                    part.sources
+                        .insert(key.to_owned(), novo_parts::DataSource::Typed);
+                }
+                _ => return Err(format!("{name} must be a positive number")),
+            }
+        }
         Ok(part)
     }
 }
@@ -200,6 +227,7 @@ impl PartsWindow {
             catalog_path: user_catalog_path(),
             confirm_remove: None,
             focus_search: true,
+            search_had_focus: false,
             job_flags: Vec::new(),
             job_dismissed: Vec::new(),
             device_selected: false,
@@ -1125,6 +1153,14 @@ impl NovoApp {
         };
         win.device_selected = device_selected;
         win.job_flags = job_flags;
+        // Escape clears a search first and only then closes the window.
+        if win.search_had_focus
+            && !win.query.is_empty()
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+        {
+            win.query.clear();
+            win.focus_search = true;
+        }
         let mut open = true;
         let mut actions = Vec::new();
         win.wake.get_or_insert_with(|| ctx.clone());
@@ -1602,6 +1638,9 @@ fn new_part_ui(ui: &mut egui::Ui, win: &mut PartsWindow) {
                 ("Width (mm)", &mut form.width, ""),
                 ("Height (mm)", &mut form.height, ""),
                 ("Depth (mm)", &mut form.depth, ""),
+                ("Power loss (W)", &mut form.loss, "heat at rated load"),
+                ("Voltage (V)", &mut form.voltage, ""),
+                ("Current (A)", &mut form.current, ""),
             ] {
                 ui.label(label);
                 ui.add(egui::TextEdit::singleline(text).hint_text(hint));
@@ -1677,6 +1716,7 @@ fn parts_ui(
             search.request_focus();
         }
         search_focused = search.has_focus();
+        win.search_had_focus = search_focused;
         let label = win.maker.clone().unwrap_or_else(|| "All makers".into());
         egui::ComboBox::from_id_salt("parts_maker")
             .selected_text(label)

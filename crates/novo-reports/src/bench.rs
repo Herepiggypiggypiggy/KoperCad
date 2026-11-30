@@ -228,7 +228,8 @@ pub fn is_estimate(basis: &str) -> bool {
     !(basis == "routed"
         || basis == "routed, no depth"
         || basis == "cable length"
-        || basis == "to entry + stated outside")
+        || basis == "to entry + stated outside"
+        || basis == "stated distance")
 }
 
 // ---------------------------------------------------------------- ferrules

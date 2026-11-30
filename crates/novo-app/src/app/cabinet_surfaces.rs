@@ -71,10 +71,15 @@ impl SurfaceSummary {
         } else {
             ""
         };
+        let kind = row.kind.to_string();
+        // "door door" says it twice: the kind alone is the name then.
+        let label = if kind.eq_ignore_ascii_case(&row.name) {
+            kind
+        } else {
+            format!("{kind} {}", row.name)
+        };
         Some(format!(
-            "{} {} ({}), {} placed.{basis}",
-            row.kind,
-            row.name,
+            "{label} ({}), {} placed.{basis}",
             row.size,
             match row.devices {
                 0 => "no devices".to_owned(),

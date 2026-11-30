@@ -176,6 +176,8 @@ pub(crate) struct Workbench {
     pub(super) pending_item: Option<(PageId, AnyId)>,
     /// The person's symbol folder as last loaded into the catalog.
     pub(super) custom_symbols: super::symbol_folder::CustomSymbols,
+    /// The custom device creator window.
+    pub(super) custom_device: super::custom_device::CustomDeviceUi,
     /// Several items to select together on a page, once it is shown (a
     /// cable's core wires from the outline).
     pub(super) pending_items: Option<(PageId, Vec<AnyId>)>,
@@ -240,6 +242,9 @@ pub(crate) struct Workbench {
     /// Where the issue pill was drawn, so its own click does not close
     /// the outline it opens.
     pub(super) pill_rect: egui::Rect,
+    /// The outline was asked for (rail button, shortcut) in this frame: the
+    /// same click is not a click "elsewhere" for the flyout that was open.
+    pub(super) outline_asked: bool,
     /// Where the failed-jobs triangle was drawn last frame (lane T12).
     pub(super) job_pill_rect: egui::Rect,
     /// The open project is a recovered copy that nobody has checked yet:
@@ -301,6 +306,8 @@ pub(crate) struct Workbench {
     pub(super) underlay_seen: Option<(novo_core::PageId, u64, Option<u64>)>,
     /// An AutomationML import waiting for the person to confirm.
     pub(super) aml_import: Option<super::interop::AmlImport>,
+    /// What a DXF background import left out, until closed.
+    pub(super) dxf_report: Option<super::dxf::DxfReport>,
     /// The result of a parts bulk import, until closed.
     pub(super) parts_bulk: Option<super::parts_bulk::BulkReport>,
     /// Part proposals waiting for Accept all or Cancel.
@@ -421,6 +428,7 @@ impl Default for Workbench {
             deferred_jump: None,
             pending_item: None,
             custom_symbols: Default::default(),
+            custom_device: Default::default(),
             pending_items: None,
             hover_preview: Vec::new(),
             canvas_area: None,
@@ -451,6 +459,7 @@ impl Default for Workbench {
             check_started: 0,
             last_issue_total: None,
             pill_rect: egui::Rect::NOTHING,
+            outline_asked: false,
             job_pill_rect: egui::Rect::NOTHING,
             issue_filter: [true; 3],
             problem_at: None,
@@ -478,6 +487,7 @@ impl Default for Workbench {
             notes: Default::default(),
             underlay_seen: None,
             aml_import: None,
+            dxf_report: None,
             parts_bulk: None,
             auto_assign: None,
             parts_pass: None,
@@ -554,6 +564,7 @@ pub(super) const APP_COMMANDS: &[&str] = &[
     "macro.save",
     "macro.place",
     "macro.edit",
+    "device.create",
     "edit.rename",
     "edit.escape",
     "nav.next_page",
@@ -582,6 +593,7 @@ pub(super) const APP_COMMANDS: &[&str] = &[
     "view.cables_drawer",
     "view.devices_drawer",
     "view.toggle_marks",
+    "view.grid",
     "view.toggle_references",
     "view.hide_references_page",
     "view.hide_references_device",
@@ -925,6 +937,11 @@ impl NovoApp {
             clipboard: self.wb.clip.last.is_some(),
             can_go_back: self.wb.nav.history.can_go_back(),
             can_go_forward: self.wb.nav.history.can_go_forward(),
+            workspace_prefix: match self.workspace() {
+                Workspace::Cabinet => "cabinet.",
+                Workspace::View3d => "view.3d",
+                _ => "",
+            },
         }
     }
 
@@ -1077,7 +1094,8 @@ impl NovoApp {
         }
         // Escape belongs to a window floating on top, not the drawing, even
         // with the pointer over it (the drawing would take the key first).
-        let window_on_top = super::panel::dialog_on_top(ctx);
+        let window_on_top =
+            super::panel::dialog_on_top(ctx) || super::panel::docked_form_takes_escape(ctx);
         let modal = self.modal_open();
         if let Some(view) = self.canvas.schematic() {
             view.yield_escape = window_on_top || modal;
@@ -1304,6 +1322,7 @@ impl NovoApp {
             "macro.save" => self.open_macro_save(argument),
             "macro.place" => self.macro_place_command(argument),
             "macro.edit" => self.open_macro_editor(argument),
+            "device.create" => self.open_custom_device(argument),
             "edit.delete" if self.declines_proposal() => self.dismiss_proposal(),
             "edit.delete" => self.editor_key(EditorKey::Delete),
             "nav.next_page" | "nav.previous_page" => {
@@ -1377,6 +1396,7 @@ impl NovoApp {
             "view.cables_drawer" => self.toggle_drawer(Drawer::Cables),
             "view.devices_drawer" => self.toggle_drawer(Drawer::Devices),
             "view.toggle_marks" => self.wb.marks ^= true,
+            "view.grid" => self.grid_command(argument),
             "view.toggle_references" => self.cycle_xref_view(),
             "view.hide_references_page" => self.toggle_page_references(),
             "view.hide_references_device" => self.toggle_device_references(),
@@ -1578,11 +1598,17 @@ impl NovoApp {
                     .backend
                     .document()
                     .and_then(|d| super::inspector::selected_device(d.project(), &selection));
+                let one_wire = matches!(selection.as_slice(), [AnyId::Wire(_)]);
                 if device.is_some() {
                     let tag = egui::Id::new("inspector_tag");
                     ctx.memory_mut(|m| m.request_focus(tag));
                     // Typing the new tag replaces the old one.
                     super::inspector::select_all_when_focused(ctx, tag);
+                } else if one_wire {
+                    // F2 on a wire: the cursor goes in its wire number.
+                    let number = egui::Id::new("wire_number");
+                    ctx.memory_mut(|m| m.request_focus(number));
+                    super::inspector::select_all_when_focused(ctx, number);
                 }
             }
             "tool.place_wheel" => self.open_wheel(ctx, Vec::new()),
@@ -1865,7 +1891,10 @@ impl NovoApp {
                 self.settings.remember_action(id);
                 self.run_command(ctx, id, None);
             }
-            Target::Run { command, argument } => self.run_command(ctx, command, Some(&argument)),
+            Target::Run { command, argument } => {
+                self.settings.remember_action(command);
+                self.run_command(ctx, command, Some(&argument));
+            }
             Target::Page(page) => self.show_page(page),
             Target::Device(device) => {
                 let to = self.device_main(device);
@@ -1893,6 +1922,11 @@ impl NovoApp {
             Target::Lesson(id) => self.learn_run_command_lesson(&id),
             // The circuit follows the pointer; a click places it.
             Target::Macro(name) => self.begin_macro_ghost(&name),
+            Target::MacroRun {
+                name,
+                count,
+                values,
+            } => self.begin_macro_ghost_with(&name, count, &values),
             Target::Addon(id) => self.run_addon_command(&id),
             Target::Cable(cable) => self.show_cable(cable),
             Target::Wire(wire) => self.go_to_wire(wire),
@@ -1912,6 +1946,7 @@ impl NovoApp {
         if self.current_page.is_none() {
             return;
         }
+        self.ensure_custom_in_project(symbol);
         if let Some(view) = self.canvas.schematic() {
             view.editor.begin_place(symbol, parent);
         }
@@ -1949,7 +1984,20 @@ impl NovoApp {
 
     /// Shows the command field when open and runs its pick.
     pub(super) fn command_field(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
-        if !self.wb.field.is_open() {
+        // The search box is gone with the field, but egui keeps the keyboard
+        // for it: Escape would not reach the window the command opened.
+        let flag = egui::Id::new("command_field_was_open");
+        let is_open = self.wb.field.is_open();
+        let was_open = ctx.data_mut(|d| d.get_temp::<bool>(flag)).unwrap_or(false);
+        if was_open && !is_open {
+            ctx.memory_mut(|m| {
+                if let Some(id) = m.focused() {
+                    m.surrender_focus(id);
+                }
+            });
+        }
+        ctx.data_mut(|d| d.insert_temp(flag, is_open));
+        if !is_open {
             return;
         }
         self.wb.field.ask_enabled = self.settings.ai.enabled;
@@ -1963,9 +2011,56 @@ impl NovoApp {
         if let Some(question) = self.wb.field.asked.take() {
             self.ask_claude(ctx, question);
         }
+        if let Some(why) = self.wb.field.refused.take() {
+            self.message(Level::Info, why);
+        }
+        if let Some(name) = self.wb.field.make_device.take() {
+            self.open_custom_device(Some(&name));
+        }
         if let Some(target) = picked {
             self.run_target(ctx, target);
         }
+    }
+
+    /// `grid`: shows or hides the grid, or `grid 2.5` sets the spacing in mm
+    /// for drawing and snapping; the status bar shows what is set.
+    fn grid_command(&mut self, argument: Option<&str>) {
+        let arg = argument.map(str::trim).unwrap_or_default();
+        let Some(view) = self.canvas.schematic() else {
+            return;
+        };
+        let wanted = match arg {
+            "" => None,
+            "on" => Some(true),
+            "off" => Some(false),
+            number => match number.trim_end_matches("mm").trim().parse::<f32>() {
+                Ok(mm) if (0.5..=50.0).contains(&mm) => {
+                    view.canvas.grid.spacing = mm;
+                    view.editor.grid = f64::from(mm);
+                    view.canvas.grid.visible = true;
+                    view.canvas.snap.grid = true;
+                    let text = format!("Grid {mm} mm");
+                    self.message(Level::Info, text);
+                    return;
+                }
+                _ => {
+                    self.message(
+                        Level::Info,
+                        "Grid: type on, off or a spacing from 0.5 to 50 mm",
+                    );
+                    return;
+                }
+            },
+        };
+        let on = wanted.unwrap_or(!view.canvas.grid.visible);
+        view.canvas.grid.visible = on;
+        view.canvas.snap.grid = on;
+        let text = if on {
+            "Grid and snap on"
+        } else {
+            "Grid and snap off"
+        };
+        self.message(Level::Info, text);
     }
 
     /// Opens the command field, types `query` and presses Enter, as a user
@@ -1990,6 +2085,10 @@ impl NovoApp {
         f: impl FnOnce(&mut CommandField, &Sources<'_>) -> R,
     ) -> R {
         let mut field = std::mem::take(&mut self.wb.field);
+        // Commands run from keys, menus and rails are recents too.
+        field
+            .palette
+            .sync_recent_commands(self.settings.recent_actions.iter().map(String::as_str));
         let lessons = self.learn.palette_entries();
         let macros = self.wb.macro_place.palette_entries();
         let addons = self.wb.addons.palette_entries();

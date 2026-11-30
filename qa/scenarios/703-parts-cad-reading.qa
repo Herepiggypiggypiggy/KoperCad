@@ -35,7 +35,7 @@ expect_disabled "Import ticked"
 shot reading-with-panel
 check_layout
 wait_s 8
-expect "No part in your catalog matches"
+expect "No matching part"
 expect_not "Reading the file"
 shot read-done
 check_layout

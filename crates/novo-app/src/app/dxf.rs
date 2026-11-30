@@ -14,6 +14,15 @@ use novo_interop::underlay as bg;
 
 use super::{Level, NovoApp, projects_dir};
 
+/// What a DXF background import left out, listed after it.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct DxfReport {
+    pub(super) name: String,
+    pub(super) shapes: usize,
+    pub(super) skipped: Vec<(String, usize)>,
+    pub(super) warnings: Vec<String>,
+}
+
 /// Which pages the File menu asked for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum DxfScope {
@@ -181,9 +190,20 @@ impl NovoApp {
             }
         };
         let summary = format!(
-            "{}. Placed at the page corner; move and scale come later",
+            "{}. Placed at the page corner; View > Layers moves and scales it",
             import.summary(&name)
         );
+        let report =
+            (!import.skipped.is_empty() || !import.warnings.is_empty()).then(|| DxfReport {
+                name: name.clone(),
+                shapes: import.entities,
+                skipped: import
+                    .skipped
+                    .iter()
+                    .map(|(k, n)| (k.clone(), *n))
+                    .collect(),
+                warnings: import.warnings.clone(),
+            });
         let commands = import
             .properties
             .into_iter()
@@ -199,7 +219,42 @@ impl NovoApp {
         });
         self.job_ok("import.dxf");
         self.message(Level::Info, summary);
+        self.wb.dxf_report = report;
         true
+    }
+
+    /// What the import left out, as a list: the status line only has room
+    /// for the start of it.
+    pub(super) fn dxf_report_dialog(&mut self, ctx: &eframe::egui::Context) {
+        let Some(report) = &self.wb.dxf_report else {
+            return;
+        };
+        let mut close = false;
+        let modal = super::panel::modal(ctx, "dxf_report", "DXF background", [420.0, 0.0], |ui| {
+            ui.label(format!(
+                "{} shapes imported from {}",
+                report.shapes, report.name
+            ));
+            if !report.skipped.is_empty() {
+                ui.add_space(6.0);
+                novo_theme::widgets::section_label(ui, "Not imported");
+                for (kind, n) in &report.skipped {
+                    ui.label(format!("{n} {kind}"));
+                }
+            }
+            if !report.warnings.is_empty() {
+                ui.add_space(6.0);
+                novo_theme::widgets::section_label(ui, "Notes");
+                for w in &report.warnings {
+                    ui.add(eframe::egui::Label::new(w).wrap());
+                }
+            }
+            ui.add_space(8.0);
+            close = ui.button("Close").clicked();
+        });
+        if close || modal.should_close() {
+            self.wb.dxf_report = None;
+        }
     }
 
     pub(super) fn page_properties(&self) -> Option<&novo_core::Properties> {

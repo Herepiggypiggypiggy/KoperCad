@@ -403,7 +403,7 @@ fn the_arrow_keys_move_surface_devices_on_their_surface_in_one_group_edit() {
 }
 
 #[test]
-fn a_nudge_stops_at_the_edge_and_ignores_plate_and_door_devices() {
+fn a_nudge_stops_at_the_edge_ignores_plate_devices_and_moves_door_devices() {
     let (summary, mut layout) = setup();
     layout.placements[2].x = 10.0;
     let Some(Edit::Group { devices, .. }) =
@@ -416,7 +416,13 @@ fn a_nudge_stops_at_the_edge_and_ignores_plate_and_door_devices() {
         vec![(3, 10.0, 50.0)],
         "kept inside the 10 mm margin"
     );
-    assert!(nudge(&summary, &layout, &sel(&[1, 2]), (1, 0), Step::Grid).is_none());
+    assert!(nudge(&summary, &layout, &sel(&[1]), (1, 0), Step::Grid).is_none());
+    let Some(Edit::Group { devices, .. }) =
+        nudge(&summary, &layout, &sel(&[2]), (1, 0), Step::Coarse)
+    else {
+        panic!("a door device nudges")
+    };
+    assert_eq!(devices.len(), 1);
     assert!(nudge(&summary, &layout, &sel(&[3]), (0, 0), Step::Grid).is_none());
 }
 

@@ -1,0 +1,22 @@
+@title Plate drawing PDF: short device tags above the outlines and the ducts drawn
+@area Cabinet
+# Example project, Place all, Export plate drawing: tags do not lie on the hole numbers; kept for inspection.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Export plate drawing
+wait 6
+key Return
+wait 30
+expect_file "~/Documents/KoperCAD/*plate.pdf" 1500
+keep_file "~/Documents/KoperCAD/*plate.pdf"
+shot exported

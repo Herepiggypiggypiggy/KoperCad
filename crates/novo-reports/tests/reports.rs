@@ -190,7 +190,16 @@ fn bill_of_materials_counts_uses_and_lists_devices_without_parts() {
 fn device_list_shows_the_original_eplan_name_only_when_an_import_kept_one() {
     let (mut doc, h) = starter();
     let plain = report(&doc, "devices");
-    assert_eq!(plain.section("devices").unwrap().columns.len(), 8);
+    // The starter has a motor in the field, so the Mounted column is there.
+    let headers: Vec<_> = plain
+        .section("devices")
+        .unwrap()
+        .columns
+        .iter()
+        .map(|c| c.header.clone())
+        .collect();
+    assert_eq!(headers.len(), 9);
+    assert_eq!(headers.last().unwrap(), "Mounted");
     doc.transact("keep name", |tx| {
         tx.set_property(
             h.f1,
@@ -201,16 +210,37 @@ fn device_list_shows_the_original_eplan_name_only_when_an_import_kept_one() {
     .unwrap();
     let shown = report(&doc, "devices");
     let section = shown.section("devices").unwrap();
-    assert_eq!(section.columns.last().unwrap().header, "EPLAN name");
+    assert_eq!(section.columns[8].header, "EPLAN name");
     let rows = section.text_rows();
-    assert_eq!(rows[0].last().unwrap(), "-F1/7");
-    assert_eq!(rows[1].last().unwrap(), "");
+    assert_eq!(rows[0][8], "-F1/7");
+    assert_eq!(rows[1][8], "");
 }
 
 #[test]
 fn device_list_has_structure_parts_and_locations() {
     let (doc, _) = starter();
     let devices = report(&doc, "devices");
+    // The last column says where each device is mounted; the rest is compared below.
+    let mounted: Vec<String> = devices
+        .section("devices")
+        .unwrap()
+        .text_rows()
+        .iter()
+        .map(|r| r.last().unwrap().clone())
+        .collect();
+    assert_eq!(mounted.last().unwrap(), "In the field");
+    assert!(
+        mounted[..mounted.len() - 1]
+            .iter()
+            .all(|m| m == "In the cabinet")
+    );
+    let mut devices = devices;
+    for section in &mut devices.sections {
+        section.columns.pop();
+        for row in &mut section.rows {
+            row.cells.pop();
+        }
+    }
     assert_eq!(
         rows(&devices, "devices"),
         strings(&[
@@ -809,7 +839,7 @@ fn wire_list_estimates_lengths_until_devices_are_placed() {
             assert_eq!(row[8], "12000", "{row:?}");
             continue;
         }
-        assert_eq!(row[9], "estimate", "{row:?}");
+        assert_eq!(row[9], "~ estimate", "{row:?}");
         // At least the minimum run plus a service loop at each end.
         assert!(row[8].parse::<f64>().unwrap() >= 200.0, "{row:?}");
     }
@@ -873,14 +903,14 @@ fn wire_list_routes_lengths_through_the_ducts_of_the_plate() {
     assert_eq!((row[8].as_str(), row[9].as_str()), ("736", "routed"));
     // F2 is not placed: that wire stays an estimate.
     let row = wire_row(&wires, "=A1+CAB-K1:2", "=A1+CAB-F2:1");
-    assert_eq!(row[9], "estimate");
+    assert_eq!(row[9], "~ estimate");
 
     // Without the duct the same wire runs in free air: Manhattan + slack.
     doc.transact("Remove duct", |tx| tx.remove(duct))
         .expect("delete");
     let wires = report(&doc, "wires");
     let row = wire_row(&wires, "=A1+CAB-F1:2", "=A1+CAB-K1:1");
-    assert_eq!((row[8].as_str(), row[9].as_str()), ("496", "free air"));
+    assert_eq!((row[8].as_str(), row[9].as_str()), ("496", "~ free air"));
 
     // The enclosure's spec brings the duct back at delivery: catalogue
     // position is an estimate (~, and the sheet says so); read from the
@@ -1173,7 +1203,7 @@ fn wire_list_csv_carries_the_cut_length() {
         header.ends_with("Location,Route length mm,Length basis,Torque"),
         "{header}"
     );
-    assert!(csv.contains(",estimate,\r\n"));
+    assert!(csv.contains(",~ estimate,\r\n"));
 }
 
 #[test]

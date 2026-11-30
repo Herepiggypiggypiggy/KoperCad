@@ -20,10 +20,26 @@ pub fn has_pe_override(project: &Project, terminal: TerminalId) -> bool {
         .is_some_and(|t| !t.pe_override.is_auto())
 }
 
-/// Gives the terminals back to the automatic rule. Does not change their
-/// kind; the next [`mark_earthed`] decides.
+/// Gives the terminals back to the automatic rule: the kind follows the
+/// net again ([`mark_earthed`]).
 pub fn reset_pe_override(tx: &mut Tx<'_>, terminals: &[TerminalId]) -> Result<()> {
-    tx.set_terminal_pe(terminals, PeOverride::Auto)
+    // A terminal made PE by hand goes back to feed-through; the rule then
+    // makes it PE again where its net is earthed.
+    let forced: Vec<TerminalId> = terminals
+        .iter()
+        .copied()
+        .filter(|&t| {
+            tx.project()
+                .terminal(t)
+                .is_some_and(|t| t.pe_override == PeOverride::ForcedPe)
+        })
+        .collect();
+    tx.set_terminal_pe(terminals, PeOverride::Auto)?;
+    for t in forced {
+        set_kind(tx, t, TerminalKind::Feedthrough)?;
+    }
+    mark_earthed(tx)?;
+    Ok(())
 }
 
 /// Whether a symbol key is an earth/ground symbol that earths its net.

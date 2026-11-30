@@ -9,6 +9,16 @@ use std::path::{Path, PathBuf};
 pub const HINT_LIMIT: u32 = 3;
 const MAX_RECENT: usize = 10;
 const MAX_RECENT_ACTIONS: usize = 20;
+const MAX_SAVED_VIEWS: usize = 20;
+
+/// Where a project was left: the page (by position) and the view on it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SavedView {
+    pub path: PathBuf,
+    pub page: usize,
+    /// World x, world y, zoom.
+    pub view: [f32; 3],
+}
 
 /// Whether the tool dock shows a word beside each icon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,6 +42,8 @@ pub struct Settings {
     pub outline_pinned: Option<bool>,
     /// The project open when the app last ran, reopened on start.
     pub last_open: Option<PathBuf>,
+    /// Where the latest projects were left, newest first.
+    pub saved_views: Vec<SavedView>,
     /// Most recently used project files, newest first.
     pub recent_projects: Vec<PathBuf>,
     /// Ids of recently run actions, newest first; the palette lists them first.
@@ -434,12 +446,13 @@ impl Settings {
         .to_owned();
     }
 
-    /// The auto-connection mode; Draw unless the person chose otherwise.
+    /// The auto-connection mode; Ask unless the person chose otherwise.
     pub fn connect_mode(&self) -> ConnectMode {
         match self.connect_mode.as_str() {
             "ask" => ConnectMode::Ask,
             "never" => ConnectMode::Never,
-            _ => ConnectMode::Draw,
+            "draw" => ConnectMode::Draw,
+            _ => ConnectMode::Ask,
         }
     }
 
@@ -456,6 +469,21 @@ impl Settings {
         self.recent_projects.retain(|p| p != path);
         self.recent_projects.insert(0, path.to_owned());
         self.recent_projects.truncate(MAX_RECENT);
+    }
+
+    /// Keeps where `path` was left. A view that is already the newest one
+    /// changes in place.
+    pub fn remember_view(&mut self, saved: SavedView) {
+        if self.saved_views.first() == Some(&saved) {
+            return;
+        }
+        self.saved_views.retain(|v| v.path != saved.path);
+        self.saved_views.insert(0, saved);
+        self.saved_views.truncate(MAX_SAVED_VIEWS);
+    }
+
+    pub fn saved_view(&self, path: &Path) -> Option<&SavedView> {
+        self.saved_views.iter().find(|v| v.path == path)
     }
 
     pub fn remember_action(&mut self, id: &str) {

@@ -1,0 +1,15 @@
+@title Ctrl+K: a greyed command says why when Enter is pressed
+@area Search
+fresh
+wait 20
+key ctrl+k
+wait 6
+text save as
+wait 8
+shot greyed-row
+key Enter
+wait 8
+expect "No project is open"
+shot after-enter
+check_layout
+key Escape

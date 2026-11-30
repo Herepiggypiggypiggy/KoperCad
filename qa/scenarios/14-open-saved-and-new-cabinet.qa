@@ -1,0 +1,36 @@
+@title Open a saved project (Saved, same pages), New cabinet from Cabinet stays in Cabinet
+@area Journeys
+fresh
+key ctrl+n
+wait 20
+key q
+wait 4
+text circuit breaker
+wait 6
+click_text "Miniature circuit breaker, 3-pole" Button
+wait 6
+click 450 200
+wait 6
+key Escape
+answer_dialog ~/Documents/KoperCAD/open-clean.kopercad
+key ctrl+s
+wait 20
+expect_file ~/Documents/KoperCAD/open-clean.kopercad 4000
+open ~/Documents/KoperCAD/open-clean.kopercad
+wait 20
+expect "Saved"
+expect_not "Unsaved changes"
+shot reopened-saved
+check_layout
+click_text Cabinet #1
+wait 20
+shot cabinet
+click_text "New cabinet..." Button
+wait 10
+shot new-cabinet-window
+check_layout
+key Enter
+wait 20
+shot cabinet-created
+check_layout
+check_blank cabinet-created

@@ -371,3 +371,38 @@ pub(crate) fn plug_overview(cx: &Context<'_>, out: &mut Vec<Problem>) {
         out.push(Problem::new(ProblemKind::PlugPins, at, text));
     }
 }
+
+/// A part assigned to a device is rated, or set, below the current the
+/// device's own values ask for: a 7-10 A overload relay on a 30 kW motor's
+/// feeder, a 6 A breaker on a 16 A channel. The same comparison that keeps
+/// such a part out of "Assign parts to all devices" (novo-parts `rating`),
+/// so a part picked by hand or carried by a macro is judged the same way.
+/// A device that states no current or power, or a part that states no
+/// rating, is not judged.
+pub(crate) fn part_rating(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    for device in project.devices() {
+        if device.parts.is_empty() {
+            continue;
+        }
+        let role = novo_parts::device_role(project, device.id);
+        if !novo_parts::rating::is_rated(role) {
+            continue;
+        }
+        for part in device.parts.iter().filter_map(|p| project.part(*p)) {
+            let catalog = novo_parts::CatalogPart::from_model(part);
+            if let novo_parts::rating::Sizing::TooSmall(how) =
+                novo_parts::rating::sizing(&catalog, device, role)
+            {
+                out.push(Problem::new(
+                    ProblemKind::PartRating,
+                    vec![device.id.into()],
+                    format!(
+                        "{} has {} {}, too small: {how}",
+                        device.tag, part.manufacturer, part.order_number
+                    ),
+                ));
+            }
+        }
+    }
+}

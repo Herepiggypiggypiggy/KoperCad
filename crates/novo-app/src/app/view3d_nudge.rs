@@ -205,8 +205,19 @@ impl Fields {
                                 .desired_width(70.0),
                         );
                         ui.label("mm");
-                        if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                            *slot = parse_mm(text);
+                        if r.lost_focus() {
+                            // Enter, Tab or a click elsewhere commits; Esc and
+                            // text that is not a number put the value back.
+                            let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
+                            match parse_mm(text).filter(|_| !escaped) {
+                                Some(v) => *slot = Some(v),
+                                None => {
+                                    *text = format!(
+                                        "{:.1}",
+                                        if id.ends_with('x') { pos.x } else { pos.y }
+                                    );
+                                }
+                            }
                         }
                     });
                 }

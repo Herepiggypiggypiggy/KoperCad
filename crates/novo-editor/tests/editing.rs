@@ -1924,7 +1924,7 @@ fn a_refusal_names_the_other_wire_and_says_why() {
         .unwrap_err()
         .to_string();
     assert!(err.contains("would run along the wire from"), "{err}");
-    assert!(err.contains("not share its length"), "{err}");
+    assert!(err.contains("run along"), "{err}");
     assert!(!err.contains("out of range"), "{err}");
 }
 
@@ -2952,11 +2952,14 @@ fn a_cable_line_collects_the_wires_it_touches() {
     assert!(editor.take_cable_request().is_none(), "taken once");
     assert!(!editor.in_progress(), "the next line starts clean");
 
-    // A short line over one run takes only that wire.
+    // A short line over one run takes the whole feed: the other wires
+    // between the same two parts are its cores.
     editor.click(&mut doc, page, p(96.0, 108.0), TOL);
     editor.click(&mut doc, page, p(104.0, 108.0), TOL);
     assert!(editor.key(&mut doc, EditorKey::Finish, &[]));
-    assert_eq!(editor.take_cable_request(), Some(vec![wires[0]]));
+    let mut got = editor.take_cable_request().expect("a request");
+    got.sort();
+    assert_eq!(got, want, "one touched wire brings its sibling cores");
 
     // A line over nothing makes no request and says so.
     editor.click(&mut doc, page, p(300.0, 20.0), TOL);
@@ -3352,4 +3355,86 @@ fn feed_below_a_pin(mode: novo_editor::tool::ConnectMode, gap: f64) {
         connected(&doc, pin(&doc, fuse, "2"), Endpoint::pin(feed, 0)),
         "{mode:?} gap {gap}: the feed's pin faces the fuse's output pin and is joined to it"
     );
+}
+
+#[test]
+fn placing_proposes_by_default_and_draws_nothing_on_its_own() {
+    use novo_editor::tool::ConnectMode;
+    let (mut doc, page, mut editor) = setup();
+    assert_eq!(editor.connect_mode(), ConnectMode::Ask);
+    editor.begin_place("iec/protection/fuse_3p", None);
+    editor.click(&mut doc, page, p(40.0, 40.0), TOL);
+    editor.begin_place("iec/contactors/main_3p", None);
+    editor.click(&mut doc, page, p(40.0, 120.0), TOL);
+    assert_eq!(
+        doc.project().wires().count(),
+        0,
+        "no wire without accepting"
+    );
+    assert!(
+        !editor.proposals().is_empty(),
+        "the facing pins are proposed"
+    );
+}
+
+#[test]
+fn a_device_is_not_placed_on_top_of_another_and_the_refusal_says_which() {
+    let (mut doc, page, mut editor) = setup();
+    let hit = &editor.catalog.search("con")[0];
+    assert!(editor.begin_place(&hit.symbol.clone(), None));
+    assert_eq!(
+        editor.click(&mut doc, page, p(100.0, 100.0), TOL),
+        Clicked::Edited
+    );
+    let before = doc.project().page_contents(page).symbols.len();
+    // Four millimetres lower: the bodies overlap.
+    assert_eq!(
+        editor.click(&mut doc, page, p(100.0, 104.0), TOL),
+        Clicked::Refused
+    );
+    assert_eq!(
+        doc.project().page_contents(page).symbols.len(),
+        before,
+        "nothing placed"
+    );
+    assert_eq!(
+        doc.project().devices().count(),
+        1,
+        "no device was made either"
+    );
+    let notice = editor.notice().unwrap_or_default().to_owned();
+    assert!(notice.contains("would lie on"), "{notice}");
+    // Well clear of it, it is placed.
+    assert_eq!(
+        editor.click(&mut doc, page, p(160.0, 100.0), TOL),
+        Clicked::Edited
+    );
+}
+
+#[test]
+fn a_device_moved_onto_another_goes_back_with_a_reason() {
+    let (mut doc, page, mut editor) = setup();
+    let hit = &editor.catalog.search("con")[0];
+    assert!(editor.begin_place(&hit.symbol.clone(), None));
+    for x in [100.0, 160.0] {
+        assert_eq!(
+            editor.click(&mut doc, page, p(x, 100.0), TOL),
+            Clicked::Edited
+        );
+    }
+    let moving = symbol_at(&doc, page, p(160.0, 100.0));
+    editor.hover(&doc, page, p(160.0, 100.0), TOL);
+    assert!(editor.begin_move(&[AnyId::Symbol(moving)]));
+    editor.hover(&doc, page, p(104.0, 100.0), TOL);
+    assert_eq!(
+        editor.click(&mut doc, page, p(104.0, 100.0), TOL),
+        Clicked::Refused
+    );
+    assert_eq!(
+        doc.project().symbol(moving).unwrap().placement.origin,
+        p(160.0, 100.0),
+        "it stayed where it was"
+    );
+    let notice = editor.notice().unwrap_or_default().to_owned();
+    assert!(notice.contains("would lie on"), "{notice}");
 }

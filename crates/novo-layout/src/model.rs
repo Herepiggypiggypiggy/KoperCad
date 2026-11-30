@@ -1021,6 +1021,7 @@ pub mod keys {
     pub const INTERIOR_WIDTH: &str = "interior_width_mm";
     pub const INTERIOR_HEIGHT: &str = "interior_height_mm";
     pub const INTERIOR_DEPTH: &str = "interior_depth_mm";
+    pub const WALL_THICKNESS: &str = "wall_thickness_mm";
     pub const PLATE_SETBACK: &str = "plate_setback_mm";
     pub const DOOR_HINGE: &str = "door_hinge";
     pub const DOOR_ANGLE: &str = "door_angle_deg";

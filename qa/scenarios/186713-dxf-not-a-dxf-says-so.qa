@@ -1,0 +1,18 @@
+@title DXF background: a file that is not a DXF says so in plain words
+@area Import
+# IMP follow-up: a PDF renamed to .dxf used to report a raw group-code error.
+fresh
+click_text "New project"
+wait 20
+answer_dialog qa/fixtures/dxf/not-a-dxf.dxf
+key ctrl+k
+wait 4
+text import dxf
+wait 8
+key Enter
+wait 6
+click_text "DXF import failed"
+wait 6
+expect "not a DXF file"
+shot not-a-dxf
+check_layout

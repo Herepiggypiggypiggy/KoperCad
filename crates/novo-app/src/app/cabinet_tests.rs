@@ -640,7 +640,8 @@ fn the_3d_workspace_opens_once_the_cabinet_has_a_plate() {
     d.app.run(&ctx, Action::NewProject);
     d.frame();
     add_cabinet(&mut d);
-    assert!(d.app.workspace_unavailable(Workspace::View3d).is_some());
+    // 3D opens without a plate too: it shows the empty state with its button.
+    assert!(d.app.workspace_unavailable(Workspace::View3d).is_none());
     d.app.run(&ctx, Action::ShowCabinet);
     d.frame();
     let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
@@ -654,7 +655,7 @@ fn the_3d_workspace_opens_once_the_cabinet_has_a_plate() {
 }
 
 #[test]
-fn a_new_project_or_a_closed_one_does_not_stay_on_the_greyed_3d_tab() {
+fn a_new_project_stays_on_3d_and_shows_the_empty_state() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
@@ -669,11 +670,12 @@ fn a_new_project_or_a_closed_one_does_not_stay_on_the_greyed_3d_tab() {
     d.app.run_command(&ctx, "view.3d", None);
     d.frame();
     assert_eq!(d.app.workspace(), Workspace::View3d);
-    // Ctrl+N: the new project has no plate, so 3D is greyed: the schematic shows.
+    // Ctrl+N: the new project has no plate; 3D stays and shows the empty state.
     d.app.run(&ctx, Action::NewProject);
     d.app.answer_save_changes(&ctx, Some(false));
     d.frame();
-    assert_eq!(d.app.workspace(), Workspace::Schematic);
+    assert_eq!(d.app.workspace(), Workspace::View3d);
+    assert!(!d.app.view3d_has_cabinet());
 }
 
 #[test]
@@ -1830,26 +1832,34 @@ fn a_drop_on_a_rail_line_stays_mounted_and_one_off_it_leaves_the_rail() {
 
     // Along the rail, on its line: still mounted, with the new offset.
     let l = layout_of(&d, cab);
+    // A free spot along the rail (a drop on a neighbour is refused).
+    let dx = [60.0, -60.0, 120.0, -120.0, 180.0, -180.0]
+        .into_iter()
+        .find(|dx| {
+            let lay = l.as_ref().unwrap();
+            lay.drop_refusal(device, p.size, p.x + dx, p.y, p.rotated)
+                .is_none()
+                && lay
+                    .drop_refusal(device, p.size, p.x + dx, p.y + 4.0, p.rotated)
+                    .is_none()
+        })
+        .expect("a free spot on the rail");
     d.app
-        .cabinet_ask(Ask::Drop(device, p.x + 60.0, p.y), Some(cab), l, &cands);
+        .cabinet_ask(Ask::Drop(device, p.x + dx, p.y), Some(cab), l, &cands);
     let (moved, mounted) = on(&d);
-    assert_eq!(moved.x, p.x + 60.0);
+    assert_eq!(moved.x, p.x + dx);
     assert_eq!(moved.rail, Some(rail.id));
     assert!(mounted.is_some());
     let record = project(&d)
         .all::<CabinetPlacement>()
         .find(|c| c.device.raw() == device)
         .unwrap();
-    assert_eq!(record.rail_offset, Some(p.x + 60.0 - rail.x));
+    assert_eq!(record.rail_offset, Some(p.x + dx - rail.x));
 
     // Off the line by a few millimetres: not mounted any more.
     let l = layout_of(&d, cab);
-    d.app.cabinet_ask(
-        Ask::Drop(device, p.x + 60.0, p.y + 4.0),
-        Some(cab),
-        l,
-        &cands,
-    );
+    d.app
+        .cabinet_ask(Ask::Drop(device, p.x + dx, p.y + 4.0), Some(cab), l, &cands);
     assert_eq!(on(&d).0.rail, None);
 }
 

@@ -60,6 +60,9 @@ pub struct Context {
     pub clipboard: bool,
     pub can_go_back: bool,
     pub can_go_forward: bool,
+    /// Id prefix of the commands of the workspace on screen (`cabinet.`,
+    /// `view.3d`): a match among them ranks first. Empty: no preference.
+    pub workspace_prefix: &'static str,
 }
 
 /// Whether a command can run now; the error is the reason shown greyed in
@@ -836,7 +839,7 @@ pub const COMMANDS: &[CommandInfo] = &[
             "Import...",
             "Project",
             &["import centre", "import center", "bring in"],
-            Needs::Project,
+            Needs::Nothing,
         ),
         &["import", "import centre"],
     ),
@@ -896,6 +899,26 @@ pub const COMMANDS: &[CommandInfo] = &[
         "Draw",
         &["insert", "device", "component"],
         Needs::Page,
+    ),
+    // Opens the custom device creator; the argument is the name typed in a
+    // search that found nothing.
+    verb(
+        cmd(
+            "device.create",
+            "Create custom device",
+            "Draw",
+            &[
+                "custom", "own", "symbol", "device", "new", "make", "busbar", "charger", "pins",
+                "library", "part",
+            ],
+            Needs::Nothing,
+        ),
+        &[
+            "custom device",
+            "create device",
+            "new device",
+            "make device",
+        ],
     ),
     cmd(
         "tool.connect",
@@ -2826,6 +2849,19 @@ pub const COMMANDS: &[CommandInfo] = &[
         ),
         &["route all", "route wires"],
     ),
+    with_arguments(
+        verb(
+            cmd(
+                "view.grid",
+                "Grid and snap",
+                "View",
+                &["grid", "snap", "raster", "spacing", "grid size"],
+                Needs::Page,
+            ),
+            &["grid", "raster"],
+        ),
+        &["on", "off", "2", "2.5", "4", "5"],
+    ),
     cmd(
         "cabinet.emc",
         "EMC view on the plate (Cabinet)",
@@ -3432,7 +3468,7 @@ pub const COMMANDS: &[CommandInfo] = &[
                 "bench",
                 "handover",
             ],
-            Needs::Project,
+            Needs::Nothing,
         ),
         &["export", "export centre"],
     ),

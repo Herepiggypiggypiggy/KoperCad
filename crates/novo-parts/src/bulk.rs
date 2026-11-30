@@ -643,7 +643,12 @@ fn read_file(inbox: &Path, file: &Path, opts: &InboxOptions, run: &mut Run) {
         run.report.warnings.push(format!("{label}: {w}"));
     }
     if parts.is_empty() {
-        run.report.rejected.push(format!("{label}: no parts"));
+        let why = if kind == FileKind::Csv && hint_recipe.is_none() {
+            "no parts read: the maker of this CSV is not known. Put the file in the maker's inbox folder (such as inbox/wago) or use Import table"
+        } else {
+            "no parts"
+        };
+        run.report.rejected.push(format!("{label}: {why}"));
         return;
     }
 
@@ -1058,6 +1063,16 @@ mod tests {
             "Phoenix Contact"
         );
         assert!(recipe_by_name("Acme").is_none());
+    }
+
+    #[test]
+    fn a_csv_outside_a_maker_folder_says_why_it_has_no_parts() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("sample.csv");
+        fs::write(&file, "Artikelnummer;Bezeichnung\n2002-1201;Terminal\n").unwrap();
+        let r = import_inbox(dir.path(), Some(&dir.path().join("p.json")), &opts()).unwrap();
+        assert_eq!(r.rejected.len(), 1, "{}", r.render());
+        assert!(r.rejected[0].contains("inbox folder"), "{}", r.rejected[0]);
     }
 
     #[test]

@@ -55,6 +55,140 @@ pub enum Role {
     Disconnector,
     /// Pilot lamp or indicator light.
     Lamp,
+    /// A kind named in words only, with no recipe of its own: UPS, solar
+    /// panel, humidity sensor. Two parts and devices match when the words
+    /// are the same (see `NAMED`).
+    Named(&'static str),
+    /// A field sensor or switch that senses something: proximity, photocell,
+    /// float, pressure, flow, temperature, limit or position switch, encoder.
+    Sensor,
+    /// Measuring instrument: energy, power, voltage or current meter.
+    Meter,
+    /// Transformer (power, control or current).
+    Transformer,
+    /// A source of electrical energy: generator, battery, AC or DC source.
+    Source,
+    /// A heater or other resistive load.
+    Load,
+    /// A discrete component: resistor, thermistor, diode, capacitor.
+    Component,
+}
+
+/// Kinds named in words: the label, the library functions (prefixes) of the
+/// devices that are this kind and the exact `function` texts of the catalog
+/// parts that are. Exact texts on purpose: a keyword or a description
+/// that merely mentions a UPS does not make a part one.
+const NAMED: &[(&str, &[&str], &[&str])] = &[
+    ("surge arrester", &["protection.surge"], &["surge arrester"]),
+    ("solar panel", &["source.pv"], &["solar panel"]),
+    ("battery bank", &["source.dc.battery"], &["battery bank"]),
+    ("UPS", &["source.ups"], &["ups", "dc ups"]),
+    (
+        "battery charger",
+        &["converter.charger"],
+        &["battery charger"],
+    ),
+    (
+        "solar charge controller",
+        &["converter.mppt"],
+        &["solar charge controller"],
+    ),
+    ("inverter", &["converter.inverter"], &["inverter"]),
+    ("PV inverter", &["converter.pv_inverter"], &["pv inverter"]),
+    (
+        "redundancy module",
+        &["converter.redundancy"],
+        &["redundancy module"],
+    ),
+    ("dimmer", &["converter.dimmer"], &["dimmer"]),
+    (
+        "automatic transfer switch",
+        &["switch.ats"],
+        &["automatic transfer switch"],
+    ),
+    (
+        "power distribution unit",
+        &["distribution.pdu"],
+        &["power distribution unit"],
+    ),
+    ("busbar", &["busbar."], &["busbar trunking"]),
+    (
+        "bonding bar",
+        &["distribution.bonding_bar"],
+        &["bonding bar"],
+    ),
+    (
+        "insulation monitor",
+        &["sensor.insulation"],
+        &["insulation monitor"],
+    ),
+    (
+        "earth-leakage monitor",
+        &["protection.rcm"],
+        &["earth leakage monitor"],
+    ),
+    ("phase monitor", &["protection.monitor"], &["phase monitor"]),
+    ("MV breaker", &["protection.mv"], &["mv breaker"]),
+    (
+        "solid-state switch",
+        &["switch.ssr"],
+        &["solid state switch"],
+    ),
+    ("projector", &["load.projector"], &["projector"]),
+    ("refrigerator", &["load.compressor"], &["refrigerator"]),
+    (
+        "damper actuator",
+        &["load.actuator.damper"],
+        &["damper actuator"],
+    ),
+    ("door operator", &["load.actuator.door"], &["door operator"]),
+    ("DMX node", &["network.node.dmx"], &["dmx node"]),
+    (
+        "BACnet controller",
+        &["network.node.bacnet"],
+        &["bacnet controller"],
+    ),
+    (
+        "humidity sensor",
+        &["sensor.humidity"],
+        &["humidity sensor"],
+    ),
+    ("CO2 sensor", &["sensor.co2"], &["co2 sensor"]),
+    ("CO gas sensor", &["sensor.gas.co"], &["co gas sensor"]),
+    ("oxygen sensor", &["sensor.oxygen"], &["oxygen sensor"]),
+    (
+        "visibility sensor",
+        &["sensor.visibility"],
+        &["visibility sensor"],
+    ),
+    ("level sensor", &["sensor.level"], &["level sensor"]),
+    ("wind sensor", &["sensor.wind"], &["wind sensor"]),
+    ("rain sensor", &["sensor.rain"], &["rain sensor"]),
+    ("light sensor", &["sensor.light"], &["light sensor"]),
+    ("smoke detector", &["sensor.smoke"], &["smoke detector"]),
+    (
+        "vibration switch",
+        &["contact.co.vibration"],
+        &["vibration switch"],
+    ),
+];
+
+fn named_for_function(function: &str) -> Option<Role> {
+    NAMED
+        .iter()
+        .find(|(_, devices, _)| {
+            devices
+                .iter()
+                .any(|d| function == d.trim_end_matches('.') || function.starts_with(d))
+        })
+        .map(|(label, _, _)| Role::Named(label))
+}
+
+fn named_for_part(text: &str) -> Option<Role> {
+    NAMED
+        .iter()
+        .find(|(_, _, parts)| parts.contains(&text))
+        .map(|(label, _, _)| Role::Named(label))
 }
 
 impl Role {
@@ -88,6 +222,13 @@ impl Role {
             Role::Enclosure => "enclosure",
             Role::Disconnector => "main switch",
             Role::Lamp => "pilot lamp",
+            Role::Named(label) => label,
+            Role::Sensor => "sensor or limit switch",
+            Role::Meter => "meter",
+            Role::Transformer => "transformer",
+            Role::Source => "generator or battery",
+            Role::Load => "heater",
+            Role::Component => "component",
         }
     }
 
@@ -124,6 +265,9 @@ pub fn part_role(part: &CatalogPart) -> Option<Role> {
 
 fn role_of_text(text: &str) -> Option<Role> {
     let text = text.to_lowercase();
+    if let Some(named) = named_for_part(text.trim()) {
+        return Some(named);
+    }
     let has = |w: &str| text.contains(w);
     let word = |w: &str| words(&text).any(|t| t == w);
     // The kinds a letter code cannot tell apart come first, and the
@@ -174,6 +318,28 @@ fn role_of_text(text: &str) -> Option<Role> {
         Some(Role::Vent)
     } else if word("fan") && !word("motor") {
         Some(Role::Fan)
+    } else if has("proximity")
+        || has("photoelectric")
+        || has("photocell")
+        || has("sensor")
+        || has("float switch")
+        || has("level switch")
+        || has("pressure switch")
+        || has("flow switch")
+        || has("limit switch")
+        || has("position switch")
+        || has("thermostat")
+        || word("encoder")
+    {
+        Some(Role::Sensor)
+    } else if has("energy meter") || has("power meter") || has("multimeter") || word("meter") {
+        Some(Role::Meter)
+    } else if word("transformer") {
+        Some(Role::Transformer)
+    } else if word("generator") || word("battery") || word("accumulator") {
+        Some(Role::Source)
+    } else if has("heater") || has("heating element") {
+        Some(Role::Load)
     } else if has("motor protection") || has("motor circuit breaker") || has("mpcb") {
         Some(Role::Mpcb)
     } else if has("miniature circuit") || has("mcb") {
@@ -241,9 +407,13 @@ pub fn device_role(project: &Project, device: DeviceId) -> Option<Role> {
 }
 
 fn role_of_function(function: &str) -> Option<Role> {
+    if let Some(named) = named_for_function(function) {
+        return Some(named);
+    }
     let parts: Vec<&str> = function.split('.').collect();
     let has = |p: &str| parts.contains(&p);
     match parts[0] {
+        "load" if has("fan") => Some(Role::Fan),
         "converter" => match parts.get(1).copied() {
             Some("vfd") => Some(Role::Drive),
             Some("soft_starter") => Some(Role::SoftStarter),
@@ -265,6 +435,12 @@ fn role_of_function(function: &str) -> Option<Role> {
             Some(Role::Disconnector)
         }
         "signal" if has("lamp") => Some(Role::Lamp),
+        "sensor" => Some(Role::Sensor),
+        "meter" => Some(Role::Meter),
+        "transformer" => Some(Role::Transformer),
+        "source" => Some(Role::Source),
+        "load" => Some(Role::Load),
+        "passive" => Some(Role::Component),
         "motor" if has("fan") => Some(Role::Fan),
         "protection" => match parts.get(1).copied() {
             Some("mcb" | "rcbo") => Some(Role::Mcb),
@@ -275,6 +451,20 @@ fn role_of_function(function: &str) -> Option<Role> {
         },
         "contact" if has("thermal") => Some(Role::Overload),
         "contact" if has("main") => Some(Role::Contactor),
+        "contact"
+            if [
+                "float",
+                "proximity",
+                "pressure",
+                "flow",
+                "temperature",
+                "position",
+            ]
+            .iter()
+            .any(|p| has(p)) =>
+        {
+            Some(Role::Sensor)
+        }
         "contact"
             if ["push", "key", "turn", "estop", "foot", "pull"]
                 .iter()

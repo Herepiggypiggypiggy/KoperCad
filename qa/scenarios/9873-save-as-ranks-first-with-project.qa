@@ -1,0 +1,11 @@
+@title Ctrl+K: with a project open, save as finds Save as first
+@area Search
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text save as
+wait 8
+shot save-as-first
+check_layout
+key Escape

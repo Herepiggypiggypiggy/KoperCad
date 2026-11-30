@@ -347,6 +347,8 @@ pub(crate) fn category_icon(id: &str) -> Glyph {
         "signalling" => "lamp",
         "sources" => "potential",
         "supplies" => "psu",
+        "distribution" => "breaker",
+        "loads" => "lamp",
         "terminals" => "terminal",
         "transformers" => "transformer",
         _ => "place",
@@ -518,12 +520,19 @@ pub(crate) fn parts_for<'c>(
         .into_iter()
         .filter(|p| {
             let f = p.function.to_lowercase();
-            !f.is_empty()
-                && (words
-                    .iter()
-                    .any(|w| f.contains(w) || w.contains(f.as_str()))
-                    || symbol.id.contains(f.as_str())
-                    || symbol.keywords.iter().any(|k| k.to_lowercase() == f))
+            if f.is_empty() {
+                // The starter parts name no function: their keywords
+                // (`contactor`) are matched to the symbol's own keywords.
+                return p.keywords.iter().any(|k| {
+                    let k = k.to_lowercase();
+                    symbol.keywords.iter().any(|sk| sk.to_lowercase() == k)
+                });
+            }
+            words
+                .iter()
+                .any(|w| f.contains(w) || w.contains(f.as_str()))
+                || symbol.id.contains(f.as_str())
+                || symbol.keywords.iter().any(|k| k.to_lowercase() == f)
         })
         .take(limit)
         .collect()
@@ -631,7 +640,7 @@ pub(crate) fn symbol_thumbnail(ui: &mut egui::Ui, symbol: &Symbol, size: Vec2) -
 // ---------------------------------------------------------------------------
 // Widgets
 
-pub(crate) const CARD: Vec2 = Vec2::new(98.0, 84.0);
+pub(crate) const CARD: Vec2 = Vec2::new(98.0, 100.0);
 const CARD_ART: Vec2 = Vec2::new(90.0, 54.0);
 
 /// The category column. Returns the category clicked.
@@ -684,12 +693,14 @@ pub(crate) fn category_column(
                     ),
                     ink,
                 );
-                ui.painter().text(
+                let room = rect.width() - 31.0 - if line.count.is_some() { 34.0 } else { 8.0 };
+                novo_theme::widgets::paint_text_ellipsis(
+                    ui.painter(),
                     Pos2::new(rect.left() + 31.0, rect.center().y),
-                    Align2::LEFT_CENTER,
                     &line.name,
                     FontId::proportional(13.0),
                     ink,
+                    room,
                 );
                 if let Some(n) = line.count {
                     ui.painter().text(
@@ -703,6 +714,7 @@ pub(crate) fn category_column(
                 if response.clicked() {
                     clicked = Some(line.category.clone());
                 }
+                response.on_hover_text(&line.name);
             }
         });
     clicked
@@ -881,13 +893,22 @@ pub(crate) fn card_grid(
                         );
                     }
                 }
-                novo_theme::widgets::paint_text_ellipsis(
-                    ui.painter(),
-                    Pos2::new(rect.left() + 6.0, rect.bottom() - 11.0),
-                    &row.label,
+                // Two lines: names that begin alike ("Miniature circuit
+                // breaker 1-pole", "... 2-pole") end differently.
+                let mut job = egui::text::LayoutJob::simple(
+                    row.label.clone(),
                     FontId::proportional(11.5),
                     ink,
                     CARD.x - 12.0,
+                );
+                job.wrap.max_rows = 2;
+                job.wrap.overflow_character = Some('\u{2026}');
+                job.wrap.break_anywhere = true;
+                let galley = ui.painter().layout_job(job);
+                ui.painter().galley(
+                    Pos2::new(rect.left() + 6.0, rect.top() + 4.0 + CARD_ART.y + 3.0),
+                    galley,
+                    ink,
                 );
                 if let Some(key) = &row.shortcut {
                     ui.painter().text(
@@ -1268,6 +1289,16 @@ mod tests {
             }
         });
         out.textures_delta.clear();
+    }
+
+    #[test]
+    fn the_main_contactor_symbol_lists_the_starter_contactors() {
+        let lib = library();
+        let catalog = Catalog::starter();
+        let symbol = lib.get("iec/contactors/main_3p").unwrap();
+        let parts = parts_for(&catalog, symbol, 3);
+        assert!(!parts.is_empty(), "no part for the 3-pole main contactor");
+        assert!(parts.iter().all(|p| p.description.contains("ontactor")));
     }
 
     #[test]

@@ -24,6 +24,7 @@ use novo_symbols::Library;
 
 use crate::commands::{self, COMMANDS, CommandInfo, Context};
 use crate::fuzzy;
+use crate::homes::Home;
 use crate::insert::{self, InsertSearch};
 use crate::keymap::Keymap;
 use crate::language;
@@ -59,6 +60,13 @@ pub enum Target {
     Lesson(String),
     /// Place a macro (a ready-made circuit), by its name.
     Macro(String),
+    /// A macro typed with values and a repeat (`dol 4kW x3`): the typed
+    /// values (`4kW`, `400V`) go to the parameters with that unit.
+    MacroRun {
+        name: String,
+        count: usize,
+        values: Vec<String>,
+    },
     /// Run a command an add-on added, by its full id (`addon.<add-on>.<name>`).
     Addon(String),
 }
@@ -221,6 +229,10 @@ const WHOLE_WORD_BONUS: i32 = 120;
 const MACRO_BONUS: i32 = 450;
 /// How far a row that cannot run now drops below one that can.
 const DISABLED_PENALTY: i32 = 400;
+/// What a command of the workspace on screen gets over the others.
+const WORKSPACE_BONUS: i32 = 150;
+/// The least a keyword match of the workspace's own command ranks at there.
+const WORKSPACE_FLOOR: i32 = 520;
 
 /// The most a command's keyword (not its label or verb) can score, kept
 /// below a symbol's name so a part-like word finds the part first.
@@ -275,6 +287,30 @@ impl Palette {
             }
         }
         self.recent.truncate(RECENT_LIMIT);
+    }
+
+    /// Makes the command recents follow `ids` (newest first), the commands
+    /// the app ran from keys, menus and rails as well as from this field.
+    /// Other recents (devices, symbols) stay behind them.
+    pub fn sync_recent_commands<'a>(&mut self, ids: impl IntoIterator<Item = &'a str>) {
+        let mut commands: Vec<Target> = ids
+            .into_iter()
+            .filter_map(commands::get)
+            .map(|info| Target::Command(info.id))
+            .collect();
+        let mut seen = Vec::new();
+        commands.retain(|t| {
+            let fresh = !seen.contains(t);
+            seen.push(t.clone());
+            fresh
+        });
+        for t in &self.recent {
+            if !matches!(t, Target::Command(_)) {
+                commands.push(t.clone());
+            }
+        }
+        commands.truncate(RECENT_LIMIT);
+        self.recent = commands;
     }
 
     /// Rows for a query in the everything mode (Ctrl+K), best first.
@@ -398,11 +434,35 @@ impl Palette {
             }
         }
 
+        // In a workspace, its own commands lead among equal matches.
+        let prefix = sources.context.workspace_prefix;
+        if !prefix.is_empty() {
+            for row in &mut rows {
+                let id = match &row.target {
+                    Target::Command(id) | Target::Run { command: id, .. } => *id,
+                    _ => continue,
+                };
+                // A keyword hit of the workspace's own command counts as a
+                // label hit there: `layout` in the Cabinet is Place all.
+                if row.score >= KEYWORD_BELOW_LABELS && id.starts_with(prefix) {
+                    row.score = (row.score + WORKSPACE_BONUS).max(WORKSPACE_FLOOR);
+                }
+            }
+        }
         // A command that cannot run now sorts below one that can, unless it
-        // is a much better match; Enter acts on the first row.
+        // is a much better match; Enter acts on the first row. A greyed row
+        // never leads a real match that can run: Enter on it does nothing.
+        let best_enabled = rows
+            .iter()
+            .filter(|r| r.disabled.is_none() && r.score >= RECENT_MIN_MATCH)
+            .map(|r| r.score)
+            .max();
         for row in &mut rows {
             if row.disabled.is_some() {
                 row.score -= DISABLED_PENALTY;
+                if let Some(best) = best_enabled {
+                    row.score = row.score.min(best - 1);
+                }
             }
         }
         // One row per target, keeping the best.
@@ -426,11 +486,20 @@ impl Palette {
         if let Some(info) = commands::get("tool.repeat") {
             rows.push(command_row(info, sources, "", 0));
         }
-        for target in self.recent.iter().take(RECENT_SHOWN) {
-            if let Target::Command(id) = target
+        let mut shown = 0;
+        let mut seen_ids: Vec<&str> = Vec::new();
+        for target in &self.recent {
+            if shown == RECENT_SHOWN {
+                break;
+            }
+            if let Target::Command(id) | Target::Run { command: id, .. } = target
+                && *id != "tool.repeat"
+                && !seen_ids.contains(id)
                 && let Some(info) = commands::get(id)
             {
+                seen_ids.push(*id);
                 rows.push(command_row(info, sources, RECENT_GROUP, 0));
+                shown += 1;
             }
         }
         // Every command under the menu it lives in, in the menu's own
@@ -467,8 +536,36 @@ impl Palette {
         };
         let disabled = (!sources.context.has_page).then_some("No page is open");
         let mut rows = Vec::new();
+        // What was placed last leads; a recent that is also a favourite
+        // keeps its number key.
+        let slot_of = |id: &str| {
+            (1..=9).find(|&n| {
+                self.symbols
+                    .favourite(library, n)
+                    .is_some_and(|s| s.id == id)
+            })
+        };
+        for id in self.symbols.recent().iter().take(RECENT_SHOWN) {
+            if let Some(symbol) = library.get(id) {
+                rows.push(Row {
+                    target: Target::Symbol(symbol.id.clone()),
+                    kind: Kind::Symbol,
+                    label: symbol.name.clone(),
+                    detail: symbol.category.clone(),
+                    group: RECENT_GROUP,
+                    completion: None,
+                    shortcut: slot_of(&symbol.id).map(|n| n.to_string()),
+                    disabled,
+                    score: 0,
+                });
+            }
+        }
         for slot in 1..=9 {
-            if let Some(symbol) = self.symbols.favourite(library, slot) {
+            if let Some(symbol) = self.symbols.favourite(library, slot)
+                && !rows
+                    .iter()
+                    .any(|r| r.target == Target::Symbol(symbol.id.clone()))
+            {
                 rows.push(Row {
                     target: Target::Symbol(symbol.id.clone()),
                     kind: Kind::Symbol,
@@ -756,6 +853,7 @@ fn lesson_rows(query: &str, lessons: &[LessonEntry], rows: &mut Vec<Row>) {
 /// `soft starter`, `reversing`. Every word of the query has to be found; a
 /// whole name leads the commands and parts that merely contain the words.
 fn macro_rows(query: &str, macros: &[MacroEntry], bonus: i32, rows: &mut Vec<Row>) {
+    macro_run_rows(query, macros, bonus, rows);
     let lower = query.to_lowercase();
     let words: Vec<&str> = lower.split_whitespace().collect();
     if words.is_empty() || lower.chars().count() < 3 {
@@ -783,6 +881,85 @@ fn macro_rows(query: &str, macros: &[MacroEntry], bonus: i32, rows: &mut Vec<Row
             shortcut: None,
             disabled: None,
             score,
+        });
+    }
+}
+
+/// The pieces of a typed macro line: the words that name the macro, how many
+/// copies (`x3`, `3x`) and the values (`4kW`, `400V`, `32A`). Dutch words for
+/// a circuit become the English word the macros carry (`voeding` is `supply`).
+fn macro_spec(query: &str) -> Option<(String, usize, Vec<String>)> {
+    let mut words = Vec::new();
+    let mut values = Vec::new();
+    let mut count = 1usize;
+    for token in query.split_whitespace() {
+        let lower = token.to_lowercase();
+        let repeat = lower
+            .strip_prefix(['x', '×'])
+            .or_else(|| lower.strip_suffix(['x', '×']))
+            .and_then(|n| n.parse::<usize>().ok());
+        if let Some(n) = repeat {
+            count = n.clamp(1, 50);
+            continue;
+        }
+        let digits = lower
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',')
+            .count();
+        let unit = &lower[digits..];
+        if digits > 0 && unit.len() <= 3 && unit.chars().all(char::is_alphabetic) {
+            values.push(lower.replace(',', "."));
+            continue;
+        }
+        words.push(
+            match lower.as_str() {
+                "voeding" => "supply",
+                "motorstarter" => "motor starter",
+                other => other,
+            }
+            .to_owned(),
+        );
+    }
+    (!words.is_empty() && (count > 1 || !values.is_empty()))
+        .then(|| (words.join(" "), count, values))
+}
+
+/// `dol 4kW x3`: a macro found by the words, with the typed values and copies.
+fn macro_run_rows(query: &str, macros: &[MacroEntry], bonus: i32, rows: &mut Vec<Row>) {
+    let Some((words, count, values)) = macro_spec(query) else {
+        return;
+    };
+    let words: Vec<&str> = words.split_whitespace().collect();
+    for m in macros {
+        let name = m.name.to_lowercase();
+        if !words
+            .iter()
+            .all(|w| m.words.contains(w) || name.contains(w))
+        {
+            continue;
+        }
+        let mut label = m.name.clone();
+        if count > 1 {
+            label.push_str(&format!(" ×{count}"));
+        }
+        for v in &values {
+            label.push_str(&format!(", {v}"));
+        }
+        rows.push(Row {
+            target: Target::MacroRun {
+                name: m.name.clone(),
+                count,
+                values: values.clone(),
+            },
+            kind: Kind::Macro,
+            label,
+            detail: m.detail.clone(),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled: None,
+            // Above the plain macro and the command matches of the same words.
+            score: bonus + 400,
         });
     }
 }
@@ -1013,6 +1190,18 @@ pub fn where_it_lives(info: &CommandInfo) -> String {
                 Some(_) => "Cables drawer".to_owned(),
                 None => match crate::homes::panel_of(info.id) {
                     Some(panel) => panel.to_owned(),
+                    None if crate::homes::RELOCATED
+                        .iter()
+                        .any(|(id, home)| *id == info.id && matches!(home, Home::Rail)) =>
+                    {
+                        if info.id.starts_with("cabinet.") {
+                            "Cabinet tools".to_owned()
+                        } else if info.id.starts_with("view.3d") {
+                            "3D tools".to_owned()
+                        } else {
+                            "Tool rail".to_owned()
+                        }
+                    }
                     None => "Keys".to_owned(),
                 },
             },
@@ -1121,6 +1310,11 @@ fn command_rows(
                     rows.push(run_row(info, sources, chip, score));
                 }
             }
+            continue;
+        }
+        // The command id typed in full (`report.toc`) finds that command.
+        if info.id.eq_ignore_ascii_case(query) {
+            rows.push(command_row(info, sources, "", EXACT + 150));
             continue;
         }
         let full = format!("{} {}", where_it_lives(info), info.label);

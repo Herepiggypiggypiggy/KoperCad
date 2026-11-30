@@ -1,4 +1,4 @@
-@title A macro placed past the sheet edge is reported
+@title Four macros in a row all land on the sheet
 @area Schematic
 @sizes 1366x768
 # SB-03 (the fourth macro runs past the A3 sheet)
@@ -62,5 +62,6 @@ wait 10
 click_text Place Button
 wait 20
 shot fourth-macro
-expect "outside the page edge"
+# Before: the fourth ran past the right edge and a warning said so. Now it takes the free room (top right).
+expect_not "outside the page edge"
 check_layout

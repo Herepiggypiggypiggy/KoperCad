@@ -302,3 +302,77 @@ fn the_door_sheet_takes_its_size_from_the_enclosure() {
     let plate = plate_drawing(&l, std::slice::from_ref(&f), &t, &Surface::Plate, 5.0);
     assert_eq!((plate.width, plate.height), (600.0, 800.0));
 }
+
+#[test]
+fn the_device_tag_is_short_and_sits_above_the_outline_with_the_ducts_drawn() {
+    use novo_layout::plate_drawing::{Layer, Shape};
+    let mut l = layout();
+    l.ducts.push(novo_layout::Duct {
+        id: 3,
+        x: 10.0,
+        y: 400.0,
+        length: 500.0,
+        width: 40.0,
+        vertical: false,
+    });
+    let f = features_from_text(7, "=A1+CAB-K1", None, Some("5,5,4.2"), None);
+    let t = drill_table(&l, std::slice::from_ref(&f));
+    let d = plate_drawing(&l, &[f], &t, &Surface::Plate, 5.0);
+    let tag = d
+        .marks
+        .texts
+        .iter()
+        .find(|x| x.text == "-K1")
+        .expect("the short tag");
+    assert!(
+        !d.marks.texts.iter().any(|x| x.text == "=A1+CAB-K1"),
+        "the long tag is in the tables, not on the plate"
+    );
+    // The device outline is at x 100..140, y 120..200: the tag is above it,
+    // centred, so the hole numbers inside never lie under it.
+    assert_eq!(tag.pos.0, 120.0);
+    assert!(tag.pos.1 < 120.0, "{:?}", tag.pos);
+    let duct = d.marks.shapes.iter().any(|(layer, s)| {
+        *layer == Layer::Rails
+            && matches!(s, Shape::Rect { min, max } if *min == (10.0, 380.0) && *max == (510.0, 420.0))
+    });
+    assert!(duct, "the duct outline is drawn");
+}
+
+#[test]
+fn a_tag_that_would_cross_the_plate_edge_goes_below_its_device() {
+    let mut l = layout();
+    l.placements[0].y = 10.0;
+    let f = features_from_text(7, "-F1", None, None, None);
+    let t = drill_table(&l, std::slice::from_ref(&f));
+    let d = plate_drawing(&l, &[f], &t, &Surface::Plate, 5.0);
+    let tag = d.marks.texts.iter().find(|x| x.text == "-F1").unwrap();
+    // The device spans y 10..90: the tag sits under it, not across the edge line.
+    assert!(tag.pos.1 > 90.0, "{:?}", tag.pos);
+}
+
+#[test]
+fn a_wiring_opening_on_the_plate_is_drawn_and_numbered_like_a_cutout() {
+    use novo_layout::openings::{Opening, OpeningShape};
+    use novo_layout::plate_drawing::{Layer, Shape};
+    let mut l = layout();
+    l.openings.push(Opening {
+        name: "grommet".into(),
+        surface: "plate".into(),
+        shape: OpeningShape::Round { dia: 30.0 },
+        x: 300.0,
+        y: 600.0,
+        keep: 5.0,
+        exit: None,
+    });
+    let t = drill_table(&l, &[]);
+    assert_eq!(t.cutouts.len(), 1, "{:?}", t.problems);
+    assert_eq!(t.cutouts[0].source, "Opening grommet");
+    let d = plate_drawing(&l, &[], &t, &Surface::Plate, 5.0);
+    let circle = d.marks.shapes.iter().any(|(layer, s)| {
+        *layer == Layer::Cutouts
+            && matches!(s, Shape::Circle { centre, radius } if *centre == (300.0, 600.0) && *radius == 15.0)
+    });
+    assert!(circle, "the opening's outline is on the plate drawing");
+    assert!(d.marks.texts.iter().any(|x| x.text == "C1"));
+}

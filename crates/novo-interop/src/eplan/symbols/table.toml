@@ -1066,3 +1066,185 @@ names = ["receiver 12 outputs", "radio receiver 12 outputs", "controller outputs
 symbol = "controllers/outputs_16"
 letters = ["A"]
 names = ["receiver 16 outputs", "radio receiver 16 outputs", "controller outputs 16", "ontvanger 16 uitgangen", "empfaenger 16 ausgaenge"]
+
+# ------------------------------------------- library gaps (solar, UPS, distribution, loads, sensors)
+[[entry]]
+symbol = "contacts/vibration_co"
+letters = ["B"]
+names = ["vibration switch", "vibration sensor", "trillingsschakelaar", "trillingsschakelaar wisselcontact", "schwingungswaechter", "vibrationswaechter"]
+[[entry]]
+symbol = "distribution/ats_3p"
+letters = ["Q"]
+names = ["automatic transfer switch", "ats", "transfer switch", "generator changeover", "omschakelautomaat", "netomschakelaar", "netumschalter", "umschalteinrichtung"]
+[[entry]]
+symbol = "distribution/bonding_bar"
+letters = ["A"]
+names = ["bonding bar", "equipotential bonding bar", "earth bar", "potentiaalvereffeningsrail", "aardrail", "potentialausgleichsschiene"]
+[[entry]]
+symbol = "distribution/busbar_3p_n"
+letters = ["W"]
+names = ["busbar 3p", "busway", "busbar trunking", "busbar section", "railsysteem", "railverdeler", "stroomrail", "sammelschiene", "stromschiene"]
+[[entry]]
+symbol = "distribution/busbar_dc"
+letters = ["W"]
+names = ["busbar dc", "dc busbar", "dc rail", "gelijkstroomrail", "gleichstromschiene"]
+[[entry]]
+symbol = "distribution/pdu_3ph"
+letters = ["A"]
+names = ["pdu", "power distribution unit", "rack pdu", "stroomverdeler rack", "stromverteiler rack"]
+[[entry]]
+symbol = "loads/damper_actuator"
+letters = ["M"]
+names = ["damper actuator", "valve actuator", "klepmotor", "klepservo", "luftklappenantrieb", "klappenantrieb"]
+[[entry]]
+symbol = "loads/dimmer"
+letters = ["T"]
+names = ["dimmer", "light dimmer", "lichtdimmer", "dimmer 0-10 v"]
+[[entry]]
+symbol = "loads/door_operator"
+letters = ["M"]
+names = ["door operator", "door drive", "deuraandrijving", "deurautomaat", "tuerantrieb", "tuerantrieb automatik"]
+[[entry]]
+symbol = "loads/ec_fan"
+letters = ["M"]
+names = ["ec fan", "ec ventilator", "ec-fan", "ec-ventilator"]
+[[entry]]
+symbol = "loads/fridge_compressor"
+letters = ["M"]
+names = ["refrigerator", "fridge", "compressor unit", "koelkast", "koelcompressor", "kuehlschrank", "kompressor"]
+[[entry]]
+symbol = "loads/load_1ph"
+letters = ["E"]
+names = ["load 1 phase", "generic load", "single phase load", "verbruiker 1 fase", "last einphasig", "verbraucher einphasig"]
+[[entry]]
+symbol = "loads/load_3ph"
+letters = ["E"]
+names = ["load 3 phase", "three phase load", "verbruiker 3 fasen", "last dreiphasig", "verbraucher dreiphasig"]
+[[entry]]
+symbol = "loads/load_dc"
+letters = ["E"]
+names = ["load dc", "dc load", "gelijkstroomverbruiker", "gleichstromlast", "gleichstromverbraucher"]
+[[entry]]
+symbol = "loads/projector"
+letters = ["E"]
+names = ["projector", "video projector", "beamer"]
+[[entry]]
+symbol = "loads/ssr"
+letters = ["K"]
+names = ["solid state relay", "ssr", "halfgeleiderrelais", "halbleiterrelais", "solid-state relay"]
+[[entry]]
+symbol = "measuring/insulation_monitor"
+letters = ["B"]
+names = ["insulation monitor", "insulation monitoring device", "imd", "isolatiebewaker", "isolatiewaakrelais", "isolationsueberwachung", "isolationswaechter"]
+[[entry]]
+symbol = "network/bacnet_controller"
+letters = ["A"]
+names = ["bacnet controller", "bms controller", "building automation controller", "gebouwbeheer controller", "gebaeudeautomation controller"]
+[[entry]]
+symbol = "network/dmx_node"
+letters = ["A"]
+names = ["dmx node", "art-net node", "dmx interface", "dmx knooppunt", "dmx knoten"]
+[[entry]]
+symbol = "plc/landing_io"
+letters = ["K", "A"]
+names = ["floor io module", "landing io", "floor i/o", "verdieping io module", "etagen io modul"]
+[[entry]]
+symbol = "protection/earth_leakage_relay"
+letters = ["F"]
+names = ["earth leakage relay", "residual current monitor", "rcm", "aardlekbewaking", "aardlekrelais", "fehlerstromueberwachung", "differenzstromrelais"]
+[[entry]]
+symbol = "protection/mv_breaker_3p"
+letters = ["Q"]
+names = ["mv breaker", "medium voltage breaker", "vacuum circuit breaker", "middenspanningsschakelaar", "vacuuemschakelaar", "mittelspannungsleistungsschalter", "vakuumleistungsschalter"]
+[[entry]]
+symbol = "protection/phase_monitor_relay"
+letters = ["F"]
+names = ["phase monitoring relay", "phase failure relay", "voltage monitor", "fasebewaking", "fasebewakingsrelais", "phasenwaechter", "phasenueberwachung"]
+[[entry]]
+symbol = "sensors/co"
+letters = ["B"]
+names = ["co sensor", "co gas sensor", "carbon monoxide sensor", "co-sensor", "koolmonoxidesensor", "co-sensor gas", "kohlenmonoxidsensor"]
+[[entry]]
+symbol = "sensors/co2"
+letters = ["B"]
+names = ["co2 sensor", "carbon dioxide sensor", "co2-sensor", "kooldioxidesensor", "kohlendioxidsensor"]
+[[entry]]
+symbol = "sensors/humidity"
+letters = ["B"]
+names = ["humidity sensor", "rh sensor", "vochtsensor", "luchtvochtigheidssensor", "feuchtesensor", "feuchtigkeitssensor"]
+[[entry]]
+symbol = "sensors/level_analog"
+letters = ["B"]
+names = ["level sensor", "analog level sensor", "niveausensor", "niveausensor analoog", "fuellstandssensor", "fuellstandsensor analog"]
+[[entry]]
+symbol = "sensors/light"
+letters = ["B"]
+names = ["light sensor", "lux sensor", "lichtsensor", "luxsensor", "helligkeitssensor"]
+[[entry]]
+symbol = "sensors/oxygen"
+letters = ["B"]
+names = ["oxygen sensor", "o2 sensor", "zuurstofsensor", "sauerstoffsensor"]
+[[entry]]
+symbol = "sensors/rain"
+letters = ["B"]
+names = ["rain sensor", "regensensor", "regenmelder"]
+[[entry]]
+symbol = "sensors/smoke"
+letters = ["B"]
+names = ["smoke detector", "rookmelder", "rauchmelder"]
+[[entry]]
+symbol = "sensors/visibility"
+letters = ["B"]
+names = ["visibility sensor", "opacity meter", "zichtmeter", "zichtsensor", "sichtweitensensor", "sichtweitenmessgeraet"]
+[[entry]]
+symbol = "sensors/wind"
+letters = ["B"]
+names = ["wind sensor", "anemometer", "windsensor", "windmeter", "windgeber"]
+[[entry]]
+symbol = "sources/battery_bank"
+letters = ["G"]
+names = ["battery bank", "accu bank", "battery pack", "accubank", "accupakket", "batteriebank", "akkupack"]
+[[entry]]
+symbol = "sources/pv_module"
+letters = ["G"]
+names = ["solar panel", "pv module", "photovoltaic module", "zonnepaneel", "pv-paneel", "solarmodul", "photovoltaikmodul"]
+[[entry]]
+symbol = "sources/ups_1ph"
+letters = ["G"]
+names = ["ups 1 phase", "ups", "uninterruptible power supply", "ups 1 fase", "ups 1-phasig", "usv einphasig"]
+[[entry]]
+symbol = "sources/ups_3ph"
+letters = ["G"]
+names = ["ups 3 phase", "ups three phase", "ups 3 fasen", "ups 3-phasig", "usv dreiphasig"]
+[[entry]]
+symbol = "sources/ups_dc"
+letters = ["G"]
+names = ["dc ups", "ups dc", "battery buffer module", "dc usv", "dc-usv", "buffermodule"]
+[[entry]]
+symbol = "supplies/battery_charger"
+letters = ["T"]
+names = ["battery charger", "charger", "accu lader", "acculader", "batterielader", "ladegeraet"]
+[[entry]]
+symbol = "supplies/inverter_dc_ac"
+letters = ["T"]
+names = ["inverter dc ac", "dc ac inverter", "omvormer dc ac", "wisselrichter dc ac", "wechselrichter dc ac"]
+[[entry]]
+symbol = "supplies/mppt_charge_controller"
+letters = ["T"]
+names = ["mppt", "solar charge controller", "charge controller", "zonnelaadregelaar", "laadregelaar", "solarladeregler", "laderegler"]
+[[entry]]
+symbol = "supplies/pv_inverter_1ph"
+letters = ["T"]
+names = ["pv inverter 1 phase", "solar inverter 1 phase", "pv omvormer 1 fase", "zonne omvormer 1 fase", "pv wechselrichter einphasig"]
+[[entry]]
+symbol = "supplies/pv_inverter_3ph"
+letters = ["T"]
+names = ["pv inverter 3 phase", "solar inverter 3 phase", "pv omvormer 3 fasen", "zonne omvormer 3 fasen", "pv wechselrichter dreiphasig"]
+[[entry]]
+symbol = "supplies/redundancy_module"
+letters = ["T"]
+names = ["redundancy module", "redundancy unit", "redundantiemodule", "redundanzmodul"]
+[[entry]]
+symbol = "transformers/transformer_isolation"
+letters = ["T"]
+names = ["isolation transformer", "separating transformer", "scheidingstransformator", "trenntransformator", "medical isolation transformer"]

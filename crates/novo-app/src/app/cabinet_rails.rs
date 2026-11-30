@@ -292,6 +292,84 @@ pub(super) fn duct_refusal(
     })
 }
 
+/// Why a rail or duct may not stand as asked: it, or the devices riding on a
+/// rail, would leave the usable plate. `place` is `(x, y, length, width,
+/// vertical)` as in [`duct_refusal`]; `None` keeps what is stored.
+pub(super) fn plate_refusal(
+    project: &novo_core::Project,
+    structure: StructureId,
+    rail: RailId,
+    place: Option<(f64, f64, f64, f64, bool)>,
+    riders_follow: bool,
+) -> Option<String> {
+    let r = project.get::<Rail>(rail)?;
+    let layout = novo_layout::model::load(project, structure)?;
+    let usable = layout.plate.usable();
+    let (x, y, length, width, vertical) =
+        place.unwrap_or((r.x, r.y, r.length, r.width, r.vertical));
+    let across = if r.kind == RailKind::Duct {
+        if width > 0.0 {
+            width
+        } else {
+            novo_layout::DEFAULT_DUCT_MM
+        }
+    } else {
+        novo_layout::RAIL_BAND_MM
+    };
+    if !(length.is_finite() && length > 0.0 && x.is_finite() && y.is_finite()) {
+        return Some("Rail values clash: the length must be more than 0".to_owned());
+    }
+    let (w, h) = if vertical {
+        (across, length)
+    } else {
+        (length, across)
+    };
+    let (left, top) = if vertical {
+        (x - across / 2.0, y)
+    } else {
+        (x, y - across / 2.0)
+    };
+    let me = novo_layout::Rect {
+        x: left,
+        y: top,
+        w,
+        h,
+    };
+    let word = if r.kind == RailKind::Duct {
+        "Duct"
+    } else {
+        "Rail"
+    };
+    if !usable.contains(&me) {
+        return Some(format!(
+            "{word} values clash: it would leave the plate (it has to stay inside the margin, {:.0} to {:.0} mm across, {:.0} to {:.0} mm down)",
+            usable.x,
+            usable.right(),
+            usable.y,
+            usable.bottom()
+        ));
+    }
+    if riders_follow {
+        let (dx, dy) = (x - r.x, y - r.y);
+        let leaves = layout
+            .placements
+            .iter()
+            .filter(|p| p.rail == Some(rail.raw()))
+            .any(|p| {
+                let mut f = p.footprint();
+                f.x += dx;
+                f.y += dy;
+                !usable.contains(&f)
+            });
+        if leaves {
+            return Some(format!(
+                "{word} values clash: the devices on it would leave the plate"
+            ));
+        }
+    }
+    None
+}
+
 /// Where a new rail or duct goes: below everything on the plate for a
 /// horizontal one, along the left edge for a vertical duct, kept on the
 /// usable area. Rounded to 5 mm.
@@ -323,12 +401,52 @@ pub(super) fn new_rail_at(
         };
         novo_layout::clear_duct_spot(&layout.ducts, &duct, &usable).map(|d| (d.x, d.y, d.length))
     };
+    // Nothing may lie on a device, a rail or a duct: the first free place wins.
+    let on_plate = layout.on_plate();
+    let free = |r: novo_layout::Rect| -> bool {
+        let band = novo_layout::RAIL_BAND_MM / 2.0;
+        !on_plate.iter().any(|p| p.footprint().overlaps(&r))
+            && !layout.ducts.iter().any(|d| d.footprint().overlaps(&r))
+            && !layout.rails.iter().any(|x| {
+                let b = if x.vertical {
+                    novo_layout::Rect {
+                        x: x.x - band,
+                        y: x.y,
+                        w: 2.0 * band,
+                        h: x.length,
+                    }
+                } else {
+                    novo_layout::Rect {
+                        x: x.x,
+                        y: x.y - band,
+                        w: x.length,
+                        h: 2.0 * band,
+                    }
+                };
+                b.overlaps(&r)
+            })
+    };
     if vertical {
-        let x = round(usable.x + width.max(35.0) / 2.0);
-        let (x, y, length) = clear(x, usable.y, usable.h)?;
-        return Some((x, y, length, width, height));
+        let half = width.max(35.0) / 2.0;
+        let first = round(usable.x + half);
+        let mut x = first;
+        while x + half <= usable.right() + 1e-9 {
+            if let Some((cx, cy, length)) = clear(x, usable.y, usable.h) {
+                let rect = novo_layout::Rect {
+                    x: cx - half,
+                    y: cy,
+                    w: 2.0 * half,
+                    h: length,
+                };
+                if free(rect) {
+                    return Some((cx, cy, length, width, height));
+                }
+            }
+            x += 5.0;
+        }
+        return None;
     }
-    // Under the lowest device and rail.
+    // Under the lowest device and rail, else the first free band from the top.
     let mut bottom = usable.y;
     for p in &layout.placements {
         bottom = bottom.max(p.footprint().bottom());
@@ -344,9 +462,31 @@ pub(super) fn new_rail_at(
         }
     }
     let half = if kind == RailKind::Duct { width } else { 35.0 } / 2.0;
-    let y = round(bottom + 10.0 + half).min(usable.y + usable.h - half);
-    let (x, y, length) = clear(usable.x, y.max(usable.y + half), usable.w)?;
-    Some((x, y, length, width, height))
+    let preferred = round(bottom + 10.0 + half);
+    let lowest = usable.y + usable.h - half;
+    let mut tries: Vec<f64> = Vec::new();
+    if preferred <= lowest {
+        tries.push(preferred);
+    }
+    let mut y = round(usable.y + half);
+    while y <= lowest {
+        tries.push(y);
+        y += 5.0;
+    }
+    for y in tries {
+        if let Some((cx, cy, length)) = clear(usable.x, y.max(usable.y + half), usable.w) {
+            let rect = novo_layout::Rect {
+                x: cx,
+                y: cy - half,
+                w: length,
+                h: 2.0 * half,
+            };
+            if free(rect) {
+                return Some((cx, cy, length, width, height));
+            }
+        }
+    }
+    None
 }
 
 /// How a duct's slots read in the list: empty for anywhere, `closed`, or the
@@ -722,7 +862,7 @@ impl super::NovoApp {
                 else {
                     self.message(
                         super::Level::Warning,
-                        "No room for another duct on the plate: ducts cannot lie over each other",
+                        "No room for another duct or rail on the plate: it would lie on a device, a rail or a duct",
                     );
                     return;
                 };
@@ -774,12 +914,9 @@ impl super::NovoApp {
                 let rail = RailId::from(e.id);
                 let refused = self.backend.document().and_then(|d| {
                     let vertical = d.project().get::<Rail>(rail)?.vertical;
-                    duct_refusal(
-                        d.project(),
-                        structure,
-                        rail,
-                        Some((e.x, e.y, e.length, e.width, vertical)),
-                    )
+                    let place = Some((e.x, e.y, e.length, e.width, vertical));
+                    duct_refusal(d.project(), structure, rail, place)
+                        .or_else(|| plate_refusal(d.project(), structure, rail, place, true))
                 });
                 if let Some(why) = refused {
                     self.message(super::Level::Warning, why);
@@ -818,12 +955,9 @@ impl super::NovoApp {
                     .unwrap_or(true);
                 let refused = self.backend.document().and_then(|d| {
                     let r = d.project().get::<Rail>(rail)?;
-                    duct_refusal(
-                        d.project(),
-                        structure,
-                        rail,
-                        Some((x, y, r.length, r.width, r.vertical)),
-                    )
+                    let place = Some((x, y, r.length, r.width, r.vertical));
+                    duct_refusal(d.project(), structure, rail, place)
+                        .or_else(|| plate_refusal(d.project(), structure, rail, place, true))
                 });
                 if let Some(why) = refused.filter(|_| !unchanged) {
                     self.message(super::Level::Warning, why);
@@ -840,12 +974,9 @@ impl super::NovoApp {
                 let rail = RailId::from(id);
                 let refused = self.backend.document().and_then(|d| {
                     let r = d.project().get::<Rail>(rail)?;
-                    duct_refusal(
-                        d.project(),
-                        structure,
-                        rail,
-                        Some((r.x, r.y, r.length, r.width, !r.vertical)),
-                    )
+                    let place = Some((r.x, r.y, r.length, r.width, !r.vertical));
+                    duct_refusal(d.project(), structure, rail, place)
+                        .or_else(|| plate_refusal(d.project(), structure, rail, place, false))
                 });
                 if let Some(why) = refused {
                     self.message(super::Level::Warning, why);

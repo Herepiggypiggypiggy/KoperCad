@@ -36,6 +36,7 @@ mod cabinet_group;
 mod cabinet_inspector;
 mod cabinet_maker_plate;
 mod cabinet_menu;
+mod cabinet_overflow;
 mod cabinet_panel;
 mod cabinet_rail_ends;
 mod cabinet_rails;
@@ -97,6 +98,9 @@ mod crane_model_load;
 mod crane_model_state;
 mod crane_model_ui;
 mod crane_setup;
+mod custom_device;
+#[cfg(test)]
+mod custom_device_tests;
 mod defects_card;
 #[cfg(test)]
 mod defects_card_tests;
@@ -112,6 +116,7 @@ mod drive_run;
 mod duplicate;
 mod dxf;
 mod electrical;
+mod electrical_plant;
 mod emc;
 mod emc_adapter;
 mod emc_demo;
@@ -443,6 +448,10 @@ mod cabinet_flags_tests;
 #[cfg(test)]
 mod cabinet_group_tests;
 #[cfg(test)]
+mod cabinet_overflow_tests;
+#[cfg(test)]
+mod cabinet_place_fix_tests;
+#[cfg(test)]
 mod cabinet_rails_tests;
 #[cfg(test)]
 mod cabinet_routes_tests;
@@ -537,6 +546,8 @@ mod numbering_tests;
 #[cfg(test)]
 mod onboarding_tests;
 #[cfg(test)]
+mod open_clean_tests;
+#[cfg(test)]
 mod outline_tests;
 #[cfg(test)]
 mod page_commands_tests;
@@ -565,6 +576,8 @@ mod recover_tests;
 #[cfg(test)]
 mod reopen_fit_tests;
 #[cfg(test)]
+mod reopen_state_tests;
+#[cfg(test)]
 mod review_notes_tests;
 #[cfg(test)]
 mod route_all_tests;
@@ -590,6 +603,8 @@ mod variants_tests;
 mod whats_new_tests;
 #[cfg(test)]
 mod wire_set_tests;
+#[cfg(test)]
+mod wiring_fix_tests;
 #[cfg(test)]
 mod workpack_tests;
 #[cfg(test)]
@@ -758,6 +773,8 @@ pub struct NovoApp {
     canvas: Box<dyn CanvasView>,
     settings: Settings,
     project_path: Option<PathBuf>,
+    /// Set while a file is being opened: opening never adds pages to it.
+    opening_file: bool,
     current_page: Option<PageId>,
     /// The hosted engines: command field, keys, cross references,
     /// terminals, problems and export.
@@ -897,6 +914,7 @@ impl NovoApp {
             canvas,
             settings,
             project_path: None,
+            opening_file: false,
             current_page: None,
             wb,
             messages: Vec::new(),
@@ -1127,6 +1145,13 @@ impl NovoApp {
     /// Runs an action as if the user had picked it.
     pub fn run(&mut self, ctx: &egui::Context, action: Action) {
         if !self.is_enabled(action) {
+            // A key that does nothing says why.
+            if self.is_open() && self.backend.is_read_only() && action == Action::SaveProject {
+                self.message(
+                    Level::Info,
+                    "This project is open read-only. Use File > Save as to keep an editable copy.",
+                );
+            }
             return;
         }
         self.learn_command(action.id());
@@ -1470,6 +1495,51 @@ impl NovoApp {
         self.open_path_as(path, false);
     }
 
+    /// Back to the page and zoom a project was left at.
+    fn restore_saved_view(&mut self, path: &Path) {
+        let Some(saved) = self.settings.saved_view(path).cloned() else {
+            return;
+        };
+        let page = self
+            .backend
+            .document()
+            .and_then(|d| d.project().pages_in_order().get(saved.page).map(|p| p.id));
+        if let Some(page) = page {
+            self.current_page = Some(page);
+        }
+        self.canvas.restore_view(saved.view);
+    }
+
+    /// Notes where the open project is, for the next time it opens.
+    fn remember_view(&mut self) {
+        let (Some(path), Some(page), Some(view)) = (
+            self.project_path.clone(),
+            self.current_page,
+            self.canvas.view_state(),
+        ) else {
+            return;
+        };
+        if !self.is_open() || self.workspace() != workspace::Workspace::Schematic {
+            return;
+        }
+        let Some(index) = self.backend.document().and_then(|d| {
+            d.project()
+                .pages_in_order()
+                .iter()
+                .position(|p| p.id == page)
+        }) else {
+            return;
+        };
+        if !view.iter().all(|v| v.is_finite()) {
+            return;
+        }
+        self.settings.remember_view(crate::settings::SavedView {
+            path,
+            page: index,
+            view,
+        });
+    }
+
     /// Opens `path`; with `read_only` the project can be looked at but not
     /// changed or written (File > Open read-only).
     fn open_path_as(&mut self, path: &Path, read_only: bool) {
@@ -1481,7 +1551,9 @@ impl NovoApp {
         match opened {
             Ok(report) => {
                 self.current_page = None;
+                self.opening_file = true;
                 self.document_replaced();
+                self.opening_file = false;
                 self.fix_current_page();
                 if self.backend.is_untitled() {
                     self.project_path = None;
@@ -1490,6 +1562,7 @@ impl NovoApp {
                     if !read_only {
                         self.settings.remember_recent(path);
                     }
+                    self.restore_saved_view(path);
                     let how = if read_only { " read-only" } else { "" };
                     let legacy = path.extension().is_some_and(|e| {
                         e.eq_ignore_ascii_case(novo_storage::LEGACY_PROJECT_EXTENSION)
@@ -1642,6 +1715,8 @@ impl NovoApp {
     /// is no start screen.
     fn start(&mut self) {
         if let Some(path) = self.open_on_start.take() {
+            // Unsaved new projects from a crash go to the Unsaved list.
+            self.backend.shelve_untitled();
             self.open_path(&path);
         } else if !self.restore_untitled()
             && let Some(last) = self.settings.last_open.clone()
@@ -1739,7 +1814,13 @@ impl NovoApp {
         self.standards_open = false;
         self.emc = emc::EmcState::default();
         self.cabinet.result = None;
-        self.add_generated_pages();
+        // Opening a file shows it as it was saved: pages the file lacks are
+        // not added behind the person's back (that made a just-saved project
+        // open as "Unsaved changes" with more pages than it was saved with).
+        // New projects and the other starts still get them.
+        if !self.opening_file {
+            self.add_generated_pages();
+        }
         // A workspace the new project cannot show (nothing open, or 3D without a
         // plate) is not left on screen, greyed: the schematic is.
         if self.workspace_unavailable(self.workspace()).is_some() {
@@ -1808,6 +1889,13 @@ impl NovoApp {
     /// Saves to the current file, asking for one if there is none.
     /// Returns true when the project ended up saved.
     fn save(&mut self) -> bool {
+        if self.backend.is_read_only() {
+            self.message(
+                Level::Info,
+                "This project is open read-only, so it is not saved. Use File > Save as to keep an editable copy.",
+            );
+            return false;
+        }
         match self.project_path.clone() {
             Some(path) => self.save_to(&path),
             None => self.save_as(),
@@ -1860,6 +1948,12 @@ impl NovoApp {
             Ok(()) => {
                 self.project_path = Some(path.to_owned());
                 self.settings.remember_recent(path);
+                // An earlier failed save is answered by this one.
+                for m in &mut self.messages {
+                    if m.level == Level::Error && m.text.starts_with("Could not save") {
+                        m.dismissed = true;
+                    }
+                }
                 self.message(Level::Info, format!("Saved {}", path.display()));
                 true
             }
@@ -1885,6 +1979,7 @@ impl NovoApp {
         self.fix_current_page();
         self.tick(&ctx);
         self.settings.last_open = self.backend.file();
+        self.remember_view();
         self.update_title(&ctx);
 
         let mut picked: Vec<Action> = Vec::new();
@@ -2180,7 +2275,9 @@ impl NovoApp {
         self.flag_popover(&ctx);
         if !self.focus_mode && !pinned && !reports && self.is_open() {
             self.outline_flyout(&ctx, canvas_rect, &mut picked);
+            self.wb.outline_asked = false;
         } else {
+            self.wb.outline_asked = false;
             // No flyout this frame (pinned, Reports, focus mode): the width
             // stored by an earlier frame must not keep panels pushed aside.
             panel::reserve_left(&ctx, 0.0);
@@ -2251,6 +2348,7 @@ impl NovoApp {
         self.designer_window(&ctx);
         self.parts_window(&ctx);
         self.parts_bulk_dialog(&ctx);
+        self.dxf_report_dialog(&ctx);
         self.auto_assign_dialog(&ctx);
         self.pin_offer_dialog(&ctx);
         self.company_pin_offer_dialog(&ctx);
@@ -2266,6 +2364,7 @@ impl NovoApp {
         self.macro_save_dialog(&ctx);
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
+        self.custom_device_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);
         self.place_list_window(&ctx);
@@ -2933,6 +3032,7 @@ impl NovoApp {
             && !opener(&toggle)
             && !on_pill
             && !on_popup
+            && !self.wb.outline_asked
             && !self.breadcrumb_link.as_ref().is_some_and(opener);
         if escape || elsewhere {
             self.outline_open = false;

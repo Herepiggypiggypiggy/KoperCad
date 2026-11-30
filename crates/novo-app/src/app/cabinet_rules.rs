@@ -14,7 +14,7 @@ use eframe::egui;
 use novo_core::{Project, StructureId};
 use novo_layout::check::Violation;
 use novo_layout::model::{ducts, load};
-use novo_layout::plan::{Plan, ROW_GAP_MM};
+use novo_layout::plan::Plan;
 use novo_layout::rules::{Explanation, RuleSet, Spec, place_all_around};
 use novo_layout::state::CabinetLayout;
 use novo_layout::stock::{CutPlan, Piece, Stock, optimise, rail_pieces};
@@ -204,25 +204,42 @@ pub(super) fn plan(
     rules: &RuleSet,
 ) -> (Plan, Explanation) {
     let specs = surface_split(project, structure, layout).plate;
-    let top = layout
-        .placements
+    // Ducts and devices already on the plate are kept clear, not planned over:
+    // what is left of the plate, wherever it is, takes the new devices.
+    let blocked: Vec<_> = layout
+        .ducts
         .iter()
-        .map(|p| p.footprint().bottom() + ROW_GAP_MM)
-        .fold(0.0, f64::max);
-    // Ducts already on the plate are kept clear, not planned over.
-    let ducts: Vec<_> = layout.ducts.iter().map(|d| d.footprint()).collect();
+        .map(|d| d.footprint())
+        .chain(layout.placements.iter().map(|p| p.footprint()))
+        .collect();
     place_all_around(
         &layout.plate,
         &specs,
         rules,
         layout.rails.iter().map(|r| r.id + 1).max().unwrap_or(1),
-        top,
-        &ducts,
+        0.0,
+        &blocked,
     )
 }
 
 /// Largest side offered, mm.
 pub(super) const MAX_PLATE_SIDE_MM: f64 = 2500.0;
+
+/// The biggest plate Place all will make, in the shape of the current one;
+/// `None` when the plate already is that big.
+pub(super) fn biggest_plate(layout: &CabinetLayout) -> Option<novo_core::MountingPlate> {
+    let side = layout.plate.width.max(layout.plate.height);
+    let scale = MAX_PLATE_SIDE_MM / side;
+    let round = |v: f64| (v * scale / 50.0).floor() * 50.0;
+    let (width, height) = (round(layout.plate.width), round(layout.plate.height));
+    (width > layout.plate.width || height > layout.plate.height).then_some(
+        novo_core::MountingPlate {
+            width,
+            height,
+            margin: layout.plate.margin,
+        },
+    )
+}
 
 /// The smallest plate, in the proportions of the current one, on which
 /// `Place all` puts every device by the rules. Tried by planning on bigger
@@ -545,6 +562,7 @@ pub(super) fn show_cut_window(
         .open(super::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
             let Some(lists) = lists else {
+                ui.label("Nothing to cut: no mounting plate yet.");
                 super::window_help::add(ui.ctx(), "This panel has no mounting plate yet.");
                 return;
             };
@@ -568,11 +586,19 @@ pub(super) fn show_cut_window(
                     })
                     .copied()
                     .collect();
-                if !changes.is_empty()
-                    && ui
-                        .button(format!("Cut {} rails to these lengths", changes.len()))
-                        .on_hover_text("Shortens the rails on the plate; one undo step")
-                        .clicked()
+                let label = if changes.is_empty() {
+                    "Apply lengths".to_owned()
+                } else {
+                    format!("Apply lengths ({} rails)", changes.len())
+                };
+                if ui
+                    .add_enabled(!changes.is_empty(), egui::Button::new(label))
+                    .on_hover_text(if changes.is_empty() {
+                        "The rails already have these lengths"
+                    } else {
+                        "Shortens the rails on the plate to the lengths above; one undo step"
+                    })
+                    .clicked()
                 {
                     ask = Some(Ask::SetRailLengths(changes));
                 }
@@ -594,6 +620,7 @@ pub(super) fn show_cut_window(
                 ui.add_space(6.0);
             }
             if lists.rails.is_none() && lists.ducts.is_empty() {
+                ui.label("Nothing to cut: no rails or ducts on the plate yet.");
                 super::window_help::add(ui.ctx(), "No rails or ducts on the plate yet. Place all adds them.");
             }
         });

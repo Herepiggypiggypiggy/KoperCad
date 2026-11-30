@@ -77,9 +77,10 @@ pub enum WiringMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ConnectMode {
     /// Draw them with the drop, as one undo step.
-    #[default]
     Draw,
-    /// Propose each one; Enter accepts, Delete declines.
+    /// Propose each one; Enter accepts, Delete declines. The default: a
+    /// placement never draws a wire the person did not accept.
+    #[default]
     Ask,
     /// Draw and propose nothing.
     Never,
@@ -528,6 +529,9 @@ pub struct Editor {
     /// Tab holds the highlight: where the pointer was when it did (once
     /// known), until the pointer travels away (DESIGN.md §5).
     held: Option<Option<Point>>,
+    /// The wire tool was entered by a double click on bare grid, not
+    /// chosen: cancelling its wire goes back to selecting.
+    implicit_wire: bool,
     /// The pointer, as last given to [`Editor::follow_pointer`].
     pointer: Option<Point>,
     /// The terminal strip in use, once the user placed or chose one.
@@ -572,6 +576,7 @@ impl Editor {
             proposals: Vec::new(),
             proposal: 0,
             held: None,
+            implicit_wire: false,
             pointer: None,
             supply_names: true,
             numbering: Numbering::default(),
@@ -656,6 +661,11 @@ impl Editor {
         self.notice.as_deref()
     }
 
+    /// Says why a key did nothing; shown like any refused edit.
+    pub(crate) fn refuse(&mut self, why: impl Into<String>) {
+        self.notice = Some(why.into());
+    }
+
     /// What changed since the last call, for the canvas to redraw.
     pub fn take_changes(&mut self) -> ChangeSet {
         std::mem::take(&mut self.changes)
@@ -732,7 +742,15 @@ impl Editor {
             self.last = Some(tool.fresh());
         }
         self.tool = tool;
+        self.implicit_wire = false;
         self.notice = None;
+    }
+
+    /// A double click on bare grid: the wire tool for one free wire. Esc
+    /// on that wire goes back to selecting.
+    pub fn begin_implicit_wire(&mut self) {
+        self.begin_wire();
+        self.implicit_wire = true;
     }
 
     /// Starts placing a library symbol; `parent` is the device code typed
@@ -1034,6 +1052,7 @@ impl Editor {
             ..PlaceOptions::default()
         };
         let label = format!("Place {} x{}", symbol.name, at.len());
+        let defaults = self.catalog.device_defaults(&p.symbol).cloned();
         let result = doc.transact(label, |tx| {
             let mut options = options.clone();
             let mut ids = Vec::new();
@@ -1044,6 +1063,9 @@ impl Editor {
                     mirrored: p.mirrored,
                 };
                 let id = edit::place(tx, page, &symbol, placement, &options)?;
+                if let Some(defaults) = &defaults {
+                    edit::apply_device_defaults(tx, id, defaults)?;
+                }
                 // The whole row is one strip, wherever its first terminal went.
                 if options.strip.is_none() {
                     options.strip = edit::strip_of_symbol(tx.project(), id);
@@ -1118,6 +1140,10 @@ impl Editor {
         match &mut self.tool {
             Tool::Wire(w) if w.start.is_some() => {
                 *w = WireTool::default();
+                if self.implicit_wire {
+                    self.tool = Tool::Select;
+                    self.implicit_wire = false;
+                }
                 true
             }
             Tool::Cable(c) if !c.points.is_empty() => {
@@ -1377,6 +1403,13 @@ impl Editor {
                             edit::transform_interactive(tx, &m.ids, Transform::Mirror(c))?;
                         }
                     }
+                    // Nothing is put on top of another device: the whole move is
+                    // taken back, with the reason.
+                    if let Some(reason) =
+                        self.device_clash(tx.project(), page, &edit::symbols_in(&m.ids))
+                    {
+                        return Err(reason);
+                    }
                     if self.auto_connect {
                         edit::settle(tx, &edit::symbols_in(&m.ids))?;
                         self.draw_facing(tx, &edit::symbols_in(&m.ids));
@@ -1403,6 +1436,30 @@ impl Editor {
         }
     }
 
+    /// The refusal for a symbol that would lie on another device's symbol, in
+    /// the project as the edit has left it.
+    fn device_clash(
+        &self,
+        project: &Project,
+        page: PageId,
+        mine: &[SymbolId],
+    ) -> Option<novo_core::ModelError> {
+        let (a, b) = row::device_clash(project, &self.catalog, page, mine)?;
+        let tag = |s: SymbolId| {
+            project
+                .symbol(s)
+                .and_then(|s| match s.role {
+                    SymbolRole::Device { device, .. } => project.device(device),
+                    _ => None,
+                })
+                .map_or_else(|| "a device".to_owned(), |d| d.tag.to_string())
+        };
+        Some(novo_core::ModelError::Refused {
+            what: "Not placed".into(),
+            reason: format!("{} would lie on {}", tag(a), tag(b)),
+        })
+    }
+
     fn commit_place(
         &mut self,
         doc: &mut Document,
@@ -1413,6 +1470,12 @@ impl Editor {
         let Some(symbol) = self.catalog.get(&p.symbol).cloned() else {
             return Clicked::Refused;
         };
+        // A symbol outside the frame prints nowhere: it is placed, and the
+        // status line says so.
+        let outside = doc.project().page(page).is_some_and(|pg| {
+            let (w, h) = pg.format.size_mm();
+            at.x < 0.0 || at.y < 0.0 || at.x > w || at.y > h
+        });
         let placement = Placement {
             origin: at,
             rotation: p.rotation,
@@ -1422,6 +1485,7 @@ impl Editor {
             parent: p.parent.clone(),
             auto_connect: self.auto_connect,
             numbering: self.numbering,
+            renumber_before_first: true,
             ..PlaceOptions::default()
         };
         if let Some(parent) = &options.parent {
@@ -1451,8 +1515,15 @@ impl Editor {
             }
         }
         let wires_before = doc.project().wires().count();
+        let defaults = self.catalog.device_defaults(&p.symbol).cloned();
         let result = doc.transact(format!("Place {}", symbol.name), |tx| {
             let id = edit::place(tx, page, &symbol, placement, &options)?;
+            if let Some(reason) = self.device_clash(tx.project(), page, &[id]) {
+                return Err(reason);
+            }
+            if let Some(defaults) = &defaults {
+                edit::apply_device_defaults(tx, id, defaults)?;
+            }
             self.draw_facing(tx, &[id]);
             Ok(id)
         });
@@ -1472,6 +1543,9 @@ impl Editor {
         if let Some(AnyId::Symbol(s)) = placed {
             self.propose(doc, &[s]);
             self.explain_facing(doc, &[s], wires_before);
+            if outside {
+                self.notice = Some("Placed outside the sheet: it will not print".to_owned());
+            }
         }
         r
     }
@@ -1699,6 +1773,39 @@ impl Editor {
         }
         let result = doc.transact("Decline connection", |tx| edit::decline(tx, &proposal));
         self.finish(result.map(|(_, c)| c), None) == Clicked::Edited
+    }
+
+    /// Accepts every proposal that still holds, in one undo step. Returns
+    /// how many wires were drawn.
+    pub fn accept_all_proposals(&mut self, doc: &mut Document) -> usize {
+        let proposals = std::mem::take(&mut self.proposals);
+        self.proposal = 0;
+        self.held = None;
+        if proposals.is_empty() {
+            return 0;
+        }
+        let result = doc.transact("Connect all", |tx| {
+            let mut drawn = 0;
+            for proposal in &proposals {
+                if edit::proposal_holds(tx.project(), proposal)
+                    && edit::accept(tx, proposal)?.is_some()
+                {
+                    drawn += 1;
+                }
+            }
+            Ok(drawn)
+        });
+        match result {
+            Ok((drawn, changes)) => {
+                self.changes.merge(&changes);
+                self.notice = None;
+                drawn
+            }
+            Err(e) => {
+                self.notice = Some(e.to_string());
+                0
+            }
+        }
     }
 
     /// Enter: accepts the highlighted proposal as one undo step.
@@ -2051,6 +2158,24 @@ impl Editor {
         if wires.is_empty() {
             self.notice = Some("The line touches no wire that is free for a cable".into());
             return false;
+        }
+        // A feed runs as one bundle: the free wires between the same two
+        // parts as a wire the line touched are its other cores, so a line
+        // over one of four wires takes all four.
+        let ends = |w: WireId| -> Option<(SymbolId, SymbolId)> {
+            let w = project.wire(w)?;
+            let (a, b) = (w.from.as_pin()?.symbol, w.to.as_pin()?.symbol);
+            Some(if a <= b { (a, b) } else { (b, a) })
+        };
+        let pairs: Vec<(SymbolId, SymbolId)> = wires.iter().filter_map(|&w| ends(w)).collect();
+        let mut wires = wires;
+        for w in project.page_contents(page).wires {
+            if !wires.contains(&w)
+                && project.cable_of_wire(w).is_none()
+                && ends(w).is_some_and(|p| pairs.contains(&p))
+            {
+                wires.push(w);
+            }
         }
         self.notice = None;
         self.cable_request = Some(wires);
@@ -2959,7 +3084,7 @@ impl Editor {
                     .into()
             }
             Tool::Cable(c) if c.points.is_empty() => {
-                "Cable: click along the wires that belong to it · Esc to stop".into()
+                "Cable: click over one wire of the feed, Enter".into()
             }
             Tool::Cable(_) => {
                 "Click the next point · Enter or click the last point again to finish · Esc or right-click cancels"

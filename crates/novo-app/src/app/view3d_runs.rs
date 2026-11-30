@@ -211,6 +211,9 @@ fn why(text: &str, gap: Gap) -> &'static str {
         "cable length" => {
             "The cable's stated length: the whole cable as bought, stripped ends included."
         }
+        "stated distance" => {
+            "A device at one end states its distance from the supply (Device > Distance); the wire is that distance plus the service loops."
+        }
         "to entry + stated outside" => {
             "Routed to the cabinet entry, plus the length outside that you stated."
         }

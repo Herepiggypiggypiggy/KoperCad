@@ -277,6 +277,11 @@ pub trait ProjectBackend {
     fn restore_untitled(&mut self) -> Result<bool, BackendError> {
         Ok(false)
     }
+
+    /// Moves unsaved new projects a crash left behind into the unsaved
+    /// list ([`Self::unsaved_projects`]) without opening them. Used when
+    /// the app starts with a named project, so the leftovers are not lost.
+    fn shelve_untitled(&mut self) {}
 }
 
 /// The real backend: one `.kopercad` file per project. A saved project's
@@ -825,6 +830,51 @@ impl ProjectBackend for StorageBackend {
         kept
     }
 
+    fn shelve_untitled(&mut self) {
+        let Some(dir) = self.untitled_dir.clone() else {
+            return;
+        };
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            return;
+        };
+        for path in entries.filter_map(Result::ok).map(|e| e.path()) {
+            let named_ok = path
+                .extension()
+                .is_some_and(novo_storage::is_project_extension)
+                && path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| !n.starts_with(KEPT));
+            if !named_ok || self.untitled.as_deref() == Some(path.as_path()) {
+                continue;
+            }
+            // Locked: another window is using it.
+            let Ok(mut opened) = Session::open(&path) else {
+                continue;
+            };
+            let Some(recovered) = opened.recovered.take() else {
+                if let Err(e) = opened.session.close() {
+                    log::warn!("could not close {}: {e}", path.display());
+                }
+                remove_file_if_exists(&path);
+                continue;
+            };
+            opened.session.accept_recovery();
+            let label = kept_slug(&recovered.project.info().name);
+            let saved = opened.session.save(&recovered.project);
+            if let Err(e) = saved.and(opened.session.close()) {
+                log::warn!("could not shelve {}: {e}", path.display());
+                continue;
+            }
+            let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("x");
+            let sep = if label.is_empty() { "" } else { KEPT_SEP };
+            let kept = path.with_file_name(format!("{KEPT}{label}{sep}{name}"));
+            if let Err(e) = std::fs::rename(&path, &kept) {
+                log::warn!("could not keep {}: {e}", path.display());
+            }
+        }
+    }
+
     fn restore_untitled(&mut self) -> Result<bool, BackendError> {
         let Some(dir) = self.untitled_dir.clone() else {
             return Ok(false);
@@ -989,14 +1039,32 @@ pub fn new_document(name: &str) -> Result<Document, ModelError> {
 
 /// The project panel's labels in display order: each page, and each sheet
 /// of a generated page (see [`page_rows`]).
+///
+/// Page numbers count within a cabinet or group, so two pages can both be
+/// "1": this flat list then says where each one is (the tree shows it by
+/// nesting).
 pub fn page_labels(document: &Document) -> Vec<(PageId, String)> {
-    page_rows(
-        document.project(),
-        &mut novo_reports::LiveReports::standard(),
-    )
-    .into_iter()
-    .map(|row| (row.page, row.label))
-    .collect()
+    let project = document.project();
+    let mut seen: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    for p in project.pages() {
+        *seen.entry(p.name.as_str()).or_default() += 1;
+    }
+    page_rows(project, &mut novo_reports::LiveReports::standard())
+        .into_iter()
+        .map(|row| {
+            let mut label = row.label;
+            if let Some(p) = project.page(row.page) {
+                let place = p.structure.to_string();
+                if row.sheet == 0
+                    && !place.is_empty()
+                    && seen.get(p.name.as_str()).is_some_and(|n| *n > 1)
+                {
+                    label.push_str(&format!(" · {place}"));
+                }
+            }
+            (row.page, label)
+        })
+        .collect()
 }
 
 /// One row of the project panel: a page, or one sheet of a generated page
