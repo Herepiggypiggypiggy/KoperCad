@@ -52,6 +52,7 @@ mod pins;
 pub mod place_list;
 mod plain;
 mod quality;
+pub mod rating;
 mod recipes;
 mod schema;
 mod search;
