@@ -6,6 +6,9 @@ open qa/fixtures/cabinet-no-inside.novo
 wait 20
 click_text Cabinet #1
 wait 30
+shot cabinet-start
+click_text "Plate setup"
+wait 20
 shot cabinet-inside-and-door
 check_layout
 click_text 3D #1
