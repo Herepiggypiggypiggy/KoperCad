@@ -1,6 +1,6 @@
 @title 3D view: wheel zoom out keeps the scene in view, Place list and Esc, door stays reachable, empty state
 @area 3D
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 open_starter_example
 wait 20
 click_text 3D #1
@@ -22,3 +22,4 @@ shot place-closed
 click_text "Open door"
 wait 80
 shot door-open
+check_layout
