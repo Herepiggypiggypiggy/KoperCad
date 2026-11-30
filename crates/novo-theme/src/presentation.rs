@@ -815,6 +815,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::CHART_LINE),
         "Show or hide heat contours",
     ),
+    row("view.grid", p(icons::GRID_FOUR), "Grid and snap"),
     row(
         "view.toggle_marks",
         p(icons::LIGHTBULB),

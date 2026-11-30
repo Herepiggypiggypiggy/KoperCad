@@ -36,6 +36,10 @@ pub struct PageWriter<'a> {
 /// Thinnest line a scaled-down sheet prints, in paper millimetres.
 const MIN_PEN_MM: f32 = 0.15;
 
+/// Largest position or size, in mm, that is written to a page: a page is a few
+/// metres at most, and numbers beyond this overflow the PDF number formatter.
+const MAX_COORD_MM: f32 = 1.0e6;
+
 impl<'a> PageWriter<'a> {
     /// A new page of `height_mm`, with the millimetre transform set.
     pub fn new(height_mm: f32, inter: &'a mut Inter) -> Self {
@@ -267,7 +271,17 @@ impl<'a> PageWriter<'a> {
                 origin + Vec2::new(frac.x * (box_w - w), (i as f32 + font::BASELINE) * size);
             let at = label.pos + u * local.x + v * local.y;
             // Glyph space is y up; on this y-down page "up" is -v.
-            c.set_text_matrix([size * u.x, size * u.y, -size * v.x, -size * v.y, at.x, at.y]);
+            let matrix = [size * u.x, size * u.y, -size * v.x, -size * v.y, at.x, at.y];
+            // A hostile project value (a position of 1e30, a size of infinity)
+            // must not reach the PDF writer, whose number formatter overflows
+            // on it: such a label is off any page, so it is left out.
+            if matrix
+                .iter()
+                .any(|m| !m.is_finite() || m.abs() > MAX_COORD_MM)
+            {
+                continue;
+            }
+            c.set_text_matrix(matrix);
             c.show(Str(line));
         }
         c.end_text();
@@ -399,5 +413,22 @@ mod tests {
             Stroke::default(),
         ));
         assert_eq!(text(w).lines().filter(|l| l.ends_with(" c")).count(), 2);
+    }
+
+    #[test]
+    fn a_label_with_a_hostile_position_or_size_is_left_out_not_a_crash() {
+        for (pos, size) in [
+            (Vec2::new(1.0e30, 0.0), 2.5),
+            (Vec2::new(f32::NAN, 5.0), 2.5),
+            (Vec2::new(f32::MAX, f32::MIN), 2.5),
+            (Vec2::ZERO, 1.0e30),
+            (Vec2::ZERO, f32::INFINITY),
+        ] {
+            let mut inter = Inter::new();
+            let mut w = PageWriter::new(100.0, &mut inter);
+            w.label(&Label::new(pos, "-K1", size));
+            let s = text(w);
+            assert!(!s.contains("(-K1) Tj"), "{pos:?} {size}: {s}");
+        }
     }
 }

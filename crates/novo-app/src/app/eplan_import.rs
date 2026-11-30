@@ -285,6 +285,10 @@ impl NovoApp {
             format!("Import {}", import.file),
             [500.0, 540.0],
             |ui| {
+                super::window_help::add(
+                    ctx,
+                    "Check the summary, pick the language of titles and texts, then Import. One Undo takes the whole import back.",
+                );
                 ui.add_space(4.0);
                 ui.label(import.plan.summary());
                 ui.horizontal(|ui| {
