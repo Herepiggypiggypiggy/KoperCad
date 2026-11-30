@@ -1,6 +1,6 @@
 # Handoff: fix parts, import and maker bugs
 
-Branch `claude/project-thread-qut3ad` in kopercad, one PR from main. Coordinator session: see `/mnt/project-files/coordination/threads.md`.
+Branch `claude/project-thread-qut3ad` in kopercad, PR 2018 (even: even lead, Main A reviewer). Source for evidence: 0806e4f2; evidence in qa/pr2018-0806e4f2 and /mnt/project-files/qa/pr2018-0806e4f2. Coordinator session: see `/mnt/project-files/coordination/threads.md`.
 
 Decisions
 - Maker first-use notice (PRT-K-20): no maker has `fetch_enabled`, so nothing is fetched and the notice never applies; the hand-off page opens straight away. The catalog is wrong, the app is right.
