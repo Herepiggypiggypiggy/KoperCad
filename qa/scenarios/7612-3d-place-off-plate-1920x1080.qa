@@ -1,0 +1,22 @@
+@title 3D Place: a click off the plate drops nothing and says so
+@area 3D
+@sizes 1920x1080
+open qa/fixtures/cabinet-small-plate.novo
+wait 20
+click_text 3D #1
+wait 40
+key ctrl+k
+wait 4
+text Place a device in 3D
+wait 6
+key Enter
+wait 20
+click 1650 327
+wait 10
+move 200 900
+wait 10
+click 200 900
+wait 20
+expect "Off the plate"
+shot refused
+check_layout
