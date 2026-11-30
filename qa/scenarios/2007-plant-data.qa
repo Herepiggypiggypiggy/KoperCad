@@ -10,7 +10,8 @@ wait 4
 key Enter
 wait 10
 shot electrical-inputs-top
-scroll 1200 300 -600
+try scroll 1200 300 -300
+try scroll 1750 300 -300
 wait 6
 shot plant-section
 expect "Voltage networks"

@@ -139,6 +139,7 @@ pub(super) fn plant_section(
         widgets::section_label(ui, "Remote runs (model)");
         egui::Grid::new("plant_remote_runs")
             .num_columns(5)
+            .spacing([6.0, 4.0])
             .striped(true)
             .show(ui, |ui| {
                 for head in ["Device", "m", "mm\u{b2}", "A", "Drop (estimate)"] {
