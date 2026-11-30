@@ -173,8 +173,8 @@ Severity: S1 data loss, crash or cannot start. S2 a core workflow cannot be fini
 
 | Scenario | Area | Size | Result | Findings | Pictures |
 |---|---|---|---|---|---|
-| Issues lists Part too small for a 7 to 10 A overload relay on a 30 kW feeder (2008-part-too-small-issue) | Parts | 1366x768 | pass | - | 1 |
-| Issues lists Part too small for a 7 to 10 A overload relay on a 30 kW feeder (2008-part-too-small-issue) | Parts | 1920x1080 | pass | - | 1 |
+| Issues lists Part too small for a 7 to 10 A overload relay on a 30 kW feeder (2009-part-too-small-issue) | Parts | 1366x768 | pass | - | 1 |
+| Issues lists Part too small for a 7 to 10 A overload relay on a 30 kW feeder (2009-part-too-small-issue) | Parts | 1920x1080 | pass | - | 1 |
 
 ## Findings
 
@@ -182,4 +182,6 @@ Severity: S1 data loss, crash or cannot start. S2 a core workflow cannot be fini
 
 - Source at git 60e0c8aac3 (HEAD.txt). Sizes 1366x768 and 1920x1080, `check_layout` run in the new scenarios: clean.
 - Both findings above (S4, 'Untick all' over a list row in 1582-assign-all-long-list) are the same one pair at each size on clean main (checked: main built and run the same way, also 1 pair at 1366x768 and 1 pair at 1920x1080). Not caused by this PR.
-- New scenarios: `2008-assign-sensor-meter-generator` (no part of another family for a sensor, meter, generator; no LRD14, no pilot lamp, no Phoenix supply), `2008-part-too-small-issue` (Issues lists "Part too small"; fixture `qa/fixtures/part-too-small.kopercad` from `crates/novo-tests/examples/part_rating_fixture.rs`).
+- New scenarios: `2008-assign-sensor-meter-generator` (no part of another family for a sensor, meter, generator; no LRD14, no pilot lamp, no Phoenix supply), `2009-part-too-small-issue` (Issues lists "Part too small"; fixture `qa/fixtures/part-too-small.kopercad` from `crates/novo-tests/examples/part_rating_fixture.rs`).
+
+Scenario renamed to 2009-part-too-small-issue after CI found a duplicate number; no code change, so the run at 60e0c8aa stands.
