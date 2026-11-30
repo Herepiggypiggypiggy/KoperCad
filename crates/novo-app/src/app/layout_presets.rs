@@ -353,10 +353,18 @@ impl NovoApp {
         if self.size_class.is_some() {
             self.store_layout();
         }
+        let first = self.size_class.is_none();
+        let open_drawer = self.wb.drawer;
         self.size_class = Some(class);
         self.window_short = short;
         let layout = self.layout_of(self.slot);
         self.apply_layout(&layout);
+        // The drawer is what the person is working in, not part of a size's
+        // arrangement: a resize neither closes it nor opens one (the first
+        // call at start-up takes the drawer the layout was left with).
+        if !first {
+            self.wb.drawer = open_drawer;
+        }
         // The Commissioning workspace always shows its own panel; a stored
         // layout must not turn it back to another outline tab (that would
         // leave the workspace).
