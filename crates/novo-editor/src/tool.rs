@@ -1417,6 +1417,12 @@ impl Editor {
         let Some(symbol) = self.catalog.get(&p.symbol).cloned() else {
             return Clicked::Refused;
         };
+        // A symbol outside the frame prints nowhere: it is placed, and the
+        // status line says so.
+        let outside = doc.project().page(page).is_some_and(|pg| {
+            let (w, h) = pg.format.size_mm();
+            at.x < 0.0 || at.y < 0.0 || at.x > w || at.y > h
+        });
         let placement = Placement {
             origin: at,
             rotation: p.rotation,
@@ -1480,6 +1486,9 @@ impl Editor {
         if let Some(AnyId::Symbol(s)) = placed {
             self.propose(doc, &[s]);
             self.explain_facing(doc, &[s], wires_before);
+            if outside {
+                self.notice = Some("Placed outside the sheet: it will not print".to_owned());
+            }
         }
         r
     }

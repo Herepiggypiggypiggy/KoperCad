@@ -633,7 +633,7 @@ pub(crate) fn symbol_thumbnail(ui: &mut egui::Ui, symbol: &Symbol, size: Vec2) -
 // ---------------------------------------------------------------------------
 // Widgets
 
-pub(crate) const CARD: Vec2 = Vec2::new(98.0, 108.0);
+pub(crate) const CARD: Vec2 = Vec2::new(98.0, 100.0);
 const CARD_ART: Vec2 = Vec2::new(90.0, 54.0);
 
 /// The category column. Returns the category clicked.
@@ -686,12 +686,14 @@ pub(crate) fn category_column(
                     ),
                     ink,
                 );
-                ui.painter().text(
+                let room = rect.width() - 31.0 - if line.count.is_some() { 34.0 } else { 8.0 };
+                novo_theme::widgets::paint_text_ellipsis(
+                    ui.painter(),
                     Pos2::new(rect.left() + 31.0, rect.center().y),
-                    Align2::LEFT_CENTER,
                     &line.name,
                     FontId::proportional(13.0),
                     ink,
+                    room,
                 );
                 if let Some(n) = line.count {
                     ui.painter().text(
@@ -705,6 +707,7 @@ pub(crate) fn category_column(
                 if response.clicked() {
                     clicked = Some(line.category.clone());
                 }
+                response.on_hover_text(&line.name);
             }
         });
     clicked
@@ -883,19 +886,20 @@ pub(crate) fn card_grid(
                         );
                     }
                 }
-                // Three lines, so "Solid-state relay (SSR)" is not cut at
-                // "Solid-state re…"; the full name is still the tooltip.
+                // Two lines: names that begin alike ("Miniature circuit
+                // breaker 1-pole", "... 2-pole") end differently.
                 let mut job = egui::text::LayoutJob::simple(
                     row.label.clone(),
-                    FontId::proportional(11.0),
+                    FontId::proportional(11.5),
                     ink,
                     CARD.x - 12.0,
                 );
-                job.wrap.max_rows = 3;
-                job.wrap.break_anywhere = false;
+                job.wrap.max_rows = 2;
+                job.wrap.overflow_character = Some('\u{2026}');
+                job.wrap.break_anywhere = true;
                 let galley = ui.painter().layout_job(job);
                 ui.painter().galley(
-                    Pos2::new(rect.left() + 6.0, rect.bottom() - 4.0 - galley.size().y),
+                    Pos2::new(rect.left() + 6.0, rect.top() + 4.0 + CARD_ART.y + 3.0),
                     galley,
                     ink,
                 );
