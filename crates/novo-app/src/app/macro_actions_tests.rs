@@ -522,3 +522,41 @@ fn a_circuit_ghost_near_the_sheet_edge_is_drawn_where_it_will_land() {
         "it lands where the ghost was drawn: ({left}, {top}) against ({ghost_left}, {ghost_top})"
     );
 }
+
+#[test]
+fn a_typed_circuit_with_a_repeat_places_every_copy_in_one_undo_step() {
+    use novo_workflow::palette::Target;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.wb.macro_place =
+        PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let one = {
+        d.app
+            .run_target(&ctx, Target::Macro("Motor starter DOL".into()));
+        d.frame();
+        d.click(novo_core::Point::new(40.0, 60.0));
+        d.frame();
+        let n = d.doc().project().symbols().count();
+        d.app.undo_redo(false);
+        d.frame();
+        n
+    };
+    d.app.run_target(
+        &ctx,
+        Target::MacroRun {
+            name: "Motor starter DOL".into(),
+            count: 3,
+            values: vec!["4kw".into()],
+        },
+    );
+    d.frame();
+    d.click(novo_core::Point::new(40.0, 60.0));
+    d.frame();
+    assert_eq!(d.doc().project().symbols().count(), one * 3, "three copies");
+    d.app.undo_redo(false);
+    d.frame();
+    assert_eq!(d.doc().project().symbols().count(), 0, "one undo step");
+}
