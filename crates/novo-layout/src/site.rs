@@ -106,7 +106,10 @@ pub fn stated_site(project: &Project, device: &Device) -> Option<Site> {
 }
 
 /// Symbols that are machine parts by nature: everything in the sensors
-/// folder, batteries and generators. Power supplies and converters are not
+/// folder, batteries and generators. A sensor that really sits in the
+/// cabinet (a thermostat, a hygrostat, a door contact) is set to `plate` or
+/// `door` on the device, which wins over this default (Cabinet, Inspector,
+/// Mounted). Power supplies and converters are not
 /// here: they live in the cabinet.
 pub fn is_field_symbol(key: &str) -> bool {
     let mut parts = key.split('/');

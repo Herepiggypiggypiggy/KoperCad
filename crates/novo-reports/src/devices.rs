@@ -41,6 +41,10 @@ impl Report for DeviceList {
         let with_original = project
             .devices()
             .any(|d| d.properties.contains_key(EPLAN_NAME_KEY));
+        // A project with every device in the cabinet has nothing to say here.
+        let with_site = project
+            .devices()
+            .any(|d| novo_layout::site::site_of(project, d).0 != novo_layout::site::Site::Plate);
         let mut columns = vec![
             Column::new("tag", "Tag", 30.0),
             Column::new("function", "Function", 15.0),
@@ -51,15 +55,11 @@ impl Report for DeviceList {
             Column::new("manufacturer", "Manufacturer", 25.0),
             Column::new("drawn_at", "Drawn at", 30.0),
         ];
-        // A project with every device in the cabinet has nothing to say here.
-        let with_site = project
-            .devices()
-            .any(|d| novo_layout::site::site_of(project, d).0 != novo_layout::site::Site::Plate);
-        if with_site {
-            columns.push(Column::new("mounted", "Mounted", 22.0));
-        }
         if with_original {
             columns.push(Column::new("eplan_name", "EPLAN name", 30.0));
+        }
+        if with_site {
+            columns.push(Column::new("mounted", "Mounted", 22.0));
         }
         let mut section = Section::new("devices", "", columns);
         let mut devices: Vec<_> = project.devices().collect();
@@ -89,13 +89,13 @@ impl Report for DeviceList {
                     references.iter().map(|r| location_text(&r.location)),
                 )),
             ];
+            if with_original {
+                row.push(Cell::text(original));
+            }
             if with_site {
                 row.push(Cell::text(
                     novo_layout::site::site_of(project, device).0.label(),
                 ));
-            }
-            if with_original {
-                row.push(Cell::text(original));
             }
             section.push(row, vec![device.id.into()]);
         }
