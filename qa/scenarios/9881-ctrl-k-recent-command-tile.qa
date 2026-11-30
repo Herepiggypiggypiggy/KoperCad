@@ -1,0 +1,16 @@
+@title Ctrl+K: a command just run is a tile at the top of the empty field
+@area Search
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text grid 2.5
+wait 8
+key Enter
+wait 10
+key ctrl+k
+wait 8
+expect "Grid and snap"
+shot recent-tile
+check_layout
+key Escape
