@@ -461,7 +461,10 @@ fn show_panel(
         if let Some(e) = &rec.enclosure {
             // Never shrink the plate under devices already placed.
             let fits = plate.is_none_or(|p| p.width <= e.plate_width && p.height <= e.plate_height);
-            let button = ui.add_enabled(fits, egui::Button::new(format!("Use {}", e.name)));
+            let button = ui.add_enabled(
+                fits,
+                egui::Button::new(format!("Use {}", e.name)).frame_when_inactive(false),
+            );
             let button = if fits {
                 button.on_hover_text(
                     "Stores this enclosure's plate, inside size and wall for this panel (one undo step). Heat needs them.",
