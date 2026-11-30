@@ -7,7 +7,7 @@
 
 /// From this many typed letters a match must lie in the words of the text,
 /// not be scattered across them.
-const SCATTER_FROM: usize = 4;
+const SCATTER_FROM: usize = 3;
 
 /// Score of `query` against `text`, or `None` when it does not match. An
 /// empty query matches everything with score 0.

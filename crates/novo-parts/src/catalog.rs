@@ -396,6 +396,7 @@ impl Catalog {
         for json in [
             include_str!("../catalog/starter.json"),
             include_str!("../catalog/generic.json"),
+            include_str!("../catalog/library-gaps.json"),
         ] {
             let file: CatalogFile =
                 serde_json::from_str(json).expect("the built-in starter catalog is valid");

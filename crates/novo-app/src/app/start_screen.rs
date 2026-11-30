@@ -23,7 +23,7 @@ use crate::actions::Action;
 use crate::theme::ui_palette;
 
 /// Recent projects shown as cards (the settings keep ten).
-const CARDS_SHOWN: usize = 6;
+const CARDS_SHOWN: usize = 10;
 /// Below this width the two columns stack.
 const TWO_COLUMNS_FROM: f32 = 820.0;
 const LEFT_WIDTH: f32 = 380.0;
@@ -463,7 +463,7 @@ impl NovoApp {
             (
                 Action::NewProject,
                 icons::FILE_PLUS,
-                "A name and Enter",
+                "Name it when you save",
                 !first_run,
             ),
             (Action::OpenProject, icons::FOLDER_OPEN, "", false),

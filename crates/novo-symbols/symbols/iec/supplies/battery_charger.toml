@@ -1,0 +1,38 @@
+format = 1
+id = "iec/supplies/battery_charger"
+name = "Battery charger (AC/DC)"
+description = "Mains battery charger: input L, N, PE, charge output + and -. For shore power or generator charging of a battery bank."
+standard = "IEC 60617"
+category = "supplies"
+function = "converter.charger"
+keywords = ["battery charger", "charger", "shore power", "ac/dc", "lifepo4", "lead acid"]
+aliases = ["chg"]
+
+connections = [
+  { id = "L", at = [0, 0], dir = "up" },
+  { id = "N", at = [8, 0], dir = "up", role = "n" },
+  { id = "PE", at = [16, 0], dir = "up", role = "pe" },
+  { id = "+", at = [4, 24], dir = "down" },
+  { id = "-", at = [12, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [4, 24], to = [4, 20] },
+  { kind = "line", from = [12, 24], to = [12, 20] },
+  { kind = "rect", at = [-4, 4], size = [24, 16] },
+  { kind = "text", at = [8, 9.3], text = "CHARGER", size = 2.8 },
+  { kind = "text", at = [8, 14.7], text = "AC/DC", size = 2 },
+]
+
+[behavior]
+kind = "converter"
+input = "ac"
+output = "dc"
+ports = [["L", "N"], ["+", "-"]]

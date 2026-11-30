@@ -1091,7 +1091,8 @@ impl NovoApp {
         }
         // Escape belongs to a window floating on top, not the drawing, even
         // with the pointer over it (the drawing would take the key first).
-        let window_on_top = super::panel::dialog_on_top(ctx);
+        let window_on_top =
+            super::panel::dialog_on_top(ctx) || super::panel::docked_form_takes_escape(ctx);
         let modal = self.modal_open();
         if let Some(view) = self.canvas.schematic() {
             view.yield_escape = window_on_top || modal;
@@ -1971,7 +1972,20 @@ impl NovoApp {
 
     /// Shows the command field when open and runs its pick.
     pub(super) fn command_field(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
-        if !self.wb.field.is_open() {
+        // The search box is gone with the field, but egui keeps the keyboard
+        // for it: Escape would not reach the window the command opened.
+        let flag = egui::Id::new("command_field_was_open");
+        let is_open = self.wb.field.is_open();
+        let was_open = ctx.data_mut(|d| d.get_temp::<bool>(flag)).unwrap_or(false);
+        if was_open && !is_open {
+            ctx.memory_mut(|m| {
+                if let Some(id) = m.focused() {
+                    m.surrender_focus(id);
+                }
+            });
+        }
+        ctx.data_mut(|d| d.insert_temp(flag, is_open));
+        if !is_open {
             return;
         }
         self.wb.field.ask_enabled = self.settings.ai.enabled;

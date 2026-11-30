@@ -2150,6 +2150,20 @@ impl NovoApp {
                         !typing && i.key_pressed(egui::Key::Escape),
                     )
                 });
+                // Escape closes the plate card, then the rules panel, before
+                // it does anything else.
+                if escape
+                    && !has_plan
+                    && (self.cabinet.plate_card || self.cabinet.rules.editor_open)
+                {
+                    ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+                    if self.cabinet.plate_card {
+                        self.cabinet.plate_card = false;
+                        self.cabinet.maker_plates.reset();
+                    } else {
+                        self.cabinet.rules.editor_open = false;
+                    }
+                }
                 if has_plan && enter {
                     ask = Some(Ask::Accept);
                 } else if has_plan && escape {

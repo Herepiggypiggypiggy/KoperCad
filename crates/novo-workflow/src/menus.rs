@@ -558,7 +558,10 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
 
 /// Submenus drawn first, in this order, for the menus named here; the
 /// others follow in the order [`layout`] gives them.
-const SUB_FIRST: &[(&str, &[&str])] = &[("File", &["Revisions"]), ("Edit", &["Paste special"])];
+const SUB_FIRST: &[(&str, &[&str])] = &[
+    ("File", &["Open", "Revisions"]),
+    ("Edit", &["Paste special"]),
+];
 
 /// What the menu bar draws: [`layout`] with the plain rows in their
 /// [`BLOCKS`] (a separator between blocks) and the submenus in
@@ -621,6 +624,24 @@ pub fn drawn(menu: &str) -> Vec<MenuItem> {
                 out.push(MenuItem::Separator);
             }
             out.extend(block);
+        }
+    }
+    // File > Open sits right under New project, where the eye looks for it.
+    if menu == "File"
+        && let Some(at) = out
+            .iter()
+            .position(|i| matches!(i, MenuItem::Submenu { name: "Open", .. }))
+    {
+        let open = out.remove(at);
+        // Remove the separator that preceded it if it is now doubled.
+        let first_break = out
+            .iter()
+            .position(|i| matches!(i, MenuItem::Separator))
+            .unwrap_or(out.len());
+        out.insert(first_break, open);
+        out.dedup_by(|a, b| matches!((&*a, &*b), (MenuItem::Separator, MenuItem::Separator)));
+        while matches!(out.last(), Some(MenuItem::Separator)) {
+            out.pop();
         }
     }
     out
@@ -768,6 +789,23 @@ mod tests {
                 assert!(named, "{menu} has no submenu {name}");
             }
         }
+    }
+
+    #[test]
+    fn file_open_follows_new_project_and_revisions_come_last() {
+        let drawn = drawn("File");
+        let names: Vec<String> = drawn
+            .iter()
+            .map(|i| match i {
+                MenuItem::Command(c) => c.id.to_owned(),
+                MenuItem::Submenu { name, .. } => format!("> {name}"),
+                MenuItem::Separator => "-".to_owned(),
+            })
+            .collect();
+        assert_eq!(names[0], "file.new");
+        assert_eq!(names[1], "> Open", "{names:?}");
+        let revisions = names.iter().position(|n| n == "> Revisions").unwrap();
+        assert!(revisions > 1, "{names:?}");
     }
 
     /// The drawn menu holds exactly the rows of the layout, once each.

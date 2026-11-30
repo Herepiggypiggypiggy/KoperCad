@@ -350,6 +350,7 @@ fn length_note(jobs: &[WireCutJob]) -> String {
     let flat = count(&|b| b == "routed, no depth");
     let cable = count(&|b| b == "cable length");
     let stated = count(&|b| b == "to entry + stated outside");
+    let distance = count(&|b| b == "stated distance");
     let estimates = jobs.iter().filter(|j| is_estimate(&j.basis)).count();
     let mut parts: Vec<String> = Vec::new();
     if routed > 0 {
@@ -366,6 +367,11 @@ fn length_note(jobs: &[WireCutJob]) -> String {
     if stated > 0 {
         parts.push(format!(
             "{stated} with the outside part stated by the designer"
+        ));
+    }
+    if distance > 0 {
+        parts.push(format!(
+            "{distance} from the distance a device states from its supply"
         ));
     }
     if estimates > 0 {

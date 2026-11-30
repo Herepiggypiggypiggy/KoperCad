@@ -54,14 +54,24 @@ fn a_breaker_lists_breakers_before_fuse_holders_and_nothing_is_hidden() {
     // An MCB comes first, then the motor protection breaker; the fuse
     // holder and overloads are still there, after them.
     assert_eq!(kinds[0], Some(Role::Mcb));
-    let first_other = kinds
+    // A breaker with another number of poles than the one drawn (a 2 pole
+    // DC breaker for a 3 pole symbol) rightly ranks lower; every other
+    // breaker comes before the first part of another kind.
+    let rows = suggestions_for_device(&catalog, doc.project(), gate.f3, "", 50);
+    let fits_poles = |s: &novo_parts::Suggestion<'_>| {
+        !s.fit
+            .reasons
+            .iter()
+            .any(|r| r.starts_with("poles: the part has"))
+    };
+    let first_other = rows
         .iter()
-        .position(|r| !matches!(r, Some(Role::Mcb | Role::Mpcb)))
+        .position(|s| !matches!(part_role(s.part), Some(Role::Mcb | Role::Mpcb)))
         .unwrap();
     assert!(
-        kinds[first_other..]
+        rows[first_other..]
             .iter()
-            .all(|r| !matches!(r, Some(Role::Mcb | Role::Mpcb)))
+            .all(|s| !matches!(part_role(s.part), Some(Role::Mcb | Role::Mpcb)) || !fits_poles(s))
     );
     assert!(kinds.contains(&Some(Role::FuseHolder)));
     let all = catalog.suggest("F", "", usize::MAX).len();
@@ -243,7 +253,7 @@ fn a_three_pole_breaker_ranks_three_pole_parts_first() {
         })
         .unwrap();
     let rows = suggestions_for_device(&catalog, doc.project(), f9, "", 50);
-    let poles = |s: &novo_parts::Suggestion| {
+    let poles = |s: &novo_parts::Suggestion<'_>| {
         s.part
             .data
             .get("poles")

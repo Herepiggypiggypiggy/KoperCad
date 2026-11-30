@@ -1,0 +1,5912 @@
+{
+ "format": 1,
+ "parts": [
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PV-100W",
+   "type_number": "PV module 100 W",
+   "description": "Solar panel (PV module) 100 W, Vmp 18.0 V, Imp 5.56 A, Voc 22.0 V, Isc 5.95 A, monocrystalline (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "solar panel",
+    "pv",
+    "photovoltaic",
+    "module",
+    "100w"
+   ],
+   "function": "solar panel",
+   "dimensions": {
+    "width_mm": 1000,
+    "height_mm": 670,
+    "depth_mm": 30
+   },
+   "data": {
+    "rated_power_w": 100,
+    "vmp_v": 18.0,
+    "imp_a": 5.56,
+    "voc_v": 22.0,
+    "isc_a": 5.95,
+    "max_system_voltage_v": 1000,
+    "power_loss_w": 0.0,
+    "mounting": "roof"
+   },
+   "sources": {
+    "vmp_v": "estimated",
+    "imp_a": "estimated",
+    "voc_v": "estimated",
+    "isc_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PV-200W",
+   "type_number": "PV module 200 W",
+   "description": "Solar panel (PV module) 200 W, Vmp 18.5 V, Imp 10.8 A, Voc 22.8 V, Isc 11.4 A, monocrystalline (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "solar panel",
+    "pv",
+    "photovoltaic",
+    "module",
+    "200w"
+   ],
+   "function": "solar panel",
+   "dimensions": {
+    "width_mm": 1480,
+    "height_mm": 670,
+    "depth_mm": 35
+   },
+   "data": {
+    "rated_power_w": 200,
+    "vmp_v": 18.5,
+    "imp_a": 10.8,
+    "voc_v": 22.8,
+    "isc_a": 11.4,
+    "max_system_voltage_v": 1000,
+    "power_loss_w": 0.0,
+    "mounting": "roof"
+   },
+   "sources": {
+    "vmp_v": "estimated",
+    "imp_a": "estimated",
+    "voc_v": "estimated",
+    "isc_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PV-400W",
+   "type_number": "PV module 400 W",
+   "description": "Solar panel (PV module) 400 W, Vmp 31.0 V, Imp 12.9 A, Voc 37.0 V, Isc 13.7 A, monocrystalline (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "solar panel",
+    "pv",
+    "photovoltaic",
+    "module",
+    "400w"
+   ],
+   "function": "solar panel",
+   "dimensions": {
+    "width_mm": 1722,
+    "height_mm": 1134,
+    "depth_mm": 30
+   },
+   "data": {
+    "rated_power_w": 400,
+    "vmp_v": 31.0,
+    "imp_a": 12.9,
+    "voc_v": 37.0,
+    "isc_a": 13.7,
+    "max_system_voltage_v": 1000,
+    "power_loss_w": 0.0,
+    "mounting": "roof"
+   },
+   "sources": {
+    "vmp_v": "estimated",
+    "imp_a": "estimated",
+    "voc_v": "estimated",
+    "isc_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PV-550W",
+   "type_number": "PV module 550 W",
+   "description": "Solar panel (PV module) 550 W, Vmp 42.0 V, Imp 13.1 A, Voc 49.9 V, Isc 13.9 A, monocrystalline (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "solar panel",
+    "pv",
+    "photovoltaic",
+    "module",
+    "550w"
+   ],
+   "function": "solar panel",
+   "dimensions": {
+    "width_mm": 2279,
+    "height_mm": 1134,
+    "depth_mm": 35
+   },
+   "data": {
+    "rated_power_w": 550,
+    "vmp_v": 42.0,
+    "imp_a": 13.1,
+    "voc_v": 49.9,
+    "isc_a": 13.9,
+    "max_system_voltage_v": 1000,
+    "power_loss_w": 0.0,
+    "mounting": "roof"
+   },
+   "sources": {
+    "vmp_v": "estimated",
+    "imp_a": "estimated",
+    "voc_v": "estimated",
+    "isc_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BAT-LIFEPO4-12V100AH",
+   "type_number": "Battery LiFePO4 12.8 V 100 Ah",
+   "description": "Battery bank LiFePO4, 12.8 V, 100 Ah, 1.28 kWh (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "battery bank",
+    "battery",
+    "lifepo4",
+    "12v",
+    "accumulator"
+   ],
+   "function": "battery bank",
+   "dimensions": {
+    "width_mm": 330,
+    "height_mm": 172,
+    "depth_mm": 220
+   },
+   "data": {
+    "nominal_voltage_v": 12.8,
+    "capacity_ah": 100,
+    "energy_kwh": 1.28,
+    "chemistry": "LiFePO4",
+    "max_discharge_a": 100,
+    "power_loss_w": 0.0,
+    "mounting": "floor",
+    "mass_kg": 11.5
+   },
+   "sources": {
+    "max_discharge_a": "estimated",
+    "mass_kg": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BAT-LIFEPO4-12V200AH",
+   "type_number": "Battery LiFePO4 12.8 V 200 Ah",
+   "description": "Battery bank LiFePO4, 12.8 V, 200 Ah, 2.56 kWh (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "battery bank",
+    "battery",
+    "lifepo4",
+    "12v",
+    "accumulator"
+   ],
+   "function": "battery bank",
+   "dimensions": {
+    "width_mm": 522,
+    "height_mm": 240,
+    "depth_mm": 218
+   },
+   "data": {
+    "nominal_voltage_v": 12.8,
+    "capacity_ah": 200,
+    "energy_kwh": 2.56,
+    "chemistry": "LiFePO4",
+    "max_discharge_a": 200,
+    "power_loss_w": 0.0,
+    "mounting": "floor",
+    "mass_kg": 22
+   },
+   "sources": {
+    "max_discharge_a": "estimated",
+    "mass_kg": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BAT-LIFEPO4-25V100AH",
+   "type_number": "Battery LiFePO4 25.6 V 100 Ah",
+   "description": "Battery bank LiFePO4, 25.6 V, 100 Ah, 2.56 kWh (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "battery bank",
+    "battery",
+    "lifepo4",
+    "25v",
+    "accumulator"
+   ],
+   "function": "battery bank",
+   "dimensions": {
+    "width_mm": 500,
+    "height_mm": 260,
+    "depth_mm": 230
+   },
+   "data": {
+    "nominal_voltage_v": 25.6,
+    "capacity_ah": 100,
+    "energy_kwh": 2.56,
+    "chemistry": "LiFePO4",
+    "max_discharge_a": 100,
+    "power_loss_w": 0.0,
+    "mounting": "floor",
+    "mass_kg": 24
+   },
+   "sources": {
+    "max_discharge_a": "estimated",
+    "mass_kg": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BAT-LIFEPO4-51V100AH",
+   "type_number": "Battery LiFePO4 51.2 V 100 Ah",
+   "description": "Battery bank LiFePO4, 51.2 V, 100 Ah, 5.12 kWh (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "battery bank",
+    "battery",
+    "lifepo4",
+    "51v",
+    "accumulator"
+   ],
+   "function": "battery bank",
+   "dimensions": {
+    "width_mm": 480,
+    "height_mm": 200,
+    "depth_mm": 420
+   },
+   "data": {
+    "nominal_voltage_v": 51.2,
+    "capacity_ah": 100,
+    "energy_kwh": 5.12,
+    "chemistry": "LiFePO4",
+    "max_discharge_a": 100,
+    "power_loss_w": 0.0,
+    "mounting": "floor",
+    "mass_kg": 42
+   },
+   "sources": {
+    "max_discharge_a": "estimated",
+    "mass_kg": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BAT-LIFEPO4-51V200AH",
+   "type_number": "Battery LiFePO4 51.2 V 200 Ah",
+   "description": "Battery bank LiFePO4, 51.2 V, 200 Ah, 10.24 kWh (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "battery bank",
+    "battery",
+    "lifepo4",
+    "51v",
+    "accumulator"
+   ],
+   "function": "battery bank",
+   "dimensions": {
+    "width_mm": 550,
+    "height_mm": 300,
+    "depth_mm": 420
+   },
+   "data": {
+    "nominal_voltage_v": 51.2,
+    "capacity_ah": 200,
+    "energy_kwh": 10.24,
+    "chemistry": "LiFePO4",
+    "max_discharge_a": 200,
+    "power_loss_w": 0.0,
+    "mounting": "floor",
+    "mass_kg": 62
+   },
+   "sources": {
+    "max_discharge_a": "estimated",
+    "mass_kg": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BAT-AGM-12V100AH",
+   "type_number": "Battery AGM lead-acid 12 V 100 Ah",
+   "description": "Battery bank AGM lead-acid, 12 V, 100 Ah, 1.2 kWh (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "battery bank",
+    "battery",
+    "agm",
+    "12v",
+    "accumulator"
+   ],
+   "function": "battery bank",
+   "dimensions": {
+    "width_mm": 330,
+    "height_mm": 172,
+    "depth_mm": 220
+   },
+   "data": {
+    "nominal_voltage_v": 12.0,
+    "capacity_ah": 100,
+    "energy_kwh": 1.2,
+    "chemistry": "AGM lead-acid",
+    "max_discharge_a": 30,
+    "power_loss_w": 0.0,
+    "mounting": "floor",
+    "mass_kg": 29
+   },
+   "sources": {
+    "max_discharge_a": "estimated",
+    "mass_kg": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MPPT-100-30",
+   "type_number": "MPPT 100/30",
+   "description": "Solar charge controller MPPT, PV up to 100 V, 30 A charge current, battery 12/24 V (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "mppt",
+    "solar charge controller",
+    "charge controller",
+    "pv"
+   ],
+   "function": "solar charge controller",
+   "dimensions": {
+    "width_mm": 185,
+    "height_mm": 250,
+    "depth_mm": 95
+   },
+   "data": {
+    "max_pv_voltage_v": 100,
+    "rated_current_a": 30,
+    "battery_voltage": "12/24 V",
+    "power_loss_w": 27.0,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MPPT-150-60",
+   "type_number": "MPPT 150/60",
+   "description": "Solar charge controller MPPT, PV up to 150 V, 60 A charge current, battery 12/24/48 V (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "mppt",
+    "solar charge controller",
+    "charge controller",
+    "pv"
+   ],
+   "function": "solar charge controller",
+   "dimensions": {
+    "width_mm": 216,
+    "height_mm": 295,
+    "depth_mm": 103
+   },
+   "data": {
+    "max_pv_voltage_v": 150,
+    "rated_current_a": 60,
+    "battery_voltage": "12/24/48 V",
+    "power_loss_w": 51.0,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MPPT-250-100",
+   "type_number": "MPPT 250/100",
+   "description": "Solar charge controller MPPT, PV up to 250 V, 100 A charge current, battery 12/24/48 V (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "mppt",
+    "solar charge controller",
+    "charge controller",
+    "pv"
+   ],
+   "function": "solar charge controller",
+   "dimensions": {
+    "width_mm": 250,
+    "height_mm": 400,
+    "depth_mm": 150
+   },
+   "data": {
+    "max_pv_voltage_v": 250,
+    "rated_current_a": 100,
+    "battery_voltage": "12/24/48 V",
+    "power_loss_w": 83.0,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MPPT-450-100",
+   "type_number": "MPPT 450/100",
+   "description": "Solar charge controller MPPT, PV up to 450 V, 100 A charge current, battery 48 V (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "mppt",
+    "solar charge controller",
+    "charge controller",
+    "pv"
+   ],
+   "function": "solar charge controller",
+   "dimensions": {
+    "width_mm": 300,
+    "height_mm": 420,
+    "depth_mm": 160
+   },
+   "data": {
+    "max_pv_voltage_v": 450,
+    "rated_current_a": 100,
+    "battery_voltage": "48 V",
+    "power_loss_w": 83.0,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-INV-12V-1000",
+   "type_number": "Inverter 12 V 1000 VA",
+   "description": "Inverter DC to AC, 12 V DC in, 230 V AC out, 1000 VA, pure sine (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "inverter",
+    "dc to ac",
+    "off-grid",
+    "12v"
+   ],
+   "function": "inverter",
+   "dimensions": {
+    "width_mm": 375,
+    "height_mm": 230,
+    "depth_mm": 110
+   },
+   "data": {
+    "input_voltage_v": 12,
+    "rated_power_va": 1000,
+    "output": "230 V AC 50 Hz",
+    "rated_current_a": 4.3,
+    "power_loss_w": 80,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-INV-24V-2000",
+   "type_number": "Inverter 24 V 2000 VA",
+   "description": "Inverter DC to AC, 24 V DC in, 230 V AC out, 2000 VA, pure sine (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "inverter",
+    "dc to ac",
+    "off-grid",
+    "24v"
+   ],
+   "function": "inverter",
+   "dimensions": {
+    "width_mm": 480,
+    "height_mm": 250,
+    "depth_mm": 130
+   },
+   "data": {
+    "input_voltage_v": 24,
+    "rated_power_va": 2000,
+    "output": "230 V AC 50 Hz",
+    "rated_current_a": 8.7,
+    "power_loss_w": 150,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-INV-48V-3000",
+   "type_number": "Inverter 48 V 3000 VA",
+   "description": "Inverter DC to AC, 48 V DC in, 230 V AC out, 3000 VA, pure sine (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "inverter",
+    "dc to ac",
+    "off-grid",
+    "48v"
+   ],
+   "function": "inverter",
+   "dimensions": {
+    "width_mm": 520,
+    "height_mm": 255,
+    "depth_mm": 150
+   },
+   "data": {
+    "input_voltage_v": 48,
+    "rated_power_va": 3000,
+    "output": "230 V AC 50 Hz",
+    "rated_current_a": 13.0,
+    "power_loss_w": 220,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-INV-48V-5000",
+   "type_number": "Inverter 48 V 5000 VA",
+   "description": "Inverter DC to AC, 48 V DC in, 230 V AC out, 5000 VA, pure sine (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "inverter",
+    "dc to ac",
+    "off-grid",
+    "48v"
+   ],
+   "function": "inverter",
+   "dimensions": {
+    "width_mm": 560,
+    "height_mm": 300,
+    "depth_mm": 160
+   },
+   "data": {
+    "input_voltage_v": 48,
+    "rated_power_va": 5000,
+    "output": "230 V AC 50 Hz",
+    "rated_current_a": 21.7,
+    "power_loss_w": 360,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-CHG-12V-20A",
+   "type_number": "Charger 12 V 20 A",
+   "description": "Battery charger AC/DC, 230 V AC in, 12 V DC, 20 A (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "battery charger",
+    "charger",
+    "shore power",
+    "12v"
+   ],
+   "function": "battery charger",
+   "dimensions": {
+    "width_mm": 200,
+    "height_mm": 120,
+    "depth_mm": 80
+   },
+   "data": {
+    "output_voltage_v": 12,
+    "output_current_a": 20,
+    "input": "230 V AC",
+    "power_loss_w": 29,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-CHG-12V-50A",
+   "type_number": "Charger 12 V 50 A",
+   "description": "Battery charger AC/DC, 230 V AC in, 12 V DC, 50 A (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "battery charger",
+    "charger",
+    "shore power",
+    "12v"
+   ],
+   "function": "battery charger",
+   "dimensions": {
+    "width_mm": 300,
+    "height_mm": 150,
+    "depth_mm": 100
+   },
+   "data": {
+    "output_voltage_v": 12,
+    "output_current_a": 50,
+    "input": "230 V AC",
+    "power_loss_w": 72,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-CHG-24V-30A",
+   "type_number": "Charger 24 V 30 A",
+   "description": "Battery charger AC/DC, 230 V AC in, 24 V DC, 30 A (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "battery charger",
+    "charger",
+    "shore power",
+    "24v"
+   ],
+   "function": "battery charger",
+   "dimensions": {
+    "width_mm": 250,
+    "height_mm": 150,
+    "depth_mm": 90
+   },
+   "data": {
+    "output_voltage_v": 24,
+    "output_current_a": 30,
+    "input": "230 V AC",
+    "power_loss_w": 86,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-CHG-48V-30A",
+   "type_number": "Charger 48 V 30 A",
+   "description": "Battery charger AC/DC, 230 V AC in, 48 V DC, 30 A (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "battery charger",
+    "charger",
+    "shore power",
+    "48v"
+   ],
+   "function": "battery charger",
+   "dimensions": {
+    "width_mm": 300,
+    "height_mm": 160,
+    "depth_mm": 100
+   },
+   "data": {
+    "output_voltage_v": 48,
+    "output_current_a": 30,
+    "input": "230 V AC",
+    "power_loss_w": 173,
+    "max_ambient_c": 40.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PVINV-3KW-1P",
+   "type_number": "PV inverter 3 kW 1-phase",
+   "description": "PV inverter grid-tie, 3 kW, 230 V 1 phase, 2 MPPT inputs (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "pv inverter",
+    "solar inverter",
+    "grid tie",
+    "string inverter",
+    "3kw"
+   ],
+   "function": "pv inverter",
+   "dimensions": {
+    "width_mm": 430,
+    "height_mm": 260,
+    "depth_mm": 120
+   },
+   "data": {
+    "rated_power_kw": 3,
+    "phases": 1,
+    "rated_current_a": 13.0,
+    "max_dc_voltage_v": 600,
+    "power_loss_w": 90,
+    "max_ambient_c": 45.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PVINV-5KW-1P",
+   "type_number": "PV inverter 5 kW 1-phase",
+   "description": "PV inverter grid-tie, 5 kW, 230 V 1 phase, 2 MPPT inputs (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "pv inverter",
+    "solar inverter",
+    "grid tie",
+    "string inverter",
+    "5kw"
+   ],
+   "function": "pv inverter",
+   "dimensions": {
+    "width_mm": 480,
+    "height_mm": 340,
+    "depth_mm": 150
+   },
+   "data": {
+    "rated_power_kw": 5,
+    "phases": 1,
+    "rated_current_a": 21.7,
+    "max_dc_voltage_v": 600,
+    "power_loss_w": 150,
+    "max_ambient_c": 45.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PVINV-10KW-3P",
+   "type_number": "PV inverter 10 kW 3-phase",
+   "description": "PV inverter grid-tie, 10 kW, 400 V 3 phase, 2 MPPT inputs (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "pv inverter",
+    "solar inverter",
+    "grid tie",
+    "string inverter",
+    "10kw"
+   ],
+   "function": "pv inverter",
+   "dimensions": {
+    "width_mm": 540,
+    "height_mm": 460,
+    "depth_mm": 200
+   },
+   "data": {
+    "rated_power_kw": 10,
+    "phases": 3,
+    "rated_current_a": 14.4,
+    "max_dc_voltage_v": 1000,
+    "power_loss_w": 300,
+    "max_ambient_c": 45.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PVINV-20KW-3P",
+   "type_number": "PV inverter 20 kW 3-phase",
+   "description": "PV inverter grid-tie, 20 kW, 400 V 3 phase, 2 MPPT inputs (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "pv inverter",
+    "solar inverter",
+    "grid tie",
+    "string inverter",
+    "20kw"
+   ],
+   "function": "pv inverter",
+   "dimensions": {
+    "width_mm": 620,
+    "height_mm": 560,
+    "depth_mm": 250
+   },
+   "data": {
+    "rated_power_kw": 20,
+    "phases": 3,
+    "rated_current_a": 28.9,
+    "max_dc_voltage_v": 1000,
+    "power_loss_w": 600,
+    "max_ambient_c": 45.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PVINV-50KW-3P",
+   "type_number": "PV inverter 50 kW 3-phase",
+   "description": "PV inverter grid-tie, 50 kW, 400 V 3 phase, 2 MPPT inputs (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "pv inverter",
+    "solar inverter",
+    "grid tie",
+    "string inverter",
+    "50kw"
+   ],
+   "function": "pv inverter",
+   "dimensions": {
+    "width_mm": 700,
+    "height_mm": 900,
+    "depth_mm": 300
+   },
+   "data": {
+    "rated_power_kw": 50,
+    "phases": 3,
+    "rated_current_a": 72.2,
+    "max_dc_voltage_v": 1000,
+    "power_loss_w": 1500,
+    "max_ambient_c": 45.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-UPS-1KVA-1P",
+   "type_number": "UPS 1 kVA 1-phase",
+   "description": "UPS online double conversion, 1 kVA / 0.9 kW, 230 V 1 phase, battery inside (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "ups",
+    "uninterruptible power supply",
+    "backup power",
+    "battery backup",
+    "1kva"
+   ],
+   "function": "ups",
+   "dimensions": {
+    "width_mm": 145,
+    "height_mm": 400,
+    "depth_mm": 440
+   },
+   "data": {
+    "rated_power_va": 1000,
+    "rated_power_kw": 0.9,
+    "phases": 1,
+    "rated_current_a": 4.3,
+    "efficiency_percent": 93.0,
+    "power_loss_w": 88,
+    "max_ambient_c": 40.0,
+    "mounting": "floor"
+   },
+   "sources": {
+    "efficiency_percent": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-UPS-2KVA-1P",
+   "type_number": "UPS 2 kVA 1-phase",
+   "description": "UPS online double conversion, 2 kVA / 1.8 kW, 230 V 1 phase, battery inside (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "ups",
+    "uninterruptible power supply",
+    "backup power",
+    "battery backup",
+    "2kva"
+   ],
+   "function": "ups",
+   "dimensions": {
+    "width_mm": 190,
+    "height_mm": 430,
+    "depth_mm": 440
+   },
+   "data": {
+    "rated_power_va": 2000,
+    "rated_power_kw": 1.8,
+    "phases": 1,
+    "rated_current_a": 8.7,
+    "efficiency_percent": 93.0,
+    "power_loss_w": 155,
+    "max_ambient_c": 40.0,
+    "mounting": "floor"
+   },
+   "sources": {
+    "efficiency_percent": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-UPS-3KVA-1P",
+   "type_number": "UPS 3 kVA 1-phase",
+   "description": "UPS online double conversion, 3 kVA / 2.7 kW, 230 V 1 phase, battery inside (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "ups",
+    "uninterruptible power supply",
+    "backup power",
+    "battery backup",
+    "3kva"
+   ],
+   "function": "ups",
+   "dimensions": {
+    "width_mm": 190,
+    "height_mm": 430,
+    "depth_mm": 460
+   },
+   "data": {
+    "rated_power_va": 3000,
+    "rated_power_kw": 2.7,
+    "phases": 1,
+    "rated_current_a": 13.0,
+    "efficiency_percent": 93.0,
+    "power_loss_w": 223,
+    "max_ambient_c": 40.0,
+    "mounting": "floor"
+   },
+   "sources": {
+    "efficiency_percent": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-UPS-10KVA-3P",
+   "type_number": "UPS 10 kVA 3-phase",
+   "description": "UPS online double conversion, 10 kVA / 9 kW, 400 V 3 phase, battery inside (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "ups",
+    "uninterruptible power supply",
+    "backup power",
+    "battery backup",
+    "10kva"
+   ],
+   "function": "ups",
+   "dimensions": {
+    "width_mm": 250,
+    "height_mm": 720,
+    "depth_mm": 550
+   },
+   "data": {
+    "rated_power_va": 10000,
+    "rated_power_kw": 9.0,
+    "phases": 3,
+    "rated_current_a": 14.4,
+    "efficiency_percent": 95.0,
+    "power_loss_w": 494,
+    "max_ambient_c": 40.0,
+    "mounting": "floor"
+   },
+   "sources": {
+    "efficiency_percent": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-UPS-20KVA-3P",
+   "type_number": "UPS 20 kVA 3-phase",
+   "description": "UPS online double conversion, 20 kVA / 18 kW, 400 V 3 phase, battery inside (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "ups",
+    "uninterruptible power supply",
+    "backup power",
+    "battery backup",
+    "20kva"
+   ],
+   "function": "ups",
+   "dimensions": {
+    "width_mm": 300,
+    "height_mm": 800,
+    "depth_mm": 600
+   },
+   "data": {
+    "rated_power_va": 20000,
+    "rated_power_kw": 18.0,
+    "phases": 3,
+    "rated_current_a": 28.9,
+    "efficiency_percent": 95.0,
+    "power_loss_w": 967,
+    "max_ambient_c": 40.0,
+    "mounting": "floor"
+   },
+   "sources": {
+    "efficiency_percent": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-UPS-40KVA-3P",
+   "type_number": "UPS 40 kVA 3-phase",
+   "description": "UPS online double conversion, 40 kVA / 36 kW, 400 V 3 phase, battery inside (generic)",
+   "letter_codes": [
+    "G"
+   ],
+   "keywords": [
+    "ups",
+    "uninterruptible power supply",
+    "backup power",
+    "battery backup",
+    "40kva"
+   ],
+   "function": "ups",
+   "dimensions": {
+    "width_mm": 440,
+    "height_mm": 1000,
+    "depth_mm": 800
+   },
+   "data": {
+    "rated_power_va": 40000,
+    "rated_power_kw": 36.0,
+    "phases": 3,
+    "rated_current_a": 57.7,
+    "efficiency_percent": 95.0,
+    "power_loss_w": 1915,
+    "max_ambient_c": 40.0,
+    "mounting": "floor"
+   },
+   "sources": {
+    "efficiency_percent": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-UPSDC-24V10A",
+   "type_number": "DC UPS 24 V 10 A",
+   "description": "DC UPS buffer module, 24 V DC, 10 A, for a 12 V or 24 V battery pack (generic)",
+   "letter_codes": [
+    "G",
+    "T"
+   ],
+   "keywords": [
+    "dc ups",
+    "ups",
+    "buffer module",
+    "24vdc"
+   ],
+   "function": "dc ups",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 125,
+    "depth_mm": 115
+   },
+   "data": {
+    "output_voltage_v": 24.0,
+    "output_current_a": 10,
+    "power_loss_w": 11.0,
+    "max_ambient_c": 60.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-UPSDC-24V20A",
+   "type_number": "DC UPS 24 V 20 A",
+   "description": "DC UPS buffer module, 24 V DC, 20 A, for a 12 V or 24 V battery pack (generic)",
+   "letter_codes": [
+    "G",
+    "T"
+   ],
+   "keywords": [
+    "dc ups",
+    "ups",
+    "buffer module",
+    "24vdc"
+   ],
+   "function": "dc ups",
+   "dimensions": {
+    "width_mm": 80,
+    "height_mm": 125,
+    "depth_mm": 125
+   },
+   "data": {
+    "output_voltage_v": 24.0,
+    "output_current_a": 20,
+    "power_loss_w": 19.0,
+    "max_ambient_c": 60.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-UPSDC-24V40A",
+   "type_number": "DC UPS 24 V 40 A",
+   "description": "DC UPS buffer module, 24 V DC, 40 A, for a 12 V or 24 V battery pack (generic)",
+   "letter_codes": [
+    "G",
+    "T"
+   ],
+   "keywords": [
+    "dc ups",
+    "ups",
+    "buffer module",
+    "24vdc"
+   ],
+   "function": "dc ups",
+   "dimensions": {
+    "width_mm": 120,
+    "height_mm": 125,
+    "depth_mm": 125
+   },
+   "data": {
+    "output_voltage_v": 24.0,
+    "output_current_a": 40,
+    "power_loss_w": 35.0,
+    "max_ambient_c": 60.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ATS-3P-63A",
+   "type_number": "ATS 3P 63 A",
+   "description": "Automatic transfer switch, 3 pole, 63 A, 400 V, mains/generator (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "ats",
+    "automatic transfer switch",
+    "generator changeover",
+    "transfer switch"
+   ],
+   "function": "automatic transfer switch",
+   "dimensions": {
+    "width_mm": 160,
+    "height_mm": 300,
+    "depth_mm": 150
+   },
+   "data": {
+    "poles": 3,
+    "rated_current_a": 63,
+    "rated_voltage": "400 V",
+    "power_loss_w": 11,
+    "max_ambient_c": 55.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ATS-3P-125A",
+   "type_number": "ATS 3P 125 A",
+   "description": "Automatic transfer switch, 3 pole, 125 A, 400 V, mains/generator (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "ats",
+    "automatic transfer switch",
+    "generator changeover",
+    "transfer switch"
+   ],
+   "function": "automatic transfer switch",
+   "dimensions": {
+    "width_mm": 250,
+    "height_mm": 400,
+    "depth_mm": 180
+   },
+   "data": {
+    "poles": 3,
+    "rated_current_a": 125,
+    "rated_voltage": "400 V",
+    "power_loss_w": 22,
+    "max_ambient_c": 55.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ATS-3P-250A",
+   "type_number": "ATS 3P 250 A",
+   "description": "Automatic transfer switch, 3 pole, 250 A, 400 V, mains/generator (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "ats",
+    "automatic transfer switch",
+    "generator changeover",
+    "transfer switch"
+   ],
+   "function": "automatic transfer switch",
+   "dimensions": {
+    "width_mm": 350,
+    "height_mm": 500,
+    "depth_mm": 220
+   },
+   "data": {
+    "poles": 3,
+    "rated_current_a": 250,
+    "rated_voltage": "400 V",
+    "power_loss_w": 45,
+    "max_ambient_c": 55.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ATS-3P-400A",
+   "type_number": "ATS 3P 400 A",
+   "description": "Automatic transfer switch, 3 pole, 400 A, 400 V, mains/generator (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "ats",
+    "automatic transfer switch",
+    "generator changeover",
+    "transfer switch"
+   ],
+   "function": "automatic transfer switch",
+   "dimensions": {
+    "width_mm": 450,
+    "height_mm": 600,
+    "depth_mm": 260
+   },
+   "data": {
+    "poles": 3,
+    "rated_current_a": 400,
+    "rated_voltage": "400 V",
+    "power_loss_w": 72,
+    "max_ambient_c": 55.0,
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PDU-3P-16A",
+   "type_number": "PDU 3-phase 16 A",
+   "description": "Rack PDU, 3 phase 400 V, 16 A, 3 outlet groups (generic)",
+   "letter_codes": [
+    "A"
+   ],
+   "keywords": [
+    "pdu",
+    "power distribution unit",
+    "rack pdu",
+    "data center"
+   ],
+   "function": "power distribution unit",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 1000,
+    "depth_mm": 60
+   },
+   "data": {
+    "phases": 3,
+    "rated_current_a": 16,
+    "rated_voltage": "400 V",
+    "power_loss_w": 8,
+    "mounting": "rack"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PDU-3P-32A",
+   "type_number": "PDU 3-phase 32 A",
+   "description": "Rack PDU, 3 phase 400 V, 32 A, 3 outlet groups (generic)",
+   "letter_codes": [
+    "A"
+   ],
+   "keywords": [
+    "pdu",
+    "power distribution unit",
+    "rack pdu",
+    "data center"
+   ],
+   "function": "power distribution unit",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 1200,
+    "depth_mm": 60
+   },
+   "data": {
+    "phases": 3,
+    "rated_current_a": 32,
+    "rated_voltage": "400 V",
+    "power_loss_w": 16,
+    "mounting": "rack"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BUSWAY-250A",
+   "type_number": "Busway 250 A",
+   "description": "Busbar trunking (busway) 3P+N+PE, 250 A, 400 V, per metre (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "busbar",
+    "busway",
+    "busbar trunking",
+    "bus duct"
+   ],
+   "function": "busbar trunking",
+   "dimensions": {
+    "width_mm": 125,
+    "height_mm": 160,
+    "depth_mm": 100
+   },
+   "data": {
+    "rated_current_a": 250,
+    "rated_voltage": "400 V",
+    "poles": 5,
+    "power_loss_w_per_m": 42,
+    "unit": "per metre",
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w_per_m": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BUSWAY-400A",
+   "type_number": "Busway 400 A",
+   "description": "Busbar trunking (busway) 3P+N+PE, 400 A, 400 V, per metre (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "busbar",
+    "busway",
+    "busbar trunking",
+    "bus duct"
+   ],
+   "function": "busbar trunking",
+   "dimensions": {
+    "width_mm": 140,
+    "height_mm": 160,
+    "depth_mm": 100
+   },
+   "data": {
+    "rated_current_a": 400,
+    "rated_voltage": "400 V",
+    "poles": 5,
+    "power_loss_w_per_m": 108,
+    "unit": "per metre",
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w_per_m": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BUSWAY-630A",
+   "type_number": "Busway 630 A",
+   "description": "Busbar trunking (busway) 3P+N+PE, 630 A, 400 V, per metre (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "busbar",
+    "busway",
+    "busbar trunking",
+    "bus duct"
+   ],
+   "function": "busbar trunking",
+   "dimensions": {
+    "width_mm": 163,
+    "height_mm": 160,
+    "depth_mm": 100
+   },
+   "data": {
+    "rated_current_a": 630,
+    "rated_voltage": "400 V",
+    "poles": 5,
+    "power_loss_w_per_m": 267,
+    "unit": "per metre",
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w_per_m": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BUSWAY-1000A",
+   "type_number": "Busway 1000 A",
+   "description": "Busbar trunking (busway) 3P+N+PE, 1000 A, 400 V, per metre (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "busbar",
+    "busway",
+    "busbar trunking",
+    "bus duct"
+   ],
+   "function": "busbar trunking",
+   "dimensions": {
+    "width_mm": 200,
+    "height_mm": 160,
+    "depth_mm": 100
+   },
+   "data": {
+    "rated_current_a": 1000,
+    "rated_voltage": "400 V",
+    "poles": 5,
+    "power_loss_w_per_m": 672,
+    "unit": "per metre",
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w_per_m": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BUSWAY-1600A",
+   "type_number": "Busway 1600 A",
+   "description": "Busbar trunking (busway) 3P+N+PE, 1600 A, 400 V, per metre (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "busbar",
+    "busway",
+    "busbar trunking",
+    "bus duct"
+   ],
+   "function": "busbar trunking",
+   "dimensions": {
+    "width_mm": 260,
+    "height_mm": 160,
+    "depth_mm": 100
+   },
+   "data": {
+    "rated_current_a": 1600,
+    "rated_voltage": "400 V",
+    "poles": 5,
+    "power_loss_w_per_m": 1720,
+    "unit": "per metre",
+    "mounting": "wall"
+   },
+   "sources": {
+    "power_loss_w_per_m": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ISOTR-3K15KVA",
+   "type_number": "Isolation transformer 3.15 kVA",
+   "description": "Medical isolation transformer IEC 61558-2-15, 3.15 kVA, 230 V / 230 V, with screen (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "isolation transformer",
+    "medical it",
+    "separating transformer",
+    "3.15kva"
+   ],
+   "function": "isolation transformer",
+   "dimensions": {
+    "width_mm": 231,
+    "height_mm": 230,
+    "depth_mm": 185
+   },
+   "data": {
+    "rated_power_va": 3150,
+    "primary_voltage_v": 230,
+    "secondary_voltage_v": 230,
+    "rated_current_a": 13.7,
+    "power_loss_w": 94,
+    "max_ambient_c": 40.0,
+    "mounting": "plate"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ISOTR-5KVA",
+   "type_number": "Isolation transformer 5 kVA",
+   "description": "Medical isolation transformer IEC 61558-2-15, 5 kVA, 230 V / 230 V, with screen (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "isolation transformer",
+    "medical it",
+    "separating transformer",
+    "5kva"
+   ],
+   "function": "isolation transformer",
+   "dimensions": {
+    "width_mm": 250,
+    "height_mm": 230,
+    "depth_mm": 200
+   },
+   "data": {
+    "rated_power_va": 5000,
+    "primary_voltage_v": 230,
+    "secondary_voltage_v": 230,
+    "rated_current_a": 21.7,
+    "power_loss_w": 150,
+    "max_ambient_c": 40.0,
+    "mounting": "plate"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ISOTR-7K5KVA",
+   "type_number": "Isolation transformer 7.5 kVA",
+   "description": "Medical isolation transformer IEC 61558-2-15, 7.5 kVA, 230 V / 230 V, with screen (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "isolation transformer",
+    "medical it",
+    "separating transformer",
+    "7.5kva"
+   ],
+   "function": "isolation transformer",
+   "dimensions": {
+    "width_mm": 275,
+    "height_mm": 230,
+    "depth_mm": 220
+   },
+   "data": {
+    "rated_power_va": 7500,
+    "primary_voltage_v": 230,
+    "secondary_voltage_v": 230,
+    "rated_current_a": 32.6,
+    "power_loss_w": 225,
+    "max_ambient_c": 40.0,
+    "mounting": "plate"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ISOTR-10KVA",
+   "type_number": "Isolation transformer 10 kVA",
+   "description": "Medical isolation transformer IEC 61558-2-15, 10 kVA, 230 V / 230 V, with screen (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "isolation transformer",
+    "medical it",
+    "separating transformer",
+    "10kva"
+   ],
+   "function": "isolation transformer",
+   "dimensions": {
+    "width_mm": 300,
+    "height_mm": 230,
+    "depth_mm": 240
+   },
+   "data": {
+    "rated_power_va": 10000,
+    "primary_voltage_v": 230,
+    "secondary_voltage_v": 230,
+    "rated_current_a": 43.5,
+    "power_loss_w": 300,
+    "max_ambient_c": 40.0,
+    "mounting": "plate"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-IMD-230V",
+   "type_number": "IMD 230 V IT",
+   "description": "Insulation monitoring device for single-phase IT systems up to 230 V AC, alarm relay (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "insulation monitor",
+    "imd",
+    "medical it",
+    "it system"
+   ],
+   "function": "insulation monitor",
+   "dimensions": {
+    "width_mm": 52,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "supply_voltage": "24 V DC",
+    "network_voltage": "up to 230 V AC",
+    "power_loss_w": 3.0,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-IMD-690V",
+   "type_number": "IMD 690 V IT",
+   "description": "Insulation monitoring device for three-phase IT systems up to 690 V AC, alarm relay (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "insulation monitor",
+    "imd",
+    "it system",
+    "mine"
+   ],
+   "function": "insulation monitor",
+   "dimensions": {
+    "width_mm": 70,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "supply_voltage": "24 V DC",
+    "network_voltage": "up to 690 V AC",
+    "power_loss_w": 4.0,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-EBB-8",
+   "type_number": "Bonding bar 8",
+   "description": "Equipotential bonding bar, 8 connections, copper, 250 A (generic)",
+   "letter_codes": [
+    "X"
+   ],
+   "keywords": [
+    "bonding bar",
+    "equipotential bonding",
+    "earth bar",
+    "pe bar"
+   ],
+   "function": "bonding bar",
+   "dimensions": {
+    "width_mm": 200,
+    "height_mm": 40,
+    "depth_mm": 40
+   },
+   "data": {
+    "connections": 8,
+    "rated_current_a": 250,
+    "power_loss_w": 0.0,
+    "mounting": "plate"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-RCM-1",
+   "type_number": "Earth-leakage relay RCM",
+   "description": "Residual current monitoring relay for a core-balance transformer, 30 mA to 30 A adjustable, alarm changeover (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "earth leakage monitor",
+    "residual current monitor",
+    "rcm",
+    "earth fault relay"
+   ],
+   "function": "earth leakage monitor",
+   "dimensions": {
+    "width_mm": 45,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "supply_voltage": "24 V DC",
+    "power_loss_w": 2.0,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PMR-1",
+   "type_number": "Phase monitoring relay",
+   "description": "Phase sequence, phase failure and voltage monitoring relay, 3 x 400 V, 1 changeover (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "phase failure",
+    "phase monitor",
+    "voltage monitor",
+    "phase sequence"
+   ],
+   "function": "phase monitor",
+   "dimensions": {
+    "width_mm": 22.5,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "sensing_voltage": "3 x 400 V AC",
+    "power_loss_w": 2.0,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MVCB-12KV-630A",
+   "type_number": "MV breaker 12 kV 630 A",
+   "description": "Medium-voltage vacuum circuit breaker, 12 kV, 630 A, 25 kA breaking, 3 pole (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "mv breaker",
+    "medium voltage",
+    "vacuum breaker",
+    "vcb",
+    "switchgear"
+   ],
+   "function": "mv breaker",
+   "dimensions": {
+    "width_mm": 500,
+    "height_mm": 700,
+    "depth_mm": 600
+   },
+   "data": {
+    "poles": 3,
+    "rated_voltage": "12 kV",
+    "rated_current_a": 630,
+    "breaking_capacity_ka": 25,
+    "power_loss_w": 180,
+    "max_ambient_c": 40.0,
+    "mounting": "switchgear"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MVCB-12KV-1250A",
+   "type_number": "MV breaker 12 kV 1250 A",
+   "description": "Medium-voltage vacuum circuit breaker, 12 kV, 1250 A, 25 kA breaking, 3 pole (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "mv breaker",
+    "medium voltage",
+    "vacuum breaker",
+    "vcb",
+    "switchgear"
+   ],
+   "function": "mv breaker",
+   "dimensions": {
+    "width_mm": 500,
+    "height_mm": 700,
+    "depth_mm": 600
+   },
+   "data": {
+    "poles": 3,
+    "rated_voltage": "12 kV",
+    "rated_current_a": 1250,
+    "breaking_capacity_ka": 25,
+    "power_loss_w": 709,
+    "max_ambient_c": 40.0,
+    "mounting": "switchgear"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MVCB-24KV-630A",
+   "type_number": "MV breaker 24 kV 630 A",
+   "description": "Medium-voltage vacuum circuit breaker, 24 kV, 630 A, 16 kA breaking, 3 pole (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "mv breaker",
+    "medium voltage",
+    "vacuum breaker",
+    "vcb",
+    "switchgear"
+   ],
+   "function": "mv breaker",
+   "dimensions": {
+    "width_mm": 500,
+    "height_mm": 700,
+    "depth_mm": 600
+   },
+   "data": {
+    "poles": 3,
+    "rated_voltage": "24 kV",
+    "rated_current_a": 630,
+    "breaking_capacity_ka": 16,
+    "power_loss_w": 180,
+    "max_ambient_c": 40.0,
+    "mounting": "switchgear"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MVCB-24KV-1250A",
+   "type_number": "MV breaker 24 kV 1250 A",
+   "description": "Medium-voltage vacuum circuit breaker, 24 kV, 1250 A, 25 kA breaking, 3 pole (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "mv breaker",
+    "medium voltage",
+    "vacuum breaker",
+    "vcb",
+    "switchgear"
+   ],
+   "function": "mv breaker",
+   "dimensions": {
+    "width_mm": 500,
+    "height_mm": 700,
+    "depth_mm": 600
+   },
+   "data": {
+    "poles": 3,
+    "rated_voltage": "24 kV",
+    "rated_current_a": 1250,
+    "breaking_capacity_ka": 25,
+    "power_loss_w": 709,
+    "max_ambient_c": 40.0,
+    "mounting": "switchgear"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-RED-24V10A",
+   "type_number": "Redundancy module 24 V 10 A",
+   "description": "Redundancy module for two 24 V supplies, 10 A per input (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "redundancy module",
+    "redundancy",
+    "oring",
+    "24vdc"
+   ],
+   "function": "redundancy module",
+   "dimensions": {
+    "width_mm": 32,
+    "height_mm": 124,
+    "depth_mm": 102
+   },
+   "data": {
+    "rated_current_a": 10,
+    "supply_voltage": "24 V DC",
+    "power_loss_w": 5.0,
+    "max_ambient_c": 60.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-RED-24V20A",
+   "type_number": "Redundancy module 24 V 20 A",
+   "description": "Redundancy module for two 24 V supplies, 20 A per input (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "redundancy module",
+    "redundancy",
+    "oring",
+    "24vdc"
+   ],
+   "function": "redundancy module",
+   "dimensions": {
+    "width_mm": 32,
+    "height_mm": 124,
+    "depth_mm": 102
+   },
+   "data": {
+    "rated_current_a": 20,
+    "supply_voltage": "24 V DC",
+    "power_loss_w": 10.0,
+    "max_ambient_c": 60.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-RED-24V40A",
+   "type_number": "Redundancy module 24 V 40 A",
+   "description": "Redundancy module for two 24 V supplies, 40 A per input (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "redundancy module",
+    "redundancy",
+    "oring",
+    "24vdc"
+   ],
+   "function": "redundancy module",
+   "dimensions": {
+    "width_mm": 32,
+    "height_mm": 124,
+    "depth_mm": 102
+   },
+   "data": {
+    "rated_current_a": 40,
+    "supply_voltage": "24 V DC",
+    "power_loss_w": 20.0,
+    "max_ambient_c": 60.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SSR-25A",
+   "type_number": "Solid-state relay 25 A",
+   "description": "Solid-state relay, 4-32 V DC control, 25 A at 24-480 V AC, zero-cross, heat sink needed (generic)",
+   "letter_codes": [
+    "K"
+   ],
+   "keywords": [
+    "ssr",
+    "solid state relay",
+    "relay"
+   ],
+   "function": "solid state switch",
+   "dimensions": {
+    "width_mm": 45,
+    "height_mm": 60,
+    "depth_mm": 40
+   },
+   "data": {
+    "rated_current_a": 25,
+    "control_voltage": "4-32 V DC",
+    "power_loss_w": 30,
+    "max_ambient_c": 40.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SSR-40A",
+   "type_number": "Solid-state relay 40 A",
+   "description": "Solid-state relay, 4-32 V DC control, 40 A at 24-480 V AC, zero-cross, heat sink needed (generic)",
+   "letter_codes": [
+    "K"
+   ],
+   "keywords": [
+    "ssr",
+    "solid state relay",
+    "relay"
+   ],
+   "function": "solid state switch",
+   "dimensions": {
+    "width_mm": 45,
+    "height_mm": 60,
+    "depth_mm": 40
+   },
+   "data": {
+    "rated_current_a": 40,
+    "control_voltage": "4-32 V DC",
+    "power_loss_w": 48,
+    "max_ambient_c": 40.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SSR-90A",
+   "type_number": "Solid-state relay 90 A",
+   "description": "Solid-state relay, 4-32 V DC control, 90 A at 24-480 V AC, zero-cross, heat sink needed (generic)",
+   "letter_codes": [
+    "K"
+   ],
+   "keywords": [
+    "ssr",
+    "solid state relay",
+    "relay"
+   ],
+   "function": "solid state switch",
+   "dimensions": {
+    "width_mm": 45,
+    "height_mm": 60,
+    "depth_mm": 40
+   },
+   "data": {
+    "rated_current_a": 90,
+    "control_voltage": "4-32 V DC",
+    "power_loss_w": 108,
+    "max_ambient_c": 40.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DIM-0-1-1000",
+   "type_number": "Dimmer 0-10 V 1000 W",
+   "description": "Lighting dimmer, 0-10 V control, 1000 W, 230 V AC, phase-cut (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "dimmer",
+    "lighting",
+    "house lights",
+    "0-10 v"
+   ],
+   "function": "dimmer",
+   "dimensions": {
+    "width_mm": 70,
+    "height_mm": 90,
+    "depth_mm": 60
+   },
+   "data": {
+    "rated_power_w": 1000,
+    "input": "230 V AC",
+    "control": "0-10 V",
+    "power_loss_w": 22,
+    "max_ambient_c": 40.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DIM-0-1-2400",
+   "type_number": "Dimmer 0-10 V 2400 W",
+   "description": "Lighting dimmer, 0-10 V control, 2400 W, 230 V AC, phase-cut (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "dimmer",
+    "lighting",
+    "house lights",
+    "0-10 v"
+   ],
+   "function": "dimmer",
+   "dimensions": {
+    "width_mm": 70,
+    "height_mm": 90,
+    "depth_mm": 60
+   },
+   "data": {
+    "rated_power_w": 2400,
+    "input": "230 V AC",
+    "control": "0-10 V",
+    "power_loss_w": 50,
+    "max_ambient_c": 40.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DIM-DAL-1000",
+   "type_number": "Dimmer DALI 1000 W",
+   "description": "Lighting dimmer, DALI control, 1000 W, 230 V AC, phase-cut (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "dimmer",
+    "lighting",
+    "house lights",
+    "dali"
+   ],
+   "function": "dimmer",
+   "dimensions": {
+    "width_mm": 70,
+    "height_mm": 90,
+    "depth_mm": 60
+   },
+   "data": {
+    "rated_power_w": 1000,
+    "input": "230 V AC",
+    "control": "DALI",
+    "power_loss_w": 22,
+    "max_ambient_c": 40.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-PROJ-3K",
+   "type_number": "Projector 3 kW",
+   "description": "Video projector, 3 kW, 230 V AC (generic)",
+   "letter_codes": [
+    "E"
+   ],
+   "keywords": [
+    "projector",
+    "video projector",
+    "av",
+    "planetarium"
+   ],
+   "function": "projector",
+   "dimensions": {
+    "width_mm": 600,
+    "height_mm": 300,
+    "depth_mm": 600
+   },
+   "data": {
+    "rated_power_kw": 3.0,
+    "rated_voltage": "230 V",
+    "power_loss_w": 3000.0,
+    "mounting": "ceiling"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DMX-NODE",
+   "type_number": "DMX node 4 universe",
+   "description": "Art-Net / sACN to DMX node, 4 universes, 24 V DC (generic)",
+   "letter_codes": [
+    "A"
+   ],
+   "keywords": [
+    "dmx",
+    "art-net",
+    "node",
+    "show control"
+   ],
+   "function": "dmx node",
+   "dimensions": {
+    "width_mm": 90,
+    "height_mm": 60,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "power_loss_w": 5.0,
+    "max_ambient_c": 45.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BACNET-1",
+   "type_number": "BACnet controller",
+   "description": "BACnet/IP and MS/TP building automation controller, 24 V DC (generic)",
+   "letter_codes": [
+    "A"
+   ],
+   "keywords": [
+    "bacnet",
+    "bms",
+    "building automation",
+    "gateway",
+    "modbus"
+   ],
+   "function": "bacnet controller",
+   "dimensions": {
+    "width_mm": 90,
+    "height_mm": 90,
+    "depth_mm": 60
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "power_loss_w": 6.0,
+    "max_ambient_c": 50.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FLOORIO-1",
+   "type_number": "Floor I/O 2+2",
+   "description": "Floor I/O block for one landing: 2 inputs, 2 outputs, 24 V DC, bus connection (generic)",
+   "letter_codes": [
+    "K",
+    "A"
+   ],
+   "keywords": [
+    "floor io",
+    "landing io",
+    "elevator",
+    "lift",
+    "call button"
+   ],
+   "function": "floor io module",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 60
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "channels": 4,
+    "power_loss_w": 1.5,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-HUMIDITY",
+   "type_number": "Humidity sensor",
+   "description": "Relative humidity transmitter, 0-100 % RH to 0-10 V (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "humidity",
+    "rh"
+   ],
+   "function": "humidity sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "0-100 % RH",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-CO2",
+   "type_number": "CO2 sensor",
+   "description": "CO2 transmitter, 0-2000 ppm to 0-10 V (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "co2",
+    "air quality"
+   ],
+   "function": "co2 sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "0-2000 ppm",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-CO",
+   "type_number": "CO gas sensor",
+   "description": "CO gas transmitter, 0-300 ppm to 4-20 mA (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "co",
+    "carbon monoxide",
+    "tunnel"
+   ],
+   "function": "co gas sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "0-300 ppm",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-O2",
+   "type_number": "Oxygen sensor",
+   "description": "Oxygen transmitter, 0-25 % vol to 4-20 mA (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "oxygen",
+    "o2"
+   ],
+   "function": "oxygen sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "0-25 % vol",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-DO",
+   "type_number": "Dissolved oxygen sensor",
+   "description": "Dissolved oxygen probe with transmitter, 0-20 mg/l to 4-20 mA (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "oxygen",
+    "dissolved oxygen",
+    "do",
+    "fish farm"
+   ],
+   "function": "oxygen sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "0-20 mg/l",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-VIS",
+   "type_number": "Visibility sensor",
+   "description": "Tunnel visibility (opacity) meter, 0-10 V (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "visibility",
+    "opacity",
+    "tunnel"
+   ],
+   "function": "visibility sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "0-10 %/km",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-LVL",
+   "type_number": "Level sensor 0-10 m",
+   "description": "Hydrostatic level sensor, 0-10 m water column, 4-20 mA (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "level",
+    "hydrostatic",
+    "tank"
+   ],
+   "function": "level sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "0-10 m",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-WIND",
+   "type_number": "Wind sensor",
+   "description": "Ultrasonic wind speed sensor, 0-60 m/s to 0-10 V (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "wind",
+    "anemometer"
+   ],
+   "function": "wind sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "0-60 m/s",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-RAIN",
+   "type_number": "Rain sensor",
+   "description": "Rain sensor, heated, switching or 0-10 V (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "rain",
+    "precipitation"
+   ],
+   "function": "rain sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "on/off",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-LUX",
+   "type_number": "Light sensor 0-100 klx",
+   "description": "Light (lux) sensor, 0-100 klx to 0-10 V (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "light",
+    "lux",
+    "daylight"
+   ],
+   "function": "light sensor",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "0-100 klx",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SENS-SMOKE",
+   "type_number": "Smoke detector",
+   "description": "Optical smoke detector, 24 V DC, alarm output (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "smoke",
+    "smoke detector",
+    "fire"
+   ],
+   "function": "smoke detector",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 40
+   },
+   "data": {
+    "supply_voltage_v": 24.0,
+    "range": "alarm",
+    "power_loss_w": 0.8,
+    "max_ambient_c": 60.0,
+    "mounting": "field"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VIB-CO",
+   "type_number": "Vibration switch",
+   "description": "Vibration switch for fans and motors, 1 changeover, adjustable (generic)",
+   "letter_codes": [
+    "B"
+   ],
+   "keywords": [
+    "vibration",
+    "vibration switch",
+    "bearing",
+    "fan"
+   ],
+   "function": "vibration switch",
+   "dimensions": {
+    "width_mm": 60,
+    "height_mm": 80,
+    "depth_mm": 50
+   },
+   "data": {
+    "contacts": "1 CO",
+    "power_loss_w": 0.0,
+    "mounting": "machine"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DAMP-5NM",
+   "type_number": "Damper actuator 5 Nm",
+   "description": "Damper actuator 5 Nm, 24 V AC/DC, 0-10 V control (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "damper",
+    "damper actuator",
+    "actuator",
+    "hvac"
+   ],
+   "function": "damper actuator",
+   "dimensions": {
+    "width_mm": 80,
+    "height_mm": 130,
+    "depth_mm": 60
+   },
+   "data": {
+    "torque_nm": 5,
+    "supply_voltage": "24 V AC/DC",
+    "power_loss_w": 3.2,
+    "mounting": "duct"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DAMP-10NM",
+   "type_number": "Damper actuator 10 Nm",
+   "description": "Damper actuator 10 Nm, 24 V AC/DC, 0-10 V control (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "damper",
+    "damper actuator",
+    "actuator",
+    "hvac"
+   ],
+   "function": "damper actuator",
+   "dimensions": {
+    "width_mm": 80,
+    "height_mm": 130,
+    "depth_mm": 60
+   },
+   "data": {
+    "torque_nm": 10,
+    "supply_voltage": "24 V AC/DC",
+    "power_loss_w": 4.5,
+    "mounting": "duct"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DAMP-20NM",
+   "type_number": "Damper actuator 20 Nm",
+   "description": "Damper actuator 20 Nm, 24 V AC/DC, 0-10 V control (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "damper",
+    "damper actuator",
+    "actuator",
+    "hvac"
+   ],
+   "function": "damper actuator",
+   "dimensions": {
+    "width_mm": 80,
+    "height_mm": 130,
+    "depth_mm": 60
+   },
+   "data": {
+    "torque_nm": 20,
+    "supply_voltage": "24 V AC/DC",
+    "power_loss_w": 7.0,
+    "mounting": "duct"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DAMP-40NM",
+   "type_number": "Damper actuator 40 Nm",
+   "description": "Damper actuator 40 Nm, 24 V AC/DC, 0-10 V control (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "damper",
+    "damper actuator",
+    "actuator",
+    "hvac"
+   ],
+   "function": "damper actuator",
+   "dimensions": {
+    "width_mm": 80,
+    "height_mm": 130,
+    "depth_mm": 60
+   },
+   "data": {
+    "torque_nm": 40,
+    "supply_voltage": "24 V AC/DC",
+    "power_loss_w": 12.0,
+    "mounting": "duct"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ECFAN-250",
+   "type_number": "EC fan 250 mm",
+   "description": "EC fan 250 mm, 230 V AC, 70 W, 1700 m3/h, 0-10 V control (generic)",
+   "letter_codes": [
+    "M",
+    "E"
+   ],
+   "keywords": [
+    "ec fan",
+    "fan",
+    "ventilator",
+    "0-10 v"
+   ],
+   "function": "ec fan",
+   "dimensions": {
+    "width_mm": 290,
+    "height_mm": 290,
+    "depth_mm": 200
+   },
+   "data": {
+    "rated_power_w": 70,
+    "fan_flow_m3h": 1700,
+    "rated_voltage": "230 V",
+    "rated_current_a": 0.32,
+    "power_loss_w": 70.0,
+    "mounting": "duct"
+   },
+   "sources": {
+    "fan_flow_m3h": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ECFAN-315",
+   "type_number": "EC fan 315 mm",
+   "description": "EC fan 315 mm, 230 V AC, 140 W, 3000 m3/h, 0-10 V control (generic)",
+   "letter_codes": [
+    "M",
+    "E"
+   ],
+   "keywords": [
+    "ec fan",
+    "fan",
+    "ventilator",
+    "0-10 v"
+   ],
+   "function": "ec fan",
+   "dimensions": {
+    "width_mm": 355,
+    "height_mm": 355,
+    "depth_mm": 213
+   },
+   "data": {
+    "rated_power_w": 140,
+    "fan_flow_m3h": 3000,
+    "rated_voltage": "230 V",
+    "rated_current_a": 0.64,
+    "power_loss_w": 140.0,
+    "mounting": "duct"
+   },
+   "sources": {
+    "fan_flow_m3h": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ECFAN-450",
+   "type_number": "EC fan 450 mm",
+   "description": "EC fan 450 mm, 230 V AC, 290 W, 6500 m3/h, 0-10 V control (generic)",
+   "letter_codes": [
+    "M",
+    "E"
+   ],
+   "keywords": [
+    "ec fan",
+    "fan",
+    "ventilator",
+    "0-10 v"
+   ],
+   "function": "ec fan",
+   "dimensions": {
+    "width_mm": 490,
+    "height_mm": 490,
+    "depth_mm": 240
+   },
+   "data": {
+    "rated_power_w": 290,
+    "fan_flow_m3h": 6500,
+    "rated_voltage": "230 V",
+    "rated_current_a": 1.33,
+    "power_loss_w": 290.0,
+    "mounting": "duct"
+   },
+   "sources": {
+    "fan_flow_m3h": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-ECFAN-630",
+   "type_number": "EC fan 630 mm",
+   "description": "EC fan 630 mm, 230 V AC, 980 W, 14500 m3/h, 0-10 V control (generic)",
+   "letter_codes": [
+    "M",
+    "E"
+   ],
+   "keywords": [
+    "ec fan",
+    "fan",
+    "ventilator",
+    "0-10 v"
+   ],
+   "function": "ec fan",
+   "dimensions": {
+    "width_mm": 670,
+    "height_mm": 670,
+    "depth_mm": 276
+   },
+   "data": {
+    "rated_power_w": 980,
+    "fan_flow_m3h": 14500,
+    "rated_voltage": "230 V",
+    "rated_current_a": 4.49,
+    "power_loss_w": 980.0,
+    "mounting": "duct"
+   },
+   "sources": {
+    "fan_flow_m3h": "estimated",
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DOOR-OP",
+   "type_number": "Door operator 24 V",
+   "description": "Automatic door operator, 230 V AC, open/close inputs, closed and open feedback contacts (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "door operator",
+    "door drive",
+    "automatic door",
+    "lift door"
+   ],
+   "function": "door operator",
+   "dimensions": {
+    "width_mm": 600,
+    "height_mm": 100,
+    "depth_mm": 80
+   },
+   "data": {
+    "supply_voltage": "230 V AC",
+    "rated_power_w": 100,
+    "power_loss_w": 100.0,
+    "mounting": "door"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FRIDGE-12",
+   "type_number": "Fridge 12 V 45 W",
+   "description": "Refrigerator compressor unit, 12 V DC, 45 W average 60 W peak (generic)",
+   "letter_codes": [
+    "E"
+   ],
+   "keywords": [
+    "fridge",
+    "refrigerator",
+    "compressor",
+    "12v"
+   ],
+   "function": "refrigerator",
+   "dimensions": {
+    "width_mm": 500,
+    "height_mm": 600,
+    "depth_mm": 500
+   },
+   "data": {
+    "rated_voltage": "12 V DC",
+    "rated_power_w": 45,
+    "rated_current_a": 5.0,
+    "power_loss_w": 45.0,
+    "mounting": "floor"
+   },
+   "sources": {
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FRIDGE-230",
+   "type_number": "Fridge 230 V 150 W",
+   "description": "Refrigerator or freezer, 230 V AC, 150 W compressor (generic)",
+   "letter_codes": [
+    "E"
+   ],
+   "keywords": [
+    "fridge",
+    "refrigerator",
+    "freezer",
+    "compressor",
+    "230v"
+   ],
+   "function": "refrigerator",
+   "dimensions": {
+    "width_mm": 600,
+    "height_mm": 850,
+    "depth_mm": 600
+   },
+   "data": {
+    "rated_voltage": "230 V",
+    "rated_power_w": 150,
+    "rated_current_a": 0.9,
+    "power_loss_w": 150.0,
+    "mounting": "floor"
+   },
+   "sources": {
+    "rated_current_a": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-11KW",
+   "type_number": "Motor 11 kW",
+   "description": "Three phase induction motor, 11 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 11,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 20.7,
+    "efficiency_percent": 91.4
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-15KW",
+   "type_number": "Motor 15 kW",
+   "description": "Three phase induction motor, 15 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 15,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 28.0,
+    "efficiency_percent": 92.1
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-18K5KW",
+   "type_number": "Motor 18.5 kW",
+   "description": "Three phase induction motor, 18.5 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 18.5,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 33.9,
+    "efficiency_percent": 92.6
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-22KW",
+   "type_number": "Motor 22 kW",
+   "description": "Three phase induction motor, 22 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 22,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 40.2,
+    "efficiency_percent": 93.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-30KW",
+   "type_number": "Motor 30 kW",
+   "description": "Three phase induction motor, 30 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 30,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 53.8,
+    "efficiency_percent": 93.6
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-37KW",
+   "type_number": "Motor 37 kW",
+   "description": "Three phase induction motor, 37 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 37,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 66.1,
+    "efficiency_percent": 93.9
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-45KW",
+   "type_number": "Motor 45 kW",
+   "description": "Three phase induction motor, 45 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 45,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 80.2,
+    "efficiency_percent": 94.2
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-55KW",
+   "type_number": "Motor 55 kW",
+   "description": "Three phase induction motor, 55 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 55,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 97.6,
+    "efficiency_percent": 94.6
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-75KW",
+   "type_number": "Motor 75 kW",
+   "description": "Three phase induction motor, 75 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 75,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 132.5,
+    "efficiency_percent": 95.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-90KW",
+   "type_number": "Motor 90 kW",
+   "description": "Three phase induction motor, 90 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 90,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 156.8,
+    "efficiency_percent": 95.2
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-110KW",
+   "type_number": "Motor 110 kW",
+   "description": "Three phase induction motor, 110 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 110,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 191.3,
+    "efficiency_percent": 95.4
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-132KW",
+   "type_number": "Motor 132 kW",
+   "description": "Three phase induction motor, 132 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 132,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 229.1,
+    "efficiency_percent": 95.6
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MOT-160KW",
+   "type_number": "Motor 160 kW",
+   "description": "Three phase induction motor, 160 kW, 4 pole, IE3, 400 V (generic)",
+   "letter_codes": [
+    "M"
+   ],
+   "keywords": [
+    "m3",
+    "motor",
+    "three phase motor"
+   ],
+   "data": {
+    "rated_power_kw": 160,
+    "rated_voltage": "400 V",
+    "poles": 4,
+    "rated_current_a": 277.1,
+    "efficiency_percent": 95.8
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "efficiency_percent": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering. Efficiency is the IE3 class minimum (IEC 60034-30-1); current assumes a typical power factor."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-15K",
+   "type_number": "VFD 15 kW",
+   "description": "Frequency converter 15 kW, 3 x 400 V AC input, 25.1 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "15kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 180,
+    "height_mm": 400,
+    "depth_mm": 240
+   },
+   "data": {
+    "rated_power_kw": 15,
+    "rated_current_a": 25.1,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 390,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-18K5K",
+   "type_number": "VFD 18.5 kW",
+   "description": "Frequency converter 18.5 kW, 3 x 400 V AC input, 30.9 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "18.5kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 250,
+    "height_mm": 400,
+    "depth_mm": 240
+   },
+   "data": {
+    "rated_power_kw": 18.5,
+    "rated_current_a": 30.9,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 481,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-22K",
+   "type_number": "VFD 22 kW",
+   "description": "Frequency converter 22 kW, 3 x 400 V AC input, 36.8 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "22kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 250,
+    "height_mm": 500,
+    "depth_mm": 260
+   },
+   "data": {
+    "rated_power_kw": 22,
+    "rated_current_a": 36.8,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 572,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-30K",
+   "type_number": "VFD 30 kW",
+   "description": "Frequency converter 30 kW, 3 x 400 V AC input, 50.1 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "30kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 280,
+    "height_mm": 550,
+    "depth_mm": 280
+   },
+   "data": {
+    "rated_power_kw": 30,
+    "rated_current_a": 50.1,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 780,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-37K",
+   "type_number": "VFD 37 kW",
+   "description": "Frequency converter 37 kW, 3 x 400 V AC input, 61.8 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "37kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 300,
+    "height_mm": 600,
+    "depth_mm": 300
+   },
+   "data": {
+    "rated_power_kw": 37,
+    "rated_current_a": 61.8,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 962,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-45K",
+   "type_number": "VFD 45 kW",
+   "description": "Frequency converter 45 kW, 3 x 400 V AC input, 75.2 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "45kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 300,
+    "height_mm": 630,
+    "depth_mm": 320
+   },
+   "data": {
+    "rated_power_kw": 45,
+    "rated_current_a": 75.2,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 1170,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-55K",
+   "type_number": "VFD 55 kW",
+   "description": "Frequency converter 55 kW, 3 x 400 V AC input, 91.9 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "55kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 340,
+    "height_mm": 700,
+    "depth_mm": 320
+   },
+   "data": {
+    "rated_power_kw": 55,
+    "rated_current_a": 91.9,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 1430,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-75K",
+   "type_number": "VFD 75 kW",
+   "description": "Frequency converter 75 kW, 3 x 400 V AC input, 125.3 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "75kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 340,
+    "height_mm": 750,
+    "depth_mm": 350
+   },
+   "data": {
+    "rated_power_kw": 75,
+    "rated_current_a": 125.3,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 1950,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-90K",
+   "type_number": "VFD 90 kW",
+   "description": "Frequency converter 90 kW, 3 x 400 V AC input, 150.4 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "90kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 400,
+    "height_mm": 800,
+    "depth_mm": 380
+   },
+   "data": {
+    "rated_power_kw": 90,
+    "rated_current_a": 150.4,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 2340,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-VFD-110K",
+   "type_number": "VFD 110 kW",
+   "description": "Frequency converter 110 kW, 3 x 400 V AC input, 183.8 A output, IP20 (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "frequency converter",
+    "vfd",
+    "drive",
+    "inverter",
+    "110kw"
+   ],
+   "function": "frequency converter",
+   "dimensions": {
+    "width_mm": 400,
+    "height_mm": 900,
+    "depth_mm": 380
+   },
+   "data": {
+    "rated_power_kw": 110,
+    "rated_current_a": 183.8,
+    "input": "3 x 400 V AC",
+    "power_loss_w": 2860,
+    "max_ambient_c": 45.0,
+    "mounting": "plate",
+    "clearance_above_mm": 150.0,
+    "clearance_below_mm": 150.0,
+    "clearance_left_mm": 0.0,
+    "clearance_right_mm": 0.0
+   },
+   "sources": {
+    "rated_current_a": "estimated",
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated",
+    "clearance_above_mm": "estimated",
+    "clearance_below_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MCB-2P-DC-6A",
+   "type_number": "MCB 2P DC 6 A",
+   "description": "Miniature circuit breaker, 2 pole, 6 A, DC 500 V (poles in series), polarity marked (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "mcb",
+    "dc breaker",
+    "dc",
+    "circuit breaker",
+    "battery",
+    "pv"
+   ],
+   "function": "mcb",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 6,
+    "rated_voltage": "500 V DC",
+    "power_loss_w": 2.1,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MCB-2P-DC-10A",
+   "type_number": "MCB 2P DC 10 A",
+   "description": "Miniature circuit breaker, 2 pole, 10 A, DC 500 V (poles in series), polarity marked (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "mcb",
+    "dc breaker",
+    "dc",
+    "circuit breaker",
+    "battery",
+    "pv"
+   ],
+   "function": "mcb",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 10,
+    "rated_voltage": "500 V DC",
+    "power_loss_w": 3.5,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MCB-2P-DC-16A",
+   "type_number": "MCB 2P DC 16 A",
+   "description": "Miniature circuit breaker, 2 pole, 16 A, DC 500 V (poles in series), polarity marked (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "mcb",
+    "dc breaker",
+    "dc",
+    "circuit breaker",
+    "battery",
+    "pv"
+   ],
+   "function": "mcb",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 16,
+    "rated_voltage": "500 V DC",
+    "power_loss_w": 5.6,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MCB-2P-DC-32A",
+   "type_number": "MCB 2P DC 32 A",
+   "description": "Miniature circuit breaker, 2 pole, 32 A, DC 500 V (poles in series), polarity marked (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "mcb",
+    "dc breaker",
+    "dc",
+    "circuit breaker",
+    "battery",
+    "pv"
+   ],
+   "function": "mcb",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 32,
+    "rated_voltage": "500 V DC",
+    "power_loss_w": 11.2,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-MCB-2P-DC-63A",
+   "type_number": "MCB 2P DC 63 A",
+   "description": "Miniature circuit breaker, 2 pole, 63 A, DC 500 V (poles in series), polarity marked (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "mcb",
+    "dc breaker",
+    "dc",
+    "circuit breaker",
+    "battery",
+    "pv"
+   ],
+   "function": "mcb",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 63,
+    "rated_voltage": "500 V DC",
+    "power_loss_w": 22.0,
+    "max_ambient_c": 55.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FUSE-PV-15A",
+   "type_number": "PV fuse 15 A 1000 V DC",
+   "description": "Fuse link gPV 10x38 mm, 15 A, 1000 V DC, for PV strings (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "pv fuse",
+    "dc fuse",
+    "fuse",
+    "solar"
+   ],
+   "function": "fuse",
+   "dimensions": {
+    "width_mm": 18,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 15,
+    "rated_voltage": "1000 V DC",
+    "power_loss_w": 3.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FUSE-PV-20A",
+   "type_number": "PV fuse 20 A 1000 V DC",
+   "description": "Fuse link gPV 10x38 mm, 20 A, 1000 V DC, for PV strings (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "pv fuse",
+    "dc fuse",
+    "fuse",
+    "solar"
+   ],
+   "function": "fuse",
+   "dimensions": {
+    "width_mm": 18,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 20,
+    "rated_voltage": "1000 V DC",
+    "power_loss_w": 3.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FUSE-PV-30A",
+   "type_number": "PV fuse 30 A 1000 V DC",
+   "description": "Fuse link gPV 10x38 mm, 30 A, 1000 V DC, for PV strings (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "pv fuse",
+    "dc fuse",
+    "fuse",
+    "solar"
+   ],
+   "function": "fuse",
+   "dimensions": {
+    "width_mm": 18,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 30,
+    "rated_voltage": "1000 V DC",
+    "power_loss_w": 3.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DCISO-2P-32A",
+   "type_number": "DC isolator 2P 32 A",
+   "description": "DC switch-disconnector, 2 pole, 32 A, 1000 V DC, for PV or battery (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "dc isolator",
+    "dc disconnector",
+    "disconnector",
+    "switch-disconnector",
+    "pv",
+    "battery"
+   ],
+   "function": "main switch",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 32,
+    "rated_voltage": "1000 V DC",
+    "power_loss_w": 3.2,
+    "max_ambient_c": 60.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DCISO-2P-63A",
+   "type_number": "DC isolator 2P 63 A",
+   "description": "DC switch-disconnector, 2 pole, 63 A, 1000 V DC, for PV or battery (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "dc isolator",
+    "dc disconnector",
+    "disconnector",
+    "switch-disconnector",
+    "pv",
+    "battery"
+   ],
+   "function": "main switch",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 63,
+    "rated_voltage": "1000 V DC",
+    "power_loss_w": 6.3,
+    "max_ambient_c": 60.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DCISO-2P-125A",
+   "type_number": "DC isolator 2P 125 A",
+   "description": "DC switch-disconnector, 2 pole, 125 A, 1000 V DC, for PV or battery (generic)",
+   "letter_codes": [
+    "Q"
+   ],
+   "keywords": [
+    "dc isolator",
+    "dc disconnector",
+    "disconnector",
+    "switch-disconnector",
+    "pv",
+    "battery"
+   ],
+   "function": "main switch",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_current_a": 125,
+    "rated_voltage": "1000 V DC",
+    "power_loss_w": 12.5,
+    "max_ambient_c": 60.0,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated",
+    "max_ambient_c": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-SPD-DC-1000",
+   "type_number": "DC surge arrester 1000 V",
+   "description": "Surge protective device type 2 for DC (PV), 1000 V, 2 + PE (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "surge",
+    "spd",
+    "dc",
+    "pv",
+    "arrester"
+   ],
+   "function": "surge arrester",
+   "dimensions": {
+    "width_mm": 36,
+    "height_mm": 90,
+    "depth_mm": 70
+   },
+   "data": {
+    "rated_voltage": "1000 V DC",
+    "power_loss_w": 0.5,
+    "mounting": "din_rail"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-FE180-3G1_5-E30",
+   "type_number": "Fire-resistant cable FE180/E30 3G1.5",
+   "description": "Halogen-free fire-resistant power cable FE180/E30, 3G1.5 mm2, 0.6/1 kV (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "fire resistant",
+    "fe180",
+    "halogen free",
+    "lszh",
+    "3G1.5"
+   ],
+   "function": "fire-resistant cable",
+   "data": {
+    "cores": "3G1.5",
+    "core_cross_section_mm2": 1.5,
+    "outer_diameter_mm": 9.5,
+    "fire_class": "FE180/E30",
+    "halogen_free": true,
+    "rated_voltage": "0.6/1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-FE180-5G1_5-E30",
+   "type_number": "Fire-resistant cable FE180/E30 5G1.5",
+   "description": "Halogen-free fire-resistant power cable FE180/E30, 5G1.5 mm2, 0.6/1 kV (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "fire resistant",
+    "fe180",
+    "halogen free",
+    "lszh",
+    "5G1.5"
+   ],
+   "function": "fire-resistant cable",
+   "data": {
+    "cores": "5G1.5",
+    "core_cross_section_mm2": 1.5,
+    "outer_diameter_mm": 11.0,
+    "fire_class": "FE180/E30",
+    "halogen_free": true,
+    "rated_voltage": "0.6/1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-FE180-5G2_5-E90",
+   "type_number": "Fire-resistant cable FE180/E90 5G2.5",
+   "description": "Halogen-free fire-resistant power cable FE180/E90, 5G2.5 mm2, 0.6/1 kV (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "fire resistant",
+    "fe180",
+    "halogen free",
+    "lszh",
+    "5G2.5"
+   ],
+   "function": "fire-resistant cable",
+   "data": {
+    "cores": "5G2.5",
+    "core_cross_section_mm2": 2.5,
+    "outer_diameter_mm": 13.0,
+    "fire_class": "FE180/E90",
+    "halogen_free": true,
+    "rated_voltage": "0.6/1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-FE180-5G6-E90",
+   "type_number": "Fire-resistant cable FE180/E90 5G6",
+   "description": "Halogen-free fire-resistant power cable FE180/E90, 5G6 mm2, 0.6/1 kV (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "fire resistant",
+    "fe180",
+    "halogen free",
+    "lszh",
+    "5G6"
+   ],
+   "function": "fire-resistant cable",
+   "data": {
+    "cores": "5G6",
+    "core_cross_section_mm2": 6,
+    "outer_diameter_mm": 17.0,
+    "fire_class": "FE180/E90",
+    "halogen_free": true,
+    "rated_voltage": "0.6/1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-FE180-4G16-E90",
+   "type_number": "Fire-resistant cable FE180/E90 4G16",
+   "description": "Halogen-free fire-resistant power cable FE180/E90, 4G16 mm2, 0.6/1 kV (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "fire resistant",
+    "fe180",
+    "halogen free",
+    "lszh",
+    "4G16"
+   ],
+   "function": "fire-resistant cable",
+   "data": {
+    "cores": "4G16",
+    "core_cross_section_mm2": 16,
+    "outer_diameter_mm": 23.0,
+    "fire_class": "FE180/E90",
+    "halogen_free": true,
+    "rated_voltage": "0.6/1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-PV-4",
+   "type_number": "Solar cable PV1-F 4",
+   "description": "Solar cable PV1-F 1x4 mm2, 1.8 kV DC, UV resistant, halogen-free (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "solar cable",
+    "pv1-f",
+    "pv",
+    "dc"
+   ],
+   "function": "solar cable",
+   "data": {
+    "cores": "1x4",
+    "core_cross_section_mm2": 4,
+    "outer_diameter_mm": 6.0,
+    "rated_voltage": "1.8 kV DC",
+    "halogen_free": true
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-PV-6",
+   "type_number": "Solar cable PV1-F 6",
+   "description": "Solar cable PV1-F 1x6 mm2, 1.8 kV DC, UV resistant, halogen-free (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "solar cable",
+    "pv1-f",
+    "pv",
+    "dc"
+   ],
+   "function": "solar cable",
+   "data": {
+    "cores": "1x6",
+    "core_cross_section_mm2": 6,
+    "outer_diameter_mm": 7.2,
+    "rated_voltage": "1.8 kV DC",
+    "halogen_free": true
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-BAT-16",
+   "type_number": "Battery cable 16",
+   "description": "Flexible battery cable 1x16 mm2, 1 kV, fine stranded (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "battery cable",
+    "welding cable",
+    "dc",
+    "flexible"
+   ],
+   "function": "battery cable",
+   "data": {
+    "cores": "1x16",
+    "core_cross_section_mm2": 16,
+    "outer_diameter_mm": 10.0,
+    "rated_voltage": "1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-BAT-25",
+   "type_number": "Battery cable 25",
+   "description": "Flexible battery cable 1x25 mm2, 1 kV, fine stranded (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "battery cable",
+    "welding cable",
+    "dc",
+    "flexible"
+   ],
+   "function": "battery cable",
+   "data": {
+    "cores": "1x25",
+    "core_cross_section_mm2": 25,
+    "outer_diameter_mm": 12.0,
+    "rated_voltage": "1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-BAT-35",
+   "type_number": "Battery cable 35",
+   "description": "Flexible battery cable 1x35 mm2, 1 kV, fine stranded (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "battery cable",
+    "welding cable",
+    "dc",
+    "flexible"
+   ],
+   "function": "battery cable",
+   "data": {
+    "cores": "1x35",
+    "core_cross_section_mm2": 35,
+    "outer_diameter_mm": 13.5,
+    "rated_voltage": "1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-BAT-50",
+   "type_number": "Battery cable 50",
+   "description": "Flexible battery cable 1x50 mm2, 1 kV, fine stranded (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "battery cable",
+    "welding cable",
+    "dc",
+    "flexible"
+   ],
+   "function": "battery cable",
+   "data": {
+    "cores": "1x50",
+    "core_cross_section_mm2": 50,
+    "outer_diameter_mm": 16.0,
+    "rated_voltage": "1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic cable",
+   "order_number": "GEN-CAB-BAT-70",
+   "type_number": "Battery cable 70",
+   "description": "Flexible battery cable 1x70 mm2, 1 kV, fine stranded (generic)",
+   "letter_codes": [
+    "W"
+   ],
+   "keywords": [
+    "cable",
+    "battery cable",
+    "welding cable",
+    "dc",
+    "flexible"
+   ],
+   "function": "battery cable",
+   "data": {
+    "cores": "1x70",
+    "core_cross_section_mm2": 70,
+    "outer_diameter_mm": 18.5,
+    "rated_voltage": "1 kV"
+   },
+   "sources": {
+    "outer_diameter_mm": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DIODE-1N4007",
+   "type_number": "1N4007",
+   "description": "Rectifier diode 1 A 1000 V (JEDEC 1N4007) (generic)",
+   "letter_codes": [
+    "R"
+   ],
+   "keywords": [
+    "diode",
+    "1n4007",
+    "rectifier"
+   ],
+   "function": "diode",
+   "dimensions": {
+    "width_mm": 8,
+    "height_mm": 3,
+    "depth_mm": 3
+   },
+   "data": {
+    "rated_current_a": 1,
+    "rated_voltage_v": 1000,
+    "power_loss_w": 0.7,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DIODE-1N5819",
+   "type_number": "1N5819",
+   "description": "Schottky diode 1 A 40 V (JEDEC 1N5819) (generic)",
+   "letter_codes": [
+    "R"
+   ],
+   "keywords": [
+    "diode",
+    "1n5819",
+    "rectifier"
+   ],
+   "function": "diode",
+   "dimensions": {
+    "width_mm": 8,
+    "height_mm": 3,
+    "depth_mm": 3
+   },
+   "data": {
+    "rated_current_a": 1,
+    "rated_voltage_v": 40,
+    "power_loss_w": 0.7,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DIODE-1N4148",
+   "type_number": "1N4148",
+   "description": "Signal diode 150 mA 100 V (JEDEC 1N4148) (generic)",
+   "letter_codes": [
+    "R"
+   ],
+   "keywords": [
+    "diode",
+    "1n4148",
+    "rectifier"
+   ],
+   "function": "diode",
+   "dimensions": {
+    "width_mm": 8,
+    "height_mm": 3,
+    "depth_mm": 3
+   },
+   "data": {
+    "rated_current_a": 0.15,
+    "rated_voltage_v": 100,
+    "power_loss_w": 0.1,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DIODE-1N5408",
+   "type_number": "1N5408",
+   "description": "Rectifier diode 3 A 1000 V (JEDEC 1N5408) (generic)",
+   "letter_codes": [
+    "R"
+   ],
+   "keywords": [
+    "diode",
+    "1n5408",
+    "rectifier"
+   ],
+   "function": "diode",
+   "dimensions": {
+    "width_mm": 8,
+    "height_mm": 3,
+    "depth_mm": 3
+   },
+   "data": {
+    "rated_current_a": 3,
+    "rated_voltage_v": 1000,
+    "power_loss_w": 2.1,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-DIODE-1N4742A",
+   "type_number": "1N4742A",
+   "description": "Zener diode 12 V 1 W (JEDEC 1N4742A) (generic)",
+   "letter_codes": [
+    "R"
+   ],
+   "keywords": [
+    "diode",
+    "1n4742a",
+    "rectifier",
+    "zener"
+   ],
+   "function": "diode",
+   "dimensions": {
+    "width_mm": 8,
+    "height_mm": 3,
+    "depth_mm": 3
+   },
+   "data": {
+    "rated_current_a": 0.076,
+    "rated_voltage_v": 12,
+    "power_loss_w": 0.1,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-BRIDGE-4A",
+   "type_number": "Bridge rectifier 4 A 400 V",
+   "description": "Single-phase bridge rectifier, 4 A, 400 V, for AC to DC from a transformer (generic)",
+   "letter_codes": [
+    "R"
+   ],
+   "keywords": [
+    "bridge rectifier",
+    "rectifier",
+    "diode bridge",
+    "model railway"
+   ],
+   "function": "bridge rectifier",
+   "dimensions": {
+    "width_mm": 20,
+    "height_mm": 20,
+    "depth_mm": 6
+   },
+   "data": {
+    "rated_current_a": 4.0,
+    "rated_voltage_v": 400,
+    "power_loss_w": 5.6,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-CAP-470UF-25V",
+   "type_number": "Capacitor 470 uF 25 V",
+   "description": "Electrolytic capacitor 470 uF, 25 V DC, for smoothing (generic)",
+   "letter_codes": [
+    "C"
+   ],
+   "keywords": [
+    "capacitor",
+    "electrolytic",
+    "smoothing",
+    "filter"
+   ],
+   "function": "capacitor",
+   "dimensions": {
+    "width_mm": 8,
+    "height_mm": 12,
+    "depth_mm": 8
+   },
+   "data": {
+    "capacitance_uf": 470,
+    "rated_voltage_v": 25,
+    "power_loss_w": 0.1,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-CAP-1000UF-25V",
+   "type_number": "Capacitor 1000 uF 25 V",
+   "description": "Electrolytic capacitor 1000 uF, 25 V DC, for smoothing (generic)",
+   "letter_codes": [
+    "C"
+   ],
+   "keywords": [
+    "capacitor",
+    "electrolytic",
+    "smoothing",
+    "filter"
+   ],
+   "function": "capacitor",
+   "dimensions": {
+    "width_mm": 10,
+    "height_mm": 16,
+    "depth_mm": 10
+   },
+   "data": {
+    "capacitance_uf": 1000,
+    "rated_voltage_v": 25,
+    "power_loss_w": 0.1,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-CAP-4700UF-25V",
+   "type_number": "Capacitor 4700 uF 25 V",
+   "description": "Electrolytic capacitor 4700 uF, 25 V DC, for smoothing (generic)",
+   "letter_codes": [
+    "C"
+   ],
+   "keywords": [
+    "capacitor",
+    "electrolytic",
+    "smoothing",
+    "filter"
+   ],
+   "function": "capacitor",
+   "dimensions": {
+    "width_mm": 18,
+    "height_mm": 35,
+    "depth_mm": 18
+   },
+   "data": {
+    "capacitance_uf": 4700,
+    "rated_voltage_v": 25,
+    "power_loss_w": 0.1,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-CAP-10000UF-35V",
+   "type_number": "Capacitor 10000 uF 35 V",
+   "description": "Electrolytic capacitor 10000 uF, 35 V DC, for smoothing (generic)",
+   "letter_codes": [
+    "C"
+   ],
+   "keywords": [
+    "capacitor",
+    "electrolytic",
+    "smoothing",
+    "filter"
+   ],
+   "function": "capacitor",
+   "dimensions": {
+    "width_mm": 25,
+    "height_mm": 45,
+    "depth_mm": 25
+   },
+   "data": {
+    "capacitance_uf": 10000,
+    "rated_voltage_v": 35,
+    "power_loss_w": 0.1,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-CAP-22000UF-50V",
+   "type_number": "Capacitor 22000 uF 50 V",
+   "description": "Electrolytic capacitor 22000 uF, 50 V DC, for smoothing (generic)",
+   "letter_codes": [
+    "C"
+   ],
+   "keywords": [
+    "capacitor",
+    "electrolytic",
+    "smoothing",
+    "filter"
+   ],
+   "function": "capacitor",
+   "dimensions": {
+    "width_mm": 35,
+    "height_mm": 50,
+    "depth_mm": 35
+   },
+   "data": {
+    "capacitance_uf": 22000,
+    "rated_voltage_v": 50,
+    "power_loss_w": 0.1,
+    "mounting": "pcb"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-TR-16V-16VA",
+   "type_number": "Transformer 230/16 V 16 VA",
+   "description": "Control transformer 230 V AC to 16 V AC, 16 VA, for model railway or low-voltage lighting (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "transformer",
+    "16v",
+    "low voltage",
+    "model railway",
+    "control transformer"
+   ],
+   "function": "control transformer",
+   "dimensions": {
+    "width_mm": 68,
+    "height_mm": 60,
+    "depth_mm": 50
+   },
+   "data": {
+    "rated_power_va": 16,
+    "primary_voltage_v": 230,
+    "secondary_voltage_v": 16,
+    "rated_current_a": 1.0,
+    "power_loss_w": 1.9,
+    "mounting": "plate"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-TR-16V-50VA",
+   "type_number": "Transformer 230/16 V 50 VA",
+   "description": "Control transformer 230 V AC to 16 V AC, 50 VA, for model railway or low-voltage lighting (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "transformer",
+    "16v",
+    "low voltage",
+    "model railway",
+    "control transformer"
+   ],
+   "function": "control transformer",
+   "dimensions": {
+    "width_mm": 85,
+    "height_mm": 60,
+    "depth_mm": 50
+   },
+   "data": {
+    "rated_power_va": 50,
+    "primary_voltage_v": 230,
+    "secondary_voltage_v": 16,
+    "rated_current_a": 3.12,
+    "power_loss_w": 6.0,
+    "mounting": "plate"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-TR-16V-100VA",
+   "type_number": "Transformer 230/16 V 100 VA",
+   "description": "Control transformer 230 V AC to 16 V AC, 100 VA, for model railway or low-voltage lighting (generic)",
+   "letter_codes": [
+    "T"
+   ],
+   "keywords": [
+    "transformer",
+    "16v",
+    "low voltage",
+    "model railway",
+    "control transformer"
+   ],
+   "function": "control transformer",
+   "dimensions": {
+    "width_mm": 110,
+    "height_mm": 60,
+    "depth_mm": 50
+   },
+   "data": {
+    "rated_power_va": 100,
+    "primary_voltage_v": 230,
+    "secondary_voltage_v": 16,
+    "rated_current_a": 6.25,
+    "power_loss_w": 12.0,
+    "mounting": "plate"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FUSE-BLADE-5A",
+   "type_number": "Blade fuse 5 A 32 V",
+   "description": "Automotive blade fuse, 5 A, 32 V DC, for 12 V and 24 V systems (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "fuse",
+    "blade fuse",
+    "automotive",
+    "12v",
+    "24v",
+    "camper"
+   ],
+   "function": "fuse",
+   "dimensions": {
+    "width_mm": 19,
+    "height_mm": 19,
+    "depth_mm": 5
+   },
+   "data": {
+    "rated_current_a": 5,
+    "rated_voltage": "32 V DC",
+    "power_loss_w": 0.5,
+    "mounting": "fuse_block"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FUSE-BLADE-10A",
+   "type_number": "Blade fuse 10 A 32 V",
+   "description": "Automotive blade fuse, 10 A, 32 V DC, for 12 V and 24 V systems (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "fuse",
+    "blade fuse",
+    "automotive",
+    "12v",
+    "24v",
+    "camper"
+   ],
+   "function": "fuse",
+   "dimensions": {
+    "width_mm": 19,
+    "height_mm": 19,
+    "depth_mm": 5
+   },
+   "data": {
+    "rated_current_a": 10,
+    "rated_voltage": "32 V DC",
+    "power_loss_w": 1.0,
+    "mounting": "fuse_block"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FUSE-BLADE-15A",
+   "type_number": "Blade fuse 15 A 32 V",
+   "description": "Automotive blade fuse, 15 A, 32 V DC, for 12 V and 24 V systems (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "fuse",
+    "blade fuse",
+    "automotive",
+    "12v",
+    "24v",
+    "camper"
+   ],
+   "function": "fuse",
+   "dimensions": {
+    "width_mm": 19,
+    "height_mm": 19,
+    "depth_mm": 5
+   },
+   "data": {
+    "rated_current_a": 15,
+    "rated_voltage": "32 V DC",
+    "power_loss_w": 1.5,
+    "mounting": "fuse_block"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FUSE-BLADE-20A",
+   "type_number": "Blade fuse 20 A 32 V",
+   "description": "Automotive blade fuse, 20 A, 32 V DC, for 12 V and 24 V systems (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "fuse",
+    "blade fuse",
+    "automotive",
+    "12v",
+    "24v",
+    "camper"
+   ],
+   "function": "fuse",
+   "dimensions": {
+    "width_mm": 19,
+    "height_mm": 19,
+    "depth_mm": 5
+   },
+   "data": {
+    "rated_current_a": 20,
+    "rated_voltage": "32 V DC",
+    "power_loss_w": 2.0,
+    "mounting": "fuse_block"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FUSE-BLADE-30A",
+   "type_number": "Blade fuse 30 A 32 V",
+   "description": "Automotive blade fuse, 30 A, 32 V DC, for 12 V and 24 V systems (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "fuse",
+    "blade fuse",
+    "automotive",
+    "12v",
+    "24v",
+    "camper"
+   ],
+   "function": "fuse",
+   "dimensions": {
+    "width_mm": 19,
+    "height_mm": 19,
+    "depth_mm": 5
+   },
+   "data": {
+    "rated_current_a": 30,
+    "rated_voltage": "32 V DC",
+    "power_loss_w": 3.0,
+    "mounting": "fuse_block"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  },
+  {
+   "manufacturer": "Generic",
+   "order_number": "GEN-FUSEBLOCK-6",
+   "type_number": "Fuse block 6-way",
+   "description": "Blade fuse holder block, 6 ways with common supply, 12 V / 24 V DC (generic)",
+   "letter_codes": [
+    "F"
+   ],
+   "keywords": [
+    "fuse block",
+    "fuse box",
+    "blade fuse",
+    "12v",
+    "camper"
+   ],
+   "function": "fuse",
+   "dimensions": {
+    "width_mm": 90,
+    "height_mm": 60,
+    "depth_mm": 40
+   },
+   "data": {
+    "ways": 6,
+    "rated_current_a": 100,
+    "rated_voltage": "32 V DC",
+    "power_loss_w": 1.0,
+    "mounting": "plate"
+   },
+   "sources": {
+    "power_loss_w": "estimated"
+   },
+   "provenance": {
+    "source": "authored",
+    "licence_note": "Generic typical values written for KoperCAD. Not manufacturer data: check the real part before ordering."
+   }
+  }
+ ]
+}
