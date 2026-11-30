@@ -1,0 +1,26 @@
+@title Ctrl+K finds the grid, cabinet words and a typed circuit with values
+@area Search
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text grid
+wait 8
+expect "Grid and snap"
+shot grid
+key Escape
+key ctrl+k
+wait 6
+text fill plate
+wait 8
+expect "Place all devices"
+shot fill-plate
+key Escape
+key ctrl+k
+wait 6
+text dol 4kW x3
+wait 8
+expect "Motor starter DOL"
+shot dol-values
+check_layout
+key Escape

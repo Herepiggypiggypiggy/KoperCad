@@ -344,6 +344,10 @@ impl NovoApp {
         }
         ui.horizontal(|ui| {
             ui.heading(&output.title);
+            super::window_help::mark(
+                ui,
+                "Reports are made from the project and follow your edits. Click a row to jump to it, and add a report as a page to put it in the drawing set.",
+            );
             let (n, noun) = novo_reports::headline_count(&id, &output);
             ui.weak(novo_reports::count_text(n, noun));
             if id == "io" {
