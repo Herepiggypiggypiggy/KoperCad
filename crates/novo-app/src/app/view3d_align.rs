@@ -199,7 +199,8 @@ pub(super) fn strip(ctx: &egui::Context, view: egui::Rect, devices: usize) -> Op
     .dock("Align and spread")
     .show(ctx, |ui| {
         egui::Frame::popup(ui.style()).show(ui, |ui| {
-            ui.horizontal(|ui| {
+            // Wraps to a second row in a narrow dock, so every button stays in reach.
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Align");
                 for (_, label, hint, op) in OPS {
                     let enough = devices >= op.needs();
@@ -209,9 +210,6 @@ pub(super) fn strip(ctx: &egui::Context, view: egui::Rect, devices: usize) -> Op
                         .clicked()
                     {
                         picked = Some(op);
-                    }
-                    if op == Op::Bottom {
-                        ui.separator();
                     }
                 }
             });

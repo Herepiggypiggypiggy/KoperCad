@@ -1,0 +1,15 @@
+@title 3D view: every Align and spread button stays in reach (both sizes)
+@area 3D
+@sizes 1366x768 1920x1080
+open qa/fixtures/cabinet-3d-no-room.novo
+wait 20
+click_text 3D #1
+wait 40
+key ctrl+k
+text select all devices in 3d
+wait 5
+key Enter
+wait 10
+expect "Spread down"
+shot align-strip
+check_layout

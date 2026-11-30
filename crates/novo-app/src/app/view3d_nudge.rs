@@ -242,7 +242,9 @@ impl Fields {
         // A typed value that would carry the device off the plate is refused
         // (a device on a wall or the door counts in that surface's mm).
         let leaves = typed.0.is_some_and(|x| x < 0.0 || x - pos.x > pos.to_right)
-            || typed.1.is_some_and(|y| y < 0.0 || y - pos.y > pos.to_bottom);
+            || typed
+                .1
+                .is_some_and(|y| y < 0.0 || y - pos.y > pos.to_bottom);
         if leaves && !layout.off_plate.contains_key(&device) {
             self.refused = true;
             self.for_device = None;
