@@ -1,0 +1,16 @@
+@title A placed circuit has numbered wires
+@area Schematic
+@sizes 1366x768 1920x1080
+# Feature test WIR-G-I issue 6 (PR 2023): placing a macro left its wires unnumbered.
+click_text "New project"
+wait 20
+key ctrl+k
+text "motor starter dol"
+wait 5
+key Return
+wait 10
+click 600 250
+wait 20
+shot placed
+expect_scene "-K1"
+check_layout
