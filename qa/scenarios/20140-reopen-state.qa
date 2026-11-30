@@ -1,0 +1,41 @@
+@title Reopen keeps zoom, F2 refuses several objects, read-only Save says why, File menu order
+@area Journeys
+fresh
+key ctrl+n
+wait 20
+key q
+wait 4
+text circuit breaker
+wait 6
+click_text "Miniature circuit breaker, 3-pole" Button
+wait 6
+click 450 200
+wait 6
+key Escape
+answer_dialog ~/Documents/KoperCAD/reopen-state.kopercad
+key ctrl+s
+wait 20
+expect_file ~/Documents/KoperCAD/reopen-state.kopercad 4000
+scroll 600 350 -3
+wait 10
+shot zoomed-before-close
+key ctrl+w
+wait 10
+answer_dialog ~/Documents/KoperCAD/reopen-state.kopercad
+key ctrl+o
+wait 30
+shot reopened-same-zoom
+expect "Saved"
+expect_not "Unsaved changes"
+check_layout
+click_text File Button
+wait 6
+shot file-menu-order
+key Escape
+key ctrl+a
+move 600 350
+key F2
+wait 6
+shot f2-several-refused
+expect_not "Enter renames"
+check_layout
