@@ -1214,7 +1214,10 @@ impl SchematicView {
         let out = self.canvas.show(ui, scene.scene());
         self.band_count = out.band_count;
         let mut on_flag = false;
+        // A wire or cable tool owns the click: a problem triangle drawn on a
+        // pin ring must not swallow the click that starts or ends a wire.
         if out.response.clicked()
+            && !self.editor.tool_active()
             && !out.hovered_marks.is_empty()
             && let Some(pos) = ui.input(|i| i.pointer.interact_pos())
         {

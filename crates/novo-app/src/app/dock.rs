@@ -49,7 +49,13 @@ impl NovoApp {
 
     /// Keeps the editor on the person's auto-connection mode.
     pub(super) fn sync_connect_mode(&mut self) {
-        let mode = self.settings.connect_mode();
+        // A running lesson teaches with the facing wires drawn; the person's
+        // own choice (Ask by default) is back when it ends.
+        let mode = if self.learn.running().is_some() {
+            novo_editor::tool::ConnectMode::Draw
+        } else {
+            self.settings.connect_mode()
+        };
         let carries = !self.settings.move_leaves_wires;
         if let Some(view) = self.canvas.schematic() {
             if view.editor.connect_mode() != mode {
