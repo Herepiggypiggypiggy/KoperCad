@@ -22,8 +22,10 @@ pub(crate) struct Row {
 impl Row {
     /// One line: tag, surface temperature and the margin when a limit is known.
     pub(crate) fn text(&self) -> String {
+        // The words follow the sign of the margin, so a negative margin is
+        // never printed as "-4 K below its limit", whatever the status says.
         let margin = match (self.status, self.margin_k) {
-            (Status::Over, Some(m)) => format!(", {:.0} K over its limit", -m),
+            (_, Some(m)) if m < 0.0 => format!(", {:.0} K over its limit", -m),
             (Status::Marginal, Some(m)) => match self.margin_pessimistic_k {
                 Some(p) if p < 0.0 => format!(
                     ", {m:.0} K below its limit, but the uncertainty band reaches {:.0} K over",
@@ -134,6 +136,24 @@ mod tests {
     use crate::app::heat_3d_tests::snapshot;
     use novo_layout::Rect;
     use novo_thermal::{DeviceResult, HotSpot};
+
+    #[test]
+    fn a_negative_margin_never_reads_as_below_the_limit() {
+        for status in [Status::Marginal, Status::Ok, Status::Over] {
+            let row = Row {
+                id: 1,
+                tag: "-A1".into(),
+                surface_c: 58.0,
+                loss_w: 3.0,
+                status,
+                margin_k: Some(-4.0),
+                margin_pessimistic_k: Some(-8.0),
+            };
+            let t = row.text();
+            assert!(t.contains("4 K over its limit"), "{t}");
+            assert!(!t.contains("below"), "{t}");
+        }
+    }
 
     fn device(
         id: u64,

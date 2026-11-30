@@ -114,7 +114,15 @@ impl TransientSolver for StubSolver {
             let mut devices = r.last.devices.clone();
             if let Some(sample) = sample_at(snap.t_s) {
                 for (d, c) in devices.iter_mut().zip(&sample.device_c) {
+                    // The final state's bands and margins do not belong to
+                    // this moment: move them with the temperature and judge
+                    // the limits again, so the words match the number shown.
+                    let (ds, da) = (*c - d.surface_c, sample.mean_air_c - d.air_c);
                     d.surface_c = *c;
+                    d.air_c = sample.mean_air_c;
+                    d.surface_band_c = (d.surface_band_c.0 + ds, d.surface_band_c.1 + ds);
+                    d.air_band_c = (d.air_band_c.0 + da, d.air_band_c.1 + da);
+                    crate::cabinet::snapshot::apply_margins(d);
                 }
             }
             let frame = extrude(
