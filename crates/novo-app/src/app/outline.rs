@@ -2627,7 +2627,7 @@ impl NovoApp {
                                 if valid.is_empty() {
                                     ui.colored_label(
                                         crate::theme::ui_palette().error,
-                                        "Give it a name",
+                                        name_problem(&form.name),
                                     );
                                 } else if exists {
                                     ui.colored_label(
@@ -2791,7 +2791,13 @@ impl NovoApp {
             });
             if let Some(page) = page {
                 if let Some(page) = page {
-                    self.show_page(page);
+                    // Made from the Cabinet: it stays on screen. The first
+                    // page is in the tree, not a place to jump to.
+                    if self.workspace() == super::workspace::Workspace::Cabinet {
+                        self.current_page = Some(page);
+                    } else {
+                        self.show_page(page);
+                    }
                 }
                 self.ol.reveal = Some(Reveal::Cabinet(vec![name]));
                 self.message(Level::Info, format!("Created cabinet {valid}"));
@@ -3095,4 +3101,19 @@ impl NovoApp {
 
 fn enclosure_text(e: &EnclosureSize) -> String {
     format!("{} · {} x {} x {} mm", e.name, e.width, e.height, e.depth)
+}
+
+/// Why a cabinet name is refused: empty, or a character a tag cannot carry.
+pub(super) fn name_problem(text: &str) -> String {
+    let text = text.trim().trim_start_matches('+').trim();
+    if text.is_empty() {
+        return "Give it a name".to_owned();
+    }
+    match text
+        .chars()
+        .find(|c| !(c.is_alphanumeric() || matches!(c, '.' | '_')))
+    {
+        Some(c) => format!("`{c}` is not allowed in a name: letters, digits, . and _"),
+        None => "Give it a name".to_owned(),
+    }
 }

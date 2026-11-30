@@ -1403,6 +1403,13 @@ impl NovoApp {
                 self.cabinet.result = None;
             }
         }
+        // Devices that are not on this plate by their own location (in the
+        // field, on the door): the header counts them, never "all placed"
+        // while one is missing from the plate.
+        let off_plate = structure
+            .map(|s| novo_layout::sizing_model::left_out(project, s))
+            .map(|l| l.field.len() + l.door.len())
+            .unwrap_or(0);
         if layout.is_some() {
             ui.horizontal_wrapped(|ui| {
                 ui.add_space(8.0);
@@ -1419,10 +1426,17 @@ impl NovoApp {
                         &format!("{homeless} without a cabinet"),
                         Some(novo_theme::widgets::Level::Warning),
                     );
-                } else if cands.is_empty() {
+                } else if cands.is_empty() && off_plate == 0 {
                     ui.weak("No devices on this panel");
-                } else {
+                } else if off_plate == 0 {
                     ui.weak("Every device of this panel is placed");
+                }
+                if off_plate > 0 {
+                    cabinet_bar::pill(
+                        ui,
+                        &format!("{off_plate} in the field or on the door"),
+                        Some(novo_theme::widgets::Level::Info),
+                    );
                 }
                 // One triangle pill, like the top bar's: the flags of this
                 // plate. A click opens the same list.
@@ -2761,7 +2775,14 @@ impl NovoApp {
             rail_ask = edit_ask;
         }
         if all_placed_note {
-            self.message(Level::Info, "Every device of this panel is placed");
+            let text = if off_plate > 0 {
+                format!(
+                    "Every device that belongs on the plate is placed; {off_plate} in the field or on the door"
+                )
+            } else {
+                "Every device of this panel is placed".to_owned()
+            };
+            self.message(Level::Info, text);
         }
         anchors.extend(cabinet_bar::take_noted(ui.ctx()));
         // The shortcut ticks a lesson's "click Place all" step like the button.
