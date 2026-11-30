@@ -828,37 +828,121 @@ pub(crate) fn plan_around(
     let mut plan = Plan::default();
     let mut why = Explanation::default();
     let mut left: Vec<Spec> = specs.to_vec();
-    for (n, region) in regions.iter().enumerate() {
-        if left.is_empty() && n > 0 {
-            break;
+    let zone_of = |s: &Spec| -> Zone {
+        let (_, _, rule) = rules.rule_for(&s.kind);
+        let hot = matches!(rules.hot, Some(h) if s.loss_w.is_some_and(|w| w >= h.min_loss_w));
+        let zone = match rules.hot {
+            Some(h) if hot => h.zone,
+            _ => rule.zone,
+        };
+        tw.zone.get(&s.id).copied().unwrap_or(zone)
+    };
+    // One free region (the usual case): its own zones decide. Several regions
+    // (ducts or devices already on the plate cut it up): the zones hold over
+    // the whole plate, so top devices fill the upper regions first, bottom
+    // devices the lower ones from the bottom, and the middle ones what is left.
+    // Each region is planned alone, so without this a top device landed in
+    // whichever region was biggest, even the one at the bottom of the plate.
+    type Pass = (Option<Zone>, bool);
+    let (passes, mut avail): (Vec<Pass>, Vec<Rect>) = if regions.len() > 1 {
+        let mut by_y = regions.clone();
+        by_y.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+        (
+            vec![
+                (Some(Zone::Top), false),
+                (Some(Zone::Bottom), true),
+                (Some(Zone::Middle), false),
+            ],
+            by_y,
+        )
+    } else {
+        (vec![(None, false)], regions.clone())
+    };
+    let mut used_regions = 0;
+    for (zone, from_bottom) in passes {
+        let mut order: Vec<usize> = (0..avail.len()).collect();
+        if from_bottom {
+            order.reverse();
         }
-        let first = first_rail_id + plan.rails.len() as u64;
-        let (p, w) = plan_region(*region, &left, rules, first, top, tw);
-        let unplaced = p.unplaced.clone();
-        plan.rails.extend(p.rails);
-        plan.ducts.extend(p.ducts);
-        plan.placements.extend(p.placements);
-        why.decisions.extend(w.decisions);
-        why.rows.extend(w.rows);
-        why.separation_relaxed |= w.separation_relaxed;
-        why.trunk |= w.trunk;
-        why.trunk_dropped |= w.trunk_dropped;
-        // Only what no region takes is unplaced. A device that fitted a region
-        // by size but found it full is "no room", never "too large": the
-        // smallest region tried last must not name the reason.
-        left.retain(|s| unplaced.contains(&s.id));
-        let mut merged: Vec<(u64, UnplacedWhy)> = Vec::new();
-        for (id, reason) in why.unplaced.drain(..).chain(w.unplaced) {
-            match merged.iter_mut().find(|(m, _)| *m == id) {
-                Some((_, kept)) => {
-                    if reason == UnplacedWhy::NoRoom {
-                        *kept = UnplacedWhy::NoRoom;
-                    }
-                }
-                None => merged.push((id, reason)),
+        for n in order {
+            let region = avail[n];
+            let cands: Vec<Spec> = left
+                .iter()
+                .filter(|s| zone.is_none_or(|z| zone_of(s) == z))
+                .cloned()
+                .collect();
+            if cands.is_empty() {
+                break;
             }
+            if left.is_empty() && used_regions > 0 {
+                break;
+            }
+            used_regions += 1;
+            let first = first_rail_id + plan.rails.len() as u64;
+            let (p, w) = plan_region(region, &cands, rules, first, top, tw);
+            let unplaced = p.unplaced.clone();
+            // What the region took is taken off the free area: the rest of the
+            // region is for the zones that come next.
+            if zone.is_some() && !p.placements.is_empty() {
+                let (mut lo, mut hi) = (f64::MAX, f64::MIN);
+                for r in &p.rails {
+                    lo = lo.min(r.y - RAIL_BAND_MM / 2.0);
+                    hi = hi.max(r.y + RAIL_BAND_MM / 2.0);
+                }
+                for pl in &p.placements {
+                    let h = cands
+                        .iter()
+                        .find(|s| s.id == pl.id)
+                        .map_or(0.0, |s| s.size.height);
+                    lo = lo.min(pl.y);
+                    hi = hi.max(pl.y + h);
+                }
+                for d in &p.ducts {
+                    let (dy, dh) = if d.vertical {
+                        (d.y, d.length)
+                    } else {
+                        (d.y - d.width / 2.0, d.width)
+                    };
+                    lo = lo.min(dy);
+                    hi = hi.max(dy + dh);
+                }
+                let r = &mut avail[n];
+                if from_bottom {
+                    r.h = (lo - ROW_GAP_MM - r.y).max(0.0);
+                } else {
+                    let bottom = r.y + r.h;
+                    r.y = (hi + ROW_GAP_MM).min(bottom);
+                    r.h = bottom - r.y;
+                }
+                if r.h < 20.0 {
+                    r.h = 0.0;
+                }
+            }
+            plan.rails.extend(p.rails);
+            plan.ducts.extend(p.ducts);
+            plan.placements.extend(p.placements);
+            why.decisions.extend(w.decisions);
+            why.rows.extend(w.rows);
+            why.separation_relaxed |= w.separation_relaxed;
+            why.trunk |= w.trunk;
+            why.trunk_dropped |= w.trunk_dropped;
+            // Only what no region takes is unplaced. A device that fitted a
+            // region by size but found it full is "no room", never "too
+            // large": the smallest region tried last must not name the reason.
+            left.retain(|s| !cands.iter().any(|c| c.id == s.id) || unplaced.contains(&s.id));
+            let mut merged: Vec<(u64, UnplacedWhy)> = Vec::new();
+            for (id, reason) in why.unplaced.drain(..).chain(w.unplaced) {
+                match merged.iter_mut().find(|(m, _)| *m == id) {
+                    Some((_, kept)) => {
+                        if reason == UnplacedWhy::NoRoom {
+                            *kept = UnplacedWhy::NoRoom;
+                        }
+                    }
+                    None => merged.push((id, reason)),
+                }
+            }
+            why.unplaced = merged;
         }
-        why.unplaced = merged;
     }
     plan.unplaced = left.iter().map(|s| s.id).collect();
     if regions.is_empty() {

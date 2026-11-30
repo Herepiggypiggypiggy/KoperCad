@@ -1,0 +1,20 @@
+@title Add DIN rail and Add duct never land on devices and say when there is no room
+@area Cabinet
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+shift+r
+wait 10
+shot rails-window
+click_text "Add DIN rail"
+wait 10
+shot rail-added
+click_text "Add duct"
+wait 10
+shot duct-added
+click_text "Add vertical duct"
+wait 10
+shot vertical-duct
+expect_not "runs under a duct"
+check_layout
