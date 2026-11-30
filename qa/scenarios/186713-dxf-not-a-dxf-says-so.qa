@@ -10,7 +10,7 @@ wait 4
 text import dxf
 wait 8
 key Enter
-wait 20
+wait 6
 expect "not a DXF file"
 shot not-a-dxf
 check_layout

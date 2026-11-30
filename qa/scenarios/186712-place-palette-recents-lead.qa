@@ -10,7 +10,7 @@ click 600 150
 wait 10
 key q
 wait 10
-expect "Recent"
+expect "RECENT"
 shot place-recents
 check_layout
 key Escape
