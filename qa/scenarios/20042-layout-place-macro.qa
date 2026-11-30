@@ -1,0 +1,12 @@
+@title Layout fixes: Place macro window
+@area Layout
+click_text "New project"
+wait 20
+key ctrl+k
+text "place macro"
+wait 5
+key Enter
+wait 15
+expect "No macro picked"
+shot place-macro-window
+check_layout

@@ -7,7 +7,10 @@
 //! 1. the device's own `mounting_site` property (`plate`, `door`, `field`),
 //! 2. the same key on one of its parts, or a part with `mounting` =
 //!    `door_cutout` (the door),
-//! 3. the letter code of its tag: motors (`M`) and actuators (`Y`) are in
+//! 3. what its drawn symbol is: sensors (proximity, float, pressure,
+//!    PT100, encoder, transmitter), batteries and generators are machine
+//!    parts, so they are in the field,
+//! 4. the letter code of its tag: motors (`M`) and actuators (`Y`) are in
 //!    the field. Pilot devices (`H`, `S`, `P`) go to the door by the
 //!    surface rules, not here (see [`crate::surface_rules`]).
 //!
@@ -70,6 +73,8 @@ pub enum SiteSource {
     Stated,
     /// Taken from the letter code of the tag.
     LetterCode,
+    /// Taken from what the drawn symbol is (a sensor, a battery, a generator).
+    Symbol,
     /// Nothing says otherwise.
     Default,
 }
@@ -100,12 +105,31 @@ pub fn stated_site(project: &Project, device: &Device) -> Option<Site> {
     None
 }
 
+/// Symbols that are machine parts by nature: everything in the sensors
+/// folder, batteries and generators. A sensor that really sits in the
+/// cabinet (a thermostat, a hygrostat, a door contact) is set to `plate` or
+/// `door` on the device, which wins over this default (Cabinet, Inspector,
+/// Mounted). Power supplies and converters are not
+/// here: they live in the cabinet.
+pub fn is_field_symbol(key: &str) -> bool {
+    let mut parts = key.split('/');
+    let (_pack, folder, name) = (parts.next(), parts.next(), parts.next_back());
+    folder == Some("sensors") || name.is_some_and(|n| n == "battery" || n.starts_with("generator"))
+}
+
 /// The site of a device and how that was decided. A device on the door
 /// because of its letter code (`H`, `S`, `P`) reads as [`Site::Plate`] here:
 /// that is the surface rules' business.
 pub fn site_of(project: &Project, device: &Device) -> (Site, SiteSource) {
     if let Some(site) = stated_site(project, device) {
         return (site, SiteSource::Stated);
+    }
+    if project
+        .symbols_of_device(device.id)
+        .iter()
+        .any(|s| is_field_symbol(&s.symbol.0))
+    {
+        return (Site::Field, SiteSource::Symbol);
     }
     let code = device.tag.letter_code().to_ascii_uppercase();
     if FIELD_CODES.contains(&code.as_str()) {
@@ -122,6 +146,17 @@ pub fn is_field(project: &Project, device: &Device) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn field_symbols_are_told_by_their_key() {
+        assert!(is_field_symbol("iec/sensors/pt100"));
+        assert!(is_field_symbol("nfpa/sensors/float_no"));
+        assert!(is_field_symbol("iec/sources/battery"));
+        assert!(is_field_symbol("iec/motors/generator_3ph"));
+        assert!(!is_field_symbol("iec/supplies/psu_24v"));
+        assert!(!is_field_symbol("iec/sources/ac_source"));
+        assert!(!is_field_symbol("iec/motors/motor_3ph"));
+    }
 
     #[test]
     fn names_are_read_in_either_spelling() {

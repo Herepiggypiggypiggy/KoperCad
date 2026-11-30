@@ -1,0 +1,19 @@
+@title Layout fixes: Autopilot dock, Reports contents list
+@area Layout
+open_starter_example
+wait 20
+click_text Reports
+wait 5
+click_text "Bench output..."
+wait 20
+click_text Autopilot
+wait 20
+expect "Accept all"
+shot autopilot-dock
+check_layout
+key Escape
+wait 6
+click_text Reports #1
+wait 30
+shot reports-contents
+check_layout

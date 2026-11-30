@@ -218,6 +218,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::ThermalWithstand,
         ProblemKind::MotorStarter,
         ProblemKind::ProtectiveConductor,
+        // Only reported once plant data is stated; see tests/plant.
+        ProblemKind::PlantData,
         ProblemKind::CableRating,
         ProblemKind::DeviceCollision,
         ProblemKind::DeviceOutsidePlate,
@@ -254,6 +256,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::PlugPinOneSided,
         ProblemKind::RelaySize,
         ProblemKind::CoilOnPowerFeed,
+        // Own fixture; see tests/part_rating.
+        ProblemKind::PartRating,
         ProblemKind::CableText,
         ProblemKind::NeutralUse,
         ProblemKind::PlugPins,

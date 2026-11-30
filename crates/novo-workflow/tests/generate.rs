@@ -345,3 +345,21 @@ fn a_sheet_cannot_ask_for_an_unbounded_number_of_placements() {
     let err = preview(empty().project(), &sheet, &lookup, &assignment(), Mode::Add).unwrap_err();
     assert!(err[0].message.contains("limit"));
 }
+
+#[test]
+fn parameter_headers_ignore_case() {
+    let sheet = SpecSheet::from_csv("Macro,Page,POWER\nstarter,Pumps,15\n");
+    let mut doc = empty();
+    let (result, _) = doc
+        .transact("Generate", |tx| {
+            generate(tx, &sheet, &lookup, &assignment(), Mode::Add)
+        })
+        .unwrap();
+    result.expect("generated");
+    let motor = doc
+        .project()
+        .devices()
+        .find(|d| d.description.contains("kW"))
+        .expect("motor");
+    assert!(motor.description.contains("15"), "{}", motor.description);
+}

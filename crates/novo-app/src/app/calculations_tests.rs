@@ -486,3 +486,25 @@ fn the_diversity_factor_is_entered_in_the_electrical_inputs_and_refused_above_on
             .contains_key(field.key)
     );
 }
+
+#[test]
+fn a_device_states_its_distance_and_network_in_the_calculation_inputs() {
+    use novo_core::Value;
+    assert_eq!(
+        parse_device_input("distance_m", "400").unwrap(),
+        Some(Value::Float(400.0))
+    );
+    assert!(parse_device_input("distance_m", "-5").is_err());
+    assert_eq!(
+        parse_device_input("network", " Drive 1 kV ").unwrap(),
+        Some(Value::Text("Drive 1 kV".into()))
+    );
+    assert!(parse_device_input("network", "").unwrap().is_none());
+    let keys: Vec<&str> = super::inspector::DEVICE_INPUTS
+        .iter()
+        .map(|i| i.0)
+        .collect();
+    for key in ["flc_a", "power_w", "distance_m", "network"] {
+        assert!(keys.contains(&key), "{key}");
+    }
+}

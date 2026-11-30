@@ -343,6 +343,9 @@ pub(crate) fn layout(cx: &Context<'_>, out: &mut Vec<Problem>) {
             }
             let why = match source {
                 novo_layout::site::SiteSource::Stated => "its mounting site is the field",
+                novo_layout::site::SiteSource::Symbol => {
+                    "its symbol (sensor, battery, generator) makes it a field device"
+                }
                 _ => "its letter code makes it a field device",
             };
             out.push(Problem::new(

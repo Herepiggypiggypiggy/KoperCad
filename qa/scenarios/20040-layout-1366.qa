@@ -1,0 +1,57 @@
+@title Layout fixes: palette names, Problems list, enclosure windows, Assign parts
+@area Layout
+open_starter_example
+wait 20
+shot schematic
+key q
+wait 10
+text contactor
+wait 15
+shot palette-contactor
+check_layout
+key Escape
+wait 6
+click_text "Problems"
+wait 20
+shot problems-list
+check_layout
+key Escape
+wait 6
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Motor starter DOL"
+wait 10
+key Return
+wait 20
+click_text Options
+wait 10
+click_text Place #1
+wait 20
+key Escape
+key ctrl+k
+text "Assign parts to all"
+wait 10
+key Return
+wait 20
+expect "Tick all"
+shot assign-parts
+check_layout
+key Escape
+wait 6
+open qa/fixtures/cabinet-small-plate.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+k
+text "Size the enclosure"
+wait 10
+key Return
+wait 20
+shot size-enclosure
+check_layout
+click_text "Enclosures..."
+wait 15
+shot enclosures
+check_layout
