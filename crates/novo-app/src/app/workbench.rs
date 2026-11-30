@@ -242,6 +242,9 @@ pub(crate) struct Workbench {
     /// Where the issue pill was drawn, so its own click does not close
     /// the outline it opens.
     pub(super) pill_rect: egui::Rect,
+    /// The outline was asked for (rail button, shortcut) in this frame: the
+    /// same click is not a click "elsewhere" for the flyout that was open.
+    pub(super) outline_asked: bool,
     /// Where the failed-jobs triangle was drawn last frame (lane T12).
     pub(super) job_pill_rect: egui::Rect,
     /// The open project is a recovered copy that nobody has checked yet:
@@ -454,6 +457,7 @@ impl Default for Workbench {
             check_started: 0,
             last_issue_total: None,
             pill_rect: egui::Rect::NOTHING,
+            outline_asked: false,
             job_pill_rect: egui::Rect::NOTHING,
             issue_filter: [true; 3],
             problem_at: None,

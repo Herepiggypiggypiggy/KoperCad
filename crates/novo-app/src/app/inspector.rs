@@ -358,9 +358,19 @@ impl NovoApp {
             return;
         }
         let selection = self.selection();
+        // While a symbol is being placed the one just dropped is selected, and
+        // a card opening over the sheet after every click would sit on the
+        // spot of the next one: it waits for the Select tool.
+        let placing = self.canvas.schematic_ref().is_some_and(|v| {
+            matches!(
+                v.editor.tool(),
+                novo_editor::tool::Tool::Place(_) | novo_editor::tool::Tool::Paste(_)
+            )
+        });
         let device = self
             .backend
             .document()
+            .filter(|_| !placing)
             .and_then(|doc| selected_device(doc.project(), &selection));
         // An edit not yet committed (the field still has the cursor) is kept
         // when the selection moves off the device, or clears.
@@ -385,6 +395,12 @@ impl NovoApp {
         };
         if let Some(view) = self.canvas.schematic() {
             view.canvas.card_room = room;
+        }
+        if placing && !self.wb.inspector.pinned {
+            if let Some(view) = self.canvas.schematic() {
+                view.canvas.card_room = [0.0, 0.0];
+            }
+            return;
         }
         if device.is_none() && self.wire_panel(ctx, canvas) {
             return;

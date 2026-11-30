@@ -34,6 +34,9 @@ const DEFAULT_PLATE: MountingPlate = MountingPlate {
     margin: 10.0,
 };
 
+/// The most cabinets Place all adds for one project in one go.
+const MAX_OVERFLOW_CABINETS: usize = 20;
+
 /// Whether a panel with `left` devices left out and `count` placed is the one
 /// to show after All panels, over the best so far (`(left, count)`): a panel
 /// with devices left out wins over one without, and among panels of the same
@@ -707,6 +710,10 @@ impl NovoApp {
             novo_layout::model::without_enclosure(project, s).len()
         });
 
+        // All panels also serves a single full panel: nothing up to the biggest
+        // plate holds its devices, so the rest needs a next cabinet.
+        let all_panels_button = locations.len() > 1 || (unplaced > 0 && plate_offer.is_none());
+
         let mut ask: Option<Ask> = None;
         let place_key = self.command_shortcut_text(ui.ctx(), "cabinet.place-all");
         let plate_face = !self.cabinet.table;
@@ -727,7 +734,7 @@ impl NovoApp {
                     .as_deref()
                     .map_or(0.0, |k| text_width(ui, k) + 12.0);
             // With more than one panel the All panels button joins Place all and never folds.
-            let all_panels = if locations.len() > 1 {
+            let all_panels = if all_panels_button {
                 button_width(ui, icons::SQUARES_FOUR, "All panels")
             } else {
                 0.0
@@ -875,11 +882,12 @@ impl NovoApp {
                         if r.clicked() {
                             ask = Some(Ask::PlaceAll);
                         }
-                        if locations.len() > 1 {
+                        if all_panels_button {
                             let all = cabinet_bar::button(ui, icons::SQUARES_FOUR, "All panels", false)
                                 .on_hover_text(
                                     "Set a plate where a panel has none or too small a one, and place \
-                                     every device of every panel (one undo step). Empty panels are skipped.",
+                                     every device of every panel (one undo step). Empty panels are skipped. \
+                                     A plate that is full at its biggest sends the rest to a next cabinet.",
                                 );
                             if all.clicked() {
                                 ask = Some(Ask::PlaceEveryPanel);
@@ -1403,6 +1411,13 @@ impl NovoApp {
                 self.cabinet.result = None;
             }
         }
+        // Devices that are not on this plate by their own location (in the
+        // field, on the door): the header counts them, never "all placed"
+        // while one is missing from the plate.
+        let off_plate = structure
+            .map(|s| novo_layout::sizing_model::left_out(project, s))
+            .map(|l| l.field.len() + l.door.len())
+            .unwrap_or(0);
         if layout.is_some() {
             ui.horizontal_wrapped(|ui| {
                 ui.add_space(8.0);
@@ -1419,10 +1434,17 @@ impl NovoApp {
                         &format!("{homeless} without a cabinet"),
                         Some(novo_theme::widgets::Level::Warning),
                     );
-                } else if cands.is_empty() {
+                } else if cands.is_empty() && off_plate == 0 {
                     ui.weak("No devices on this panel");
-                } else {
+                } else if off_plate == 0 {
                     ui.weak("Every device of this panel is placed");
+                }
+                if off_plate > 0 {
+                    cabinet_bar::pill(
+                        ui,
+                        &format!("{off_plate} in the field or on the door"),
+                        Some(novo_theme::widgets::Level::Info),
+                    );
                 }
                 // One triangle pill, like the top bar's: the flags of this
                 // plate. A click opens the same list.
@@ -2761,7 +2783,14 @@ impl NovoApp {
             rail_ask = edit_ask;
         }
         if all_placed_note {
-            self.message(Level::Info, "Every device of this panel is placed");
+            let text = if off_plate > 0 {
+                format!(
+                    "Every device that belongs on the plate is placed; {off_plate} in the field or on the door"
+                )
+            } else {
+                "Every device of this panel is placed".to_owned()
+            };
+            self.message(Level::Info, text);
         }
         anchors.extend(cabinet_bar::take_noted(ui.ctx()));
         // The shortcut ticks a lesson's "click Place all" step like the button.
@@ -3420,15 +3449,17 @@ impl NovoApp {
         // the one with the most devices.
         let mut land: Option<(bool, usize, DeviceTag)> = None;
         let mut enlarged = 0;
+        let mut added = 0;
+        let mut new_cabinets: Vec<String> = Vec::new();
         let mut empty: Vec<String> = Vec::new();
         let done = self.cabinet_edit("Place all panels", |tx| {
-            let all: Vec<_> = tx
+            let mut queue: std::collections::VecDeque<_> = tx
                 .project()
                 .structures()
                 .filter(|s| s.enclosure)
                 .map(|s| (s.id, s.tag.clone()))
                 .collect();
-            for (id, panel) in all {
+            while let Some((id, panel)) = queue.pop_front() {
                 let tag = panel.to_string();
                 let cands = novo_layout::model::candidates(tx.project(), id);
                 if cands.is_empty() {
@@ -3452,13 +3483,37 @@ impl NovoApp {
                     if let Some(layout) = load(tx.project(), id) {
                         plan = cabinet_rules::plan(tx.project(), id, &layout, &rules).0;
                     }
+                } else if !plan.unplaced.is_empty()
+                    && let Some(biggest) = cabinet_rules::biggest_plate(&layout)
+                {
+                    // Nothing up to the limit holds them all: fill the biggest
+                    // plate and let the rest go to a next cabinet.
+                    set_plate(tx, id, biggest)?;
+                    enlarged += 1;
+                    if let Some(layout) = load(tx.project(), id) {
+                        plan = cabinet_rules::plan(tx.project(), id, &layout, &rules).0;
+                    }
                 }
                 if !plan.placements.is_empty() {
                     panels += 1;
                     placed += plan.placements.len();
                     apply_plan(tx, id, &plan)?;
                 }
-                left_out += plan.unplaced.len();
+                // A plate at its biggest that is still full gets a next cabinet
+                // for what is left, as long as each round places something.
+                let mut overflow = 0;
+                if !plan.unplaced.is_empty()
+                    && !plan.placements.is_empty()
+                    && queue.len() + added < MAX_OVERFLOW_CABINETS
+                    && let Some((next, next_tag, moved)) =
+                        super::cabinet_overflow::move_to_next(tx, id, &plan.unplaced)?
+                {
+                    added += 1;
+                    overflow = moved;
+                    new_cabinets.push(next_tag.to_string());
+                    queue.push_back((next, next_tag));
+                }
+                left_out += plan.unplaced.len() - overflow;
                 let (left, count) = (!plan.unplaced.is_empty(), plan.placements.len());
                 if lands_before(land.as_ref().map(|&(l, n, _)| (l, n)), left, count) {
                     land = Some((left, count, panel));
@@ -3487,6 +3542,12 @@ impl NovoApp {
             text.push_str(&format!(
                 " {enlarged} {} enlarged.",
                 if enlarged == 1 { "plate" } else { "plates" }
+            ));
+        }
+        if !new_cabinets.is_empty() {
+            text.push_str(&format!(
+                " The plate was full, so the rest moved to {} and those devices took its location in their tags (undo puts them back): set its plate and enclosure.",
+                new_cabinets.join(", ")
             ));
         }
         if !empty.is_empty() {
@@ -3529,6 +3590,9 @@ impl NovoApp {
                 novo_layout::DEFAULT_FOOTPRINT_MM.0,
                 novo_layout::DEFAULT_FOOTPRINT_MM.1
             ));
+        }
+        if !new_cabinets.is_empty() {
+            line.push_str(&format!(", moved to {}", new_cabinets.join(", ")));
         }
         if left_out > 0 {
             line.push_str(&format!(", {left_out} not placed"));

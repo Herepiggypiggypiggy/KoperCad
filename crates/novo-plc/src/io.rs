@@ -102,6 +102,41 @@ impl PlcIndex {
     }
 }
 
+impl PlcIndex {
+    /// One row per channel symbol whose device is not a PLC card: no
+    /// address, no card channel, but where it is drawn and what it is wired
+    /// to. `card` and `card_tag` name the symbol's own device; `station` is
+    /// empty and `channel` 0.
+    pub fn loose_rows_with(&self, project: &Project, netlist: &Netlist) -> Vec<IoRow> {
+        self.loose_channels()
+            .iter()
+            .map(|l| {
+                let mut row = IoRow {
+                    station: String::new(),
+                    station_title: String::new(),
+                    address: None,
+                    kind: l.kind,
+                    card: l.device,
+                    card_tag: project
+                        .device(l.device)
+                        .map(|d| d.tag.to_string())
+                        .unwrap_or_default(),
+                    slot: None,
+                    channel: 0,
+                    pin: String::new(),
+                    signal: String::new(),
+                    connected: Vec::new(),
+                    terminals: Vec::new(),
+                    drawn_at: None,
+                    spare: false,
+                };
+                fill_drawn(&mut row, project, netlist, l.symbol);
+                row
+            })
+            .collect()
+    }
+}
+
 fn station_title(station: &str) -> String {
     if station.is_empty() {
         "PLC".into()
