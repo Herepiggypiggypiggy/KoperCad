@@ -464,3 +464,49 @@ fn the_box_of_a_circuit_drawn_away_from_the_origin_lands_on_the_pointer() {
     assert_eq!(origin, Point::new(175.0, 115.0));
     assert!(!outside);
 }
+
+#[test]
+fn a_box_over_the_title_block_is_moved_clear_of_it_and_one_that_fits_stays() {
+    let sheet = Some((420.0, 297.0));
+    // Asked at the bottom right corner: the title block (150 x 50 mm) is there.
+    let moved = novo_workflow::macro_place::fit_on_sheet(
+        Point::new(390.0, 270.0),
+        (60.0, 40.0),
+        sheet,
+        0.0,
+    );
+    assert_eq!(moved, Point::new(350.0, 207.0));
+    // In free space on the left it stays where it was asked.
+    let kept = novo_workflow::macro_place::fit_on_sheet(
+        Point::new(50.0, 50.0),
+        (60.0, 40.0),
+        sheet,
+        0.0,
+    );
+    assert_eq!(kept, Point::new(50.0, 50.0));
+}
+
+#[test]
+fn a_circuit_with_no_room_beside_the_drawing_lands_on_the_sheet_not_past_its_edge() {
+    let (doc, page) = target();
+    // 380 mm wide: beside the drawing it would run past the right edge.
+    let on_drawing = PlaceView {
+        visible: Some((Point::new(0.0, 0.0), Point::new(300.0, 200.0))),
+        pointer: Some(Point::new(5.0, 5.0)),
+        sheet: Some((420.0, 297.0)),
+        grid: 5.0,
+    };
+    let (at, outside) = origin_in_view(
+        doc.project(),
+        page,
+        Bounds::at_origin(380.0, 40.0),
+        &on_drawing,
+        20.0,
+    );
+    assert!(outside, "the view had no room, so the view follows");
+    assert!(at.x >= 0.0 && at.y >= 0.0);
+    assert!(at.x + 380.0 <= 420.0, "past the right edge: {at:?}");
+    assert!(at.y + 40.0 <= 297.0, "past the bottom edge: {at:?}");
+    // Wider than the space left of the title block, so it stays above it.
+    assert!(at.y + 40.0 <= 297.0 - 50.0, "over the title block: {at:?}");
+}
