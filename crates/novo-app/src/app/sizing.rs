@@ -458,14 +458,22 @@ fn show_panel(
         for line in result_lines(&rec) {
             ui.label(line);
         }
-        if let Some(e) = &rec.enclosure
-            && novo_theme::widgets::ghost_button(ui, &format!("Use {}", e.name))
-                .on_hover_text(
+        if let Some(e) = &rec.enclosure {
+            // Never shrink the plate under devices already placed.
+            let fits = plate.is_none_or(|p| p.width <= e.plate_width && p.height <= e.plate_height);
+            let button = ui.add_enabled(fits, egui::Button::new(format!("Use {}", e.name)));
+            let button = if fits {
+                button.on_hover_text(
                     "Stores this enclosure's plate, inside size and wall for this panel (one undo step). Heat needs them.",
                 )
-                .clicked()
-        {
-            state.use_enclosure = Some(e.clone());
+            } else {
+                button.on_disabled_hover_text(
+                    "The plate of this panel is bigger than this enclosure's plate. Pick a larger enclosure, or set the inside size under Inside and door.",
+                )
+            };
+            if button.clicked() {
+                state.use_enclosure = Some(e.clone());
+            }
         }
         if let Some(plate) = plate {
             ui.add_space(4.0);
