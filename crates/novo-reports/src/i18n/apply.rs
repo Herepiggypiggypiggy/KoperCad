@@ -95,6 +95,8 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "~ door + depth (catalogue)",
     "~ door, spec has no depth",
     "estimate",
+    "~ estimate",
+    "~ free air",
     "free air",
     "routed",
     "routed, no depth",

@@ -1,0 +1,17 @@
+@title Bench output: the body below the tabs shows its table
+@area Reports
+@sizes 1366x768
+# Reports > Bench output: the cut list table must be visible below the tab strip, not cut off.
+open_starter_example
+wait 20
+click_text Reports
+wait 5
+click_text "Bench output..."
+wait 20
+expect "Bundle"
+shot bench-cut-list
+check_layout
+click_text Ferrules
+wait 6
+shot bench-ferrules
+check_layout

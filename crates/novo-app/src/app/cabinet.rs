@@ -239,8 +239,9 @@ pub(super) enum Ask {
     SetEntryWall(StructureId, Option<novo_routing::entry::Wall>),
     ExportWireProduction,
     OpenBench,
-    /// Open the Parts window (a chip's fix for parts without terminal data).
-    OpenParts,
+    /// The chips' fixes: the same windows, with the next step said.
+    SizeWires,
+    DetectPins,
     ExportWiringDxf(StructureId),
     /// Select a placed device (from the problems list), on the plate.
     Select(u64),
@@ -3066,7 +3067,20 @@ impl NovoApp {
                 self.export_wire_production();
             }
             Ask::OpenBench => self.open_bench(),
-            Ask::OpenParts => self.open_parts_browser(),
+            Ask::SizeWires => {
+                self.open_bench();
+                self.message(
+                    Level::Info,
+                    "Bench output: pick a size under \"Wire size or colour not set\", then Fill in",
+                );
+            }
+            Ask::DetectPins => {
+                self.open_parts_browser();
+                self.message(
+                    Level::Info,
+                    "Parts: pick the part and use Detect connection points",
+                );
+            }
             Ask::ExportWiringDxf(s) => {
                 self.export_wiring_dxf(s);
             }

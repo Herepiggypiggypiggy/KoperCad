@@ -49,7 +49,7 @@ pub(super) struct RouteRow {
     /// The cut length, rounded up to a whole millimetre.
     pub(super) length_mm: f64,
     /// `routed`, `routed, no depth`, `no duct path, estimate`, `door, no gap` or
-    /// `to entry, outside not included`.
+    /// `to entry, outside not included` or `to entry + stated outside`.
     pub(super) basis: &'static str,
     pub(super) ducts: usize,
 }
@@ -237,6 +237,18 @@ fn rows(
 ) -> Vec<RouteRow> {
     let by_id: std::collections::HashMap<u64, &novo_core::Wire> =
         project.wires().map(|w| (w.id.raw(), w)).collect();
+    let stated_outside = |job: u64| -> Option<f64> {
+        let plate = routed.entry_legs.get(&job)?;
+        let w = by_id.get(&job)?;
+        let on_cable = project
+            .core_of_wire(w.id)
+            .and_then(|(cable, _)| project.cable(cable)?.length_m)
+            .is_some_and(|m| m.is_finite() && m > 0.0);
+        if on_cable {
+            return None;
+        }
+        novo_routing::entry::outside_mm(project, *plate)
+    };
     let mut rows: Vec<RouteRow> = plan
         .routes
         .iter()
@@ -269,16 +281,22 @@ fn rows(
                 }
                 _ if door_leg.is_some_and(|l| l.depth_mm > 0.0) => "door + depth (spec)",
                 _ if door_leg.is_some() => "door, no gap",
+                _ if routed.entry_legs.contains_key(&r.job) && stated_outside(r.job).is_some() => {
+                    "to entry + stated outside"
+                }
                 _ if routed.entry_legs.contains_key(&r.job) => "to entry, outside not included",
                 Kind::FreeAir => "no duct path, estimate",
                 Kind::Ducted if routed.unknown_height.contains(&r.job) => "routed, no depth",
                 Kind::Ducted => "routed",
             };
+            // A stated wire outside the entry adds to the lead's length, as the
+            // wire cut file does (a wire on a cable keeps the cable's own length).
+            let outside = stated_outside(r.job).unwrap_or(0.0);
             RouteRow {
                 wire: r.job,
                 label,
                 ends,
-                length_mm: r.length_mm.ceil().max(1.0),
+                length_mm: (r.length_mm + outside).ceil().max(1.0),
                 basis,
                 ducts: r.ducts.len(),
             }
@@ -686,8 +704,8 @@ fn chips_row(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Option
                 && ui.small_button(button).clicked()
             {
                 ask = Some(match kind {
-                    FixKind::SizeWires => Ask::OpenBench,
-                    FixKind::DetectPins => Ask::OpenParts,
+                    FixKind::SizeWires => Ask::SizeWires,
+                    FixKind::DetectPins => Ask::DetectPins,
                     FixKind::Entry => {
                         let (w, h) = overlay.plate.unwrap_or((0.0, 0.0));
                         Ask::SetEntryPoint(plate, Some((w / 2.0, h)))

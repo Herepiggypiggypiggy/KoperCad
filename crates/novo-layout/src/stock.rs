@@ -124,8 +124,7 @@ impl CutPlan {
         self.bars
             .iter()
             .filter(|b| !b.offcut_kept(&self.stock))
-            .map(|b| b.left)
-            .sum()
+            .fold(0.0, |sum, b| sum + b.left)
     }
 
     /// Length of offcuts long enough to keep.
@@ -133,8 +132,7 @@ impl CutPlan {
         self.bars
             .iter()
             .filter(|b| b.offcut_kept(&self.stock))
-            .map(|b| b.left)
-            .sum()
+            .fold(0.0, |sum, b| sum + b.left)
     }
 }
 
@@ -576,5 +574,18 @@ mod tests {
         assert_eq!((pieces[0].min, pieces[0].max), (120.0, 400.0));
         let big = rail_pieces(&[rail], &[p(1, 10.0, 395.0)]);
         assert_eq!(big[0].min, 400.0);
+    }
+
+    #[test]
+    fn nothing_left_over_reads_as_plain_zero_not_minus_zero() {
+        let plan = optimise(
+            &[Piece {
+                id: 1,
+                min: 2000.0,
+                max: 2000.0,
+            }],
+            Stock::default(),
+        );
+        assert!(plan.scrap().is_sign_positive() && plan.reusable().is_sign_positive());
     }
 }
