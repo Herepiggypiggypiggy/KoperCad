@@ -1,0 +1,19 @@
+@title A typed Position value that leaves the plate is refused
+@area 3D
+@sizes 1366x768
+open_starter_example
+wait 20
+click_text 3D #1
+wait 40
+click 485 335
+wait 30
+expect "Top left from the plate"
+click 1110 303
+key ctrl+a
+text 99999
+key Enter
+wait 30
+expect "Off the plate: not moved"
+expect "55, 210 mm"
+shot refused
+check_layout

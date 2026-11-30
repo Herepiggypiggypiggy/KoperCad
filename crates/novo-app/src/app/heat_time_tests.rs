@@ -264,3 +264,20 @@ fn the_hover_says_where_the_wall_values_come_from() {
     assert!(note.contains("from the enclosure catalogue"));
     assert!(note.contains("1.2 times"));
 }
+
+#[test]
+fn a_failed_run_clears_its_result_and_a_finished_one_keeps_it() {
+    use novo_cfd::sched::Outcome;
+    let mut state = HeatState::new();
+    state.solution = Some(dummy(1));
+    state.finished(Outcome::Completed);
+    assert!(state.solution().is_some());
+    state.finished(Outcome::Failed("the solution diverged at iteration 15".into()));
+    assert!(state.solution().is_none(), "no absurd numbers stay on screen");
+    assert!(
+        state
+            .notice
+            .as_deref()
+            .is_some_and(|n| n.contains("diverged"))
+    );
+}

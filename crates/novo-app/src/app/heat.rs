@@ -477,6 +477,21 @@ impl HeatState {
         }
     }
 
+    /// A run ended: its notice, and a failed run leaves no numbers behind
+    /// (the last snapshot of a diverged solve holds absurd values).
+    pub(super) fn finished(&mut self, outcome: Outcome) {
+        if matches!(outcome, Outcome::Failed(_)) {
+            self.solution = None;
+        }
+        self.notice = match outcome {
+            Outcome::Completed => None,
+            // A run replaced by one for the edited cabinet is not worth a warning.
+            Outcome::Cancelled if self.live.take_superseded() => None,
+            Outcome::Cancelled => Some(self.stopped_notice()),
+            Outcome::Failed(e) => Some(format!("The simulation failed: {e}")),
+        };
+    }
+
     /// Takes in what the worker has published. Called every frame.
     pub(super) fn poll(&mut self, ctx: &egui::Context) {
         self.poll_time(ctx);
@@ -520,19 +535,7 @@ impl HeatState {
                 }
                 Event::Finished(outcome) => {
                     done = true;
-                    // A run that failed leaves no numbers behind: the last
-                    // snapshot of a diverged solve holds absurd values.
-                    if matches!(outcome, Outcome::Failed(_)) {
-                        self.solution = None;
-                    }
-                    self.notice = match outcome {
-                        Outcome::Completed => None,
-                        // A run replaced by one for the edited cabinet is
-                        // not worth a warning.
-                        Outcome::Cancelled if self.live.take_superseded() => None,
-                        Outcome::Cancelled => Some(self.stopped_notice()),
-                        Outcome::Failed(e) => Some(format!("The simulation failed: {e}")),
-                    };
+                    self.finished(outcome);
                 }
             }
         }

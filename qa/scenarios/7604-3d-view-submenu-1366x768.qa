@@ -1,0 +1,17 @@
+@title View > 3D opens inside the window and its last row is reachable
+@area 3D
+@sizes 1366x768
+open_starter_example
+wait 20
+click_text 3D #1
+wait 40
+click_text View #1
+wait 8
+click 240 366
+wait 8
+shot view-3d-submenu
+check_layout
+scroll 960 600 -2000
+wait 8
+shot view-3d-submenu-scrolled-end
+expect "Top view"
