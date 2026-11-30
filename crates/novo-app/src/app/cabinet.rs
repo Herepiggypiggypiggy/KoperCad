@@ -422,7 +422,10 @@ pub(super) fn cabinet_table(
                     let size = format!("{} x {}", c.size.width, c.size.height);
                     match layout.placements.iter().find(|p| p.id == c.id) {
                         Some(p) => {
-                            num(ui, size);
+                            // As it stands on the plate: a turned device is
+                            // shown with its sides swapped.
+                            let f = p.footprint();
+                            num(ui, format!("{} x {}", f.w, f.h));
                             num(ui, format!("{}", p.x));
                             num(ui, format!("{}", p.y));
                             ui.label(if p.rotated { "yes" } else { "" });
@@ -3362,9 +3365,25 @@ impl NovoApp {
                 }
             }
             Ask::SetSite(device, site) => {
-                self.cabinet_edit("Set mounting site", move |tx| {
+                let tag = self
+                    .backend
+                    .document()
+                    .and_then(|d| d.project().get::<Device>(DeviceId::from(device)))
+                    .and_then(|d| d.tag.device_code().map(str::to_owned))
+                    .unwrap_or_else(|| "The device".to_owned());
+                if self.cabinet_edit("Set mounting site", move |tx| {
                     super::cabinet_surface_move::set_site(tx, device, site)
-                });
+                }) && site == novo_layout::site::Site::Field
+                {
+                    // It is off the plate and not on the Unplaced list: said
+                    // once, so it does not look as if it vanished.
+                    self.message(
+                        Level::Info,
+                        format!(
+                            "{tag} is in the field now, off the plate. Mounted > In the cabinet brings it back; Undo does too."
+                        ),
+                    );
+                }
             }
             Ask::SetSurface(device, surface) => {
                 let Some(structure) = structure else {

@@ -248,3 +248,27 @@ fn shift_arrow_nudges_a_device_by_one_millimetre() {
     );
     assert!(moved_by.iter().all(|dy| *dy == 0.0 || (*dy - 1.0).abs() < 1e-9));
 }
+
+#[test]
+fn putting_a_device_in_the_field_says_where_it_went() {
+    use novo_layout::site::Site;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let cab = example_cabinet(&mut d);
+    let id = placed_ids(&d, cab)[0];
+    d.app.cabinet_ask(Ask::SetSite(id, Site::Field), Some(cab), None, &[]);
+    d.frame();
+    assert!(!placed_ids(&d, cab).contains(&id));
+    let text = d.app.messages().last().map(|m| m.text.clone()).unwrap_or_default();
+    assert!(text.contains("in the field now"), "{text}");
+}
+
+#[test]
+fn a_surface_called_door_is_not_named_twice() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let cab = example_cabinet(&mut d);
+    let summary = super::cabinet_surfaces::summarize(project(&d), cab).unwrap();
+    let note = summary.note("door").expect("the example has a door");
+    assert!(!note.to_lowercase().contains("door door"), "{note}");
+}
