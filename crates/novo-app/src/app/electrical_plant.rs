@@ -141,23 +141,14 @@ pub(super) fn plant_section(
             .num_columns(5)
             .striped(true)
             .show(ui, |ui| {
-                for head in [
-                    "Device",
-                    "Distance",
-                    "Section",
-                    "Current",
-                    "Drop (estimate)",
-                ] {
+                for head in ["Device", "m", "mm\u{b2}", "A", "Drop (estimate)"] {
                     ui.strong(head);
                 }
                 ui.end_row();
                 for r in &runs {
                     ui.label(&r.tag);
                     ui.label(format!("{}", r.distance_m));
-                    ui.label(
-                        r.section_mm2
-                            .map_or("?".to_owned(), |s| format!("{s} mm\u{b2}")),
-                    );
+                    ui.label(r.section_mm2.map_or("?".to_owned(), |s| format!("{s}")));
                     match r.current_a {
                         Some((a, from)) => ui.label(format!("{a:.1}")).on_hover_text(from),
                         None => ui.label("?"),
