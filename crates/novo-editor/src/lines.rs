@@ -150,11 +150,20 @@ pub fn draw_wire_exact(
         &[],
     )
     .map_err(|r| crate::edit::refusal_error(Some(project), r))?;
-    let wire = tx.connect(from, to)?;
+    let before = (
+        crate::edit::potentials_at(project, from),
+        crate::edit::potentials_at(project, to),
+    );
+    let wire = tx.connect_on(page, from, to)?;
     if !bends.is_empty() {
         tx.update::<Wire>(wire, |w| w.route = bends)?;
     }
     crate::edit::join_coincident(tx, page)?;
+    crate::feed_name::retarget(tx, page)?;
+    if let Err(refusal) = crate::edit::refuse_mixed_potentials(tx.project(), from, &before) {
+        tx.remove(wire)?;
+        return Err(refusal);
+    }
     Ok(wire)
 }
 

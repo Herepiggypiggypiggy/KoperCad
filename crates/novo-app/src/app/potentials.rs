@@ -33,9 +33,36 @@ impl NovoApp {
     /// one name. One undo step.
     pub(super) fn renumber_interruptions(&mut self) {
         let picked = self.selected_interruptions();
+        let selection = self.selection();
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
+        // Selected feeds are numbered L1, L2, L3 instead.
+        let feeds: Vec<SymbolId> = selection
+            .into_iter()
+            .filter_map(|id| match id {
+                AnyId::Symbol(s) => Some(s),
+                _ => None,
+            })
+            .filter(|&s| {
+                doc.project()
+                    .symbol(s)
+                    .is_some_and(|s| matches!(s.role, SymbolRole::PotentialFeed { .. }))
+            })
+            .collect();
+        if picked.is_empty() && !feeds.is_empty() {
+            match doc.transact("Number feeds", |tx| {
+                novo_editor::potential::renumber_feeds(tx, &feeds)
+            }) {
+                Ok((0, _)) => self.message(Level::Info, "Feeds are already in order"),
+                Ok((n, changes)) => {
+                    self.changed_outside_canvas(&changes);
+                    self.message(Level::Info, format!("Numbered {n} feeds L1, L2, ..."));
+                }
+                Err(e) => self.refuse(Level::Error, format!("Number feeds: {e}")),
+            }
+            return;
+        }
         let result = doc.transact("Number interruption points", |tx| {
             novo_xref::renumber_interruptions(tx, &picked)
         });

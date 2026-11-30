@@ -1583,11 +1583,17 @@ impl NovoApp {
                     .backend
                     .document()
                     .and_then(|d| super::inspector::selected_device(d.project(), &selection));
+                let one_wire = matches!(selection.as_slice(), [AnyId::Wire(_)]);
                 if device.is_some() {
                     let tag = egui::Id::new("inspector_tag");
                     ctx.memory_mut(|m| m.request_focus(tag));
                     // Typing the new tag replaces the old one.
                     super::inspector::select_all_when_focused(ctx, tag);
+                } else if one_wire {
+                    // F2 on a wire: the cursor goes in its wire number.
+                    let number = egui::Id::new("wire_number");
+                    ctx.memory_mut(|m| m.request_focus(number));
+                    super::inspector::select_all_when_focused(ctx, number);
                 }
             }
             "tool.place_wheel" => self.open_wheel(ctx, Vec::new()),

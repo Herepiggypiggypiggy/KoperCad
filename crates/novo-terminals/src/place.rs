@@ -135,7 +135,13 @@ fn closest_on_segment(p: Point, a: Point, b: Point) -> Point {
 
 /// Where a terminal of `length` fits on a wire near `at`: the segment index,
 /// the placement, and whether pin `1` faces the start of the wire.
-fn fit(points: &[Point], at: Point, length: f64, wire: WireId) -> Result<(usize, Placement, bool)> {
+fn fit(
+    project: &Project,
+    points: &[Point],
+    at: Point,
+    length: f64,
+    wire: WireId,
+) -> Result<(usize, Placement, bool)> {
     let segment = (0..points.len() - 1)
         .min_by(|&i, &j| {
             let di = closest_on_segment(at, points[i], points[i + 1]).distance(at);
@@ -147,7 +153,7 @@ fn fit(points: &[Point], at: Point, length: f64, wire: WireId) -> Result<(usize,
     let vertical = (a.x - b.x).abs() < 1e-9;
     let horizontal = (a.y - b.y).abs() < 1e-9;
     if !vertical && !horizontal || a.distance(b) <= length {
-        return Err(ModelError::Format(strings::no_room(wire, length)));
+        return Err(ModelError::Format(strings::no_room(project, wire, length)));
     }
     let centre = closest_on_segment(at, a, b);
     // Keep both pins on the segment.
@@ -179,6 +185,15 @@ fn fit(points: &[Point], at: Point, length: f64, wire: WireId) -> Result<(usize,
     ))
 }
 
+/// Whether a terminal of `kind` fits into the wire of `drop` where it is
+/// dropped (a straight stretch longer than the terminal).
+pub fn has_room(project: &Project, drop: Drop, kind: TerminalKind) -> bool {
+    let Some(points) = project.wire(drop.wire).and_then(|w| polyline(project, w)) else {
+        return false;
+    };
+    fit(project, &points, drop.at, terminal_length(kind), drop.wire).is_ok()
+}
+
 /// Cuts `drop.wire` and puts a drawing of `terminal` in the gap.
 fn insert_into_wire(
     tx: &mut Tx<'_>,
@@ -194,7 +209,8 @@ fn insert_into_wire(
         .ok_or(ModelError::NotFound(drop.wire.into()))?
         .clone();
     let points = polyline(tx.project(), &original).ok_or(ModelError::NotFound(drop.wire.into()))?;
-    let (segment, placement, pin1_faces_start) = fit(&points, drop.at, length, drop.wire)?;
+    let (segment, placement, pin1_faces_start) =
+        fit(tx.project(), &points, drop.at, length, drop.wire)?;
     let id = tx.place_symbol(
         original.page,
         symbol,
