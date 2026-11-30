@@ -1,0 +1,38 @@
+format = 1
+id = "iec/supplies/inverter_dc_ac"
+name = "Inverter DC/AC, 1-phase"
+description = "Stand-alone inverter from a battery: DC input DC+, DC-, AC output L, N, PE."
+standard = "IEC 60617"
+category = "supplies"
+function = "converter.inverter"
+keywords = ["inverter", "dc to ac", "battery inverter", "off-grid", "12 v", "24 v", "48 v", "sine wave"]
+aliases = ["inv"]
+
+connections = [
+  { id = "DC+", at = [4, 0], dir = "up" },
+  { id = "DC-", at = [12, 0], dir = "up" },
+  { id = "L", at = [0, 24], dir = "down" },
+  { id = "N", at = [8, 24], dir = "down", role = "n" },
+  { id = "PE", at = [16, 24], dir = "down", role = "pe" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [4, 0], to = [4, 4] },
+  { kind = "line", from = [12, 0], to = [12, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "line", from = [16, 24], to = [16, 20] },
+  { kind = "rect", at = [-4, 4], size = [24, 16] },
+  { kind = "text", at = [8, 9.3], text = "INV", size = 3 },
+  { kind = "text", at = [8, 14.7], text = "DC/AC", size = 2 },
+]
+
+[behavior]
+kind = "converter"
+input = "dc"
+output = "ac"
+ports = [["DC+", "DC-"], ["L", "N"]]

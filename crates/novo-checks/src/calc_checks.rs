@@ -133,6 +133,7 @@ pub(crate) fn wire_length(project: &Project, wire: &Wire) -> Option<f64> {
             let (cable, _) = project.core_of_wire(wire.id)?;
             project.cable(cable)?.length_m
         })
+        .or_else(|| crate::plant::wire_distance_m(project, wire))
         .filter(|l| *l > 0.0)
 }
 
@@ -241,31 +242,61 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         let Some(net) = netlist.net_of_wire(wire) else {
             continue;
         };
-        let Some(potential) = netlist
+        let potential = netlist
             .net(net)
             .potential()
-            .and_then(|p| project.potential(p))
-        else {
-            continue;
-        };
-        let Some(voltage) = potential.voltage.filter(|v| *v > 0.0) else {
-            continue;
-        };
-        let supply = match potential.kind {
-            PotentialKind::Line if voltage >= 380.0 => Supply::ThreePhase,
-            PotentialKind::Line | PotentialKind::DcPositive | PotentialKind::Signal => {
-                Supply::TwoWire
+            .and_then(|p| project.potential(p));
+        // The net's own voltage, else the network of a device the wire ends
+        // on (a motor 400 m away on the 1 kV drive side).
+        let network = [wire.from, wire.to]
+            .into_iter()
+            .filter_map(|e| crate::plant::endpoint_device(project, e))
+            .find_map(|d| match crate::plant::network_of(project, d) {
+                crate::plant::NetworkOf::Named(n) => Some(n),
+                _ => None,
+            });
+        let (voltage, supply) = match (potential, &network) {
+            (Some(p), _) if p.voltage.is_some_and(|v| v > 0.0) => {
+                let voltage = p.voltage.unwrap_or_default();
+                let supply = match p.kind {
+                    PotentialKind::Line if voltage >= 380.0 => Supply::ThreePhase,
+                    PotentialKind::Line | PotentialKind::DcPositive | PotentialKind::Signal => {
+                        Supply::TwoWire
+                    }
+                    _ => continue,
+                };
+                (voltage, supply)
             }
+            (_, Some(n)) => (
+                n.volts,
+                if n.is_dc() || n.phases == 1 {
+                    Supply::TwoWire
+                } else {
+                    Supply::ThreePhase
+                },
+            ),
             _ => continue,
         };
-        let current = number(&wire.properties, LOAD_CURRENT_A).or_else(|| {
-            netlist
-                .devices_on_net(project, net)
+        // The full-load current of a remote device the wire ends on is the
+        // current of its cable; the smallest rated device on the net is the
+        // fallback.
+        let remote_flc = || {
+            [wire.from, wire.to]
                 .into_iter()
-                .filter_map(|d| project.rated_current_a(d))
-                .filter(|a| *a > 0.0)
-                .min_by(f64::total_cmp)
-        });
+                .filter_map(|e| crate::plant::endpoint_device(project, e))
+                .filter(|d| crate::plant::device_distance_m(project, *d).is_some())
+                .find_map(|d| device_number(project, d, "flc_a"))
+        };
+        let current = number(&wire.properties, LOAD_CURRENT_A)
+            .or_else(remote_flc)
+            .or_else(|| {
+                netlist
+                    .devices_on_net(project, net)
+                    .into_iter()
+                    .filter_map(|d| project.rated_current_a(d))
+                    .filter(|a| *a > 0.0)
+                    .min_by(f64::total_cmp)
+            });
         let Some(current) = current else { continue };
         let mut run = Run::new(length, section, current, supply, voltage);
         run.temperature_c = wire_insulation(project, wire).max_temperature();

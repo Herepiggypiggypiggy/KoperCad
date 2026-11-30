@@ -1,0 +1,32 @@
+format = 1
+id = "iec/sensors/light"
+name = "Light sensor (lux)"
+description = "Light level (lux) sensor with a 24 V supply: L+ (+24 V), M (0 V) and an analog output OUT (0-10 V or 4-20 mA)."
+standard = "IEC 60617"
+category = "sensors"
+function = "sensor.light"
+keywords = ["light", "lux", "daylight", "brightness", "irradiance", "greenhouse", "sensor"]
+aliases = ["lux"]
+
+connections = [
+  { id = "L+", at = [0, 0], dir = "up" },
+  { id = "M", at = [8, 0], dir = "up" },
+  { id = "OUT", at = [16, 0], dir = "up" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "rect", at = [-4, 4], size = [24, 8] },
+  { kind = "text", at = [8, 8], text = "LUX", size = 3 },
+]
+
+[behavior]
+kind = "load"
+type = "sensor"
+poles = [["L+", "M"]]

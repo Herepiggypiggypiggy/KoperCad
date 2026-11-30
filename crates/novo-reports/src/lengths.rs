@@ -40,6 +40,9 @@ pub(crate) enum Basis {
     CableLength,
     /// Routed to the cabinet entry point, plus the stated length outside.
     ToEntryStated,
+    /// A device at one end states its distance from the supply
+    /// (`distance_m`): that distance plus the service loops.
+    DeviceDistance,
 }
 
 impl Basis {
@@ -56,6 +59,7 @@ impl Basis {
             Basis::Estimate => "estimate",
             Basis::CableLength => "cable length",
             Basis::ToEntryStated => "to entry + stated outside",
+            Basis::DeviceDistance => "stated distance",
         }
     }
 }
@@ -82,6 +86,17 @@ fn estimate(project: &Project, rules: &WireRules, from: PinRef, to: PinRef) -> f
         _ => rules.estimate_across_pages_mm,
     };
     base + 2.0 * rules.routing.slack_mm
+}
+
+/// The distance a device at either end of a connection states, plus the
+/// service loop at each end, in mm. The longer distance wins.
+fn stated_distance(project: &Project, rules: &WireRules, from: PinRef, to: PinRef) -> Option<f64> {
+    [from, to]
+        .into_iter()
+        .filter_map(|p| novo_checks::plant::endpoint_device(project, p.into()))
+        .filter_map(|d| novo_checks::plant::device_distance_m(project, d))
+        .max_by(f64::total_cmp)
+        .map(|m| m * 1000.0 + 2.0 * rules.routing.slack_mm)
 }
 
 /// One connection to measure: its two pins and the wire's cross-section.
@@ -209,11 +224,18 @@ pub(crate) fn measure(project: &Project, connections: &[Connection]) -> Measurem
                             basis: Basis::ToEntryStated,
                             ducts: route.ducts.clone(),
                         },
-                        None => CutLength {
-                            mm: estimate(project, &rules, c.from, c.to),
-                            basis: Basis::Estimate,
-                            ducts: Vec::new(),
-                        },
+                        None => stated_distance(project, &rules, c.from, c.to).map_or_else(
+                            || CutLength {
+                                mm: estimate(project, &rules, c.from, c.to),
+                                basis: Basis::Estimate,
+                                ducts: Vec::new(),
+                            },
+                            |mm| CutLength {
+                                mm: route.length_mm.max(mm),
+                                basis: Basis::DeviceDistance,
+                                ducts: route.ducts.clone(),
+                            },
+                        ),
                     }
                 }
                 Some(route) => CutLength {
@@ -245,10 +267,19 @@ pub(crate) fn measure(project: &Project, connections: &[Connection]) -> Measurem
                     },
                     ducts: route.ducts.clone(),
                 },
-                None => by_cable.unwrap_or_else(|| CutLength {
-                    mm: estimate(project, &rules, c.from, c.to),
-                    basis: Basis::Estimate,
-                    ducts: Vec::new(),
+                None => by_cable.unwrap_or_else(|| {
+                    stated_distance(project, &rules, c.from, c.to).map_or_else(
+                        || CutLength {
+                            mm: estimate(project, &rules, c.from, c.to),
+                            basis: Basis::Estimate,
+                            ducts: Vec::new(),
+                        },
+                        |mm| CutLength {
+                            mm,
+                            basis: Basis::DeviceDistance,
+                            ducts: Vec::new(),
+                        },
+                    )
                 }),
             };
             let spec_estimate = routed.spec_estimate.contains(&(i as u64))

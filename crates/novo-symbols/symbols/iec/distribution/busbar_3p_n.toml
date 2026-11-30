@@ -1,0 +1,46 @@
+format = 1
+id = "iec/distribution/busbar_3p_n"
+name = "Busbar section, 3P+N+PE"
+description = "Busbar or busway section with through connections L1, L2, L3, N, PE at both ends: the top pins and the bottom pins of one phase are one conductor."
+standard = "IEC 60617"
+category = "distribution"
+function = "busbar.3p"
+keywords = ["busbar", "busway", "busbar trunking", "bus duct", "distribution", "3 phase", "rail"]
+aliases = ["bus3"]
+
+connections = [
+  { id = "L1", at = [0, 0], dir = "up" },
+  { id = "L2", at = [8, 0], dir = "up" },
+  { id = "L3", at = [16, 0], dir = "up" },
+  { id = "N", at = [24, 0], dir = "up", role = "n" },
+  { id = "PE", at = [32, 0], dir = "up", role = "pe" },
+  { id = "L1'", at = [0, 24], dir = "down" },
+  { id = "L2'", at = [8, 24], dir = "down" },
+  { id = "L3'", at = [16, 24], dir = "down" },
+  { id = "N'", at = [24, 24], dir = "down", role = "n" },
+  { id = "PE'", at = [32, 24], dir = "down", role = "pe" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [32, 0], to = [32, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "line", from = [16, 24], to = [16, 20] },
+  { kind = "line", from = [24, 24], to = [24, 20] },
+  { kind = "line", from = [32, 24], to = [32, 20] },
+  { kind = "rect", at = [-4, 4], size = [40, 16] },
+  { kind = "text", at = [16, 9.3], text = "BUSBAR", size = 3 },
+  { kind = "text", at = [16, 14.7], text = "3P+N+PE", size = 2 },
+]
+
+[behavior]
+kind = "conductor"
+poles = [["L1", "L1'"], ["L2", "L2'"], ["L3", "L3'"], ["N", "N'"], ["PE", "PE'"]]
