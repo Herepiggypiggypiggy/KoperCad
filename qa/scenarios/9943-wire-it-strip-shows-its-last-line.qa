@@ -16,3 +16,4 @@ wait 30
 shot wire-it
 check_layout
 expect "Wire 1 of"
+expect "is drawn for the core"
