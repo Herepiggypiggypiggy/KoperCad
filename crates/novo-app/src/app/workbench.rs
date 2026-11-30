@@ -197,6 +197,9 @@ pub(crate) struct Workbench {
     pub(super) terminal_edit: super::terminal_edit::TerminalEdit,
     /// The location typed in the Devices drawer's "Set location" field.
     pub(super) location_edit: String,
+    /// Devices ticked in the Devices drawer (any page); "Set location" acts
+    /// on these and on the drawing selection together.
+    pub(super) devices_checked: std::collections::BTreeSet<u64>,
     /// The terminal proposal Enter accepts, an index into this page's.
     pub(super) proposal: usize,
     /// Where the pointer was when Space went down, until it comes up.
@@ -437,6 +440,7 @@ impl Default for Workbench {
             drawer_cable: None,
             terminal_edit: Default::default(),
             location_edit: String::new(),
+            devices_checked: Default::default(),
             part_catalog: Default::default(),
             cable_edit: Default::default(),
             proposal: 0,

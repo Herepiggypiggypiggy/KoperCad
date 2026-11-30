@@ -379,7 +379,14 @@ impl NovoApp {
     /// Sets the location of every selected device: the Devices tab's "Set
     /// location" field. One command, one undo step; an empty text clears it.
     pub(super) fn set_selection_location(&mut self, text: &str) {
-        let selection = self.selection();
+        let mut selection = self.selection();
+        // Devices ticked in the Devices drawer count with the selection.
+        selection.extend(
+            self.wb
+                .devices_checked
+                .iter()
+                .map(|id| AnyId::Device(novo_core::DeviceId::from(*id))),
+        );
         let Some(doc) = self.backend.document() else {
             return;
         };
