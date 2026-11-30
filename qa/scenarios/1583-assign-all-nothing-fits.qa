@@ -26,7 +26,7 @@ wait 10
 key Return
 wait 20
 expect "Assign parts to all devices"
-expect "No part fits"
+expect "no part fits"
 expect "Close"
 shot nothing-fits
 key Escape
@@ -45,5 +45,5 @@ wait 10
 key Return
 wait 20
 expect "Assign parts to all devices"
-expect "No part fits"
+expect "no part fits"
 shot dialog-with-unfit-note
