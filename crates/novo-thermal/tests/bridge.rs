@@ -226,10 +226,36 @@ fn refuses_what_is_not_an_enclosure_with_a_plate_and_interior() {
         scenario_from_project(&p, bare, &o).unwrap_err(),
         BridgeError::NoPlate
     );
-    assert_eq!(
-        scenario_from_project(&p, plated, &o).unwrap_err(),
-        BridgeError::NoInterior
+    // No inside stored: it follows the plate and the report says so.
+    let b = scenario_from_project(&p, plated, &o).unwrap();
+    assert!(b.report.interior_assumed);
+    assert_eq!(b.scenario.enclosure.width_mm, 300.0 + 2.0 * o.wall_mm);
+    assert!(
+        b.report
+            .messages()
+            .iter()
+            .any(|m| m.contains("inside size is not stored"))
     );
+}
+
+#[test]
+fn a_stored_wall_thickness_is_used_and_a_stored_inside_is_not_assumed() {
+    let (mut p, cab) = fixture();
+    let o = BridgeOptions::default();
+    let b = scenario_from_project(&p, cab, &o).unwrap();
+    assert!(!b.report.interior_assumed);
+    assert_eq!(b.scenario.enclosure.wall_mm, o.wall_mm);
+    p.transact("wall", |tx| {
+        tx.set_property(
+            cab,
+            novo_layout::model::keys::WALL_THICKNESS,
+            Some(Value::Float(1.5)),
+        )
+    })
+    .unwrap();
+    let b = scenario_from_project(&p, cab, &o).unwrap();
+    assert_eq!(b.scenario.enclosure.wall_mm, 1.5);
+    assert_eq!(b.scenario.enclosure.width_mm, 500.0 + 3.0);
 }
 
 #[test]

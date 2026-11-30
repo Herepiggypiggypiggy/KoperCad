@@ -117,6 +117,12 @@ pub(super) struct SizingState {
     pub(super) editor_open: bool,
     /// A plate the person asked for with Apply; the Cabinet takes it.
     pub(super) apply: Option<MountingPlate>,
+    /// The enclosure the person chose with "Use this enclosure".
+    pub(super) use_enclosure: Option<EnclosureSize>,
+    /// A power loss typed for a device: device id and the text.
+    pub(super) set_loss: Option<(u64, String)>,
+    /// Text buffers of the loss rows, by device id.
+    loss_text: std::collections::BTreeMap<u64, String>,
     /// Devices of the panel that take no room on the plate, set each frame.
     pub(super) left_out: novo_layout::sizing_model::LeftOut,
     /// The list has edits not yet written to its file.
@@ -140,6 +146,9 @@ impl SizingState {
             panel_open: false,
             editor_open: false,
             apply: None,
+            use_enclosure: None,
+            set_loss: None,
+            loss_text: Default::default(),
             left_out: Default::default(),
             dirty: false,
             notice: None,
@@ -266,6 +275,41 @@ pub(super) fn note_text(note: &Note) -> String {
     }
 }
 
+/// "Loss: 0 W" read like a result; with no figure at all it says so.
+fn loss_line(loss: f64) -> String {
+    if loss > 0.0 {
+        format!("Loss: {loss:.0} W")
+    } else {
+        "Loss: not known yet (no device lists a power loss)".to_owned()
+    }
+}
+
+/// The Ask for "Use this enclosure": plate, inside size and wall. The list
+/// holds outside sizes, so the inside is the outside less the default wall.
+pub(super) fn use_enclosure_ask(e: &EnclosureSize) -> super::cabinet::Ask {
+    use novo_layout::enclosure::{DEFAULT_DOOR_ANGLE_DEG, Door, Enclosure, Hinge};
+    let wall = novo_thermal::bridge::DEFAULT_WALL_MM;
+    let plate = MountingPlate {
+        width: e.plate_width,
+        height: e.plate_height,
+        margin: e.margin,
+    };
+    let inside = Enclosure {
+        width: (e.width - 2.0 * wall).max(1.0),
+        height: (e.height - 2.0 * wall).max(1.0),
+        depth: (e.depth - 2.0 * wall).max(1.0),
+        plate_setback: novo_thermal::bridge::ASSUMED_SETBACK_MM,
+        door: Some(Door {
+            hinge: Hinge::Left,
+            max_angle: DEFAULT_DOOR_ANGLE_DEG,
+            inner_depth: 0.0,
+        }),
+        front_clearance: None,
+        hinge_side_clearance: None,
+    };
+    super::cabinet::Ask::UseEnclosure(plate, inside, wall)
+}
+
 /// The lines of the result block, without styling: what is recommended and
 /// what the heat balance says.
 pub(super) fn result_lines(rec: &Recommendation) -> Vec<String> {
@@ -282,7 +326,7 @@ pub(super) fn result_lines(rec: &Recommendation) -> Vec<String> {
             if let Some(fill) = rec.fill {
                 lines.push(format!("Plate fill: {:.0}%", fill * 100.0));
             }
-            lines.push(format!("Loss: {:.0} W", t.loss));
+            lines.push(loss_line(t.loss));
             lines.push(format!(
                 "Inside at the highest ambient: {:.0} C",
                 t.inside_temperature
@@ -298,7 +342,7 @@ pub(super) fn result_lines(rec: &Recommendation) -> Vec<String> {
                 lines.push(line);
             }
         }
-        _ => lines.push(format!("Loss: {:.0} W", rec.loss)),
+        _ => lines.push(loss_line(rec.loss)),
     }
     lines
 }
@@ -313,6 +357,7 @@ pub(super) fn show_window(
     plate: Option<MountingPlate>,
     fit: Option<MountingPlate>,
     chip: Option<&(String, String)>,
+    missing_loss: &[(u64, String)],
 ) -> Option<String> {
     if !state.panel_open {
         return None;
@@ -324,7 +369,7 @@ pub(super) fn show_window(
     let window = super::panel::dialog(ctx, "Size the enclosure", [380.0, 620.0])
         .open(super::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
-            show_panel(ui, state, devices, plate, fit);
+            show_panel(ui, state, devices, plate, fit, missing_loss);
             // The lesson link comes last, so the result is the first thing
             // the window shows.
             ui.add_space(8.0);
@@ -350,6 +395,7 @@ fn show_panel(
     devices: &[SizingDevice],
     plate: Option<MountingPlate>,
     fit: Option<MountingPlate>,
+    missing_loss: &[(u64, String)],
 ) {
     state.ensure_loaded();
     ui.weak("Planning values. The enclosure maker's own sizing wins.");
@@ -412,6 +458,15 @@ fn show_panel(
         for line in result_lines(&rec) {
             ui.label(line);
         }
+        if let Some(e) = &rec.enclosure
+            && novo_theme::widgets::ghost_button(ui, &format!("Use {}", e.name))
+                .on_hover_text(
+                    "Stores this enclosure's plate, inside size and wall for this panel (one undo step). Heat needs them.",
+                )
+                .clicked()
+        {
+            state.use_enclosure = Some(e.clone());
+        }
         if let Some(plate) = plate {
             ui.add_space(4.0);
             // What Place all really needs wins over the area sum.
@@ -441,11 +496,36 @@ fn show_panel(
             }
         }
     }
+    if !missing_loss.is_empty() {
+        ui.add_space(8.0);
+        novo_theme::widgets::section_label(ui, "Power loss missing");
+        for (id, tag) in missing_loss.iter().take(MAX_LOSS_ROWS) {
+            ui.horizontal(|ui| {
+                ui.label(tag);
+                let text = state.loss_text.entry(*id).or_default();
+                let edit = ui.add(
+                    egui::TextEdit::singleline(text)
+                        .desired_width(60.0)
+                        .hint_text("W"),
+                );
+                if edit.lost_focus() && !text.trim().is_empty() {
+                    state.set_loss = Some((*id, text.trim().to_owned()));
+                    text.clear();
+                }
+            });
+        }
+        if missing_loss.len() > MAX_LOSS_ROWS {
+            ui.weak(format!("and {} more", missing_loss.len() - MAX_LOSS_ROWS));
+        }
+    }
     ui.add_space(8.0);
     if novo_theme::widgets::ghost_button(ui, "Enclosures...").clicked() {
         state.editor_open = true;
     }
 }
+
+/// Most devices shown with a loss field in the window.
+const MAX_LOSS_ROWS: usize = 8;
 
 /// Most tags named in one list before "and N more": a long list would push
 /// the dialog's buttons out of reach.
