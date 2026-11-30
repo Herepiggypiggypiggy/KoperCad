@@ -18,6 +18,17 @@ use crate::{
 /// Default snap grid for free placement (the Cabinet canvas grid).
 pub const DEFAULT_GRID_MM: f64 = 5.0;
 
+/// Why a device may not be put at a spot ([`CabinetLayout::drop_refusal`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DropRefusal {
+    /// It would lie on this device.
+    OnDevice(u64),
+    /// It would lie on this duct.
+    OnDuct(u64),
+    /// Part of it would be off the usable plate.
+    OffPlate,
+}
+
 /// Everything wrong with a layout, for the warnings strip and Issues.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Report {
@@ -295,6 +306,49 @@ impl CabinetLayout {
                 });
             }
         }
+    }
+
+    /// Why a device may not stand with its top left at `(x, y)` (`rotated` as
+    /// asked): another device is there, a duct is, or part of it would be off
+    /// the plate. `None` when the spot is free; being close to a neighbour is a
+    /// problem the checks name, not a reason to refuse. `size` is its own
+    /// (unrotated) size, used when the device is not on the plate yet.
+    pub fn drop_refusal(
+        &self,
+        id: u64,
+        size: Size,
+        x: f64,
+        y: f64,
+        rotated: bool,
+    ) -> Option<DropRefusal> {
+        let mut trial = self.clone();
+        trial.placements.retain(|p| p.id != id);
+        trial.off_plate.remove(&id);
+        trial.placements.push(Placement {
+            id,
+            x,
+            y,
+            rotated,
+            size,
+            clearance: None,
+            margins: Margins::default(),
+            rail: None,
+        });
+        let me = trial.placements.last()?.footprint();
+        let on_plate = trial.on_plate();
+        if let Some(other) = on_plate
+            .iter()
+            .find(|p| p.id != id && p.footprint().overlaps(&me))
+        {
+            return Some(DropRefusal::OnDevice(other.id));
+        }
+        if let Some(duct) = trial.ducts.iter().find(|d| d.footprint().overlaps(&me)) {
+            return Some(DropRefusal::OnDuct(duct.id));
+        }
+        if outside(&trial.plate, &on_plate).contains(&id) {
+            return Some(DropRefusal::OffPlate);
+        }
+        None
     }
 
     pub fn report(&self) -> Report {

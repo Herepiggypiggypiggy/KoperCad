@@ -1830,22 +1830,33 @@ fn a_drop_on_a_rail_line_stays_mounted_and_one_off_it_leaves_the_rail() {
 
     // Along the rail, on its line: still mounted, with the new offset.
     let l = layout_of(&d, cab);
+    // A free spot along the rail (a drop on a neighbour is refused).
+    let dx = [60.0, -60.0, 120.0, -120.0, 180.0, -180.0]
+        .into_iter()
+        .find(|dx| {
+            let lay = l.as_ref().unwrap();
+            lay.drop_refusal(device, p.size, p.x + dx, p.y, p.rotated).is_none()
+                && lay
+                    .drop_refusal(device, p.size, p.x + dx, p.y + 4.0, p.rotated)
+                    .is_none()
+        })
+        .expect("a free spot on the rail");
     d.app
-        .cabinet_ask(Ask::Drop(device, p.x + 60.0, p.y), Some(cab), l, &cands);
+        .cabinet_ask(Ask::Drop(device, p.x + dx, p.y), Some(cab), l, &cands);
     let (moved, mounted) = on(&d);
-    assert_eq!(moved.x, p.x + 60.0);
+    assert_eq!(moved.x, p.x + dx);
     assert_eq!(moved.rail, Some(rail.id));
     assert!(mounted.is_some());
     let record = project(&d)
         .all::<CabinetPlacement>()
         .find(|c| c.device.raw() == device)
         .unwrap();
-    assert_eq!(record.rail_offset, Some(p.x + 60.0 - rail.x));
+    assert_eq!(record.rail_offset, Some(p.x + dx - rail.x));
 
     // Off the line by a few millimetres: not mounted any more.
     let l = layout_of(&d, cab);
     d.app.cabinet_ask(
-        Ask::Drop(device, p.x + 60.0, p.y + 4.0),
+        Ask::Drop(device, p.x + dx, p.y + 4.0),
         Some(cab),
         l,
         &cands,

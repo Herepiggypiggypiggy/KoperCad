@@ -2973,6 +2973,30 @@ impl NovoApp {
         ))
     }
 
+    /// The sentence for a refused drop: nothing was changed.
+    pub(super) fn drop_refusal_text(
+        &self,
+        device: u64,
+        why: novo_layout::state::DropRefusal,
+    ) -> String {
+        use novo_layout::state::DropRefusal;
+        let tag = |id: u64| {
+            self.backend
+                .document()
+                .and_then(|d| d.project().get::<Device>(DeviceId::from(id)))
+                .and_then(|d| d.tag.device_code().map(str::to_owned))
+                .unwrap_or_else(|| "a device".to_owned())
+        };
+        let me = tag(device);
+        match why {
+            DropRefusal::OnDevice(other) => {
+                format!("Not placed: {me} would lie on {}.", tag(other))
+            }
+            DropRefusal::OnDuct(_) => format!("Not placed: {me} would lie on a duct."),
+            DropRefusal::OffPlate => format!("Not placed: {me} would be off the plate."),
+        }
+    }
+
     pub(super) fn cabinet_ask(
         &mut self,
         ask: Ask,
@@ -3196,6 +3220,21 @@ impl NovoApp {
                     .as_ref()
                     .and_then(|l| l.placements.iter().find(|p| p.id == device))
                     .is_some_and(|p| p.rotated);
+                if let Some(l) = &layout {
+                    let size = l
+                        .placements
+                        .iter()
+                        .find(|p| p.id == device)
+                        .map(|p| p.size)
+                        .or_else(|| cands.iter().find(|c| c.id == device).map(|c| c.size));
+                    if let Some(why) =
+                        size.and_then(|size| l.drop_refusal(device, size, x, y, rotated))
+                    {
+                        let text = self.drop_refusal_text(device, why);
+                        self.message(Level::Info, text);
+                        return;
+                    }
+                }
                 if self.cabinet_edit("Place device", move |tx| {
                     place_device(tx, structure, device, x, y, rotated)
                 }) {

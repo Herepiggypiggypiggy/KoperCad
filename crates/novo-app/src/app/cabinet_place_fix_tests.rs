@@ -86,3 +86,53 @@ fn one_removed_device_is_placed_back_by_place_all() {
     let report = layout.report();
     assert!(report.collisions.is_empty() && report.duct_overlaps.is_empty(), "{:?}", report.collisions);
 }
+
+#[test]
+fn a_drop_on_another_device_or_off_the_plate_is_refused_and_changes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let cab = example_cabinet(&mut d);
+    let layout = novo_layout::model::load(project(&d), cab).unwrap();
+    let (a, b) = (layout.placements[0].clone(), layout.placements[1].clone());
+    let steps_before = placed_ids(&d, cab);
+    // Four millimetres from the other device's corner: on it.
+    d.app.cabinet_ask(
+        Ask::Drop(a.id, b.x + 4.0, b.y + 4.0),
+        Some(cab),
+        Some(layout.clone()),
+        &[],
+    );
+    let after = novo_layout::model::load(project(&d), cab).unwrap();
+    assert_eq!(after.placements, layout.placements, "nothing moved");
+    assert_eq!(placed_ids(&d, cab), steps_before);
+    // Far off the plate.
+    d.app.cabinet_ask(
+        Ask::Drop(a.id, -135.0, 20.0),
+        Some(cab),
+        Some(layout.clone()),
+        &[],
+    );
+    let after = novo_layout::model::load(project(&d), cab).unwrap();
+    assert_eq!(after.placements, layout.placements, "nothing moved");
+}
+
+#[test]
+fn drop_refusal_names_what_is_in_the_way() {
+    use novo_layout::state::DropRefusal;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let cab = example_cabinet(&mut d);
+    let l = novo_layout::model::load(project(&d), cab).unwrap();
+    let (a, b) = (l.placements[0].clone(), l.placements[1].clone());
+    assert_eq!(
+        l.drop_refusal(a.id, a.size, b.x, b.y, a.rotated),
+        Some(DropRefusal::OnDevice(b.id))
+    );
+    assert_eq!(
+        l.drop_refusal(a.id, a.size, -135.0, 20.0, a.rotated),
+        Some(DropRefusal::OffPlate)
+    );
+    assert_eq!(l.drop_refusal(a.id, a.size, a.x, a.y, a.rotated), None);
+    let text = d.app.drop_refusal_text(a.id, DropRefusal::OnDevice(b.id));
+    assert!(text.starts_with("Not placed:") && text.contains("would lie on"));
+}
