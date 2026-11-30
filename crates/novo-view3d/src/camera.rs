@@ -185,7 +185,23 @@ impl Camera {
     /// under `ndc` where it is: the camera scales about `anchor` (a scene hit)
     /// or, without one, about the point of the target plane under the pointer.
     pub fn zoom_at(&mut self, factor: f32, ndc: Vec2, aspect: f32, anchor: Option<Vec3>) {
-        let wanted = (self.distance * factor).clamp(MIN_DISTANCE, MAX_DISTANCE);
+        self.zoom_at_within(factor, ndc, aspect, anchor, MAX_DISTANCE);
+    }
+
+    /// As [`Camera::zoom_at`], with the farthest distance given (the view
+    /// keeps the scene within ten times its diagonal).
+    pub fn zoom_at_within(
+        &mut self,
+        factor: f32,
+        ndc: Vec2,
+        aspect: f32,
+        anchor: Option<Vec3>,
+        farthest: f32,
+    ) {
+        let farthest = farthest.clamp(MIN_DISTANCE, MAX_DISTANCE);
+        // Already beyond the limit (a saved view, a resize): zooming out stays.
+        let wanted = (self.distance * factor)
+            .clamp(MIN_DISTANCE, farthest.max(self.distance.min(MAX_DISTANCE)));
         let f = wanted / self.distance;
         let p = anchor.unwrap_or_else(|| {
             let ray = self.ray(ndc, aspect);
@@ -400,6 +416,15 @@ mod tests {
             assert!((after - ndc).length() < 1e-3, "{projection:?} {after}");
             assert!((c.distance - 750.0).abs() < 1e-3);
         }
+    }
+
+    #[test]
+    fn zoom_out_stops_at_the_given_farthest_distance() {
+        let mut c = Camera::default();
+        for _ in 0..200 {
+            c.zoom_at_within(1.5, Vec2::new(0.4, -0.3), 1.5, None, 8000.0);
+        }
+        assert!((c.distance - 8000.0).abs() < 1.0, "{}", c.distance);
     }
 
     #[test]
