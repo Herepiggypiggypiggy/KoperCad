@@ -1,0 +1,13 @@
+@title tmp tab to flag
+@area 3D
+@sizes 1366x768
+open qa/fixtures/cabinet-3d-no-room.novo
+wait 20
+click_text 3D #1
+wait 40
+key shift+Tab
+wait 4
+shot back-tab
+key Enter
+wait 10
+shot after-enter
