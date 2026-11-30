@@ -1,0 +1,15 @@
+@title Edit menu: Undo names the step it takes back
+@area Schematic
+click_text "New project"
+wait 20
+key q
+text mcb
+key Return
+click 600 150
+wait 10
+click_text "Edit"
+wait 10
+expect "Undo Place Miniature circuit breaker"
+shot edit-menu-undo-named
+check_layout
+key Escape

@@ -158,7 +158,10 @@ impl NovoApp {
             .key
             .as_ref()
             .is_some_and(|k| k.1.is_some())
-            || self.wb.custom_symbols.project_sig != 0;
+            || self.wb.custom_symbols.project_sig != 0
+            // Forgotten after a Clear: the folder's symbols are still in the
+            // catalog and must go.
+            || (self.wb.custom_symbols.key.is_none() && self.wb.custom_symbols.loaded > 0);
         if folder.is_none() && sig == 0 && !used_before {
             return false;
         }
@@ -317,5 +320,15 @@ ports = [["1", "2"]]
         d.frame();
         assert!(!has(&mut d), "cleared: back to the plain pack");
         assert!(d.app.library().unwrap().get("iec/contacts/no").is_some());
+        // Preferences > Symbols > Clear also forgets the key.
+        d.app.settings.symbol_folder = Some(dir.path().join("lib"));
+        d.frame();
+        d.frame();
+        assert!(has(&mut d));
+        d.app.settings.symbol_folder = None;
+        d.app.wb.custom_symbols.key = None;
+        d.frame();
+        d.frame();
+        assert!(!has(&mut d), "Clear in Preferences takes My symbols out");
     }
 }
