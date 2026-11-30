@@ -78,7 +78,7 @@ impl NovoApp {
             .page(page)
             .map(|p| p.name.to_string())?;
         let (dir, stem) = self.pdf_base()?;
-        let file = format!("{stem} page {page_name}.pdf").replace(['/', '\\', ':'], "-");
+        let file = super::workshop::clean(&format!("{stem} page {page_name}.pdf"));
         let path = self.own_pdf_path(&dir.join(file));
         self.export_pdf_pages_to(&path, novo_pdf::PageSet::Pages(vec![page]))
     }

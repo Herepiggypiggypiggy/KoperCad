@@ -174,10 +174,15 @@ fn frame_marks(doc: &PlateDocument, number: usize, count: usize, project: &str) 
     cell(
         &mut m,
         l + 3.0,
-        format!("{} - {}", doc.title, d.surface.name()),
+        crate::workpack::clip(&format!("{} - {}", doc.title, d.surface.name()), 144.0, 3.0),
         true,
     );
-    cell(&mut m, l + 150.0, project.to_string(), false);
+    cell(
+        &mut m,
+        l + 150.0,
+        crate::workpack::clip(project, 105.0, 3.0),
+        false,
+    );
     cell(
         &mut m,
         l + 260.0,

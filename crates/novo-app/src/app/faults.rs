@@ -407,13 +407,13 @@ fn export(
         .and_then(|n| n.to_str())
         .and_then(|n| n.strip_suffix(".faults.json"))
         .unwrap_or("study");
-    let scenario = win
-        .prepared
-        .study
-        .scenarios
-        .get(win.selected)
-        .map_or("scenario", |s| s.name.as_str())
-        .replace(['/', '\\', ':'], "-");
+    let scenario = super::workshop::clean(
+        win.prepared
+            .study
+            .scenarios
+            .get(win.selected)
+            .map_or("scenario", |s| s.name.as_str()),
+    );
     let path = study_path.with_file_name(format!("{stem} {scenario}.{ext}"));
     let text = match ext {
         "svg" => result.diagram().to_svg(1100.0, win.view),

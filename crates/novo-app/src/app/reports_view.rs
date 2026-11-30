@@ -1104,7 +1104,7 @@ impl NovoApp {
             .with_extension("")
             .to_string_lossy()
             .into_owned();
-        let what = what.replace(['/', '\\', ':'], "-");
+        let what = super::workshop::clean(what);
         let extension = format.extension();
         (1..)
             .map(|n| {
