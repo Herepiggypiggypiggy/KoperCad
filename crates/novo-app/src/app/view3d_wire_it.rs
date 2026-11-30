@@ -523,7 +523,8 @@ pub(super) fn strip(
                         "{} of {} run, {:.1} m of wire still to cut",
                         progress.done,
                         progress.total,
-                        plan.cut_m_left(project)
+                        // No "-0.0": a sum that rounds to zero reads 0.0.
+                        plan.cut_m_left(project).max(0.0) + 0.0
                     ))
                     .color(p.text_secondary),
                 );
