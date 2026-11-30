@@ -477,12 +477,8 @@ fn a_box_over_the_title_block_is_moved_clear_of_it_and_one_that_fits_stays() {
     );
     assert_eq!(moved, Point::new(350.0, 207.0));
     // In free space on the left it stays where it was asked.
-    let kept = novo_workflow::macro_place::fit_on_sheet(
-        Point::new(50.0, 50.0),
-        (60.0, 40.0),
-        sheet,
-        0.0,
-    );
+    let kept =
+        novo_workflow::macro_place::fit_on_sheet(Point::new(50.0, 50.0), (60.0, 40.0), sheet, 0.0);
     assert_eq!(kept, Point::new(50.0, 50.0));
 }
 
