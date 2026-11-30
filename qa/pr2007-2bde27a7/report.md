@@ -2,7 +2,7 @@
 
 Platform linux, window sizes 1366x768, 1920x1080. 2 run(s): 2 passed, 0 failed; 1 finding(s) (0 blocking, S1 to S3).
 
-Program: `/tmp/kc-target/debug/kopercad`, built 1796051922 (unix time), source at git 52b98417f9.
+Program: `/tmp/kc-target/debug/kopercad`, built 1796054353 (unix time), source at git 2bde27a770.
 
 App: 1366.0x768.0 points at scale 1.0.
 
@@ -63,8 +63,7 @@ Severity: S1 data loss, crash or cannot start. S2 a core workflow cannot be fini
 
 ## Notes for the reviewer (added by the PR thread)
 
-- Head: 52b98417f917a6b0df9d09000e151f7873ca4a3e. The program was built from this exact tree (clean working tree).
-- Scenario `2007-plant-data` (new, in this PR) opens `qa/fixtures/plant-remote-motor.novo`, opens Check > Electrical inputs, scrolls to the Plant section and the Remote runs table, and then opens Calculations. Both sizes pass, `check_layout` ran at both.
-- F-001 (S4, 1920x1080) is the Calculations window stacked over the docked Electrical inputs panel and the Pages dock: dialogs stack on purpose, see shots/2007-plant-data-1920x1080-04-finding-1.png.
-- Regressions: `regression/` holds `20-regressions-critic` at both sizes: pass, 0 findings. It was run on this head only; I did not run it on a separate clean main build, because it shows no finding to baseline.
-- Pictures to look at: shots/*-02-plant-section.png (Plant section and the "Drop (estimate)" column).
+- Source: 2bde27a770009005cde5021694cf2d5bb3ba7b47, built from a clean tree. Scenario `2007-plant-data` (new in this PR) opens `qa/fixtures/plant-remote-motor.novo`, scrolls Check > Electrical inputs to the Plant section and Remote runs table, then opens Calculations. Both sizes pass, `check_layout` ran at both.
+- F-001 (S4, 1920x1080): Calculations stacked over the docked Electrical inputs panel; dialogs stack on purpose.
+- `regression/`: `20-regressions-critic` at both sizes, pass, 0 findings (head only; nothing to baseline).
+- Pictures: shots/*-02-plant-section.png.
