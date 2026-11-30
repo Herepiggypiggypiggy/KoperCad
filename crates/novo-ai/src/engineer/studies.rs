@@ -73,6 +73,7 @@ pub fn thermal(project: &Project, input: &Value) -> Result<Value, String> {
             "no_depth_assumed_60_mm": names(&r.without_depth),
             "not_placed_so_not_in_the_picture": names(&r.unplaced),
             "outside_the_interior": names(&r.outside),
+            "inside_size_not_stored_plate_size_and_250_mm_depth_used": r.interior_assumed,
         },
         "assumptions": result.assumptions.iter().take(10).map(|a| json!({
             "name": a.name, "value": a.value, "unit": a.unit, "low": a.low, "high": a.high})).collect::<Vec<_>>(),
