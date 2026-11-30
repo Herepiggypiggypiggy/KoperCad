@@ -1,0 +1,33 @@
+@title Cabinet Routes (1920): a stated wire outside the entry raises the rows of the supply leads
+@area Cabinet
+@sizes 1920x1080
+# Example project, Place all, Route all wires, Set the entry, type a length in "Wire outside the entry": the rows say "to entry + stated outside" and are longer.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Route all wires
+wait 6
+key Enter
+wait 40
+shot routes-before
+click_text "Set entry"
+wait 20
+shot routes-entry-set
+double_click 1752 267
+wait 4
+key ctrl+a
+text 2000
+key Enter
+wait 20
+expect "to entry + stated outside"
+shot routes-outside-stated
+check_layout

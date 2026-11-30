@@ -839,7 +839,7 @@ fn wire_list_estimates_lengths_until_devices_are_placed() {
             assert_eq!(row[8], "12000", "{row:?}");
             continue;
         }
-        assert_eq!(row[9], "estimate", "{row:?}");
+        assert_eq!(row[9], "~ estimate", "{row:?}");
         // At least the minimum run plus a service loop at each end.
         assert!(row[8].parse::<f64>().unwrap() >= 200.0, "{row:?}");
     }
@@ -903,14 +903,14 @@ fn wire_list_routes_lengths_through_the_ducts_of_the_plate() {
     assert_eq!((row[8].as_str(), row[9].as_str()), ("736", "routed"));
     // F2 is not placed: that wire stays an estimate.
     let row = wire_row(&wires, "=A1+CAB-K1:2", "=A1+CAB-F2:1");
-    assert_eq!(row[9], "estimate");
+    assert_eq!(row[9], "~ estimate");
 
     // Without the duct the same wire runs in free air: Manhattan + slack.
     doc.transact("Remove duct", |tx| tx.remove(duct))
         .expect("delete");
     let wires = report(&doc, "wires");
     let row = wire_row(&wires, "=A1+CAB-F1:2", "=A1+CAB-K1:1");
-    assert_eq!((row[8].as_str(), row[9].as_str()), ("496", "free air"));
+    assert_eq!((row[8].as_str(), row[9].as_str()), ("496", "~ free air"));
 
     // The enclosure's spec brings the duct back at delivery: catalogue
     // position is an estimate (~, and the sheet says so); read from the
@@ -1203,7 +1203,7 @@ fn wire_list_csv_carries_the_cut_length() {
         header.ends_with("Location,Route length mm,Length basis,Torque"),
         "{header}"
     );
-    assert!(csv.contains(",estimate,\r\n"));
+    assert!(csv.contains(",~ estimate,\r\n"));
 }
 
 #[test]

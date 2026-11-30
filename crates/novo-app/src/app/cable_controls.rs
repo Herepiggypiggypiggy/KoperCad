@@ -220,6 +220,14 @@ pub(super) fn cable_controls(
     // the same ones): a triangle row each, the sentence in its detail.
     for flag in flags.at(&novo_flags::Anchor::Cable(cable.raw().to_string()), false) {
         super::flags_inline::flag_row(ui, flag);
+        // The title alone ("Cable core") names the rule, not the problem: the
+        // first line of the detail says what is wrong with this cable.
+        if let Some(first) = flag.detail.0.first().filter(|l| **l != flag.title) {
+            ui.horizontal_wrapped(|ui| {
+                ui.add_space(24.0);
+                ui.weak(first);
+            });
+        }
     }
     ui.add_space(4.0);
 }
