@@ -252,11 +252,7 @@ impl NovoApp {
         for (section, rows) in groups {
             ui.add_space(8.0);
             ui.label(egui::RichText::new(section.name).strong());
-            ui.label(
-                egui::RichText::new(section.about)
-                    .small()
-                    .color(pal.text_secondary),
-            );
+            super::window_help::add(ui.ctx(), format!("{}: {}", section.name, section.about));
             ui.add_space(4.0);
             for line in rows.chunks(columns) {
                 ui.horizontal(|ui| {
@@ -362,16 +358,17 @@ impl NovoApp {
         ui.add_space(4.0);
         let Some(info) = state.selected.and_then(commands::get) else {
             ui.add_space(24.0);
-            ui.label(
-                egui::RichText::new(match state.kind {
+            super::window_help::add(
+                ui.ctx(),
+                match state.kind {
                     Centre::Export => "Choose a format on the left to see what it writes.",
                     Centre::Import => "Choose an item on the left to see what it brings in.",
                     Centre::Start => "Choose a template or example on the left to see what it is.",
                     Centre::Project => "Choose a setting on the left to see what it does.",
                     Centre::Numbering => "Choose an action on the left to see what it numbers.",
                     Centre::Parts => "Choose a tool on the left to see what it does to the parts.",
-                })
-                .color(pal.text_secondary),
+                }
+                .to_owned(),
             );
             return;
         };

@@ -410,16 +410,16 @@ fn switch_section(
             .collect::<Vec<_>>()
             .join(", ");
         let n = plan.without_counterpart.len();
-        let text = if list.is_empty() {
-            format!(
-                "{n} symbols have no {} drawing and stay as drawn.",
-                plan.pack.id().to_uppercase()
-            )
+        let (noun, verb) = if n == 1 {
+            ("symbol has", "stays")
         } else {
-            format!(
-                "{n} symbols have no {} drawing and stay as drawn: {list}.",
-                plan.pack.id().to_uppercase()
-            )
+            ("symbols have", "stay")
+        };
+        let pack = plan.pack.id().to_uppercase();
+        let text = if list.is_empty() {
+            format!("{n} {noun} no {pack} drawing and {verb} as drawn.")
+        } else {
+            format!("{n} {noun} no {pack} drawing and {verb} as drawn: {list}.")
         };
         ui.weak(text);
     }

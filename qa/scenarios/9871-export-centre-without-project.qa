@@ -1,0 +1,14 @@
+@title Export opens with no project and greys what needs one
+@area Search
+fresh
+wait 20
+key ctrl+k
+wait 6
+text export
+wait 8
+key Enter
+wait 12
+expect "No project is open"
+shot export-no-project
+check_layout
+key Escape

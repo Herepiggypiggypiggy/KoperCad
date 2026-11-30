@@ -1,6 +1,6 @@
 format = 1
 id = "nfpa/terminals/terminal_end_bridged"
-name = "Terminal, connected"
+name = "Terminal, connected, end"
 description = "One-ended terminal that is connected (jumpered) to its neighbours on the strip. The heavy bar between the dots of a run is drawn by the page scene."
 standard = "NFPA 79 / ANSI Y32.2"
 category = "terminals"

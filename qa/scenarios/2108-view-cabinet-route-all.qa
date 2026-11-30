@@ -1,0 +1,12 @@
+@title View > Cabinet: Route all wires sits beside Place all
+@area Cabinet
+# View menu, Cabinet submenu: Place all, Route all wires, Size the enclosure.
+open_starter_example
+wait 20
+click_text View
+wait 6
+click_text "Cabinet ⏵"
+wait 6
+expect "Route all wires"
+shot view-cabinet-menu
+check_layout

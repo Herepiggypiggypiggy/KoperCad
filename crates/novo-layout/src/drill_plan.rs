@@ -354,6 +354,19 @@ pub fn plan(
                     mm(CORNER_HOLE_MM)
                 ));
             }
+            // A hole saw or step drill needs a pilot hole in its centre first.
+            if let CutoutShape::Round { dia } = shape
+                && dia > PILOT_ABOVE_MM
+            {
+                tools.push(ToolRow {
+                    tool: drill_tool(PILOT_DIA_MM),
+                    for_what: format!(
+                        "pilot hole in the centre of each dia {} mm cut-out, before the saw (planning rule)",
+                        mm(half_mm(dia))
+                    ),
+                    count: g.steps.len(),
+                });
+            }
             tools.push(ToolRow {
                 tool: cutout_tool(shape),
                 for_what,
@@ -1069,6 +1082,25 @@ mod tests {
         let c = tools.iter().find(|t| t.tool.starts_with("Punch")).unwrap();
         assert_eq!(c.tool, "Punch or jigsaw 90.5 x 60");
         assert!(c.for_what.contains("corner"));
+        // A round cut-out gets a 4 mm pilot row before its hole saw.
+        let mut l2 = layout();
+        l2.openings.clear();
+        let mut f2 = feature();
+        f2.cutout = Some(crate::drill::Cutout {
+            shape: CutoutShape::Round { dia: 22.0 },
+            centre: None,
+        });
+        let t2 = drill_table(&l2, &[f2]);
+        let p2 = plan("T", "X", &l2, &t2, &HashMap::new(), false);
+        let tools2 = &p2.sheets[0].tools;
+        let pilot = tools2.iter().position(|t| {
+            t.tool == "Drill dia 4 mm" && t.for_what.contains("pilot hole in the centre")
+        });
+        let saw = tools2
+            .iter()
+            .position(|t| t.tool.starts_with("Hole saw"))
+            .unwrap();
+        assert!(pilot.is_some_and(|p| p < saw), "{tools2:?}");
         // Unknown origin stays "part data", never promoted to maker data.
         assert_eq!(p.sheets[0].groups[0].steps[0].basis, Basis::PartData);
     }

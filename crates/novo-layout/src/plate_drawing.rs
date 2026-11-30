@@ -463,12 +463,20 @@ pub fn plate_drawing(
                 .rfind('-')
                 .map_or(full.as_str(), |i| &full[i..])
                 .to_owned();
+            // Above the outline; below it when the text would cross the plate's
+            // top edge line.
+            let above = f.y - 0.8 * u - t >= u;
+            let (y, v) = if above {
+                (f.y - 0.8 * u, VAlign::Bottom)
+            } else {
+                (f.bottom() + 0.8 * u, VAlign::Top)
+            };
             m.text(
                 Layer::Text,
-                (f.x + f.w / 2.0, f.y - 0.8 * u),
+                (f.x + f.w / 2.0, y),
                 t,
                 0.0,
-                (HAlign::Center, VAlign::Bottom),
+                (HAlign::Center, v),
                 short,
                 false,
             );
