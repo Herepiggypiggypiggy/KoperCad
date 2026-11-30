@@ -1,0 +1,27 @@
+@title Enclosures window: stainless and outdoor types with wall and IP, nothing clipped
+@area Cabinet
+# PR 2009. Opens from the command field (the Size the enclosure panel clips its Enclosures button at this size, a known separate issue).
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key ctrl+k
+wait 6
+text "enclosures"
+wait 10
+key Enter
+wait 30
+shot enclosures-empty
+click_text "Add type..."
+wait 6
+shot type-menu
+click_text "Stainless steel (IP66)"
+wait 10
+click_text "Add type..."
+wait 6
+click_text "Polyester or GRP, outdoor (IP66)"
+wait 40
+shot types-added
+expect "Plate W"
+expect "Wall"
+check_layout

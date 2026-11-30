@@ -68,7 +68,9 @@ pub(super) struct CabinetState {
     /// devices the surface rules send there, stored together with it.
     pub(super) surface_preview: Vec<(String, Plan)>,
     /// The plate that would hold every device, kept until its key changes.
-    fit: Option<(FitKey, Option<MountingPlate>)>,
+    /// Plate that holds everything, and how many devices the plan leaves out
+    /// on the current plate.
+    fit: Option<(FitKey, Option<MountingPlate>, usize)>,
     /// What the last All panels did, shown as a banner until closed: a toast
     /// fades, and the status bar is easy to miss after a one-click action.
     pub(super) result: Option<(String, bool)>,
@@ -697,10 +699,14 @@ impl NovoApp {
                     unplaced,
                     self.cabinet.rules.rules.clone(),
                 );
-                if self.cabinet.fit.as_ref().is_none_or(|(k, _)| *k != key) {
+                if self.cabinet.fit.as_ref().is_none_or(|(k, ..)| *k != key) {
                     let found =
                         cabinet_rules::plate_that_holds(project, s, l, &self.cabinet.rules.rules);
-                    self.cabinet.fit = Some((key, found));
+                    let left = cabinet_rules::plan(project, s, l, &self.cabinet.rules.rules)
+                        .0
+                        .unplaced
+                        .len();
+                    self.cabinet.fit = Some((key, found, left));
                 }
                 // A plate wider than the enclosure's inside is no answer: the
                 // devices need another cabinet instead (offered below).
@@ -708,12 +714,17 @@ impl NovoApp {
                 self.cabinet
                     .fit
                     .as_ref()
-                    .and_then(|(_, p)| *p)
+                    .and_then(|(_, p, _)| *p)
                     .filter(|p| inside.is_none_or(|(w, h)| p.width <= w && p.height <= h))
             }
             _ => None,
         };
-        let more_cabinet = (unplaced > 0 && plate_offer.is_none()).then_some(unplaced);
+        // Devices the plan leaves out of this plate (not the ones still without a
+        // placement), when no plate that fits the enclosure would hold them.
+        let more_cabinet = match (&self.cabinet.fit, unplaced > 0, plate_offer) {
+            (Some((_, _, left)), true, None) if *left > 0 => Some(*left),
+            _ => None,
+        };
         let homeless = structure.map_or(0, |s| {
             novo_layout::model::without_enclosure(project, s).len()
         });
@@ -1381,7 +1392,8 @@ impl NovoApp {
                 {
                     accept = Some(Ask::SetPlateSize(s, plate));
                 }
-                if let Some(n) = more_cabinet
+                // The preview's own count: the devices this plan leaves out.
+                if let Some(n) = (left > 0 && plate_offer.is_none()).then_some(left)
                     && let Some(s) = structure
                     && ui
                         .button(format!("Move {n} to a new cabinet"))
@@ -3396,10 +3408,15 @@ impl NovoApp {
                 // one is up), else those with no placement.
                 let ids: Vec<u64> = match &self.cabinet.preview {
                     Some(plan) => plan.unplaced.clone(),
-                    None => layout
-                        .as_ref()
-                        .map(|l| l.unplaced(cands).iter().map(|c| c.id).collect())
-                        .unwrap_or_default(),
+                    None => match (self.backend.document(), layout.as_ref()) {
+                        (Some(d), Some(l)) => {
+                            self.cabinet.rules.ensure_loaded();
+                            cabinet_rules::plan(d.project(), s, l, &self.cabinet.rules.rules)
+                                .0
+                                .unplaced
+                        }
+                        _ => Vec::new(),
+                    },
                 };
                 self.cabinet.preview = None;
                 self.cabinet.surface_preview.clear();

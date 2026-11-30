@@ -501,11 +501,11 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
             egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
                 for (i, e) in state.catalog.items.iter_mut().enumerate() {
                     egui::Frame::group(ui.style()).show(ui, |ui| {
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             changed |= ui
                                 .add(
                                     egui::TextEdit::singleline(&mut e.name)
-                                        .desired_width(220.0)
+                                        .desired_width(150.0)
                                         .hint_text("Name"),
                                 )
                                 .changed();
@@ -564,7 +564,7 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                 ui.weak("No enclosures yet. Add one, or import a CSV file.");
             }
             ui.add_space(6.0);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if novo_theme::widgets::primary_button(ui, "Add").clicked() {
                     state.catalog.items.push(EnclosureSize {
                         name: format!("Enclosure {}", state.catalog.items.len() + 1),
