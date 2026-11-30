@@ -144,3 +144,103 @@ fn the_overlay_carries_the_plate_and_its_entry_point_for_the_editor() {
     let o = overlay(doc.project(), cab);
     assert_eq!((o.entry, o.entry_hidden), (None, false));
 }
+
+/// The motor starter with X1 on the plate too, so the field wires reach it.
+fn cabinet_with_terminals() -> (Document, novo_tests::MotorStarter, novo_core::StructureId) {
+    let mut doc = Document::default();
+    let h = motor_starter(&mut doc).expect("fixture builds");
+    let (cab, _) = doc
+        .transact("Cabinet", |tx| {
+            let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+            tx.set_plate(
+                cab,
+                Some(MountingPlate {
+                    width: 800.0,
+                    height: 600.0,
+                    margin: 10.0,
+                }),
+            )?;
+            tx.place_device(h.f1, cab, Point::new(100.0, 100.0), false, None)?;
+            tx.place_device(h.k1, cab, Point::new(400.0, 100.0), false, None)?;
+            tx.place_device(h.x1, cab, Point::new(300.0, 400.0), false, None)?;
+            let d = tx.add_rail(cab, 50.0, 250.0, 700.0, RailKind::Duct)?;
+            tx.set_rail_size(d, 700.0, 50.0, 60.0)?;
+            Ok(cab)
+        })
+        .expect("layout");
+    (doc, h, cab)
+}
+
+fn to_entry_rows(o: &Overlay) -> Vec<(u64, f64, &'static str)> {
+    let mut rows: Vec<(u64, f64, &'static str)> = o
+        .rows
+        .iter()
+        .filter(|r| r.basis.starts_with("to entry"))
+        .map(|r| (r.wire, r.length_mm, r.basis))
+        .collect();
+    // The table is longest first: pair rows by wire.
+    rows.sort_by_key(|r| r.0);
+    rows
+}
+
+#[test]
+fn a_stated_wire_outside_the_entry_raises_the_rows_of_the_leads_without_a_cable() {
+    let (mut doc, h, cab) = cabinet_with_terminals();
+    // The motor cable states no length: its wires are not the subject here.
+    doc.transact("Entry", |tx| {
+        novo_routing::entry::set_entry_point(tx, cab, Some(novo_routing::Point::new(400.0, 600.0)))
+    })
+    .unwrap();
+    let before = to_entry_rows(&overlay(doc.project(), cab));
+    assert!(!before.is_empty(), "the supply leads run to the entry");
+    assert!(
+        before
+            .iter()
+            .all(|r| r.2 == "to entry, outside not included")
+    );
+    doc.transact("Outside", |tx| {
+        novo_routing::entry::set_outside_mm(tx, cab, Some(2000.0))
+    })
+    .unwrap();
+    let after = to_entry_rows(&overlay(doc.project(), cab));
+    assert_eq!(before.len(), after.len());
+    let motor: Vec<u64> = h.motor_wires.iter().map(|w| w.raw()).collect();
+    for (b, a) in before.iter().zip(&after) {
+        assert_eq!(b.0, a.0);
+        if motor.contains(&a.0) {
+            continue;
+        }
+        assert_eq!(a.2, "to entry + stated outside", "{a:?}");
+        assert_eq!(a.1, b.1 + 2000.0, "{b:?} {a:?}");
+    }
+}
+
+#[test]
+fn a_wire_on_a_cable_with_its_own_length_keeps_its_row_when_an_outside_is_stated() {
+    let (mut doc, h, cab) = cabinet_with_terminals();
+    let cable = doc
+        .project()
+        .cable_of_wire(h.motor_wires[0])
+        .expect("the fixture has the motor cable");
+    doc.transact("Cable run", |tx| {
+        tx.update::<novo_core::Cable>(cable, |c| c.length_m = Some(10.0))
+    })
+    .unwrap();
+    doc.transact("Entry", |tx| {
+        novo_routing::entry::set_entry_point(tx, cab, Some(novo_routing::Point::new(400.0, 600.0)))
+    })
+    .unwrap();
+    let wire = h.motor_wires[0].raw();
+    let row = |doc: &Document| {
+        overlay(doc.project(), cab)
+            .rows
+            .into_iter()
+            .find(|r| r.wire == wire)
+    };
+    let before = row(&doc);
+    doc.transact("Outside", |tx| {
+        novo_routing::entry::set_outside_mm(tx, cab, Some(2000.0))
+    })
+    .unwrap();
+    assert_eq!(row(&doc), before, "the cable's own length stands");
+}

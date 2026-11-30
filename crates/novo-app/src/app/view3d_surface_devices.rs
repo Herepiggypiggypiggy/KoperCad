@@ -40,6 +40,16 @@ fn surface_of(summary: &SurfaceSummary, device: u64) -> Option<&SurfaceRow> {
         .filter(|r| r.name != MAIN_PLATE && r.name != "door")
 }
 
+/// As [`surface_of`], and the door too: a device on the door is built by
+/// novo-view3d but is nudged and typed like one on a wall.
+fn nudge_surface_of(summary: &SurfaceSummary, device: u64) -> Option<&SurfaceRow> {
+    summary
+        .assigned
+        .get(&device)
+        .and_then(|n| summary.row(n))
+        .filter(|r| r.name != MAIN_PLATE)
+}
+
 /// A point of the enclosure frame (y down, the plate's corner somewhere
 /// else) in the scene's world.
 fn world(frame: &PlateFrame, plate_origin: [f64; 3], p: [f64; 3]) -> Vec3 {
@@ -223,7 +233,7 @@ fn clashes(
             .any(|(a, b, _)| *a == device || *b == device)
 }
 
-/// The selected devices on surfaces other than the plate and the door moved
+/// The selected devices on surfaces other than the plate (the door too) moved
 /// one step in `dir` (x right, y down) on their surfaces, as one group edit
 /// with the grid step the plate uses. `None` when none is selected.
 pub(super) fn nudge(
@@ -239,7 +249,7 @@ pub(super) fn nudge(
     let mut devices = Vec::new();
     for item in selection.iter().filter(|i| i.kind == ItemKind::Device) {
         let (Some(row), Some(p)) = (
-            surface_of(summary, item.raw),
+            nudge_surface_of(summary, item.raw),
             stored.placements.iter().find(|p| p.id == item.raw),
         ) else {
             continue;

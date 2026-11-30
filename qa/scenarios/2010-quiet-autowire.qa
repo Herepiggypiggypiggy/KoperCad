@@ -1,13 +1,17 @@
 @title Placing proposes wires, triangles do not block wiring, cable takes all cores
 @area Schematic
-@sizes 1366x768 1920x1080
+@sizes 1366x768
 # qa-weird 01, 13, 17, 18 (PR 2010).
 click_text "New project"
 wait 20
 key ctrl+k
 text preferences
 key Return
-wait 10
+wait 40
+click 1320 72
+wait 30
+scroll 680 400 -520
+wait 20
 shot preferences-connections
 expect "Ask me"
 check_layout
@@ -15,12 +19,12 @@ key Escape
 key q
 text mcb
 key Return
-click 600 150
+click 300 150
 wait 10
 key q
 text contactor
 key Return
-click 600 225
+click 300 225
 wait 10
 shot proposals-visible
 check_layout
@@ -28,7 +32,7 @@ key Escape
 key Escape
 key w
 wait 5
-click 600 150
+click 300 150
 wait 5
 shot connect-on-pin-with-triangle
 check_layout

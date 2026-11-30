@@ -97,7 +97,7 @@ pub(super) fn list(ui: &mut egui::Ui, views: &[CameraBookmark]) -> Option<ViewsA
                         action = Some(ViewsAction::Go(i));
                     }
                     if ui
-                        .small_button("✕")
+                        .small_button("Forget")
                         .on_hover_text("Forget this view")
                         .clicked()
                     {

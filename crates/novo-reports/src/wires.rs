@@ -214,7 +214,12 @@ impl WireList {
                     Cell::text(join_distinct(cores)),
                     location.into(),
                     Cell::Number(length.mm),
-                    Cell::text(length.basis.text()),
+                    Cell::text(match length.basis {
+                        // An unrouted length is a guess: the tilde says so, as in the bench list.
+                        lengths::Basis::Estimate => "~ estimate",
+                        lengths::Basis::FreeAir => "~ free air",
+                        other => other.text(),
+                    }),
                     Cell::text(torque_notes(project, connection.from, connection.to)),
                 ],
                 members.iter().map(|w| AnyId::from(w.id)).collect(),
