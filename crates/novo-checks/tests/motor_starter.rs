@@ -254,6 +254,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::PlugPinOneSided,
         ProblemKind::RelaySize,
         ProblemKind::CoilOnPowerFeed,
+        // Own fixture; see tests/part_rating.
+        ProblemKind::PartRating,
         ProblemKind::CableText,
         ProblemKind::NeutralUse,
         ProblemKind::PlugPins,

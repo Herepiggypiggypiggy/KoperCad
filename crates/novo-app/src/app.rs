@@ -36,6 +36,7 @@ mod cabinet_group;
 mod cabinet_inspector;
 mod cabinet_maker_plate;
 mod cabinet_menu;
+mod cabinet_overflow;
 mod cabinet_panel;
 mod cabinet_rail_ends;
 mod cabinet_rails;
@@ -446,6 +447,8 @@ mod cabinet_flags_tests;
 #[cfg(test)]
 mod cabinet_group_tests;
 #[cfg(test)]
+mod cabinet_overflow_tests;
+#[cfg(test)]
 mod cabinet_rails_tests;
 #[cfg(test)]
 mod cabinet_routes_tests;
@@ -539,6 +542,8 @@ mod lesson_verify_terminals;
 mod numbering_tests;
 #[cfg(test)]
 mod onboarding_tests;
+#[cfg(test)]
+mod open_clean_tests;
 #[cfg(test)]
 mod outline_tests;
 #[cfg(test)]
@@ -761,6 +766,8 @@ pub struct NovoApp {
     canvas: Box<dyn CanvasView>,
     settings: Settings,
     project_path: Option<PathBuf>,
+    /// Set while a file is being opened: opening never adds pages to it.
+    opening_file: bool,
     current_page: Option<PageId>,
     /// The hosted engines: command field, keys, cross references,
     /// terminals, problems and export.
@@ -900,6 +907,7 @@ impl NovoApp {
             canvas,
             settings,
             project_path: None,
+            opening_file: false,
             current_page: None,
             wb,
             messages: Vec::new(),
@@ -1495,7 +1503,9 @@ impl NovoApp {
         match opened {
             Ok(report) => {
                 self.current_page = None;
+                self.opening_file = true;
                 self.document_replaced();
+                self.opening_file = false;
                 self.fix_current_page();
                 if self.backend.is_untitled() {
                     self.project_path = None;
@@ -1753,7 +1763,13 @@ impl NovoApp {
         self.standards_open = false;
         self.emc = emc::EmcState::default();
         self.cabinet.result = None;
-        self.add_generated_pages();
+        // Opening a file shows it as it was saved: pages the file lacks are
+        // not added behind the person's back (that made a just-saved project
+        // open as "Unsaved changes" with more pages than it was saved with).
+        // New projects and the other starts still get them.
+        if !self.opening_file {
+            self.add_generated_pages();
+        }
         // A workspace the new project cannot show (nothing open, or 3D without a
         // plate) is not left on screen, greyed: the schematic is.
         if self.workspace_unavailable(self.workspace()).is_some() {
@@ -1881,6 +1897,12 @@ impl NovoApp {
             Ok(()) => {
                 self.project_path = Some(path.to_owned());
                 self.settings.remember_recent(path);
+                // An earlier failed save is answered by this one.
+                for m in &mut self.messages {
+                    if m.level == Level::Error && m.text.starts_with("Could not save") {
+                        m.dismissed = true;
+                    }
+                }
                 self.message(Level::Info, format!("Saved {}", path.display()));
                 true
             }
@@ -2201,7 +2223,9 @@ impl NovoApp {
         self.flag_popover(&ctx);
         if !self.focus_mode && !pinned && !reports && self.is_open() {
             self.outline_flyout(&ctx, canvas_rect, &mut picked);
+            self.wb.outline_asked = false;
         } else {
+            self.wb.outline_asked = false;
             // No flyout this frame (pinned, Reports, focus mode): the width
             // stored by an earlier frame must not keep panels pushed aside.
             panel::reserve_left(&ctx, 0.0);
@@ -2955,6 +2979,7 @@ impl NovoApp {
             && !opener(&toggle)
             && !on_pill
             && !on_popup
+            && !self.wb.outline_asked
             && !self.breadcrumb_link.as_ref().is_some_and(opener);
         if escape || elsewhere {
             self.outline_open = false;

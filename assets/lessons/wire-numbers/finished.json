@@ -14,7 +14,7 @@
     },
     "properties": {}
   },
-  "next_id": 63,
+  "next_id": 64,
   "parts": [
     {
       "id": 48,
@@ -213,6 +213,21 @@
       "kind": {
         "type": "generated",
         "generator": "cables"
+      },
+      "format": {
+        "size": "A3",
+        "landscape": true,
+        "columns": 10
+      },
+      "properties": {}
+    },
+    {
+      "id": 63,
+      "name": "60",
+      "title": "I/O list",
+      "kind": {
+        "type": "generated",
+        "generator": "io"
       },
       "format": {
         "size": "A3",

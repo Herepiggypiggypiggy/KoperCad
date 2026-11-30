@@ -132,10 +132,12 @@ fn several_certain_parts_are_not_taken_without_asking() {
         p.candidates.len() >= 4,
         "Phoenix plus three generic supplies"
     );
+    // The device states no current, so the supplies' ratings are not
+    // compared and none of them can be called certain.
     assert!(
         p.candidates
             .iter()
-            .all(|c| c.confidence == Confidence::Certain)
+            .all(|c| c.confidence == Confidence::Likely && c.size_unchecked)
     );
     assert!(p.default_choice().is_none());
 }

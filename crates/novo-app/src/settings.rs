@@ -434,12 +434,13 @@ impl Settings {
         .to_owned();
     }
 
-    /// The auto-connection mode; Draw unless the person chose otherwise.
+    /// The auto-connection mode; Ask unless the person chose otherwise.
     pub fn connect_mode(&self) -> ConnectMode {
         match self.connect_mode.as_str() {
             "ask" => ConnectMode::Ask,
             "never" => ConnectMode::Never,
-            _ => ConnectMode::Draw,
+            "draw" => ConnectMode::Draw,
+            _ => ConnectMode::Ask,
         }
     }
 

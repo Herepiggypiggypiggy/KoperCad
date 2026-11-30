@@ -59,9 +59,24 @@ impl Report for IoList {
             ]
         };
         let mut sections: Vec<Section> = Vec::new();
-        for row in index.io_rows(project) {
-            if sections.last().is_none_or(|s| s.key != row.station) {
-                sections.push(Section::new(&row.station, &row.station_title, columns()));
+        let netlist = novo_core::Netlist::build(project);
+        let loose = index.loose_rows_with(project, &netlist);
+        let rows = index
+            .io_rows_with(project, &netlist)
+            .into_iter()
+            .map(|r| (false, r))
+            .chain(loose.into_iter().map(|r| (true, r)));
+        for (is_loose, row) in rows {
+            let (key, title) = if is_loose {
+                (
+                    "~no-card",
+                    "Channel symbols without a PLC card (no address yet)",
+                )
+            } else {
+                (row.station.as_str(), row.station_title.as_str())
+            };
+            if sections.last().is_none_or(|s| s.key != key) {
+                sections.push(Section::new(key, title, columns()));
             }
             let section = sections.last_mut().expect("just pushed");
             let names = |list: &[(String, AnyId)]| {
@@ -87,7 +102,11 @@ impl Report for IoList {
                     Cell::from(row.address.clone()),
                     Cell::text(row.kind.to_string()),
                     Cell::text(row.card_tag.clone()),
-                    Cell::Int(i64::from(row.channel)),
+                    if is_loose {
+                        Cell::text("")
+                    } else {
+                        Cell::Int(i64::from(row.channel))
+                    },
                     Cell::text(row.pin.clone()),
                     Cell::text(signal),
                     Cell::text(names(&row.terminals)),

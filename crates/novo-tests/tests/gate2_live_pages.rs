@@ -301,31 +301,21 @@ fn open_in_window(dir: &std::path::Path) -> NovoApp {
     app
 }
 
-/// G2-1: generated pages are automatic (DESIGN.md §2: "Terminal, cable and
-/// report pages: the model, automatic and live"). A project with a terminal
-/// strip, a cable and parts should have its terminal diagram, cable
-/// diagram, bill of materials, device list and wire list pages, after the
-/// schematic pages, without the user adding them. Neither the app nor any
-/// engine adds a `PageKind::Generated` page today.
+/// G2-1: opening a file shows it as it was saved. Generated pages (DESIGN.md
+/// §2) are added when a project is created and when the project rules turn a
+/// kind on, never by opening a file: that made a just-saved project open as
+/// "Unsaved changes" with more pages than it was saved with.
 #[test]
-fn gap_the_project_gets_its_generated_pages() {
+fn opening_a_file_adds_no_generated_pages() {
     let dir = tempfile::tempdir().unwrap();
     let app = open_in_window(dir.path());
     let project = app.document().unwrap().project();
-    let generators: Vec<String> = project
-        .pages_in_order()
-        .into_iter()
-        .filter_map(|p| match &p.kind {
-            PageKind::Generated { generator } => Some(generator.clone()),
-            _ => None,
-        })
-        .collect();
-    for id in ["terminals", "cables", "bom", "devices", "wires"] {
-        assert!(
-            generators.iter().any(|g| g == id),
-            "no {id} page: {generators:?}"
-        );
-    }
+    assert!(
+        !project
+            .pages()
+            .any(|p| matches!(&p.kind, PageKind::Generated { .. })),
+        "opening added a generated page"
+    );
 }
 
 /// G2-2: the project panel lists a generated page once, by its record

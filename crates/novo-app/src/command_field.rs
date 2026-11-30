@@ -19,9 +19,9 @@ const MAX_HEIGHT: f32 = 460.0;
 const MIN_HEIGHT: f32 = 300.0;
 const WIDTH: f32 = 560.0;
 /// The place palette is wider: categories, the symbol grid, the detail pane.
-const PLACE_WIDTH: f32 = 880.0;
+const PLACE_WIDTH: f32 = 920.0;
 const PLACE_HEIGHT: f32 = 430.0;
-const CATEGORY_WIDTH: f32 = 150.0;
+const CATEGORY_WIDTH: f32 = 180.0;
 const DETAIL_WIDTH: f32 = 250.0;
 /// Width the card grid gets inside the place palette.
 const GRID_WIDTH: f32 = PLACE_WIDTH - CATEGORY_WIDTH - DETAIL_WIDTH - 40.0;

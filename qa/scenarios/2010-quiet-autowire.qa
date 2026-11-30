@@ -1,0 +1,40 @@
+@title Placing proposes wires, triangles do not block wiring, cable takes all cores
+@area Schematic
+@sizes 1366x768 1920x1080
+# qa-weird 01, 13, 17, 18 (PR 2010).
+click_text "New project"
+wait 20
+key ctrl+k
+text preferences
+key Return
+wait 10
+shot preferences-connections
+expect "Ask me"
+check_layout
+key Escape
+key q
+text mcb
+key Return
+click 600 150
+wait 10
+key q
+text contactor
+key Return
+click 600 225
+wait 10
+shot proposals-visible
+check_layout
+key Escape
+key Escape
+key w
+wait 5
+click 600 150
+wait 5
+shot connect-on-pin-with-triangle
+check_layout
+key Escape
+key Escape
+key c
+wait 5
+shot cable-tool
+check_layout
