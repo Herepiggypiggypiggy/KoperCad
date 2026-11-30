@@ -1,0 +1,26 @@
+@title Plant data: networks, remote runs and the drop in the Electrical inputs
+@area Schematic
+# A motor 400 m away on a 1 kV drive network: the Plant section and the Remote runs table.
+open qa/fixtures/plant-remote-motor.novo
+wait 20
+key ctrl+k
+wait 4
+text electrical inputs
+wait 4
+key Enter
+wait 10
+shot plant-section
+expect "Voltage networks"
+expect "Remote runs"
+expect "Earthing system"
+check_layout
+key Escape
+wait 4
+key ctrl+k
+wait 4
+text calculations
+wait 4
+key Enter
+wait 10
+shot calculations
+check_layout

@@ -176,3 +176,38 @@ pub(super) fn plant_section(
             });
     }
 }
+
+/// Rewrites the fixture: `cargo test -p novo-app write_plant_fixture -- --ignored`.
+/// The Gate 1 motor starter with a motor 400 m away on a 1 kV drive network.
+#[cfg(test)]
+#[test]
+#[ignore = "writes qa/fixtures/plant-remote-motor.novo"]
+fn write_plant_fixture() {
+    use crate::backend::ProjectBackend;
+    let mut backend = crate::backend::StorageBackend::default();
+    backend.new_project("Remote motor (example)").unwrap();
+    let doc = backend.document_mut().unwrap();
+    let ms = novo_tests::motor_starter(doc).unwrap();
+    doc.transact("Plant", |tx| {
+        novo_checks::standards::set_info_property(
+            tx,
+            plant::NETWORKS,
+            Some(Value::Text("Drive; 1000; 50; 3\nBattery; 12; DC".into())),
+        )?;
+        novo_checks::standards::set_info_property(
+            tx,
+            plant::EARTHING,
+            Some(Value::Text("TN-S".into())),
+        )?;
+        tx.set_property(ms.m1, "network", Some(Value::Text("Drive".into())))?;
+        tx.set_property(ms.m1, "distance_m", Some(400.0.into()))?;
+        tx.set_property(ms.m1, "flc_a", Some(40.0.into()))?;
+        tx.update::<novo_core::Cable>(ms.w1, |c| c.length_m = None)?;
+        tx.update::<novo_core::Wire>(ms.motor_wires[0], |w| w.cross_section_mm2 = Some(6.0))
+    })
+    .unwrap();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/plant-remote-motor.novo");
+    let _ = std::fs::remove_file(&path);
+    backend.save(&path).unwrap();
+}
