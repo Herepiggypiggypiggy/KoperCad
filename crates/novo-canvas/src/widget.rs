@@ -907,7 +907,10 @@ impl CanvasView {
             {
                 let rev = self.selection.revision();
                 match scene.pick(w, tol, self.viewport.zoom) {
-                    Some(hit) => self.selection.apply([hit.id], op),
+                    Some(hit) => {
+                        let op = op.for_click(self.selection.contains(hit.id));
+                        self.selection.apply([hit.id], op)
+                    }
                     None if op == SelectOp::Replace => self.selection.clear(),
                     None => {}
                 }

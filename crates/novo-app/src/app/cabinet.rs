@@ -2525,7 +2525,13 @@ impl NovoApp {
                             (
                                 key(egui::Key::ArrowRight) - key(egui::Key::ArrowLeft),
                                 key(egui::Key::ArrowDown) - key(egui::Key::ArrowUp),
-                                i.modifiers.shift,
+                                // Shift as held, or as the arrow key itself
+                                // says it was pressed (a key event carries its
+                                // own modifiers).
+                                i.modifiers.shift
+                                    || i.events.iter().any(|e| {
+                                        matches!(e, egui::Event::Key { pressed: true, modifiers, .. } if modifiers.shift)
+                                    }),
                             )
                         });
                         if dx != 0.0 || dy != 0.0 {

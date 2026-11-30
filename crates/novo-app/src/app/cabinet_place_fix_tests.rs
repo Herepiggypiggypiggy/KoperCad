@@ -217,3 +217,34 @@ fn typed_rail_values_that_leave_the_plate_are_refused_with_the_rail_values_notic
     d.app.cabinet_rail_ask(Some(cab), RailAsk::Turn(id.raw()));
     assert!(!project(&d).get::<novo_core::Rail>(id).unwrap().vertical);
 }
+
+#[test]
+fn shift_arrow_nudges_a_device_by_one_millimetre() {
+    use eframe::egui;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let cab = example_cabinet(&mut d);
+    let layout = novo_layout::model::load(project(&d), cab).unwrap();
+    let mut moved_by = Vec::new();
+    for p in &layout.placements {
+        d.app.cabinet.view.selection.apply(
+            [novo_canvas::cabinet::box_item(p.id)],
+            novo_canvas::selection::SelectOp::Replace,
+        );
+        d.key(
+            egui::Key::ArrowRight,
+            egui::Modifiers {
+                shift: true,
+                ..Default::default()
+            },
+        );
+        let now = novo_layout::model::load(project(&d), cab).unwrap();
+        let q = now.placements.iter().find(|q| q.id == p.id).unwrap();
+        moved_by.push(q.x - p.x);
+    }
+    assert!(
+        moved_by.iter().any(|dy| (*dy - 1.0).abs() < 1e-9),
+        "{moved_by:?}"
+    );
+    assert!(moved_by.iter().all(|dy| *dy == 0.0 || (*dy - 1.0).abs() < 1e-9));
+}
