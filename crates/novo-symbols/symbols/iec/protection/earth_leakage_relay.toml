@@ -1,0 +1,41 @@
+format = 1
+id = "iec/protection/earth_leakage_relay"
+name = "Earth-leakage relay (RCM)"
+description = "Residual current monitoring relay with external core-balance transformer: supply A1, A2, toroid T1, T2, alarm changeover 11, 12, 14."
+standard = "IEC 60617"
+category = "protection"
+function = "protection.rcm"
+keywords = ["earth leakage relay", "residual current monitor", "rcm", "earth fault relay", "core balance", "toroid", "i delta n"]
+aliases = ["rcm"]
+
+connections = [
+  { id = "A1", at = [0, 0], dir = "up" },
+  { id = "A2", at = [8, 0], dir = "up" },
+  { id = "T1", at = [16, 0], dir = "up" },
+  { id = "T2", at = [24, 0], dir = "up" },
+  { id = "11", at = [4, 24], dir = "down" },
+  { id = "12", at = [12, 24], dir = "down" },
+  { id = "14", at = [20, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "line", from = [4, 24], to = [4, 20] },
+  { kind = "line", from = [12, 24], to = [12, 20] },
+  { kind = "line", from = [20, 24], to = [20, 20] },
+  { kind = "rect", at = [-4, 4], size = [32, 16] },
+  { kind = "text", at = [12, 9.3], text = "RCM", size = 3.5 },
+  { kind = "text", at = [12, 14.7], text = "IΔn", size = 2 },
+]
+
+[behavior]
+kind = "load"
+type = "monitor"
+poles = [["A1", "A2"]]
