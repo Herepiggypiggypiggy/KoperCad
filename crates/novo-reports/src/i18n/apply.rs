@@ -19,6 +19,7 @@ pub const FIXED_SECTION_TITLES: &[&str] = &[
     "Checks",
     "Devices without parts",
     "Duct fill",
+    "Wires (distinct numbers)",
     "Cables",
     "Ferrule standard used",
     "Ferrules",

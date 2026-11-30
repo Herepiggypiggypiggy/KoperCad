@@ -98,9 +98,7 @@ fn project_key(path: Option<&std::path::Path>) -> String {
 
 /// File-name safe version of a plot set name.
 pub(super) fn file_part(name: &str) -> String {
-    name.replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "-")
-        .trim()
-        .to_owned()
+    super::workshop::clean(name.trim())
 }
 
 impl NovoApp {

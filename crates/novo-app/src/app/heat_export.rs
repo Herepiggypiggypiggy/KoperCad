@@ -29,7 +29,7 @@ pub(super) struct Written {
 }
 
 fn safe(name: &str) -> String {
-    name.replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "-")
+    super::workshop::clean(name)
 }
 
 /// Writes one result, or the frames of a heat-up, into `dir`.

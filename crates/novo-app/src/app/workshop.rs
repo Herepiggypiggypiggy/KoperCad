@@ -94,9 +94,36 @@ pub(super) fn template_pdfs(
     (pdfs, too_big)
 }
 
-/// A file name part without characters Windows does not allow.
+/// A file name part Windows can store: no `\ / : * ? " < > |` or control
+/// characters, no trailing dots or spaces, and a reserved device name
+/// (`CON`, `NUL`, `COM1`, ...) gets a leading underscore. Nothing left gives
+/// `_`.
 pub(super) fn clean(s: &str) -> String {
-    s.replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], "-")
+    let swapped: String = s
+        .chars()
+        .map(|c| match c {
+            '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' => '-',
+            c if c.is_control() => '-',
+            c => c,
+        })
+        .collect();
+    let trimmed = swapped.trim_end_matches(['.', ' ']);
+    if trimmed.is_empty() {
+        return "_".to_owned();
+    }
+    let stem = trimmed.split('.').next().unwrap_or("").trim_end();
+    const RESERVED: [&str; 4] = ["CON", "PRN", "AUX", "NUL"];
+    let upper = stem.to_ascii_uppercase();
+    let numbered = |prefix: &str| {
+        upper
+            .strip_prefix(prefix)
+            .is_some_and(|n| matches!(n.chars().collect::<Vec<_>>().as_slice(), ['1'..='9']))
+    };
+    if RESERVED.contains(&upper.as_str()) || numbered("COM") || numbered("LPT") {
+        format!("_{trimmed}")
+    } else {
+        trimmed.to_owned()
+    }
 }
 
 impl NovoApp {
@@ -338,6 +365,29 @@ impl NovoApp {
                 );
                 false
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod clean_tests {
+    use super::clean;
+
+    #[test]
+    fn a_file_name_part_is_safe_on_windows() {
+        assert_eq!(clean("a:b*c?d \"e\" <f>|g"), "a-b-c-d -e- -f--g");
+        assert_eq!(clean("plant. . "), "plant");
+        assert_eq!(clean("..."), "_");
+        assert_eq!(clean(""), "_");
+        assert_eq!(clean("tab\there"), "tab-here");
+        for r in [
+            "CON", "nul", "Prn", "AUX", "COM1", "lpt9", "CON.pdf", "NUL .",
+        ] {
+            assert!(clean(r).starts_with('_'), "{r}: {}", clean(r));
+        }
+        // Not reserved: a longer name, COM0, COM10 and ordinary names.
+        for ok in ["CONSOLE", "COM0", "COM10", "Control cabinet", "plate.pdf"] {
+            assert_eq!(clean(ok), ok);
         }
     }
 }
