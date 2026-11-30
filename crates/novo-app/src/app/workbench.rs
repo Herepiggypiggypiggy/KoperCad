@@ -176,6 +176,8 @@ pub(crate) struct Workbench {
     pub(super) pending_item: Option<(PageId, AnyId)>,
     /// The person's symbol folder as last loaded into the catalog.
     pub(super) custom_symbols: super::symbol_folder::CustomSymbols,
+    /// The custom device creator window.
+    pub(super) custom_device: super::custom_device::CustomDeviceUi,
     /// Several items to select together on a page, once it is shown (a
     /// cable's core wires from the outline).
     pub(super) pending_items: Option<(PageId, Vec<AnyId>)>,
@@ -240,6 +242,9 @@ pub(crate) struct Workbench {
     /// Where the issue pill was drawn, so its own click does not close
     /// the outline it opens.
     pub(super) pill_rect: egui::Rect,
+    /// The outline was asked for (rail button, shortcut) in this frame: the
+    /// same click is not a click "elsewhere" for the flyout that was open.
+    pub(super) outline_asked: bool,
     /// Where the failed-jobs triangle was drawn last frame (lane T12).
     pub(super) job_pill_rect: egui::Rect,
     /// The open project is a recovered copy that nobody has checked yet:
@@ -421,6 +426,7 @@ impl Default for Workbench {
             deferred_jump: None,
             pending_item: None,
             custom_symbols: Default::default(),
+            custom_device: Default::default(),
             pending_items: None,
             hover_preview: Vec::new(),
             canvas_area: None,
@@ -451,6 +457,7 @@ impl Default for Workbench {
             check_started: 0,
             last_issue_total: None,
             pill_rect: egui::Rect::NOTHING,
+            outline_asked: false,
             job_pill_rect: egui::Rect::NOTHING,
             issue_filter: [true; 3],
             problem_at: None,
@@ -554,6 +561,7 @@ pub(super) const APP_COMMANDS: &[&str] = &[
     "macro.save",
     "macro.place",
     "macro.edit",
+    "device.create",
     "edit.rename",
     "edit.escape",
     "nav.next_page",
@@ -1304,6 +1312,7 @@ impl NovoApp {
             "macro.save" => self.open_macro_save(argument),
             "macro.place" => self.macro_place_command(argument),
             "macro.edit" => self.open_macro_editor(argument),
+            "device.create" => self.open_custom_device(argument),
             "edit.delete" if self.declines_proposal() => self.dismiss_proposal(),
             "edit.delete" => self.editor_key(EditorKey::Delete),
             "nav.next_page" | "nav.previous_page" => {
@@ -1912,6 +1921,7 @@ impl NovoApp {
         if self.current_page.is_none() {
             return;
         }
+        self.ensure_custom_in_project(symbol);
         if let Some(view) = self.canvas.schematic() {
             view.editor.begin_place(symbol, parent);
         }
@@ -1962,6 +1972,9 @@ impl NovoApp {
         }
         if let Some(question) = self.wb.field.asked.take() {
             self.ask_claude(ctx, question);
+        }
+        if let Some(name) = self.wb.field.make_device.take() {
+            self.open_custom_device(Some(&name));
         }
         if let Some(target) = picked {
             self.run_target(ctx, target);

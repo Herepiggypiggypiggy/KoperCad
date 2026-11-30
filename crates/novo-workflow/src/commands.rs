@@ -897,6 +897,26 @@ pub const COMMANDS: &[CommandInfo] = &[
         &["insert", "device", "component"],
         Needs::Page,
     ),
+    // Opens the custom device creator; the argument is the name typed in a
+    // search that found nothing.
+    verb(
+        cmd(
+            "device.create",
+            "Create custom device",
+            "Draw",
+            &[
+                "custom", "own", "symbol", "device", "new", "make", "busbar", "charger", "pins",
+                "library", "part",
+            ],
+            Needs::Nothing,
+        ),
+        &[
+            "custom device",
+            "create device",
+            "new device",
+            "make device",
+        ],
+    ),
     cmd(
         "tool.connect",
         "Connect",

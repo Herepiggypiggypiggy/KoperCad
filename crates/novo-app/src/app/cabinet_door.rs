@@ -193,8 +193,11 @@ impl DoorState {
                 "Width, height and depth are needed"
             });
         super::cabinet_bar::note_ctx(ui.ctx(), "cabinet.door.apply", "Apply", &apply);
+        if apply.clicked() {
+            ask = Some(Ask::SetEnclosure(draft.enclosure()));
+        }
         ui.add_space(4.0);
-        egui::Grid::new("cabinet_door_form")
+        let grid = egui::Grid::new("cabinet_door_form")
             .num_columns(2)
             .spacing([8.0, 4.0])
             .show(ui, |ui| {
@@ -258,18 +261,16 @@ impl DoorState {
                     ui.end_row();
                 }
             });
-        if apply.clicked() {
-            ask = Some(Ask::SetEnclosure(draft.enclosure()));
-        }
         if ask.is_none() {
             ask = wall_ask.map(Ask::SetWall);
         }
+        let grid_bottom = grid.response.rect.right_bottom();
         match self.reveal.take() {
             Some("cabinet.door.apply") => {
                 ui.scroll_to_rect(apply.rect, Some(egui::Align::Center));
             }
             Some(_) => {
-                let form = Rect::from_min_max(top, apply.rect.right_bottom());
+                let form = Rect::from_min_max(top, grid_bottom);
                 ui.scroll_to_rect(form, Some(egui::Align::Min));
             }
             None => {}

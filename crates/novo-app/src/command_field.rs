@@ -19,9 +19,9 @@ const MAX_HEIGHT: f32 = 460.0;
 const MIN_HEIGHT: f32 = 300.0;
 const WIDTH: f32 = 560.0;
 /// The place palette is wider: categories, the symbol grid, the detail pane.
-const PLACE_WIDTH: f32 = 880.0;
+const PLACE_WIDTH: f32 = 920.0;
 const PLACE_HEIGHT: f32 = 430.0;
-const CATEGORY_WIDTH: f32 = 150.0;
+const CATEGORY_WIDTH: f32 = 180.0;
 const DETAIL_WIDTH: f32 = 250.0;
 /// Width the card grid gets inside the place palette.
 const GRID_WIDTH: f32 = PLACE_WIDTH - CATEGORY_WIDTH - DETAIL_WIDTH - 40.0;
@@ -60,6 +60,9 @@ pub struct CommandField {
     pub ask_enabled: bool,
     /// What the person chose to ask Claude; the app takes it.
     pub asked: Option<String>,
+    /// The name typed in a search that found nothing, when the person chose
+    /// to make it as a custom device; the app opens the creator with it.
+    pub make_device: Option<String>,
     /// Labels the app words for a command from the state of the project
     /// ("Continue lesson: Placing parts fast"), by command id.
     pub relabel: Vec<(&'static str, String)>,
@@ -306,6 +309,7 @@ impl CommandField {
         };
         let mut clicked: Option<usize> = None;
         let mut ask_clicked = false;
+        let mut make_clicked = false;
         let mut new_category: Option<Category> = None;
         let ask_row = rows.is_empty()
             && self.ask_enabled
@@ -344,6 +348,8 @@ impl CommandField {
                             catalog,
                             &mut clicked,
                             &mut new_category,
+                            &open.query,
+                            &mut make_clicked,
                         );
                         return;
                     }
@@ -365,6 +371,9 @@ impl CommandField {
                             }
                         } else {
                             ui.weak("No match");
+                        }
+                        if make_button(ui, &open.query) {
+                            make_clicked = true;
                         }
                     }
                     egui::ScrollArea::vertical()
@@ -413,6 +422,12 @@ impl CommandField {
                         });
                 });
             });
+        if make_clicked {
+            let q = self.open.take().map(|o| o.query.trim().to_string());
+            self.make_device = Some(q.unwrap_or_default());
+            self.rect = Some(area.response.rect);
+            return None;
+        }
         if let Some(category) = new_category
             && let Some(open) = self.open.as_mut()
         {
@@ -454,6 +469,8 @@ fn place_body(
     catalog: Option<&Catalog>,
     clicked: &mut Option<usize>,
     new_category: &mut Option<Category>,
+    query: &str,
+    make: &mut bool,
 ) {
     let p = ui_palette();
     ui.horizontal_top(|ui| {
@@ -478,6 +495,9 @@ fn place_body(
                 if rows.is_empty() {
                     ui.add_space(8.0);
                     ui.label(egui::RichText::new("No match").color(p.text_tertiary));
+                    if make_button(ui, query) {
+                        *make = true;
+                    }
                     return;
                 }
                 let out = pp::card_grid(ui, rows, library, selected, scroll);
@@ -497,6 +517,24 @@ fn place_body(
             },
         );
     });
+}
+
+/// The way out of a search that found nothing: make the device. Only when
+/// something was typed; the button carries the typed name.
+fn make_button(ui: &mut egui::Ui, query: &str) -> bool {
+    let name = query.trim();
+    if name.is_empty() {
+        return false;
+    }
+    let shown: String = name.chars().take(28).collect();
+    ui.add_space(4.0);
+    ui.button(format!(
+        "Make \u{201c}{shown}\u{201d} as a custom device\u{2026}"
+    ))
+    .on_hover_text(
+        "Draw your own symbol with connection points, power loss, voltage, current and size.",
+    )
+    .clicked()
 }
 
 /// The rows shown as tiles while the field is empty: the commands used

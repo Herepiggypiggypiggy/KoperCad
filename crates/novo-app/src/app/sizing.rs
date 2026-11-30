@@ -455,9 +455,8 @@ fn show_panel(
         }
     } else {
         let rec = recommend(devices, &state.catalog, &state.request());
-        for line in result_lines(&rec) {
-            ui.label(line);
-        }
+        // The button comes before the text: a long result or a short window
+        // never pushes it out of reach.
         if let Some(e) = &rec.enclosure {
             // Never shrink the plate under devices already placed.
             let fits = plate.is_none_or(|p| p.width <= e.plate_width && p.height <= e.plate_height);
@@ -479,12 +478,11 @@ fn show_panel(
             }
         }
         if let Some(plate) = plate {
-            ui.add_space(4.0);
             // What Place all really needs wins over the area sum.
             match fit.or_else(|| state.needed_plate(devices, plate)) {
                 Some(needed) => {
                     let label = format!("Apply plate {} x {} mm", needed.width, needed.height);
-                    if novo_theme::widgets::ghost_button(ui, &label)
+                    if novo_theme::widgets::primary_button(ui, &label)
                         .on_hover_text("Sets the plate of this panel to that size (one undo step)")
                         .clicked()
                     {
@@ -495,6 +493,10 @@ fn show_panel(
                     ui.weak("The plate of this panel already holds them.");
                 }
             }
+            ui.add_space(4.0);
+        }
+        for line in result_lines(&rec) {
+            ui.label(line);
         }
         if let Some(text) = &left {
             ui.add_space(4.0);
@@ -587,51 +589,106 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
         .show(ctx, |ui| {
             super::dialog_ui::explained(ui, "Enclosure sizes", "Your own list of enclosure sizes, in mm. Outside size sets the cooling surface; the plate is the mounting plate inside.");
             ui.add_space(4.0);
-            egui::Grid::new("enclosure_list")
-                .num_columns(9)
-                .striped(true)
-                .show(ui, |ui| {
-                    for head in ["Name", "W (mm)", "H (mm)", "D (mm)", "Plate W (mm)", "Plate H (mm)", "Margin (mm)", "Material", ""] {
-                        ui.label(egui::RichText::new(head).size(12.0).weak());
-                    }
-                    ui.end_row();
-                    for (i, e) in state.catalog.items.iter_mut().enumerate() {
-                        changed |= ui
-                            .add(egui::TextEdit::singleline(&mut e.name).desired_width(120.0))
-                            .changed();
-                        for value in [
-                            &mut e.width,
-                            &mut e.height,
-                            &mut e.depth,
-                            &mut e.plate_width,
-                            &mut e.plate_height,
-                            &mut e.margin,
-                        ] {
+            let narrow = ui.available_width() < 560.0;
+            if narrow {
+                // A docked pane is too narrow for nine columns: one small
+                // card per enclosure, nothing runs off the edge.
+                for (i, e) in state.catalog.items.iter_mut().enumerate() {
+                    ui.group(|ui| {
+                        ui.horizontal(|ui| {
                             changed |= ui
-                                .add(egui::DragValue::new(value).range(0.0..=novo_layout::sizing::MAX_SIZE_MM).speed(1.0))
+                                .add(
+                                    egui::TextEdit::singleline(&mut e.name)
+                                        .desired_width((ui.available_width() - 80.0).max(80.0)),
+                                )
                                 .changed();
-                        }
-                        egui::ComboBox::from_id_salt(("enclosure_material", i))
-                            .selected_text(e.material.name())
-                            .width(90.0)
-                            .show_ui(ui, |ui| {
-                                for m in [
-                                    Material::Steel,
-                                    Material::Stainless,
-                                    Material::Aluminium,
-                                    Material::Plastic,
-                                ] {
-                                    changed |= ui
-                                        .selectable_value(&mut e.material, m, m.name())
-                                        .changed();
-                                }
-                            });
-                        if novo_theme::widgets::ghost_button(ui, "Remove").clicked() {
-                            remove = Some(i);
+                            if novo_theme::widgets::ghost_button(ui, "Remove").clicked() {
+                                remove = Some(i);
+                            }
+                        });
+                        ui.horizontal_wrapped(|ui| {
+                            for (label, value) in [
+                                ("W", &mut e.width),
+                                ("H", &mut e.height),
+                                ("D", &mut e.depth),
+                                ("Plate W", &mut e.plate_width),
+                                ("Plate H", &mut e.plate_height),
+                                ("Margin", &mut e.margin),
+                            ] {
+                                ui.label(egui::RichText::new(label).size(12.0).weak());
+                                changed |= ui
+                                    .add(
+                                        egui::DragValue::new(value)
+                                            .range(0.0..=novo_layout::sizing::MAX_SIZE_MM)
+                                            .speed(1.0),
+                                    )
+                                    .changed();
+                            }
+                            egui::ComboBox::from_id_salt(("enclosure_material", i))
+                                .selected_text(e.material.name())
+                                .width(90.0)
+                                .show_ui(ui, |ui| {
+                                    for m in [
+                                        Material::Steel,
+                                        Material::Stainless,
+                                        Material::Aluminium,
+                                        Material::Plastic,
+                                    ] {
+                                        changed |= ui
+                                            .selectable_value(&mut e.material, m, m.name())
+                                            .changed();
+                                    }
+                                });
+                        });
+                    });
+                }
+            } else {
+                egui::Grid::new("enclosure_list")
+                    .num_columns(9)
+                    .striped(true)
+                    .show(ui, |ui| {
+                        for head in ["Name", "W (mm)", "H (mm)", "D (mm)", "Plate W (mm)", "Plate H (mm)", "Margin (mm)", "Material", ""] {
+                            ui.label(egui::RichText::new(head).size(12.0).weak());
                         }
                         ui.end_row();
-                    }
-                });
+                        for (i, e) in state.catalog.items.iter_mut().enumerate() {
+                            changed |= ui
+                                .add(egui::TextEdit::singleline(&mut e.name).desired_width(120.0))
+                                .changed();
+                            for value in [
+                                &mut e.width,
+                                &mut e.height,
+                                &mut e.depth,
+                                &mut e.plate_width,
+                                &mut e.plate_height,
+                                &mut e.margin,
+                            ] {
+                                changed |= ui
+                                    .add(egui::DragValue::new(value).range(0.0..=novo_layout::sizing::MAX_SIZE_MM).speed(1.0))
+                                    .changed();
+                            }
+                            egui::ComboBox::from_id_salt(("enclosure_material", i))
+                                .selected_text(e.material.name())
+                                .width(90.0)
+                                .show_ui(ui, |ui| {
+                                    for m in [
+                                        Material::Steel,
+                                        Material::Stainless,
+                                        Material::Aluminium,
+                                        Material::Plastic,
+                                    ] {
+                                        changed |= ui
+                                            .selectable_value(&mut e.material, m, m.name())
+                                            .changed();
+                                    }
+                                });
+                            if novo_theme::widgets::ghost_button(ui, "Remove").clicked() {
+                                remove = Some(i);
+                            }
+                            ui.end_row();
+                        }
+                    });
+            }
             if state.catalog.items.is_empty() {
                 ui.weak("No enclosures yet. Add one, or import a CSV file.");
             }

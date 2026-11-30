@@ -216,6 +216,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "terminal.strip_lowest",
         ],
     ),
+    ("Insert search", &["device.create"]),
     (
         "Macros window",
         &["macro.import", "macro.export_pack", "macro.edit"],

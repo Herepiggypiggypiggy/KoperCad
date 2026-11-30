@@ -494,6 +494,11 @@ impl NovoApp {
                             row.chosen = best_sure(row);
                         }
                     }
+                    if !preview.rows.is_empty() && ui.small_button("Tick all").clicked() {
+                        for row in &mut preview.rows {
+                            row.chosen = Some(best_sure(row).unwrap_or(0));
+                        }
+                    }
                     if !preview.rows.is_empty() && ui.small_button("Untick all").clicked() {
                         for row in &mut preview.rows {
                             row.chosen = None;

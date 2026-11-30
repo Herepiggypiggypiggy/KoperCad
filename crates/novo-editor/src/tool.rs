@@ -1034,6 +1034,7 @@ impl Editor {
             ..PlaceOptions::default()
         };
         let label = format!("Place {} x{}", symbol.name, at.len());
+        let defaults = self.catalog.device_defaults(&p.symbol).cloned();
         let result = doc.transact(label, |tx| {
             let mut options = options.clone();
             let mut ids = Vec::new();
@@ -1044,6 +1045,9 @@ impl Editor {
                     mirrored: p.mirrored,
                 };
                 let id = edit::place(tx, page, &symbol, placement, &options)?;
+                if let Some(defaults) = &defaults {
+                    edit::apply_device_defaults(tx, id, defaults)?;
+                }
                 // The whole row is one strip, wherever its first terminal went.
                 if options.strip.is_none() {
                     options.strip = edit::strip_of_symbol(tx.project(), id);
@@ -1413,6 +1417,12 @@ impl Editor {
         let Some(symbol) = self.catalog.get(&p.symbol).cloned() else {
             return Clicked::Refused;
         };
+        // A symbol outside the frame prints nowhere: it is placed, and the
+        // status line says so.
+        let outside = doc.project().page(page).is_some_and(|pg| {
+            let (w, h) = pg.format.size_mm();
+            at.x < 0.0 || at.y < 0.0 || at.x > w || at.y > h
+        });
         let placement = Placement {
             origin: at,
             rotation: p.rotation,
@@ -1451,8 +1461,12 @@ impl Editor {
             }
         }
         let wires_before = doc.project().wires().count();
+        let defaults = self.catalog.device_defaults(&p.symbol).cloned();
         let result = doc.transact(format!("Place {}", symbol.name), |tx| {
             let id = edit::place(tx, page, &symbol, placement, &options)?;
+            if let Some(defaults) = &defaults {
+                edit::apply_device_defaults(tx, id, defaults)?;
+            }
             self.draw_facing(tx, &[id]);
             Ok(id)
         });
@@ -1472,6 +1486,9 @@ impl Editor {
         if let Some(AnyId::Symbol(s)) = placed {
             self.propose(doc, &[s]);
             self.explain_facing(doc, &[s], wires_before);
+            if outside {
+                self.notice = Some("Placed outside the sheet: it will not print".to_owned());
+            }
         }
         r
     }
