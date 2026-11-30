@@ -727,63 +727,8 @@ parameter. Pages and tags are made fresh; nothing is generated if any row has a 
                     );
                 }
                 ui.separator();
-                egui::ScrollArea::vertical().show(ui, |ui| match &win.result {
-                    None => {
-                        ui.weak("Choose a spec sheet to see what it would make.");
-                    }
-                    Some(Err(problems)) => {
-                        novo_theme::widgets::banner(
-                            ui,
-                            novo_theme::widgets::Level::Error,
-                            &format!("{} problem(s); nothing would be generated", problems.len()),
-                            |_| {},
-                        );
-                        for p in problems {
-                            ui.label(p.to_string());
-                        }
-                    }
-                    Some(Ok(g)) => {
-                        ui.strong(format!(
-                            "{} placement(s) on {} page(s)",
-                            g.placements.len(),
-                            g.pages.len()
-                        ));
-                        if g.replaced_pages > 0 {
-                            ui.weak(format!(
-                                "{} earlier page(s) would be replaced",
-                                g.replaced_pages
-                            ));
-                        }
-                        if !g.skipped.is_empty() {
-                            ui.weak(format!(
-                                "{} row(s) left out by their When condition",
-                                g.skipped.len()
-                            ));
-                        }
-                        for w in &g.warnings {
-                            novo_theme::widgets::banner(
-                                ui,
-                                novo_theme::widgets::Level::Warning,
-                                w,
-                                |_| {},
-                            );
-                        }
-                        ui.add_space(4.0);
-                        for p in &g.placements {
-                            for report in &p.reports {
-                                let tags: Vec<String> =
-                                    report.tags.iter().map(|t| t.to_string()).collect();
-                                ui.label(format!(
-                                    "line {}: {}  {}",
-                                    p.line,
-                                    p.macro_name,
-                                    tags.join(", ")
-                                ));
-                            }
-                        }
-                    }
-                });
-                ui.separator();
+                // The pane scrolls the whole form, so Generate sits above the
+                // preview: it stays in view however many rows the sheet has.
                 let ready = matches!(&win.result, Some(Ok(g)) if !g.placements.is_empty());
                 if ui
                     .add_enabled_ui(ready && !has_problems, |ui| {
@@ -794,6 +739,69 @@ parameter. Pages and tags are made fresh; nothing is generated if any row has a 
                 {
                     run = true;
                 }
+                ui.separator();
+                egui::ScrollArea::vertical()
+                    .max_height(360.0)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| match &win.result {
+                        None => {
+                            ui.weak("Choose a spec sheet to see what it would make.");
+                        }
+                        Some(Err(problems)) => {
+                            novo_theme::widgets::banner(
+                                ui,
+                                novo_theme::widgets::Level::Error,
+                                &format!(
+                                    "{} problem(s); nothing would be generated",
+                                    problems.len()
+                                ),
+                                |_| {},
+                            );
+                            for p in problems {
+                                ui.label(p.to_string());
+                            }
+                        }
+                        Some(Ok(g)) => {
+                            ui.strong(format!(
+                                "{} placement(s) on {} page(s)",
+                                g.placements.len(),
+                                g.pages.len()
+                            ));
+                            if g.replaced_pages > 0 {
+                                ui.weak(format!(
+                                    "{} earlier page(s) would be replaced",
+                                    g.replaced_pages
+                                ));
+                            }
+                            if !g.skipped.is_empty() {
+                                ui.weak(format!(
+                                    "{} row(s) left out by their When condition",
+                                    g.skipped.len()
+                                ));
+                            }
+                            for w in &g.warnings {
+                                novo_theme::widgets::banner(
+                                    ui,
+                                    novo_theme::widgets::Level::Warning,
+                                    w,
+                                    |_| {},
+                                );
+                            }
+                            ui.add_space(4.0);
+                            for p in &g.placements {
+                                for report in &p.reports {
+                                    let tags: Vec<String> =
+                                        report.tags.iter().map(|t| t.to_string()).collect();
+                                    ui.label(format!(
+                                        "line {}: {}  {}",
+                                        p.line,
+                                        p.macro_name,
+                                        tags.join(", ")
+                                    ));
+                                }
+                            }
+                        }
+                    });
             });
 
         if pick {

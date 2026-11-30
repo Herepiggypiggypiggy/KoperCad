@@ -419,7 +419,7 @@ fn ac3_in_text(description: &str) -> Option<f64> {
 }
 
 #[test]
-fn reopening_a_saved_project_gets_report_pages_without_an_undo_step() {
+fn reopening_a_saved_project_adds_no_pages_and_is_clean() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
@@ -436,10 +436,11 @@ fn reopening_a_saved_project_gets_report_pages_without_an_undo_step() {
     e.app.open_path(&file);
     e.frame();
     let pages = e.doc().project().pages().count();
-    assert!(
-        pages > saved_pages,
-        "opening adds the report pages: {saved_pages} -> {pages}"
+    assert_eq!(
+        pages, saved_pages,
+        "opening shows the file as it was saved: {saved_pages} -> {pages}"
     );
+    assert_eq!(e.app.saved_state(), "Saved");
     assert!(
         !e.app.is_enabled(Action::Undo),
         "nothing to undo after opening, but: {:?}",
@@ -451,7 +452,7 @@ fn reopening_a_saved_project_gets_report_pages_without_an_undo_step() {
     assert_eq!(
         e.doc().project().pages().count(),
         pages,
-        "undo does not remove them"
+        "undo changes nothing: opening added nothing"
     );
 }
 

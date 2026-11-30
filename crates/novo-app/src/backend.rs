@@ -989,14 +989,32 @@ pub fn new_document(name: &str) -> Result<Document, ModelError> {
 
 /// The project panel's labels in display order: each page, and each sheet
 /// of a generated page (see [`page_rows`]).
+///
+/// Page numbers count within a cabinet or group, so two pages can both be
+/// "1": this flat list then says where each one is (the tree shows it by
+/// nesting).
 pub fn page_labels(document: &Document) -> Vec<(PageId, String)> {
-    page_rows(
-        document.project(),
-        &mut novo_reports::LiveReports::standard(),
-    )
-    .into_iter()
-    .map(|row| (row.page, row.label))
-    .collect()
+    let project = document.project();
+    let mut seen: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    for p in project.pages() {
+        *seen.entry(p.name.as_str()).or_default() += 1;
+    }
+    page_rows(project, &mut novo_reports::LiveReports::standard())
+        .into_iter()
+        .map(|row| {
+            let mut label = row.label;
+            if let Some(p) = project.page(row.page) {
+                let place = p.structure.to_string();
+                if row.sheet == 0
+                    && !place.is_empty()
+                    && seen.get(p.name.as_str()).is_some_and(|n| *n > 1)
+                {
+                    label.push_str(&format!(" · {place}"));
+                }
+            }
+            (row.page, label)
+        })
+        .collect()
 }
 
 /// One row of the project panel: a page, or one sheet of a generated page

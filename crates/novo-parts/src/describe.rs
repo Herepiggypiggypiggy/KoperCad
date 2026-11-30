@@ -495,6 +495,14 @@ pub fn recipe_id(role: Role) -> &'static str {
         Role::Lamp => "lamp",
         // No recipe of its own: the part's description stays.
         Role::Named(_) => "named",
+        // Kinds that are only told apart so that the wrong part is not
+        // offered; they have no description recipe.
+        Role::Sensor => "sensor",
+        Role::Meter => "meter",
+        Role::Transformer => "transformer",
+        Role::Source => "source",
+        Role::Load => "load",
+        Role::Component => "component",
     }
 }
 
