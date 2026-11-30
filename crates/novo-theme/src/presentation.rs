@@ -473,6 +473,11 @@ pub const TABLE: &[Presentation] = &[
     row("macro.place", d(&drawn::MACRO), "Place macro"),
     row("macro.edit", d(&drawn::MACRO), "Edit macro parameters"),
     row(
+        "device.create",
+        p(icons::PLUS_SQUARE),
+        "Create custom device",
+    ),
+    row(
         "edit.select_all",
         p(icons::SELECTION_ALL),
         "Select all on page",

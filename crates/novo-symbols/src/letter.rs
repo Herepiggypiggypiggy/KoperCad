@@ -117,6 +117,8 @@ pub fn letter_code_with(function: &str, rules: LetterRules) -> Option<&'static s
         // resistor.
         "network" if has("terminator") => "R",
         "load" => "E",
+        // A busbar guides energy (81346-2 class W).
+        "busbar" => "W",
         // 81346-2 class K: a PLC processes signals.
         "plc" => "K",
         "passive" => match parts.get(1).copied() {
