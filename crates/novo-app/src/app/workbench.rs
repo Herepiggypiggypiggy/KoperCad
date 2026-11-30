@@ -1885,7 +1885,10 @@ impl NovoApp {
                 self.settings.remember_action(id);
                 self.run_command(ctx, id, None);
             }
-            Target::Run { command, argument } => self.run_command(ctx, command, Some(&argument)),
+            Target::Run { command, argument } => {
+                self.settings.remember_action(command);
+                self.run_command(ctx, command, Some(&argument));
+            }
             Target::Page(page) => self.show_page(page),
             Target::Device(device) => {
                 let to = self.device_main(device);
@@ -2076,6 +2079,10 @@ impl NovoApp {
         f: impl FnOnce(&mut CommandField, &Sources<'_>) -> R,
     ) -> R {
         let mut field = std::mem::take(&mut self.wb.field);
+        // Commands run from keys, menus and rails are recents too.
+        field
+            .palette
+            .sync_recent_commands(self.settings.recent_actions.iter().map(String::as_str));
         let lessons = self.learn.palette_entries();
         let macros = self.wb.macro_place.palette_entries();
         let addons = self.wb.addons.palette_entries();

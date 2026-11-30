@@ -289,6 +289,30 @@ impl Palette {
         self.recent.truncate(RECENT_LIMIT);
     }
 
+    /// Makes the command recents follow `ids` (newest first), the commands
+    /// the app ran from keys, menus and rails as well as from this field.
+    /// Other recents (devices, symbols) stay behind them.
+    pub fn sync_recent_commands<'a>(&mut self, ids: impl IntoIterator<Item = &'a str>) {
+        let mut commands: Vec<Target> = ids
+            .into_iter()
+            .filter_map(commands::get)
+            .map(|info| Target::Command(info.id))
+            .collect();
+        let mut seen = Vec::new();
+        commands.retain(|t| {
+            let fresh = !seen.contains(t);
+            seen.push(t.clone());
+            fresh
+        });
+        for t in &self.recent {
+            if !matches!(t, Target::Command(_)) {
+                commands.push(t.clone());
+            }
+        }
+        commands.truncate(RECENT_LIMIT);
+        self.recent = commands;
+    }
+
     /// Rows for a query in the everything mode (Ctrl+K), best first.
     pub fn search(&self, query: &str, sources: &Sources<'_>) -> Vec<Row> {
         self.search_in(Mode::All, query, sources)
@@ -462,11 +486,20 @@ impl Palette {
         if let Some(info) = commands::get("tool.repeat") {
             rows.push(command_row(info, sources, "", 0));
         }
-        for target in self.recent.iter().take(RECENT_SHOWN) {
-            if let Target::Command(id) = target
+        let mut shown = 0;
+        let mut seen_ids: Vec<&str> = Vec::new();
+        for target in &self.recent {
+            if shown == RECENT_SHOWN {
+                break;
+            }
+            if let Target::Command(id) | Target::Run { command: id, .. } = target
+                && *id != "tool.repeat"
+                && !seen_ids.contains(id)
                 && let Some(info) = commands::get(id)
             {
+                seen_ids.push(*id);
                 rows.push(command_row(info, sources, RECENT_GROUP, 0));
+                shown += 1;
             }
         }
         // Every command under the menu it lives in, in the menu's own
@@ -503,8 +536,36 @@ impl Palette {
         };
         let disabled = (!sources.context.has_page).then_some("No page is open");
         let mut rows = Vec::new();
+        // What was placed last leads; a recent that is also a favourite
+        // keeps its number key.
+        let slot_of = |id: &str| {
+            (1..=9).find(|&n| {
+                self.symbols
+                    .favourite(library, n)
+                    .is_some_and(|s| s.id == id)
+            })
+        };
+        for id in self.symbols.recent().iter().take(RECENT_SHOWN) {
+            if let Some(symbol) = library.get(id) {
+                rows.push(Row {
+                    target: Target::Symbol(symbol.id.clone()),
+                    kind: Kind::Symbol,
+                    label: symbol.name.clone(),
+                    detail: symbol.category.clone(),
+                    group: RECENT_GROUP,
+                    completion: None,
+                    shortcut: slot_of(&symbol.id).map(|n| n.to_string()),
+                    disabled,
+                    score: 0,
+                });
+            }
+        }
         for slot in 1..=9 {
-            if let Some(symbol) = self.symbols.favourite(library, slot) {
+            if let Some(symbol) = self.symbols.favourite(library, slot)
+                && !rows
+                    .iter()
+                    .any(|r| r.target == Target::Symbol(symbol.id.clone()))
+            {
                 rows.push(Row {
                     target: Target::Symbol(symbol.id.clone()),
                     kind: Kind::Symbol,
