@@ -1,0 +1,2191 @@
+{
+  "app_info": {
+    "frame": 75,
+    "id": 6,
+    "ok": true,
+    "pixels_per_point": 1.0,
+    "size": [
+      1366.0,
+      768.0
+    ]
+  },
+  "binary": {
+    "built": "1796058672 (unix time)",
+    "git_head": "70524ef1f9",
+    "path": "/home/user/kc-target/debug/kopercad",
+    "warning": null
+  },
+  "findings": [
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-001",
+      "kind": "layout-maybe",
+      "saw": "'Brake rectifier with DC-side switching  ...' over 'Import...'; 'Brake rectifier with DC-side switching  ...' over 'Export pack...'",
+      "scenario": "9941-docked-windows-reach-their-buttons",
+      "screenshot": "shots/9941-docked-windows-reach-their-buttons-1366x768-02-finding-1.png",
+      "severity": "S4",
+      "size": "1366x768",
+      "steps": [
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text macros",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot macros",
+        "check_layout"
+      ],
+      "title": "2 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-002",
+      "kind": "layout-maybe",
+      "saw": "'p2.1' over 'Number'",
+      "scenario": "9941-docked-windows-reach-their-buttons",
+      "screenshot": "shots/9941-docked-windows-reach-their-buttons-1366x768-04-finding-2.png",
+      "severity": "S4",
+      "size": "1366x768",
+      "steps": [
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text macros",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot macros",
+        "check_layout",
+        "expect_enabled \"Import...\"",
+        "expect_enabled \"Export pack...\"",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text wire numbering",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot numbering",
+        "check_layout"
+      ],
+      "title": "1 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-003",
+      "kind": "layout-maybe",
+      "saw": "'p1.2' over 'Number'",
+      "scenario": "9941-docked-windows-reach-their-buttons",
+      "screenshot": "shots/9941-docked-windows-reach-their-buttons-1366x768-06-finding-3.png",
+      "severity": "S4",
+      "size": "1366x768",
+      "steps": [
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text macros",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot macros",
+        "check_layout",
+        "expect_enabled \"Import...\"",
+        "expect_enabled \"Export pack...\"",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text wire numbering",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot numbering",
+        "check_layout",
+        "click_text \"Scheme and mode\"",
+        "wait 10",
+        "shot numbering-settings",
+        "check_layout"
+      ],
+      "title": "1 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-004",
+      "kind": "layout-maybe",
+      "saw": "'Brake rectifier with DC-side switching  ...' over 'Import...'; 'Brake rectifier with DC-side switching  ...' over 'Export pack...'",
+      "scenario": "9941-docked-windows-reach-their-buttons",
+      "screenshot": "shots/9941-docked-windows-reach-their-buttons-1920x1080-02-finding-4.png",
+      "severity": "S4",
+      "size": "1920x1080",
+      "steps": [
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text macros",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot macros",
+        "check_layout"
+      ],
+      "title": "2 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-005",
+      "kind": "layout-maybe",
+      "saw": "'Reports' over 'Close window'; ' New' over 'Scheme and mode'; 'Help' over 'Reuse freed numbers'; 'Drawn wires (27)' over '6'; 'p2.1' over 'Number'",
+      "scenario": "9941-docked-windows-reach-their-buttons",
+      "screenshot": "shots/9941-docked-windows-reach-their-buttons-1920x1080-05-finding-5.png",
+      "severity": "S4",
+      "size": "1920x1080",
+      "steps": [
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text macros",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot macros",
+        "check_layout",
+        "expect_enabled \"Import...\"",
+        "expect_enabled \"Export pack...\"",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text wire numbering",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot numbering",
+        "check_layout",
+        "click_text \"Scheme and mode\"",
+        "wait 10",
+        "shot numbering-settings",
+        "check_layout"
+      ],
+      "title": "5 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-006",
+      "kind": "layout-maybe",
+      "saw": "'File them' over 'Enclosure 1'; 'Not now' over 'Enclosure 1'",
+      "scenario": "9941-docked-windows-reach-their-buttons",
+      "screenshot": "shots/9941-docked-windows-reach-their-buttons-1920x1080-09-finding-6.png",
+      "severity": "S4",
+      "size": "1920x1080",
+      "steps": [
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text macros",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot macros",
+        "check_layout",
+        "expect_enabled \"Import...\"",
+        "expect_enabled \"Export pack...\"",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 4",
+        "text wire numbering",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot numbering",
+        "check_layout",
+        "click_text \"Scheme and mode\"",
+        "wait 10",
+        "shot numbering-settings",
+        "check_layout",
+        "expect \"Renumber all\"",
+        "expect \"Digits\"",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "click_text Cabinet #1",
+        "wait 30",
+        "key ctrl+k",
+        "wait 4",
+        "text size the enclosure",
+        "wait 6",
+        "key Enter",
+        "wait 30",
+        "shot size",
+        "check_layout",
+        "expect_enabled \"Enclosures...\"",
+        "click_text \"Enclosures...\"",
+        "wait 30",
+        "shot enclosures",
+        "check_layout",
+        "click_text \"Add\"",
+        "wait 20",
+        "expect \"Remove\"",
+        "shot enclosures-added",
+        "check_layout"
+      ],
+      "title": "2 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-007",
+      "kind": "layout-maybe",
+      "saw": "'Cabinet' over 'Close window'; '+CAB' over 'Lesson: Rails and wiring ducts'; '  Rules' over 'Add duct'; '  Plate setup' over 'Add vertical duct'; '  Size enclosure' over 'Centre rails on devices'",
+      "scenario": "9942-docked-windows-import-rails-3d-strip",
+      "screenshot": "shots/9942-docked-windows-import-rails-3d-strip-1366x768-03-finding-7.png",
+      "severity": "S4",
+      "size": "1366x768",
+      "steps": [
+        "open_starter_example",
+        "wait 20",
+        "answer_dialog crates/novo-interop/tests/fixtures/pxf/synthetic-small.epj",
+        "key ctrl+k",
+        "wait 4",
+        "text Import EPLAN project",
+        "wait 6",
+        "key Enter",
+        "wait 20",
+        "shot eplan-import",
+        "check_layout",
+        "click_text Import #1 Button",
+        "wait 20",
+        "expect_scene Q1",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "click_text Cabinet #1",
+        "wait 30",
+        "key ctrl+k",
+        "wait 3",
+        "text rails and ducts",
+        "wait 4",
+        "key Enter",
+        "wait 20",
+        "shot rails",
+        "check_layout"
+      ],
+      "title": "5 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-008",
+      "kind": "layout-maybe",
+      "saw": "'3D' over 'Close window'",
+      "scenario": "9942-docked-windows-import-rails-3d-strip",
+      "screenshot": "shots/9942-docked-windows-import-rails-3d-strip-1366x768-06-finding-8.png",
+      "severity": "S4",
+      "size": "1366x768",
+      "steps": [
+        "open_starter_example",
+        "wait 20",
+        "answer_dialog crates/novo-interop/tests/fixtures/pxf/synthetic-small.epj",
+        "key ctrl+k",
+        "wait 4",
+        "text Import EPLAN project",
+        "wait 6",
+        "key Enter",
+        "wait 20",
+        "shot eplan-import",
+        "check_layout",
+        "click_text Import #1 Button",
+        "wait 20",
+        "expect_scene Q1",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "click_text Cabinet #1",
+        "wait 30",
+        "key ctrl+k",
+        "wait 3",
+        "text rails and ducts",
+        "wait 4",
+        "key Enter",
+        "wait 20",
+        "shot rails",
+        "check_layout",
+        "expect \"Carries\"",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "click_text 3D #1",
+        "wait 60",
+        "key ctrl+k",
+        "wait 3",
+        "text Select all devices",
+        "wait 4",
+        "key Enter",
+        "wait 20",
+        "shot align-strip",
+        "check_layout",
+        "expect_enabled \"Spread down\"",
+        "expect_enabled \"Bottom\"",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 3",
+        "text calculations",
+        "wait 4",
+        "key Enter",
+        "wait 30",
+        "shot calculations",
+        "check_layout"
+      ],
+      "title": "1 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-009",
+      "kind": "layout-maybe",
+      "saw": "'Reports' over 'Close window'; ' New' over 'Lesson: Rails and wiring ducts'; 'File them' over 'Rail 94'; '+CAB' over 'Add duct'; '  Rules' over 'Centre rails on devices'",
+      "scenario": "9942-docked-windows-import-rails-3d-strip",
+      "screenshot": "shots/9942-docked-windows-import-rails-3d-strip-1920x1080-03-finding-9.png",
+      "severity": "S4",
+      "size": "1920x1080",
+      "steps": [
+        "open_starter_example",
+        "wait 20",
+        "answer_dialog crates/novo-interop/tests/fixtures/pxf/synthetic-small.epj",
+        "key ctrl+k",
+        "wait 4",
+        "text Import EPLAN project",
+        "wait 6",
+        "key Enter",
+        "wait 20",
+        "shot eplan-import",
+        "check_layout",
+        "click_text Import #1 Button",
+        "wait 20",
+        "expect_scene Q1",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "click_text Cabinet #1",
+        "wait 30",
+        "key ctrl+k",
+        "wait 3",
+        "text rails and ducts",
+        "wait 4",
+        "key Enter",
+        "wait 20",
+        "shot rails",
+        "check_layout"
+      ],
+      "title": "5 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "Windows",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-010",
+      "kind": "layout-maybe",
+      "saw": "'Not now' over 'Motor starters'",
+      "scenario": "9942-docked-windows-import-rails-3d-strip",
+      "screenshot": "shots/9942-docked-windows-import-rails-3d-strip-1920x1080-06-finding-10.png",
+      "severity": "S4",
+      "size": "1920x1080",
+      "steps": [
+        "open_starter_example",
+        "wait 20",
+        "answer_dialog crates/novo-interop/tests/fixtures/pxf/synthetic-small.epj",
+        "key ctrl+k",
+        "wait 4",
+        "text Import EPLAN project",
+        "wait 6",
+        "key Enter",
+        "wait 20",
+        "shot eplan-import",
+        "check_layout",
+        "click_text Import #1 Button",
+        "wait 20",
+        "expect_scene Q1",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "click_text Cabinet #1",
+        "wait 30",
+        "key ctrl+k",
+        "wait 3",
+        "text rails and ducts",
+        "wait 4",
+        "key Enter",
+        "wait 20",
+        "shot rails",
+        "check_layout",
+        "expect \"Carries\"",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "click_text 3D #1",
+        "wait 60",
+        "key ctrl+k",
+        "wait 3",
+        "text Select all devices",
+        "wait 4",
+        "key Enter",
+        "wait 20",
+        "shot align-strip",
+        "check_layout",
+        "expect_enabled \"Spread down\"",
+        "expect_enabled \"Bottom\"",
+        "open qa/fixtures/cabinet-lesson.novo",
+        "wait 20",
+        "key ctrl+k",
+        "wait 3",
+        "text calculations",
+        "wait 4",
+        "key Enter",
+        "wait 30",
+        "shot calculations",
+        "check_layout"
+      ],
+      "title": "1 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    }
+  ],
+  "generated": 1796058673,
+  "platform": "linux",
+  "scenarios": [
+    {
+      "area": "Windows",
+      "files": [],
+      "findings": [
+        "F-001",
+        "F-002",
+        "F-003"
+      ],
+      "name": "9941-docked-windows-reach-their-buttons",
+      "seconds": 45.2,
+      "shots": [
+        "shots/9941-docked-windows-reach-their-buttons-1366x768-01-macros.png",
+        "shots/9941-docked-windows-reach-their-buttons-1366x768-02-finding-1.png",
+        "shots/9941-docked-windows-reach-their-buttons-1366x768-03-numbering.png",
+        "shots/9941-docked-windows-reach-their-buttons-1366x768-04-finding-2.png",
+        "shots/9941-docked-windows-reach-their-buttons-1366x768-05-numbering-settings.png",
+        "shots/9941-docked-windows-reach-their-buttons-1366x768-06-finding-3.png",
+        "shots/9941-docked-windows-reach-their-buttons-1366x768-07-size.png",
+        "shots/9941-docked-windows-reach-their-buttons-1366x768-08-enclosures.png",
+        "shots/9941-docked-windows-reach-their-buttons-1366x768-09-enclosures-added.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4011,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 484,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1159,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 237,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 423,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "text macros"
+        },
+        {
+          "error": null,
+          "ms": 527,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 740,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 2423,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 992,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "shot macros"
+        },
+        {
+          "error": null,
+          "ms": 1423,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 168,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Import...\""
+        },
+        {
+          "error": null,
+          "ms": 164,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Export pack...\""
+        },
+        {
+          "error": null,
+          "ms": 4095,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 487,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1240,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 260,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 495,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "text wire numbering"
+        },
+        {
+          "error": null,
+          "ms": 692,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 399,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 780,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 739,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "shot numbering"
+        },
+        {
+          "error": null,
+          "ms": 924,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 431,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Scheme and mode\""
+        },
+        {
+          "error": null,
+          "ms": 360,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 695,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "shot numbering-settings"
+        },
+        {
+          "error": null,
+          "ms": 1016,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 100,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Renumber all\""
+        },
+        {
+          "error": null,
+          "ms": 87,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Digits\""
+        },
+        {
+          "error": null,
+          "ms": 4107,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 483,
+          "n": 30,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 460,
+          "n": 31,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 815,
+          "n": 32,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1175,
+          "n": 33,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 243,
+          "n": 34,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 576,
+          "n": 35,
+          "note": null,
+          "status": "ok",
+          "step": "text size the enclosure"
+        },
+        {
+          "error": null,
+          "ms": 712,
+          "n": 36,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 420,
+          "n": 37,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 884,
+          "n": 38,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 735,
+          "n": 39,
+          "note": null,
+          "status": "ok",
+          "step": "shot size"
+        },
+        {
+          "error": null,
+          "ms": 268,
+          "n": 40,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 75,
+          "n": 41,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Enclosures...\""
+        },
+        {
+          "error": null,
+          "ms": 439,
+          "n": 42,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Enclosures...\""
+        },
+        {
+          "error": null,
+          "ms": 907,
+          "n": 43,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 668,
+          "n": 44,
+          "note": null,
+          "status": "ok",
+          "step": "shot enclosures"
+        },
+        {
+          "error": null,
+          "ms": 264,
+          "n": 45,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 415,
+          "n": 46,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Add\""
+        },
+        {
+          "error": null,
+          "ms": 688,
+          "n": 47,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 72,
+          "n": 48,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Remove\""
+        },
+        {
+          "error": null,
+          "ms": 727,
+          "n": 49,
+          "note": null,
+          "status": "ok",
+          "step": "shot enclosures-added"
+        },
+        {
+          "error": null,
+          "ms": 280,
+          "n": 50,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "Docked windows: macros, wire numbering, enclosure size and enclosure list reach their buttons"
+    },
+    {
+      "area": "Windows",
+      "files": [],
+      "findings": [
+        "F-004",
+        "F-005",
+        "F-006"
+      ],
+      "name": "9941-docked-windows-reach-their-buttons",
+      "seconds": 56.0,
+      "shots": [
+        "shots/9941-docked-windows-reach-their-buttons-1920x1080-01-macros.png",
+        "shots/9941-docked-windows-reach-their-buttons-1920x1080-02-finding-4.png",
+        "shots/9941-docked-windows-reach-their-buttons-1920x1080-03-numbering.png",
+        "shots/9941-docked-windows-reach-their-buttons-1920x1080-04-numbering-settings.png",
+        "shots/9941-docked-windows-reach-their-buttons-1920x1080-05-finding-5.png",
+        "shots/9941-docked-windows-reach-their-buttons-1920x1080-06-size.png",
+        "shots/9941-docked-windows-reach-their-buttons-1920x1080-07-enclosures.png",
+        "shots/9941-docked-windows-reach-their-buttons-1920x1080-08-enclosures-added.png",
+        "shots/9941-docked-windows-reach-their-buttons-1920x1080-09-finding-6.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4088,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 763,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1267,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 327,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 480,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "text macros"
+        },
+        {
+          "error": null,
+          "ms": 620,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 891,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 3127,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1488,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "shot macros"
+        },
+        {
+          "error": null,
+          "ms": 2192,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 196,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Import...\""
+        },
+        {
+          "error": null,
+          "ms": 192,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Export pack...\""
+        },
+        {
+          "error": null,
+          "ms": 3963,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 724,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1243,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 311,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 552,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "text wire numbering"
+        },
+        {
+          "error": null,
+          "ms": 771,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 514,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 1325,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1347,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "shot numbering"
+        },
+        {
+          "error": null,
+          "ms": 309,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 522,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Scheme and mode\""
+        },
+        {
+          "error": null,
+          "ms": 544,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 1243,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "shot numbering-settings"
+        },
+        {
+          "error": null,
+          "ms": 1528,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 103,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Renumber all\""
+        },
+        {
+          "error": null,
+          "ms": 105,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Digits\""
+        },
+        {
+          "error": null,
+          "ms": 4227,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 852,
+          "n": 30,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 552,
+          "n": 31,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 1172,
+          "n": 32,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1351,
+          "n": 33,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 331,
+          "n": 34,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 644,
+          "n": 35,
+          "note": null,
+          "status": "ok",
+          "step": "text size the enclosure"
+        },
+        {
+          "error": null,
+          "ms": 920,
+          "n": 36,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 495,
+          "n": 37,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 1411,
+          "n": 38,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1339,
+          "n": 39,
+          "note": null,
+          "status": "ok",
+          "step": "shot size"
+        },
+        {
+          "error": null,
+          "ms": 292,
+          "n": 40,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 91,
+          "n": 41,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Enclosures...\""
+        },
+        {
+          "error": null,
+          "ms": 515,
+          "n": 42,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Enclosures...\""
+        },
+        {
+          "error": null,
+          "ms": 1471,
+          "n": 43,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1176,
+          "n": 44,
+          "note": null,
+          "status": "ok",
+          "step": "shot enclosures"
+        },
+        {
+          "error": null,
+          "ms": 348,
+          "n": 45,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 495,
+          "n": 46,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Add\""
+        },
+        {
+          "error": null,
+          "ms": 904,
+          "n": 47,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 104,
+          "n": 48,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Remove\""
+        },
+        {
+          "error": null,
+          "ms": 1227,
+          "n": 49,
+          "note": null,
+          "status": "ok",
+          "step": "shot enclosures-added"
+        },
+        {
+          "error": null,
+          "ms": 1472,
+          "n": 50,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "Docked windows: macros, wire numbering, enclosure size and enclosure list reach their buttons"
+    },
+    {
+      "area": "Windows",
+      "files": [],
+      "findings": [
+        "F-007",
+        "F-008"
+      ],
+      "name": "9942-docked-windows-import-rails-3d-strip",
+      "seconds": 46.8,
+      "shots": [
+        "shots/9942-docked-windows-import-rails-3d-strip-1366x768-01-eplan-import.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1366x768-02-rails.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1366x768-03-finding-7.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1366x768-04-align-strip.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1366x768-05-calculations.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1366x768-06-finding-8.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 2934,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 483,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 47,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "answer_dialog crates/novo-interop/tests/fixtures/pxf/synthetic-small.epj"
+        },
+        {
+          "error": null,
+          "ms": 1303,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 264,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 520,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "text Import EPLAN project"
+        },
+        {
+          "error": null,
+          "ms": 751,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 476,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 651,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 691,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "shot eplan-import"
+        },
+        {
+          "error": null,
+          "ms": 252,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 403,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Import #1 Button"
+        },
+        {
+          "error": null,
+          "ms": 488,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 77,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "expect_scene Q1"
+        },
+        {
+          "error": null,
+          "ms": 3998,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 531,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 468,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 871,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1175,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 204,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 588,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "text rails and ducts"
+        },
+        {
+          "error": null,
+          "ms": 532,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 444,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 799,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 767,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "shot rails"
+        },
+        {
+          "error": null,
+          "ms": 988,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 124,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Carries\""
+        },
+        {
+          "error": null,
+          "ms": 4131,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 512,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 751,
+          "n": 30,
+          "note": null,
+          "status": "ok",
+          "step": "click_text 3D #1"
+        },
+        {
+          "error": null,
+          "ms": 1371,
+          "n": 31,
+          "note": null,
+          "status": "ok",
+          "step": "wait 60"
+        },
+        {
+          "error": null,
+          "ms": 1165,
+          "n": 32,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 197,
+          "n": 33,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 493,
+          "n": 34,
+          "note": null,
+          "status": "ok",
+          "step": "text Select all devices"
+        },
+        {
+          "error": null,
+          "ms": 540,
+          "n": 35,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 515,
+          "n": 36,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 688,
+          "n": 37,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 803,
+          "n": 38,
+          "note": null,
+          "status": "ok",
+          "step": "shot align-strip"
+        },
+        {
+          "error": null,
+          "ms": 316,
+          "n": 39,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 92,
+          "n": 40,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Spread down\""
+        },
+        {
+          "error": null,
+          "ms": 75,
+          "n": 41,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Bottom\""
+        },
+        {
+          "error": null,
+          "ms": 4291,
+          "n": 42,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 511,
+          "n": 43,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1247,
+          "n": 44,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 191,
+          "n": 45,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 496,
+          "n": 46,
+          "note": null,
+          "status": "ok",
+          "step": "text calculations"
+        },
+        {
+          "error": null,
+          "ms": 431,
+          "n": 47,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 423,
+          "n": 48,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 880,
+          "n": 49,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 755,
+          "n": 50,
+          "note": null,
+          "status": "ok",
+          "step": "shot calculations"
+        },
+        {
+          "error": null,
+          "ms": 920,
+          "n": 51,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "Docked windows: EPLAN import, rails and ducts, terminal rename, 3D align strip and calculations stay on screen"
+    },
+    {
+      "area": "Windows",
+      "files": [],
+      "findings": [
+        "F-009",
+        "F-010"
+      ],
+      "name": "9942-docked-windows-import-rails-3d-strip",
+      "seconds": 55.7,
+      "shots": [
+        "shots/9942-docked-windows-import-rails-3d-strip-1920x1080-01-eplan-import.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1920x1080-02-rails.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1920x1080-03-finding-9.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1920x1080-04-align-strip.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1920x1080-05-calculations.png",
+        "shots/9942-docked-windows-import-rails-3d-strip-1920x1080-06-finding-10.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 3911,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 871,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 43,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "answer_dialog crates/novo-interop/tests/fixtures/pxf/synthetic-small.epj"
+        },
+        {
+          "error": null,
+          "ms": 1260,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 324,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 647,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "text Import EPLAN project"
+        },
+        {
+          "error": null,
+          "ms": 811,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 643,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 971,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1251,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "shot eplan-import"
+        },
+        {
+          "error": null,
+          "ms": 348,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 575,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Import #1 Button"
+        },
+        {
+          "error": null,
+          "ms": 827,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 81,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "expect_scene Q1"
+        },
+        {
+          "error": null,
+          "ms": 4255,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 775,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 496,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 1103,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1250,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 236,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 600,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "text rails and ducts"
+        },
+        {
+          "error": null,
+          "ms": 592,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 523,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 1051,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1376,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "shot rails"
+        },
+        {
+          "error": null,
+          "ms": 1608,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 108,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Carries\""
+        },
+        {
+          "error": null,
+          "ms": 3983,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 779,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 855,
+          "n": 30,
+          "note": null,
+          "status": "ok",
+          "step": "click_text 3D #1"
+        },
+        {
+          "error": null,
+          "ms": 1732,
+          "n": 31,
+          "note": null,
+          "status": "ok",
+          "step": "wait 60"
+        },
+        {
+          "error": null,
+          "ms": 1215,
+          "n": 32,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 243,
+          "n": 33,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 536,
+          "n": 34,
+          "note": null,
+          "status": "ok",
+          "step": "text Select all devices"
+        },
+        {
+          "error": null,
+          "ms": 571,
+          "n": 35,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 541,
+          "n": 36,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 874,
+          "n": 37,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1423,
+          "n": 38,
+          "note": null,
+          "status": "ok",
+          "step": "shot align-strip"
+        },
+        {
+          "error": null,
+          "ms": 304,
+          "n": 39,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 80,
+          "n": 40,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Spread down\""
+        },
+        {
+          "error": null,
+          "ms": 128,
+          "n": 41,
+          "note": null,
+          "status": "ok",
+          "step": "expect_enabled \"Bottom\""
+        },
+        {
+          "error": null,
+          "ms": 4158,
+          "n": 42,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-lesson.novo"
+        },
+        {
+          "error": null,
+          "ms": 831,
+          "n": 43,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1309,
+          "n": 44,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 270,
+          "n": 45,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 560,
+          "n": 46,
+          "note": null,
+          "status": "ok",
+          "step": "text calculations"
+        },
+        {
+          "error": null,
+          "ms": 511,
+          "n": 47,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 495,
+          "n": 48,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 1344,
+          "n": 49,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1111,
+          "n": 50,
+          "note": null,
+          "status": "ok",
+          "step": "shot calculations"
+        },
+        {
+          "error": null,
+          "ms": 1344,
+          "n": 51,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "Docked windows: EPLAN import, rails and ducts, terminal rename, 3D align strip and calculations stay on screen"
+    }
+  ],
+  "sizes": [
+    "1366x768",
+    "1920x1080"
+  ],
+  "summary": {
+    "blocking": 0,
+    "failed": 0,
+    "findings": 10,
+    "passed": 4,
+    "runs": 4
+  },
+  "sweeps": [],
+  "tool": "kopercad-cli qa run"
+}
