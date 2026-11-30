@@ -1,0 +1,45 @@
+@title Assign parts to all devices offers nothing of another family for a limit switch, a meter or a generator
+@sizes 1366x768 1920x1080
+@area Parts
+# QA reports 2026-11: float, proximity and limit switches got an overload relay, a meter a pilot lamp, a generator a power supply. Now none of them gets a part of another family.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Proximity sensor"
+wait 10
+key Return
+wait 20
+click 400 300
+wait 10
+key Escape
+key ctrl+k
+text "Energy meter"
+wait 10
+key Return
+wait 20
+click 600 300
+wait 10
+key Escape
+key ctrl+k
+text "Generator 3-phase"
+wait 10
+key Return
+wait 20
+click 800 300
+wait 10
+key Escape
+key ctrl+k
+text "Assign parts to all"
+wait 10
+key Return
+wait 20
+expect_not "LRD14"
+expect_not "overload relay"
+expect_not "Phoenix"
+expect_not "pilot lamp"
+shot no-wrong-family
+check_layout
+key Escape
+wait 8
+expect_not "Assign parts to all devices"

@@ -543,3 +543,25 @@ fn declined_wires_are_listed_until_restored() {
         .unwrap();
     assert!(novo_cables::declined_wires(doc.project()).is_empty());
 }
+
+#[test]
+fn a_device_that_states_a_distance_gets_a_cable_even_in_the_same_location() {
+    let (mut doc, m) = gate1_without_cable();
+    let before = propose_cables(doc.project());
+    assert_eq!(before.len(), 1);
+    doc.transact("Distance", |tx| {
+        tx.set_property(m.k1, "distance_m", Some(250.0.into()))
+    })
+    .unwrap();
+    let after = propose_cables(doc.project());
+    assert!(
+        after.len() > before.len(),
+        "wires to the remote contactor leave the cabinet: {after:?}"
+    );
+    assert!(
+        after
+            .iter()
+            .any(|p| p.ends[1].device == m.k1 && p.ends[0].device != m.k1),
+        "the remote device is the field side"
+    );
+}

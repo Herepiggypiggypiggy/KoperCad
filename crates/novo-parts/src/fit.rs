@@ -55,6 +55,19 @@ pub enum Role {
     Disconnector,
     /// Pilot lamp or indicator light.
     Lamp,
+    /// A field sensor or switch that senses something: proximity, photocell,
+    /// float, pressure, flow, temperature, limit or position switch, encoder.
+    Sensor,
+    /// Measuring instrument: energy, power, voltage or current meter.
+    Meter,
+    /// Transformer (power, control or current).
+    Transformer,
+    /// A source of electrical energy: generator, battery, AC or DC source.
+    Source,
+    /// A heater or other resistive load.
+    Load,
+    /// A discrete component: resistor, thermistor, diode, capacitor.
+    Component,
 }
 
 impl Role {
@@ -88,6 +101,12 @@ impl Role {
             Role::Enclosure => "enclosure",
             Role::Disconnector => "main switch",
             Role::Lamp => "pilot lamp",
+            Role::Sensor => "sensor or limit switch",
+            Role::Meter => "meter",
+            Role::Transformer => "transformer",
+            Role::Source => "generator or battery",
+            Role::Load => "heater",
+            Role::Component => "component",
         }
     }
 
@@ -174,6 +193,28 @@ fn role_of_text(text: &str) -> Option<Role> {
         Some(Role::Vent)
     } else if word("fan") && !word("motor") {
         Some(Role::Fan)
+    } else if has("proximity")
+        || has("photoelectric")
+        || has("photocell")
+        || has("sensor")
+        || has("float switch")
+        || has("level switch")
+        || has("pressure switch")
+        || has("flow switch")
+        || has("limit switch")
+        || has("position switch")
+        || has("thermostat")
+        || word("encoder")
+    {
+        Some(Role::Sensor)
+    } else if has("energy meter") || has("power meter") || has("multimeter") || word("meter") {
+        Some(Role::Meter)
+    } else if word("transformer") {
+        Some(Role::Transformer)
+    } else if word("generator") || word("battery") || word("accumulator") {
+        Some(Role::Source)
+    } else if has("heater") || has("heating element") {
+        Some(Role::Load)
     } else if has("motor protection") || has("motor circuit breaker") || has("mpcb") {
         Some(Role::Mpcb)
     } else if has("miniature circuit") || has("mcb") {
@@ -265,6 +306,12 @@ fn role_of_function(function: &str) -> Option<Role> {
             Some(Role::Disconnector)
         }
         "signal" if has("lamp") => Some(Role::Lamp),
+        "sensor" => Some(Role::Sensor),
+        "meter" => Some(Role::Meter),
+        "transformer" => Some(Role::Transformer),
+        "source" => Some(Role::Source),
+        "load" => Some(Role::Load),
+        "passive" => Some(Role::Component),
         "motor" if has("fan") => Some(Role::Fan),
         "protection" => match parts.get(1).copied() {
             Some("mcb" | "rcbo") => Some(Role::Mcb),
@@ -275,6 +322,20 @@ fn role_of_function(function: &str) -> Option<Role> {
         },
         "contact" if has("thermal") => Some(Role::Overload),
         "contact" if has("main") => Some(Role::Contactor),
+        "contact"
+            if [
+                "float",
+                "proximity",
+                "pressure",
+                "flow",
+                "temperature",
+                "position",
+            ]
+            .iter()
+            .any(|p| has(p)) =>
+        {
+            Some(Role::Sensor)
+        }
         "contact"
             if ["push", "key", "turn", "estop", "foot", "pull"]
                 .iter()

@@ -1,0 +1,27 @@
+@title I/O list lists PLC channel symbols that have no card (PR 2003)
+@sizes 1366x768
+@area Reports
+click_text "New project"
+wait 20
+key ctrl+k
+text "place macro"
+wait 5
+key Enter
+wait 10
+click 1205 103
+wait 4
+text plc input card
+wait 5
+click_text "PLC input card" Label
+wait 10
+click_text Place Button
+wait 20
+key ctrl+k
+text "i/o list"
+wait 5
+key Enter
+wait 20
+expect_not "this project has no PLC channels"
+expect "without a PLC card"
+shot io-list-without-card
+check_layout

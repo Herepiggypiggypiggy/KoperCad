@@ -1,0 +1,14 @@
+@title Issues lists "Part too small" for a 7 to 10 A overload relay on a 30 kW feeder
+@area Parts
+@sizes 1366x768 1920x1080
+# The fixture has overload relay -F1 with power 30 kW and the 7 to 10 A starter part. Check > Issues names it.
+open qa/fixtures/part-too-small.kopercad
+wait 30
+key ctrl+k
+text "Issues"
+wait 10
+key Return
+wait 20
+expect "too small"
+shot issues-part-too-small
+check_layout
