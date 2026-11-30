@@ -436,34 +436,26 @@ fn widen_id(slot: Slot) -> egui::Id {
 
 /// Notes what a pane's body used. A side pane whose content is wider than its
 /// strip asks the strip to open wider (once per width; the person can still
-/// drag it back), up to the most a strip may be.
-fn remember_want(
-    ctx: &egui::Context,
-    name: &str,
-    slot: Slot,
-    used: egui::Vec2,
-    strip_width: f32,
-) -> bool {
+/// drag it back), up to the most a strip may be. A table wider than that
+/// scrolls sideways in the pane.
+fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, strip_width: f32) {
     let prev = wanted(ctx, name);
     ctx.data_mut(|d| d.insert_temp(wanted_id(name), used));
     if prev.is_none_or(|p| (p.y - used.y).abs() > 1.0) {
         ctx.request_repaint();
     }
     if slot == Slot::Bottom {
-        return false;
+        return;
     }
     let need = used.x + 12.0;
     let most = SIDE_MAX.min(ctx.content_rect().width() * 0.5);
     if need > strip_width + 2.0 && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0) {
-        // Wider than a strip may ever be: it floats (once; docking it again
-        // by hand is the person's choice).
-        if need > most + 2.0 {
-            return true;
+        let asked = need.min(most);
+        if asked > strip_width + 2.0 {
+            ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
+            ctx.request_repaint();
         }
-        ctx.data_mut(|d| d.insert_temp(widen_id(slot), need));
-        ctx.request_repaint();
     }
-    false
 }
 
 /// A pane that asked for the whole height of its slot (a long form with a
@@ -840,7 +832,6 @@ pub(super) fn show_docked<R>(
     } = opts;
     let mut ask = None;
     let mut closed = false;
-    let mut too_wide = false;
     let mut fold_clicked = false;
     let add = |ui: &mut egui::Ui| super::window_help::scope(ctx, name, || add(ui));
     let mut out = egui::Area::new(id.with("docked"))
@@ -985,7 +976,7 @@ pub(super) fn show_docked<R>(
                     })
                     .inner;
                 if let Some(used) = used {
-                    too_wide = remember_want(ctx, name, slot, used, slot_area.width());
+                    remember_want(ctx, name, slot, used, slot_area.width());
                 }
                 if slot == Slot::Bottom {
                     if at + 1 < of && !is_fold && !folded.get(at + 1).copied().unwrap_or(false) {
@@ -1010,9 +1001,6 @@ pub(super) fn show_docked<R>(
         });
     if fold_clicked {
         set_folded(ctx, name, !is_fold);
-    }
-    if too_wide && ask.is_none() {
-        ask = Some(Ask::Float);
     }
     match ask {
         Some(Ask::Float) => set(ctx, name, None),
@@ -1307,7 +1295,7 @@ mod tests {
     }
 
     #[test]
-    fn a_pane_grows_to_its_content_and_a_table_wider_than_a_strip_floats() {
+    fn a_pane_grows_to_its_content_and_widens_for_a_wider_form() {
         // A form taller than the default pane opens as tall as it needs (its
         // buttons used to sit below the cut).
         let mut h = Harness::new();
@@ -1323,13 +1311,17 @@ mod tests {
         set(&h.ctx, "dock_test_a", Some(Slot::Left));
         let pane = h.settle(ONE).panels[0].expect("the docked panel is shown");
         assert!(pane.width() >= 400.0, "{pane:?}");
-        // One wider than a strip may ever be floats instead of being cut.
+        // One wider than a strip may ever be keeps the widest strip and scrolls.
         let mut h = Harness::new();
         h.body = Some(egui::vec2(900.0, 100.0));
         h.settle(ONE);
         set(&h.ctx, "dock_test_a", Some(Slot::Left));
-        h.settle(ONE);
-        assert_eq!(slot_of(&h.ctx, "dock_test_a"), None);
+        let pane = h.settle(ONE).panels[0].expect("the docked panel is shown");
+        assert_eq!(slot_of(&h.ctx, "dock_test_a"), Some(Slot::Left));
+        assert!(
+            pane.width() > 400.0 && pane.width() <= SIDE_MAX + 1.0,
+            "{pane:?}"
+        );
     }
 
     #[test]

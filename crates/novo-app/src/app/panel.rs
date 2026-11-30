@@ -713,11 +713,6 @@ const MODAL_QUESTIONS: &[&str] = &[
 #[cfg(test)]
 pub(super) const MODAL_QUESTIONS_FOR_TEST: &[&str] = MODAL_QUESTIONS;
 
-/// What a docked pane adds around its form: the header and the padding.
-const FORM_PANE_CHROME: f32 = 56.0;
-/// The least a docked form opens at.
-const FORM_PANE_MIN: f32 = 120.0;
-
 /// Dialogs wider than this open as floating windows; narrower ones dock at
 /// the right edge when they open (the strip is at most 520 points wide).
 const WIDE_DIALOG: f32 = 640.0;
@@ -1272,9 +1267,16 @@ fn modal_impl<R: Default>(
         // sets the height. A long form is kept to what the slot can give by
         // the stack, which shares a shortage so a short form keeps its size.
         let measure_id = egui::Id::new(("form_content_height", name));
-        if let Some(h) = ctx.data(|d| d.get_temp::<f32>(measure_id)) {
-            super::panel_dock::open_at(ctx, &dock_name, (h + FORM_PANE_CHROME).max(FORM_PANE_MIN));
+        if !own_scroll {
+            // A form that scrolls a list of its own measures only the height it
+            // was given (Preferences stopped after its first rows): it opens as
+            // tall as its slot.
+            super::panel_dock::open_tall(ctx, &dock_name);
         }
+        // Otherwise the pane opens as tall as the form is, measured every pass
+        // until the person sizes it (see `panel_dock::pane_height`): a height
+        // fixed from the first pass was too short once the strip widened and
+        // the form's text wrapped differently.
         let shown = super::panel_dock::show_docked(
             ctx,
             self::id(&dock_name),

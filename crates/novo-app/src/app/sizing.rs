@@ -322,7 +322,6 @@ pub(super) fn show_window(
     // Tall by default: the result and notes sit below the inputs, and a
     // window sized to its first frame cut them off.
     let window = super::panel::dialog(ctx, "Size the enclosure", [380.0, 620.0])
-        .tall()
         .scroll([false, true])
         .open(super::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {

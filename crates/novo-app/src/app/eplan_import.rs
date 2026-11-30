@@ -287,7 +287,7 @@ impl NovoApp {
             |ui| {
                 ui.add_space(4.0);
                 ui.label(import.plan.summary());
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Language of titles and texts");
                     egui::ComboBox::from_id_salt("eplan_import_lang")
                         .selected_text(import.lang.clone())
