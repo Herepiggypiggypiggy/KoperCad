@@ -454,15 +454,41 @@ impl Palette {
         // never leads a real match that can run: Enter on it does nothing.
         let best_enabled = rows
             .iter()
-            .filter(|r| r.disabled.is_none() && r.score >= RECENT_MIN_MATCH)
+            // A lesson that merely shares words with the query (`save as
+            // macro` finds the lesson about macros) is not a match that can
+            // run instead of the greyed command that was asked for; a query
+            // that asks for lessons ranks them above everything anyway.
+            .filter(|r| {
+                r.disabled.is_none() && r.score >= RECENT_MIN_MATCH && r.kind != Kind::Lesson
+            })
             .map(|r| r.score)
             .max();
+        // The best greyed command by its own match, before the penalty: a
+        // lesson that only shares words must not lead a command that matches
+        // the query at least as well.
+        let mut best_greyed: Option<(i32, i32)> = None;
         for row in &mut rows {
             if row.disabled.is_some() {
+                if row.kind == Kind::Command {
+                    let raw = row.score;
+                    if best_greyed.is_none_or(|(r, _)| raw > r) {
+                        best_greyed = Some((raw, raw - DISABLED_PENALTY));
+                    }
+                }
                 row.score -= DISABLED_PENALTY;
                 if let Some(best) = best_enabled {
                     row.score = row.score.min(best - 1);
                 }
+            }
+        }
+        if !asks_for_lesson(query)
+            && let Some((raw, shown)) = best_greyed
+        {
+            for row in rows
+                .iter_mut()
+                .filter(|r| r.kind == Kind::Lesson && r.score <= raw)
+            {
+                row.score = row.score.min(shown - 1);
             }
         }
         // One row per target, keeping the best.

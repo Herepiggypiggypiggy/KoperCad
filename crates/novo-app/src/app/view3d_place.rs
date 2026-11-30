@@ -80,6 +80,12 @@ pub(super) fn landing(layout: &CabinetLayout, c: &Candidate, at: (f64, f64)) -> 
     })
 }
 
+/// Whether the landing box reaches past the plate's edge.
+pub(super) fn off_plate(land: &Landing, width: f64, height: f64) -> bool {
+    let r = land.rect;
+    r.x < 0.0 || r.y < 0.0 || r.right() > width || r.bottom() > height
+}
+
 /// What a frame of the list asked for.
 #[derive(Debug, Default, PartialEq)]
 pub(super) struct Picked {
@@ -207,6 +213,33 @@ mod tests {
         let l = layout();
         let land = landing(&l, &cand(2), (120.0, 140.0)).unwrap();
         assert!(land.clash);
+    }
+
+    #[test]
+    fn a_landing_past_the_plate_edge_is_off_the_plate() {
+        let l = layout();
+        let w = l.plate.width;
+        let h = l.plate.height;
+        assert!(off_plate(
+            &landing(&l, &cand(2), (-50.0, 200.0)).unwrap(),
+            w,
+            h
+        ));
+        assert!(off_plate(
+            &landing(&l, &cand(2), (w + 30.0, 200.0)).unwrap(),
+            w,
+            h
+        ));
+        assert!(off_plate(
+            &landing(&l, &cand(2), (200.0, h + 30.0)).unwrap(),
+            w,
+            h
+        ));
+        assert!(!off_plate(
+            &landing(&l, &cand(2), (300.0, 600.0)).unwrap(),
+            w,
+            h
+        ));
     }
 
     #[test]

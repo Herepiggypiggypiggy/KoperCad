@@ -403,6 +403,10 @@ fn track_names_are_explained_in_the_duct_fill_and_on_the_bench_cut_list() {
     );
     let out = WireCut.generate(doc.project());
     let fill = out.sections.iter().find(|s| s.key == "ducts").unwrap();
+    // The sheet keeps its short name (Excel cuts sheet names at 31 characters);
+    // the "counted once per number" explanation is in the Wires header.
+    assert_eq!(fill.title, "Duct fill");
+    assert!(fill.columns[1].header.contains("distinct numbers"));
     assert!(
         fill.text_rows()
             .iter()

@@ -101,3 +101,29 @@ fn a_missing_macro_or_file_fails_with_a_message() {
     assert_eq!(code, exit::OK);
     assert!(out.contains("No macros."));
 }
+
+#[test]
+fn several_macros_need_a_pack_name_and_never_write_an_unimportable_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let a = dir.path().join("a");
+    let a = a.to_str().unwrap();
+    novo(&["macros", "install-starters", "--library", a]);
+    let (_, listed, _) = novo(&["macros", "list", "--library", a, "--json"]);
+    let rows: Vec<serde_json::Value> = serde_json::from_str(&listed).unwrap();
+    let first = rows[0]["path"].as_str().unwrap().to_owned();
+    let second = rows[1]["path"].as_str().unwrap().to_owned();
+    let out = dir.path().join("x.kcmacro");
+    let (code, _, err) = novo(&[
+        "macros",
+        "export",
+        &first,
+        &second,
+        "--library",
+        a,
+        "-o",
+        out.to_str().unwrap(),
+    ]);
+    assert_eq!(code, exit::USAGE, "{err}");
+    assert!(err.contains("kcmacropack"), "{err}");
+    assert!(!out.exists(), "nothing is written");
+}

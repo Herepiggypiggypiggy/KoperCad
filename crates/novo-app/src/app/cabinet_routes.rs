@@ -223,6 +223,25 @@ pub(super) fn overlay(project: &Project, structure: StructureId) -> Overlay {
     }
 }
 
+/// How many different wire numbers `jobs` carry: a number counts once per
+/// duct, as the workbook's Duct fill sheet counts it.
+fn distinct_numbers(project: &Project, jobs: &[u64]) -> usize {
+    let by_id: std::collections::HashMap<u64, &novo_core::Wire> =
+        project.wires().map(|w| (w.id.raw(), w)).collect();
+    let mut seen: Vec<String> = jobs
+        .iter()
+        .map(|j| {
+            by_id
+                .get(j)
+                .and_then(|w| w.number.clone())
+                .unwrap_or_else(|| format!("#{j}"))
+        })
+        .collect();
+    seen.sort();
+    seen.dedup();
+    seen.len()
+}
+
 /// Every duct of `structure` with how full the plan leaves it.
 pub(super) fn duct_fills(
     project: &Project,
@@ -250,7 +269,7 @@ pub(super) fn duct_fills(
                 rail: r.id.raw(),
                 rect: (x as f32, y as f32, w as f32, h as f32),
                 ratio: sized.then(|| fill.map_or(0.0, |f| f.ratio)),
-                wires: fill.map_or(0, |f| f.jobs.len()),
+                wires: fill.map_or(0, |f| distinct_numbers(project, &f.jobs)),
             }
         })
         .collect()
@@ -1081,6 +1100,17 @@ mod tests {
         // The duct line is x=150, 40 mm wide: its rectangle spans 130..170.
         assert_eq!(o.ducts[0].rect, (130.0, 100.0, 40.0, 200.0));
         assert!(o.summary().starts_with("1 wire routed, fullest duct"));
+    }
+
+    #[test]
+    fn a_duct_counts_a_wire_number_once() {
+        let (p, cab) = cabinet(Some((40.0, 60.0)));
+        let o = overlay(&p, cab);
+        let job = o.routes[0].wire;
+        // The same wire listed twice is one number; an unknown job is its own.
+        assert_eq!(distinct_numbers(&p, &[job, job]), 1);
+        assert_eq!(distinct_numbers(&p, &[job, u64::MAX]), 2);
+        assert_eq!(o.ducts[0].wires, 1);
     }
 
     #[test]
