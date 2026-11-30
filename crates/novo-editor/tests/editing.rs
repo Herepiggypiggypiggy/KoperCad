@@ -3405,3 +3405,50 @@ fn placing_proposes_by_default_and_draws_nothing_on_its_own() {
         "the facing pins are proposed"
     );
 }
+
+#[test]
+fn r_on_free_text_and_a_symbol_turns_the_text_once_and_the_symbol_about_its_pivot() {
+    use novo_core::{Rotation, TextContent, TextPlacement};
+    let (mut doc, page, mut editor) = setup();
+    editor.begin_place("iec/coils/relay", None);
+    editor.click(&mut doc, page, p(100.0, 100.0), TOL);
+    editor.leave_tool();
+    let coil = symbol_at(&doc, page, p(100.0, 100.0));
+    let before = doc.project().symbol(coil).unwrap().placement;
+    let (text, _) = doc
+        .transact("Text", |tx| {
+            tx.add_text(
+                page,
+                TextContent::Literal {
+                    text: "note".into(),
+                },
+                TextPlacement {
+                    offset: p(160.0, 40.0),
+                    ..Default::default()
+                },
+                None,
+            )
+        })
+        .unwrap();
+    let before_text = doc.project().text(text).unwrap().placement;
+    assert_eq!(before_text.rotation, Rotation::R0);
+    let selection = [AnyId::Symbol(coil), AnyId::Text(text)];
+    assert!(editor.key(&mut doc, EditorKey::Rotate, &selection));
+    let after = doc.project().text(text).unwrap().placement;
+    assert_eq!(after.rotation, Rotation::R90, "turned exactly once");
+    assert_eq!(
+        after.offset, before_text.offset,
+        "the text stays where it is"
+    );
+    let turned = doc.project().symbol(coil).unwrap().placement;
+    assert_ne!(turned.rotation, before.rotation, "the symbol turned");
+    assert_eq!(turned.origin, before.origin, "about its own pivot");
+    // A text alone turns too, and four turns come back.
+    for _ in 0..3 {
+        assert!(editor.key(&mut doc, EditorKey::Rotate, &[AnyId::Text(text)]));
+    }
+    assert_eq!(
+        doc.project().text(text).unwrap().placement.rotation,
+        Rotation::R0
+    );
+}

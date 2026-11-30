@@ -1,0 +1,77 @@
+@title NFPA pack: PLC CPU, safety relay, light curtain, ethernet switch and motor protection breaker draw with their pins
+@area Schematic
+@sizes 1366x768 1920x1080
+click_text "New project"
+wait 20
+key ctrl+k
+wait 6
+text project settings
+wait 8
+key Enter
+wait 20
+click_text "Drawing standard"
+wait 10
+click_text "Open"
+wait 15
+click_text "NFPA 79 / ANSI Y32.2"
+wait 10
+shot standard
+click_text "Done"
+wait 10
+key q
+wait 15
+text plc cpu
+wait 10
+shot palette-cpu
+key Enter
+wait 8
+click 400 200
+wait 10
+key Escape
+wait 6
+key q
+wait 15
+text safety relay
+wait 10
+shot palette-relay
+key Enter
+wait 8
+click 700 200
+wait 10
+key Escape
+wait 6
+key q
+wait 15
+text light curtain tx
+wait 10
+shot palette-curtain
+key Enter
+wait 8
+click 400 450
+wait 10
+key Escape
+wait 6
+key q
+wait 15
+text ethernet switch
+wait 10
+shot palette-switch
+key Enter
+wait 8
+click 750 450
+wait 10
+key Escape
+wait 6
+key q
+wait 15
+text motor protection breaker
+wait 10
+shot palette-breaker
+key Enter
+wait 8
+click 1000 300
+wait 10
+key Escape
+wait 6
+shot all-placed
+check_layout

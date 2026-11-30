@@ -1,0 +1,19 @@
+@title Opening and closing the devices drawer keeps the drawing where it is
+@area Layout
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 30
+click_text Pages
+wait 10
+click_text Pages
+wait 10
+shot before-drawer
+key ctrl+5
+wait 20
+expect "8 devices"
+shot drawer-open
+check_layout
+key ctrl+5
+wait 20
+shot drawer-closed
+check_layout
