@@ -9,7 +9,7 @@ wait 40
 shot triangle-on-device
 check_layout
 # A refusal: select -F1, ask for a copy, no free room on the plate.
-click 556 270
+click 385 225
 wait 8
 key ctrl+k
 text duplicate the selected devices in 3d
@@ -27,13 +27,4 @@ wait 8
 expect_not "No room for a copy"
 shot refusal-gone
 
-# The triangle on -K1: a click opens its popover.
-click 788 410
-wait 8
-expect "Locate"
-expect "Waive"
-shot popover
-check_layout
-click_text Locate Button
-wait 8
-expect_not "Locate"
+# The triangle's popover is covered by 9480 (the camera moves in on a selected device, so the triangle is somewhere else here).

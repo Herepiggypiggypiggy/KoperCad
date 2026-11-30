@@ -480,6 +480,13 @@ pub(super) fn open_at(ctx: &egui::Context, name: &str, height: f32) {
     }
 }
 
+/// Raises the height of pane `name` to at least `height` (it never shrinks).
+pub(super) fn grow_to(ctx: &egui::Context, name: &str, height: f32) {
+    if pane_height(ctx, name) < height {
+        set_pane_height(ctx, name, Some(height));
+    }
+}
+
 fn set_pane_height(ctx: &egui::Context, name: &str, height: Option<f32>) {
     let mut all: Vec<(String, f32)> = ctx
         .data_mut(|d| d.get_persisted(heights_id()))

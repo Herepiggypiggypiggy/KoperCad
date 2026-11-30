@@ -150,6 +150,7 @@ impl NovoApp {
             enabled: reason.is_none(),
             badge: None,
             flyout,
+            note: None,
         })
     }
 

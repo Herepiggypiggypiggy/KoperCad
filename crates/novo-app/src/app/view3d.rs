@@ -333,7 +333,11 @@ impl NovoApp {
     pub(super) fn view3d_visibility(&mut self, id: &str) {
         let mode = &mut self.view3d;
         match id {
-            "view.3d_show_all" => mode.controls.hidden.clear(),
+            "view.3d_show_all" => {
+                mode.controls.hidden.clear();
+                // Replaces a stale "No devices on the plate" left by a select-all.
+                self.message(super::Level::Info, "Everything shown".to_owned());
+            }
             "view.3d_hide" => {
                 let parts: Vec<_> = mode
                     .view

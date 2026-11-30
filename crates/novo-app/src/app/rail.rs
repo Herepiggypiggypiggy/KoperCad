@@ -72,6 +72,8 @@ pub(super) struct Entry {
     pub badge: Option<Badge>,
     /// Non-empty: the entry has a flyout.
     pub flyout: Vec<FlyEntry>,
+    /// A line printed under the flyout rows (a count, for instance).
+    pub note: Option<String>,
 }
 
 /// The entries of one rail, by zone. `history` is the foot cluster that
@@ -241,6 +243,7 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
                     enabled: true,
                     badge: None,
                     flyout: Vec::new(),
+                    note: None,
                 };
                 let (_, clicked) =
                     entry_button(ui, &toggle, *expanded, None, &mut order, &mut shown.asked);
@@ -564,6 +567,10 @@ fn flyout(ctx: &egui::Context, owner: Rect, entry: &Entry, shown: &mut Shown) {
                         if clicked {
                             picked = Some(row.id);
                         }
+                    }
+                    if let Some(note) = &entry.note {
+                        ui.add_space(4.0);
+                        ui.label(egui::RichText::new(note).small().color(pal.text_secondary));
                     }
                     arrows(ui, &order);
                 });

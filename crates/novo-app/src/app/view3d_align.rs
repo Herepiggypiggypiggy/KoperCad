@@ -210,9 +210,6 @@ pub(super) fn strip(ctx: &egui::Context, view: egui::Rect, devices: usize) -> Op
                     {
                         picked = Some(op);
                     }
-                    if op == Op::Bottom {
-                        ui.separator();
-                    }
                 }
             });
         });
