@@ -233,3 +233,21 @@ fn every_emc_rule_has_a_short_title() {
         assert!(t.chars().count() <= 28, "{}: {t}", rule.id);
     }
 }
+
+#[test]
+fn an_open_wire_end_is_flagged_at_its_cap_not_on_the_wire() {
+    use novo_core::{PageId, Point, WireId};
+    let mut p = problem(
+        ProblemKind::OpenWire,
+        Severity::Warning,
+        vec![AnyId::Wire(WireId(7))],
+        "The wire has an open end at 10.0, 20.0 mm",
+    );
+    p.page = Some(PageId(3));
+    p.mark_at = Some(Point::new(10.0, 20.0));
+    let flag = draft(&p).unwrap();
+    assert_eq!(
+        flag.anchors,
+        vec![novo_flags::Anchor::Page("3".into(), [10, 20])]
+    );
+}

@@ -1,0 +1,15 @@
+@title Preferences: the docked panel is tall enough to reach every row, and the rest scrolls
+@sizes 1366x768 1920x1080
+@area Windows
+# Where it is: File menu > Preferences, or Ctrl+K "preferences".
+fresh
+key ctrl+n
+wait 20
+key ctrl+k
+wait 4
+text preferences
+wait 6
+key Enter
+wait 30
+shot top
+check_layout

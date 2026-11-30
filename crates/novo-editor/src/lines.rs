@@ -150,10 +150,7 @@ pub fn draw_wire_exact(
         &[],
     )
     .map_err(|r| crate::edit::refusal_error(Some(project), r))?;
-    let before = (
-        crate::edit::potentials_at(project, from),
-        crate::edit::potentials_at(project, to),
-    );
+    let before = crate::edit::NetsBefore::of(project, from, to);
     let wire = tx.connect_on(page, from, to)?;
     if !bends.is_empty() {
         tx.update::<Wire>(wire, |w| w.route = bends)?;

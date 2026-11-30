@@ -2,6 +2,7 @@
 @area Schematic
 # Where it is: Ctrl+K "wire numbering" (Edit > Wires). The Numbers tab shows each net with its
 # number, potential and page; click a number to type another (fixed), Unlock releases it.
+# Wires are numbered as they are placed, so the Preview has nothing to change.
 click_text "New project"
 wait 20
 key ctrl+k
@@ -23,7 +24,6 @@ wait 10
 expect "Numbers ("
 expect "Click a number to type another"
 expect "Page.col"
-expect "no number yet"
 shot numbers-tab
 # The list keeps most of the height; the scheme block is collapsed.
 expect_not "Prefix"
@@ -34,23 +34,17 @@ click_text All Button
 wait 3
 click_text Preview Button
 wait 5
-expect "would be numbered"
+expect "Nothing to change"
 shot preview-tab
 click_text Conflicts Button
 wait 5
-expect "would be numbered"
 shot conflicts-tab
-# Number the wires, then type one number by hand: it is fixed and offers Unlock.
+# Type one number by hand: it is fixed and offers Unlock.
 click_text Numbers Button
 wait 5
 click_text "Scheme and mode"
 wait 3
 shot settings-open
-click_text Project Button
-wait 3
-click_text Number Button #2
-wait 15
-shot numbered
 click_text 2 Button
 wait 5
 text 105

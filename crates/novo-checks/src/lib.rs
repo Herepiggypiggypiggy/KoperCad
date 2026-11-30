@@ -743,6 +743,9 @@ pub struct Problem {
     pub page: Option<PageId>,
     /// Where on [`page`](Problem::page) that object sits, in mm.
     pub position: Option<Point>,
+    /// Where the triangle goes when that is not the object's own place: the
+    /// open end of a wire, so a wire open at both ends gets one flag per cap.
+    pub mark_at: Option<Point>,
     /// One plain sentence, shown on hover and in the Issues list.
     pub message: String,
     /// The id of the rule this problem comes from: a standards rule
@@ -761,6 +764,7 @@ impl Problem {
             at,
             page: None,
             position: None,
+            mark_at: None,
             message,
             rule: None,
         }

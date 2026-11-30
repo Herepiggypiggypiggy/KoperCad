@@ -31,6 +31,8 @@ pub(super) struct CableEdit {
 pub(super) enum CableAction {
     AssignPart(PartKey),
     SetLength(Option<f64>),
+    /// A typed value that was refused: the reason goes to the status line.
+    Refused(String),
     /// Take the length from the longest routed wire on the cable.
     EstimateLength,
     AddShield,
@@ -53,15 +55,18 @@ pub(super) enum CableAction {
     Retype(novo_cables::CableType),
 }
 
-/// A length typed as `12`, `12.5` or `12,5` metres. Empty clears it.
-pub(super) fn parse_length(text: &str) -> Result<Option<f64>, &'static str> {
-    let text = text.trim().replace(',', ".");
-    if text.is_empty() {
-        return Ok(None);
-    }
-    match text.parse::<f64>() {
-        Ok(v) if v.is_finite() && v > 0.0 => Ok(Some(v)),
-        _ => Err("Type the length in metres, for example 12.5"),
+/// The longest cable a person may type, in metres.
+const MAX_LENGTH_M: f64 = 5000.0;
+
+/// A length typed as `12`, `12.5` or `12,5` metres. Empty clears it. "1,000"
+/// is refused as ambiguous, and so is anything over 5 km.
+pub(super) fn parse_length(text: &str) -> Result<Option<f64>, String> {
+    match super::wire_panel::decimal(text)? {
+        None => Ok(None),
+        Some(v) if (0.01..=MAX_LENGTH_M).contains(&v) => Ok(Some(v)),
+        Some(_) => Err(format!(
+            "Type the length in metres, for example 12.5 (up to {MAX_LENGTH_M} m)"
+        )),
     }
 }
 
@@ -178,7 +183,10 @@ pub(super) fn cable_controls(
                     actions.push(CableAction::SetLength(length));
                 }
                 Ok(_) => {}
-                Err(_) => edit.length = record.length_m.map(|l| l.to_string()).unwrap_or_default(),
+                Err(why) => {
+                    edit.length = record.length_m.map(|l| l.to_string()).unwrap_or_default();
+                    actions.push(CableAction::Refused(why));
+                }
             }
         }
         if ui
@@ -309,6 +317,7 @@ impl NovoApp {
         };
         match action {
             CableAction::AssignPart(key) => self.assign_cable_part(cable, &key),
+            CableAction::Refused(why) => self.refuse_titled(Level::Warning, "Cable", why),
             CableAction::SetLength(length) => {
                 self.change_cable(format!("Set the length of {tag}"), |tx| {
                     tx.update::<Cable>(cable, |c| c.length_m = length)
@@ -379,6 +388,11 @@ mod tests {
         assert!(parse_length("0").is_err());
         assert!(parse_length("-2").is_err());
         assert!(parse_length("abc").is_err());
+        assert!(parse_length("1,000").is_err());
+        assert!(parse_length("1e308").is_err());
+        assert!(parse_length("1e-9").is_err());
+        assert_eq!(parse_length("1,5"), Ok(Some(1.5)));
+        assert_eq!(parse_length("1.000"), Ok(Some(1.0)));
     }
 
     #[test]

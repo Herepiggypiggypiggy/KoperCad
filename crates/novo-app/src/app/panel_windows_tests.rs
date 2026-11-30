@@ -137,10 +137,10 @@ fn about_and_preferences_are_windows_that_open_on_screen_and_move() {
         let home = rect_of(&d, win).unwrap_or_else(|| panic!("{name} is shown"));
         assert!(screen().contains_rect(home), "{name}: {home:?}");
         let grab = home.center_top() + egui::vec2(0.0, 10.0);
-        drag(&mut d, grab, grab + egui::vec2(-200.0, 60.0));
+        drag(&mut d, grab, grab + egui::vec2(-200.0, 10.0));
         let moved = rect_of(&d, win).unwrap();
         assert!(
-            (moved.min - home.min - egui::vec2(-200.0, 60.0)).length() < 8.0,
+            (moved.min - home.min - egui::vec2(-200.0, 10.0)).length() < 8.0,
             "{name}: {home:?} -> {moved:?}"
         );
         assert!(screen().contains_rect(moved), "{name}: {moved:?}");
