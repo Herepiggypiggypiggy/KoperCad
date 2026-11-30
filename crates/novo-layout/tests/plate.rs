@@ -338,3 +338,15 @@ fn the_device_tag_is_short_and_sits_above_the_outline_with_the_ducts_drawn() {
     });
     assert!(duct, "the duct outline is drawn");
 }
+
+#[test]
+fn a_tag_that_would_cross_the_plate_edge_goes_below_its_device() {
+    let mut l = layout();
+    l.placements[0].y = 10.0;
+    let f = features_from_text(7, "-F1", None, None, None);
+    let t = drill_table(&l, std::slice::from_ref(&f));
+    let d = plate_drawing(&l, &[f], &t, &Surface::Plate, 5.0);
+    let tag = d.marks.texts.iter().find(|x| x.text == "-F1").unwrap();
+    // The device spans y 10..90: the tag sits under it, not across the edge line.
+    assert!(tag.pos.1 > 90.0, "{:?}", tag.pos);
+}

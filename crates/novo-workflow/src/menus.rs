@@ -147,6 +147,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("view.commissioning", under("View", "Workspace")),
     ("cabinet.place-all", under("View", "Cabinet")),
     ("cabinet.size-enclosure", under("View", "Cabinet")),
+    ("cabinet.routes", under("View", "Cabinet")),
     ("cabinet.enclosures", under("View", "Cabinet")),
     // Layers: what is drawn on top of the page
     ("view.toggle_marks", under("View", "Layers")),
@@ -308,7 +309,6 @@ pub const MOVED: &[&str] = &[
     "cabinet.arrange_tight",
     "cabinet.arrange_even",
     "cabinet.surface",
-    "cabinet.routes",
     "cabinet.emc",
     "view.cabinet_table",
     // The Place tool of the schematic rail opens the Place macro window.
@@ -886,7 +886,9 @@ mod tests {
             ("File", 22),
             ("Edit", 19),
             ("Draw", 12),
-            ("View", 65),
+            // 66: Route all wires sits beside Place all under View > Cabinet; the owner asked
+            // for it in the menu (the rail button alone was not found by testers).
+            ("View", 66),
             ("Check", 11),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
             // workspace entry, not a rail or palette-only command.
@@ -911,7 +913,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 187, "the menus hold {total} rows");
+        assert!(total <= 188, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File
