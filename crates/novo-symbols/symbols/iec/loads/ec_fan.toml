@@ -1,6 +1,6 @@
 format = 1
 id = "iec/loads/ec_fan"
-name = "EC fan (0-10 V control)"
+name = "EC fan, 0-10 V"
 description = "Electronically commutated (EC) fan: supply L, N, PE, speed control Y (0-10 V or PWM) and GND."
 standard = "IEC 60617"
 category = "loads"

@@ -1,6 +1,6 @@
 format = 1
 id = "iec/loads/dimmer"
-name = "Dimmer (phase-cut / 0-10 V)"
+name = "Dimmer, 0-10 V"
 description = "Lighting dimmer: mains L, N in, dimmed output LD, N' to the lamps, control input D+, D- (0-10 V or DALI)."
 standard = "IEC 60617"
 category = "loads"

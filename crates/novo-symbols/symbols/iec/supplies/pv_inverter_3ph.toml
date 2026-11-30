@@ -1,6 +1,6 @@
 format = 1
 id = "iec/supplies/pv_inverter_3ph"
-name = "PV inverter, 3-phase (grid-tie)"
+name = "PV inverter, 3-phase"
 description = "Grid-tied PV string inverter, 3 phases: two PV inputs DC1+/DC1-, DC2+/DC2-, AC output L1, L2, L3, N, PE."
 standard = "IEC 60617"
 category = "supplies"

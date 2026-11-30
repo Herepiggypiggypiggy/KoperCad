@@ -1,6 +1,6 @@
 format = 1
 id = "iec/sources/ups_dc"
-name = "DC UPS (battery buffer, 24 V)"
+name = "DC UPS, 24 V"
 description = "DC uninterruptible supply for a control cabinet: supply input +IN, -IN, battery +BAT, -BAT, buffered output +OUT, -OUT."
 standard = "IEC 60617"
 category = "sources"

@@ -1,6 +1,6 @@
 format = 1
 id = "iec/plc/landing_io"
-name = "Floor I/O module (call and indicator)"
+name = "Floor I/O module"
 description = "Small remote I/O block for one landing or floor: 24 V supply L+, M, bus A, B, inputs I0, I1 (call buttons), outputs Q0, Q1 (call lamps)."
 standard = "IEC 60617"
 category = "plc"

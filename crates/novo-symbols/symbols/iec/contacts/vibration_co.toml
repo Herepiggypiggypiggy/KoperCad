@@ -1,6 +1,6 @@
 format = 1
 id = "iec/contacts/vibration_co"
-name = "Vibration switch (changeover)"
+name = "Vibration switch, CO"
 description = "Vibration switch with a changeover contact: common 11, break side 12, make side 14. Trips on bearing or fan vibration."
 standard = "IEC 60617"
 category = "contacts"

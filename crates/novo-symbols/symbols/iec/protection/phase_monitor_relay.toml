@@ -1,6 +1,6 @@
 format = 1
 id = "iec/protection/phase_monitor_relay"
-name = "Phase and voltage monitoring relay"
+name = "Phase monitoring relay"
 description = "Monitors phase sequence, phase failure and voltage of a three-phase supply: sensing inputs L1, L2, L3, changeover contact 15, 16, 18."
 standard = "IEC 60617"
 category = "protection"

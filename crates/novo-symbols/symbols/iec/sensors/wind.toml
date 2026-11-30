@@ -1,6 +1,6 @@
 format = 1
 id = "iec/sensors/wind"
-name = "Wind sensor (anemometer)"
+name = "Wind sensor"
 description = "Anemometer for wind speed with a 24 V supply: L+ (+24 V), M (0 V) and an analog output OUT (0-10 V or 4-20 mA)."
 standard = "IEC 60617"
 category = "sensors"

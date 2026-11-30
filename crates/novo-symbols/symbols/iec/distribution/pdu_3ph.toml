@@ -1,6 +1,6 @@
 format = 1
 id = "iec/distribution/pdu_3ph"
-name = "Power distribution unit (PDU), 3-phase"
+name = "Rack PDU, 3-phase"
 description = "Rack or room PDU with a three-phase input L1, L2, L3, N, PE and three outlet groups O1, O2, O3 (one phase each, shared N' and PE')."
 standard = "IEC 60617"
 category = "distribution"

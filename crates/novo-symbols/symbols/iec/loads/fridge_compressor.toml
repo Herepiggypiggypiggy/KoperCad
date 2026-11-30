@@ -1,6 +1,6 @@
 format = 1
 id = "iec/loads/fridge_compressor"
-name = "Refrigerator or compressor (DC/AC)"
+name = "Fridge / compressor"
 description = "Refrigerator, freezer or compressor unit on a DC rail (12 V/24 V) or a single-phase supply: + and - (or L and N)."
 standard = "IEC 60617"
 category = "loads"

@@ -1,6 +1,6 @@
 format = 1
 id = "iec/measuring/insulation_monitor"
-name = "Insulation monitoring device (IMD)"
+name = "Insulation monitor (IMD)"
 description = "Insulation monitor for an IT system: supply A1, A2, connection to the monitored network L1, L2 and to earth KE, alarm relay 11, 12, 14."
 standard = "IEC 60617"
 category = "measuring"

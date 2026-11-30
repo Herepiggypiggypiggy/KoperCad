@@ -1,6 +1,6 @@
 format = 1
 id = "iec/supplies/mppt_charge_controller"
-name = "Solar charge controller (MPPT)"
+name = "MPPT charge controller"
 description = "MPPT solar charge controller: PV input PV+, PV-, battery output BAT+, BAT-."
 standard = "IEC 60617"
 category = "supplies"

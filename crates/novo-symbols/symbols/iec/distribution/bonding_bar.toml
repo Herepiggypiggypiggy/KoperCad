@@ -1,6 +1,6 @@
 format = 1
 id = "iec/distribution/bonding_bar"
-name = "Equipotential bonding bar"
+name = "Bonding bar"
 description = "Earth or equipotential bonding bar with 4 + 4 connections, all one conductor. For medical IT rooms, cabinets and cleanrooms."
 standard = "IEC 60617"
 category = "distribution"

@@ -1,6 +1,6 @@
 format = 1
 id = "iec/supplies/inverter_dc_ac"
-name = "Inverter, DC to AC (1-phase)"
+name = "Inverter DC/AC, 1-phase"
 description = "Stand-alone inverter from a battery: DC input DC+, DC-, AC output L, N, PE."
 standard = "IEC 60617"
 category = "supplies"

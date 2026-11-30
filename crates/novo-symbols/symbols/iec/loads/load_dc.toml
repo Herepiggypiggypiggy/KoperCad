@@ -1,6 +1,6 @@
 format = 1
 id = "iec/loads/load_dc"
-name = "Load, DC (12 V / 24 V)"
+name = "Load, DC 12/24 V"
 description = "Generic DC load: + and -. For low-voltage consumers on a battery or 24 V rail."
 standard = "IEC 60617"
 category = "loads"

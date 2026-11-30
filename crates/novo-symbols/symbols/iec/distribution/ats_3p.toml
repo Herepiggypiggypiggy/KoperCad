@@ -1,6 +1,6 @@
 format = 1
 id = "iec/distribution/ats_3p"
-name = "Automatic transfer switch (ATS), 3-pole"
+name = "ATS transfer switch, 3P"
 description = "Automatic mains/generator transfer switch, 3 poles: source 1 (mains) 1, 3, 5, source 2 (generator) 11, 13, 15, load 2, 4, 6, control supply A1, A2."
 standard = "IEC 60617"
 category = "distribution"
