@@ -14,7 +14,7 @@ use eframe::egui;
 use novo_core::{Project, StructureId};
 use novo_layout::check::Violation;
 use novo_layout::model::{ducts, load};
-use novo_layout::plan::{Plan, ROW_GAP_MM};
+use novo_layout::plan::Plan;
 use novo_layout::rules::{Explanation, RuleSet, Spec, place_all_around};
 use novo_layout::state::CabinetLayout;
 use novo_layout::stock::{CutPlan, Piece, Stock, optimise, rail_pieces};
@@ -204,20 +204,21 @@ pub(super) fn plan(
     rules: &RuleSet,
 ) -> (Plan, Explanation) {
     let specs = surface_split(project, structure, layout).plate;
-    let top = layout
-        .placements
+    // Ducts and devices already on the plate are kept clear, not planned over:
+    // what is left of the plate, wherever it is, takes the new devices.
+    let blocked: Vec<_> = layout
+        .ducts
         .iter()
-        .map(|p| p.footprint().bottom() + ROW_GAP_MM)
-        .fold(0.0, f64::max);
-    // Ducts already on the plate are kept clear, not planned over.
-    let ducts: Vec<_> = layout.ducts.iter().map(|d| d.footprint()).collect();
+        .map(|d| d.footprint())
+        .chain(layout.placements.iter().map(|p| p.footprint()))
+        .collect();
     place_all_around(
         &layout.plate,
         &specs,
         rules,
         layout.rails.iter().map(|r| r.id + 1).max().unwrap_or(1),
-        top,
-        &ducts,
+        0.0,
+        &blocked,
     )
 }
 
