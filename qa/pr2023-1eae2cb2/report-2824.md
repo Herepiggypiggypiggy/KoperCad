@@ -2,7 +2,7 @@
 
 Platform linux, window sizes 1366x768, 1920x1080. 2 run(s): 2 passed, 0 failed; 0 finding(s) (0 blocking, S1 to S3).
 
-Program: `/home/user/target/debug/kopercad`, built 1796068731 (unix time), source at git 7ecb7b5576.
+Program: `/home/user/target/debug/kopercad`, built 1796068990 (unix time), source at git 1eae2cb292.
 
 App: 1366.0x768.0 points at scale 1.0.
 
@@ -10,8 +10,8 @@ App: 1366.0x768.0 points at scale 1.0.
 
 | Scenario | Area | Size | Result | Findings | Pictures |
 |---|---|---|---|---|---|
-| A placed circuit has numbered wires (2823-macro-wires-numbered) | Schematic | 1366x768 | pass | - | 1 |
-| A placed circuit has numbered wires (2823-macro-wires-numbered) | Schematic | 1920x1080 | pass | - | 1 |
+| Feed right-click has Rename and Number automatically; a free wire needs no pin (2824-feed-menu-and-free-wire) | Schematic | 1366x768 | pass | - | 2 |
+| Feed right-click has Rename and Number automatically; a free wire needs no pin (2824-feed-menu-and-free-wire) | Schematic | 1920x1080 | pass | - | 2 |
 
 ## Findings
 
