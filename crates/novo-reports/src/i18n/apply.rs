@@ -19,7 +19,7 @@ pub const FIXED_SECTION_TITLES: &[&str] = &[
     "Checks",
     "Devices without parts",
     "Duct fill",
-    "Duct fill (a wire number counts once per duct)",
+    "Wires (distinct numbers)",
     "Cables",
     "Ferrule standard used",
     "Ferrules",

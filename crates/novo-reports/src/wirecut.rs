@@ -1040,10 +1040,10 @@ impl Report for WireCut {
         // Duct fill after routing, with the wires that lie in each duct.
         let mut ducts = Section::new(
             "ducts",
-            "Duct fill (a wire number counts once per duct)",
+            "Duct fill",
             vec![
                 Column::new("duct", "Duct", 24.0),
-                Column::new("wires", "Wires", 8.0).right(),
+                Column::new("wires", "Wires (distinct numbers)", 12.0).right(),
                 Column::new("used", "Used mm²", 12.0).right(),
                 Column::new("capacity", "Allowed mm²", 12.0).right(),
                 Column::new("fill", "Fill %", 8.0).right(),
