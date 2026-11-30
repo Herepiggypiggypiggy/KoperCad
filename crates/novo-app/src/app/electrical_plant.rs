@@ -102,7 +102,7 @@ pub(super) fn plant_section(
         }
     });
 
-    ui.label("Voltage networks (name; volts; hertz or DC; phases)");
+    ui.label("Voltage networks");
     let shown = current(project, plant::NETWORKS);
     let id = egui::Id::new("plant_networks");
     let focused = ui.memory(|m| m.has_focus(id));
@@ -113,7 +113,7 @@ pub(super) fn plant_section(
     let r = ui.add(
         egui::TextEdit::multiline(buffer)
             .id(id)
-            .hint_text("Drive; 1000; 50; 3\nBattery; 12; DC")
+            .hint_text("name; volts; Hz or DC; phases")
             .desired_rows(3)
             .desired_width(f32::INFINITY),
     );
@@ -158,14 +158,13 @@ pub(super) fn plant_section(
                     };
                     match r.drop_percent {
                         Some(d) => {
-                            let text = format!("{d:.1} % of {}", r.limit_percent);
+                            let text = format!("{d:.1} % of {} (estimate)", r.limit_percent);
                             let colour = if d > r.limit_percent {
                                 crate::theme::ui_palette().warning
                             } else {
                                 ui.visuals().text_color()
                             };
-                            ui.colored_label(colour, text)
-                                .on_hover_text(format!("{} (estimate)", r.network));
+                            ui.colored_label(colour, text).on_hover_text(&r.network);
                         }
                         None => {
                             ui.weak(format!("needs {}", r.missing.join(" and ")));

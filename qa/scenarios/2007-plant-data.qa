@@ -11,6 +11,7 @@ key Enter
 wait 10
 shot plant-section
 expect "Voltage networks"
+expect "(estimate)"
 expect "Remote runs"
 expect "Earthing system"
 check_layout
