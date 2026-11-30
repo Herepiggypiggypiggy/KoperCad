@@ -1,0 +1,41 @@
+@title 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads
+@area Heat
+@sizes 1366x768
+# PR 2040. A device over its limit reads "n K over its limit" in the Hot spots list, never "-n K below". In a Heat-up frame the verdict and labels judge that frame's own temperature, not the final state's. The pictures are the evidence.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 30
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+try click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+try click_text Cancel
+wait 30
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 120
+click_text "Hot spots"
+wait 10
+expect "A1  58 °C, 3.0 W, 4 K over its limit"
+expect_not "-4 K below"
+shot hot-spots
+check_layout
+key Escape
+wait 10
+scroll 1190 560 -500
+wait 10
+click_text Heat-up
+wait_s 60
+shot heat-up-end
+check_layout
+click 797 518
+wait 20
+expect_not "over its limit"
+shot heat-up-start
+check_layout
