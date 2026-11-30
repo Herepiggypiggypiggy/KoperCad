@@ -64,3 +64,14 @@ fn a_long_table_continues_on_further_sheets() {
         "{last}"
     );
 }
+
+#[test]
+fn a_very_long_project_name_is_cut_to_its_title_block_cell() {
+    let long = "P".repeat(300);
+    let docs = docs(2);
+    let pdf = Document::load_mem(&export_plate_pdf(&docs, &long)).unwrap();
+    let text = pdf.extract_text(&[1]).unwrap();
+    assert!(!text.contains(&"P".repeat(100)), "{text}");
+    assert!(text.contains("PPPP..."), "{text}");
+    assert!(text.contains("Scale 1:10"), "{text}");
+}

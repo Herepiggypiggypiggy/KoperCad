@@ -452,6 +452,34 @@ pub fn plate_drawing(
             let f = d.footprint();
             m.rect(Layer::Rails, (f.x, f.y), (f.right(), f.bottom()));
         }
+        // Text already on the sheet: the hole and cut-out numbers. A tag is
+        // moved to a free spot instead of lying on them.
+        let glyph = 0.6 * t;
+        let mut taken: Vec<(f64, f64, f64, f64)> = Vec::new();
+        let (plate_holes, plate_cutouts) = table.on(surface);
+        for hr in &plate_holes {
+            let c = hr.dia / 2.0 + 1.5 * u;
+            let wd = glyph * hr.no.to_string().len() as f64;
+            taken.push((hr.x + c, hr.y - 0.5 * u - t, hr.x + c + wd, hr.y - 0.5 * u));
+        }
+        for c in &plate_cutouts {
+            let half_w = match c.shape {
+                crate::drill::CutoutShape::Rect { w, .. } => w / 2.0,
+                crate::drill::CutoutShape::Round { dia } => dia / 2.0,
+            };
+            let half_h = match c.shape {
+                crate::drill::CutoutShape::Rect { h, .. } => h / 2.0,
+                crate::drill::CutoutShape::Round { dia } => dia / 2.0,
+            };
+            let wd = glyph * (c.no.to_string().len() + 1) as f64;
+            let (x0, y0) = (c.x + half_w + u, c.y - half_h);
+            taken.push((x0, y0, x0 + wd, y0 + t));
+        }
+        let hits = |b: (f64, f64, f64, f64), taken: &[(f64, f64, f64, f64)]| {
+            taken
+                .iter()
+                .any(|o| b.0 < o.2 && o.0 < b.2 && b.1 < o.3 && o.1 < b.3)
+        };
         for p in &layout.placements {
             let f = p.footprint();
             m.rect(Layer::Devices, (f.x, f.y), (f.right(), f.bottom()));
@@ -463,17 +491,34 @@ pub fn plate_drawing(
                 .rfind('-')
                 .map_or(full.as_str(), |i| &full[i..])
                 .to_owned();
+            // A long tag is cut to what fits between the sheet edges and a
+            // sane length; the full tag is in the tables.
+            let cx = f.x + f.w / 2.0;
+            let room = cx.min(w - cx).max(0.0) * 2.0;
+            let fit = ((room / glyph).floor() as usize).clamp(3, 24);
+            let short: String = short.chars().take(fit).collect();
+            let wd = glyph * short.chars().count() as f64;
+            let (x0, x1) = (cx - wd / 2.0, cx + wd / 2.0);
             // Above the outline; below it when the text would cross the plate's
-            // top edge line.
-            let above = f.y - 0.8 * u - t >= u;
-            let (y, v) = if above {
-                (f.y - 0.8 * u, VAlign::Bottom)
+            // top edge line or lie on other text.
+            let above_y = f.y - 0.8 * u;
+            let below_y = f.bottom() + 0.8 * u;
+            let above_ok = f.y - 0.8 * u - t >= u && !hits((x0, above_y - t, x1, above_y), &taken);
+            let below_ok = !hits((x0, below_y, x1, below_y + t), &taken);
+            let (y, v) = if above_ok || (f.y - 0.8 * u - t >= u && !below_ok) {
+                (above_y, VAlign::Bottom)
             } else {
-                (f.bottom() + 0.8 * u, VAlign::Top)
+                (below_y, VAlign::Top)
             };
+            let b = if v == VAlign::Bottom {
+                (x0, y - t, x1, y)
+            } else {
+                (x0, y, x1, y + t)
+            };
+            taken.push(b);
             m.text(
                 Layer::Text,
-                (f.x + f.w / 2.0, y),
+                (cx, y),
                 t,
                 0.0,
                 (HAlign::Center, v),

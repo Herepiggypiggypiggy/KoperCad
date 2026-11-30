@@ -16,7 +16,9 @@
 use std::collections::BTreeMap;
 
 use crate::assembly::{Phase, WireJob, steps};
-use crate::drill::{CutoutShape, DeviceFeatures, DrillTable, Surface, drill_table, mm, rail_holes};
+use crate::drill::{
+    CutoutShape, DeviceFeatures, DrillTable, Surface, drill_table, mm, rail_holes, surface_size,
+};
 use crate::state::CabinetLayout;
 use crate::{Placement, RAIL_BAND_MM};
 
@@ -417,22 +419,6 @@ fn local(dx: f64, dy: f64, p: &Placement) -> (f64, f64) {
         (p.size.height - dy, dx)
     } else {
         (dx, dy)
-    }
-}
-
-fn surface_size(layout: &CabinetLayout, surface: &Surface) -> (f64, f64) {
-    match surface {
-        Surface::Plate => (layout.plate.width, layout.plate.height),
-        Surface::Door => layout
-            .surface_sizes
-            .get("door")
-            .copied()
-            .unwrap_or((layout.plate.width, layout.plate.height)),
-        Surface::Named(n) => layout
-            .surface_sizes
-            .get(n)
-            .copied()
-            .unwrap_or((layout.plate.width, layout.plate.height)),
     }
 }
 

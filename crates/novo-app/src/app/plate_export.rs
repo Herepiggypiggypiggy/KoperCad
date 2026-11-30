@@ -71,7 +71,7 @@ impl NovoApp {
     /// canvas. Says why when there is nothing to export.
     pub(super) fn export_plate_pdf(&mut self) -> Option<PathBuf> {
         let (name, location, docs) = self.plate_sheets()?;
-        let file_name = format!("{name} {location} plate.pdf").replace(['/', '\\', ':'], "-");
+        let file_name = super::workshop::clean(&format!("{name} {location} plate.pdf"));
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
         let dir = match file.as_ref().and_then(|f| f.parent()) {
             Some(dir) => dir.to_owned(),
@@ -126,8 +126,7 @@ impl NovoApp {
             } else {
                 format!(" {}", n + 1)
             };
-            let file_name =
-                format!("{name} {location} plate{suffix}.dxf").replace(['/', '\\', ':'], "-");
+            let file_name = super::workshop::clean(&format!("{name} {location} plate{suffix}.dxf"));
             let path = dir.join(file_name);
             let text = novo_interop::dxf::write_dxf(&novo_interop::plate::plate_dxf(doc));
             match write_replacing(&path, text.as_bytes()) {
@@ -183,12 +182,11 @@ impl NovoApp {
                 .map(|s| novo_layout::spec::EnclosureSpec::read(&s.properties).article)
                 .unwrap_or_default()
         };
-        let file_name = if article.is_empty() {
+        let file_name = super::workshop::clean(&if article.is_empty() {
             format!("{name} {location} drill plan.pdf")
         } else {
             format!("{name} {location} {article} drill plan.pdf")
-        }
-        .replace(['/', '\\', ':'], "-");
+        });
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
         let dir = match file.as_ref().and_then(|f| f.parent()) {
             Some(dir) => dir.to_owned(),
