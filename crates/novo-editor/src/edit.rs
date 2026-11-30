@@ -1148,7 +1148,7 @@ pub(crate) fn refusal_error(project: Option<&Project>, r: Refusal) -> ModelError
     ModelError::Refused {
         what: "This route".into(),
         reason: format!(
-            "it would run along {which} for {length} mm; wires may cross or end on the side of another wire but not share its length. Move a corner or end the wire on its side."
+            "it would run along {which} for {length} mm. End it on that wire's side or move a corner."
         ),
     }
 }

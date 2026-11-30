@@ -498,6 +498,9 @@ impl NovoApp {
         let tab_before = state.tab;
         let mut tab_rects: Vec<egui::Rect> = Vec::new();
         let shown = super::panel::dialog(ctx, "Bench output", [560.0, 640.0])
+            // Docked it takes the slot's height: its first measured height was
+            // short (before the table existed) and cut the table off.
+            .tall()
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 // A docked pane scrolls both ways, which gives the content an

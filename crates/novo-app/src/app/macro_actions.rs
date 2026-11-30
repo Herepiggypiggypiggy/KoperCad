@@ -74,6 +74,8 @@ pub(crate) struct Ghost {
     pub(super) name: String,
     definition: BlockDefinition,
     options: PlaceOptions,
+    /// How many copies one click places, side by side (`dol 4kW x3`).
+    copies: usize,
     /// The pointer's last place on the drawing, on screen.
     pub(super) screen: Option<egui::Pos2>,
     /// The ghost is drawn moved from the pointer to stay on the sheet.
@@ -782,6 +784,12 @@ impl NovoApp {
     /// ghost and a click places it. The Place macro window stays reachable
     /// from the strip beside the ghost, for parameters.
     pub(super) fn begin_macro_ghost(&mut self, name: &str) {
+        self.begin_macro_ghost_with(name, 1, &[]);
+    }
+
+    /// The same with typed values (`4kW`, `400V`) for the parameters of that
+    /// unit and a number of copies (`x3`) placed side by side by one click.
+    pub(super) fn begin_macro_ghost_with(&mut self, name: &str, copies: usize, typed: &[String]) {
         let Some(page) = self.macro_target_page() else {
             self.open_macro_place(Some(name));
             return;
@@ -810,7 +818,31 @@ impl NovoApp {
             self.open_macro_place(Some(name));
             return;
         };
-        let options = win.options();
+        let mut options = win.options();
+        for token in typed {
+            let digits = token
+                .chars()
+                .take_while(|c| c.is_ascii_digit() || *c == '.')
+                .count();
+            let (number, unit) = token.split_at(digits);
+            let Some(param) = novo_workflow::parametric::params(&definition)
+                .into_iter()
+                .find(|p| p.spec.unit.eq_ignore_ascii_case(unit))
+            else {
+                continue;
+            };
+            let value = match number.parse::<i64>() {
+                Ok(n) if !matches!(param.default, novo_core::Value::Float(_)) => {
+                    novo_core::Value::Int(n)
+                }
+                _ => match number.parse::<f64>() {
+                    Ok(f) => novo_core::Value::Float(f),
+                    Err(_) => continue,
+                },
+            };
+            options.values.retain(|(n, _)| *n != param.name);
+            options.values.push((param.name, value));
+        }
         let outline = self
             .backend
             .document()
@@ -831,6 +863,7 @@ impl NovoApp {
             name: entry.name,
             definition,
             options,
+            copies: copies.max(1),
             screen: None,
             moved: false,
         });
@@ -911,7 +944,15 @@ impl NovoApp {
                     let top_left = macro_place::fit_on_sheet(at, bounds.size, size, 0.0);
                     let origin =
                         novo_core::Point::new(top_left.x - bounds.min.x, top_left.y - bounds.min.y);
-                    self.place_definition(ghost.definition, ghost.options, Some(origin));
+                    let step = bounds.size.0 + PLACE_GAP;
+                    for n in 0..ghost.copies {
+                        let at = novo_core::Point::new(origin.x + step * n as f64, origin.y);
+                        self.place_definition(
+                            ghost.definition.clone(),
+                            ghost.options.clone(),
+                            Some(at),
+                        );
+                    }
                 }
             }
             None if !pasting => self.wb.macro_place.ghost = None,

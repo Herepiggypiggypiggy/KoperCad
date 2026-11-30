@@ -442,6 +442,7 @@ pub struct PlanPage {
     pub marks: Marks,
 }
 
+#[cfg(test)]
 /// Cuts text to what fits `width` mm at `height` mm text.
 fn fit(text: &str, width: f64, height: f64) -> String {
     let max = ((width - 2.0) / (height * 0.55)).floor().max(1.0) as usize;
@@ -452,6 +453,38 @@ fn fit(text: &str, width: f64, height: f64) -> String {
         s.push_str("..");
         s
     }
+}
+
+/// Extra line height of a wrapped table cell, mm.
+const WRAP_LINE: f64 = 3.4;
+
+/// Wraps a table cell to `width` mm, breaking a word that is longer than the
+/// column, so no character is lost.
+fn wrap_cell(text: &str, width: f64, height: f64) -> Vec<String> {
+    let max = (width / (height * 0.55)).floor().max(4.0) as usize;
+    let mut lines = Vec::new();
+    let mut line = String::new();
+    for word in text.split_whitespace() {
+        let mut word: Vec<char> = word.chars().collect();
+        while word.len() > max {
+            if !line.is_empty() {
+                lines.push(std::mem::take(&mut line));
+            }
+            lines.push(word.drain(..max).collect());
+        }
+        let w: String = word.into_iter().collect();
+        if !line.is_empty() && line.chars().count() + 1 + w.chars().count() > max {
+            lines.push(std::mem::take(&mut line));
+        }
+        if !line.is_empty() {
+            line.push(' ');
+        }
+        line.push_str(&w);
+    }
+    if !line.is_empty() || lines.is_empty() {
+        lines.push(line);
+    }
+    lines
 }
 
 /// Word wrap to `width` mm.
@@ -555,21 +588,37 @@ impl<'a> Flow<'a> {
         self.y += ROW + 1.0;
     }
 
-    /// A ruled table row with `cells` in the given columns.
+    /// A ruled table row with `cells` in the given columns. A cell that does
+    /// not fit its column wraps onto more lines (the row grows); nothing is
+    /// cut off, because a hole position must never be hidden.
     fn row(&mut self, cols: &[(f64, f64)], cells: &[String], bold: bool, shade: bool) {
-        self.ensure(ROW);
-        let (top, bottom) = (self.y, self.y + ROW);
+        let lines: Vec<Vec<String>> = cols
+            .iter()
+            .zip(cells)
+            .map(|((_, w), cell)| wrap_cell(cell, w - 2.0, BODY))
+            .collect();
+        let rows = lines.iter().map(Vec::len).max().unwrap_or(1).max(1);
+        let height = ROW + (rows - 1) as f64 * WRAP_LINE;
+        self.ensure(height);
+        let (top, bottom) = (self.y, self.y + height);
         let m = self.marks();
         if shade {
             m.rect(Layer::Table, (MARGIN, top), (MARGIN + CONTENT_W, bottom));
         }
         m.line(Layer::Table, (MARGIN, bottom), (MARGIN + CONTENT_W, bottom));
         let mut texts = Vec::new();
-        for ((x, w), cell) in cols.iter().zip(cells) {
-            texts.push((MARGIN + x + 1.0, fit(cell, *w, BODY)));
+        for ((x, _), cell) in cols.iter().zip(&lines) {
+            for (n, line) in cell.iter().enumerate() {
+                let y = if rows == 1 {
+                    bottom - ROW / 2.0
+                } else {
+                    top + ROW / 2.0 + n as f64 * WRAP_LINE
+                };
+                texts.push((MARGIN + x + 1.0, y, line.clone()));
+            }
         }
-        for (x, t) in texts {
-            self.text(x, bottom - ROW / 2.0, BODY, t, bold);
+        for (x, y, t) in texts {
+            self.text(x, y, BODY, t, bold);
         }
         self.y = bottom;
     }
@@ -1097,6 +1146,9 @@ mod tests {
     fn fit_and_wrap_keep_text_in_bounds() {
         assert_eq!(fit("short", 40.0, 2.7), "short");
         assert!(fit(&"x".repeat(100), 20.0, 2.7).ends_with(".."));
+        let cell = wrap_cell("213.75 from right, 262.5 from bottom", 30.0, 2.7);
+        assert!(cell.len() > 1);
+        assert_eq!(cell.join(" "), "213.75 from right, 262.5 from bottom");
         for l in wrap(&"word ".repeat(60), 100.0, 2.7) {
             assert!(l.chars().count() as f64 * 2.7 * 0.55 <= 100.0 + 2.7);
         }

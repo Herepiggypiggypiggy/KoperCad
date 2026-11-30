@@ -867,6 +867,11 @@ pub const DUTCH: &[Aliases] = &[
         ],
     ),
     nl(
+        "view.grid",
+        &["raster"],
+        &["raster", "rasterafstand", "magneet", "uitlijnen"],
+    ),
+    nl(
         "view.toggle_marks",
         &[],
         &["markeringen tonen of verbergen"],

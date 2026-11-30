@@ -212,7 +212,15 @@ pub(crate) fn classify(key: &str) -> Class {
                 Class::Other
             }
         }
-        "supplies" => Class::PowerSupply,
+        "supplies" => {
+            // A UPS, charger, inverter or redundancy module is a device of
+            // its own; only the plain supplies are power supplies here.
+            if name.starts_with("power_supply") || name.starts_with("dc_dc") {
+                Class::PowerSupply
+            } else {
+                Class::Other
+            }
+        }
         "passive" => {
             if name.starts_with("heater") {
                 Class::Heater
@@ -240,7 +248,7 @@ pub(crate) fn classify(key: &str) -> Class {
         "plc" => {
             if name == "power_supply" {
                 Class::PowerSupply
-            } else if name == "cpu" || name == "remote_io" {
+            } else if name == "cpu" || name.starts_with("remote_io") || name == "landing_io" {
                 Class::Other
             } else {
                 Class::PlcIo

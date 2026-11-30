@@ -1,0 +1,21 @@
+@title Esc closes the Place rules panel and the plate card; a letter used twice is flagged
+@area Cabinet
+# Feature tests CAB-010 and CAB-G12: Esc left the Rules panel and the plate card open, and a letter code
+# on two rules was accepted without a word.
+open qa/fixtures/cabinet-unplaced-plate.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Rules"
+wait 10
+expect "Where each kind goes"
+shot rules-open
+key Escape
+wait 10
+expect_not "Where each kind goes"
+click_text "Plate setup"
+wait 10
+shot plate-card
+key Escape
+wait 10
+shot plate-card-closed

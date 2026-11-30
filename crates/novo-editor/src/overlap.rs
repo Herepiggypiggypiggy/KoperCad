@@ -16,8 +16,15 @@ use novo_core::{Direction, PageId, Point, Project, WireId};
 
 use crate::geometry::{EPS, route_offset, route_through, simplify, wire_points};
 
-/// How far the router may move a cross-over, in snap steps (DESIGN: up to 3).
+/// How far the router first tries to move a cross-over, in snap steps
+/// (DESIGN: up to 3).
 pub const MAX_NUDGE_STEPS: u32 = 3;
+
+/// How far it goes when those are all taken: a busy page has wires on every
+/// row near the pins, and refusing there made a wire between close pins
+/// impossible. The nearest free row wins, so a route that fitted before is
+/// unchanged.
+pub const WIDE_NUDGE_STEPS: u32 = 12;
 
 /// One snap step in millimetres.
 pub const NUDGE_STEP: f64 = 2.5;
@@ -277,7 +284,7 @@ pub fn plan_route(
     }
     // A detour around the symbols runs outside the box of the two pins.
     let room = if crate::geometry::detour(a, from, b, to, 0.0).is_some() {
-        crate::geometry::STUB + f64::from(MAX_NUDGE_STEPS) * NUDGE_STEP + 10.0
+        crate::geometry::STUB + f64::from(WIDE_NUDGE_STEPS) * NUDGE_STEP + 10.0
     } else {
         0.0
     };
@@ -285,7 +292,7 @@ pub fn plan_route(
         Point::new(a.x.min(b.x) - room, a.y.min(b.y) - room),
         Point::new(a.x.max(b.x) + room, a.y.max(b.y) + room),
     );
-    for step in 1..=MAX_NUDGE_STEPS {
+    for step in 1..=WIDE_NUDGE_STEPS {
         for sign in [1.0, -1.0] {
             let bends = simplify(
                 a,
@@ -335,6 +342,79 @@ mod tests {
     fn a_wire_laid_along_another_overlaps_even_inside_it() {
         let o = segment_overlap(p(2.0, 0.0), p(4.0, 0.0), p(0.0, 0.0), p(10.0, 0.0)).unwrap();
         assert_eq!(o, (p(2.0, 0.0), p(4.0, 0.0)));
+    }
+
+    /// Wires on every row the first three nudges would use must not make a
+    /// route impossible: the next free row beyond them is taken.
+    #[test]
+    fn a_busy_band_of_rows_is_crossed_at_the_nearest_free_row() {
+        use novo_core::{Document, Endpoint};
+        let mut doc = Document::default();
+        let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
+        doc.transact("rows", |tx| {
+            // The default cross-over is at y 30; rows 2.5 mm apart for three
+            // steps either way are taken.
+            for k in -3..=3 {
+                let y = 30.0 + f64::from(k) * NUDGE_STEP;
+                let a = tx.add_junction(page, p(-10.0, y))?;
+                let b = tx.add_junction(page, p(40.0, y))?;
+                tx.connect(Endpoint::junction(a), Endpoint::junction(b))?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let (a, b) = (p(0.0, 0.0), p(30.0, 60.0));
+        let route = plan_route(
+            doc.project(),
+            page,
+            a,
+            Some(Direction::Down),
+            &[],
+            b,
+            Some(Direction::Up),
+            &[],
+            &[],
+            &[],
+        )
+        .expect("a free row exists beyond the band");
+        let y = route[0].y;
+        assert!(
+            (y - 30.0).abs() > 3.0 * NUDGE_STEP,
+            "cross-over beyond the busy band, got {y}"
+        );
+        assert!(
+            (y - 30.0).abs() <= f64::from(WIDE_NUDGE_STEPS) * NUDGE_STEP,
+            "and still near"
+        );
+        // Everything taken out to the wide limit: still a refusal, not a
+        // route through the wires.
+        doc.transact("more rows", |tx| {
+            for k in -12_i32..=12 {
+                if k.abs() > 3 {
+                    let y = 30.0 + f64::from(k) * NUDGE_STEP;
+                    let a = tx.add_junction(page, p(-10.0, y))?;
+                    let b = tx.add_junction(page, p(40.0, y))?;
+                    tx.connect(Endpoint::junction(a), Endpoint::junction(b))?;
+                }
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert!(
+            plan_route(
+                doc.project(),
+                page,
+                a,
+                Some(Direction::Down),
+                &[],
+                b,
+                Some(Direction::Up),
+                &[],
+                &[],
+                &[],
+            )
+            .is_err()
+        );
     }
 
     /// A page with 10 000 straight wires in rows, nothing overlapping: the

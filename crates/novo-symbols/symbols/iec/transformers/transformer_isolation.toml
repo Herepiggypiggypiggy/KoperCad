@@ -1,0 +1,36 @@
+format = 1
+id = "iec/transformers/transformer_isolation"
+name = "Isolation transformer"
+description = "Single-phase isolation transformer (separating transformer, for example medical IT or a workshop socket): primary 1U1, 1U2, secondary 2U1, 2U2, with a screen connection PE."
+standard = "IEC 60617"
+category = "transformers"
+function = "transformer.1ph.isolation"
+keywords = ["isolation transformer", "separating transformer", "medical it", "it system", "galvanic isolation", "safety transformer"]
+aliases = ["isotr"]
+
+connections = [
+  { id = "1U1", at = [0, 0], dir = "up" },
+  { id = "1U2", at = [8, 0], dir = "up" },
+  { id = "2U1", at = [0, 32], dir = "down" },
+  { id = "2U2", at = [8, 32], dir = "down" },
+  { id = "PE", at = [16, 32], dir = "down", role = "pe" },
+]
+
+anchors = [
+  { role = "tag", at = [-3, 16], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 9] },
+  { kind = "line", from = [8, 0], to = [8, 9] },
+  { kind = "circle", center = [4, 12], r = 5 },
+  { kind = "circle", center = [4, 20], r = 5 },
+  { kind = "line", from = [0, 23], to = [0, 32] },
+  { kind = "line", from = [8, 23], to = [8, 32] },
+  { kind = "line", from = [-6, 16], to = [14, 16], stroke = "dashed" },
+  { kind = "polyline", points = [[16, 32], [16, 16], [14, 16]] },
+]
+
+[behavior]
+kind = "transformer"
+ports = [["1U1", "1U2"], ["2U1", "2U2"]]

@@ -142,6 +142,22 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("view.front", under("View", "3D")),
     ("view.top", under("View", "3D")),
     ("cabinet.door", under("View", "Cabinet")),
+    // Tester feedback: the View menus list what the rails carry too.
+    ("view.3d_measure", under("View", "3D")),
+    ("view.3d_align_left", under("View", "3D align")),
+    ("view.3d_align_hcentre", under("View", "3D align")),
+    ("view.3d_align_right", under("View", "3D align")),
+    ("view.3d_align_top", under("View", "3D align")),
+    ("view.3d_align_vcentre", under("View", "3D align")),
+    ("view.3d_align_bottom", under("View", "3D align")),
+    ("view.3d_spread_h", under("View", "3D align")),
+    ("view.3d_spread_v", under("View", "3D align")),
+    ("view.3d_move", under("View", "3D")),
+    ("view.3d_section", under("View", "3D")),
+    ("view.3d_hide", under("View", "3D")),
+    ("view.3d_isolate", under("View", "3D")),
+    ("view.3d_show_all", under("View", "3D")),
+    ("cabinet.routes", under("View", "Cabinet")),
     ("view.pin_outline", under("View", "Panels")),
     ("view.reports", under("View", "Workspace")),
     ("view.commissioning", under("View", "Workspace")),
@@ -273,25 +289,11 @@ pub const MOVED: &[&str] = &[
     "view.3d_pins",
     "view.3d_missing_data",
     "view.3d_trackpad_pans",
-    "view.3d_measure",
-    "view.3d_align_left",
-    "view.3d_align_hcentre",
-    "view.3d_align_right",
-    "view.3d_align_top",
-    "view.3d_align_vcentre",
-    "view.3d_align_bottom",
-    "view.3d_spread_h",
-    "view.3d_spread_v",
     "view.emc",
-    "view.3d_move",
     "view.3d_position",
     "view.3d_place",
     "view.3d_stats",
-    "view.3d_section",
     "view.3d_save_view",
-    "view.3d_hide",
-    "view.3d_isolate",
-    "view.3d_show_all",
     // The Cabinet rail.
     "cabinet.rails",
     "cabinet.rules",
@@ -308,7 +310,6 @@ pub const MOVED: &[&str] = &[
     "cabinet.arrange_tight",
     "cabinet.arrange_even",
     "cabinet.surface",
-    "cabinet.routes",
     "cabinet.emc",
     "view.cabinet_table",
     // The Place tool of the schematic rail opens the Place macro window.
@@ -557,7 +558,10 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
 
 /// Submenus drawn first, in this order, for the menus named here; the
 /// others follow in the order [`layout`] gives them.
-const SUB_FIRST: &[(&str, &[&str])] = &[("File", &["Revisions"]), ("Edit", &["Paste special"])];
+const SUB_FIRST: &[(&str, &[&str])] = &[
+    ("File", &["Open", "Revisions"]),
+    ("Edit", &["Paste special"]),
+];
 
 /// What the menu bar draws: [`layout`] with the plain rows in their
 /// [`BLOCKS`] (a separator between blocks) and the submenus in
@@ -620,6 +624,24 @@ pub fn drawn(menu: &str) -> Vec<MenuItem> {
                 out.push(MenuItem::Separator);
             }
             out.extend(block);
+        }
+    }
+    // File > Open sits right under New project, where the eye looks for it.
+    if menu == "File"
+        && let Some(at) = out
+            .iter()
+            .position(|i| matches!(i, MenuItem::Submenu { name: "Open", .. }))
+    {
+        let open = out.remove(at);
+        // Remove the separator that preceded it if it is now doubled.
+        let first_break = out
+            .iter()
+            .position(|i| matches!(i, MenuItem::Separator))
+            .unwrap_or(out.len());
+        out.insert(first_break, open);
+        out.dedup_by(|a, b| matches!((&*a, &*b), (MenuItem::Separator, MenuItem::Separator)));
+        while matches!(out.last(), Some(MenuItem::Separator)) {
+            out.pop();
         }
     }
     out
@@ -769,6 +791,23 @@ mod tests {
         }
     }
 
+    #[test]
+    fn file_open_follows_new_project_and_revisions_come_last() {
+        let drawn = drawn("File");
+        let names: Vec<String> = drawn
+            .iter()
+            .map(|i| match i {
+                MenuItem::Command(c) => c.id.to_owned(),
+                MenuItem::Submenu { name, .. } => format!("> {name}"),
+                MenuItem::Separator => "-".to_owned(),
+            })
+            .collect();
+        assert_eq!(names[0], "file.new");
+        assert_eq!(names[1], "> Open", "{names:?}");
+        let revisions = names.iter().position(|n| n == "> Revisions").unwrap();
+        assert!(revisions > 1, "{names:?}");
+    }
+
     /// The drawn menu holds exactly the rows of the layout, once each.
     #[test]
     fn drawn_menus_keep_every_row_once() {
@@ -848,7 +887,7 @@ mod tests {
             ("File", 22),
             ("Edit", 19),
             ("Draw", 12),
-            ("View", 65),
+            ("View", 81),
             ("Check", 11),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
             // workspace entry, not a rail or palette-only command.
@@ -873,7 +912,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 187, "the menus hold {total} rows");
+        assert!(total <= 203, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

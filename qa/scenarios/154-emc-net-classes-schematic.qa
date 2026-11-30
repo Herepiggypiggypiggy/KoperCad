@@ -19,7 +19,11 @@ wait 8
 key Enter
 wait 20
 expect "EMC net classes"
+click 1293 128
+wait 8
 expect "not a test result"
+click 1293 128
+wait 6
 shot nets-dark
 check_layout
 # Keeping one class in colour steps the others back.

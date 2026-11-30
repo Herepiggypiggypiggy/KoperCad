@@ -1027,7 +1027,7 @@ impl NovoApp {
 /// One line under a tile's name (or in its tooltip).
 fn tile_caption(id: &str) -> &'static str {
     match id {
-        "file.new" => "A name and Enter",
+        "file.new" => "Name it when you save",
         "file.open" => "A project from disk",
         "file.example" => "Finished projects to look through",
         "file.import_centre" => "DXF, parts, spreadsheet",

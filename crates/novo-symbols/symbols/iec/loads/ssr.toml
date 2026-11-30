@@ -1,0 +1,35 @@
+format = 1
+id = "iec/loads/ssr"
+name = "Solid-state relay (SSR)"
+description = "Solid-state relay: control input A1, A2 (4-32 V DC), switched output 1, 2. The simulation does not yet switch the output from the input."
+standard = "IEC 60617"
+category = "loads"
+function = "switch.ssr"
+keywords = ["ssr", "solid state relay", "solid-state relay", "relay", "heater control", "zero cross"]
+aliases = ["ssr"]
+
+connections = [
+  { id = "A1", at = [0, 0], dir = "up" },
+  { id = "A2", at = [8, 0], dir = "up" },
+  { id = "1", at = [0, 24], dir = "down" },
+  { id = "2", at = [8, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [0, 24], to = [0, 20] },
+  { kind = "line", from = [8, 24], to = [8, 20] },
+  { kind = "rect", at = [-4, 4], size = [16, 16] },
+  { kind = "text", at = [4, 9], text = "SSR", size = 3.0 },
+  { kind = "text", at = [4, 15], text = "DC > AC", size = 1.8 },
+]
+
+[behavior]
+kind = "contact"
+normally = "open"
+poles = [["1", "2"]]
