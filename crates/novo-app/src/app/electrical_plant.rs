@@ -153,24 +153,27 @@ pub(super) fn plant_section(
                 ui.end_row();
                 for r in &runs {
                     ui.label(&r.tag);
-                    ui.label(format!("{} m", r.distance_m));
+                    ui.label(format!("{}", r.distance_m));
                     ui.label(
                         r.section_mm2
                             .map_or("?".to_owned(), |s| format!("{s} mm\u{b2}")),
                     );
                     match r.current_a {
-                        Some((a, from)) => ui.label(format!("{a:.1} A")).on_hover_text(from),
+                        Some((a, from)) => ui.label(format!("{a:.1}")).on_hover_text(from),
                         None => ui.label("?"),
                     };
                     match r.drop_percent {
                         Some(d) => {
-                            let text = format!("{d:.1} % of {}", r.limit_percent);
+                            let text = format!("{d:.1} %");
                             let colour = if d > r.limit_percent {
                                 crate::theme::ui_palette().warning
                             } else {
                                 ui.visuals().text_color()
                             };
-                            ui.colored_label(colour, text).on_hover_text(&r.network);
+                            ui.colored_label(colour, text).on_hover_text(format!(
+                                "limit {} %, {}",
+                                r.limit_percent, r.network
+                            ));
                         }
                         None => {
                             ui.weak(format!("needs {}", r.missing.join(" and ")));

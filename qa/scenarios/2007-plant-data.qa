@@ -9,6 +9,9 @@ text electrical inputs
 wait 4
 key Enter
 wait 10
+shot electrical-inputs-top
+scroll 1200 300 -600
+wait 6
 shot plant-section
 expect "Voltage networks"
 expect "Drop (estimate)"
