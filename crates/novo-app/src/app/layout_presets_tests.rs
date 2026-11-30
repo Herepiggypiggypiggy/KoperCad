@@ -84,19 +84,24 @@ fn defaults_differ_by_preset_and_size() {
 }
 
 #[test]
-fn a_layout_is_kept_per_window_size() {
+fn an_open_drawer_stays_open_when_the_window_is_resized() {
     let (_dir, mut d) = open_project();
     d.app.follow_window_size(1366.0);
     d.app.wb.drawer = Some(Drawer::Cables);
-    // The window grows to a wide screen: nothing stored there, so the
-    // default shows, and the compact arrangement is kept aside.
+    // The window grows to a wide screen and shrinks again: the drawer the
+    // person is working in stays, whatever layout the size has.
     d.app.follow_window_size(1920.0);
-    assert_eq!(d.app.wb.drawer, None);
+    assert_eq!(d.app.wb.drawer, Some(Drawer::Cables));
     d.app.wb.drawer = Some(Drawer::Devices);
     d.app.follow_window_size(1300.0);
-    assert_eq!(d.app.wb.drawer, Some(Drawer::Cables));
-    d.app.follow_window_size(1920.0);
     assert_eq!(d.app.wb.drawer, Some(Drawer::Devices));
+    // A closed drawer is not opened by a resize, even where one was left
+    // open before.
+    d.app.wb.drawer = None;
+    d.app.follow_window_size(1920.0);
+    assert_eq!(d.app.wb.drawer, None);
+    d.app.follow_window_size(1300.0);
+    assert_eq!(d.app.wb.drawer, None);
 }
 
 #[test]
@@ -134,8 +139,10 @@ fn reset_puts_the_default_back_at_this_size_only() {
     d.app.wb.drawer = Some(Drawer::Devices);
     d.app.run_command(&ctx, "layout.reset", None);
     assert_eq!(d.app.wb.drawer, None);
+    // The drawer is not part of a size's layout: the other size does not
+    // bring back the one that was open there.
     d.app.follow_window_size(1300.0);
-    assert_eq!(d.app.wb.drawer, Some(Drawer::Cables));
+    assert_eq!(d.app.wb.drawer, None);
     d.app.run_command(&ctx, "layout.reset_all", None);
     assert_eq!(d.app.wb.drawer, None);
     assert!(d.app.settings.workspaces.is_empty());
@@ -201,12 +208,12 @@ fn a_short_window_keeps_its_layout_apart_and_starts_from_the_tall_one() {
     d.app.follow_window(1920.0, 700.0);
     assert!(d.app.window_short);
     assert_eq!(d.app.wb.drawer, Some(Drawer::Cables));
-    // Closing the drawer here is remembered for short windows only.
+    // The drawer is not part of a size's layout: it stays as the person left it.
     d.app.wb.drawer = None;
     d.app.follow_window(1920.0, 1000.0);
-    assert_eq!(d.app.wb.drawer, Some(Drawer::Cables), "the tall layout");
+    assert_eq!(d.app.wb.drawer, None);
     d.app.follow_window(1920.0, 700.0);
-    assert_eq!(d.app.wb.drawer, None, "the short layout");
+    assert_eq!(d.app.wb.drawer, None);
     let keys: Vec<_> = d.app.settings.workspaces.keys().cloned().collect();
     assert!(keys.contains(&"draw/wide".to_owned()), "{keys:?}");
     assert!(keys.contains(&"draw/wide/short".to_owned()), "{keys:?}");

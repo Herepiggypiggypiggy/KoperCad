@@ -447,16 +447,37 @@ pub fn plate_drawing(
                 .find(|f| f.id == p.id)
                 .map_or_else(|| format!("#{}", p.id), |f| f.label.clone())
         };
+        // Ducts are drawn as outlines, like the rails.
+        for d in &layout.ducts {
+            let f = d.footprint();
+            m.rect(Layer::Rails, (f.x, f.y), (f.right(), f.bottom()));
+        }
         for p in &layout.placements {
             let f = p.footprint();
             m.rect(Layer::Devices, (f.x, f.y), (f.right(), f.bottom()));
+            // The short tag (`-F1` of `=A1+CAB-F1`) sits above the outline, so
+            // it never lies on the hole numbers inside the device and
+            // neighbouring tags stay apart. The full tag is in the tables.
+            let full = label(p);
+            let short = full
+                .rfind('-')
+                .map_or(full.as_str(), |i| &full[i..])
+                .to_owned();
+            // Above the outline; below it when the text would cross the plate's
+            // top edge line.
+            let above = f.y - 0.8 * u - t >= u;
+            let (y, v) = if above {
+                (f.y - 0.8 * u, VAlign::Bottom)
+            } else {
+                (f.bottom() + 0.8 * u, VAlign::Top)
+            };
             m.text(
                 Layer::Text,
-                (f.x + f.w / 2.0, f.y + f.h / 2.0),
+                (f.x + f.w / 2.0, y),
                 t,
                 0.0,
-                (HAlign::Center, VAlign::Middle),
-                label(p),
+                (HAlign::Center, v),
+                short,
                 false,
             );
         }

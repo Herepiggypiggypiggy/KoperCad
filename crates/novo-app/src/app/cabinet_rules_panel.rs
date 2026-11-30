@@ -172,7 +172,27 @@ fn zone_choice(ui: &mut egui::Ui, zone: &mut Zone) -> bool {
     *zone != before
 }
 
-fn card(ui: &mut egui::Ui, index: usize, count: usize, rule: &mut KindRule) -> Edit {
+/// The letter codes of `rule` that another rule also carries: the first of
+/// the two wins on the plate, so the second never applies.
+fn shared_codes(all: &[Vec<String>], index: usize) -> Vec<String> {
+    all[index]
+        .iter()
+        .filter(|c| {
+            all.iter()
+                .enumerate()
+                .any(|(j, other)| j != index && other.contains(c))
+        })
+        .cloned()
+        .collect()
+}
+
+fn card(
+    ui: &mut egui::Ui,
+    index: usize,
+    count: usize,
+    rule: &mut KindRule,
+    shared: &[String],
+) -> Edit {
     let mut edit = Edit::None;
     let mut changed = false;
     egui::Frame::group(ui.style()).show(ui, |ui| {
@@ -239,6 +259,18 @@ fn card(ui: &mut egui::Ui, index: usize, count: usize, rule: &mut KindRule) -> E
             );
         });
 
+        if !shared.is_empty() {
+            super::flags_shell::inline_flag(
+                ui,
+                false,
+                false,
+                "Letters used twice",
+                &format!(
+                    "{} also on another rule: give each letter to one rule.",
+                    shared.join(", ")
+                ),
+            );
+        }
         changed |= zone_choice(ui, &mut rule.zone);
         let before = rule.rail;
         row_choice(
@@ -380,8 +412,10 @@ pub(super) fn show(
     dialog_ui::section(ui, "Where each kind goes", true);
     let count = rules.rules.len();
     let mut pending = Edit::None;
+    let all_codes: Vec<Vec<String>> = rules.rules.iter().map(|r| r.codes.clone()).collect();
     for (index, rule) in rules.rules.iter_mut().enumerate() {
-        let e = card(ui, index, count, rule);
+        let shared = shared_codes(&all_codes, index);
+        let e = card(ui, index, count, rule, &shared);
         if !matches!(e, Edit::None) {
             pending = e;
         }
@@ -739,5 +773,22 @@ mod tests {
         .clear();
         assert!(!changed);
         assert_eq!(rules, before);
+    }
+}
+
+#[cfg(test)]
+mod shared_codes_tests {
+    use super::shared_codes;
+
+    #[test]
+    fn a_letter_on_two_rules_is_listed_for_both() {
+        let all = vec![
+            vec!["Q".to_owned(), "F".to_owned()],
+            vec!["Q".to_owned()],
+            vec!["K".to_owned()],
+        ];
+        assert_eq!(shared_codes(&all, 0), vec!["Q".to_owned()]);
+        assert_eq!(shared_codes(&all, 1), vec!["Q".to_owned()]);
+        assert!(shared_codes(&all, 2).is_empty());
     }
 }

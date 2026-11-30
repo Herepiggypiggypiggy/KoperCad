@@ -18,7 +18,7 @@ use novo_parts::Thumbnail;
 use novo_theme::Palette;
 use novo_theme::icons;
 
-use super::{Leaving, NovoApp, macro_thumb};
+use super::{Leaving, Level, NovoApp, macro_thumb};
 use crate::actions::Action;
 use crate::theme::ui_palette;
 
@@ -645,6 +645,11 @@ impl NovoApp {
             ui.add_space(14.0);
         }
         if let Some(path) = open {
+            if !path.exists() {
+                // The card says "File not found"; the click says it too, once.
+                self.message(Level::Error, format!("File not found: {}", path.display()));
+                return;
+            }
             let ctx = ui.ctx().clone();
             self.leave_then(&ctx, Leaving::OpenPath(path));
         }

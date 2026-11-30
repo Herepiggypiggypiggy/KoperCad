@@ -97,6 +97,11 @@ pub(super) struct DoorState {
     /// (`"cabinet.door.apply"`) the next time the section is drawn: the
     /// form sits below the plate fields and can start out of view.
     pub(super) reveal: Option<&'static str>,
+    /// Wall thickness stored on the structure, set by the caller each frame.
+    pub(super) stored_wall: Option<f64>,
+    /// The wall thickness shown in the form.
+    wall: f64,
+    wall_source: Option<f64>,
 }
 
 fn mm(ui: &mut egui::Ui, value: &mut f64, max: f64) -> egui::Response {
@@ -154,8 +159,15 @@ impl DoorState {
         tag_of: &impl Fn(u64) -> String,
     ) -> Option<Ask> {
         self.sync(layout);
+        if self.wall_source != self.stored_wall || self.wall <= 0.0 {
+            self.wall = self
+                .stored_wall
+                .unwrap_or(novo_thermal::bridge::DEFAULT_WALL_MM);
+            self.wall_source = self.stored_wall;
+        }
         let draft = self.draft.as_mut()?;
         let mut ask = None;
+        let mut wall_ask = None;
         let top = ui.cursor().left_top();
 
         if layout.enclosure.is_none() {
@@ -169,6 +181,8 @@ impl DoorState {
             ui.ctx(),
             "Depth and door swing are checked against these. The plate is taken as centred.",
         );
+        // Apply sits above the fields: at 1366x768 a button below the form
+        // was out of sight and nothing was stored.
         let changed = layout.enclosure != Some(draft.enclosure());
         let valid = draft.width > 0.0 && draft.height > 0.0 && draft.depth > 0.0;
         let apply = ui
@@ -201,6 +215,17 @@ impl DoorState {
                     "Inside depth",
                     &depth,
                 );
+                ui.end_row();
+                ui.label("Wall thickness");
+                let wall = ui.add(
+                    egui::DragValue::new(&mut self.wall)
+                        .speed(0.5)
+                        .range(0.5..=50.0)
+                        .suffix(" mm"),
+                );
+                if wall.drag_stopped() || (wall.lost_focus() && wall.changed()) {
+                    wall_ask = Some(self.wall);
+                }
                 ui.end_row();
                 ui.label("Plate setback");
                 mm(ui, &mut draft.setback, 1_000.0);
@@ -236,6 +261,9 @@ impl DoorState {
                     ui.end_row();
                 }
             });
+        if ask.is_none() {
+            ask = wall_ask.map(Ask::SetWall);
+        }
         let grid_bottom = grid.response.rect.right_bottom();
         match self.reveal.take() {
             Some("cabinet.door.apply") => {

@@ -126,6 +126,17 @@ impl NovoApp {
         run: &mut Option<&'static str>,
         close: &mut bool,
     ) {
+        match state.kind {
+            Centre::Import => super::window_help::add(
+                ui.ctx(),
+                "Pick what to bring in. Parts imports work without a project; the rest need one open.",
+            ),
+            Centre::Export => super::window_help::add(
+                ui.ctx(),
+                "Pick a format. Export is never blocked: the summary lists the warnings that remain.",
+            ),
+            _ => {}
+        }
         let search = ui.add(
             egui::TextEdit::singleline(&mut state.query)
                 .hint_text(state.kind.search_hint())

@@ -1,0 +1,16 @@
+@title Esc closes the Project rules panel
+@area Layout
+# Feature test SCH-369: Esc did not close Project rules.
+open_starter_example
+wait 30
+key ctrl+k
+wait 6
+text project rules
+wait 8
+key Enter
+wait 20
+expect "Supply potentials"
+shot rules-open
+key Escape
+wait 10
+expect_not "Supply potentials"

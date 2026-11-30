@@ -132,9 +132,6 @@ impl NovoApp {
             Workspace::Reports if !self.is_open() => Some("Open a project first"),
             Workspace::Reports => None,
             Workspace::View3d if !self.is_open() => Some("Open a project first"),
-            Workspace::View3d if !self.view3d_has_cabinet() => {
-                Some("3D needs a mounting plate: open Cabinet and press Set plate (Plate setup)")
-            }
             Workspace::View3d => None,
             Workspace::Commissioning if !self.is_open() => Some("Open a project first"),
             Workspace::Commissioning => None,
@@ -384,16 +381,16 @@ mod tests {
     }
 
     #[test]
-    fn unbuilt_workspaces_say_why_and_do_not_open() {
+    fn the_3d_workspace_opens_without_a_plate_for_its_empty_state() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
         let ctx = d.ctx.clone();
         d.app.run(&ctx, Action::NewProject);
         d.frame();
         let w = Workspace::View3d;
-        assert!(d.app.workspace_unavailable(w).is_some());
+        assert!(d.app.workspace_unavailable(w).is_none());
         d.app.switch_workspace(w);
-        assert_eq!(d.app.workspace(), Workspace::Schematic);
+        assert_eq!(d.app.workspace(), Workspace::View3d);
         assert!(d.app.workspace_unavailable(Workspace::Cabinet).is_none());
     }
 
