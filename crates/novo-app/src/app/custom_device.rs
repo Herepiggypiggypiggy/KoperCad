@@ -176,12 +176,19 @@ impl CustomDeviceUi {
     fn set_shape(&mut self, shape: Shape) {
         self.spec.shape = shape;
         if shape == Shape::Bar {
+            let mut moved = false;
             for p in &mut self.spec.pins {
-                p.side = match p.side {
+                let side = match p.side {
                     Side::Left => Side::Top,
                     Side::Right => Side::Bottom,
                     s => s,
                 };
+                moved |= side != p.side;
+                p.side = side;
+            }
+            if moved {
+                self.status =
+                    "A bar has no left or right side: those pins moved to top and bottom".into();
             }
         }
     }
@@ -196,6 +203,7 @@ impl CustomDeviceUi {
         } else {
             self.quick_side
         };
+        let mut dropped = 0;
         for name in self.quick.split([' ', ',', ';']).filter(|n| !n.is_empty()) {
             let kind = match name.to_uppercase().as_str() {
                 "PE" | "PEN" => PinKind::Earth,
@@ -204,7 +212,15 @@ impl CustomDeviceUi {
             };
             if self.spec.pins.len() < cd::MAX_PINS {
                 self.spec.pins.push(PinSpec::new(name, side, kind));
+            } else {
+                dropped += 1;
             }
+        }
+        if dropped > 0 {
+            self.status = format!(
+                "At most {} connection points: {dropped} not added",
+                cd::MAX_PINS
+            );
         }
         self.quick.clear();
     }
@@ -369,7 +385,23 @@ impl NovoApp {
         if !to_project && !to_library {
             return Err("Choose where to save it".into());
         }
-        let slug = match self.wb.custom_device.slug.clone() {
+        let taken_name =
+            |m: &Mine| m.spec.name.trim().to_lowercase() == spec.name.trim().to_lowercase();
+        let editing = self.wb.custom_device.slug.clone();
+        if let Some(other) = self
+            .wb
+            .custom_device
+            .mine
+            .iter()
+            .find(|m| taken_name(m) && Some(&m.slug) != editing.as_ref())
+            && editing.is_some()
+        {
+            return Err(format!(
+                "A device named \u{201c}{}\u{201d} exists: pick another name",
+                other.spec.name
+            ));
+        }
+        let slug = match editing {
             Some(s) => s,
             None => {
                 let taken: Vec<String> = self
@@ -543,7 +575,9 @@ impl NovoApp {
                     if ui.button("New device").clicked() {
                         fresh = true;
                     }
-                    if !ui_state.status.is_empty() {
+                    if !ui_state.to_project && !ui_state.to_library {
+                        ui.weak("Choose where to save it");
+                    } else if !ui_state.status.is_empty() {
                         ui.weak(&ui_state.status);
                     }
                 });
@@ -834,6 +868,26 @@ impl CustomDeviceUi {
 
     pub(super) fn new_for_test(&mut self) {
         self.start("");
+    }
+
+    pub(super) fn quick_add_for_test(&mut self, text: &str) {
+        self.quick = text.into();
+        self.add_quick();
+    }
+
+    pub(super) fn pin_count_for_test(&self) -> usize {
+        self.spec.pins.len()
+    }
+
+    pub(super) fn bar_for_test(&mut self) {
+        self.spec
+            .pins
+            .push(PinSpec::new("SIDE", Side::Left, PinKind::PowerIn));
+        self.set_shape(Shape::Bar);
+    }
+
+    pub(super) fn rename_for_test(&mut self, name: &str) {
+        self.spec.name = name.into();
     }
 }
 

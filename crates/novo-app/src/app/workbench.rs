@@ -306,6 +306,8 @@ pub(crate) struct Workbench {
     pub(super) underlay_seen: Option<(novo_core::PageId, u64, Option<u64>)>,
     /// An AutomationML import waiting for the person to confirm.
     pub(super) aml_import: Option<super::interop::AmlImport>,
+    /// What a DXF background import left out, until closed.
+    pub(super) dxf_report: Option<super::dxf::DxfReport>,
     /// The result of a parts bulk import, until closed.
     pub(super) parts_bulk: Option<super::parts_bulk::BulkReport>,
     /// Part proposals waiting for Accept all or Cancel.
@@ -485,6 +487,7 @@ impl Default for Workbench {
             notes: Default::default(),
             underlay_seen: None,
             aml_import: None,
+            dxf_report: None,
             parts_bulk: None,
             auto_assign: None,
             parts_pass: None,

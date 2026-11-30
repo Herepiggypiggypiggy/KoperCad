@@ -69,6 +69,10 @@ pub(crate) struct PartsWindow {
     /// The part whose Remove from library awaits a second click.
     confirm_remove: Option<PartKey>,
     focus_search: bool,
+    /// The search box had the keyboard last frame: egui drops focus on
+    /// Escape before the window looks, so this is what tells it that Escape
+    /// belongs to the search.
+    search_had_focus: bool,
     /// Triangles of catalogue actions that failed, shown beside More.
     job_flags: Vec<novo_flags::Flag>,
     /// The ones the person dismissed since the last frame.
@@ -223,6 +227,7 @@ impl PartsWindow {
             catalog_path: user_catalog_path(),
             confirm_remove: None,
             focus_search: true,
+            search_had_focus: false,
             job_flags: Vec::new(),
             job_dismissed: Vec::new(),
             device_selected: false,
@@ -1148,6 +1153,14 @@ impl NovoApp {
         };
         win.device_selected = device_selected;
         win.job_flags = job_flags;
+        // Escape clears a search first and only then closes the window.
+        if win.search_had_focus
+            && !win.query.is_empty()
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+        {
+            win.query.clear();
+            win.focus_search = true;
+        }
         let mut open = true;
         let mut actions = Vec::new();
         win.wake.get_or_insert_with(|| ctx.clone());
@@ -1703,6 +1716,7 @@ fn parts_ui(
             search.request_focus();
         }
         search_focused = search.has_focus();
+        win.search_had_focus = search_focused;
         let label = win.maker.clone().unwrap_or_else(|| "All makers".into());
         egui::ComboBox::from_id_salt("parts_maker")
             .selected_text(label)

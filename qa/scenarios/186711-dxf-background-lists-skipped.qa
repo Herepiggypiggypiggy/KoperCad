@@ -1,0 +1,20 @@
+@title DXF background: a window lists the entities that were not imported
+@area Import
+# IMP-026 / issue 2: the skipped list was only in a cut-off status line.
+fresh
+click_text "New project"
+wait 20
+answer_dialog qa/fixtures/dxf/skipped-entities.dxf
+key ctrl+k
+wait 4
+text import dxf
+wait 8
+key Enter
+wait 20
+expect "DXF background"
+expect "Not imported"
+shot dxf-skipped-list
+check_layout
+click_text "Close"
+wait 10
+expect_not "Close"

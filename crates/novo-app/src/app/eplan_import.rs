@@ -291,7 +291,16 @@ impl NovoApp {
                 );
                 ui.add_space(4.0);
                 ui.label(import.plan.summary());
+                // The buttons come right after the summary: in a docked pane
+                // the long report below pushes a footer out of sight.
+                ui.add_space(4.0);
                 ui.horizontal(|ui| {
+                    go = ui
+                        .add_enabled(can_import, egui::Button::new("Import"))
+                        .clicked();
+                    cancel = ui.button("Cancel").clicked();
+                });
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Language of titles and texts");
                     egui::ComboBox::from_id_salt("eplan_import_lang")
                         .selected_text(import.lang.clone())
@@ -302,7 +311,9 @@ impl NovoApp {
                                     .changed();
                             }
                         });
-                    lang_changed |= ui.text_edit_singleline(&mut import.lang).lost_focus();
+                    lang_changed |= ui
+                        .add(egui::TextEdit::singleline(&mut import.lang).desired_width(60.0))
+                        .lost_focus();
                     if import.langs.is_empty() {
                         ui.weak("the file names no language");
                     } else {
@@ -318,8 +329,10 @@ impl NovoApp {
                     };
                     ui.colored_label(colour, text);
                 }
-                ui.add_space(6.0);
-                ui.weak("An import only adds. Anything that exists keeps what the project says.");
+                super::window_help::add(
+                    ui.ctx(),
+                    "An import only adds. Anything that exists keeps what the project says. Guessed items are marked as guesses; nothing is changed until you press Import, and Undo takes the whole import back.",
+                );
                 if !report.lossy.is_empty()
                     || !report.guessed.is_empty()
                     || !report.notes.is_empty()
@@ -359,13 +372,6 @@ impl NovoApp {
                                 });
                         });
                 }
-                ui.add_space(10.0);
-                ui.horizontal(|ui| {
-                    go = ui
-                        .add_enabled(can_import, egui::Button::new("Import"))
-                        .clicked();
-                    cancel = ui.button("Cancel").clicked();
-                });
             },
         );
         if lang_changed

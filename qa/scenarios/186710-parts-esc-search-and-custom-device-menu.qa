@@ -1,0 +1,28 @@
+@title Parts: Esc clears the search first, then closes; Draw menu lists Custom device
+@area Parts
+@sizes 1366x768
+# Found by the PRT feature tests (H-06, G-02): Esc with text in the search used to close the window.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text Parts
+wait 10
+key Return
+wait 20
+click 180 130
+text zzzzq
+wait 10
+expect "zzzzq"
+key Escape
+wait 10
+expect_not "zzzzq"
+expect "Import catalog files"
+shot search-cleared-window-open
+key Escape
+wait 10
+expect_not "Import catalog files"
+click_text Draw
+wait 10
+expect "Create custom device"
+shot draw-menu-custom-device
