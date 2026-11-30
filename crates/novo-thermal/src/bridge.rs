@@ -52,6 +52,9 @@ pub const DEFAULT_WALL_MM: f64 = 2.0;
 /// The line for a run on the plate size as inside: a caveat behind the "?",
 /// with the short (estimate) tag beside the result.
 pub const INTERIOR_ASSUMED_LINE: &str = "Enclosure inside size not stored: the plate size and 250 mm depth are used. Set it in Cabinet > Inside and door.";
+/// The thickest wall taken from a project file, mm: more is a typing mistake
+/// or a hostile value, and the default wall is used instead.
+pub const MAX_WALL_MM: f64 = 200.0;
 /// Inside depth and plate setback assumed while none is stored, mm. The same
 /// numbers the Cabinet "Inside and door" form starts from.
 pub const ASSUMED_DEPTH_MM: f64 = 250.0;
@@ -390,7 +393,7 @@ pub fn scenario_from_project(
         .properties
         .get(novo_layout::model::keys::WALL_THICKNESS)
         .and_then(number)
-        .filter(|w| w.is_finite() && *w > 0.0);
+        .filter(|w| w.is_finite() && *w > 0.0 && *w <= MAX_WALL_MM);
     let wall = spec_wall
         .or(stored_wall)
         .unwrap_or(options.wall_mm)
