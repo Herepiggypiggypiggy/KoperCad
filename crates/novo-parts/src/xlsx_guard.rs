@@ -82,6 +82,18 @@ pub fn check_xlsx_with(bytes: &[u8], limits: XlsxLimits) -> Result<(), XlsxTooLa
         if name == "[Content_Types].xml" {
             continue;
         }
+        let lower = name.to_ascii_lowercase();
+        if lower.contains("vbaproject") {
+            return Err(XlsxTooLarge(
+                "the workbook contains macros, which are never run or read; save it as .xlsx without macros or as CSV".into(),
+            ));
+        }
+        if lower.starts_with("xl/externallinks/") {
+            return Err(XlsxTooLarge(
+                "the workbook links to other files; break the links or save the sheet as CSV"
+                    .into(),
+            ));
+        }
         // The library takes a sheet's path from the workbook relation and
         // opens it by name, ignoring case and with no need for an `.xml`
         // extension, so a part is judged by its content: whatever starts
@@ -380,6 +392,26 @@ mod tests {
         let mut sink = Vec::new();
         assert!(counted.read_to_end(&mut sink).is_err());
         assert!(read.get() > 4_000);
+    }
+
+    #[test]
+    fn macros_and_external_links_are_refused_with_a_sentence() {
+        use std::io::Write as _;
+        for (name, word) in [
+            ("xl/vbaProject.bin", "macros"),
+            ("xl/externalLinks/externalLink1.xml", "links"),
+        ] {
+            let mut bytes = Vec::new();
+            {
+                let mut zip = zip::ZipWriter::new(Cursor::new(&mut bytes));
+                zip.start_file(name, zip::write::SimpleFileOptions::default())
+                    .unwrap();
+                zip.write_all(b"x").unwrap();
+                zip.finish().unwrap();
+            }
+            let err = check_xlsx(&bytes).unwrap_err();
+            assert!(err.0.contains(word), "{}", err.0);
+        }
     }
 
     /// A sheet of many megabytes whose headers claim 100 bytes.

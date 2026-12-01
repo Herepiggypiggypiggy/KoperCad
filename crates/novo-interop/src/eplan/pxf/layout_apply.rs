@@ -72,6 +72,13 @@ pub(super) fn unmatched(sheet: &LayoutSheet, tags: &[DeviceTag]) -> usize {
         .count()
 }
 
+/// Whether the sheet shows a footprint for the device with this tag.
+pub(super) fn covers(sheet: &LayoutSheet, tag: &DeviceTag) -> bool {
+    let want_loc = format!("+{}-", sheet.location);
+    let text = tag.to_string();
+    text.contains(&want_loc) && sheet.devices.iter().any(|d| text.ends_with(&d.name))
+}
+
 /// Returns how many records it created.
 pub(super) fn place_sheets(
     tx: &mut Tx<'_>,
