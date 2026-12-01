@@ -351,7 +351,9 @@ fn length_note(jobs: &[WireCutJob]) -> String {
     let cable = count(&|b| b == "cable length");
     let stated = count(&|b| b == "to entry + stated outside");
     let distance = count(&|b| b == "stated distance");
-    let estimates = jobs.iter().filter(|j| is_estimate(&j.basis)).count();
+    // "Routed without depth" is an estimate too (it carries the ~), but the
+    // cover names it above in its own words, so it is not counted twice here.
+    let estimates = count(&|b| is_estimate(b) && b != "routed, no depth");
     let mut parts: Vec<String> = Vec::new();
     if routed > 0 {
         parts.push(format!("{routed} routed along the ducts of the model"));

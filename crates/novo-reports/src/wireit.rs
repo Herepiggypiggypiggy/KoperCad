@@ -41,17 +41,6 @@ use crate::wirecut::{WireCutJob, duct_capacities_mm2, duct_names, wire_cut_jobs}
 /// The wire property that lists the connections run (see [`WireItStep::key`]).
 pub const DONE_KEY: &str = "wireit.done";
 
-/// Basis texts of a length that is not a measurement of the finished wire.
-const WEAK_BASES: [&str; 7] = [
-    "estimate",
-    "free air",
-    "routed, no depth",
-    "door, no gap",
-    "~ door + depth (catalogue)",
-    "~ door, spec has no depth",
-    "~ routed (catalogue)",
-];
-
 /// Which pass of the bench sequence a wire belongs to, in the order the
 /// passes run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -158,7 +147,7 @@ impl WireItStep {
     /// The length is a planning figure, not a measurement of the finished
     /// wire.
     pub fn estimated(&self) -> bool {
-        WEAK_BASES.contains(&self.basis.as_str())
+        crate::is_estimate(&self.basis)
     }
 
     /// Millimetres of hookup wire to cut for this step: none for a core,

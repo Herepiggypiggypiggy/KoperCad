@@ -64,4 +64,15 @@ fn cable_length_comes_from_the_cabinet_layout_unless_set() {
     })
     .unwrap();
     assert_eq!(length(&p), ("5".to_owned(), String::new()));
+    // A hostile stated length (negative, absurd, a millimetre) is not a cable
+    // as bought: the schedule keeps the calculated length.
+    for bad in [-5.0, 1.0e9, 0.001] {
+        p.transact("hostile length", |tx| {
+            tx.update::<Cable>(cable, |c| c.length_m = Some(bad))
+        })
+        .unwrap();
+        let (shown, note) = length(&p);
+        assert_eq!(note, "calc", "{bad}: {shown}");
+        assert!(shown.parse::<f64>().unwrap() > 0.2, "{bad}: {shown}");
+    }
 }

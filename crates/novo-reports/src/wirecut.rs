@@ -68,6 +68,23 @@ pub fn typical_strip_mm(cross_section_mm2: f64) -> f64 {
     }
 }
 
+/// The ferrule of a conductor, `A1.5-10`: the standard's size for it and the
+/// contact length. `None` when the standard has no size that fits (a 50 mm²
+/// conductor), so the end shows the strip length and no ferrule that does
+/// not exist.
+fn ferrule_name(
+    standard: &FerruleStandard,
+    section: Option<f64>,
+    strip_mm: Option<f64>,
+) -> Option<String> {
+    let size = standard.lookup(section?)?;
+    Some(format!(
+        "A{}-{}",
+        number_text(size.mm2),
+        number_text(strip_mm?)
+    ))
+}
+
 /// One end of a wire to be produced.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WireEnd {
@@ -200,7 +217,7 @@ pub fn cable_runs(project: &Project, jobs: &[WireCutJob]) -> Vec<CableRun> {
         };
         let stated = cable
             .length_m
-            .filter(|m| m.is_finite() && *m > 0.0)
+            .filter(|m| crate::lengths::usable_cable_m(*m))
             .map(|m| m * 1000.0);
         let run = runs.entry(id).or_insert_with(|| CableRun {
             cable: id,
@@ -313,9 +330,7 @@ fn end(
         _ if processing_override.is_some() => None,
         Some(text) if text.eq_ignore_ascii_case("none") => None,
         Some(text) => Some(text.to_owned()),
-        None => section
-            .zip(strip_mm)
-            .map(|(s, l)| format!("A{}-{}", number_text(s), number_text(l))),
+        None => ferrule_name(standard, section, strip_mm),
     };
     let (processing, processing_basis) = match (processing_override, &ferrule, strip_mm) {
         (Some(text), _, _) => (text.to_owned(), StripBasis::Stated),
@@ -334,11 +349,9 @@ fn end(
     let (ferrule, processing, processing_basis, termination) = match stated {
         Some(t) => match t.kind {
             TerminationKind::Ferrule => {
-                let ferrule = (!t.size.is_empty()).then(|| t.size.clone()).or_else(|| {
-                    section
-                        .zip(strip_mm)
-                        .map(|(s, l)| format!("A{}-{}", number_text(s), number_text(l)))
-                });
+                let ferrule = (!t.size.is_empty())
+                    .then(|| t.size.clone())
+                    .or_else(|| ferrule_name(standard, section, strip_mm));
                 match ferrule {
                     Some(f) => (
                         Some(f.clone()),
@@ -708,7 +721,13 @@ fn natural_key(names: &[String]) -> Vec<(usize, String)> {
 /// stated length, else the first one found. A connection is a core of a cable when any
 /// of its wires is; this is the one definition of "is a cable core".
 fn cable_of(project: &Project, wires: &[&novo_core::Wire]) -> Option<CableId> {
-    let len = |c: &CableId| project.cable(*c).and_then(|c| c.length_m).unwrap_or(0.0);
+    let len = |c: &CableId| {
+        project
+            .cable(*c)
+            .and_then(|c| c.length_m)
+            .filter(|m| crate::lengths::usable_cable_m(*m))
+            .unwrap_or(0.0)
+    };
     wires
         .iter()
         .filter_map(|w| project.cable_of_wire(w.id))

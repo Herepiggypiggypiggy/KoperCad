@@ -28,6 +28,28 @@ pub(crate) fn build_example(doc: &mut Document) -> ModelResult<novo_core::Change
     build_example_with(doc, |_| Ok(()))
 }
 
+/// The example's supply as stated numbers: the three phases at 400 V and the
+/// single-phase control supply at 230 V, so Voltage drop and Cable rating run
+/// on the example as soon as a wire states its length and load. PE and the
+/// neutral carry no voltage of their own. Illustrative, like the supply
+/// figures below: the user replaces them with the installation's own.
+fn give_potentials_their_voltage(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let wanted: Vec<_> = tx
+        .project()
+        .all::<novo_core::Potential>()
+        .filter(|p| p.voltage.is_none())
+        .filter_map(|p| match (p.kind, p.name.as_str()) {
+            (novo_core::PotentialKind::Line, "L1" | "L2" | "L3") => Some((p.id, 400.0)),
+            (novo_core::PotentialKind::Line, "L") => Some((p.id, 230.0)),
+            _ => None,
+        })
+        .collect();
+    for (id, volts) in wanted {
+        tx.update::<novo_core::Potential>(id, |p| p.voltage = Some(volts))?;
+    }
+    Ok(())
+}
+
 /// [`build_example`] with `extra` run after the starter is drawn and before
 /// the cabinet is planned, so devices it adds are placed on the plate too
 /// (the QA fixture with machine options).
@@ -50,6 +72,7 @@ pub(crate) fn build_example_named(
             tx.delete_page(page)?;
         }
         novo_tests::motor_starter_in(tx)?;
+        give_potentials_their_voltage(tx)?;
         // The pages are filed by their devices' tags (=A1, +CAB), so the
         // outline shows the example as a tree.
         super::outline_tree::auto_file(tx)?;

@@ -207,21 +207,21 @@
       "id": 3,
       "name": "L1",
       "kind": "line",
-      "voltage": null,
+      "voltage": 400.0,
       "properties": {}
     },
     {
       "id": 4,
       "name": "L2",
       "kind": "line",
-      "voltage": null,
+      "voltage": 400.0,
       "properties": {}
     },
     {
       "id": 5,
       "name": "L3",
       "kind": "line",
-      "voltage": null,
+      "voltage": 400.0,
       "properties": {}
     },
     {
@@ -235,7 +235,7 @@
       "id": 7,
       "name": "L",
       "kind": "line",
-      "voltage": null,
+      "voltage": 230.0,
       "properties": {}
     },
     {
