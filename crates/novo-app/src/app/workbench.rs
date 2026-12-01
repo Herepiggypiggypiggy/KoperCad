@@ -214,6 +214,8 @@ pub(crate) struct Workbench {
     pub(super) space_pan: Option<egui::Pos2>,
     /// Where the tool rail was drawn this frame (None: no rail).
     pub(super) rail_rect: Option<egui::Rect>,
+    /// The rail's scrolling zones, its foot, and whether the zones scroll, as last drawn.
+    pub(super) rail_parts: Option<(egui::Rect, egui::Rect, bool)>,
     /// The width the pinned navigator column has now (it is dragged wider
     /// or narrower), for the dialogs that open beside it.
     pub(super) outline_shown: Option<f32>,
@@ -449,6 +451,7 @@ impl Default for Workbench {
             last_pointer: None,
             space_pan: None,
             rail_rect: None,
+            rail_parts: None,
             outline_shown: None,
             inspector: Default::default(),
             wire_panel: Default::default(),

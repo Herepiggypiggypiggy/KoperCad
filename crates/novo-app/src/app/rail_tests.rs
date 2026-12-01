@@ -443,3 +443,50 @@ fn escape_on_waiting_proposals_leaves_a_message_in_the_log() {
         d.app.messages().iter().map(|m| &m.text).collect::<Vec<_>>()
     );
 }
+
+#[test]
+fn every_workspace_rail_keeps_its_foot_apart_from_the_scrolling_zones() {
+    use super::workspace::Workspace;
+    for size in [
+        egui::vec2(900.0, 600.0),
+        egui::vec2(1366.0, 768.0),
+        egui::vec2(1920.0, 1080.0),
+    ] {
+        for workspace in Workspace::ALL {
+            let (_dir, mut d) = open(size);
+            let ctx = d.ctx.clone();
+            d.app.run_command(&ctx, workspace.command(), None);
+            for _ in 0..4 {
+                d.frame_sized(size, Vec::new());
+            }
+            let rail_rect = d.app.wb.rail_rect.expect("the rail is shown");
+            let (zones, foot, scrolls) = d.app.wb.rail_parts.expect("the rail parts are known");
+            let what = format!("{workspace:?} {size:?}");
+            assert!(
+                zones.bottom() <= foot.top() + 0.5,
+                "{what}: {zones:?} {foot:?}"
+            );
+            assert!(
+                rail_rect.contains_rect(foot.shrink(0.5)),
+                "{what}: foot {foot:?} outside {rail_rect:?}"
+            );
+            assert!(
+                zones.top() >= rail_rect.top() && zones.height() >= rail::ENTRY - 0.5,
+                "{what}: zones {zones:?}"
+            );
+            if size.y >= 768.0 && matches!(workspace, Workspace::Schematic) {
+                assert!(!scrolls, "{what}: the schematic rail needs no scrolling");
+            }
+            // The expand button is the lowest thing in the rail at any size,
+            // and a click on it works.
+            let at = egui::pos2(
+                rail_rect.center().x,
+                rail_rect.bottom() - 6.0 - rail::ENTRY / 2.0,
+            );
+            assert!(foot.contains(at), "{what}: {at:?} not in {foot:?}");
+            let was = d.app.settings.rail_expanded;
+            click(&mut d, size, at);
+            assert_ne!(d.app.settings.rail_expanded, was, "{what}: expand click");
+        }
+    }
+}
