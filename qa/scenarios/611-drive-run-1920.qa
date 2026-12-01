@@ -22,7 +22,7 @@ shot live-at-rest
 mouse_down 100 289
 wait 300
 shot step-one
-expect \"push button · pressed\"
+expect "push button · pressed"
 mouse_up 100 289
 wait 300
 # Step 2 (S2): preset 2 selects the high speed; the drawn end limit opens at 6 m (the 4 s stop ramp coasts it on to about 7.6 m).
@@ -32,7 +32,7 @@ expect "Not a safety function"
 shot step-two
 wait 1200
 shot limit-reached
-expect \"push button · pressed\"
+expect "push button · pressed"
 mouse_up 100 359
 wait 20
 expect "Hz"

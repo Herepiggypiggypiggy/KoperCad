@@ -45,10 +45,13 @@ pub(crate) struct LiveView {
     pub(super) poles: PoleState,
     /// A pushbutton held down: the symbol and the poles as they were before.
     held: Option<(SymbolId, PoleState)>,
-    /// The tallest the text above the Operate buttons has been since Live went on. The block is
-    /// kept at least this tall, so a button does not slide away under a held pointer when the
-    /// story line or the hint changes length.
+    /// While a button is held: the height the text above the Operate buttons had when the press
+    /// began (or has grown to since). The block is kept at least this tall, so the button does not
+    /// slide away under the pointer when the story line or the hint changes length. Zero when
+    /// nothing is held, so the idle layout is the natural one.
     head_height: f32,
+    /// The height of that block in the last frame.
+    head_last: f32,
     /// Coils switched on by hand, whatever feeds them.
     pub(super) forced: BTreeSet<SymbolId>,
     /// Seconds the bench has run, for timer contacts.
@@ -1422,6 +1425,12 @@ impl NovoApp {
         } else {
             None
         };
+        let held_now = self.wb.live.held.is_some();
+        if !held_now {
+            self.wb.live.head_height = 0.0;
+        } else if self.wb.live.head_height == 0.0 {
+            self.wb.live.head_height = self.wb.live.head_last;
+        }
         let head_height = self.wb.live.head_height;
         let mut head_seen = 0.0_f32;
         let card = super::panel::Panel::new(
@@ -1664,7 +1673,10 @@ impl NovoApp {
             }
         });
 
-        self.wb.live.head_height = self.wb.live.head_height.max(head_seen);
+        self.wb.live.head_last = head_seen;
+        if held_now {
+            self.wb.live.head_height = self.wb.live.head_height.max(head_seen);
+        }
         for (id, rect, label) in [
             (
                 "live.card",
