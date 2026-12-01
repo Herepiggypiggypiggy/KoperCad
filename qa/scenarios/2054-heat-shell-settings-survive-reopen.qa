@@ -25,7 +25,7 @@ click_text 3D #1
 wait 30
 key ctrl+k
 wait 4
-text show or hide heat
+text switch heat on
 wait 6
 key Enter
 wait 5

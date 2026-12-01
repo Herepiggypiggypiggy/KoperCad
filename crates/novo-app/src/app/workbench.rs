@@ -856,6 +856,7 @@ pub(super) const APP_COMMANDS: &[&str] = &[
     "view.fit_sheet",
     "cabinet.place-all",
     "heat.toggle",
+    "heat.show",
     "heat.airflow",
     "heat.contours",
     "heat.simulate",
@@ -1295,6 +1296,15 @@ impl NovoApp {
                     }
                     self.cabinet.heat.command(id);
                 }
+            }
+            "heat.show" if self.is_open() => {
+                // Unlike the toggle this only ever switches Heat on, so a
+                // script or a lesson gets the same view whatever it was.
+                if self.workspace() != Workspace::View3d {
+                    self.switch_workspace(Workspace::Cabinet);
+                    self.cabinet.table = false;
+                }
+                self.cabinet.heat.on = true;
             }
             "heat.cooling_whatif" if self.is_open() => {
                 // The preview is drawn in the 3D view, so the wizard lives there.
