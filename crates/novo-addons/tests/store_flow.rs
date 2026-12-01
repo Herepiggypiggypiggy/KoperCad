@@ -410,6 +410,23 @@ fn packing_is_deterministic_and_a_folder_round_trips() {
 }
 
 #[test]
+fn a_folder_whose_engine_file_is_missing_is_not_packed() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("src");
+    std::fs::create_dir_all(src.join("data")).unwrap();
+    let text = format!(
+        "{}\n[engine]\nfile = \"engine.wasm\"\n",
+        manifest("demo", "1.0.0", "")
+    );
+    std::fs::write(src.join("manifest.toml"), text).unwrap();
+    for (name, bytes) in files("demo", "x") {
+        std::fs::write(src.join(name), bytes).unwrap();
+    }
+    let err = novo_addons::pack::pack_dir(&src, None).unwrap_err().to_string();
+    assert!(err.contains("engine.wasm"), "{err}");
+}
+
+#[test]
 fn installing_the_version_that_a_roll_back_left_behind_keeps_it() {
     // 1.0.0, 2.0.0, Roll back (active 1.0.0, previous 2.0.0), then the 2.0.0 file again.
     let dir = tempfile::tempdir().unwrap();
