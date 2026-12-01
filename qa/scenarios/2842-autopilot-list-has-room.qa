@@ -1,0 +1,18 @@
+@title Autopilot: the group list gets the dock's height and its first row can be opened
+@area Reports
+@sizes 1366x768 1920x1080
+# Where it is: Reports > Bench output > Autopilot. The list of groups sits under the Accept buttons.
+open_starter_example
+wait 20
+click_text Reports
+wait 5
+click_text "Bench output..."
+wait 20
+click_text Autopilot
+wait 20
+shot with-bench-output
+click 1351 72
+wait 10
+shot autopilot-open
+expect "14 changes"
+check_layout

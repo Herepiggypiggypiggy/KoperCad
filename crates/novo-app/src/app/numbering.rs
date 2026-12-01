@@ -322,28 +322,20 @@ impl NovoApp {
                         let names = ["Number new wires", "Also fix off-scheme", "Renumber all"];
                         if ui.available_width() < 440.0 {
                             // Three segments need about 440 px; a docked window
-                            // at 1366 px is narrower, so they were cut off.
-                            let before = mode;
-                            egui::ComboBox::from_id_salt("wirenum_mode")
-                                .selected_text(names[mode])
-                                .show_ui(ui, |ui| {
-                                    for (i, name) in names.iter().enumerate() {
-                                        ui.selectable_value(&mut mode, i, *name);
-                                    }
-                                });
-                            if mode != before {
-                                win.mode = modes[mode];
+                            // is narrower, so they were cut off.
+                            // One row each, so every choice stays on screen.
+                            for (i, name) in names.iter().enumerate() {
+                                if ui
+                                    .selectable_label(mode == i, *name)
+                                    .on_hover_text(mode_help(modes[i]))
+                                    .clicked()
+                                {
+                                    win.mode = modes[i];
+                                }
                             }
                         } else if novo_theme::widgets::segmented(ui, &mut mode, &names) {
                             win.mode = modes[mode];
                         }
-                        ui.weak(match win.mode {
-                            Mode::Fill => "Only wires without a number; existing numbers stay.",
-                            Mode::FillStrict => {
-                                "Numbers the scheme would not give are replaced too."
-                            }
-                            Mode::Renumber => "Start over in reading order; typed numbers stay.",
-                        });
                         ui.add_space(6.0);
                         ui.horizontal_wrapped(|ui| {
                             ui.label("Wires");
@@ -371,7 +363,10 @@ impl NovoApp {
                             if page.is_none() {
                                 ui.weak("This page: open a page first");
                             } else if selected.is_empty() {
-                                ui.weak("Selection: select wires on the drawing first");
+                                super::window_help::add(
+                                    ctx,
+                                    "Selection: select wires on the drawing first.",
+                                );
                             }
                         });
                     });
@@ -383,7 +378,7 @@ impl NovoApp {
                     return;
                 };
                 ui.add_space(8.0);
-                ui.weak(shown.plan.scope_note());
+                super::window_help::add(ctx, shown.plan.scope_note());
                 let conflicts = shown.plan.conflicts.len();
                 let mut tab = match win.tab {
                     Tab::Numbers => 0,
@@ -589,11 +584,8 @@ fn numbers_ui(
         Order::Number => rows.sort_by_key(|g| natural_key(g.old.first().map_or("", |s| s))),
         Order::Potential => rows.sort_by(|a, b| a.potential.cmp(&b.potential)),
     }
-    ui.weak(format!(
-        "{} of {} nets. Click a number to type another.",
-        rows.len(),
-        plan.groups.len()
-    ));
+    ui.weak(format!("{} of {} nets", rows.len(), plan.groups.len()));
+    super::window_help::add(ui.ctx(), "Click a number to type another.");
     if rows.is_empty() {
         ui.weak("No net matches");
         return;
@@ -794,5 +786,14 @@ fn conflicts_ui(ui: &mut egui::Ui, conflicts: &[Conflict], reveal: &mut Option<W
             // What is wrong, in the row itself (was only the kind).
             ui.add(egui::Label::new(egui::RichText::new(&c.message).weak()).wrap());
         });
+    }
+}
+
+/// What a numbering mode does, for its tooltip.
+fn mode_help(mode: Mode) -> &'static str {
+    match mode {
+        Mode::Fill => "Only wires without a number; existing numbers stay.",
+        Mode::FillStrict => "Numbers the scheme would not give are replaced too.",
+        Mode::Renumber => "Start over in reading order; typed numbers stay.",
     }
 }

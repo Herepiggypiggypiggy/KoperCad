@@ -1,0 +1,16 @@
+@title A wire open at both ends shows one triangle at each cap
+@area Schematic
+@sizes 1366x768 1920x1080
+# Where it is: Connect (W), double click blank, move, double click blank; Issues lists both ends.
+click_text "New project"
+wait 20
+double_click 400 300
+wait 5
+move 600 420
+wait 5
+double_click 600 420
+wait 10
+key Escape
+wait 5
+shot two-caps
+check_layout

@@ -2,7 +2,7 @@
 @area Schematic
 # Place a circuit (its wires have no number yet), issue a revision with the default page lock,
 # then open Wire numbering: the Numbers tab marks the nets "page locked (A)" and the preview
-# says they are left alone.
+# has nothing to change.
 click_text "New project"
 wait 20
 key ctrl+k
@@ -34,5 +34,5 @@ expect "page locked (A)"
 shot numbers-locked
 click_text Preview Button
 wait 5
-expect "locked pages left alone"
+expect "Nothing to change"
 shot preview-locked

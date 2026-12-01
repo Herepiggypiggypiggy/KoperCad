@@ -166,6 +166,13 @@ pub(super) fn is_unchecked(kind: ProblemKind) -> bool {
 /// The anchors of a problem: its drawn objects, else the spot on its page,
 /// else the project.
 fn anchors(p: &Problem) -> Vec<Anchor> {
+    // An open wire end is flagged at its cap, once per end, not at the wire.
+    if let (Some(page), Some(at)) = (p.page, p.mark_at) {
+        return vec![Anchor::Page(
+            page.0.to_string(),
+            [at.x.round() as i64, at.y.round() as i64],
+        )];
+    }
     let mut out: Vec<Anchor> =
         p.at.iter()
             .filter_map(|id| {

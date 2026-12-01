@@ -36,10 +36,29 @@ impl NovoApp {
             ctx,
             "preferences",
             "Preferences",
-            [width, 560.0],
+            [width, 900.0],
             |ui| {
                 super::panel::fill_above(ui, 44.0, |ui| {
-                    section(ui, "Appearance", true);
+                    section(ui, "Connections", true);
+                    choice(
+                        ui,
+                        "Auto connections",
+                        "Wires between facing free pins after you place or move a symbol.",
+                        &mut mode,
+                        &[
+                            (ConnectMode::Draw, "Draw them"),
+                            (ConnectMode::Ask, "Ask me"),
+                            (ConnectMode::Never, "Never"),
+                        ],
+                    );
+                    choice(
+                        ui,
+                        "Moving a symbol",
+                        "Shift always does the other one.",
+                        &mut carries,
+                        &[(false, "Leaves its wires"), (true, "Takes its wires along")],
+                    );
+                    section(ui, "Appearance", false);
                     choice(
                         ui,
                         "Theme",
@@ -109,25 +128,6 @@ impl NovoApp {
                             (120, "2 min"),
                             (300, "5 min"),
                         ],
-                    );
-                    section(ui, "Connections", false);
-                    choice(
-                        ui,
-                        "Auto connections",
-                        "Wires between facing free pins after you place or move a symbol.",
-                        &mut mode,
-                        &[
-                            (ConnectMode::Draw, "Draw them"),
-                            (ConnectMode::Ask, "Ask me"),
-                            (ConnectMode::Never, "Never"),
-                        ],
-                    );
-                    choice(
-                        ui,
-                        "Moving a symbol",
-                        "Shift always does the other one.",
-                        &mut carries,
-                        &[(false, "Leaves its wires"), (true, "Takes its wires along")],
                     );
                     section(ui, "Cross references", false);
                     choice(

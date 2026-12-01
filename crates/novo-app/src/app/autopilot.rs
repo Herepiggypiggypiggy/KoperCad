@@ -173,6 +173,12 @@ impl NovoApp {
         let mut rule_edits: Vec<(String, Option<Value>)> = Vec::new();
         state.accept_rect = None;
         let shown = super::panel::dialog(ctx, "Autopilot", [620.0, 640.0])
+            // The group list scrolls itself: inside the pane's own scroll area it
+            // got a few pixels (the area has no height to hand out).
+            .scroll([false, false])
+            // Opens as tall as the dock: a pane sized from its content locks at a
+            // few rows when the content is a scroll area.
+            .tall()
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 rules_section(ui, &WireRules::of(project), &mut rule_edits);
@@ -329,8 +335,9 @@ fn body(
             }
         });
         ui.add_space(6.0);
+        // The list takes the height the window has left and scrolls inside it.
         egui::ScrollArea::vertical()
-            .auto_shrink([false, true])
+            .auto_shrink([false, false])
             .show(ui, |ui| {
                 let groups = state.groups.clone();
                 for g in &groups {
@@ -350,20 +357,21 @@ fn group_view(
     let pal = crate::theme::ui_palette();
     let ticked = g.ids.iter().filter(|i| state.ticked.contains(i)).count();
     let header = format!(
-        "{}  ·  {} {}  ·  {}",
+        "{}  ·  {} {}",
         g.title,
         g.ids.len(),
         if g.ids.len() == 1 {
             "change"
         } else {
             "changes"
-        },
-        g.summary
+        }
     );
     egui::CollapsingHeader::new(egui::RichText::new(header).strong())
         .id_salt(("autopilot-group", &g.title))
         .default_open(false)
         .show(ui, |ui| {
+            // The sizes and colours of the group: too long for the header.
+            ui.add(egui::Label::new(egui::RichText::new(&g.summary).weak()).wrap());
             ui.horizontal_wrapped(|ui| {
                 if ui
                     .add_enabled(

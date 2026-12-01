@@ -507,11 +507,9 @@ pub(crate) fn open_wires(cx: &Context<'_>, out: &mut Vec<Problem>) {
                     at.y
                 )
             };
-            out.push(Problem::new(
-                ProblemKind::OpenWire,
-                vec![wire.id.into()],
-                message,
-            ));
+            let mut problem = Problem::new(ProblemKind::OpenWire, vec![wire.id.into()], message);
+            problem.mark_at = Some(at);
+            out.push(problem);
         }
     }
 }

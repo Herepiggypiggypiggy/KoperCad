@@ -1083,15 +1083,95 @@ pub(crate) fn potentials_at(project: &Project, end: Endpoint) -> Vec<PotentialId
         .unwrap_or_default()
 }
 
+/// The motor windings (symbol, winding number) one net reaches.
+type Windings = Vec<(SymbolId, u16)>;
+
+/// What the two nets a new wire joins held before it: their potentials and
+/// the motor windings (`U1`, `V1`, `W1`) on each. `same` is set when both
+/// ends were on one net already, so the wire joins nothing.
+pub(crate) struct NetsBefore {
+    potentials: (Vec<PotentialId>, Vec<PotentialId>),
+    windings: (Windings, Windings),
+    same: bool,
+}
+
+impl NetsBefore {
+    pub(crate) fn of(project: &Project, from: Endpoint, to: Endpoint) -> NetsBefore {
+        let netlist = project.netlist();
+        NetsBefore {
+            potentials: (potentials_at(project, from), potentials_at(project, to)),
+            windings: (windings_at(project, from), windings_at(project, to)),
+            same: netlist
+                .net_of(from)
+                .zip(netlist.net_of(to))
+                .is_some_and(|(a, b)| a == b),
+        }
+    }
+}
+
+/// The motor winding pins (`U1`, `V1`, `W1`) on the net at `end`.
+fn windings_at(project: &Project, end: Endpoint) -> Vec<(SymbolId, u16)> {
+    let netlist = project.netlist();
+    let Some(net) = netlist.net_of(end) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for symbol in project.symbols() {
+        for name in ["U1", "V1", "W1"] {
+            if let Some(pin) = symbol.pin_index(name)
+                && netlist.net_of(Endpoint::pin(symbol.id, pin)) == Some(net)
+            {
+                out.push((symbol.id, pin));
+            }
+        }
+    }
+    out
+}
+
 /// Refuses a wire that just joined two nets which each carried their own
-/// potential and still carry both: that is a short, never a feed renaming
-/// another one. `before` is [`potentials_at`] for both ends before the wire.
+/// potential and still carry both, or that tied two windings of one motor
+/// together: that is a short between phases, never a feed renaming another
+/// one.
 pub(crate) fn refuse_mixed_potentials(
     project: &Project,
     from: Endpoint,
-    before: &(Vec<PotentialId>, Vec<PotentialId>),
+    before: &NetsBefore,
 ) -> Result<()> {
-    if before.0.is_empty() || before.1.is_empty() {
+    if before.same {
+        return Ok(());
+    }
+    let shorted = before.windings.0.iter().find_map(|&(s, p)| {
+        before
+            .windings
+            .1
+            .iter()
+            .find(|&&(t, q)| t == s && q != p)
+            .map(|&(_, q)| (s, p, q))
+    });
+    if let Some((symbol, p, q)) = shorted {
+        let name = |pin: u16| {
+            project
+                .symbol(symbol)
+                .and_then(|s| s.pins.get(usize::from(pin)))
+                .map_or_else(|| "?".to_owned(), |pin| pin.name.clone())
+        };
+        let tag = project
+            .symbol(symbol)
+            .and_then(|s| s.device())
+            .and_then(|d| project.device(d))
+            .map_or_else(|| "a motor".to_owned(), |d| d.tag.to_string());
+        return Err(ModelError::Refused {
+            what: "Wire".into(),
+            reason: format!(
+                "it would join {} {} and {}, two phases of one motor: a short between phases",
+                tag,
+                name(p),
+                name(q)
+            ),
+        });
+    }
+    let potentials = &before.potentials;
+    if potentials.0.is_empty() || potentials.1.is_empty() {
         return Ok(());
     }
     let after = potentials_at(project, from);
@@ -1293,7 +1373,7 @@ pub fn draw_wire(
         &[],
     )
     .map_err(|r| refusal_error(Some(project), r))?;
-    let before = (potentials_at(project, from), potentials_at(project, to));
+    let before = NetsBefore::of(project, from, to);
     let wire = tx.connect_on(page, from, to)?;
     if !bends.is_empty() {
         tx.update::<Wire>(wire, |w| w.route = bends)?;

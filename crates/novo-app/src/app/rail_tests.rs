@@ -290,3 +290,88 @@ fn the_rail_stays_put_and_clickable_while_a_wire_is_under_way() {
     click(&mut d, size, select_at.center());
     assert!(matches!(tool(&d), Tool::Select), "{:?}", tool(&d));
 }
+
+/// A breaker with a contactor dropped under it: three facing pin pairs wait
+/// as proposals (the default "Ask me" mode).
+fn three_proposals(d: &mut Drive) {
+    let ctx = d.ctx.clone();
+    d.place("mcb3", 80.0, 48.0);
+    assert!(
+        d.app
+            .type_command(&ctx, novo_workflow::palette::Mode::Place, "km3")
+    );
+    d.click(novo_core::Point::new(80.0, 96.0));
+    let n = d
+        .app
+        .canvas
+        .schematic_ref()
+        .map_or(0, |v| v.editor.proposals().len());
+    assert_eq!(n, 3, "three connections proposed");
+}
+
+#[test]
+fn the_rail_button_accepts_all_proposals_in_one_undo_step() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    three_proposals(&mut d);
+    let ctx = d.ctx.clone();
+    let depth = d.doc().undo_depth();
+    d.app.rail_click(&ctx, "proposal.accept_all");
+    d.frame_sized(size, Vec::new());
+    d.frame_sized(size, Vec::new());
+    assert_eq!(d.doc().project().wires().count(), 3, "three wires drawn");
+    assert_eq!(d.doc().undo_depth(), depth + 1, "one undo step");
+    assert!(
+        d.app
+            .canvas
+            .schematic_ref()
+            .is_some_and(|v| v.editor.proposals().is_empty())
+    );
+}
+
+/// One key press in a frame of the window's own size (a frame of another
+/// size moves the view and the pointer with it).
+fn press(d: &mut Drive, size: egui::Vec2, key: egui::Key) {
+    d.frame_sized(
+        size,
+        vec![egui::Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        }],
+    );
+}
+
+#[test]
+fn tab_moves_to_the_next_proposal_and_enter_accepts_that_one() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    three_proposals(&mut d);
+    let highlighted = |d: &Drive| {
+        d.app
+            .canvas
+            .schematic_ref()
+            .and_then(|v| v.editor.highlighted())
+    };
+    // The editor reads Tab and Enter while the pointer is on the drawing.
+    let (_, canvas) = d.app.wb.canvas_area.expect("the canvas");
+    d.frame_sized(
+        size,
+        vec![egui::Event::PointerMoved(
+            canvas.center() + egui::vec2(300.0, 200.0),
+        )],
+    );
+    for _ in 0..30 {
+        d.frame_sized(size, Vec::new());
+    }
+    let first = highlighted(&d);
+    press(&mut d, size, egui::Key::Tab);
+    d.frame_sized(size, Vec::new());
+    let second = highlighted(&d);
+    assert_ne!(first, second, "Tab moves the highlight");
+    press(&mut d, size, egui::Key::Enter);
+    d.frame_sized(size, Vec::new());
+    assert_eq!(d.doc().project().wires().count(), 1, "Enter drew one wire");
+}

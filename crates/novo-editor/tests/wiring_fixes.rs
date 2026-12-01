@@ -279,3 +279,39 @@ mod more {
         assert_eq!(name(feeds[0]), "L3");
     }
 }
+
+#[test]
+fn a_wire_that_ties_two_phases_of_one_motor_together_is_refused() {
+    let (mut doc, page) = setup();
+    let motor = place(&mut doc, page, "iec/motors/motor_3ph", p(100.0, 100.0));
+    let (u, u_at) = pin(&doc, motor, "U1");
+    let (v, v_at) = pin(&doc, motor, "V1");
+    let free = |doc: &mut Document, from: (Endpoint, Point), to: Point| {
+        doc.transact("feeder", |tx| {
+            edit::draw_wire(
+                tx,
+                page,
+                Target::Endpoint(from.0, from.1),
+                &[],
+                Target::Endpoint(Endpoint::Free { at: to }, to),
+            )
+        })
+        .unwrap()
+    };
+    free(&mut doc, (u, u_at), p(u_at.x, u_at.y - 40.0));
+    free(&mut doc, (v, v_at), p(v_at.x, v_at.y - 60.0));
+    let wires = doc.project().wires().count();
+    let err = doc
+        .transact("short", |tx| {
+            edit::draw_wire(
+                tx,
+                page,
+                Target::Endpoint(u, u_at),
+                &[],
+                Target::Endpoint(v, v_at),
+            )
+        })
+        .expect_err("two phases of one motor on one net");
+    assert!(err.to_string().contains("two phases of one motor"), "{err}");
+    assert_eq!(doc.project().wires().count(), wires);
+}

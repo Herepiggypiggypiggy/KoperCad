@@ -1068,7 +1068,18 @@ impl NovoApp {
         match command {
             // Enter and Tab belong to the editor's wire proposals while it
             // has any; otherwise to the terminal proposals on this page.
-            "proposal.accept" | "proposal.next" => self.terminal_proposals_have_keys(),
+            // Tab on the drawing is claimed here for the editor's proposals
+            // too: egui moves focus off the drawing on Tab before the
+            // editor could read the key.
+            "proposal.next" => {
+                self.terminal_proposals_have_keys()
+                    || (self.wb.pointer_world.is_some()
+                        && self
+                            .canvas
+                            .schematic_ref()
+                            .is_some_and(|v| !v.editor.proposals().is_empty()))
+            }
+            "proposal.accept" => self.terminal_proposals_have_keys(),
             id if FAVOURITE_COMMANDS.contains(&id) => true,
             id => match Action::from_id(id) {
                 Some(action) => self.is_enabled(action),
@@ -1114,7 +1125,27 @@ impl NovoApp {
             .canvas
             .schematic_ref()
             .is_some_and(|v| v.editor.is_wiring());
-        keys::take_commands(ctx, &self.wb.keymap, focus, wiring, |c| self.claims_key(c))
+        // Tab with the pointer on the drawing and wire proposals waiting is
+        // "next proposal" whatever has focus: egui has already moved focus
+        // to the first widget by now, which would make this key a panel key.
+        let mut commands = Vec::new();
+        if self.wb.pointer_world.is_some()
+            && self
+                .canvas
+                .schematic_ref()
+                .is_some_and(|v| !v.editor.proposals().is_empty())
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Tab))
+        {
+            commands.push("proposal.next");
+        }
+        commands.extend(keys::take_commands(
+            ctx,
+            &self.wb.keymap,
+            focus,
+            wiring,
+            |c| self.claims_key(c),
+        ));
+        commands
     }
 
     /// Runs a command from a key press. Space only arms the command field:
@@ -1355,7 +1386,16 @@ impl NovoApp {
                         m.surrender_focus(id);
                     }
                 });
-                self.next_proposal();
+                // Connections proposed after a drop are the editor's; the
+                // terminal proposals of the page come after them.
+                let moved = self
+                    .with_editor(|editor, _| {
+                        !editor.proposals().is_empty() && editor.next_proposal()
+                    })
+                    .unwrap_or(false);
+                if !moved {
+                    self.next_proposal();
+                }
             }
             "proposal.accept_all" => self.accept_all_proposals(),
             "edit.select_all" => self.select_all_on_page(),

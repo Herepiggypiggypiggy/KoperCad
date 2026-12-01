@@ -44,6 +44,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             at,
             page: None,
             position: None,
+            mark_at: None,
             message: format!(
                 "{} ({}, {}){hint}",
                 f.message,

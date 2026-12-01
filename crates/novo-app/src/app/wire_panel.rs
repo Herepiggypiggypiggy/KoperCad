@@ -132,17 +132,50 @@ fn colour_code(text: &str) -> Result<String, String> {
     Ok(code)
 }
 
-/// A positive number as a property value; empty clears it.
-fn positive(text: &str, what: &str) -> Result<Option<Value>, String> {
-    let text = text.trim().replace(',', ".");
+/// A decimal number typed as `12`, `12.5` or `12,5`; empty is `None`.
+/// "1,000" is refused: it reads as one thousand to some people and as one
+/// to others.
+pub(super) fn decimal(text: &str) -> Result<Option<f64>, String> {
+    let text = text.trim();
     if text.is_empty() {
         return Ok(None);
     }
-    match text.parse::<f64>() {
-        Ok(v) if v > 0.0 && v.is_finite() => Ok(Some(Value::Float(v))),
-        _ => Err(format!("\"{text}\" is not {what}")),
+    if let Some((whole, frac)) = text.split_once(',')
+        && !text.contains('.')
+        && !whole.is_empty()
+        && frac.len() == 3
+        && frac.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err(format!(
+            "\"{text}\" could be {whole}.{frac} or {whole}{frac}: write the decimal point as a dot"
+        ));
+    }
+    match text.replace(',', ".").parse::<f64>() {
+        Ok(v) if v.is_finite() => Ok(Some(v)),
+        _ => Err(format!("\"{text}\" is not a number")),
     }
 }
+
+/// A number from `min` to `max` as a float; empty clears it. The range keeps
+/// a typo (1e9, 0.0001) from being stored as a real value.
+fn in_range(text: &str, what: &str, min: f64, max: f64) -> Result<Option<f64>, String> {
+    match decimal(text)? {
+        None => Ok(None),
+        Some(v) if (min..=max).contains(&v) => Ok(Some(v)),
+        Some(_) => Err(format!(
+            "\"{}\" is not {what}: between {min} and {max}",
+            text.trim()
+        )),
+    }
+}
+
+/// A positive number as a property value; empty clears it.
+fn positive(text: &str, what: &str, max: f64) -> Result<Option<Value>, String> {
+    Ok(in_range(text, what, f64::MIN_POSITIVE, max)?.map(Value::Float))
+}
+
+/// The longest free text a field takes (sleeve text, a termination size).
+const MAX_TEXT: usize = 64;
 
 /// Applies an edit to wires. Errors name what could not be read.
 pub(super) fn apply(tx: &mut Tx<'_>, wires: &[WireId], edit: &WireEdit) -> Result<(), String> {
@@ -154,15 +187,7 @@ pub(super) fn apply(tx: &mut Tx<'_>, wires: &[WireId], edit: &WireEdit) -> Resul
                     .map_err(|e| e.to_string())?;
             }
             WireEdit::Section(text) => {
-                let text = text.trim().replace(',', ".");
-                let value = if text.is_empty() {
-                    None
-                } else {
-                    match text.parse::<f64>() {
-                        Ok(v) if v > 0.0 && v.is_finite() => Some(v),
-                        _ => return Err(format!("\"{text}\" is not a cross-section in mm²")),
-                    }
-                };
+                let value = in_range(text, "a cross-section in mm²", 0.05, 1000.0)?;
                 tx.update::<Wire>(wire, |w| w.cross_section_mm2 = value)
                     .map_err(|e| e.to_string())?;
             }
@@ -176,12 +201,12 @@ pub(super) fn apply(tx: &mut Tx<'_>, wires: &[WireId], edit: &WireEdit) -> Resul
             WireEdit::Method(text) => set_text(tx, wire, keys::INSTALLATION_METHOD, text)?,
             WireEdit::Insulation(text) => set_text(tx, wire, keys::INSULATION, text)?,
             WireEdit::Length(text) => {
-                let value = positive(text, "a length in metres")?;
+                let value = positive(text, "a length in metres", 5000.0)?;
                 tx.set_property(wire, calc::LENGTH_M, value)
                     .map_err(|e| e.to_string())?;
             }
             WireEdit::Load(text) => {
-                let value = positive(text, "a current in amperes")?;
+                let value = positive(text, "a current in amperes", 10_000.0)?;
                 tx.set_property(wire, calc::LOAD_CURRENT_A, value)
                     .map_err(|e| e.to_string())?;
             }
@@ -191,8 +216,12 @@ pub(super) fn apply(tx: &mut Tx<'_>, wires: &[WireId], edit: &WireEdit) -> Resul
                     None
                 } else {
                     match text.parse::<i64>() {
-                        Ok(n) if n >= 1 => Some(Value::Int(n)),
-                        _ => return Err(format!("\"{text}\" is not a number of circuits")),
+                        Ok(n) if (1..=100).contains(&n) => Some(Value::Int(n)),
+                        _ => {
+                            return Err(format!(
+                                "\"{text}\" is not a number of circuits: 1 to 100"
+                            ));
+                        }
                     }
                 };
                 tx.set_property(wire, keys::GROUPED_CIRCUITS, value)
@@ -205,6 +234,9 @@ pub(super) fn apply(tx: &mut Tx<'_>, wires: &[WireId], edit: &WireEdit) -> Resul
 
 fn set_text(tx: &mut Tx<'_>, wire: WireId, key: &str, text: &str) -> Result<(), String> {
     let text = text.trim();
+    if text.chars().count() > MAX_TEXT {
+        return Err(format!("at most {MAX_TEXT} characters"));
+    }
     tx.set_property(
         wire,
         key,
@@ -548,5 +580,27 @@ mod colour_tests {
         let err = colour_code("xx").unwrap_err();
         assert!(err.contains("\"xx\"") && err.contains("BU"), "{err}");
         assert!(colour_code("BKX").is_err());
+    }
+}
+
+#[cfg(test)]
+mod range_tests {
+    use super::{decimal, in_range};
+
+    #[test]
+    fn typed_magnitudes_stay_in_a_believable_range() {
+        assert_eq!(in_range("2,5", "a section", 0.05, 1000.0), Ok(Some(2.5)));
+        assert_eq!(in_range("", "a section", 0.05, 1000.0), Ok(None));
+        for bad in ["1e9", "0.0001", "99999", "-1", "0", "abc", "NaN", "inf"] {
+            assert!(in_range(bad, "a section", 0.05, 1000.0).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_thousands_comma_is_not_guessed() {
+        assert!(decimal("1,000").is_err());
+        assert_eq!(decimal("1,5"), Ok(Some(1.5)));
+        assert_eq!(decimal("1,0000"), Ok(Some(1.0)));
+        assert_eq!(decimal("1.000"), Ok(Some(1.0)));
     }
 }
