@@ -1,7 +1,7 @@
-@title A jumper across a skipped terminal still draws its bridge bar over the gap
+@title A jumper between neighbouring terminals draws its bridge bar
 @area Terminals
 @sizes 1366x768
-# The Terminal strips lesson bridges terminals 5 and 7 (6 is skipped). The bar used to vanish over the gap.
+# The Terminal strips lesson bridges the neighbouring terminals 5 and 6 (a bridge over a skipped terminal is refused, see 21221).
 key ctrl+k
 wait 4
 text terminal strips
@@ -23,10 +23,10 @@ wait 20
 try click_text "Do it for me"
 wait 30
 shot 00-before
-click 551 271 right
+click 617 338 right
 wait 10
 click_text "Connect terminals"
 wait 30
-shot 01-bridged-over-the-skip
-expect "skipping terminal 6"
+shot 01-bridged
+expect "J1"
 check_layout

@@ -1,0 +1,36 @@
+@title Bridging terminals 4 and 6 over 5 is refused with the reason, 1920
+@area Terminals
+@sizes 1920x1080
+# SCH-092. Walk the terminal-strips lesson to the step that selects two terminals, then look.
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Next"
+wait 20
+shot 01-before-select
+click 770 494
+wait 6
+click 866 494 shift
+wait 6
+expect "2 selected"
+click 866 494 right
+wait 10
+shot 02-menu
+click_text "Connect terminals"
+wait 20
+shot 03-refused
+expect "terminal 5 lies between"
+check_layout

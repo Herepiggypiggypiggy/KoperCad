@@ -275,6 +275,13 @@ pub fn connect_needs_two() -> String {
     "select two or more terminals to connect".to_owned()
 }
 
+pub fn bridge_skips(skipped: &[String]) -> String {
+    format!(
+        "terminal {} lies between them: select it too, or bridge neighbours only",
+        skipped.join(", ")
+    )
+}
+
 pub fn not_on_one_strip() -> String {
     "a jumper can only bridge terminals of one strip".to_owned()
 }
