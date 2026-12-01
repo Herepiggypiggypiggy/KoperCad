@@ -1,0 +1,27 @@
+@title Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal
+@area Schematic
+@sizes 1920x1080
+open qa/fixtures/chk-dup-tag.novo
+wait 40
+shot probe
+# The error and the warning of the first -K1 sit on one spot (1920x1080).
+click 586 292
+wait 10
+shot popover
+expect "1 of 2"
+expect "Locate"
+click_text "›"
+wait 6
+expect "2 of 2"
+shot second
+key Escape
+key ctrl+k
+wait 3
+text Problems
+wait 3
+key Enter
+wait 10
+expect "Terminal -X1:1 has no wire on any side"
+expect_not "-X1:1: 1, 2 not connected"
+shot list
+check_layout

@@ -230,13 +230,10 @@ fn dutch_and_english_command_words_both_work() {
     }
     // "renumber plc" finds the I/O command, not the device renumbering.
     for query in ["renumber plc", "renumber io", "renumber plc io"] {
-        let top = palette.search(query, &src);
-        assert!(
-            top.iter()
-                .take(3)
-                .any(|r| r.target == Target::Command("plc.renumber_io")),
-            "{query}: {:?}",
-            top.iter().take(3).map(|r| &r.target).collect::<Vec<_>>()
+        assert_eq!(
+            palette.search(query, &src)[0].target,
+            Target::Command("plc.renumber_io"),
+            "{query}"
         );
     }
     // The longest Dutch verb wins, as in English.

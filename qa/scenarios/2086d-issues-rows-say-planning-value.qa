@@ -1,0 +1,13 @@
+@title Issues rows for calculated numbers end in (planning value) and still fit
+@area Check
+open qa/fixtures/chk-calc-rows.novo
+wait 25
+key ctrl+k
+wait 3
+text Problems
+wait 3
+key Enter
+wait 12
+expect "(planning value)"
+shot issues
+check_layout

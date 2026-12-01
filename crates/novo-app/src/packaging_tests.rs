@@ -161,8 +161,15 @@ fn the_experimental_zip_has_launchers_readmes_and_one_copy_of_the_program() {
     assert!(
         repo_file("packaging/windows/portable/run-safe-graphics.cmd").contains("--safe-graphics")
     );
-    // The branch for `git clone` users gets the safe graphics launcher too.
-    assert!(workflow.contains("packaging/windows/portable/run-safe-graphics.cmd stage/"));
+    // The branch for `git clone` users gets its own safe graphics launcher (the build is
+    // unpacked into app\\ there) and the whole zip, not the 98.6 MB bare exe.
+    assert!(workflow.contains("scripts/latest-build/run-safe-graphics.cmd"));
+    assert!(workflow.contains("stage/kopercad-latest.zip"));
+    let branch_launcher = repo_file("scripts/latest-build/run-safe-graphics.cmd");
+    assert!(
+        branch_launcher.contains("app\\kopercad.exe")
+            && branch_launcher.contains("--safe-graphics")
+    );
 }
 
 #[test]
