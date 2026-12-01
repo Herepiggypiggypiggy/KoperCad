@@ -340,7 +340,7 @@ impl TableSet {
                 .filter(|k| !self.licensed_ampacity.contains(k))
                 .count();
             format!(
-                "Tables: {} ({}). {} ampacity columns are planning values not checked against the standard; load your licensed copy (`kopercad-cli calc --tables`; a Project settings entry is planned) before quoting these numbers.",
+                "Tables: {} ({}). {} ampacity columns are planning values not checked against the standard; load your licensed copy (Calculations > Load licensed tables, or `kopercad-cli calc --tables`) before quoting these numbers.",
                 self.name, self.edition, unverified
             )
         }
@@ -354,9 +354,10 @@ impl TableSet {
         let mut out = self.clone();
         out.name = name.to_owned();
         let mut edition = None;
-        let mut amp: HashMap<AmpKey, Vec<(f64, f64)>> = HashMap::new();
-        let mut amb: HashMap<Insulation, Vec<(f64, f64)>> = HashMap::new();
-        let mut grp: Vec<(u32, f64)> = Vec::new();
+        // Each cell keeps its line, so a refusal names the line to fix.
+        let mut amp: HashMap<AmpKey, Vec<(f64, f64, usize)>> = HashMap::new();
+        let mut amb: HashMap<Insulation, Vec<(f64, f64, usize)>> = HashMap::new();
+        let mut grp: Vec<(u32, f64, usize)> = Vec::new();
         for (index, raw) in csv.lines().enumerate() {
             let line_no = index + 1;
             let line = raw.trim();
@@ -388,9 +389,11 @@ impl TableSet {
                         "3" => Loaded::Three,
                         _ => return Err(err("loaded conductors is 2 or 3")),
                     };
-                    amp.entry((ins, method, loaded))
-                        .or_default()
-                        .push((num(section)?, num(value)?));
+                    amp.entry((ins, method, loaded)).or_default().push((
+                        num(section)?,
+                        num(value)?,
+                        line_no,
+                    ));
                 }
                 ["ambient", ins, temp, factor] => {
                     let ins =
@@ -398,47 +401,53 @@ impl TableSet {
                     let t: f64 = temp
                         .parse()
                         .map_err(|_| err("temperature is not a number"))?;
-                    amb.entry(ins).or_default().push((t, num(factor)?));
+                    amb.entry(ins).or_default().push((t, num(factor)?, line_no));
                 }
                 ["grouping", n, factor] => {
                     let n: u32 = n
                         .parse()
                         .map_err(|_| err("circuit count is not a whole number"))?;
-                    grp.push((n, num(factor)?));
+                    grp.push((n, num(factor)?, line_no));
                 }
                 _ => return Err(err("record not recognised")),
             }
         }
         for (key, mut cells) in amp {
             cells.sort_by(|a, b| a.0.total_cmp(&b.0));
-            if cells
+            if let Some(w) = cells
                 .windows(2)
-                .any(|w| w[1].1 <= w[0].1 || w[1].0 <= w[0].0)
+                .find(|w| w[1].1 <= w[0].1 || w[1].0 <= w[0].0)
             {
                 return Err(format!(
-                    "{:?} {:?} {:?}: ampacity must rise with the section",
-                    key.0, key.1, key.2
+                    "line {}: {:?} {:?} {:?}: ampacity must rise with the section (line {} has {} A at {} mm², line {} has {} A at {} mm²)",
+                    w[1].2, key.0, key.1, key.2, w[0].2, w[0].1, w[0].0, w[1].2, w[1].1, w[1].0
                 ));
             }
+            let cells = cells.into_iter().map(|(x, y, _)| (x, y)).collect();
             out.ampacity.insert(key, cells);
             out.licensed_ampacity.insert(key);
         }
         for (ins, mut cells) in amb {
             cells.sort_by(|a, b| a.0.total_cmp(&b.0));
-            if cells.windows(2).any(|w| w[1].1 > w[0].1) {
+            if let Some(w) = cells.windows(2).find(|w| w[1].1 > w[0].1) {
                 return Err(format!(
-                    "{ins:?}: the ambient factor must not rise with temperature"
+                    "line {}: {ins:?}: the ambient factor must not rise with temperature (line {} has {} at {} °C)",
+                    w[1].2, w[0].2, w[0].1, w[0].0
                 ));
             }
+            let cells = cells.into_iter().map(|(x, y, _)| (x, y)).collect();
             out.ambient.insert(ins, cells);
             out.licensed_ambient.insert(ins);
         }
         if !grp.is_empty() {
             grp.sort_by_key(|g| g.0);
-            if grp.windows(2).any(|w| w[1].1 > w[0].1) {
-                return Err("the grouping factor must not rise with the circuit count".into());
+            if let Some(w) = grp.windows(2).find(|w| w[1].1 > w[0].1) {
+                return Err(format!(
+                    "line {}: the grouping factor must not rise with the circuit count (line {} has {} for {} circuits)",
+                    w[1].2, w[0].2, w[0].1, w[0].0
+                ));
             }
-            out.grouping = grp;
+            out.grouping = grp.into_iter().map(|(n, f, _)| (n, f)).collect();
             out.licensed_grouping = true;
         }
         if let Some(e) = edition {
@@ -542,11 +551,18 @@ mod tests {
         let e = b
             .with_csv("x", "ampacity,PVC,C,3,1.5,30\nampacity,PVC,C,3,2.5,25\n")
             .unwrap_err();
+        assert!(e.starts_with("line 2:"), "{e}");
         assert!(e.contains("rise with the section"), "{e}");
+        assert!(e.contains("line 1 has 30 A at 1.5"), "{e}");
         let e = b
             .with_csv("x", "ambient,PVC,30,0.9\nambient,PVC,40,1.0\n")
             .unwrap_err();
+        assert!(e.starts_with("line 2:"), "{e}");
         assert!(e.contains("must not rise"), "{e}");
+        let e = b
+            .with_csv("x", "grouping,1,1.0\ngrouping,2,0.8\ngrouping,3,0.9\n")
+            .unwrap_err();
+        assert!(e.starts_with("line 3:"), "{e}");
         assert!(b.with_csv("x", "ampacity,PVC,C,3,abc,5\n").is_err());
         assert!(b.with_csv("x", "nonsense\n").is_err());
     }

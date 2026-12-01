@@ -39,6 +39,24 @@ pub(super) struct CalcWindow {
         super::calculations_busbar::BusbarForm,
         super::calculations_busbar::BusbarReport,
     )>,
+    /// The licensed cable tables loaded into this window (none: built-in
+    /// planning values), and why the last file was refused.
+    tables: Option<TableSet>,
+    table_error: Option<String>,
+}
+
+/// Reads a licensed cable-table CSV (the `kopercad-cli calc --tables` format).
+/// A refusal names the file and the line.
+pub(super) fn read_tables(path: &std::path::Path) -> Result<TableSet, String> {
+    let csv = std::fs::read_to_string(path)
+        .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    let name = path.file_name().map_or_else(
+        || "licensed tables".to_owned(),
+        |n| n.to_string_lossy().into_owned(),
+    );
+    TableSet::builtin()
+        .with_csv(&format!("licensed copy {name}"), &csv)
+        .map_err(|e| format!("{}: {e}", path.display()))
 }
 
 impl CalcWindow {
@@ -253,7 +271,7 @@ impl NovoApp {
                 project,
                 &project.netlist(),
                 win.choice,
-                &TableSet::builtin(),
+                &win.tables.clone().unwrap_or_else(TableSet::builtin),
             );
             win.cache = Some((revision, win.choice, sheet));
         }
@@ -261,13 +279,19 @@ impl NovoApp {
         let mut go: Option<Vec<AnyId>> = None;
         let mut copy: Option<String> = None;
         let mut to_inputs = false;
+        let mut tables_action = TablesAction::None;
         let mut tab_rects: Vec<egui::Rect> = Vec::new();
         let tab_before = win.tab;
         if let Some((_, _, sheet)) = win.cache.clone() {
             super::panel::dialog(ctx, "Calculations", [760.0, 620.0])
                 .open(super::panel::esc(ctx, &mut open))
                 .show(ctx, |ui| {
+                    super::window_help::add(
+                        ctx,
+                        "Every number here is a model: copper at its working temperature, built-in ampacity tables and planning reactances. Numbers tagged (planning value) are not read from the licensed standards; load your licensed tables (Load licensed tables...) to replace them for this window; the Issues list still uses the built-in ones. The Electrical inputs button sets the supply, limits and loads these rows use.",
+                    );
                     header(ui, &sheet, &mut to_inputs, &mut copy);
+                    tables_action = tables_row(ui, win.tables.is_some(), win.table_error.as_deref());
                     ui.separator();
                     tab_rects = novo_theme::widgets::tabs_with_rects(ui, &mut win.tab, &TABS).1;
                     ui.add_space(4.0);
@@ -304,6 +328,29 @@ impl NovoApp {
             .enumerate()
         {
             self.anchor_clicked(id, *rect, label, win.tab != tab_before && win.tab == i);
+        }
+        match tables_action {
+            TablesAction::None => {}
+            TablesAction::Builtin => {
+                win.tables = None;
+                win.table_error = None;
+                win.cache = None;
+            }
+            TablesAction::Load => {
+                let dialog = crate::dialogs::FileDialog::new()
+                    .set_title("Load licensed cable tables (CSV)")
+                    .add_filter("Cable tables", &["csv", "txt"]);
+                if let Some(path) = dialog.pick_file() {
+                    match read_tables(&path) {
+                        Ok(set) => {
+                            win.tables = Some(set);
+                            win.table_error = None;
+                            win.cache = None;
+                        }
+                        Err(e) => win.table_error = Some(e),
+                    }
+                }
+            }
         }
         if let Some(text) = copy {
             ctx.copy_text(text);
@@ -349,6 +396,30 @@ impl NovoApp {
         }
         self.message(Level::Info, "That circuit is not drawn on a page");
     }
+}
+
+enum TablesAction {
+    None,
+    Load,
+    Builtin,
+}
+
+/// The row under the header: load licensed cable tables, or go back to the
+/// built-in ones; a refused file says which line to fix.
+fn tables_row(ui: &mut egui::Ui, loaded: bool, error: Option<&str>) -> TablesAction {
+    let mut action = TablesAction::None;
+    ui.horizontal_wrapped(|ui| {
+        if ui.button("Load licensed tables...").clicked() {
+            action = TablesAction::Load;
+        }
+        if loaded && ui.button("Built-in tables").clicked() {
+            action = TablesAction::Builtin;
+        }
+    });
+    if let Some(e) = error {
+        ui.colored_label(crate::theme::ui_palette().error, e);
+    }
+    action
 }
 
 fn header(ui: &mut egui::Ui, sheet: &CalcSheet, to_inputs: &mut bool, copy: &mut Option<String>) {

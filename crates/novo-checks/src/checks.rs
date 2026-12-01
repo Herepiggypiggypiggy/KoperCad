@@ -252,7 +252,10 @@ pub(crate) fn duplicate_tags(cx: &Context<'_>, out: &mut Vec<Problem>) {
 /// `Refuse` never lets them exist.
 pub(crate) fn duplicate_terminals(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
-    if project.info().rules.terminals.same_name != SameName::Off {
+    // Under Join the same name is one point; under Refuse a file can still
+    // hold duplicates it was saved with.
+    let rule = project.info().rules.terminals.same_name;
+    if rule == SameName::Join {
         return;
     }
     for group in project.terminal_designation_groups() {
@@ -272,8 +275,13 @@ pub(crate) fn duplicate_terminals(cx: &Context<'_>, out: &mut Vec<Problem>) {
             ProblemKind::DuplicateTerminal,
             at,
             format!(
-                "{name} is on its strip {} times as separate terminals",
-                group.len()
+                "{name} is on its strip {} times as separate terminals{}",
+                group.len(),
+                if rule == SameName::Refuse {
+                    ", which the project rule refuses"
+                } else {
+                    ""
+                }
             ),
         ));
     }
