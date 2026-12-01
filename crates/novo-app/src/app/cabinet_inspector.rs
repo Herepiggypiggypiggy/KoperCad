@@ -358,6 +358,9 @@ fn show(
                     changed |= ui
                         .add(
                             egui::DragValue::new(value)
+                                // A value outside the range stays as it is until
+                                // the person edits it; showing it never edits it.
+                                .clamp_existing_to_range(false)
                                 .range(if label == "Margin" { 0.0 } else { 100.0 }..=max),
                         )
                         .changed();
