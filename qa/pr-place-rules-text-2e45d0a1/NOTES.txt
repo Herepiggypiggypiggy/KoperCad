@@ -1,1 +1,0 @@
-main 2e45d0a1915772e59848f0358103b70d838679ad (before this change); fixed = this branch, source at git 2e45d0a1915772e59848f0358103b70d838679ad plus the working-tree diff in this PR. Scenario 187101 at 1366x768 and 1920x1080: main 2 failed, fixed 0 failed.

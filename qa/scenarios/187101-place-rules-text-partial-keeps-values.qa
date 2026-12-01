@@ -34,4 +34,5 @@ expect "Circuit breakers"
 text rule é zone=top
 wait 10
 shot e-acute-typed
+check_layout
 expect_not "Inspector"
