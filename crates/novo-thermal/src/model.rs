@@ -321,10 +321,17 @@ impl Scenario {
     /// every solver.** A caller that skips it silently drops the sources: the
     /// engines below it only see obstacles.
     pub fn lowered(&self) -> std::borrow::Cow<'_, Scenario> {
-        if self.params.sources.is_empty() {
+        if self.params.sources.is_empty() && !self.fans_cannot_move_air() {
             return std::borrow::Cow::Borrowed(self);
         }
         let mut s = self.clone();
+        if self.fans_cannot_move_air() {
+            // A sealed box with air pushed in (or drawn out) has no flow to
+            // solve: the fan sits at its shut-off pressure and moves nothing.
+            // Solving it as an inflow with no outlet makes the pressure
+            // iteration blow up ("diverged at iteration 15").
+            s.fans.clear();
+        }
         for h in std::mem::take(&mut s.params.sources) {
             // A porous body that carries heat: the only obstacle kind whose
             // heat both engines place (ducts with wires).
@@ -340,6 +347,19 @@ impl Scenario {
         }
         std::borrow::Cow::Owned(s)
     }
+
+    /// True when the opening fans (every one of them blowing the same way)
+    /// have no passive vent to take the air in or out: with nothing to carry
+    /// the air through, they move none. [`Scenario::lowered`] drops them.
+    pub fn fans_cannot_move_air(&self) -> bool {
+        let Some(first) = self.fans.first() else {
+            return false;
+        };
+        self.vents.is_empty() && self.fans.iter().all(|f| f.mode == first.mode)
+    }
+
+    /// The line a result carries when its fans were dropped for that reason.
+    pub const FANS_STALLED_NOTE: &'static str = "The fan has no opening to move air through, so it moves none here. Add a grille or an exhaust fan (or turn on the door leaks) and run again.";
 
     /// The shell in use: the user's, or the default one of the enclosure.
     pub fn shell(&self) -> crate::shell::ShellModel {
@@ -443,5 +463,88 @@ impl Default for TransientSettings {
             load_schedule: Vec::new(),
             snapshot_every_s: None,
         }
+    }
+}
+
+#[cfg(test)]
+mod stalled_fan_tests {
+    use super::*;
+
+    fn fan(mode: FanMode) -> Fan {
+        Fan {
+            opening: Opening {
+                placement: Placement::Front {
+                    x_mm: 300.0,
+                    y_mm: 700.0,
+                },
+                width_mm: 150.0,
+                height_mm: 150.0,
+            },
+            mode,
+            free_flow_m3h: 100.0,
+            max_pressure_pa: 60.0,
+        }
+    }
+
+    fn scenario(fans: Vec<Fan>, vents: usize) -> Scenario {
+        let mut s = Scenario {
+            enclosure: Enclosure {
+                width_mm: 600.0,
+                height_mm: 800.0,
+                depth_mm: 300.0,
+                wall_mm: 2.0,
+                material: novo_layout::sizing::Material::Steel,
+                installation: novo_layout::sizing::Installation::Wall,
+                plate: novo_layout::Rect {
+                    x: 40.0,
+                    y: 40.0,
+                    w: 510.0,
+                    h: 700.0,
+                },
+            },
+            ambient_c: 25.0,
+            devices: vec![],
+            obstacles: vec![],
+            vents: vec![],
+            fans: vec![],
+            params: Params::default(),
+        };
+        s.fans = fans;
+        for _ in 0..vents {
+            s.vents.push(Vent {
+                opening: Opening {
+                    placement: Placement::Top { x_mm: 300.0 },
+                    width_mm: 200.0,
+                    height_mm: 100.0,
+                },
+                free_area_fraction: 0.6,
+            });
+        }
+        s
+    }
+
+    #[test]
+    fn only_fans_that_all_blow_one_way_into_a_sealed_box_are_stalled() {
+        assert!(scenario(vec![fan(FanMode::Intake)], 0).fans_cannot_move_air());
+        assert!(scenario(vec![fan(FanMode::Exhaust)], 0).fans_cannot_move_air());
+        assert!(!scenario(vec![], 0).fans_cannot_move_air());
+        assert!(!scenario(vec![fan(FanMode::Intake)], 1).fans_cannot_move_air());
+        assert!(
+            !scenario(vec![fan(FanMode::Intake), fan(FanMode::Exhaust)], 0).fans_cannot_move_air()
+        );
+    }
+
+    #[test]
+    fn lowering_drops_the_stalled_fans_and_keeps_the_others() {
+        assert!(
+            scenario(vec![fan(FanMode::Intake)], 0)
+                .lowered()
+                .fans
+                .is_empty()
+        );
+        assert_eq!(
+            scenario(vec![fan(FanMode::Intake)], 1).lowered().fans.len(),
+            1
+        );
     }
 }

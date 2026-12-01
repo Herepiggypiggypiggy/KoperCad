@@ -136,8 +136,21 @@ impl NovoApp {
                 )
             })
             .collect();
+        // Symbols whose drawing starts on the ruler, outside the frame (the frame's inner edge is
+        // 10 mm from the sheet's corner).
+        let outside_frame = self.library().map_or(0, |library| {
+            p.symbols()
+                .filter(|s| Some(s.page) == page)
+                .filter(|s| {
+                    library.get(&s.symbol.0).is_some_and(|sym| {
+                        let lo = sym.bounds().0;
+                        s.placement.origin.x + lo[0] < 10.0 || s.placement.origin.y + lo[1] < 10.0
+                    })
+                })
+                .count()
+        });
         let grid_summary = format!(
-            "off grid: {}, symbols: {}, grid {grid} mm",
+            "off grid: {}, symbols: {}, grid {grid} mm, outside frame: {outside_frame}",
             off_grid.len(),
             symbols.len()
         );

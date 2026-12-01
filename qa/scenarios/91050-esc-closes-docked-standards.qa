@@ -1,0 +1,30 @@
+@title Esc closes Calculations, Ask Claude and the docked Standards check, one at a time
+@area Check
+open qa/fixtures/chk-golden.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Standards check
+wait 3
+key Enter
+wait 8
+click_text "Calculations..."
+wait 8
+shot two-open
+key ctrl+k
+wait 3
+text Ask Claude
+wait 3
+key Enter
+wait 10
+shot three-open
+key Escape
+wait 6
+shot esc1
+key Escape
+wait 6
+shot esc2
+key Escape
+wait 6
+shot esc3
+expect_not "Standards check"

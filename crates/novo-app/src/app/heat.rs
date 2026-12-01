@@ -1086,7 +1086,7 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
             .on_hover_text("Stop the simulation and keep the latest result")
             .clicked()
         {
-            state.cancel();
+            state.cancel_by_user();
         }
         let secs = state.run.as_ref().map_or(0.0, Runner::elapsed_s);
         let levels = state

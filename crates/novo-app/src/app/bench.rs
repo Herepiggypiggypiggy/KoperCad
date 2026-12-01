@@ -188,14 +188,31 @@ impl NovoApp {
     /// Puts the window's default size and colours on the wires that have
     /// none, as one undo step, and says how many it changed.
     pub(super) fn fill_wire_defaults(&mut self, defaults: &WireDefaults) {
-        let mut counts = (0, 0);
+        // The count is in wires of the cut list (one per connection), the same
+        // unit as the "Size N wires" button; a connection can hold several
+        // wire records.
+        let before = self
+            .backend
+            .document()
+            .map(|d| unset_wires(d.project()))
+            .unwrap_or_default();
         if !self.edit_project("Fill in wire sizes and colours", |tx| {
-            counts = apply_wire_defaults(tx, defaults)?;
+            apply_wire_defaults(tx, defaults)?;
             Ok(())
         }) {
             return;
         }
-        let (sized, coloured) = counts;
+        let after = self
+            .backend
+            .document()
+            .map(|d| unset_wires(d.project()))
+            .unwrap_or_default();
+        let sized = before
+            .connections_no_size
+            .saturating_sub(after.connections_no_size);
+        let coloured = before
+            .connections_no_colour
+            .saturating_sub(after.connections_no_colour);
         let text = match (sized, coloured) {
             (0, 0) => "No wire needed a size or a colour".to_owned(),
             (s, 0) => format!("Set the size of {}", super::count_words::wires(s)),
@@ -370,13 +387,15 @@ impl NovoApp {
         }
         let name = self.machine_title().unwrap_or_default();
         let bytes = novo_pdf::export_layouts_pdf(&run.pages, &format!("{name}  Labels"), &[]);
-        let mut what = format!("{} labels on {} {}", run.labels, run.pages.len(), {
+        let mut what = format!(
+            "{} on {}",
+            super::count_words::count(run.labels, "label", "labels"),
             if run.per_page > 1 {
-                "sheets"
+                super::count_words::count(run.pages.len(), "sheet", "sheets")
             } else {
-                "pieces of tape"
+                super::count_words::count(run.pages.len(), "piece of tape", "pieces of tape")
             }
-        });
+        );
         if items != run.labels {
             what.push_str(&format!(
                 " ({items} labels x {} copies)",
@@ -695,7 +714,7 @@ fn workshop_strip(
                 ui.close();
             }
         });
-        novo_theme::widgets::help_mark(
+        super::window_help::note(
             ui,
             "Print for the bench writes one folder next to the project, in working order: print scale check, drilling templates and drill plans, work cards, labels, kitting list, and the bench packet (cover, build order, cut list, ferrules, a tick sheet per schematic page, terminal plans). More has the single PDFs.",
         );
@@ -902,7 +921,7 @@ fn cut_tab(
     ui.add_space(4.0);
     defaults_row(ui, &mut state.defaults, &cache.unset, act);
     ui.add_space(4.0);
-    super::window_help::mark(
+    super::window_help::note(
         ui,
         &format!(
             "Cut length = route + {} mm per end for a ferrule ({} mm from {} mm² for a lug). Change the allowances under Cabinet > Routes.",
@@ -1003,7 +1022,7 @@ fn defaults_row(
             }));
         }
     });
-    super::dialog_ui::explained(
+    explain(
         ui,
         "Size choice",
         "The size is a choice for the bench; the standards check still judges it against the breaker.",
@@ -1097,7 +1116,7 @@ fn ferrule_tab(
 ) {
     ui.horizontal(|ui| {
         novo_theme::widgets::section_label(ui, "Ferrule standard");
-        super::window_help::mark(
+        super::window_help::note(
             ui,
             "Colour, contact length, overall length, crimp profile and tool die per cross-section. The default is the DIN 46228-4 colour code as commonly sold; makers differ, above 16 mm² in particular. Edit it to match your stock.",
         );
@@ -1315,9 +1334,11 @@ fn label_tab(
     ui.add_space(4.0);
     novo_theme::widgets::section_label(ui, "Label stock");
     let name = state.labels.stock.name();
+    // Tall enough for every stock (sheets and the five tapes) without scrolling.
     egui::ComboBox::from_id_salt("bench_stock")
         .selected_text(name)
         .width(240.0)
+        .height(420.0)
         .show_ui(ui, |ui| {
             for preset in stock_presets() {
                 let selected = state.labels.stock == preset;
@@ -1361,7 +1382,7 @@ fn label_tab(
                     .suffix(" mm down"),
             );
         });
-        super::dialog_ui::explained(ui, "Print at 100%, not fit to page", "Print at 100% (actual size), not fit to page. Test on plain paper and hold it against the sheet to the light.");
+        explain(ui, "Print at 100%, not fit to page", "Print at 100% (actual size), not fit to page. Test on plain paper and hold it against the sheet to the light.");
     });
     let valid = state.labels.is_valid();
     if !valid {
@@ -1379,13 +1400,12 @@ fn label_tab(
             ui.weak("No labels for the chosen kinds yet");
         } else {
             ui.label(format!(
-                "{} labels on {} {}",
-                run.labels,
-                run.pages.len(),
+                "{} on {}",
+                super::count_words::count(run.labels, "label", "labels"),
                 if run.per_page > 1 {
-                    "sheets"
+                    super::count_words::count(run.pages.len(), "sheet", "sheets")
                 } else {
-                    "pieces of tape"
+                    super::count_words::count(run.pages.len(), "piece of tape", "pieces of tape")
                 }
             ));
         }
@@ -1482,7 +1502,7 @@ fn tape_fields(ui: &mut egui::Ui, t: &mut TapeStock) {
             ui.add(egui::DragValue::new(len).range(5.0..=300.0).suffix(" mm"));
         }
     });
-    super::dialog_ui::explained(
+    explain(
         ui,
         "Label tape",
         "One label per page, as wide as the tape. Print it from the printer's driver at the tape size.",
@@ -1539,4 +1559,10 @@ fn print_check(ui: &mut egui::Ui, check: &mut [String; 3], act: &mut Option<Act>
     } else if !check[0].trim().is_empty() || !check[1].trim().is_empty() {
         ui.weak("Type both sides of the square in millimetres and the scale you printed at.");
     }
+}
+
+/// A small heading whose explanation goes behind the window's one "?".
+fn explain(ui: &mut egui::Ui, label: &str, text: &str) {
+    novo_theme::widgets::section_label(ui, label);
+    super::window_help::note(ui, text);
 }

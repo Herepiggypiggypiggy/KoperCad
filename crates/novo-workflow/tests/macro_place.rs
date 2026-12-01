@@ -388,7 +388,8 @@ fn a_macro_on_an_empty_page_lands_at_the_pointer_too() {
         20.0,
     );
     assert_eq!(at, Point::new(200.0, 120.0));
-    // With no pointer on the drawing the empty page keeps its start.
+    // With no pointer on the drawing the empty page starts inside the frame, not on the sheet's
+    // own corner (the ruler).
     let (at, _) = origin_in_view(
         doc.project(),
         page,
@@ -396,7 +397,7 @@ fn a_macro_on_an_empty_page_lands_at_the_pointer_too() {
         &view(None),
         20.0,
     );
-    assert_eq!(at, free_origin(doc.project(), page, 20.0));
+    assert_eq!(at, Point::new(20.0, 20.0));
 }
 
 #[test]
@@ -505,4 +506,23 @@ fn a_circuit_with_no_room_beside_the_drawing_lands_on_the_sheet_not_past_its_edg
     assert!(at.y + 40.0 <= 297.0, "past the bottom edge: {at:?}");
     // Wider than the space left of the title block, so it stays above it.
     assert!(at.y + 40.0 <= 297.0 - 50.0, "over the title block: {at:?}");
+}
+
+#[test]
+fn the_first_place_on_an_empty_page_is_inside_the_frame() {
+    let mut doc = Document::default();
+    let (page, _) = doc.transact("Page", |tx| tx.add_page("1")).unwrap();
+    let project = doc.project();
+    let view = PlaceView {
+        visible: None,
+        pointer: None,
+        sheet: Some((420.0, 297.0)),
+        grid: 4.0,
+    };
+    let (origin, _) = origin_in_view(project, page, Bounds::at_origin(60.0, 40.0), &view, 20.0);
+    assert!(
+        origin.x >= 20.0 && origin.y >= 20.0,
+        "the corner of the sheet is the ruler, not drawing room: {origin:?}"
+    );
+    assert_eq!((origin.x / 4.0).fract(), 0.0);
 }

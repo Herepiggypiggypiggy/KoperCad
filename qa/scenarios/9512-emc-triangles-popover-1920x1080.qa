@@ -14,7 +14,14 @@ key Escape
 wait 10
 shot emc-triangles
 check_layout
-click 546 256
+click 468 256
+wait 6
+# The EMC triangle on -T1 stacks six problems (1 of 6 is the motor cable shield): step to "Sensitive device near drive".
+click_text "›"
+wait 6
+click_text "›"
+wait 6
+click_text "›"
 wait 6
 expect "Open EMC check"
 expect "Sensitive device near drive"

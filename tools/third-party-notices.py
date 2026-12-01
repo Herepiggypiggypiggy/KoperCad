@@ -65,6 +65,14 @@ def run(*args):
 
 
 def main():
+    # Unknown flags must not fall through to a rewrite: a typo of --check in CI would
+    # silently pass and overwrite the file (INS B4).
+    args = sys.argv[1:]
+    if args and args != ["--check"]:
+        if args not in (["--help"], ["-h"]):
+            print(f"unknown argument(s): {' '.join(args)}", file=sys.stderr)
+        print("usage: third-party-notices.py [--check]\n  (no flag) rewrite THIRD_PARTY_NOTICES.txt\n  --check   exit 1 if the file is out of date")
+        sys.exit(0 if args in (["--help"], ["-h"]) else 2)
     meta = json.loads(run("cargo", "metadata", "--format-version", "1", "--locked"))
     tree = run(
         "cargo", "tree", "--locked", "--target", "x86_64-pc-windows-msvc",
