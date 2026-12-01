@@ -266,6 +266,7 @@ const KNOWN_VERBS: &[&str] = &[
     "library",
     "user_catalog",
     "supplier_list",
+    "macro_library",
     "shot",
     "wait",
     "wait_s",
@@ -1154,6 +1155,18 @@ impl Ctx<'_> {
                 self.srv.stop();
                 self.srv.keep_profile(false);
                 self.srv.set_catalog_seed(Some(file));
+                self.srv.ensure()
+            }
+            "macro_library" => {
+                let dir = self.resolve(need(1, "a folder of macros")?)?;
+                if !dir.is_dir() {
+                    return Err(format!("macro folder {} not found", dir.display()));
+                }
+                // Restart with the macros in the profile; every later launch
+                // of the scenario has them too.
+                self.srv.stop();
+                self.srv.keep_profile(false);
+                self.srv.set_macro_seed(Some(dir));
                 self.srv.ensure()
             }
             "supplier_list" => {

@@ -60,6 +60,10 @@ pub(crate) struct TestUser {
     /// scenario's `supplier_list` step).
     #[arg(skip)]
     supplier_seed: Option<PathBuf>,
+    /// A folder of macros (`.kcmacro` files, folders allowed) every launch
+    /// starts with in the user's macro library (a QA scenario's `macro_library` step).
+    #[arg(skip)]
+    macro_seed: Option<PathBuf>,
 }
 
 impl TestUser {
@@ -82,6 +86,7 @@ impl TestUser {
             library_seed: None,
             catalog_seed: None,
             supplier_seed: None,
+            macro_seed: None,
         }
     }
 }
@@ -513,6 +518,11 @@ impl Server {
         self.opts.supplier_seed = file;
     }
 
+    /// Start every launch from here with these macros in the user's library.
+    pub(crate) fn set_macro_seed(&mut self, dir: Option<PathBuf>) {
+        self.opts.macro_seed = dir;
+    }
+
     /// Whether the next launch keeps the profile of the last one.
     pub(crate) fn keep_profile(&mut self, keep: bool) {
         self.keep_profile = keep;
@@ -720,6 +730,21 @@ impl Server {
             std::fs::copy(seed, &to).map_err(|e| {
                 format!(
                     "cannot copy the catalog {} to the profile: {e}",
+                    seed.display()
+                )
+            })?;
+        }
+        if let (Some(seed), false) = (&self.opts.macro_seed, self.opts.real_profile) {
+            // Where the app looks (`novo_parts::user_macros_dir`).
+            let home = work.join("home");
+            let to = if cfg!(windows) {
+                home.join("AppData/KoperCAD/Macros")
+            } else {
+                home.join("data/novoelectric/macros")
+            };
+            copy_dir(seed, &to).map_err(|e| {
+                format!(
+                    "cannot copy the macros {} to the profile: {e}",
                     seed.display()
                 )
             })?;
