@@ -38,6 +38,21 @@ pub fn picture_aspect() -> f32 {
     w / h
 }
 
+/// A colour key printed under the picture: a bar of colours from `low` to
+/// `high`, with what the colours stand for above it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ColourKey {
+    /// Colours from the low end to the high end.
+    pub colours: Vec<[u8; 3]>,
+    /// What the colours mean (`Device colour: air temperature (estimate)`).
+    pub label: String,
+    pub low: String,
+    pub high: String,
+}
+
+/// Width and height of the key's bar, mm.
+const KEY_BAR_MM: (f32, f32) = (80.0, 4.0);
+
 /// A rendered picture and the words printed with it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CabinetPicture {
@@ -51,6 +66,8 @@ pub struct CabinetPicture {
     pub title: String,
     /// What the picture shows: the view, the enclosure, what is drawn.
     pub caption: Vec<String>,
+    /// A colour key, for a picture whose colours carry a value.
+    pub key: Option<ColourKey>,
 }
 
 impl CabinetPicture {
@@ -80,7 +97,14 @@ impl CabinetPicture {
             name: "3D".into(),
             title: title.into(),
             caption,
+            key: None,
         })
+    }
+
+    /// The picture with a colour key under it.
+    pub fn with_key(mut self, key: ColourKey) -> Self {
+        self.key = Some(key);
+        self
     }
 
     /// The same picture under another page label.
@@ -141,6 +165,21 @@ impl CabinetPicture {
                 fit_width: None,
             })
         };
+        let label_at = |pos: Vec2, text: &str, height: f32, anchor: Anchor| {
+            DrawOp::Label(Label {
+                pos,
+                text: text.to_owned(),
+                height,
+                color: Color::BLACK,
+                anchor,
+                rotation: 0.0,
+                keep_color: false,
+                bold: false,
+                priority: Default::default(),
+                inside: false,
+                fit_width: None,
+            })
+        };
         let mut ops = vec![
             label(
                 Vec2::new(APPENDIX_MARGIN_MM, APPENDIX_MARGIN_MM - 4.0),
@@ -153,6 +192,44 @@ impl CabinetPicture {
                 Stroke::world(0.25, Color::rgb(130, 130, 130)),
             )),
         ];
+        if let Some(key) = &self.key
+            && !key.colours.is_empty()
+        {
+            let right = x + w;
+            let left = right - KEY_BAR_MM.0;
+            let top = y + h + 9.0;
+            let step = KEY_BAR_MM.0 / key.colours.len() as f32;
+            ops.push(label_at(
+                Vec2::new(left, y + h + 4.0),
+                &key.label,
+                APPENDIX_TEXT_MM,
+                Anchor::TopLeft,
+            ));
+            for (n, c) in key.colours.iter().enumerate() {
+                let x0 = left + step * n as f32;
+                ops.push(DrawOp::Primitive(Primitive::filled(
+                    Shape::rect(
+                        Vec2::new(x0, top),
+                        // A hair over the next strip: no white seams.
+                        Vec2::new(x0 + step + 0.05, top + KEY_BAR_MM.1),
+                    ),
+                    Color::rgb(c[0], c[1], c[2]),
+                )));
+            }
+            let below = top + KEY_BAR_MM.1 + 1.0;
+            ops.push(label_at(
+                Vec2::new(left, below),
+                &key.low,
+                APPENDIX_TEXT_MM,
+                Anchor::TopLeft,
+            ));
+            ops.push(label_at(
+                Vec2::new(right, below),
+                &key.high,
+                APPENDIX_TEXT_MM,
+                Anchor::TopRight,
+            ));
+        }
         let mut at = y + h + 4.0;
         for line in self
             .caption

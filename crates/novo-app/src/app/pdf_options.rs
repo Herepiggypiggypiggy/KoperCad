@@ -169,6 +169,7 @@ impl NovoApp {
         let problem = page_set(&state.choice, &ids, self.current_page).err();
         let has_cabinet = self.view3d_has_cabinet();
         let has_door = self.view3d_door_limit().is_some();
+        let has_heat = self.cabinet.heat.solution().is_some();
         let mut open = true;
         let mut export = false;
         let mut defaults = false;
@@ -240,6 +241,11 @@ impl NovoApp {
                             egui::Checkbox::new(&mut c.picture_door, "Door open too"),
                         )
                         .on_hover_text("A second picture with the door open as far as it goes");
+                        ui.add_enabled(
+                            has_heat,
+                            egui::Checkbox::new(&mut c.picture_heat, "Heat picture too"),
+                        )
+                        .on_hover_text("A picture with the devices coloured by the heat result");
                     });
                 }
                 ui.add_space(6.0);

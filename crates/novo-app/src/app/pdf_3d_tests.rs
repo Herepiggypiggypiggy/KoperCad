@@ -75,14 +75,20 @@ fn the_picture_is_not_a_blank_render_and_is_the_same_until_something_changes() {
     }
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_cabinet(dir.path());
-    let a = d.app.cabinet_pictures_for_pdf("workspace", false).remove(0);
+    let a = d
+        .app
+        .cabinet_pictures_for_pdf("workspace", false, false)
+        .remove(0);
     // Not one flat colour: the cabinet is drawn.
     let first = &a.rgb[..3];
     assert!(
         a.rgb.as_chunks::<3>().0.iter().any(|p| p != first),
         "the picture is not a single colour"
     );
-    let b = d.app.cabinet_pictures_for_pdf("workspace", false).remove(0);
+    let b = d
+        .app
+        .cabinet_pictures_for_pdf("workspace", false, false)
+        .remove(0);
     assert_eq!(a, b, "reused until the project or camera changes");
     let aspect = a.width as f32 / a.height as f32;
     assert!(
@@ -161,7 +167,7 @@ fn the_left_out_flag_goes_with_the_option_and_with_a_good_picture() {
     assert_eq!(d.app.job_flags().len(), 1);
     assert!(
         !d.app
-            .cabinet_pictures_for_pdf("workspace", false)
+            .cabinet_pictures_for_pdf("workspace", false, false)
             .is_empty()
     );
     assert!(d.app.job_flags().is_empty(), "a made picture clears it");
@@ -173,7 +179,7 @@ fn the_left_out_flag_goes_with_the_option_and_with_a_good_picture() {
     );
     assert!(
         !d.app
-            .cabinet_pictures_for_pdf("workspace", false)
+            .cabinet_pictures_for_pdf("workspace", false, false)
             .is_empty(),
         "from the cache"
     );
@@ -229,8 +235,8 @@ fn the_view_and_the_open_door_make_different_pictures_on_their_own_pages() {
     }
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_cabinet(dir.path());
-    let iso = d.app.cabinet_pictures_for_pdf("iso", false);
-    let front = d.app.cabinet_pictures_for_pdf("front", false);
+    let iso = d.app.cabinet_pictures_for_pdf("iso", false, false);
+    let front = d.app.cabinet_pictures_for_pdf("front", false, false);
     assert_eq!((iso.len(), front.len()), (1, 1));
     assert_ne!(iso[0].rgb, front[0].rgb, "another view is another picture");
     assert!(
@@ -240,7 +246,7 @@ fn the_view_and_the_open_door_make_different_pictures_on_their_own_pages() {
     );
     assert_eq!(front[0].name, "3D");
 
-    let both = d.app.cabinet_pictures_for_pdf("front", true);
+    let both = d.app.cabinet_pictures_for_pdf("front", true, false);
     assert_eq!(both.len(), 2, "the closed cabinet and the open door");
     assert_eq!(
         both[0].rgb, front[0].rgb,
@@ -288,4 +294,54 @@ fn the_choice_writes_both_pages_with_the_view_and_door_it_names() {
         .filter(|(_, id)| !pdf.get_page_images(**id).unwrap().is_empty())
         .count();
     assert_eq!(with_images, 2);
+}
+
+#[test]
+fn a_heat_result_adds_a_tinted_page_with_its_colour_key_and_the_estimate_note() {
+    if no_adapter() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    pdf_dir(&mut d, dir.path());
+    let ctx = d.ctx.clone();
+    // Without a result the option has nothing to draw.
+    assert_eq!(d.app.cabinet_pictures_for_pdf("iso", false, true).len(), 1);
+    d.app.run(&ctx, super::Action::ShowCabinet);
+    d.frame();
+    d.app.run_command(&ctx, "heat.simulate", None);
+    for _ in super::test_wait::patient() {
+        d.frame();
+        if d.app.cabinet.heat.solution().is_some() && !d.app.cabinet.heat.running() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(d.app.cabinet.heat.solution().is_some(), "a result to draw");
+    let plain = d.app.cabinet_pictures_for_pdf("iso", false, false);
+    let hot = d.app.cabinet_pictures_for_pdf("iso", false, true);
+    assert_eq!((plain.len(), hot.len()), (1, 2));
+    assert_eq!(hot[1].name, "3D heat");
+    assert_eq!(hot[0].rgb, plain[0].rgb, "the plain page is untouched");
+    assert_ne!(hot[1].rgb, hot[0].rgb, "the devices are tinted");
+    assert!(hot[1].title.contains("estimate"), "{}", hot[1].title);
+    let key = hot[1].key.as_ref().expect("a colour key");
+    assert!(key.low.ends_with("\u{b0}C") && key.high.ends_with("\u{b0}C"));
+
+    let choice = PdfChoice {
+        cabinet_picture: true,
+        picture_view: "iso".into(),
+        picture_heat: true,
+        ..Default::default()
+    };
+    let path = d.app.export_pdf_with_choice(&choice).expect("exports");
+    let pdf = lopdf::Document::load_mem(&std::fs::read(path).unwrap()).unwrap();
+    let pages: Vec<_> = pdf
+        .get_pages()
+        .into_iter()
+        .filter(|(_, id)| !pdf.get_page_images(*id).unwrap().is_empty())
+        .collect();
+    assert_eq!(pages.len(), 2, "closed cabinet and heat page");
+    let text = pdf.extract_text(&[pages[1].0]).unwrap();
+    assert!(text.contains("estimate"), "{text}");
 }

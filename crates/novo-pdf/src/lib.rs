@@ -54,7 +54,7 @@ use std::path::Path;
 
 pub use draw::PT_PER_MM;
 pub use novo_canvas::model::{NoteAnchor, NoteDensity, NoteGlyph, NoteRow, SymbolNote};
-pub use picture::{CabinetPicture, PICTURE_PAGE_MM, RENDER_NOTE, picture_aspect};
+pub use picture::{CabinetPicture, ColourKey, PICTURE_PAGE_MM, RENDER_NOTE, picture_aspect};
 pub use print::{Orientation, Placement, PrintPaper, PrintScale, PrintSetup};
 pub use report::{
     ReportFileFormat, ReportPdfOptions, export_layouts_pdf, export_report_pdf, report_bytes,

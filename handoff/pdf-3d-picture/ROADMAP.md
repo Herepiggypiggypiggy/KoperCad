@@ -8,5 +8,5 @@ Next, in order (not started):
 1. DONE (follow-up PR B): choose the view (as in 3D, iso, front, back, left, right, top) and a second page with the door open.
 2. DONE (follow-up PR A): print preview shows the picture page as a real image (checkbox in the preview, plot sets keep it).
 3. One-click "Export PDF" with the picture when the 3D workspace is the current workspace.
-4. Heat-map render of the same page when a heat result exists (the scene tint code is in `heat_3d.rs`).
+4. DONE (PR C): Heat-map render of the same page when a heat result exists (the scene tint code is in `heat_3d.rs`).
 Open: maker models are in the picture only when the 3D workspace has built the scene for the current revision (a fresh scene is built without them).
