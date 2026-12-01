@@ -28,8 +28,6 @@ pub(crate) struct IssueDraft {
     pub no_description: bool,
     /// Why the last attempt failed, shown in the window.
     pub error: Option<String>,
-    /// The description field takes focus on the first frame.
-    focused: bool,
 }
 
 /// A restore waiting for the person's yes.
@@ -101,7 +99,6 @@ impl NovoApp {
             lock: true,
             no_description: false,
             error: None,
-            focused: false,
         });
     }
 
@@ -124,9 +121,12 @@ impl NovoApp {
                     .hint_text("Motor M3 added")
                     .desired_width(f32::INFINITY),
             );
-            if !draft.focused {
+            // The field takes focus whenever nothing else holds it: the first
+            // frames can go to closing the command palette that opened this
+            // window or to docking it as a pane, and either drops the focus.
+            if !text.has_focus() && !text.lost_focus() && ui.ctx().memory(|m| m.focused()).is_none()
+            {
                 text.request_focus();
-                draft.focused = true;
             }
             if text.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                 issue = true;
