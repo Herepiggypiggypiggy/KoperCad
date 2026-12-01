@@ -336,17 +336,30 @@ impl NovoApp {
                 open_inbox = ui.button("Open inbox folder").clicked();
             });
             ui.add_space(4.0);
-            // The per-maker table keeps its columns: it scrolls sideways
-            // instead of wrapping into broken rows.
-            egui::ScrollArea::both()
-                .max_height(360.0)
-                .auto_shrink([false, true])
+            // The per-maker table keeps its columns (it scrolls sideways, with a
+            // scroll bar that stays visible); the lines under it wrap, so no
+            // sentence is cut off at the edge of a narrow pane.
+            let (table, rest) = report
+                .text
+                .split_once("\n\n")
+                .unwrap_or((report.text.as_str(), ""));
+            // The window or pane scrolls the whole form, so no inner height limit.
+            egui::ScrollArea::horizontal()
+                .id_salt("parts_bulk_table")
+                .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
                 .show(ui, |ui| {
                     ui.add(
-                        egui::Label::new(egui::RichText::new(&report.text).monospace())
+                        egui::Label::new(egui::RichText::new(table).monospace())
                             .wrap_mode(egui::TextWrapMode::Extend),
                     );
                 });
+            if !rest.is_empty() {
+                ui.add_space(6.0);
+                ui.add(
+                    egui::Label::new(egui::RichText::new(rest).monospace())
+                        .wrap_mode(egui::TextWrapMode::Wrap),
+                );
+            }
         });
         if open_inbox && let Some(dir) = default_inbox() {
             match open_folder(&dir) {

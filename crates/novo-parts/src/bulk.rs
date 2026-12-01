@@ -259,6 +259,27 @@ Files stay here; running again only adds or updates parts.\r\n",
     Ok(made)
 }
 
+/// The makers whose inbox folder under `inbox` already holds a file: the
+/// `have` of [`maker_guide`].
+pub fn makers_with_files(inbox: &Path) -> Vec<String> {
+    let mut makers = Vec::new();
+    for entry in std::fs::read_dir(inbox).into_iter().flatten().flatten() {
+        let path = entry.path();
+        let Some(recipe) = path
+            .is_dir()
+            .then(|| crate::recipe_for(&entry.file_name().to_string_lossy().replace('-', " ")))
+            .flatten()
+        else {
+            continue;
+        };
+        let filled = std::fs::read_dir(&path).is_ok_and(|d| d.flatten().next().is_some());
+        if filled && !makers.iter().any(|m| m == recipe.manufacturer) {
+            makers.push(recipe.manufacturer.to_owned());
+        }
+    }
+    makers
+}
+
 /// What to download and where to put it, per maker, as lines for the console.
 /// `have` lists makers whose folder already holds files.
 pub fn maker_guide(have: &[String]) -> Vec<String> {
@@ -1202,6 +1223,16 @@ mod tests {
                 .any(|l| l.starts_with("WAGO (files found; LOGIN NEEDED)"))
         );
         assert!(g.iter().any(|l| l.starts_with("Rittal")));
+    }
+
+    #[test]
+    fn only_makers_with_a_file_in_their_folder_count_as_found() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(makers_with_files(dir.path()).is_empty());
+        std::fs::create_dir_all(dir.path().join("wago")).unwrap();
+        assert!(makers_with_files(dir.path()).is_empty(), "empty folder");
+        std::fs::write(dir.path().join("wago").join("a.csv"), "x").unwrap();
+        assert_eq!(makers_with_files(dir.path()), vec!["WAGO".to_owned()]);
     }
 
     /// A BMEcat 1.2 file the way a maker with ETIM codes would write it. The

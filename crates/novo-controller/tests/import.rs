@@ -713,3 +713,22 @@ fn horn_tare_coupling_and_a_fast_step_release_come_through_in_both_languages() {
             .any(|s| s.requires == ["fast_release=on"])
     );
 }
+
+#[test]
+fn dutch_hijsen_with_a_direction_word_is_that_direction() {
+    let p = run("Klem;Functie;Stap\nCOM;Gemeenschappelijk;\n1;Hijsen op;1\n2;Hijsen neer;1\n");
+    assert!(
+        !p.warnings
+            .iter()
+            .any(|w| w.message.contains("both directions")),
+        "{:?}",
+        p.warnings
+    );
+    let names: Vec<_> = p.profile.signals.iter().map(|s| s.name.clone()).collect();
+    assert!(
+        names.contains(&"HOIST_DN_1".to_owned()),
+        "{names:?} {:?}",
+        p.warnings
+    );
+    assert!(p.profile.signals.iter().any(|s| s.name == "HOIST_UP_1"));
+}

@@ -2260,8 +2260,31 @@ fn export_plc(
         } else {
             format!("{stem} PLC {}.{}", file_stem(&file.suffix), file.extension)
         };
-        let path = output.join(name);
+        // Only an earlier export of ours is replaced; a file with the same
+        // name that anyone else saved stays and the new one takes `... 2`.
+        let wanted = output.join(&name);
+        let mut path = wanted.clone();
+        for n in 2.. {
+            let ours = std::fs::read(&path)
+                .map_or(true, |old| novo_plc::link::is_own_export(format, &old));
+            if ours {
+                break;
+            }
+            path = output.join(match name.rsplit_once('.') {
+                Some((base, ext)) => format!("{base} {n}.{ext}"),
+                None => format!("{name} {n}"),
+            });
+        }
         write_output(input, &path, &file.bytes)?;
+        if path != wanted {
+            print(
+                out,
+                &format!(
+                    "note: {} is not an export of ours, so it was kept",
+                    wanted.display()
+                ),
+            )?;
+        }
         print(out, &format!("{} ({} tags)", path.display(), file.tags))?;
     }
     for warning in &exported.warnings {

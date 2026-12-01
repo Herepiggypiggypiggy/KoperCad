@@ -674,6 +674,24 @@ fn export_plc_writes_the_address_plan_and_refuses_what_it_cannot() {
     let run = novo(&["export", "plc", s(&path), "--format", "tia", "-o", s(&out)]);
     assert_eq!(run.code, exit::OK, "{}", run.err);
 
+    // Again: our own file is replaced; one anyone else saved is kept.
+    for format in ["tia", "hardware", "plcopen", "studio5000", "csv"] {
+        let run = novo(&["export", "plc", s(&path), "--format", format, "-o", s(&out)]);
+        assert_eq!(run.code, exit::OK, "{format}: {}", run.err);
+        let again = novo(&["export", "plc", s(&path), "--format", format, "-o", s(&out)]);
+        assert_eq!(again.code, exit::OK, "{format}: {}", again.err);
+        assert!(!again.out.contains("kept"), "{format}: {}", again.out);
+    }
+    let foreign = out.join("demo PLC I-O list.csv");
+    assert!(foreign.exists());
+    std::fs::write(&foreign, "foreign").unwrap();
+    let run = novo(&["export", "plc", s(&path), "--format", "csv", "-o", s(&out)]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    assert_eq!(std::fs::read_to_string(&foreign).unwrap(), "foreign");
+    assert!(run.out.contains("demo PLC I-O list 2.csv"), "{}", run.out);
+    assert!(run.out.contains("kept"), "{}", run.out);
+    assert!(out.join("demo PLC I-O list 2.csv").exists());
+
     let run = novo(&["export", "plc", s(&path), "--format", "s7", "-o", s(&out)]);
     assert_eq!(run.code, exit::USAGE);
     assert!(run.err.contains("unknown format"), "{}", run.err);

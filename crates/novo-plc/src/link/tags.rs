@@ -116,7 +116,21 @@ pub fn tag_set(
         let Some(card) = index.card(row.card) else {
             continue;
         };
-        let address = card.address_in(row.kind, row.channel, style);
+        let mut address = card.address_in(row.kind, row.channel, style);
+        // A Studio 5000 address names the slot (`Local:1:I.Data.0`); without
+        // one it would be written as `Local:?:`, which no tool reads.
+        if style == AddressStyle::Rockwell && address.is_some_and(|a| a.slot.is_none()) {
+            if options.require_address {
+                set.warnings.push(format!(
+                    "{} {} {} is not in the file: the card has no slot, which a Studio 5000 address needs",
+                    row.card_tag,
+                    row.kind.code(),
+                    row.channel
+                ));
+                continue;
+            }
+            address = None;
+        }
         let symbol = index
             .drawn(row.card, row.kind, row.channel)
             .first()

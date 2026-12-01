@@ -83,7 +83,7 @@ pub use bmecat::{
 pub use browser::{BrowserRow, RowAction, browser_rows};
 pub use bulk::{
     InboxError, InboxOptions, InboxReport, MakerSummary, default_inbox, import_inbox, maker_guide,
-    prepare_inbox,
+    makers_with_files, prepare_inbox,
 };
 pub use bundle::{
     Applied, BUNDLE_FORMAT, Bundle, BundleError, BundleMode, Choices, ExportOptions, ExportReport,

@@ -210,11 +210,7 @@ pub(crate) fn run(cmd: Parts, out: &mut dyn Write) -> Result<i32, Failure> {
         }
         Parts::Guide { at } => {
             let dir = inbox(&at)?;
-            let have: Vec<String> = novo_parts::RECIPES
-                .iter()
-                .filter(|r| has_files(&dir, r.manufacturer))
-                .map(|r| r.manufacturer.to_owned())
-                .collect();
+            let have = novo_parts::makers_with_files(&dir);
             print(out, &format!("Put downloads in: {}\n", dir.display()))?;
             for l in maker_guide(&have) {
                 print(out, &l)?;
@@ -395,23 +391,6 @@ fn load_catalog(path: Option<PathBuf>) -> Result<(PathBuf, Catalog), Failure> {
 
 fn open_library(path: Option<PathBuf>) -> Option<LocalLibrary> {
     path.or_else(default_library_root).map(LocalLibrary::at)
-}
-
-fn has_files(inbox: &Path, maker: &str) -> bool {
-    std::fs::read_dir(inbox)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.path().is_dir())
-        .filter(|e| {
-            novo_parts::recipe_for(&e.file_name().to_string_lossy().replace('-', " "))
-                .is_some_and(|r| r.manufacturer == maker)
-        })
-        .any(|e| {
-            std::fs::read_dir(e.path())
-                .map(|d| d.flatten().next().is_some())
-                .unwrap_or(false)
-        })
 }
 
 fn today() -> String {
