@@ -15,7 +15,7 @@ click_text Help #2
 wait 10
 shot preferences-help-open
 check_layout
-key Escape
+click_text Help #2
 wait 6
 scroll 1200 500 -600
 wait 10
