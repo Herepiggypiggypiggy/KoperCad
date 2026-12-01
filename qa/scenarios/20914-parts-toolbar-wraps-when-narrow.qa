@@ -1,0 +1,21 @@
+@title Parts window toolbar stays whole when the window is narrow (1366x768)
+@area Parts
+@sizes 1366x768
+# Shell: the Parts toolbar buttons overlapped the search box when the window was docked or narrow. Where the user finds it: Ctrl+K, parts.
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text parts
+wait 6
+key Enter
+wait 30
+expect "More"
+shot parts-toolbar
+check_layout
+click 913 96
+wait 30
+expect "More"
+expect "New part"
+shot parts-docked-right
+check_layout
