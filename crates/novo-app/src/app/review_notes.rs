@@ -745,8 +745,16 @@ fn notes_body(
                     .desired_width(f32::INFINITY),
             );
             if compose.focus {
-                edit.request_focus();
-                compose.focus = false;
+                // Started from the command search, the panel is still drawn disabled for its first
+                // frame and a focus asked then is lost: ask again until the box is enabled and holds it.
+                if ui.is_enabled() {
+                    edit.request_focus();
+                }
+                if ui.is_enabled() && edit.has_focus() {
+                    compose.focus = false;
+                } else {
+                    ui.ctx().request_repaint();
+                }
             }
             if edit.has_focus()
                 && ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter))
