@@ -388,9 +388,29 @@ impl Primitive {
         {
             return 0.0;
         }
+        // A small hollow box (a coil, a relay body) is picked anywhere
+        // inside, not only on its outline: its centre must not be dead.
+        if self.fill.is_none()
+            && matches!(
+                self.shape,
+                Shape::Rect { .. } | Shape::Polyline { closed: true, .. }
+            )
+        {
+            let b = self.shape.bounds();
+            let size = b.max - b.min;
+            if size.x * size.y <= Self::HOLLOW_PICK_AREA
+                && let Some(poly) = self.shape.area_polygon(0.01)
+                && geom::point_in_polygon(p, &poly)
+            {
+                return 0.0;
+            }
+        }
         let hw = self.stroke.map_or(0.0, |s| s.half_width_world(zoom));
         (self.shape.distance_to_outline(p) - hw).max(0.0)
     }
+
+    /// Hollow closed shapes up to this area (mm²) are picked inside too.
+    const HOLLOW_PICK_AREA: f32 = 150.0;
 
     /// True when any visible ink touches `rect` (crossing selection).
     pub fn intersects(&self, rect: &Aabb) -> bool {
@@ -471,14 +491,21 @@ mod tests {
 
     #[test]
     fn primitive_distance_respects_fill_and_stroke() {
+        // A big hollow box is picked on its outline only.
         let p = Primitive::stroked(
-            Shape::rect(Vec2::ZERO, Vec2::splat(10.0)),
+            Shape::rect(Vec2::ZERO, Vec2::splat(20.0)),
             Stroke::world(1.0, Color::BLACK),
         );
-        assert_eq!(p.distance(Vec2::new(10.4, 5.0), 1.0), 0.0);
-        assert!(p.distance(Vec2::new(5.0, 5.0), 1.0) > 4.0);
+        assert_eq!(p.distance(Vec2::new(20.4, 10.0), 1.0), 0.0);
+        assert!(p.distance(Vec2::new(10.0, 10.0), 1.0) > 4.0);
         let p = p.with_fill(Color::WHITE);
-        assert_eq!(p.distance(Vec2::new(5.0, 5.0), 1.0), 0.0);
+        assert_eq!(p.distance(Vec2::new(10.0, 10.0), 1.0), 0.0);
+        // A small hollow box (a coil body) is picked at its centre too.
+        let coil = Primitive::stroked(
+            Shape::rect(Vec2::ZERO, Vec2::new(8.0, 6.0)),
+            Stroke::world(0.5, Color::BLACK),
+        );
+        assert_eq!(coil.distance(Vec2::new(4.0, 3.0), 1.0), 0.0);
         // Screen-width strokes get wider in world units when zoomed out.
         let s = Primitive::stroked(
             Shape::line(Vec2::ZERO, Vec2::X * 10.0),

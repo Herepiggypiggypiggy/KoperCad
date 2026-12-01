@@ -173,6 +173,26 @@ pub fn device_count(lines: &[Resolved]) -> usize {
         .sum()
 }
 
+/// `3p` is three poles.
+fn pole_count(word: &str) -> Option<u32> {
+    let n = word.to_lowercase().strip_suffix('p')?.parse().ok()?;
+    (1..=4).contains(&n).then_some(n)
+}
+
+/// The variant of `symbol` with `poles` poles (`mcb_1p` to `mcb_3p`), when
+/// the library has one.
+fn with_poles<'l>(library: &'l Library, symbol: &Symbol, poles: u32) -> Option<&'l Symbol> {
+    let want = format!("{poles}p");
+    let parts: Vec<&str> = symbol.id.split('_').collect();
+    let at = parts.iter().position(|p| pole_count(p).is_some())?;
+    if parts[at] == want {
+        return library.get(&symbol.id);
+    }
+    let mut changed = parts.clone();
+    changed[at] = &want;
+    library.get(&changed.join("_"))
+}
+
 fn symbol_by_phrase<'l>(library: &'l Library, phrase: &str) -> Option<&'l Symbol> {
     let p = phrase.to_lowercase();
     if let Some(s) = library.by_alias(&p) {
@@ -249,14 +269,23 @@ fn outcome_of<'c>(
     for len in (1..=words.len().min(3)).rev() {
         for start in 0..=words.len() - len {
             let phrase = words[start..start + len].join(" ");
-            let Some(symbol) = symbol_by_phrase(library, &phrase) else {
+            let Some(mut symbol) = symbol_by_phrase(library, &phrase) else {
                 continue;
             };
-            let rest: Vec<&str> = words[..start]
+            let mut rest: Vec<&str> = words[..start]
                 .iter()
                 .chain(&words[start + len..])
                 .copied()
                 .collect();
+            // `3p` picks the three-pole variant of the symbol, when there is
+            // one, instead of narrowing the catalog.
+            if let Some(at) = rest.iter().position(|w| pole_count(w).is_some())
+                && let Some(n) = pole_count(rest[at])
+                && let Some(variant) = with_poles(library, symbol, n)
+            {
+                symbol = variant;
+                rest.remove(at);
+            }
             if rest.is_empty() {
                 return Outcome::Symbol {
                     symbol: symbol.id.clone(),
@@ -334,6 +363,22 @@ mod tests {
                 .find_map(|k| library.by_alias(k))
                 .map(|s| s.id.clone())
         }
+    }
+
+    #[test]
+    fn a_pole_count_picks_the_pole_variant() {
+        let library = Library::builtin().unwrap();
+        let catalog = Catalog::starter();
+        let of = symbols_by_keyword(&library);
+        let got = resolve(parse("Q7 mcb 3p x2"), &catalog, &library, &of);
+        let symbol = match &got[0].outcome {
+            Outcome::Symbol { symbol, .. } | Outcome::Part { symbol, .. } => symbol.as_str(),
+            Outcome::Unknown(why) => panic!("{why}"),
+        };
+        assert!(
+            symbol.ends_with("mcb_3p") || symbol.ends_with("mcb_3p_n"),
+            "{symbol}"
+        );
     }
 
     #[test]

@@ -3357,6 +3357,85 @@ fn feed_below_a_pin(mode: novo_editor::tool::ConnectMode, gap: f64) {
     );
 }
 
+/// A wire between two open ends with the given bends.
+fn bent_wire(
+    doc: &mut Document,
+    page: PageId,
+    ends: (Point, Point),
+    route: Vec<Point>,
+) -> novo_core::WireId {
+    doc.transact("Wire", |tx| {
+        let wire = tx.connect_on(
+            page,
+            Endpoint::Free { at: ends.0 },
+            Endpoint::Free { at: ends.1 },
+        )?;
+        tx.update::<novo_core::Wire>(wire, |w| w.route = route)?;
+        Ok(wire)
+    })
+    .unwrap()
+    .0
+}
+
+fn right_angles(doc: &Document, wire: novo_core::WireId) -> bool {
+    let points = novo_editor::geometry::wire_points(doc.project(), wire).unwrap();
+    points
+        .windows(2)
+        .all(|w| (w[0].x - w[1].x).abs() < 1e-6 || (w[0].y - w[1].y).abs() < 1e-6)
+}
+
+#[test]
+fn deleting_a_corner_of_a_u_bend_straightens_it_and_drops_both_corners() {
+    let (mut doc, page, _) = setup();
+    let wire = bent_wire(
+        &mut doc,
+        page,
+        (p(0.0, 0.0), p(40.0, 0.0)),
+        vec![p(0.0, 20.0), p(40.0, 20.0)],
+    );
+    let depth = doc.undo_depth();
+    doc.transact("Delete corner", |tx| edit::remove_corner(tx, wire, 1))
+        .unwrap();
+    assert!(doc.project().wire(wire).unwrap().route.is_empty());
+    assert!(right_angles(&doc, wire));
+    assert_eq!(doc.undo_depth(), depth + 1);
+}
+
+#[test]
+fn deleting_a_corner_whose_neighbours_line_up_runs_straight_between_them() {
+    let (mut doc, page, _) = setup();
+    // Out, a bump up and back: the middle two corners are the bump.
+    let wire = bent_wire(
+        &mut doc,
+        page,
+        (p(0.0, 0.0), p(60.0, 0.0)),
+        vec![p(20.0, 0.0), p(20.0, 10.0), p(40.0, 10.0), p(40.0, 0.0)],
+    );
+    doc.transact("Delete corner", |tx| edit::remove_corner(tx, wire, 0))
+        .unwrap();
+    let route = doc.project().wire(wire).unwrap().route.clone();
+    assert!(route.len() < 4, "corners dropped: {route:?}");
+    assert!(right_angles(&doc, wire));
+}
+
+#[test]
+fn deleting_a_corner_the_wire_needs_is_refused_and_changes_nothing() {
+    let (mut doc, page, _) = setup();
+    // A lone L-bend and a Z-bend cannot lose a corner and stay orthogonal.
+    for (end, route) in [
+        (p(40.0, 30.0), vec![p(0.0, 30.0)]),
+        (p(10.0, 10.0), vec![p(5.0, 0.0), p(5.0, 10.0)]),
+    ] {
+        let wire = bent_wire(&mut doc, page, (p(0.0, 0.0), end), route.clone());
+        let depth = doc.undo_depth();
+        let refused = doc.transact("Delete corner", |tx| edit::remove_corner(tx, wire, 0));
+        assert!(refused.is_err(), "refused for {route:?}");
+        assert_eq!(doc.project().wire(wire).unwrap().route, route, "unchanged");
+        assert_eq!(doc.undo_depth(), depth, "no empty undo step");
+        assert!(right_angles(&doc, wire));
+    }
+}
+
 #[test]
 fn placing_proposes_by_default_and_draws_nothing_on_its_own() {
     use novo_editor::tool::ConnectMode;
@@ -3374,6 +3453,53 @@ fn placing_proposes_by_default_and_draws_nothing_on_its_own() {
     assert!(
         !editor.proposals().is_empty(),
         "the facing pins are proposed"
+    );
+}
+
+#[test]
+fn r_on_free_text_and_a_symbol_turns_the_text_once_and_the_symbol_about_its_pivot() {
+    use novo_core::{Rotation, TextContent, TextPlacement};
+    let (mut doc, page, mut editor) = setup();
+    editor.begin_place("iec/coils/relay", None);
+    editor.click(&mut doc, page, p(100.0, 100.0), TOL);
+    editor.leave_tool();
+    let coil = symbol_at(&doc, page, p(100.0, 100.0));
+    let before = doc.project().symbol(coil).unwrap().placement;
+    let (text, _) = doc
+        .transact("Text", |tx| {
+            tx.add_text(
+                page,
+                TextContent::Literal {
+                    text: "note".into(),
+                },
+                TextPlacement {
+                    offset: p(160.0, 40.0),
+                    ..Default::default()
+                },
+                None,
+            )
+        })
+        .unwrap();
+    let before_text = doc.project().text(text).unwrap().placement;
+    assert_eq!(before_text.rotation, Rotation::R0);
+    let selection = [AnyId::Symbol(coil), AnyId::Text(text)];
+    assert!(editor.key(&mut doc, EditorKey::Rotate, &selection));
+    let after = doc.project().text(text).unwrap().placement;
+    assert_eq!(after.rotation, Rotation::R90, "turned exactly once");
+    assert_eq!(
+        after.offset, before_text.offset,
+        "the text stays where it is"
+    );
+    let turned = doc.project().symbol(coil).unwrap().placement;
+    assert_ne!(turned.rotation, before.rotation, "the symbol turned");
+    assert_eq!(turned.origin, before.origin, "about its own pivot");
+    // A text alone turns too, and four turns come back.
+    for _ in 0..3 {
+        assert!(editor.key(&mut doc, EditorKey::Rotate, &[AnyId::Text(text)]));
+    }
+    assert_eq!(
+        doc.project().text(text).unwrap().placement.rotation,
+        Rotation::R0
     );
 }
 
