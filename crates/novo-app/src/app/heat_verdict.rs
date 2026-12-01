@@ -71,6 +71,11 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
         String::new()
     };
     let device = Some((first.id, first.tag.clone()));
+    let its_limit = if first.air_limit {
+        "its air limit"
+    } else {
+        "its limit"
+    };
     Some(match first.status {
         Status::Over => {
             let more = rows.iter().filter(|r| r.status == Status::Over).count() - 1;
@@ -91,7 +96,7 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
                 lead: String::from("Too hot: "),
                 device,
                 tail: format!(
-                    " reaches {:.0} °C, {by} its limit{more}.{no_limit_note}",
+                    " reaches {:.0} °C, {by} {its_limit}{more}.{no_limit_note}",
                     first.surface_c
                 ),
             }
@@ -112,7 +117,7 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
                     format!(" {:.0} °C, at its limit.{no_limit_note}", first.surface_c)
                 } else {
                     format!(
-                        " {:.0} °C, {under:.0} K under its limit.{no_limit_note}",
+                        " {:.0} °C, {under:.0} K under {its_limit}.{no_limit_note}",
                         first.surface_c
                     )
                 }
@@ -129,11 +134,16 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
 
 fn marginal_tail(r: &Row, no_limit_note: &str) -> String {
     let under = r.margin_k.unwrap_or(0.0);
+    let its_limit = if r.air_limit {
+        "its air limit"
+    } else {
+        "its limit"
+    };
     // Under half a kelvin "0 K under" claims a side it cannot claim.
     let place = if under < 0.5 {
         format!("is at its limit ({:.0} °C)", r.surface_c)
     } else {
-        format!("is {under:.0} K under its limit at {:.0} °C", r.surface_c)
+        format!("is {under:.0} K under {its_limit} at {:.0} °C", r.surface_c)
     };
     match r.margin_pessimistic_k {
         Some(p) if p < 0.0 => format!(
