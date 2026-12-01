@@ -20,7 +20,7 @@ pub(super) fn bar(ui: &mut egui::Ui, slot: &mut ModelSlot) {
                 Some(f) => {
                     ui.add(
                         egui::ProgressBar::new(f)
-                            .fill(novo_theme::tokens::ACCENT)
+                            .fill(crate::theme::ui_palette().accent)
                             .desired_width(120.0),
                     );
                 }
