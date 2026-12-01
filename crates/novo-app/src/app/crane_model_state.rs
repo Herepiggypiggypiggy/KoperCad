@@ -38,7 +38,13 @@ pub(super) enum Status {
     /// No model asked for.
     None,
     /// Reading the file.
-    Reading(String),
+    Reading {
+        name: String,
+        /// How far the reading is, when it can tell.
+        fraction: Option<f32>,
+        /// The step it is at, short.
+        what: String,
+    },
     /// The file could not be used: its name and the sentence.
     Failed(String, String),
     /// A model is shown.
@@ -138,7 +144,16 @@ impl ModelSlot {
         {
             return Status::Failed(file_name(path), why.clone());
         }
-        Status::Reading(file_name(&want.path))
+        let (fraction, what) = self
+            .loading
+            .as_ref()
+            .map(Loading::progress)
+            .unwrap_or((None, String::new()));
+        Status::Reading {
+            name: file_name(&want.path),
+            fraction,
+            what,
+        }
     }
 
     /// Moves the slot towards what is wanted: starts a reading, takes a finished one, re-places the
@@ -385,7 +400,7 @@ mod tests {
         let mut slot = ModelSlot::default();
         assert_eq!(slot.status(), Status::None);
         slot.pick(&fixture());
-        assert!(matches!(slot.status(), Status::Reading(_)));
+        assert!(matches!(slot.status(), Status::Reading { .. }));
         assert!(!slot.shown());
         let mut tries = 0;
         while !slot.shown() && tries < 600 {
@@ -426,7 +441,7 @@ mod tests {
         assert!(slot.loading.is_none());
         // Picking something else forgets the failure.
         slot.pick(&fixture());
-        assert!(matches!(slot.status(), Status::Reading(_)));
+        assert!(matches!(slot.status(), Status::Reading { .. }));
     }
 
     #[test]

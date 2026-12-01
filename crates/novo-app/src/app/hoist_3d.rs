@@ -451,7 +451,7 @@ impl NovoApp {
             if g.model.update(move || wake.request_repaint()) {
                 g.needs_fit = true;
             }
-            if matches!(g.model.status(), Status::Reading(_)) {
+            if matches!(g.model.status(), Status::Reading { .. }) {
                 ctx.request_repaint_after(std::time::Duration::from_millis(100));
             }
         }
