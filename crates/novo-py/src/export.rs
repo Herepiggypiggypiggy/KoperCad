@@ -164,11 +164,9 @@ pub fn is_project_path(path: &Path) -> bool {
         .is_ok_and(|()| head == SQLITE_MAGIC)
 }
 
-/// Writes an export to `output`, never over a project or recovery file
-/// (nor over `source`, the project it came from). The bytes go to a
-/// temporary file next to `output` that is moved into place only once
-/// complete, so a failed write leaves an earlier export whole.
-pub fn write_export(output: &Path, bytes: &[u8], source: Option<&Path>) -> Result<()> {
+/// The refusals of [`write_export`] without writing: a reserved device name,
+/// the project the export came from, any project or recovery file.
+pub fn check_export_target(output: &Path, source: Option<&Path>) -> Result<()> {
     // First of all: looking at a device name such as CON (the checks below
     // open the path) waits for keyboard input forever.
     if novo_storage::reserved_device_name(output) {
@@ -183,6 +181,15 @@ pub fn write_export(output: &Path, bytes: &[u8], source: Option<&Path>) -> Resul
     if same_as_source || is_project_path(output) {
         return Err(ScriptError::ProjectFileTarget(output.to_path_buf()));
     }
+    Ok(())
+}
+
+/// Writes an export to `output`, never over a project or recovery file
+/// (nor over `source`, the project it came from). The bytes go to a
+/// temporary file next to `output` that is moved into place only once
+/// complete, so a failed write leaves an earlier export whole.
+pub fn write_export(output: &Path, bytes: &[u8], source: Option<&Path>) -> Result<()> {
+    check_export_target(output, source)?;
     let mut temp = output.as_os_str().to_owned();
     temp.push(".novo-tmp");
     let temp = PathBuf::from(temp);
