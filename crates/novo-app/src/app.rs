@@ -3377,11 +3377,11 @@ impl NovoApp {
                 ui.add_space(novo_theme::space::M);
                 ui.label("Made by KoperVonk");
                 ui.weak("Free software, MIT or Apache-2.0, at your choice");
-                ui.weak("Works offline. Four things use the network, each only when you use it:");
-                ui.weak("Ask Claude: your question and the project data it needs go to Anthropic, with your own key.");
-                ui.weak("Send datasheet (in Ask Claude): the datasheet you pick goes to Anthropic.");
-                ui.weak("Check for updates: asks GitHub for the release list, sends no project data.");
-                ui.weak("TraceParts lookup: needs your own TraceParts key; sends part numbers to api-gateway.traceparts.com.");
+                ui.weak("Works offline. Four things use the network, each only when you use it: Ask Claude, Send datasheet, Check for updates and the TraceParts lookup.");
+                window_help::add(
+                    ctx,
+                    "Ask Claude: your question and the project data it needs go to Anthropic, with your own key.\n\nSend datasheet (in Ask Claude): the datasheet you pick goes to Anthropic.\n\nCheck for updates: asks GitHub for the release list, sends no project data.\n\nTraceParts lookup: needs your own TraceParts key; sends part numbers to api-gateway.traceparts.com.",
+                );
                 ui.add_space(novo_theme::space::M);
                 ui.columns(2, |cols| {
                     cols[0].vertical_centered(|ui| {
