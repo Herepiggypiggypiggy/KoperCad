@@ -253,6 +253,16 @@ impl NovoApp {
         })
     }
 
+    /// Takes the "N devices without a part" card off the screen: its count
+    /// is out of date after an undo or a newer placement.
+    pub(super) fn retire_parts_card(&mut self) {
+        for m in &mut self.messages {
+            if m.action == Some(super::MessageAction::ChooseParts) {
+                m.dismissed = true;
+            }
+        }
+    }
+
     /// Opens the Devices drawer on the devices without a part.
     pub(super) fn start_parts_pass(&mut self) {
         if !self.is_open() {

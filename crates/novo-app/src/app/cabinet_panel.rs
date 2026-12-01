@@ -26,6 +26,10 @@ const NUMBERS: [(&str, &str, &str); 8] = [
 #[derive(Default)]
 pub(super) struct PanelFields {
     text: [String; 8],
+    /// Set once a field's text was handed on after it lost focus. egui reports
+    /// the loss on two frames in a row after Enter, which sent the edit (and a
+    /// refusal) twice; typing in the field or focusing it again clears the mark.
+    sent: [bool; 8],
     /// The device the buffers belong to; they are cleared when it changes.
     device: Option<u64>,
 }
@@ -142,7 +146,14 @@ pub(super) fn show(
                     if !response.has_focus() && !response.lost_focus() && !bad {
                         fields.text[i] = current[i].clone();
                     }
-                    if response.lost_focus() && fields.text[i].trim() != current[i] {
+                    if response.has_focus() || response.changed() {
+                        fields.sent[i] = false;
+                    }
+                    if response.lost_focus()
+                        && !fields.sent[i]
+                        && fields.text[i].trim() != current[i]
+                    {
+                        fields.sent[i] = true;
                         edit = Some(PanelEdit {
                             device: id,
                             key,

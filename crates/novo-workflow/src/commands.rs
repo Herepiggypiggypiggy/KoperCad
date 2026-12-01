@@ -35,6 +35,8 @@ pub enum Needs {
     Selection,
     /// One selected device (rename, partner, references).
     Device,
+    /// At least one selected device, in whichever view is showing (Show in ...).
+    Devices,
     Undo,
     Redo,
     Clipboard,
@@ -55,6 +57,8 @@ pub struct Context {
     pub selection: usize,
     /// Exactly one device is selected (or under the pointer for G).
     pub has_device: bool,
+    /// One or more devices are selected in the view on screen.
+    pub has_devices: bool,
     pub can_undo: bool,
     pub can_redo: bool,
     pub clipboard: bool,
@@ -75,6 +79,7 @@ pub fn availability(command: &CommandInfo, ctx: &Context) -> Result<(), &'static
         Needs::Page => check(ctx.has_page, "No page is open"),
         Needs::Selection => check(ctx.selection > 0, "Nothing is selected"),
         Needs::Device => check(ctx.has_device, "Select one device first"),
+        Needs::Devices => check(ctx.has_devices, "Select a device first"),
         Needs::Undo => check(ctx.can_undo, "Nothing to undo"),
         Needs::Redo => check(ctx.can_redo, "Nothing to redo"),
         Needs::Clipboard => check(ctx.clipboard, "The clipboard is empty"),
@@ -1564,21 +1569,21 @@ pub const COMMANDS: &[CommandInfo] = &[
         "Show in schematic",
         "Navigate",
         &["cross probe", "find in drawing", "main symbol"],
-        Needs::Project,
+        Needs::Devices,
     ),
     cmd(
         "nav.show_cabinet",
         "Show in Cabinet",
         "Navigate",
         &["cross probe", "find on plate", "layout"],
-        Needs::Project,
+        Needs::Devices,
     ),
     cmd(
         "nav.show_3d",
         "Show in 3D",
         "Navigate",
         &["cross probe", "find in cabinet", "zoom to device"],
-        Needs::Project,
+        Needs::Devices,
     ),
     cmd(
         "nav.all_references",
@@ -2927,7 +2932,15 @@ pub const COMMANDS: &[CommandInfo] = &[
             "cabinet.rails",
             "Rails and ducts (Cabinet)",
             "View",
-            &["rail", "duct", "trunk", "din rail", "add duct", "move duct"],
+            &[
+                "rails",
+                "rail",
+                "duct",
+                "trunk",
+                "din rail",
+                "add duct",
+                "move duct",
+            ],
             Needs::Project,
         ),
         &["add rail", "add duct"],
@@ -4161,6 +4174,24 @@ pub fn unknown_bindings(keymap: &Keymap) -> Vec<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn show_in_commands_need_a_selected_device() {
+        let nothing = Context {
+            has_project: true,
+            has_page: true,
+            ..Context::default()
+        };
+        let with_device = Context {
+            has_devices: true,
+            ..nothing
+        };
+        for id in ["nav.show_schematic", "nav.show_cabinet", "nav.show_3d"] {
+            let info = COMMANDS.iter().find(|c| c.id == id).unwrap();
+            assert_eq!(availability(info, &nothing), Err("Select a device first"));
+            assert_eq!(availability(info, &with_device), Ok(()));
+        }
+    }
 
     #[test]
     fn ids_are_unique() {

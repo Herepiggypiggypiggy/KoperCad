@@ -479,6 +479,10 @@ const TITLE_BLOCK_HEIGHT: f64 = 50.0;
 /// What a symbol covers around its origin and pins (body and tag text), mm.
 pub const SYMBOL_REACH: f64 = 15.0;
 
+/// Where the first thing placed on an empty page starts, from the sheet's top-left corner (mm):
+/// inside the frame, with room for the tag text left of a symbol.
+const EMPTY_PAGE_START: f64 = 20.0;
+
 /// What decides where a macro lands: the part of the page on screen, where
 /// the pointer last was on the drawing, the sheet and the grid.
 #[derive(Debug, Clone, Copy, Default)]
@@ -536,9 +540,21 @@ pub fn origin_in_view(
     let extent = bounds.size;
     // The box's top-left becomes the origin once the box's own offset is taken off.
     let to_origin = |at: Point| Point::new(at.x - bounds.min.x, at.y - bounds.min.y);
-    let beside = to_origin(free_origin(project, page, gap));
     let drawn =
         project.symbols().any(|s| s.page == page) || project.junctions().any(|j| j.page == page);
+    // Beside what is drawn. An empty page has nothing to be beside: its first place is inside
+    // the frame (the corner of the sheet is the ruler), not on the sheet's own corner.
+    let beside = if drawn {
+        to_origin(free_origin(project, page, gap))
+    } else {
+        let free = free_origin(project, page, gap);
+        to_origin(fit_on_sheet(
+            Point::new(free.x.max(EMPTY_PAGE_START), free.y.max(EMPTY_PAGE_START)),
+            extent,
+            view.sheet,
+            view.grid,
+        ))
+    };
     let on_screen = |p: Point| {
         view.visible
             .is_none_or(|(min, max)| p.x >= min.x && p.x <= max.x && p.y >= min.y && p.y <= max.y)

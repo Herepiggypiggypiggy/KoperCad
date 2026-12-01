@@ -4,8 +4,8 @@ name = "Main contactor with emergency stop chain"
 chapter = "safety"
 description = "Main switch and main contactor released by a chain of emergency stop stations, with start button, self-hold and a mains-on lamp"
 tags = ["emergency stop", "e-stop", "main contactor", "main switch", "mains", "start", "self-hold", "safety chain", "crane"]
-notes = """Wiring example of the classic emergency stop chain: the main contactor only pulls in when every emergency stop station is released and the start button is pressed, and drops when any station is pressed or the control supply fails. \\
-Add stations by adding break contacts in series (S0, S5). Whether this reaches a required category or performance level depends on the devices and the whole machine: nothing here is validated as a safety design. \\
+notes = """Wiring example of the classic emergency stop chain: the main contactor only pulls in when every emergency stop station is released and the start button is pressed, and drops when any station is pressed or the control supply fails. \
+Add stations by adding break contacts in series (S0, S5). Whether this reaches a required category or performance level depends on the devices and the whole machine: nothing here is validated as a safety design. \
 You connect: L1 L2 L3 above Q1, the machine supply below K1, the control supply above F1 and its return (0 V) below the coil and the lamp."""
 
 open = ["q1s.1,3,5", "k1m.2,4,6", "f1s.1", "k1c.A2", "h1s.X2"]

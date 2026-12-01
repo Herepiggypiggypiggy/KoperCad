@@ -376,7 +376,7 @@ fn bad_input_and_usage_have_their_own_codes() {
     let missing = dir.path().join("missing.novo");
     let run = novo(&["info", s(&missing)]);
     assert_eq!(run.code, exit::READ);
-    assert!(run.err.starts_with("novo: cannot read"));
+    assert!(run.err.starts_with("kopercad-cli: cannot read"));
     assert!(!missing.exists(), "reading never creates the file");
 
     let junk = dir.path().join("junk.novo");

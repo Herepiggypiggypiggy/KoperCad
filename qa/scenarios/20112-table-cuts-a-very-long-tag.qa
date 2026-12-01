@@ -1,0 +1,18 @@
+@title Cabinet table: an 80 character tag does not push the other columns off the screen
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Role B CAB-385x: the Device column stretched over the whole table. Picture: the table with the long tag.
+open qa/fixtures/cabinet-long-tag.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Place all" #1
+wait 40
+key Enter
+wait 30
+click_text Table Button
+wait 20
+shot table
+expect "Problems"
+expect "Turned"
+check_layout

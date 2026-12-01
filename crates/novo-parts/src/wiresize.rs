@@ -63,7 +63,11 @@ pub fn parse(raw: &str, column_unit: &str) -> Option<Result<WireSize, String>> {
         Some("awg") => "AWG",
         Some(_) => "kcmil",
         // `#14` is how American drawings write a gauge.
-        None if text.starts_with('#') && text[1..].starts_with(|c: char| c.is_ascii_digit()) => {
+        None if text.starts_with('#')
+            && text[1..].starts_with(|c: char| {
+                c.is_ascii_digit() || matches!(c, '-' | '+' | '\u{2212}')
+            }) =>
+        {
             "AWG"
         }
         None if is_american_unit(column_unit) => {
@@ -79,6 +83,16 @@ pub fn parse(raw: &str, column_unit: &str) -> Option<Result<WireSize, String>> {
     // ordinary reader take it.
     if text.contains("mm") {
         return None;
+    }
+    // A sign in front of the first number is not a range sign: there is no "-3 AWG" (the aught
+    // sizes are written 3/0), and reading it as 3 AWG would store a wrong conductor.
+    if text
+        .trim_start_matches(['#', ' '])
+        .starts_with(['-', '\u{2212}', '+'])
+    {
+        return Some(Err(format!(
+            "\"{raw}\" has a sign in front of the size; write aught sizes as 4/0, not -3. Left unknown"
+        )));
     }
     let numbers = numbers_of(&text, unit != "kcmil");
     if numbers.is_empty() {
@@ -234,5 +248,18 @@ mod tests {
         assert!(parse("AWG", "").unwrap().is_err());
         assert!(parse("22-14-10 AWG", "").unwrap().is_err());
         assert!(parse("0 kcmil", "").unwrap().is_err());
+        for raw in [
+            "-3 AWG",
+            "#-3",
+            "\u{2212}3 AWG",
+            "-14 AWG",
+            "+14 AWG",
+            "-250 kcmil",
+        ] {
+            let why = parse(raw, "").unwrap().unwrap_err();
+            assert!(why.contains("sign"), "{raw}: {why}");
+        }
+        // A range sign between two numbers is still a range.
+        assert!(parse("22-10 AWG", "").unwrap().is_ok());
     }
 }

@@ -3,8 +3,8 @@ name = "Motor thermistor relay"
 chapter = "peripherals"
 description = "Motor winding thermistor loop read by an evaluation relay with a change-over output, supplied from the control circuit"
 tags = ["motor", "thermistor", "ptc", "temperature", "protection", "relay", "winding", "thermal"]
-notes = """The evaluation relay A2 trips when the thermistor loop B1 gets hot or breaks, and its change-over contact K1 drops the motor's contactor or signals the fault. \\
-The relay's sensor terminals are drawn as device pins of -A2 (T1, T2); rename them to your relay's terminals. \\
+notes = """The evaluation relay A2 trips when the thermistor loop B1 gets hot or breaks, and its change-over contact K1 drops the motor's contactor or signals the fault. \
+The relay's sensor terminals are drawn as device pins of -A2 (T1, T2); rename them to your relay's terminals. \
 You connect: the control supply above F1, 0 V below the relay supply, and the three points of the change-over contact."""
 
 open = ["f1s.1", "a2c.A2", "a2k.11,12,14"]

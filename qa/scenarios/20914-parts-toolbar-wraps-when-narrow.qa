@@ -1,0 +1,36 @@
+@title Parts window toolbar stays whole and clickable when docked at the side
+@area Parts
+@sizes 1366x768
+# Shell: docked at the side the Parts toolbar buttons ran into each other, so New part and More could not be clicked. Where the user finds it: Ctrl+K, parts; dock button in the window title bar.
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text parts
+wait 6
+key Enter
+wait 30
+expect "More"
+shot parts-toolbar
+check_layout
+click 913 96
+wait 30
+expect "More"
+expect "New part"
+shot parts-docked-right
+check_layout
+click 1100 139
+wait 10
+text zq7
+wait 10
+expect "zq7"
+shot search-typed
+click_text "New part"
+wait 20
+expect "Letter codes"
+shot new-part-form
+click_text "More"
+wait 20
+expect "Import inbox"
+shot more-menu
+check_layout

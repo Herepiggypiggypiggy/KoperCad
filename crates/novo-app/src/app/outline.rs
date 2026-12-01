@@ -337,6 +337,29 @@ fn level_text(levels: &[String]) -> String {
 }
 
 impl NovoApp {
+    /// For the visual test user: what the Contents row of the Pages list says and how many
+    /// sheets it lists, as one token (`contents row says 8 pages, lists 8 sheets`), so a scenario
+    /// can check the count against the rows without reading the painted text. `None` before the
+    /// list was drawn.
+    pub(super) fn contents_summary(&self) -> Option<String> {
+        let rows = &self.ol.cache.as_ref()?.tree_rows;
+        let at = rows
+            .iter()
+            .position(|r| matches!(r.kind, RowKind::Generated { .. }))?;
+        let RowKind::Generated { pages } = rows[at].kind else {
+            return None;
+        };
+        let depth = rows[at].depth;
+        let listed = rows[at + 1..]
+            .iter()
+            .take_while(|r| r.depth > depth)
+            .filter(|r| matches!(r.kind, RowKind::Page { .. }))
+            .count();
+        Some(format!(
+            "contents row says {pages} pages, lists {listed} sheets"
+        ))
+    }
+
     /// The names new groups and cabinets start from.
     pub(super) fn naming(&self) -> Naming {
         Naming::from_prefixes(&self.settings.group_prefix, &self.settings.cabinet_prefix)
@@ -1802,7 +1825,7 @@ impl NovoApp {
             .document()
             .and_then(|d| d.project().page(page))
             .is_some_and(|p| !matches!(p.kind, PageKind::Generated { .. }));
-        if !drawn {
+        if !drawn && id != "page.delete" {
             self.message(
                 Level::Info,
                 "Generated pages are kept by the project: change them under Reports",

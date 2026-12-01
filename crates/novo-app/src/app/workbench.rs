@@ -942,6 +942,7 @@ impl NovoApp {
             has_page: self.current_page.is_some(),
             selection: selection.len(),
             has_device: devices == 1,
+            has_devices: !self.probe_devices().is_empty(),
             can_undo: doc.is_some_and(Document::can_undo),
             can_redo: doc.is_some_and(Document::can_redo),
             // Paste from the menu and the command field uses the last copy made

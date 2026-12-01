@@ -3,9 +3,9 @@ name = "End and slow-down limits with permit relays"
 chapter = "peripherals"
 description = "Forward and reverse end limits and slow-down limits on a runway, each read by a permit relay whose contact tells the control the motion may go on"
 tags = ["limit switch", "end limit", "slow down", "travel", "runway", "crane", "relay", "permit"]
-notes = """The four limit switches are break contacts: they open at the end of travel (B2 forward, B3 reverse) and a little earlier for the slow-down (B4 forward, B5 reverse). \\
-Each opens its relay (K31 to K34); a relay that has dropped is a missing permit. Because the limits are break contacts a cut wire also stops the motion. \\
-Use the relay contacts in your control: K31 and K32 in the forward and reverse coil paths, K33 and K34 in the fast step. \\
+notes = """The four limit switches are break contacts: they open at the end of travel (B2 forward, B3 reverse) and a little earlier for the slow-down (B4 forward, B5 reverse). \
+Each opens its relay (K31 to K34); a relay that has dropped is a missing permit. Because the limits are break contacts a cut wire also stops the motion. \
+Use the relay contacts in your control: K31 and K32 in the forward and reverse coil paths, K33 and K34 in the fast step. \
 You connect: the control supply above F1, 0 V below the four coils, and the make contacts of the relays."""
 
 open = ["f1s.1", "k31c.A2", "k32c.A2", "k33c.A2", "k34c.A2", "k31a.13,14", "k32a.13,14", "k33a.13,14", "k34a.13,14"]
