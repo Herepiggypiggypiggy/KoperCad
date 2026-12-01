@@ -222,8 +222,18 @@ impl NovoApp {
             novo_editor::Tool::Paste(_) => "paste",
             novo_editor::Tool::Text => "text",
         });
+        // The stored junction dots of the page, so a scenario can tell a dragged dot moved.
+        let junctions: Vec<String> = page.map_or_else(Vec::new, |pg| {
+            p.page_contents(pg)
+                .junctions
+                .iter()
+                .filter_map(|&j| p.junction(j))
+                .map(|j| format!("junction at {:.1}, {:.1} mm", j.position.x, j.position.y))
+                .collect()
+        });
         json!({
             "tool": tool,
+            "junctions": junctions,
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),
             "saved": !self.backend.is_dirty(),
