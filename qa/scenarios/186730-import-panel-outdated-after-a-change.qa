@@ -10,10 +10,14 @@ wait 5
 key Enter
 wait 20
 expect "Devices line 2"
-key ctrl+k
-text "new page"
+click_text "Pages"
+wait 8
+click_text "New" Button
 wait 5
-key Enter
+click_text "Page" #1
+wait 8
+click_text "Pages"
+wait 5
 wait 20
 expect "Outdated, preview again"
 shot outdated

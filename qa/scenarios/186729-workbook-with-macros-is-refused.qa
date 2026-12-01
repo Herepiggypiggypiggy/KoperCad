@@ -9,6 +9,9 @@ text "import spreadsheet"
 wait 5
 key Enter
 wait 20
+expect "Spreadsheet import failed"
+click_text "Spreadsheet import failed" Button
+wait 8
 expect "macros"
 shot macros-refused
 check_layout
