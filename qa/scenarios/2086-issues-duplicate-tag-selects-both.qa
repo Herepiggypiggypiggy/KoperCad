@@ -1,0 +1,18 @@
+@title Issues list: a duplicate-tag row selects both symbols, chips are plural-correct
+@area Schematic
+open qa/fixtures/chk-dup-tag.novo
+wait 30
+key ctrl+k
+wait 3
+text Problems
+wait 3
+key Enter
+wait 10
+shot list
+expect "used by 2 devices"
+expect_not "1 warnings"
+expect_not "1 infos"
+click_text "-K1 is used by 2 devices"
+wait 40
+shot both-selected
+check_layout
