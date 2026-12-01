@@ -50,6 +50,8 @@ pub mod keys {
     pub const LETTER_CODES: &str = "letter_codes";
     /// Power loss at rated load in W; feeds the heat estimate.
     pub const POWER_LOSS_W: &str = "power_loss_w";
+    /// `estimated` when the loss figure is a planning estimate, not a maker figure.
+    pub const POWER_LOSS_SOURCE: &str = "power_loss_source";
     /// Share of the rated loss that occurs in operation, 0 to 1 (default 1).
     pub const LOAD_FACTOR: &str = "load_factor";
     /// Highest air temperature around the part the maker allows, degrees C.

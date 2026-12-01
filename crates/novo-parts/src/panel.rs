@@ -89,11 +89,22 @@ impl Clearances {
     }
 }
 
+/// Value of `power_loss_source` for a loss that is a planning estimate.
+pub const ESTIMATED: &str = "estimated";
+
 /// The panel-building data found in a part's properties.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct PanelData {
     /// Power loss at rated load in W.
     pub power_loss_w: Option<f64>,
+    /// Share of the rated loss that occurs in operation, 0 to 1.
+    pub load_factor: Option<f64>,
+    /// Highest air temperature around the device the maker allows, degrees C.
+    pub max_ambient_c: Option<f64>,
+    /// Highest housing surface temperature allowed, degrees C.
+    pub max_surface_c: Option<f64>,
+    /// The loss figure is a planning estimate, not a maker figure.
+    pub loss_estimated: bool,
     pub mounting: Option<Mounting>,
     pub clearances: Clearances,
 }
@@ -108,6 +119,16 @@ fn number(value: &Value) -> Option<f64> {
     .filter(|v| v.is_finite() && *v >= 0.0)
 }
 
+fn signed_number(value: &Value) -> Option<f64> {
+    match value {
+        Value::Float(v) => Some(*v),
+        Value::Int(v) => Some(*v as f64),
+        Value::Text(t) => crate::parse_number(t),
+        Value::Bool(_) => None,
+    }
+    .filter(|v| v.is_finite())
+}
+
 impl PanelData {
     /// The data of a device: its own values win over its part's, field by
     /// field (editing a part row in the property sheet sets the device's
@@ -119,6 +140,16 @@ impl PanelData {
         };
         PanelData {
             power_loss_w: own.power_loss_w.or(part.power_loss_w),
+            load_factor: own.load_factor.or(part.load_factor),
+            max_ambient_c: own.max_ambient_c.or(part.max_ambient_c),
+            max_surface_c: own.max_surface_c.or(part.max_surface_c),
+            // The flag belongs to the figure it describes: the device's own
+            // loss decides, else the part's.
+            loss_estimated: if own.power_loss_w.is_some() {
+                own.loss_estimated
+            } else {
+                part.loss_estimated
+            },
             mounting: own.mounting.or(part.mounting),
             clearances: Clearances {
                 above_mm: own.clearances.above_mm.or(part.clearances.above_mm),
@@ -133,8 +164,22 @@ impl PanelData {
     /// as missing.
     pub fn of_properties(properties: &Properties) -> PanelData {
         let num = |key: &str| properties.get(key).and_then(number);
+        // Temperatures may be below zero; a value outside the range counts as missing.
+        let temp = |key: &str| {
+            properties
+                .get(key)
+                .and_then(signed_number)
+                .filter(|v| (TEMPERATURE_RANGE_C.0..=TEMPERATURE_RANGE_C.1).contains(v))
+        };
         PanelData {
             power_loss_w: num(keys::POWER_LOSS_W),
+            load_factor: num(keys::LOAD_FACTOR),
+            max_ambient_c: temp(keys::MAX_AMBIENT_C),
+            max_surface_c: temp(keys::MAX_SURFACE_C),
+            loss_estimated: matches!(
+                properties.get(keys::POWER_LOSS_SOURCE),
+                Some(Value::Text(t)) if t == ESTIMATED
+            ),
             mounting: match properties.get(keys::MOUNTING) {
                 Some(Value::Text(t)) => Mounting::parse(t),
                 _ => None,
@@ -149,11 +194,21 @@ impl PanelData {
     }
 }
 
+/// The temperature limits a device can state, degrees C: more than this is a
+/// typing mistake (99999) and would make the heat verdict meaningless.
+pub const TEMPERATURE_RANGE_C: (f64, f64) = (-60.0, 300.0);
+
+/// Whether `key` is a temperature limit (Max ambient, Max surface).
+pub fn is_temperature_key(key: &str) -> bool {
+    matches!(key, keys::MAX_AMBIENT_C | keys::MAX_SURFACE_C)
+}
+
 /// Whether `key` holds a non-negative number (power loss, clearances).
 pub fn is_panel_number_key(key: &str) -> bool {
     matches!(
         key,
         keys::POWER_LOSS_W
+            | keys::LOAD_FACTOR
             | keys::CLEARANCE_ABOVE_MM
             | keys::CLEARANCE_BELOW_MM
             | keys::CLEARANCE_LEFT_MM
@@ -242,5 +297,20 @@ mod tests {
         assert_eq!(p.get(keys::MOUNTING), Some(&Value::Text("din_rail".into())));
         assert!(!p.contains_key("power_dissipation_w"));
         assert!(!migrate_properties(&mut p));
+    }
+}
+
+#[cfg(test)]
+mod temperature_tests {
+    use super::*;
+
+    #[test]
+    fn a_limit_outside_the_range_counts_as_missing_and_cold_limits_stay() {
+        let mut p = Properties::new();
+        p.insert(keys::MAX_AMBIENT_C.into(), Value::Float(-20.0));
+        p.insert(keys::MAX_SURFACE_C.into(), Value::Float(99999.0));
+        let d = PanelData::of_properties(&p);
+        assert_eq!(d.max_ambient_c, Some(-20.0));
+        assert_eq!(d.max_surface_c, None);
     }
 }

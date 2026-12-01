@@ -1,0 +1,36 @@
+@title ParaView export says to simulate first, then writes the result file
+@area Heat
+@sizes 1366x768
+# Catalog HEAT export rows had no scenario: with no result the command says why, after a run it writes the file next to the project and says it is a model.
+open qa/fixtures/cabinet-cooler-layout.novo
+wait 30
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text export heat result for paraview
+wait 6
+key Enter
+wait 10
+expect "Simulate the heat first"
+shot no-result
+check_layout
+key ctrl+k
+wait 4
+text show or hide heat
+wait 6
+key Enter
+wait 15
+try click_text Cancel
+wait 10
+click_text Simulate #2
+wait_s 120
+shot result
+key ctrl+k
+wait 4
+text export heat result for paraview
+wait 6
+key Enter
+wait 15
+expect "Exported the heat result for ParaView"
+shot exported
