@@ -1132,8 +1132,11 @@ impl NovoApp {
                         ),
                     );
                 }
-                self.message(Level::Info, text);
+                // The parts offer first: the status bar shows the newest
+                // message, and what was placed (and what to wire next) must
+                // be the one the person reads.
                 self.offer_parts_pass();
+                self.message(Level::Info, text);
                 self.wb.macro_place.open = false;
             }
             Err(e) => {

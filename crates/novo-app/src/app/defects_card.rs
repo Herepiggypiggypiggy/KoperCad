@@ -435,6 +435,7 @@ impl NovoApp {
                     let poles = self.wb.live.poles.clone();
                     self.wb.live.defects.start_recording(&poles);
                 }
+                CardAction::Import => self.walkthrough_import(),
                 CardAction::StopRecord => {
                     if !self.wb.live.defects.stop_recording() {
                         self.message(Level::Info, "Nothing was recorded");
@@ -443,6 +444,47 @@ impl NovoApp {
             }
         }
         self.defects_save();
+    }
+
+    /// Reads a walk-through file and adds it to the list.
+    fn walkthrough_import(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Walk-through", &["json"])
+            .pick_file()
+        else {
+            return;
+        };
+        let text = match std::fs::read_to_string(&path) {
+            Ok(t) => t,
+            Err(e) => {
+                self.message(
+                    Level::Error,
+                    format!("Could not read the walk-through: {e}"),
+                );
+                return;
+            }
+        };
+        match Walkthrough::from_json(&text) {
+            Ok(mut walk) => {
+                let defects = &mut self.wb.live.defects;
+                // A name already in the list is kept apart, not overwritten.
+                let base = walk.name.clone();
+                let mut n = 2;
+                while defects.walk.iter().any(|w| w.name == walk.name) {
+                    walk.name = format!("{base} ({n})");
+                    n += 1;
+                }
+                let name = walk.name.clone();
+                defects.walk.push(walk);
+                defects.dirty = true;
+                defects.report = None;
+                self.message(Level::Info, format!("Imported walk-through {name}"));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("{} is not a walk-through: {e}", path.display()),
+            ),
+        }
     }
 
     /// Writes the walk-throughs to the project when the list changed: one undo step.
@@ -487,6 +529,7 @@ enum CardAction {
     Delete(usize),
     Record,
     StopRecord,
+    Import,
 }
 
 fn draw_card(
@@ -697,8 +740,16 @@ fn walkthroughs(
     {
         actions.push(CardAction::Record);
     }
+    if d.rec.is_none()
+        && ui
+            .button("Import…")
+            .on_hover_text("Reads a walk-through file (.json) and adds it to the list")
+            .clicked()
+    {
+        actions.push(CardAction::Import);
+    }
     if d.walk.is_empty() {
-        ui.weak("None saved. Record one, or write one in a file and import it.");
+        ui.weak("None saved");
     }
     for (index, walk) in d.walk.iter().enumerate() {
         ui.horizontal(|ui| {

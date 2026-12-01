@@ -2,7 +2,7 @@
 @area Schematic
 @sizes 1920x1080
 # LSC-03: a coil that can never pull in because its second pin is wired to nothing got only a generic
-# "dead" line. Why? now names the other side of the supply and what to wire.
+# "dead" line. The click is on the coil badge itself (it explains, it does not pull the coil in). Why? now names the other side of the supply and what to wire.
 open qa/fixtures/coil-open-return.novo
 wait 30
 key shift+l
@@ -12,7 +12,7 @@ wait 20
 shot live-control-page
 click_text "Why?"
 wait 10
-click 560 632
+click 573 645
 wait 10
 expect "to the other side of the supply"
 shot why-coil

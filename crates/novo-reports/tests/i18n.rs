@@ -623,3 +623,57 @@ fn a_supply_lead_names_its_feed_in_dutch() {
     assert_eq!(tr.translate("L1 (feed)").as_deref(), Some("L1 (voeding)"));
     assert!(tr.translate("=A1+CAB-K1:13").is_none());
 }
+
+#[test]
+fn the_commissioning_report_is_dutch_all_through() {
+    use novo_reports::commissioning::{
+        CheckRow, CheckState, CommissioningInput, PunchRow, commissioning_report,
+    };
+    let input = CommissioningInput {
+        project_name: "Persstraat".into(),
+        checks: vec![CheckRow {
+            id: 1,
+            page: "1".into(),
+            tag: "-K1".into(),
+            what: "Continuity".into(),
+            state: CheckState::Pending,
+            ..CheckRow::default()
+        }],
+        punch: vec![PunchRow {
+            id: 1,
+            text: "Loose lug".into(),
+            ..PunchRow::default()
+        }],
+        sign_offs: vec![novo_reports::commissioning::SignOff {
+            role: "Commissioning engineer".into(),
+            ..Default::default()
+        }],
+        ..CommissioningInput::default()
+    };
+    let dutch = i18n::translate_output(&commissioning_report(&input), &nl());
+    let text: String = dutch
+        .sections
+        .iter()
+        .flat_map(|s| {
+            std::iter::once(s.title.clone())
+                .chain(s.columns.iter().map(|c| c.header.clone()))
+                .chain(
+                    s.rows
+                        .iter()
+                        .flat_map(|r| r.cells.iter().map(|c| format!("{c:?}"))),
+                )
+        })
+        .collect::<Vec<_>>()
+        .join("|");
+    for english in [
+        "Progress per",
+        "Pending",
+        "Passed",
+        "Failed",
+        "Continuity",
+        "Commissioning engineer",
+        "\"Checks\"",
+    ] {
+        assert!(!text.contains(english), "{english} stays English: {text}");
+    }
+}

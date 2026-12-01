@@ -15,7 +15,7 @@ wait 10
 shot centre-open
 expect "Templates"
 expect "Examples"
-expect "Choose a template or example"
+expect "Templates and examples"
 check_layout
 click_text "New pump station"
 wait 6
@@ -30,4 +30,4 @@ expect_not "New pump station"
 check_layout
 key Escape
 wait 6
-expect_not "Choose a template or example"
+expect_not "Templates and examples"

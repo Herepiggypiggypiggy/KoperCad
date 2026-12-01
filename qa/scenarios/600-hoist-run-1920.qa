@@ -25,18 +25,19 @@ key Home
 wait 30
 shot live-at-rest
 # Hold up step 2 (coarse): the hook rises fast until the drawn upper limit opens its contact.
-mouse_down 322 343
+mouse_down 372 359
 wait 40
 shot coarse-rising
 wait 400
+expect_not "0.00 m"
 shot limit-reached
-mouse_up 322 343
+mouse_up 372 359
 wait 10
 # Up step 1 (fine) is not cut by the coarse-only limit: the hook keeps rising slowly.
-mouse_down 322 273
+mouse_down 372 289
 wait 150
 shot fine-above-the-limit
-mouse_up 322 273
+mouse_up 372 289
 wait 100
 key ctrl+k
 wait 3

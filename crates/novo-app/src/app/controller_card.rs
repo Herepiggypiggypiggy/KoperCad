@@ -167,6 +167,22 @@ impl NovoApp {
         self.wb.live.ctl.open ^= true;
     }
 
+    /// The Keyboard switch is on and the selected controller has a control on
+    /// Space: the key drives the controller, so it does not open the command
+    /// field.
+    pub(super) fn controller_owns_space(&self) -> bool {
+        let ctl = &self.wb.live.ctl;
+        if !ctl.keys || !self.wb.live.on {
+            return false;
+        }
+        let Some(instance) = ctl.selected.as_ref().and_then(|id| ctl.set.instance(id)) else {
+            return false;
+        };
+        key_map(instance.controller.profile())
+            .iter()
+            .any(|b| b.key == egui::Key::Space)
+    }
+
     /// Keys of the selected controller while the keyboard is switched on.
     fn controller_keys(&mut self, ctx: &egui::Context) {
         let ctl = &mut self.wb.live.ctl;
