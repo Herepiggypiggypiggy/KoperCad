@@ -750,6 +750,32 @@ fn wires_sharing_a_stretch_are_flagged_but_touching_crossing_and_t_are_not() {
 }
 
 #[test]
+fn many_wires_on_one_line_are_one_finding_not_one_per_pair() {
+    let (project, _) = build(|tx| {
+        let page = tx.add_page("1")?;
+        // Four wires over the same 30 mm, staggered ends so no pin is shared:
+        // six pairs overlap.
+        for k in 0..4 {
+            let a = tx.add_junction(page, Point::new(f64::from(k), 0.0))?;
+            let b = tx.add_junction(page, Point::new(30.0 + f64::from(k), 0.0))?;
+            tx.connect(Endpoint::junction(a), Endpoint::junction(b))?;
+        }
+        Ok(())
+    });
+    let problems = check(&project);
+    let overlaps = of_kind(&problems, ProblemKind::WireOverlap);
+    assert_eq!(overlaps.len(), 1, "{overlaps:#?}");
+    assert_eq!(overlaps[0].at.len(), 4);
+    assert!(
+        overlaps[0]
+            .message
+            .starts_with("4 wires run on top of each other"),
+        "{}",
+        overlaps[0].message
+    );
+}
+
+#[test]
 fn open_wire_ends_are_flagged_one_per_end() {
     let (project, _) = build(|tx| {
         let page = tx.add_page("1")?;
