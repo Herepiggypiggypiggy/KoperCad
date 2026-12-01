@@ -25,3 +25,8 @@ shot refused
 expect "bad.csv"
 expect "line 2:"
 check_layout
+click_text "Error: "
+wait 4
+shot refusal-popover
+expect "The file was not loaded"
+check_layout
