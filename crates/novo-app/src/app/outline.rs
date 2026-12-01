@@ -1996,7 +1996,48 @@ impl NovoApp {
         });
     }
 
+    /// Delete on a focused page row asks first: the key may have been meant
+    /// for the drawing.
+    fn ask_delete_page(&mut self, page: PageId) {
+        let Some(p) = self.backend.document().and_then(|d| d.project().page(page)) else {
+            return;
+        };
+        let name = format!("{} {}", p.name, p.title).trim().to_owned();
+        self.ol.confirm = Some(Confirm {
+            title: format!("Delete page {name}?"),
+            body: "The page and everything drawn on it are deleted. Ctrl+Z brings it back.".into(),
+            yes: "Delete".into(),
+            act: Act::DeletePage(page),
+        });
+    }
+
+    /// Answers the open confirmation with its button (the tests' Enter).
+    #[cfg(test)]
+    pub(super) fn accept_confirm(&mut self) {
+        if let Some(confirm) = self.ol.confirm.take() {
+            self.perform(Act::Confirmed(Box::new(confirm.act)));
+        }
+    }
+
+    fn ask_delete_pages(&mut self, pages: Vec<PageId>) {
+        self.ol.confirm = Some(Confirm {
+            title: format!("Delete {} pages?", pages.len()),
+            body: "The pages and everything drawn on them are deleted. Ctrl+Z brings them back."
+                .into(),
+            yes: "Delete".into(),
+            act: Act::DeletePages(pages),
+        });
+    }
+
     fn perform_confirmed(&mut self, act: Act) {
+        if let Act::DeletePage(page) = act {
+            self.delete_page(page);
+            return;
+        }
+        if let Act::DeletePages(pages) = act {
+            self.delete_pages(pages);
+            return;
+        }
         if let Act::DeleteLevelAndPages(aspect, levels) = act {
             let n = self.edit("Delete with pages", |tx| {
                 tree::delete_level_and_pages(tx, aspect, &levels)
@@ -2068,7 +2109,7 @@ impl NovoApp {
         }
         if many {
             if press(Modifiers::NONE, Key::Delete) {
-                acts.push(Act::DeletePages(chosen.clone()));
+                self.ask_delete_pages(chosen.clone());
             }
             if press(Modifiers::COMMAND, Key::ArrowUp) {
                 acts.push(Act::StepPages(chosen.clone(), false));
@@ -2086,7 +2127,7 @@ impl NovoApp {
             match &row.kind {
                 RowKind::Page {
                     page, drawn: true, ..
-                } => acts.push(Act::DeletePage(*page)),
+                } => self.ask_delete_page(*page),
                 RowKind::Group { function, .. } => {
                     acts.push(Act::DeleteLevelAndPages(Aspect::Function, function.clone()))
                 }
@@ -2960,6 +3001,15 @@ impl NovoApp {
             return;
         }
         if ok || enter {
+            // A page number with a dot is refused and the form stays open.
+            if let PropsForm::Page { number, .. } = &form
+                && let Some(problem) = novo_editor::pages::page_name_problem(number.trim())
+                && !number.trim().is_empty()
+            {
+                self.message(Level::Warning, format!("Page number: {problem}"));
+                self.ol.props = Some(form);
+                return;
+            }
             self.apply_props(form, &catalog);
             return;
         }

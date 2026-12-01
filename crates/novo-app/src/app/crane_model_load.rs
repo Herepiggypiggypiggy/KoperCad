@@ -3,10 +3,9 @@
 //! the name. Runs on a worker thread (a crane file can be tens of megabytes); the window polls the
 //! channel each frame. Nothing is copied into the project: the project keeps only the path.
 
-use novo_interop::part3d::build::{Progress, Stage, placed_parts_progress};
+use novo_interop::part3d::build::{Progress, Stage, placed_crane_parts};
 use novo_interop::part3d::crane_roles::{CraneRole, role_of};
 use novo_interop::part3d::mesh::{MeshBudget, levels};
-use novo_interop::part3d::{BuildError, StepOptions};
 use novo_view3d::crane_model::{CraneModel, PartRole, RawPart};
 use novo_view3d::math::Aabb;
 use novo_view3d::mesh::MeshData;
@@ -68,26 +67,8 @@ pub(super) fn load_with(
     let text = String::from_utf8_lossy(&bytes);
     // A crane is metres long: the 0.05 mm chord tolerance made for terminals would give millions
     // of triangles. Start coarse-ish and go coarser when the file is still too detailed.
-    let mut parts = None;
-    let mut last = BuildError::NoGeometry;
-    for tol in [1.0, 3.0, 8.0] {
-        let opts = StepOptions {
-            chord_tol_mm: tol,
-            deadline: Some(Instant::now() + TIME_LIMIT),
-            ..StepOptions::default()
-        };
-        match placed_parts_progress(&text, &opts, cancel, progress) {
-            Ok((p, _)) => {
-                parts = Some(p);
-                break;
-            }
-            Err(BuildError::TooComplex) => last = BuildError::TooComplex,
-            Err(e) => return Err(format!("{name}: {e}")),
-        }
-    }
-    let Some(parts) = parts else {
-        return Err(format!("{name}: {last}"));
-    };
+    let (parts, _) = placed_crane_parts(&text, cancel, progress, TIME_LIMIT)
+        .map_err(|e| format!("{name}: {e}"))?;
     let total: usize = parts.iter().map(|p| p.soup.tris.len()).sum();
     let mut out = Vec::with_capacity(parts.len());
     progress.begin(Stage::Simplifying, parts.len() as u32);

@@ -1,0 +1,40 @@
+@title Pages: new page after this sorts in place, structure filter, Properties refuses a dot
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 20
+click_text Pages
+wait 20
+shot contents-count
+click 190 311 right
+wait 8
+shot page-menu
+click_text "New page after this"
+wait 10
+text "Inserted"
+key Enter
+wait 10
+expect "1a"
+shot new-page-1a
+click 190 311 right
+wait 8
+click_text "Properties…"
+wait 10
+shot properties
+click 1190 110
+key ctrl+a
+text "3.4"
+key Enter
+wait 10
+expect "reserved"
+shot dot-refused
+click_text "Cancel (Esc)"
+wait 8
+click 24 464
+wait 15
+click 160 201
+text "+CAB"
+wait 10
+expect "Inserted"
+shot filter-structure
+check_layout

@@ -18,7 +18,7 @@ use novo_parts::{
     CadLinks, Catalog, CatalogPart, ConnectionKind, DataSource, DropDecision, FileKind, ImportFlow,
     Lifecycle, LocalLibrary, PartKey, RowAction, Side, SourceRecord, SourceTable, browser_rows,
     decide_drop, default_downloads_dir, default_inbox, default_library_root, display_value,
-    is_internal_key, maker_guide, property_label, user_catalog_path,
+    is_internal_key, maker_guide, makers_with_files, property_label, user_catalog_path,
 };
 
 use novo_theme::table::{
@@ -1610,7 +1610,10 @@ fn guide_ui(ui: &mut egui::Ui, win: &mut PartsWindow) {
             .id_salt("maker_guide")
             .max_height(160.0)
             .show(ui, |ui| {
-                for line in maker_guide(&win.makers()) {
+                let have = default_inbox()
+                    .map(|dir| makers_with_files(&dir))
+                    .unwrap_or_default();
+                for line in maker_guide(&have) {
                     ui.label(line);
                 }
             });

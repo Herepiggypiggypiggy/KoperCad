@@ -291,6 +291,12 @@ fn keys_rename_delete_and_move_the_selected_row() {
     // Delete removes the page, and Ctrl+Z brings it back.
     let count = d.doc().project().pages().count();
     key(&mut d, egui::Key::Delete, egui::Modifiers::NONE);
+    assert_eq!(
+        d.doc().project().pages().count(),
+        count,
+        "Delete asks first"
+    );
+    d.app.accept_confirm();
     assert_eq!(d.doc().project().pages().count(), count - 1);
     assert!(d.doc().project().page(one).is_none());
     let ctx = d.ctx.clone();
@@ -864,6 +870,7 @@ fn selected_pages_are_filed_duplicated_and_deleted_together() {
     click_page(&mut d, ids[1], egui::Modifiers::NONE);
     click_page(&mut d, ids[3], egui::Modifiers::COMMAND);
     key(&mut d, egui::Key::Delete, egui::Modifiers::NONE);
+    d.app.accept_confirm();
     assert_eq!(d.doc().project().pages().count(), before - 2);
     assert!(d.doc().project().page(ids[1]).is_none());
     d.app.run(&ctx, Action::Undo);
@@ -975,4 +982,59 @@ fn a_cabinet_made_from_a_step_file_keeps_its_sizes_name_and_hash() {
         cab.properties.get("depth_mm"),
         Some(&novo_core::Value::Float(500.0))
     );
+}
+
+#[test]
+fn a_page_added_after_another_gets_a_name_that_sorts_between() {
+    let (_dir, mut d) = drive();
+    let here = d.app.new_here();
+    for _ in 0..2 {
+        d.app.perform(Act::NewPage {
+            structure: here.clone(),
+            after: None,
+        });
+    }
+    let first = d
+        .doc()
+        .project()
+        .pages_in_order()
+        .first()
+        .map(|p| p.id)
+        .expect("a first page");
+    d.app.perform(Act::NewPage {
+        structure: here,
+        after: Some(first),
+    });
+    let names: Vec<String> = d
+        .doc()
+        .project()
+        .pages_in_order()
+        .iter()
+        .map(|p| p.name.clone())
+        .collect();
+    let mut sorted = names.clone();
+    sorted.sort_by(|a, b| novo_core::natural_cmp(a, b));
+    assert_eq!(names, sorted, "the list order and the numbers agree");
+}
+
+#[test]
+fn a_page_number_with_a_dot_is_refused_and_the_form_stays_open() {
+    let (_dir, mut d) = drive();
+    let page = d.doc().project().pages().next().unwrap().id;
+    let name = d.doc().project().page(page).unwrap().name.clone();
+    d.app
+        .perform(Act::Properties(super::outline_tree::Key::Page(page)));
+    d.frame();
+    let Some(super::outline::PropsForm::Page { number, .. }) = d.app.ol.props.as_mut() else {
+        panic!("the page form opens");
+    };
+    *number = "3.4".into();
+    key(&mut d, egui::Key::Enter, egui::Modifiers::NONE);
+    d.frame();
+    assert_eq!(
+        d.doc().project().page(page).unwrap().name,
+        name,
+        "unchanged"
+    );
+    assert!(d.app.ol.props.is_some(), "the form stays open");
 }
