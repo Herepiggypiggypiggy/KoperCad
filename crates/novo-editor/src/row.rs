@@ -283,6 +283,75 @@ pub fn device_clash(
     None
 }
 
+/// Width of the page frame margin, in mm (the same as the drawn frame's).
+const FRAME_MARGIN: f64 = 10.0;
+/// The title block in the corner of the inner frame, in mm.
+const TITLE_BLOCK: (f64, f64) = (140.0, 36.0);
+/// Slack for symbol artwork that ends exactly on a frame line.
+const FRAME_SLACK: f64 = 0.01;
+
+/// Why a symbol box may not lie where it does on a sheet of `size` mm: it
+/// leaves the inner frame or covers the title block.
+pub fn off_sheet(size: (f64, f64), (lo, hi): (Point, Point)) -> Option<&'static str> {
+    let (w, h) = size;
+    if lo.x < FRAME_MARGIN - FRAME_SLACK
+        || lo.y < FRAME_MARGIN - FRAME_SLACK
+        || hi.x > w - FRAME_MARGIN + FRAME_SLACK
+        || hi.y > h - FRAME_MARGIN + FRAME_SLACK
+    {
+        return Some("It would lie outside the sheet frame");
+    }
+    let title = (
+        Point::new(
+            w - FRAME_MARGIN - TITLE_BLOCK.0,
+            h - FRAME_MARGIN - TITLE_BLOCK.1,
+        ),
+        Point::new(w - FRAME_MARGIN, h - FRAME_MARGIN),
+    );
+    overlaps((lo, hi), title).then_some("It would lie on the title block")
+}
+
+/// The refusal for the first of `mine` that leaves the sheet, covers the
+/// title block, or (a terminal) lies on another terminal.
+pub fn sheet_clash(
+    project: &Project,
+    catalog: &Catalog,
+    page: PageId,
+    mine: &[novo_core::SymbolId],
+) -> Option<String> {
+    let size = project.page(page)?.format.size_mm();
+    let boxed = |id: novo_core::SymbolId| {
+        let s = project.symbol(id)?;
+        let def = catalog.get(&s.symbol.0)?;
+        Some((
+            bounds_on_page(def, &s.placement),
+            matches!(s.role, SymbolRole::Terminal { .. }),
+        ))
+    };
+    let others: Vec<_> = project
+        .page_contents(page)
+        .symbols
+        .into_iter()
+        .filter(|id| !mine.contains(id))
+        .filter_map(|id| match boxed(id)? {
+            (b, true) => Some(b),
+            _ => None,
+        })
+        .collect();
+    for &m in mine {
+        let Some((here, terminal)) = boxed(m) else {
+            continue;
+        };
+        if let Some(why) = off_sheet((size.0, size.1), here) {
+            return Some(why.to_owned());
+        }
+        if terminal && others.iter().any(|o| overlaps(here, *o)) {
+            return Some("It would lie on another terminal".to_owned());
+        }
+    }
+    None
+}
+
 /// Where the symbols of the row go, and the first position that was left
 /// out because it would overlap another device (if the row stopped short).
 pub fn positions(
@@ -323,7 +392,10 @@ pub fn positions(
                 ..placement
             },
         );
-        if others.iter().any(|o| overlaps(here, *o)) {
+        let size = project.page(page).map(|p| p.format.size_mm());
+        if others.iter().any(|o| overlaps(here, *o))
+            || size.is_some_and(|(w, h)| off_sheet((w, h), here).is_some())
+        {
             return (out, Some(origin));
         }
         out.push(origin);

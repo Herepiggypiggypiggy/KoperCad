@@ -173,6 +173,8 @@ pub(super) struct InspectorState {
     description: String,
     delay: String,
     mate: String,
+    /// Why the tag just typed was not taken, under the field until the next edit.
+    tag_error: Option<String>,
     pub(super) filter: String,
     /// The pin: a pinned inspector stays where it is with nothing selected
     /// and shows the page (DESIGN.md §3).
@@ -540,8 +542,10 @@ impl NovoApp {
                 }
                 InspectorAction::Rename(tag) => {
                     let result = self.with_editor(|editor, doc| editor.rename(doc, device, &tag));
+                    // The reason sits under the field: no flag on the drawing.
                     if let Some(Err(reason)) = result {
-                        self.refuse_titled(Level::Warning, "Could not rename", reason);
+                        self.log_only(Level::Warning, format!("Could not rename: {reason}"));
+                        self.wb.inspector.tag_error = Some(reason);
                     }
                 }
                 InspectorAction::Describe(text) => self.describe(device, text),
@@ -884,6 +888,9 @@ fn inspector_body(
                     .font(egui::TextStyle::Heading),
             );
             select_all_if_asked(ui, &tag, &state.tag);
+            if tag.changed() {
+                state.tag_error = None;
+            }
             if committed(ui, &tag) && state.tag.trim() != info.tag {
                 rename = Some(state.tag.trim().to_owned());
             }
@@ -901,6 +908,9 @@ fn inspector_body(
     );
     actions.extend(rename.map(InspectorAction::Rename));
     actions.extend(pin.map(InspectorAction::Pin));
+    if let Some(reason) = &state.tag_error {
+        ui.colored_label(ui.visuals().warn_fg_color, reason);
+    }
     let description = ui.add(
         egui::TextEdit::singleline(&mut state.description)
             .id(description_id)
