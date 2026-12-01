@@ -2074,6 +2074,18 @@ fn export_labels(args: &LabelArgs, out: &mut dyn Write) -> Result<i32, Failure> 
             if novo_py::is_project_path(path) {
                 return write_output(&args.file, path, &[], out).map(|()| exit::OK);
             }
+            // The file is a CSV job file; a workbook or PDF name would hold
+            // CSV bytes under the wrong type.
+            if path.extension().is_some_and(|e| {
+                ["xlsx", "xlsm", "xls", "pdf"]
+                    .iter()
+                    .any(|x| e.eq_ignore_ascii_case(x))
+            }) {
+                return Err(usage(format!(
+                    "labels are written as CSV: give an output ending in .csv, not {}",
+                    path.display()
+                )));
+            }
             write_output(&args.file, path, text.as_bytes(), out)?;
         }
         None => {

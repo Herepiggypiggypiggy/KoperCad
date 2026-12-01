@@ -294,8 +294,25 @@ impl NovoApp {
         self.reports_view.wire_set.as_ref().map(|(_, s)| s.clone())
     }
 
-    /// The centre: header, filter and the report's tables.
+    /// The centre: header, filter and the report's tables. When the window
+    /// is crowded (the Bench output docked beside the list at 1366 px) it
+    /// scrolls sideways instead of sliding its header under the list.
     pub(super) fn reports_central(&mut self, ui: &mut egui::Ui) {
+        const MIN_WIDTH: f32 = 920.0;
+        if ui.available_width() >= MIN_WIDTH {
+            self.reports_centre_content(ui);
+            return;
+        }
+        egui::ScrollArea::horizontal()
+            .id_salt("reports_central_narrow")
+            .auto_shrink(false)
+            .show(ui, |ui| {
+                ui.set_min_width(MIN_WIDTH);
+                self.reports_centre_content(ui);
+            });
+    }
+
+    fn reports_centre_content(&mut self, ui: &mut egui::Ui) {
         let Some(id) = self.report_selected() else {
             ui.weak("No reports");
             return;
@@ -350,6 +367,10 @@ impl NovoApp {
             );
             let (n, noun) = novo_reports::headline_count(&id, &output);
             ui.weak(novo_reports::count_text(n, noun));
+            if !self.reports_view.filter.trim().is_empty() {
+                let shown: usize = orders.iter().map(Vec::len).sum();
+                ui.weak(format!("{shown} match the filter"));
+            }
             if id == "io" {
                 ui.label("Addresses");
                 style_pick = super::plc_style::picker(ui, "io_address_style", current_style);
@@ -475,6 +496,16 @@ impl NovoApp {
                             jump = Some(source);
                         }
                         ui.add_space(12.0);
+                    }
+                    let filtering = !self.reports_view.filter.trim().is_empty();
+                    if filtering
+                        && orders.iter().all(Vec::is_empty)
+                        && output.sections.iter().any(|s| !s.rows.is_empty())
+                    {
+                        ui.weak(format!(
+                            "No rows match \"{}\". Escape clears the filter.",
+                            self.reports_view.filter.trim()
+                        ));
                     }
                     if output.sections.iter().all(|s| s.rows.is_empty()) {
                         if id == novo_reports::query::SavedQueries::ID {
@@ -867,6 +898,17 @@ impl NovoApp {
     /// untitled project), under a name that is free. Never overwrites.
     pub(crate) fn export_report(&mut self, id: &str, format: ReportFormat) -> Option<PathBuf> {
         let output = self.report_output(id)?;
+        if output.sections.iter().all(|s| s.rows.is_empty()) {
+            // A file with only headings is not an export.
+            self.message(
+                Level::Info,
+                format!(
+                    "Nothing to write: {} has no rows yet, so no file was made",
+                    output.title
+                ),
+            );
+            return None;
+        }
         let path = self.export_path(&output.title, format)?;
         self.write_report(&[&output], &path, format)
     }
@@ -1715,6 +1757,32 @@ struct TableLayout {
 mod export_command_tests {
     use super::super::gate1_tests::Drive;
     use crate::actions::Action;
+
+    #[test]
+    fn an_empty_project_exports_no_report_file_and_says_why() {
+        use super::ReportFormat;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.wb.pdf_dir = Some(dir.path().to_owned());
+        for format in [ReportFormat::Pdf, ReportFormat::Excel, ReportFormat::Csv] {
+            assert!(d.app.export_report("devices", format).is_none());
+            let last = d.app.messages().last().unwrap().text.clone();
+            assert!(last.starts_with("Nothing to write"), "{last}");
+        }
+        let files = std::fs::read_dir(dir.path())
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| {
+                p.extension()
+                    .is_some_and(|x| x == "pdf" || x == "xlsx" || x == "csv")
+            })
+            .count();
+        assert_eq!(files, 0, "no header-only file");
+    }
 
     #[test]
     fn export_report_pdf_from_the_drawing_asks_which_report_and_writes_nothing() {

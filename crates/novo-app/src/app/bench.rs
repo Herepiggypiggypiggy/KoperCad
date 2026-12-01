@@ -1353,13 +1353,21 @@ fn label_tab(
     }
     ui.horizontal_wrapped(|ui| {
         ui.label("Copies of each");
-        ui.add(egui::DragValue::new(&mut state.labels.copies).range(1..=99));
+        ui.add(egui::DragValue::new(&mut state.labels.copies).range(1..=99))
+            .on_hover_text("1 to 99. A higher number typed here is set to 99.");
+        if state.labels.copies >= 99 {
+            ui.weak("99 is the most");
+        }
         if matches!(state.labels.stock, LabelStock::Sheet(_)) {
             ui.label("Start at label");
             ui.add(egui::DragValue::new(&mut state.labels.start_slot).range(1..=999))
                 .on_hover_text(
-                    "Continue on a partly used sheet: the first free sticker, counted row by row",
+                    "Continue on a partly used sheet: the first free sticker, counted row by \
+                     row. 1 to 999; a higher number is set to 999.",
                 );
+            if state.labels.start_slot >= 999 {
+                ui.weak("999 is the most");
+            }
         }
     });
     ui.collapsing("Printer fit", |ui| {

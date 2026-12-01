@@ -501,6 +501,13 @@ fn export_labels_in_two_layouts() {
     assert_eq!(run.code, exit::USAGE);
     let run = novo(&["export", "labels", s(&path), "--kind", "pens"]);
     assert_eq!(run.code, exit::USAGE);
+
+    // A workbook or PDF name would hold CSV bytes under the wrong type.
+    let wrong = dir.path().join("labels.xlsx");
+    let run = novo(&["export", "labels", s(&path), "-o", s(&wrong)]);
+    assert_eq!(run.code, exit::USAGE, "{}", run.out);
+    assert!(run.err.contains("written as CSV"), "{}", run.err);
+    assert!(!wrong.exists(), "no file under the wrong name");
 }
 
 #[test]
