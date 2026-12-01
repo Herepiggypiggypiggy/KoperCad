@@ -1493,11 +1493,19 @@ impl CanvasView {
                 .map_or(c, |(a, _)| *a);
             note(at(from + Vec2::new(0.0, 8.0)), &m.text);
         }
-        let Some(Placed::Glyph { pos, marks, .. }) =
-            cursor.and_then(|c| marks::glyph_at(&placed, c))
-        else {
+        let under = cursor
+            .map(|c| marks::glyphs_at(&placed, c))
+            .unwrap_or_default();
+        let Some(Placed::Glyph { pos, .. }) = under.first().copied() else {
             return Vec::new();
         };
+        let marks: Vec<usize> = under
+            .iter()
+            .flat_map(|p| match p {
+                Placed::Glyph { marks, .. } => marks.clone(),
+                _ => Vec::new(),
+            })
+            .collect();
         let text: Vec<&str> = marks
             .iter()
             .filter_map(|&i| self.marks.list.get(i))
@@ -1507,7 +1515,7 @@ impl CanvasView {
         if !text.is_empty() {
             note(at(*pos + Vec2::new(10.0, 6.0)), &text.join("\n"));
         }
-        marks.clone()
+        marks
     }
 
     fn paint_labels(&self, ui: &egui::Ui, rect: egui::Rect, scene: &Scene) {

@@ -319,7 +319,11 @@ fn a_24_v_dc_wire_gets_the_control_limit_unless_the_project_states_one() {
     // 4.58 %: inside the 5 % project limit, over the 3 % control limit.
     let found = of_kind(&doc, ProblemKind::VoltageDrop);
     assert_eq!(found.len(), 1, "{found:#?}");
-    assert!(found[0].message.contains("limit 3 %"), "{}", found[0].message);
+    assert!(
+        found[0].message.contains("limit 3 %"),
+        "{}",
+        found[0].message
+    );
     assert!(found[0].message.ends_with("(planning value)"));
 
     // A limit the project states wins.

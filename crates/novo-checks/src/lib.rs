@@ -834,6 +834,24 @@ pub fn check(project: &Project) -> Vec<Problem> {
     check_with(project, &project.netlist())
 }
 
+/// A terminal nothing is wired to is one fault: "Terminal -X1:1 has no wire
+/// on any side" says it, so the "not connected" warning for the same
+/// terminal symbol goes (a side that touches another point stays).
+fn drop_double_terminal_warnings(problems: &mut Vec<Problem>) {
+    let unwired: std::collections::HashSet<AnyId> = problems
+        .iter()
+        .filter(|p| p.kind == ProblemKind::UnwiredTerminal)
+        .flat_map(|p| p.at.iter().copied())
+        .collect();
+    problems.retain(|p| {
+        !(p.kind == ProblemKind::UnconnectedPin
+            && p.severity == Severity::Warning
+            && p.at.len() == 1
+            && unwired.contains(&p.at[0])
+            && !p.message.contains("another point"))
+    });
+}
+
 /// Runs every check, reading connectivity from `netlist`, which must be
 /// current for `project` ([`Netlist::is_current`]).
 pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
@@ -864,6 +882,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     connection_rules::duplicate_pages(&cx, &mut problems);
     connection_rules::dangling_junctions(&cx, &mut problems);
     house_rules::terminals_and_plugs(&cx, &mut problems);
+    drop_double_terminal_warnings(&mut problems);
     house_rules::stray_wire_ends(&cx, &mut problems);
     house_rules::contact_types(&cx, &mut problems);
     house_rules::contact_positions(&cx, &mut problems);

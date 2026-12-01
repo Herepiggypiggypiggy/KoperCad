@@ -268,7 +268,7 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 crate::plant::NetworkOf::Named(n) => Some(n),
                 _ => None,
             });
-        let mut dc_control = false;
+        let dc_control;
         let (voltage, supply) = match (potential, &network) {
             (Some(p), _) if p.voltage.is_some_and(|v| v > 0.0) => {
                 let voltage = p.voltage.unwrap_or_default();
