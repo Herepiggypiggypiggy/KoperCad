@@ -195,12 +195,13 @@ pub(crate) fn run(cmd: Parts, out: &mut dyn Write) -> Result<i32, Failure> {
         Parts::CraneModel { file, report } => {
             let text = std::fs::read_to_string(&file).map_err(|e| fail(exit::READ, e))?;
             let cancel = std::sync::atomic::AtomicBool::new(false);
-            let (parts, _) = novo_interop::part3d::build::placed_parts(
+            let (parts, _) = novo_interop::part3d::build::placed_crane_parts(
                 &text,
-                &novo_interop::part3d::StepOptions::default(),
                 &cancel,
+                &novo_interop::part3d::build::Progress::new(),
+                std::time::Duration::from_secs(150),
             )
-            .map_err(|e| Failure::new(exit::READ, format!("{}: {e:?}", file.display())))?;
+            .map_err(|e| Failure::new(exit::READ, format!("{}: {e}", file.display())))?;
             let md = novo_interop::part3d::crane_roles::parts_report(&parts);
             print(out, &md)?;
             if let Some(path) = report {
