@@ -20,4 +20,4 @@ pub mod write;
 pub use import::{ImportPlan, Update, apply_import, plan_import};
 pub use read::{FileKind, FileTag, ReadError, TagFile, read};
 pub use tags::{TAG, Tag, TagOptions, TagSet, identifier, tag_set};
-pub use write::{Export, ExportFile, ExportOptions, LinkFormat, export, hardware};
+pub use write::{Export, ExportFile, ExportOptions, LinkFormat, export, hardware, is_own_export};

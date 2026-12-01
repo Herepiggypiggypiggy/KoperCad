@@ -67,8 +67,14 @@ fi
 pkg=target/addons/controllers-0.2.0.kcaddon
 case ${1:-run} in list|report) ;; *)
   if [ ! -f "$pkg" ] || [ -n "$(find addons/controllers crates/novo-controller/src -type f -newer "$pkg" -print -quit 2>/dev/null)" ]; then
+    # The add-on engine is built for WebAssembly. rustup puts the target under the user's own
+    # ~/.rustup (no admin rights); a Rust without rustup has to be given the target by hand.
+    if command -v rustup >/dev/null 2>&1 && ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+      echo "qa.sh: installing the Rust target wasm32-unknown-unknown for you (per user, no admin rights)" >&2
+      rustup target add wasm32-unknown-unknown >&2 || echo "qa.sh: could not install wasm32-unknown-unknown: run \"rustup target add wasm32-unknown-unknown\" yourself" >&2
+    fi
     echo "qa.sh: building $pkg for the add-on scenarios" >&2
-    scripts/build-controllers-addon.sh >&2 || echo "qa.sh: could not build the Controllers add-on (rustup target add wasm32-unknown-unknown)" >&2
+    scripts/build-controllers-addon.sh >&2 || echo "qa.sh: could not build the Controllers add-on: it needs the Rust target wasm32-unknown-unknown (rustup target add wasm32-unknown-unknown, per user, no admin rights)" >&2
   fi
   # Without the package those scenarios die at "I trust this file" / "Add-on action failed", which
   # reads as an app regression (it was reported as red on main). Refuse a run that would include them.
@@ -77,9 +83,9 @@ case ${1:-run} in list|report) ;; *)
     for a in "$@"; do [ "$prev" = "--only" ] && only=$a; prev=$a; done
     case $only in
       "")
-        echo "qa.sh: WARNING: $pkg is missing: scenarios 5620, 5630 and 1580 will fail at \"I trust this file\" for that reason, not as app regressions." >&2 ;;
-      *5620* | *5630* | *1580*)
-        echo "qa.sh: REFUSING to run: $pkg is missing, so the add-on scenarios (5620, 5630, 1580) would fail for the wrong reason." >&2
+        echo "qa.sh: WARNING: $pkg is missing: scenarios 5620, 5630, 1580 and 1581 will fail at \"I trust this file\" for that reason, not as app regressions." >&2 ;;
+      *5620* | *5630* | *1580* | *1581*)
+        echo "qa.sh: REFUSING to run: $pkg is missing, so the add-on scenarios (5620, 5630, 1580, 1581) would fail for the wrong reason." >&2
         echo "  rustup target add wasm32-unknown-unknown && scripts/build-controllers-addon.sh, or pick other scenarios with --only." >&2
         exit 5 ;;
     esac
