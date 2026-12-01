@@ -1,0 +1,24 @@
+@title Empty project: safety and standards exports say nothing to report
+@area Reports
+@sizes 1366x768 1920x1080
+# REP-306: an empty project used to write a PDF with only headings and a plain Exported toast.
+fresh
+key ctrl+n
+wait 20
+key ctrl+k
+wait 4
+text export safety function sheets
+wait 6
+key Enter
+wait 8
+expect "Nothing to report"
+shot safety
+key ctrl+k
+wait 4
+text export standards compliance report
+wait 6
+key Enter
+wait 8
+expect "Nothing to report"
+shot standards
+check_layout

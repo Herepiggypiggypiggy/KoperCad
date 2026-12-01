@@ -420,7 +420,7 @@ impl NovoApp {
         let r = match &notes_table {
             Some(table) => self.handover_pdf(&folder.join("10 Review notes.pdf"), &[table], &date),
             None if include_notes => Err("no review notes".to_owned()),
-            None => Err("left out: review notes are internal unless ticked".to_owned()),
+            None => Err("review notes are internal unless ticked".to_owned()),
         };
         note(
             &mut files,
