@@ -784,6 +784,7 @@ pub const TABLE: &[Presentation] = &[
         p(icons::THERMOMETER_HOT),
         "Show or hide heat",
     ),
+    row("heat.show", p(icons::THERMOMETER_HOT), "Switch heat on"),
     row(
         "heat.simulate",
         p(icons::THERMOMETER_HOT),

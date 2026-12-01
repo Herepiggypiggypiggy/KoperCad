@@ -2234,6 +2234,13 @@ pub const COMMANDS: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "heat.show",
+        "Switch heat on",
+        "View",
+        &["heat", "temperature", "thermal", "map", "cabinet", "on"],
+        Needs::Project,
+    ),
+    cmd(
         "heat.simulate",
         "Simulate heat of the cabinet",
         "View",

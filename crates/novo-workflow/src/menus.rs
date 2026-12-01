@@ -255,6 +255,10 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
+    (
+        "heat.show",
+        "the command field and scripts: Heat switched on, never off (the Heat button toggles)",
+    ),
     ("tool.repeat", "the key that repeats the last tool"),
     (
         "place.list",

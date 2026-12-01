@@ -653,6 +653,7 @@ pub const DUTCH: &[Aliases] = &[
         &[],
         &["warmte tonen", "temperatuur", "warmtebeeld"],
     ),
+    nl("heat.show", &[], &["warmte aanzetten"]),
     nl(
         "heat.simulate",
         &[],
