@@ -457,10 +457,7 @@ impl NovoApp {
         let text = match std::fs::read_to_string(&path) {
             Ok(t) => t,
             Err(e) => {
-                self.message(
-                    Level::Info,
-                    format!("Could not read the walk-through: {e}"),
-                );
+                self.message(Level::Info, format!("Could not read the walk-through: {e}"));
                 return;
             }
         };
