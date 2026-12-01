@@ -1,0 +1,319 @@
+//! The summary of the last heat result, kept in the project file.
+//!
+//! The field of a result is large and tied to the solver's mesh, so it is not
+//! saved: reopening a project shows what the result said (the verdict, each
+//! device's temperature and margin, the hot spots) and a new Simulate brings
+//! back the field and the 3D picture. A model estimate, like the result it
+//! came from, and marked out of date when the cabinet changed since.
+
+use eframe::egui;
+use novo_core::{Device, DeviceId};
+use novo_thermal::Status;
+use serde::{Deserialize, Serialize};
+
+use super::heat_run::Solution;
+use super::heat_spots::{self, Row};
+
+/// Bumped when the saved shape changes; an unknown version is ignored.
+const VERSION: u32 = 1;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct SavedDevice {
+    pub tag: String,
+    pub surface_c: f64,
+    pub loss_w: f64,
+    pub margin_k: Option<f64>,
+    pub margin_pessimistic_k: Option<f64>,
+    /// `Status` as a word: over, marginal, ok, nolimit.
+    pub status: String,
+    pub air_limit: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(super) struct SavedHeat {
+    version: u32,
+    /// `heat_live::scenario_key` of the cabinet the result solved.
+    pub scenario_key: u64,
+    /// The level it ended on, as Coarse, Medium or Fine.
+    pub level: String,
+    pub converged: bool,
+    pub ambient_c: f64,
+    pub verdict: String,
+    pub devices: Vec<SavedDevice>,
+    pub hot_spots: Vec<String>,
+}
+
+fn status_word(s: Status) -> &'static str {
+    match s {
+        Status::Over => "over",
+        Status::Marginal => "marginal",
+        Status::Ok => "ok",
+        Status::NoLimit => "nolimit",
+    }
+}
+
+fn status_of(word: &str) -> Status {
+    match word {
+        "over" => Status::Over,
+        "marginal" => Status::Marginal,
+        "ok" => Status::Ok,
+        _ => Status::NoLimit,
+    }
+}
+
+impl SavedHeat {
+    /// The summary of a finished result; `None` when it has no devices to judge.
+    pub(super) fn of(sol: &Solution, tag_of: &dyn Fn(u64) -> String) -> Option<SavedHeat> {
+        let snap = &sol.snapshot;
+        let verdict = super::heat_verdict::verdict(snap, tag_of)?;
+        let devices = heat_spots::rows(snap, tag_of, usize::MAX)
+            .into_iter()
+            .map(|r| SavedDevice {
+                tag: r.tag,
+                surface_c: r.surface_c,
+                loss_w: r.loss_w,
+                margin_k: r.margin_k,
+                margin_pessimistic_k: r.margin_pessimistic_k,
+                status: status_word(r.status).to_owned(),
+                air_limit: r.air_limit,
+            })
+            .collect();
+        Some(SavedHeat {
+            version: VERSION,
+            scenario_key: sol.scenario_key,
+            level: format!("{:?}", snap.progress.fidelity),
+            converged: snap.progress.converged,
+            ambient_c: sol.ambient,
+            verdict: verdict.text(),
+            devices,
+            hot_spots: heat_spots::air_pockets(snap),
+        })
+    }
+
+    pub(super) fn to_json(&self) -> String {
+        serde_json::to_string(self).unwrap_or_default()
+    }
+
+    pub(super) fn from_json(json: &str) -> Option<SavedHeat> {
+        let s: SavedHeat = serde_json::from_str(json).ok()?;
+        (s.version == VERSION).then_some(s)
+    }
+
+    /// The device lines, worst first, in the words of the Hot spots list.
+    pub(super) fn lines(&self) -> Vec<String> {
+        self.devices
+            .iter()
+            .map(|d| {
+                Row {
+                    id: 0,
+                    tag: d.tag.clone(),
+                    surface_c: d.surface_c,
+                    loss_w: d.loss_w,
+                    status: status_of(&d.status),
+                    margin_k: d.margin_k,
+                    margin_pessimistic_k: d.margin_pessimistic_k,
+                    air_limit: d.air_limit,
+                }
+                .text()
+            })
+            .collect()
+    }
+}
+
+/// The saved summary in the Heat window, where a result would be. `stale` is
+/// true when the cabinet is not the one the result was made for.
+pub(super) fn show(ui: &mut egui::Ui, saved: &SavedHeat, stale: bool) {
+    let pal = crate::theme::ui_palette();
+    ui.label(
+        egui::RichText::new(if stale {
+            "Saved result · out of date"
+        } else {
+            "Saved result"
+        })
+        .small()
+        .strong()
+        .color(pal.text_secondary),
+    );
+    ui.label(
+        egui::RichText::new(&saved.verdict)
+            .strong()
+            .color(if stale {
+                pal.text_secondary
+            } else {
+                pal.text_primary
+            }),
+    );
+    ui.label(
+        egui::RichText::new("Model estimate")
+            .small()
+            .color(pal.text_secondary),
+    );
+    for line in saved.lines() {
+        ui.label(egui::RichText::new(line).small());
+    }
+    for spot in &saved.hot_spots {
+        ui.label(egui::RichText::new(spot).small().color(pal.text_secondary));
+    }
+    super::window_help::add(
+        ui.ctx(),
+        "The summary of the last run, kept with the project. The field and the 3D picture are not saved: Simulate again to see them. Model estimate, not a measurement.",
+    );
+}
+
+impl super::NovoApp {
+    /// Keeps the summary of a finished result in the project file, once per
+    /// result. A run still going, or a result of a machine copy, is not kept.
+    pub(super) fn keep_heat_summary(&mut self) {
+        let heat = &self.cabinet.heat;
+        if heat.running() || heat.machine != 0 {
+            return;
+        }
+        let Some(sol) = heat.solution() else {
+            return;
+        };
+        if sol.id == heat.saved_id {
+            return;
+        }
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let project = doc.project();
+        let tag_of = |id: u64| {
+            project
+                .get::<Device>(DeviceId::from(id))
+                .map(|d| d.tag.to_string())
+                .unwrap_or_default()
+        };
+        let json = SavedHeat::of(&sol, &tag_of).map(|s| s.to_json());
+        let kept = match json {
+            Some(json) => self.backend.set_heat_summary_json(&json),
+            None => true,
+        };
+        if kept {
+            self.cabinet.heat.saved_id = sol.id;
+        }
+    }
+
+    /// A project was opened: read what its file kept of the last heat result.
+    pub(super) fn load_heat_summary(&mut self) {
+        self.cabinet.heat.saved_id = 0;
+        self.cabinet.heat.saved = self
+            .backend
+            .heat_summary_json()
+            .and_then(|j| SavedHeat::from_json(&j));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use novo_layout::Rect;
+    use novo_thermal::DeviceResult;
+
+    use super::*;
+    use crate::actions::Action;
+    use crate::app::gate1_tests::Drive;
+
+    fn device(id: u64, surface: f64, margin: f64, status: Status) -> DeviceResult {
+        DeviceResult {
+            id,
+            footprint: Rect {
+                x: 0.0,
+                y: 0.0,
+                w: 10.0,
+                h: 10.0,
+            },
+            loss_w: 5.0,
+            surface_c: surface,
+            air_c: surface - 5.0,
+            h_w_m2k: 8.0,
+            plate_share: 0.2,
+            surface_band_c: (surface, surface),
+            air_band_c: (surface, surface),
+            rated_max_ambient_c: Some(60.0),
+            rated_max_surface_c: None,
+            margin_k: Some(margin),
+            margin_pessimistic_k: Some(margin),
+            status,
+        }
+    }
+
+    fn solution() -> Solution {
+        let mut snap = crate::app::heat_3d_tests::snapshot();
+        snap.devices = vec![
+            device(1, 52.0, 8.0, Status::Ok),
+            device(2, 96.0, -3.0, Status::Over),
+        ];
+        Solution {
+            snapshot: Arc::new(snap),
+            id: 7,
+            scenario_key: 99,
+            layout_key: 0,
+            ambient: 35.0,
+            plate: [0.0, 0.0, 100.0, 80.0],
+            messages: Vec::new(),
+            enclosure: None,
+            duct_loss_w: 0.0,
+            wire_notes: Vec::new(),
+        }
+    }
+
+    fn tag(id: u64) -> String {
+        format!("-F{id}")
+    }
+
+    #[test]
+    fn a_summary_round_trips_and_keeps_the_wording_of_the_list() {
+        let saved = SavedHeat::of(&solution(), &tag).expect("devices to judge");
+        assert_eq!(saved.scenario_key, 99);
+        assert!(
+            saved.verdict.starts_with("Too hot: -F2"),
+            "{}",
+            saved.verdict
+        );
+        let back = SavedHeat::from_json(&saved.to_json()).expect("reads back");
+        assert_eq!(back, saved);
+        let lines = back.lines();
+        assert_eq!(lines.len(), 2);
+        assert!(lines[0].contains("3 K over its air limit"), "{}", lines[0]);
+        assert!(lines[1].contains("8 K below its air limit"), "{}", lines[1]);
+    }
+
+    #[test]
+    fn another_version_or_garbage_is_ignored() {
+        assert!(SavedHeat::from_json("{}").is_none());
+        assert!(SavedHeat::from_json("not json").is_none());
+        let mut saved = SavedHeat::of(&solution(), &tag).unwrap();
+        saved.version = 99;
+        assert!(SavedHeat::from_json(&saved.to_json()).is_none());
+    }
+
+    #[test]
+    fn the_summary_is_kept_with_the_project_and_back_after_reopening_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.cabinet.heat.solution = Some(Arc::new(solution()));
+        d.app.keep_heat_summary();
+        assert_eq!(d.app.cabinet.heat.saved_id, 7, "handed to the project file");
+        let kept = d.app.backend.heat_summary_json().expect("kept");
+
+        // Saved under a name and opened again: the field is gone, the summary is back.
+        let path = dir.path().join("heat.kopercad");
+        d.app.backend.save(&path).unwrap();
+        // Another project in between: the file is no longer open.
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        assert!(d.app.cabinet.heat.saved.is_none(), "a new project has none");
+        d.app.open_path(&path);
+        d.frame();
+        let heat = &d.app.cabinet.heat;
+        assert!(heat.solution().is_none(), "the field is not saved");
+        let saved = heat.saved.as_ref().expect("the summary came back");
+        assert_eq!(saved.to_json(), kept);
+        assert_eq!(saved.scenario_key, 99);
+    }
+}
