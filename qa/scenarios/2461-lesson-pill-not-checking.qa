@@ -1,0 +1,17 @@
+@title The issue pill does not sit on "Checking..." through the Terminal strips lesson
+@area Terminals
+@sizes 1366x768
+# A lesson that keeps the design checks quiet never runs them; the pill used to say Checking... the whole time.
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 60
+shot 01-lesson-start
+expect_not "Checking"
+try click_text "Next"
+wait 30
+shot 02-next-step
+expect_not "Checking"
+check_layout

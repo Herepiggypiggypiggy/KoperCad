@@ -222,6 +222,12 @@ fn the_rule_text_round_trips_with_the_new_settings() {
     let back = RuleSet::parse(&rules.to_text()).unwrap();
     assert_eq!(back, rules);
     assert!(RuleSet::parse("duct 0 0").is_err());
+    assert!(RuleSet::parse("duct 25 40").is_ok());
+    assert!(RuleSet::parse("duct 200 200").is_ok());
+    assert!(
+        RuleSet::parse("duct 9999 9999").is_err(),
+        "a 10 m duct is not a duct"
+    );
     assert!(RuleSet::parse("rule K class=loud").is_err());
     // An old rule file (no separation, no classes) still reads, with the
     // separation off.
