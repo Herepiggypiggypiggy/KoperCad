@@ -20,6 +20,13 @@ Everything is in your own user profile and nothing needs administrator rights.
 | `.novo` | A project from before the rename. Still opens. |
 | `.kcfield` | A field file: commissioning results and Build mode ticks, exchanged between desk and tablet. It holds no drawing. |
 | `.pdf`, `.xlsx`, `.csv` | Exports: drawings, reports, label and bench data |
+| `.aml` | AutomationML: exported from and imported into a project (an import only adds). A CAEX file saved as `.xml` is read the same way. |
+| `.epj`, `.emp` | EPLAN: a PXF project file (`.epj`) written for EPLAN to import, and read back; `.emp` (an EPLAN page macro) and `.xml` are read by the same import. The written PXF has not been opened in a real EPLAN yet. |
+| `.kcmacro`, `.kcmacropack` | One macro, or a pack of macros with their folders. |
+| `.kcpl` | A parts library bundle: parts, their data and models, to move between computers. |
+| `.kcaddon` | An add-on package, signed or unsigned. |
+| `.json` | A language file for the interface. |
+| `.dwg` | Read through a free converter on your computer (LibreDWG's `dwg2dxf` or the ODA File Converter) that turns it into DXF; KoperCAD never bundles one. |
 | `.dxf`, `.step` | DXF: imported as a background and exported per page or as a wiring plan. STEP: imported for part shapes and exported for the cabinet. |
 
 ## Compatibility promises
