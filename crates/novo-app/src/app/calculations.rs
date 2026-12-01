@@ -417,7 +417,14 @@ fn tables_row(ui: &mut egui::Ui, loaded: bool, error: Option<&str>) -> TablesAct
         }
     });
     if let Some(e) = error {
-        ui.colored_label(crate::theme::ui_palette().error, e);
+        // A triangle and the refusal (it names the line); no red sentence.
+        super::flags_shell::inline_flag(
+            ui,
+            true,
+            false,
+            e,
+            "The file was not loaded; the tables in use did not change.",
+        );
     }
     action
 }
