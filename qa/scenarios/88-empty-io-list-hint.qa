@@ -8,6 +8,6 @@ wait 20
 click_text "I/O list"
 wait 20
 shot io-list-empty
-expect "no PLC channels"
+expect "no PLC card"
 expect "import io list"
 check_layout
