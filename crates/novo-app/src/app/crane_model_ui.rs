@@ -18,7 +18,11 @@ pub(super) fn bar(ui: &mut egui::Ui, slot: &mut ModelSlot) {
         } => {
             match fraction {
                 Some(f) => {
-                    ui.add(egui::ProgressBar::new(f).desired_width(120.0));
+                    ui.add(
+                        egui::ProgressBar::new(f)
+                            .fill(novo_theme::tokens::ACCENT)
+                            .desired_width(120.0),
+                    );
                 }
                 None => {
                     ui.add(egui::Spinner::new());
