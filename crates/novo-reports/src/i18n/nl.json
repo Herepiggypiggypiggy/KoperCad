@@ -26,6 +26,8 @@
     "Check": "Controle",
     "Check before cutting": "Controleer voor het afkorten",
     "Checks": "Controles",
+    "Progress per cabinet": "Voortgang per kast",
+    "Progress per page": "Voortgang per pagina",
     "Closed": "Gesloten",
     "Colour": "Kleur",
     "Commissioning report": "Inbedrijfstellingsrapport",
@@ -333,8 +335,6 @@
     "Fixed": "Verholpen",
     "Verified": "Gecontroleerd",
     "Won't fix": "Niet oplossen",
-    "Progress per cabinet": "Voortgang per kast",
-    "Progress per page": "Voortgang per pagina",
     "Run": "Run",
     "No revision issued yet": "Nog geen revisie uitgegeven"
   }

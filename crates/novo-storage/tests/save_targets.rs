@@ -87,3 +87,42 @@ fn a_write_protected_folder_is_named_in_a_save_as() {
     assert!(!text.contains("Open it read-only"), "{text}");
     assert!(!text.contains(".saving"), "{text}");
 }
+
+/// A save stopped in the middle leaves its journal beside the file. A reader
+/// that may not write says so, in words, instead of "write-protected".
+#[test]
+fn a_hot_journal_is_named_as_an_unfinished_save_not_a_write_protected_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let live = dir.path().join("live.kopercad");
+    ProjectFile::create(&live, Document::default().project()).unwrap();
+    let copy_dir = tempfile::tempdir().unwrap();
+    let copy = copy_dir.path().join("k.kopercad");
+    {
+        let conn = rusqlite::Connection::open(&live).unwrap();
+        conn.execute_batch("PRAGMA journal_mode = DELETE; PRAGMA cache_size = 2;")
+            .unwrap();
+        conn.execute_batch(
+            "CREATE TABLE IF NOT EXISTS filler (b BLOB); BEGIN; INSERT INTO filler VALUES (zeroblob(60000));",
+        )
+        .unwrap();
+        for _ in 0..40 {
+            conn.execute("INSERT INTO filler VALUES (zeroblob(60000))", [])
+                .unwrap();
+        }
+        // The program is "killed" here: the file and its journal are copied as they are.
+        fs::copy(&live, &copy).unwrap();
+        let journal = dir.path().join("live.kopercad-journal");
+        if journal.exists() {
+            fs::copy(&journal, copy_dir.path().join("k.kopercad-journal")).unwrap();
+        }
+        conn.execute_batch("ROLLBACK").unwrap();
+    }
+    if !copy_dir.path().join("k.kopercad-journal").exists() {
+        return; // this SQLite kept no journal file; nothing to check
+    }
+    let err = ProjectFile::read_only(&copy).map(|_| ()).unwrap_err();
+    let text = err.to_string();
+    assert!(!text.contains("write-protected"), "{text}");
+    assert!(matches!(err, StorageError::NeedsRecovery(_)), "{text}");
+    assert!(text.contains("did not finish"), "{text}");
+}

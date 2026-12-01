@@ -973,11 +973,28 @@ impl NovoApp {
         }
         self.unpack_field_photos(&package);
         self.job_ok(job::FIELD_IMPORT);
-        let text = format!(
-            "Imported field results from {}: {}",
-            package.exported_by,
-            report.summary()
-        );
+        let other_project = report.mismatched_targets > 0
+            && !package.project.trim().is_empty()
+            && self
+                .backend
+                .document()
+                .is_some_and(|d| d.project().info().name != package.project);
+        let text = if other_project {
+            // Said first: the status bar cuts a long line off at the end.
+            format!(
+                "This file is from the project {}. Imported: {}",
+                package.project,
+                report.summary()
+            )
+        } else if package.exported_by.trim().is_empty() {
+            format!("Imported field results: {}", report.summary())
+        } else {
+            format!(
+                "Imported field results from {}: {}",
+                package.exported_by,
+                report.summary()
+            )
+        };
         self.message(Level::Info, text);
     }
 
