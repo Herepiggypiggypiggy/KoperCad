@@ -783,3 +783,17 @@ fn deriving_poles_from_a_tiny_rpm_is_refused_not_overflowed() {
         Err(InputError::OutOfRange { field: "rpm", .. })
     ));
 }
+
+#[test]
+fn rated_torque_is_not_reachable_when_it_needs_more_current_than_the_limit() {
+    let np = plate(1.5, 400.0, 3.6, 50.0, 1430.0, 0.80);
+    let (m, _) = InductionMotor::from_nameplate(&np, None, &FitOptions::default()).unwrap();
+    let vf = VfCurve::new(400.0, 50.0);
+    let cool = SelfVentilation::typical();
+    // The motor draws 3.6 A at rated torque: a 3.0 A limit cannot give it.
+    let low = m.frequency_row(&vf, 50.0, 3.0, &cool).unwrap();
+    assert!(low.rated_torque_rpm.is_none() && low.rated_torque_current_a.is_none());
+    assert!(low.current_limited_nm < m.rated_torque_nm());
+    let ok = m.frequency_row(&vf, 50.0, 1.5 * 3.6, &cool).unwrap();
+    assert!(ok.rated_torque_rpm.is_some());
+}

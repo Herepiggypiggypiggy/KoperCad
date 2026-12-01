@@ -306,7 +306,7 @@ impl RuleSet {
     /// Reads a rule set from text. Blank lines and `#` comments are ignored.
     /// A line that is not understood is an error naming its number.
     pub fn parse(text: &str) -> Result<RuleSet, ParseError> {
-        let mut set = RuleSet {
+        let blank = RuleSet {
             gap: DEFAULT_CLEARANCE_MM,
             row_gap: ROW_GAP_MM,
             hot: None,
@@ -319,6 +319,24 @@ impl RuleSet {
             // the standard set; `heat off` turns it off.
             heat: Some(HeatPlace::default()),
         };
+        Self::parse_from(blank, text, false)
+    }
+
+    /// Reads text that may name only some settings, over `base`: a setting the
+    /// text does not mention keeps its value from `base`, and the rules are
+    /// replaced only when the text has at least one `rule` line. Used by the
+    /// "Edit as text" box, where half-typed or empty text must not reset the
+    /// rest of the rules.
+    pub fn parse_over(base: &RuleSet, text: &str) -> Result<RuleSet, ParseError> {
+        Self::parse_from(base.clone(), text, true)
+    }
+
+    fn parse_from(
+        mut set: RuleSet,
+        text: &str,
+        replace_rules_on_first: bool,
+    ) -> Result<RuleSet, ParseError> {
+        let mut replaced = !replace_rules_on_first;
         for (n, raw) in text.lines().enumerate() {
             let line_no = n + 1;
             let line = raw.split('#').next().unwrap_or("").trim();
@@ -374,7 +392,14 @@ impl RuleSet {
                     set.hot = Some(HotRule { min_loss_w, zone });
                 }
                 "heat" => set.heat = parse_heat(&rest).map_err(err)?,
-                "rule" => set.rules.push(parse_rule(&rest).map_err(err)?),
+                "rule" => {
+                    let rule = parse_rule(&rest).map_err(err)?;
+                    if !replaced {
+                        set.rules.clear();
+                        replaced = true;
+                    }
+                    set.rules.push(rule);
+                }
                 other => return Err(err(format!("unknown keyword `{other}`"))),
             }
         }

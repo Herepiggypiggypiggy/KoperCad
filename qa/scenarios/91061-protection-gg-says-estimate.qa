@@ -1,0 +1,17 @@
+@title Protection: a gG fuse drawn from an estimated melting energy is tagged (estimate), also in Selectivity
+@area Check
+open qa/fixtures/chk-gg-selectivity.novo
+wait 25
+key ctrl+k
+wait 3
+text Protection: curves
+wait 3
+key Enter
+wait 15
+shot curves
+expect "(estimate)"
+click_text "Selectivity"
+wait 6
+shot selectivity
+expect "(estimate)"
+check_layout

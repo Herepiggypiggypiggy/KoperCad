@@ -936,6 +936,8 @@ impl NovoApp {
                     &format!("{}: {e}", path.display()),
                     true,
                 );
+                // The triangle carries the detail; the bar says it in words.
+                self.message(Level::Info, "Field results not read");
                 return;
             }
         };
@@ -947,6 +949,16 @@ impl NovoApp {
                     "Not a field results file",
                     &format!("{}: {e}", path.display()),
                     true,
+                );
+                self.message(
+                    Level::Info,
+                    format!(
+                        "Not a field results file: {}",
+                        path.file_name().map_or_else(
+                            || path.display().to_string(),
+                            |n| n.to_string_lossy().into_owned()
+                        )
+                    ),
                 );
                 return;
             }

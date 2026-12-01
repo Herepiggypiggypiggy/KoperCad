@@ -194,7 +194,7 @@ fn contents(
                         .collect();
                     section.push(
                         vec![
-                            Cell::text(sheet.name.clone()),
+                            Cell::number_or_text(sheet.name.clone()),
                             Cell::text(title.join(" · ")),
                             Cell::text(group_of(page)),
                             Cell::text(panel_of(page)),
@@ -217,7 +217,7 @@ fn contents(
         };
         section.push(
             vec![
-                Cell::text(page.name.clone()),
+                Cell::number_or_text(page.name.clone()),
                 Cell::text(if page.title.is_empty() {
                     "(untitled)".to_owned()
                 } else {

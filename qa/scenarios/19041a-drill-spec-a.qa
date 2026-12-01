@@ -1,7 +1,7 @@
 @title PR1904: drill plan export, spec A
 @area Cabinet
 @sizes 1366x768
-# A path allows one * (the harness folder), so the file name is spelled out. A second size reuses the folder and the toast says Replaced, so the check is the file name, not the verb. Synthetic enclosure SYN-a: Place all, accept, Export > Drill plan. The PDF is named with the article, so every enclosure keeps its own file.
+# A path allows one * (the harness folder), so the file name is spelled out. A second size reuses the folder and the toast says Replaced, so the check is the file name, not the verb. Synthetic enclosure SYN-a: Place all, accept, the palette command "Export hand drilling plan" (the More menu entry moved). The PDF is named with the article, so every enclosure keeps its own file.
 open qa/fixtures/cabinet-spec-a.novo
 wait 20
 key ctrl+k
@@ -17,10 +17,12 @@ shot b-placed
 key Enter
 wait 20
 shot b2-accepted
-click 1221 86
+key ctrl+k
+wait 4
+text hand drilling plan
 wait 6
-click_text "Drill plan (hand, PDF)"
-wait 3
+key Enter
+wait 6
 shot c-exported
 expect "SYN-a drill plan.pdf"
 wait 10

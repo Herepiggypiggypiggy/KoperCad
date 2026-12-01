@@ -258,3 +258,10 @@ Scenarios 5620 and 1580 install `target/addons/controllers-0.2.0.kcaddon`. `scri
 is missing or older than `addons/controllers` and `crates/novo-controller` (needs
 `rustup target add wasm32-unknown-unknown`). Without the file the install dialog never opens, and the run
 stops at the "I trust this file" step although the trust flow is fine.
+
+## Scale scenarios need generated projects
+
+`1905-big-lists` opens `target/dense5000.novo` and `target/p1000.novo`; `40-scale-frames` opens
+`target/scale600.novo`. They are not committed. `scripts/qa.sh --slow` (or `--only` naming those scenarios) runs
+`scripts/qa-generate.sh` first, which writes the missing ones with release builds (a few minutes the first time;
+`--force` rewrites them). The commands it runs are in the headers of the two scenarios.

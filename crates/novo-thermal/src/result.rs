@@ -206,6 +206,19 @@ pub struct DeviceResult {
     pub status: Status,
 }
 
+impl DeviceResult {
+    /// Whether the margin is the one to the rated ambient (measured against the
+    /// air around the device) rather than to the rated surface temperature.
+    /// The surface temperature shown beside it then does not set the margin.
+    pub fn air_limit_governs(&self) -> bool {
+        match (self.rated_max_ambient_c, self.rated_max_surface_c) {
+            (Some(a), Some(s)) => a - self.air_c <= s - self.surface_c,
+            (Some(_), None) => true,
+            _ => false,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HotSpotKind {
     /// A device over or near its limit.

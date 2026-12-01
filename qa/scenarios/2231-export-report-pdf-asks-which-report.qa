@@ -1,0 +1,17 @@
+@title Export report (PDF) with no report picked opens Reports and asks
+@area Reports
+@sizes 1366x768 1920x1080
+# REP-213: from the drawing the palette command used to write the Table of contents at once.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text export report
+wait 6
+shot palette
+key Enter
+wait 10
+shot after
+expect "Pick a report, then Export > PDF"
+expect "Bill of materials"
+check_layout

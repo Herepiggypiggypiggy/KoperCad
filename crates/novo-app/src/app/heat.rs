@@ -138,6 +138,11 @@ pub(super) struct HeatState {
     pub(super) progress: Option<Progress>,
     history: Vec<f64>,
     pub(super) solution: Option<Arc<Solution>>,
+    /// The summary of the last result the project file kept, shown where a
+    /// result would be until a new run brings one (see `heat_saved`).
+    pub(super) saved: Option<super::heat_saved::SavedHeat>,
+    /// The id of the result whose summary was last handed to the project file.
+    pub(super) saved_id: u64,
     /// Result kept as A for comparison.
     pub(super) kept: Option<Arc<Solution>>,
     pub(super) pending: Option<Meta>,
@@ -242,6 +247,8 @@ impl HeatState {
             progress: None,
             history: Vec::new(),
             solution: None,
+            saved: None,
+            saved_id: 0,
             pending: None,
             runs: 0,
             live: super::heat_live::Live::default(),

@@ -1,0 +1,32 @@
+@title Live view: Shift+L, Escape and the command field all leave Live
+@area Live
+# Role-A testers saw Live stay on; it leaves. The status line keeps the words "Live potentials" for a while, so the card is checked by its Why? button.
+open qa/fixtures/coil-open-return.novo
+wait 30
+move 700 400
+wait 5
+key shift+l
+wait 20
+expect "Why?"
+key shift+l
+wait 20
+expect_not "Why?"
+shot after-shift-l
+key shift+l
+wait 20
+expect "Why?"
+key Escape
+wait 20
+expect_not "Why?"
+shot after-escape
+key shift+l
+wait 20
+expect "Why?"
+key ctrl+k
+wait 3
+text Simulate live
+wait 4
+key Enter
+wait 20
+expect_not "Why?"
+shot after-command

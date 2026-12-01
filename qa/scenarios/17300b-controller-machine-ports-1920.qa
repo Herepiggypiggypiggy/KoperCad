@@ -22,21 +22,21 @@ wait 20
 expect "Controller: radio-1/HOIST_UP_SLOW"
 shot before-main
 # Main on, then hold up step 2: the machine port lifts the hook with no drawn circuit.
-click 1087 387
+click 948 387
 wait 10
-mouse_down 1117 554
+mouse_down 978 554
 wait 120
 expect "brake open"
 shot hook-rising
-mouse_up 1117 554
+mouse_up 978 554
 wait 120
 expect "0 rpm"
 # E-stop with the rocker held: the permit port stops the hoist.
-mouse_down 1117 554
+mouse_down 978 554
 wait 60
-click 1089 339
+click 950 338
 wait 60
 expect "brake closed"
 shot e-stop
-mouse_up 1117 554
+mouse_up 978 554
 check_layout

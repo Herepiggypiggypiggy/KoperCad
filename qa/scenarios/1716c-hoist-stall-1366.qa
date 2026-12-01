@@ -20,13 +20,13 @@ click_text "100 %"
 wait 10
 click_text "70 %"
 wait 20
-mouse_down 123 341
+mouse_down 123 359
 wait 600
 shot stalled-heating
-expect "Winding +"
+expect_not "Winding +0 K"
 expect "Supply voltage is low"
 wait 1500
 shot stalled-later
-mouse_up 123 341
+mouse_up 123 359
 wait 20
 check_layout

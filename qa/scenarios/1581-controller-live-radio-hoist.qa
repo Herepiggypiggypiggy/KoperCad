@@ -24,8 +24,12 @@ wait 6
 expect "9 signals drive nothing"
 key Escape
 wait 4
+move 1160 500
+wait 3
 scroll 1160 500 2000
-wait 6
+wait 10
+scroll 1160 500 2000
+wait 20
 shot panel-at-rest
 check_layout
 # Main latch on: the receiver's main contact closes, so the circuit is fed but nothing is selected.

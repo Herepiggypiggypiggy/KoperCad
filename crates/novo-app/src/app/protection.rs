@@ -439,7 +439,7 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                             let r = ui.label(format!("{}  {}", d.tag, d.device.curve.label));
                             if !d.assumed.is_empty() {
                                 r.on_hover_text(d.assumed.join("\n"));
-                                ui.weak("*");
+                                ui.weak("(estimate)");
                             }
                             if let Some(status) = data.and_then(|p| p.status_of(i)) {
                                 ui.colored_label(status_color(status), status_word(status));
@@ -457,9 +457,14 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                         ui.checkbox(&mut state.show_cables, "Cable damage curves");
                         ui.checkbox(&mut state.show_motors, "Motor starts");
                         ui.add_space(8.0);
-                        novo_theme::widgets::section_label(ui, "AGAINST CABLE AND MOTOR (BAND LIMITS, NOT MAKER CURVES)");
-                        ui.weak("Estimate from typical values, not a protection design or a safety function.");
-                        ui.weak("Cable time: heating formula on the section in the diagram, not a maker curve.");
+                        ui.horizontal(|ui| {
+                            novo_theme::widgets::section_label(ui, "AGAINST CABLE AND MOTOR");
+                            novo_theme::widgets::help_mark(
+                                ui,
+                                "Band limits, not maker curves. Not a protection design or a safety function. Cable time: heating formula on the section in the diagram.",
+                            );
+                        });
+                        ui.weak("Estimate from typical values");
                         for c in &data.checks {
                             let Some(d) = study.devices.get(c.device) else {
                                 continue;
@@ -475,9 +480,7 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                         }
                     }
                     ui.add_space(6.0);
-                    ui.weak(
-                        "* stands for something the project did not state; hover for what was assumed.",
-                    );
+                    ui.weak("* assumed, hover");
                 });
         });
         ui.separator();
@@ -900,10 +903,22 @@ fn selectivity_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study
                             ui.label(&up.tag);
                             ui.label(&down.tag);
                             let s = &p.selectivity;
+                            // A gG link drawn from an estimated melting energy
+                            // gives an estimate, not a guarantee: the report and
+                            // `kopercad-cli calc` use the standard's 1.25 In.
+                            let estimated = s.basis != Basis::MakerTable
+                                && [up, down].iter().any(|d| {
+                                    d.assumed.iter().any(|a| a.contains("estimated melting"))
+                                });
                             let basis = match s.basis {
                                 Basis::Curves => "by curves",
                                 Basis::CurvesAndEnergy => "by curves and let-through energy",
                                 Basis::MakerTable => "by the maker's table",
+                            };
+                            let basis = if estimated {
+                                format!("{basis} (estimate)")
+                            } else {
+                                basis.to_owned()
                             };
                             match s.verdict {
                                 Verdict::Total => {
@@ -1054,7 +1069,8 @@ fn rating_tab(ui: &mut egui::Ui, state: &mut ProtectionState, _study: &Study, ro
                     }
                 });
             ui.add_space(8.0);
-            ui.weak(
+            super::window_help::note(
+                ui,
                 "Marked ratings come from the property sccr_ka on the device or its part. Defaults are the UL 508A table for unmarked parts, planning values to check against the edition in force. Terminals, busbars and the enclosure are not read from the drawing yet.",
             );
         });

@@ -170,6 +170,72 @@ impl CabinetLayout {
         (self.snap(x), self.snap(y))
     }
 
+    /// Like [`Self::snapped`], but a grid step that would put device `id`
+    /// (of `size` when it is not placed yet) closer to a neighbour than their
+    /// clearances allow is not taken: the nearest grid point that keeps clear
+    /// wins, else the raw point, so the snap never makes a too-close warning of
+    /// its own. When the raw point is too close already, the grid point stays.
+    pub fn snapped_clear(&self, id: u64, size: Size, x: f64, y: f64) -> (f64, f64) {
+        let grid_point = self.snapped(x, y);
+        if self.grid <= 0.0 {
+            return grid_point;
+        }
+        let base = self
+            .placements
+            .iter()
+            .find(|p| p.id == id)
+            .cloned()
+            .unwrap_or(Placement {
+                id,
+                x,
+                y,
+                rotated: false,
+                size,
+                clearance: None,
+                margins: Margins::default(),
+                rail: None,
+            });
+        let others: Vec<Placement> = self
+            .placements
+            .iter()
+            .filter(|p| p.id != id)
+            .cloned()
+            .collect();
+        let breaks = |at: (f64, f64)| -> bool {
+            let mut all = others.clone();
+            all.push(Placement {
+                x: at.0,
+                y: at.1,
+                ..base.clone()
+            });
+            crate::clearance_violations(&all)
+                .iter()
+                .any(|v| v.0 == id || v.1 == id)
+        };
+        if !breaks(grid_point) {
+            return grid_point;
+        }
+        let g = self.grid;
+        let mut tries: Vec<(f64, f64)> = Vec::new();
+        for ix in -1..=2 {
+            for iy in -1..=2 {
+                tries.push((
+                    ((x / g).floor() + f64::from(ix)) * g,
+                    ((y / g).floor() + f64::from(iy)) * g,
+                ));
+            }
+        }
+        tries.sort_by(|a, b| {
+            (a.0 - x)
+                .hypot(a.1 - y)
+                .total_cmp(&(b.0 - x).hypot(b.1 - y))
+        });
+        if let Some(at) = tries.into_iter().find(|&t| !breaks(t)) {
+            return at;
+        }
+        if breaks((x, y)) { grid_point } else { (x, y) }
+    }
+
     fn snap(&self, v: f64) -> f64 {
         if self.grid > 0.0 {
             (v / self.grid).round() * self.grid

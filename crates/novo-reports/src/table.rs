@@ -32,6 +32,18 @@ impl Cell {
     }
 }
 
+impl Cell {
+    /// A whole number when the text is exactly one (`12`, not `012` or
+    /// `12a`), so Excel sorts and sums it as a number; else text.
+    pub fn number_or_text(text: impl Into<String>) -> Cell {
+        let text = text.into();
+        match text.parse::<i64>() {
+            Ok(value) if value.to_string() == text => Cell::Int(value),
+            _ => Cell::text(text),
+        }
+    }
+}
+
 impl fmt::Display for Cell {
     /// The cell as printed on a page or in CSV.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -245,5 +257,19 @@ impl ReportOutput {
     /// Total number of data rows over all sections.
     pub fn row_count(&self) -> usize {
         self.sections.iter().map(|s| s.rows.len()).sum()
+    }
+}
+
+#[cfg(test)]
+mod number_cell_tests {
+    use super::Cell;
+
+    #[test]
+    fn whole_numbers_become_numbers_and_the_rest_stays_text() {
+        assert_eq!(Cell::number_or_text("12"), Cell::Int(12));
+        assert_eq!(Cell::number_or_text("012"), Cell::Text("012".into()));
+        assert_eq!(Cell::number_or_text("10a"), Cell::Text("10a".into()));
+        assert_eq!(Cell::number_or_text("1, 2"), Cell::Text("1, 2".into()));
+        assert_eq!(Cell::number_or_text(""), Cell::Empty);
     }
 }

@@ -83,8 +83,9 @@ fn the_starter_reads_as_fuse_then_relay_through_the_contactor() {
         report.findings
     );
     assert_eq!(report.pairs.len(), 1);
-    // SCCR: the fuse holder has no marked rating (10 kA default), the
-    // contactor is marked 10 kA, the relay defaults to 5 kA: 5 kA.
+    // SCCR: the fuse holder has no marked rating, its 100 kA interrupting
+    // rating counts, the contactor is marked 10 kA, the relay defaults to
+    // 5 kA: 5 kA.
     let sccr = study.sccr("Gate 1");
     assert_eq!(sccr.panel_sccr_ka, 5.0, "{:?}", sccr.rows);
     assert_eq!(
