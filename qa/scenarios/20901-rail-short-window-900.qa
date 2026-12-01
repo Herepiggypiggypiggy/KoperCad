@@ -1,0 +1,48 @@
+@title Left rail at 900x600 keeps its foot reachable
+@area Workspaces
+@sizes 900x600
+# The top bar shows no names at this width, so the workspaces are clicked by place
+# (each from the Schematic tile at the left, where the others sit 70 to 195 points right).
+open_starter_example
+wait 20
+shot schematic
+check_layout
+click 201 28
+wait 30
+shot cabinet
+check_layout
+click 131 28
+wait 20
+click 243 28
+wait 30
+shot 3d
+check_layout
+click 131 28
+wait 20
+click 285 28
+wait 30
+shot reports
+check_layout
+click 131 28
+wait 20
+click 327 28
+wait 30
+shot commissioning
+check_layout
+click 131 28
+wait 20
+click_text Expand
+wait 10
+shot schematic-expanded
+check_layout
+click_text Cabinet #1
+wait 30
+shot cabinet-expanded
+check_layout
+click_text 3D
+wait 30
+shot 3d-expanded
+check_layout
+scroll 24 300 -600
+wait 5
+shot 3d-expanded-scrolled

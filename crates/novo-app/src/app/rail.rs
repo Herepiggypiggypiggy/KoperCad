@@ -100,6 +100,31 @@ pub(super) struct Shown {
     pub asked: Option<&'static str>,
     /// The height the entries needed, for the fit test.
     pub content_height: f32,
+    /// Where the scrolling zones are drawn.
+    pub zones: Rect,
+    /// Where the foot (history and the expand button) is drawn.
+    pub foot: Rect,
+    /// The zones need scrolling at this window height.
+    pub scrolls: bool,
+}
+
+/// The height of the foot: the expand button, the history entries and the
+/// hairline above them, with the spacing between.
+pub(super) fn foot_height(history: usize) -> f32 {
+    (history as f32 + 1.0) * (ENTRY + 2.0) + 9.0
+}
+
+/// Splits the free area of the rail into the scrolling zones above and the
+/// foot below. The foot always gets its full height, so it never sits over
+/// the zones; the zones get what is left and scroll.
+fn split(free: Rect, history: usize) -> (Rect, Rect) {
+    let foot = foot_height(history).min(free.height());
+    let foot_rect = Rect::from_min_max(egui::pos2(free.left(), free.bottom() - foot), free.max);
+    let zones_rect = Rect::from_min_max(
+        free.min,
+        egui::pos2(free.right(), foot_rect.top().max(free.top())),
+    );
+    (zones_rect, foot_rect)
 }
 
 fn flyout_id() -> egui::Id {
@@ -161,11 +186,14 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
         rect: Rect::NOTHING,
         asked: None,
         content_height: 0.0,
+        zones: Rect::NOTHING,
+        foot: Rect::NOTHING,
+        scrolls: false,
     };
     let frame = egui::Frame::new()
         .fill(pal.panel)
         .stroke(Stroke::new(1.0, pal.border_subtle))
-        .inner_margin(egui::Margin::symmetric(6, 6));
+        .inner_margin(egui::Margin::symmetric(6, 4));
     let panel = egui::Panel::left("rail")
         .exact_size(width)
         .resizable(false)
@@ -178,49 +206,64 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
             // The foot first, from the bottom up, so the zones above it get
             // what is left; the zones scroll rather than clip on a short
             // window.
-            let foot_height = ENTRY * (rail.history.len() as f32 + 1.0) + 8.0;
-            let zones_height = (ui.available_height() - foot_height).max(ENTRY);
+            let free = ui.available_rect_before_wrap();
+            let (zones_rect, foot_rect) = split(free, rail.history.len());
+            shown.zones = zones_rect;
+            shown.foot = foot_rect;
             let mut used = 0.0;
-            egui::ScrollArea::vertical()
-                .id_salt("rail_zones")
-                .max_height(zones_height)
-                .auto_shrink([false, false])
-                .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded)
-                .show(ui, |ui| {
-                    let zones = [&rail.tools, &rail.assists, &rail.panels];
-                    let mut first = true;
-                    for zone in zones {
-                        if zone.is_empty() {
-                            continue;
-                        }
-                        if !first {
-                            hairline(ui);
-                            used += 9.0;
-                        }
-                        first = false;
-                        for entry in zone {
-                            let (rect, clicked) = entry_button(
-                                ui,
-                                entry,
-                                *expanded,
-                                open.as_deref(),
-                                &mut order,
-                                &mut shown.asked,
-                            );
-                            used += ENTRY + 2.0;
-                            if let Some(a) = entry.anchor {
-                                shown.spots.push((a, rect, clicked));
+            ui.scope_builder(egui::UiBuilder::new().max_rect(zones_rect), |ui| {
+                let out = egui::ScrollArea::vertical()
+                    .id_salt("rail_zones")
+                    .max_height(zones_rect.height())
+                    .auto_shrink([false, false])
+                    .scroll_bar_visibility(
+                        egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded,
+                    )
+                    .show(ui, |ui| {
+                        let zones = [&rail.tools, &rail.assists, &rail.panels];
+                        let mut first = true;
+                        for zone in zones {
+                            if zone.is_empty() {
+                                continue;
                             }
-                            if clicked {
-                                shown.clicked = Some(entry.id);
+                            if !first {
+                                hairline(ui);
+                                used += 9.0;
                             }
-                            if !entry.flyout.is_empty() && open.as_deref() == Some(entry.id) {
-                                anchors_of_open = Some((rect, entry));
+                            first = false;
+                            for entry in zone {
+                                let (rect, clicked) = entry_button(
+                                    ui,
+                                    entry,
+                                    *expanded,
+                                    open.as_deref(),
+                                    &mut order,
+                                    &mut shown.asked,
+                                );
+                                used += ENTRY + 2.0;
+                                if let Some(a) = entry.anchor {
+                                    shown.spots.push((a, rect, clicked));
+                                }
+                                if clicked {
+                                    shown.clicked = Some(entry.id);
+                                }
+                                if !entry.flyout.is_empty() && open.as_deref() == Some(entry.id) {
+                                    anchors_of_open = Some((rect, entry));
+                                }
                             }
                         }
-                    }
-                });
-            ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
+                    });
+                // A soft fade at an edge says there are more rows that way.
+                let hidden_above = out.state.offset.y > 1.0;
+                let hidden_below =
+                    out.state.offset.y + out.inner_rect.height() < out.content_size.y - 1.0;
+                shown.scrolls = hidden_above || hidden_below;
+                fade(ui, out.inner_rect, hidden_above, hidden_below, pal.panel);
+            });
+            let foot_builder = egui::UiBuilder::new()
+                .max_rect(foot_rect)
+                .layout(Layout::bottom_up(Align::Min));
+            ui.scope_builder(foot_builder, |ui| {
                 ui.spacing_mut().item_spacing = Vec2::new(0.0, 2.0);
                 // Bottom up: the expand button is lowest.
                 let tip = if *expanded {
@@ -316,6 +359,36 @@ fn is_flyout_row(rail: &Rail, id: &str) -> bool {
         .chain(&rail.panels)
         .chain(&rail.history)
         .any(|e| e.flyout.iter().any(|f| f.id == id))
+}
+
+/// Paints a short fade into the panel colour over the top and/or bottom edge
+/// of `area`, where scrolled-away rows are.
+fn fade(ui: &egui::Ui, area: Rect, top: bool, bottom: bool, panel: egui::Color32) {
+    const H: f32 = 16.0;
+    let clear = panel.gamma_multiply(0.0);
+    let mut mesh = egui::epaint::Mesh::default();
+    let mut band = |y0: f32, y1: f32, c0: egui::Color32, c1: egui::Color32| {
+        let i = mesh.vertices.len() as u32;
+        for (x, y, c) in [
+            (area.left(), y0, c0),
+            (area.right(), y0, c0),
+            (area.right(), y1, c1),
+            (area.left(), y1, c1),
+        ] {
+            mesh.colored_vertex(egui::pos2(x, y), c);
+        }
+        mesh.add_triangle(i, i + 1, i + 2);
+        mesh.add_triangle(i, i + 2, i + 3);
+    };
+    if top {
+        band(area.top(), area.top() + H, panel, clear);
+    }
+    if bottom {
+        band(area.bottom() - H, area.bottom(), clear, panel);
+    }
+    if !mesh.is_empty() {
+        ui.painter().add(egui::Shape::mesh(mesh));
+    }
 }
 
 fn hairline(ui: &mut egui::Ui) {

@@ -337,6 +337,7 @@ impl NovoApp {
             self.settings.rail_expanded = expanded;
         }
         self.wb.rail_rect = Some(shown.rect);
+        self.wb.rail_parts = Some((shown.zones, shown.foot, shown.scrolls));
         // A row whose menu row moved here keeps the anchor `cmd.<id>`.
         for &(id, rect, clicked) in &shown.spots {
             if id.starts_with("cmd.") || id == "view3d.heat" {
