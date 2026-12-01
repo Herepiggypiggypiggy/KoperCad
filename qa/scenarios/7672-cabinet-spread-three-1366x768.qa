@@ -1,0 +1,28 @@
+@title Cabinet: Spread across moves the middle device, Spread down on rails is refused in words
+@area Cabinet
+@sizes 1366x768
+open qa/fixtures/cabinet-lesson.novo
+wait 30
+click_text Cabinet #1
+wait 30
+click 628 185
+wait 10
+click 628 327 shift
+wait 10
+click 700 185 shift
+wait 10
+move 300 600
+wait 5
+expect "3 selected"
+shot before
+click_text "Spread across"
+wait 15
+move 300 600
+wait 5
+expect_not "not lined up yet"
+shot spread-across
+check_layout
+click_text "Spread down"
+wait 15
+expect "stays on it"
+shot spread-down-refused

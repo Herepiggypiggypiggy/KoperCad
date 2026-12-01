@@ -3396,10 +3396,10 @@ impl NovoApp {
                     Some(super::view3d_move::Edit::Group { devices, .. }) => {
                         self.view3d_move_group(structure, devices, Vec::new());
                     }
-                    _ => self.message(
-                        Level::Info,
-                        "Select two or more devices that are not lined up yet (three to spread).",
-                    ),
+                    _ => {
+                        let ids: Vec<u64> = picked.to_vec();
+                        self.arrange_failed(layout.as_ref(), &ids, op, false);
+                    }
                 }
             }
             Ask::CoolingPair(c) => {
