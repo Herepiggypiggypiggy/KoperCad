@@ -1,0 +1,29 @@
+@title Parts table import: AWG and kcmil conductor sizes are converted to mm²
+@sizes 1366x768 1920x1080
+@area Parts
+# A made-up terminal list with American conductor sizes; one value is not an AWG size and stays unknown.
+open_starter_example
+wait 20
+answer_dialog qa/fixtures/parts/awg-terminals.csv
+click_text File
+wait 4
+click_text "Import..."
+wait 4
+text "table"
+wait 4
+click_text "Import parts table"
+wait 2
+click_text "Import" Button #1
+wait 20
+shot columns
+check_layout
+expect "AWG converted"
+click_text Rows Button
+wait 10
+shot rows
+check_layout
+# The sentence is the popover of the row triangle.
+click_text "Warning: Check this row" Button #1
+wait 6
+expect "not an AWG size"
+shot row-popover
