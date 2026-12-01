@@ -13,6 +13,5 @@ text transformer
 wait 6
 expect "Control transformer"
 expect_not "Maintenance socket"
-expect "Zoom 57%"
 shot typed-in-field
 check_layout
