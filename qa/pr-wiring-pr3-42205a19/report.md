@@ -48,3 +48,10 @@ Platform linux, window sizes 1366x768, 1920x1080. 4 run(s): 4 passed, 0 failed; 
 | Wire numbering: nets on a revision-locked page are left alone (25-wire-numbering-locked-page) | Schematic | 1366x768 | pass | - | 2 |
 | Wire numbering: nets on a revision-locked page are left alone (25-wire-numbering-locked-page) | Schematic | 1920x1080 | pass | - | 2 |
 
+
+## Why scenarios 24 and 25 changed, and the Number action
+- The merged change that numbers wires on placement is #2023 (commit 503cec4e0, `crates/novo-app/src/app/macro_actions.rs`: "The wires it brought are numbered by the engine"). It was merged after #2020, whose head still passed 24 with the old expectations. It is intended: a placed macro arrives with numbered wires, so the Preview of a fresh project has "Nothing to change". It is not a hidden regression.
+- The Number action keeps a scenario: 2843 (1366x768) and 2844 (1920x1080). A prefix `W` makes the placed numbers off-scheme, "Also fix off-scheme" plus Project scope, then the Number button replaces all 14: the window then lists W1.. and the status line says "14 renumbered". Both pass; the code is the same source 42205a19, only qa files are added on top.
+
+## 2843 and 2844 (new)
+Platform linux. 2 run(s): 2 passed, 0 failed (1366x768 and 1920x1080); pictures `pictures/2843-*`, `pictures/2844-*`. Scenario 24 and 25 re-run in the same session: 4 run(s), 0 failed.
