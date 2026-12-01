@@ -410,12 +410,12 @@ fn packing_is_deterministic_and_a_folder_round_trips() {
 }
 
 #[test]
-fn a_folder_whose_engine_file_is_missing_is_not_packed() {
+fn a_folder_whose_engine_file_is_missing_is_not_packed_signed_or_not() {
     let dir = tempfile::tempdir().unwrap();
     let src = dir.path().join("src");
     std::fs::create_dir_all(src.join("data")).unwrap();
     let text = format!(
-        "{}\n[engine]\nfile = \"engine.wasm\"\n",
+        "{}\n[engine]\nfile = \"engine.wasm\"\nhost_api = 1\n",
         manifest("demo", "1.0.0", "")
     );
     std::fs::write(src.join("manifest.toml"), text).unwrap();
@@ -426,6 +426,19 @@ fn a_folder_whose_engine_file_is_missing_is_not_packed() {
         .unwrap_err()
         .to_string();
     assert!(err.contains("engine.wasm"), "{err}");
+    // Signing does not excuse a missing file.
+    let err = novo_addons::pack::pack_dir(&src, Some(&signer()))
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("engine.wasm"), "{err}");
+    // With the engine file in the folder the package is written and signed.
+    std::fs::write(src.join("engine.wasm"), b"\0asm\x01\0\0\0").unwrap();
+    let bytes = novo_addons::pack::pack_dir(&src, Some(&signer())).unwrap();
+    let store = trusting_store(dir.path());
+    let i = store
+        .install_bytes(&bytes, InstallOptions::default())
+        .unwrap();
+    assert!(i.package.trust.is_signed());
 }
 
 #[test]

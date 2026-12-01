@@ -2059,6 +2059,12 @@ fn export_labels(args: &LabelArgs, out: &mut dyn Write) -> Result<i32, Failure> 
             )));
         }
     }
+    if layout == novo_reports::LabelLayout::Brother && args.kinds.len() != 1 {
+        return Err(usage(format!(
+            "the brother layout holds one kind of label per file: pick one with -k ({})",
+            novo_reports::Labels::KINDS.join(", ")
+        )));
+    }
     let project = read(&args.file)?;
     let labels = novo_reports::Report::generate(&novo_reports::Labels, &project);
     let kinds: Vec<&str> = args.kinds.iter().map(String::as_str).collect();

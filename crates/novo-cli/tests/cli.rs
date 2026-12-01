@@ -485,6 +485,14 @@ fn export_labels_in_two_layouts() {
         run.out
     );
 
+    let run = novo(&["export", "labels", s(&path), "--layout", "brother"]);
+    assert_eq!(run.code, exit::USAGE, "{}", run.out);
+    assert!(
+        run.err.contains("one kind of label per file"),
+        "{}",
+        run.err
+    );
+
     let run = novo(&["export", "labels", s(&path), "--layout", "zebra"]);
     assert_eq!(run.code, exit::USAGE);
     let run = novo(&["export", "labels", s(&path), "--kind", "pens"]);
@@ -688,6 +696,12 @@ fn commissioning_report_writes_pdf_csv_and_xlsx() {
     assert!(csv.out.contains("Progress per cabinet"), "{}", csv.out);
     assert!(csv.out.contains("Pending"));
     assert!(csv.out.contains("Customer"));
+    let nl = novo(&["commissioning-report", file, "--language", "nl"]);
+    assert_eq!(nl.code, exit::OK, "{}", nl.err);
+    assert!(nl.out.contains("Voortgang per kast"), "{}", nl.out);
+    assert!(nl.out.contains("Goedgekeurd,0"), "{}", nl.out);
+    assert!(!nl.out.contains("Progress per"), "{}", nl.out);
+    assert!(!nl.out.contains("Pending"), "{}", nl.out);
 
     for name in ["report.pdf", "report.xlsx", "report.csv"] {
         let target = dir.path().join(name);
@@ -1360,6 +1374,10 @@ fn eplan_script_is_written_and_an_export_is_checked() {
     ]);
     assert_eq!(r.code, exit::OK, "{}", r.err);
     assert!(r.out.contains("self-test"));
+    // The folder the script wrote checks its self-test file.
+    let r = novo(&["eplan", "check", target.to_str().unwrap()]);
+    assert_eq!(r.code, exit::OK, "{}", r.err);
+    assert!(r.out.contains("self-test"), "{}{}", r.out, r.err);
     // An export folder from an older script is flagged.
     let export = dir.path().join("export");
     std::fs::create_dir(&export).unwrap();
