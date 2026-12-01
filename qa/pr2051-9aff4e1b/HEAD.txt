@@ -1,0 +1,3 @@
+9aff4e1b
+source at git 9aff4e1b
+sizes: 1366x768 (7650) and 1920x1080 (7651); app source unchanged since 9aff4e1b, later commits are QA files only (the 1920 report was re-run after the scenario was renumbered); the S4 maybe-overlap at 1366x768 also shows on clean main (baseline-main-1366x768.md)
