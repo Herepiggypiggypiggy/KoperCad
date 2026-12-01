@@ -268,6 +268,20 @@ pub(super) fn mark_kind(flag: &novo_flags::Flag) -> novo_canvas::MarkKind {
     }
 }
 
+/// The flags under a clicked glyph: the ones the store still has, errors
+/// (red) first, each at most once, otherwise in the order the glyph gave.
+pub(super) fn group_of(keys: Vec<u64>, store: &FlagStore) -> Vec<FlagId> {
+    let mut seen = std::collections::HashSet::new();
+    let mut group: Vec<FlagId> = keys
+        .into_iter()
+        .map(FlagId)
+        .filter(|id| store.get(*id).is_some() && seen.insert(*id))
+        .collect();
+    // A stable sort: equal severities keep their order.
+    group.sort_by_key(|id| store.get(*id).map(|f| f.severity.rank()));
+    group
+}
+
 impl NovoApp {
     /// Brings the flag store up to the shown problems. Cheap when nothing
     /// changed: one revision compare.
@@ -389,15 +403,7 @@ impl NovoApp {
         let Some((keys, at)) = self.canvas.schematic().and_then(|v| v.take_mark_click()) else {
             return;
         };
-        let store = &self.wb.flags.store;
-        let mut group: Vec<FlagId> = keys
-            .into_iter()
-            .map(FlagId)
-            .filter(|id| store.get(*id).is_some())
-            .collect();
-        group.dedup();
-        // Errors first, each kind in the order it came.
-        group.sort_by_key(|id| store.get(*id).map(|f| f.severity.rank()));
+        let group = group_of(keys, &self.wb.flags.store);
         if let Some(&id) = group.first() {
             self.wb.flags.group = group;
             self.wb.flags.open = Some((id, at));

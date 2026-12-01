@@ -407,6 +407,42 @@ mod tests {
     }
 
     #[test]
+    fn glyphs_at_reaches_every_glyph_under_the_cursor_errors_first() {
+        let placed = vec![
+            Placed::Glyph {
+                kind: MarkKind::Warning,
+                pos: Vec2::new(100.0, 100.0),
+                marks: vec![0],
+            },
+            Placed::Glyph {
+                kind: MarkKind::Error,
+                pos: Vec2::new(102.0, 100.0),
+                marks: vec![1],
+            },
+            // Further than 0.75 of a glyph from the cursor.
+            Placed::Glyph {
+                kind: MarkKind::Error,
+                pos: Vec2::new(100.0 + GLYPH_SIZE * 0.75 + 1.0, 100.0),
+                marks: vec![2],
+            },
+        ];
+        let found = glyphs_at(&placed, Vec2::new(100.0, 100.0));
+        assert_eq!(found.len(), 2);
+        assert!(matches!(
+            found[0],
+            Placed::Glyph { kind: MarkKind::Error, marks, .. } if marks == &vec![1]
+        ));
+        assert!(matches!(
+            found[1],
+            Placed::Glyph {
+                kind: MarkKind::Warning,
+                ..
+            }
+        ));
+        assert!(glyphs_at(&placed, Vec2::new(500.0, 500.0)).is_empty());
+    }
+
+    #[test]
     fn overrides_and_everything_hide_on_request() {
         let s = scene(1, 10.0);
         let mut marks = Marks {

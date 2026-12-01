@@ -1135,6 +1135,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn an_unwired_terminal_is_one_warning() {
+        use novo_core::SymbolId;
+        let sym = AnyId::Symbol(SymbolId(1));
+        let other = AnyId::Symbol(SymbolId(2));
+        let terminal_row = Problem::new(
+            ProblemKind::UnwiredTerminal,
+            vec![sym, AnyId::Symbol(SymbolId(9))],
+            "Terminal -X1:1 has no wire on any side".to_owned(),
+        );
+        let pin_row = |at: AnyId, text: &str| {
+            Problem::new(ProblemKind::UnconnectedPin, vec![at], text.to_owned())
+        };
+        let mut problems = vec![
+            terminal_row,
+            pin_row(sym, "-X1:1: 1, 2 not connected"),
+            pin_row(sym, "-X1:1: 1 touches another point but no wire joins them"),
+            pin_row(other, "-K1: A1, A2 not connected"),
+        ];
+        drop_double_terminal_warnings(&mut problems);
+        let texts: Vec<&str> = problems.iter().map(|p| p.message.as_str()).collect();
+        assert_eq!(
+            texts,
+            [
+                "Terminal -X1:1 has no wire on any side",
+                "-X1:1: 1 touches another point but no wire joins them",
+                "-K1: A1, A2 not connected",
+            ]
+        );
+    }
+
+    #[test]
     fn pill_text_follows_counts() {
         let s = |errors, warnings, infos| Summary {
             errors,

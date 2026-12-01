@@ -335,4 +335,20 @@ fn a_24_v_dc_wire_gets_the_control_limit_unless_the_project_states_one() {
     })
     .unwrap();
     assert!(of_kind(&doc, ProblemKind::VoltageDrop).is_empty());
+
+    // A stated limit below the control limit beats it too.
+    doc.transact("Tighter limit", |tx| {
+        tx.set_info(|info| {
+            info.properties
+                .insert("check.voltage_drop_pct".into(), 2.0.into());
+        })
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::VoltageDrop);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(
+        found[0].message.contains("limit 2 %"),
+        "{}",
+        found[0].message
+    );
 }
