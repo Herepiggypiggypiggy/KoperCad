@@ -1,7 +1,8 @@
 @title Live Operate hold stays pressed while the card text changes and the pointer drifts
 @area Simulate
 @sizes 1366x768
-# Guard: the text above the Operate buttons changed height while a button was held, the button slid
+# The waits are real seconds: the gust at 20 s of model time stops the drive, so a wait counted in
+# frames would pass it on a slow box. Guard: the text above the Operate buttons changed height while a button was held, the button slid
 # away from the pointer and the hold ended (the drive stopped, the brake closed). On main this fails
 # at the first expect after the hold.
 open qa/fixtures/travel-brake-wind.novo
@@ -17,17 +18,17 @@ wait 20
 click_text "Start"
 wait 20
 mouse_down 100 289
-wait 400
+wait_s 5
 expect "push button · pressed"
 expect "brake open"
-shot held-after-400-frames
+shot held-after-5-s
 # The pointer drifts off the button: the hold stays down until the mouse button comes up.
 move 100 319
-wait 300
+wait_s 2
 expect "push button · pressed"
 expect "brake open"
 shot held-with-pointer-off-the-button
 mouse_up 100 319
-wait 450
+wait_s 8
 expect "Stopped from"
 check_layout

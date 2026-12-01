@@ -19,7 +19,7 @@ shot drive-started-brake-closed
 expect "brake closed"
 # Step 2 (S2): the brake opens above the drive's brake frequency and the wind shows in the reading.
 mouse_down 370 289
-wait 400
+wait_s 5
 expect "push button · pressed"
 expect "brake open"
 expect "wind"
