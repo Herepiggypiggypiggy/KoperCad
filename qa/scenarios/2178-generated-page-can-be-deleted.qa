@@ -17,7 +17,7 @@ wait 6
 shot palette-delete-page
 key Enter
 wait 10
-expect "Deleted page"
+expect "Wire production (Ctrl+Z undoes)"
 shot after-delete
 key ctrl+z
 wait 6

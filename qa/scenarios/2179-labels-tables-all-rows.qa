@@ -8,9 +8,10 @@ wait 10
 click_text Labels
 wait 15
 shot top
-scroll 700 500 -400
+scroll 700 500 -6000
 wait 6
 expect "CABLE LABELS"
-expect "Overload relay"
+expect "Motor cable 4G1.5"
+expect "Pump motor 2.2 kW"
 shot bottom
 check_layout
