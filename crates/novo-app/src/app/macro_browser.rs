@@ -437,7 +437,7 @@ impl NovoApp {
                             ui.weak("No macros match.");
                         }
                         for line in &problems {
-                            ui.colored_label(ui.visuals().error_fg_color, line);
+                            ui.colored_label(crate::theme::ui_palette().error, line);
                         }
                         let mut folder = String::new();
                         for e in &entries {

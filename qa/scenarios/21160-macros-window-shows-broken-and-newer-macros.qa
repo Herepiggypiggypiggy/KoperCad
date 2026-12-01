@@ -1,0 +1,27 @@
+@title Macros window shows an unreadable and a newer-version macro as rows, and refuses a hidden-file name with its reason
+@sizes 1366x768 1920x1080
+@area Windows
+# Where: Ctrl+K "macros" opens the Macros window. The library holds a broken file and one written by a
+# newer KoperCAD: each is a row. Renaming a macro to "../../evil" is refused and says why.
+macro_library qa/fixtures/macros-broken
+wait 10
+key ctrl+k
+wait 4
+text macros
+wait 6
+key Enter
+wait 30
+shot macros-error-rows
+check_layout
+expect "Broken.kcmacro: not a macro file"
+expect "Future.kcmacro: made by a newer KoperCAD"
+click_text "Power supply 24 V"
+wait 6
+click_text "Rename"
+wait 6
+text "../../evil"
+key Enter
+wait 8
+shot rename-refused
+check_layout
+expect "must not start with a dot"
