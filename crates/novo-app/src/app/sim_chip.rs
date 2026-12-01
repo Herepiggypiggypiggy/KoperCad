@@ -155,7 +155,7 @@ pub(super) fn bar_slot(ui: &mut egui::Ui, status: &SimStatus, heat_visible: bool
 pub(super) fn apply(state: &mut HeatState, ask: Ask) {
     match ask {
         Ask::Run => state.request_run(),
-        Ask::Cancel => state.cancel(),
+        Ask::Cancel => state.cancel_by_user(),
         Ask::ShowHeat => state.on = true,
     }
 }
