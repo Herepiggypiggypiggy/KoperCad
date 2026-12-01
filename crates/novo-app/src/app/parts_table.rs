@@ -329,7 +329,7 @@ impl NovoApp {
         let body_height = body_height(screen.y);
         let (mut go, mut cancel) = (false, false);
         let mut changed = false;
-        let title = format!("Import parts from {}", import.file);
+        let title = super::panel::file_title("Import parts from", &import.file);
         let modal = super::panel::modal(
             ctx,
             "parts_table_import",
