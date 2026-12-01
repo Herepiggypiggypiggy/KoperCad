@@ -656,7 +656,10 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                                 ("Wall", &mut e.wall, 100.0),
                             ] {
                                 ui.weak(label);
-                                let mut drag = egui::DragValue::new(value).range(0.0..=hi).speed(1.0).suffix(" mm");
+                                // A size is never 0 (the file import refuses it too);
+                                // margin and wall may be 0.
+                                let lo = if matches!(label, "Margin" | "Wall") { 0.0 } else { 1.0 };
+                                let mut drag = egui::DragValue::new(value).range(lo..=hi).speed(1.0).suffix(" mm");
                                 if label == "Wall" {
                                     drag = drag.custom_formatter(|v, _| {
                                         if v > 0.0 { format!("{v} mm") } else { "default".to_owned() }
@@ -665,6 +668,12 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                                 changed |= ui.add(drag).changed();
                             }
                         });
+                        if e.plate_width > e.width || e.plate_height > e.height {
+                            ui.colored_label(
+                                crate::theme::ui_palette().warning,
+                                "The plate is larger than the enclosure",
+                            );
+                        }
                     });
                 }
             });
