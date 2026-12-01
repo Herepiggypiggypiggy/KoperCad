@@ -27,7 +27,7 @@ use super::{Level, NovoApp};
 const PICTURE_WIDTH_PX: u32 = 2400;
 
 /// The flag a picture that could not be made raises (the export itself goes on).
-const JOB: &str = "export.pdf.picture";
+pub(super) const JOB: &str = "export.pdf.picture";
 
 impl NovoApp {
     /// The rendered picture for the PDF, or `None` (with a message) when
@@ -87,7 +87,11 @@ impl NovoApp {
         if let Some((k, picture)) = &self.view3d.pdf_picture
             && *k == key
         {
-            return picture.clone();
+            let picture = picture.clone();
+            if picture.is_some() {
+                self.job_ok(JOB);
+            }
+            return picture;
         }
         let aspect = novo_pdf::picture_aspect();
         let size = (

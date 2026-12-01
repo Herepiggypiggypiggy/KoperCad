@@ -121,3 +121,55 @@ fn a_project_without_a_cabinet_exports_without_the_page_and_says_so() {
             .len()
     );
 }
+
+#[test]
+fn the_left_out_flag_goes_with_the_option_and_with_a_good_picture() {
+    let dir = tempfile::tempdir().unwrap();
+    // No cabinet: the option raises the flag, switching it off clears it.
+    let mut d = super::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    novo_tests::motor_starter(d.app.backend.document_mut().unwrap()).expect("fixture builds");
+    pdf_dir(&mut d, dir.path());
+    let on = PdfChoice {
+        cabinet_picture: true,
+        ..Default::default()
+    };
+    d.app.export_pdf_with_choice(&on).expect("still exports");
+    assert_eq!(
+        d.app.job_flags().len(),
+        1,
+        "the picture left out is flagged"
+    );
+    d.app
+        .export_pdf_with_choice(&PdfChoice::default())
+        .expect("exports");
+    assert!(d.app.job_flags().is_empty(), "off clears the flag");
+
+    // A cabinet: a flag still up is cleared by a good picture, also from the cache.
+    if no_adapter() {
+        return;
+    }
+    let mut d = drive_with_cabinet(dir.path());
+    d.app.job_fail(
+        super::pdf_3d::JOB,
+        "3D picture left out",
+        super::Level::Warning,
+        "x",
+    );
+    assert_eq!(d.app.job_flags().len(), 1);
+    assert!(d.app.cabinet_picture_for_pdf().is_some());
+    assert!(d.app.job_flags().is_empty(), "a made picture clears it");
+    d.app.job_fail(
+        super::pdf_3d::JOB,
+        "3D picture left out",
+        super::Level::Warning,
+        "x",
+    );
+    assert!(d.app.cabinet_picture_for_pdf().is_some(), "from the cache");
+    assert!(
+        d.app.job_flags().is_empty(),
+        "a cached picture clears it too"
+    );
+}
