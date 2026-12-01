@@ -1,9 +1,10 @@
 @title Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal
 @area Schematic
+@sizes 1366x768
 open qa/fixtures/chk-dup-tag.novo
 wait 40
 shot probe
-# The error and the warning of the first -K1 sit on one spot (1366x768: 338 136, 1920x1080 differs).
+# The error and the warning of the first -K1 sit on one spot (1366x768).
 click 338 136
 wait 10
 shot popover
