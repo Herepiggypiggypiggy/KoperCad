@@ -656,10 +656,7 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                                 ("Wall", &mut e.wall, 100.0),
                             ] {
                                 ui.weak(label);
-                                // A size is never 0 (the file import refuses it too);
-                                // margin and wall may be 0.
-                                let lo = if matches!(label, "Margin" | "Wall") { 0.0 } else { 1.0 };
-                                let mut drag = egui::DragValue::new(value).range(lo..=hi).speed(1.0).suffix(" mm");
+                                let mut drag = egui::DragValue::new(value).range(field_floor_mm(label)..=hi).speed(1.0).suffix(" mm");
                                 if label == "Wall" {
                                     drag = drag.custom_formatter(|v, _| {
                                         if v > 0.0 { format!("{v} mm") } else { "default".to_owned() }
@@ -668,7 +665,7 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                                 changed |= ui.add(drag).changed();
                             }
                         });
-                        if e.plate_width > e.width || e.plate_height > e.height {
+                        if plate_exceeds_enclosure(e) {
                             ui.colored_label(
                                 crate::theme::ui_palette().warning,
                                 "The plate is larger than the enclosure",
@@ -748,8 +745,65 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
     state.editor_open = open;
 }
 
+/// The least a field of the Enclosures list takes, mm. A size is never 0 (the
+/// file import refuses it too); margin and wall may be 0 (wall 0 means the
+/// material's default).
+///
+/// The limit is the drag field's range, so it applies when a value is typed or
+/// dragged: a 0 already stored in an older list stays as it is until the field
+/// is touched, and then becomes 1 mm.
+fn field_floor_mm(label: &str) -> f64 {
+    if matches!(label, "Margin" | "Wall") {
+        0.0
+    } else {
+        1.0
+    }
+}
+
+/// True when the plate is wider or taller than the enclosure it sits in.
+fn plate_exceeds_enclosure(e: &novo_layout::sizing::EnclosureSize) -> bool {
+    e.plate_width > e.width || e.plate_height > e.height
+}
+
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    #[test]
+    fn sizes_have_a_floor_of_1_mm_and_margin_and_wall_may_be_0() {
+        for label in ["W", "H", "D", "Plate W", "Plate H"] {
+            assert_eq!(field_floor_mm(label), 1.0, "{label}");
+        }
+        for label in ["Margin", "Wall"] {
+            assert_eq!(field_floor_mm(label), 0.0, "{label}");
+        }
+    }
+
+    #[test]
+    fn the_plate_warning_fires_for_a_wider_or_taller_plate_only() {
+        let mut e = novo_layout::sizing::EnclosureSize {
+            name: "E".into(),
+            width: 600.0,
+            height: 800.0,
+            depth: 300.0,
+            plate_width: 550.0,
+            plate_height: 750.0,
+            margin: 10.0,
+            material: Default::default(),
+            wall: 0.0,
+            ip: String::new(),
+        };
+        assert!(!plate_exceeds_enclosure(&e));
+        e.plate_width = 600.0;
+        e.plate_height = 800.0;
+        assert!(!plate_exceeds_enclosure(&e), "equal fits");
+        e.plate_width = 700.0;
+        assert!(plate_exceeds_enclosure(&e), "wider");
+        e.plate_width = 550.0;
+        e.plate_height = 801.0;
+        assert!(plate_exceeds_enclosure(&e), "taller");
+    }
+
     #[test]
     fn the_not_counted_line_names_a_few_tags_and_counts_the_rest() {
         let tags = |n: usize| (1..=n).map(|i| format!("-M{i}")).collect::<Vec<_>>();
