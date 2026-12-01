@@ -154,6 +154,11 @@ impl NovoApp {
             off_grid.len(),
             symbols.len()
         );
+        let branch_dots = self
+            .canvas
+            .schematic_ref()
+            .and_then(|v| v.scene())
+            .map_or(0, |s| s.branch_dot_count(p));
         let mut cabinets = Vec::new();
         for s in p.structures().filter(|s| s.plate.is_some()) {
             let Some(layout) = novo_layout::model::load(p, s.id) else {
@@ -219,6 +224,7 @@ impl NovoApp {
             "page_symbols": symbols,
             "grid_mm": grid,
             "grid_summary": grid_summary,
+            "branch_dots": format!("branch dots: {branch_dots}"),
             "off_grid": off_grid,
             "contents_summary": self.contents_summary(),
             "text_audit": text_audit,

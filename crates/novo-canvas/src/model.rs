@@ -2288,6 +2288,29 @@ impl PageScene {
         self.put(id.into(), item);
     }
 
+    /// How many branch dots the page draws where wires part after a shared stretch (each point
+    /// once, however many wires draw it): counted from the scene's own primitives, so it is what
+    /// is on screen. For the scene dump and tests.
+    pub fn branch_dot_count(&self, project: &Project) -> usize {
+        let mut seen = BTreeSet::new();
+        for w in project.wires().filter(|w| w.page == self.page) {
+            let Some(item) = self.scene.get(item_id(w.id)) else {
+                continue;
+            };
+            for prim in &item.primitives {
+                if let Shape::Circle { center, .. } = prim.shape
+                    && prim.fill == Some(self.style.joint_color)
+                {
+                    seen.insert((
+                        (center.x * 100.0).round() as i64,
+                        (center.y * 100.0).round() as i64,
+                    ));
+                }
+            }
+        }
+        seen.len()
+    }
+
     /// A wire's polyline: start, route bends, end.
     fn wire_points(&self, project: &Project, id: WireId) -> Option<Vec<Vec2>> {
         let w = project.wire(id)?;
@@ -3275,6 +3298,7 @@ mod tests {
         // Both wires start on the pin (a dot each at the pin); only the bent one has the extra
         // dot, at its first corner where it leaves the shared stretch.
         assert_eq!(discs(ids.1), discs(ids.0) + 1);
+        assert_eq!(ps.branch_dot_count(doc.project()), 1);
     }
 
     fn right_note(symbol: SymbolId) -> SymbolNote {

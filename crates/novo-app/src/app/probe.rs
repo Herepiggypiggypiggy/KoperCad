@@ -95,7 +95,7 @@ impl NovoApp {
         let unplaced = self.unplaced_tags(&devices);
         // Nothing to show: stay where the person is, instead of opening an empty Cabinet. (The 3D
         // view still has the cabinet to look at.)
-        if to == Workspace::Cabinet && unplaced.len() == devices.len() {
+        if to == Workspace::Cabinet && !devices.is_empty() && unplaced.len() == devices.len() {
             self.message(
                 Level::Info,
                 format!(

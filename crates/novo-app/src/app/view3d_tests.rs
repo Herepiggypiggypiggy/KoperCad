@@ -1366,6 +1366,20 @@ fn show_in_cabinet_for_an_unplaced_device_stays_on_the_drawing() {
 }
 
 #[test]
+fn show_in_cabinet_with_nothing_selected_asks_for_a_device() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "view.schematic", None);
+    d.frame();
+    d.app.run_command(&ctx, "nav.show_cabinet", None);
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Schematic);
+    let last = d.app.messages().last().expect("a message").text.clone();
+    assert_eq!(last, "Select a device first", "{last}");
+}
+
+#[test]
 fn show_in_3d_for_a_placed_device_asks_for_a_fit() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_cabinet(dir.path());

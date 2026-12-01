@@ -1,0 +1,8 @@
+@title Wires from one pin that part after a shared stretch show a dot where they part
+@area Schematic
+@sizes 1920x1080
+open qa/fixtures/branch-dots.novo
+wait 30
+expect_scene "branch dots: 1"
+shot branch-dot
+check_layout
