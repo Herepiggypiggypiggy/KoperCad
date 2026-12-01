@@ -612,6 +612,14 @@ fn quality_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> O
     let filter = state.filter;
     let mut next_filter = filter;
     let mut picked = state.picked.clone();
+    super::window_help::add(
+        ui.ctx(),
+        "Each part is scored on what the catalog records for it: dimensions, terminals, power loss, 3D model, price and origin. A gap is a missing value, not a wrong one.",
+    );
+    super::window_help::add(
+        ui.ctx(),
+        "Export missing data saves a CSV that opens in Excel.",
+    );
 
     ui.horizontal_wrapped(|ui| {
         if report.is_empty() {

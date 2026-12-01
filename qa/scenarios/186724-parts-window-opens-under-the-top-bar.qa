@@ -1,0 +1,17 @@
+@title Parts window and Quality tab: the window opens under the menu bar and Quality has its question mark
+@area Parts
+@sizes 1366x768 1920x1080
+# PRT J-L-B: the Parts window opened over the menu names; the Quality tab had no "?". Where the user finds it: Ctrl+K, parts; Quality tab.
+click_text "New project"
+wait 20
+key ctrl+k
+text parts
+wait 5
+key Enter
+wait 20
+shot parts
+check_layout
+click_text Quality
+wait 15
+shot quality
+check_layout

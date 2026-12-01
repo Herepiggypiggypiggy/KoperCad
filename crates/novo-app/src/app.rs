@@ -725,6 +725,8 @@ const TOAST_FILE: Duration = Duration::from_secs(12);
 const TOAST_WARNING: Duration = Duration::from_secs(15);
 /// How long an error stays up unless clicked away.
 const TOAST_ERROR: Duration = Duration::from_secs(30);
+/// An error raised within this time of the one before replaces it on screen.
+const REFUSAL_BURST: Duration = Duration::from_secs(10);
 /// Most toasts shown at once; older ones wait in [`NovoApp::messages`].
 const MAX_TOASTS: usize = 3;
 /// Height of the top bar.
@@ -1350,6 +1352,19 @@ impl NovoApp {
             same.count += 1;
             same.at = Instant::now();
             return;
+        }
+        // Refusals in a row (three rejected files) show the newest one, not
+        // a stack of red boxes; the older ones stay in the log.
+        if level == Level::Error && file.is_none() && action.is_none() {
+            for m in &mut self.messages {
+                if m.level == Level::Error
+                    && m.file.is_none()
+                    && m.action.is_none()
+                    && m.at.elapsed() < REFUSAL_BURST
+                {
+                    m.dismissed = true;
+                }
+            }
         }
         self.messages.push(Message {
             level,
