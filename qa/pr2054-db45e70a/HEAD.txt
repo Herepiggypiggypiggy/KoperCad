@@ -1,3 +1,0 @@
-db45e70a
-source at git db45e70a
-sizes: 1366x768 (7660, rail) and 1920x1080 (7661, duct), check_layout clean
