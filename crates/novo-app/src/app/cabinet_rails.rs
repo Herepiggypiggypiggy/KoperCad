@@ -554,6 +554,17 @@ pub(super) fn parse_slots(text: &str) -> Option<(bool, Option<f64>)> {
     }
 }
 
+/// A typed length: a decimal comma works like a point, a trailing "mm" is
+/// ignored.
+pub(super) fn comma_number(text: &str) -> Option<f64> {
+    text.trim()
+        .trim_end_matches("mm")
+        .trim()
+        .replace(',', ".")
+        .parse()
+        .ok()
+}
+
 pub(super) fn value(
     ui: &mut egui::Ui,
     state: &mut RailsState,
@@ -568,7 +579,8 @@ pub(super) fn value(
             .speed(1.0)
             .range(min..=5000.0)
             .max_decimals(1)
-            .suffix(" mm"),
+            .suffix(" mm")
+            .custom_parser(comma_number),
     );
     if r.changed() {
         state.pending.insert((id, field), v);

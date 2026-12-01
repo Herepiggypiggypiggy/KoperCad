@@ -891,10 +891,11 @@ impl NovoApp {
             .storage
             .and_then(|s| eframe::get_value(s, Settings::STORAGE_KEY))
             .unwrap_or_default();
-        novo_theme::apply_with(
+        novo_theme::apply_with_fonts(
             &cc.egui_ctx,
             settings.theme_choice(),
             settings.density_choice(),
+            &crate::font_pack::load(),
         );
         let mut app = Self::with_settings(backend, canvas, settings);
         app.load_user_keymap();
@@ -1126,6 +1127,7 @@ impl NovoApp {
                 self.backend.record(&changes);
                 self.reports_heard(&changes);
                 self.message(Level::Info, if redo { "Redone" } else { "Undone" });
+                self.retire_parts_card();
                 // The undo has said what happened: the "No errors or warnings
                 // left" line of the check that follows must not replace it.
                 self.wb.last_issue_total = None;

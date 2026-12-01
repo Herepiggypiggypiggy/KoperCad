@@ -1,0 +1,19 @@
+@title Place macro shows what to connect, in the open
+@area Macros
+@sizes 1366x768 1920x1080
+# Role A MAC G-H2: the circuit notes ("You connect: ...") were only a hover. They are one short line now.
+click_text "New project"
+wait 20
+key ctrl+k
+text "anti-condensation heater"
+wait 5
+key Enter
+wait 10
+click_text Options
+wait 10
+try click_text "Anti-condensation heater with hygrostat" Label
+wait 15
+shot picked
+expect "You connect"
+expect_not "\\"
+check_layout

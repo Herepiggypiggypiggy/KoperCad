@@ -545,3 +545,11 @@ mod ends {
         let _ = Stop::Shortest;
     }
 }
+
+#[test]
+fn a_decimal_comma_is_a_number_in_the_rail_cells() {
+    use super::cabinet_rails::comma_number;
+    assert_eq!(comma_number("12,5"), Some(12.5));
+    assert_eq!(comma_number(" 40 mm"), Some(40.0));
+    assert_eq!(comma_number("abc"), None);
+}

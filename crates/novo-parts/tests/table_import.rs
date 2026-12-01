@@ -267,7 +267,9 @@ Example Maker;T-1;terminal;2;screw;22-10\n\
 Example Maker;T-2;terminal;2;screw;4/0 AWG\n\
 Example Maker;T-3;terminal;2;screw;12 AWG - 500 kcmil\n\
 Example Maker;T-4;terminal;2;screw;14.5\n\
-Example Maker;T-5;terminal;2;screw;2,5 mm²\n",
+Example Maker;T-5;terminal;2;screw;2,5 mm²\n\
+Example Maker;T-6;terminal;2;screw;-3 AWG\n\
+Example Maker;T-7;terminal;2;screw;14 AWG\n",
     );
     let mapping = Mapping::suggest(&sheet, 0);
     assert_eq!(
@@ -295,6 +297,13 @@ Example Maker;T-5;terminal;2;screw;2,5 mm²\n",
             .issues
             .iter()
             .any(|i| i.message.contains("not an AWG size"))
+    );
+    // "-3 AWG" is refused, not read as 3 AWG.
+    assert!(!p.parts[5].data.contains_key("wire_max_mm2"));
+    assert!(p.rows[5].issues.iter().any(|i| i.message.contains("sign")));
+    assert_eq!(
+        p.parts[6].data.get("wire_max_mm2"),
+        Some(&novo_core::Value::Float(2.081))
     );
     // The metric cell in the same column is read as it is.
     assert!(p.parts[4].data.contains_key("wire_max_mm2"));

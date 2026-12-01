@@ -125,6 +125,8 @@ impl CutPlan {
             .iter()
             .filter(|b| !b.offcut_kept(&self.stock))
             .fold(0.0, |sum, b| sum + b.left)
+            // Rounding can leave -0.0000001, which prints as "-0".
+            .max(0.0)
     }
 
     /// Length of offcuts long enough to keep.
@@ -133,6 +135,7 @@ impl CutPlan {
             .iter()
             .filter(|b| b.offcut_kept(&self.stock))
             .fold(0.0, |sum, b| sum + b.left)
+            .max(0.0)
     }
 }
 
@@ -639,5 +642,20 @@ mod tests {
             Stock::default(),
         );
         assert!(plan.scrap().is_sign_positive() && plan.reusable().is_sign_positive());
+    }
+
+    #[test]
+    fn a_tiny_negative_leftover_from_rounding_is_zero_not_minus_zero() {
+        let mut plan = optimise(
+            &[Piece {
+                id: 1,
+                min: 2000.0,
+                max: 2000.0,
+            }],
+            Stock::default(),
+        );
+        plan.bars[0].left = -1e-9;
+        assert_eq!(format!("{:.0}", plan.scrap()), "0");
+        assert_eq!(format!("{:.0}", plan.reusable()), "0");
     }
 }

@@ -768,10 +768,7 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
                 if matches!(t, Target::WireMin | Target::WireMax | Target::WireRange)
                     && crate::wiresize::is_american_unit(u) =>
             {
-                (
-                    u.to_owned(),
-                    format!(", {} converted to mm²", u.to_uppercase()),
-                )
+                (u.to_owned(), format!(", {} to mm²", u.to_uppercase()))
             }
             (Some(dim), u) if !u.is_empty() && dim.factor(u).is_some() => (
                 display_unit(&unit),

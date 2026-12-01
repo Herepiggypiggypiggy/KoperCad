@@ -1,0 +1,1 @@
+Pictures are on the project mount: /mnt/project-files/qa/pr2102-35b0f056/shots. Baseline report: clean main (4ceb2386) for the 1612 and 1590 families; unchanged since ce223134 (the delta is scenario file names and a main merge).

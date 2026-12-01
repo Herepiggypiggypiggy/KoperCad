@@ -589,4 +589,32 @@ fn a_placed_circuit_has_every_symbol_on_the_grid() {
         .map(|s| format!("{} at {:?}", s.symbol.0, s.placement.origin))
         .collect();
     assert!(off.is_empty(), "symbols off the {grid} mm grid: {off:?}");
+
+fn a_second_placement_replaces_the_parts_card_and_undo_takes_it_away() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let library = MacroLibrary::new(dir.path().join("Macros"), "user");
+    library.install_standard().unwrap();
+    d.app.wb.macro_place = PlaceWindow::new(Some(library.clone()));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let path = library.search("Motor starter DOL")[0].path.clone();
+    let cards = |d: &Drive| {
+        d.app
+            .messages()
+            .iter()
+            .filter(|m| !m.dismissed && m.action == Some(crate::app::MessageAction::ChooseParts))
+            .count()
+    };
+    for _ in 0..2 {
+        d.app
+            .run_command(&ctx, "macro.place", Some("Motor starter DOL"));
+        d.app.wb.macro_place.select(&path);
+        d.frame();
+        d.app.place_picked_macro();
+    }
+    assert_eq!(cards(&d), 1, "one card, not two");
+    d.app.run(&ctx, crate::actions::Action::Undo);
+    assert_eq!(cards(&d), 0, "undo takes the stale card away");
 }
