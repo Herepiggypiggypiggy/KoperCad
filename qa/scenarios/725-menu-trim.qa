@@ -12,6 +12,9 @@ shot view-menu-trimmed
 click_text "3D ⏵"
 wait 8
 shot view-3d-submenu-trimmed
+click_text "3D select ⏵"
+wait 8
+shot view-3d-select-submenu
 expect "Isometric"
 expect_not "Spread down"
 expect_not "Align left"

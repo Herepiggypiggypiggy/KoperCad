@@ -9,6 +9,17 @@ shot live-message
 check_layout
 key shift+l
 wait 6
+# A narrow window: the Live message no longer fits its slot and is cut at the first clause, the rest behind a ?.
+resize 900 700
+wait 20
+key shift+l
+wait 10
+shot live-message-cut
+check_layout
+key shift+l
+wait 6
+resize 1366 768
+wait 20
 key ctrl+k
 wait 6
 text show in cabinet
