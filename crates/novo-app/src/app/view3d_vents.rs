@@ -617,7 +617,7 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                         egui::DragValue::new(&mut v.flow_m3h)
                             .range(1.0..=5000.0)
                             .speed(1.0)
-                            .max_decimals(0)
+                            .max_decimals(1)
                             .suffix(" m³/h"),
                     )
                     .on_hover_text(
@@ -707,12 +707,9 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
         Kind::Fan => Some("Starts at a planning size: enter the datasheet values of the fan."),
         Kind::Grille => None,
     };
+    // The note is behind the window's "?", not on the card.
     if let Some(note) = note {
-        ui.label(
-            egui::RichText::new(note)
-                .small()
-                .color(crate::theme::ui_palette().text_secondary),
-        );
+        super::window_help::add(ui.ctx(), note);
     }
 }
 

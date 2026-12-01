@@ -537,7 +537,6 @@ pub(super) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclos
                 egui::DragValue::new(&mut s.insulation_mm)
                     .range(0.0..=200.0)
                     .speed(0.5)
-                    .suffix(" mm")
                     .custom_formatter(|v, _| {
                         if v <= 0.0 {
                             "none".to_owned()

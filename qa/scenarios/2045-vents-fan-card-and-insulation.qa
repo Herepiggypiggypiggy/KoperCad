@@ -1,0 +1,19 @@
+@title Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once
+@area 3D
+@sizes 1366x768
+# HEAT notes. The datasheet sentence moved behind the ? of the window; the insulation field showed its unit twice ("20 mm mm") and the flow field hid decimals (8.7 shown as 9).
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+try click_text Cancel
+wait 10
+click_text "Add opening"
+wait 10
+click_text "Filter fan, low on the door"
+wait 10
+expect_not "Enter the datasheet values"
+shot fan-card
+check_layout

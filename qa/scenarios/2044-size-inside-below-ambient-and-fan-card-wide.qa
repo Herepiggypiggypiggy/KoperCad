@@ -1,0 +1,26 @@
+@title (wide) Size the enclosure: an inside limit below the ambient says no cooling can reach it
+@area Cabinet
+@sizes 1920x1080
+# HEAT notes. Ambient max 50 with Inside max 40 used to say "Needs about n W of cooling" as if cooling could fix it.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Size enclosure"
+wait 20
+click_text "Enclosures..."
+wait 10
+answer_dialog qa/fixtures/enclosures-pr2006.csv
+click_text "Import CSV..."
+wait 20
+key Escape
+wait 10
+click 1721 221
+key ctrl+a
+text 50
+key Enter
+wait 20
+expect "no cooling can reach it"
+expect_not "Needs about"
+shot no-cooling-can-reach
+check_layout

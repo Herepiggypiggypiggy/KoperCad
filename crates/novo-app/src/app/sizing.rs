@@ -333,6 +333,13 @@ pub(super) fn result_lines(rec: &Recommendation) -> Vec<String> {
             ));
             if t.natural_ok {
                 lines.push("Natural cooling is enough.".to_owned());
+            } else if t.fan_airflow.is_none() {
+                // No allowed difference (the inside limit is not above the
+                // highest ambient): no amount of cooling reaches it.
+                lines.push(
+                    "The inside limit is not above the highest ambient: no cooling can reach it."
+                        .to_owned(),
+                );
             } else {
                 let mut line = format!("Needs about {:.0} W of cooling", t.cooling_needed);
                 if let Some(flow) = t.fan_airflow {
@@ -801,6 +808,19 @@ mod tests {
         let lines = result_lines(&hot).join("\n");
         assert!(lines.contains("Needs about"), "{lines}");
         assert!(lines.contains("m3/h"), "{lines}");
+    }
+
+    #[test]
+    fn an_inside_limit_below_the_ambient_says_no_cooling_can_reach_it() {
+        let mut state = SizingState::new();
+        state.path = None;
+        state.import("Small;400;500;210;350;450;10;steel\n");
+        state.ambient = 50.0;
+        state.inside = 40.0;
+        let rec = recommend(&[device(400.0)], &state.catalog, &state.request());
+        let lines = result_lines(&rec).join("\n");
+        assert!(lines.contains("no cooling can reach it"), "{lines}");
+        assert!(!lines.contains("Needs about"), "{lines}");
     }
 
     #[test]
