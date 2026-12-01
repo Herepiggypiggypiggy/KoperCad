@@ -775,6 +775,35 @@ fn export_plate_writes_the_plate_pdf_of_the_enclosure() {
     assert!(run.err.contains("no enclosure"), "{}", run.err);
 }
 
+#[test]
+fn export_plate_writes_dxf_for_a_dxf_output_and_refuses_a_name_that_would_lie() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = drilled_project(dir.path(), 2);
+    let out = dir.path().join("plate.DXF");
+    let run = novo(&["export", "plate", s(&path), "-o", s(&out)]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    let text = std::fs::read_to_string(&out).unwrap();
+    assert!(
+        !text.starts_with("%PDF") && text.contains("SECTION"),
+        "{}",
+        &text[..40]
+    );
+    // A text file name is not a drawing format; nothing is written.
+    let odd = dir.path().join("plate.txt");
+    let run = novo(&["export", "plate", s(&path), "-o", s(&odd)]);
+    assert_eq!(run.code, exit::USAGE);
+    assert!(run.err.contains(".pdf or a .dxf"), "{}", run.err);
+    assert!(!odd.exists());
+    // The drill plan and the template have no DXF form and say so.
+    for command in ["drill-plan", "template"] {
+        let dxf = dir.path().join(format!("{command}.dxf"));
+        let run = novo(&["export", command, s(&path), "-o", s(&dxf)]);
+        assert_eq!(run.code, exit::USAGE, "{command}: {}", run.err);
+        assert!(run.err.contains("writes a PDF"), "{}", run.err);
+        assert!(!dxf.exists());
+    }
+}
+
 /// A saved project whose plate has `devices` placed devices with a hole
 /// pattern, and a door cut-out on the first one.
 fn drilled_project(dir: &Path, devices: usize) -> PathBuf {
