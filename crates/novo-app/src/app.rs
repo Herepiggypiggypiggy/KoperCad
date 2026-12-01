@@ -2097,6 +2097,10 @@ impl NovoApp {
             commands.retain(|id| {
                 Action::from_id(id).is_some()
                     || *id == "view.cabinet_table"
+                    || matches!(
+                        *id,
+                        "view.terminals_drawer" | "view.cables_drawer" | "view.devices_drawer"
+                    )
                     || *id == "cabinet.place-all"
                     || id.starts_with("cabinet.arrange_")
                     || *id == "cabinet.rails"

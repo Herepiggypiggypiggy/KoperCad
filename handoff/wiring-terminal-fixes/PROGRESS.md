@@ -9,3 +9,5 @@
 ## 2026-12-01
 - PR 3: numbering mode rows always on screen (9941 fixed; 24 and 25 updated, wires are numbered on placement), open-end triangle per cap, motor-phase refusal, typed-value limits, Autopilot and Preferences fit, Tab for wire proposals (egui moved focus before the editor read the key), rail Accept all test. Source head c22577bd; evidence qa/pr-wiring-pr3-c22577bd/.
 - Next: proposals vanishing silently, strip Up/Down feedback, E-23, terminal items, PE-bridge picture in a fresh project, then P-R-B after #2041.
+- PR 5 (source 1626a019, evidence qa/pr-wiring-pr5-1626a019/): hostile duct size refused in rules; scenarios 55, 56, 34, 38, 2423, 7374 were stale (moved UI) and are fixed; Ctrl+3/4/5 now open the drawers in the Cabinet workspace (real bug, scenario 2460); "Checking..." pill no longer stuck in quiet lessons (real bug, scenario 2461); jumper bar drawn for every strip style (disconnect, fused, PE, N).
+- Next PR: terminal Inspector (per-terminal part/symbol override, same-name join rule), label collisions in tight strips, PE-bridge picture in a fresh project.
