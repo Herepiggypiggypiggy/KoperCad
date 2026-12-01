@@ -1,0 +1,47 @@
+@title A junction dot can be dragged along its wire and the branch follows, 1920
+@area Schematic
+@sizes 1920x1080
+# SCH-137: a press on the junction dot only selected it.
+click_text "New project"
+wait 20
+key q
+text fuse
+key Return
+click 650 258
+wait 10
+key q
+text coil
+key Return
+click 650 452
+wait 10
+key Return
+wait 10
+key Escape
+wait 6
+key q
+text coil
+key Return
+click 829 452
+wait 10
+key Escape
+wait 6
+key w
+wait 6
+click 831 454
+wait 6
+click 831 370
+wait 6
+click 652 370
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+shot 01-before
+expect_scene "junction at 68.0, 88.0 mm"
+drag 652 370 652 394
+wait 10
+shot 02-after
+expect_scene "junction at 68.0, 96.0 mm"
+expect_scene_not "junction at 68.0, 88.0 mm"
+check_layout

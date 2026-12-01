@@ -1382,12 +1382,16 @@ impl SchematicView {
                 self.canvas.selection.apply(keep, SelectOp::Replace);
                 self.editor.hover(document, page, point(w), tolerance);
                 let selection = self.selection();
-                // Only devices drag; a wire is selected and nothing else
-                // (a moved wire would have to keep the no-overlap rule).
+                // Only devices and junction dots drag; a wire is selected and
+                // nothing else (a moved wire would have to keep the no-overlap
+                // rule).
                 if label_drag.is_some() {
                     // A press on text moves the text and nothing else.
                     self.label_drag = label_drag;
-                } else if matches!(scene.model_id(hit.id), Some(AnyId::Symbol(_))) {
+                } else if matches!(
+                    scene.model_id(hit.id),
+                    Some(AnyId::Symbol(_) | AnyId::Junction(_))
+                ) {
                     let carry = ui.input(|i| i.modifiers.shift) != self.move_carries;
                     self.drag_move = self.editor.begin_move_with(&selection, carry);
                 }
