@@ -174,7 +174,7 @@ impl MeshData {
     /// The colour that most triangles have, if any has one.
     pub fn dominant_colour(&self) -> Option<[u8; 4]> {
         let mut count: HashMap<[u8; 4], usize> = HashMap::new();
-        for t in self.indices.chunks_exact(3) {
+        for t in self.indices.as_chunks::<3>().0.iter() {
             let c = self.colors.get(t[0] as usize).copied().unwrap_or([0; 4]);
             if c[3] != 0 {
                 *count.entry(c).or_default() += 1;

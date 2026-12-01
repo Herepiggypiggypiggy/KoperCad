@@ -1,0 +1,17 @@
+@title 3D view: PE terminals are yellow with a green band, other strips keep their colour
+@area 3D
+@sizes 1366x768
+# PR 2063. X1 has two PE terminals, X2 has none (qa/fixtures/cabinet-pe-strips.novo, written by the pe_strips_fixture example).
+open qa/fixtures/cabinet-pe-strips.novo
+wait 20
+click_text 3D #1
+wait 60
+shot pe-strips
+check_blank pe-strips
+check_layout
+click 462 218
+wait 40
+key f
+wait 300
+shot pe-strips-near
+check_layout
