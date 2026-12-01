@@ -338,13 +338,14 @@ fn first_free(path: &Path, replaceable: impl Fn(&Path) -> bool) -> PathBuf {
     }
 }
 
-/// The first line of every DXF KoperCAD writes (a comment group). A CAD
-/// program that saves the file again rewrites the header and drops it.
-const DXF_MARK: &str = "999\nWritten by KoperCAD";
-
-/// Whether `path` is a DXF this app wrote and no CAD program saved since.
+/// Whether `path` is a DXF this app wrote and no CAD program saved since
+/// (a CAD program rewrites the header and drops the producer comment).
 fn dxf_is_ours(path: &Path) -> bool {
-    std::fs::read_to_string(path).is_ok_and(|text| text.replace("\r\n", "\n").starts_with(DXF_MARK))
+    use std::io::Read;
+    let mut head = Vec::new();
+    std::fs::File::open(path)
+        .and_then(|f| f.take(64).read_to_end(&mut head))
+        .is_ok_and(|_| novo_interop::dxf::is_written_by_us(&head))
 }
 
 /// The DXF of a plate sheet: `path` itself when it is free or ours to

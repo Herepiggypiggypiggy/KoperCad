@@ -488,8 +488,8 @@ pub(super) struct CutLists {
     /// The short name of every duct (`D1`): the name the wire production
     /// report and the bench sheets print as a wire's track.
     pub duct_names: std::collections::BTreeMap<u64, String>,
-    /// `R1`... by rail id: the marks of the plate drawing, the drill plan and
-    /// the assembly checklist.
+    /// `R1`... by rail id and `D1`... by duct id: the marks of the plate
+    /// drawing, the drill plan, the assembly checklist and the kitting list.
     pub marks: std::collections::BTreeMap<u64, String>,
     /// The rails with no room to spare beyond their devices.
     pub tight: Vec<u64>,
@@ -524,7 +524,20 @@ pub(super) fn cut_lists(project: &Project, structure: StructureId) -> Option<Cut
             None => sections.push((d.width, d.height, vec![piece])),
         }
     }
-    let marks = novo_layout::marks::rail_marks(&layout.rails);
+    let mut marks = novo_layout::marks::rail_marks(&layout.rails);
+    let planned: Vec<novo_layout::Duct> = all
+        .iter()
+        .enumerate()
+        .map(|(n, d)| novo_layout::Duct {
+            id: rail_ids.get(n).copied().unwrap_or(n as u64 + 1),
+            x: d.x,
+            y: d.y,
+            length: d.length,
+            width: d.width,
+            vertical: d.vertical,
+        })
+        .collect();
+    marks.extend(novo_layout::marks::duct_marks(&planned));
     let tight = novo_layout::stock::tight_rails(&layout.rails, &layout.placements);
     Some(CutLists {
         marks,
@@ -630,12 +643,13 @@ pub(super) fn show_cut_window(
             for (w, h, plan) in &lists.ducts {
                 ui.strong(format!("Duct {w:.0} x {h:.0}"));
                 summary(ui, plan);
-                let label = |id: u64| {
-                    lists
-                        .duct_names
-                        .get(&id)
-                        .cloned()
-                        .unwrap_or_else(|| "duct ?".to_owned())
+                // The mark of the drawing; where the wire production report
+                // calls the same duct something else, that name follows.
+                let label = |id: u64| match (lists.marks.get(&id), lists.duct_names.get(&id)) {
+                    (Some(mark), Some(wire)) if mark != wire => format!("{mark} (wires: {wire})"),
+                    (Some(mark), _) => mark.clone(),
+                    (None, Some(wire)) => wire.clone(),
+                    (None, None) => "duct ?".to_owned(),
                 };
                 for (n, bar) in plan.bars.iter().enumerate() {
                     ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));
