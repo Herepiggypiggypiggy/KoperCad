@@ -92,6 +92,11 @@ impl Live {
         self.stale
     }
 
+    /// Key of the cabinet's thermal scenario at the last frame, if it has one.
+    pub(super) fn current_scenario_key(&self) -> Option<u64> {
+        self.current.as_ref().map(|c| c.scenario_key)
+    }
+
     /// The project revision the last Cabinet or 3D frame handed over, if any.
     pub(super) fn synced_revision(&self) -> Option<u64> {
         self.current.as_ref().map(|c| c.key.1)

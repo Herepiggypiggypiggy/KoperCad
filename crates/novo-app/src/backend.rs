@@ -203,6 +203,17 @@ pub trait ProjectBackend {
     /// Keeps the review notes at once.
     fn set_review_notes_json(&mut self, _json: &str) {}
 
+    /// The summary of the last heat result kept in the project file, as JSON
+    /// (verdict, devices, margins, hot spots). Not part of the model.
+    fn heat_summary_json(&self) -> Option<String> {
+        None
+    }
+
+    /// Keeps the heat summary at once. True when it was kept.
+    fn set_heat_summary_json(&mut self, _json: &str) -> bool {
+        false
+    }
+
     /// Issues a revision: the model command and the snapshot kept in the
     /// project file, as one undo step (DESIGN §7). The caller passes
     /// [`novo_revisions::Issued::changes`] on to the views.
@@ -666,6 +677,27 @@ impl ProjectBackend for StorageBackend {
         }
     }
 
+    fn heat_summary_json(&self) -> Option<String> {
+        self.session
+            .as_ref()?
+            .sidecar(HEAT_SUMMARY_KEY)
+            .ok()
+            .flatten()
+    }
+
+    fn set_heat_summary_json(&mut self, json: &str) -> bool {
+        let Some(session) = self.session.as_mut() else {
+            return false;
+        };
+        match session.put_sidecar(HEAT_SUMMARY_KEY, json) {
+            Ok(()) => true,
+            Err(e) => {
+                log::warn!("could not keep the heat summary: {e}");
+                false
+            }
+        }
+    }
+
     fn issue_revision(
         &mut self,
         index: Option<String>,
@@ -957,6 +989,7 @@ impl Drop for StorageBackend {
 
 /// The sidecar document the commissioning data is kept under.
 const COMMISSIONING_KEY: &str = "commissioning";
+const HEAT_SUMMARY_KEY: &str = "heat_summary";
 
 /// Keeps projects in memory and cannot read or write files.
 #[derive(Default)]
@@ -964,9 +997,19 @@ pub struct MemoryBackend {
     document: Option<Document>,
     commissioning: Option<String>,
     review_notes: Option<String>,
+    heat_summary: Option<String>,
 }
 
 impl ProjectBackend for MemoryBackend {
+    fn heat_summary_json(&self) -> Option<String> {
+        self.heat_summary.clone()
+    }
+
+    fn set_heat_summary_json(&mut self, json: &str) -> bool {
+        self.heat_summary = Some(json.to_owned());
+        true
+    }
+
     fn commissioning_json(&self) -> Option<String> {
         self.commissioning.clone()
     }

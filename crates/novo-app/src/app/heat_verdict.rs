@@ -30,7 +30,6 @@ pub(crate) struct Verdict {
 
 impl Verdict {
     /// The whole sentence as plain text.
-    #[cfg(test)]
     pub(crate) fn text(&self) -> String {
         match &self.device {
             Some((_, tag)) => format!("{}{tag}{}", self.lead, self.tail),
