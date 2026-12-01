@@ -1090,6 +1090,16 @@ impl NovoApp {
     }
 
     fn undo_redo(&mut self, redo: bool) {
+        // A turn of a maker model is a step of its own, in order with the
+        // project's steps.
+        let depth = self.backend.document().map_or(0, |d| d.undo_depth());
+        if self.view3d.models.turn_waits(redo, depth) {
+            let said = self.view3d.models.undo_turn(redo);
+            if !said.is_empty() {
+                self.message(Level::Info, said);
+            }
+            return;
+        }
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -1133,12 +1143,16 @@ impl NovoApp {
             Action::Undo => {
                 !self.commissioning_locks_edits()
                     && !self.backend.is_read_only()
-                    && doc.is_some_and(|d| d.can_undo())
+                    && doc.is_some_and(|d| {
+                        d.can_undo() || self.view3d.models.turn_waits(false, d.undo_depth())
+                    })
             }
             Action::Redo => {
                 !self.commissioning_locks_edits()
                     && !self.backend.is_read_only()
-                    && doc.is_some_and(|d| d.can_redo())
+                    && doc.is_some_and(|d| {
+                        d.can_redo() || self.view3d.models.turn_waits(true, d.undo_depth())
+                    })
             }
             _ => true,
         }
