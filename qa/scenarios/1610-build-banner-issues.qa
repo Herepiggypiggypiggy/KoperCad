@@ -15,9 +15,7 @@ shot build-first-step
 check_layout
 # 7 errors = 2 older ones plus 5 "Duct over duct" crossings (ducts 96..100 cross duct 101 in this fixture)
 # from the duct-over-duct check that landed in eae9026 (#1780); the fixture really has those crossings.
-# Plus 6 "One net carries ... and ..." rows: the fixture numbers the cable cores differently from the wires
-# above the terminal strip, and the numbering engine keeps terminals transparent (CHK numbering PR).
-expect "The design has 13 errors and 8 warnings in Issues"
+expect "The design has 7 errors and 8 warnings in Issues"
 expect "Show issues"
 click_text "Show issues"
 wait 10
