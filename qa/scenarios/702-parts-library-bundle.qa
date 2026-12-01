@@ -27,7 +27,7 @@ shot bundle-done
 check_layout
 click_text "Close"
 wait 10
-click 180 130
+click 180 168
 text "EW-100"
 wait 20
 expect "Mounting bracket"

@@ -1,0 +1,24 @@
+@title Place palette: "no K1" cards and the detail pane draw the contact symbol
+@area Parts
+@sizes 1366x768 1920x1080
+# PRT A-C-B: the "no K1" child card showed a dot and the detail pane a dashed box. Where the user finds it: Q, then type: no K1.
+click_text "New project"
+wait 20
+key ctrl+k
+text "motor starter dol"
+wait 5
+key Enter
+wait 10
+click_text Options
+wait 10
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+key Escape
+key q
+text "no K1"
+wait 10
+expect "of -K1"
+shot child-query
+check_layout

@@ -796,6 +796,15 @@ fn grid_scale(ui: &egui::Ui, rows: &[Row], symbols: &[Option<&Symbol>]) -> f32 {
 /// scale. Only the cards in view are painted, so a folder of hundreds of
 /// symbols costs the same as one of twenty. `scroll_to` scrolls the
 /// selected card into view.
+/// The symbol a row is pictured by: the symbol itself, or the child symbol
+/// of `no K1` (the device it belongs to is only named in the label).
+pub(crate) fn row_symbol<'l>(row: &Row, library: Option<&'l Library>) -> Option<&'l Symbol> {
+    match &row.target {
+        Target::Symbol(id) | Target::Child { symbol: id, .. } => library.and_then(|l| l.get(id)),
+        _ => None,
+    }
+}
+
 pub(crate) fn card_grid(
     ui: &mut egui::Ui,
     rows: &[Row],
@@ -805,13 +814,7 @@ pub(crate) fn card_grid(
 ) -> GridOutcome {
     let p = ui_palette();
     let mut out = GridOutcome::default();
-    let symbols: Vec<Option<&Symbol>> = rows
-        .iter()
-        .map(|r| match &r.target {
-            Target::Symbol(id) => library.and_then(|l| l.get(id)),
-            _ => None,
-        })
-        .collect();
+    let symbols: Vec<Option<&Symbol>> = rows.iter().map(|r| row_symbol(r, library)).collect();
     let scale = grid_scale(ui, rows, &symbols);
     let layout = grid_layout(rows, columns(ui.available_width()));
     egui::ScrollArea::vertical()
@@ -948,10 +951,7 @@ pub(crate) fn detail_pane(
         ui.label(egui::RichText::new("Nothing selected").color(p.text_tertiary));
         return;
     };
-    let symbol = match &row.target {
-        Target::Symbol(id) => library.and_then(|l| l.get(id)),
-        _ => None,
-    };
+    let symbol = row_symbol(row, library);
     let width = ui.available_width();
     let (art, _) = ui.allocate_exact_size(Vec2::new(width, 140.0), egui::Sense::hover());
     ui.painter().rect_filled(art, 6.0, p.sunken);
@@ -1376,6 +1376,28 @@ mod grid_tests {
 #[cfg(test)]
 mod part_symbol_tests {
     use super::*;
+
+    #[test]
+    fn a_child_of_a_device_is_pictured_by_its_symbol() {
+        let lib = Library::builtin().unwrap();
+        let id = lib.iter().next().unwrap().id.clone();
+        let row = Row {
+            target: Target::Child {
+                symbol: id.clone(),
+                device: novo_core::DeviceId::from(1),
+            },
+            kind: Kind::Symbol,
+            label: "Make contact (NO) of -K1".into(),
+            detail: String::new(),
+            group: "",
+            completion: None,
+            shortcut: None,
+            disabled: None,
+            score: 0,
+        };
+        assert_eq!(row_symbol(&row, Some(&lib)).map(|s| &s.id), Some(&id));
+        assert!(row_symbol(&row, None).is_none());
+    }
 
     #[test]
     fn a_part_is_pictured_by_a_symbol_that_its_words_name() {

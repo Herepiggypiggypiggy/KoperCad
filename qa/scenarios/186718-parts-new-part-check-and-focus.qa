@@ -16,23 +16,23 @@ shot search-focused-on-open
 check_layout
 key Escape
 wait 6
-click 467 130
+click 467 176
 wait 10
 shot new-part-form
-click 288 212
+click 288 258
 text Acme
-click 288 239
+click 288 285
 text X-1
-click 288 347
+click 288 393
 text -5
-click 288 374
+click 288 420
 text 10
-click 288 401
+click 288 447
 text 10
 wait 6
 click_text "Save to my catalog"
 wait 10
-click 58 509
+click 58 555
 wait 8
 shot new-part-refused
 expect "must be a positive number"
