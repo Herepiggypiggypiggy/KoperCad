@@ -2,7 +2,7 @@
 
 Platform linux, window sizes 1366x768, 1920x1080. 2 run(s): 2 passed, 0 failed; 0 finding(s) (0 blocking, S1 to S3).
 
-Program: `/home/user/target-shared/debug/kopercad`, built 1796100052 (unix time), source at git 297a920536.
+Program: `/home/user/target-shared/debug/kopercad`, built 1796122596 (unix time), source at git 65dda09471.
 
 App: 1366.0x768.0 points at scale 1.0.
 
@@ -10,8 +10,8 @@ App: 1366.0x768.0 points at scale 1.0.
 
 | Scenario | Area | Size | Result | Findings | Pictures |
 |---|---|---|---|---|---|
-| Preferences: the docked panel is tall enough to reach every row, and the rest scrolls (2840-preferences-panel-height) | Windows | 1366x768 | pass | - | 1 |
-| Preferences: the docked panel is tall enough to reach every row, and the rest scrolls (2840-preferences-panel-height) | Windows | 1920x1080 | pass | - | 1 |
+| Preferences: the 3D view page holds quality, lens, first view, unit and what is on at start (2911-3d-settings-page) | 3D | 1366x768 | pass | - | 4 |
+| Preferences: the 3D view page holds quality, lens, first view, unit and what is on at start (2911-3d-settings-page) | 3D | 1920x1080 | pass | - | 4 |
 
 ## Findings
 
