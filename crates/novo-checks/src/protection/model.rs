@@ -230,6 +230,9 @@ pub struct Study {
     pub devices: Vec<ProjectDevice>,
     /// Prospective short-circuit current at the supply, kA.
     pub supply_ka: Option<f64>,
+    /// Disconnectors and main switches: not protective devices, but power
+    /// components whose marked `sccr_ka` counts for the panel (tag, rating).
+    pub switches: Vec<(String, Option<f64>)>,
 }
 
 fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<ProjectDevice> {
@@ -270,6 +273,12 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
                 assumed.push("trip curve not entered, curve C assumed".to_string());
                 McbCurve::C
             });
+            // IEC 60898-1 guarantees only 0.1 s above the upper magnetic
+            // limit; the drawn edges there (3 ms and 12 ms) are typical.
+            assumed.push(
+                "above the magnetic limit only 0.1 s is guaranteed; the 3 ms and 12 ms edges are typical, not guaranteed"
+                    .to_string(),
+            );
             TripCurve::mcb(rated, letter).ok()?
         }
         DeviceType::Fuse => {
@@ -335,7 +344,15 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
         kind,
         device,
         assumed,
-        sccr_ka: num("sccr_ka").filter(|k| *k > 0.0),
+        // The marked rating, else the interrupting rating of a protective
+        // device: the same order the Standards check and Calculations use.
+        sccr_ka: num("sccr_ka")
+            .filter(|k| *k > 0.0)
+            .or(if kind == DeviceType::OverloadRelay {
+                None
+            } else {
+                icu_ka
+            }),
         class: match kind {
             DeviceType::Fuse => Class::Fuse(txt(FUSE_CLASS).unwrap_or_else(|| "gG".to_string())),
             _ if lookup(project, id, |p| flag(p, CURRENT_LIMITING).then_some(())).is_some() => {
@@ -399,8 +416,30 @@ impl Study {
                 })
                 .collect();
         }
+        let mut switches: Vec<(String, Option<f64>)> = Vec::new();
+        let mut seen_switch: BTreeSet<DeviceId> = BTreeSet::new();
+        for symbol in project.symbols() {
+            let SymbolRole::Device { device, .. } = symbol.role else {
+                continue;
+            };
+            let key = symbol.symbol.0.as_str();
+            let is_switch = key.contains("/switches/")
+                && !key
+                    .rsplit('/')
+                    .next()
+                    .unwrap_or_default()
+                    .starts_with("changeover");
+            if is_switch && seen_switch.insert(device) {
+                let tag = project
+                    .device(device)
+                    .map_or_else(String::new, |d| d.tag.to_string());
+                switches.push((tag, lookup(project, device, |p| number(p, "sccr_ka"))));
+            }
+        }
+        switches.sort_by(|a, b| novo_core::natural_cmp(&a.0, &b.0));
         Study {
             devices: sorted,
+            switches,
             supply_ka: number(&project.info().properties, SUPPLY_SHORT_CIRCUIT_KA)
                 .filter(|k| *k > 0.0),
         }
@@ -500,6 +539,10 @@ impl Study {
             if let Some(b) = self.branch(r, &mut placed) {
                 root.branches.push(b);
             }
+        }
+        for (tag, sccr) in &self.switches {
+            root.components
+                .push(Component::new(tag.clone(), Kind::Switch, *sccr));
         }
         Panel {
             name: name.to_string(),
