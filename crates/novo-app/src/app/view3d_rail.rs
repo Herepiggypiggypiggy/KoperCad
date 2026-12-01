@@ -269,7 +269,23 @@ pub(super) fn card(
             }
         }
         if changed {
-            ask = Some(RailAsk::Set(edit));
+            // Like the Position box: a value that would put the rail or duct
+            // off the plate is not taken, and the card says so.
+            let off = problems(layout, &edit, kind, vertical, tag_of)
+                .into_iter()
+                .find(|p| p.contains("leave the plate"));
+            match off {
+                Some(_) => state.refused = Some((id, "Off the plate: not changed".to_owned())),
+                None => {
+                    state.refused = None;
+                    ask = Some(RailAsk::Set(edit));
+                }
+            }
+        }
+        if let Some((rail, why)) = &state.refused
+            && *rail == id
+        {
+            ui.label(why.as_str());
         }
     });
     ask

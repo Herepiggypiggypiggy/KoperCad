@@ -1,0 +1,18 @@
+@title A typed duct Left that leaves the plate is refused
+@area 3D
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_text 3D #1
+wait 40
+click 940 525
+wait 30
+expect "Stands"
+click 153 134
+key ctrl+a
+text 99999
+key Enter
+wait 30
+expect "Off the plate: not changed"
+shot refused
+check_layout
