@@ -208,16 +208,16 @@ pub struct CsvOptions {
     pub delimiter: char,
     /// Start with a UTF-8 byte order mark so Excel reads `mm²` correctly.
     pub bom: bool,
-    /// Keep spreadsheets from evaluating text as a formula. Plain device
-    /// tags (`-K1`) are written as they are; text that a spreadsheet would
-    /// run (`=A1+CAB-K1`, `+FLD`, `@SUM(1)`, `-24 V`, `-SUM(1)`, tab or CR first)
-    /// gets a leading `'`, which Excel shows; with `text_formula` it is
-    /// written as `="..."` instead, which Excel shows clean and other
-    /// programs show as is. Turn this off for CSV other programs read.
-    /// Numbers are never changed.
+    /// Keep spreadsheets from evaluating text as a formula. Text starting
+    /// with `=`, `+`, `-`, `@`, tab or CR (every device tag: `-K1`,
+    /// `=A1+CAB-K1`) is written as the text formula `="-K1"`, which Excel
+    /// shows as plain `-K1`; with `text_formula` off it gets a leading `'`
+    /// instead, which Excel shows. Programs other than a spreadsheet see the
+    /// wrapper (or the apostrophe): turn this off for CSV they read. Numbers
+    /// are never changed. Not yet verified in real Excel on Windows.
     pub excel_safe: bool,
-    /// With `excel_safe`: write guarded text as `="..."` (clean in Excel)
-    /// instead of with a leading apostrophe.
+    /// With `excel_safe`: write guarded text as `="..."` (clean in Excel);
+    /// off, with a leading apostrophe.
     pub text_formula: bool,
 }
 
@@ -227,7 +227,7 @@ impl Default for CsvOptions {
             delimiter: ',',
             bom: true,
             excel_safe: true,
-            text_formula: false,
+            text_formula: true,
         }
     }
 }
@@ -240,19 +240,11 @@ fn csv_field(text: &str, delimiter: char) -> String {
     }
 }
 
-/// Whether a spreadsheet could read `text` as a formula. A device tag such as
-/// `-K1` or `-Q1:13` is not guarded (it is the data people hand on); `=`, `+`,
-/// `@`, tab and CR always are, and so is a `-` that is not followed by a
-/// letter or that carries a call or pipe (`-SUM(1)`, `-cmd|x`).
+/// Whether a spreadsheet could read `text` as a formula: it starts with `=`,
+/// `+`, `-`, `@`, tab or CR. Every IEC 81346 tag does (`-K1`, `=A1+CAB-K1`),
+/// and Excel would turn `-K1` into a cell reference.
 fn needs_guard(text: &str) -> bool {
-    let mut chars = text.chars();
-    match chars.next() {
-        Some('=' | '+' | '@' | '\t' | '\r') => true,
-        Some('-') => {
-            !chars.next().is_some_and(char::is_alphabetic) || text.contains(['(', '|', '!'])
-        }
-        _ => false,
-    }
+    text.starts_with(['=', '+', '-', '@', '\t', '\r'])
 }
 
 /// A text field as written, neutralised when `excel_safe` asks for it.

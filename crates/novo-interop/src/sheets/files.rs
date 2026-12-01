@@ -245,10 +245,10 @@ pub struct CsvOptions {
     pub delimiter: char,
     /// Start with a UTF-8 byte order mark so Excel reads `mm²` correctly.
     pub bom: bool,
-    /// Put an apostrophe before text a spreadsheet would run as a formula
-    /// (`=A1+CAB-K1`, `+FLD`, `@SUM(1)`, `-24 V`); plain tags such as `-K1`
-    /// stay as they are. The import removes it again, and also reads the
-    /// text-formula form `="..."`.
+    /// Write text starting with `=`, `+`, `-` or `@` (every tag does) as the
+    /// text formula `="-K1"`, so a spreadsheet shows it as it is and does not
+    /// read it as a formula. The import removes the wrapper again, and the
+    /// older leading apostrophe too. Not yet verified in real Excel on Windows.
     pub excel_safe: bool,
 }
 
@@ -262,19 +262,10 @@ impl Default for CsvOptions {
     }
 }
 
-/// Whether a spreadsheet could read `text` as a formula. A device tag such as
-/// `-K1` or `-Q1:13` is not guarded (it is the data people hand on); `=`, `+`,
-/// `@`, tab and CR always are, and so is a `-` that is not followed by a
-/// letter or that carries a call or pipe (`-SUM(1)`, `-cmd|x`).
+/// Whether a spreadsheet could read `text` as a formula: it starts with `=`,
+/// `+`, `-`, `@`, tab or CR. Every tag does.
 fn needs_guard(text: &str) -> bool {
-    let mut chars = text.chars();
-    match chars.next() {
-        Some('=' | '+' | '@' | '\t' | '\r') => true,
-        Some('-') => {
-            !chars.next().is_some_and(char::is_alphabetic) || text.contains(['(', '|', '!'])
-        }
-        _ => false,
-    }
+    text.starts_with(['=', '+', '-', '@', '\t', '\r'])
 }
 
 fn csv_field(text: &str, delimiter: char) -> String {
@@ -295,7 +286,13 @@ pub fn to_csv(table: &Table, options: &CsvOptions) -> String {
     let delimiter = options.delimiter.to_string();
     let safe = |t: &str| {
         if options.excel_safe && needs_guard(t) {
-            format!("'{t}")
+            // The text formula `="-K1"`: Excel shows plain text. Longer than
+            // a formula literal allows (255), the apostrophe form.
+            if t.chars().count() <= 250 {
+                format!("=\"{}\"", t.replace('"', "\"\""))
+            } else {
+                format!("'{t}")
+            }
         } else {
             t.to_owned()
         }
