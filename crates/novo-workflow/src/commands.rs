@@ -1283,7 +1283,7 @@ pub const COMMANDS: &[CommandInfo] = &[
             &["plc", "addresses", "i/o"],
             Needs::Project,
         ),
-        &["renumber io"],
+        &["renumber io", "renumber plc", "renumber plc io"],
     ),
     // Bare `link` asks for the contact, then the coil (LINK_PICK_CONTACT,
     // LINK_PICK_COIL), previews and runs on Enter; `link -K3 -K1` names the
