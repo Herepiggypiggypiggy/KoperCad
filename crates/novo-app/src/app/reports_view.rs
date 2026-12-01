@@ -294,8 +294,25 @@ impl NovoApp {
         self.reports_view.wire_set.as_ref().map(|(_, s)| s.clone())
     }
 
-    /// The centre: header, filter and the report's tables.
+    /// The centre: header, filter and the report's tables. When the window
+    /// is crowded (the Bench output docked beside the list at 1366 px) it
+    /// scrolls sideways instead of sliding its header under the list.
     pub(super) fn reports_central(&mut self, ui: &mut egui::Ui) {
+        const MIN_WIDTH: f32 = 920.0;
+        if ui.available_width() >= MIN_WIDTH {
+            self.reports_centre_content(ui);
+            return;
+        }
+        egui::ScrollArea::horizontal()
+            .id_salt("reports_central_narrow")
+            .auto_shrink(false)
+            .show(ui, |ui| {
+                ui.set_min_width(MIN_WIDTH);
+                self.reports_centre_content(ui);
+            });
+    }
+
+    fn reports_centre_content(&mut self, ui: &mut egui::Ui) {
         let Some(id) = self.report_selected() else {
             ui.weak("No reports");
             return;
@@ -350,6 +367,10 @@ impl NovoApp {
             );
             let (n, noun) = novo_reports::headline_count(&id, &output);
             ui.weak(novo_reports::count_text(n, noun));
+            if !self.reports_view.filter.trim().is_empty() {
+                let shown: usize = orders.iter().map(Vec::len).sum();
+                ui.weak(format!("{shown} match the filter"));
+            }
             if id == "io" {
                 ui.label("Addresses");
                 style_pick = super::plc_style::picker(ui, "io_address_style", current_style);
@@ -475,6 +496,16 @@ impl NovoApp {
                             jump = Some(source);
                         }
                         ui.add_space(12.0);
+                    }
+                    let filtering = !self.reports_view.filter.trim().is_empty();
+                    if filtering
+                        && orders.iter().all(Vec::is_empty)
+                        && output.sections.iter().any(|s| !s.rows.is_empty())
+                    {
+                        ui.weak(format!(
+                            "No rows match \"{}\". Escape clears the filter.",
+                            self.reports_view.filter.trim()
+                        ));
                     }
                     if output.sections.iter().all(|s| s.rows.is_empty()) {
                         if id == novo_reports::query::SavedQueries::ID {
@@ -867,6 +898,11 @@ impl NovoApp {
     /// untitled project), under a name that is free. Never overwrites.
     pub(crate) fn export_report(&mut self, id: &str, format: ReportFormat) -> Option<PathBuf> {
         let output = self.report_output(id)?;
+        // A project with no devices has nothing for a report to say; a clean
+        // project's all-clear report (Issues with no problems) still exports.
+        if self.refuse_empty_report(&format!("{} file", output.title)) {
+            return None;
+        }
         let path = self.export_path(&output.title, format)?;
         self.write_report(&[&output], &path, format)
     }
@@ -1402,16 +1438,24 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
         let ctx = d.ctx.clone();
-        d.app.run(&ctx, Action::NewProject);
+        d.app.run(&ctx, Action::OpenStarterExample);
         d.frame();
         let project = dir.path().join("Plant.novo");
         assert!(d.app.name_and_save(&project));
         d.frame();
         let first = d.app.export_report("bom", ReportFormat::Excel).unwrap();
-        assert_eq!(first, dir.path().join("Plant - Bill of materials.xlsx"));
+        assert_eq!(
+            first,
+            dir.path()
+                .join("Motor starter (example) - Bill of materials.xlsx")
+        );
         assert!(first.is_file());
         let second = d.app.export_report("bom", ReportFormat::Excel).unwrap();
-        assert_eq!(second, dir.path().join("Plant - Bill of materials 2.xlsx"));
+        assert_eq!(
+            second,
+            dir.path()
+                .join("Motor starter (example) - Bill of materials 2.xlsx")
+        );
         let csv = d.app.export_report("devices", ReportFormat::Csv).unwrap();
         assert!(csv.extension().is_some_and(|e| e == "csv"));
         let all = d.app.export_all_reports().unwrap();
@@ -1715,6 +1759,53 @@ struct TableLayout {
 mod export_command_tests {
     use super::super::gate1_tests::Drive;
     use crate::actions::Action;
+
+    /// A project with devices whose report lists nothing (the I/O list of a
+    /// project without a PLC) is an all-clear, and the file that says so is a
+    /// real export: only a project with no devices is refused.
+    #[test]
+    fn an_empty_report_of_a_project_with_devices_still_exports() {
+        use super::ReportFormat;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        d.frame();
+        assert!(d.app.save_to(&dir.path().join("Plant.novo")));
+        d.app.wb.pdf_dir = Some(dir.path().to_owned());
+        let output = d.app.report_output("io").expect("the I/O list exists");
+        assert!(
+            output.sections.iter().all(|s| s.rows.is_empty()),
+            "the example has no PLC, so its I/O list is empty"
+        );
+        assert!(d.app.export_report("io", ReportFormat::Pdf).is_some());
+    }
+
+    #[test]
+    fn an_empty_project_exports_no_report_file_and_says_why() {
+        use super::ReportFormat;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.wb.pdf_dir = Some(dir.path().to_owned());
+        for format in [ReportFormat::Pdf, ReportFormat::Excel, ReportFormat::Csv] {
+            assert!(d.app.export_report("devices", format).is_none());
+            let last = d.app.messages().last().unwrap().text.clone();
+            assert!(last.starts_with("Nothing to report"), "{last}");
+        }
+        let files = std::fs::read_dir(dir.path())
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| {
+                p.extension()
+                    .is_some_and(|x| x == "pdf" || x == "xlsx" || x == "csv")
+            })
+            .count();
+        assert_eq!(files, 0, "no header-only file");
+    }
 
     #[test]
     fn export_report_pdf_from_the_drawing_asks_which_report_and_writes_nothing() {
