@@ -1518,7 +1518,63 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
 
 #[cfg(test)]
 mod lost_focus_tests {
-    use super::repeats_last_loss;
+    use super::{committed, repeats_last_loss};
+    use eframe::egui;
+
+    /// Runs one pass of a single text field and says whether it committed.
+    fn pass(ctx: &egui::Context, text: &mut String, events: Vec<egui::Event>) -> bool {
+        let mut done = false;
+        let input = egui::RawInput {
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            let id = egui::Id::new("field");
+            let r = ui.add(egui::TextEdit::singleline(text).id(id));
+            done = committed(ui, &r);
+        });
+        out.textures_delta.clear();
+        done
+    }
+
+    fn enter(pressed: bool) -> egui::Event {
+        egui::Event::Key {
+            key: egui::Key::Enter,
+            physical_key: Some(egui::Key::Enter),
+            pressed,
+            repeat: false,
+            modifiers: Default::default(),
+        }
+    }
+
+    #[test]
+    fn enter_commits_once_and_a_later_loss_is_not_swallowed() {
+        let ctx = egui::Context::default();
+        let mut text = String::from("a");
+        let id = egui::Id::new("field");
+        // The first pass draws it, the next one has the focus.
+        pass(&ctx, &mut text, vec![]);
+        ctx.memory_mut(|m| m.request_focus(id));
+        pass(&ctx, &mut text, vec![]);
+        pass(&ctx, &mut text, vec![]);
+        // Enter, then a few quiet passes: one commit, however egui reports the loss.
+        let mut commits = 0;
+        for events in [vec![enter(true), enter(false)], vec![], vec![], vec![]] {
+            commits += usize::from(pass(&ctx, &mut text, events));
+        }
+        assert_eq!(commits, 1, "the loss after Enter is handled once");
+
+        // Focused again and Enter again, several passes later: a new commit.
+        ctx.memory_mut(|m| m.request_focus(id));
+        for _ in 0..3 {
+            pass(&ctx, &mut text, vec![]);
+        }
+        let mut commits = 0;
+        for events in [vec![enter(true), enter(false)], vec![], vec![]] {
+            commits += usize::from(pass(&ctx, &mut text, events));
+        }
+        assert_eq!(commits, 1, "a real second loss is not swallowed");
+    }
 
     #[test]
     fn the_pass_after_a_reported_loss_is_its_repeat() {
