@@ -131,6 +131,12 @@ pub struct CalcSheet {
 }
 
 impl CalcSheet {
+    /// Circuits that cannot be calculated yet: an essential input is missing.
+    /// Issues can still list a problem for them, found with planning values.
+    pub fn needing_inputs(&self) -> usize {
+        self.circuits.iter().filter(|c| c.report.is_none()).count()
+    }
+
     /// Circuits with a failing row.
     pub fn failing(&self) -> usize {
         self.circuits

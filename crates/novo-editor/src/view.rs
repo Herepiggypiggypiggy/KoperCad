@@ -3282,6 +3282,37 @@ mod tests {
     }
 
     #[test]
+    fn right_click_on_a_free_pin_opens_its_device_menu_not_the_canvas_menu() {
+        let mut h = Harness::new();
+        h.view.editor.auto_connect = false;
+        h.view.editor.begin_place("iec/contactors/main_3p", None);
+        h.click(40.0, 120.0, egui::PointerButton::Primary);
+        h.view.editor.leave_tool();
+        let symbol = h.doc.project().symbols().next().expect("placed").id;
+        let pin = h
+            .doc
+            .project()
+            .symbol(symbol)
+            .and_then(|s| {
+                h.view
+                    .editor
+                    .catalog
+                    .get(&s.symbol.0)
+                    .map(|d| d.connections[0].at)
+            })
+            .expect("a pin");
+        let at = h
+            .doc
+            .project()
+            .symbol(symbol)
+            .map(|s| s.placement.apply(novo_core::Point::new(pin[0], pin[1])))
+            .unwrap();
+        h.click(at.x, at.y, egui::PointerButton::Secondary);
+        let menu = h.view.menu.as_ref().expect("a context menu opened");
+        assert!(!menu.empty, "the pin belongs to the part: its own menu");
+    }
+
+    #[test]
     fn right_click_on_three_wires_offers_three_phase_first() {
         let mut h = Harness::new();
         h.view.editor.auto_connect = false;

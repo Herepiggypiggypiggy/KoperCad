@@ -26,6 +26,17 @@ fn strip_number(project: &Project, strip: DeviceId) -> Option<(novo_core::Device
     Some((tag, n))
 }
 
+/// Whether the strips of `terminals` have a lower strip number to move to:
+/// false on strip 1 (the one genuine "nothing below" case; every other
+/// refusal has its own reason).
+pub fn has_lower_strip(project: &Project, terminals: &[TerminalId]) -> bool {
+    terminals
+        .first()
+        .and_then(|&t| project.terminal(t))
+        .and_then(|t| strip_number(project, t.strip))
+        .is_some_and(|(_, n)| n > 1)
+}
+
 /// The lowest `-X` number free in the structure of `strip`.
 fn lowest_free(project: &Project, strip: DeviceId) -> Option<u32> {
     let (tag, _) = strip_number(project, strip)?;

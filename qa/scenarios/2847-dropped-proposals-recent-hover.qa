@@ -1,0 +1,34 @@
+@title Dropped wire proposals say so on the status bar (and in its Recent hover)
+@sizes 1366x768 1920x1080
+@area Schematic
+# Where it is: place a breaker (Ctrl+K "mcb3"), then a contactor below it (Ctrl+K "km3"); three facing connections
+# wait as proposals. Escape drops them; with nothing selected the status bar says "3 proposed connections dropped"
+# (while the placing hint is up it comes first, and the line stays in the Recent hover of the idle hint).
+click_text "New project"
+wait 20
+key ctrl+k
+text mcb3
+wait 5
+key Enter
+wait 5
+click 600 250
+wait 5
+key ctrl+k
+text km3
+wait 5
+key Enter
+wait 5
+click 600 340
+wait 8
+shot proposals-waiting
+key Escape
+wait 2
+key Escape
+wait 2
+click 400 600
+wait 3
+move 120 757
+wait 6
+shot status-line
+expect "3 proposed connections dropped"
+check_layout

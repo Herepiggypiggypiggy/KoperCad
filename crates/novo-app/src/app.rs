@@ -2511,6 +2511,13 @@ impl NovoApp {
         let asked = self.canvas.take_commands();
         self.wb.queued.extend(asked);
         self.follow_note_jump();
+        if let Some(said) = self
+            .canvas
+            .schematic()
+            .and_then(|v| v.editor.take_dropped_note())
+        {
+            self.message(Level::Info, said);
+        }
         let cable = self
             .canvas
             .schematic()
