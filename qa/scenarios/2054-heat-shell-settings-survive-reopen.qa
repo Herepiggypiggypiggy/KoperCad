@@ -23,8 +23,14 @@ open ~/Documents/KoperCAD/heat-shell-persist.kopercad
 wait 30
 click_text 3D #1
 wait 30
-click_text Heat #1
-wait 20
+key ctrl+k
+wait 4
+text show or hide heat
+wait 6
+key Enter
+wait 5
+try click_text Cancel
+wait 10
 shot reopened
 expect "Aluminium"
 expect "typed by you"
