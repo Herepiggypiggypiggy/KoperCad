@@ -31,6 +31,8 @@ impl NovoApp {
         let mut dock_labels = self.settings.dock_labels();
         let mut menu_names = self.settings.show_menu_names();
         let mut ui_scale = self.settings.ui_scale_factor().to_bits();
+        let mut status_bar = !self.settings.hide_status_bar;
+        let mut large_buttons = self.settings.large_buttons;
         let mut page_3d = self.wb.preferences_3d;
         let mut prefs_3d = self.settings.view3d.clone();
         let mut trackpad = self.settings.trackpad_pans;
@@ -117,6 +119,20 @@ impl NovoApp {
                     );
                     choice(
                         ui,
+                        "Status bar",
+                        "The line at the bottom with the hint, selection, cursor and saved state. Focus mode (Ctrl+Shift+F) hides it for a moment.",
+                        &mut status_bar,
+                        &[(true, "Shown"), (false, "Hidden")],
+                    );
+                    choice(
+                        ui,
+                        "Buttons in Commissioning and Build mode",
+                        "Large makes them bigger for a tablet or a gloved hand. A tablet-sized window uses them anyway.",
+                        &mut large_buttons,
+                        &[(false, "Normal"), (true, "Large")],
+                    );
+                    choice(
+                        ui,
                         "Interface size",
                         "On top of Windows scaling. Raise it if text is small on a high resolution screen; lower it on a small laptop screen.",
                         &mut ui_scale,
@@ -162,11 +178,11 @@ impl NovoApp {
                     choice(
                         ui,
                         "Cross references on screen",
-                        "Fade where they overlap fades only the ones that sit on a wire, a symbol or text they cannot move away from. Faded fades all of them. Hidden removes them from the screen. The ones of the selected or hovered symbol stay clear, and the PDF always prints them in full. Shift+X steps through the four.",
+                        "Overlap fades only the ones that sit on a wire, a symbol or text they cannot move away from. Faded fades all of them. Hidden removes them from the screen. The ones of the selected or hovered symbol stay clear, and the PDF always prints them in full. Shift+X steps through the four.",
                         &mut xref_view,
                         &[
                             (XrefView::Full, "Full"),
-                            (XrefView::Overlap, "Fade where they overlap"),
+                            (XrefView::Overlap, "Overlap"),
                             (XrefView::Faded, "Faded"),
                             (XrefView::Hidden, "Hidden"),
                         ],
@@ -301,6 +317,8 @@ impl NovoApp {
         if menu_names != self.settings.show_menu_names() {
             self.settings.menu_names = Some(menu_names);
         }
+        self.settings.hide_status_bar = !status_bar;
+        self.settings.large_buttons = large_buttons;
         self.settings.ui_scale = (f32::from_bits(ui_scale) * 100.0).round() as u32;
         self.settings.xref_hide_spare = !show_spare;
         self.settings.xref_view = xref_view.id().into();
@@ -339,11 +357,17 @@ pub(super) fn section(ui: &mut egui::Ui, title: &str, first: bool) {
 }
 
 fn hint(ui: &mut egui::Ui, text: &str) {
-    super::window_help::mark(ui, text);
+    super::window_help::add(ui.ctx(), text);
 }
 
 pub(super) fn row_title(ui: &mut egui::Ui, label: &str, text: &str) {
-    novo_theme::widgets::labeled_help(ui, label, text);
+    // One "?" per window: the help of every setting is a paragraph behind the
+    // "?" in the Preferences header; hovering the name shows the same line.
+    let row = ui.label(label);
+    if !text.is_empty() {
+        row.on_hover_text(text);
+        super::window_help::add(ui.ctx(), format!("{label}: {text}"));
+    }
     ui.add_space(4.0);
 }
 
