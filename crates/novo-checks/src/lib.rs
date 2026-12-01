@@ -51,6 +51,7 @@
 //! | [`UnwiredTerminal`](ProblemKind::UnwiredTerminal) | warning | A terminal or plug pin with no wire on any side |
 //! | [`WireRule`](ProblemKind::WireRule) | warning | A wire whose colour or size breaks the project's house wire rules (added by the application, which reads the rules) |
 //! | [`StrayWireEnd`](ProblemKind::StrayWireEnd) | warning | An open wire end that lies on a pin, junction or wire without joining it |
+//! | [`RedundantWire`](ProblemKind::RedundantWire) | warning | Two wires between the same two pins, or a wire from a device pin to its own other pin (a short across the device) |
 //! | [`ContactType`](ProblemKind::ContactType) | warning | A contact whose pin numbers do not match NO, NC or changeover |
 //! | [`ContactPosition`](ProblemKind::ContactPosition) | warning | A contact position beyond the contacts the device has |
 //! | [`ContactDrawnTwice`](ProblemKind::ContactDrawnTwice) | warning | One physical contact drawn more than once |
@@ -268,6 +269,8 @@ pub enum ProblemKind {
     WireRule,
     /// An open wire end lying on a pin, junction or wire without being connected (C03).
     StrayWireEnd,
+    /// Two wires between the same two pins, or a wire from a pin of a one- or two-pin device to its own other pin, which shorts the device.
+    RedundantWire,
     /// A contact whose pin numbers do not suit its type: NO ends in 3, 4, 7 or 8, NC in 1, 2, 5 or 6 (C05).
     ContactType,
     /// A contact position beyond the auxiliary contacts the device declares (C06).
@@ -392,7 +395,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 79] = [
+    pub const ALL: [ProblemKind; 80] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -450,6 +453,7 @@ impl ProblemKind {
         ProblemKind::UnwiredTerminal,
         ProblemKind::WireRule,
         ProblemKind::StrayWireEnd,
+        ProblemKind::RedundantWire,
         ProblemKind::ContactType,
         ProblemKind::ContactPosition,
         ProblemKind::ContactDrawnTwice,
@@ -523,6 +527,7 @@ impl ProblemKind {
             | ProblemKind::UnwiredTerminal
             | ProblemKind::WireRule
             | ProblemKind::StrayWireEnd
+            | ProblemKind::RedundantWire
             | ProblemKind::ContactType
             | ProblemKind::ContactPosition
             | ProblemKind::ContactDrawnTwice
@@ -619,6 +624,7 @@ impl ProblemKind {
             ProblemKind::UnwiredTerminal => "Unwired terminal",
             ProblemKind::WireRule => "Wire breaks a rule",
             ProblemKind::StrayWireEnd => "Wire end on something",
+            ProblemKind::RedundantWire => "Duplicate or shorting wire",
             ProblemKind::ContactType => "Contact numbering",
             ProblemKind::ContactPosition => "Contact beyond relay",
             ProblemKind::ContactDrawnTwice => "Contact drawn twice",
@@ -704,6 +710,7 @@ impl ProblemKind {
             ProblemKind::UnwiredTerminal => "check.unwired_terminal",
             ProblemKind::WireRule => "check.wire_rule",
             ProblemKind::StrayWireEnd => "check.stray_wire_end",
+            ProblemKind::RedundantWire => "check.redundant_wire",
             ProblemKind::ContactType => "check.contact_type",
             ProblemKind::ContactPosition => "check.contact_position",
             ProblemKind::ContactDrawnTwice => "check.contact_drawn_twice",
@@ -884,6 +891,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     house_rules::terminals_and_plugs(&cx, &mut problems);
     drop_double_terminal_warnings(&mut problems);
     house_rules::stray_wire_ends(&cx, &mut problems);
+    house_rules::redundant_wires(&cx, &mut problems);
     house_rules::contact_types(&cx, &mut problems);
     house_rules::contact_positions(&cx, &mut problems);
     house_rules::contacts_drawn_twice(&cx, &mut problems);

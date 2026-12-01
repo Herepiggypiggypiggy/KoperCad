@@ -370,7 +370,7 @@ fn a_circuit_lands_where_the_pointer_last_was_and_says_what_is_left_to_connect()
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
-    let breaker = d.place("mcb3", 20.0, 20.0);
+    let breaker = d.place("mcb3", 60.0, 60.0);
     d.frame();
     d.app
         .canvas
@@ -421,7 +421,7 @@ fn a_pointer_beside_the_sheet_still_puts_the_circuit_on_the_sheet() {
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
-    let breaker = d.place("mcb3", 20.0, 20.0);
+    let breaker = d.place("mcb3", 60.0, 60.0);
     d.frame();
     d.app
         .canvas

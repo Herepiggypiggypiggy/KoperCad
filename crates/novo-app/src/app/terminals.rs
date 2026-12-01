@@ -47,13 +47,18 @@ impl NovoApp {
     /// accepted that the user cannot see.
     pub(super) fn accept_proposal(&mut self) {
         let proposals = self.page_proposals();
-        let Some(s) = proposals.get(self.wb.proposal.min(proposals.len().saturating_sub(1))) else {
+        let index = self.wb.proposal.min(proposals.len().saturating_sub(1));
+        let Some(s) = proposals.get(index) else {
             return;
         };
-        if !self.in_view(s) {
+        // Off screen: the first press shows it, the second takes it (the
+        // view may not have settled on it, which left the key doing nothing).
+        if !self.in_view(s) && self.wb.proposal_revealed != Some(index) {
             self.bring_into_view(s);
+            self.wb.proposal_revealed = Some(index);
             return;
         }
+        self.wb.proposal_revealed = None;
         self.accept_terminals("Accept terminal", std::slice::from_ref(s));
         self.wb.proposal = 0;
     }
