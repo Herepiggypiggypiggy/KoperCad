@@ -9,7 +9,7 @@ text Export plate drawing as DXF
 wait 6
 key Return
 wait 30
-expect "Exported"
+expect "plate.dxf"
 key ctrl+k
 wait 4
 text Export plate drawing as DXF
