@@ -363,7 +363,10 @@ impl NovoApp {
                             if page.is_none() {
                                 ui.weak("This page: open a page first");
                             } else if selected.is_empty() {
-                                ui.weak("Selection: select wires on the drawing first");
+                                super::window_help::add(
+                                    ctx,
+                                    "Selection: select wires on the drawing first.",
+                                );
                             }
                         });
                     });
@@ -375,7 +378,7 @@ impl NovoApp {
                     return;
                 };
                 ui.add_space(8.0);
-                ui.weak(shown.plan.scope_note());
+                super::window_help::add(ctx, shown.plan.scope_note());
                 let conflicts = shown.plan.conflicts.len();
                 let mut tab = match win.tab {
                     Tab::Numbers => 0,
@@ -581,11 +584,8 @@ fn numbers_ui(
         Order::Number => rows.sort_by_key(|g| natural_key(g.old.first().map_or("", |s| s))),
         Order::Potential => rows.sort_by(|a, b| a.potential.cmp(&b.potential)),
     }
-    ui.weak(format!(
-        "{} of {} nets. Click a number to type another.",
-        rows.len(),
-        plan.groups.len()
-    ));
+    ui.weak(format!("{} of {} nets", rows.len(), plan.groups.len()));
+    super::window_help::add(ui.ctx(), "Click a number to type another.");
     if rows.is_empty() {
         ui.weak("No net matches");
         return;

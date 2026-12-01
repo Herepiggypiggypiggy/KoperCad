@@ -22,7 +22,7 @@ wait 5
 key Enter
 wait 10
 expect "Numbers ("
-expect "Click a number to type another"
+expect " nets"
 expect "Page.col"
 shot numbers-tab
 # The list keeps most of the height; the scheme block is collapsed.
