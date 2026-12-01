@@ -1,0 +1,19 @@
+@title Autopilot: House rules lists every colour class and both smallest-size pickers inside the pane
+@area Reports
+open_starter_example
+wait 20
+click_text Reports
+wait 5
+click_text "Bench output..."
+wait 20
+click_text Autopilot
+wait 20
+click_text "Wire rules"
+wait 4
+click_text "House rules"
+wait 6
+shot house-rules
+expect "Smallest control wire"
+expect "Smallest power wire"
+expect "DC control"
+check_layout
