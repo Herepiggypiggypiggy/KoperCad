@@ -12,7 +12,7 @@ default = ["model", "egui"]
 model = ["dep:novo-checks", "dep:novo-core", "dep:novo-layout", "dep:novo-routing"]
 # The wgpu renderer (`render`). Headless users (novo-cli, novo-py) turn default
 # features off and never link wgpu.
-gpu = ["dep:wgpu"]
+gpu = ["dep:wgpu", "dep:pollster"]
 # egui widget and paint callback for embedding the view in eframe.
 egui = ["gpu", "dep:egui", "dep:egui-wgpu"]
 
@@ -24,6 +24,7 @@ novo-routing = { workspace = true, optional = true }
 bytemuck = { workspace = true }
 egui = { workspace = true, optional = true }
 egui-wgpu = { workspace = true, optional = true }
+pollster = { version = "1", optional = true }
 glam = { workspace = true }
 log = "0.4"
 wgpu = { workspace = true, optional = true }
@@ -32,7 +33,6 @@ wgpu = { workspace = true, optional = true }
 eframe = { workspace = true }
 flate2 = { workspace = true }
 naga = { version = "30", features = ["wgsl-in"] }
-pollster = "1"
 egui = { workspace = true }
 novo-theme = { workspace = true }
 

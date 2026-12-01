@@ -74,7 +74,9 @@ pub(crate) struct View3dMode {
     pin_marks: Vec<novo_view3d::Overlay>,
     /// A device on a wall, roof, floor or extra plate being dragged.
     pub(super) surface_drag: Option<super::view3d_surface_devices::SurfaceDrag>,
-    library: Arc<MeshLibrary>,
+    pub(super) library: Arc<MeshLibrary>,
+    /// The last picture made for the PDF and what it was made for.
+    pub(super) pdf_picture: Option<(String, Option<novo_pdf::CabinetPicture>)>,
     /// Maker models of the devices, and the arrival count the scene was built with.
     pub(super) models: super::view3d_models::Models,
     built_models: u64,
@@ -225,6 +227,7 @@ impl Default for View3dMode {
             pin_marks: Vec::new(),
             surface_drag: None,
             library: Arc::new(MeshLibrary::new()),
+            pdf_picture: None,
             models: Default::default(),
             built_models: 0,
             built: None,

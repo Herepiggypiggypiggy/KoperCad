@@ -1,0 +1,107 @@
+//! The 3D picture page of the PDF: the option in the dialog, the page it
+//! adds, what it holds, and the export that goes on without a picture.
+
+use super::view3d_tests::drive_with_cabinet;
+use crate::settings::PdfChoice;
+
+fn pdf_dir(d: &mut super::gate1_tests::Drive, dir: &std::path::Path) {
+    d.app.wb.pdf_dir = Some(dir.to_owned());
+}
+
+fn last_page_images(bytes: &[u8]) -> (u32, Vec<(i64, i64)>) {
+    let pdf = lopdf::Document::load_mem(bytes).unwrap();
+    let last = *pdf.get_pages().keys().last().unwrap();
+    let images = pdf.get_page_images(pdf.get_pages()[&last]).unwrap();
+    (last, images.iter().map(|i| (i.width, i.height)).collect())
+}
+
+#[test]
+fn the_choice_adds_one_picture_page_of_the_cabinet() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    pdf_dir(&mut d, dir.path());
+    assert!(!PdfChoice::default().cabinet_picture, "off by default");
+    let plain = d
+        .app
+        .export_pdf_with_choice(&PdfChoice::default())
+        .expect("exports");
+    let plain_bytes = std::fs::read(&plain).unwrap();
+    let (n, images) = last_page_images(&plain_bytes);
+    assert!(images.is_empty(), "no picture unless asked for");
+
+    let choice = PdfChoice {
+        cabinet_picture: true,
+        ..Default::default()
+    };
+    let path = d.app.export_pdf_with_choice(&choice).expect("exports");
+    let bytes = std::fs::read(&path).unwrap();
+    // NOVO_PDF3D_OUT=<file> keeps the PDF, for screenshots.
+    if let Some(out) = std::env::var_os("NOVO_PDF3D_OUT") {
+        std::fs::write(out, &bytes).unwrap();
+    }
+    let pdf = lopdf::Document::load_mem(&bytes).unwrap();
+    let (pages, _) = last_page_images(&bytes);
+    // The checks page, if there is one, comes after the picture.
+    assert!(pages > n);
+    let picture_page = (1..=pages)
+        .find(|p| !pdf.get_page_images(pdf.get_pages()[p]).unwrap().is_empty())
+        .expect("one page holds the picture");
+    let text = pdf.extract_text(&[picture_page]).unwrap();
+    assert!(text.contains("3D view +CAB"), "{text}");
+    assert!(text.contains(novo_pdf::RENDER_NOTE), "{text}");
+    assert!(text.contains("2 devices"), "{text}");
+    let on_page = pdf.get_page_images(pdf.get_pages()[&picture_page]).unwrap();
+    assert_eq!(on_page.len(), 1);
+    assert_eq!(on_page[0].width, 2400);
+}
+
+#[test]
+fn the_picture_is_not_a_blank_render_and_is_the_same_until_something_changes() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    let a = d.app.cabinet_picture_for_pdf().expect("a picture");
+    // Not one flat colour: the cabinet is drawn.
+    let first = &a.rgb[..3];
+    assert!(
+        a.rgb.chunks_exact(3).any(|p| p != first),
+        "the picture is not a single colour"
+    );
+    let b = d.app.cabinet_picture_for_pdf().expect("a picture");
+    assert_eq!(a, b, "reused until the project or camera changes");
+    let aspect = a.width as f32 / a.height as f32;
+    assert!(
+        (aspect - novo_pdf::picture_aspect()).abs() < 0.01,
+        "at the page's aspect, got {aspect}"
+    );
+}
+
+#[test]
+fn a_project_without_a_cabinet_exports_without_the_page_and_says_so() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = super::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    novo_tests::motor_starter(d.app.backend.document_mut().unwrap()).expect("fixture builds");
+    assert!(d.app.save_to(&dir.path().join("Plant.novo")));
+    pdf_dir(&mut d, dir.path());
+    let choice = PdfChoice {
+        cabinet_picture: true,
+        ..Default::default()
+    };
+    let plain = d.app.export_pdf_with_choice(&PdfChoice::default()).unwrap();
+    let with = d
+        .app
+        .export_pdf_with_choice(&choice)
+        .expect("still exports");
+    assert_eq!(
+        lopdf::Document::load_mem(&std::fs::read(plain).unwrap())
+            .unwrap()
+            .get_pages()
+            .len(),
+        lopdf::Document::load_mem(&std::fs::read(with).unwrap())
+            .unwrap()
+            .get_pages()
+            .len()
+    );
+}

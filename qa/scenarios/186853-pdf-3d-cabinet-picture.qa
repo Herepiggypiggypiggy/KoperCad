@@ -1,0 +1,20 @@
+@title PDF with a 3D picture of the cabinet written
+@area Reports
+# Export PDF with options > "3D picture of the cabinet": the PDF gets one more page with the render. keep_file copies it for inspection.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Export PDF with options
+wait 4
+key Enter
+wait 10
+shot pdf-options-before
+click_text "3D picture of the cabinet"
+wait 3
+shot pdf-options-picture-ticked
+click_text "Export" Button #1
+wait 60
+expect_file "~/Documents/KoperCAD/*.pdf" 200000
+keep_file "~/Documents/KoperCAD/*.pdf"
+shot pdf-written

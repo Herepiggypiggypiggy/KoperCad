@@ -206,6 +206,8 @@ pub struct PdfChoice {
     /// The open review notes as numbered bubbles on the pages, and a list of
     /// them after the drawing.
     pub review_notes: bool,
+    /// A rendered picture of the cabinet on a page after the drawing.
+    pub cabinet_picture: bool,
     /// `"black"` (print style) or `"colour"`.
     pub look: String,
     /// The document title; empty uses the project name.
@@ -224,6 +226,7 @@ impl Default for PdfChoice {
             changed_marks: true,
             checks_appendix: true,
             review_notes: false,
+            cabinet_picture: false,
             look: "black".into(),
             title: String::new(),
         }

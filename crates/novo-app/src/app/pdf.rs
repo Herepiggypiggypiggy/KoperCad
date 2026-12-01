@@ -156,6 +156,11 @@ impl NovoApp {
                 Default::default()
             },
             print,
+            cabinet_picture: if choice.cabinet_picture {
+                self.cabinet_picture_for_pdf()
+            } else {
+                None
+            },
         }
     }
 

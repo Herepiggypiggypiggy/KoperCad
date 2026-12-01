@@ -1009,3 +1009,64 @@ fn a_slotted_duct_draws_near_with_outlines_further_out_without_and_far_as_solid(
     assert!(counts[1] > 300, "middle: {counts:?}");
     assert!(counts[2] < 100, "far: {counts:?}");
 }
+
+#[test]
+fn a_picture_for_export_is_opaque_framed_for_its_size_and_follows_the_look() {
+    use novo_view3d::render::picture::{self, PictureError};
+    let mut scene = Scene::new(PlateFrame {
+        width: 100.0,
+        height: 100.0,
+    });
+    scene.push(boxed(
+        1,
+        Vec3::new(50.0, 50.0, 0.0),
+        Vec3::new(100.0, 100.0, 40.0),
+        [200, 40, 40],
+    ));
+    let library = MeshLibrary::new();
+    let mut camera = Camera::default();
+    camera.set_preset(ViewPreset::Front);
+    let size = (320, 200);
+    let made = picture::render(&scene, &library, &camera, &Look::light(), size);
+    let Ok(pic) = made else {
+        assert_eq!(made, Err(PictureError::NoGpu));
+        println!("no adapter, skipped");
+        return;
+    };
+    assert_eq!((pic.width, pic.height), size);
+    assert_eq!(pic.rgba.len(), (size.0 * size.1 * 4) as usize);
+    assert!(pic.rgba.chunks_exact(4).all(|p| p[3] == 255), "opaque");
+    let at = |x: u32, y: u32| {
+        let i = ((y * size.0 + x) * 4) as usize;
+        [pic.rgba[i], pic.rgba[i + 1], pic.rgba[i + 2]]
+    };
+    let centre = at(size.0 / 2, size.1 / 2);
+    assert!(centre[0] > centre[1] + 40, "red face, got {centre:?}");
+    // The light look has a light background; the dark look a dark one.
+    let light_corner = at(2, 2);
+    assert!(light_corner.iter().all(|c| *c > 120), "{light_corner:?}");
+    let dark = picture::render(&scene, &library, &camera, &Look::dark(), size).unwrap();
+    assert!(dark.rgba[..3].iter().all(|c| *c < 100));
+    // The camera is reframed to the picture's aspect: the box fills the
+    // height of a wide picture whatever distance the camera had.
+    let mut far = camera;
+    far.distance *= 6.0;
+    let far_pic = picture::render(&scene, &library, &far, &Look::light(), size).unwrap();
+    assert_eq!(
+        far_pic.rgba, pic.rgba,
+        "reframing makes distance irrelevant"
+    );
+    // No selection or hover marks: the same scene twice is the same bytes.
+    let again = picture::render(&scene, &library, &camera, &Look::light(), size).unwrap();
+    assert_eq!(again.rgba, pic.rgba);
+    assert_eq!(
+        picture::render(
+            &Scene::new(scene.frame),
+            &library,
+            &camera,
+            &Look::light(),
+            size
+        ),
+        Err(PictureError::EmptyScene)
+    );
+}
