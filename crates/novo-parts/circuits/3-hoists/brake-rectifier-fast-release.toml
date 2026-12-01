@@ -3,9 +3,9 @@ name = "Brake rectifier with DC-side switching"
 chapter = "hoists"
 description = "Spring brake fed from the mains through a bridge rectifier and a contactor that switches the AC side and the DC side, so the brake falls quickly"
 tags = ["brake", "rectifier", "hoist", "spring brake", "crane", "dc switching", "fast", "contactor"]
-notes = """K1 follows the motion: connect its coil to the control that releases the hoist. \\
-Switching only the AC side lets the brake coil's energy die away slowly through the rectifier; the second contact in the DC line drops the brake faster. \\
-Check the brake and rectifier data for the supply voltage and the DC voltage of the coil, and add the spark suppression the brake maker asks for. \\
+notes = """K1 follows the motion: connect its coil to the control that releases the hoist. \
+Switching only the AC side lets the brake coil's energy die away slowly through the rectifier; the second contact in the DC line drops the brake faster. \
+Check the brake and rectifier data for the supply voltage and the DC voltage of the coil, and add the spark suppression the brake maker asks for. \
 You connect: the phase above F1, neutral above the N terminal and the control of coil K1 (A1 and A2)."""
 
 open = ["f1s.1", "n1.1", "k1c.A1,A2"]
