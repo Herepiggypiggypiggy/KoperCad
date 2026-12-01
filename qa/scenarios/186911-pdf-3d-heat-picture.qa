@@ -14,9 +14,11 @@ click_text Auto #1
 wait 10
 wait 30
 try click_text Cancel
-wait 30
+wait 60
 try click_text Cancel
-wait 20
+wait 60
+try click_text Cancel
+wait 40
 click_text "Settings for the next run"
 wait 10
 click_text Quick
