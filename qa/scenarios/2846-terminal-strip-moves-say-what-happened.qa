@@ -24,6 +24,10 @@ wait 20
 try click_text "Do it for me"
 wait 30
 expect "2 selected"
+key Up
+wait 6
+shot strip-up
+expect "to strip"
 key ctrl+k
 wait 4
 text move terminal down in strip

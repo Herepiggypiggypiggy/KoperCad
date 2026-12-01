@@ -1,0 +1,29 @@
+@title Right-click on a free pin opens the part's own menu
+@sizes 1366x768 1920x1080
+@area Schematic
+# Where it is: right-click a pin of a placed part that has no wire. The menu is the part's (device actions), not the
+# empty-canvas menu (Connect, Cable, Paste, Select all).
+click_text "New project"
+wait 20
+key ctrl+k
+text mcb3
+wait 5
+key Enter
+wait 5
+click 600 250
+wait 5
+key Escape
+wait 3
+key Escape
+wait 3
+click 600 600 right
+wait 6
+shot empty-canvas-menu
+key Escape
+wait 3
+click 599 261 right
+wait 8
+shot free-pin-menu
+expect "Choose part"
+expect_not "Paste special"
+check_layout
