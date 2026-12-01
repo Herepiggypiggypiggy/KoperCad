@@ -1,0 +1,15 @@
+@title Cabinet: the plate draws its wiring openings and says the ring is a planning value
+@area Cabinet
+# The wiring openings fixture: each opening is drawn on the plate with its keep-out ring. Hovering one names it and
+# says the ring is a planning clearance, not a measured one. On main nothing is drawn and there is no tip.
+@sizes 1366x768
+open qa/fixtures/cabinet-wiring-openings.novo
+wait 20
+click_text Cabinet #1
+wait 30
+shot plate
+move 676 228
+wait 30
+shot hover
+expect "planning clearance"
+check_layout

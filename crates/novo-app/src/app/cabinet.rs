@@ -424,10 +424,20 @@ pub(super) fn cabinet_table(
                 }
                 ui.end_row();
                 for c in rows {
-                    if ui
-                        .selectable_label(selected.contains(&c.id), tag_of(c.id))
-                        .clicked()
-                    {
+                    // A very long tag is cut short with its whole text on hover,
+                    // so it cannot push the other columns off the screen.
+                    let tag = tag_of(c.id);
+                    let label = ui
+                        .scope(|ui| {
+                            ui.set_max_width(220.0);
+                            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+                            ui.selectable_label(selected.contains(&c.id), tag.as_str())
+                        })
+                        .inner;
+                    if tag.chars().count() > 28 {
+                        label.clone().on_hover_text(tag.as_str());
+                    }
+                    if label.clicked() {
                         clicked = Some(c.id);
                     }
                     let size = format!("{} x {}", c.size.width, c.size.height);
@@ -1378,6 +1388,14 @@ impl NovoApp {
                 }
                 format!("Preview: {n} {}", if n == 1 { "device" } else { "devices" })
             });
+            // Place all: empty rails of yours it could not use, and why. Said
+            // first: the banner is one line and the heat advice is long.
+            if let Some(p) = self.cabinet.preview.as_ref().filter(|p| p.title.is_none()) {
+                for note in &p.notes {
+                    text.push_str(" · ");
+                    text.push_str(note);
+                }
+            }
             // The heat advice is a result of the search: it stays in the banner.
             if let Some(heat) = heat {
                 text.push(' ');
@@ -2007,6 +2025,20 @@ impl NovoApp {
                         (self.cabinet.rails.hover, self.cabinet.rails.selected),
                         ((14.0 / zoom).max(8.0), novo_theme::Palette::of(ui)),
                     );
+                    let (openings, _) = novo_layout::model::openings_of(project, s);
+                    let opening_tip = super::cabinet_openings::draw(
+                        &ui.painter_at(rect),
+                        rect,
+                        &self.cabinet.view.viewport,
+                        &openings,
+                        self.cabinet.surface.as_deref().unwrap_or(MAIN_PLATE),
+                        novo_theme::Palette::of(ui),
+                        ui.input(|i| i.pointer.hover_pos())
+                            .filter(|_| out.response.hovered()),
+                    );
+                    if let Some(tip) = opening_tip {
+                        out.response.clone().on_hover_text(tip);
+                    }
                     if self.cabinet.rails.hover.is_some() {
                         out.response
                             .clone()
@@ -2261,7 +2293,9 @@ impl NovoApp {
                             layout,
                             c.id,
                             (c.size.width, c.size.height),
-                            layout.snapped(
+                            layout.snapped_clear(
+                                c.id,
+                                c.size,
                                 f64::from(at.x) - c.size.width / 2.0,
                                 f64::from(at.y) - c.size.height / 2.0,
                             ),
@@ -2278,7 +2312,9 @@ impl NovoApp {
                             layout,
                             c.id,
                             (c.size.width, c.size.height),
-                            layout.snapped(
+                            layout.snapped_clear(
+                                c.id,
+                                c.size,
                                 f64::from(at.x) - c.size.width / 2.0,
                                 f64::from(at.y) - c.size.height / 2.0,
                             ),
@@ -2535,8 +2571,16 @@ impl NovoApp {
                         }
                     }
                     if let (Some(d), Some(at)) = (self.cabinet.drag.as_mut(), out.cursor_raw) {
-                        let at =
-                            layout.snapped(f64::from(at.x - d.grab.x), f64::from(at.y - d.grab.y));
+                        let at = layout.snapped_clear(
+                            d.id,
+                            novo_layout::Size {
+                                width: 0.0,
+                                height: 0.0,
+                                guessed: true,
+                            },
+                            f64::from(at.x - d.grab.x),
+                            f64::from(at.y - d.grab.y),
+                        );
                         d.at = layout
                             .placements
                             .iter()

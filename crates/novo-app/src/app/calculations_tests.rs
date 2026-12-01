@@ -458,8 +458,18 @@ fn the_diversity_factor_is_entered_in_the_electrical_inputs_and_refused_above_on
     assert_eq!(parse_input(field, "1").unwrap(), Some(Value::Float(1.0)));
     assert!(parse_input(field, "1.5").unwrap_err().contains("to 1"));
     assert!(parse_input(field, "0").is_err());
+    // The hint says 0.1 to 1: a factor near zero is a typing slip.
+    assert!(
+        parse_input(field, "0.05")
+            .unwrap_err()
+            .contains("from 0.1 to 1")
+    );
+    assert_eq!(parse_input(field, "0.1").unwrap(), Some(Value::Float(0.1)));
     let (_dir, mut d, _ms) = open();
+    assert!(!d.app.apply_electrical_input(field, "0.05"));
     assert!(d.app.apply_electrical_input(field, "0.8"));
+    // The refusal of the earlier entry is off the screen once a valid one is in.
+    assert!(d.app.messages().iter().all(|m| m.dismissed));
     let project = d.app.backend.document().unwrap().project().clone();
     assert_eq!(
         project.info().properties.get(field.key),

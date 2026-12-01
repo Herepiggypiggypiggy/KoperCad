@@ -235,3 +235,47 @@ fn a_second_place_all_with_devices_that_cannot_fit_leaves_one_clear_line() {
         .collect();
     assert!(!shown.is_empty(), "the second answer is on screen {all:?}");
 }
+
+/// Rewrites the fixture: `cargo test -p novo-app write_long_tag_fixture -- --ignored`.
+/// A cabinet +CAB with a plate and four devices, one with an 80 character tag.
+#[test]
+#[ignore = "writes qa/fixtures/cabinet-long-tag.novo"]
+fn write_long_tag_fixture() {
+    use crate::backend::ProjectBackend;
+    let mut backend = crate::backend::StorageBackend::default();
+    backend.new_project("Long tag (QA)").unwrap();
+    backend
+        .document_mut()
+        .unwrap()
+        .transact("Fixture", |tx| {
+            let cab = tx.add_structure(DeviceTag::parse("+CAB").unwrap(), "Cabinet", true)?;
+            novo_layout::model::set_plate(
+                tx,
+                cab,
+                novo_core::MountingPlate {
+                    width: 800.0,
+                    height: 1000.0,
+                    margin: 10.0,
+                },
+            )?;
+            let part = tx.add_part("ACME", "Relay")?;
+            tx.set_property(part, "width_mm", Some(Value::Float(45.0)))?;
+            tx.set_property(part, "height_mm", Some(Value::Float(80.0)))?;
+            let long = format!("+CAB-K{}", "X".repeat(74));
+            for tag in [
+                "+CAB-K1".to_owned(),
+                "+CAB-K2".to_owned(),
+                long,
+                "+CAB-K4".to_owned(),
+            ] {
+                let device = tx.add_device(DeviceTag::parse(&tag).unwrap(), "")?;
+                tx.assign_part(device, part)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/cabinet-long-tag.novo");
+    let _ = std::fs::remove_file(&path);
+    backend.save(&path).unwrap();
+}
