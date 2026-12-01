@@ -710,6 +710,7 @@ fn csv_quotes_and_localises() {
         delimiter: ';',
         bom: false,
         excel_safe: false,
+        text_formula: false,
     };
     let csv = to_csv(&wires, &semicolon);
     assert!(csv.starts_with("Wire no.;From;To;"));
@@ -737,9 +738,14 @@ fn csv_for_excel_never_starts_a_text_field_with_a_formula_character() {
             let csv = to_csv(&output, &options);
             for line in csv.trim_start_matches('\u{feff}').lines() {
                 for field in line.split(delimiter) {
+                    // Plain tags (`-K1`) stay as they are; anything a
+                    // spreadsheet would run as a formula is guarded.
                     let field = field.trim_start_matches('"');
+                    let tag_like = field.starts_with('-')
+                        && field[1..].starts_with(|c: char| c.is_alphabetic())
+                        && !field.contains(['(', '|', '!']);
                     assert!(
-                        !field.starts_with(['=', '+', '-', '@', '\t']),
+                        tag_like || !field.starts_with(['=', '+', '-', '@', '\t']),
                         "{}: {field:?} in {line:?}",
                         output.title
                     );
@@ -749,8 +755,18 @@ fn csv_for_excel_never_starts_a_text_field_with_a_formula_character() {
     }
     let devices = report(&doc, "devices");
     let csv = to_csv(&devices, &CsvOptions::default());
-    assert!(csv.contains("\r\n'-K1,,,'-24 V relay,"));
+    // A plain tag is data and stays clean; hostile or formula-like text is guarded.
+    assert!(csv.contains("\r\n-K1,,,'-24 V relay,"));
     assert!(csv.contains(",'@SUM(1+1),"));
+    assert!(!csv.contains("'-K1"));
+    // The explicit Excel form shows clean text in Excel instead.
+    let text_formula = CsvOptions {
+        text_formula: true,
+        ..CsvOptions::default()
+    };
+    let csv = to_csv(&devices, &text_formula);
+    assert!(csv.contains("\r\n-K1,,,\"=\"\"-24 V relay\"\"\","));
+    assert!(csv.contains(",\"=\"\"@SUM(1+1)\"\"\","));
     // Numbers stay numbers, even negative ones.
     let mut section =
         novo_reports::Section::new("n", "", vec![novo_reports::Column::new("v", "Value", 1.0)]);
@@ -771,6 +787,27 @@ fn csv_for_excel_never_starts_a_text_field_with_a_formula_character() {
         ..CsvOptions::default()
     };
     assert!(to_csv(&devices, &raw).contains("\r\n-K1,,,-24 V relay,"));
+    // A formula-looking call after a letter is still guarded.
+    assert_eq!(
+        to_csv(
+            &ReportOutput {
+                report: "n".into(),
+                title: "T".into(),
+                revision: 0,
+                sections: vec![{
+                    let mut s = novo_reports::Section::new(
+                        "n",
+                        "",
+                        vec![novo_reports::Column::new("v", "Value", 1.0)],
+                    );
+                    s.push(vec![Cell::Text("-SUM(1)".into())], vec![]);
+                    s
+                }],
+            },
+            &CsvOptions::default()
+        ),
+        "\u{feff}Value\r\n'-SUM(1)\r\n"
+    );
 }
 
 #[test]
