@@ -604,7 +604,16 @@ pub enum RenameProblem {
     /// Another terminal of the strip has (or would get) this name on the
     /// same level. Under the Join rule that would silently connect them.
     Taken(TerminalId),
+    /// The name has a space or another character a terminal name cannot
+    /// carry on a drawing or in a wire list.
+    Invalid,
+    /// The name is longer than [`MAX_NAME_CHARS`] characters.
+    TooLong,
 }
+
+/// The longest terminal name: longer ones do not fit the terminal symbol or a
+/// wire list column.
+pub const MAX_NAME_CHARS: usize = 16;
 
 /// One terminal [`rename`] would change.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -645,6 +654,10 @@ pub fn rename_preview(
             let new = renamed.get(&t.id)?.clone();
             let problem = if new.trim().is_empty() {
                 Some(RenameProblem::Empty)
+            } else if new.chars().any(|c| c.is_whitespace() || c.is_control()) {
+                Some(RenameProblem::Invalid)
+            } else if new.chars().count() > MAX_NAME_CHARS {
+                Some(RenameProblem::TooLong)
             } else {
                 terminals
                     .iter()
@@ -684,6 +697,12 @@ pub fn rename(tx: &mut Tx<'_>, strip: DeviceId, find: &str, replace: &str) -> Re
             }
             Some(RenameProblem::Taken(other)) => {
                 return Err(ModelError::AlreadyExists(other.into()));
+            }
+            Some(RenameProblem::Invalid | RenameProblem::TooLong) => {
+                return Err(ModelError::InvalidValue {
+                    id: change.terminal.into(),
+                    field: "name",
+                });
             }
             None => {}
         }
