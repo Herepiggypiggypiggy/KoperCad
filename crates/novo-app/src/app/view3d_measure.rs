@@ -185,10 +185,16 @@ fn between(a: &Rect, b: &Rect) -> Between {
     }
 }
 
-/// `1234.5` as `1234.5 mm`; a metre and more as `1.235 m` is left to the
-/// reader: cabinets are read in millimetres.
-pub(super) fn mm(v: f64) -> String {
-    format!("{v:.1} mm")
+/// A length in millimetres written in `unit` (the person's choice in
+/// Preferences > 3D view): one decimal in mm and cm, two in inches. A metre
+/// and more is not turned into `1.235 m`: cabinets are read in millimetres.
+pub(super) fn length(v: f64, unit: novo_view3d::dimension::LengthUnit) -> String {
+    use novo_view3d::dimension::LengthUnit;
+    let n = unit.from_mm(v);
+    match unit {
+        LengthUnit::Inch => format!("{n:.2} {}", unit.suffix()),
+        _ => format!("{n:.1} {}", unit.suffix()),
+    }
 }
 
 /// The readout panel, bottom left of the view. Returns true when Clear was
@@ -198,7 +204,9 @@ pub(super) fn readout(
     view: egui::Rect,
     m: &Measure,
     r: Option<Reading>,
+    unit: novo_view3d::dimension::LengthUnit,
 ) -> bool {
+    let mm = |v: f64| length(v, unit);
     let mut clear = false;
     super::panel::Float::new(
         "view3d_measure",
@@ -248,6 +256,15 @@ pub(super) fn readout(
 mod tests {
     use super::*;
     use novo_layout::{Margins, Placement, Plate, Size};
+
+    #[test]
+    fn lengths_are_written_in_the_unit_chosen() {
+        use novo_view3d::dimension::LengthUnit::{Cm, Inch, Mm};
+        assert_eq!(length(1234.5, Mm), "1234.5 mm");
+        assert_eq!(length(1234.5, Cm), "123.5 cm");
+        assert_eq!(length(25.4, Inch), "1.00 in");
+        assert_eq!(length(600.0, Inch), "23.62 in");
+    }
 
     fn frame() -> PlateFrame {
         PlateFrame {

@@ -182,3 +182,49 @@ fn a_project_without_pages_writes_a_valid_empty_file_and_says_so() {
     assert!(f.pages.is_empty());
     assert!(out.report.text().contains("no pages"));
 }
+
+#[test]
+fn an_empty_description_is_never_written_as_an_empty_text() {
+    let mut p = Project::new("Empty text");
+    p.transact("setup", |tx| {
+        tx.add_structure(tag("=A1"), "Section", false)?;
+        tx.add_structure(tag("+CAB1"), "Cabinet", true)?;
+        let part = tx.add_part("ACME", "C-100")?;
+        // A device with a part and no description, one with a blank
+        // description, and one with both.
+        let a = tx.add_device(tag("=A1+CAB1-K1"), "")?;
+        tx.assign_part(a, part)?;
+        let b = tx.add_device(tag("=A1+CAB1-K2"), "   ")?;
+        tx.assign_part(b, part)?;
+        let c = tx.add_device(tag("=A1+CAB1-K3"), "Real text")?;
+        tx.assign_part(c, part)?;
+        let page = tx.add_page("1")?;
+        for (n, d) in [a, b, c].into_iter().enumerate() {
+            tx.place_symbol(
+                page,
+                "iec/coils/relay",
+                Placement::at(Point::new(40.0 + 30.0 * n as f64, 90.0)),
+                vec![Pin::new("A1", 0.0, 0.0), Pin::new("A2", 0.0, 10.0)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let out = write_pxf(&p, &PxfWriteOptions::default());
+    assert!(!out.text.contains("P20027=\"\""), "{}", out.text);
+    // The part number is still there for the two without a text.
+    assert_eq!(
+        out.text.matches("P20100_1=\"ACME.C-100\"").count(),
+        3,
+        "{}",
+        out.text
+    );
+    assert!(out.text.contains("P20027=\"en_US@Real text;\""));
+    // And the file still reads back.
+    let read = read_pxf_str(&out.text);
+    assert!(read.is_ok(), "{read:?}");
+}

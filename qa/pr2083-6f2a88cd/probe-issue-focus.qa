@@ -1,0 +1,20 @@
+@title probe issue revision focus
+@area Reports
+@sizes 1366x768
+open qa/fixtures/door-cutouts.novo
+wait 20
+click_text "Cabinet" #1
+wait 15
+key ctrl+k
+wait 4
+text Issue revision
+wait 4
+key Enter
+wait 10
+shot a-open
+text Test change for the change report
+wait 3
+shot b-typed
+key Enter
+wait 15
+shot c-entered

@@ -1,0 +1,29 @@
+@title Import spreadsheet panel says "Outdated, preview again" after the project changes
+@sizes 1366x768 1920x1080
+@area Schematic
+click_text "New project"
+wait 20
+answer_dialog qa/fixtures/Devices-import-1867.csv
+key ctrl+k
+text "import spreadsheet"
+wait 5
+key Enter
+wait 20
+expect "Devices line 2"
+click_text "Pages"
+wait 8
+click_text "New" Button
+wait 5
+click_text "Page" #1
+wait 8
+click_text "Pages"
+wait 5
+wait 20
+expect "Outdated, preview again"
+shot outdated
+check_layout
+click_text "Preview again"
+wait 20
+expect_not "Outdated, preview again"
+shot previewed-again
+check_layout

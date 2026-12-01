@@ -1993,6 +1993,28 @@ pub const COMMANDS: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "view.3d_ground_grid",
+        "Show or hide the ground grid in 3D",
+        "View",
+        &["ground grid", "floor", "grid", "raster"],
+        Needs::Project,
+    ),
+    cmd(
+        "app.preferences_3d",
+        "3D view settings",
+        "View",
+        &[
+            "3d settings",
+            "render quality",
+            "units",
+            "inches",
+            "lens",
+            "field of view",
+            "start view",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "view.3d_missing_data",
         "Mark devices without part data in 3D",
         "View",

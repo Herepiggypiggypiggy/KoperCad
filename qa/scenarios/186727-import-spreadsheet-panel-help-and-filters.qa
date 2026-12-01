@@ -1,0 +1,14 @@
+@title Import spreadsheet panel: filter row fits, "?" holds the hint
+@sizes 1366x768 1920x1080
+@area Schematic
+click_text "New project"
+wait 20
+answer_dialog qa/fixtures/Devices-import-1867.csv
+key ctrl+k
+text "import spreadsheet"
+wait 5
+key Enter
+wait 20
+expect "Rejected"
+shot import-panel
+check_layout

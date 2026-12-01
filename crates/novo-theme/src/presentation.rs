@@ -308,6 +308,11 @@ pub const TABLE: &[Presentation] = &[
     row("macro.import", d(&drawn::MACRO), "Import macros"),
     row("macro.export_pack", d(&drawn::MACRO), "Export macro pack"),
     row("app.preferences", p(icons::GEAR_SIX), "Preferences"),
+    row(
+        "app.preferences_3d",
+        p(icons::SLIDERS_HORIZONTAL),
+        "3D view settings",
+    ),
     row("parts.browser", p(icons::PACKAGE), "Parts"),
     row(
         "parts.import_folder",
@@ -1200,6 +1205,11 @@ pub const TABLE: &[Presentation] = &[
         "view.3d_pins",
         p(icons::DOT_OUTLINE),
         "Connection points in 3D",
+    ),
+    row(
+        "view.3d_ground_grid",
+        p(icons::CHECKERBOARD),
+        "Ground grid in 3D",
     ),
     row(
         "view.3d_missing_data",

@@ -162,12 +162,99 @@ pub struct Settings {
     /// Seconds between the writes that keep the open project and its
     /// recovery file current. 0: the default (`DEFAULT_AUTOSAVE_SECONDS`).
     pub autosave_seconds: u32,
+    /// What the 3D view starts with (Preferences > 3D view).
+    pub view3d: View3dPrefs,
 }
 
 /// The autosave interval when the person has not chosen one.
 pub const DEFAULT_AUTOSAVE_SECONDS: u32 = 10;
 /// The intervals Preferences offers, in seconds.
 pub const AUTOSAVE_CHOICES: [u32; 5] = [10, 30, 60, 120, 300];
+
+/// The 3D view's preferences (Preferences > 3D view): per user, never in the
+/// project. Empty and zero values are the defaults, so a settings file from
+/// an older build loads unchanged.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct View3dPrefs {
+    /// Render quality, `""` (full), `"balanced"` or `"fast"`: sets the
+    /// shadows, the metal finish and the occlusion the view starts with and
+    /// whenever the choice changes. The frame governor still steps a slow
+    /// GPU down by itself.
+    pub quality: String,
+    /// Edges drawn over the faces: off keeps the shapes clean.
+    pub hide_edges: bool,
+    /// Tag labels over the picture: off hides them.
+    pub hide_labels: bool,
+    /// Perspective lens, `"narrow"`, `"normal"` (empty) or `"wide"`.
+    pub lens: String,
+    /// The view the 3D workspace opens with, `"iso"` (empty), `"front"`,
+    /// `"right"`, `"left"`, `"top"`.
+    pub start_view: String,
+    /// The unit measured lengths are written in, `"mm"` (empty), `"cm"` or
+    /// `"in"`. The project, the files and the typed boxes stay in mm.
+    pub unit: String,
+    /// What is on when the app starts, by option command id: a missing id
+    /// takes the view's own default.
+    pub start_layers: BTreeMap<String, bool>,
+}
+
+/// The lenses Preferences offers: id, label and vertical field of view in degrees.
+pub const LENSES: [(&str, &str, f32); 3] = [
+    ("narrow", "Narrow", 20.0),
+    ("normal", "Normal", 35.0),
+    ("wide", "Wide", 50.0),
+];
+
+/// The first views Preferences offers: id and label.
+pub const START_VIEWS: [(&str, &str); 5] = [
+    ("iso", "Isometric"),
+    ("front", "Front"),
+    ("right", "Right"),
+    ("left", "Left"),
+    ("top", "Top"),
+];
+
+impl View3dPrefs {
+    /// The vertical field of view of the lens, radians.
+    pub fn fov_y(&self) -> f32 {
+        let id = if self.lens.is_empty() {
+            "normal"
+        } else {
+            &self.lens
+        };
+        LENSES
+            .iter()
+            .find(|(i, _, _)| *i == id)
+            .map_or(35.0, |(_, _, deg)| *deg)
+            .to_radians()
+    }
+
+    /// The lens id, empty taken as normal.
+    pub fn lens_id(&self) -> &str {
+        LENSES
+            .iter()
+            .find(|(i, _, _)| *i == self.lens)
+            .map_or("normal", |(i, _, _)| *i)
+    }
+
+    /// The first view id, an unknown one taken as isometric.
+    pub fn start_view_id(&self) -> &str {
+        START_VIEWS
+            .iter()
+            .find(|(i, _)| *i == self.start_view)
+            .map_or("iso", |(i, _)| *i)
+    }
+
+    /// The quality id, an unknown one taken as full.
+    pub fn quality_id(&self) -> &str {
+        match self.quality.as_str() {
+            "balanced" => "balanced",
+            "fast" => "fast",
+            _ => "full",
+        }
+    }
+}
 
 /// A saved 3D camera: where it looks from, in the view's own units.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
