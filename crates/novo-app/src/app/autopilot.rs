@@ -474,10 +474,12 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules, edits: &mut Vec<(String, 
                 return;
             }
             super::dialog_ui::explained(ui, "Rule classes", "A class left on \"IEC 60204-1\" keeps the colour of the standard. Protective earth and PEN are always green-yellow (IEC 60204-1, IEC 60445): a house rule cannot change them.");
+            // Two columns (name, picker), one rule per row: a pair of pairs is
+            // wider than the docked pane and its right half was cut off.
             egui::Grid::new("autopilot-house-colours")
-                .num_columns(4)
+                .num_columns(2)
                 .show(ui, |ui| {
-                    for (n, class) in ColourClass::EDITABLE.into_iter().enumerate() {
+                    for class in ColourClass::EDITABLE {
                         ui.label(class.label());
                         let current = rules.house_colour(class).map(str::to_owned);
                         let mut pick = current.clone();
@@ -492,9 +494,7 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules, edits: &mut Vec<(String, 
                         if pick != current {
                             edits.push((class.key(), pick.map(Value::Text)));
                         }
-                        if n % 2 == 1 {
-                            ui.end_row();
-                        }
+                        ui.end_row();
                     }
                     for (label, key, control) in [
                         ("Smallest power wire", wire_rules::MIN_POWER_MM2, false),
@@ -517,8 +517,8 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules, edits: &mut Vec<(String, 
                         if pick != current {
                             edits.push((key.to_owned(), pick.map(Value::Float)));
                         }
+                        ui.end_row();
                     }
-                    ui.end_row();
                 });
         });
 }

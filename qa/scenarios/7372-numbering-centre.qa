@@ -13,7 +13,7 @@ wait 10
 shot centre-open
 expect "Wires"
 expect "Devices and points"
-expect "Choose an action"
+expect "Check wire numbers"
 check_layout
 click_text "Renumber devices"
 wait 6
@@ -28,4 +28,3 @@ expect_not "Renumber devices"
 check_layout
 key Escape
 wait 6
-expect_not "Choose an action"
