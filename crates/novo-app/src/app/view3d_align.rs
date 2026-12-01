@@ -105,8 +105,55 @@ pub(super) fn arrange(
     arrange_devices(layout, &ids, op)
 }
 
+/// Why `op` is refused for `ids` beyond there being nothing to move: a spread
+/// that would run the devices into each other, or down would take a device
+/// off its rail. `None` when it can go ahead.
+pub(super) fn refusal(layout: &CabinetLayout, ids: &[u64], op: Op) -> Option<&'static str> {
+    if !matches!(op, Op::SpreadAcross | Op::SpreadDown) {
+        return None;
+    }
+    let mut boxes: Vec<Rect> = Vec::new();
+    for id in ids {
+        if let Some(p) = layout.placements.iter().find(|p| p.id == *id) {
+            boxes.push(p.footprint());
+            if op == Op::SpreadDown && p.rail.is_some() {
+                return Some(
+                    "A device on a rail stays on it: spread down only moves devices off a rail",
+                );
+            }
+        }
+    }
+    if boxes.len() < op.needs() {
+        return None;
+    }
+    let (lo, hi, used) = if op == Op::SpreadAcross {
+        (
+            boxes.iter().map(|b| b.x).fold(f64::MAX, f64::min),
+            boxes.iter().map(|b| b.right()).fold(f64::MIN, f64::max),
+            boxes.iter().map(|b| b.w).sum::<f64>(),
+        )
+    } else {
+        (
+            boxes.iter().map(|b| b.y).fold(f64::MAX, f64::min),
+            boxes.iter().map(|b| b.bottom()).fold(f64::MIN, f64::max),
+            boxes.iter().map(|b| b.h).sum::<f64>(),
+        )
+    };
+    (hi - lo - used < -1e-9).then_some("These devices need more room than they have: not spread")
+}
+
+/// What to tell when an operation moved nothing.
+pub(super) fn not_arranged(layout: Option<&CabinetLayout>, ids: &[u64], op: Op) -> &'static str {
+    layout
+        .and_then(|l| refusal(l, ids, op))
+        .unwrap_or("Select two or more devices that are not lined up yet (three to spread).")
+}
+
 /// [`arrange`] for a list of device ids (the Cabinet's selection).
 pub(super) fn arrange_devices(layout: &CabinetLayout, ids: &[u64], op: Op) -> Option<Edit> {
+    if refusal(layout, ids, op).is_some() {
+        return None;
+    }
     let mut boxes: Vec<(u64, Rect)> = ids
         .iter()
         .filter_map(|id| {
@@ -154,8 +201,17 @@ pub(super) fn arrange_devices(layout: &CabinetLayout, ids: &[u64], op: Op) -> Op
             let used: f64 = boxes.iter().map(|b| b.1.w).sum();
             let gap = (span - used) / (boxes.len() - 1) as f64;
             let mut x = boxes[0].1.x;
-            for (id, r) in &boxes {
-                to.push((*id, x, r.y));
+            let last = boxes.len() - 1;
+            let mut floor = x;
+            for (i, (id, r)) in boxes.iter().enumerate() {
+                // Whole millimetres between the ends, never into the one before.
+                let at = if i == 0 || i == last {
+                    x
+                } else {
+                    x.round().max(floor)
+                };
+                to.push((*id, at, r.y));
+                floor = at + r.w;
                 x += r.w + gap;
             }
         }
@@ -165,8 +221,16 @@ pub(super) fn arrange_devices(layout: &CabinetLayout, ids: &[u64], op: Op) -> Op
             let used: f64 = boxes.iter().map(|b| b.1.h).sum();
             let gap = (span - used) / (boxes.len() - 1) as f64;
             let mut y = boxes[0].1.y;
-            for (id, r) in &boxes {
-                to.push((*id, r.x, y));
+            let last = boxes.len() - 1;
+            let mut floor = y;
+            for (i, (id, r)) in boxes.iter().enumerate() {
+                let at = if i == 0 || i == last {
+                    y
+                } else {
+                    y.round().max(floor)
+                };
+                to.push((*id, r.x, at));
+                floor = at + r.h;
                 y += r.h + gap;
             }
         }
@@ -233,10 +297,14 @@ impl NovoApp {
         let selection = self.view3d.view.state.selection.clone();
         match arrange(&layout, &selection, op) {
             Some(Edit::Group { devices, rails }) => self.view3d_move_group(id, devices, rails),
-            _ => self.message(
-                super::Level::Info,
-                "Select two or more devices that are not lined up yet (three to spread).",
-            ),
+            _ => {
+                let ids: Vec<u64> = selection
+                    .iter()
+                    .filter(|i| i.kind == ItemKind::Device)
+                    .map(|i| i.raw)
+                    .collect();
+                self.message(super::Level::Info, not_arranged(Some(&layout), &ids, op));
+            }
         }
     }
 }
@@ -352,6 +420,32 @@ mod tests {
         let mut aligned = layout();
         aligned.placements[1].x = 100.0;
         assert!(arrange(&aligned, &two, Op::Left).is_none());
+    }
+
+    #[test]
+    fn a_spread_that_would_overlap_is_refused_and_interior_places_are_whole_mm() {
+        // Three devices 100 wide inside 250 of span: gaps of -25.
+        let mut l = layout();
+        for (i, p) in l.placements.iter_mut().enumerate() {
+            p.size.width = 100.0;
+            p.x = 100.0 + i as f64 * 75.0;
+        }
+        let ids = [1, 2, 3];
+        assert!(refusal(&l, &ids, Op::SpreadAcross).is_some());
+        assert!(arrange_devices(&l, &ids, Op::SpreadAcross).is_none());
+        // Room to spare, an awkward gap: interior places are whole millimetres.
+        let mut l = layout();
+        for (i, p) in l.placements.iter_mut().enumerate() {
+            p.size.width = 50.0;
+            p.x = [100.0, 111.0, 333.0][i];
+        }
+        let Some(Edit::Group { devices, .. }) = arrange_devices(&l, &ids, Op::SpreadAcross) else {
+            panic!("spreads");
+        };
+        assert!(
+            devices.iter().all(|d| (d.1 - d.1.round()).abs() < 1e-9),
+            "{devices:?}"
+        );
     }
 
     #[test]
