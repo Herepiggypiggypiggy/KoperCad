@@ -14,7 +14,20 @@ $ProgressPreference = 'SilentlyContinue' # Invoke-WebRequest is very slow with i
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $Repo = 'Herepiggypiggypiggy/kopercad'
 $ReleaseUrl = "https://github.com/$Repo/releases/download/experimental"
-$Root = Join-Path $env:LOCALAPPDATA 'NovoElectric\experimental'
+function Show-Error($text) {
+    Add-Type -AssemblyName PresentationFramework
+    [System.Windows.MessageBox]::Show($text, 'KoperCAD') | Out-Null
+}
+# The shortcut starts this script hidden: an unusable profile folder must say so, not do nothing.
+try {
+    if (-not $env:LOCALAPPDATA) { throw '%LOCALAPPDATA% is not set.' }
+    $Root = Join-Path $env:LOCALAPPDATA 'NovoElectric\experimental'
+    New-Item -ItemType Directory -Force -Path $Root | Out-Null
+}
+catch {
+    Show-Error "KoperCAD cannot use its folder under %LOCALAPPDATA%.`n`n$($_.Exception.Message)`n`nThe folder may be missing, read-only or on an unreachable network location."
+    exit 1
+}
 $Current = Join-Path $Root 'current'
 $Stamp = Join-Path $Root 'build-info.json'
 # Builds from before the rename (and a copy made by build-local.ps1 of that
@@ -53,11 +66,11 @@ function Swap-Build([string]$Next, [string]$Current) {
     Remove-Item -Recurse -Force $previous -ErrorAction SilentlyContinue
 }
 
-New-Item -ItemType Directory -Force -Path $Root | Out-Null
-function Show-Error($text) {
-    Add-Type -AssemblyName PresentationFramework
-    [System.Windows.MessageBox]::Show($text, 'KoperCAD') | Out-Null
-}
+# Two launchers at once (a double click) would wipe each other's download: the second waits
+# for the first to finish, then finds the build current and just starts it.
+$lock = New-Object System.Threading.Mutex($false, 'Local\KoperCAD-run-latest')
+$haveLock = $false
+try { $haveLock = $lock.WaitOne(180000) } catch [System.Threading.AbandonedMutexException] { $haveLock = $true }
 
 try {
     $tmp = Join-Path $Root 'download'
@@ -67,9 +80,11 @@ try {
     $infoFile = Join-Path $tmp 'build-info.json'
     Invoke-WebRequest "$ReleaseUrl/build-info.json" -OutFile $infoFile -UseBasicParsing
     $remote = Get-Content -Raw $infoFile
+    # A proxy or sign-in page can answer 200 with HTML: never store that as the stamp.
+    $remoteBuilt = try { ($remote | ConvertFrom-Json).built } catch { '' }
+    if (-not $remoteBuilt) { throw 'The build information from GitHub could not be read (a proxy or sign-in page may have answered).' }
     $local = if (Test-Path $Stamp) { Get-Content -Raw $Stamp } else { '' }
     # Only a release built after the local copy replaces it (ISO times compare as text).
-    $remoteBuilt = try { ($remote | ConvertFrom-Json).built } catch { '' }
     $localBuilt = try { ($local | ConvertFrom-Json).built } catch { '' }
     $newer = ($remote -ne $local) -and ((-not $localBuilt) -or ($remoteBuilt -gt $localBuilt))
 
@@ -88,8 +103,15 @@ try {
 catch {
     if (-not (Test-Path (Get-Exe))) {
         Show-Error "Could not download the experimental build and no earlier copy exists.`n`n$($_.Exception.Message)`n`nCheck the internet connection (a proxy or firewall may block github.com)."
+        if ($haveLock) { $lock.ReleaseMutex() }
         exit 1
     }
+    # An old copy still starts, by design, but a stale build must not go unnoticed for weeks.
+    $age = try { ((Get-Date).ToUniversalTime() - [datetime]::Parse(((Get-Content -Raw $Stamp) | ConvertFrom-Json).built).ToUniversalTime()).Days } catch { 0 }
+    if ($age -ge 14) {
+        Show-Error "KoperCAD could not look for a newer build ($($_.Exception.Message)).`n`nThe copy that starts now is $age days old."
+    }
 }
+if ($haveLock) { $lock.ReleaseMutex() }
 
 Start-Process -FilePath (Get-Exe) -WorkingDirectory $Current

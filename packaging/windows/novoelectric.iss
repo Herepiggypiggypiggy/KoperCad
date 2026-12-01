@@ -73,7 +73,9 @@ Root: HKCU; Subkey: "Software\Classes\KoperCAD.Project"; ValueType: string; Valu
 Root: HKCU; Subkey: "Software\Classes\KoperCAD.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: associate
 Root: HKCU; Subkey: "Software\Classes\KoperCAD.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: associate
 
-Root: HKCU; Subkey: "Software\Classes\{#OldAppName}.Project"; Flags: dontcreatekey deletekey
+; Only with the file-type task: an unticked task leaves .novo pointing at the old ProgID, so
+; deleting it here would strip the icon and open-with from .novo files (INS B11).
+Root: HKCU; Subkey: "Software\Classes\{#OldAppName}.Project"; Flags: dontcreatekey deletekey; Tasks: associate
 
 ; Clean up what the installer wrote under the earlier name (NovoElectric), so
 ; an upgrade leaves one shortcut and one file type behind.
@@ -119,40 +121,50 @@ begin
   Result := Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
 end;
 
-{ True when the installed exe cannot be renamed, which is what a running copy looks like to
+{ True when the installed file cannot be renamed, which is what a running copy looks like to
   Windows. The rename is undone at once. }
-function AppExeIsLocked: Boolean;
+function FileIsLocked(Name: String): Boolean;
 var
-  Exe: String;
+  Path: String;
 begin
-  Exe := ExpandConstant('{app}\{#AppExe}');
+  Path := ExpandConstant('{app}\') + Name;
   Result := False;
-  if FileExists(Exe) then
-    if RenameFile(Exe, Exe + '.lockcheck') then
-      RenameFile(Exe + '.lockcheck', Exe)
+  if FileExists(Path) then
+    if RenameFile(Path, Path + '.lockcheck') then
+      RenameFile(Path + '.lockcheck', Path)
     else
       Result := True;
 end;
 
-{ Called after the automatic close step. When that step could not run (PowerShell blocked) and
-  KoperCAD is still running, say so in plain words and let the user close it, instead of
-  Inno's generic locked-file message. Returns an empty string when the install may go on. }
+{ KoperCAD or the command-line tool (kopercad-cli.exe, started from a terminal or a script) is
+  running. The close step only matches the program, so the tool is found here. }
+function AppIsLocked: Boolean;
+begin
+  Result := FileIsLocked('{#AppExe}') or FileIsLocked('kopercad-cli.exe');
+end;
+
+{ Called after the automatic close step, always: that step can exit fine and still miss the
+  process (an 8.3 short profile path, a program that ignores the close request, the command-line
+  tool). While something still holds the files, say so in plain words and let the user close it,
+  instead of Inno's generic locked-file message. Returns an empty string when the install may go on. }
 function AskUserToCloseApp(CloseWorked, Silent: Boolean): String;
 var
-  Text: String;
+  Text, Why: String;
 begin
   Result := '';
   if CloseWorked then
-    Exit;
-  Text := 'KoperCAD is still running, and this PC does not let the installer close it ' +
-    '(PowerShell is blocked by company policy).' + #13#10 + #13#10 +
-    'Save your work and close KoperCAD yourself (File > Exit), then choose Retry. ' +
-    'Cancel stops without changing anything.';
-  while AppExeIsLocked do
+    Why := 'the installer could not close it'
+  else
+    Why := 'PowerShell is blocked by company policy, so the installer cannot close it';
+  Text := 'KoperCAD (or its command-line tool, kopercad-cli) is still running: ' + Why + '.' +
+    #13#10 + #13#10 +
+    'Save your work and close KoperCAD yourself (File > Exit), and end kopercad-cli if you started it ' +
+    'in a terminal, then choose Retry. Cancel stops without changing anything.';
+  while AppIsLocked do
   begin
     if Silent then
     begin
-      Result := 'KoperCAD is running and PowerShell is blocked, so the installer could not close it. Close KoperCAD and run the installer again.';
+      Result := 'KoperCAD or kopercad-cli is running and the installer could not close it (' + Why + '). Close it and run the installer again.';
       Exit;
     end;
     if MsgBox(Text, mbError, MB_RETRYCANCEL) = IDCANCEL then

@@ -55,6 +55,12 @@ fn parse_tag(tag: &str) -> Option<Version> {
     })
 }
 
+/// An HTML page where JSON was expected (a proxy login or captive portal answered with 200).
+fn looks_like_a_web_page(body: &str) -> bool {
+    let start = body.trim_start().to_ascii_lowercase();
+    start.starts_with('<')
+}
+
 /// The newest stable release in a GitHub release list that is newer than
 /// `current` (the crate version, e.g. "0.1.0"). Drafts, candidates and tags
 /// that are not versions (such as `experimental`) are ignored.
@@ -66,6 +72,11 @@ pub fn newest_newer(current: &str, feed_json: &str) -> Outcome {
     };
     let list: serde_json::Value = match serde_json::from_str(feed_json) {
         Ok(v) => v,
+        Err(_) if looks_like_a_web_page(feed_json) => {
+            return Outcome::Failed(
+                "A web page came back instead of the release list. A company proxy or a sign-in page (a captive portal) may be in the way".to_owned(),
+            );
+        }
         Err(e) => return Outcome::Failed(format!("The release list could not be read: {e}")),
     };
     let Some(items) = list.as_array() else {
@@ -132,7 +143,11 @@ fn get(url: &str) -> Result<String, String> {
         )
         .header("Accept", "application/vnd.github+json")
         .call()
-        .map_err(|e| format!("No answer from GitHub ({e}). The program itself works offline"))?;
+        .map_err(|e| {
+            format!(
+                "No answer from GitHub ({e}). The program itself works offline. If your browser reaches GitHub, a company proxy may be needed: this check uses the HTTPS_PROXY setting, not the Windows proxy settings"
+            )
+        })?;
     if !resp.status().is_success() {
         let code = resp.status().as_u16();
         if code == 403 || code == 429 {
@@ -162,6 +177,22 @@ fn check_from(source: Option<&str>) -> Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_web_page_instead_of_json_is_named_as_such() {
+        let html = "  <!DOCTYPE html><html><body>Sign in to the network</body></html>";
+        match newest_newer("0.1.0", html) {
+            Outcome::Failed(why) => {
+                assert!(why.contains("web page came back"), "{why}");
+                assert!(!why.contains("expected value"), "{why}");
+            }
+            _ => panic!("expected a failure"),
+        }
+        match newest_newer("0.1.0", "not json at all") {
+            Outcome::Failed(why) => assert!(why.contains("could not be read"), "{why}"),
+            _ => panic!("expected a failure"),
+        }
+    }
 
     fn feed(entries: &[(&str, bool, bool)]) -> String {
         let items: Vec<String> = entries

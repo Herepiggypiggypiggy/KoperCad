@@ -7,7 +7,12 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 append=""
-if [ "${1:-}" = "--append" ]; then append=$(realpath "${2:?usage: schema-version.sh --append NOTES.md [schema.rs]}"); shift 2; fi
+usage() { echo "usage: schema-version.sh [schema.rs] | --append NOTES.md [schema.rs]" >&2; exit 2; }
+if [ "${1:-}" = "--append" ]; then
+  [ -n "${2:-}" ] || usage
+  [ -f "$2" ] || { echo "notes file not found: $2" >&2; exit 2; }
+  append=$(realpath "$2"); shift 2
+fi
 file=$(realpath "${1:-$root/crates/novo-storage/src/schema.rs}")
 n=$(sed -n 's/.*Migration { to: \([0-9][0-9]*\),.*/\1/p' "$file" | sort -n | tail -1)
 [ -n "$n" ] || { echo "no migration list found in $file" >&2; exit 1; }
