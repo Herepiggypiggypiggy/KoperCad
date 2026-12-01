@@ -694,6 +694,10 @@ impl NovoApp {
                         ),
                     );
                 }
+                if id == "terminal.connect" {
+                    // Only a bridge that was made counts for a lesson step.
+                    self.learn_signal("terminals_bridged");
+                }
                 if id == "terminal.connect"
                     && let Some(doc) = self.backend.document()
                     && let Some(first) = terminals.first().and_then(|&t| doc.project().terminal(t))

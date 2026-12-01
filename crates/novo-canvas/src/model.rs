@@ -3933,6 +3933,38 @@ mod tests {
     }
 
     #[test]
+    fn an_old_project_with_a_jumper_over_a_skipped_terminal_still_draws_its_bar() {
+        // Projects saved before the bridge refusal can hold terminals 1 and 3 in one group with
+        // terminal 2, which carries no jumper, between them. The bar still crosses all three.
+        let mut doc = Document::default();
+        let (page, _) = doc
+            .transact("old strip", |tx| {
+                let page = tx.add_page("1")?;
+                let x1 = tx.add_terminal_strip(DeviceTag::parse("-X1")?)?;
+                for (i, x) in [100.0, 108.0, 116.0].into_iter().enumerate() {
+                    let t = tx.add_terminal(x1, (i + 1).to_string())?;
+                    if i != 1 {
+                        tx.update::<novo_core::Terminal>(t, |t| t.jumper = Some(1))?;
+                    }
+                    tx.place_symbol(
+                        page,
+                        BRIDGED_SYMBOL,
+                        MPlacement::at(Point::new(x, 50.0)),
+                        vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+                        SymbolRole::Terminal { terminals: vec![t] },
+                    )?;
+                }
+                Ok(page)
+            })
+            .unwrap();
+        assert_eq!(
+            bridge_bars(doc.project(), page),
+            vec![(Vec2::new(100.0, 51.4), Vec2::new(116.0, 51.4))],
+            "one bar from the first to the last grouped terminal"
+        );
+    }
+
+    #[test]
     fn a_run_of_connected_terminals_gets_one_bar_first_lead_to_last() {
         let mut doc = Document::default();
         let ((page, last), _) = doc
