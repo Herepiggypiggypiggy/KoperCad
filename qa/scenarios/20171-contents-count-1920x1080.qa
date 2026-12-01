@@ -1,0 +1,10 @@
+@title Pages: the Contents row counts the generated pages
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_text Pages
+wait 5
+wait 20
+shot contents-count
+check_layout
