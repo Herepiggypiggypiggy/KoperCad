@@ -1,6 +1,5 @@
 @title Live view: Shift+L, Escape and the command field all leave Live
 @area Live
-@sizes 1366x768
 # Role-A testers saw Live stay on; it leaves. The status line keeps the words "Live potentials" for a while, so the card is checked by its Why? button.
 open qa/fixtures/coil-open-return.novo
 wait 30

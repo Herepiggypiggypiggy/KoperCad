@@ -15,5 +15,6 @@ wait 10
 click 573 645
 wait 10
 expect "to the other side of the supply"
+expect_not "pulled in"
 shot why-coil
 check_layout
