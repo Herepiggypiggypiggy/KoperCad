@@ -28,6 +28,7 @@
 | Wire lengths with ~ | The cabinet is not laid out and routed yet. See [Model or exact?](numbers.md#wire-lengths) |
 | A part has no weight or price | The part data did not have it. |
 | Heat shows `stalled` | The solver stopped early; the result is marked. Run again or refine. |
+| Chinese, Japanese or Korean text shows as boxes | The program ships only Latin fonts. Put a CJK font (`.ttf`, `.otf`, `.ttc`) in `%APPDATA%\KoperCAD\fonts`, or run `scripts\install-font-pack.ps1` once (it downloads Noto Sans SC, SIL Open Font License), then restart. |
 | Text is cut at a small window | Maximise the window; 1366 x 768 is the smallest tested size. |
 
 ## Report a problem
