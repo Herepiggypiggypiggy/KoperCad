@@ -246,3 +246,28 @@ fn the_old_file_type_is_removed_only_with_the_new_one_and_the_lock_check_always_
     assert!(text.contains("FileIsLocked('kopercad-cli.exe')"));
     assert!(!text.contains("if CloseWorked then\n    Exit;"));
 }
+
+#[test]
+fn no_script_line_starts_with_a_hash_that_is_not_a_preprocessor_directive() {
+    // Inno's preprocessor reads every line that starts with "#" as a directive, so a Pascal
+    // line continued with `#13#10` at its start breaks the build ("Unknown preprocessor
+    // directive"). Keep `#13#10` at the end of a line.
+    for line in script().lines() {
+        let t = line.trim_start();
+        if let Some(rest) = t.strip_prefix('#') {
+            let word: String = rest
+                .chars()
+                .take_while(|c| c.is_ascii_alphabetic())
+                .collect();
+            assert!(
+                [
+                    "define", "if", "ifdef", "ifndef", "else", "endif", "include", "pragma",
+                    "error", "emit", "undef", "elif", "ifexist", "ifnexist", "sub", "endsub",
+                    "for", "endfor", "insert", "expr", "dim", "file", "preproc",
+                ]
+                .contains(&word.as_str()),
+                "a line starts with # but is no directive: {line}"
+            );
+        }
+    }
+}

@@ -156,8 +156,7 @@ begin
     Why := 'the installer could not close it'
   else
     Why := 'PowerShell is blocked by company policy, so the installer cannot close it';
-  Text := 'KoperCAD (or its command-line tool, kopercad-cli) is still running: ' + Why + '.' +
-    #13#10 + #13#10 +
+  Text := 'KoperCAD (or its command-line tool, kopercad-cli) is still running: ' + Why + '.' + #13#10 + #13#10 +
     'Save your work and close KoperCAD yourself (File > Exit), and end kopercad-cli if you started it ' +
     'in a terminal, then choose Retry. Cancel stops without changing anything.';
   while AppIsLocked do
