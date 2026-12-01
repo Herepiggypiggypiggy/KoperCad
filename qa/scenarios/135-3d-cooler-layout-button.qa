@@ -1,7 +1,7 @@
-@title 3D Heat panel: Cooler layout takes you to the Cabinet view with the search
+@title 3D Heat panel: Cooler layout opens its window in the 3D view and searches there
 @area Heat
 @sizes 1366x768
-# The button sits in the 3D Heat panel too. It used to do nothing there; now it switches to the Cabinet view, where the window with the suggestions opens.
+# The button sits in the 3D Heat panel too. It used to do nothing there; now it opens the Cooler layout window in the 3D view and searches there (the suggestions drawn on the plate are in the Cabinet view).
 # Heat starts a Thorough run by itself on this small cabinet: stop it, switch Auto off (else it restarts), run Quick, then open the cooling buttons.
 open qa/fixtures/cabinet-cooler-layout.novo
 wait 30
@@ -25,10 +25,6 @@ wait 10
 click_text Simulate #2
 wait_s 120
 shot panel-3d
-click_text "Cooling selection"
-wait 10
-scroll 1190 560 -500
-wait 10
 click_text "Cooler layout"
 wait 3
 shot message

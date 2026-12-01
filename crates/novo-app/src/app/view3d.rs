@@ -380,6 +380,9 @@ impl NovoApp {
         let _ = self.shown_problems();
         self.sync_flags();
         self.whatif_apply();
+        if let Some((structure, moves)) = self.cabinet.heat.layout_apply.take() {
+            self.apply_cooler_layout(structure, moves);
+        }
         self.sync_flags();
         // Compared once per project revision, and only with the strip showing.
         let build_stale = if self.view3d.controls.assembly.is_some() {
@@ -1435,18 +1438,28 @@ impl NovoApp {
                 heat.whatif.show(ui.ctx(), 2, now_key, ambient, at, room);
             }
         }
-        if self.cabinet.heat.layout.pending() {
-            // The suggestions are drawn on the plate: the button of the 3D
-            // panel takes the person to the Cabinet view, which runs the
-            // search (it also tells when nothing is worth moving).
-            self.switch_workspace(super::workspace::Workspace::Cabinet);
-            self.cabinet.table = false;
-            self.cabinet.heat.on = true;
-            self.message(
-                super::Level::Info,
-                "Cooler layout: searching in the Cabinet view, where the suggestions are shown on the plate.",
-            );
-            return;
+        {
+            // The Cooler layout window and its search live here too; the
+            // suggestions on the plate are drawn in the Cabinet view.
+            let tag_of = |raw: u64| {
+                project
+                    .get::<Device>(DeviceId::from(raw))
+                    .and_then(|d| d.tag.device_code().map(str::to_owned))
+                    .unwrap_or_else(|| format!("device {raw}"))
+            };
+            let heat = &mut self.cabinet.heat;
+            heat.layout.poll(ui.ctx());
+            if heat.layout.take_request() {
+                let scenario = heat.current_scenario();
+                heat.layout.start(project, id, scenario, &tag_of);
+            }
+            let now_key = heat.current_scenario().map(|(_, k)| k);
+            let at = super::view3d_heat::whatif_pos(view_rect);
+            if let Some(super::heat_layout::Ask::Apply(s, moves)) =
+                heat.layout.show(ui.ctx(), now_key, at)
+            {
+                heat.layout_apply = Some((s, moves));
+            }
         }
         if heat_on {
             let tag_of = |raw: u64| {

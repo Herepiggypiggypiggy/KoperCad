@@ -87,6 +87,7 @@ impl LayoutSearch {
     }
 
     /// A search is asked for and not yet taken up.
+    #[cfg(test)]
     pub(super) fn pending(&self) -> bool {
         self.requested
     }

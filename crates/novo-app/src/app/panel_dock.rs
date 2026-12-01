@@ -758,8 +758,10 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
             Slot::Right => egui::Panel::right(slot.name())
                 .default_size(SIDE_DEFAULT.min(side_max))
                 .size_range(SIDE_MIN..=side_max),
+            // In a short window the bottom pane opens lower, so the 3D view
+            // and its panels above keep enough height to reach their buttons.
             Slot::Bottom => egui::Panel::bottom(slot.name())
-                .default_size(BOTTOM_DEFAULT)
+                .default_size((screen.height() * 0.19).clamp(BOTTOM_MIN, BOTTOM_DEFAULT))
                 .size_range(BOTTOM_MIN..=(screen.height() * 0.5).max(BOTTOM_MIN)),
         };
         let shown = panel
