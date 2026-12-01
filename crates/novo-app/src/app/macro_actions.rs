@@ -1165,8 +1165,17 @@ impl NovoApp {
                         ),
                     );
                 }
-                self.message(Level::Info, text);
-                self.offer_parts_pass();
+                // One toast: what was placed, then the parts offer. Two toasts
+                // replaced each other and the "Placed ..." line was never read.
+                // A card from an earlier placement is out of date: one at a time.
+                self.retire_parts_card();
+                match self.devices_without_part_note() {
+                    Some(note) => self.raise_action(
+                        format!("{text} · {note}"),
+                        super::MessageAction::ChooseParts,
+                    ),
+                    None => self.message(Level::Info, text),
+                }
                 self.wb.macro_place.open = false;
             }
             Err(e) => {

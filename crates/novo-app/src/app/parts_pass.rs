@@ -232,23 +232,25 @@ pub(super) fn pass_tab(
 impl NovoApp {
     /// After devices were placed: a toast offering the pass when some have
     /// no part. Nothing is shown when every device has one.
+    #[cfg(test)]
     pub(super) fn offer_parts_pass(&mut self) {
-        // One card at a time: a second placement replaces the first.
-        self.retire_parts_card();
-        let Some(count) = self
+        if let Some(text) = self.devices_without_part_note() {
+            self.raise_action(text, super::MessageAction::ChooseParts);
+        }
+    }
+
+    /// "6 devices without a part", or `None` when every device has one.
+    pub(super) fn devices_without_part_note(&self) -> Option<String> {
+        let count = self
             .backend
             .document()
             .map(|d| open_count(d.project()))
-            .filter(|&n| n > 0)
-        else {
-            return;
-        };
-        let text = if count == 1 {
+            .filter(|&n| n > 0)?;
+        Some(if count == 1 {
             "1 device without a part".to_owned()
         } else {
             format!("{count} devices without a part")
-        };
-        self.raise_action(text, super::MessageAction::ChooseParts);
+        })
     }
 
     /// Takes the "N devices without a part" card off the screen: its count
@@ -403,25 +405,6 @@ mod tests {
         .unwrap();
         d.app.wb.part_catalog.set_for_test(two_contactors_catalog());
         (dir, d)
-    }
-
-    #[test]
-    fn a_second_offer_replaces_the_first_and_an_undo_takes_the_card_away() {
-        let (_dir, mut d) = drive();
-        let cards = |d: &crate::app::gate1_tests::Drive| {
-            d.app
-                .messages
-                .iter()
-                .filter(|m| {
-                    !m.dismissed && m.action == Some(crate::app::MessageAction::ChooseParts)
-                })
-                .count()
-        };
-        d.app.offer_parts_pass();
-        d.app.offer_parts_pass();
-        assert_eq!(cards(&d), 1, "one card, not two");
-        d.app.retire_parts_card();
-        assert_eq!(cards(&d), 0);
     }
 
     #[test]

@@ -6,3 +6,4 @@
 2026-12-01 09:45 UTC #2077 duct marks head 9c1d621b; next: scenario 47 (Issue revision focus)
 
 - 2026-12-01: #2083 merged (Issue revision focus, scenario 47 + guard 2190). CLI `export dxf` / `export plate` keep a DXF another CAD program saved (next free `<stem> (n).dxf`, note on stdout); own PR.
+- 2026-12-01: #2088 merged. All CLI file exports go through one `write_output` helper: our PDF/DXF replaced with a note, foreign PDF/DXF kept as "(n)", markerless formats (CSV, Excel, PLC) replaced with "note: replaced". Own PR (INS J-L finding).

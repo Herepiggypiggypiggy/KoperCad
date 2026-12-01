@@ -643,4 +643,19 @@ mod tests {
         );
         assert!(plan.scrap().is_sign_positive() && plan.reusable().is_sign_positive());
     }
+
+    #[test]
+    fn a_tiny_negative_leftover_from_rounding_is_zero_not_minus_zero() {
+        let mut plan = optimise(
+            &[Piece {
+                id: 1,
+                min: 2000.0,
+                max: 2000.0,
+            }],
+            Stock::default(),
+        );
+        plan.bars[0].left = -1e-9;
+        assert_eq!(format!("{:.0}", plan.scrap()), "0");
+        assert_eq!(format!("{:.0}", plan.reusable()), "0");
+    }
 }

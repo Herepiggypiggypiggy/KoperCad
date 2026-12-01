@@ -53,6 +53,10 @@ pub enum TableError {
         "this is an old Excel format; open it in Excel and save it as .xlsx or CSV, then import that"
     )]
     OldExcel(String),
+    #[error(
+        "this is an OpenDocument spreadsheet; open it in LibreOffice and save it as .xlsx or CSV, then import that"
+    )]
+    OpenDocument(String),
     #[error("this does not look like a text file; if it is a spreadsheet, save it as .xlsx or CSV")]
     NotText,
     #[error("{0} is not a table file; use CSV, TSV, TXT or XLSX")]
@@ -93,7 +97,8 @@ impl TableFile {
                 }
             }
             "xlsx" | "xlsm" => read_workbook(bytes)?,
-            "xls" | "xlsb" | "ods" => return Err(TableError::OldExcel(name.to_owned())),
+            "xls" | "xlsb" => return Err(TableError::OldExcel(name.to_owned())),
+            "ods" => return Err(TableError::OpenDocument(name.to_owned())),
             _ => return Err(TableError::Unsupported(name.to_owned())),
         };
         if sheets.iter().all(|s| s.rows.is_empty()) {
@@ -272,6 +277,8 @@ mod tests {
             TableFile::read("a.xls", b"x"),
             Err(TableError::OldExcel(_))
         ));
+        let ods = TableFile::read("a.ods", b"x").unwrap_err().to_string();
+        assert!(ods.contains("OpenDocument"), "{ods}");
         assert!(matches!(
             TableFile::read("a.pdf", b"x"),
             Err(TableError::Unsupported(_))

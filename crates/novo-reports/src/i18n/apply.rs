@@ -17,6 +17,8 @@ pub const FIXED_SECTION_TITLES: &[&str] = &[
     "Project information",
     "Check before cutting",
     "Checks",
+    "Progress per cabinet",
+    "Progress per page",
     "Devices without parts",
     "Duct fill",
     "Wires (distinct numbers)",
@@ -63,6 +65,10 @@ pub fn is_fixed_title(title: &str) -> bool {
 /// is translated only when all of it is one of these (or fills a
 /// [`FIXED_CELL_PATTERNS`] entry), so a tag or a part name is never touched.
 pub const FIXED_CELL_TEXTS: &[&str] = &[
+    "Checks",
+    "Passed",
+    "Failed",
+    "Pending",
     "Project",
     "Description",
     "Customer",
