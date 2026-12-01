@@ -4,7 +4,9 @@
 use std::collections::HashMap;
 
 use super::build::StepStats;
-use super::decimate::{cluster_to, simplify, weld};
+#[cfg(test)]
+use super::decimate::weld;
+use super::decimate::{cluster_to, simplify, weld_keep};
 use super::math::*;
 use super::rotation::PartRotation;
 use super::tess::Soup;
@@ -123,9 +125,17 @@ pub struct MeshData {
     /// line pass of the renderer. Indices into `positions`.
     pub edges: Vec<[u32; 2]>,
     pub bounds: Aabb,
+    /// Colour of each vertex as the model file gives it (r, g, b, 255), or
+    /// `[0; 4]` where it gives none. Empty for a model without colours.
+    pub colors: Vec<[u8; 4]>,
 }
 
 impl MeshData {
+    /// Whether any vertex carries a colour of the file.
+    pub fn is_coloured(&self) -> bool {
+        self.colors.iter().any(|c| c[3] != 0)
+    }
+
     pub fn triangle_count(&self) -> usize {
         self.indices.len() / 3
     }
@@ -154,7 +164,26 @@ impl MeshData {
             }
         }
         m.bounds = Aabb::of(&m.positions);
+        // One colour for the cheapest level: the one most of the model has.
+        if let Some(c) = self.dominant_colour() {
+            m.colors = vec![c; m.positions.len()];
+        }
         m
+    }
+
+    /// The colour that most triangles have, if any has one.
+    pub fn dominant_colour(&self) -> Option<[u8; 4]> {
+        let mut count: HashMap<[u8; 4], usize> = HashMap::new();
+        for t in self.indices.as_chunks::<3>().0.iter() {
+            let c = self.colors.get(t[0] as usize).copied().unwrap_or([0; 4]);
+            if c[3] != 0 {
+                *count.entry(c).or_default() += 1;
+            }
+        }
+        count
+            .into_iter()
+            .max_by_key(|(c, n)| (*n, std::cmp::Reverse(*c)))
+            .map(|(c, _)| c)
     }
 }
 
@@ -279,6 +308,7 @@ pub fn box_data(size_mm: [f64; 3]) -> MeshData {
         indices,
         edges,
         bounds,
+        colors: Vec::new(),
     }
 }
 
@@ -466,7 +496,7 @@ pub fn derive_xf(soup: &Soup, target: Option<[f64; 3]>) -> (PartXf, Orientation,
     let (lo, hi) = bounds(&soup.pos);
     let ext = sub(hi, lo);
     let eps = (len(ext) * 1e-5).max(1e-4);
-    let (mut pos, tris) = weld(&soup.pos, &soup.tris, eps);
+    let (mut pos, tris, _) = weld_keep(&soup.pos, &soup.tris, eps);
     let (perm, orientation) = assign_axes(ext, target);
     let (mirror, shift) = part_space_shift(&pos, perm);
     to_part_space(&mut pos, perm);
@@ -542,7 +572,14 @@ pub fn finish_rotated(
     let (lo, hi) = bounds(&soup.pos);
     let ext = sub(hi, lo);
     let eps = (len(ext) * 1e-5).max(1e-4);
-    let (mut pos, tris) = weld(&soup.pos, &soup.tris, eps);
+    let (mut pos, tris, kept) = weld_keep(&soup.pos, &soup.tris, eps);
+    let tri_rgb: Vec<[u8; 4]> = if soup.tri_rgb.is_empty() {
+        Vec::new()
+    } else {
+        kept.iter()
+            .map(|&i| soup.tri_rgb.get(i as usize).copied().unwrap_or([0; 4]))
+            .collect()
+    };
     let (perm, orientation) = assign_axes(ext, target);
     to_part_space(&mut pos, perm);
     let (_, hi) = bounds(&pos);
@@ -553,7 +590,11 @@ pub fn finish_rotated(
         rotation.apply_in_place(&mut pos);
     }
     let before = tris.len() as u32;
-    (levels(pos, tris, budget), orientation, before)
+    (
+        levels_painted(pos, tris, &tri_rgb, budget),
+        orientation,
+        before,
+    )
 }
 
 /// Levels of detail of a part-space triangle mesh: the detailed level
@@ -571,6 +612,93 @@ pub fn levels(mut pos: Vec<V3>, mut tris: Vec<[u32; 3]>, budget: MeshBudget) -> 
     lods.push(bbox);
     lods
 }
+
+/// [`levels`] for a model with colours: triangles of one colour are
+/// simplified together (each colour gets a share of the budget by its
+/// triangle count), so colours never blend and a small coloured part keeps
+/// its triangles. `tri_rgb` is per triangle, `[0; 4]` meaning no colour;
+/// without any colour this is [`levels`].
+pub fn levels_painted(
+    pos: Vec<V3>,
+    tris: Vec<[u32; 3]>,
+    tri_rgb: &[[u8; 4]],
+    budget: MeshBudget,
+) -> Vec<MeshData> {
+    if tri_rgb.len() != tris.len() || tri_rgb.iter().all(|c| c[3] == 0) {
+        return levels(pos, tris, budget);
+    }
+    let mut groups: HashMap<[u8; 4], Vec<[u32; 3]>> = HashMap::new();
+    for (t, c) in tris.iter().zip(tri_rgb) {
+        groups.entry(*c).or_default().push(*t);
+    }
+    let mut groups: Vec<([u8; 4], Vec<[u32; 3]>)> = groups.into_iter().collect();
+    // Biggest first, ties by colour: the same file always gives the same mesh.
+    groups.sort_by(|a, b| b.1.len().cmp(&a.1.len()).then(a.0.cmp(&b.0)));
+    let total = tris.len().max(1);
+    let share = |n: usize, cap: usize| -> usize {
+        let part = (cap as f64 * n as f64 / total as f64).ceil() as usize;
+        part.max(n.min(MIN_GROUP_TRIANGLES)).min(n)
+    };
+    let build = |cap: usize, groups: &mut Vec<ColourGroup>| -> MeshData {
+        let mut out = MeshData {
+            positions: Vec::new(),
+            normals: Vec::new(),
+            indices: Vec::new(),
+            edges: Vec::new(),
+            bounds: Aabb::of(&[[0.0; 3]]),
+            colors: Vec::new(),
+        };
+        for (colour, gtris, gpos) in groups.iter_mut() {
+            let target = share(gtris.len(), cap);
+            reduce(gpos, gtris, target);
+            let m = with_normals(gpos, gtris, 40.0);
+            let base = out.positions.len() as u32;
+            out.colors
+                .extend(std::iter::repeat_n(*colour, m.positions.len()));
+            out.positions.extend(m.positions);
+            out.normals.extend(m.normals);
+            out.indices.extend(m.indices.iter().map(|i| i + base));
+            out.edges
+                .extend(m.edges.iter().map(|e| [e[0] + base, e[1] + base]));
+        }
+        out.bounds = Aabb::of(&out.positions);
+        out
+    };
+    // Each group with its own compact vertex list.
+    let mut parts: Vec<ColourGroup> = groups
+        .into_iter()
+        .map(|(c, ts)| {
+            let mut remap: HashMap<u32, u32> = HashMap::new();
+            let mut gpos: Vec<V3> = Vec::new();
+            let ts: Vec<[u32; 3]> = ts
+                .iter()
+                .map(|t| {
+                    t.map(|v| {
+                        *remap.entry(v).or_insert_with(|| {
+                            gpos.push(pos[v as usize]);
+                            (gpos.len() - 1) as u32
+                        })
+                    })
+                })
+                .collect();
+            (c, ts, gpos)
+        })
+        .collect();
+    let mut lods = vec![build(budget.max_triangles as usize, &mut parts)];
+    if lods[0].triangle_count() > COARSE_TRIANGLES {
+        lods.push(build(COARSE_TRIANGLES, &mut parts));
+    }
+    let bbox = lods[0].bounding_box();
+    lods.push(bbox);
+    lods
+}
+
+/// A colour with its triangles and their own vertex list.
+type ColourGroup = ([u8; 4], Vec<[u32; 3]>, Vec<V3>);
+
+/// Fewest triangles a colour group is cut to while the group has that many:
+/// a small coloured part (a stripe, a lever) must not vanish.
+const MIN_GROUP_TRIANGLES: usize = 24;
 
 /// Simplifies to at most `target` triangles. Edge collapse stops on meshes
 /// with cracks or non-manifold edges; the budget is a promise, so
@@ -641,6 +769,7 @@ pub fn with_normals(pos: &[V3], tris: &[[u32; 3]], crease_deg: f64) -> MeshData 
         indices,
         edges,
         bounds,
+        colors: Vec::new(),
     }
 }
 

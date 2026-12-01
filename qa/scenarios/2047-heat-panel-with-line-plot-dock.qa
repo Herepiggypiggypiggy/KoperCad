@@ -1,0 +1,37 @@
+@title 3D Heat: the Plot along line dock leaves the Heat panel room to reach its buttons
+@area 3D
+@sizes 1366x768
+# HEAT notes. At 1366x768 the docked Plot along line took the bottom 240 pt and cut the Heat panel to three rows, so Simulate, Heat-up and Cooler layout were out of reach. The bottom dock now opens lower in a short window. The pictures are the evidence.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+click_text Cancel
+wait_s 5
+click_text Auto #1
+wait 10
+wait 30
+try click_text Cancel
+wait 30
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait_s 3
+click_text Simulate #2
+wait_s 200
+try click 462 146
+wait 10
+click_text Probe
+wait 10
+click_text Line
+wait 10
+click 520 300
+click 570 430
+wait 20
+expect "Along"
+shot line-plot-docked
+check_layout

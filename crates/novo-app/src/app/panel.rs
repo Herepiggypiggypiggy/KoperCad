@@ -916,8 +916,20 @@ fn dialog_window<'a>(
         .min(screen.max.x - DIALOG_MIN_WIDTH);
     let width = size[0].max(DIALOG_MIN_WIDTH).min(screen.width());
     let window_title = title.text().to_owned();
+    // A dialog that asked for it (`keep_below_bar`) stays under the top bar
+    // (menu, workspaces): the Parts window opened over the menu names.
+    let below_bar = ctx
+        .data_mut(|d| d.remove_temp::<bool>(below_bar_id()))
+        .unwrap_or(false);
+    let top = if below_bar {
+        super::TOP_BAR
+            .max(screen.min.y)
+            .min(screen.max.y - DIALOG_MIN_HEIGHT)
+    } else {
+        screen.min.y
+    };
     let limits = egui::Rect::from_min_max(
-        screen.min,
+        egui::pos2(screen.min.x, top),
         egui::pos2(
             screen.max.x,
             (screen.max.y - STATUS_BAR).max(screen.min.y + DIALOG_MIN_HEIGHT),
@@ -965,6 +977,15 @@ fn dialog_window<'a>(
             .drag_area(egui::containers::WindowDrag::Anywhere),
         None => window,
     }
+}
+
+fn below_bar_id() -> egui::Id {
+    egui::Id::new("panel_dialog_below_bar")
+}
+
+/// The next [`dialog`] built on this context is kept under the top bar.
+pub(super) fn keep_below_bar(ctx: &egui::Context) {
+    ctx.data_mut(|d| d.insert_temp(below_bar_id(), true));
 }
 
 /// The size [`dialog`] opens at for this screen, the one a dialog that has

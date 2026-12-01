@@ -248,8 +248,31 @@ impl NovoApp {
                     if let Some(line) = self.wb.custom_symbols.summary() {
                         ui.weak(line);
                     }
-                    for problem in self.wb.custom_symbols.problems.iter().take(5) {
-                        super::flags_shell::inline_flag(ui, false, false, "Symbol file", problem);
+                    let problems = &self.wb.custom_symbols.problems;
+                    if problems.len() > 1 {
+                        ui.weak(format!("{} problems", problems.len()));
+                    }
+                    for problem in problems.iter().take(MAX_PROBLEM_ROWS) {
+                        // "2 symbol issue(s)\n  my/x: ..." is shown as the file and its reasons.
+                        let body: Vec<&str> = problem
+                            .lines()
+                            .filter(|l| !l.contains("symbol issue(s)"))
+                            .map(str::trim)
+                            .collect();
+                        let first = body.first().copied().unwrap_or(problem.as_str());
+                        let title = first.split(": ").next().unwrap_or("Symbol file");
+                        let title: String = title
+                            .chars()
+                            .rev()
+                            .take(60)
+                            .collect::<Vec<_>>()
+                            .into_iter()
+                            .rev()
+                            .collect();
+                        super::flags_shell::inline_flag(ui, false, false, &title, &body.join("\n"));
+                    }
+                    if problems.len() > MAX_PROBLEM_ROWS {
+                        ui.weak(format!("and {} more", problems.len() - MAX_PROBLEM_ROWS));
                     }
                     section(ui, "Simulation", false);
                     ui.checkbox(&mut calm, "Reduce motion");
@@ -304,6 +327,9 @@ impl NovoApp {
         }
     }
 }
+
+/// Problem rows listed under the symbol folder; the rest are counted.
+const MAX_PROBLEM_ROWS: usize = 40;
 
 /// A section: a caption-caps label, with extra space above (except the first).
 pub(super) fn section(ui: &mut egui::Ui, title: &str, first: bool) {

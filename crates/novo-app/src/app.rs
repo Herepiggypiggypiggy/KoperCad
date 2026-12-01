@@ -289,6 +289,7 @@ mod parts_quality;
 mod parts_suppliers;
 mod parts_table;
 mod pdf;
+mod pdf_3d;
 mod pdf_options;
 mod pin_offer;
 mod place_list;
@@ -473,6 +474,8 @@ mod cabinet_surfaces_tests;
 #[cfg(test)]
 mod cabinet_tests;
 #[cfg(test)]
+mod cabinet_undo_names_tests;
+#[cfg(test)]
 mod census_safety_tests;
 #[cfg(test)]
 mod centre_tests;
@@ -560,6 +563,8 @@ mod page_commands_tests;
 mod pages_scale_tests;
 #[cfg(test)]
 mod parts_table_tests;
+#[cfg(test)]
+mod pdf_3d_tests;
 #[cfg(test)]
 mod pdf_options_tests;
 #[cfg(test)]
@@ -728,6 +733,8 @@ const TOAST_FILE: Duration = Duration::from_secs(12);
 const TOAST_WARNING: Duration = Duration::from_secs(15);
 /// How long an error stays up unless clicked away.
 const TOAST_ERROR: Duration = Duration::from_secs(30);
+/// An error raised within this time of the one before replaces it on screen.
+const REFUSAL_BURST: Duration = Duration::from_secs(10);
 /// Most toasts shown at once; older ones wait in [`NovoApp::messages`].
 const MAX_TOASTS: usize = 3;
 /// Height of the top bar.
@@ -1353,6 +1360,19 @@ impl NovoApp {
             same.count += 1;
             same.at = Instant::now();
             return;
+        }
+        // Refusals in a row (three rejected files) show the newest one, not
+        // a stack of red boxes; the older ones stay in the log.
+        if level == Level::Error && file.is_none() && action.is_none() {
+            for m in &mut self.messages {
+                if m.level == Level::Error
+                    && m.file.is_none()
+                    && m.action.is_none()
+                    && m.at.elapsed() < REFUSAL_BURST
+                {
+                    m.dismissed = true;
+                }
+            }
         }
         self.messages.push(Message {
             level,
@@ -2098,6 +2118,10 @@ impl NovoApp {
             commands.retain(|id| {
                 Action::from_id(id).is_some()
                     || *id == "view.cabinet_table"
+                    || matches!(
+                        *id,
+                        "view.terminals_drawer" | "view.cables_drawer" | "view.devices_drawer"
+                    )
                     || *id == "cabinet.place-all"
                     || id.starts_with("cabinet.arrange_")
                     || *id == "cabinet.rails"
@@ -2132,8 +2156,9 @@ impl NovoApp {
         if panel_dock::take_changed(&ctx) {
             // The canvas got another size: fit the drawing into what is left.
             self.canvas.zoom_to_fit();
-            // The 3D view refits too (it frames the cabinet in its own rectangle).
-            self.view3d.pending = Some(view3d::Pending::Fit);
+            // The 3D view refits too (it frames the cabinet in its own rectangle): the whole
+            // cabinet, not the selection (a pick opens the Position panel, which docks).
+            self.view3d.pending = Some(view3d::Pending::FitScene);
         }
         panel::splitters_reset(&ctx);
         self.follow_window(self.window_width, self.window_height);

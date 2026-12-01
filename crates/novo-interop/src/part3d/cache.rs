@@ -22,7 +22,7 @@ use super::{MAX_STEP_BYTES, fallback_box, fallback_for, geometry_from_step_rotat
 
 /// Bump when tessellation, simplification or normals change: older cache
 /// files are then ignored (and pruned).
-pub const ALGORITHM_VERSION: u32 = 3;
+pub const ALGORITHM_VERSION: u32 = 4;
 const FORMAT: u32 = 2;
 const MAGIC: &[u8; 4] = b"KMSH";
 
@@ -324,6 +324,16 @@ fn encode(geometry: Option<&PartGeometry>, failure: Option<Fallback>) -> Vec<u8>
                 for i in m.edges.iter().flatten() {
                     o.extend_from_slice(&i.to_le_bytes());
                 }
+                // Colours of the model file: none, or one per vertex.
+                let n = if m.colors.len() == m.positions.len() {
+                    m.colors.len()
+                } else {
+                    0
+                };
+                o.extend_from_slice(&(n as u32).to_le_bytes());
+                for c in m.colors.iter().take(n) {
+                    o.extend_from_slice(c);
+                }
             }
         }
         (None, r) => {
@@ -431,6 +441,18 @@ fn decode(bytes: &[u8]) -> Option<Cached> {
             }
             edges.push([a, b]);
         }
+        let nc = r.u32()? as usize;
+        if nc != 0 && nc != nv {
+            return None;
+        }
+        if nc.checked_mul(4)? > r.0.len() {
+            return None;
+        }
+        let mut colors = Vec::with_capacity(nc);
+        for _ in 0..nc {
+            let c = r.take(4)?;
+            colors.push([c[0], c[1], c[2], c[3]]);
+        }
         let bounds = Aabb::of(&positions);
         lods.push(MeshData {
             positions,
@@ -438,6 +460,7 @@ fn decode(bytes: &[u8]) -> Option<Cached> {
             indices,
             edges,
             bounds,
+            colors,
         });
     }
     if !r.0.is_empty() {

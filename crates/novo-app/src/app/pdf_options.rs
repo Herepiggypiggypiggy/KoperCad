@@ -167,6 +167,9 @@ impl NovoApp {
             .unwrap_or_default();
         let ids: Vec<PageId> = pages.iter().map(|(id, _)| *id).collect();
         let problem = page_set(&state.choice, &ids, self.current_page).err();
+        let has_cabinet = self.view3d_has_cabinet();
+        let has_door = self.view3d_door_limit().is_some();
+        let has_heat = self.cabinet.heat.solution().is_some();
         let mut open = true;
         let mut export = false;
         let mut defaults = false;
@@ -210,6 +213,41 @@ impl NovoApp {
                     &mut c.review_notes,
                     "Open review notes (bubbles and a list)",
                 );
+                ui.add_enabled(
+                    has_cabinet,
+                    egui::Checkbox::new(&mut c.cabinet_picture, "3D picture of the cabinet"),
+                )
+                .on_hover_text(
+                    "A rendered picture of the cabinet from the 3D view, on a page after the \
+                     drawing. A render, not to scale",
+                );
+                if c.cabinet_picture && has_cabinet {
+                    ui.horizontal(|ui| {
+                        ui.add_space(20.0);
+                        ui.label("View");
+                        let shown = super::pdf_3d::VIEWS
+                            .iter()
+                            .find(|(k, _)| *k == c.picture_view)
+                            .map_or("As in 3D", |(_, n)| *n);
+                        egui::ComboBox::from_id_salt("pdf_picture_view")
+                            .selected_text(shown)
+                            .show_ui(ui, |ui| {
+                                for (key, name) in super::pdf_3d::VIEWS {
+                                    ui.selectable_value(&mut c.picture_view, key.into(), name);
+                                }
+                            });
+                        ui.add_enabled(
+                            has_door,
+                            egui::Checkbox::new(&mut c.picture_door, "Door open too"),
+                        )
+                        .on_hover_text("A second picture with the door open as far as it goes");
+                        ui.add_enabled(
+                            has_heat,
+                            egui::Checkbox::new(&mut c.picture_heat, "Heat picture too"),
+                        )
+                        .on_hover_text("A picture with the devices coloured by the heat result");
+                    });
+                }
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
                     ui.label("Look");

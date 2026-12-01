@@ -1,0 +1,38 @@
+@title Left rail on every workspace keeps its foot reachable
+@area Workspaces
+@sizes 1366x768 1920x1080
+# The rail scrolls above its foot (Expand) instead of running under it.
+open_starter_example
+wait 20
+shot schematic
+check_layout
+click_text Cabinet #1
+wait 20
+shot cabinet
+check_layout
+click_text 3D
+wait 30
+shot 3d
+check_layout
+click_text Reports #2
+wait 20
+shot reports
+check_layout
+click_text Commissioning
+wait 20
+shot commissioning
+check_layout
+click_text Schematic
+wait 20
+click_text Expand
+wait 10
+shot schematic-expanded
+check_layout
+click_text Cabinet #1
+wait 20
+shot cabinet-expanded
+check_layout
+click_text 3D
+wait 30
+shot 3d-expanded
+check_layout

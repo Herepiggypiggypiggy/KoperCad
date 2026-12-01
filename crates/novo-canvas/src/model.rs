@@ -2729,6 +2729,10 @@ fn repeats_pin_tag(project: &Project, sym: &SymbolInstance) -> bool {
 /// origins) start a new run, which names its strip again.
 const STRIP_RUN_GAP: f64 = 20.0;
 
+/// Along one line of terminals a bridge may skip terminals up to this far
+/// (mm) and still be one bar.
+const STRIP_SKIP_SPAN: f64 = 48.0;
+
 /// Item id of the bridge bars of a page's jumper groups (no model object
 /// has this id).
 const BARS_ITEM: ItemId = ItemId(u64::MAX - 1);
@@ -2756,6 +2760,7 @@ mod tag_text_test;
 
 /// Whether a symbol key is one of the two terminals that carry the bridge
 /// dot, in any pack.
+#[cfg(test)]
 fn is_bridged(key: &str) -> bool {
     matches!(
         novo_symbols::Pack::path_of(key),
@@ -2776,9 +2781,9 @@ fn bridge_bars(project: &Project, page: PageId) -> Vec<(Vec2, Vec2)> {
         let SymbolRole::Terminal { terminals } = &sym.role else {
             continue;
         };
-        if !is_bridged(&sym.symbol.0) {
-            continue;
-        }
+        // Any terminal symbol of a jumper group carries the bar, not only the
+        // feed-through one that has a dot variant: a strip styled with the
+        // disconnect, fused, PE or N symbol keeps its bridge.
         let [t] = terminals.as_slice() else {
             continue;
         };
@@ -2797,8 +2802,18 @@ fn bridge_bars(project: &Project, page: PageId) -> Vec<(Vec2, Vec2)> {
         leads.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
         let mut start = 0;
         for i in 1..=leads.len() {
-            let broken = i == leads.len()
-                || (leads[i].x - leads[i - 1].x).hypot(leads[i].y - leads[i - 1].y) > STRIP_RUN_GAP;
+            let broken = i == leads.len() || {
+                let (dx, dy) = (leads[i].x - leads[i - 1].x, leads[i].y - leads[i - 1].y);
+                let gap = dx.hypot(dy);
+                // Terminals on one line may skip a few between them (a jumper
+                // across terminal 6): the bar still spans the gap.
+                let aligned = dx.abs() < 0.5 || dy.abs() < 0.5;
+                gap > if aligned {
+                    STRIP_SKIP_SPAN
+                } else {
+                    STRIP_RUN_GAP
+                }
+            };
             if broken {
                 if i - start >= 2 {
                     bars.push((vec(leads[start]), vec(leads[i - 1])));
@@ -3782,6 +3797,34 @@ mod tests {
             vec![(Vec2::new(100.0, 51.4), Vec2::new(116.0, 51.4))],
             "one bar across the run; lone terminals draw none"
         );
+        // A jumper that skips terminals on the same line is one bar across the gap.
+        let (_, _) = doc
+            .transact("skip", |tx| {
+                let id = tx
+                    .project()
+                    .symbols()
+                    .find(|s| s.placement.origin == Point::new(116.0, 50.0))
+                    .map(|s| s.id)
+                    .unwrap();
+                tx.move_symbol(id, MPlacement::at(Point::new(148.0, 50.0)))
+            })
+            .unwrap();
+        assert_eq!(
+            bridge_bars(doc.project(), page),
+            vec![(Vec2::new(100.0, 51.4), Vec2::new(148.0, 51.4))],
+            "a skip of 32 mm on one line keeps one bar"
+        );
+        let (_, _) = doc
+            .transact("back", |tx| {
+                let id = tx
+                    .project()
+                    .symbols()
+                    .find(|s| s.placement.origin == Point::new(148.0, 50.0))
+                    .map(|s| s.id)
+                    .unwrap();
+                tx.move_symbol(id, MPlacement::at(Point::new(116.0, 50.0)))
+            })
+            .unwrap();
         // A one-ended terminal joins the run like any other.
         let (_, _) = doc
             .transact("end", |tx| {
@@ -3794,6 +3837,19 @@ mod tests {
                 tx.update::<novo_core::SymbolInstance>(id, |s| {
                     s.symbol = key(END_BRIDGED_SYMBOL);
                 })
+            })
+            .unwrap();
+        assert_eq!(bridge_bars(doc.project(), page).len(), 1);
+        // Another strip style (the disconnect terminal has no dot variant) keeps the bridge.
+        let (_, _) = doc
+            .transact("style", |tx| {
+                let ids: Vec<_> = tx.project().symbols().map(|s| s.id).collect();
+                for id in ids {
+                    tx.update::<novo_core::SymbolInstance>(id, |s| {
+                        s.symbol = key("iec/terminals/terminal_disconnect");
+                    })?;
+                }
+                Ok(())
             })
             .unwrap();
         assert_eq!(bridge_bars(doc.project(), page).len(), 1);

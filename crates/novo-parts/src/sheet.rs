@@ -23,7 +23,7 @@ use thiserror::Error;
 
 use crate::assign::count;
 use crate::catalog::keys;
-use crate::panel::{Mounting, is_panel_number_key};
+use crate::panel::{Mounting, TEMPERATURE_RANGE_C, is_panel_number_key, is_temperature_key};
 use crate::search::Matcher;
 
 /// Which panel section a row belongs to, in display order.
@@ -1338,6 +1338,19 @@ fn panel_input(name: &str, label: &str, input: &str) -> Result<Option<String>, E
             }),
         };
     }
+    if is_temperature_key(name) && !t.is_empty() {
+        let v = parse_number(t).ok_or_else(|| EditError::NotANumber {
+            label: label.into(),
+        })?;
+        let (lo, hi) = TEMPERATURE_RANGE_C;
+        if !(lo..=hi).contains(&v) {
+            return Err(EditError::Invalid {
+                label: label.into(),
+                value: t.into(),
+                hint: format!("; use a temperature from {lo:.0} to {hi:.0} °C"),
+            });
+        }
+    }
     if is_panel_number_key(name) && !t.is_empty() {
         let v = parse_number(t).ok_or_else(|| EditError::NotANumber {
             label: label.into(),
@@ -1347,6 +1360,13 @@ fn panel_input(name: &str, label: &str, input: &str) -> Result<Option<String>, E
                 label: label.into(),
                 value: t.into(),
                 hint: "; it cannot be negative".into(),
+            });
+        }
+        if name == keys::LOAD_FACTOR && v > 1.0 {
+            return Err(EditError::Invalid {
+                label: label.into(),
+                value: t.into(),
+                hint: "; use a share from 0 to 1".into(),
             });
         }
     }

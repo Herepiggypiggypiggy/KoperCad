@@ -401,7 +401,15 @@ pub(super) fn label_lines(m: &Marker) -> [String; 2] {
     let size = format!("{:.0} × {:.0} mm", m.spec.width_mm, m.spec.height_mm);
     let flow = match (m.measured_m3h, m.spec.kind.is_fan()) {
         (Some(q), _) => format!("  ·  {:.0} m³/h (model)", q.abs()),
-        (None, true) => format!("  ·  up to {:.0} m³/h", m.spec.flow_m3h),
+        (None, true) => {
+            // The datasheet value as typed: one decimal when it has one.
+            let q = m.spec.flow_m3h;
+            if (q - q.round()).abs() < 0.05 {
+                format!("  ·  up to {q:.0} m³/h")
+            } else {
+                format!("  ·  up to {q:.1} m³/h")
+            }
+        }
         (None, false) => String::new(),
     };
     [format!("{}  {what}", m.index + 1), format!("{size}{flow}")]

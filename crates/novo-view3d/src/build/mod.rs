@@ -174,6 +174,9 @@ pub struct Inputs {
     pub labels: BTreeMap<u64, Arc<str>>,
     /// Device family by id; drives the body colour.
     pub classes: BTreeMap<u64, DeviceClass>,
+    /// Terminal strips with protective-earth terminals: the stretches of the
+    /// strip they take as fractions from 0 to 1 in reading order.
+    pub pe_runs: BTreeMap<u64, Vec<(f32, f32)>>,
 }
 
 /// Builder options.
@@ -344,6 +347,7 @@ pub fn from_layout(layout: &CabinetLayout, inputs: &Inputs, options: &Options) -
         }
         item.label = inputs.labels.get(&p.id).cloned();
         item.tint = inputs.classes.get(&p.id).map(|c| c.tint());
+        item.class_tint = item.tint;
         item.needs = Some({
             use novo_layout::Side;
             let n = |side| p.need(side) as f32;
@@ -358,6 +362,12 @@ pub fn from_layout(layout: &CabinetLayout, inputs: &Inputs, options: &Options) -
             && let Some(k) = crate::device_shape::key(*class, item.size)
         {
             item.shape = Shape::Part(k);
+            if let Some(runs) = inputs.pe_runs.get(&p.id)
+                && let Some(k) =
+                    crate::device_shape::add_pe_strip(&mut scene, item.size, runs.clone())
+            {
+                item.shape = Shape::Part(k);
+            }
         }
         scene.push(item);
     }

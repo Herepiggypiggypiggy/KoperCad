@@ -216,6 +216,8 @@ pub(crate) struct Workbench {
     pub(super) space_pan: Option<egui::Pos2>,
     /// Where the tool rail was drawn this frame (None: no rail).
     pub(super) rail_rect: Option<egui::Rect>,
+    /// The rail's scrolling zones, its foot, and whether the zones scroll, as last drawn.
+    pub(super) rail_parts: Option<(egui::Rect, egui::Rect, bool)>,
     /// The width the pinned navigator column has now (it is dragged wider
     /// or narrower), for the dialogs that open beside it.
     pub(super) outline_shown: Option<f32>,
@@ -452,6 +454,7 @@ impl Default for Workbench {
             last_pointer: None,
             space_pan: None,
             rail_rect: None,
+            rail_parts: None,
             outline_shown: None,
             inspector: Default::default(),
             wire_panel: Default::default(),
@@ -1257,8 +1260,11 @@ impl NovoApp {
                 if id == "heat.toggle" && self.workspace() == Workspace::View3d {
                     self.toggle_view3d_option(ViewOption::Heat);
                 } else {
-                    // Simulate stays in the 3D view when it is the one open.
-                    if !(id == "heat.simulate" && self.workspace() == Workspace::View3d) {
+                    // Simulate and Cooler layout stay in the 3D view when it is
+                    // the one open.
+                    let stays = matches!(id, "heat.simulate" | "heat.cooler_layout")
+                        && self.workspace() == Workspace::View3d;
+                    if !stays {
                         self.switch_workspace(Workspace::Cabinet);
                         self.cabinet.table = false;
                     } else {

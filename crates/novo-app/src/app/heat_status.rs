@@ -91,7 +91,7 @@ impl HeatState {
                 let p = &sol.snapshot.progress;
                 SimStatus::Done {
                     label: heat::status_label(p, sol.snapshot.accuracy.validated),
-                    converged: p.converged,
+                    converged: p.converged || heat::nothing_to_heat(&sol.snapshot),
                 }
             }
             None => SimStatus::NotRun,

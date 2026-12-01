@@ -1,6 +1,6 @@
 @title Cable runs in 3D: Wire runs list, Run card, lit path
 @area 3D
-# The EMC example has a motor cable (=A1+CAB-W2). 3D > Wire runs (Ctrl+K): pick a core of the cable, select all its cores, then pick one wire and read the Run card.
+# (Wire 4 is 652 mm long in the current EMC example; the old 682 mm in this script was a stale number, the Run card still reads routed.) The EMC example has a motor cable (=A1+CAB-W2). 3D > Wire runs (Ctrl+K): pick a core of the cable, select all its cores, then pick one wire and read the Run card.
 key ctrl+k
 wait 6
 text open emc example
@@ -29,7 +29,7 @@ wait 60
 shot cable-cores
 expect "runs"
 expect "Cable =A1+CAB-W2"
-click_text "4   682 mm"
+click_text "4   652 mm"
 wait 60
 scroll 1200 560 -900
 wait 5

@@ -10,8 +10,11 @@ use novo_core::{AnyId, Device, DeviceId, Project};
 use novo_parts::{PanelData, keys};
 
 /// The fields in the order they are shown: key, label, unit.
-const NUMBERS: [(&str, &str, &str); 5] = [
+const NUMBERS: [(&str, &str, &str); 8] = [
     (keys::POWER_LOSS_W, "Power loss", "W"),
+    (keys::LOAD_FACTOR, "Load factor", "0 to 1"),
+    (keys::MAX_AMBIENT_C, "Max ambient", "°C"),
+    (keys::MAX_SURFACE_C, "Max surface", "°C"),
     (keys::CLEARANCE_ABOVE_MM, "Space above", "mm"),
     (keys::CLEARANCE_BELOW_MM, "Space below", "mm"),
     (keys::CLEARANCE_LEFT_MM, "Space left", "mm"),
@@ -22,7 +25,7 @@ const NUMBERS: [(&str, &str, &str); 5] = [
 /// mounting type).
 #[derive(Default)]
 pub(super) struct PanelFields {
-    text: [String; 5],
+    text: [String; 8],
     /// The device the buffers belong to; they are cleared when it changes.
     device: Option<u64>,
 }
@@ -66,6 +69,9 @@ pub(super) fn show(
     let data = panel_data(project, device);
     let current = [
         shown(data.power_loss_w),
+        shown(data.load_factor),
+        shown(data.max_ambient_c),
+        shown(data.max_surface_c),
         shown(data.clearances.above_mm),
         shown(data.clearances.below_mm),
         shown(data.clearances.left_mm),
@@ -73,8 +79,9 @@ pub(super) fn show(
     ];
     let mut edit = None;
     let mut picked: Option<String> = None;
-    let set =
-        current.iter().filter(|v| !v.is_empty()).count() + usize::from(data.mounting.is_some());
+    let set = current.iter().filter(|v| !v.is_empty()).count()
+        + usize::from(data.mounting.is_some())
+        + usize::from(data.loss_estimated);
     novo_theme::widgets::collapsing_section(
         ui,
         ("cabinet_panel_data", id),
@@ -104,8 +111,16 @@ pub(super) fn show(
                 ui.horizontal(|ui| {
                     ui.label(*label);
                     let typed = fields.text[i].trim();
+                    let temperature = novo_parts::is_temperature_key(key);
+                    let (lo, hi) = novo_parts::TEMPERATURE_RANGE_C;
                     let bad = !typed.is_empty()
-                        && novo_parts::parse_number(typed).is_none_or(|v| v < 0.0);
+                        && novo_parts::parse_number(typed).is_none_or(|v| {
+                            if temperature {
+                                !(lo..=hi).contains(&v)
+                            } else {
+                                v < 0.0 || (*key == keys::LOAD_FACTOR && v > 1.0)
+                            }
+                        });
                     let mut field = egui::TextEdit::singleline(&mut fields.text[i])
                         .id_salt(("cabinet_panel_field", id, *key))
                         .hint_text("not set")
@@ -116,7 +131,13 @@ pub(super) fn show(
                     let response = ui.add(field);
                     ui.weak(*unit);
                     if bad {
-                        response.clone().on_hover_text("A number of 0 or more");
+                        response.clone().on_hover_text(if temperature {
+                            format!("A temperature from {lo:.0} to {hi:.0} °C")
+                        } else if *key == keys::LOAD_FACTOR {
+                            "A share from 0 to 1".to_owned()
+                        } else {
+                            "A number of 0 or more".to_owned()
+                        });
                     }
                     if !response.has_focus() && !response.lost_focus() && !bad {
                         fields.text[i] = current[i].clone();
@@ -130,6 +151,26 @@ pub(super) fn show(
                     }
                 });
             }
+            ui.horizontal(|ui| {
+                let mut estimated = data.loss_estimated;
+                let r = ui
+                    .add_enabled(
+                        data.power_loss_w.is_some(),
+                        egui::Checkbox::new(&mut estimated, "Loss is an estimate"),
+                    )
+                    .on_hover_text("Planning figure, not from the maker's data sheet");
+                if r.changed() {
+                    edit = Some(PanelEdit {
+                        device: id,
+                        key: keys::POWER_LOSS_SOURCE,
+                        text: if estimated {
+                            novo_parts::ESTIMATED.to_owned()
+                        } else {
+                            String::new()
+                        },
+                    });
+                }
+            });
             ui.horizontal(|ui| {
                 ui.label("Mounting");
                 let mounting = data.mounting;
@@ -164,15 +205,66 @@ pub(super) fn show(
     edit
 }
 
-/// The command for an edit, checked like the property sheet checks it.
+/// The command for an edit, checked like the property sheet checks it. A new
+/// or cleared power loss also drops the device's own "estimate" flag: the flag
+/// described the old figure, and would come back with the next one typed.
 pub(super) fn command(
     project: &Project,
     edit: &PanelEdit,
 ) -> Result<Option<novo_core::Command>, novo_parts::EditError> {
     let target = AnyId::from(DeviceId::from(edit.device));
-    novo_parts::PropertySheet::build(project, &[target]).edit(
+    let sheet = novo_parts::PropertySheet::build(project, &[target]);
+    let main = sheet
+        .edit(
+            project,
+            &novo_parts::RowKey::PartData(edit.key.into()),
+            &edit.text,
+        )
+        .map_err(|e| named(e, edit.key))?;
+    let own_flag = project
+        .get::<Device>(DeviceId::from(edit.device))
+        .is_some_and(|d| d.properties.contains_key(keys::POWER_LOSS_SOURCE));
+    if edit.key != keys::POWER_LOSS_W || !own_flag {
+        return Ok(main);
+    }
+    let Some(main) = main else {
+        return Ok(None);
+    };
+    let clear = sheet.edit(
         project,
-        &novo_parts::RowKey::PartData(edit.key.into()),
-        &edit.text,
-    )
+        &novo_parts::RowKey::PartData(keys::POWER_LOSS_SOURCE.into()),
+        "",
+    )?;
+    Ok(Some(match clear {
+        Some(clear) => novo_core::Command::Batch {
+            label: "Set power loss".into(),
+            commands: vec![main, clear],
+        },
+        None => main,
+    }))
+}
+
+/// The sheet names a field it has no row for `part.<key>`; the inspector says
+/// what its own label says.
+fn named(error: novo_parts::EditError, key: &str) -> novo_parts::EditError {
+    use novo_parts::EditError;
+    let raw = format!("part.{key}");
+    let Some((_, label, _)) = NUMBERS.iter().find(|(k, _, _)| *k == key) else {
+        return error;
+    };
+    match error {
+        EditError::NotANumber { label: l } if l == raw => EditError::NotANumber {
+            label: (*label).into(),
+        },
+        EditError::Invalid {
+            label: l,
+            value,
+            hint,
+        } if l == raw => EditError::Invalid {
+            label: (*label).into(),
+            value,
+            hint,
+        },
+        other => other,
+    }
 }

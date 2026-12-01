@@ -1,0 +1,22 @@
+@title 3D: a spread that would run the devices into each other is refused
+@area 3D
+@sizes 1366x768
+open_starter_example
+wait 20
+click_text 3D #1
+wait 40
+key ctrl+k
+text select all devices in 3d
+wait 5
+key Enter
+wait 10
+key ctrl+k
+text spread devices across in 3d
+wait 5
+key Enter
+wait 20
+move 300 600
+wait 6
+expect "Spread: no room"
+shot spread-refused
+check_layout

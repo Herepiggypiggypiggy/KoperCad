@@ -42,6 +42,36 @@ pub fn device_depth(project: &Project, device: &Device) -> Depth {
     Depth::from_part(None)
 }
 
+/// Where the protective-earth terminals of a terminal strip sit along it, as
+/// fractions of its length in reading order. Terminals take equal shares: the
+/// widths of their parts are not used, so this shows which terminals are PE
+/// and in what order, not their exact place. Neighbours merge into one run.
+/// Empty for a device that is not a strip or has no PE terminal.
+pub fn pe_runs(project: &Project, device: &Device) -> Vec<(f32, f32)> {
+    if device.kind != DeviceKind::TerminalStrip {
+        return Vec::new();
+    }
+    // One position per terminal; the levels of a multi-level terminal share it.
+    let mut terminals: Vec<_> = project
+        .terminals()
+        .filter(|t| t.strip == device.id && t.level <= 1)
+        .collect();
+    terminals.sort_by(|a, b| a.order.cmp(&b.order).then_with(|| a.name.cmp(&b.name)));
+    let n = terminals.len();
+    let mut runs: Vec<(f32, f32)> = Vec::new();
+    for (i, t) in terminals.iter().enumerate() {
+        if t.kind != novo_core::TerminalKind::ProtectiveEarth {
+            continue;
+        }
+        let (a, b) = (i as f32 / n as f32, (i + 1) as f32 / n as f32);
+        match runs.last_mut() {
+            Some(last) if (last.1 - a).abs() < 1e-6 => last.1 = b,
+            _ => runs.push((a, b)),
+        }
+    }
+    runs
+}
+
 /// Depths, labels and ducts of an enclosure.
 pub fn inputs(project: &Project, id: StructureId) -> Inputs {
     let mut inputs = Inputs::default();
@@ -63,6 +93,10 @@ pub fn inputs(project: &Project, id: StructureId) -> Inputs {
                 p.device.raw(),
                 DeviceClass::of(hint, device.tag.letter_code()),
             );
+            let runs = pe_runs(project, device);
+            if !runs.is_empty() {
+                inputs.pe_runs.insert(p.device.raw(), runs);
+            }
             if let Some(code) = device.tag.device_code() {
                 inputs
                     .labels

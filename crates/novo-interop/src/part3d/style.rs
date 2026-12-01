@@ -62,6 +62,12 @@ pub struct StepStyle {
     pub solids: Vec<SolidStyle>,
     /// The colour most solids have, if any has one.
     pub dominant: Option<[u8; 3]>,
+    /// Colours given to single faces (entity id of the face), for solids
+    /// whose faces differ: an orange body with a green and yellow stripe.
+    pub face_colours: HashMap<u32, [u8; 3]>,
+    /// Colours given to a whole solid (or its mapped assembly item), not
+    /// worked out from its faces.
+    pub solid_colours: HashMap<u32, [u8; 3]>,
 }
 
 impl StepStyle {
@@ -285,6 +291,14 @@ pub fn read_style(file: &StepFile) -> StepStyle {
         }
     }
 
+    for (&item, &c) in &item_colour {
+        if file
+            .entity(item)
+            .is_some_and(|e| e.name().ends_with("FACE"))
+        {
+            style.face_colours.insert(item, c);
+        }
+    }
     let mut counts: HashMap<[u8; 3], usize> = HashMap::new();
     let mut order: Vec<[u8; 3]> = Vec::new();
     for n in SOLIDS {
@@ -299,6 +313,9 @@ pub fn read_style(file: &StepFile) -> StepStyle {
                 .get(&id)
                 .or_else(|| mapped_colour.get(&id))
                 .copied();
+            if let Some(c) = colour {
+                style.solid_colours.insert(id, c);
+            }
             if colour.is_none() && !item_colour.is_empty() {
                 let mut face_counts: Vec<([u8; 3], usize)> = Vec::new();
                 for f in faces_of(id) {

@@ -12,6 +12,7 @@ novo-core = { workspace = true }
 novo-canvas = { path = "../novo-canvas", default-features = false, features = ["model"] }
 novo-layout = { workspace = true }
 novo-reports = { workspace = true }
+flate2 = { workspace = true }
 pdf-writer = { workspace = true }
 subsetter = { workspace = true }
 ttf-parser = { workspace = true }

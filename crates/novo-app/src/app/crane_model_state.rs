@@ -38,7 +38,13 @@ pub(super) enum Status {
     /// No model asked for.
     None,
     /// Reading the file.
-    Reading(String),
+    Reading {
+        name: String,
+        /// How far the reading is, when it can tell.
+        fraction: Option<f32>,
+        /// The step it is at, short.
+        what: String,
+    },
     /// The file could not be used: its name and the sentence.
     Failed(String, String),
     /// A model is shown.
@@ -138,7 +144,16 @@ impl ModelSlot {
         {
             return Status::Failed(file_name(path), why.clone());
         }
-        Status::Reading(file_name(&want.path))
+        let (fraction, what) = self
+            .loading
+            .as_ref()
+            .map(Loading::progress)
+            .unwrap_or((None, String::new()));
+        Status::Reading {
+            name: file_name(&want.path),
+            fraction,
+            what,
+        }
     }
 
     /// Moves the slot towards what is wanted: starts a reading, takes a finished one, re-places the
@@ -385,7 +400,7 @@ mod tests {
         let mut slot = ModelSlot::default();
         assert_eq!(slot.status(), Status::None);
         slot.pick(&fixture());
-        assert!(matches!(slot.status(), Status::Reading(_)));
+        assert!(matches!(slot.status(), Status::Reading { .. }));
         assert!(!slot.shown());
         let mut tries = 0;
         while !slot.shown() && tries < 600 {
@@ -426,7 +441,7 @@ mod tests {
         assert!(slot.loading.is_none());
         // Picking something else forgets the failure.
         slot.pick(&fixture());
-        assert!(matches!(slot.status(), Status::Reading(_)));
+        assert!(matches!(slot.status(), Status::Reading { .. }));
     }
 
     #[test]
@@ -535,5 +550,43 @@ mod tests {
             v.min, v.max, m.rig.extent_m
         );
         assert!(v.size().x < 6000.0 && v.size().z < 6000.0, "{:?}", v.size());
+    }
+
+    #[test]
+    fn stop_cancels_the_reading_and_goes_back_to_the_generic_crane() {
+        let mut slot = ModelSlot::default();
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../qa/fixtures/crane-model/workshop-crane.stp");
+        slot.pick(&path);
+        slot.update(|| {});
+        let flag = slot
+            .loading
+            .as_ref()
+            .expect("reading started")
+            .cancel_flag();
+        assert!(!flag.load(std::sync::atomic::Ordering::Relaxed));
+        // What the Stop button does.
+        slot.clear();
+        slot.update(|| {});
+        assert!(flag.load(std::sync::atomic::Ordering::Relaxed));
+        assert!(slot.loading.is_none());
+        assert!(slot.want().is_none(), "the project no longer names a model");
+        assert!(!slot.shown());
+        assert_eq!(slot.status(), Status::None);
+    }
+
+    #[test]
+    fn the_reading_status_carries_progress_text_that_never_overcounts() {
+        let mut slot = ModelSlot::default();
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../qa/fixtures/crane-model/workshop-crane.stp");
+        slot.pick(&path);
+        slot.update(|| {});
+        let Status::Reading { name, what, .. } = slot.status() else {
+            // Already read on a fast machine: nothing to check.
+            return;
+        };
+        assert_eq!(name, "workshop-crane.stp");
+        assert!(what.contains('\u{b7}'), "{what}");
     }
 }

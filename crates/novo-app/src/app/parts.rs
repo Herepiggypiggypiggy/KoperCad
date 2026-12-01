@@ -1178,6 +1178,7 @@ impl NovoApp {
             )
         });
         let dragging = ctx.input(|i| !i.raw.hovered_files.is_empty());
+        super::panel::keep_below_bar(ctx);
         let shown = super::panel::dialog(ctx, "Parts", window_size(ctx))
             .open(super::panel::esc(ctx, &mut open))
             // The list and the detail pane scroll on their own; an outer

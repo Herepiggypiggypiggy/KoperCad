@@ -129,10 +129,23 @@ impl Library {
     /// library does not hide the rest. Fails only if a directory or file
     /// can't be read.
     pub fn load_dir_lenient(dir: &Path) -> Result<(Library, Vec<LoadError>), LoadError> {
-        let sources = read_dir_sources(dir)?;
-        Ok(Library::from_sources_lenient(
+        let mut files = Vec::new();
+        let mut problems = Vec::new();
+        walk_lenient(dir, &mut files, &mut problems, 0, true)?;
+        let mut sources = Vec::new();
+        for file in files {
+            // A file that cannot be read (a dangling link, a Windows-1252 or
+            // binary file) is one problem; the good files still load.
+            match fs::read_to_string(&file) {
+                Ok(text) => sources.push((id_of(dir, &file), text)),
+                Err(error) => problems.push(LoadError::Io { path: file, error }),
+            }
+        }
+        let (library, mut more) = Library::from_sources_lenient(
             sources.iter().map(|(id, text)| (id.clone(), text.as_str())),
-        ))
+        );
+        problems.append(&mut more);
+        Ok((library, problems))
     }
 
     /// Builds a library from `(expected id, TOML text)` pairs, parsing and
@@ -317,6 +330,63 @@ fn read_dir_sources(dir: &Path) -> Result<Vec<(String, String)>, LoadError> {
     Ok(sources)
 }
 
+/// The id of the symbol in `file`: its path below `dir`, without `.toml`.
+fn id_of(dir: &Path, file: &Path) -> String {
+    let rel = file.strip_prefix(dir).unwrap_or(file).with_extension("");
+    let id: Vec<_> = rel
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    id.join("/")
+}
+
+fn is_toml(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("toml"))
+}
+
+/// Like `walk`, but a folder or entry that cannot be read is a problem and
+/// the walk goes on. Only the top folder failing is an error. Folders nest
+/// at most 16 deep, so a link back up the tree ends.
+fn walk_lenient(
+    dir: &Path,
+    out: &mut Vec<PathBuf>,
+    problems: &mut Vec<LoadError>,
+    depth: usize,
+    top: bool,
+) -> Result<(), LoadError> {
+    let io_err = |error| LoadError::Io {
+        path: dir.to_path_buf(),
+        error,
+    };
+    let reader = match fs::read_dir(dir) {
+        Ok(r) => r,
+        Err(e) if top => return Err(io_err(e)),
+        Err(e) => {
+            problems.push(io_err(e));
+            return Ok(());
+        }
+    };
+    let mut entries = Vec::new();
+    for entry in reader {
+        match entry {
+            Ok(e) => entries.push(e.path()),
+            Err(e) => problems.push(io_err(e)),
+        }
+    }
+    entries.sort();
+    for path in entries {
+        if path.is_dir() {
+            if depth < 16 {
+                walk_lenient(&path, out, problems, depth + 1, false)?;
+            }
+        } else if is_toml(&path) {
+            out.push(path);
+        }
+    }
+    Ok(())
+}
+
 fn walk(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), LoadError> {
     let io_err = |error| LoadError::Io {
         path: dir.to_path_buf(),
@@ -330,9 +400,57 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), LoadError> {
     for path in entries {
         if path.is_dir() {
             walk(&path, out)?;
-        } else if path.extension().is_some_and(|ext| ext == "toml") {
+        } else if is_toml(&path) {
             out.push(path);
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod lenient_folder_tests {
+    use super::*;
+
+    #[test]
+    fn a_file_that_cannot_be_read_does_not_drop_the_good_ones() {
+        let dir = std::env::temp_dir().join(format!("kc-sym-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("my")).unwrap();
+        let good = r#"
+format = 1
+id = "my/good"
+name = "My pump"
+description = "A pump."
+standard = "IEC 60617"
+category = "my"
+function = "motor.pump"
+connections = [
+  { id = "1", at = [0, 0], dir = "up" },
+  { id = "2", at = [0, 16], dir = "down" },
+]
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 5] },
+  { kind = "circle", center = [0, 8], r = 3 },
+  { kind = "line", from = [0, 11], to = [0, 16] },
+]
+
+[behavior]
+kind = "motor"
+phases = 0
+ports = [["1", "2"]]
+"#;
+        fs::write(dir.join("my/good.toml"), good).unwrap();
+        // Windows-1252 "café": not UTF-8.
+        fs::write(dir.join("my/latin1.toml"), b"name = \"caf\xe9\"").unwrap();
+        fs::write(dir.join("my/UPPER.TOML"), "not a symbol").unwrap();
+        let (library, problems) = Library::load_dir_lenient(&dir).unwrap();
+        assert!(library.get("my/good").is_some(), "{problems:?}");
+        let text: Vec<String> = problems.iter().map(ToString::to_string).collect();
+        assert!(text.iter().any(|t| t.contains("latin1.toml")), "{text:?}");
+        assert!(text.iter().any(|t| t.contains("UPPER")), "{text:?}");
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

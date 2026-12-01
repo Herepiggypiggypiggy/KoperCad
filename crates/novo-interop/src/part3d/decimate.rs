@@ -8,6 +8,13 @@ use super::math::*;
 /// Merges vertices closer than `eps` and drops triangles that collapse or
 /// repeat. Returns compact positions and triangles.
 pub fn weld(pos: &[V3], tris: &[[u32; 3]], eps: f64) -> (Vec<V3>, Vec<[u32; 3]>) {
+    let (out, t_out, _) = weld_keep(pos, tris, eps);
+    (out, t_out)
+}
+
+/// [`weld`] that also says which input triangle each output triangle is, so
+/// per-triangle data (colours) can follow.
+pub fn weld_keep(pos: &[V3], tris: &[[u32; 3]], eps: f64) -> (Vec<V3>, Vec<[u32; 3]>, Vec<u32>) {
     let cell = |p: V3| -> [i64; 3] {
         [
             (p[0] / eps).floor() as i64,
@@ -45,7 +52,8 @@ pub fn weld(pos: &[V3], tris: &[[u32; 3]], eps: f64) -> (Vec<V3>, Vec<[u32; 3]>)
     }
     let mut seen: std::collections::HashSet<[u32; 3]> = std::collections::HashSet::new();
     let mut t_out = Vec::with_capacity(tris.len());
-    for t in tris {
+    let mut kept = Vec::with_capacity(tris.len());
+    for (ti, t) in tris.iter().enumerate() {
         let t = [map[t[0] as usize], map[t[1] as usize], map[t[2] as usize]];
         if t[0] == t[1] || t[1] == t[2] || t[0] == t[2] {
             continue;
@@ -63,9 +71,10 @@ pub fn weld(pos: &[V3], tris: &[[u32; 3]], eps: f64) -> (Vec<V3>, Vec<[u32; 3]>)
         let key = [t[k], t[(k + 1) % 3], t[(k + 2) % 3]];
         if seen.insert(key) {
             t_out.push(t);
+            kept.push(ti as u32);
         }
     }
-    (out, t_out)
+    (out, t_out, kept)
 }
 
 /// Vertex clustering to at most `target` triangles: the robust last resort

@@ -14,9 +14,10 @@ wait 60
 click_text "Exposure map" #1
 wait 15
 # At 1366x768 the 3D legend sits collapsed in the corner (its triangle is at 82 652); at 1920x1080 it is open and this click lands on the empty scene.
+# The legend's explanation ("Magnetic field of the drawn currents...") is behind the ? beside the ramp, so the ramp heading is what is on screen.
 click 82 652
 wait 15
-expect "Magnetic field of the drawn currents"
+expect "Exposure map (model)"
 shot emc-field-3d
 check_layout
 click_text "Field at sensitive device" #1

@@ -400,3 +400,103 @@ fn a_tag_never_lies_on_a_hole_number_and_a_long_tag_stays_on_the_sheet() {
         .unwrap();
     assert!(tag.text.chars().count() <= 24, "{}", tag.text);
 }
+
+#[test]
+fn every_rail_carries_its_mark_clear_of_the_devices_and_other_text() {
+    let mut l = layout();
+    l.rails.push(Rail {
+        id: 2,
+        x: 10.0,
+        y: 300.0,
+        length: 580.0,
+        vertical: false,
+    });
+    let f = features_from_text(7, "-K1", None, Some("5,5,4.2"), None);
+    let t = drill_table(&l, std::slice::from_ref(&f));
+    let d = plate_drawing(&l, &[f], &t, &Surface::Plate, 5.0);
+    let at = |name: &str| {
+        d.marks
+            .texts
+            .iter()
+            .find(|x| x.text == name)
+            .unwrap_or_else(|| panic!("no mark {name}"))
+    };
+    // Counted from the top: the rail at y 100 is R1, the one at 300 is R2.
+    assert!(at("R1").pos.1 < at("R2").pos.1);
+    // It sits at the start of its rail (x 10..), well away from the device
+    // outline at x 100..140, y 120..200, and on the sheet.
+    let m = at("R1").pos;
+    assert!(m.0 >= 0.0 && m.0 < 60.0 && m.1 > 0.0, "{m:?}");
+}
+
+#[test]
+fn tags_of_narrow_neighbours_use_further_rows_instead_of_printing_into_each_other() {
+    let mut l = layout();
+    l.placements.clear();
+    let mut features = Vec::new();
+    for i in 0..4_u64 {
+        l.placements.push(Placement {
+            id: 10 + i,
+            x: 100.0 + i as f64 * 9.0,
+            y: 120.0,
+            rotated: false,
+            size: Size::from_part(Some(8.0), Some(80.0)),
+            clearance: None,
+            margins: Margins::default(),
+            rail: Some(1),
+        });
+        features.push(features_from_text(
+            10 + i,
+            format!("-Q{}", i + 1),
+            None,
+            None,
+            None,
+        ));
+    }
+    let t = drill_table(&l, &features);
+    let d = plate_drawing(&l, &features, &t, &Surface::Plate, 5.0);
+    let tags: Vec<_> = d
+        .marks
+        .texts
+        .iter()
+        .filter(|x| x.text.starts_with("-Q"))
+        .collect();
+    assert_eq!(tags.len(), 4);
+    // Each tag is 3 characters of 0.6 x text height wide: two tags on one row
+    // would have to be at least that far apart, and none is.
+    let width = 3.0 * 0.6 * novo_layout::plate_drawing::TEXT_MM * 5.0;
+    for (n, a) in tags.iter().enumerate() {
+        for b in &tags[n + 1..] {
+            let apart_x = (a.pos.0 - b.pos.0).abs() >= width;
+            let apart_y = (a.pos.1 - b.pos.1).abs() >= novo_layout::plate_drawing::TEXT_MM * 5.0;
+            assert!(apart_x || apart_y, "{} and {} overlap", a.text, b.text);
+        }
+    }
+}
+
+#[test]
+fn every_duct_carries_its_mark_counted_like_the_drill_plan_and_the_cut_list() {
+    let mut l = layout();
+    for (id, y) in [(30_u64, 500.0), (20, 400.0)] {
+        l.ducts.push(novo_layout::Duct {
+            id,
+            x: 10.0,
+            y,
+            length: 500.0,
+            width: 40.0,
+            vertical: false,
+        });
+    }
+    let t = drill_table(&l, &[]);
+    let d = plate_drawing(&l, &[], &t, &Surface::Plate, 5.0);
+    let at = |name: &str| {
+        d.marks
+            .texts
+            .iter()
+            .find(|x| x.text == name)
+            .unwrap_or_else(|| panic!("no mark {name}"))
+            .pos
+    };
+    // The duct at y 400 (id 20) is above the one at y 500 (id 30).
+    assert!(at("D1").1 < at("D2").1, "{:?} {:?}", at("D1"), at("D2"));
+}

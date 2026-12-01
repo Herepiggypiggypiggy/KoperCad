@@ -3396,10 +3396,10 @@ impl NovoApp {
                     Some(super::view3d_move::Edit::Group { devices, .. }) => {
                         self.view3d_move_group(structure, devices, Vec::new());
                     }
-                    _ => self.message(
-                        Level::Info,
-                        "Select two or more devices that are not lined up yet (three to spread).",
-                    ),
+                    _ => {
+                        let ids: Vec<u64> = picked.to_vec();
+                        self.arrange_failed(layout.as_ref(), &ids, op, false);
+                    }
                 }
             }
             Ask::CoolingPair(c) => {
@@ -3417,28 +3417,7 @@ impl NovoApp {
                 let heat = &mut self.cabinet.heat;
                 heat.advice.record_added(&c, &heat.settings.vents);
             }
-            Ask::CoolerLayout(enclosure, moves) => {
-                let count = moves.len();
-                let mut skipped = Vec::new();
-                if self.cabinet_edit("Cooler layout", |tx| {
-                    skipped = novo_thermal::placement_project::apply_moves(tx, enclosure, &moves)?;
-                    Ok(())
-                }) {
-                    let text = if skipped.is_empty() {
-                        format!(
-                            "Moved {count} {} for a cooler layout. Undo puts {} back.",
-                            if count == 1 { "device" } else { "devices" },
-                            if count == 1 { "it" } else { "them" }
-                        )
-                    } else {
-                        format!(
-                            "Nothing moved: {} target rail(s) are gone. Search again.",
-                            skipped.len()
-                        )
-                    };
-                    self.message(Level::Info, text);
-                }
-            }
+            Ask::CoolerLayout(enclosure, moves) => self.apply_cooler_layout(enclosure, moves),
             Ask::SetRailLengths(lengths) => {
                 self.cabinet_edit("Cut rails to length", move |tx| {
                     for (id, length) in lengths {
@@ -3886,6 +3865,36 @@ impl NovoApp {
                 self.message(Level::Error, format!("{label} failed: {e}"));
                 false
             }
+        }
+    }
+}
+
+impl NovoApp {
+    /// Moves the devices of a Cooler layout finding in one undo step.
+    pub(super) fn apply_cooler_layout(
+        &mut self,
+        enclosure: StructureId,
+        moves: Vec<novo_thermal::placement::Move>,
+    ) {
+        let count = moves.len();
+        let mut skipped = Vec::new();
+        if self.cabinet_edit("Cooler layout", |tx| {
+            skipped = novo_thermal::placement_project::apply_moves(tx, enclosure, &moves)?;
+            Ok(())
+        }) {
+            let text = if skipped.is_empty() {
+                format!(
+                    "Moved {count} {} for a cooler layout. Undo puts {} back.",
+                    if count == 1 { "device" } else { "devices" },
+                    if count == 1 { "it" } else { "them" }
+                )
+            } else {
+                format!(
+                    "Nothing moved: {} target rail(s) are gone. Search again.",
+                    skipped.len()
+                )
+            };
+            self.message(Level::Info, text);
         }
     }
 }

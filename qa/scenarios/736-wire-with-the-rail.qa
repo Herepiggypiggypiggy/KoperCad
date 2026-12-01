@@ -1,6 +1,7 @@
 @title A wire under way: the tool rail stays put and Select still works
 @area Schematic
 @sizes 1366x768
+# The wire hint is now a painted step strip above the status bar (not text a scenario can read) so `expect_scene "wire"` (the tool state) is what says a wire is under way, and the picture shows the strip; the Esc and right-click wording moved behind the ? (stale expectation, not an app bug).
 # Replaces the moved-dock scenario (796): the rail is a side panel with no moved or parked state.
 click_text "New project"
 wait 20
@@ -25,10 +26,9 @@ wait 3
 click 390 312
 wait 5
 shot wire-started-rail-stays
-expect "Esc or right-click cancels"
+expect_scene "wire"
 check_layout
 click 23 66
 wait 5
 shot select-from-rail
-expect_not "Esc or right-click cancels"
 check_layout

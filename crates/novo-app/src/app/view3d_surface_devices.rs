@@ -126,6 +126,7 @@ pub(super) fn push(
         }
         item.label = inputs.labels.get(&p.id).cloned();
         item.tint = inputs.classes.get(&p.id).map(|c| c.tint());
+        item.class_tint = item.tint;
         item.drag_plane = Some(DragPlane {
             origin: world(&frame, origin, at(row, 0.0, 0.0, 0.0)),
             u,

@@ -14,7 +14,7 @@ use glam::Vec3;
 
 use crate::appearance::DeviceClass;
 use crate::mesh::{GeometryKey, MeshData, MeshLibrary, PartGeometry, unit_box};
-use crate::scene::{Scene, Shape};
+use crate::scene::{PeStrip, Scene, Shape};
 
 /// Top byte of a generated key. A maker key is a hash of a part id and a
 /// file hash, so meeting this tag by accident is about one in 250.
@@ -63,11 +63,51 @@ pub fn spec(key: GeometryKey) -> Option<(DeviceClass, Vec3)> {
     Some((class, Vec3::new(mm(2 * DIM_BITS), mm(DIM_BITS), mm(0))))
 }
 
+/// Top byte of the key of a terminal strip with protective-earth
+/// terminals: the rest is a hash of its size and where they are.
+const PE_TAG: u64 = 0xD6;
+
+/// Colours of a protective-earth terminal (IEC 60445 green-yellow).
+pub const PE_YELLOW: [u8; 3] = [0xE6, 0xD2, 0x3C];
+pub const PE_GREEN: [u8; 3] = [0x2E, 0x9B, 0x4A];
+
+/// The key of a terminal strip with protective-earth terminals at `runs`
+/// (fractions of its long side). The same size and runs give the same key.
+pub fn pe_key(size: Vec3, runs: &[(f32, f32)]) -> GeometryKey {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut eat = |v: u32| {
+        for b in v.to_le_bytes() {
+            h = (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3);
+        }
+    };
+    for v in [size.x, size.y, size.z] {
+        eat((v * 2.0).round() as u32);
+    }
+    for &(a, b) in runs {
+        eat((a * 4096.0).round() as u32);
+        eat((b * 4096.0).round() as u32);
+    }
+    GeometryKey(PE_TAG << 56 | (h & ((1 << 56) - 1)))
+}
+
+/// The terminal strip shape for `strip`, when it has protective-earth
+/// terminals and a size the shapes handle; also registers it in `scene`.
+pub fn add_pe_strip(scene: &mut Scene, size: Vec3, runs: Vec<(f32, f32)>) -> Option<GeometryKey> {
+    let ok = |v: f32| (MIN_MM..=MAX_MM).contains(&v);
+    if runs.is_empty() || !(ok(size.x) && ok(size.y) && ok(size.z)) {
+        return None;
+    }
+    let k = pe_key(size, &runs);
+    scene.pe_strips.insert(k, PeStrip { size, runs });
+    Some(k)
+}
+
 /// Turns the typical shapes back into plain boxes (the layer is off).
 pub fn strip(scene: &mut Scene) {
+    let pe = std::mem::take(&mut scene.pe_strips);
     let mut changed = false;
     for item in &mut scene.items {
-        if matches!(item.shape, Shape::Part(k) if spec(k).is_some()) {
+        if matches!(item.shape, Shape::Part(k) if spec(k).is_some() || pe.contains_key(&k)) {
             item.shape = Shape::Box;
             changed = true;
         }
@@ -87,6 +127,12 @@ pub fn ensure(library: &mut MeshLibrary, scene: &Scene) -> bool {
             && let Some((class, size)) = spec(k)
         {
             library.insert(k, geometry(class, size));
+            added = true;
+        } else if let Shape::Part(k) = item.shape
+            && library.get(k).is_none()
+            && let Some(strip) = scene.pe_strips.get(&k)
+        {
+            library.insert(k, pe_geometry(strip));
             added = true;
         }
     }
@@ -110,6 +156,19 @@ pub fn geometry(class: DeviceClass, size: Vec3) -> PartGeometry {
     }
 }
 
+/// The detailed mesh and the plain box of a terminal strip with
+/// protective-earth terminals.
+pub fn pe_geometry(strip: &PeStrip) -> PartGeometry {
+    let mut g = geometry(DeviceClass::Terminal, strip.size);
+    g.lods[0] = boxes(&terminal_blocks(
+        strip.size.x,
+        strip.size.y,
+        strip.size.z,
+        &strip.runs,
+    ));
+    g
+}
+
 /// One block: centre (x, y), width, height, from z0 to z1.
 struct Block {
     cx: f32,
@@ -118,19 +177,22 @@ struct Block {
     sy: f32,
     z0: f32,
     z1: f32,
+    /// Colour of its own (protective-earth terminals), else the device's.
+    rgb: Option<[u8; 3]>,
 }
 
 fn boxes(blocks: &[Block]) -> MeshData {
-    let list: Vec<(Vec3, Vec3)> = blocks
+    let list: Vec<(Vec3, Vec3, Option<[u8; 3]>)> = blocks
         .iter()
         .map(|b| {
             (
                 Vec3::new(b.cx - b.sx / 2.0, b.cy - b.sy / 2.0, b.z0),
                 Vec3::new(b.cx + b.sx / 2.0, b.cy + b.sy / 2.0, b.z1),
+                b.rgb,
             )
         })
         .collect();
-    MeshData::from_boxes(&list)
+    MeshData::from_painted_boxes(&list)
 }
 
 /// How many modules of `unit` mm fit across `width`, at least one and at
@@ -150,6 +212,7 @@ pub fn mesh(class: DeviceClass, size: Vec3) -> MeshData {
         sy,
         z0: z0 * d,
         z1: z1 * d,
+        rgb: None,
     };
     let blocks = match class {
         // Modular breaker: one body, a stepped front per pole of about 17.5
@@ -196,7 +259,7 @@ pub fn mesh(class: DeviceClass, size: Vec3) -> MeshData {
             v.push(b(w * 0.28, h * 0.02, w * 0.12, h * 0.07, 0.86, 0.93));
             v
         }
-        DeviceClass::Terminal => terminal_blocks(w, h, d),
+        DeviceClass::Terminal => terminal_blocks(w, h, d, &[]),
         // PLC: housing, the front door, terminal covers with a screw per
         // 10 mm, a row of status lights and the label strip.
         DeviceClass::Controller => {
@@ -294,9 +357,17 @@ pub fn mesh(class: DeviceClass, size: Vec3) -> MeshData {
     boxes(&blocks)
 }
 
+/// Whether the rib at fraction `f` of the long side lies in one of `runs`.
+fn in_runs(runs: &[(f32, f32)], f: f32) -> bool {
+    runs.iter().any(|&(a, b)| f >= a - 1e-4 && f <= b + 1e-4)
+}
+
 /// A terminal block: base, stepped body and the screw tier, one rib per
 /// 6 mm of the wider side up to a limit, so a wide strip reads as terminals.
-fn terminal_blocks(w: f32, h: f32, d: f32) -> Vec<Block> {
+/// A rib inside `pe_runs` (fractions of the long side, in reading order:
+/// left to right, top to bottom) is a protective-earth terminal: a yellow
+/// body with a green band across it, the colours of the conductor.
+fn terminal_blocks(w: f32, h: f32, d: f32, pe_runs: &[(f32, f32)]) -> Vec<Block> {
     let along_x = w >= h;
     let long = if along_x { w } else { h };
     let ribs = ((long / 6.0).round() as usize).clamp(1, MAX_RIBS);
@@ -309,15 +380,21 @@ fn terminal_blocks(w: f32, h: f32, d: f32) -> Vec<Block> {
         sy: h,
         z0: 0.0,
         z1: d * 0.5,
+        rgb: None,
     }];
     for i in 0..ribs {
         let at = -long / 2.0 + pitch * (i as f32 + 0.5);
         let across = |f: f32| if along_x { h * f } else { w * f };
-        let place = |len: f32, wide: f32, z0: f32, z1: f32, off: f32| {
+        // Along x the strip reads left to right; down a vertical strip the
+        // first terminal is the top one, and +y is up.
+        let frac = (i as f32 + 0.5) / ribs as f32;
+        let pe = in_runs(pe_runs, if along_x { frac } else { 1.0 - frac });
+        // `shift` moves a piece along the strip from the middle of the rib.
+        let place = |len: f32, shift: f32, wide: f32, z0: f32, z1: f32, rgb| {
             let (cx, cy, sx, sy) = if along_x {
-                (at, off * h, len, wide)
+                (at + shift, 0.0, len, wide)
             } else {
-                (off * w, at, wide, len)
+                (0.0, at + shift, wide, len)
             };
             Block {
                 cx,
@@ -326,11 +403,31 @@ fn terminal_blocks(w: f32, h: f32, d: f32) -> Vec<Block> {
                 sy,
                 z0: z0 * d,
                 z1: z1 * d,
+                rgb,
             }
         };
         let rib = pitch - 2.0 * gap;
-        out.push(place(rib, across(0.84), 0.5, 0.78, 0.0));
-        out.push(place(rib * 0.7, across(0.5), 0.78, 1.0, 0.0));
+        if pe {
+            // Yellow, green, yellow along the rib: the green band runs over
+            // the top and both sides of the body.
+            let band = rib * 0.4;
+            let side = (rib - band) / 2.0;
+            let y = Some(PE_YELLOW);
+            out.push(place(
+                side,
+                -(band + side) / 2.0,
+                across(0.84),
+                0.5,
+                0.78,
+                y,
+            ));
+            out.push(place(band, 0.0, across(0.84), 0.5, 0.78, Some(PE_GREEN)));
+            out.push(place(side, (band + side) / 2.0, across(0.84), 0.5, 0.78, y));
+            out.push(place(rib * 0.7, 0.0, across(0.5), 0.78, 1.0, y));
+        } else {
+            out.push(place(rib, 0.0, across(0.84), 0.5, 0.78, None));
+            out.push(place(rib * 0.7, 0.0, across(0.5), 0.78, 1.0, None));
+        }
     }
     out
 }
@@ -464,5 +561,101 @@ mod tests {
         s.items[0].shape = Shape::Part(GeometryKey(42));
         strip(&mut s);
         assert_eq!(s.items[0].shape, Shape::Part(GeometryKey(42)));
+    }
+
+    fn strip_of(size: Vec3, runs: Vec<(f32, f32)>) -> (Scene, GeometryKey) {
+        let mut scene = Scene::new(crate::scene::PlateFrame {
+            width: 100.0,
+            height: 100.0,
+        });
+        let k = add_pe_strip(&mut scene, size, runs).unwrap();
+        (scene, k)
+    }
+
+    #[test]
+    fn protective_earth_ribs_are_yellow_with_a_green_band_and_the_rest_plain() {
+        // 8 ribs of 6 mm; the third and fourth are PE.
+        let size = Vec3::new(48.0, 40.0, 40.0);
+        let (_, k) = strip_of(size, vec![(0.25, 0.5)]);
+        assert_eq!(k.0 >> 56, PE_TAG);
+        let strip = PeStrip {
+            size,
+            runs: vec![(0.25, 0.5)],
+        };
+        let g = pe_geometry(&strip);
+        let m = &g.lods[0];
+        assert!(m.is_coloured());
+        let count = |rgb: [u8; 3]| {
+            m.colors
+                .iter()
+                .filter(|c| c[..3] == rgb && c[3] == 255)
+                .count()
+        };
+        // Two PE ribs: 2 x (2 yellow body pieces + the top tier) and 2 green bands.
+        assert_eq!(count(PE_GREEN), 2 * 24);
+        assert_eq!(count(PE_YELLOW), 2 * 3 * 24);
+        // Everything else keeps the device's colour.
+        let own = m.colors.iter().filter(|c| c[3] == 0).count();
+        assert_eq!(own, m.positions.len() - 2 * 4 * 24);
+        // Same envelope as the plain strip, and the far level is a box.
+        assert!((m.bounds.size() - size).abs().max_element() < 1e-3);
+        assert_eq!(g.lods[1].triangles(), 12);
+    }
+
+    #[test]
+    fn the_green_is_where_the_terminals_are_along_a_horizontal_and_a_vertical_strip() {
+        let green_centres = |size: Vec3, runs: Vec<(f32, f32)>| -> Vec<Vec3> {
+            let g = pe_geometry(&PeStrip { size, runs });
+            let m = &g.lods[0];
+            let mut c: Vec<Vec3> = Vec::new();
+            for (p, col) in m.positions.iter().zip(&m.colors) {
+                if col[..3] == PE_GREEN {
+                    c.push(Vec3::from_array(*p));
+                }
+            }
+            c
+        };
+        // First terminal of eight on a horizontal strip: the left end.
+        let left = green_centres(Vec3::new(48.0, 20.0, 40.0), vec![(0.0, 0.125)]);
+        assert!(!left.is_empty() && left.iter().all(|p| p.x < -24.0 + 6.0));
+        // First terminal of a vertical strip is the top one.
+        let top = green_centres(Vec3::new(20.0, 48.0, 40.0), vec![(0.0, 0.125)]);
+        assert!(!top.is_empty() && top.iter().all(|p| p.y > 24.0 - 6.0));
+    }
+
+    #[test]
+    fn a_pe_key_follows_size_and_runs_and_never_meets_a_family_key() {
+        let a = pe_key(Vec3::new(30.0, 60.0, 50.0), &[(0.2, 0.6)]);
+        assert_eq!(a, pe_key(Vec3::new(30.0, 60.0, 50.0), &[(0.2, 0.6)]));
+        assert_ne!(a, pe_key(Vec3::new(30.0, 60.0, 50.0), &[(0.2, 0.8)]));
+        assert_ne!(a, pe_key(Vec3::new(30.0, 60.5, 50.0), &[(0.2, 0.6)]));
+        assert!(spec(a).is_none());
+    }
+
+    #[test]
+    fn ensure_builds_the_pe_strip_and_strip_turns_it_back_into_a_box() {
+        let (mut scene, k) = strip_of(Vec3::new(30.0, 60.0, 50.0), vec![(0.0, 1.0)]);
+        scene.push(crate::scene::Item::new(
+            crate::scene::ItemId::new(crate::scene::ItemKind::Device, 1),
+            Shape::Part(k),
+            crate::scene::Pose::IDENTITY,
+            Vec3::new(30.0, 60.0, 50.0),
+        ));
+        let mut library = MeshLibrary::new();
+        assert!(ensure(&mut library, &scene));
+        assert!(library.get(k).unwrap().lods[0].is_coloured());
+        assert!(!ensure(&mut library, &scene), "built once");
+        strip(&mut scene);
+        assert_eq!(scene.items[0].shape, Shape::Box);
+    }
+
+    #[test]
+    fn no_run_or_a_size_the_shapes_cannot_handle_gives_no_pe_strip() {
+        let mut scene = Scene::new(crate::scene::PlateFrame {
+            width: 1.0,
+            height: 1.0,
+        });
+        assert!(add_pe_strip(&mut scene, Vec3::new(30.0, 60.0, 50.0), vec![]).is_none());
+        assert!(add_pe_strip(&mut scene, Vec3::new(1.0, 60.0, 50.0), vec![(0.0, 1.0)]).is_none());
     }
 }

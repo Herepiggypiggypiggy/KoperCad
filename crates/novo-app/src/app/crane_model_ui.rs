@@ -11,9 +11,31 @@ use novo_view3d::crane_model::{Orientation, PartRole, UpAxis};
 pub(super) fn bar(ui: &mut egui::Ui, slot: &mut ModelSlot) {
     match slot.status() {
         Status::None => {}
-        Status::Reading(name) => {
-            ui.add(egui::Spinner::new());
-            ui.weak(format!("Reading {name}"));
+        Status::Reading {
+            name,
+            fraction,
+            what,
+        } => {
+            match fraction {
+                Some(f) => {
+                    ui.add(
+                        egui::ProgressBar::new(f)
+                            .fill(crate::theme::ui_palette().accent)
+                            .desired_width(120.0),
+                    );
+                }
+                None => {
+                    ui.add(egui::Spinner::new());
+                }
+            }
+            ui.weak(format!("{name} \u{b7} {what}"));
+            if ui.button("Stop").clicked() {
+                slot.clear();
+                ui.ctx().request_repaint();
+                return;
+            }
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_millis(250));
         }
         Status::Failed(name, why) => {
             ui.weak(format!("{name} not read"));

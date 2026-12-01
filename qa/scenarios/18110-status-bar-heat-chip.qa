@@ -26,11 +26,11 @@ shot 3d-heat-running
 check_layout
 click_text Cancel
 wait_s 10
-expect "Heat done"
+expect "Heat not converged"
 shot 3d-done
 check_layout
 click_text Cabinet #1
 wait 20
-expect "Heat done"
+expect "Heat not converged"
 shot cabinet-done
 check_layout

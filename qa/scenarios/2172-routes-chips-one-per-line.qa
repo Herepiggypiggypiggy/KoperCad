@@ -1,0 +1,24 @@
+@title Cabinet Routes panel: each chip stays whole on its own line
+@area Cabinet
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Route all wires
+wait 6
+key Enter
+wait 40
+expect "no entry"
+expect "Set entry"
+expect "Detect pins"
+shot chips-own-lines
+check_layout

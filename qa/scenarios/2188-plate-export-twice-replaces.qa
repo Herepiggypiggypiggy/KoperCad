@@ -1,0 +1,21 @@
+@title Plate drawing and DXF exported twice: the second says Replaced, no numbered copy
+@area Cabinet
+# The same project and cabinet always write the same file name; our own earlier file is replaced.
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text Export plate drawing as DXF
+wait 6
+key Return
+wait 30
+expect "plate.dxf"
+key ctrl+k
+wait 4
+text Export plate drawing as DXF
+wait 6
+key Return
+wait 30
+expect "Replaced"
+shot dxf-replaced
+check_layout

@@ -1539,6 +1539,73 @@ fn the_drill_plan_is_exported_from_the_cabinet() {
     assert!(bytes.starts_with(b"%PDF"));
 }
 
+/// One rule for every workshop file of a cabinet: exporting again replaces the
+/// earlier file of the same project and cabinet (the message says "Replaced"),
+/// whatever the format. A file the user changed or another program wrote
+/// under that name is never replaced.
+#[test]
+fn exporting_a_plate_file_again_replaces_it_for_pdf_dxf_and_the_drill_plan() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    assert!(d.app.save_to(&dir.path().join("Plant.novo")));
+    add_cabinet(&mut d);
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    d.app.cabinet_ask(Ask::SetPlate(cab), Some(cab), None, &[]);
+    let part = project(&d).parts().next().unwrap().id;
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Holes", |tx| {
+            tx.set_property(part, "hole_pattern", Some(Value::Text("4,4,4.2".into())))
+        })
+        .unwrap();
+    let device = novo_layout::model::candidates(project(&d), cab)[0].id;
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(device, 100.0, 120.0), Some(cab), l, &[]);
+    let files = |dir: &std::path::Path| -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".pdf") || n.ends_with(".dxf"))
+            .collect();
+        names.sort();
+        names
+    };
+    let asks = || [Ask::ExportPlate, Ask::ExportPlateDxf, Ask::ExportDrillPlan];
+    for ask in asks() {
+        d.app.cabinet_ask(ask, Some(cab), None, &[]);
+    }
+    let first = files(dir.path());
+    assert_eq!(first.len(), 3, "{first:?}");
+    for ask in asks() {
+        d.app.cabinet_ask(ask, Some(cab), None, &[]);
+        let last = d.app.messages().last().unwrap();
+        assert!(last.text.starts_with("Replaced"), "{}", last.text);
+    }
+    assert_eq!(files(dir.path()), first, "no numbered copies");
+    // The DXF says so too, and keeps a file a CAD program saved since.
+    d.app.export_plate_dxf().unwrap();
+    let last = d.app.messages().last().unwrap();
+    assert!(last.text.starts_with("Replaced"), "{}", last.text);
+    let dxf = dir.path().join("Plant +CAB1 plate.dxf");
+    std::fs::write(&dxf, "0\nSECTION\n2\nHEADER\n0\nENDSEC\n0\nEOF\n").unwrap();
+    let copy = d.app.export_plate_dxf().unwrap();
+    assert_eq!(copy, dir.path().join("Plant +CAB1 plate (2).dxf"));
+    assert!(
+        std::fs::read_to_string(&dxf)
+            .unwrap()
+            .starts_with("0\nSECTION")
+    );
+}
+
 /// A right-click on the plate opens a menu for what is under it; its rows
 /// run the same commands as the toolbar.
 #[test]
@@ -2479,4 +2546,125 @@ fn the_overflow_fixture_does_not_fit_and_moves_to_a_new_cabinet() {
     .unwrap();
     let (_, tag, moved) = made.unwrap();
     assert_eq!((tag.location, moved), (vec!["CP1_2".to_owned()], ids.len()));
+}
+
+#[test]
+fn the_drawer_keys_work_in_the_cabinet_workspace() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    add_cabinet(&mut d);
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Cabinet);
+    d.key(egui::Key::Num4, egui::Modifiers::COMMAND);
+    assert_eq!(d.app.wb.drawer, Some(super::workbench::Drawer::Cables));
+    d.key(egui::Key::Num5, egui::Modifiers::COMMAND);
+    assert_eq!(d.app.wb.drawer, Some(super::workbench::Drawer::Devices));
+    d.key(egui::Key::Num3, egui::Modifiers::COMMAND);
+    assert_eq!(d.app.wb.drawer, Some(super::workbench::Drawer::Terminals));
+}
+
+#[test]
+fn load_factor_limits_and_the_estimate_flag_are_typed_in_the_inspector() {
+    use super::cabinet_panel::PanelEdit;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    add_cabinet(&mut d);
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    d.app.cabinet_ask(Ask::SetPlate(cab), Some(cab), None, &[]);
+    let device = novo_layout::model::candidates(project(&d), cab)[0].id;
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(device, 100.0, 120.0), Some(cab), l, &[]);
+    let set = |d: &mut Drive, key: &'static str, text: &str| {
+        let l = layout_of(d, cab);
+        d.app.cabinet_ask(
+            Ask::SetPanelValue(PanelEdit {
+                device,
+                key,
+                text: text.into(),
+            }),
+            Some(cab),
+            l,
+            &[],
+        );
+    };
+    let device_id = novo_core::DeviceId::from(device);
+    let panel = |d: &Drive| {
+        super::cabinet_panel::panel_data(project(d), project(d).device(device_id).unwrap())
+    };
+    set(&mut d, "power_loss_w", "12");
+    set(&mut d, "load_factor", "0.6");
+    set(&mut d, "max_ambient_c", "55");
+    set(&mut d, "max_surface_c", "70");
+    set(&mut d, "power_loss_source", "estimated");
+    let p = panel(&d);
+    assert_eq!(p.load_factor, Some(0.6));
+    assert_eq!(p.max_ambient_c, Some(55.0));
+    assert_eq!(p.max_surface_c, Some(70.0));
+    assert!(p.loss_estimated);
+    // The heat bridge reads the same values.
+    assert!(novo_thermal::bridge::device_loss_estimated(
+        project(&d),
+        project(&d).device(device_id).unwrap()
+    ));
+    // More than 1 is refused and leaves the value as it was.
+    set(&mut d, "load_factor", "1.5");
+    assert_eq!(panel(&d).load_factor, Some(0.6));
+    // Clearing the flag and a value takes them away again.
+    set(&mut d, "power_loss_source", "");
+    set(&mut d, "max_surface_c", "");
+    let p = panel(&d);
+    assert!(!p.loss_estimated);
+    assert_eq!(p.max_surface_c, None);
+
+    // A temperature limit outside -60 to 300 °C is refused with a reason and
+    // changes nothing; a cold limit below zero is fine.
+    for bad in ["99999", "-5000", "301", "-61"] {
+        set(&mut d, "max_ambient_c", bad);
+        assert_eq!(panel(&d).max_ambient_c, Some(55.0), "{bad}");
+    }
+    let refusal = d.app.messages().last().unwrap().text.clone();
+    assert!(refusal.contains("from -60 to 300"), "{refusal}");
+    assert!(refusal.starts_with("Max ambient cannot be"), "{refusal}");
+    assert!(!refusal.contains("part."), "{refusal}");
+    set(&mut d, "max_ambient_c", "-20");
+    assert_eq!(panel(&d).max_ambient_c, Some(-20.0));
+    set(&mut d, "max_ambient_c", "300");
+    assert_eq!(panel(&d).max_ambient_c, Some(300.0));
+
+    // The estimate flag belongs to the figure: a new or cleared loss drops it,
+    // and it does not come back when a loss is typed later.
+    set(&mut d, "power_loss_source", "estimated");
+    assert!(panel(&d).loss_estimated);
+    set(&mut d, "power_loss_w", "15");
+    assert!(
+        !panel(&d).loss_estimated,
+        "a replaced loss is not an estimate"
+    );
+    set(&mut d, "power_loss_source", "estimated");
+    set(&mut d, "power_loss_w", "");
+    set(&mut d, "power_loss_w", "9");
+    let p = panel(&d);
+    assert_eq!(p.power_loss_w, Some(9.0));
+    assert!(
+        !p.loss_estimated,
+        "the flag does not return with a later loss"
+    );
+    // One undo takes back the loss and the flag together.
+    set(&mut d, "power_loss_source", "estimated");
+    set(&mut d, "power_loss_w", "11");
+    assert!(!panel(&d).loss_estimated);
+    d.app.run(&ctx, Action::Undo);
+    let p = panel(&d);
+    assert_eq!(p.power_loss_w, Some(9.0));
+    assert!(p.loss_estimated, "undo restores both");
 }

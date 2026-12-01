@@ -3,9 +3,10 @@
 //! the name. Runs on a worker thread (a crane file can be tens of megabytes); the window polls the
 //! channel each frame. Nothing is copied into the project: the project keeps only the path.
 
+use novo_interop::part3d::build::{Progress, Stage, placed_parts_progress};
 use novo_interop::part3d::crane_roles::{CraneRole, role_of};
 use novo_interop::part3d::mesh::{MeshBudget, levels};
-use novo_interop::part3d::{BuildError, StepOptions, build::placed_parts};
+use novo_interop::part3d::{BuildError, StepOptions};
 use novo_view3d::crane_model::{CraneModel, PartRole, RawPart};
 use novo_view3d::math::Aabb;
 use novo_view3d::mesh::MeshData;
@@ -47,7 +48,18 @@ pub(super) fn guess_roles(model: &CraneModel) -> Vec<PartRole> {
 }
 
 /// Reads the file into a model. `cancel` stops it early. The error is a sentence for the person.
+#[cfg(test)]
 pub(super) fn load(path: &Path, cancel: &AtomicBool) -> Result<CraneModel, String> {
+    load_with(path, cancel, &Progress::new())
+}
+
+/// [`load`] that tells `progress` where it is.
+pub(super) fn load_with(
+    path: &Path,
+    cancel: &AtomicBool,
+    progress: &Progress,
+) -> Result<CraneModel, String> {
+    progress.begin(Stage::Loading, 0);
     let name = path.file_name().map_or_else(
         || path.display().to_string(),
         |n| n.to_string_lossy().into_owned(),
@@ -64,7 +76,7 @@ pub(super) fn load(path: &Path, cancel: &AtomicBool) -> Result<CraneModel, Strin
             deadline: Some(Instant::now() + TIME_LIMIT),
             ..StepOptions::default()
         };
-        match placed_parts(&text, &opts, cancel) {
+        match placed_parts_progress(&text, &opts, cancel, progress) {
             Ok((p, _)) => {
                 parts = Some(p);
                 break;
@@ -78,6 +90,7 @@ pub(super) fn load(path: &Path, cancel: &AtomicBool) -> Result<CraneModel, Strin
     };
     let total: usize = parts.iter().map(|p| p.soup.tris.len()).sum();
     let mut out = Vec::with_capacity(parts.len());
+    progress.begin(Stage::Simplifying, parts.len() as u32);
     for p in parts {
         if cancel.load(Ordering::Relaxed) {
             return Err("Cancelled".into());
@@ -101,16 +114,48 @@ pub(super) fn load(path: &Path, cancel: &AtomicBool) -> Result<CraneModel, Strin
                 indices: m.indices.clone(),
                 edges: m.edges.clone(),
                 bounds: Aabb::EMPTY,
+                colors: Vec::new(),
             },
         });
+        progress.step();
+        pace(cancel);
     }
     Ok(CraneModel::new(out))
+}
+
+/// Test hook of the QA suite (`@env KOPERCAD_STEP_PACE_MS=<ms>`): waits this long after each part,
+/// so that the reading of a small fixture stays on screen long enough to be photographed. Unset in
+/// normal use.
+fn pace(cancel: &AtomicBool) {
+    let Some(ms) = std::env::var("KOPERCAD_STEP_PACE_MS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+    else {
+        return;
+    };
+    let end = Instant::now() + std::time::Duration::from_millis(ms);
+    while Instant::now() < end && !cancel.load(Ordering::Relaxed) {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
+/// The short line of a stage; the count shown never goes above the total.
+fn describe(stage: Stage, done: u32, total: u32) -> String {
+    let n = (done + 1).min(total.max(1));
+    match stage {
+        Stage::Loading => "Reading the file".to_owned(),
+        Stage::Parsing => "Reading the shapes".to_owned(),
+        Stage::Solids => format!("Solid {n} of {total}"),
+        Stage::Simplifying => format!("Part {n} of {total}"),
+    }
 }
 
 /// A model being read on a worker thread.
 pub(super) struct Loading {
     pub path: PathBuf,
     cancel: Arc<AtomicBool>,
+    progress: Arc<Progress>,
+    started: std::time::Instant,
     rx: mpsc::Receiver<Result<CraneModel, String>>,
 }
 
@@ -120,13 +165,33 @@ impl Loading {
     pub fn start(path: PathBuf, wake: impl Fn() + Send + 'static) -> Self {
         let cancel = Arc::new(AtomicBool::new(false));
         let (tx, rx) = mpsc::channel();
-        let (p, c) = (path.clone(), cancel.clone());
+        let progress = Arc::new(Progress::new());
+        let (p, c, pr) = (path.clone(), cancel.clone(), progress.clone());
         std::thread::spawn(move || {
-            let result = load(&p, &c);
+            let result = load_with(&p, &c, &pr);
             let _ = tx.send(result);
             wake();
         });
-        Self { path, cancel, rx }
+        Self {
+            path,
+            cancel,
+            progress,
+            started: std::time::Instant::now(),
+            rx,
+        }
+    }
+
+    /// Where the reading is, for the window: how far (0 to 1, when known) and a short line.
+    pub fn progress(&self) -> (Option<f32>, String) {
+        let secs = self.started.elapsed().as_secs();
+        let (done, total) = self.progress.counts();
+        let what = describe(self.progress.stage(), done, total);
+        (self.progress.fraction(), format!("{what} \u{b7} {secs} s"))
+    }
+
+    #[cfg(test)]
+    pub(super) fn cancel_flag(&self) -> Arc<AtomicBool> {
+        self.cancel.clone()
     }
 
     /// The result, once the worker is done.
@@ -148,6 +213,15 @@ impl Drop for Loading {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_stage_line_never_counts_above_the_total() {
+        assert_eq!(describe(Stage::Solids, 0, 5), "Solid 1 of 5");
+        assert_eq!(describe(Stage::Solids, 4, 5), "Solid 5 of 5");
+        assert_eq!(describe(Stage::Solids, 9, 5), "Solid 5 of 5");
+        assert_eq!(describe(Stage::Simplifying, 12, 3), "Part 3 of 3");
+        assert_eq!(describe(Stage::Parsing, 0, 0), "Reading the shapes");
+    }
 
     fn fixture() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))

@@ -1,0 +1,16 @@
+@title 3D view: a STEP model keeps the colours of its file
+@area 3D
+@sizes 1366x768 1920x1080
+# PR 2063. `library qa/fixtures/library-colours` is the synthetic K1 model with colours: body blue, one block orange, one face green. K1 is where the default angled view puts it; F zooms to the selected device.
+library qa/fixtures/library-colours
+open_starter_example
+wait 20
+click_text 3D #1
+wait 40
+click 480 322
+wait 40
+key f
+wait 300
+shot coloured-model
+check_blank coloured-model
+check_layout

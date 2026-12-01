@@ -1,0 +1,20 @@
+@title Ctrl+3, Ctrl+4 and Ctrl+5 open the Terminals, Cables and Devices drawers in the Cabinet workspace too
+@area Cables
+@sizes 1366x768
+# Found while testing cabinet work: Ctrl+4 did nothing once the Cabinet workspace was showing.
+open qa/fixtures/cable-cross.novo
+wait 30
+key ctrl+2
+wait 30
+shot 01-cabinet
+key ctrl+4
+wait 20
+shot 02-ctrl4-in-cabinet
+expect "Cables"
+key ctrl+5
+wait 20
+shot 03-ctrl5-in-cabinet
+key ctrl+3
+wait 20
+shot 04-ctrl3-in-cabinet
+check_layout

@@ -33,6 +33,7 @@ pub const SHADOW_MAP_SIZE: u32 = 1024;
 pub const BLIT_SHADER: &str = include_str!("blit.wgsl");
 
 mod blit;
+pub mod picture;
 pub use blit::{BlitBind, Blitter};
 
 /// How capable the adapter is, from its reported type.
@@ -148,6 +149,8 @@ pub struct FrameStats {
 struct Vertex {
     pos: [f32; 3],
     normal: [f32; 3],
+    /// Colour the model gives this vertex; alpha 0 when it gives none.
+    color: [u8; 4],
 }
 
 #[repr(C)]
@@ -160,6 +163,10 @@ struct Instance {
     /// Highlight strength in `x`, surface finish in `y` (0 none, 1 plate
     /// grain, 2 rail streaks), its strength in `z`; `w` is padding.
     spec: [u8; 4],
+    /// For a model with colours of its own: how far the highlights (hover,
+    /// selection, marks) moved the face colour, 128 being no move, and `w`
+    /// 255 when the vertex colours are used. All zero otherwise.
+    shift: [u8; 4],
 }
 
 #[repr(C)]
@@ -211,9 +218,9 @@ const RIBBON_ATTRS: [wgpu::VertexAttribute; 5] = wgpu::vertex_attr_array![
     4 => Float32,
 ];
 
-const VERTEX_ATTRS: [wgpu::VertexAttribute; 2] =
-    wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3];
-const INSTANCE_ATTRS: [wgpu::VertexAttribute; 7] = wgpu::vertex_attr_array![
+const VERTEX_ATTRS: [wgpu::VertexAttribute; 3] =
+    wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3, 10 => Unorm8x4];
+const INSTANCE_ATTRS: [wgpu::VertexAttribute; 8] = wgpu::vertex_attr_array![
     2 => Float32x4,
     3 => Float32x4,
     4 => Float32x4,
@@ -221,6 +228,7 @@ const INSTANCE_ATTRS: [wgpu::VertexAttribute; 7] = wgpu::vertex_attr_array![
     6 => Unorm8x4,
     7 => Unorm8x4,
     8 => Unorm8x4,
+    9 => Unorm8x4,
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -247,11 +255,17 @@ struct GpuMesh {
 
 impl GpuMesh {
     fn upload(device: &wgpu::Device, label: &str, m: &MeshData) -> Self {
+        let coloured = m.colors.len() == m.positions.len();
         let vertices: Vec<Vertex> = m
             .positions
             .iter()
             .zip(&m.normals)
-            .map(|(&pos, &normal)| Vertex { pos, normal })
+            .enumerate()
+            .map(|(i, (&pos, &normal))| Vertex {
+                pos,
+                normal,
+                color: if coloured { m.colors[i] } else { [0; 4] },
+            })
             .collect();
         let edges: Vec<u32> = m.edges.iter().flatten().copied().collect();
         let buf = |data: &[u8], usage, suffix: &str| {
@@ -1348,6 +1362,32 @@ impl Renderer {
                 look,
                 frame.state,
             );
+            let shift = match key {
+                MeshKey::Part(k, lod)
+                    if item.tint == item.class_tint
+                        && frame
+                            .library
+                            .get(k)
+                            .and_then(|g| g.lods.get(usize::from(lod)))
+                            .is_some_and(MeshData::is_coloured) =>
+                {
+                    // The model's own colours show; the highlights only move them.
+                    let (plain, _) = colors(
+                        item.id,
+                        item.tint,
+                        Mark::None,
+                        item.translucent,
+                        look,
+                        &ViewState::default(),
+                    );
+                    let by = |i: usize| {
+                        let d = (i32::from(color[i]) - i32::from(plain[i])) / 2;
+                        (128 + d).clamp(0, 255) as u8
+                    };
+                    [by(0), by(1), by(2), 255]
+                }
+                _ => [0; 4],
+            };
             let inst = Instance {
                 rows: [
                     world.row(0).to_array(),
@@ -1362,6 +1402,7 @@ impl Renderer {
                     item.translucent,
                     finish_of(item.id.kind, frame.state.display.finish),
                 ),
+                shift,
             };
             if item.translucent {
                 blended.push((dist, key, inst));
@@ -1399,6 +1440,7 @@ impl Renderer {
                             color,
                             edge,
                             spec: spec_byte(look.surface(ItemKind::Wire).specular, false, 0),
+                            shift: [0; 4],
                         });
                     };
                     match striped {
@@ -1441,6 +1483,7 @@ impl Renderer {
                 color: [0; 4],
                 edge: [0; 4],
                 spec: [0; 4],
+                shift: [0; 4],
             };
             for item in &scene.items {
                 if item.translucent || !frame.state.is_visible(item.id.kind) {

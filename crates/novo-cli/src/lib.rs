@@ -382,11 +382,13 @@ enum Export {
         #[arg(short, long)]
         output: PathBuf,
     },
-    /// The mounting plate drawing of an enclosure as a PDF: plate, door
-    /// sheet when devices need one, and the drill table.
+    /// The mounting plate drawing of an enclosure as a PDF, or as DXF for a
+    /// CNC or the panel builder's CAD: plate, door sheet when devices need
+    /// one, and the drill table (PDF only). A DXF output writes one file per
+    /// sheet: `<name>.dxf`, then `<name> 2.dxf` for the door.
     Plate {
         file: PathBuf,
-        /// Output file (.pdf).
+        /// Output file (.pdf or .dxf).
         #[arg(short, long)]
         output: PathBuf,
         /// The enclosure by tag (e.g. `+CAB1`); not needed when the project
@@ -782,8 +784,25 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             enclosure,
         }) => {
             let project = read(&file)?;
-            let bytes = plate_pdf(&project, enclosure.as_deref())?;
-            write_output(&file, &output, &bytes)?;
+            match output_kind(&output, "export plate")? {
+                OutputKind::Dxf => {
+                    let (id, tag) = pick_enclosure(&project, enclosure.as_deref())?;
+                    let (docs, _table) = novo_layout::model::plate_documents(&project, id)
+                        .ok_or_else(|| {
+                            Failure::new(exit::USAGE, format!("{tag} has no mounting plate"))
+                        })?;
+                    for (n, doc) in docs.iter().enumerate() {
+                        let path = numbered(&output, n);
+                        let text =
+                            novo_interop::dxf::write_dxf(&novo_interop::plate::plate_dxf(doc));
+                        write_output(&file, &path, text.as_bytes())?;
+                    }
+                }
+                OutputKind::Pdf => {
+                    let bytes = plate_pdf(&project, enclosure.as_deref())?;
+                    write_output(&file, &output, &bytes)?;
+                }
+            }
             Ok(exit::OK)
         }
         Cmd::Export(Export::DrillPlan {
@@ -791,6 +810,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             output,
             enclosure,
         }) => {
+            pdf_only(&output, "export drill-plan")?;
             let project = read(&file)?;
             let chosen = pick_enclosure(&project, enclosure.as_deref())?;
             let plan = novo_layout::model::drill_plan(&project, chosen.0, &project.info().name)
@@ -828,6 +848,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                     ));
                 }
             };
+            pdf_only(&output, "export template")?;
             let project = read(&file)?;
             let chosen = pick_enclosure(&project, enclosure.as_deref())?;
             let name = project.info().name.clone();
@@ -837,6 +858,15 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                 })?;
             let bytes = novo_pdf::template::export_template_pdf(&sheets, &name, paper);
             write_output(&file, &output, &bytes)?;
+            let pages = sheets.iter().fold(0usize, |n, sh| {
+                n.saturating_add(novo_pdf::template::page_count(sh, paper))
+            });
+            if let Some(first) = sheets.first()
+                && let Some(note) =
+                    novo_layout::template::large_template_note(pages, first.width, first.height)
+            {
+                print(out, &note)?;
+            }
             if let Some(path) = cards {
                 match novo_pdf::template_cards::export_cutout_cards_pdf(&sheets, &name) {
                     Some(c) => {
@@ -2110,6 +2140,76 @@ fn pick_enclosure(
 
 /// The plate PDF of one enclosure: the one named by `tag`, or the only
 /// enclosure that has a plate.
+/// What an export that writes drawings can be asked to write.
+enum OutputKind {
+    Pdf,
+    Dxf,
+}
+
+/// `.pdf` or `.dxf` (any case); anything else is refused, so a file named
+/// `.dxf` never holds a PDF and the other way round.
+fn output_kind(output: &Path, command: &str) -> Result<OutputKind, Failure> {
+    if novo_py::is_project_path(output) {
+        // `write_output` says why a project file is never overwritten.
+        return Ok(OutputKind::Pdf);
+    }
+    match output
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .as_deref()
+    {
+        Some("pdf") => Ok(OutputKind::Pdf),
+        Some("dxf") => Ok(OutputKind::Dxf),
+        _ => Err(Failure::new(
+            exit::USAGE,
+            format!(
+                "`kopercad-cli {command}` writes a .pdf or a .dxf: {} is neither",
+                output.display()
+            ),
+        )),
+    }
+}
+
+/// `output` must be a `.pdf`: these commands have no other format.
+fn pdf_only(output: &Path, command: &str) -> Result<(), Failure> {
+    if novo_py::is_project_path(output) {
+        return Ok(());
+    }
+    match output
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .as_deref()
+    {
+        Some("pdf") => Ok(()),
+        _ => Err(Failure::new(
+            exit::USAGE,
+            format!(
+                "`kopercad-cli {command}` writes a PDF: give a .pdf output, not {}",
+                output.display()
+            ),
+        )),
+    }
+}
+
+/// `plate.dxf` for sheet 0, `plate 2.dxf`, `plate 3.dxf` for the next sheets
+/// (the names the app gives them).
+fn numbered(output: &Path, sheet: usize) -> PathBuf {
+    if sheet == 0 {
+        return output.to_owned();
+    }
+    let stem = output
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let ext = output
+        .extension()
+        .map(|e| e.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    output.with_file_name(format!("{stem} {}.{ext}", sheet + 1))
+}
+
 fn plate_pdf(project: &Project, tag: Option<&str>) -> Result<Vec<u8>, Failure> {
     let (id, tag) = pick_enclosure(project, tag)?;
     let (docs, _table) = novo_layout::model::plate_documents(project, id)

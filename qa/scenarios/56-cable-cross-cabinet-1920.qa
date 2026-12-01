@@ -17,13 +17,14 @@ key Enter
 wait 40
 shot list
 check_layout
-scroll 1760 400 -300
-scroll 1760 400 -300
+scroll 1440 450 -300
+scroll 1440 450 -300
 wait 5
+shot list-scrolled
 click_text "12   358 mm"
 wait 60
 shot card-top
 expect "other end is in"
-scroll 1760 580 -400
+scroll 1440 580 -400
 wait 10
 shot card-foot

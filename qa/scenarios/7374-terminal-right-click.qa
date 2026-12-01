@@ -28,7 +28,7 @@ wait 20
 try click_text "Do it for me"
 wait 30
 expect "2 selected"
-click 553 414 right
+click 551 271 right
 wait 10
 shot 02-terminal-right-click-menu
 expect "Connect terminals"

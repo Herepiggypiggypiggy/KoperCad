@@ -56,6 +56,8 @@ fn cut_away(p: vec3<f32>) -> bool {
 struct Vertex {
     @location(0) pos: vec3<f32>,
     @location(1) normal: vec3<f32>,
+    // Colour the model file gives this vertex (alpha 0: none).
+    @location(10) vcolor: vec4<f32>,
 }
 
 struct Instance {
@@ -66,6 +68,9 @@ struct Instance {
     @location(6) color: vec4<f32>,
     @location(7) edge: vec4<f32>,
     @location(8) spec: vec4<f32>,
+    // Model colours: w 1 when the vertex colours are used, xyz how far the
+    // highlights moved the face colour (0.5 is no move).
+    @location(9) shift: vec4<f32>,
 }
 
 fn world_of(v: Vertex, i: Instance) -> vec3<f32> {
@@ -87,6 +92,8 @@ struct FaceOut {
     @location(4) local: vec3<f32>,
     @location(5) finish: f32,
     @location(6) extent: vec3<f32>,
+    @location(7) @interpolate(flat) vcolor: vec4<f32>,
+    @location(8) @interpolate(flat) shift: vec4<f32>,
 }
 
 struct DepthOut {
@@ -152,6 +159,8 @@ fn vs_face(v: Vertex, i: Instance) -> FaceOut {
     o.local = v.pos * i.scale;
     o.finish = i.spec.y;
     o.extent = i.scale;
+    o.vcolor = v.vcolor;
+    o.shift = i.shift;
     return o;
 }
 
@@ -258,7 +267,13 @@ fn fs_face(f: FaceOut, @builtin(front_facing) front: bool) -> @location(0) vec4<
     // Weak Blinn highlight (power 24) from the key light only.
     let half_vec = normalize(l + to_eye);
     let highlight = f.spec * pow(max(dot(n, half_vec), 0.0), 24.0) * (1.0 - ambient * 0.5) * vis;
-    let rgb = to_srgb(to_linear(f.color.rgb) * shade + vec3<f32>(highlight));
+    var base = f.color.rgb;
+    if (f.shift.w > 0.5 && f.vcolor.w > 0.5) {
+        // The model's own colour; hover, selection and marks move it by the
+        // same amount they move a plain face.
+        base = clamp(f.vcolor.rgb + (f.shift.rgb - vec3<f32>(0.5)) * 2.0, vec3<f32>(0.0), vec3<f32>(1.0));
+    }
+    let rgb = to_srgb(to_linear(base) * shade + vec3<f32>(highlight));
     return vec4<f32>(rgb, f.color.a);
 }
 

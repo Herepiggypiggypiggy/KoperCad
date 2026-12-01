@@ -1,0 +1,22 @@
+@title Cabinet cut list names ducts D1.. like the plate drawing, wire report name in brackets when it differs
+@area Cabinet
+# Example project, Place all, Rail and duct cut list: ducts are D1.. counted from the top left (the wire production report name follows in brackets when it is another).
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Rail and duct cut list
+wait 6
+key Enter
+wait 30
+expect "D1"
+shot cutlist-duct-marks
+check_layout

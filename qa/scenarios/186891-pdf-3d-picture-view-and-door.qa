@@ -1,0 +1,28 @@
+@title PDF 3D picture: pick the view and add the door-open page
+@area Reports
+# Export PDF with options > 3D picture of the cabinet > View Front and Door open too: two picture pages. keep_file copies the PDF.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Export PDF with options
+wait 4
+key Enter
+wait 10
+click_text "3D picture of the cabinet"
+wait 3
+shot picture-ticked-with-view
+click_text "As in 3D"
+wait 3
+shot view-list
+click_text "Front"
+wait 3
+click_text "Door open too"
+wait 3
+shot front-door-chosen
+check_layout
+click_text "Export" Button #1
+wait 90
+expect_file "~/Documents/KoperCAD/*.pdf" 300000
+keep_file "~/Documents/KoperCAD/*.pdf"
+shot pdf-written

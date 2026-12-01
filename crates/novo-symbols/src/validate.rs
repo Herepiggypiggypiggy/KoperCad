@@ -47,6 +47,12 @@ impl fmt::Display for Issue {
 }
 
 const EPS: f64 = 1e-6;
+/// Largest coordinate or size in a symbol, in mm.
+pub const MAX_EXTENT: f64 = 400.0;
+/// Longest text in a symbol's artwork.
+pub const MAX_TEXT_CHARS: usize = 100;
+/// Most strokes and shapes in one symbol.
+pub const MAX_GRAPHICS: usize = 2000;
 
 fn on_grid(v: f64) -> bool {
     let k = v / GRID;
@@ -124,6 +130,34 @@ pub fn validate(symbol: &Symbol) -> Vec<Issue> {
     }
     if symbol.graphics.is_empty() {
         fail("symbol has no graphics".into());
+    }
+    if symbol.graphics.len() > MAX_GRAPHICS {
+        fail(format!(
+            "symbol has {} graphics, more than the {MAX_GRAPHICS} allowed",
+            symbol.graphics.len()
+        ));
+    }
+    // A symbol is a few tens of millimetres. A pin 100 m away or a circle of
+    // radius 1e9 would shrink every card of its category to a dot.
+    let far = |v: f64| !v.is_finite() || v.abs() > MAX_EXTENT;
+    let too_big = symbol.graphics.iter().any(|g| match g {
+        Graphic::Line { from, to, .. } => from.iter().chain(to).any(|v| far(*v)),
+        Graphic::Polyline { points, .. } => points.iter().flatten().any(|v| far(*v)),
+        Graphic::Rect { at, size, .. } => at.iter().chain(size).any(|v| far(*v)),
+        Graphic::Circle { center, r, .. } => center.iter().chain([r]).any(|v| far(*v)),
+        Graphic::Ellipse { center, rx, ry, .. } => center.iter().chain([rx, ry]).any(|v| far(*v)),
+        Graphic::Arc { center, r, .. } => center.iter().chain([r]).any(|v| far(*v)),
+        Graphic::Text { at, size, text, .. } => {
+            at.iter().chain([size]).any(|v| far(*v)) || text.chars().count() > MAX_TEXT_CHARS
+        }
+    }) || symbol
+        .connections
+        .iter()
+        .any(|c| c.at.iter().any(|v| far(*v)));
+    if too_big {
+        fail(format!(
+            "a drawing coordinate, size or text is beyond {MAX_EXTENT} mm or {MAX_TEXT_CHARS} characters"
+        ));
     }
 
     let mut ids = HashSet::new();
@@ -463,4 +497,58 @@ fn valid_alias(alias: &str) -> bool {
         && alias
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+}
+
+#[cfg(test)]
+mod size_tests {
+    use super::*;
+
+    fn pump(extra: &str) -> Symbol {
+        let text = format!(
+            r#"
+format = 1
+id = "my/pump"
+name = "My pump"
+description = "A pump."
+standard = "IEC 60617"
+category = "my"
+function = "motor.pump"
+connections = [
+  {{ id = "1", at = [0, 0], dir = "up" }},
+  {{ id = "2", at = [0, 16], dir = "down" }},
+]
+anchors = [{{ role = "tag", at = [-6, 8], align = "right" }}]
+graphics = [
+  {{ kind = "line", from = [0, 0], to = [0, 5] }},
+  {{ kind = "circle", center = [0, 8], r = 3 }},
+  {{ kind = "line", from = [0, 11], to = [0, 16] }},
+  {extra}
+]
+[behavior]
+kind = "motor"
+phases = 0
+ports = [["1", "2"]]
+"#
+        );
+        Symbol::from_toml(&text).unwrap()
+    }
+
+    #[test]
+    fn oversized_drawings_are_refused() {
+        assert!(validate(&pump("")).is_empty());
+        let issues = validate(&pump(r#"{ kind = "circle", center = [0, 0], r = 1e9 }"#));
+        assert!(
+            issues.iter().any(|i| i.message.contains("beyond")),
+            "{issues:?}"
+        );
+        let long = "W".repeat(20_000);
+        let issues = validate(&pump(&format!(
+            r#"{{ kind = "text", at = [0, 0], text = "{long}" }}"#
+        )));
+        assert!(!issues.is_empty());
+        let issues = validate(&pump(
+            r#"{ kind = "line", from = [0, 0], to = [0, 100000] }"#,
+        ));
+        assert!(!issues.is_empty());
+    }
 }

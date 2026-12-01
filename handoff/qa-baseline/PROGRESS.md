@@ -1,0 +1,2 @@
+2026-12-01 05:00 UTC qa-baseline: fixed 636, 135, 135b, 19691, 18761 (stale) and 193 (app bug); 9533 and the unit test pass on clean main; PR opened
+2026-12-01 09:30 UTC qa-baseline batch 2 (PR 2068 sweep): app bug found, 3D dock change refit zoomed onto the selection (FitScene fix); stale: 630 736 151 1141 31 41 44 49 9431 111; 790 and 790b left (same hint-text cause as 736); heat run diverged at iteration 15 after adding a door filter fan with Auto and Thorough (not fixed, heat owner)

@@ -1,0 +1,22 @@
+@title Cabinet cut list names rails R1, R2... like the plate drawing
+@area Cabinet
+# Example project, Place all, Rail and duct cut list: rails are R1.. (counted from the top left), never "Rail 86".
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Rail and duct cut list
+wait 6
+key Enter
+wait 30
+expect "R1"
+shot cutlist-rail-marks
+check_layout

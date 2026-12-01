@@ -9,7 +9,7 @@ wait 40
 shot triangle-on-device
 check_layout
 # A refusal: select -F1, ask for a copy, no free room on the plate.
-click 750 330
+click 580 330
 wait 8
 key ctrl+k
 text duplicate the selected devices in 3d
@@ -28,7 +28,7 @@ expect_not "No room for a copy"
 shot refusal-gone
 
 # The triangle on -K1: a click opens its popover.
-click 1100 564
+click 944 533
 wait 8
 expect "Locate"
 expect "Waive"

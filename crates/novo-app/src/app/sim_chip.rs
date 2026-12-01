@@ -84,9 +84,19 @@ pub(super) fn describe(status: &SimStatus, heat_visible: bool) -> Chip {
             progress: Some(*fraction),
         },
         SimStatus::Done { label, converged } => Chip {
-            marker: "✔",
-            short: "Heat done".into(),
-            words: "Heat is done".into(),
+            // A run that was cancelled (or ran out) keeps its last result, but
+            // it is not "done": the chip says so.
+            marker: if *converged { "✔" } else { "!" },
+            short: if *converged {
+                "Heat done".into()
+            } else {
+                "Heat not converged".into()
+            },
+            words: if *converged {
+                "Heat is done".into()
+            } else {
+                "Heat stopped before it converged".into()
+            },
             detail: if *converged {
                 label.clone()
             } else {

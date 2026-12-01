@@ -23,12 +23,34 @@ pub struct Soup {
     pub tris: Vec<[u32; 3]>,
     /// Connection-like features read from the faces (see `pins`).
     pub features: Vec<RawFeature>,
+    /// Colour of each triangle as given by the file (r, g, b, 255), or
+    /// `[0; 4]` for none. Empty when the file gives no colours at all.
+    pub tri_rgb: Vec<[u8; 4]>,
 }
 
 impl Soup {
+    /// Gives the triangles from `from` on the colour `rgb`.
+    pub fn paint_from(&mut self, from: usize, rgb: [u8; 3]) {
+        if self.tri_rgb.len() < self.tris.len() {
+            self.tri_rgb.resize(self.tris.len(), [0; 4]);
+        }
+        for c in &mut self.tri_rgb[from.min(self.tris.len())..] {
+            *c = [rgb[0], rgb[1], rgb[2], 255];
+        }
+    }
+
     /// Appends `other` moved by `xf`; a mirroring transform flips winding.
     pub fn append(&mut self, other: &Soup, xf: &Xf) {
         let base = self.pos.len() as u32;
+        if !self.tri_rgb.is_empty() || !other.tri_rgb.is_empty() {
+            self.tri_rgb.resize(self.tris.len(), [0; 4]);
+            if other.tri_rgb.is_empty() {
+                self.tri_rgb
+                    .resize(self.tris.len() + other.tris.len(), [0; 4]);
+            } else {
+                self.tri_rgb.extend_from_slice(&other.tri_rgb);
+            }
+        }
         self.pos.extend(other.pos.iter().map(|&p| xf.apply(p)));
         let det = dot(cross(xf.cols[0], xf.cols[1]), xf.cols[2]);
         self.tris.extend(other.tris.iter().map(|t| {
@@ -462,6 +484,7 @@ fn polygon(s: &Sf, mut loops: Vec<UvLoop>, tol: f64) -> Option<Soup> {
         pos,
         tris,
         features: Vec::new(),
+        tri_rgb: Vec::new(),
     })
 }
 
@@ -623,6 +646,7 @@ fn strip(loops: Vec<UvLoop>, periodic: Vec<usize>) -> Option<Soup> {
         pos,
         tris,
         features: Vec::new(),
+        tri_rgb: Vec::new(),
     })
 }
 

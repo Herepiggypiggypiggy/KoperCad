@@ -398,6 +398,51 @@ pub(crate) fn sheet_size(layout: &CabinetLayout, surface: &Surface) -> (f64, f64
     }
 }
 
+type TextBox = (f64, f64, f64, f64);
+
+/// The first of `cands` (anchor, alignment) whose text box lies on the sheet
+/// and clear of the other text and the device outlines; else the first that
+/// is on the sheet and clear of text; else the first.
+fn place_mark(
+    text: &str,
+    cands: &[(f64, f64, HAlign, VAlign)],
+    glyph: f64,
+    t: f64,
+    (w, h): (f64, f64),
+    taken: &[TextBox],
+    devices: &[TextBox],
+) -> (String, TextBox) {
+    let wd = glyph * text.chars().count() as f64;
+    let boxes: Vec<TextBox> = cands
+        .iter()
+        .map(|&(x, y, ha, va)| {
+            let x0 = match ha {
+                HAlign::Left => x,
+                HAlign::Center => x - wd / 2.0,
+                HAlign::Right => x - wd,
+            };
+            let y0 = match va {
+                VAlign::Top => y,
+                VAlign::Middle => y - t / 2.0,
+                VAlign::Bottom => y - t,
+            };
+            (x0, y0, x0 + wd, y0 + t)
+        })
+        .collect();
+    let hit = |b: TextBox, others: &[TextBox]| {
+        others
+            .iter()
+            .any(|o| b.0 < o.2 && o.0 < b.2 && b.1 < o.3 && o.1 < b.3)
+    };
+    let on_sheet = |b: TextBox| b.0 >= 0.0 && b.1 >= 0.0 && b.2 <= w && b.3 <= h;
+    let pick = boxes
+        .iter()
+        .find(|&&b| on_sheet(b) && !hit(b, taken) && !hit(b, devices))
+        .or_else(|| boxes.iter().find(|&&b| on_sheet(b) && !hit(b, taken)))
+        .or(boxes.first());
+    (text.to_owned(), pick.copied().unwrap_or((0.0, 0.0, wd, t)))
+}
+
 /// Builds the drawing of `surface` at `scale` (denominator).
 ///
 /// The plate drawing shows the plate edge and its margin, the DIN rails,
@@ -475,11 +520,77 @@ pub fn plate_drawing(
             let (x0, y0) = (c.x + half_w + u, c.y - half_h);
             taken.push((x0, y0, x0 + wd, y0 + t));
         }
+        // Texts closer than a fifth of a text height count as touching.
+        let pad = 0.2 * t;
         let hits = |b: (f64, f64, f64, f64), taken: &[(f64, f64, f64, f64)]| {
             taken
                 .iter()
-                .any(|o| b.0 < o.2 && o.0 < b.2 && b.1 < o.3 && o.1 < b.3)
+                .any(|o| b.0 < o.2 + pad && o.0 < b.2 + pad && b.1 < o.3 + pad && o.1 < b.3 + pad)
         };
+        // The rail and duct marks (`R1`, `D1`) of the cut list, the drill plan and the assembly
+        // checklist: each sits at the start of its rail, on a free spot, before the device tags are placed around it.
+        let boxes: Vec<(f64, f64, f64, f64)> = layout
+            .placements
+            .iter()
+            .map(|p| {
+                let f = p.footprint();
+                (f.x, f.y, f.right(), f.bottom())
+            })
+            .collect();
+        let mut bar_marks: Vec<(String, (f64, f64, f64, f64))> = Vec::new();
+        let rail_marks = crate::marks::rail_marks(&layout.rails);
+        for r in &layout.rails {
+            let Some(text) = rail_marks.get(&r.id) else {
+                continue;
+            };
+            let band = crate::RAIL_BAND_MM / 2.0;
+            let (x0, y0) = (r.x, r.y);
+            let cands: [(f64, f64, HAlign, VAlign); 3] = if r.vertical {
+                [
+                    (x0 + band + u, y0 + t, HAlign::Left, VAlign::Top),
+                    (x0 - band - u, y0 + t, HAlign::Right, VAlign::Top),
+                    (x0, y0 - 0.8 * u, HAlign::Center, VAlign::Bottom),
+                ]
+            } else {
+                [
+                    (x0 - u, y0, HAlign::Right, VAlign::Middle),
+                    (x0, y0 - band - 0.8 * u, HAlign::Left, VAlign::Bottom),
+                    (x0, y0 + band + 0.8 * u, HAlign::Left, VAlign::Top),
+                ]
+            };
+            bar_marks.push(place_mark(text, &cands, glyph, t, (w, h), &taken, &boxes));
+            if let Some((_, b)) = bar_marks.last() {
+                taken.push(*b);
+            }
+        }
+        let duct_marks = crate::marks::duct_marks(&layout.ducts);
+        for d in &layout.ducts {
+            let Some(text) = duct_marks.get(&d.id) else {
+                continue;
+            };
+            let f = d.footprint();
+            let cands: [(f64, f64, HAlign, VAlign); 3] = [
+                (f.x + u, f.y + f.h / 2.0, HAlign::Left, VAlign::Middle),
+                (f.x, f.y - 0.8 * u, HAlign::Left, VAlign::Bottom),
+                (f.x, f.bottom() + 0.8 * u, HAlign::Left, VAlign::Top),
+            ];
+            bar_marks.push(place_mark(text, &cands, glyph, t, (w, h), &taken, &boxes));
+            if let Some((_, b)) = bar_marks.last() {
+                taken.push(*b);
+            }
+        }
+        for (text, b) in &bar_marks {
+            let (hx, vy) = ((b.0 + b.2) / 2.0, (b.1 + b.3) / 2.0);
+            m.text(
+                Layer::Text,
+                (hx, vy),
+                t,
+                0.0,
+                (HAlign::Center, VAlign::Middle),
+                text.clone(),
+                true,
+            );
+        }
         for p in &layout.placements {
             let f = p.footprint();
             m.rect(Layer::Devices, (f.x, f.y), (f.right(), f.bottom()));
@@ -499,22 +610,37 @@ pub fn plate_drawing(
             let short: String = short.chars().take(fit).collect();
             let wd = glyph * short.chars().count() as f64;
             let (x0, x1) = (cx - wd / 2.0, cx + wd / 2.0);
-            // Above the outline; below it when the text would cross the plate's
-            // top edge line or lie on other text.
-            let above_y = f.y - 0.8 * u;
-            let below_y = f.bottom() + 0.8 * u;
-            let above_ok = f.y - 0.8 * u - t >= u && !hits((x0, above_y - t, x1, above_y), &taken);
-            let below_ok = !hits((x0, below_y, x1, below_y + t), &taken);
-            let (y, v) = if above_ok || (f.y - 0.8 * u - t >= u && !below_ok) {
-                (above_y, VAlign::Bottom)
-            } else {
-                (below_y, VAlign::Top)
+            // Above the outline, else below it; when tags of narrow neighbours
+            // meet, a second and third row each way. Never across the plate's
+            // top edge line or the sheet's bottom edge.
+            let row = t + 0.3 * u;
+            let mut spots: Vec<(f64, VAlign, TextBox)> = Vec::new();
+            for k in 0..3 {
+                let up = f.y - 0.8 * u - k as f64 * row;
+                if up - t >= u {
+                    spots.push((up, VAlign::Bottom, (x0, up - t, x1, up)));
+                }
+                let down = f.bottom() + 0.8 * u + k as f64 * row;
+                if down + t <= h - u {
+                    spots.push((down, VAlign::Top, (x0, down, x1, down + t)));
+                }
+            }
+            // All rows taken: the one that lies on the fewest other texts.
+            let crowd = |b: TextBox| {
+                taken
+                    .iter()
+                    .filter(|o| hits(b, std::slice::from_ref(*o)))
+                    .count()
             };
-            let b = if v == VAlign::Bottom {
-                (x0, y - t, x1, y)
-            } else {
-                (x0, y, x1, y + t)
-            };
+            let &(y, v, b) = spots
+                .iter()
+                .find(|(_, _, b)| !hits(*b, &taken))
+                .or_else(|| spots.iter().min_by_key(|(_, _, b)| crowd(*b)))
+                .unwrap_or(&(
+                    f.bottom() + 0.8 * u,
+                    VAlign::Top,
+                    (x0, f.bottom() + 0.8 * u, x1, f.bottom() + 0.8 * u + t),
+                ));
             taken.push(b);
             m.text(
                 Layer::Text,

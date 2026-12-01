@@ -1,0 +1,4 @@
+966b5aeb
+source at git 966b5aeb
+sizes: 1366x768 and 1920x1080 as named; 7670/7671 spread refused in 3D (triangle, title 'Spread: no room'), 7672 Cabinet spread across moves the middle device and spread down on rails is refused in words
+baseline-main/: 7602, 18131, 18131b on main: 0 findings, and on this head 0 findings (match). 7672 on main: the S4 'Heat not run over Remove from plate' (Inspector with three devices selected) is the same on main; the second main finding is the new refusal text, absent on main.

@@ -8,6 +8,13 @@ click_text 3D #1
 wait 30
 click_text Heat #1
 wait 20
+# Heat starts a Thorough run by itself: stop it and switch Auto off, so the menu is not rebuilt under the click (stale setup: this scenario predates the automatic run).
+click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+try click_text Cancel
+wait 20
 click_text "Add opening"
 wait 10
 click_text "Filter fan, low on the door"
@@ -21,7 +28,7 @@ wait 10
 move 960 900
 wait 10
 shot none-marked
-move 125 434
+move 140 349
 wait 10
 shot row-hovered
 check_layout

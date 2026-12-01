@@ -373,7 +373,7 @@ fn editor(ui: &mut egui::Ui, f: &mut InsideFan, i: usize, e: &Enclosure) {
                     egui::DragValue::new(&mut f.flow_m3h)
                         .range(1.0..=5000.0)
                         .speed(1.0)
-                        .max_decimals(0)
+                        .max_decimals(1)
                         .suffix(" m³/h"),
                 )
                 .on_hover_text("Flow in free air, from the maker's datasheet");
