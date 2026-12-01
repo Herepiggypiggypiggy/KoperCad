@@ -1,0 +1,15 @@
+@title Opening Plate setup does not edit the project
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Role B CAB: opening the card on a small plate cut a rail and left "Unsaved changes".
+open qa/fixtures/cabinet-3d-no-room.novo
+wait 20
+click_text Cabinet #1
+wait 40
+click_text "Plate setup"
+wait 40
+shot card
+expect_not "Unsaved changes"
+expect_not "now follows the new size"
+expect_not "-0 %"
+check_layout

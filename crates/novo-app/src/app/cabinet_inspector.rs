@@ -363,12 +363,22 @@ fn show(
                         .changed();
                 });
             }
-            if changed {
+            // A drag value that only clamped or rounded what it was given has
+            // not been edited: showing the card must never change the plate.
+            let moved = |a: f64, b: f64| (a - b).abs() > 1e-6;
+            let differs = moved(p.width, plate.width)
+                || moved(p.height, plate.height)
+                || moved(p.margin, plate.margin);
+            if changed && differs {
                 ask = Some(Ask::SetPlateSize(*structure, p));
             }
             ui.add_space(6.0);
             widgets::field(ui, "Placed", &placed.to_string());
-            widgets::field(ui, "Plate used", &format!("{used_percent:.0} %"));
+            widgets::field(
+                ui,
+                "Plate used",
+                &format!("{:.0} %", (used_percent.max(0.0) + 0.0)),
+            );
             ui.add_space(6.0);
             door.plates.ensure();
             let current = project

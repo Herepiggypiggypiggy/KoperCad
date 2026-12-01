@@ -317,9 +317,15 @@ impl NovoApp {
                     .hint_text("Motor starter")
                     .desired_width(f32::INFINITY),
             );
+            // A window's first frame is laid out hidden and drops a focus
+            // request: ask until the field has it, once.
             if !draft.focused {
-                text.request_focus();
-                draft.focused = true;
+                if text.has_focus() {
+                    draft.focused = true;
+                } else {
+                    text.request_focus();
+                    ui.ctx().request_repaint();
+                }
             }
             if text.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                 save = true;
