@@ -497,6 +497,24 @@ fn terminal_strips_steps_work_in_the_window() {
 
     // connect: right-click, row Connect terminals.
     l.open("connect");
+    // A refused bridge (terminal 5 lies between 4 and 6) does not tick the step.
+    l.click_terminal("-X1:4");
+    l.shift_click(x, y);
+    l.right_click(x, y);
+    l.click_label("Connect terminals");
+    l.frames(3);
+    assert_eq!(l.step(), "connect", "the step stays open");
+    assert_eq!(l.phase(), Phase::Active, "a refused bridge does not tick it");
+    assert!(
+        l.project()
+            .terminal(l.terminal("-X1:4").0)
+            .unwrap()
+            .jumper
+            .is_none(),
+        "nothing was bridged"
+    );
+    l.click_terminal("-X1:5");
+    l.shift_click(x, y);
     l.right_click(x, y);
     l.click_label("Connect terminals");
     l.ticked("connect");

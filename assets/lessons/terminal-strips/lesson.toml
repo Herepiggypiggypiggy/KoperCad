@@ -220,7 +220,7 @@ Daarna toont de lade bij klem **5** de brug **J1** en staat **6** onder **Bridge
 how = ["Right-click one of the two selected terminals", "Click **Connect terminals** in the menu"]
 how_nl = ["Klik met rechts op een van de twee geselecteerde klemmen", "Klik in het menu op **Connect terminals**"]
 point = { area = { page = "Pump and valve feeder", x = 132, y = 104, w = 8, h = 12 } }
-expect = { command = "terminal.connect" }
+expect = { signal = "terminals_bridged" }
 solve = [ { command = "terminal.connect" } ]
 # verified: right-click row "Connect terminals" appears with 2+ terminals selected
 #   (crates/novo-editor/src/view.rs context menu) and runs terminal.connect -> terminals.rs
@@ -228,7 +228,8 @@ solve = [ { command = "terminal.connect" } ]
 # GAP: `terminal.connect` (and terminal.disconnect, terminal.strip_up/down/lowest) have no row
 #   in the command field (not in APP_COMMANDS, workbench.rs), so the right-click menu is the only
 #   mouse path; the lesson names it. Owner: Workflow thread / app shell.
-# GAP check: no check kind for "a jumper group is set"; the command event is the closest.
+# The step ticks on the signal `terminals_bridged`, raised only when the bridge was made: a refused
+#   bridge (a terminal in between) leaves the step open.
 # verified headless: step connect (right click, then a click on the painted row "Connect terminals").
 
 [[step]]

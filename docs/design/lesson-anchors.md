@@ -201,3 +201,4 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `build_step_done`
 - `supply_current_set`
 - `autopilot_applied`
+- `terminals_bridged`
