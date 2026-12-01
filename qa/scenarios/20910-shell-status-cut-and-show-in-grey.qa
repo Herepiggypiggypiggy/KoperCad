@@ -1,4 +1,4 @@
-@title Long status messages are cut at the first clause; Show in... is greyed with nothing selected; the shortcut sheet stays inside the window
+@title Live message is whole or cut with a ?; Show in... greyed without a device and live with one; View > 3D list; Ctrl+K rails; shortcut sheet fits
 @area Shell
 open_starter_example
 wait 20
@@ -10,12 +10,41 @@ check_layout
 key shift+l
 wait 6
 key ctrl+k
+wait 6
 text show in cabinet
 wait 6
 shot show-in-cabinet-greyed
 key Escape
+wait 6
+# With a device selected the Show in... rows run.
+click 341 254
+wait 6
+key ctrl+k
+wait 6
+text show in cabinet
+wait 6
+shot show-in-cabinet-enabled
+key Escape
+wait 6
+click_text View #1
+wait 6
+move 300 366
+wait 6
+shot view-3d-submenu
+check_layout
+key Escape
+wait 4
+key Escape
 wait 4
 key ctrl+k
+wait 6
+text rails
+wait 8
+shot ctrl-k-rails
+key Escape
+wait 6
+key ctrl+k
+wait 6
 text keyboard shortcuts
 wait 6
 key Enter

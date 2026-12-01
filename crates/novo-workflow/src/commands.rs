@@ -4176,6 +4176,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn show_in_commands_need_a_selected_device() {
+        let nothing = Context {
+            has_project: true,
+            has_page: true,
+            ..Context::default()
+        };
+        let with_device = Context {
+            has_devices: true,
+            ..nothing
+        };
+        for id in ["nav.show_schematic", "nav.show_cabinet", "nav.show_3d"] {
+            let info = COMMANDS.iter().find(|c| c.id == id).unwrap();
+            assert_eq!(availability(info, &nothing), Err("Select a device first"));
+            assert_eq!(availability(info, &with_device), Ok(()));
+        }
+    }
+
+    #[test]
     fn ids_are_unique() {
         for (i, a) in COMMANDS.iter().enumerate() {
             assert!(

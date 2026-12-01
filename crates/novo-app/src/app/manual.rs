@@ -245,4 +245,19 @@ mod tests {
         assert!(crate::app::workbench::app_runs("help.manual"));
         assert!(crate::app::workbench::app_runs("help.context"));
     }
+
+    #[test]
+    fn the_manual_written_toast_is_replaced_not_stacked() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        d.app.open_manual(None);
+        d.app.open_manual(Some("cabinet"));
+        let shown = d
+            .app
+            .messages
+            .iter()
+            .filter(|m| m.text.starts_with("Manual ") && !m.dismissed)
+            .count();
+        assert_eq!(shown, 1);
+    }
 }
