@@ -130,6 +130,9 @@ pub(super) fn page(
         &[("mm", "mm"), ("cm", "cm"), ("in", "in")],
     );
     prefs.unit = if unit == "mm" { "" } else { unit }.into();
+    if unit != "mm" {
+        ui.weak("Wire and heat texts stay in mm.");
+    }
 
     section(ui, "On at start", false);
     egui::Grid::new("view3d_prefs_start")

@@ -18,7 +18,17 @@ expect "On at start"
 shot page
 check_layout
 check_text
+scroll 1200 500 -900
+wait 10
+expect "Use what is on now"
+shot page-scrolled
+check_layout
+scroll 1200 500 900
+wait 10
 click_text in #1
+wait 10
+expect "Wire and heat texts stay in mm."
+shot unit-note
 wait 10
 click_text Done
 wait 20
