@@ -23,8 +23,46 @@ const PLACE_WIDTH: f32 = 920.0;
 const PLACE_HEIGHT: f32 = 430.0;
 const CATEGORY_WIDTH: f32 = 180.0;
 const DETAIL_WIDTH: f32 = 250.0;
-/// Width the card grid gets inside the place palette.
-const GRID_WIDTH: f32 = PLACE_WIDTH - CATEGORY_WIDTH - DETAIL_WIDTH - 40.0;
+/// The grid never gets less than this (one card and a little).
+const GRID_MIN: f32 = 150.0;
+
+/// The size of the place palette in a window of this size: the full size
+/// when it fits, else narrower (the detail pane goes first, then the
+/// category column shrinks) and lower, so it never runs off the window.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct PlaceDims {
+    width: f32,
+    height: f32,
+    category: f32,
+    /// Zero when the window has no room for the detail pane.
+    detail: f32,
+    grid: f32,
+}
+
+fn place_dims(canvas: egui::Rect) -> PlaceDims {
+    let width = PLACE_WIDTH.min((canvas.width() - 24.0).max(200.0));
+    let height = PLACE_HEIGHT.min((canvas.height() - 110.0).max(160.0));
+    let mut category = CATEGORY_WIDTH;
+    let mut detail = DETAIL_WIDTH;
+    // The two separators and the frame margins take 40.
+    let mut grid = width - category - detail - 40.0;
+    if grid < GRID_MIN * 2.0 {
+        // No detail pane: the card is selected and the status line says its name.
+        detail = 0.0;
+        grid = width - category - 24.0;
+    }
+    if grid < GRID_MIN {
+        category = (width * 0.3).clamp(90.0, CATEGORY_WIDTH);
+        grid = (width - category - 24.0).max(60.0);
+    }
+    PlaceDims {
+        width,
+        height,
+        category,
+        detail,
+        grid,
+    }
+}
 /// Pinned tiles while the Ctrl K field is empty.
 const PINNED_MAX: usize = 6;
 /// Commands offered as tiles until the person has used enough of their own.
@@ -225,7 +263,8 @@ impl CommandField {
         let open = self.open.as_mut()?;
         open.selected = open.selected.min(rows.len().saturating_sub(1));
 
-        let per_row = pp::columns(GRID_WIDTH);
+        let dims = place_dims(canvas);
+        let per_row = pp::columns(dims.grid);
         let (up, down, left, right, tab, back_tab, enter, escape) = ctx.input_mut(|i| {
             // Shift+Tab first: egui's plain Tab also matches it.
             let back_tab = place && i.consume_key(egui::Modifiers::SHIFT, egui::Key::Tab);
@@ -293,7 +332,7 @@ impl CommandField {
             open.scroll = true;
         }
 
-        let width = if place { PLACE_WIDTH } else { WIDTH };
+        let width = if place { dims.width } else { WIDTH };
         let (pivot, pos) = match open.at {
             Some(at) => {
                 let x =
@@ -356,6 +395,7 @@ impl CommandField {
                             &mut new_category,
                             &open.query,
                             &mut make_clicked,
+                            dims,
                         );
                         return;
                     }
@@ -477,15 +517,16 @@ fn place_body(
     new_category: &mut Option<Category>,
     query: &str,
     make: &mut bool,
+    dims: PlaceDims,
 ) {
     let p = ui_palette();
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(
-            egui::vec2(CATEGORY_WIDTH, PLACE_HEIGHT),
+            egui::vec2(dims.category, dims.height),
             egui::Layout::top_down(egui::Align::Min),
             |ui| {
-                ui.set_width(CATEGORY_WIDTH);
-                ui.set_height(PLACE_HEIGHT);
+                ui.set_width(dims.category);
+                ui.set_height(dims.height);
                 if let Some(c) = pp::category_column(ui, lines, category) {
                     *new_category = Some(c);
                 }
@@ -493,11 +534,11 @@ fn place_body(
         );
         ui.separator();
         ui.allocate_ui_with_layout(
-            egui::vec2(GRID_WIDTH, PLACE_HEIGHT),
+            egui::vec2(dims.grid, dims.height),
             egui::Layout::top_down(egui::Align::Min),
             |ui| {
-                ui.set_width(GRID_WIDTH);
-                ui.set_height(PLACE_HEIGHT);
+                ui.set_width(dims.grid);
+                ui.set_height(dims.height);
                 if rows.is_empty() {
                     ui.add_space(8.0);
                     ui.label(egui::RichText::new("No match").color(p.text_tertiary));
@@ -512,16 +553,18 @@ fn place_body(
                 }
             },
         );
-        ui.separator();
-        ui.allocate_ui_with_layout(
-            egui::vec2(DETAIL_WIDTH, PLACE_HEIGHT),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                ui.set_width(DETAIL_WIDTH);
-                ui.set_height(PLACE_HEIGHT);
-                pp::detail_pane(ui, rows.get(selected), library, catalog);
-            },
-        );
+        if dims.detail > 0.0 {
+            ui.separator();
+            ui.allocate_ui_with_layout(
+                egui::vec2(dims.detail, dims.height),
+                egui::Layout::top_down(egui::Align::Min),
+                |ui| {
+                    ui.set_width(dims.detail);
+                    ui.set_height(dims.height);
+                    pp::detail_pane(ui, rows.get(selected), library, catalog);
+                },
+            );
+        }
     });
 }
 
@@ -780,6 +823,22 @@ fn row_ui(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_place_palette_fits_small_windows() {
+        let rect = |w: f32, h: f32| egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h));
+        let big = super::place_dims(rect(1300.0, 700.0));
+        assert_eq!((big.width, big.detail > 0.0), (920.0, true));
+        for (w, h) in [(800.0, 500.0), (680.0, 330.0), (420.0, 300.0)] {
+            let d = super::place_dims(rect(w, h));
+            assert!(d.width <= w - 24.0 + 0.1, "{w}: {d:?}");
+            assert!(d.height <= (h - 110.0).max(160.0) + 0.1, "{h}: {d:?}");
+            assert!(d.grid >= 60.0);
+            let used = d.category + d.grid + d.detail;
+            assert!(used <= d.width, "{w}: {d:?}");
+        }
+        assert_eq!(super::place_dims(rect(680.0, 400.0)).detail, 0.0);
+    }
+
     use super::*;
     use novo_workflow::commands::Context;
     use novo_workflow::keymap::Keymap;

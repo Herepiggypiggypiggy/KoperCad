@@ -732,7 +732,26 @@ pub fn duplicate_groups(catalog: &Catalog) -> Vec<DuplicateGroup> {
         add(reason, parts);
     }
     for parts in by_type.into_values().filter(|p| p.len() > 1) {
-        add(DuplicateReason::SameTypeNumber, parts);
+        // A type number is a family name (a "motor" of 1.5 kW and one of
+        // 15 kW): parts that differ in their rating are different articles,
+        // so the group is split by rating and each rating is judged alone.
+        let ratings = [
+            crate::schema::eng::RATED_POWER_KW,
+            crate::schema::eng::RATED_CURRENT_A,
+            crate::describe::keys::VOLTAGE_V,
+        ];
+        let mut by_rating: BTreeMap<Vec<Option<String>>, Vec<&CatalogPart>> = BTreeMap::new();
+        for part in parts {
+            let fields = recorded_fields(part);
+            let key = ratings
+                .iter()
+                .map(|k| fields.get(*k).map(|d| d.show().to_owned()))
+                .collect();
+            by_rating.entry(key).or_default().push(part);
+        }
+        for same in by_rating.into_values().filter(|p| p.len() > 1) {
+            add(DuplicateReason::SameTypeNumber, same);
+        }
     }
     let mut out: Vec<DuplicateGroup> = groups.into_values().collect();
     out.sort_by(|a, b| {

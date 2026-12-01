@@ -330,5 +330,15 @@ ports = [["1", "2"]]
         d.frame();
         d.frame();
         assert!(!has(&mut d), "Clear in Preferences takes My symbols out");
+        // A second project gets a new view: the folder's symbols are there too.
+        d.app.settings.symbol_folder = Some(dir.path().join("lib"));
+        d.frame();
+        d.frame();
+        assert!(has(&mut d));
+        d.app.run(&ctx, crate::app::Action::NewProject);
+        d.frame();
+        d.frame();
+        d.frame();
+        assert!(has(&mut d), "a new view keeps the folder's symbols");
     }
 }

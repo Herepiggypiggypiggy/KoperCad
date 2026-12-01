@@ -1,0 +1,10 @@
+@title Place palette: the palette fits a small window and drops the detail pane first
+@area Parts
+@sizes 800x600 680x400
+# PRT A-C-B: the place palette kept its 920 wide size and ran off small windows. Where the user finds it: press Q.
+click_text "New project"
+wait 20
+key q
+wait 15
+shot place
+check_layout
