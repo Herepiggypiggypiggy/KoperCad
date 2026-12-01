@@ -93,6 +93,51 @@ fn is_sure(option: &AssignOption) -> bool {
     option.confidence != Confidence::Unsure && !option.size_unchecked
 }
 
+/// The parts a row offers, as order numbers: rows with the same list are
+/// devices of one kind and size (96 identical channels of a macro), so one
+/// choice can serve them all.
+fn offer_of(row: &AssignRow) -> Vec<(&str, &str)> {
+    row.options
+        .iter()
+        .map(|o| (o.part.manufacturer.as_str(), o.part.order_number.as_str()))
+        .collect()
+}
+
+/// How many other rows offer exactly what row `at` offers.
+fn alike_count(rows: &[AssignRow], at: usize) -> usize {
+    let offer = offer_of(&rows[at]);
+    rows.iter()
+        .enumerate()
+        .filter(|(i, r)| *i != at && offer_of(r) == offer)
+        .count()
+}
+
+/// Gives every row that offers what row `at` offers the part chosen on row
+/// `at`. Returns how many other rows were set.
+fn apply_to_alike(rows: &mut [AssignRow], at: usize) -> usize {
+    let Some(chosen) = rows[at].chosen else {
+        return 0;
+    };
+    let offer: Vec<(String, String)> = offer_of(&rows[at])
+        .into_iter()
+        .map(|(a, b)| (a.to_owned(), b.to_owned()))
+        .collect();
+    let mut set = 0;
+    for (i, row) in rows.iter_mut().enumerate() {
+        let same = row.options.len() == offer.len()
+            && row
+                .options
+                .iter()
+                .zip(&offer)
+                .all(|(o, (m, n))| o.part.manufacturer == *m && o.part.order_number == *n);
+        if i != at && same && row.chosen != Some(chosen) {
+            row.chosen = Some(chosen);
+            set += 1;
+        }
+    }
+    set
+}
+
 /// The option a row takes when its tick is set: the sure one, else the first.
 fn best_sure(row: &AssignRow) -> Option<usize> {
     let mut sure_options = row.options.iter().enumerate().filter(|(_, o)| is_sure(o));
@@ -488,7 +533,6 @@ impl NovoApp {
                 );
                 ui.add_space(4.0);
                 if preview.rows.is_empty() {
-                    ui.label("No part fits");
                     super::window_help::add(
                         ui.ctx(),
                         "No part in the catalog fits any of the devices without a part.",
@@ -523,7 +567,11 @@ impl NovoApp {
                                 }
                                 ui.end_row();
                             }
-                            for row in &mut preview.rows {
+                            let mut copy_from: Option<usize> = None;
+                            let alike: Vec<usize> = (0..preview.rows.len())
+                                .map(|i| alike_count(&preview.rows, i))
+                                .collect();
+                            for (row_at, row) in preview.rows.iter_mut().enumerate() {
                                 let mut on = row.chosen.is_some();
                                 if ui.checkbox(&mut on, "").changed() {
                                     row.chosen = on.then(|| best_sure(row).unwrap_or(0));
@@ -554,6 +602,15 @@ impl NovoApp {
                                     });
                                 let o = &row.options[shown];
                                 ui.horizontal(|ui| {
+                                    if row.chosen.is_some()
+                                        && alike[row_at] > 0
+                                        && ui
+                                            .small_button(format!("Same for {}", alike[row_at]))
+                                            .on_hover_text("Give this part to the other devices that offer the same parts")
+                                            .clicked()
+                                    {
+                                        copy_from = Some(row_at);
+                                    }
                                     if o.confidence == Confidence::Unsure {
                                         let flag = super::parts_flags::RowFlag::new(
                                             novo_flags::Severity::Yellow,
@@ -566,7 +623,11 @@ impl NovoApp {
                                     // contradiction: the kind is certain, the part is not.
                                     let pick = row.chosen.is_none() && several_sure(row);
                                     ui.colored_label(
-                                        confidence_colour(palette, o.confidence),
+                                        if pick {
+                                            palette.text_secondary
+                                        } else {
+                                            confidence_colour(palette, o.confidence)
+                                        },
                                         if pick {
                                             "Pick one"
                                         } else {
@@ -581,6 +642,9 @@ impl NovoApp {
                                 };
                                 ui.add(egui::Label::new(egui::RichText::new(why).weak()).wrap());
                                 ui.end_row();
+                            }
+                            if let Some(at) = copy_from {
+                                apply_to_alike(&mut preview.rows, at);
                             }
                         });
                 });
@@ -597,7 +661,11 @@ impl NovoApp {
                     );
                     ui.horizontal(|ui| {
                         super::parts_flags::inline(ui, &flag);
-                        ui.label(format!("No part fits {}", preview.none.len()));
+                        let n = preview.none.len();
+                        ui.label(format!(
+                            "{n} device{}: no part fits",
+                            if n == 1 { "" } else { "s" }
+                        ));
                     });
                 }
                 ui.add_space(8.0);
@@ -730,6 +798,27 @@ mod tests {
         d.app.backend.document_mut().unwrap().undo().unwrap();
         let project = d.app.backend.document().unwrap().project();
         assert!(project.devices().all(|dev| dev.parts.is_empty()));
+    }
+
+    #[test]
+    fn one_choice_serves_every_row_that_offers_the_same_parts() {
+        let (_dir, mut d) = drive_with_devices();
+        let mut catalog = contactor_catalog();
+        let mut other = CatalogPart::new("Acme", "C-2");
+        other.letter_codes = vec!["K".into()];
+        catalog.upsert(other);
+        d.app.start_auto_assign_with(&catalog);
+        let preview = d.app.wb.auto_assign.as_mut().expect("a preview");
+        assert_eq!(preview.rows.len(), 2);
+        assert_eq!(alike_count(&preview.rows, 0), 1);
+        // Nothing chosen yet: nothing to copy.
+        assert_eq!(apply_to_alike(&mut preview.rows, 0), 0);
+        preview.rows[0].chosen = Some(1);
+        assert_eq!(apply_to_alike(&mut preview.rows, 0), 1);
+        assert_eq!(preview.rows[1].chosen, Some(1));
+        // Already the same: nothing more to set.
+        assert_eq!(apply_to_alike(&mut preview.rows, 0), 0);
+        assert_eq!(preview.chosen_count(), 2);
     }
 
     #[test]
