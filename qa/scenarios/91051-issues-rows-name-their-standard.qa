@@ -1,6 +1,6 @@
 @title Issues list: findings of a ticked standard say which standard
 @area Check
-open qa/fixtures/chk-golden.kopercad
+open qa/fixtures/chk-neutral-blue.kopercad
 wait 25
 key ctrl+k
 wait 3
@@ -8,6 +8,7 @@ text Standards check
 wait 3
 key Enter
 wait 8
+shot standards
 key Escape
 wait 4
 key ctrl+k
@@ -17,5 +18,5 @@ wait 3
 key Enter
 wait 12
 shot issues
-expect "IEC 60204-1"
+expect "NFPA 79"
 check_layout
