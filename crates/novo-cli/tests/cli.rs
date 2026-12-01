@@ -713,6 +713,11 @@ fn export_plc_writes_the_address_plan_and_refuses_what_it_cannot() {
 
     let run = novo(&["export", "plc", s(&path), "--format", "tia", "-o", s(&out)]);
     assert_eq!(run.code, exit::OK, "{}", run.err);
+    assert!(
+        run.out.contains("not yet tried in TIA Portal"),
+        "{}",
+        run.out
+    );
 
     // Again: our own file is replaced; one anyone else saved is kept.
     for format in ["tia", "hardware", "plcopen", "studio5000", "csv"] {

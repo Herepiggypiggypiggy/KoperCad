@@ -11,7 +11,7 @@ wait 8
 key Return
 wait 8
 expect "Check for updates"
-expect "Nothing is sent unless you use Ask Claude"
+expect "Four things use the network"
 shot about-update-idle
 check_layout
 click_text "Check for updates"

@@ -2334,6 +2334,18 @@ fn export_plc(
     for warning in &exported.warnings {
         print(out, &format!("note: {warning}"))?;
     }
+    let tool = match format {
+        novo_plc::link::LinkFormat::PlcOpen => Some("CODESYS"),
+        novo_plc::link::LinkFormat::Tia => Some("TIA Portal"),
+        novo_plc::link::LinkFormat::Studio5000 => Some("Studio 5000"),
+        _ => None,
+    };
+    if let Some(tool) = tool {
+        print(
+            out,
+            &format!("note: not yet tried in {tool}; import it into a test project first"),
+        )?;
+    }
     Ok(())
 }
 
