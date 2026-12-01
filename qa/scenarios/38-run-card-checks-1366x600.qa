@@ -16,6 +16,10 @@ wait 40
 click_text "4   711 mm"
 wait 60
 shot card-top
+# The view cube sits left of the docked 3D view pane now; its Front face is the click.
+click 975 126
+wait 40
+shot front-view
 scroll 880 400 -800
 wait 10
 shot card-foot
