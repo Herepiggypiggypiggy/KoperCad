@@ -15,6 +15,7 @@ fn context() -> Context {
         // and these tests judge the match, not the greying.
         selection: 1,
         has_device: true,
+        has_devices: true,
         clipboard: true,
         can_undo: true,
         can_redo: true,
@@ -865,4 +866,16 @@ fn a_greyed_command_still_ranks_above_the_lesson_about_it() {
             "{query}: {rows:?}"
         );
     }
+}
+
+#[test]
+fn rails_finds_the_rails_window_first() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "rails");
+    let labels: Vec<_> = rows.iter().take(6).map(|r| (&r.target, r.score)).collect();
+    assert_eq!(
+        rows[0].target,
+        Target::Command("cabinet.rails"),
+        "{labels:?}"
+    );
 }

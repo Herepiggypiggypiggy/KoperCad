@@ -124,6 +124,11 @@ impl NovoApp {
                     let room = (ui.available_width() - right)
                         .min(ui.available_width() * 0.5)
                         .max(48.0);
+                    // A message longer than its slot is cut at its first clause,
+                    // with the rest behind a "?".
+                    let message_fits = message
+                        .as_ref()
+                        .is_none_or(|(t, _)| measure(t, small.clone()) <= room);
                     ui.scope(|ui| {
                         ui.set_max_width(room);
                         // A refusal, a step in progress and the rest of a
@@ -154,9 +159,19 @@ impl NovoApp {
                                 }
                             }
                             (None, Some((text, _))) => {
-                                // Messages (results, warnings) stay whole: only hints are split.
-                                let label = ui.add(egui::Label::new(text).truncate());
-                                label.on_hover_text(text);
+                                // A message that fits stays whole; a long one is cut at
+                                // its first clause, the rest behind a "?".
+                                let (lead, rest) = if message_fits {
+                                    (text.as_str(), None)
+                                } else {
+                                    split_lead(text)
+                                };
+                                let label = ui.add(egui::Label::new(lead).truncate());
+                                if rest.is_some() {
+                                    super::window_help::mark(ui, text);
+                                } else {
+                                    label.on_hover_text(text);
+                                }
                             }
                             (None, None) => {
                                 let hint =
@@ -478,6 +493,15 @@ mod tests {
     use super::*;
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn a_long_live_message_is_cut_at_its_first_clause() {
+        let text = "Live potentials: the plant is at rest, break contacts closed. \
+                    Click a pole badge to switch the device, hold a pushbutton";
+        let (lead, rest) = split_lead(text);
+        assert_eq!(lead, "Live potentials");
+        assert!(rest.is_some());
+    }
 
     #[test]
     fn the_bar_hides_in_focus_mode_and_by_setting() {

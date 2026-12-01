@@ -1,0 +1,24 @@
+@title Long status messages are cut at the first clause; Show in... is greyed with nothing selected; the shortcut sheet stays inside the window
+@area Shell
+open_starter_example
+wait 20
+key shift+l
+wait 10
+expect "Live potentials"
+shot live-message
+check_layout
+key shift+l
+wait 6
+key ctrl+k
+text show in cabinet
+wait 6
+shot show-in-cabinet-greyed
+key Escape
+wait 4
+key ctrl+k
+text keyboard shortcuts
+wait 6
+key Enter
+wait 10
+shot shortcut-sheet
+check_layout

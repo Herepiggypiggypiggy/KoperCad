@@ -797,6 +797,8 @@ pub struct NovoApp {
     update_check: UpdateCheck,
     /// The crash report the last run left behind, until answered.
     crash_report: Option<PathBuf>,
+    /// Lines of the user's keymap file that were skipped, with the reason.
+    keymap_notes: Vec<String>,
     /// The What's new list is open (app/whats_new.rs).
     show_whats_new: bool,
     /// Help > About the numbers is open (app/model_labels.rs).
@@ -933,6 +935,7 @@ impl NovoApp {
             show_about: false,
             update_check: UpdateCheck::Idle,
             crash_report: None,
+            keymap_notes: Vec::new(),
             show_whats_new: false,
             show_numbers: false,
             standards_open: false,
@@ -1812,6 +1815,7 @@ impl NovoApp {
         // A failed job belongs to the project it failed in: Retry must not run
         // for another one.
         self.forget_jobs();
+        self.raise_keymap_flag();
         self.drop_commissioning_flags();
         self.learn_project_changed();
         self.canvas.document_replaced();

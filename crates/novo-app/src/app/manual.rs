@@ -145,6 +145,12 @@ impl NovoApp {
         let page = novo_workflow::manual::topic_file(topic.unwrap_or(""));
         let (file, anchor) = page.split_once('#').unwrap_or((page, ""));
         let target = dir.join(file);
+        // F1 on another page writes the manual again: one toast, not a stack.
+        for m in &mut self.messages {
+            if m.text.starts_with("Manual ") && m.file.is_some() {
+                m.dismissed = true;
+            }
+        }
         // Tests and the QA suite (`KOPERCAD_NO_BROWSER=1`) write the pages but
         // do not start a browser.
         if cfg!(test) || std::env::var_os("KOPERCAD_NO_BROWSER").is_some() {

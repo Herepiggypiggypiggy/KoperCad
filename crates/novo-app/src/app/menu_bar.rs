@@ -180,10 +180,9 @@ impl NovoApp {
                     }
                     // A long submenu (View > 3D has dozens of rows) scrolls
                     // inside the window instead of running off its edge.
-                    // The submenu opens level with its row, so only the room
-                    // below that row is available.
-                    let room =
-                        (ui.ctx().content_rect().bottom() - ui.cursor().top() - 12.0).max(120.0);
+                    // The submenu may use the whole window height: egui slides it
+                    // up to fit, so a long one is not cut at the row it opens from.
+                    let room = (ui.ctx().content_rect().height() - 24.0).max(120.0);
                     ui.menu_button(*name, |ui| {
                         egui::ScrollArea::vertical()
                             .max_height(room)
