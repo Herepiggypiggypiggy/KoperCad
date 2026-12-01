@@ -13,3 +13,5 @@ Sizes: 1366x768 and 1920x1080, check_layout in every scenario; app built from th
 
 ## Regressions
 First runs of 18110, 636 and 1631 failed on wording this PR changes on purpose (cancelled run says 'Heat not converged', empty cabinet says 'Nothing to heat'); the scenarios were updated and now pass. 1631 also clicked the top Simulate menu by mistake at one size; fixed to the panel button. 1631b is a rerun record of that earlier failure, not kept.
+
+Pictures (small JPEG) are in shots/ because the project mount refused writes; full-size shots and the other scenarios are in the run folders and can be copied to the mount when it is back.
