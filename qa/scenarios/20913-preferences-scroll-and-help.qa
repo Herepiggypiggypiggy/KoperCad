@@ -10,6 +10,13 @@ key Enter
 wait 20
 shot preferences-top
 check_layout
+expect_not "Unsaved changes"
+click_text Help #2
+wait 10
+shot preferences-help-open
+check_layout
+key Escape
+wait 6
 scroll 1200 500 -600
 wait 10
 shot preferences-scrolled
