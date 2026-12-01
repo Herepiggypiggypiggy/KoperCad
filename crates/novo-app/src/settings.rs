@@ -208,6 +208,11 @@ pub struct PdfChoice {
     pub review_notes: bool,
     /// A rendered picture of the cabinet on a page after the drawing.
     pub cabinet_picture: bool,
+    /// The view of that picture: `workspace`, `iso`, `front`, `back`, `left`,
+    /// `right` or `top`.
+    pub picture_view: String,
+    /// A second picture with the door open as far as it goes.
+    pub picture_door: bool,
     /// `"black"` (print style) or `"colour"`.
     pub look: String,
     /// The document title; empty uses the project name.
@@ -227,6 +232,8 @@ impl Default for PdfChoice {
             checks_appendix: true,
             review_notes: false,
             cabinet_picture: false,
+            picture_view: "workspace".into(),
+            picture_door: false,
             look: "black".into(),
             title: String::new(),
         }

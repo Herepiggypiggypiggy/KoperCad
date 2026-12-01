@@ -5,7 +5,7 @@ Done: PR 2059 (merged).
 - novo-pdf `CabinetPicture`, `PdfOptions::cabinet_picture`: A4 landscape page after the drawing and before the checks, Flate RGB image, bookmark, caption and the fixed line "Rendered picture of the 3D view, not to scale."
 - App: Export PDF with options > "3D picture of the cabinet" (`PdfChoice::cabinet_picture`, off by default, greyed without a cabinet), `app/pdf_3d.rs`.
 Next, in order (not started):
-1. Picture options: choose the standard view (front, iso, door open), a second page with the door open.
+1. DONE (follow-up PR B): choose the view (as in 3D, iso, front, back, left, right, top) and a second page with the door open.
 2. DONE (follow-up PR A): print preview shows the picture page as a real image (checkbox in the preview, plot sets keep it).
 3. One-click "Export PDF" with the picture when the 3D workspace is the current workspace.
 4. Heat-map render of the same page when a heat result exists (the scene tint code is in `heat_3d.rs`).

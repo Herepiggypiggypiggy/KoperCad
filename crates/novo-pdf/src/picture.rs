@@ -45,6 +45,8 @@ pub struct CabinetPicture {
     pub height: u32,
     /// Tightly packed RGB8 rows, top row first.
     pub rgb: Vec<u8>,
+    /// The page label (`3D`, `3D door open`).
+    pub name: String,
     /// The page's heading and its bookmark (`3D view =A1+CAB`).
     pub title: String,
     /// What the picture shows: the view, the enclosure, what is drawn.
@@ -75,9 +77,16 @@ impl CabinetPicture {
             width,
             height,
             rgb,
+            name: "3D".into(),
             title: title.into(),
             caption,
         })
+    }
+
+    /// The same picture under another page label.
+    pub fn named(mut self, name: impl Into<String>) -> Self {
+        self.name = name.into();
+        self
     }
 
     pub(crate) fn check(&self) -> Result<(), PdfError> {

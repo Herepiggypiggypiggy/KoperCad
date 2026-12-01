@@ -51,8 +51,8 @@ pub(crate) struct PrintPreview {
     /// The 3D picture of the cabinet as a page after the drawing.
     picture: bool,
     /// The picture on that page, small, and its texture once it is shown.
-    picture_image: Option<std::sync::Arc<egui::ColorImage>>,
-    picture_tex: Option<egui::TextureHandle>,
+    picture_image: Vec<std::sync::Arc<egui::ColorImage>>,
+    picture_tex: Vec<egui::TextureHandle>,
     /// The pages ticked, by id.
     pick: BTreeSet<PageId>,
     /// The project's pages at the last refresh: id, name, title.
@@ -118,8 +118,8 @@ impl NovoApp {
             colour: self.settings.pdf_choice.look == "colour",
             checks: self.settings.pdf_choice.checks_appendix,
             picture: self.settings.pdf_choice.cabinet_picture,
-            picture_image: None,
-            picture_tex: None,
+            picture_image: Vec::new(),
+            picture_tex: Vec::new(),
             pick: BTreeSet::new(),
             pages: Vec::new(),
             sheets: Vec::new(),
@@ -204,8 +204,8 @@ impl NovoApp {
             self.refresh_pages(state);
         }
         let options = self.print_options(state, &state.pick.clone());
-        state.picture_image = options.cabinet_picture.as_ref().map(small_picture);
-        state.picture_tex = None;
+        state.picture_image = options.cabinet_pictures.iter().map(small_picture).collect();
+        state.picture_tex.clear();
         let sheets = {
             let Some(doc) = self.backend.document() else {
                 return;
@@ -451,8 +451,8 @@ impl NovoApp {
             colour: set.look == "colour",
             checks: set.checks,
             picture: set.picture,
-            picture_image: None,
-            picture_tex: None,
+            picture_image: Vec::new(),
+            picture_tex: Vec::new(),
             pick: ids.clone(),
             pages: Vec::new(),
             sheets: Vec::new(),
@@ -887,14 +887,19 @@ fn preview_area(
         );
     }
 
-    if state.picture_tex.is_none()
-        && let Some(image) = &state.picture_image
-    {
-        state.picture_tex = Some(ui.ctx().load_texture(
-            "print_preview_picture",
-            image.as_ref().clone(),
-            egui::TextureOptions::LINEAR,
-        ));
+    if state.picture_tex.len() != state.picture_image.len() {
+        state.picture_tex = state
+            .picture_image
+            .iter()
+            .enumerate()
+            .map(|(n, image)| {
+                ui.ctx().load_texture(
+                    format!("print_preview_picture_{n}"),
+                    image.as_ref().clone(),
+                    egui::TextureOptions::LINEAR,
+                )
+            })
+            .collect();
     }
     let strip_h = 78.0;
     let area = vec2(ui.available_width(), (height - 60.0 - strip_h).max(240.0));
@@ -908,7 +913,7 @@ fn preview_area(
         index,
         total,
         state.colour,
-        state.picture_tex.as_ref(),
+        &state.picture_tex,
     );
 
     // The strip of all papers: a click shows one.
@@ -951,7 +956,7 @@ fn preview_area(
                             let [r, g, b, a] = c.0;
                             Color32::from_rgba_unmultiplied(r, g, b, a)
                         };
-                        paint_picture(&thumb, &state.sheets[i], state.picture_tex.as_ref(), &map);
+                        paint_picture(&thumb, &state.sheets[i], &state.picture_tex, &map);
                         let drawn = state.sheets[i]
                             .ops
                             .iter()
@@ -1009,13 +1014,19 @@ fn preview_area(
 fn paint_picture(
     painter: &egui::Painter,
     sheet: &DrawnSheet,
-    texture: Option<&egui::TextureHandle>,
+    textures: &[egui::TextureHandle],
     map: &dyn Fn(Vec2) -> Pos2,
 ) {
-    let (Some((x, y, w, h)), Some(texture)) = (sheet.image, texture) else {
+    let Some(img) = sheet.image else {
         return;
     };
-    let rect = Rect::from_two_pos(map(Vec2::new(x, y)), map(Vec2::new(x + w, y + h)));
+    let Some(texture) = textures.get(img.picture) else {
+        return;
+    };
+    let rect = Rect::from_two_pos(
+        map(Vec2::new(img.x, img.y)),
+        map(Vec2::new(img.x + img.w, img.y + img.h)),
+    );
     painter.image(
         texture.id(),
         rect,
@@ -1060,7 +1071,7 @@ fn paint_paper(
     index: usize,
     total: usize,
     colour: bool,
-    picture: Option<&egui::TextureHandle>,
+    picture: &[egui::TextureHandle],
 ) {
     let (pw, ph) = placement.paper;
     let ppm = ((area.width() - 2.0 * PAPER_GAP) / pw).min((area.height() - 2.0 * PAPER_GAP) / ph);
@@ -1384,20 +1395,20 @@ impl NovoApp {
 
     /// The picture page of the preview: the sheet's name, whether the box of
     /// the image is set, and the size of the picture kept for the screen.
-    pub(super) fn print_preview_picture(&mut self) -> Option<(String, bool, Option<[usize; 2]>)> {
+    pub(super) fn print_preview_picture(&mut self) -> Option<(String, bool, Vec<[usize; 2]>)> {
         self.with_preview(|_, s| {
             let sheet = s.sheets.iter().find(|x| x.image.is_some());
             (
                 sheet.map(|x| x.name.clone()).unwrap_or_default(),
                 sheet.is_some(),
-                s.picture_image.as_ref().map(|i| i.size),
+                s.picture_image.iter().map(|i| i.size).collect::<Vec<_>>(),
             )
         })
     }
 
     /// Whether the picture's texture has been made by a frame.
     pub(super) fn print_preview_picture_shown(&mut self) -> bool {
-        self.with_preview(|_, s| s.picture_tex.is_some())
+        self.with_preview(|_, s| !s.picture_tex.is_empty())
             .unwrap_or(false)
     }
 

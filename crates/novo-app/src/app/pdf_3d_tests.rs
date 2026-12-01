@@ -75,14 +75,14 @@ fn the_picture_is_not_a_blank_render_and_is_the_same_until_something_changes() {
     }
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_cabinet(dir.path());
-    let a = d.app.cabinet_picture_for_pdf().expect("a picture");
+    let a = d.app.cabinet_pictures_for_pdf("workspace", false).remove(0);
     // Not one flat colour: the cabinet is drawn.
     let first = &a.rgb[..3];
     assert!(
         a.rgb.as_chunks::<3>().0.iter().any(|p| p != first),
         "the picture is not a single colour"
     );
-    let b = d.app.cabinet_picture_for_pdf().expect("a picture");
+    let b = d.app.cabinet_pictures_for_pdf("workspace", false).remove(0);
     assert_eq!(a, b, "reused until the project or camera changes");
     let aspect = a.width as f32 / a.height as f32;
     assert!(
@@ -159,7 +159,11 @@ fn the_left_out_flag_goes_with_the_option_and_with_a_good_picture() {
         "x",
     );
     assert_eq!(d.app.job_flags().len(), 1);
-    assert!(d.app.cabinet_picture_for_pdf().is_some());
+    assert!(
+        !d.app
+            .cabinet_pictures_for_pdf("workspace", false)
+            .is_empty()
+    );
     assert!(d.app.job_flags().is_empty(), "a made picture clears it");
     d.app.job_fail(
         super::pdf_3d::JOB,
@@ -167,7 +171,12 @@ fn the_left_out_flag_goes_with_the_option_and_with_a_good_picture() {
         super::Level::Warning,
         "x",
     );
-    assert!(d.app.cabinet_picture_for_pdf().is_some(), "from the cache");
+    assert!(
+        !d.app
+            .cabinet_pictures_for_pdf("workspace", false)
+            .is_empty(),
+        "from the cache"
+    );
     assert!(
         d.app.job_flags().is_empty(),
         "a cached picture clears it too"
@@ -188,16 +197,17 @@ fn the_print_preview_shows_the_picture_page_with_its_image() {
     let (_, sheets) = d.app.print_preview_counts().expect("the preview is open");
     assert_eq!(
         d.app.print_preview_picture(),
-        Some((String::new(), false, None)),
+        Some((String::new(), false, Vec::new())),
         "no picture page until it is ticked"
     );
     d.app.print_preview_set_picture(true);
     let (_, with) = d.app.print_preview_counts().unwrap();
     assert_eq!(with, sheets + 1, "one more sheet");
     let (name, has_box, small) = d.app.print_preview_picture().unwrap();
+    assert_eq!(small.len(), 1);
     assert_eq!(name, "3D");
     assert!(has_box);
-    let [w, h] = small.expect("the picture is kept for the screen");
+    let [w, h] = small[0];
     assert!(w <= 1200 && w > 0 && h > 0, "{w}x{h}");
     // Showing the window makes the texture the paper and thumbnail paint.
     d.frame();
@@ -208,6 +218,74 @@ fn the_print_preview_shows_the_picture_page_with_its_image() {
     assert_eq!(d.app.print_preview_counts().unwrap().1, sheets);
     assert_eq!(
         d.app.print_preview_picture(),
-        Some((String::new(), false, None))
+        Some((String::new(), false, Vec::new()))
     );
+}
+
+#[test]
+fn the_view_and_the_open_door_make_different_pictures_on_their_own_pages() {
+    if no_adapter() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    let iso = d.app.cabinet_pictures_for_pdf("iso", false);
+    let front = d.app.cabinet_pictures_for_pdf("front", false);
+    assert_eq!((iso.len(), front.len()), (1, 1));
+    assert_ne!(iso[0].rgb, front[0].rgb, "another view is another picture");
+    assert!(
+        front[0].caption[0].contains("Front"),
+        "{:?}",
+        front[0].caption
+    );
+    assert_eq!(front[0].name, "3D");
+
+    let both = d.app.cabinet_pictures_for_pdf("front", true);
+    assert_eq!(both.len(), 2, "the closed cabinet and the open door");
+    assert_eq!(
+        both[0].rgb, front[0].rgb,
+        "the first page is the closed one"
+    );
+    assert_eq!(both[1].name, "3D door open");
+    assert_ne!(both[1].rgb, both[0].rgb, "the door is drawn open");
+    assert!(
+        both[1].caption.iter().any(|l| l == "Door open 100 degrees"),
+        "{:?}",
+        both[1].caption
+    );
+    assert!(both[1].title.ends_with("door open"), "{}", both[1].title);
+}
+
+#[test]
+fn the_choice_writes_both_pages_with_the_view_and_door_it_names() {
+    if no_adapter() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    pdf_dir(&mut d, dir.path());
+    assert_eq!(PdfChoice::default().picture_view, "workspace");
+    let plain = d
+        .app
+        .export_pdf_with_choice(&PdfChoice::default())
+        .expect("exports");
+    let n = lopdf::Document::load_mem(&std::fs::read(plain).unwrap())
+        .unwrap()
+        .get_pages()
+        .len();
+    let choice = PdfChoice {
+        cabinet_picture: true,
+        picture_view: "top".into(),
+        picture_door: true,
+        ..Default::default()
+    };
+    let path = d.app.export_pdf_with_choice(&choice).expect("exports");
+    let pdf = lopdf::Document::load_mem(&std::fs::read(path).unwrap()).unwrap();
+    assert_eq!(pdf.get_pages().len(), n + 2, "two picture pages");
+    let with_images = pdf
+        .get_pages()
+        .iter()
+        .filter(|(_, id)| !pdf.get_page_images(**id).unwrap().is_empty())
+        .count();
+    assert_eq!(with_images, 2);
 }
