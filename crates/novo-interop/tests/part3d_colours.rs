@@ -5,7 +5,10 @@ use std::sync::atomic::AtomicBool;
 use novo_interop::part3d::cache::{MeshCache, cache_key, cached_part_geometry};
 use novo_interop::part3d::{PartGeometry, Quality, geometry_from_step};
 
-const ORANGE_PLATE: &str = include_str!("data/step-pack/block-orange-plate.stp");
+/// The orange block; a Windows checkout may turn the line ends into CR LF.
+fn orange_plate() -> String {
+    include_str!("data/step-pack/block-orange-plate.stp").replace("\r\n", "\n")
+}
 
 fn build(step: &str) -> PartGeometry {
     geometry_from_step(
@@ -20,7 +23,7 @@ fn build(step: &str) -> PartGeometry {
 
 /// The orange block with one face (the one at z = 30) styled green.
 fn green_top() -> String {
-    ORANGE_PLATE.replace(
+    orange_plate().replace(
         "ENDSEC;\nEND-ISO-10303-21;",
         "#9020=STYLED_ITEM('',(#9021),#187);\n#9021=PRESENTATION_STYLE_ASSIGNMENT((#9022));\n\
          #9022=SURFACE_STYLE_USAGE(.BOTH.,#9023);\n#9023=SURFACE_SIDE_STYLE('',(#9024));\n\
@@ -39,7 +42,7 @@ fn colours(g: &PartGeometry) -> Vec<[u8; 4]> {
 
 #[test]
 fn a_solid_colour_reaches_every_vertex() {
-    let g = build(ORANGE_PLATE);
+    let g = build(&orange_plate());
     let m = g.detail();
     assert!(m.is_coloured());
     assert_eq!(m.colors.len(), m.positions.len());
@@ -68,7 +71,7 @@ fn a_face_colour_beats_the_solid_colour_on_that_face_only() {
     // The other five faces are orange.
     assert_eq!(m.colors.len() - green.len(), 20);
     // The mesh is the same shape as without colours.
-    let plain = build(&ORANGE_PLATE.replace("STYLED_ITEM", "NOTSTYLED_ITEM"));
+    let plain = build(&orange_plate().replace("STYLED_ITEM", "NOTSTYLED_ITEM"));
     assert_eq!(plain.detail().triangle_count(), m.triangle_count());
     assert!(!plain.detail().is_coloured());
 }
