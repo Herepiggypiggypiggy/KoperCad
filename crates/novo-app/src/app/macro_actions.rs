@@ -562,9 +562,15 @@ impl NovoApp {
                 );
                 // Typing starts in the field, not in the canvas shortcuts.
                 let focused = egui::Id::new("macro_place_search_focused");
+                // Ask until the field really holds focus: the first frames after the command
+                // palette closes can hand it back.
                 if !ui.data(|d| d.get_temp::<bool>(focused)).unwrap_or(false) {
-                    search.request_focus();
-                    ui.data_mut(|d| d.insert_temp(focused, true));
+                    if search.has_focus() {
+                        ui.data_mut(|d| d.insert_temp(focused, true));
+                    } else {
+                        search.request_focus();
+                        ui.ctx().request_repaint();
+                    }
                 }
                 ui.add_space(4.0);
                 egui::ScrollArea::vertical()
