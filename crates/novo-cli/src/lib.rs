@@ -795,7 +795,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                         let path = numbered(&output, n);
                         let text =
                             novo_interop::dxf::write_dxf(&novo_interop::plate::plate_dxf(doc));
-                        write_output(&file, &path, text.as_bytes())?;
+                        write_dxf_output(&file, &path, text.as_bytes(), out)?;
                     }
                 }
                 OutputKind::Pdf => {
@@ -898,7 +898,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             pages,
         }) => {
             let project = read(&file)?;
-            export_dxf(&project, &file, &output, &pages)?;
+            export_dxf(&project, &file, &output, &pages, out)?;
             Ok(exit::OK)
         }
         Cmd::Export(Export::Step {
@@ -1802,6 +1802,50 @@ fn write_output(input: &Path, output: &Path, bytes: &[u8]) -> Result<(), Failure
         .map_err(|e| Failure::new(exit::WRITE, e.to_string()))
 }
 
+/// Writes a DXF. A `.dxf` another CAD program saved is never overwritten (the
+/// app keeps such files too): the drawing goes to the next free `<stem> (n).dxf`
+/// and a note says so. A file of ours (its first line is our producer comment)
+/// or no file is replaced as usual.
+fn write_dxf_output(
+    input: &Path,
+    output: &Path,
+    bytes: &[u8],
+    out: &mut dyn Write,
+) -> Result<(), Failure> {
+    let ours = |path: &Path| -> bool {
+        use std::io::Read;
+        let mut head = [0u8; 64];
+        std::fs::File::open(path)
+            .and_then(|mut f| f.read(&mut head))
+            .is_ok_and(|n| novo_interop::dxf::is_written_by_us(&head[..n]))
+    };
+    let replaceable = |path: &Path| !path.exists() || ours(path);
+    if replaceable(output) {
+        return write_output(input, output, bytes);
+    }
+    let stem = output
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let ext = output
+        .extension()
+        .map(|e| e.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "dxf".to_owned());
+    let path = (2..)
+        .map(|n| output.with_file_name(format!("{stem} ({n}).{ext}")))
+        .find(|p| replaceable(p))
+        .expect("an unbounded range has a free name");
+    write_output(input, &path, bytes)?;
+    print(
+        out,
+        &format!(
+            "note: {} was saved by another CAD program and is kept; wrote {} instead",
+            output.display(),
+            path.display()
+        ),
+    )
+}
+
 /// Writes reports (`ids`; every report when empty) to `output` as .xlsx or
 /// .csv, or one report as CSV to `out` when there is no output path.
 fn export_reports(
@@ -2275,6 +2319,7 @@ fn export_dxf(
     input: &Path,
     output: &Path,
     names: &[String],
+    out: &mut dyn Write,
 ) -> Result<(), Failure> {
     let pages = select_pages(project, names)?;
     let library = novo_py::library().map_err(|e| Failure::new(exit::UNAVAILABLE, e.to_string()))?;
@@ -2295,7 +2340,7 @@ fn export_dxf(
                 "a .dxf output holds one page: pick it with --page, or give a directory",
             ));
         };
-        return write_output(input, output, render(*id)?.as_bytes());
+        return write_dxf_output(input, output, render(*id)?.as_bytes(), out);
     }
     std::fs::create_dir_all(output).map_err(|e| {
         Failure::new(
@@ -2309,10 +2354,11 @@ fn export_dxf(
         while !used.insert(stem.to_lowercase()) {
             stem.push('_');
         }
-        write_output(
+        write_dxf_output(
             input,
             &output.join(format!("{stem}.dxf")),
             render(id)?.as_bytes(),
+            out,
         )?;
     }
     Ok(())
