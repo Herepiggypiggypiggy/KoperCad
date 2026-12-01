@@ -1,0 +1,3077 @@
+{
+  "app_info": {
+    "frame": 75,
+    "id": 6,
+    "ok": true,
+    "pixels_per_point": 1.0,
+    "size": [
+      1366.0,
+      768.0
+    ]
+  },
+  "binary": {
+    "built": "1796103583 (unix time)",
+    "git_head": "36dee431c0",
+    "path": "/tmp/kc-target/debug/kopercad",
+    "warning": null
+  },
+  "findings": [
+    {
+      "area": "3D",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-001",
+      "kind": "layout-maybe",
+      "saw": "'Reports' over 'F2'; 'Hide' over 'Wire heat in the ducts'",
+      "scenario": "19691-3d-heat-shell-result",
+      "screenshot": "shots/19691-3d-heat-shell-result-1366x768-02-finding-1.png",
+      "severity": "S4",
+      "size": "1366x768",
+      "steps": [
+        "open_starter_example",
+        "wait 20",
+        "click_text 3D #1",
+        "wait 30",
+        "click_text Heat #1",
+        "wait 20",
+        "click_text Cancel",
+        "wait 10",
+        "click_text Auto #1",
+        "wait 10",
+        "try click_text Cancel",
+        "wait 30",
+        "click_text \"Settings for the next run\"",
+        "wait 10",
+        "click_text Quick",
+        "wait 10",
+        "click_text Simulate #2",
+        "wait_s 120",
+        "scroll 870 560 -400",
+        "wait 20",
+        "click_text \"Cabinet shell\"",
+        "wait 20",
+        "scroll 870 560 -600",
+        "wait 20",
+        "expect \"Through the shell\"",
+        "expect \"model\"",
+        "shot shell-result",
+        "check_layout"
+      ],
+      "title": "2 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    },
+    {
+      "area": "3D",
+      "expected": "every control fully visible and not overlapped",
+      "id": "F-002",
+      "kind": "layout-maybe",
+      "saw": "'Devices' over 'F2'",
+      "scenario": "19691b-3d-heat-shell-result-1920",
+      "screenshot": "shots/19691b-3d-heat-shell-result-1920-1920x1080-02-finding-2.png",
+      "severity": "S4",
+      "size": "1920x1080",
+      "steps": [
+        "open_starter_example",
+        "wait 20",
+        "click_text 3D #1",
+        "wait 30",
+        "click_text Heat #1",
+        "wait 20",
+        "click_text Cancel",
+        "wait 10",
+        "click_text Auto #1",
+        "wait 10",
+        "try click_text Cancel",
+        "wait 30",
+        "click_text \"Settings for the next run\"",
+        "wait 10",
+        "click_text Quick",
+        "wait 10",
+        "click_text Simulate #2",
+        "wait_s 120",
+        "scroll 1420 560 -400",
+        "wait 20",
+        "click_text \"Cabinet shell\"",
+        "wait 20",
+        "scroll 1420 560 -600",
+        "wait 20",
+        "expect \"Through the shell\"",
+        "expect \"model\"",
+        "shot shell-result",
+        "check_layout"
+      ],
+      "title": "1 pair(s) of controls may overlap (dialogs and docks can stack on purpose; check the picture)"
+    }
+  ],
+  "generated": 1796104235,
+  "platform": "linux",
+  "scenarios": [
+    {
+      "area": "Cabinet",
+      "files": [],
+      "findings": [],
+      "name": "636-heat-empty-cabinet-shows-no-numbers",
+      "seconds": 21.2,
+      "shots": [
+        "shots/636-heat-empty-cabinet-shows-no-numbers-1366x768-01-cabinet-empty.png",
+        "shots/636-heat-empty-cabinet-shows-no-numbers-1366x768-02-heat-preview.png",
+        "shots/636-heat-empty-cabinet-shows-no-numbers-1366x768-03-heat-empty.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4183,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "fresh"
+        },
+        {
+          "error": null,
+          "ms": 475,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+n"
+        },
+        {
+          "error": null,
+          "ms": 600,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 419,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 363,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "wait 15"
+        },
+        {
+          "error": null,
+          "ms": 459,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"New cabinet...\""
+        },
+        {
+          "error": null,
+          "ms": 280,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "wait 8"
+        },
+        {
+          "error": null,
+          "ms": 240,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 291,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 360,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 435,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 15"
+        },
+        {
+          "error": null,
+          "ms": 671,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "shot cabinet-empty"
+        },
+        {
+          "error": null,
+          "ms": 1476,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 372,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 744,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "text show or hide heat"
+        },
+        {
+          "error": null,
+          "ms": 967,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 444,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 559,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "wait 15"
+        },
+        {
+          "error": null,
+          "ms": 648,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "shot heat-preview"
+        },
+        {
+          "error": null,
+          "ms": 100,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"No devices on the plate yet\""
+        },
+        {
+          "error": null,
+          "ms": 491,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Simulate #2"
+        },
+        {
+          "error": null,
+          "ms": 835,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 892,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "shot heat-empty"
+        },
+        {
+          "error": null,
+          "ms": 196,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "expect_not \"Cannot simulate\""
+        }
+      ],
+      "title": "Heat on an empty cabinet shows no hot-spot temperatures"
+    },
+    {
+      "area": "Cabinet",
+      "files": [],
+      "findings": [],
+      "name": "636-heat-empty-cabinet-shows-no-numbers",
+      "seconds": 23.5,
+      "shots": [
+        "shots/636-heat-empty-cabinet-shows-no-numbers-1920x1080-01-cabinet-empty.png",
+        "shots/636-heat-empty-cabinet-shows-no-numbers-1920x1080-02-heat-preview.png",
+        "shots/636-heat-empty-cabinet-shows-no-numbers-1920x1080-03-heat-empty.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 3791,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "fresh"
+        },
+        {
+          "error": null,
+          "ms": 664,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+n"
+        },
+        {
+          "error": null,
+          "ms": 975,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 512,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 476,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "wait 15"
+        },
+        {
+          "error": null,
+          "ms": 548,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"New cabinet...\""
+        },
+        {
+          "error": null,
+          "ms": 359,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "wait 8"
+        },
+        {
+          "error": null,
+          "ms": 336,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 480,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 459,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 607,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 15"
+        },
+        {
+          "error": null,
+          "ms": 1096,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "shot cabinet-empty"
+        },
+        {
+          "error": null,
+          "ms": 1492,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 335,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 683,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "text show or hide heat"
+        },
+        {
+          "error": null,
+          "ms": 908,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 547,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 639,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "wait 15"
+        },
+        {
+          "error": null,
+          "ms": 1012,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "shot heat-preview"
+        },
+        {
+          "error": null,
+          "ms": 128,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"No devices on the plate yet\""
+        },
+        {
+          "error": null,
+          "ms": 579,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Simulate #2"
+        },
+        {
+          "error": null,
+          "ms": 1027,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 1295,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "shot heat-empty"
+        },
+        {
+          "error": null,
+          "ms": 172,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "expect_not \"Cannot simulate\""
+        }
+      ],
+      "title": "Heat on an empty cabinet shows no hot-spot temperatures"
+    },
+    {
+      "area": "Heat",
+      "files": [],
+      "findings": [],
+      "name": "135-3d-cooler-layout-button",
+      "seconds": 272.8,
+      "shots": [
+        "shots/135-3d-cooler-layout-button-1366x768-01-panel-3d.png",
+        "shots/135-3d-cooler-layout-button-1366x768-02-message.png",
+        "shots/135-3d-cooler-layout-button-1366x768-03-clicked.png",
+        "shots/135-3d-cooler-layout-button-1366x768-04-found.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4028,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-cooler-layout.novo"
+        },
+        {
+          "error": null,
+          "ms": 659,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 811,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text 3D #1"
+        },
+        {
+          "error": null,
+          "ms": 776,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 415,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click 24 427"
+        },
+        {
+          "error": null,
+          "ms": 739,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 85,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "try click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 419,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 431,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Auto #1"
+        },
+        {
+          "error": null,
+          "ms": 387,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 988,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 72,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "try click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 1027,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 72,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "try click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 739,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 452,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Settings for the next run\""
+        },
+        {
+          "error": null,
+          "ms": 375,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 440,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Quick"
+        },
+        {
+          "error": null,
+          "ms": 363,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 456,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Simulate #2"
+        },
+        {
+          "error": null,
+          "ms": 120166,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "wait_s 120"
+        },
+        {
+          "error": null,
+          "ms": 949,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "shot panel-3d"
+        },
+        {
+          "error": null,
+          "ms": 500,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Cooling selection\""
+        },
+        {
+          "error": null,
+          "ms": 475,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 331,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "scroll 870 560 -500"
+        },
+        {
+          "error": null,
+          "ms": 535,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 884,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Cooler layout\""
+        },
+        {
+          "error": null,
+          "ms": 407,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 1852,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "shot message"
+        },
+        {
+          "error": null,
+          "ms": 4723,
+          "n": 30,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 1423,
+          "n": 31,
+          "note": null,
+          "status": "ok",
+          "step": "shot clicked"
+        },
+        {
+          "error": null,
+          "ms": 120316,
+          "n": 32,
+          "note": null,
+          "status": "ok",
+          "step": "wait_s 120"
+        },
+        {
+          "error": null,
+          "ms": 201,
+          "n": 33,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Apply the moves\""
+        },
+        {
+          "error": null,
+          "ms": 1078,
+          "n": 34,
+          "note": null,
+          "status": "ok",
+          "step": "shot found"
+        },
+        {
+          "error": null,
+          "ms": 596,
+          "n": 35,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "3D Heat panel: Cooler layout takes you to the Cabinet view with the search"
+    },
+    {
+      "area": "Heat",
+      "files": [],
+      "findings": [],
+      "name": "135b-3d-cooler-layout-button-1920",
+      "seconds": 279.5,
+      "shots": [
+        "shots/135b-3d-cooler-layout-button-1920-1920x1080-01-panel-3d.png",
+        "shots/135b-3d-cooler-layout-button-1920-1920x1080-02-message.png",
+        "shots/135b-3d-cooler-layout-button-1920-1920x1080-03-clicked.png",
+        "shots/135b-3d-cooler-layout-button-1920-1920x1080-04-found.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 3708,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-cooler-layout.novo"
+        },
+        {
+          "error": null,
+          "ms": 915,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 883,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text 3D #1"
+        },
+        {
+          "error": null,
+          "ms": 1128,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 487,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click 24 427"
+        },
+        {
+          "error": null,
+          "ms": 871,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 85,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "try click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 471,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 468,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Auto #1"
+        },
+        {
+          "error": null,
+          "ms": 479,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 1316,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 84,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "try click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 1379,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 96,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "try click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 939,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 495,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Settings for the next run\""
+        },
+        {
+          "error": null,
+          "ms": 484,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 460,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Quick"
+        },
+        {
+          "error": null,
+          "ms": 435,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 511,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Simulate #2"
+        },
+        {
+          "error": null,
+          "ms": 120222,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "wait_s 120"
+        },
+        {
+          "error": null,
+          "ms": 1501,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "shot panel-3d"
+        },
+        {
+          "error": null,
+          "ms": 660,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Cooling selection\""
+        },
+        {
+          "error": null,
+          "ms": 559,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 420,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "scroll 1420 560 -500"
+        },
+        {
+          "error": null,
+          "ms": 587,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 1044,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Cooler layout\""
+        },
+        {
+          "error": null,
+          "ms": 859,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 3184,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "shot message"
+        },
+        {
+          "error": null,
+          "ms": 4952,
+          "n": 30,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 2552,
+          "n": 31,
+          "note": null,
+          "status": "ok",
+          "step": "shot clicked"
+        },
+        {
+          "error": null,
+          "ms": 120358,
+          "n": 32,
+          "note": null,
+          "status": "ok",
+          "step": "wait_s 120"
+        },
+        {
+          "error": null,
+          "ms": 214,
+          "n": 33,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Apply the moves\""
+        },
+        {
+          "error": null,
+          "ms": 1620,
+          "n": 34,
+          "note": null,
+          "status": "ok",
+          "step": "shot found"
+        },
+        {
+          "error": null,
+          "ms": 737,
+          "n": 35,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "3D Heat panel: Cooler layout takes you to the Cabinet view with the search"
+    },
+    {
+      "area": "Reports",
+      "files": [
+        "files/18761-bench-packet-signoff-1366x768-Motor_starter__example__bench_packet.pdf"
+      ],
+      "findings": [],
+      "name": "18761-bench-packet-signoff",
+      "seconds": 16.0,
+      "shots": [
+        "shots/18761-bench-packet-signoff-1366x768-01-window.png",
+        "shots/18761-bench-packet-signoff-1366x768-02-written.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 3636,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 620,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 423,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Reports"
+        },
+        {
+          "error": null,
+          "ms": 188,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 5"
+        },
+        {
+          "error": null,
+          "ms": 703,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Bench output...\""
+        },
+        {
+          "error": null,
+          "ms": 907,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 476,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "click_text More"
+        },
+        {
+          "error": null,
+          "ms": 259,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 5"
+        },
+        {
+          "error": null,
+          "ms": 85,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Bench packet (PDF)\""
+        },
+        {
+          "error": null,
+          "ms": 814,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "shot window"
+        },
+        {
+          "error": null,
+          "ms": 629,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Bench packet (PDF)\""
+        },
+        {
+          "error": null,
+          "ms": 1422,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "expect_file \"~/Documents/KoperCAD/*bench packet.pdf\" 1500"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "keep_file \"~/Documents/KoperCAD/*bench packet.pdf\""
+        },
+        {
+          "error": null,
+          "ms": 843,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "shot written"
+        },
+        {
+          "error": null,
+          "ms": 336,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "Bench packet: the wiring sign-off sheet is written with the packet"
+    },
+    {
+      "area": "Reports",
+      "files": [
+        "files/18761-bench-packet-signoff-1920x1080-Motor_starter__example__bench_packet.pdf"
+      ],
+      "findings": [],
+      "name": "18761-bench-packet-signoff",
+      "seconds": 20.1,
+      "shots": [
+        "shots/18761-bench-packet-signoff-1920x1080-01-window.png",
+        "shots/18761-bench-packet-signoff-1920x1080-02-written.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4840,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 1071,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 544,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Reports"
+        },
+        {
+          "error": null,
+          "ms": 299,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 5"
+        },
+        {
+          "error": null,
+          "ms": 847,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Bench output...\""
+        },
+        {
+          "error": null,
+          "ms": 1200,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 638,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "click_text More"
+        },
+        {
+          "error": null,
+          "ms": 335,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 5"
+        },
+        {
+          "error": null,
+          "ms": 106,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Bench packet (PDF)\""
+        },
+        {
+          "error": null,
+          "ms": 1468,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "shot window"
+        },
+        {
+          "error": null,
+          "ms": 722,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Bench packet (PDF)\""
+        },
+        {
+          "error": null,
+          "ms": 1823,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "expect_file \"~/Documents/KoperCAD/*bench packet.pdf\" 1500"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "keep_file \"~/Documents/KoperCAD/*bench packet.pdf\""
+        },
+        {
+          "error": null,
+          "ms": 1463,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "shot written"
+        },
+        {
+          "error": null,
+          "ms": 406,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "Bench packet: the wiring sign-off sheet is written with the packet"
+    },
+    {
+      "area": "3D",
+      "files": [],
+      "findings": [
+        "F-001"
+      ],
+      "name": "19691-3d-heat-shell-result",
+      "seconds": 148.8,
+      "shots": [
+        "shots/19691-3d-heat-shell-result-1366x768-01-shell-result.png",
+        "shots/19691-3d-heat-shell-result-1366x768-02-finding-1.png",
+        "shots/19691-3d-heat-shell-result-1366x768-03-shell-result.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 3760,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 635,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 920,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text 3D #1"
+        },
+        {
+          "error": null,
+          "ms": 1052,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 664,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Heat #1"
+        },
+        {
+          "error": null,
+          "ms": 1551,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 780,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 628,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 639,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Auto #1"
+        },
+        {
+          "error": null,
+          "ms": 684,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 129,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "try click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 1594,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 532,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Settings for the next run\""
+        },
+        {
+          "error": null,
+          "ms": 535,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 556,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Quick"
+        },
+        {
+          "error": null,
+          "ms": 572,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 688,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Simulate #2"
+        },
+        {
+          "error": null,
+          "ms": 120221,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "wait_s 120"
+        },
+        {
+          "error": null,
+          "ms": 414,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "scroll 870 560 -400"
+        },
+        {
+          "error": null,
+          "ms": 984,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 519,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Cabinet shell\""
+        },
+        {
+          "error": null,
+          "ms": 1013,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 370,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "scroll 870 560 -600"
+        },
+        {
+          "error": null,
+          "ms": 1019,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 93,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Through the shell\""
+        },
+        {
+          "error": null,
+          "ms": 92,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"model\""
+        },
+        {
+          "error": null,
+          "ms": 1022,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "shot shell-result"
+        },
+        {
+          "error": null,
+          "ms": 1291,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 1053,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "check_blank shell-result"
+        }
+      ],
+      "title": "3D Heat: Cabinet shell block after a run shows the heat split and face temperatures as model"
+    },
+    {
+      "area": "3D",
+      "files": [],
+      "findings": [
+        "F-002"
+      ],
+      "name": "19691b-3d-heat-shell-result-1920",
+      "seconds": 154.2,
+      "shots": [
+        "shots/19691b-3d-heat-shell-result-1920-1920x1080-01-shell-result.png",
+        "shots/19691b-3d-heat-shell-result-1920-1920x1080-02-finding-2.png",
+        "shots/19691b-3d-heat-shell-result-1920-1920x1080-03-shell-result.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4948,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 1172,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1128,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text 3D #1"
+        },
+        {
+          "error": null,
+          "ms": 1371,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 648,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Heat #1"
+        },
+        {
+          "error": null,
+          "ms": 2035,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 768,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 651,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 612,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Auto #1"
+        },
+        {
+          "error": null,
+          "ms": 600,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 108,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "try click_text Cancel"
+        },
+        {
+          "error": null,
+          "ms": 1691,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 584,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Settings for the next run\""
+        },
+        {
+          "error": null,
+          "ms": 573,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 605,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Quick"
+        },
+        {
+          "error": null,
+          "ms": 631,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 644,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Simulate #2"
+        },
+        {
+          "error": null,
+          "ms": 120252,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "wait_s 120"
+        },
+        {
+          "error": null,
+          "ms": 479,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "scroll 1420 560 -400"
+        },
+        {
+          "error": null,
+          "ms": 1195,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 560,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Cabinet shell\""
+        },
+        {
+          "error": null,
+          "ms": 1138,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 437,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "scroll 1420 560 -600"
+        },
+        {
+          "error": null,
+          "ms": 1115,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 105,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Through the shell\""
+        },
+        {
+          "error": null,
+          "ms": 103,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"model\""
+        },
+        {
+          "error": null,
+          "ms": 1635,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "shot shell-result"
+        },
+        {
+          "error": null,
+          "ms": 1979,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        },
+        {
+          "error": null,
+          "ms": 1958,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "check_blank shell-result"
+        }
+      ],
+      "title": "3D Heat (1920x1080): Cabinet shell block after a run shows the heat split and face temperatures as model"
+    },
+    {
+      "area": "Reports",
+      "files": [
+        "files/193-review-notes-pdf-handover-1366x768-Motor_starter__example_.pdf",
+        "files/193-review-notes-pdf-handover-1366x768-10_Review_notes.pdf"
+      ],
+      "findings": [],
+      "name": "193-review-notes-pdf-handover",
+      "seconds": 30.8,
+      "shots": [
+        "shots/193-review-notes-pdf-handover-1366x768-01-pdf-options-notes.png",
+        "shots/193-review-notes-pdf-handover-1366x768-02-handover-ask-notes-unticked.png",
+        "shots/193-review-notes-pdf-handover-1366x768-03-handover-ask-notes-ticked.png",
+        "shots/193-review-notes-pdf-handover-1366x768-04-handover-done.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 3979,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 652,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1373,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 322,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 691,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "text add review note"
+        },
+        {
+          "error": null,
+          "ms": 871,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 468,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 395,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 272,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "text Check the cable lengths"
+        },
+        {
+          "error": null,
+          "ms": 488,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Add as Me\""
+        },
+        {
+          "error": null,
+          "ms": 247,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 780,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 339,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 800,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "text Export PDF with options"
+        },
+        {
+          "error": null,
+          "ms": 692,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 563,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 452,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 80,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Open review notes\""
+        },
+        {
+          "error": null,
+          "ms": 947,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "shot pdf-options-notes"
+        },
+        {
+          "error": null,
+          "ms": 476,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Open review notes (bubbles and a list)\""
+        },
+        {
+          "error": null,
+          "ms": 175,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 536,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Export\" Button #1"
+        },
+        {
+          "error": null,
+          "ms": 1447,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "expect_file \"~/Documents/KoperCAD/*.pdf\" 5000"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "keep_file \"~/Documents/KoperCAD/*.pdf\""
+        },
+        {
+          "error": null,
+          "ms": 815,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 323,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 591,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "text handover"
+        },
+        {
+          "error": null,
+          "ms": 712,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 411,
+          "n": 30,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 351,
+          "n": 31,
+          "note": null,
+          "status": "ok",
+          "step": "wait 8"
+        },
+        {
+          "error": null,
+          "ms": 84,
+          "n": 32,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Include the 1 review note\""
+        },
+        {
+          "error": null,
+          "ms": 803,
+          "n": 33,
+          "note": null,
+          "status": "ok",
+          "step": "shot handover-ask-notes-unticked"
+        },
+        {
+          "error": null,
+          "ms": 483,
+          "n": 34,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Include the 1 review note (remarks between the people on the project) as 10 Review notes.pdf\""
+        },
+        {
+          "error": null,
+          "ms": 191,
+          "n": 35,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 875,
+          "n": 36,
+          "note": null,
+          "status": "ok",
+          "step": "shot handover-ask-notes-ticked"
+        },
+        {
+          "error": null,
+          "ms": 836,
+          "n": 37,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Hand over anyway\""
+        },
+        {
+          "error": null,
+          "ms": 1491,
+          "n": 38,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 39,
+          "note": null,
+          "status": "ok",
+          "step": "expect_file \"~/Documents/KoperCAD/Motor starter (example) handover */10 Review notes.pdf\" 1000"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 40,
+          "note": null,
+          "status": "ok",
+          "step": "keep_file \"~/Documents/KoperCAD/Motor starter (example) handover */10 Review notes.pdf\""
+        },
+        {
+          "error": null,
+          "ms": 763,
+          "n": 41,
+          "note": null,
+          "status": "ok",
+          "step": "shot handover-done"
+        }
+      ],
+      "title": "Review notes: printed as bubbles and a list in the PDF, and in the handover package"
+    },
+    {
+      "area": "Reports",
+      "files": [
+        "files/193-review-notes-pdf-handover-1920x1080-Motor_starter__example_.pdf",
+        "files/193-review-notes-pdf-handover-1920x1080-10_Review_notes.pdf"
+      ],
+      "findings": [],
+      "name": "193-review-notes-pdf-handover",
+      "seconds": 39.7,
+      "shots": [
+        "shots/193-review-notes-pdf-handover-1920x1080-01-pdf-options-notes.png",
+        "shots/193-review-notes-pdf-handover-1920x1080-02-handover-ask-notes-unticked.png",
+        "shots/193-review-notes-pdf-handover-1920x1080-03-handover-ask-notes-ticked.png",
+        "shots/193-review-notes-pdf-handover-1920x1080-04-handover-done.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4819,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 1208,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 1395,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 388,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 783,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "text add review note"
+        },
+        {
+          "error": null,
+          "ms": 1036,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 576,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 659,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 328,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "text Check the cable lengths"
+        },
+        {
+          "error": null,
+          "ms": 607,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Add as Me\""
+        },
+        {
+          "error": null,
+          "ms": 379,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 828,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 452,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 827,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "text Export PDF with options"
+        },
+        {
+          "error": null,
+          "ms": 775,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 691,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 640,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 268,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Open review notes\""
+        },
+        {
+          "error": null,
+          "ms": 1495,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "shot pdf-options-notes"
+        },
+        {
+          "error": null,
+          "ms": 743,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Open review notes (bubbles and a list)\""
+        },
+        {
+          "error": null,
+          "ms": 208,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 732,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Export\" Button #1"
+        },
+        {
+          "error": null,
+          "ms": 2243,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "expect_file \"~/Documents/KoperCAD/*.pdf\" 5000"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "keep_file \"~/Documents/KoperCAD/*.pdf\""
+        },
+        {
+          "error": null,
+          "ms": 871,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 452,
+          "n": 27,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 692,
+          "n": 28,
+          "note": null,
+          "status": "ok",
+          "step": "text handover"
+        },
+        {
+          "error": null,
+          "ms": 868,
+          "n": 29,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 555,
+          "n": 30,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 515,
+          "n": 31,
+          "note": null,
+          "status": "ok",
+          "step": "wait 8"
+        },
+        {
+          "error": null,
+          "ms": 128,
+          "n": 32,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Include the 1 review note\""
+        },
+        {
+          "error": null,
+          "ms": 1383,
+          "n": 33,
+          "note": null,
+          "status": "ok",
+          "step": "shot handover-ask-notes-unticked"
+        },
+        {
+          "error": null,
+          "ms": 675,
+          "n": 34,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Include the 1 review note (remarks between the people on the project) as 10 Review notes.pdf\""
+        },
+        {
+          "error": null,
+          "ms": 291,
+          "n": 35,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 1460,
+          "n": 36,
+          "note": null,
+          "status": "ok",
+          "step": "shot handover-ask-notes-ticked"
+        },
+        {
+          "error": null,
+          "ms": 1087,
+          "n": 37,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Hand over anyway\""
+        },
+        {
+          "error": null,
+          "ms": 2271,
+          "n": 38,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 39,
+          "note": null,
+          "status": "ok",
+          "step": "expect_file \"~/Documents/KoperCAD/Motor starter (example) handover */10 Review notes.pdf\" 1000"
+        },
+        {
+          "error": null,
+          "ms": 0,
+          "n": 40,
+          "note": null,
+          "status": "ok",
+          "step": "keep_file \"~/Documents/KoperCAD/Motor starter (example) handover */10 Review notes.pdf\""
+        },
+        {
+          "error": null,
+          "ms": 1535,
+          "n": 41,
+          "note": null,
+          "status": "ok",
+          "step": "shot handover-done"
+        }
+      ],
+      "title": "Review notes: printed as bubbles and a list in the PDF, and in the handover package"
+    },
+    {
+      "area": "Commissioning",
+      "files": [],
+      "findings": [],
+      "name": "9533-commissioning-failed-check-and-redline",
+      "seconds": 17.4,
+      "shots": [
+        "shots/9533-commissioning-failed-check-and-redline-1366x768-01-failed-check.png",
+        "shots/9533-commissioning-failed-check-and-redline-1366x768-02-punch-same-triangle.png",
+        "shots/9533-commissioning-failed-check-and-redline-1366x768-03-open-redline.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 3588,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 563,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 536,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Commissioning #1"
+        },
+        {
+          "error": null,
+          "ms": 687,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 451,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click 103 362"
+        },
+        {
+          "error": null,
+          "ms": 344,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 228,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "key f"
+        },
+        {
+          "error": null,
+          "ms": 208,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 195,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "text loose crimp"
+        },
+        {
+          "error": null,
+          "ms": 247,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 364,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 743,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "shot failed-check"
+        },
+        {
+          "error": null,
+          "ms": 84,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Error: Continuity check failed\""
+        },
+        {
+          "error": null,
+          "ms": 419,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Punch"
+        },
+        {
+          "error": null,
+          "ms": 327,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 76,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Error: Continuity check failed\""
+        },
+        {
+          "error": null,
+          "ms": 739,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "shot punch-same-triangle"
+        },
+        {
+          "error": null,
+          "ms": 419,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Redlines"
+        },
+        {
+          "error": null,
+          "ms": 311,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 272,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "click 170 307"
+        },
+        {
+          "error": null,
+          "ms": 211,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "text Cable swapped on the machine"
+        },
+        {
+          "error": null,
+          "ms": 412,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Add redline\""
+        },
+        {
+          "error": null,
+          "ms": 303,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 68,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Warning: Machine differs from drawing\""
+        },
+        {
+          "error": null,
+          "ms": 679,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "shot open-redline"
+        },
+        {
+          "error": null,
+          "ms": 248,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "Commissioning: a failed check is a red triangle on its row and wire, and an open redline a yellow one"
+    },
+    {
+      "area": "Commissioning",
+      "files": [],
+      "findings": [],
+      "name": "9533-commissioning-failed-check-and-redline",
+      "seconds": 21.1,
+      "shots": [
+        "shots/9533-commissioning-failed-check-and-redline-1920x1080-01-failed-check.png",
+        "shots/9533-commissioning-failed-check-and-redline-1920x1080-02-punch-same-triangle.png",
+        "shots/9533-commissioning-failed-check-and-redline-1920x1080-03-open-redline.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4256,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open_starter_example"
+        },
+        {
+          "error": null,
+          "ms": 951,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 620,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Commissioning #1"
+        },
+        {
+          "error": null,
+          "ms": 1011,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 483,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click 103 362"
+        },
+        {
+          "error": null,
+          "ms": 452,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 292,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "key f"
+        },
+        {
+          "error": null,
+          "ms": 295,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 6"
+        },
+        {
+          "error": null,
+          "ms": 227,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "text loose crimp"
+        },
+        {
+          "error": null,
+          "ms": 291,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 492,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 1403,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "shot failed-check"
+        },
+        {
+          "error": null,
+          "ms": 116,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Error: Continuity check failed\""
+        },
+        {
+          "error": null,
+          "ms": 439,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Punch"
+        },
+        {
+          "error": null,
+          "ms": 391,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 80,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Error: Continuity check failed\""
+        },
+        {
+          "error": null,
+          "ms": 1155,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "shot punch-same-triangle"
+        },
+        {
+          "error": null,
+          "ms": 480,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Redlines"
+        },
+        {
+          "error": null,
+          "ms": 424,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 335,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "click 170 307"
+        },
+        {
+          "error": null,
+          "ms": 233,
+          "n": 21,
+          "note": null,
+          "status": "ok",
+          "step": "text Cable swapped on the machine"
+        },
+        {
+          "error": null,
+          "ms": 458,
+          "n": 22,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Add redline\""
+        },
+        {
+          "error": null,
+          "ms": 455,
+          "n": 23,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 92,
+          "n": 24,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Warning: Machine differs from drawing\""
+        },
+        {
+          "error": null,
+          "ms": 1231,
+          "n": 25,
+          "note": null,
+          "status": "ok",
+          "step": "shot open-redline"
+        },
+        {
+          "error": null,
+          "ms": 300,
+          "n": 26,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "Commissioning: a failed check is a red triangle on its row and wire, and an open redline a yellow one"
+    }
+  ],
+  "sizes": [
+    "1366x768",
+    "1920x1080"
+  ],
+  "summary": {
+    "blocking": 0,
+    "failed": 0,
+    "findings": 2,
+    "passed": 12,
+    "runs": 12
+  },
+  "sweeps": [],
+  "tool": "kopercad-cli qa run"
+}
