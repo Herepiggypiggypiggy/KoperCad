@@ -22,7 +22,7 @@ wait 10
 shot preferences-scrolled
 expect "Autosave every"
 check_layout
-scroll 1200 500 600
+scroll 1200 500 330
 wait 10
 expect "Status bar"
 expect "Buttons in Commissioning and Build mode"
