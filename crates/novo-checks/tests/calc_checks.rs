@@ -301,3 +301,34 @@ fn a_transformer_supply_sets_the_breaking_capacity_to_check() {
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].message.contains("24."), "{}", found[0].message);
 }
+
+#[test]
+fn a_24_v_dc_wire_gets_the_control_limit_unless_the_project_states_one() {
+    let (mut doc, ms) = starter();
+    doc.transact("24 V wire", |tx| {
+        for id in [ms.l1, ms.l2, ms.l3] {
+            tx.update::<Potential>(id, |p| {
+                p.voltage = Some(24.0);
+                p.kind = PotentialKind::DcPositive;
+            })?;
+        }
+        tx.set_property(ms.motor_wires[0], "length_m", Some(40.0.into()))?;
+        tx.set_property(ms.motor_wires[0], "load_current_a", Some(1.0.into()))
+    })
+    .unwrap();
+    // 4.58 %: inside the 5 % project limit, over the 3 % control limit.
+    let found = of_kind(&doc, ProblemKind::VoltageDrop);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(found[0].message.contains("limit 3 %"), "{}", found[0].message);
+    assert!(found[0].message.ends_with("(planning value)"));
+
+    // A limit the project states wins.
+    doc.transact("Stated limit", |tx| {
+        tx.set_info(|info| {
+            info.properties
+                .insert("check.voltage_drop_pct".into(), 5.0.into());
+        })
+    })
+    .unwrap();
+    assert!(of_kind(&doc, ProblemKind::VoltageDrop).is_empty());
+}

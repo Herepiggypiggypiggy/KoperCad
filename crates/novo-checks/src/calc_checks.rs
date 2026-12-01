@@ -164,7 +164,21 @@ pub(crate) fn wire_insulation(project: &Project, wire: &Wire) -> Insulation {
 /// A finding as a problem on `at`, keeping the finding's own severity (a
 /// drop far above the limit is an error, a little above a warning).
 fn problem(kind: ProblemKind, finding: Finding, at: Vec<AnyId>) -> Problem {
-    let mut problem = Problem::new(kind, at, finding.message);
+    // Every calculated figure says it is a planning value; the Calculations
+    // window labels the same numbers.
+    let mut message = finding.message;
+    let calculated = matches!(
+        kind,
+        ProblemKind::VoltageDrop
+            | ProblemKind::ShortCircuit
+            | ProblemKind::DisconnectionTime
+            | ProblemKind::ThermalWithstand
+            | ProblemKind::MotorStarter
+    );
+    if calculated && !message.contains("planning value") {
+        message.push_str(" (planning value)");
+    }
+    let mut problem = Problem::new(kind, at, message);
     problem.severity = finding.severity;
     problem
 }
@@ -230,9 +244,8 @@ pub(crate) fn supply_max_ka(project: &Project) -> Option<f64> {
 /// current as the line they pair with and are counted there.
 fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
-    let limit = number(&project.info().properties, VOLTAGE_DROP_PCT)
-        .filter(|l| *l > 0.0)
-        .unwrap_or(crate::calc::drop::DEFAULT_LIMIT_PERCENT);
+    let stated = number(&project.info().properties, VOLTAGE_DROP_PCT).filter(|l| *l > 0.0);
+    let limit = stated.unwrap_or(crate::calc::drop::DEFAULT_LIMIT_PERCENT);
     for wire in project.wires() {
         let (Some(length), Some(section)) =
             (wire_length(project, wire), wire_section(project, wire))
@@ -255,9 +268,12 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 crate::plant::NetworkOf::Named(n) => Some(n),
                 _ => None,
             });
+        let mut dc_control = false;
         let (voltage, supply) = match (potential, &network) {
             (Some(p), _) if p.voltage.is_some_and(|v| v > 0.0) => {
                 let voltage = p.voltage.unwrap_or_default();
+                dc_control = voltage <= 30.0
+                    && matches!(p.kind, PotentialKind::DcPositive | PotentialKind::Signal);
                 let supply = match p.kind {
                     PotentialKind::Line if voltage >= 380.0 => Supply::ThreePhase,
                     PotentialKind::Line | PotentialKind::DcPositive | PotentialKind::Signal => {
@@ -267,14 +283,17 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 };
                 (voltage, supply)
             }
-            (_, Some(n)) => (
-                n.volts,
-                if n.is_dc() || n.phases == 1 {
-                    Supply::TwoWire
-                } else {
-                    Supply::ThreePhase
-                },
-            ),
+            (_, Some(n)) => {
+                dc_control = n.is_dc() && n.volts <= 30.0;
+                (
+                    n.volts,
+                    if n.is_dc() || n.phases == 1 {
+                        Supply::TwoWire
+                    } else {
+                        Supply::ThreePhase
+                    },
+                )
+            }
             _ => continue,
         };
         // The full-load current of a remote device the wire ends on is the
@@ -300,6 +319,12 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         let Some(current) = current else { continue };
         let mut run = Run::new(length, section, current, supply, voltage);
         run.temperature_c = wire_insulation(project, wire).max_temperature();
+        // A limit the user stated is used as it is; unstated, a 24 V DC
+        // control wire gets the tighter control limit.
+        let limit = match stated {
+            None if dc_control => crate::calc::drop::DC_CONTROL_LIMIT_PERCENT,
+            _ => limit,
+        };
         if let Some(finding) = check_drop(&run, limit) {
             out.push(problem(
                 ProblemKind::VoltageDrop,
