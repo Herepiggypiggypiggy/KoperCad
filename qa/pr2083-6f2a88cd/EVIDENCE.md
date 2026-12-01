@@ -1,0 +1,3 @@
+# PR 2083 evidence
+- report-47.md, report-9528.md: scenarios 47-export-files-wiring-dxf-change-report and 9528-job-flag-change-report, 1366x768 and 1920x1080, all pass, "source at git 6f2a88cd".
+- Before-state (clean main 8446dafa): scenario 47 PASSED there in two runs here, so the scenario does not reliably catch the bug (its typing and Enter timing differs). The bug is shown by probe-issue-focus.qa (Cabinet, Issue revision, type text): BEFORE picture on 8446dafa shows the field still empty with the hint "Motor M3 added"; AFTER picture on 6f2a88cd shows the typed text. 47 was red earlier on main 039e75d9, before main moved.

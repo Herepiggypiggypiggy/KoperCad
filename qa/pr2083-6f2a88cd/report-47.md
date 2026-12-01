@@ -2,7 +2,7 @@
 
 Platform linux, window sizes 1366x768, 1920x1080. 2 run(s): 2 passed, 0 failed; 0 finding(s) (0 blocking, S1 to S3).
 
-Program: `/home/user/kopercad/target/debug/kopercad`, built 1796120802 (unix time), source at git 8446dafaa8.
+Program: `/home/user/kopercad/target/debug/kopercad`, built 1796121240 (unix time), source at git 6f2a88cd1a.
 
 App: 1366.0x768.0 points at scale 1.0.
 
@@ -21,11 +21,19 @@ Exports the run wrote, copied next to this report:
 - `files/47-export-files-wiring-dxf-change-report-1366x768-door-cutouts_wiring_CAB.dxf`
 - `files/47-export-files-wiring-dxf-change-report-1366x768-door-cutouts_wiring_CAB.dxf`
 - `files/47-export-files-wiring-dxf-change-report-1366x768-door-cutouts_wiring_CAB.dxf`
+- `files/47-export-files-wiring-dxf-change-report-1366x768-door-cutouts_wiring_CAB.dxf`
+- `files/47-export-files-wiring-dxf-change-report-1366x768-door-cutouts_wiring_CAB.dxf`
+- `files/47-export-files-wiring-dxf-change-report-1366x768-door-cutouts_changes_A.pdf`
+- `files/47-export-files-wiring-dxf-change-report-1366x768-door-cutouts_changes_A.pdf`
 - `files/47-export-files-wiring-dxf-change-report-1366x768-door-cutouts_changes_A.pdf`
 - `files/47-export-files-wiring-dxf-change-report-1920x1080-door-cutouts_wiring_CAB.dxf`
 - `files/47-export-files-wiring-dxf-change-report-1920x1080-door-cutouts_wiring_CAB.dxf`
 - `files/47-export-files-wiring-dxf-change-report-1920x1080-door-cutouts_wiring_CAB.dxf`
 - `files/47-export-files-wiring-dxf-change-report-1920x1080-door-cutouts_wiring_CAB.dxf`
+- `files/47-export-files-wiring-dxf-change-report-1920x1080-door-cutouts_wiring_CAB.dxf`
+- `files/47-export-files-wiring-dxf-change-report-1920x1080-door-cutouts_wiring_CAB.dxf`
+- `files/47-export-files-wiring-dxf-change-report-1920x1080-door-cutouts_changes_A.pdf`
+- `files/47-export-files-wiring-dxf-change-report-1920x1080-door-cutouts_changes_A.pdf`
 - `files/47-export-files-wiring-dxf-change-report-1920x1080-door-cutouts_changes_A.pdf`
 
 ## Findings
