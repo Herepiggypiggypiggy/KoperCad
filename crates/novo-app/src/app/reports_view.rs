@@ -1444,16 +1444,24 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
         let ctx = d.ctx.clone();
-        d.app.run(&ctx, Action::NewProject);
+        d.app.run(&ctx, Action::OpenStarterExample);
         d.frame();
         let project = dir.path().join("Plant.novo");
         assert!(d.app.name_and_save(&project));
         d.frame();
         let first = d.app.export_report("bom", ReportFormat::Excel).unwrap();
-        assert_eq!(first, dir.path().join("Plant - Bill of materials.xlsx"));
+        assert_eq!(
+            first,
+            dir.path()
+                .join("Motor starter (example) - Bill of materials.xlsx")
+        );
         assert!(first.is_file());
         let second = d.app.export_report("bom", ReportFormat::Excel).unwrap();
-        assert_eq!(second, dir.path().join("Plant - Bill of materials 2.xlsx"));
+        assert_eq!(
+            second,
+            dir.path()
+                .join("Motor starter (example) - Bill of materials 2.xlsx")
+        );
         let csv = d.app.export_report("devices", ReportFormat::Csv).unwrap();
         assert!(csv.extension().is_some_and(|e| e == "csv"));
         let all = d.app.export_all_reports().unwrap();
