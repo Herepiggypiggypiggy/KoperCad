@@ -1093,6 +1093,7 @@ impl NovoApp {
         // A turn of a maker model is a step of its own, in order with the
         // project's steps.
         let depth = self.backend.document().map_or(0, |d| d.undo_depth());
+        self.view3d.models.observe(depth);
         if self.view3d.models.turn_waits(redo, depth) {
             let said = self.view3d.models.undo_turn(redo);
             if !said.is_empty() {
@@ -1104,8 +1105,10 @@ impl NovoApp {
             return;
         };
         let result = if redo { doc.redo() } else { doc.undo() };
+        let moved_to = doc.undo_depth();
         match result {
             Ok(Some(changes)) => {
+                self.view3d.models.history_moved(moved_to);
                 self.canvas.document_changed(doc, &changes);
                 self.backend.record(&changes);
                 self.reports_heard(&changes);
@@ -1809,6 +1812,8 @@ impl NovoApp {
         self.view3d.controls.assembly = None;
         self.view3d.controls.wire_it = None;
         self.view3d.wire_it = Default::default();
+        // Turns of maker models belong to the project they were made in.
+        self.view3d.models.forget_turns();
         // Classes cached for the old project (keyed by a revision two projects
         // can share) and a focused class do not carry over; the overlay's on/off does.
         self.wb.emc_sch.forget();
@@ -1876,6 +1881,9 @@ impl NovoApp {
     /// time for the next one even when nothing else repaints.
     fn tick(&mut self, ctx: &egui::Context) {
         let now = Instant::now();
+        if let Some(depth) = self.backend.document().map(|d| d.undo_depth()) {
+            self.view3d.models.observe(depth);
+        }
         if let Some(since) = self.ol.rows_cache.as_ref().and_then(|c| c.stale_since) {
             // Edits paused: bring the contents rows up to date.
             match outline::ROWS_SETTLE.checked_sub(since.elapsed()) {
