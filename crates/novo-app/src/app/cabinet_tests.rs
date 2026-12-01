@@ -2480,3 +2480,22 @@ fn the_overflow_fixture_does_not_fit_and_moves_to_a_new_cabinet() {
     let (_, tag, moved) = made.unwrap();
     assert_eq!((tag.location, moved), (vec!["CP1_2".to_owned()], ids.len()));
 }
+
+#[test]
+fn the_drawer_keys_work_in_the_cabinet_workspace() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    add_cabinet(&mut d);
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Cabinet);
+    d.key(egui::Key::Num4, egui::Modifiers::COMMAND);
+    assert_eq!(d.app.wb.drawer, Some(super::workbench::Drawer::Cables));
+    d.key(egui::Key::Num5, egui::Modifiers::COMMAND);
+    assert_eq!(d.app.wb.drawer, Some(super::workbench::Drawer::Devices));
+    d.key(egui::Key::Num3, egui::Modifiers::COMMAND);
+    assert_eq!(d.app.wb.drawer, Some(super::workbench::Drawer::Terminals));
+}

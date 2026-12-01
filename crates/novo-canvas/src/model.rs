@@ -2756,6 +2756,7 @@ mod tag_text_test;
 
 /// Whether a symbol key is one of the two terminals that carry the bridge
 /// dot, in any pack.
+#[cfg(test)]
 fn is_bridged(key: &str) -> bool {
     matches!(
         novo_symbols::Pack::path_of(key),
@@ -2776,9 +2777,9 @@ fn bridge_bars(project: &Project, page: PageId) -> Vec<(Vec2, Vec2)> {
         let SymbolRole::Terminal { terminals } = &sym.role else {
             continue;
         };
-        if !is_bridged(&sym.symbol.0) {
-            continue;
-        }
+        // Any terminal symbol of a jumper group carries the bar, not only the
+        // feed-through one that has a dot variant: a strip styled with the
+        // disconnect, fused, PE or N symbol keeps its bridge.
         let [t] = terminals.as_slice() else {
             continue;
         };
@@ -3794,6 +3795,19 @@ mod tests {
                 tx.update::<novo_core::SymbolInstance>(id, |s| {
                     s.symbol = key(END_BRIDGED_SYMBOL);
                 })
+            })
+            .unwrap();
+        assert_eq!(bridge_bars(doc.project(), page).len(), 1);
+        // Another strip style (the disconnect terminal has no dot variant) keeps the bridge.
+        let (_, _) = doc
+            .transact("style", |tx| {
+                let ids: Vec<_> = tx.project().symbols().map(|s| s.id).collect();
+                for id in ids {
+                    tx.update::<novo_core::SymbolInstance>(id, |s| {
+                        s.symbol = key("iec/terminals/terminal_disconnect");
+                    })?;
+                }
+                Ok(())
             })
             .unwrap();
         assert_eq!(bridge_bars(doc.project(), page).len(), 1);
