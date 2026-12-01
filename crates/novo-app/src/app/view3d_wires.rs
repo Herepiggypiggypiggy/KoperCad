@@ -374,9 +374,16 @@ pub(super) fn list_body(
     }
     let total: f64 = all.values().map(|f| f.length_mm).sum();
     ui.weak(format!(
-        "{}, {} inside this cabinet",
+        "{} drawn, {} inside this cabinet{}",
         super::count_words::wires(all.len()),
-        metres(total)
+        metres(total),
+        // The wires with no path in the picture are counted too, so the
+        // two numbers add up to the project's wires on this plate.
+        if undrawn.is_empty() {
+            String::new()
+        } else {
+            format!(", {} not drawn", undrawn.len())
+        }
     ));
     if !chosen.is_empty() {
         let sum: f64 = chosen.iter().map(|f| f.length_mm).sum();
