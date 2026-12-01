@@ -580,7 +580,7 @@ fn editor(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered, act: &
     }
     if let Some(o) = st.origin {
         ui.weak(match o {
-            Origin::Builtin => "Built-in: Duplicate it, or save it under another name",
+            Origin::Builtin => "Built-in: Duplicate it to rename or change it",
             Origin::User => "In your template folder",
             Origin::Project => "Stored in this project",
         });
@@ -619,7 +619,10 @@ fn editor(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered, act: &
     ui.strong("Template");
     ui.horizontal(|ui| {
         ui.label("Name");
-        ui.text_edit_singleline(&mut st.draft.name);
+        ui.add_enabled(
+            name_editable(st.origin),
+            egui::TextEdit::singleline(&mut st.draft.name),
+        );
     });
     ui.horizontal(|ui| {
         ui.label("Description");
@@ -1353,5 +1356,23 @@ mod tests {
         assert!(table.spec.columns.is_empty());
         assert_eq!(table.spec.heading, "Wire list");
         assert!(retarget(&builtin::cover_form(), "wires", "x").is_none());
+    }
+}
+
+/// A built-in template's name stays as it is; Duplicate gives a copy to edit.
+fn name_editable(origin: Option<Origin>) -> bool {
+    origin != Some(Origin::Builtin)
+}
+
+#[cfg(test)]
+mod name_tests {
+    use super::*;
+
+    #[test]
+    fn only_a_built_in_templates_name_is_locked() {
+        assert!(!name_editable(Some(Origin::Builtin)));
+        assert!(name_editable(Some(Origin::User)));
+        assert!(name_editable(Some(Origin::Project)));
+        assert!(name_editable(None), "a duplicate or new template");
     }
 }

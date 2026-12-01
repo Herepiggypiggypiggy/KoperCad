@@ -1,0 +1,26 @@
+@title My reports: Start from example renames the report to the example picked
+@area Reports
+@sizes 1366x768 1920x1080
+fresh
+key ctrl+n
+wait 20
+key ctrl+k
+text my reports
+wait 3
+key Enter
+wait 10
+click_text "Start from example"
+wait 5
+click_text "Devices without a part"
+wait 5
+click_text "Start from example"
+wait 5
+click_text "Wires without a size"
+wait 6
+shot second-example
+click_text "Save report"
+wait 8
+expect "Wires without a size"
+expect_not "Devices without a part"
+shot saved-under-the-second-name
+check_layout
