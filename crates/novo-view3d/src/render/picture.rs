@@ -11,7 +11,7 @@ use super::{Frame, Mode, Quality, Renderer, Tier, ViewTarget, read_rgba};
 use crate::camera::Camera;
 use crate::look::Look;
 use crate::mesh::MeshLibrary;
-use crate::scene::Scene;
+use crate::scene::{GroupId, Scene};
 use crate::view_state::ViewState;
 use std::sync::{Mutex, OnceLock};
 
@@ -99,6 +99,30 @@ pub fn render(
     look: &Look,
     size: (u32, u32),
 ) -> Result<Picture, PictureError> {
+    render_with_door(scene, library, camera, look, size, None)
+}
+
+/// [`render`] with the hinge `door` turned to the angle (radians, see
+/// `door::open_angle`) before the camera is fitted, so the open leaf is in
+/// the picture whole.
+pub fn render_with_door(
+    scene: &Scene,
+    library: &MeshLibrary,
+    camera: &Camera,
+    look: &Look,
+    size: (u32, u32),
+    door: Option<(GroupId, f32)>,
+) -> Result<Picture, PictureError> {
+    let turned;
+    let scene = match door {
+        Some((group, angle)) => {
+            let mut s = scene.clone();
+            s.set_group_angle(group, angle);
+            turned = s;
+            &turned
+        }
+        None => scene,
+    };
     if scene.bounds().is_empty() {
         return Err(PictureError::EmptyScene);
     }

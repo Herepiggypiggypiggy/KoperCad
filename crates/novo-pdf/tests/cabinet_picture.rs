@@ -42,7 +42,7 @@ fn picture() -> CabinetPicture {
 
 fn with_picture() -> PdfOptions {
     PdfOptions {
-        cabinet_picture: Some(picture()),
+        cabinet_pictures: vec![picture()],
         ..PdfOptions::default()
     }
 }
@@ -158,7 +158,7 @@ fn the_export_is_deterministic_and_a_missing_picture_changes_nothing() {
         export_pdf(
             doc.project(),
             &PdfOptions {
-                cabinet_picture: None,
+                cabinet_pictures: vec![],
                 ..PdfOptions::default()
             }
         )
@@ -180,7 +180,7 @@ fn pixels_that_do_not_match_the_size_are_refused() {
     let mut bad = picture();
     bad.rgb.pop();
     let options = PdfOptions {
-        cabinet_picture: Some(bad),
+        cabinet_pictures: vec![bad],
         ..PdfOptions::default()
     };
     assert!(matches!(
@@ -195,4 +195,33 @@ fn transparent_pixels_print_on_white() {
     assert_eq!(p.rgb, vec![255, 255, 255]);
     let half = CabinetPicture::from_rgba(1, 1, &[0, 0, 0, 128], "x", vec![]).unwrap();
     assert!((i32::from(half.rgb[0]) - 127).abs() <= 1);
+}
+
+#[test]
+fn two_pictures_are_two_pages_each_with_its_own_image_and_label() {
+    let doc = doc();
+    let plain = parse(&export_pdf(doc.project(), &PdfOptions::default()).unwrap());
+    let n = plain.get_pages().len() as u32;
+    let mut other = picture();
+    other.rgb.iter_mut().for_each(|c| *c = 255 - *c);
+    let options = PdfOptions {
+        cabinet_pictures: vec![picture(), other.clone().named("3D door open")],
+        ..PdfOptions::default()
+    };
+    let bytes = export_pdf(doc.project(), &options).unwrap();
+    let pdf = parse(&bytes);
+    assert_eq!(pdf.get_pages().len() as u32, n + 2);
+    for (k, want) in [(n + 1, picture().rgb), (n + 2, other.rgb)] {
+        let images = pdf.get_page_images(pdf.get_pages()[&k]).unwrap();
+        assert_eq!(images.len(), 1, "page {k}");
+        let mut raw = Vec::new();
+        std::io::Read::read_to_end(
+            &mut flate2::read::ZlibDecoder::new(images[0].content),
+            &mut raw,
+        )
+        .unwrap();
+        assert_eq!(raw, want, "page {k} holds its own picture");
+    }
+    assert!(bytes.windows(12).any(|w| w == b"3D door open"));
+    assert_eq!(bytes, export_pdf(doc.project(), &options).unwrap());
 }

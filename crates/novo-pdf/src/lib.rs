@@ -104,9 +104,9 @@ pub struct PdfOptions {
     /// Paper, scale, margins and page numbers. `None` prints every sheet on
     /// a page of its own size at 100 %.
     pub print: Option<PrintSetup>,
-    /// A rendered picture of the cabinet on a page of its own, after the
-    /// drawing and before the checks (the app renders it from the 3D view).
-    pub cabinet_picture: Option<CabinetPicture>,
+    /// Rendered pictures of the cabinet, each on a page of its own, after the
+    /// drawing and before the checks (the app renders them from the 3D view).
+    pub cabinet_pictures: Vec<CabinetPicture>,
 }
 
 /// A numbered marker over the drawing, like a redline bubble: filled while
@@ -234,7 +234,7 @@ impl Default for PdfOptions {
             extra_appendices: Vec::new(),
             markers: BTreeMap::new(),
             print: None,
-            cabinet_picture: None,
+            cabinet_pictures: Vec::new(),
         }
     }
 }
@@ -278,7 +278,9 @@ pub enum PdfError {
 /// Size of the page shown when there is nothing to export (an empty
 /// project or page set): A3 landscape, in mm.
 /// Resource name of the cabinet picture on its page.
-const PICTURE_NAME: &[u8] = b"Im3D";
+fn picture_name(i: usize) -> String {
+    format!("Im3D{i}")
+}
 
 const BLANK_PAGE_MM: (f32, f32) = (420.0, 297.0);
 
@@ -376,6 +378,17 @@ pub enum DrawOp {
     Label(Label),
 }
 
+/// Where one of the options' cabinet pictures is placed on a sheet (mm).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SheetImage {
+    /// Index into `PdfOptions::cabinet_pictures`.
+    pub picture: usize,
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
 /// A clickable area of a sheet and where it leads.
 #[derive(Clone, Debug)]
 struct DrawnLink {
@@ -400,7 +413,7 @@ pub struct DrawnSheet {
     pub ops: Vec<DrawOp>,
     /// Where the options' cabinet picture is placed on this sheet (x, y,
     /// width, height, mm): set on the picture page only.
-    pub image: Option<(f32, f32, f32, f32)>,
+    pub image: Option<SheetImage>,
     links: Vec<DrawnLink>,
 }
 
@@ -496,14 +509,21 @@ pub fn draw_sheets(
             links,
         });
     }
-    if let Some(picture) = &options.cabinet_picture {
+    for (n, picture) in options.cabinet_pictures.iter().enumerate() {
         picture.check()?;
+        let (x, y, w, h) = picture.image_box();
         out.push(DrawnSheet {
-            name: "3D".into(),
+            name: picture.name.clone(),
             bookmark: picture.title.clone(),
             size_mm: PICTURE_PAGE_MM,
             ops: picture.ops(),
-            image: Some(picture.image_box()),
+            image: Some(SheetImage {
+                picture: n,
+                x,
+                y,
+                w,
+                h,
+            }),
             links: Vec::new(),
         });
     }
@@ -669,7 +689,7 @@ pub fn export_pdf_with_reports(
     let mut inter_id: Option<Ref> = None;
     // Helvetica-Bold, written only when a page uses it.
     let mut bold_id: Option<Ref> = None;
-    let mut picture_id: Option<Ref> = None;
+    let mut picture_ids: Vec<Option<Ref>> = vec![None; options.cabinet_pictures.len()];
     for (i, o) in out.iter().enumerate() {
         let (paper, placement) = match places.get(i) {
             Some(p) => (p.paper, Some(*p)),
@@ -678,7 +698,7 @@ pub fn export_pdf_with_reports(
         let (w, h) = paper;
         let mut writer = draw::PageWriter::new(h, &mut inter);
         let mut annotations = Vec::new();
-        let mut uses_picture = false;
+        let mut uses_picture: Option<usize> = None;
         if let (Some(sheet), Some(place)) = (sheets.get(i), placement) {
             let printing = options.print.is_some();
             if printing {
@@ -690,9 +710,15 @@ pub fn export_pdf_with_reports(
                     DrawOp::Label(l) => writer.label(l),
                 }
             }
-            if let (Some((x, y, w, h)), Some(_)) = (sheet.image, &options.cabinet_picture) {
-                writer.image(Name(PICTURE_NAME), x, y, w, h);
-                uses_picture = true;
+            if let Some(img) = sheet.image.filter(|i| i.picture < picture_ids.len()) {
+                writer.image(
+                    Name(picture_name(img.picture).as_bytes()),
+                    img.x,
+                    img.y,
+                    img.w,
+                    img.h,
+                );
+                uses_picture = Some(img.picture);
             }
             if printing {
                 writer.end_placed();
@@ -746,9 +772,11 @@ pub fn export_pdf_with_reports(
             fonts.pair(Name(font::BOLD_NAME), id);
         }
         fonts.finish();
-        if uses_picture {
-            let id = *picture_id.get_or_insert_with(&mut alloc);
-            resources.x_objects().pair(Name(PICTURE_NAME), id);
+        if let Some(n) = uses_picture {
+            let id = *picture_ids[n].get_or_insert_with(&mut alloc);
+            resources
+                .x_objects()
+                .pair(Name(picture_name(n).as_bytes()), id);
         }
         resources.finish();
         if !annotations.is_empty() {
@@ -762,7 +790,8 @@ pub fn export_pdf_with_reports(
     if let Some(id) = inter_id {
         inter.write(&mut pdf, id, &mut alloc);
     }
-    if let (Some(id), Some(picture)) = (picture_id, &options.cabinet_picture) {
+    for (id, picture) in picture_ids.iter().zip(&options.cabinet_pictures) {
+        let Some(id) = *id else { continue };
         let data = picture.compressed();
         let mut image = pdf.image_xobject(id, &data);
         image.filter(pdf_writer::Filter::FlateDecode);
