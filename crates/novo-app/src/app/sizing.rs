@@ -767,7 +767,6 @@ fn plate_exceeds_enclosure(e: &novo_layout::sizing::EnclosureSize) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
 
     #[test]
     fn sizes_have_a_floor_of_1_mm_and_margin_and_wall_may_be_0() {
