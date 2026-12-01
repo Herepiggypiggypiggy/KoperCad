@@ -200,6 +200,7 @@ pub(super) fn convert(g: &part3d::PartGeometry) -> PartGeometry {
                     min: Vec3::from_array(m.bounds.min),
                     max: Vec3::from_array(m.bounds.max),
                 },
+                colors: m.colors.clone(),
             })
             .collect(),
     }

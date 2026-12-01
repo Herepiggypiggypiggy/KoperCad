@@ -152,6 +152,10 @@ pub struct Item {
     pub size: Vec3,
     /// Maker colour, if the part has one.
     pub tint: Option<[u8; 3]>,
+    /// The colour the builder gave from the device family. A model that
+    /// carries colours of its own shows them while `tint` is still this;
+    /// a tint put on later (heat, EMC) paints over them.
+    pub class_tint: Option<[u8; 3]>,
     /// Free space the part asks for on each side, mm: left, right, above,
     /// below as seen on the plate. Devices only; drives the clearance colour
     /// of the dimensions.
@@ -174,6 +178,7 @@ impl Item {
             pose,
             size,
             tint: None,
+            class_tint: None,
             needs: None,
             mark: Mark::None,
             label: None,
@@ -257,6 +262,18 @@ pub struct Scene {
     pub revision: u64,
     /// Bumped when only group angles change (door animation).
     pub pose_revision: u64,
+    /// Terminal strips that have protective-earth terminals, by the key of
+    /// their typical shape (see `device_shape::pe_key`).
+    pub pe_strips: std::collections::BTreeMap<GeometryKey, PeStrip>,
+}
+
+/// A terminal strip with protective-earth terminals: its size and which
+/// stretches of its long side they take, as fractions from 0 to 1 in
+/// reading order (left to right, top to bottom).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PeStrip {
+    pub size: Vec3,
+    pub runs: Vec<(f32, f32)>,
 }
 
 #[cfg(test)]
@@ -274,6 +291,7 @@ impl Scene {
             groups: Vec::new(),
             revision: 0,
             pose_revision: 0,
+            pe_strips: std::collections::BTreeMap::new(),
         }
     }
 

@@ -100,6 +100,33 @@ const REPS: [&str; 6] = [
     "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION",
 ];
 
+/// Colours a file gives to solids and faces, by entity id.
+#[derive(Default)]
+struct Paint {
+    solids: HashMap<u32, [u8; 3]>,
+    faces: HashMap<u32, [u8; 3]>,
+}
+
+impl Paint {
+    /// Reads the file's styled items; empty (and cheap) for a file without any.
+    fn of(file: &StepFile) -> Paint {
+        if file.ids_of("STYLED_ITEM").is_empty()
+            && file.ids_of("OVER_RIDING_STYLED_ITEM").is_empty()
+        {
+            return Paint::default();
+        }
+        let style = super::style::read_style(file);
+        Paint {
+            solids: style.solid_colours,
+            faces: style.face_colours,
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.solids.is_empty() && self.faces.is_empty()
+    }
+}
+
 fn is_solid(e: &Entity) -> bool {
     SOLIDS.contains(&e.name())
 }
@@ -126,6 +153,7 @@ pub fn step_soup_checked(
     if placed.is_empty() {
         return Err(BuildError::NoGeometry);
     }
+    let paint = Paint::of(&file);
     let unit_unknown = reader.unit_unknown;
     let mut stats = StepStats::default();
     let mut soups: HashMap<u32, Soup> = HashMap::new();
@@ -135,7 +163,7 @@ pub fn step_soup_checked(
             return Err(e);
         }
         if !soups.contains_key(solid) {
-            let s = solid_soup(&file, &mut reader, *solid, opts, cancel, &mut stats)?;
+            let s = solid_soup(&file, &mut reader, *solid, opts, cancel, &mut stats, &paint)?;
             soups.insert(*solid, s);
             stats.solids += 1;
         }
@@ -174,6 +202,7 @@ pub fn placed_parts(
     if placed.is_empty() {
         return Err(BuildError::NoGeometry);
     }
+    let paint = Paint::of(&file);
     let mut stats = StepStats::default();
     let mut soups: HashMap<u32, Soup> = HashMap::new();
     let mut parts = Vec::new();
@@ -183,7 +212,7 @@ pub fn placed_parts(
             return Err(e);
         }
         if !soups.contains_key(solid) {
-            let s = solid_soup(&file, &mut reader, *solid, opts, cancel, &mut stats)?;
+            let s = solid_soup(&file, &mut reader, *solid, opts, cancel, &mut stats, &paint)?;
             soups.insert(*solid, s);
             stats.solids += 1;
         }
@@ -398,6 +427,7 @@ fn solid_soup(
     opts: &StepOptions,
     cancel: &AtomicBool,
     stats: &mut StepStats,
+    paint: &Paint,
 ) -> Result<Soup, BuildError> {
     let mut soup = Soup::default();
     let Some(e) = file.entity(solid) else {
@@ -430,10 +460,19 @@ fn solid_soup(
             return Err(BuildError::TooComplex);
         }
         stats.faces += 1;
+        let first = soup.tris.len();
+        let colour = paint
+            .faces
+            .get(&f)
+            .or_else(|| paint.solids.get(&solid))
+            .copied();
         if tessellated {
             match triangulated_face(file, reader.scale, f) {
                 Some(s) => soup.append(&s, &Xf::IDENTITY),
                 None => stats.skipped_faces += 1,
+            }
+            if let Some(c) = colour {
+                soup.paint_from(first, c);
             }
             continue;
         }
@@ -449,6 +488,14 @@ fn solid_soup(
             Outcome::Skipped => stats.skipped_faces += 1,
         }
         soup.append(&s, &Xf::IDENTITY);
+        if let Some(c) = colour {
+            soup.paint_from(first, c);
+        }
+    }
+    if !paint.is_empty() && soup.tri_rgb.is_empty() {
+        // A coloured file whose solid has no colour of its own: say so by
+        // having a colour table, so merged parts line up.
+        soup.tri_rgb = vec![[0; 4]; soup.tris.len()];
     }
     Ok(soup)
 }
@@ -584,6 +631,7 @@ fn triangulated_face(file: &StepFile, scale: f64, id: u32) -> Option<Soup> {
         pos,
         tris,
         features: Vec::new(),
+        tri_rgb: Vec::new(),
     })
 }
 

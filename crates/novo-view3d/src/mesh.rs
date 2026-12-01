@@ -21,6 +21,10 @@ pub struct MeshData {
     /// Feature edges (creases over about 30 degrees), drawn as lines.
     pub edges: Vec<[u32; 2]>,
     pub bounds: Aabb,
+    /// Colour of each vertex as the model gives it (r, g, b, 255), or
+    /// `[0; 4]` where it gives none. Empty for a mesh without colours: the
+    /// device's own colour is used.
+    pub colors: Vec<[u8; 4]>,
 }
 
 impl MeshData {
@@ -28,18 +32,38 @@ impl MeshData {
         self.indices.len() / 3
     }
 
+    /// Whether any vertex carries a colour of the model.
+    pub fn is_coloured(&self) -> bool {
+        self.colors.len() == self.positions.len() && self.colors.iter().any(|c| c[3] != 0)
+    }
+
     /// Merges axis-aligned boxes (min, max) into one mesh with flat normals
     /// and the 12 edges of each box.
     pub fn from_boxes(boxes: &[(Vec3, Vec3)]) -> MeshData {
+        let painted: Vec<_> = boxes.iter().map(|&(lo, hi)| (lo, hi, None)).collect();
+        Self::from_painted_boxes(&painted)
+    }
+
+    /// [`from_boxes`](Self::from_boxes) with a colour per box; boxes
+    /// without one take the device's own colour.
+    pub fn from_painted_boxes(boxes: &[(Vec3, Vec3, Option<[u8; 3]>)]) -> MeshData {
         let mut m = MeshData {
             positions: Vec::new(),
             normals: Vec::new(),
             indices: Vec::new(),
             edges: Vec::new(),
             bounds: Aabb::EMPTY,
+            colors: Vec::new(),
         };
-        for &(lo, hi) in boxes {
+        for &(lo, hi, rgb) in boxes {
+            let before = m.positions.len();
             m.add_box(lo, hi);
+            m.colors.resize(before, [0; 4]);
+            let c = rgb.map_or([0; 4], |c| [c[0], c[1], c[2], 255]);
+            m.colors.resize(m.positions.len(), c);
+        }
+        if m.colors.iter().all(|c| c[3] == 0) {
+            m.colors.clear();
         }
         m
     }

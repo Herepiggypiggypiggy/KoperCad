@@ -68,6 +68,7 @@ pub(super) fn push(
         }
         item.label = inputs.labels.get(&d.id).cloned();
         item.tint = inputs.classes.get(&d.id).map(|c| c.tint());
+        item.class_tint = item.tint;
         scene.push(item);
     }
 }
