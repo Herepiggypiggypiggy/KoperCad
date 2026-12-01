@@ -54,9 +54,9 @@ pub(crate) struct PrintPreview {
     picture_image: Vec<std::sync::Arc<egui::ColorImage>>,
     picture_tex: Vec<egui::TextureHandle>,
     /// The pages ticked, by id.
-    pick: BTreeSet<PageId>,
+    pub(super) pick: BTreeSet<PageId>,
     /// The project's pages at the last refresh: id, name, title.
-    pages: Vec<(PageId, String, String)>,
+    pub(super) pages: Vec<(PageId, String, String)>,
     /// The drawn sheets for `built_for`.
     sheets: Vec<DrawnSheet>,
     /// What `sheets` was drawn for: pages, look and the project's revision.
@@ -66,7 +66,7 @@ pub(crate) struct PrintPreview {
     set: Option<usize>,
     set_name: String,
     /// Said under the controls: what went wrong or what was done.
-    note: Option<String>,
+    pub(super) note: Option<String>,
 }
 
 /// What the buttons of one frame asked for.
@@ -132,6 +132,41 @@ impl NovoApp {
         self.refresh_pages(&mut state);
         state.pick = state.pages.iter().map(|(id, ..)| *id).collect();
         self.wb.print_preview = Some(Box::new(state));
+    }
+
+    /// Opens the window with only the pages that carry report `id` ticked
+    /// (a generated page's generator is the report id). A report that is
+    /// not a page of the drawing yet has none: nothing is ticked and the
+    /// note says how to get its sheets.
+    pub(super) fn open_print_preview_for_report(&mut self, id: &str) {
+        self.open_print_preview();
+        let own: BTreeSet<PageId> = self
+            .backend
+            .document()
+            .map(|d| {
+                d.project()
+                    .pages_in_order()
+                    .iter()
+                    .filter(|p| {
+                        matches!(&p.kind, novo_core::PageKind::Generated { generator }
+                            if generator.as_str() == id)
+                    })
+                    .map(|p| p.id)
+                    .collect()
+            })
+            .unwrap_or_default();
+        if let Some(state) = self.wb.print_preview.as_mut() {
+            if own.is_empty() {
+                state.pick.clear();
+                state.note = Some(
+                    "This report is not a page of the drawing yet. Close this, use Add as page, \
+                     then open the preview again; or tick the pages you want."
+                        .to_owned(),
+                );
+            } else {
+                state.pick = own;
+            }
+        }
     }
 
     /// Opens the window on the workshop pack tab.
