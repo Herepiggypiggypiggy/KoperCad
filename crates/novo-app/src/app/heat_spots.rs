@@ -165,6 +165,39 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_row_with_an_air_limit_says_so_in_the_hot_spots_text() {
+        let mut row = Row {
+            id: 1,
+            tag: "-A1".into(),
+            surface_c: 52.0,
+            loss_w: 3.0,
+            status: Status::Ok,
+            margin_k: Some(13.0),
+            margin_pessimistic_k: Some(10.0),
+            air_limit: true,
+        };
+        assert!(
+            row.text().ends_with("13 K below its air limit"),
+            "{}",
+            row.text()
+        );
+        row.margin_k = Some(-4.0);
+        assert!(
+            row.text().ends_with("4 K over its air limit"),
+            "{}",
+            row.text()
+        );
+        row.air_limit = false;
+        assert!(row.text().ends_with("4 K over its limit"), "{}", row.text());
+        row.margin_k = Some(13.0);
+        assert!(
+            row.text().ends_with("13 K below its limit"),
+            "{}",
+            row.text()
+        );
+    }
+
     fn device(
         id: u64,
         surface: f64,

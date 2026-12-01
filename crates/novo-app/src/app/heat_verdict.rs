@@ -242,6 +242,37 @@ mod tests {
     }
 
     #[test]
+    fn a_margin_to_the_rated_ambient_says_air_limit_in_every_verdict() {
+        // Air 47 C against a rated ambient of 60 C: the ambient rating governs.
+        let air = |surface: f64, status, margin, pess| {
+            let mut d = dev(1, surface, status, margin, pess);
+            d.rated_max_ambient_c = Some(60.0);
+            d
+        };
+        let v = with(vec![air(52.0, Status::Ok, Some(8.0), Some(6.0))]).unwrap();
+        assert_eq!(
+            v.text(),
+            "Fine. Hottest -F1 52 °C, 8 K under its air limit."
+        );
+        let v = with(vec![air(52.0, Status::Over, Some(-3.0), Some(-5.0))]).unwrap();
+        assert_eq!(
+            v.text(),
+            "Too hot: -F1 reaches 52 °C, 3 K over its air limit."
+        );
+        let v = with(vec![air(52.0, Status::Marginal, Some(2.0), Some(-3.0))]).unwrap();
+        assert!(
+            v.text().contains("2 K under its air limit at 52 °C"),
+            "{}",
+            v.text()
+        );
+        // The surface rating tighter than the air one: the old words.
+        let mut d = air(52.0, Status::Ok, Some(3.0), Some(2.0));
+        d.rated_max_surface_c = Some(55.0);
+        let v = with(vec![d]).unwrap();
+        assert_eq!(v.text(), "Fine. Hottest -F1 52 °C, 3 K under its limit.");
+    }
+
+    #[test]
     fn a_tight_device_says_where_the_uncertainty_band_goes() {
         let v = with(vec![dev(4, 70.0, Status::Marginal, Some(2.0), Some(-3.0))]).unwrap();
         assert_eq!(v.tone, Tone::Tight);
