@@ -84,6 +84,17 @@ pub fn provenance_line(weakest: Source) -> String {
 /// estimate notice ([`EnclosureSpec::notice`]). The weakest source alone
 /// would hide a catalogue width behind a typed depth. Empty when the record
 /// has no outside size.
+/// The protection line, `Protection IP66`, when the record has a readable
+/// code; the rule (an opening for a fan or grille lowers it) belongs behind
+/// the window's "?" and is [`PROTECTION_RULE`].
+pub fn protection_line(spec: &EnclosureSpec) -> Option<String> {
+    spec.ip_digits()
+        .map(|_| format!("Protection {}", spec.ip.trim().to_ascii_uppercase()))
+}
+
+/// The rule behind the protection line.
+pub const PROTECTION_RULE: &str = "A fan or grille opening lowers the protection of the enclosure.";
+
 pub fn size_lines(spec: &EnclosureSpec) -> Vec<String> {
     let Ok(o) = outside(spec) else {
         return Vec::new();
@@ -91,13 +102,6 @@ pub fn size_lines(spec: &EnclosureSpec) -> Vec<String> {
     let mut lines = vec![provenance_line(o.weakest)];
     if let Some(n) = spec.notice() {
         lines.push(n.to_owned());
-    }
-    if spec.ip_digits().is_some() {
-        // Cooling by a fan or a grille is an opening: it lowers the rating.
-        lines.push(format!(
-            "Protection {}: a fan or grille opening lowers it.",
-            spec.ip.trim().to_ascii_uppercase()
-        ));
     }
     lines
 }

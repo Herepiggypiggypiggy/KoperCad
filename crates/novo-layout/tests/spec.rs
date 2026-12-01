@@ -124,21 +124,19 @@ fn the_protection_code_is_stored_read_and_named_in_the_cooling_lines() {
     let mut props = Properties::new();
     spec.write(&mut props);
     assert_eq!(EnclosureSpec::read(&props).ip, "IP66");
-    let lines = novo_layout::spec_cooling::size_lines(&spec);
-    assert!(
-        lines.iter().any(|l| l.contains("Protection IP66")),
-        "{lines:?}"
+    assert_eq!(
+        novo_layout::spec_cooling::protection_line(&spec).as_deref(),
+        Some("Protection IP66")
     );
+    // The size lines stay the source line and the estimate notice only.
+    let lines = novo_layout::spec_cooling::size_lines(&spec);
+    assert!(!lines.iter().any(|l| l.contains("Protection")), "{lines:?}");
     // No code, no line; a code that is not IP and two digits reads as none.
     let plain = EnclosureSpec {
         ip: String::new(),
         ..spec.clone()
     };
-    assert!(
-        !novo_layout::spec_cooling::size_lines(&plain)
-            .iter()
-            .any(|l| l.contains("Protection"))
-    );
+    assert_eq!(novo_layout::spec_cooling::protection_line(&plain), None);
     let odd = EnclosureSpec {
         ip: "NEMA 4X".into(),
         ..spec
