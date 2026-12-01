@@ -48,3 +48,6 @@ Platform linux, window sizes 1366x768, 1920x1080. 4 run(s): 4 passed, 0 failed; 
 | Wire numbering: nets on a revision-locked page are left alone (25-wire-numbering-locked-page) | Schematic | 1366x768 | pass | - | 2 |
 | Wire numbering: nets on a revision-locked page are left alone (25-wire-numbering-locked-page) | Schematic | 1920x1080 | pass | - | 2 |
 
+
+## Note on this head
+Pictures in `pictures/` are from the scenario runs at source c22577bd (9941, 24, 25, 2840, 2841, 2842, 2837/2839; both sizes). Code changed after that run only in the typed wire number check (signs allowed: -W1 and +1 are numbers a scheme can produce; a bare sign is refused) and the cable length minimum (now 0.05 m); unit tests, fmt and clippy pass. Scenario 25 keeps its "page locked (A)" checks on the Numbers tab and the title block.

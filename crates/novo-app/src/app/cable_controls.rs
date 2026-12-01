@@ -63,7 +63,7 @@ const MAX_LENGTH_M: f64 = 5000.0;
 pub(super) fn parse_length(text: &str) -> Result<Option<f64>, String> {
     match super::wire_panel::decimal(text)? {
         None => Ok(None),
-        Some(v) if (0.01..=MAX_LENGTH_M).contains(&v) => Ok(Some(v)),
+        Some(v) if (0.05..=MAX_LENGTH_M).contains(&v) => Ok(Some(v)),
         Some(_) => Err(format!(
             "Type the length in metres, for example 12.5 (up to {MAX_LENGTH_M} m)"
         )),

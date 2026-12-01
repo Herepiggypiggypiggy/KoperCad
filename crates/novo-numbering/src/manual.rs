@@ -74,7 +74,7 @@ pub fn is_locked(project: &novo_core::Project, wire: WireId) -> bool {
 pub const MAX_TYPED_LEN: usize = 24;
 
 /// Refuses a typed number that cannot be a wire mark: too long, with control
-/// characters, with a leading sign, or a bare PE, N or PEN on a net that
+/// characters, as a bare sign, or a bare PE, N or PEN on a net that
 /// carries another potential.
 fn check_typed(number: &str, potential: Option<PotentialKind>) -> Result<()> {
     let refuse = |reason: String| {
@@ -89,8 +89,9 @@ fn check_typed(number: &str, potential: Option<PotentialKind>) -> Result<()> {
     if number.chars().any(char::is_control) {
         return refuse("no control characters".into());
     }
-    if number.starts_with(['-', '+']) {
-        return refuse("a wire number cannot start with a sign".into());
+    // A scheme prefix may be -W or +, so -W1 and +1 are numbers; a bare sign is not.
+    if number.chars().all(|c| matches!(c, '-' | '+')) {
+        return refuse("a wire number needs more than a sign".into());
     }
     let wants = match number.to_ascii_uppercase().as_str() {
         "PE" => Some(&[PotentialKind::ProtectiveEarth, PotentialKind::Pen][..]),
@@ -120,7 +121,9 @@ mod typed_tests {
         assert!(check_typed("PE", None).is_ok());
         assert!(check_typed("PE", Some(PotentialKind::Line)).is_err());
         assert!(check_typed("n", Some(PotentialKind::DcPositive)).is_err());
-        assert!(check_typed("-1", None).is_err());
+        assert!(check_typed("-1", None).is_ok());
+        assert!(check_typed("+W1", None).is_ok());
+        assert!(check_typed("-", None).is_err());
         assert!(check_typed(&"x".repeat(300), None).is_err());
         assert!(check_typed("a\tb", None).is_err());
     }
