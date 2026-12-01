@@ -592,14 +592,11 @@ pub(super) fn show_cut_window(
                 }
                 if !lists.tight.is_empty() {
                     let names: Vec<String> = lists.tight.iter().map(|id| label(*id)).collect();
-                    ui.colored_label(
-                        ui.visuals().warn_fg_color,
-                        format!(
-                            "{} {} shorter than its devices plus 10 mm at each end",
-                            names.join(", "),
-                            if names.len() == 1 { "is" } else { "are" }
-                        ),
-                    );
+                    ui.label(format!(
+                        "{} {} shorter than its devices plus 10 mm at each end",
+                        names.join(", "),
+                        if names.len() == 1 { "is" } else { "are" }
+                    ));
                 }
                 let changes: Vec<(u64, f64)> = plan
                     .lengths
