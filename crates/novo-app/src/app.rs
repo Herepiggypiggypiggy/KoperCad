@@ -470,6 +470,8 @@ mod cabinet_surfaces_tests;
 #[cfg(test)]
 mod cabinet_tests;
 #[cfg(test)]
+mod cabinet_undo_names_tests;
+#[cfg(test)]
 mod census_safety_tests;
 #[cfg(test)]
 mod centre_tests;

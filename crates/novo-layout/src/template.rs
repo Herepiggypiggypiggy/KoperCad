@@ -344,6 +344,25 @@ fn sheet(
     }
 }
 
+/// From this many pages a 1:1 template is more than a person can tile and tape.
+pub const LARGE_TEMPLATE_PAGES: usize = 30;
+
+/// The line to show when a 1:1 template of `pages` pages is a lot of paper:
+/// what the plate drawing offers instead (the same plate on one A3 sheet at a
+/// smaller scale, measured from its hole list). `None` for a template of
+/// ordinary size.
+pub fn large_template_note(pages: usize, width: f64, height: f64) -> Option<String> {
+    if pages <= LARGE_TEMPLATE_PAGES {
+        return None;
+    }
+    let scale =
+        crate::plate_drawing::choose_scale(width, height, crate::plate_drawing::DRAWING_AREA_MM);
+    Some(format!(
+        "{pages} pages at 1:1. The plate drawing has this plate on one A3 sheet at {}: measure from its hole list.",
+        crate::plate_drawing::scale_text(scale)
+    ))
+}
+
 /// The template sheets for a layout: the mounting plate first, then every
 /// other surface with holes or cut-outs.
 pub fn template_sheets(
@@ -362,6 +381,14 @@ pub fn template_sheets(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_large_template_points_to_the_plate_drawing_at_a_smaller_scale() {
+        assert_eq!(large_template_note(30, 600.0, 800.0), None);
+        let note = large_template_note(448, 5000.0, 4000.0).unwrap();
+        assert!(note.starts_with("448 pages at 1:1."), "{note}");
+        assert!(note.contains("1:25") || note.contains("1:20"), "{note}");
+    }
 
     #[test]
     fn small_plate_is_one_sheet() {
