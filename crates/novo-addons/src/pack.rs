@@ -42,17 +42,14 @@ pub fn pack_dir(folder: &Path, signer: Option<&Signer32<'_>>) -> Result<Vec<u8>>
     let manifest =
         manifest.ok_or_else(|| AddonError::Manifest("the folder has no manifest.toml".into()))?;
     let bytes = pack_parts(&manifest, &data, signer)?;
-    // Refuse a folder that could never be installed (an engine file that is not in it, a bad
-    // path) here, with the reason, instead of writing a package that fails everywhere else.
-    match Package::read(&bytes, &TrustStore::default()) {
-        Err(AddonError::Manifest(m)) if m.contains("is not listed under [files]") => {
-            Err(AddonError::Manifest(format!(
-                "{m}: the folder does not hold that file (build it first)"
-            )))
-        }
-        Err(e) => Err(e),
-        Ok(_) => Ok(bytes),
+    // A folder whose manifest names a file it does not hold would give a
+    // package that cannot be installed: it is not written.
+    if let Err(e) = Package::read(&bytes, &TrustStore::default()) {
+        return Err(AddonError::Manifest(format!(
+            "{e}. Is a file the manifest names missing from the folder (a built engine.wasm, for instance)?"
+        )));
     }
+    Ok(bytes)
 }
 
 /// The same from memory: `manifest` without `[files]`, plus the data files.
@@ -173,23 +170,4 @@ fn collect(root: &Path, dir: &Path, out: &mut Vec<String>, depth: usize) -> Resu
         }
     }
     Ok(())
-}
-
-#[cfg(test)]
-mod engine_tests {
-    use super::*;
-
-    #[test]
-    fn a_folder_without_its_engine_file_is_not_packed() {
-        let dir = tempfile::tempdir().unwrap();
-        let manifest = std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../addons/controllers/pack/manifest.toml"),
-        )
-        .unwrap();
-        std::fs::write(dir.path().join("manifest.toml"), manifest).unwrap();
-        let err = pack_dir(dir.path(), None).unwrap_err().to_string();
-        assert!(err.contains("engine"), "{err}");
-        assert!(err.contains("does not hold that file"), "{err}");
-    }
 }

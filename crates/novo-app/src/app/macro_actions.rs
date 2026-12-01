@@ -317,9 +317,15 @@ impl NovoApp {
                     .hint_text("Motor starter")
                     .desired_width(f32::INFINITY),
             );
+            // A window's first frame is laid out hidden and drops a focus
+            // request: ask until the field has it, once.
             if !draft.focused {
-                text.request_focus();
-                draft.focused = true;
+                if text.has_focus() {
+                    draft.focused = true;
+                } else {
+                    text.request_focus();
+                    ui.ctx().request_repaint();
+                }
             }
             if text.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                 save = true;
@@ -1132,8 +1138,15 @@ impl NovoApp {
                         ),
                     );
                 }
-                self.message(Level::Info, text);
-                self.offer_parts_pass();
+                // One toast: what was placed, then the parts offer. Two toasts
+                // replaced each other and the "Placed ..." line was never read.
+                match self.devices_without_part_note() {
+                    Some(note) => self.raise_action(
+                        format!("{text} · {note}"),
+                        super::MessageAction::ChooseParts,
+                    ),
+                    None => self.message(Level::Info, text),
+                }
                 self.wb.macro_place.open = false;
             }
             Err(e) => {

@@ -31,6 +31,15 @@ pub enum StorageError {
         .0.display()
     )]
     ReadOnly(PathBuf),
+    /// A save did not finish (the program was stopped in the middle) and left
+    /// its journal beside the file. A read-only reader cannot roll it back;
+    /// opening the file for editing once does, and loses nothing.
+    #[error(
+        "{} was left by a save that did not finish ({} is beside it). Open it once in KoperCAD, not read-only, to recover it; nothing is lost",
+        .0.display(),
+        journal_name(.0)
+    )]
+    NeedsRecovery(PathBuf),
     /// A save was refused before anything was written; `why` says in plain
     /// words what is wrong with the place the person chose. The project and
     /// any earlier file are untouched.
@@ -81,6 +90,20 @@ pub(crate) fn is_not_a_database(err: &rusqlite::Error) -> bool {
         err.sqlite_error_code(),
         Some(rusqlite::ErrorCode::NotADatabase)
     )
+}
+
+/// The name of the journal file SQLite keeps beside `path`.
+pub(crate) fn journal_name(path: &std::path::Path) -> String {
+    let mut name = path.file_name().unwrap_or_default().to_os_string();
+    name.push("-journal");
+    name.to_string_lossy().into_owned()
+}
+
+/// Whether a journal of an unfinished save sits beside `path`.
+pub(crate) fn has_hot_journal(path: &std::path::Path) -> bool {
+    path.with_file_name(journal_name(path))
+        .metadata()
+        .is_ok_and(|m| m.is_file() && m.len() > 0)
 }
 
 /// Whether a SQLite error on `path` means the file or its folder cannot be

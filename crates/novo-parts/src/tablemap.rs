@@ -1028,6 +1028,7 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
         (
             &[
                 "wirerange",
+                "conductor",
                 "conductorrange",
                 "conductorsize",
                 "wiresize",
