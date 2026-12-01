@@ -9,7 +9,7 @@ text my reports
 wait 3
 key Enter
 wait 10
-click_text "Wires without a size"
+click 475 161
 wait 3
 text Mijn eigen lijst
 wait 3
