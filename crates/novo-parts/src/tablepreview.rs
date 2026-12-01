@@ -1061,7 +1061,13 @@ fn number(
     if q.range {
         warn(
             Severity::Warning,
-            format!("\"{raw}\" is a range, not one value; the value is left unknown"),
+            if dim == crate::recipes::Dim::Area {
+                format!(
+                    "\"{raw}\" is a range, not one value; the value is left unknown. Choose \"Conductor range (mm²)\" for this column to take both ends"
+                )
+            } else {
+                format!("\"{raw}\" is a range, not one value; the value is left unknown")
+            },
         );
         return None;
     }

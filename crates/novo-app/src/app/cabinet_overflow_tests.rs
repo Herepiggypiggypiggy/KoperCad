@@ -179,3 +179,59 @@ fn the_result_of_place_all_removes_an_earlier_not_placed_notice() {
         .collect();
     assert!(stale.is_empty(), "{stale:?}");
 }
+
+#[test]
+fn a_second_place_all_with_devices_that_cannot_fit_leaves_one_clear_line() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Huge devices", |tx| {
+            let cab = tx.add_structure(DeviceTag::parse("+CAB").unwrap(), "", true)?;
+            let plate = novo_core::MountingPlate {
+                width: 400.0,
+                height: 500.0,
+                margin: 10.0,
+            };
+            novo_layout::model::set_plate(tx, cab, plate)?;
+            let huge = tx.add_part("ACME", "Huge")?;
+            tx.set_property(huge, "width_mm", Some(Value::Float(4000.0)))?;
+            tx.set_property(huge, "height_mm", Some(Value::Float(4000.0)))?;
+            for n in 1..=3 {
+                let device = tx.add_device(DeviceTag::parse(&format!("+CAB-K{n}")).unwrap(), "")?;
+                tx.assign_part(device, huge)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    for _ in 0..2 {
+        let layout = novo_layout::model::load(project(&d), cab);
+        let cands = novo_layout::model::candidates(project(&d), cab);
+        d.app.cabinet_ask(Ask::PlaceAll, Some(cab), layout, &cands);
+        d.frame();
+    }
+    let shown: Vec<_> = d
+        .app
+        .messages()
+        .iter()
+        .filter(|m| !m.dismissed)
+        .map(|m| m.text.clone())
+        .collect();
+    let not_placed = shown.iter().filter(|t| t.starts_with("Not placed")).count();
+    assert!(not_placed <= 1, "{shown:?}");
+    let all: Vec<_> = d
+        .app
+        .messages()
+        .iter()
+        .map(|m| (m.dismissed, m.text.clone()))
+        .collect();
+    assert!(!shown.is_empty(), "the second answer is on screen {all:?}");
+}

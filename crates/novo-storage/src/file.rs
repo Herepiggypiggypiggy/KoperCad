@@ -100,7 +100,17 @@ impl ProjectFile {
     /// comparing revisions from the command line. Never writes.
     pub fn read_only(path: impl AsRef<Path>) -> Result<ProjectFile> {
         let path = path.as_ref();
-        Self::read_only_inner(path).map_err(|e| e.damaged_at(path))
+        Self::read_only_inner(path).map_err(|e| match e {
+            // A reader that may not write cannot roll back the journal of a
+            // save that was cut short.
+            StorageError::Sqlite(ref s)
+                if s.sqlite_error_code() == Some(rusqlite::ErrorCode::ReadOnly)
+                    && crate::error::has_hot_journal(path) =>
+            {
+                StorageError::NeedsRecovery(path.to_owned())
+            }
+            other => other.damaged_at(path),
+        })
     }
 
     fn read_only_inner(path: &Path) -> Result<ProjectFile> {
@@ -598,6 +608,9 @@ fn ensure_exists(path: &Path) -> Result<()> {
     if crate::reserved_device_name(path) {
         return Err(StorageError::ReservedName(path.to_owned()));
     }
+    if std::fs::metadata(path).is_ok_and(|m| m.is_dir()) {
+        return Err(StorageError::IsAFolder(path.to_owned()));
+    }
     if std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.len() == 0) {
         return Err(StorageError::NotAProject(path.to_owned()));
     }
@@ -745,7 +758,11 @@ fn classify(err: rusqlite::Error, path: &Path) -> StorageError {
     } else if is_not_a_database(&err) {
         StorageError::NotAProject(path.to_owned())
     } else if is_read_only(&err, path) {
-        StorageError::ReadOnly(path.to_owned())
+        if crate::error::has_hot_journal(path) {
+            StorageError::NeedsRecovery(path.to_owned())
+        } else {
+            StorageError::ReadOnly(path.to_owned())
+        }
     } else {
         err.into()
     }

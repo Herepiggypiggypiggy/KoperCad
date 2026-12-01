@@ -394,8 +394,11 @@ impl NovoApp {
                 ui.weak(format!("Library: {}", lib.root().display()));
                 ui.separator();
                 let entries = b.entries();
+                // On a short screen the list and the picture give room, so the
+                // buttons under them are in view without scrolling.
+                let screen = ui.ctx().content_rect().height();
                 egui::ScrollArea::vertical()
-                    .max_height(220.0)
+                    .max_height((screen * 0.2).clamp(90.0, 220.0))
                     .id_salt("macro_list")
                     .show(ui, |ui| {
                         if entries.is_empty() {
@@ -453,7 +456,10 @@ impl NovoApp {
                     ));
                     if let Some(thumb) = b.thumbnail() {
                         let (rect, _) = ui.allocate_exact_size(
-                            egui::vec2(ui.available_width().min(320.0), 120.0),
+                            egui::vec2(
+                                ui.available_width().min(320.0),
+                                (screen * 0.1).clamp(60.0, 120.0),
+                            ),
                             egui::Sense::hover(),
                         );
                         super::macro_thumb::paint(ui, rect, thumb);

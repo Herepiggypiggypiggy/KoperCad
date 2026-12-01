@@ -596,10 +596,17 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
         .open(super::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
             super::dialog_ui::explained(ui, "Enclosure sizes", "Your own list of enclosure sizes, in mm. Outside size sets the cooling surface; the plate is the mounting plate inside.");
+            // The result of an import sits above the list, in view at any
+            // window height.
+            if let Some(notice) = &state.notice {
+                ui.add_space(4.0);
+                ui.weak(notice.as_str());
+            }
             ui.add_space(4.0);
             // One card per enclosure, two short rows, so nothing runs off the
             // window at 1366 x 768 (a nine column table did).
-            egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+            let list_height = (ui.available_height() - 90.0).clamp(120.0, 420.0);
+            egui::ScrollArea::vertical().max_height(list_height).show(ui, |ui| {
                 for (i, e) in state.catalog.items.iter_mut().enumerate() {
                     egui::Frame::group(ui.style()).show(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
@@ -694,10 +701,6 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                 import = ui.button("Import CSV...").clicked();
                 export = ui.button("Export CSV...").clicked();
             });
-            if let Some(notice) = &state.notice {
-                ui.add_space(4.0);
-                ui.weak(notice.as_str());
-            }
         });
     if let Some(i) = remove {
         state.catalog.items.remove(i);

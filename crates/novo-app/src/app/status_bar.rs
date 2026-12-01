@@ -251,7 +251,9 @@ impl NovoApp {
             .messages
             .iter()
             .rev()
-            .find(|m| m.level == Level::Info && !m.dismissed)?;
+            // A message with an action has its own toast; it must not push
+            // the plain result ("Placed K1 ...") out of the bar.
+            .find(|m| m.level == Level::Info && !m.dismissed && m.action.is_none())?;
         let left = TOAST_INFO.checked_sub(now - message.at)?;
         ctx.request_repaint_after(left);
         Some((message.text.clone(), left))
@@ -508,6 +510,24 @@ mod tests {
         assert_eq!(
             d.app.status_message(&ctx).map(|(t, _)| t).as_deref(),
             Some("Saved it")
+        );
+    }
+
+    #[test]
+    fn an_action_card_does_not_hide_the_result_line() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.message(Level::Info, "Placed K1 · 3 symbols");
+        d.app.raise_action(
+            "2 devices without a part".into(),
+            crate::app::MessageAction::ChooseParts,
+        );
+        assert_eq!(
+            d.app.status_message(&ctx).map(|(t, _)| t).as_deref(),
+            Some("Placed K1 · 3 symbols")
         );
     }
 
