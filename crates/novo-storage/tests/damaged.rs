@@ -413,3 +413,49 @@ fn salvage_keeps_a_cabinet_whose_plate_is_unusable_and_says_so() {
     );
     Session::open(&salvaged.copy).unwrap();
 }
+
+/// Rewrites the fixture: `cargo test -p novo-storage write_bad_plate_fixture -- --ignored`.
+/// A project whose cabinet +CAB has a 15 x 15 mm mounting plate with a 10 mm margin.
+#[test]
+#[ignore = "writes qa/fixtures/damaged-bad-plate.novo"]
+fn write_bad_plate_fixture() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/damaged-bad-plate.novo");
+    let _ = std::fs::remove_file(&path);
+    let mut doc = Document::default();
+    let cab = doc
+        .transact("Cabinet", |tx| {
+            let cab = tx.add_structure(DeviceTag::parse("+CAB").unwrap(), "Cabinet", true)?;
+            tx.execute(novo_core::Command::SetPlateSize {
+                structure: cab,
+                plate: Some(novo_core::MountingPlate {
+                    width: 600.0,
+                    height: 800.0,
+                    margin: 10.0,
+                }),
+            })?;
+            Ok(cab)
+        })
+        .unwrap()
+        .0;
+    Session::create(&path, doc.project())
+        .unwrap()
+        .close()
+        .unwrap();
+    let conn = Connection::open(&path).unwrap();
+    let data: String = conn
+        .query_row(
+            "SELECT data FROM records WHERE id = ?1",
+            [cab.raw() as i64],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let bad = data
+        .replace("\"width\":600.0", "\"width\":15.0")
+        .replace("\"height\":800.0", "\"height\":15.0");
+    conn.execute(
+        "UPDATE records SET data = ?1 WHERE id = ?2",
+        rusqlite::params![bad, cab.raw() as i64],
+    )
+    .unwrap();
+}

@@ -1,0 +1,14 @@
+@title Recover a damaged project: the report names the cabinet whose plate was repaired
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Role B CAB: a plate the model refuses made the whole cabinet vanish on recovery. Picture: the recovered copy.
+open qa/fixtures/damaged-bad-plate.novo
+wait 30
+expect "recovered copy"
+expect "Recover a damaged project"
+click_text "Recovered copy: check every page"
+wait 6
+expect "could not be used and was repaired"
+expect "check it under Cabinet, Plate setup"
+shot repaired-plate-report
+check_layout

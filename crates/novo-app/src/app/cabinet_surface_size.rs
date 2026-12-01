@@ -144,7 +144,7 @@ pub(super) fn show(ui: &mut egui::Ui, card: &SurfaceCard) -> Option<Ask> {
         });
     }
     for note in &limited {
-        ui.colored_label(ui.visuals().warn_fg_color, note);
+        ui.colored_label(crate::theme::ui_palette().warning, note);
     }
     if let Some(origin) = size.origin.as_mut() {
         for (label, value) in ["Corner x", "Corner y", "Corner z"]
