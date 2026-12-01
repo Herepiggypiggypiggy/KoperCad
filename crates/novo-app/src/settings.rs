@@ -280,6 +280,8 @@ pub struct PlotSetChoice {
     pub look: String,
     /// The design checks page at the end.
     pub checks: bool,
+    /// The 3D picture of the cabinet page, after the drawing.
+    pub picture: bool,
 }
 
 impl Default for PlotSetChoice {
@@ -290,6 +292,7 @@ impl Default for PlotSetChoice {
             print: PrintChoice::default(),
             look: "black".into(),
             checks: false,
+            picture: false,
         }
     }
 }

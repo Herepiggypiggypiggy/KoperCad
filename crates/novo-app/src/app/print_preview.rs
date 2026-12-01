@@ -48,6 +48,11 @@ pub(crate) struct PrintPreview {
     colour: bool,
     /// The design checks as a last page, as in the plain PDF export.
     checks: bool,
+    /// The 3D picture of the cabinet as a page after the drawing.
+    picture: bool,
+    /// The picture on that page, small, and its texture once it is shown.
+    picture_image: Option<std::sync::Arc<egui::ColorImage>>,
+    picture_tex: Option<egui::TextureHandle>,
     /// The pages ticked, by id.
     pick: BTreeSet<PageId>,
     /// The project's pages at the last refresh: id, name, title.
@@ -55,7 +60,7 @@ pub(crate) struct PrintPreview {
     /// The drawn sheets for `built_for`.
     sheets: Vec<DrawnSheet>,
     /// What `sheets` was drawn for: pages, look and the project's revision.
-    built_for: Option<(BTreeSet<PageId>, bool, bool, u64)>,
+    built_for: Option<(BTreeSet<PageId>, bool, bool, bool, u64)>,
     current: usize,
     /// The plot set loaded, as an index into the project's sets.
     set: Option<usize>,
@@ -112,6 +117,9 @@ impl NovoApp {
             choice: self.settings.print_choice.clone(),
             colour: self.settings.pdf_choice.look == "colour",
             checks: self.settings.pdf_choice.checks_appendix,
+            picture: self.settings.pdf_choice.cabinet_picture,
+            picture_image: None,
+            picture_tex: None,
             pick: BTreeSet::new(),
             pages: Vec::new(),
             sheets: Vec::new(),
@@ -168,6 +176,7 @@ impl NovoApp {
         let mut choice = self.settings.pdf_choice.clone();
         choice.look = if state.colour { "colour" } else { "black" }.into();
         choice.checks_appendix = state.checks;
+        choice.cabinet_picture = state.picture;
         self.pdf_options_for(
             PageSet::Pages(pages.iter().copied().collect()),
             &choice,
@@ -181,14 +190,22 @@ impl NovoApp {
         let Some(revision) = self.backend.document().map(|d| d.project().revision()) else {
             return;
         };
-        let key = (state.pick.clone(), state.colour, state.checks, revision);
+        let key = (
+            state.pick.clone(),
+            state.colour,
+            state.checks,
+            state.picture,
+            revision,
+        );
         if !force && state.built_for.as_ref() == Some(&key) {
             return;
         }
-        if state.built_for.as_ref().is_none_or(|k| k.3 != revision) {
+        if state.built_for.as_ref().is_none_or(|k| k.4 != revision) {
             self.refresh_pages(state);
         }
         let options = self.print_options(state, &state.pick.clone());
+        state.picture_image = options.cabinet_picture.as_ref().map(small_picture);
+        state.picture_tex = None;
         let sheets = {
             let Some(doc) = self.backend.document() else {
                 return;
@@ -270,6 +287,7 @@ impl NovoApp {
                 state.choice = set.print.clone();
                 state.colour = set.look == "colour";
                 state.checks = set.checks;
+                state.picture = set.picture;
                 state.set_name = set.name.clone();
                 let missing = set.pages.len() - state.pick.len().min(set.pages.len());
                 state.note = (missing > 0).then(|| {
@@ -328,6 +346,7 @@ impl NovoApp {
             print: state.choice.clone(),
             look: if state.colour { "colour" } else { "black" }.into(),
             checks: state.checks,
+            picture: state.picture,
         };
         let key = project_key(self.backend.file().as_deref());
         let list = self.settings.plot_sets.entry(key).or_default();
@@ -431,6 +450,9 @@ impl NovoApp {
             choice: set.print.clone(),
             colour: set.look == "colour",
             checks: set.checks,
+            picture: set.picture,
+            picture_image: None,
+            picture_tex: None,
             pick: ids.clone(),
             pages: Vec::new(),
             sheets: Vec::new(),
@@ -642,6 +664,8 @@ fn controls(
 
     ui.checkbox(&mut state.checks, "Design checks as a last page")
         .on_hover_text("The same last page the plain Export PDF adds when checks are open");
+    ui.checkbox(&mut state.picture, "3D picture of the cabinet")
+        .on_hover_text("A rendered picture of the cabinet from the 3D view, after the drawing. A render, not to scale");
     ui.add_space(6.0);
     novo_theme::widgets::section_label(ui, "Paper");
     let c = &mut state.choice;
@@ -863,6 +887,15 @@ fn preview_area(
         );
     }
 
+    if state.picture_tex.is_none()
+        && let Some(image) = &state.picture_image
+    {
+        state.picture_tex = Some(ui.ctx().load_texture(
+            "print_preview_picture",
+            image.as_ref().clone(),
+            egui::TextureOptions::LINEAR,
+        ));
+    }
     let strip_h = 78.0;
     let area = vec2(ui.available_width(), (height - 60.0 - strip_h).max(240.0));
     let (rect, _) = ui.allocate_exact_size(area, egui::Sense::hover());
@@ -875,6 +908,7 @@ fn preview_area(
         index,
         total,
         state.colour,
+        state.picture_tex.as_ref(),
     );
 
     // The strip of all papers: a click shows one.
@@ -917,6 +951,7 @@ fn preview_area(
                             let [r, g, b, a] = c.0;
                             Color32::from_rgba_unmultiplied(r, g, b, a)
                         };
+                        paint_picture(&thumb, &state.sheets[i], state.picture_tex.as_ref(), &map);
                         let drawn = state.sheets[i]
                             .ops
                             .iter()
@@ -970,6 +1005,51 @@ fn preview_area(
         });
 }
 
+/// The cabinet picture on its page, in the box the PDF puts it in.
+fn paint_picture(
+    painter: &egui::Painter,
+    sheet: &DrawnSheet,
+    texture: Option<&egui::TextureHandle>,
+    map: &dyn Fn(Vec2) -> Pos2,
+) {
+    let (Some((x, y, w, h)), Some(texture)) = (sheet.image, texture) else {
+        return;
+    };
+    let rect = Rect::from_two_pos(map(Vec2::new(x, y)), map(Vec2::new(x + w, y + h)));
+    painter.image(
+        texture.id(),
+        rect,
+        Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
+        Color32::WHITE,
+    );
+}
+
+/// The picture at half size (at most 1200 px across) for the screen.
+fn small_picture(picture: &novo_pdf::CabinetPicture) -> std::sync::Arc<egui::ColorImage> {
+    let step = (picture.width as usize).div_ceil(1200).max(1);
+    let (w, h) = (
+        picture.width as usize / step,
+        picture.height as usize / step,
+    );
+    let mut rgb = Vec::with_capacity(w * h * 3);
+    for y in 0..h {
+        for x in 0..w {
+            let mut sum = [0u32; 3];
+            for dy in 0..step {
+                for dx in 0..step {
+                    let at = ((y * step + dy) * picture.width as usize + x * step + dx) * 3;
+                    for (s, c) in sum.iter_mut().zip(&picture.rgb[at..at + 3]) {
+                        *s += u32::from(*c);
+                    }
+                }
+            }
+            let n = (step * step) as u32;
+            rgb.extend(sum.iter().map(|s| (s / n) as u8));
+        }
+    }
+    std::sync::Arc::new(egui::ColorImage::from_rgb([w, h], &rgb))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn paint_paper(
     ui: &egui::Ui,
@@ -980,6 +1060,7 @@ fn paint_paper(
     index: usize,
     total: usize,
     colour: bool,
+    picture: Option<&egui::TextureHandle>,
 ) {
     let (pw, ph) = placement.paper;
     let ppm = ((area.width() - 2.0 * PAPER_GAP) / pw).min((area.height() - 2.0 * PAPER_GAP) / ph);
@@ -1023,6 +1104,7 @@ fn paint_paper(
         Color32::from_rgba_unmultiplied(r, g, b, a)
     };
     let _ = colour;
+    paint_picture(&sheet_painter, sheet, picture, &map);
     for op in &sheet.ops {
         match op {
             DrawOp::Primitive(p) => paint_primitive(&sheet_painter, p, &map, scale * ppm, &ink),
@@ -1290,6 +1372,33 @@ impl NovoApp {
         let out = f(self, &mut state);
         self.wb.print_preview = Some(state);
         Some(out)
+    }
+
+    /// Ticks or clears the 3D picture page and draws the sheets again.
+    pub(super) fn print_preview_set_picture(&mut self, on: bool) {
+        self.with_preview(|app, s| {
+            s.picture = on;
+            app.rebuild_sheets(s, false);
+        });
+    }
+
+    /// The picture page of the preview: the sheet's name, whether the box of
+    /// the image is set, and the size of the picture kept for the screen.
+    pub(super) fn print_preview_picture(&mut self) -> Option<(String, bool, Option<[usize; 2]>)> {
+        self.with_preview(|_, s| {
+            let sheet = s.sheets.iter().find(|x| x.image.is_some());
+            (
+                sheet.map(|x| x.name.clone()).unwrap_or_default(),
+                sheet.is_some(),
+                s.picture_image.as_ref().map(|i| i.size),
+            )
+        })
+    }
+
+    /// Whether the picture's texture has been made by a frame.
+    pub(super) fn print_preview_picture_shown(&mut self) -> bool {
+        self.with_preview(|_, s| s.picture_tex.is_some())
+            .unwrap_or(false)
     }
 
     /// Pages ticked and sheets drawn.

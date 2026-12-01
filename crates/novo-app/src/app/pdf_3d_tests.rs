@@ -173,3 +173,41 @@ fn the_left_out_flag_goes_with_the_option_and_with_a_good_picture() {
         "a cached picture clears it too"
     );
 }
+
+#[test]
+fn the_print_preview_shows_the_picture_page_with_its_image() {
+    if no_adapter() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    pdf_dir(&mut d, dir.path());
+    d.app.wb.queued.push("export.print_preview");
+    d.frame();
+    d.frame();
+    let (_, sheets) = d.app.print_preview_counts().expect("the preview is open");
+    assert_eq!(
+        d.app.print_preview_picture(),
+        Some((String::new(), false, None)),
+        "no picture page until it is ticked"
+    );
+    d.app.print_preview_set_picture(true);
+    let (_, with) = d.app.print_preview_counts().unwrap();
+    assert_eq!(with, sheets + 1, "one more sheet");
+    let (name, has_box, small) = d.app.print_preview_picture().unwrap();
+    assert_eq!(name, "3D");
+    assert!(has_box);
+    let [w, h] = small.expect("the picture is kept for the screen");
+    assert!(w <= 1200 && w > 0 && h > 0, "{w}x{h}");
+    // Showing the window makes the texture the paper and thumbnail paint.
+    d.frame();
+    d.frame();
+    assert!(d.app.print_preview_picture_shown());
+    // Clearing it takes the page and the image away.
+    d.app.print_preview_set_picture(false);
+    assert_eq!(d.app.print_preview_counts().unwrap().1, sheets);
+    assert_eq!(
+        d.app.print_preview_picture(),
+        Some((String::new(), false, None))
+    );
+}
