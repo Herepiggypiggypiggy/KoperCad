@@ -891,10 +891,11 @@ impl NovoApp {
             .storage
             .and_then(|s| eframe::get_value(s, Settings::STORAGE_KEY))
             .unwrap_or_default();
-        novo_theme::apply_with(
+        novo_theme::apply_with_fonts(
             &cc.egui_ctx,
             settings.theme_choice(),
             settings.density_choice(),
+            &crate::font_pack::load(),
         );
         let mut app = Self::with_settings(backend, canvas, settings);
         app.load_user_keymap();

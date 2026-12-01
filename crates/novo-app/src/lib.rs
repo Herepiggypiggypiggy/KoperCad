@@ -23,6 +23,7 @@ pub mod diag;
 mod dialogs;
 mod display;
 mod editor_canvas;
+mod font_pack;
 mod gpu;
 mod keys;
 mod migrate;

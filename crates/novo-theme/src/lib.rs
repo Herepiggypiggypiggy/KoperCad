@@ -33,6 +33,6 @@ pub use density::{Density, Metrics, ThemeChoice};
 pub use metrics::{dialog_width, icon_size, radius, space};
 pub use palette::{Palette, high_contrast, set_high_contrast};
 pub use style::{
-    apply, apply_with, set_density, set_density_for, set_theme, style, style_for, visuals,
-    visuals_for,
+    apply, apply_with, apply_with_fonts, set_density, set_density_for, set_theme, style, style_for,
+    visuals, visuals_for,
 };

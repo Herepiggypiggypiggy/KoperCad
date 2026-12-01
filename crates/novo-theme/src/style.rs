@@ -149,7 +149,18 @@ pub fn apply(ctx: &egui::Context) {
 
 /// [`apply`] with the person's choice of theme and density.
 pub fn apply_with(ctx: &egui::Context, theme: ThemeChoice, density: Density) {
-    ctx.set_fonts(crate::fonts::definitions());
+    apply_with_fonts(ctx, theme, density, &[]);
+}
+
+/// [`apply_with`] and the fonts of the optional font pack as fallbacks for characters the
+/// bundled fonts lack.
+pub fn apply_with_fonts(
+    ctx: &egui::Context,
+    theme: ThemeChoice,
+    density: Density,
+    pack: &[crate::fonts::PackFont],
+) {
+    ctx.set_fonts(crate::fonts::definitions_with(pack));
     set_density(ctx, density);
     set_theme(ctx, theme);
 }
