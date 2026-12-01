@@ -353,3 +353,63 @@ fn both_extensions_are_project_extensions() {
     assert!(novo_storage::is_project_extension(OsStr::new("NOVO")));
     assert!(!novo_storage::is_project_extension(OsStr::new("pdf")));
 }
+
+#[test]
+fn salvage_keeps_a_cabinet_whose_plate_is_unusable_and_says_so() {
+    let (_dir, path) = temp();
+    let mut doc = Document::default();
+    let cab = doc
+        .transact("Cabinet", |tx| {
+            let cab = tx.add_structure(DeviceTag::parse("+CAB").unwrap(), "", true)?;
+            tx.execute(novo_core::Command::SetPlateSize {
+                structure: cab,
+                plate: Some(novo_core::MountingPlate {
+                    width: 600.0,
+                    height: 800.0,
+                    margin: 10.0,
+                }),
+            })?;
+            Ok(cab)
+        })
+        .unwrap()
+        .0;
+    Session::create(&path, doc.project())
+        .unwrap()
+        .close()
+        .unwrap();
+    {
+        let conn = Connection::open(&path).unwrap();
+        let data: String = conn
+            .query_row(
+                "SELECT data FROM records WHERE id = ?1",
+                [cab.raw() as i64],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(data.contains("\"margin\":10.0"), "{data}");
+        let bad = data
+            .replace("\"width\":600.0", "\"width\":15.0")
+            .replace("\"height\":800.0", "\"height\":15.0");
+        conn.execute(
+            "UPDATE records SET data = ?1 WHERE id = ?2",
+            rusqlite::params![bad, cab.raw() as i64],
+        )
+        .unwrap();
+    }
+    let salvaged = salvage(&path).unwrap();
+    let kept = salvaged
+        .project
+        .structure_by_tag(&DeviceTag::parse("+CAB").unwrap());
+    let plate = kept
+        .expect("the cabinet is kept")
+        .plate
+        .expect("with a plate");
+    assert_eq!((plate.width, plate.height, plate.margin), (15.0, 15.0, 0.0));
+    assert_eq!(salvaged.plates_removed, vec!["+CAB".to_owned()]);
+    assert!(
+        salvaged.report_lines().iter().any(|l| l.contains("plate")),
+        "{:?}",
+        salvaged.report_lines()
+    );
+    Session::open(&salvaged.copy).unwrap();
+}
