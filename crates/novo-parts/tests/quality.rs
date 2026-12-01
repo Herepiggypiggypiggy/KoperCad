@@ -235,3 +235,23 @@ fn csv_cells_cannot_start_a_formula() {
     let csv = quality_report(&c).missing_csv();
     assert!(csv.lines().nth(1).unwrap().starts_with("\"'=cmd\",1,"));
 }
+
+#[test]
+fn generic_motors_of_different_power_are_not_duplicates() {
+    let motor = |maker: &str, order: &str, kw: f64| {
+        let mut p = CatalogPart::new(maker, order);
+        p.type_number = "Motor".into();
+        p.data.insert(
+            novo_parts::eng::RATED_POWER_KW.to_owned(),
+            novo_core::Value::Float(kw),
+        );
+        p
+    };
+    let mut c = Catalog::new();
+    c.upsert(motor("Generic", "GEN-M-15", 15.0));
+    c.upsert(motor("Generic", "GEN-M-1.5", 1.5));
+    assert!(novo_parts::duplicate_groups(&c).is_empty());
+    // The same rating under two order numbers is still reported.
+    c.upsert(motor("Generic", "GEN-M-15B", 15.0));
+    assert_eq!(novo_parts::duplicate_groups(&c).len(), 1);
+}

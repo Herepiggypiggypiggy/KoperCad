@@ -989,6 +989,24 @@ pub fn save_to_folder(root: &Path, slug: &str, spec: &DeviceSpec) -> Result<(), 
     write_whole(&dir.join(format!("{slug}.toml")), &symbol_text)
 }
 
+/// The slugs that already have a file in the folder, loadable or not, so a
+/// new device never writes over one that failed to load.
+pub fn slugs_on_disk(root: &Path) -> Vec<String> {
+    let Ok(entries) = std::fs::read_dir(folder_of(root)) else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .filter_map(|e| {
+            let path = e.path();
+            let ext = path.extension()?.to_str()?.to_ascii_lowercase();
+            (ext == "toml" || ext == SPEC_EXTENSION)
+                .then(|| path.file_stem()?.to_str().map(str::to_owned))
+                .flatten()
+        })
+        .collect()
+}
+
 /// Removes the device from the folder.
 pub fn delete_from_folder(root: &Path, slug: &str) -> Result<(), String> {
     let dir = folder_of(root);
@@ -1263,6 +1281,18 @@ mod tests {
         delete_from_folder(dir.path(), "evc").unwrap();
         assert!(load_folder(dir.path()).0.is_empty());
         assert!(Library::load_dir_lenient(dir.path()).unwrap().0.is_empty());
+    }
+
+    #[test]
+    fn a_file_that_does_not_load_still_holds_its_slug() {
+        let dir = tempfile::tempdir().unwrap();
+        save_to_folder(dir.path(), "coll", &charger()).unwrap();
+        std::fs::write(dir.path().join("custom/bad.kcdevice"), "name = ").unwrap();
+        let mut slugs = slugs_on_disk(dir.path());
+        slugs.sort();
+        slugs.dedup();
+        assert_eq!(slugs, vec!["bad".to_owned(), "coll".to_owned()]);
+        assert_eq!(unique_slug("Bad!", &slugs), "bad-2");
     }
 
     #[test]

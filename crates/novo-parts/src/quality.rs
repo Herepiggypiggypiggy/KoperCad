@@ -732,7 +732,19 @@ pub fn duplicate_groups(catalog: &Catalog) -> Vec<DuplicateGroup> {
         add(reason, parts);
     }
     for parts in by_type.into_values().filter(|p| p.len() > 1) {
-        add(DuplicateReason::SameTypeNumber, parts);
+        // A type number is a family name (a "motor" of 1.5 kW and one of
+        // 15 kW): parts that differ in their rating are different articles.
+        let ratings = [
+            crate::schema::eng::RATED_POWER_KW,
+            crate::schema::eng::RATED_CURRENT_A,
+            crate::describe::keys::VOLTAGE_V,
+        ];
+        let rated_apart = conflicts_between(&parts)
+            .iter()
+            .any(|c| ratings.contains(&c.field.as_str()));
+        if !rated_apart {
+            add(DuplicateReason::SameTypeNumber, parts);
+        }
     }
     let mut out: Vec<DuplicateGroup> = groups.into_values().collect();
     out.sort_by(|a, b| {

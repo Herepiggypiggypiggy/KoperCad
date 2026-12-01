@@ -404,13 +404,16 @@ impl NovoApp {
         let slug = match editing {
             Some(s) => s,
             None => {
-                let taken: Vec<String> = self
+                let mut taken: Vec<String> = self
                     .wb
                     .custom_device
                     .mine
                     .iter()
                     .map(|m| m.slug.clone())
                     .collect();
+                if let Some(folder) = self.user_symbol_folder() {
+                    taken.extend(cd::slugs_on_disk(&folder));
+                }
                 cd::unique_slug(&spec.name, &taken)
             }
         };

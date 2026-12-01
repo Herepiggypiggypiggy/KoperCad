@@ -1,0 +1,29 @@
+format = 1
+id = "my/pump"
+name = "My pump"
+description = "A pump."
+standard = "IEC 60617"
+category = "my"
+function = "motor.pump"
+keywords = ["pump"]
+aliases = ["mypump"]
+
+connections = [
+  { id = "1", at = [0, 0], dir = "up" },
+  { id = "2", at = [0, 16], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 5] },
+  { kind = "circle", center = [0, 8], r = 3 },
+  { kind = "line", from = [0, 11], to = [0, 16] },
+]
+
+[behavior]
+kind = "motor"
+phases = 0
+ports = [["1", "2"]]

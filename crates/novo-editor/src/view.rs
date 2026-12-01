@@ -495,6 +495,10 @@ impl SchematicView {
     /// was replaced (a symbol folder was chosen).
     pub fn refresh_art(&mut self) {
         self.art = LibraryArt::new(self.editor.catalog.library(), self.style.symbol);
+        // The scene already drawn used the old art (a placeholder for a symbol
+        // the library did not have yet); draw it again on the next frame.
+        self.scene = None;
+        self.revision = None;
     }
 
     /// Draws the page with `style` (the app's theme) instead of the
@@ -2995,6 +2999,19 @@ fn proposal_item(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn new_art_makes_the_next_frame_draw_the_page_again() {
+        // A scene built with placeholder art (the library lacked a symbol)
+        // must not outlive a refresh with the library that has it.
+        let mut view = SchematicView {
+            revision: Some(7),
+            ..SchematicView::default()
+        };
+        view.refresh_art();
+        assert_eq!(view.revision, None);
+        assert!(view.scene.is_none());
+    }
 
     #[test]
     fn proposals_are_dashed_and_the_highlighted_one_stronger_with_the_hint() {
