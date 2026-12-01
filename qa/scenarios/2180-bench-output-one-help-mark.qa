@@ -1,0 +1,11 @@
+@title Bench output: one question mark for the window, size and fill-in counts agree
+@area Reports
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+click_text Reports
+wait 5
+click_text "Bench output..."
+wait 20
+shot bench-output
+check_layout

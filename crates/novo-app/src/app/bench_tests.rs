@@ -64,7 +64,7 @@ fn the_three_bench_pdfs_are_written() {
     assert_eq!(d.app.export_labels_to(&labels), Some(labels.clone()));
     assert!(is_pdf(&labels));
     let msg = d.app.messages().last().expect("a message").text.clone();
-    assert!(msg.contains("2 labels on 1 sheets"), "{msg}");
+    assert!(msg.contains("2 labels on 1 sheet"), "{msg}");
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn cut_piece_labels_print_one_per_wire_to_cut() {
     assert_eq!(d.app.export_labels_to(&labels), Some(labels.clone()));
     // The one wire is cut once: one piece label, where flags are two.
     let msg = d.app.messages().last().unwrap().text.clone();
-    assert!(msg.contains("1 labels on 1 sheets"), "{msg}");
+    assert!(msg.contains("1 label on 1 sheet"), "{msg}");
 }
 
 #[test]
@@ -171,7 +171,7 @@ fn exports_use_the_drafts_in_the_window_and_the_project_otherwise() {
     let again = dir.path().join("sheet.pdf");
     d.app.export_labels_to(&again);
     let msg = d.app.messages().last().unwrap().text.clone();
-    assert!(msg.contains("1 sheets"), "{msg}");
+    assert!(msg.contains("1 sheet"), "{msg}");
 }
 
 #[test]
@@ -335,4 +335,28 @@ fn an_invalid_ferrule_standard_makes_the_packet_a_job_flag_not_a_toast() {
     assert_eq!(flags.len(), 1);
     assert_eq!(flags[0].title, "Ferrule standard invalid");
     assert_eq!(shown(&d), before, "no toast");
+}
+
+#[test]
+fn filling_in_sizes_says_the_same_number_as_the_size_button() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    let p = d.doc().project();
+    let jobs = novo_reports::wire_cut_jobs_with(p, &FerruleStandard::of(p));
+    let gaps = super::bench::readiness(&jobs, true);
+    let gap = gaps
+        .iter()
+        .find(|g| g.text.ends_with("no cross-section"))
+        .expect("wires without a size");
+    let (label, _) = gap.fix_pair().expect("a fix");
+    let button = label.trim_start_matches("Size ").to_owned();
+    d.app.fill_wire_defaults(&novo_reports::WireDefaults {
+        size_mm2: Some(2.5),
+        ..novo_reports::WireDefaults::default()
+    });
+    let msg = d.app.messages().last().expect("a message").text.clone();
+    assert_eq!(msg, format!("Set the size of {button}"));
 }

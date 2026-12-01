@@ -1,0 +1,25 @@
+@title Pages: a generated page can be deleted, one undo brings it back
+@area Reports
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text add wire production page
+wait 6
+key Enter
+wait 10
+expect "Added page"
+key ctrl+k
+wait 4
+text delete page
+wait 6
+shot palette-delete-page
+key Enter
+wait 10
+expect "Deleted page"
+shot after-delete
+key ctrl+z
+wait 6
+shot undone
+check_layout
