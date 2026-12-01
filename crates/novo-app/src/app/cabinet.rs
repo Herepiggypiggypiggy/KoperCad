@@ -2007,6 +2007,15 @@ impl NovoApp {
                         (self.cabinet.rails.hover, self.cabinet.rails.selected),
                         ((14.0 / zoom).max(8.0), novo_theme::Palette::of(ui)),
                     );
+                    let (openings, _) = novo_layout::model::openings_of(project, s);
+                    super::cabinet_openings::draw(
+                        &ui.painter_at(rect),
+                        rect,
+                        &self.cabinet.view.viewport,
+                        &openings,
+                        self.cabinet.surface.as_deref().unwrap_or(MAIN_PLATE),
+                        novo_theme::Palette::of(ui),
+                    );
                     if self.cabinet.rails.hover.is_some() {
                         out.response
                             .clone()
@@ -2261,7 +2270,9 @@ impl NovoApp {
                             layout,
                             c.id,
                             (c.size.width, c.size.height),
-                            layout.snapped(
+                            layout.snapped_clear(
+                                c.id,
+                                c.size,
                                 f64::from(at.x) - c.size.width / 2.0,
                                 f64::from(at.y) - c.size.height / 2.0,
                             ),
@@ -2278,7 +2289,9 @@ impl NovoApp {
                             layout,
                             c.id,
                             (c.size.width, c.size.height),
-                            layout.snapped(
+                            layout.snapped_clear(
+                                c.id,
+                                c.size,
                                 f64::from(at.x) - c.size.width / 2.0,
                                 f64::from(at.y) - c.size.height / 2.0,
                             ),
@@ -2535,8 +2548,16 @@ impl NovoApp {
                         }
                     }
                     if let (Some(d), Some(at)) = (self.cabinet.drag.as_mut(), out.cursor_raw) {
-                        let at =
-                            layout.snapped(f64::from(at.x - d.grab.x), f64::from(at.y - d.grab.y));
+                        let at = layout.snapped_clear(
+                            d.id,
+                            novo_layout::Size {
+                                width: 0.0,
+                                height: 0.0,
+                                guessed: true,
+                            },
+                            f64::from(at.x - d.grab.x),
+                            f64::from(at.y - d.grab.y),
+                        );
                         d.at = layout
                             .placements
                             .iter()

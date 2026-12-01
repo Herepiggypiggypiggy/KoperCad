@@ -500,3 +500,26 @@ fn every_duct_carries_its_mark_counted_like_the_drill_plan_and_the_cut_list() {
     // The duct at y 400 (id 20) is above the one at y 500 (id 30).
     assert!(at("D1").1 < at("D2").1, "{:?} {:?}", at("D1"), at("D2"));
 }
+
+#[test]
+fn the_grid_snap_never_makes_a_too_close_warning_of_its_own() {
+    // The neighbour (id 7) is 40 mm wide at x 100..140 and needs 10 mm. A
+    // device dropped at x 150.6 is 10.6 mm away; the 5 mm grid would round it
+    // to 150, 10 mm away: just enough. At 153.9 the grid gives 155; at 148.4
+    // (8.4 mm away, already too close) the grid point stays.
+    let l = layout();
+    let size = Size::from_part(Some(20.0), Some(20.0));
+    let (x, _) = l.snapped_clear(9, size, 150.6, 300.0);
+    assert_eq!(x, 150.0);
+    // A neighbour needing 12 mm: 150 is too close, so the snap moves out to
+    // the next grid point that keeps clear instead of warning.
+    let mut wide = layout();
+    wide.placements[0].clearance = Some(12.0);
+    let (x, _) = wide.snapped_clear(9, size, 150.6, 100.0);
+    assert!(x >= 152.0, "{x}");
+    assert_eq!(x % 5.0, 0.0, "stays on the grid when a grid point is clear");
+    // Already too close at the raw point: the snap still moves out to the
+    // nearest grid point that keeps clear.
+    let (x, _) = l.snapped_clear(9, size, 146.0, 120.0);
+    assert_eq!(x, 150.0);
+}
