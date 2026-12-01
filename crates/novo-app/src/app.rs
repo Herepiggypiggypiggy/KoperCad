@@ -2153,8 +2153,9 @@ impl NovoApp {
         if panel_dock::take_changed(&ctx) {
             // The canvas got another size: fit the drawing into what is left.
             self.canvas.zoom_to_fit();
-            // The 3D view refits too (it frames the cabinet in its own rectangle).
-            self.view3d.pending = Some(view3d::Pending::Fit);
+            // The 3D view refits too (it frames the cabinet in its own rectangle): the whole
+            // cabinet, not the selection (a pick opens the Position panel, which docks).
+            self.view3d.pending = Some(view3d::Pending::FitScene);
         }
         panel::splitters_reset(&ctx);
         self.follow_window(self.window_width, self.window_height);

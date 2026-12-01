@@ -1,17 +1,17 @@
 @title 3D view: type a position, then drag a device across the plate, undo both
 @area 3D
 @sizes 1366x768
-# Fixed 1366x768 window points: the cube front face (1295,124), K1 (550,393, then 640,410 once it is at X 150) and the Position X box (1081,647) are where the front view puts them at that size.
+# Fixed 1366x768 window points: the cube front face (975,124), K1 (376,360) and the Position X box (1110,303) are where the front view puts them at that size.
 open_starter_example
 wait 20
 click_text 3D #1
 wait 30
-click 1295 124
+click 975 124
 wait 40
-click 550 393
+click 376 360
 wait 20
 expect "Top left from the plate"
-click 1081 647
+click 1110 303
 key ctrl+a
 text 150
 key Enter
@@ -20,7 +20,7 @@ expect "150, 210 mm"
 shot typed-position
 click 24 118
 wait 10
-drag 640 410 740 410
+drag 486 360 586 360
 wait 30
 expect_not "150, 210 mm"
 shot dragged

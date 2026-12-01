@@ -747,6 +747,19 @@ impl View3d {
         self.animate_to(to, now, reduced);
     }
 
+    /// The whole scene, whatever is selected: the view got another size (a panel docked
+    /// beside it), so it is fitted again; picking a device must not zoom onto it.
+    pub fn fit_scene(&mut self, scene: &Scene, now: f64, reduced: bool) {
+        let mut to = self.camera;
+        to.fit_between(
+            &scene.bounds(),
+            self.last_aspect,
+            self.top_inset,
+            self.bottom_inset,
+        );
+        self.animate_to(to, now, reduced);
+    }
+
     /// Frames the selection with its surroundings: a fit, then backed off so
     /// the neighbouring parts stay in view (a part picked elsewhere is flown
     /// to, not zoomed onto). With nothing selected it is a plain fit.
@@ -2217,6 +2230,48 @@ mod level_tests {
                 },
             ],
             "one rung at a time, and a hardware adapter never reaches Software"
+        );
+    }
+
+    #[test]
+    fn fit_scene_frames_the_whole_scene_even_with_a_device_selected() {
+        use crate::scene::{Item, ItemId, ItemKind, PlateFrame, Pose, Shape};
+        let mut scene = crate::scene::Scene::new(PlateFrame {
+            width: 600.0,
+            height: 800.0,
+        });
+        scene.push(Item::new(
+            ItemId::new(ItemKind::Plate, 1),
+            Shape::Box,
+            Pose::at(glam::Vec3::new(300.0, 400.0, -3.0)),
+            glam::Vec3::new(600.0, 800.0, 3.0),
+        ));
+        scene.push(Item::new(
+            ItemId::new(ItemKind::Device, 2),
+            Shape::Box,
+            Pose::at(glam::Vec3::new(100.0, 100.0, 7.5)),
+            glam::Vec3::new(45.0, 90.0, 60.0),
+        ));
+        let mut view = View3d::new(1);
+        view.last_aspect = 1.5;
+        let mut all = view.camera;
+        all.fit_between(&scene.bounds(), 1.5, 0.0, 0.0);
+        // A pick (it opens the docked Position panel, which refits the view) must not zoom.
+        view.state.selection = [ItemId::new(ItemKind::Device, 2)].into_iter().collect();
+        view.fit_scene(&scene, 0.0, true);
+        assert!(
+            (view.camera.distance - all.distance).abs() < 1e-3,
+            "{} vs {}",
+            view.camera.distance,
+            all.distance
+        );
+        let mut zoomed = View3d::new(2);
+        zoomed.last_aspect = 1.5;
+        zoomed.state.selection = [ItemId::new(ItemKind::Device, 2)].into_iter().collect();
+        zoomed.fit(&scene, 0.0, true);
+        assert!(
+            zoomed.camera.distance < all.distance,
+            "fit still frames the selection"
         );
     }
 
