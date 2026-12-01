@@ -372,11 +372,23 @@ impl NovoApp {
             }
         }
         if order == before {
+            let end = if up { "top" } else { "bottom" };
+            self.message(Level::Info, format!("Already at the {end} of the strip"));
             return;
         }
-        self.edit_strip("Move terminal in strip", |tx| {
+        let moved = targets.len();
+        if self.edit_strip("Move terminal in strip", |tx| {
             novo_terminals::reorder(tx, strip, &order)
-        });
+        }) {
+            self.message(
+                Level::Info,
+                format!(
+                    "Moved {moved} terminal{} {}",
+                    if moved == 1 { "" } else { "s" },
+                    if up { "up" } else { "down" }
+                ),
+            );
+        }
     }
 
     /// Wires whose terminal proposal was declined.
@@ -647,9 +659,24 @@ impl NovoApp {
                 Apply::Rename(find, replace) => self.edit_strip("Rename terminals", |tx| {
                     novo_terminals::rename(tx, strip, &find, &replace).map(|_| ())
                 }),
-                Apply::Renumber => self.edit_strip("Renumber terminals", |tx| {
-                    novo_terminals::renumber(tx, strip)
-                }),
+                Apply::Renumber => {
+                    let (moved, total) = self.backend.document().map_or((0, 0), |d| {
+                        let rows = novo_terminals::renumber_preview(d.project(), strip);
+                        (rows.iter().filter(|(_, o, n)| o != n).count(), rows.len())
+                    });
+                    let ok = self.edit_strip("Renumber terminals", |tx| {
+                        novo_terminals::renumber(tx, strip)
+                    });
+                    if ok && moved == 0 {
+                        self.message(Level::Info, "Terminals are already in order");
+                    } else if ok {
+                        self.message(
+                            Level::Info,
+                            format!("Renumbered {moved} of {total} terminals, now 1..{total}"),
+                        );
+                    }
+                    ok
+                }
                 Apply::Kind(kind) => {
                     self.set_kind(&targets, kind);
                     true

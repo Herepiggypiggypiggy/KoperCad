@@ -375,3 +375,71 @@ fn tab_moves_to_the_next_proposal_and_enter_accepts_that_one() {
     d.frame_sized(size, Vec::new());
     assert_eq!(d.doc().project().wires().count(), 1, "Enter drew one wire");
 }
+
+#[test]
+fn proposals_dropped_unanswered_say_so_once() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    three_proposals(&mut d);
+    d.app.canvas.schematic().unwrap().editor.clear_proposals();
+    let said = d.app.canvas.schematic().unwrap().editor.take_dropped_note();
+    assert_eq!(
+        said.as_deref(),
+        Some("3 proposed connections dropped (place the part again to see them)")
+    );
+    assert!(
+        d.app
+            .canvas
+            .schematic()
+            .unwrap()
+            .editor
+            .take_dropped_note()
+            .is_none(),
+        "only once"
+    );
+}
+
+#[test]
+fn accepting_all_proposals_is_an_answer_not_a_drop() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    three_proposals(&mut d);
+    let ctx = d.ctx.clone();
+    d.app.rail_click(&ctx, "proposal.accept_all");
+    d.frame_sized(size, Vec::new());
+    d.frame_sized(size, Vec::new());
+    assert!(
+        d.app
+            .canvas
+            .schematic()
+            .unwrap()
+            .editor
+            .take_dropped_note()
+            .is_none()
+    );
+}
+
+#[test]
+fn escape_on_waiting_proposals_leaves_a_message_in_the_log() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    three_proposals(&mut d);
+    let (_, canvas) = d.app.wb.canvas_area.expect("the canvas");
+    d.frame_sized(
+        size,
+        vec![egui::Event::PointerMoved(
+            canvas.center() + egui::vec2(300.0, 200.0),
+        )],
+    );
+    press(&mut d, size, egui::Key::Escape);
+    d.frame_sized(size, Vec::new());
+    d.frame_sized(size, Vec::new());
+    assert!(
+        d.app
+            .messages()
+            .iter()
+            .any(|m| m.text.starts_with("3 proposed connections dropped")),
+        "{:?}",
+        d.app.messages().iter().map(|m| &m.text).collect::<Vec<_>>()
+    );
+}

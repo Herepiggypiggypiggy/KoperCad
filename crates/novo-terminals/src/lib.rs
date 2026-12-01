@@ -68,7 +68,7 @@ pub use earth::{
 };
 pub use geometry::{redraw, symbol_length, symbol_pins};
 pub use grouping::{GROUPING_KEY, Grouping, StripClass, grouping, set_grouping};
-pub use move_strip::{MoveTo, move_to_strip};
+pub use move_strip::{MoveTo, has_lower_strip, move_to_strip};
 pub use naming::{
     base_name_for_potential, compare_names, kind_for_name, kind_for_potential,
     kind_for_terminal_name, kind_key, named_potential, next_free_name, next_free_number,
