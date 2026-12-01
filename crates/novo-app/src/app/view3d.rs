@@ -2220,6 +2220,9 @@ impl NovoApp {
                     .flags
                     .typing(title, &typed_problems, vec![anchor]);
             }
+        } else {
+            // The card is closed: a refusal shown on it goes with it.
+            view3d_rail::forget_other_refusal(&mut self.cabinet.rails, None);
         }
         if let Some(ask) = ask {
             let layout = load(project, id);

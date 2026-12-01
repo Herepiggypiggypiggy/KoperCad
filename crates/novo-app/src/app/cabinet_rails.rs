@@ -80,6 +80,9 @@ pub(super) struct RailsState {
     pub(super) selected: Option<u64>,
     /// What the typed values of the 3D rail card would break, as the card last saw it.
     pub(super) typed_problems: Vec<String>,
+    /// A typed value the 3D rail card refused (the rail, and why), shown until
+    /// the next value is accepted.
+    pub(super) refused: Option<(u64, String)>,
     /// Values being dragged or typed, not yet committed.
     pending: HashMap<(u64, Field), f64>,
     /// Slot texts being typed, not yet committed.

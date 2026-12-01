@@ -32,6 +32,31 @@ pub(super) fn current(project: &novo_core::Project, id: u64) -> Option<(RailEdit
     ))
 }
 
+/// The problem line for a value that would put the rail or duct off the
+/// plate; the card refuses such a value.
+pub(super) const LEAVES_PLATE: &str = "It would leave the plate";
+
+/// Whether `edit` puts the rail or duct off the plate.
+pub(super) fn leaves_plate(
+    layout: &CabinetLayout,
+    edit: &RailEdit,
+    kind: RailKind,
+    vertical: bool,
+    tag_of: &dyn Fn(u64) -> String,
+) -> bool {
+    problems(layout, edit, kind, vertical, tag_of)
+        .iter()
+        .any(|p| p == LEAVES_PLATE)
+}
+
+/// A refusal shown on the card belongs to the rail it was typed on: another
+/// selection, or none, drops it.
+pub(super) fn forget_other_refusal(state: &mut RailsState, id: Option<u64>) {
+    if state.refused.as_ref().is_some_and(|(r, _)| Some(*r) != id) {
+        state.refused = None;
+    }
+}
+
 /// What `edit` would run into, in words; empty when it is fine. Devices
 /// mounted on the rail move with it, the others must stay clear.
 pub(super) fn problems(
@@ -98,7 +123,7 @@ pub(super) fn problems(
         || rect.right() > layout.plate.width
         || rect.bottom() > layout.plate.height
     {
-        out.push("It would leave the plate".to_owned());
+        out.push(LEAVES_PLATE.to_owned());
     }
     if !duct && let Some(rail) = moved.rails.iter().find(|r| r.id == edit.id) {
         let on: Vec<_> = moved
@@ -150,6 +175,7 @@ pub(super) fn card(
     tag_of: &dyn Fn(u64) -> String,
 ) -> Option<RailAsk> {
     let (now, kind, vertical) = current(project, id)?;
+    forget_other_refusal(state, Some(id));
     let duct = kind == RailKind::Duct;
     let mut ask = None;
     // Left, under the toolbar, like the Inspector it stands in for (a rail
@@ -269,8 +295,77 @@ pub(super) fn card(
             }
         }
         if changed {
-            ask = Some(RailAsk::Set(edit));
+            // Like the Position box: a value that would put the rail or duct
+            // off the plate is not taken, and the card says so.
+            if leaves_plate(layout, &edit, kind, vertical, tag_of) {
+                state.refused = Some((id, "Off the plate: not changed".to_owned()));
+            } else {
+                state.refused = None;
+                ask = Some(RailAsk::Set(edit));
+            }
+        }
+        if let Some((rail, why)) = &state.refused
+            && *rail == id
+        {
+            ui.label(why.as_str());
         }
     });
     ask
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use novo_layout::{Plate, state::CabinetLayout};
+
+    fn edit(x: f64, y: f64, length: f64) -> RailEdit {
+        RailEdit {
+            id: 1,
+            x,
+            y,
+            length,
+            width: 0.0,
+            height: 0.0,
+        }
+    }
+
+    #[test]
+    fn left_top_and_length_that_leave_the_plate_are_refused() {
+        let l = CabinetLayout::new(Plate {
+            width: 600.0,
+            height: 800.0,
+            margin: 10.0,
+        });
+        let tag = |_: u64| String::new();
+        let fine = edit(100.0, 100.0, 200.0);
+        assert!(!leaves_plate(&l, &fine, RailKind::DinRail, false, &tag));
+        // Left past the left edge, Top past the bottom, Length past the right.
+        for bad in [
+            edit(-100.0, 100.0, 200.0),
+            edit(100.0, 900.0, 200.0),
+            edit(100.0, 100.0, 700.0),
+        ] {
+            assert!(
+                leaves_plate(&l, &bad, RailKind::DinRail, false, &tag),
+                "{bad:?}"
+            );
+            assert!(
+                leaves_plate(&l, &bad, RailKind::Duct, false, &tag),
+                "{bad:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_refusal_goes_when_another_rail_or_none_is_selected() {
+        let mut state = RailsState::default();
+        state.refused = Some((85, "Off the plate: not changed".into()));
+        forget_other_refusal(&mut state, Some(85));
+        assert!(state.refused.is_some(), "the same rail keeps it");
+        forget_other_refusal(&mut state, Some(86));
+        assert!(state.refused.is_none(), "another rail drops it");
+        state.refused = Some((85, "x".into()));
+        forget_other_refusal(&mut state, None);
+        assert!(state.refused.is_none(), "no selection drops it");
+    }
 }
