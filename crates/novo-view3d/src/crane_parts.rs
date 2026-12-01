@@ -282,6 +282,7 @@ impl Mb {
             indices: Vec::new(),
             edges: Vec::new(),
             bounds: Aabb::EMPTY,
+            colors: Vec::new(),
         })
     }
 

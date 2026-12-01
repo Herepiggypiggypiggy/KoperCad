@@ -343,3 +343,65 @@ fn the_door_is_flush_on_the_front_of_the_body_and_swings_clear() {
         );
     }
 }
+
+/// A terminal strip of five terminals, the second and third protective
+/// earth, placed on the plate.
+fn strip_project(kinds: [novo_core::TerminalKind; 5]) -> (Project, StructureId) {
+    let (mut p, cab, _) = project();
+    p.transact("strip", |tx| {
+        let part = tx.add_part("ACME", "UT4")?;
+        tx.set_property(part, "width_mm", Some(Value::Float(30.0)))?;
+        tx.set_property(part, "height_mm", Some(Value::Int(60)))?;
+        tx.set_property(part, "depth_mm", Some(Value::Float(50.0)))?;
+        let strip = tx.add_terminal_strip(DeviceTag::parse("=A1+CAB1-X1").unwrap())?;
+        tx.assign_part(strip, part)?;
+        for (i, kind) in kinds.into_iter().enumerate() {
+            let t = tx.add_terminal(strip, format!("{}", i + 1))?;
+            tx.update::<novo_core::Terminal>(t, |t| {
+                t.kind = kind;
+                t.order = i as i64;
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let plan = load(&p, cab).unwrap().preview(&candidates(&p, cab));
+    p.transact("Place all", |tx| apply_plan(tx, cab, &plan))
+        .unwrap();
+    (p, cab)
+}
+
+#[test]
+fn a_strip_with_protective_earth_terminals_is_drawn_with_them_marked() {
+    use novo_core::TerminalKind::{Feedthrough as F, ProtectiveEarth as PE};
+    use novo_view3d::{Shape, device_shape};
+
+    let (p, cab) = strip_project([F, PE, PE, F, F]);
+    let scene = model::scene(&p, cab, &Options::default()).unwrap();
+    let strip = scene
+        .items
+        .iter()
+        .find(|i| i.label.as_deref() == Some("-X1"))
+        .expect("the strip");
+    let Shape::Part(k) = strip.shape else {
+        panic!("a typical shape")
+    };
+    // The terminals take equal shares of the strip: 2/5 to 3/5 are PE.
+    let pe = scene.pe_strips.get(&k).expect("registered by its key");
+    assert_eq!(pe.runs.len(), 1);
+    assert!((pe.runs[0].0 - 0.2).abs() < 1e-5 && (pe.runs[0].1 - 0.6).abs() < 1e-5);
+    let mut library = novo_view3d::MeshLibrary::new();
+    assert!(device_shape::ensure(&mut library, &scene));
+    let g = library.get(k).unwrap();
+    assert!(
+        g.lods[0].is_coloured(),
+        "green and yellow on the PE terminals"
+    );
+    // The family colour stays the strip's own: the shape key is the family's tint.
+    assert_eq!(strip.tint, strip.class_tint);
+
+    // Without protective earth it is the plain family shape.
+    let (p, cab) = strip_project([F; 5]);
+    let scene = model::scene(&p, cab, &Options::default()).unwrap();
+    assert!(scene.pe_strips.is_empty());
+}

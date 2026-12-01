@@ -101,6 +101,7 @@ pub(super) fn load(path: &Path, cancel: &AtomicBool) -> Result<CraneModel, Strin
                 indices: m.indices.clone(),
                 edges: m.edges.clone(),
                 bounds: Aabb::EMPTY,
+                colors: Vec::new(),
             },
         });
     }

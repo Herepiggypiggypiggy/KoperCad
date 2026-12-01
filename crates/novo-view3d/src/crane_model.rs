@@ -248,6 +248,7 @@ pub fn plan(model: &CraneModel, orient: Orientation, roles: &[PartRole]) -> Mode
             indices: m.indices.clone(),
             edges: m.edges.clone(),
             bounds: Aabb::new(lo, lo + size),
+            colors: Vec::new(),
         };
         // The far level is the plain box of the same extent.
         let mut plain = MeshData::from_boxes(&[(lo, lo + size)]);
@@ -459,6 +460,7 @@ mod tests {
                 indices: vec![],
                 edges: vec![],
                 bounds: Aabb::EMPTY,
+                colors: vec![],
             },
         };
         let model = CraneModel::new(vec![empty, part("A", [0.0; 3], [1.0; 3])]);
