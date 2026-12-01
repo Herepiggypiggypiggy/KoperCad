@@ -210,22 +210,32 @@ fn cutting_rails_to_length_is_one_undo_step() {
 }
 
 #[test]
-fn the_cut_list_names_ducts_as_the_wire_production_report_does() {
+fn the_cut_list_names_ducts_by_the_marks_of_the_drawing_and_says_the_wire_report_name_when_it_differs()
+ {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let cab = cabinet(&mut d);
     place_all(&mut d, cab);
     let lists = cabinet_rules::cut_lists(project(&d), cab).unwrap();
+    // The wire production report keeps its own (project-wide, by id) names.
     let names = novo_reports::duct_names(project(&d));
     assert!(!lists.ducts.is_empty() && !names.is_empty());
     assert_eq!(lists.duct_names, names);
-    // Every piece in the bars is a duct rail that has a D-name.
+    // Every piece in the bars is a duct with a D mark counted from the top
+    // left, the same count the assembly checklist and the drill plan use.
+    let mut seen = Vec::new();
     for (_, _, plan) in &lists.ducts {
         for bar in &plan.bars {
-            let line = bar.line(&plan.stock, &|id: u64| lists.duct_names[&id].clone());
-            assert!(line.contains('D') && !line.contains("duct ?"), "{line}");
+            for cut in &bar.cuts {
+                let mark = lists.marks.get(&cut.id).expect("a mark for every duct");
+                assert!(mark.starts_with('D'), "{mark}");
+                seen.push(mark.clone());
+            }
         }
     }
+    seen.sort();
+    seen.dedup();
+    assert_eq!(seen.len(), names.len(), "{seen:?} {names:?}");
 }
 
 #[test]

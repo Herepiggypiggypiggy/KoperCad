@@ -527,7 +527,7 @@ pub fn plate_drawing(
                 .iter()
                 .any(|o| b.0 < o.2 + pad && o.0 < b.2 + pad && b.1 < o.3 + pad && o.1 < b.3 + pad)
         };
-        // The rail marks (`R1`) of the cut list, the drill plan and the assembly
+        // The rail and duct marks (`R1`, `D1`) of the cut list, the drill plan and the assembly
         // checklist: each sits at the start of its rail, on a free spot, before the device tags are placed around it.
         let boxes: Vec<(f64, f64, f64, f64)> = layout
             .placements
@@ -558,6 +558,22 @@ pub fn plate_drawing(
                     (x0, y0 + band + 0.8 * u, HAlign::Left, VAlign::Top),
                 ]
             };
+            bar_marks.push(place_mark(text, &cands, glyph, t, (w, h), &taken, &boxes));
+            if let Some((_, b)) = bar_marks.last() {
+                taken.push(*b);
+            }
+        }
+        let duct_marks = crate::marks::duct_marks(&layout.ducts);
+        for d in &layout.ducts {
+            let Some(text) = duct_marks.get(&d.id) else {
+                continue;
+            };
+            let f = d.footprint();
+            let cands: [(f64, f64, HAlign, VAlign); 3] = [
+                (f.x + u, f.y + f.h / 2.0, HAlign::Left, VAlign::Middle),
+                (f.x, f.y - 0.8 * u, HAlign::Left, VAlign::Bottom),
+                (f.x, f.bottom() + 0.8 * u, HAlign::Left, VAlign::Top),
+            ];
             bar_marks.push(place_mark(text, &cands, glyph, t, (w, h), &taken, &boxes));
             if let Some((_, b)) = bar_marks.last() {
                 taken.push(*b);

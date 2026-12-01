@@ -3,3 +3,4 @@
 2026-12-01 07:00 UTC #2067 merged; branch restarted from main; PR B (CLI export plate .dxf, pdf-only for drill-plan and template) applied
 2026-12-01 08:30 UTC #2073 export file rule (replace own, keep changed) head bd9e56e6
 2026-12-01 09:10 UTC #2073 extra evidence (2161, 46, 21 pass; 47 red on clean main 039e75d9 too) in qa/pr2073-4a1aa386
+2026-12-01 09:45 UTC #2077 duct marks head 9c1d621b; next: scenario 47 (Issue revision focus)

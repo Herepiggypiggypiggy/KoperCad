@@ -473,3 +473,30 @@ fn tags_of_narrow_neighbours_use_further_rows_instead_of_printing_into_each_othe
         }
     }
 }
+
+#[test]
+fn every_duct_carries_its_mark_counted_like_the_drill_plan_and_the_cut_list() {
+    let mut l = layout();
+    for (id, y) in [(30_u64, 500.0), (20, 400.0)] {
+        l.ducts.push(novo_layout::Duct {
+            id,
+            x: 10.0,
+            y,
+            length: 500.0,
+            width: 40.0,
+            vertical: false,
+        });
+    }
+    let t = drill_table(&l, &[]);
+    let d = plate_drawing(&l, &[], &t, &Surface::Plate, 5.0);
+    let at = |name: &str| {
+        d.marks
+            .texts
+            .iter()
+            .find(|x| x.text == name)
+            .unwrap_or_else(|| panic!("no mark {name}"))
+            .pos
+    };
+    // The duct at y 400 (id 20) is above the one at y 500 (id 30).
+    assert!(at("D1").1 < at("D2").1, "{:?} {:?}", at("D1"), at("D2"));
+}
