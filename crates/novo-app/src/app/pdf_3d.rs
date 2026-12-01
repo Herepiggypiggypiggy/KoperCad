@@ -26,6 +26,9 @@ use super::{Level, NovoApp};
 /// Width of the rendered picture in pixels: about 230 dpi across the page.
 const PICTURE_WIDTH_PX: u32 = 2400;
 
+/// The flag a picture that could not be made raises (the export itself goes on).
+const JOB: &str = "export.pdf.picture";
+
 impl NovoApp {
     /// The rendered picture for the PDF, or `None` (with a message) when
     /// there is no cabinet to draw or no graphics adapter.
@@ -35,7 +38,9 @@ impl NovoApp {
             let project: &Project = &machine;
             let Some(id) = enclosure(project, self.cabinet.location.as_ref()) else {
                 drop(machine);
-                self.message(
+                self.job_fail(
+                    JOB,
+                    "3D picture left out",
                     Level::Warning,
                     "No 3D picture in the PDF: the project has no cabinet with a plate",
                 );
@@ -63,7 +68,9 @@ impl NovoApp {
             }
             (None, Some((_, _, scene))) => (scene.clone(), mode.library.clone()),
             _ => {
-                self.message(
+                self.job_fail(
+                    JOB,
+                    "3D picture left out",
                     Level::Warning,
                     "No 3D picture in the PDF: the cabinet could not be drawn",
                 );
@@ -123,10 +130,18 @@ impl NovoApp {
                 .ok()
             }
             Err(e) => {
-                self.message(Level::Warning, format!("No 3D picture in the PDF: {e}"));
+                self.job_fail(
+                    JOB,
+                    "3D picture left out",
+                    Level::Warning,
+                    format!("No 3D picture in the PDF: {e}"),
+                );
                 None
             }
         };
+        if picture.is_some() {
+            self.job_ok(JOB);
+        }
         self.view3d.pdf_picture = Some((key, picture.clone()));
         picture
     }
