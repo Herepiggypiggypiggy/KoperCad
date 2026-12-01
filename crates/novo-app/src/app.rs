@@ -238,6 +238,8 @@ mod link;
 mod live;
 mod live_anim;
 mod live_flow;
+#[cfg(test)]
+mod live_hold_tests;
 mod machine;
 #[cfg(test)]
 mod machine_tests;

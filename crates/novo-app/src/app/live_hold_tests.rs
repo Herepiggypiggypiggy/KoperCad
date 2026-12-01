@@ -1,0 +1,163 @@
+//! A held Operate button of the Live card stays held while the card above it changes height
+//! and while the pointer drifts off it. Headless, at both QA sizes, with a running clock.
+
+use eframe::egui;
+
+use super::gate1_tests::Drive;
+
+struct Rig {
+    d: Drive,
+    _dir: tempfile::TempDir,
+    size: egui::Vec2,
+    t: f64,
+}
+
+impl Rig {
+    /// The brake-and-wind travel fixture, Live on, the drive run started.
+    fn new(size: egui::Vec2) -> Rig {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        // A copy: opening a project writes next to it, and tests run side by side.
+        let fixture = dir.path().join("travel-brake-wind.novo");
+        std::fs::copy(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../qa/fixtures/travel-brake-wind.novo"),
+            &fixture,
+        )
+        .unwrap();
+        d.app.open_path(&fixture);
+        let mut rig = Rig {
+            d,
+            _dir: dir,
+            size,
+            t: 0.0,
+        };
+        for _ in 0..3 {
+            rig.frame(Vec::new());
+        }
+        rig.d.app.wb.live.on = true;
+        rig.d.app.toggle_drive_run();
+        for _ in 0..3 {
+            rig.frame(Vec::new());
+        }
+        rig.d.app.start_drive_run();
+        for _ in 0..5 {
+            rig.frame(Vec::new());
+        }
+        rig
+    }
+
+    /// One frame; the clock advances 1/60 s so the drive run really runs.
+    fn frame(&mut self, events: Vec<egui::Event>) -> egui::FullOutput {
+        self.t += 1.0 / 60.0;
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, self.size)),
+            events,
+            time: Some(self.t),
+            predicted_dt: 1.0 / 60.0,
+            ..Default::default()
+        };
+        let app = &mut self.d.app;
+        let mut output = self.d.ctx.run_ui(input, |ui| app.show(ui));
+        output.textures_delta.clear();
+        output
+    }
+
+    /// Centre of the first painted text containing `needle`.
+    fn find(&mut self, needle: &str) -> Option<egui::Pos2> {
+        fn walk(s: &egui::Shape, needle: &str, out: &mut Option<egui::Pos2>) {
+            match s {
+                egui::Shape::Text(t) if t.galley.text().contains(needle) => {
+                    out.get_or_insert(t.visual_bounding_rect().center());
+                }
+                egui::Shape::Vec(v) => v.iter().for_each(|s| walk(s, needle, out)),
+                _ => {}
+            }
+        }
+        // The project opens and the card builds over a few frames.
+        for _ in 0..120 {
+            let output = self.frame(Vec::new());
+            let mut out = None;
+            for c in &output.shapes {
+                walk(&c.shape, needle, &mut out);
+            }
+            if out.is_some() {
+                return out;
+            }
+        }
+        None
+    }
+}
+
+fn press(at: egui::Pos2, pressed: bool) -> egui::Event {
+    egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Default::default(),
+    }
+}
+
+/// Holds the button 400 frames; `drift` moves the pointer that many points down at frame 100.
+fn hold_survives(size: egui::Vec2, drift: f32) {
+    let mut rig = Rig::new(size);
+    let at = rig.find("Hold to press").expect("a Hold to press button");
+    rig.frame(vec![egui::Event::PointerMoved(at)]);
+    rig.frame(vec![press(at, true)]);
+    for i in 0..400 {
+        let ev = if drift > 0.0 && i == 100 {
+            vec![egui::Event::PointerMoved(at + egui::vec2(0.0, drift))]
+        } else {
+            Vec::new()
+        };
+        rig.frame(ev);
+        assert!(
+            rig.d.app.wb.live.hold_is_down(),
+            "the hold ended at frame {i} (drift {drift}) at {size:?}"
+        );
+    }
+    // The drive is still running under the hold: the brake is open and nothing has stopped.
+    assert!(
+        rig.find("brake open").is_some(),
+        "brake open after 400 frames at {size:?}"
+    );
+    assert!(
+        rig.find("Stopped from").is_none(),
+        "the drive stopped under the hold"
+    );
+    rig.frame(vec![press(at, false)]);
+    assert!(!rig.d.app.wb.live.hold_is_down(), "letting go releases");
+}
+
+#[test]
+fn the_hold_stays_down_while_the_text_above_changes_1366() {
+    hold_survives(egui::vec2(1366.0, 768.0), 0.0);
+}
+
+#[test]
+fn the_hold_stays_down_while_the_text_above_changes_1920() {
+    hold_survives(egui::vec2(1920.0, 1080.0), 0.0);
+}
+
+#[test]
+fn the_hold_stays_down_when_the_pointer_drifts_off_1366() {
+    hold_survives(egui::vec2(1366.0, 768.0), 25.0);
+}
+
+#[test]
+fn the_button_does_not_move_while_it_is_held() {
+    let mut rig = Rig::new(egui::vec2(1366.0, 768.0));
+    let at = rig.find("Hold to press").expect("a Hold to press button");
+    rig.frame(vec![egui::Event::PointerMoved(at)]);
+    rig.frame(vec![press(at, true)]);
+    for _ in 0..200 {
+        rig.frame(Vec::new());
+    }
+    let now = rig.find("Hold to press").expect("still there");
+    assert!(
+        (now.y - at.y).abs() < 0.5,
+        "the button moved from y {} to {}",
+        at.y,
+        now.y
+    );
+}
