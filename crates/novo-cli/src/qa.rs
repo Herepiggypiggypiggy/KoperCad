@@ -62,7 +62,11 @@ pub(crate) struct Run {
 pub(crate) fn run(cmd: Qa, out: &mut dyn Write) -> Result<i32, Failure> {
     match cmd {
         Qa::List { paths } => {
-            for s in load_all(&paths, None).map_err(usage)? {
+            let (found, bad) = load_all(&paths, None).map_err(usage)?;
+            for b in &bad {
+                eprintln!("qa: skipped scenario file {b}");
+            }
+            for s in found {
                 writeln!(
                     out,
                     "{:<28} {:<14} {:>3} steps  {}{}",
@@ -119,7 +123,9 @@ struct StepLine {
     words: Vec<String>,
 }
 
-fn load_all(paths: &[PathBuf], only: Option<&str>) -> Result<Vec<Scenario>, String> {
+/// The scenarios found, and the files that could not be read or parsed (file and reason): a
+/// typo in one file must not stop the others.
+fn load_all(paths: &[PathBuf], only: Option<&str>) -> Result<(Vec<Scenario>, Vec<String>), String> {
     let mut files = Vec::new();
     let defaults = [PathBuf::from("qa/scenarios")];
     for p in if paths.is_empty() {
@@ -140,15 +146,28 @@ fn load_all(paths: &[PathBuf], only: Option<&str>) -> Result<Vec<Scenario>, Stri
         }
     }
     let mut out = Vec::new();
+    let mut bad = Vec::new();
     for f in files {
-        let text = std::fs::read_to_string(&f).map_err(|e| format!("{}: {e}", f.display()))?;
+        let text = match std::fs::read_to_string(&f) {
+            Ok(t) => t,
+            Err(e) => {
+                bad.push(format!("{}: {e}", f.display()));
+                continue;
+            }
+        };
         let name = f
             .file_name()
             .and_then(|n| n.to_str())
             .unwrap_or("scenario")
             .trim_end_matches(".qa")
             .to_owned();
-        let s = parse_scenario(&name, &text).map_err(|e| format!("{}: {e}", f.display()))?;
+        let s = match parse_scenario(&name, &text) {
+            Ok(s) => s,
+            Err(e) => {
+                bad.push(format!("{}: {e}", f.display()));
+                continue;
+            }
+        };
         if only.is_none_or(|o| {
             let o = o.to_lowercase();
             s.file.to_lowercase().contains(&o) || s.title.to_lowercase().contains(&o)
@@ -157,9 +176,20 @@ fn load_all(paths: &[PathBuf], only: Option<&str>) -> Result<Vec<Scenario>, Stri
         }
     }
     if out.is_empty() {
-        return Err("no scenario files found".into());
+        return Err(if bad.is_empty() {
+            "no scenario files found".into()
+        } else {
+            format!("no scenario could be loaded:\n  {}", bad.join("\n  "))
+        });
     }
-    Ok(out)
+    Ok((out, bad))
+}
+
+/// `WxH` with two positive whole numbers (`1366x768`).
+pub(crate) fn valid_size(s: &str) -> bool {
+    s.split_once('x').is_some_and(
+        |(w, h)| matches!((w.parse::<u32>(), h.parse::<u32>()), (Ok(w), Ok(h)) if w > 0 && h > 0),
+    )
 }
 
 /// Header lines `@title`, `@area`, `@sizes`, `@slow`, `@env`; every other non-blank, non-`#`
@@ -185,7 +215,15 @@ pub(crate) fn parse_scenario(file: &str, text: &str) -> Result<Scenario, String>
             match key {
                 "title" => s.title = rest,
                 "area" => s.area = rest,
-                "sizes" => s.sizes = words[1..].to_vec(),
+                "sizes" => {
+                    if let Some(bad) = words[1..].iter().find(|w| !valid_size(w)) {
+                        return Err(format!(
+                            "line {}: `{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768)",
+                            i + 1
+                        ));
+                    }
+                    s.sizes = words[1..].to_vec();
+                }
                 "slow" => s.slow = true,
                 "env" => {
                     let (name, value) = rest
@@ -897,12 +935,29 @@ impl Ctx<'_> {
     /// Opens the command field, types `label`, clicks the row that starts
     /// with it (a lesson row ends in "Lesson").
     fn run_in_palette(&mut self, label: &str, lesson: bool) -> Result<Palette, String> {
-        self.srv.tool("key", &json!({"keys": "Escape"}))?;
-        self.srv.tool("key", &json!({"keys": "ctrl+k"}))?;
-        self.srv.tool("wait", &json!({"frames": 2}))?;
-        self.srv.tool("text", &json!({"text": label}))?;
-        self.srv.tool("wait", &json!({"frames": 2}))?;
-        let nodes = self.tree()?;
+        // A window left open by an earlier command can keep the keyboard: the field then stays
+        // empty. Try again, a little slower, before calling the command missing.
+        let mut nodes = Vec::new();
+        for attempt in 0..3u32 {
+            self.srv.tool("key", &json!({"keys": "Escape"}))?;
+            if attempt > 0 {
+                self.srv.tool("key", &json!({"keys": "Escape"}))?;
+            }
+            self.srv.tool("key", &json!({"keys": "ctrl+k"}))?;
+            self.srv.tool("wait", &json!({"frames": 2 + 6 * attempt}))?;
+            self.srv.tool("text", &json!({"text": label}))?;
+            self.srv.tool("wait", &json!({"frames": 2 + 6 * attempt}))?;
+            nodes = self.tree()?;
+            let typed = nodes.iter().any(|n| {
+                n["role"]
+                    .as_str()
+                    .is_some_and(|r| r.eq_ignore_ascii_case("textinput"))
+                    && (n["label"].as_str() == Some(label) || n["value"].as_str() == Some(label))
+            });
+            if typed {
+                break;
+            }
+        }
         let row = nodes.iter().find(|n| {
             let l = n["label"].as_str().unwrap_or("").trim_start();
             n["role"]
@@ -910,7 +965,7 @@ impl Ctx<'_> {
                 .is_some_and(|r| r.eq_ignore_ascii_case("button"))
                 && l.strip_prefix(label)
                     .is_some_and(|rest| rest.starts_with("  ") || rest.starts_with(':'))
-                && (!lesson || l.trim_end().ends_with("Lesson"))
+                && (!lesson || l.len() > label.len() + 3)
         });
         let Some(row) = row else {
             return Ok(Palette::Missing);
@@ -1081,6 +1136,12 @@ impl Ctx<'_> {
             }
             "wait" => {
                 let frames = a(1).map_or(Ok(4.0), |_| num(1, "frames"))?;
+                if !(1.0..=600.0).contains(&frames) {
+                    eprintln!(
+                        "qa: warning: {}: `wait {frames}` is outside 1..600 frames and is clamped (use wait_s for long waits)",
+                        self.scenario.file
+                    );
+                }
                 self.srv
                     .tool("wait", &json!({"frames": frames}))
                     .map(|_| ())
@@ -1092,6 +1153,12 @@ impl Ctx<'_> {
                 let secs = num(1, "seconds")?;
                 if !secs.is_finite() {
                     return Err("wait_s needs a finite number of seconds".into());
+                }
+                if !(0.0..=300.0).contains(&secs) {
+                    eprintln!(
+                        "qa: warning: {}: `wait_s {secs}` is outside 0..300 seconds and is clamped",
+                        self.scenario.file
+                    );
                 }
                 let secs = secs.clamp(0.0, 300.0);
                 std::thread::sleep(std::time::Duration::from_secs_f64(secs));
@@ -1681,12 +1748,20 @@ fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure> {
     } else {
         paths
     };
-    let mut scenarios = load_all(&paths, r.only.as_deref()).map_err(usage)?;
+    let (mut scenarios, unreadable) = load_all(&paths, r.only.as_deref()).map_err(usage)?;
+    for b in &unreadable {
+        eprintln!("qa: skipped scenario file {b}");
+    }
     if !r.slow {
         scenarios.retain(|s| !s.slow);
     }
     if scenarios.is_empty() {
         return Err(usage("no scenario to run (the sweeps need --slow)".into()));
+    }
+    if let Some(bad) = r.sizes.iter().find(|z| !valid_size(z)) {
+        return Err(usage(format!(
+            "`{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768)"
+        )));
     }
     let sizes = if r.sizes.is_empty() {
         vec!["1366x768".to_owned(), "1920x1080".to_owned()]
@@ -1911,8 +1986,27 @@ fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure> {
         out_dir.join("report.md").display()
     )
     .ok();
+    if !unreadable.is_empty() {
+        writeln!(
+            out,
+            "{} scenario file(s) skipped (not run):\n  {}",
+            unreadable.len(),
+            unreadable.join("\n  ")
+        )
+        .ok();
+    }
+    // The run's profile and the copies of committed projects it opened.
+    let pid = std::process::id();
+    for d in [
+        format!("kopercad-test-user-{pid}"),
+        format!("kopercad-qa-open-{pid}"),
+    ] {
+        let _ = std::fs::remove_dir_all(std::env::temp_dir().join(d));
+    }
     Ok(if failing > 0 {
         exit::PROBLEMS
+    } else if !unreadable.is_empty() {
+        exit::USAGE
     } else {
         exit::OK
     })
@@ -2507,9 +2601,36 @@ mod tests {
     }
 
     #[test]
+    fn sizes_must_be_width_x_height() {
+        assert!(super::valid_size("1366x768"));
+        for bad in ["foo", "1366", "x768", "0x768", "1366x", "13.5x7", "-1x5"] {
+            assert!(!super::valid_size(bad), "{bad}");
+        }
+        assert!(parse_scenario("t", "@sizes 1366x768 foo\nshot a\n").is_err());
+        assert!(parse_scenario("t", "@sizes 1366x768 1920x1080\nshot a\n").is_ok());
+    }
+
+    #[test]
+    fn one_bad_scenario_file_does_not_stop_the_others() {
+        let dir = std::env::temp_dir().join(format!("qa-bad-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a.qa"), "@title A\nshot x\n").unwrap();
+        std::fs::write(dir.join("b.qa"), "@bogus 1\nshot x\n").unwrap();
+        let (ok, bad) = load_all(std::slice::from_ref(&dir), None).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(ok.len(), 1);
+        assert_eq!(bad.len(), 1);
+        assert!(
+            bad[0].contains("b.qa") && bad[0].contains("@bogus"),
+            "{bad:?}"
+        );
+    }
+
+    #[test]
     fn shipped_scenarios_all_parse_and_fixtures_exist() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let all = load_all(&[root.join("qa/scenarios")], None).unwrap();
+        let (all, bad) = load_all(&[root.join("qa/scenarios")], None).unwrap();
+        assert!(bad.is_empty(), "scenario files that do not load: {bad:?}");
         assert!(all.len() >= 7);
         for sc in &all {
             for st in &sc.steps {

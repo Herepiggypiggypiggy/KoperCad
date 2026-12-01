@@ -259,6 +259,34 @@ impl Progress {
     }
 }
 
+/// Chord tolerances (mm) a crane is tried at, finest first: a crane is metres long, so the
+/// 0.05 mm of terminals would give millions of triangles.
+pub const CRANE_TOLERANCES: [f64; 3] = [1.0, 3.0, 8.0];
+
+/// [`placed_parts_progress`] for a whole crane: tries [`CRANE_TOLERANCES`] in turn and goes
+/// coarser while the file is still too detailed. `limit` is the time each try may take. The app's
+/// crane model and `kopercad-cli parts crane-model` share it, so they accept the same files.
+pub fn placed_crane_parts(
+    text: &str,
+    cancel: &AtomicBool,
+    progress: &Progress,
+    limit: std::time::Duration,
+) -> Result<(Vec<PlacedPart>, StepStats), BuildError> {
+    let mut last = BuildError::NoGeometry;
+    for tol in CRANE_TOLERANCES {
+        let opts = StepOptions {
+            chord_tol_mm: tol,
+            deadline: Some(Instant::now() + limit),
+            ..StepOptions::default()
+        };
+        match placed_parts_progress(text, &opts, cancel, progress) {
+            Err(BuildError::TooComplex) => last = BuildError::TooComplex,
+            other => return other,
+        }
+    }
+    Err(last)
+}
+
 /// Every placed solid as its own part, so that a model can be split into its pieces (wheel,
 /// drum, hook block, ...) instead of one lump. Parts are in file order.
 pub fn placed_parts(
@@ -1168,5 +1196,30 @@ ENDSEC;\nEND-ISO-10303-21;"
         }
         p.begin(Stage::Solids, 0);
         assert_eq!(p.fraction(), None);
+    }
+
+    #[test]
+    fn a_crane_is_read_at_the_first_tolerance_that_fits_and_can_be_cancelled() {
+        let text = std::fs::read_to_string(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../qa/fixtures/crane-model/workshop-crane.stp"
+        ))
+        .unwrap();
+        let (parts, _) = placed_crane_parts(
+            &text,
+            &AtomicBool::new(false),
+            &Progress::new(),
+            std::time::Duration::from_secs(60),
+        )
+        .unwrap();
+        assert_eq!(parts.len(), 23);
+        let e = placed_crane_parts(
+            &text,
+            &AtomicBool::new(true),
+            &Progress::new(),
+            std::time::Duration::from_secs(60),
+        )
+        .unwrap_err();
+        assert!(matches!(e, BuildError::Cancelled), "{e:?}");
     }
 }
