@@ -497,8 +497,10 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         }
     }
     if entry.report.is_none() {
-        ui.weak(
-            "Not calculated yet. Check > Issues can still list a problem for this device, found with planning values; the missing inputs make the calculation exact.",
+        ui.weak("Not calculated yet");
+        super::window_help::note(
+            ui,
+            "Check > Issues can still list a problem for this device, found with planning values; the missing inputs make the calculation exact.",
         );
     }
     for m in &entry.missing {

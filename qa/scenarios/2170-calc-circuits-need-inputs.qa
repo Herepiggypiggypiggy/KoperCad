@@ -1,5 +1,6 @@
 @title Calculations: a circuit without its inputs says what it needs and the header counts it
 @area Calculations
+@sizes 1366x768 1920x1080
 open_starter_example
 wait 20
 key ctrl+k
@@ -9,6 +10,6 @@ wait 8
 key Enter
 wait 15
 expect "failing"
-expect "needs inputs"
+expect "needs inputs:"
 shot circuits-tab
 check_layout
