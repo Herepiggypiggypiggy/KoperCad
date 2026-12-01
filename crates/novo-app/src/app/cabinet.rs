@@ -3397,7 +3397,7 @@ impl NovoApp {
                         self.view3d_move_group(structure, devices, Vec::new());
                     }
                     _ => {
-                        let ids: Vec<u64> = picked.iter().copied().collect();
+                        let ids: Vec<u64> = picked.to_vec();
                         self.message(
                             Level::Info,
                             super::view3d_align::not_arranged(layout.as_ref(), &ids, op),
