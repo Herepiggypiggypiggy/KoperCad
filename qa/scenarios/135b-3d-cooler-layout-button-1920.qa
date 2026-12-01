@@ -27,7 +27,7 @@ wait_s 120
 shot panel-3d
 click_text "Cooling selection"
 wait 10
-scroll 1740 560 -500
+scroll 1420 560 -500
 wait 10
 click_text "Cooler layout"
 wait 3
