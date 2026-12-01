@@ -64,7 +64,7 @@ impl CabinetPicture {
             return Err(PdfError::BadPicture);
         }
         let mut rgb = Vec::with_capacity(rgba.len() / 4 * 3);
-        for px in rgba.chunks_exact(4) {
+        for px in rgba.as_chunks::<4>().0 {
             let a = u32::from(px[3]);
             for c in &px[..3] {
                 // Over white: c*a + 255*(1-a).

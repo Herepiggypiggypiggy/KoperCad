@@ -4,6 +4,16 @@
 use super::view3d_tests::drive_with_cabinet;
 use crate::settings::PdfChoice;
 
+/// Machines without any graphics adapter cannot render: those tests pass
+/// with a note, like `novo-view3d/tests/gpu.rs`.
+fn no_adapter() -> bool {
+    let none = !novo_view3d::render::picture::available();
+    if none {
+        println!("no adapter, skipped");
+    }
+    none
+}
+
 fn pdf_dir(d: &mut super::gate1_tests::Drive, dir: &std::path::Path) {
     d.app.wb.pdf_dir = Some(dir.to_owned());
 }
@@ -17,6 +27,9 @@ fn last_page_images(bytes: &[u8]) -> (u32, Vec<(i64, i64)>) {
 
 #[test]
 fn the_choice_adds_one_picture_page_of_the_cabinet() {
+    if no_adapter() {
+        return;
+    }
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_cabinet(dir.path());
     pdf_dir(&mut d, dir.path());
@@ -57,13 +70,16 @@ fn the_choice_adds_one_picture_page_of_the_cabinet() {
 
 #[test]
 fn the_picture_is_not_a_blank_render_and_is_the_same_until_something_changes() {
+    if no_adapter() {
+        return;
+    }
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_cabinet(dir.path());
     let a = d.app.cabinet_picture_for_pdf().expect("a picture");
     // Not one flat colour: the cabinet is drawn.
     let first = &a.rgb[..3];
     assert!(
-        a.rgb.chunks_exact(3).any(|p| p != first),
+        a.rgb.as_chunks::<3>().0.iter().any(|p| p != first),
         "the picture is not a single colour"
     );
     let b = d.app.cabinet_picture_for_pdf().expect("a picture");

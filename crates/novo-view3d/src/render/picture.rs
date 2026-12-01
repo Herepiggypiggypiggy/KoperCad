@@ -84,6 +84,11 @@ fn device() -> Option<Shared> {
         .or_else(headless)
 }
 
+/// Whether a graphics adapter can be opened, so a picture can be made.
+pub fn available() -> bool {
+    device().is_some()
+}
+
 /// Renders `scene` seen by `camera` (reframed to `size`'s aspect, keeping its
 /// direction and lens) at `size` pixels, lit by `look`. The size is cut to the
 /// adapter's largest texture, so read it from the result.
@@ -127,8 +132,8 @@ pub fn render(
     let (width, height) = target.size();
     let mut rgba = read_rgba(&device, &queue, &target);
     // The background is opaque in the view; make that certain for a document.
-    for px in rgba.chunks_exact_mut(4) {
-        px[3] = 255;
+    for alpha in rgba.iter_mut().skip(3).step_by(4) {
+        *alpha = 255;
     }
     Ok(Picture {
         width,

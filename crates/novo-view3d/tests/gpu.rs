@@ -1035,7 +1035,10 @@ fn a_picture_for_export_is_opaque_framed_for_its_size_and_follows_the_look() {
     };
     assert_eq!((pic.width, pic.height), size);
     assert_eq!(pic.rgba.len(), (size.0 * size.1 * 4) as usize);
-    assert!(pic.rgba.chunks_exact(4).all(|p| p[3] == 255), "opaque");
+    assert!(
+        pic.rgba.iter().skip(3).step_by(4).all(|a| *a == 255),
+        "opaque"
+    );
     let at = |x: u32, y: u32| {
         let i = ((y * size.0 + x) * 4) as usize;
         [pic.rgba[i], pic.rgba[i + 1], pic.rgba[i + 2]]
