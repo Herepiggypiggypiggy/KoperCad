@@ -1,7 +1,7 @@
 @title Place list: 3p from a list gives a 3-pole device on the grid
 @area Schematic
 @sizes 1366x768 1920x1080
-open_starter_example
+click_text "New project"
 wait 20
 key ctrl+k
 wait 6
@@ -9,7 +9,7 @@ text "place list"
 wait 8
 key Enter
 wait 10
-text "F mcb 3p x2"
+text "Q mcb 3p x2"
 key Enter
 wait 12
 shot preview
@@ -17,5 +17,6 @@ expect "Place 2"
 click_text "Place 2"
 wait 12
 shot placed-3p
-expect_scene "-F5"
+expect_scene "mcb_3p"
+expect_scene "off grid: 0, symbols: 2,"
 check_layout

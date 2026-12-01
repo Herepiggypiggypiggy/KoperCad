@@ -5,6 +5,7 @@ open_starter_example
 wait 20
 click_text Pages
 wait 5
+expect_scene "contents row says 8 pages, lists 8 sheets"
 wait 20
 shot contents-count
 check_layout
