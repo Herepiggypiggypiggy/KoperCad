@@ -8,7 +8,7 @@ wait 10
 resize 700 420
 wait 10
 # The pane title is not readable by the harness since the window docked; its first line is.
-expect "Say what each column is"
+expect "Column in the file"
 shot tiny
 check_layout
 key Escape

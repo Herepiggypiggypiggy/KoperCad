@@ -69,6 +69,8 @@ pub(crate) struct PartsWindow {
     /// The part whose Remove from library awaits a second click.
     confirm_remove: Option<PartKey>,
     focus_search: bool,
+    /// Frames the search box was asked to take focus.
+    focus_tries: u8,
     /// The search box had the keyboard last frame: egui drops focus on
     /// Escape before the window looks, so this is what tells it that Escape
     /// belongs to the search.
@@ -203,6 +205,7 @@ impl NewPartForm {
                 _ => return Err(format!("{name} must be a positive number")),
             }
         }
+        part.check()?;
         Ok(part)
     }
 }
@@ -227,6 +230,7 @@ impl PartsWindow {
             catalog_path: user_catalog_path(),
             confirm_remove: None,
             focus_search: true,
+            focus_tries: 0,
             search_had_focus: false,
             job_flags: Vec::new(),
             job_dismissed: Vec::new(),
@@ -1712,8 +1716,15 @@ fn parts_ui(
                 .hint_text("Search order number, type or description")
                 .desired_width(280.0),
         );
-        if std::mem::take(&mut win.focus_search) {
+        if win.focus_search {
+            // Asked for over several frames: the command palette that opened
+            // this window gives up the keyboard a frame later.
             search.request_focus();
+            win.focus_tries += 1;
+            if (search.has_focus() && win.focus_tries >= 3) || win.focus_tries >= 12 {
+                win.focus_search = false;
+                win.focus_tries = 0;
+            }
         }
         search_focused = search.has_focus();
         win.search_had_focus = search_focused;
@@ -2100,8 +2111,12 @@ fn suppliers_strip(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<P
         super::parts_flags::labelled(
             ui,
             novo_flags::Severity::Yellow,
-            "suppliers.json not read",
-            [problem.clone()],
+            if problem.contains("entries skipped") {
+                "suppliers.json: some entries skipped"
+            } else {
+                "suppliers.json not read"
+            },
+            problem.lines().map(str::to_owned).collect::<Vec<_>>(),
         );
     }
 }

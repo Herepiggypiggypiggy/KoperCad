@@ -1,0 +1,39 @@
+@title Parts: typing starts in the search box; New part refuses a negative size
+@area Parts
+@sizes 1366x768
+# Where the user finds it: Ctrl+K "parts"; New part... in the Parts window.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text parts
+wait 8
+key Return
+wait 20
+text 3RT2016
+wait 12
+shot search-focused-on-open
+check_layout
+key Escape
+wait 6
+click 467 130
+wait 10
+shot new-part-form
+click 288 212
+text Acme
+click 288 239
+text X-1
+click 288 347
+text -5
+click 288 374
+text 10
+click 288 401
+text 10
+wait 6
+click_text "Save to my catalog"
+wait 10
+click 58 509
+wait 8
+shot new-part-refused
+expect "must be a positive number"
+check_layout

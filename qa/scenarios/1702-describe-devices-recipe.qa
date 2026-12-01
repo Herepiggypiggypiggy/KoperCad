@@ -1,5 +1,6 @@
 @title Describe devices from parts: recipe editor, bad recipe warning, result message
 @area Parts
+@sizes 1366x768
 # PR 1702: Edit > Parts > Describe devices from parts writes descriptions from part data by a recipe per kind.
 open_starter_example
 wait 20
@@ -19,6 +20,9 @@ check_layout
 click_text "Coil: {coil}" TextInput
 key ctrl+a
 text {nope}
+wait 8
+expect "Segment"
+click 711 560
 wait 8
 expect "unknown field {nope}"
 shot bad-recipe-warning

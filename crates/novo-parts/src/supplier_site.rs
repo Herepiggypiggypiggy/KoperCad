@@ -266,14 +266,25 @@ pub fn load(user_file: Option<&Path>) -> (Vec<Supplier>, Option<String>) {
         Ok(v) => v,
         Err(e) => return (list, Some(format!("{}: {e}", path.display()))),
     };
-    let mut problem = None;
+    let mut problems: Vec<String> = Vec::new();
     for value in entries {
+        // `{"id": "wago", "hidden": true}` hides a built-in; nothing else is needed.
+        if let Some(id) = value
+            .as_object()
+            .filter(|o| o.get("hidden").and_then(|h| h.as_bool()) == Some(true))
+            .and_then(|o| o.get("id"))
+            .and_then(|id| id.as_str())
+            && Supplier::id_is_safe(id)
+        {
+            list.retain(|b| b.id != id);
+            continue;
+        }
         match serde_json::from_value::<Supplier>(value) {
             Ok(s) if !Supplier::id_is_safe(&s.id) => {
-                problem = Some(format!("supplier id \"{}\" is not a safe name", s.id));
+                problems.push(format!("supplier id \"{}\" is not a safe name", s.id));
             }
             Ok(s) if host_of(&s.start_url).is_none() => {
-                problem = Some(format!("{}: only http and https pages open", s.name));
+                problems.push(format!("{}: only http and https pages open", s.name));
             }
             Ok(s) => {
                 list.retain(|b| b.id != s.id);
@@ -281,9 +292,16 @@ pub fn load(user_file: Option<&Path>) -> (Vec<Supplier>, Option<String>) {
                     list.push(s);
                 }
             }
-            Err(e) => problem = Some(e.to_string()),
+            Err(e) => problems.push(e.to_string()),
         }
     }
+    let problem = (!problems.is_empty()).then(|| {
+        format!(
+            "{} entries skipped, the rest applied:\n{}",
+            problems.len(),
+            problems.join("\n")
+        )
+    });
     (list, problem)
 }
 
@@ -834,5 +852,31 @@ mod tests {
         let later = SystemTime::now() + std::time::Duration::from_secs(60);
         let mut w = LandingWatcher::new(dir.path(), later, "1");
         assert!(w.poll().is_empty() && w.poll().is_empty());
+    }
+}
+
+#[cfg(test)]
+mod hide_tests {
+    use super::*;
+
+    #[test]
+    fn an_id_alone_hides_a_built_in_and_each_bad_entry_is_one_line() {
+        let dir = std::env::temp_dir().join(format!("kc-sup-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("suppliers.json");
+        let have = builtin();
+        let hide = have[0].id.clone();
+        std::fs::write(
+            &path,
+            format!(r#"[{{"id":"{hide}","hidden":true}},{{"id":"bad one"}},{{"nope":1}}]"#),
+        )
+        .unwrap();
+        let (list, problem) = load(Some(&path));
+        assert!(!list.iter().any(|s| s.id == hide));
+        assert_eq!(list.len(), have.len() - 1);
+        let problem = problem.unwrap();
+        assert!(problem.starts_with("2 entries skipped"), "{problem}");
+        assert_eq!(problem.lines().count(), 3, "{problem}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
