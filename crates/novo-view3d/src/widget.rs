@@ -1462,7 +1462,7 @@ impl View3d {
     ) {
         self.paint_clearance_zones(painter, rect, scene, bounds, look);
         let font = FontId::monospace(11.0);
-        for d in dimension::dimensions(scene, &self.state.selection) {
+        for d in dimension::dimensions_in(scene, &self.state.selection, self.state.display.unit) {
             let (Some(a), Some(b)) = (
                 self.project_in(rect, bounds, d.a),
                 self.project_in(rect, bounds, d.b),

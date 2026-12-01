@@ -1319,6 +1319,23 @@ pub const DUTCH: &[Aliases] = &[
         &["aansluitpunt", "pennen", "klemmen"],
     ),
     nl(
+        "view.3d_ground_grid",
+        &["bodemraster tonen in 3d"],
+        &["raster", "grid", "vloer", "grond"],
+    ),
+    nl(
+        "app.preferences_3d",
+        &["3d-weergave instellen"],
+        &[
+            "3d",
+            "weergave",
+            "eenheid",
+            "kwaliteit",
+            "lens",
+            "startbeeld",
+        ],
+    ),
+    nl(
         "view.3d_missing_data",
         &["ontbrekende gegevens tonen in 3d"],
         &["ontbrekend", "vraagteken", "geen artikelgegevens"],

@@ -28,6 +28,8 @@ pub struct Display {
     /// A swipe reported in wheel lines (Windows, wheel and precision
     /// touchpad alike) pans instead of zooming. Off: it zooms, as a wheel.
     pub trackpad_pans: bool,
+    /// The unit measured lengths are written in (the lengths stay in mm).
+    pub unit: crate::dimension::LengthUnit,
 }
 
 impl Default for Display {
@@ -41,6 +43,7 @@ impl Default for Display {
             dimensions: false,
             missing_marks: false,
             trackpad_pans: false,
+            unit: crate::dimension::LengthUnit::Mm,
         }
     }
 }

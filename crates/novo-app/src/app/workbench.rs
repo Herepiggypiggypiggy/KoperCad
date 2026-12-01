@@ -83,6 +83,8 @@ pub(crate) struct Workbench {
     pub(super) plc_list: Option<super::plc_list::ListImport>,
     /// The Preferences window is open.
     pub(super) preferences: bool,
+    /// Preferences is on its 3D view page.
+    pub(super) preferences_3d: bool,
     /// The shortcut sheet (`?`).
     pub(super) shortcuts: super::shortcuts_sheet::ShortcutSheet,
     pub(super) icon_gallery: super::icon_gallery::IconGallery,
@@ -384,6 +386,7 @@ impl Default for Workbench {
             plc_import: None,
             plc_list: None,
             preferences: false,
+            preferences_3d: false,
             shortcuts: Default::default(),
             icon_gallery: Default::default(),
             page_switcher: Default::default(),
@@ -536,6 +539,8 @@ pub(super) const APP_COMMANDS: &[&str] = &[
     "view.3d_surfaces",
     "view.3d_duct_fill",
     "view.3d_pins",
+    "view.3d_ground_grid",
+    "app.preferences_3d",
     "view.3d_missing_data",
     "view.3d_trackpad_pans",
     "view.3d_move",
@@ -1838,6 +1843,12 @@ impl NovoApp {
                 // it reads as two windows stacked on a small screen.
                 self.sizing.panel_open = false;
                 self.wb.preferences = true;
+                self.wb.preferences_3d = false;
+            }
+            "app.preferences_3d" => {
+                self.sizing.panel_open = false;
+                self.wb.preferences = true;
+                self.wb.preferences_3d = true;
             }
             "view.shortcuts" => self.toggle_shortcuts(),
             "view.icon_gallery" => self.toggle_icon_gallery(),

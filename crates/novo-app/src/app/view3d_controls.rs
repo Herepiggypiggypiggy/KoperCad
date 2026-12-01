@@ -54,6 +54,8 @@ pub(crate) struct Controls {
     pub(super) pins: bool,
     /// Ducts tinted by how full the routed wires leave them.
     pub(super) duct_fill: bool,
+    /// The grid on the floor under the cabinet.
+    pub(super) ground_grid: bool,
     /// How many devices are drawn with a maker model, set by the host each frame.
     pub(super) models_text: Option<String>,
 }
@@ -78,6 +80,7 @@ impl Default for Controls {
             surfaces: false,
             pins: false,
             duct_fill: false,
+            ground_grid: true,
             models_text: None,
         }
     }

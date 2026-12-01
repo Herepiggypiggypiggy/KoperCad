@@ -31,6 +31,10 @@ impl NovoApp {
         let mut dock_labels = self.settings.dock_labels();
         let mut menu_names = self.settings.show_menu_names();
         let mut ui_scale = self.settings.ui_scale_factor().to_bits();
+        let mut page_3d = self.wb.preferences_3d;
+        let mut prefs_3d = self.settings.view3d.clone();
+        let mut trackpad = self.settings.trackpad_pans;
+        let on_now = super::preferences_3d::on_now(&self.view3d.controls);
         let width = novo_theme::dialog_width::MEDIUM;
         let modal = super::panel::modal_fill(
             ctx,
@@ -38,7 +42,15 @@ impl NovoApp {
             "Preferences",
             [width, 900.0],
             |ui| {
-                super::panel::fill_above(ui, 44.0, |ui| {
+                let mut page = usize::from(page_3d);
+                novo_theme::widgets::segmented(ui, &mut page, &["General", "3D view"]);
+                page_3d = page == 1;
+                ui.add_space(4.0);
+                super::panel::fill_above(ui, 76.0, |ui| {
+                    if page_3d {
+                        super::preferences_3d::page(ui, &mut prefs_3d, &mut trackpad, &on_now);
+                        return;
+                    }
                     section(ui, "Connections", true);
                     choice(
                         ui,
@@ -253,6 +265,9 @@ impl NovoApp {
                 .inner
             },
         );
+        self.wb.preferences_3d = page_3d;
+        self.settings.view3d = prefs_3d;
+        self.settings.trackpad_pans = trackpad;
         if mode != self.settings.connect_mode() {
             self.settings.set_connect_mode(mode);
         }
@@ -291,7 +306,7 @@ impl NovoApp {
 }
 
 /// A section: a caption-caps label, with extra space above (except the first).
-fn section(ui: &mut egui::Ui, title: &str, first: bool) {
+pub(super) fn section(ui: &mut egui::Ui, title: &str, first: bool) {
     ui.add_space(if first { 4.0 } else { 14.0 });
     novo_theme::widgets::section_label(ui, title);
     ui.add_space(4.0);
@@ -301,14 +316,14 @@ fn hint(ui: &mut egui::Ui, text: &str) {
     super::window_help::mark(ui, text);
 }
 
-fn row_title(ui: &mut egui::Ui, label: &str, text: &str) {
+pub(super) fn row_title(ui: &mut egui::Ui, label: &str, text: &str) {
     novo_theme::widgets::labeled_help(ui, label, text);
     ui.add_space(4.0);
 }
 
 /// One setting: its name, a line of help and the choices as a segmented
 /// control.
-fn choice<T: Copy + PartialEq>(
+pub(super) fn choice<T: Copy + PartialEq>(
     ui: &mut egui::Ui,
     label: &str,
     help: &str,

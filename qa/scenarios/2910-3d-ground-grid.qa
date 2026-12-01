@@ -1,0 +1,30 @@
+@title 3D: the ground grid is under the cabinet and the Layers row switches it
+@sizes 1366x768 1920x1080
+@area 3D
+# Where it is: 3D workspace, rail > Layers > Ground grid (Ctrl+K "ground grid").
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 40
+shot grid-on
+check_layout
+click_text Layers #1
+wait 20
+expect "Ground grid"
+shot layers
+check_layout
+click_text "Ground grid"
+wait 20
+key Escape
+wait 20
+shot grid-off
+expect_shots_differ grid-on grid-off 0.2
+key ctrl+k
+wait 4
+text ground grid
+wait 6
+key Enter
+wait 30
+shot grid-back
+expect_shots_differ grid-off grid-back 0.2
+check_layout
