@@ -1714,11 +1714,13 @@ fn parts_ui(
         });
     }
     let mut search_focused = false;
-    ui.horizontal(|ui| {
+    // Wraps: docked at the side the buttons drop to a second row instead of
+    // overlapping each other.
+    ui.horizontal_wrapped(|ui| {
         let search = ui.add(
             egui::TextEdit::singleline(&mut win.query)
                 .hint_text("Search order number, type or description")
-                .desired_width(280.0),
+                .desired_width(280.0_f32.min(ui.available_width() * 0.7)),
         );
         if win.focus_search {
             // Asked for over several frames: the command palette that opened
@@ -1741,7 +1743,40 @@ fn parts_ui(
                     ui.selectable_value(&mut win.maker, Some(m.clone()), m);
                 }
             });
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        {
+            if widgets::ghost_button(ui, "New part\u{2026}")
+                .on_hover_text("Add a part by hand to your own catalog.")
+                .clicked()
+            {
+                actions.push(PartsAction::NewPart);
+            }
+            if ui
+                .button("Import catalog files")
+                .on_hover_text(
+                    "Read BMEcat, CSV or ZIP catalog files from a maker or wholesaler into your catalog. You can also drop them on this window.",
+                )
+                .clicked()
+            {
+                actions.push(PartsAction::ImportCatalogFiles);
+            }
+            if ui
+                .button("Add CAD files\u{2026}")
+                .on_hover_text(
+                    "Pick the STEP, DXF or ZIP files you downloaded, any number at once. KoperCAD reads each file, finds the parts it is for and shows why before it stores anything. You can also drop them on this window.",
+                )
+                .clicked()
+            {
+                actions.push(PartsAction::AddCadFiles);
+            }
+            if ui
+                .button("Import table\u{2026}")
+                .on_hover_text(
+                    "Read a CSV or Excel parts table with any columns: you say what each column is, check the rows, then add them. You can also drop an .xlsx file on this window.",
+                )
+                .clicked()
+            {
+                actions.push(PartsAction::ImportTable);
+            }
             ui.menu_button("More", |ui| {
                 for (label, hint, action) in [
                     (
@@ -1825,40 +1860,7 @@ fn parts_ui(
                     ui.close();
                 }
             });
-            if ui
-                .button("Import table\u{2026}")
-                .on_hover_text(
-                    "Read a CSV or Excel parts table with any columns: you say what each column is, check the rows, then add them. You can also drop an .xlsx file on this window.",
-                )
-                .clicked()
-            {
-                actions.push(PartsAction::ImportTable);
-            }
-            if ui
-                .button("Add CAD files\u{2026}")
-                .on_hover_text(
-                    "Pick the STEP, DXF or ZIP files you downloaded, any number at once. KoperCAD reads each file, finds the parts it is for and shows why before it stores anything. You can also drop them on this window.",
-                )
-                .clicked()
-            {
-                actions.push(PartsAction::AddCadFiles);
-            }
-            if ui
-                .button("Import catalog files")
-                .on_hover_text(
-                    "Read BMEcat, CSV or ZIP catalog files from a maker or wholesaler into your catalog. You can also drop them on this window.",
-                )
-                .clicked()
-            {
-                actions.push(PartsAction::ImportCatalogFiles);
-            }
-            if widgets::ghost_button(ui, "New part\u{2026}")
-                .on_hover_text("Add a part by hand to your own catalog.")
-                .clicked()
-            {
-                actions.push(PartsAction::NewPart);
-            }
-        });
+        }
     });
     suppliers_strip(ui, win, actions);
     if win.guide {

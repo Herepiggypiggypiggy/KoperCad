@@ -424,10 +424,20 @@ pub(super) fn cabinet_table(
                 }
                 ui.end_row();
                 for c in rows {
-                    if ui
-                        .selectable_label(selected.contains(&c.id), tag_of(c.id))
-                        .clicked()
-                    {
+                    // A very long tag is cut short with its whole text on hover,
+                    // so it cannot push the other columns off the screen.
+                    let tag = tag_of(c.id);
+                    let label = ui
+                        .scope(|ui| {
+                            ui.set_max_width(220.0);
+                            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+                            ui.selectable_label(selected.contains(&c.id), tag.as_str())
+                        })
+                        .inner;
+                    if tag.chars().count() > 28 {
+                        label.clone().on_hover_text(tag.as_str());
+                    }
+                    if label.clicked() {
                         clicked = Some(c.id);
                     }
                     let size = format!("{} x {}", c.size.width, c.size.height);
