@@ -53,6 +53,11 @@ fn the_strip_arrow_keys_keep_working_press_after_press() {
     assert_eq!(strip_tag(&d, terminal), "-X2");
     d.key(egui::Key::ArrowUp, egui::Modifiers::NONE);
     assert_eq!(strip_tag(&d, terminal), "-X3");
+    assert_eq!(
+        d.app.messages().last().map(|m| m.text.as_str()),
+        Some("Moved 1 terminal to strip -X3"),
+        "a move says where the terminal went"
+    );
     d.key(egui::Key::ArrowUp, egui::Modifiers::NONE);
     assert_eq!(strip_tag(&d, terminal), "-X4");
     d.key(egui::Key::ArrowDown, egui::Modifiers::NONE);

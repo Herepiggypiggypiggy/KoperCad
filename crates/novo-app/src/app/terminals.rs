@@ -668,10 +668,27 @@ impl NovoApp {
         };
         match result {
             Ok((strip, changes)) => {
+                let moved_to = strip;
                 if let (Some(strip), Some(view)) = (strip, self.canvas.schematic()) {
                     view.editor.strip = Some(strip);
                 }
                 self.changed_outside_canvas(&changes);
+                if id.starts_with("terminal.strip_")
+                    && let Some(strip) = moved_to
+                    && let Some(tag) = self
+                        .backend
+                        .document()
+                        .and_then(|d| d.project().device(strip).map(|x| x.tag.to_string()))
+                {
+                    let n = terminals.len();
+                    self.message(
+                        Level::Info,
+                        format!(
+                            "Moved {n} terminal{} to strip {tag}",
+                            if n == 1 { "" } else { "s" }
+                        ),
+                    );
+                }
                 if id == "terminal.connect"
                     && let Some(doc) = self.backend.document()
                     && let Some(first) = terminals.first().and_then(|&t| doc.project().terminal(t))
@@ -690,7 +707,16 @@ impl NovoApp {
                     }
                 }
             }
-            Err(e) => self.message(Level::Error, format!("{label}: {e}")),
+            Err(_) if id == "terminal.strip_down" => {
+                self.message(Level::Info, "Already on the lowest strip number");
+            }
+            Err(e) => {
+                // The model's "invalid project data: " lead is for the log:
+                // the person reads the reason.
+                let said = e.to_string();
+                let why = said.strip_prefix("invalid project data: ").unwrap_or(&said);
+                self.message(Level::Error, format!("{label}: {why}"));
+            }
         }
     }
 }
