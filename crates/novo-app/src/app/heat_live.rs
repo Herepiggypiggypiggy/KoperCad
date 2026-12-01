@@ -62,6 +62,11 @@ pub(super) struct Live {
     /// not started again for it, so a failed or stopped run is not retried
     /// every frame.
     started_for: Option<u64>,
+    /// The scenario the user pressed Cancel for: no automatic run starts for
+    /// it again (a cancel that raced with "the cabinet changed, start anew"
+    /// used to be undone by that restart). An edit changes the key and the
+    /// automatic runs go on; so does pressing Simulate.
+    held_for: Option<u64>,
     devices: usize,
 }
 
@@ -85,6 +90,11 @@ impl Live {
 
     pub(super) fn is_stale(&self) -> bool {
         self.stale
+    }
+
+    /// Key of the cabinet's thermal scenario at the last frame, if it has one.
+    pub(super) fn current_scenario_key(&self) -> Option<u64> {
+        self.current.as_ref().map(|c| c.scenario_key)
     }
 
     /// The project revision the last Cabinet or 3D frame handed over, if any.
@@ -219,7 +229,10 @@ impl HeatState {
             .as_ref()
             .is_some_and(|m| m.scenario_key != now_key);
         self.live.stale = stale;
-        if !self.live.auto_on() || !(stale || run_old || self.live.rerun) {
+        if !self.live.auto_on()
+            || !(stale || run_old || self.live.rerun)
+            || self.live.held_for == Some(now_key)
+        {
             return;
         }
         if run_old {
@@ -242,6 +255,14 @@ impl HeatState {
         self.start_current();
     }
 
+    /// Cancel pressed by the user: stops the run and keeps the automatic
+    /// start from replacing it for this cabinet as it stands.
+    pub(super) fn cancel_by_user(&mut self) {
+        self.live.held_for = self.live.current.as_ref().map(|c| c.scenario_key);
+        self.live.rerun = false;
+        self.cancel();
+    }
+
     /// Starts a run for the cabinet as the last sync saw it (the Simulate
     /// button of the 3D view). Does nothing while one runs.
     pub(super) fn start_current(&mut self) {
@@ -253,6 +274,7 @@ impl HeatState {
             return;
         };
         self.live.started_for = Some(cur.scenario_key);
+        self.live.held_for = None;
         let meta = Meta {
             scenario_key: cur.scenario_key,
             layout_key: 0,

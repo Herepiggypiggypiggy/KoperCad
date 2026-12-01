@@ -319,3 +319,33 @@ fn escape_cancels_a_rail_drag_and_keeps_the_plate_card() {
     assert!(d.app.cabinet.rails.drag.is_none(), "the drag is cancelled");
     assert!(d.app.cabinet.plate_card, "the card stays open");
 }
+
+#[test]
+fn place_all_puts_devices_on_the_empty_rails_that_are_already_there() {
+    // CAB-210: rails left empty on the plate used to stay empty while Place
+    // all added new rows beside them.
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let cab = example_cabinet(&mut d);
+    let ids = placed_ids(&d, cab);
+    d.app.cabinet_ask(Ask::Remove(ids), Some(cab), None, &[]);
+    d.frame();
+    let before = novo_layout::model::load(project(&d), cab).unwrap();
+    let old: Vec<u64> = before.rails.iter().map(|r| r.id).collect();
+    assert!(!old.is_empty(), "the example keeps its rails");
+    let cands = novo_layout::model::candidates(project(&d), cab);
+    d.app
+        .cabinet_ask(Ask::PlaceAll, Some(cab), Some(before), &cands);
+    d.frame();
+    d.app.cabinet_ask(Ask::Accept, Some(cab), None, &[]);
+    d.frame();
+    let after = novo_layout::model::load(project(&d), cab).unwrap();
+    let on_old = after
+        .placements
+        .iter()
+        .filter(|p| p.rail.is_some_and(|r| old.contains(&r)))
+        .count();
+    assert!(on_old > 0, "devices stand on the rails that were there");
+    let judged = cabinet_rules::judge(project(&d), cab, &d.app.cabinet.rules.rules);
+    assert!(judged.violations.is_empty(), "{:?}", judged.violations);
+}

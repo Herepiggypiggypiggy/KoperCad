@@ -2701,6 +2701,34 @@ fn heat_controls(
 /// shell use. Raising the lower end makes air below it clear in the cloud and
 /// spreads the colours over the hot part, which finds a hot spot in a mostly
 /// warm cabinet; Auto goes back to ambient to the hottest cell.
+const SCALE_MIN_C: f64 = -50.0;
+const SCALE_MAX_C: f64 = 300.0;
+/// A held range is never narrower than this, so the legend and shell level
+/// always have a width.
+const SCALE_MIN_WIDTH_K: f64 = 1.0;
+
+/// The held range for typed ends: inside the allowed span, at least
+/// [`SCALE_MIN_WIDTH_K`] wide.
+fn held_range(lo: f64, hi: f64) -> (f64, f64) {
+    let lo = lo.clamp(SCALE_MIN_C, SCALE_MAX_C - SCALE_MIN_WIDTH_K);
+    let hi = hi.clamp(lo + SCALE_MIN_WIDTH_K, SCALE_MAX_C);
+    (lo, hi)
+}
+
+#[cfg(test)]
+mod held_range_tests {
+    use super::held_range;
+
+    #[test]
+    fn typed_top_end_keeps_a_width() {
+        assert_eq!(held_range(9999.0, 300.0), (299.0, 300.0));
+        assert_eq!(held_range(300.0, 5.0), (299.0, 300.0));
+        assert_eq!(held_range(20.0, 20.0), (20.0, 21.0));
+        assert_eq!(held_range(-500.0, 40.0), (-50.0, 40.0));
+        assert_eq!(held_range(20.0, 80.0), (20.0, 80.0));
+    }
+}
+
 fn scale_menu(ui: &mut egui::Ui, h: &mut Heat3d, auto: novo_heatview::range::Range) {
     let label = if h.scale.is_some() {
         "Scale: held"
@@ -2715,15 +2743,25 @@ fn scale_menu(ui: &mut egui::Ui, h: &mut Heat3d, auto: novo_heatview::range::Ran
         ui.horizontal(|ui| {
             ui.label("From");
             changed |= ui
-                .add(egui::DragValue::new(&mut lo).range(-50.0..=300.0).max_decimals(1).suffix(" °C"))
+                .add(
+                    egui::DragValue::new(&mut lo)
+                        .range(SCALE_MIN_C..=SCALE_MAX_C - SCALE_MIN_WIDTH_K)
+                        .max_decimals(1)
+                        .suffix(" °C"),
+                )
                 .changed();
             ui.label("to");
             changed |= ui
-                .add(egui::DragValue::new(&mut hi).range(-50.0..=300.0).max_decimals(1).suffix(" °C"))
+                .add(
+                    egui::DragValue::new(&mut hi)
+                        .range(lo + SCALE_MIN_WIDTH_K..=SCALE_MAX_C)
+                        .max_decimals(1)
+                        .suffix(" °C"),
+                )
                 .changed();
         });
         if changed {
-            h.scale = Some((lo, hi.max(lo + 1.0)));
+            h.scale = Some(held_range(lo, hi));
         }
         ui.label(
             egui::RichText::new(
@@ -2739,7 +2777,7 @@ fn scale_menu(ui: &mut egui::Ui, h: &mut Heat3d, auto: novo_heatview::range::Ran
                 )
                 .clicked()
             {
-                h.scale = Some((auto.lo, auto.hi.max(auto.lo + 1.0)));
+                h.scale = Some(held_range(auto.lo, auto.hi));
             }
             if ui
                 .add_enabled(h.scale.is_some(), egui::Button::new("Auto"))

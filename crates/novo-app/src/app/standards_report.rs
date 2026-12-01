@@ -492,6 +492,9 @@ impl NovoApp {
     /// went. A PDF KoperCAD wrote is replaced; an HTML page is always ours.
     pub(super) fn export_standards_report(&mut self, format: StandardsFormat) -> Option<PathBuf> {
         let name = self.project_name()?;
+        if self.refuse_empty_report("standards report") {
+            return None;
+        }
         let ext = match format {
             StandardsFormat::Pdf => "pdf",
             StandardsFormat::Html => "html",

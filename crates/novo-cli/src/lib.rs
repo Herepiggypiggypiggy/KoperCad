@@ -589,7 +589,7 @@ where
     match dispatch(cli.command, out) {
         Ok(code) => code,
         Err(failure) => {
-            let _ = writeln!(err, "novo: {}", failure.message);
+            let _ = writeln!(err, "kopercad-cli: {}", failure.message);
             failure.code
         }
     }

@@ -9,7 +9,8 @@
 #
 # The private key lives in ~/KoperCAD-keys/<id>.key (mode 600, outside the repository). `sign`
 # uses, in this order: --key, the base64 text in $ADDON_SIGNING_KEY (what CI has), the single
-# *.key file in ~/KoperCAD-keys. The key is never printed.
+# *.key file in ~/KoperCAD-keys. The key is never printed. The CLI is $KOPERCAD_CLI, else
+# $KOPERCAD_BIN_DIR/kopercad-cli (as qa.sh), else one on PATH or in target/, else a debug build.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 keydir="${KOPERCAD_KEY_DIR:-$HOME/KoperCAD-keys}"
@@ -17,12 +18,17 @@ keydir="${KOPERCAD_KEY_DIR:-$HOME/KoperCAD-keys}"
 cli() {
   if [ -n "${KOPERCAD_CLI:-}" ]; then
     "$KOPERCAD_CLI" "$@"
+  elif [ -n "${KOPERCAD_BIN_DIR:-}" ] && [ -x "$KOPERCAD_BIN_DIR/kopercad-cli" ]; then
+    "$KOPERCAD_BIN_DIR/kopercad-cli" "$@"
   elif command -v kopercad-cli >/dev/null 2>&1; then
     kopercad-cli "$@"
   elif [ -x "${CARGO_TARGET_DIR:-$root/target}/release/kopercad-cli" ]; then
     "${CARGO_TARGET_DIR:-$root/target}/release/kopercad-cli" "$@"
+  elif [ -x "${CARGO_TARGET_DIR:-$root/target}/debug/kopercad-cli" ]; then
+    "${CARGO_TARGET_DIR:-$root/target}/debug/kopercad-cli" "$@"
   else
-    cargo run -q --release -p novo-cli --manifest-path "$root/Cargo.toml" -- "$@"
+    # Signing is quick: a debug build is enough, no full release build first.
+    cargo run -q -p novo-cli --manifest-path "$root/Cargo.toml" -- "$@"
   fi
 }
 

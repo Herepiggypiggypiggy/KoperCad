@@ -1,0 +1,14 @@
+@title Cabinet: the cut list never reads "-0 mm" scrap
+@area Cabinet
+@sizes 1366x768
+# PR 2102: a rounding leftover below zero printed "-0 mm scrap". Picture: the cut list summary.
+open qa/fixtures/cabinet-lesson-t-junctions.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Cut list"
+wait 15
+shot cut-list
+expect "mm scrap"
+expect_not "-0 mm"
+check_layout

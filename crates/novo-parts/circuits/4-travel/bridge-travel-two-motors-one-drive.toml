@@ -3,9 +3,9 @@ name = "Bridge travel two motors on one drive"
 chapter = "travel"
 description = "Bridge travel with two end carriage motors on one frequency converter: breaker, line contactor, converter, a motor protection breaker for each motor, forward and reverse commands through end limits and the motor thermal contacts"
 tags = ["bridge", "travel", "two motors", "end carriage", "vfd", "frequency converter", "inverter", "drive", "motor protection", "crane"]
-notes = """Both motors run from the converter outputs U V W, each behind its own motor protection breaker (Q2 and Q3, set them to the motor current). Size the converter for both motors together. \\
-The converter's control terminals are drawn as device pins of -T1 with generic names (+24, FWD, REV): rename them to your drive's terminals. S1 and S2 command forward and reverse, B2 and B3 are the end limits, B1 stands for the thermal contacts of both motors in series. \\
-The brakes of the motors are not drawn: add them from the travel drive circuit with brake. \\
+notes = """Both motors run from the converter outputs U V W, each behind its own motor protection breaker (Q2 and Q3, set them to the motor current). Size the converter for both motors together. \
+The converter's control terminals are drawn as device pins of -T1 with generic names (+24, FWD, REV): rename them to your drive's terminals. S1 and S2 command forward and reverse, B2 and B3 are the end limits, B1 stands for the thermal contacts of both motors in series. \
+The brakes of the motors are not drawn: add them from the travel drive circuit with brake. \
 You connect: L1 L2 L3 above Q1, PE above the PE terminal and the K1 coil from your emergency stop chain."""
 
 parameter = [

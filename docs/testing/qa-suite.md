@@ -74,6 +74,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `user_catalog FILE` | restart with this parts catalog file (`parts.json` format) as the user catalog in the profile, so parts with terminals or other data the starter set lacks are there; every later launch of the scenario has it too |
 | `fresh` | restart with no project |
 | `supplier_list FILE` | restart with this `suppliers.json` in the profile's browser folder, so the supplier list (or its problem) is there from the start; every later launch of the scenario has it too |
+| `macro_library FOLDER` | restart with the `.kcmacro` files of this folder in the user's macro library, so broken or newer macros are there from the start; every later launch of the scenario has them too |
 | `library DIR` | restart with this parts library (a folder holding `records.json` and the files it names) copied into the profile, so maker models and other library files are there from the start; every later launch of the scenario has it too |
 | `click_text "Label" [Role] [#n]` | click the enabled widget with this label (exact match first); `#2` = second match (a label can be a menu and a workspace button) |
 | `click X Y [right\|middle\|double] [ctrl] [shift]`, `move X Y`, `drag X1 Y1 X2 Y2`, `scroll X Y DY` | pointer, window points (`double` presses twice quickly, like `double_click X Y`) |
@@ -258,3 +259,10 @@ Scenarios 5620 and 1580 install `target/addons/controllers-0.2.0.kcaddon`. `scri
 is missing or older than `addons/controllers` and `crates/novo-controller` (needs
 `rustup target add wasm32-unknown-unknown`). Without the file the install dialog never opens, and the run
 stops at the "I trust this file" step although the trust flow is fine.
+
+## Scale scenarios need generated projects
+
+`1905-big-lists` opens `target/dense5000.novo` and `target/p1000.novo`; `40-scale-frames` opens
+`target/scale600.novo`. They are not committed. `scripts/qa.sh --slow` (or `--only` naming those scenarios) runs
+`scripts/qa-generate.sh` first, which writes the missing ones with release builds (a few minutes the first time;
+`--force` rewrites them). The commands it runs are in the headers of the two scenarios.

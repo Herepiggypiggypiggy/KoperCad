@@ -30,7 +30,6 @@ pub(crate) struct Verdict {
 
 impl Verdict {
     /// The whole sentence as plain text.
-    #[cfg(test)]
     pub(crate) fn text(&self) -> String {
         match &self.device {
             Some((_, tag)) => format!("{}{tag}{}", self.lead, self.tail),
@@ -71,6 +70,11 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
         String::new()
     };
     let device = Some((first.id, first.tag.clone()));
+    let its_limit = if first.air_limit {
+        "its air limit"
+    } else {
+        "its limit"
+    };
     Some(match first.status {
         Status::Over => {
             let more = rows.iter().filter(|r| r.status == Status::Over).count() - 1;
@@ -91,7 +95,7 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
                 lead: String::from("Too hot: "),
                 device,
                 tail: format!(
-                    " reaches {:.0} °C, {by} its limit{more}.{no_limit_note}",
+                    " reaches {:.0} °C, {by} {its_limit}{more}.{no_limit_note}",
                     first.surface_c
                 ),
             }
@@ -112,7 +116,7 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
                     format!(" {:.0} °C, at its limit.{no_limit_note}", first.surface_c)
                 } else {
                     format!(
-                        " {:.0} °C, {under:.0} K under its limit.{no_limit_note}",
+                        " {:.0} °C, {under:.0} K under {its_limit}.{no_limit_note}",
                         first.surface_c
                     )
                 }
@@ -129,11 +133,16 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
 
 fn marginal_tail(r: &Row, no_limit_note: &str) -> String {
     let under = r.margin_k.unwrap_or(0.0);
+    let its_limit = if r.air_limit {
+        "its air limit"
+    } else {
+        "its limit"
+    };
     // Under half a kelvin "0 K under" claims a side it cannot claim.
     let place = if under < 0.5 {
         format!("is at its limit ({:.0} °C)", r.surface_c)
     } else {
-        format!("is {under:.0} K under its limit at {:.0} °C", r.surface_c)
+        format!("is {under:.0} K under {its_limit} at {:.0} °C", r.surface_c)
     };
     match r.margin_pessimistic_k {
         Some(p) if p < 0.0 => format!(
@@ -229,6 +238,37 @@ mod tests {
             v.text(),
             "Too hot: -F1 reaches 90 °C, 3 K over its limit (1 more over)."
         );
+    }
+
+    #[test]
+    fn a_margin_to_the_rated_ambient_says_air_limit_in_every_verdict() {
+        // Air 47 C against a rated ambient of 60 C: the ambient rating governs.
+        let air = |surface: f64, status, margin, pess| {
+            let mut d = dev(1, surface, status, margin, pess);
+            d.rated_max_ambient_c = Some(60.0);
+            d
+        };
+        let v = with(vec![air(52.0, Status::Ok, Some(8.0), Some(6.0))]).unwrap();
+        assert_eq!(
+            v.text(),
+            "Fine. Hottest -F1 52 °C, 8 K under its air limit."
+        );
+        let v = with(vec![air(52.0, Status::Over, Some(-3.0), Some(-5.0))]).unwrap();
+        assert_eq!(
+            v.text(),
+            "Too hot: -F1 reaches 52 °C, 3 K over its air limit."
+        );
+        let v = with(vec![air(52.0, Status::Marginal, Some(2.0), Some(-3.0))]).unwrap();
+        assert!(
+            v.text().contains("2 K under its air limit at 52 °C"),
+            "{}",
+            v.text()
+        );
+        // The surface rating tighter than the air one: the old words.
+        let mut d = air(52.0, Status::Ok, Some(3.0), Some(2.0));
+        d.rated_max_surface_c = Some(55.0);
+        let v = with(vec![d]).unwrap();
+        assert_eq!(v.text(), "Fine. Hottest -F1 52 °C, 3 K under its limit.");
     }
 
     #[test]

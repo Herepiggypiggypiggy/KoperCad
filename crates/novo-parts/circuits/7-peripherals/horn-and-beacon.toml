@@ -3,8 +3,8 @@ name = "Warning beacon and horn"
 chapter = "peripherals"
 description = "Warning beacon and horn that sound while a crane motion runs, with a horn push button that works at any time"
 tags = ["beacon", "horn", "warning", "signalling", "lamp", "crane", "travel", "buzzer"]
-notes = """K21 is a relay that follows the motion: connect its coil to the contactor or the drive output that says the crane is moving. \\
-Its contact switches the beacon and the horn together; S1 sounds the horn on its own. \\
+notes = """K21 is a relay that follows the motion: connect its coil to the contactor or the drive output that says the crane is moving. \
+Its contact switches the beacon and the horn together; S1 sounds the horn on its own. \
 You connect: the control supply above F1, the K21 coil, and 0 V below the beacon and the horn."""
 
 open = ["f1s.1", "k21c.A1,A2", "h1s.X2", "h2s.2"]

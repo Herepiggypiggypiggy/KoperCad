@@ -51,9 +51,22 @@ pub(super) fn tip(
         );
         if let Some(margin) = r.margin_k {
             if margin < 0.0 {
-                text.push_str(&format!(", {:.0} K over its limit", -margin));
+                text.push_str(&format!(
+                    ", {:.0} K over {}",
+                    -margin,
+                    if r.air_limit_governs() {
+                        "its air limit"
+                    } else {
+                        "its limit"
+                    }
+                ));
             } else {
-                text.push_str(&format!(", {margin:.0} K to its limit"));
+                let limit = if r.air_limit_governs() {
+                    "its air limit"
+                } else {
+                    "its limit"
+                };
+                text.push_str(&format!(", {margin:.0} K to {limit}"));
             }
         }
         lines.push(text);

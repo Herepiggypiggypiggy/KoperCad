@@ -75,6 +75,40 @@ pub(super) fn card(
     })
 }
 
+/// A length field with its allowed range: a decimal comma works, and a number
+/// typed outside the range leaves a note (`limited`) that stays until the next
+/// entry in this field. The field keeps the nearest allowed number. Returns
+/// whether the value changed.
+pub(super) fn bounded_value(
+    ui: &mut egui::Ui,
+    key: egui::Id,
+    label: &str,
+    value: &mut f64,
+    (lo, hi): (f64, f64),
+    limited: &mut Vec<String>,
+) -> bool {
+    let typed = std::cell::Cell::new(None);
+    let r = ui.add(
+        egui::DragValue::new(value)
+            .clamp_existing_to_range(false)
+            .range(lo..=hi)
+            .custom_parser(|text| {
+                let n = text.trim().replace(',', ".").parse::<f64>().ok();
+                typed.set(n);
+                n
+            }),
+    );
+    if let Some(n) = typed.get() {
+        let note =
+            (n < lo || n > hi).then(|| format!("{label} is limited to {lo:.0} to {hi:.0} mm"));
+        ui.ctx().data_mut(|d| d.insert_temp(key, note));
+    }
+    if let Some(Some(note)) = ui.ctx().data(|d| d.get_temp::<Option<String>>(key)) {
+        limited.push(note);
+    }
+    r.changed()
+}
+
 /// Draws the card; returns the ask when something was changed.
 pub(super) fn show(ui: &mut egui::Ui, card: &SurfaceCard) -> Option<Ask> {
     let mut ask = None;
@@ -89,6 +123,9 @@ pub(super) fn show(ui: &mut egui::Ui, card: &SurfaceCard) -> Option<Ask> {
     ui.add_space(6.0);
     let mut size = card.size;
     let mut changed = false;
+    // What the person typed outside the allowed range, to say so: the field
+    // keeps the nearest allowed number and used to give no sign of it.
+    let mut limited: Vec<String> = Vec::new();
     for (label, value, lo, hi) in [
         ("Width", &mut size.width, MIN_MM, MAX_MM),
         ("Height", &mut size.height, MIN_MM, MAX_MM),
@@ -96,8 +133,18 @@ pub(super) fn show(ui: &mut egui::Ui, card: &SurfaceCard) -> Option<Ask> {
     ] {
         ui.horizontal(|ui| {
             ui.label(label);
-            changed |= ui.add(egui::DragValue::new(value).range(lo..=hi)).changed();
+            changed |= bounded_value(
+                ui,
+                egui::Id::new(("surface_size_limit", card.structure, label)),
+                label,
+                value,
+                (lo, hi),
+                &mut limited,
+            );
         });
+    }
+    for note in &limited {
+        ui.colored_label(crate::theme::ui_palette().warning, note);
     }
     if let Some(origin) = size.origin.as_mut() {
         for (label, value) in ["Corner x", "Corner y", "Corner z"]

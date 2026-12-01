@@ -3,8 +3,8 @@ name = "Pendant station with two-step buttons"
 chapter = "control"
 description = "Wired pendant with an emergency stop, up and down push buttons with two steps each and a horn button, fed through a control breaker"
 tags = ["pendant", "station", "two-step", "push button", "hoist", "crane", "horn", "emergency stop", "control"]
-notes = """Step 1 of a button closes its first contact (slow), pressing further closes the second (fast): connect each output to the matching contactor or to the controller input of that speed. \\
-The emergency stop opens the feed to every button of the pendant; wire its chain contact into your emergency stop circuit as well. \\
+notes = """Step 1 of a button closes its first contact (slow), pressing further closes the second (fast): connect each output to the matching contactor or to the controller input of that speed. \
+The emergency stop opens the feed to every button of the pendant; wire its chain contact into your emergency stop circuit as well. \
 You connect: the control supply above F1 and the six outputs below the buttons (up 1, up 2, down 1, down 2, horn) to the pendant cable cores."""
 
 open = ["f1s.1", "s1a.14", "s1b.14", "s2a.14", "s2b.14", "s3s.14"]

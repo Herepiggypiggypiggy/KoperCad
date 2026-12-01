@@ -243,3 +243,16 @@ fn the_text_is_searchable_by_chapter_words_and_tags() {
         "{hits:?}"
     );
 }
+
+#[test]
+fn no_circuit_note_carries_a_stray_backslash() {
+    // A line ending in `\\` inside a TOML text puts a backslash in the note.
+    for (path, file) in library() {
+        let notes = file
+            .extra
+            .get("notes")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        assert!(!notes.contains('\\'), "{path}: {notes}");
+    }
+}

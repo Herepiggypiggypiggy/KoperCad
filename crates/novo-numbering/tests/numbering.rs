@@ -380,15 +380,19 @@ fn the_wire_list_shows_the_numbers() {
     let shown: Vec<String> = section
         .rows
         .iter()
-        .map(|r| format!("{:?}", r.cells[col]))
+        .map(|r| r.cells[col].to_string())
         .collect();
     assert_eq!(shown.len(), 3, "{shown:?}");
     for want in ["1", "2", "3"] {
-        assert!(
-            shown.iter().any(|s| s.contains(&format!("\"{want}\""))),
-            "{want} in {shown:?}"
-        );
+        assert!(shown.iter().any(|s| s == want), "{want} in {shown:?}");
     }
+    // A whole number is a number cell, so Excel sorts the column as numbers.
+    assert!(
+        section
+            .rows
+            .iter()
+            .all(|r| matches!(r.cells[col], novo_reports::Cell::Int(_)))
+    );
 }
 
 #[test]

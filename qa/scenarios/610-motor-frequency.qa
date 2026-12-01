@@ -29,8 +29,6 @@ wait 10
 shot leaves-out-unfolded
 check_layout
 # A project without a motor says so.
-key Escape
-wait 5
 key ctrl+n
 wait 20
 # The window stays docked across a new project and now reads the empty one; opening it again from the palette would close it.

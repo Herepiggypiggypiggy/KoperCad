@@ -26,6 +26,9 @@ pub(super) struct Label {
 }
 
 fn text(r: &Row) -> String {
+    // The margin may be to the air around the device, not to the surface
+    // temperature printed beside it: say so.
+    let limit = if r.air_limit { "air limit" } else { "limit" };
     match r.margin_k {
         // A margin, not a temperature rise: say which side of the limit it is.
         // Over its limit by less than the label's rounding still reads as over.
@@ -34,7 +37,7 @@ fn text(r: &Row) -> String {
         }
         Some(m) if m.abs() < 0.5 => format!("{}  {:.0} °C · at its limit", r.tag, r.surface_c),
         Some(m) if m < 0.0 => format!("{}  {:.0} °C · {:.0} K over", r.tag, r.surface_c, -m),
-        Some(m) => format!("{}  {:.0} °C · {m:.0} K under limit", r.tag, r.surface_c),
+        Some(m) => format!("{}  {:.0} °C · {m:.0} K under {limit}", r.tag, r.surface_c),
         None => format!("{}  {:.0} °C", r.tag, r.surface_c),
     }
 }
@@ -200,6 +203,23 @@ mod tests {
         // Just over still says over, in the Over colour.
         let over = l.iter().find(|l| l.text == "-F5  70 °C · just over limit");
         assert_eq!(over.map(|l| l.status), Some(Status::Over));
+    }
+
+    #[test]
+    fn a_margin_to_the_air_limit_says_so_beside_the_surface_temperature() {
+        let mut s = snapshot();
+        let mut d = dev(1, 52.0, 5.0, Status::Ok, Some(13.0));
+        // Air 47 C against a rated ambient of 60 C: 13 K, whatever the surface does.
+        d.rated_max_ambient_c = Some(60.0);
+        s.devices = vec![d];
+        let l = labels(&s, &tag);
+        assert_eq!(l[0].text, "-F1  52 °C · 13 K under air limit");
+        // A tighter surface limit takes the margin back to "limit".
+        let mut d = dev(1, 52.0, 5.0, Status::Ok, Some(3.0));
+        d.rated_max_ambient_c = Some(60.0);
+        d.rated_max_surface_c = Some(55.0);
+        s.devices = vec![d];
+        assert_eq!(labels(&s, &tag)[0].text, "-F1  52 °C · 3 K under limit");
     }
 
     #[test]

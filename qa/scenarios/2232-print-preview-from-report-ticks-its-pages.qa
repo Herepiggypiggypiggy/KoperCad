@@ -1,0 +1,21 @@
+@title Print preview from a report ticks only that report's pages
+@area Reports
+@sizes 1366x768 1920x1080
+# REP-212: Export > Print preview... on the BOM used to tick all 11 sheets of the project.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text bill of materials
+wait 6
+key Enter
+wait 10
+shot reports-bom
+click_text "Export" #2
+wait 4
+click_text "Print preview..."
+wait 10
+shot preview-bom-only
+expect "Sheet 10:"
+expect "Paper 1 of 2"
+check_layout

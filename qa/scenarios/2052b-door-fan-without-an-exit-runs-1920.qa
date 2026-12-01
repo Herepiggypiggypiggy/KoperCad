@@ -1,0 +1,18 @@
+@title Heat: a filter fan on the door of a sealed cabinet runs and moves no air (no divergence)
+@area Heat
+@sizes 1920x1080
+# The starter example with "Filter fan, low on the door" and nothing to let the air out ended with "the solution diverged at iteration 15". Now the run goes on and the fan is shown at 0 m3/h.
+open_starter_example
+wait 20
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+click_text "Add opening"
+wait 10
+click_text "Filter fan, low on the door"
+wait 60
+expect_not "diverged"
+expect "Coarse 3D"
+shot door-fan-running
+check_layout

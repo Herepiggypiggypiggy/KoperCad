@@ -52,7 +52,10 @@ fn project(dir: &Path, duplicate: bool) -> PathBuf {
         .unwrap();
     p.connect((coil, "A2"), (no, "13")).unwrap();
     if duplicate {
-        p.add_device("-K1", "Second", "general").unwrap();
+        // The script calls refuse a repeated tag; the raw command, as a macro or an
+        // imported file would, does not, and the design checks must find it.
+        p.execute_json(r#"{"command": "add_device", "tag": "-K1", "description": "Second"}"#)
+            .unwrap();
     }
     p.save().unwrap();
     p.close().unwrap();
@@ -376,7 +379,7 @@ fn bad_input_and_usage_have_their_own_codes() {
     let missing = dir.path().join("missing.novo");
     let run = novo(&["info", s(&missing)]);
     assert_eq!(run.code, exit::READ);
-    assert!(run.err.starts_with("novo: cannot read"));
+    assert!(run.err.starts_with("kopercad-cli: cannot read"));
     assert!(!missing.exists(), "reading never creates the file");
 
     let junk = dir.path().join("junk.novo");

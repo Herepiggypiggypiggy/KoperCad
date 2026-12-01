@@ -12,7 +12,14 @@ shot view-menu-trimmed
 click_text "3D ⏵"
 wait 8
 shot view-3d-submenu-trimmed
+click_text "3D views ⏵"
+wait 8
+shot view-3d-views-submenu
 expect "Isometric"
+# Back to the plain 3D list for the old negative checks. "Section plane" is red on clean main too
+# (the section-plane row was added to View > 3D after this scenario was written): not hidden here.
+click_text "3D ⏵"
+wait 8
 expect_not "Spread down"
 expect_not "Align left"
 expect_not "Section plane"

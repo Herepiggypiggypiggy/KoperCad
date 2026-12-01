@@ -214,7 +214,7 @@ pub fn calc_sheet(
     circuits.sort_by(|a, b| a.tag.cmp(&b.tag));
 
     let starters = motor_starters(&cx, network.as_ref(), voltage, starters, tables);
-    let panel = panel_entry(&cx);
+    let panel = panel_entry(&cx, netlist);
 
     CalcSheet {
         supply,
@@ -639,13 +639,16 @@ fn sccr_kind(key: &str) -> Option<Kind> {
         }
     } else if key.contains("/contactors/") && name.starts_with("main") {
         Some(Kind::MotorController)
+    } else if key.contains("/switches/") && !name.starts_with("changeover") {
+        Some(Kind::Switch)
     } else {
         None
     }
 }
 
-fn panel_entry(cx: &Context<'_>) -> PanelEntry {
+fn panel_entry(cx: &Context<'_>, netlist: &Netlist) -> PanelEntry {
     let project = cx.project;
+    let nets = crate::standards::netclass::Nets::new(project, netlist);
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
     let mut feeder = Vec::new();
     for symbol in project.symbols() {
@@ -655,18 +658,29 @@ fn panel_entry(cx: &Context<'_>) -> PanelEntry {
         let Some(kind) = sccr_kind(symbol.symbol.0.as_str()) else {
             continue;
         };
-        if !seen.insert(device) {
+        // Only the power circuit counts, as in the Standards check: a control
+        // fuse or a contactor on a control net is not part of the panel rating.
+        let on_power = nets
+            .live_nets_of(symbol)
+            .iter()
+            .any(|n| nets.circuit(*n) == crate::standards::netclass::Circuit::Power);
+        if !on_power || !seen.insert(device) {
             continue;
         }
         let tag = project
             .device(device)
             .map(|d| d.tag.to_string())
             .unwrap_or_default();
-        feeder.push(Component::new(
-            &tag,
-            kind,
-            device_number(project, device, keys::SCCR_KA),
-        ));
+        // The marked rating, else a protective device's interrupting
+        // rating: the order the Standards check and the Protection window use.
+        let protector = matches!(kind, Kind::FuseHolder | Kind::CircuitBreaker)
+            || (kind == Kind::MotorController && symbol.symbol.0.contains("/protection/"));
+        let rating = device_number(project, device, keys::SCCR_KA).or_else(|| {
+            protector
+                .then(|| device_number(project, device, BREAKING_CAPACITY_KA))
+                .flatten()
+        });
+        feeder.push(Component::new(&tag, kind, rating));
     }
     let components = feeder.len();
     let panel = Panel {

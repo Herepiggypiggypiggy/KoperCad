@@ -1,0 +1,21 @@
+@title Controller card: with Keyboard on, Space does not open the command field
+@area Live
+open qa/fixtures/radio-hoist.novo
+wait 20
+key shift+l
+wait 20
+click_text "Controller…"
+wait 20
+move 1160 500
+wait 3
+scroll 1160 500 -2000
+wait 6
+click_text "Keyboard"
+wait 10
+shot keyboard-ticked
+wait 10
+key space
+wait 20
+expect_not "Repeat last tool"
+shot space-kept-by-controller
+check_layout

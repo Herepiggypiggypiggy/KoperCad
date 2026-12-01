@@ -17,6 +17,9 @@ pub(crate) struct Row {
     pub margin_k: Option<f64>,
     /// The same at the pessimistic end of the uncertainty band.
     pub margin_pessimistic_k: Option<f64>,
+    /// The margin is to the rated ambient (the air around the device), not to
+    /// its surface temperature.
+    pub air_limit: bool,
 }
 
 impl Row {
@@ -24,16 +27,21 @@ impl Row {
     pub(crate) fn text(&self) -> String {
         // The words follow the sign of the margin, so a negative margin is
         // never printed as "-4 K below its limit", whatever the status says.
+        let limit = if self.air_limit {
+            "its air limit"
+        } else {
+            "its limit"
+        };
         let margin = match (self.status, self.margin_k) {
-            (_, Some(m)) if m < 0.0 => format!(", {:.0} K over its limit", -m),
+            (_, Some(m)) if m < 0.0 => format!(", {:.0} K over {limit}", -m),
             (Status::Marginal, Some(m)) => match self.margin_pessimistic_k {
                 Some(p) if p < 0.0 => format!(
-                    ", {m:.0} K below its limit, but the uncertainty band reaches {:.0} K over",
+                    ", {m:.0} K below {limit}, but the uncertainty band reaches {:.0} K over",
                     -p
                 ),
-                _ => format!(", {m:.0} K below its limit"),
+                _ => format!(", {m:.0} K below {limit}"),
             },
-            (_, Some(m)) => format!(", {m:.0} K below its limit"),
+            (_, Some(m)) => format!(", {m:.0} K below {limit}"),
             _ => String::new(),
         };
         format!(
@@ -67,6 +75,7 @@ pub(crate) fn rows(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String, limit: us
             status: d.status,
             margin_k: d.margin_k,
             margin_pessimistic_k: d.margin_pessimistic_k,
+            air_limit: d.air_limit_governs(),
         })
         .collect();
     out.sort_by(|a, b| {
@@ -148,11 +157,45 @@ mod tests {
                 status,
                 margin_k: Some(-4.0),
                 margin_pessimistic_k: Some(-8.0),
+                air_limit: false,
             };
             let t = row.text();
             assert!(t.contains("4 K over its limit"), "{t}");
             assert!(!t.contains("below"), "{t}");
         }
+    }
+
+    #[test]
+    fn a_row_with_an_air_limit_says_so_in_the_hot_spots_text() {
+        let mut row = Row {
+            id: 1,
+            tag: "-A1".into(),
+            surface_c: 52.0,
+            loss_w: 3.0,
+            status: Status::Ok,
+            margin_k: Some(13.0),
+            margin_pessimistic_k: Some(10.0),
+            air_limit: true,
+        };
+        assert!(
+            row.text().ends_with("13 K below its air limit"),
+            "{}",
+            row.text()
+        );
+        row.margin_k = Some(-4.0);
+        assert!(
+            row.text().ends_with("4 K over its air limit"),
+            "{}",
+            row.text()
+        );
+        row.air_limit = false;
+        assert!(row.text().ends_with("4 K over its limit"), "{}", row.text());
+        row.margin_k = Some(13.0);
+        assert!(
+            row.text().ends_with("13 K below its limit"),
+            "{}",
+            row.text()
+        );
     }
 
     fn device(

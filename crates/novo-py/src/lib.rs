@@ -55,6 +55,9 @@ pub use export::{
 };
 pub use revisions::{comparison_json, group_name, kind_name, page_label, revisions_json};
 
+/// Furthest a script may place a symbol from the page origin, in mm.
+pub const MAX_COORDINATE_MM: f64 = 1_000_000.0;
+
 /// Why a script call was refused. A refused edit changes nothing.
 #[derive(Debug, Error)]
 pub enum ScriptError {
@@ -74,6 +77,9 @@ pub enum ScriptError {
     UnknownPin { symbol: SymbolId, pin: String },
     #[error("{symbol} has more than {max} pins", max = u16::MAX)]
     TooManyPins { symbol: String },
+    /// A value the script gave that the model should not hold.
+    #[error("{0}")]
+    Invalid(String),
     #[error("unknown {what} `{value}`")]
     UnknownValue { what: &'static str, value: String },
     #[error(
@@ -285,6 +291,14 @@ impl ScriptProject {
     }
 
     pub fn add_page(&mut self, name: &str, title: &str) -> Result<PageId> {
+        if name.trim().is_empty() {
+            return Err(ScriptError::Invalid("a page needs a name".into()));
+        }
+        if self.project().pages().any(|p| p.name == name) {
+            return Err(ScriptError::Invalid(format!(
+                "there is already a page called `{name}`"
+            )));
+        }
         self.execute_one(
             Command::AddPage {
                 name: name.into(),
@@ -304,9 +318,11 @@ impl ScriptProject {
     /// `plc`.
     pub fn add_device(&mut self, tag: &str, description: &str, kind: &str) -> Result<DeviceId> {
         let kind: DeviceKind = parse_kind("device kind", kind)?;
+        let tag = DeviceTag::parse(tag)?;
+        self.require_free_tag(&tag, None)?;
         self.execute_one(
             Command::AddDevice {
-                tag: DeviceTag::parse(tag)?,
+                tag,
                 description: description.into(),
                 kind,
             },
@@ -318,6 +334,9 @@ impl ScriptProject {
     }
 
     pub fn add_terminal(&mut self, strip: DeviceId, name: &str) -> Result<TerminalId> {
+        if name.trim().is_empty() {
+            return Err(ScriptError::Invalid("a terminal needs a name".into()));
+        }
         self.execute_one(
             Command::AddTerminal {
                 strip,
@@ -339,6 +358,21 @@ impl ScriptProject {
         voltage: Option<f64>,
     ) -> Result<PotentialId> {
         let kind: PotentialKind = parse_kind("potential kind", kind)?;
+        if name.trim().is_empty() {
+            return Err(ScriptError::Invalid("a potential needs a name".into()));
+        }
+        if self.project().potentials().any(|p| p.name == name) {
+            return Err(ScriptError::Invalid(format!(
+                "there is already a potential called `{name}`"
+            )));
+        }
+        if let Some(v) = voltage
+            && (!v.is_finite() || v < 0.0)
+        {
+            return Err(ScriptError::Invalid(format!(
+                "voltage must be zero or more (a number of volts, not a polarity), got {v}"
+            )));
+        }
         self.execute_one(
             Command::AddPotential {
                 name: name.into(),
@@ -383,11 +417,24 @@ impl ScriptProject {
 
     /// Renames a device: a new tag, e.g. `-K2` or `=A1+CAB1-K2`.
     pub fn set_tag(&mut self, device: DeviceId, tag: &str) -> Result<()> {
-        self.execute(Command::SetTag {
-            device,
-            tag: DeviceTag::parse(tag)?,
-        })?;
+        let tag = DeviceTag::parse(tag)?;
+        self.require_free_tag(&tag, Some(device))?;
+        self.execute(Command::SetTag { device, tag })?;
         Ok(())
+    }
+
+    /// Refuses a tag another device already has.
+    fn require_free_tag(&self, tag: &DeviceTag, except: Option<DeviceId>) -> Result<()> {
+        match self
+            .project()
+            .devices()
+            .find(|d| &d.tag == tag && Some(d.id) != except)
+        {
+            Some(_) => Err(ScriptError::Invalid(format!(
+                "there is already a device with the tag `{tag}`"
+            ))),
+            None => Ok(()),
+        }
     }
 
     /// Places a library symbol, found by id (`iec/contacts/no`) or alias
@@ -400,16 +447,24 @@ impl ScriptProject {
         symbol: &str,
         x: f64,
         y: f64,
-        rotation: u16,
+        rotation: i64,
         mirrored: bool,
         role: Role,
     ) -> Result<SymbolId> {
+        for (what, v) in [("x", x), ("y", y)] {
+            if !v.is_finite() || v.abs() > MAX_COORDINATE_MM {
+                return Err(ScriptError::Invalid(format!(
+                    "{what} must be within {MAX_COORDINATE_MM} mm of the page origin, got {v}"
+                )));
+            }
+        }
         let library = library()?;
         let def = library
             .get(symbol)
             .or_else(|| library.by_alias(symbol))
             .ok_or_else(|| ScriptError::UnknownSymbol(symbol.into()))?;
-        let rotation = match rotation {
+        // -90 is a natural way to write 270; any whole turn is the same turn.
+        let rotation = match rotation.rem_euclid(360) {
             0 => Rotation::R0,
             90 => Rotation::R90,
             180 => Rotation::R180,
@@ -496,6 +551,20 @@ impl ScriptProject {
     pub fn connect(&mut self, from: (SymbolId, &str), to: (SymbolId, &str)) -> Result<WireId> {
         let from = self.pin(from.0, from.1)?;
         let to = self.pin(to.0, to.1)?;
+        if from == to {
+            return Err(ScriptError::Invalid(
+                "a wire needs two different pins".into(),
+            ));
+        }
+        if self
+            .project()
+            .wires()
+            .any(|w| (w.from == from && w.to == to) || (w.from == to && w.to == from))
+        {
+            return Err(ScriptError::Invalid(
+                "those two pins are already connected by a wire".into(),
+            ));
+        }
         self.execute_one(
             Command::Connect {
                 from,
@@ -515,6 +584,13 @@ impl ScriptProject {
     /// step. A new potential's kind follows its name (`N`, `PE`, `PEN`,
     /// `L+`, `L-`, otherwise a line).
     pub fn assign_potentials(&mut self, wires: &[WireId], names: &[&str]) -> Result<()> {
+        if wires.len() != names.len() {
+            return Err(ScriptError::Invalid(format!(
+                "{} wires but {} potential names; give one name per wire",
+                wires.len(),
+                names.len()
+            )));
+        }
         let potentials = names
             .iter()
             .map(|&name| {

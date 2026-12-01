@@ -3,8 +3,8 @@ name = "Cabinet fan with thermostat"
 chapter = "peripherals"
 description = "Cabinet filter fan switched on by a thermostat that closes above the set temperature, behind its own breaker"
 tags = ["fan", "thermostat", "cabinet", "cooling", "ventilation", "temperature", "filter fan"]
-notes = """The thermostat closes when the cabinet is warmer than the set value (typical setting 35 to 40 degrees C) and the fan runs until it cools down again. \\
-Mount the fan at the bottom or in the door and the exhaust filter at the top, so air flows through the cabinet. \\
+notes = """The thermostat closes when the cabinet is warmer than the set value (typical setting 35 to 40 degrees C) and the fan runs until it cools down again. \
+Mount the fan at the bottom or in the door and the exhaust filter at the top, so air flows through the cabinet. \
 You connect: the phase above F1, neutral above the N terminal and PE above the PE terminal."""
 
 open = ["f1s.1", "n1.1", "pe1.1"]

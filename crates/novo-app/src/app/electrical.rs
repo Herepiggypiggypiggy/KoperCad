@@ -26,6 +26,8 @@ pub(super) struct Field {
     pub hint: &'static str,
     /// Whole numbers only (phases).
     pub integer: bool,
+    /// Smallest accepted value (a diversity factor is at least 0.1).
+    pub min: f64,
     /// Largest accepted value (a diversity factor is at most 1).
     pub max: f64,
 }
@@ -42,6 +44,7 @@ const fn field(
         unit,
         hint,
         integer: false,
+        min: 0.0,
         max: f64::INFINITY,
     }
 }
@@ -102,6 +105,7 @@ pub(super) const DISTRIBUTION: [Field; 1] = [Field {
     unit: "(0.1 to 1, e.g. 0.8)",
     hint: "none",
     integer: false,
+    min: 0.1,
     max: 1.0,
 }];
 
@@ -113,6 +117,7 @@ pub(super) const MACHINE: [Field; 4] = [
         unit: "",
         hint: "3",
         integer: true,
+        min: 0.0,
         max: f64::INFINITY,
     },
     field(keys::FREQUENCY_HZ, "Frequency", "Hz", "50"),
@@ -143,12 +148,18 @@ pub(super) fn parse_input(field: &Field, text: &str) -> Result<Option<Value>, St
     let v: f64 = text
         .parse()
         .ok()
-        .filter(|v: &f64| v.is_finite() && *v > 0.0 && *v <= field.max)
+        .filter(|v: &f64| v.is_finite() && *v > 0.0 && *v >= field.min && *v <= field.max)
         .ok_or_else(|| {
             if field.max.is_finite() {
                 format!(
-                    "\"{text}\" is not a number from above 0 to {} for {}",
-                    field.max, field.label
+                    "\"{text}\" is not a number from {} to {} for {}",
+                    if field.min > 0.0 {
+                        format!("{}", field.min)
+                    } else {
+                        "above 0".to_string()
+                    },
+                    field.max,
+                    field.label
                 )
             } else {
                 format!("\"{text}\" is not a positive number for {}", field.label)
@@ -297,9 +308,13 @@ impl NovoApp {
     /// Writes one entry as one undo step; a refused entry is shown.
     pub(super) fn apply_electrical_input(&mut self, field: &Field, text: &str) -> bool {
         match parse_input(field, text) {
-            Ok(value) => self.edit_project(&format!("Set {}", field.label), |tx| {
-                standards::set_info_property(tx, field.key, value)
-            }),
+            Ok(value) => {
+                // An earlier refusal of this box no longer applies.
+                self.dismiss_toasts();
+                self.edit_project(&format!("Set {}", field.label), |tx| {
+                    standards::set_info_property(tx, field.key, value)
+                })
+            }
             Err(why) => {
                 self.message(Level::Warning, why);
                 false

@@ -296,8 +296,10 @@ fn feeder_drawing() -> Document {
             .collect::<Result<Vec<_>>>()?;
         let feed_24a = kit.feed(tx, page, p24, (112.0, 12.0))?;
         let feed_0a = kit.feed(tx, page, p0, (120.0, 12.0))?;
-        let feed_24b = kit.feed(tx, page, p24, (136.0, 12.0))?;
-        let feed_0b = kit.feed(tx, page, p0, (144.0, 12.0))?;
+        // The second valve is fed the other way round (0 V on its left pole), so the
+        // two 0 V terminals of the strip stand next to each other and can be bridged.
+        let feed_0b = kit.feed(tx, page, p0, (136.0, 12.0))?;
+        let feed_24b = kit.feed(tx, page, p24, (144.0, 12.0))?;
 
         // Cabinet.
         let q1 = kit.at(tx, page, "iec/protection/mcb_3p", "+CAB-Q1", (40.0, 36.0))?;
@@ -338,8 +340,8 @@ fn feeder_drawing() -> Document {
         wire(tx, (feeds[3], "1"), (u1, "PE"), &[])?;
         wire(tx, (feed_24a, "1"), (f2, "1"), &[])?;
         wire(tx, (feed_0a, "1"), (f2, "3"), &[])?;
-        wire(tx, (feed_24b, "1"), (f3, "1"), &[])?;
-        wire(tx, (feed_0b, "1"), (f3, "3"), &[])?;
+        wire(tx, (feed_0b, "1"), (f3, "1"), &[])?;
+        wire(tx, (feed_24b, "1"), (f3, "3"), &[])?;
 
         // Wires that cross from the cabinet to the field.
         wire(tx, (u1, "U"), (m1, "U1"), &[])?;
@@ -411,7 +413,7 @@ pub fn terminal_strips_finished() -> Project {
         let mut names: Vec<_> = project
             .terminals_of_strip(strip)
             .into_iter()
-            .filter(|t| t.name == "5" || t.name == "7")
+            .filter(|t| t.name == "5" || t.name == "6")
             .map(|t| t.id)
             .collect();
         names.sort();
@@ -463,7 +465,7 @@ fn feeder_with_strip() -> Document {
     let project = doc.project();
     let jumpered = [
         terminal_named(project, "+CAB-X1", "5"),
-        terminal_named(project, "+CAB-X1", "7"),
+        terminal_named(project, "+CAB-X1", "6"),
     ];
     doc.transact("Connect terminals", |tx| {
         novo_terminals::connect_terminals(tx, &jumpered)
@@ -787,7 +789,7 @@ fn terminal_strips_steps_hold_on_the_finished_project() {
             .filter(|(_, j)| j.is_some())
             .map(|(n, _)| n.as_str())
             .collect::<Vec<_>>(),
-        ["5", "7"]
+        ["5", "6"]
     );
     // The PE terminal is PE again after the override was reset.
     let pe = terminal_named(&finished, "+CAB-X2", "PE");

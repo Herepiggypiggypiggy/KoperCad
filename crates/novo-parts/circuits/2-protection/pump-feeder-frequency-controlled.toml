@@ -4,10 +4,10 @@ name = "Pump feeder frequency controlled"
 chapter = "protection"
 description = "Pump motor on a frequency converter behind a motor protection breaker, run command through a relay contact, fault relay output left open, screened motor cable"
 tags = ["pump", "feeder", "vfd", "frequency converter", "inverter", "drive", "motor protection", "run", "fault", "screened cable", "no brake"]
-notes = """The converter's control terminals are drawn as device pins of -T1 with generic names (+24, FWD, RA, RC): rename them to your drive's terminals. \\
-K1 is the run request from your pump control (PLC output, level relay): when its coil is energised the contact gives the run command. The converter's fault relay (RA to RC) is left open for your alarm input or lamp. \\
-Use a screened motor cable, screen on the PE terminal at both ends with a 360 degree clamp as the drive maker prescribes. Speed setpoint and ramps are set in the drive, not drawn here. \\
-Size the breaker and the converter from the motor data. This is a wiring example, not a validated design. \\
+notes = """The converter's control terminals are drawn as device pins of -T1 with generic names (+24, FWD, RA, RC): rename them to your drive's terminals. \
+K1 is the run request from your pump control (PLC output, level relay): when its coil is energised the contact gives the run command. The converter's fault relay (RA to RC) is left open for your alarm input or lamp. \
+Use a screened motor cable, screen on the PE terminal at both ends with a 360 degree clamp as the drive maker prescribes. Speed setpoint and ramps are set in the drive, not drawn here. \
+Size the breaker and the converter from the motor data. This is a wiring example, not a validated design. \
 You connect: L1 L2 L3 above Q1, PE above the PE terminal, the K1 coil from your control and the fault contact RA and RC. The run contact takes its 24 V from the drive."""
 
 parameter = [

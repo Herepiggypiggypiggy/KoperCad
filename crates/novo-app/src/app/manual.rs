@@ -145,6 +145,12 @@ impl NovoApp {
         let page = novo_workflow::manual::topic_file(topic.unwrap_or(""));
         let (file, anchor) = page.split_once('#').unwrap_or((page, ""));
         let target = dir.join(file);
+        // F1 on another page writes the manual again: one toast, not a stack.
+        for m in &mut self.messages {
+            if m.text.starts_with("Manual ") && m.file.is_some() {
+                m.dismissed = true;
+            }
+        }
         // Tests and the QA suite (`KOPERCAD_NO_BROWSER=1`) write the pages but
         // do not start a browser.
         if cfg!(test) || std::env::var_os("KOPERCAD_NO_BROWSER").is_some() {
@@ -238,5 +244,20 @@ mod tests {
     fn the_commands_are_run_by_the_app() {
         assert!(crate::app::workbench::app_runs("help.manual"));
         assert!(crate::app::workbench::app_runs("help.context"));
+    }
+
+    #[test]
+    fn the_manual_written_toast_is_replaced_not_stacked() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+        d.app.open_manual(None);
+        d.app.open_manual(Some("cabinet"));
+        let shown = d
+            .app
+            .messages
+            .iter()
+            .filter(|m| m.text.starts_with("Manual ") && !m.dismissed)
+            .count();
+        assert_eq!(shown, 1);
     }
 }

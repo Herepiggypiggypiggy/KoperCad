@@ -171,7 +171,7 @@ fn the_drawing_cannot_be_edited_while_the_mode_is_showing() {
     d.frame();
     assert!(d.app.commissioning_locks_edits());
     assert!(d.app.type_command(&ctx, Mode::Place, "mcb3"));
-    d.click(Point::new(600.0, 400.0));
+    d.click(Point::new(200.0, 150.0));
     d.frame();
     assert_eq!(count(&d), before, "the placed symbol was taken back");
     // Leaving the mode lets the same click edit again.
@@ -179,7 +179,7 @@ fn the_drawing_cannot_be_edited_while_the_mode_is_showing() {
     d.frame();
     assert!(!d.app.commissioning_locks_edits());
     assert!(d.app.type_command(&ctx, Mode::Place, "mcb3"));
-    d.click(Point::new(600.0, 400.0));
+    d.click(Point::new(200.0, 150.0));
     d.frame();
     assert_eq!(count(&d), before + 1);
 }

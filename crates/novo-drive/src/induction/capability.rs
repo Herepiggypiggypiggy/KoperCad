@@ -39,7 +39,8 @@ pub struct FrequencyRow {
     /// Air-gap flux per unit of rated at that torque.
     pub flux_pu: f64,
     /// Speed at rated shaft torque on this supply (steady state), rpm; `None` when rated torque
-    /// is not reachable at this frequency.
+    /// is not reachable at this frequency (beyond breakdown, or needing more
+    /// current than the limit allows).
     pub rated_torque_rpm: Option<f64>,
     /// Stator current at rated shaft torque, A.
     pub rated_torque_current_a: Option<f64>,
@@ -64,6 +65,10 @@ impl InductionMotor {
         let lim = self.torque_at_current_limit(&supply, current_limit_a, false)?;
         let rated = self.steady_state(&supply, self.rated_torque_nm())?;
         let speed_for_cooling = rated.map_or(lim.point.speed_rpm, |p| p.speed_rpm);
+        // Rated torque that needs more current than the drive allows is not
+        // reachable either: the row would otherwise show a rated-torque point
+        // next to a within-limit torque that is lower than rated.
+        let rated = rated.filter(|p| p.stator_current_a <= current_limit_a);
         Ok(FrequencyRow {
             frequency_hz,
             volts_ll: volts,

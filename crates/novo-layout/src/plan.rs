@@ -66,6 +66,8 @@ pub struct Plan {
     /// What a tool left alone and why, in words for the person.
     pub notes: Vec<String>,
     pub rails: Vec<Rail>,
+    /// Stored empty rails the plan puts devices on (see [`crate::reuse`]).
+    pub reused: Vec<Rail>,
     /// Ducts between the rows (rules-based plans only).
     pub ducts: Vec<PlannedDuct>,
     pub placements: Vec<Proposed>,

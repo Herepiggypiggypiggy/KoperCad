@@ -1,0 +1,22 @@
+@title Place list on an empty page lands inside the frame, three poles, on the grid
+@area Schematic
+@sizes 1366x768 1920x1080
+click_text "New project"
+wait 20
+key ctrl+k
+wait 6
+text "place list"
+wait 8
+key Enter
+wait 10
+text "Q mcb 3p x2"
+key Enter
+wait 12
+shot preview
+expect "Place 2"
+click_text "Place 2"
+wait 12
+shot placed-3p
+expect_scene "mcb_3p"
+expect_scene "off grid: 0, symbols: 2, grid 4 mm, outside frame: 0"
+check_layout

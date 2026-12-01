@@ -6,6 +6,8 @@ open qa/fixtures/cabinet-wire-heat.novo
 wait 20
 click_text 3D #1
 wait 30
+# The 3D scene builds on the wall clock: frames pass faster than it does at 1366x768, so the Heat button must be waited for in seconds.
+wait_s 10
 click_text Heat #1
 wait 20
 # Opening Heat on a small cabinet starts an automatic run, which greys out the Quality row: stop it first.
@@ -16,86 +18,9 @@ wait 10
 click_text Quick
 wait 10
 click_text Simulate #2
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
-wait 1000
+# The Quick run takes minutes of wall time (release build): wait in seconds, not frames.
+wait_s 200
+wait_s 200
 expect "Fine. Hottest"
 click_text "Wire heat in the ducts"
 wait 10

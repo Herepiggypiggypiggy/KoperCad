@@ -55,6 +55,8 @@ pub(crate) struct PlaceWindow {
     keep_numbers: bool,
     /// The parts the picked macro carries, and whether to assign them.
     parts: Vec<PartRef>,
+    /// What the circuit leaves to connect, from the macro file's notes.
+    pub(super) connect: String,
     carry_parts: bool,
     values: Vec<(String, Value)>,
     /// Where the picked circuit's devices sit on a plate, if it says.
@@ -80,6 +82,16 @@ pub(crate) struct Ghost {
     pub(super) screen: Option<egui::Pos2>,
     /// The ghost is drawn moved from the pointer to stay on the sheet.
     pub(super) moved: bool,
+}
+
+/// The sentence of a circuit's notes that says what the person connects
+/// ("You connect: ..."), else the first sentence; one short line, no more.
+fn connect_note(notes: &str) -> String {
+    let notes = notes.trim();
+    let from = notes.find("You connect").unwrap_or(0);
+    let tail = &notes[from..];
+    let end = tail.find(". ").map_or(tail.len(), |i| i + 1);
+    tail[..end].trim().to_owned()
 }
 
 impl PlaceWindow {
@@ -124,6 +136,7 @@ impl PlaceWindow {
             selected: None,
             keep_numbers: false,
             parts: Vec::new(),
+            connect: String::new(),
             carry_parts: true,
             values: Vec::new(),
             mounting: None,
@@ -168,6 +181,12 @@ impl PlaceWindow {
             .map(macro_place::parts_from_json)
             .unwrap_or_default();
         self.mounting = file.as_ref().and_then(|f| f.mounting());
+        self.connect = file
+            .as_ref()
+            .and_then(|f| f.extra.get("notes"))
+            .and_then(|n| n.as_str())
+            .map(connect_note)
+            .unwrap_or_default();
         self.values = file
             .map(|f| {
                 f.definition
@@ -489,6 +508,7 @@ impl NovoApp {
     pub(super) fn macro_place_window(&mut self, ctx: &egui::Context) {
         if !self.wb.macro_place.open {
             self.wb.macro_place.anchor = None;
+            ctx.data_mut(|d| d.remove::<bool>(egui::Id::new("macro_place_search_focused")));
             return;
         }
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
@@ -554,11 +574,23 @@ impl NovoApp {
             .tall()
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.add(
+                let search = ui.add(
                     egui::TextEdit::singleline(&mut win.query)
                         .hint_text("Search macros")
                         .desired_width(f32::INFINITY),
                 );
+                // Typing starts in the field, not in the canvas shortcuts.
+                let focused = egui::Id::new("macro_place_search_focused");
+                // Ask until the field really holds focus: the first frames after the command
+                // palette closes can hand it back.
+                if !ui.data(|d| d.get_temp::<bool>(focused)).unwrap_or(false) {
+                    if search.has_focus() {
+                        ui.data_mut(|d| d.insert_temp(focused, true));
+                    } else {
+                        search.request_focus();
+                        ui.ctx().request_repaint();
+                    }
+                }
                 ui.add_space(4.0);
                 egui::ScrollArea::vertical()
                     .max_height(150.0)
@@ -614,6 +646,14 @@ impl NovoApp {
                                 super::window_help::add(
                                     ui.ctx(),
                                     shown.definition.description.clone(),
+                                );
+                            }
+                            // What to connect, in the open: a hover alone was
+                            // never read.
+                            if !win.connect.is_empty() {
+                                ui.add(
+                                    egui::Label::new(egui::RichText::new(&win.connect).weak())
+                                        .wrap(),
                                 );
                             }
                             for parameter in &shown.definition.parameters {
@@ -1140,6 +1180,8 @@ impl NovoApp {
                 }
                 // One toast: what was placed, then the parts offer. Two toasts
                 // replaced each other and the "Placed ..." line was never read.
+                // A card from an earlier placement is out of date: one at a time.
+                self.retire_parts_card();
                 match self.devices_without_part_note() {
                     Some(note) => self.raise_action(
                         format!("{text} · {note}"),
@@ -1203,4 +1245,23 @@ fn ghost_outline(
         })
         .collect();
     Some((symbols, paths))
+}
+
+#[cfg(test)]
+mod connect_note_tests {
+    use super::connect_note;
+
+    #[test]
+    fn the_connect_sentence_is_picked_out_of_the_notes() {
+        let notes = "The heater is on while it is humid. Mount it low. You connect: the phase above F1 and neutral. Extra.";
+        assert_eq!(
+            connect_note(notes),
+            "You connect: the phase above F1 and neutral."
+        );
+        assert_eq!(
+            connect_note("Only one sentence here."),
+            "Only one sentence here."
+        );
+        assert_eq!(connect_note(""), "");
+    }
 }

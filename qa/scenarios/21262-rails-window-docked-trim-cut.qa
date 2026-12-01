@@ -1,0 +1,22 @@
+@title Cabinet: the docked Rails and ducts window keeps Trim and Cut to length in view
+@area Cabinet
+# The window opens docked on the right. With a duct selected (its row has the widest table) its card shows Trim start, Trim end, Trim at point and
+# Cut to length; they wrap inside the pane and only the table scrolls sideways. On main the card ran off to the
+# right: at 960x640 Trim at point and Cut to length were off the screen.
+@sizes 1366x768 1920x1080 960x640
+open qa/fixtures/cabinet-unplaced-plate.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Rails and ducts"
+wait 10
+click_text "Add duct"
+wait 10
+shot docked
+expect "Trim at point"
+expect "Cut to length"
+check_layout
+click_text "Cut to length"
+wait 5
+expect "full bar"
+shot menu

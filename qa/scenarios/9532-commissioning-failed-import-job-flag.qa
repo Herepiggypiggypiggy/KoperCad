@@ -21,6 +21,7 @@ shot popover
 check_layout
 click_text "Dismiss" Button
 wait 8
-expect_not "Not a field results file"
+# The status bar keeps saying the import failed; the flag and its buttons are what Dismiss clears.
+expect_not "Copy details"
 shot dismissed
 check_layout

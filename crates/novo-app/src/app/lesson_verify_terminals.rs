@@ -458,8 +458,8 @@ fn terminal_strips_steps_work_in_the_window() {
     assert!(l.painted("PE"), "the PE row shows kind PE");
     l.read("read-table");
 
-    // select-two: the claim "5 and 7 carry 0 V" (the potential of their wires).
-    for n in ["-X1:5", "-X1:7"] {
+    // select-two: the claim "5 and 6 carry 0 V" (the potential of their wires).
+    for n in ["-X1:5", "-X1:6"] {
         let project = l.project();
         let (id, ..) = l.terminal(n);
         let symbol = project
@@ -482,11 +482,11 @@ fn terminal_strips_steps_work_in_the_window() {
             "{n} carries 0V: {names:?}"
         );
     }
-    // select-two: click terminal 5, Shift+click terminal 7 (their bodies).
+    // select-two: click terminal 5, Shift+click terminal 6 (their bodies).
     l.open("select-two");
     l.click_terminal("-X1:5");
     assert_eq!(l.selection().len(), 1);
-    let (_, x, y) = l.terminal("-X1:7");
+    let (_, x, y) = l.terminal("-X1:6");
     l.shift_click(x, y);
     l.ticked("select-two");
     assert_eq!(
@@ -503,14 +503,14 @@ fn terminal_strips_steps_work_in_the_window() {
     {
         let project = l.project();
         let jumper = |n: &str| project.terminal(l.terminal(n).0).unwrap().jumper;
-        assert!(jumper("-X1:5").is_some() && jumper("-X1:5") == jumper("-X1:7"));
-        assert!(jumper("-X1:6").is_none());
+        assert!(jumper("-X1:5").is_some() && jumper("-X1:5") == jumper("-X1:6"));
+        assert!(jumper("-X1:4").is_none() && jumper("-X1:7").is_none());
     }
     assert!(l.painted("J1"), "the Jumper column names the group");
     let row5 = l.labels.iter().position(|(t, _)| t == "5").unwrap();
     assert_eq!(
         l.labels[row5 + 3].0,
-        "7",
+        "6",
         "Bridged to lists the partner terminal"
     );
 
@@ -663,7 +663,7 @@ fn connection_screens_steps_work_in_the_window() {
             .iter()
             .filter(|ln| ln.from.x < 162.0 && ln.from.x > 150.0 && ln.from.y > 60.0)
             .count();
-        assert!(bars >= 1, "a jumper bar left of the blocks of 5 and 7");
+        assert!(bars >= 1, "a jumper bar left of the blocks of 5 and 6");
     }
     assert!(
         !texts

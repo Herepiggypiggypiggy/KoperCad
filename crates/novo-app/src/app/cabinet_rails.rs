@@ -554,6 +554,17 @@ pub(super) fn parse_slots(text: &str) -> Option<(bool, Option<f64>)> {
     }
 }
 
+/// A typed length: a decimal comma works like a point, a trailing "mm" is
+/// ignored.
+pub(super) fn comma_number(text: &str) -> Option<f64> {
+    text.trim()
+        .trim_end_matches("mm")
+        .trim()
+        .replace(',', ".")
+        .parse()
+        .ok()
+}
+
 pub(super) fn value(
     ui: &mut egui::Ui,
     state: &mut RailsState,
@@ -568,7 +579,8 @@ pub(super) fn value(
             .speed(1.0)
             .range(min..=5000.0)
             .max_decimals(1)
-            .suffix(" mm"),
+            .suffix(" mm")
+            .custom_parser(comma_number),
     );
     if r.changed() {
         state.pending.insert((id, field), v);
@@ -607,7 +619,11 @@ pub(super) fn show_window(
                 super::window_help::add(ui.ctx(), "Set the mounting plate first.");
                 return;
             }
-            ui.horizontal(|ui| {
+            // Docked, the pane scrolls sideways and offers unlimited width:
+            // hold the buttons and the card to what is visible so they wrap,
+            // and let only the table scroll sideways.
+            ui.set_max_width(ui.clip_rect().width().max(240.0));
+            ui.horizontal_wrapped(|ui| {
                 if let Some(id) = super::learn_ui::chip_button(ui, chip) {
                     ask = Some(RailAsk::Lesson(id));
                 }
@@ -669,72 +685,77 @@ pub(super) fn show_window(
                 );
                 return;
             }
-            egui::Grid::new("cabinet_rails_grid")
-                .striped(true)
-                .num_columns(10)
+            egui::ScrollArea::horizontal()
+                .id_salt("cabinet_rails_table")
+                .auto_shrink([false, true])
                 .show(ui, |ui| {
-                    for h in [
-                        "", "Left", "Top", "Length", "Across", "Stands", "Slots", "Carries", "", "",
-                    ] {
-                        ui.weak(h);
-                    }
-                    ui.end_row();
-                    for r in rails {
-                        let id = r.id.raw();
-                        let duct = r.kind == RailKind::Duct;
-                        let label = format!(
-                            "{} {}{}",
-                            if duct { "Duct" } else { "Rail" },
-                            id,
-                            if r.vertical { " |" } else { "" }
-                        );
-                        if ui
-                            .selectable_label(state.selected == Some(id), label)
-                            .clicked()
-                        {
-                            state.selected = (state.selected != Some(id)).then_some(id);
-                        }
-                        let mut edit = RailEdit {
-                            id,
-                            x: r.x,
-                            y: r.y,
-                            length: r.length,
-                            width: r.width,
-                            height: r.height,
-                        };
-                        let mut changed = false;
-                        for (field, current, min) in [
-                            (Field::X, r.x, -5000.0),
-                            (Field::Y, r.y, -5000.0),
-                            (Field::Length, r.length, 1.0),
-                        ] {
-                            if let Some(v) = value(ui, state, id, field, current, min) {
-                                changed = true;
-                                match field {
-                                    Field::X => edit.x = v,
-                                    Field::Y => edit.y = v,
-                                    _ => edit.length = v,
-                                }
+                    egui::Grid::new("cabinet_rails_grid")
+                        .striped(true)
+                        .num_columns(10)
+                        .show(ui, |ui| {
+                            for h in [
+                                "", "Left", "Top", "Length", "Across", "Stands", "Slots",
+                                "Carries", "", "",
+                            ] {
+                                ui.weak(h);
                             }
-                        }
-                        if duct {
-                            for (field, current) in
-                                [(Field::Width, r.width), (Field::Height, r.height)]
-                            {
-                                if let Some(v) = value(ui, state, id, field, current, 5.0) {
-                                    changed = true;
-                                    if field == Field::Width {
-                                        edit.width = v;
-                                    } else {
-                                        edit.height = v;
+                            ui.end_row();
+                            for r in rails {
+                                let id = r.id.raw();
+                                let duct = r.kind == RailKind::Duct;
+                                let label = format!(
+                                    "{} {}{}",
+                                    if duct { "Duct" } else { "Rail" },
+                                    id,
+                                    if r.vertical { " |" } else { "" }
+                                );
+                                if ui
+                                    .selectable_label(state.selected == Some(id), label)
+                                    .clicked()
+                                {
+                                    state.selected = (state.selected != Some(id)).then_some(id);
+                                }
+                                let mut edit = RailEdit {
+                                    id,
+                                    x: r.x,
+                                    y: r.y,
+                                    length: r.length,
+                                    width: r.width,
+                                    height: r.height,
+                                };
+                                let mut changed = false;
+                                for (field, current, min) in [
+                                    (Field::X, r.x, -5000.0),
+                                    (Field::Y, r.y, -5000.0),
+                                    (Field::Length, r.length, 1.0),
+                                ] {
+                                    if let Some(v) = value(ui, state, id, field, current, min) {
+                                        changed = true;
+                                        match field {
+                                            Field::X => edit.x = v,
+                                            Field::Y => edit.y = v,
+                                            _ => edit.length = v,
+                                        }
                                     }
                                 }
-                            }
-                            let shown = state
-                                .slots_pending
-                                .entry(id)
-                                .or_insert_with(|| slots_text(r));
-                            let edit_box = ui
+                                if duct {
+                                    for (field, current) in
+                                        [(Field::Width, r.width), (Field::Height, r.height)]
+                                    {
+                                        if let Some(v) = value(ui, state, id, field, current, 5.0) {
+                                            changed = true;
+                                            if field == Field::Width {
+                                                edit.width = v;
+                                            } else {
+                                                edit.height = v;
+                                            }
+                                        }
+                                    }
+                                    let shown = state
+                                        .slots_pending
+                                        .entry(id)
+                                        .or_insert_with(|| slots_text(r));
+                                    let edit_box = ui
                                 .add(
                                     egui::TextEdit::singleline(shown)
                                         .desired_width(56.0)
@@ -746,60 +767,63 @@ pub(super) fn show_window(
                                      slot), or closed for a duct without side slots, entered \
                                      at its ends only.",
                                 );
-                            if edit_box.lost_focus() {
-                                let typed = state.slots_pending.remove(&id).unwrap_or_default();
-                                if typed.trim() != slots_text(r) {
-                                    ask = Some(RailAsk::Slots(id, typed));
-                                }
-                            } else if !edit_box.has_focus() {
-                                state.slots_pending.remove(&id);
-                            }
-                            let shown = state
-                                .carries_pending
-                                .entry(id)
-                                .or_insert_with(|| carries_text(r));
-                            let carries_box = ui
-                                .add(
-                                    egui::TextEdit::singleline(shown)
-                                        .desired_width(90.0)
-                                        .hint_text("any"),
-                                )
-                                .on_hover_text(
-                                    "Optional. Which wires this duct is meant for: power, \
+                                    if edit_box.lost_focus() {
+                                        let typed =
+                                            state.slots_pending.remove(&id).unwrap_or_default();
+                                        if typed.trim() != slots_text(r) {
+                                            ask = Some(RailAsk::Slots(id, typed));
+                                        }
+                                    } else if !edit_box.has_focus() {
+                                        state.slots_pending.remove(&id);
+                                    }
+                                    let shown = state
+                                        .carries_pending
+                                        .entry(id)
+                                        .or_insert_with(|| carries_text(r));
+                                    let carries_box = ui
+                                        .add(
+                                            egui::TextEdit::singleline(shown)
+                                                .desired_width(90.0)
+                                                .hint_text("any"),
+                                        )
+                                        .on_hover_text(
+                                            "Optional. Which wires this duct is meant for: power, \
                                      supply, signal, earth, or several separated by commas. \
                                      Empty means any wire. The router prefers a duct that \
                                      suits the wire and still uses any duct when there is \
                                      no other way; nothing is ever refused.",
-                                );
-                            if carries_box.lost_focus() {
-                                let typed = state.carries_pending.remove(&id).unwrap_or_default();
-                                if typed.trim() != carries_text(r) && ask.is_none() {
-                                    ask = Some(RailAsk::Carries(id, typed));
+                                        );
+                                    if carries_box.lost_focus() {
+                                        let typed =
+                                            state.carries_pending.remove(&id).unwrap_or_default();
+                                        if typed.trim() != carries_text(r) && ask.is_none() {
+                                            ask = Some(RailAsk::Carries(id, typed));
+                                        }
+                                    } else if !carries_box.has_focus() {
+                                        state.carries_pending.remove(&id);
+                                    }
+                                } else {
+                                    ui.weak("35 mm");
+                                    ui.label("");
+                                    ui.label("");
+                                    ui.label("");
                                 }
-                            } else if !carries_box.has_focus() {
-                                state.carries_pending.remove(&id);
+                                if ui
+                                    .small_button("Turn")
+                                    .on_hover_text("Swap between along and down the plate")
+                                    .clicked()
+                                {
+                                    ask = Some(RailAsk::Turn(id));
+                                }
+                                if ui.small_button("Delete").clicked() {
+                                    ask = Some(RailAsk::Delete(id));
+                                }
+                                if changed {
+                                    ask = Some(RailAsk::Set(edit));
+                                }
+                                ui.end_row();
                             }
-                        } else {
-                            ui.weak("35 mm");
-                            ui.label("");
-                            ui.label("");
-                            ui.label("");
-                        }
-                        if ui
-                            .small_button("Turn")
-                            .on_hover_text("Swap between along and down the plate")
-                            .clicked()
-                        {
-                            ask = Some(RailAsk::Turn(id));
-                        }
-                        if ui.small_button("Delete").clicked() {
-                            ask = Some(RailAsk::Delete(id));
-                        }
-                        if changed {
-                            ask = Some(RailAsk::Set(edit));
-                        }
-                        ui.end_row();
-                    }
+                        });
                 });
         });
     if let Some(w) = window {

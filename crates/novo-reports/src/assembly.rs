@@ -472,6 +472,7 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
             ("cross_section_mm2", "mm²", 7.0, true),
             ("length_mm", "Length mm", 10.0, true),
             ("basis", "Basis", 10.0, false),
+            ("cable", "Cable", 14.0, false),
             ("done", "Done", 7.0, false),
         ]),
     );
@@ -508,6 +509,7 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
                     at(row, "cross_section_mm2"),
                     at(row, "length_mm"),
                     Cell::text(basis),
+                    at(row, "cable"),
                     done(),
                 ],
                 row.sources.clone(),

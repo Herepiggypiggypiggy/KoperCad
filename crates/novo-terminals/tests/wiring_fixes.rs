@@ -21,7 +21,7 @@ fn three_terminals(doc: &mut Document) -> (novo_core::DeviceId, Vec<TerminalId>)
 }
 
 #[test]
-fn a_bridge_over_a_terminal_is_allowed_and_names_the_one_it_skips() {
+fn a_bridge_over_a_terminal_is_refused_and_names_the_one_it_skips() {
     let mut doc = Document::default();
     let (strip, t) = three_terminals(&mut doc);
     assert_eq!(
@@ -29,9 +29,14 @@ fn a_bridge_over_a_terminal_is_allowed_and_names_the_one_it_skips() {
         ["2"]
     );
     assert!(skipped_by_bridge(doc.project(), strip, &[t[0], t[1]]).is_empty());
-    doc.transact("connect", |tx| connect_terminals(tx, &[t[0], t[2]]))
+    let refused = doc.transact("connect", |tx| connect_terminals(tx, &[t[0], t[2]]));
+    let reason = refused.unwrap_err().to_string();
+    assert!(reason.contains("terminal 2 lies between"), "{reason}");
+    assert!(doc.project().terminal(t[0]).unwrap().jumper.is_none());
+    // The neighbours, or all three, bridge fine.
+    doc.transact("connect", |tx| connect_terminals(tx, &t))
         .unwrap();
-    assert!(doc.project().terminal(t[1]).unwrap().jumper.is_none());
+    assert!(doc.project().terminal(t[1]).unwrap().jumper.is_some());
 }
 
 #[test]

@@ -191,11 +191,17 @@ fn load_all(paths: &[PathBuf], only: Option<&str>) -> Result<(Vec<Scenario>, Vec
     Ok((out, bad))
 }
 
-/// `WxH` with two positive whole numbers (`1366x768`).
+/// Largest window side a run accepts, in points: a bigger window than any
+/// screen only makes the app and the virtual display hang.
+pub(crate) const MAX_SIZE: u32 = 8192;
+
+/// `WxH` with two positive whole numbers, each at most [`MAX_SIZE`]
+/// (`1366x768`).
 pub(crate) fn valid_size(s: &str) -> bool {
-    s.split_once('x').is_some_and(
-        |(w, h)| matches!((w.parse::<u32>(), h.parse::<u32>()), (Ok(w), Ok(h)) if w > 0 && h > 0),
-    )
+    s.split_once('x').is_some_and(|(w, h)| {
+        matches!((w.parse::<u32>(), h.parse::<u32>()),
+            (Ok(w), Ok(h)) if (1..=MAX_SIZE).contains(&w) && (1..=MAX_SIZE).contains(&h))
+    })
 }
 
 /// Header lines `@title`, `@area`, `@sizes`, `@slow`, `@env`; every other non-blank, non-`#`
@@ -224,7 +230,7 @@ pub(crate) fn parse_scenario(file: &str, text: &str) -> Result<Scenario, String>
                 "sizes" => {
                     if let Some(bad) = words[1..].iter().find(|w| !valid_size(w)) {
                         return Err(format!(
-                            "line {}: `{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768)",
+                            "line {}: `{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768, each side 1 to {MAX_SIZE})",
                             i + 1
                         ));
                     }
@@ -260,6 +266,7 @@ const KNOWN_VERBS: &[&str] = &[
     "library",
     "user_catalog",
     "supplier_list",
+    "macro_library",
     "shot",
     "wait",
     "wait_s",
@@ -714,6 +721,9 @@ enum Palette {
     Ran,
     Disabled,
     Missing,
+    /// The command field never took the typed text: windows left open by earlier commands kept
+    /// the keyboard, so nothing can be said about this command yet.
+    Desync,
 }
 
 /// (id, title) of each shipped lesson that is not a draft.
@@ -851,9 +861,28 @@ impl Ctx<'_> {
         for (i, (id, label)) in todo.into_iter().enumerate() {
             let log_before = std::fs::metadata(self.srv.app_log()).map_or(0, |m| m.len());
             self.done.push(format!("{kind}: {label} ({id})"));
-            let outcome = self.run_in_palette(&label, kind == "lessons");
+            let mut outcome = self.run_in_palette(&label, kind == "lessons");
+            if matches!(outcome, Ok(Palette::Desync)) {
+                // Earlier commands left windows that keep the keyboard. Start the app afresh and
+                // ask again, so the lost keyboard is not reported as a missing command.
+                self.reset_sweep_app()?;
+                before = self.layout_titles();
+                outcome = self.run_in_palette(&label, kind == "lessons");
+            }
             let mut status = "ran";
             match outcome {
+                Ok(Palette::Desync) => {
+                    status = "not-found";
+                    self.add(
+                        "S3",
+                        "palette",
+                        format!("The command field takes no typing before {label}"),
+                        "typing in the command field works on a freshly started app",
+                        format!(
+                            "the text `{label}` never appeared in the field after a restart ({id})"
+                        ),
+                    );
+                }
                 Ok(Palette::Ran) => {}
                 Ok(Palette::Disabled) => status = "unavailable",
                 Ok(Palette::Missing) => {
@@ -876,11 +905,7 @@ impl Ctx<'_> {
                         e,
                     );
                     // Carry on with a fresh app.
-                    self.srv.stop();
-                    self.srv.set_project(None);
-                    self.srv.ensure()?;
-                    let _ = self.step(&["open_starter_example".into()]);
-                    let _ = self.srv.tool("wait", &json!({"frames": 20}));
+                    self.reset_sweep_app()?;
                 }
             }
             if status == "ran" {
@@ -931,6 +956,16 @@ impl Ctx<'_> {
         Ok(())
     }
 
+    /// A fresh app on the starter example, the state a sweep starts from.
+    fn reset_sweep_app(&mut self) -> Result<(), String> {
+        self.srv.stop();
+        self.srv.set_project(None);
+        self.srv.ensure()?;
+        let _ = self.step(&["open_starter_example".into()]);
+        let _ = self.srv.tool("wait", &json!({"frames": 20}));
+        Ok(())
+    }
+
     fn layout_titles(&mut self) -> Vec<String> {
         match (self.tree(), self.window()) {
             (Ok(nodes), Ok(win)) => layout_hits(&nodes, win).into_iter().map(|h| h.2).collect(),
@@ -944,6 +979,7 @@ impl Ctx<'_> {
         // A window left open by an earlier command can keep the keyboard: the field then stays
         // empty. Try again, a little slower, before calling the command missing.
         let mut nodes = Vec::new();
+        let mut typed_ok = false;
         for attempt in 0..3u32 {
             self.srv.tool("key", &json!({"keys": "Escape"}))?;
             if attempt > 0 {
@@ -961,6 +997,7 @@ impl Ctx<'_> {
                     && (n["label"].as_str() == Some(label) || n["value"].as_str() == Some(label))
             });
             if typed {
+                typed_ok = true;
                 break;
             }
         }
@@ -974,7 +1011,11 @@ impl Ctx<'_> {
                 && (!lesson || l.len() > label.len() + 3)
         });
         let Some(row) = row else {
-            return Ok(Palette::Missing);
+            return Ok(if typed_ok {
+                Palette::Missing
+            } else {
+                Palette::Desync
+            });
         };
         if row["disabled"] == json!(true) {
             return Ok(Palette::Disabled);
@@ -1114,6 +1155,18 @@ impl Ctx<'_> {
                 self.srv.stop();
                 self.srv.keep_profile(false);
                 self.srv.set_catalog_seed(Some(file));
+                self.srv.ensure()
+            }
+            "macro_library" => {
+                let dir = self.resolve(need(1, "a folder of macros")?)?;
+                if !dir.is_dir() {
+                    return Err(format!("macro folder {} not found", dir.display()));
+                }
+                // Restart with the macros in the profile; every later launch
+                // of the scenario has them too.
+                self.srv.stop();
+                self.srv.keep_profile(false);
+                self.srv.set_macro_seed(Some(dir));
                 self.srv.ensure()
             }
             "supplier_list" => {
@@ -1766,7 +1819,7 @@ fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure> {
     }
     if let Some(bad) = r.sizes.iter().find(|z| !valid_size(z)) {
         return Err(usage(format!(
-            "`{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768)"
+            "`{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768, each side 1 to {MAX_SIZE})"
         )));
     }
     let sizes = if r.sizes.is_empty() {
@@ -2609,10 +2662,23 @@ mod tests {
     #[test]
     fn sizes_must_be_width_x_height() {
         assert!(super::valid_size("1366x768"));
-        for bad in ["foo", "1366", "x768", "0x768", "1366x", "13.5x7", "-1x5"] {
+        assert!(super::valid_size("8192x8192"));
+        for bad in [
+            "foo",
+            "1366",
+            "x768",
+            "0x768",
+            "1366x",
+            "13.5x7",
+            "-1x5",
+            "100000x100000",
+            "8193x768",
+            "1366x8193",
+        ] {
             assert!(!super::valid_size(bad), "{bad}");
         }
         assert!(parse_scenario("t", "@sizes 1366x768 foo\nshot a\n").is_err());
+        assert!(parse_scenario("t", "@sizes 100000x100000\nshot a\n").is_err());
         assert!(parse_scenario("t", "@sizes 1366x768 1920x1080\nshot a\n").is_ok());
     }
 

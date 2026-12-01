@@ -458,8 +458,18 @@ fn the_diversity_factor_is_entered_in_the_electrical_inputs_and_refused_above_on
     assert_eq!(parse_input(field, "1").unwrap(), Some(Value::Float(1.0)));
     assert!(parse_input(field, "1.5").unwrap_err().contains("to 1"));
     assert!(parse_input(field, "0").is_err());
+    // The hint says 0.1 to 1: a factor near zero is a typing slip.
+    assert!(
+        parse_input(field, "0.05")
+            .unwrap_err()
+            .contains("from 0.1 to 1")
+    );
+    assert_eq!(parse_input(field, "0.1").unwrap(), Some(Value::Float(0.1)));
     let (_dir, mut d, _ms) = open();
+    assert!(!d.app.apply_electrical_input(field, "0.05"));
     assert!(d.app.apply_electrical_input(field, "0.8"));
+    // The refusal of the earlier entry is off the screen once a valid one is in.
+    assert!(d.app.messages().iter().all(|m| m.dismissed));
     let project = d.app.backend.document().unwrap().project().clone();
     assert_eq!(
         project.info().properties.get(field.key),
@@ -507,4 +517,29 @@ fn a_device_states_its_distance_and_network_in_the_calculation_inputs() {
     for key in ["flc_a", "power_w", "distance_m", "network"] {
         assert!(keys.contains(&key), "{key}");
     }
+}
+
+#[test]
+fn licensed_tables_load_from_a_file_and_a_refusal_names_the_line() {
+    use super::calculations::read_tables;
+    let dir = std::env::temp_dir().join(format!("kopercad-tables-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let good = dir.join("good.csv");
+    std::fs::write(
+        &good,
+        "# edition: test 2009\nampacity,PVC,C,3,1.5,18\nampacity,PVC,C,3,2.5,25\n",
+    )
+    .unwrap();
+    let set = read_tables(&good).unwrap();
+    assert!(set.name.contains("licensed copy good.csv"), "{}", set.name);
+    let bad = dir.join("bad.csv");
+    std::fs::write(&bad, "ampacity,PVC,C,3,1.5,30\nampacity,PVC,C,3,2.5,25\n").unwrap();
+    let e = read_tables(&bad).unwrap_err();
+    assert!(e.contains("bad.csv") && e.contains("line 2:"), "{e}");
+    assert!(
+        read_tables(&dir.join("missing.csv"))
+            .unwrap_err()
+            .contains("cannot read")
+    );
+    std::fs::remove_dir_all(&dir).ok();
 }

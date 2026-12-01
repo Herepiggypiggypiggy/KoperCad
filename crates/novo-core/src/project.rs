@@ -1067,14 +1067,21 @@ impl Project {
         }
         let mut records: Vec<Record> = records.into_iter().collect();
         records.sort_by_key(|r| (Record::rank(r.kind()), r.id()));
+        // A file is opened as it was saved: terminals that share a name under
+        // a rule that refuses them (the rule was tightened after they were
+        // drawn, or the file came from elsewhere) still load, and the design
+        // check lists them. Only new edits are refused.
+        let rule = info.rules.terminals.same_name;
         let mut project = Project {
             info,
             next_id: next_id.max(1),
             ..Project::default()
         };
+        project.info.rules.terminals.same_name = SameName::Off;
         for record in records {
             project.apply_op(&Op::Insert { record })?;
         }
+        project.info.rules.terminals.same_name = rule;
         Ok(project)
     }
 

@@ -1,0 +1,28 @@
+@title Heat: a margin to the rated ambient says "air limit", not just "limit", beside a surface temperature
+@area Heat
+@sizes 1366x768 1920x1080
+# The starter example's devices are rated by ambient (60 C). The margin is 60 minus the air around the device, so it did not move when the surface temperature did (F2 read "17 K under limit" at Coarse and at Medium). The verdict now says which limit it is.
+open_starter_example
+wait 30
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+try click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+wait 30
+try click_text Cancel
+wait 30
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 60
+expect "under its air limit"
+shot verdict-names-the-air-limit
+check_layout

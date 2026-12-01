@@ -192,3 +192,42 @@ fn the_save_button_names_the_checks_page_only_when_it_exists() {
     d.app.print_preview_counts().unwrap();
     assert!(!d.app.print_preview_save_label().unwrap().contains("checks"));
 }
+
+#[test]
+fn a_report_opens_the_preview_with_only_its_own_pages_ticked() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = saved_example(dir.path());
+    d.app.open_print_preview_for_report("bom");
+    let state = d.app.wb.print_preview.as_ref().expect("window open");
+    let doc = d.app.backend.document().unwrap();
+    let own: Vec<_> = doc
+        .project()
+        .pages_in_order()
+        .iter()
+        .filter(|p| {
+            matches!(&p.kind, novo_core::PageKind::Generated { generator } if generator == "bom")
+        })
+        .map(|p| p.id)
+        .collect();
+    assert!(!own.is_empty(), "the example carries a BOM page");
+    assert!(
+        state.pick.len() < state.pages.len(),
+        "not the whole project"
+    );
+    assert_eq!(state.pick.iter().copied().collect::<Vec<_>>(), own);
+}
+
+#[test]
+fn a_report_with_no_page_ticks_nothing_and_says_how_to_get_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = saved_example(dir.path());
+    d.app.open_print_preview_for_report("no-such-report");
+    let state = d.app.wb.print_preview.as_ref().expect("window open");
+    assert!(state.pick.is_empty());
+    assert!(
+        state
+            .note
+            .as_deref()
+            .is_some_and(|n| n.contains("Add as page"))
+    );
+}
