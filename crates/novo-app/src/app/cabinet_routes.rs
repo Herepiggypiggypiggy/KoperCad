@@ -739,17 +739,19 @@ pub(super) fn panel(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) ->
     ask
 }
 
-/// The things to look at as one wrapped row of count chips. Each chip has a
-/// "?" with the full sentence and, where there is one, a fix button. Neutral
-/// colours: how problems are shown is decided by the problem triangles.
+/// The things to look at as count chips, one chip per line so a chip is never
+/// split across lines ("10" on one line and "no entry ?" on the next). Each
+/// chip has a "?" with the full sentence and, where there is one, a fix
+/// button. Neutral colours: how problems are shown is decided by the problem
+/// triangles.
 fn chips_row(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Option<Ask> {
     let mut ask = None;
-    // Plain widgets straight in a wrapped row, so every item can wrap to the
-    // next line; a framed chip in its own sub-layout does not wrap and pushes
-    // the pane wider than the window.
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing.x = 4.0;
-        for chip in &overlay.chips {
+    // Plain widgets, each chip in its own row that wraps only inside itself; a
+    // framed chip in a sub-layout does not wrap and pushes the pane wider than
+    // the window.
+    for chip in &overlay.chips {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
             ui.label(egui::RichText::new(format!("{} {}", chip.count, chip.label)).strong())
                 .on_hover_text(&chip.sentence);
             ui.weak("?").on_hover_text(&chip.sentence);
@@ -765,9 +767,8 @@ fn chips_row(ui: &mut egui::Ui, overlay: &Overlay, plate: StructureId) -> Option
                     }
                 });
             }
-            ui.add_space(8.0);
-        }
-    });
+        });
+    }
     ask
 }
 
@@ -1181,6 +1182,55 @@ mod tests {
         assert_eq!(cache.get(&p, cab).routes.len(), 1);
         // Another panel is another key.
         assert!(cache.get(&p, StructureId::from(9999)).routes.is_empty());
+    }
+
+    #[test]
+    fn each_chip_stays_on_one_line_with_its_question_mark_and_button() {
+        let chip = |count, label, fix| Chip {
+            count,
+            label,
+            sentence: "sentence".into(),
+            fix,
+        };
+        let height = |chips: Vec<Chip>| {
+            let ctx = egui::Context::default();
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1340.0, 700.0),
+                )),
+                ..Default::default()
+            };
+            let overlay = Overlay {
+                chips,
+                ..Overlay::default()
+            };
+            let mut h = 0.0;
+            for _ in 0..2 {
+                let mut output = ctx.run_ui(input.clone(), |ui| {
+                    ui.set_max_width(120.0);
+                    let top = ui.cursor().top();
+                    chips_row(ui, &overlay, StructureId(1));
+                    h = ui.cursor().top() - top;
+                });
+                output.textures_delta.clear();
+            }
+            h
+        };
+        let one = height(vec![chip(
+            10,
+            "no entry",
+            Some(("Detect pins", FixKind::DetectPins)),
+        )]);
+        let three = height(vec![
+            chip(10, "no entry", Some(("Detect pins", FixKind::DetectPins))),
+            chip(2, "no size", None),
+            chip(1, "no depth", None),
+        ]);
+        // Even in a narrow pane a chip is as high as it is alone, and three
+        // chips are three of those, not a row broken in the middle of a chip.
+        assert!(three < one * 3.5, "{three} vs {one}");
+        assert!(three >= one * 2.0, "{three} vs {one}");
     }
 
     #[test]

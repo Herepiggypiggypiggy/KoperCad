@@ -68,6 +68,11 @@ impl NovoApp {
     /// True while the shown problems belong to an older revision than the
     /// drawing, because a background run has not finished yet.
     pub(super) fn checks_pending(&self) -> bool {
+        // A lesson that keeps the checks quiet never runs them, so nothing is
+        // pending (the pill would otherwise say "Checking…" for the whole lesson).
+        if self.learn.quiet_checks() {
+            return false;
+        }
         let Some(doc) = self.backend.document() else {
             return false;
         };

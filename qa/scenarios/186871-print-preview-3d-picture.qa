@@ -1,0 +1,40 @@
+@title Print preview shows the 3D picture page with its image
+@area Reports
+# Tick "3D picture of the cabinet" in the print preview: a thumbnail and the paper show the render; the checks stay as they were.
+open_starter_example
+wait 20
+key ctrl+k
+wait 5
+text print
+wait 10
+key enter
+wait 40
+expect "Print preview and plot sets"
+expect "3D picture of the cabinet"
+shot before-ticked
+click_text "3D picture of the cabinet"
+wait 30
+shot picture-ticked
+check_layout
+key Right
+wait 1
+key Right
+wait 1
+key Right
+wait 1
+key Right
+wait 1
+key Right
+wait 1
+key Right
+wait 1
+key Right
+wait 1
+key Right
+wait 1
+key Right
+wait 1
+key Right
+wait 1
+wait 10
+shot picture-page-on-paper

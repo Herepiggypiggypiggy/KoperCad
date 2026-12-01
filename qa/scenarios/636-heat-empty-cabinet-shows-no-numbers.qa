@@ -1,6 +1,6 @@
-@title Heat on an empty cabinet that cannot simulate shows no temperatures
+@title Heat on an empty cabinet shows no hot-spot temperatures
 @area Cabinet
-# Edge test E-2: a cabinet with no size and no devices showed "46 °C, +5 K" hot-spot cards beside "Cannot simulate".
+# Edge test E-2: an empty cabinet showed "46 °C, +5 K" hot-spot cards. Since PR 2006 heat no longer dead-ends without a stored size, and the New cabinet form gives a plate, so a new empty cabinet runs instead of saying "Cannot simulate". The check now is: the preview says there are no devices, and the run puts no hot-spot cards on an empty plate (the cards are painted text, so see the picture heat-empty).
 fresh
 key ctrl+n
 wait 20
@@ -20,6 +20,7 @@ wait 6
 key Enter
 wait 15
 shot heat-preview
+expect "No devices on the plate yet"
 click_text Simulate #2
 wait 10
 shot heat-empty

@@ -1,0 +1,35 @@
+@title Symbol folder at 1920: a symbol from My symbol folder is drawn the same after save and reopen
+@area Parts
+@sizes 1920x1080
+# PRT D-F-B issue 4: the reopened drawing showed the placeholder box. Where the user finds it: Preferences > Symbols > Choose..., Q, type the symbol.
+click_text "New project"
+wait 20
+key ctrl+k
+text preferences
+wait 8
+key Return
+wait 15
+scroll 1750 400 -3000
+wait 5
+answer_dialog qa/fixtures/symbols
+click_text "Choose..." #2
+wait 15
+expect "1 symbol loaded"
+click_text "Done"
+wait 10
+key q
+text mypump
+key Return
+click 600 150
+wait 15
+shot before-reopen
+answer_dialog ~/folder-symbol.kopercad
+key ctrl+s
+wait 30
+key ctrl+w
+wait 20
+answer_dialog ~/folder-symbol.kopercad
+key ctrl+o
+wait 40
+shot after-reopen
+check_layout

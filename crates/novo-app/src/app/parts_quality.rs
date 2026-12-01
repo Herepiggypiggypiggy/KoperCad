@@ -770,16 +770,31 @@ fn export_csv(csv: &str) -> String {
     else {
         return "Export cancelled".into();
     };
-    match std::fs::write(&path, csv) {
+    // The byte order mark makes Excel read the accents as UTF-8.
+    match std::fs::write(&path, with_bom(csv)) {
         Ok(()) => format!("Saved {}", path.display()),
         Err(e) => format!("Could not save {}: {e}", path.display()),
     }
+}
+
+/// The CSV as bytes with a UTF-8 byte order mark in front.
+fn with_bom(csv: &str) -> Vec<u8> {
+    let mut bytes = b"\xEF\xBB\xBF".to_vec();
+    bytes.extend_from_slice(csv.as_bytes());
+    bytes
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use novo_parts::CatalogPart;
+
+    #[test]
+    fn the_saved_csv_starts_with_a_byte_order_mark_for_excel() {
+        let bytes = with_bom("Manufacturer,Ä\n");
+        assert_eq!(&bytes[..3], &[0xEF, 0xBB, 0xBF]);
+        assert_eq!(&bytes[3..], "Manufacturer,Ä\n".as_bytes());
+    }
 
     #[test]
     fn the_scores_follow_the_catalog_size() {

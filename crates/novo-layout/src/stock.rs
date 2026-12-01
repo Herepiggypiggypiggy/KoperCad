@@ -148,34 +148,55 @@ pub fn rail_pieces(rails: &[Rail], placements: &[Placement]) -> Vec<Piece> {
     rails
         .iter()
         .map(|r| {
-            let on: Vec<&Placement> = placements.iter().filter(|p| p.rail == Some(r.id)).collect();
-            let used = if on.is_empty() {
-                r.length
-            } else if r.vertical {
-                let top = on
-                    .iter()
-                    .map(|p| p.footprint().y)
-                    .fold(f64::INFINITY, f64::min);
-                let end = on
-                    .iter()
-                    .map(|p| p.footprint().bottom())
-                    .fold(0.0, f64::max);
-                (end - top).max(0.0)
-            } else {
-                let left = on
-                    .iter()
-                    .map(|p| p.footprint().x)
-                    .fold(f64::INFINITY, f64::min);
-                let end = on.iter().map(|p| p.footprint().right()).fold(0.0, f64::max);
-                (end - left).max(0.0)
-            };
-            let min = round_up(used + 2.0 * RAIL_END_MM).min(r.length);
+            let min = round_up(rail_used(r, placements).unwrap_or(r.length) + 2.0 * RAIL_END_MM)
+                .min(r.length);
             Piece {
                 id: r.id,
                 min,
                 max: r.length,
             }
         })
+        .collect()
+}
+
+/// How much of the rail its devices use, end to end; `None` for a rail with
+/// no device on it.
+fn rail_used(r: &Rail, placements: &[Placement]) -> Option<f64> {
+    let on: Vec<&Placement> = placements.iter().filter(|p| p.rail == Some(r.id)).collect();
+    if on.is_empty() {
+        return None;
+    }
+    Some(if r.vertical {
+        let top = on
+            .iter()
+            .map(|p| p.footprint().y)
+            .fold(f64::INFINITY, f64::min);
+        let end = on
+            .iter()
+            .map(|p| p.footprint().bottom())
+            .fold(0.0, f64::max);
+        (end - top).max(0.0)
+    } else {
+        let left = on
+            .iter()
+            .map(|p| p.footprint().x)
+            .fold(f64::INFINITY, f64::min);
+        let end = on.iter().map(|p| p.footprint().right()).fold(0.0, f64::max);
+        (end - left).max(0.0)
+    })
+}
+
+/// The ids of the rails that are shorter than their devices plus the end
+/// allowance at both ends: they are cut to the drawn length and have no room
+/// to spare, so the cut list says so instead of a longer piece.
+pub fn tight_rails(rails: &[Rail], placements: &[Placement]) -> Vec<u64> {
+    rails
+        .iter()
+        .filter(|r| {
+            rail_used(r, placements)
+                .is_some_and(|used| round_up(used + 2.0 * RAIL_END_MM) > r.length + 1e-9)
+        })
+        .map(|r| r.id)
         .collect()
 }
 
@@ -574,6 +595,37 @@ mod tests {
         assert_eq!((pieces[0].min, pieces[0].max), (120.0, 400.0));
         let big = rail_pieces(&[rail], &[p(1, 10.0, 395.0)]);
         assert_eq!(big[0].min, 400.0);
+    }
+
+    #[test]
+    fn a_rail_cut_to_its_devices_is_tight_and_one_with_room_is_not() {
+        let rail = |id: u64, length: f64| Rail {
+            id,
+            x: 10.0,
+            y: 10.0,
+            length,
+            vertical: false,
+        };
+        let on = |id: u64, rail: u64, x: f64, w: f64| Placement {
+            id,
+            x,
+            y: 10.0,
+            rotated: false,
+            size: crate::Size::from_part(Some(w), Some(90.0)),
+            clearance: None,
+            margins: crate::Margins::default(),
+            rail: Some(rail),
+        };
+        let rails = [rail(1, 70.0), rail(2, 385.0), rail(3, 200.0)];
+        let placed = [
+            // Rail 1: two devices fill 70 mm, which is all it has.
+            on(1, 1, 10.0, 35.0),
+            on(2, 1, 45.0, 35.0),
+            // Rail 2: 100 mm of devices on 385.
+            on(3, 2, 10.0, 100.0),
+        ];
+        // Rail 3 has no devices: nothing to be tight about.
+        assert_eq!(tight_rails(&rails, &placed), vec![1]);
     }
 
     #[test]

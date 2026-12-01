@@ -289,6 +289,7 @@ mod parts_quality;
 mod parts_suppliers;
 mod parts_table;
 mod pdf;
+mod pdf_3d;
 mod pdf_options;
 mod pin_offer;
 mod place_list;
@@ -470,6 +471,8 @@ mod cabinet_surfaces_tests;
 #[cfg(test)]
 mod cabinet_tests;
 #[cfg(test)]
+mod cabinet_undo_names_tests;
+#[cfg(test)]
 mod census_safety_tests;
 #[cfg(test)]
 mod centre_tests;
@@ -557,6 +560,8 @@ mod page_commands_tests;
 mod pages_scale_tests;
 #[cfg(test)]
 mod parts_table_tests;
+#[cfg(test)]
+mod pdf_3d_tests;
 #[cfg(test)]
 mod pdf_options_tests;
 #[cfg(test)]
@@ -2095,6 +2100,10 @@ impl NovoApp {
             commands.retain(|id| {
                 Action::from_id(id).is_some()
                     || *id == "view.cabinet_table"
+                    || matches!(
+                        *id,
+                        "view.terminals_drawer" | "view.cables_drawer" | "view.devices_drawer"
+                    )
                     || *id == "cabinet.place-all"
                     || id.starts_with("cabinet.arrange_")
                     || *id == "cabinet.rails"

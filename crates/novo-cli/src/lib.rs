@@ -837,6 +837,15 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                 })?;
             let bytes = novo_pdf::template::export_template_pdf(&sheets, &name, paper);
             write_output(&file, &output, &bytes)?;
+            let pages = sheets.iter().fold(0usize, |n, sh| {
+                n.saturating_add(novo_pdf::template::page_count(sh, paper))
+            });
+            if let Some(first) = sheets.first()
+                && let Some(note) =
+                    novo_layout::template::large_template_note(pages, first.width, first.height)
+            {
+                print(out, &note)?;
+            }
             if let Some(path) = cards {
                 match novo_pdf::template_cards::export_cutout_cards_pdf(&sheets, &name) {
                     Some(c) => {

@@ -177,6 +177,8 @@ pub const DUCT_CLEAR_MM: f64 = 10.0;
 /// Room kept between a duct and the edge of a rail's band (the rail's own
 /// 35 mm are not wire space, but a duct may sit close to them).
 pub const RAIL_DUCT_CLEAR_MM: f64 = 5.0;
+/// The largest duct side a rule may name (the Rules panel offers the same).
+pub const MAX_DUCT_MM: f64 = 200.0;
 /// Standard duct cross-section (width x height) in millimetres.
 pub const DUCT_WIDTH_MM: f64 = 25.0;
 pub const DUCT_HEIGHT_MM: f64 = 60.0;
@@ -351,6 +353,11 @@ impl RuleSet {
                     let height = mm(h).ok_or_else(|| err(format!("`{h}` is not a distance")))?;
                     if width <= 0.0 || height <= 0.0 {
                         return Err(err("a duct needs a width and height above 0".into()));
+                    }
+                    if width > MAX_DUCT_MM || height > MAX_DUCT_MM {
+                        return Err(err(format!(
+                            "a duct is at most {MAX_DUCT_MM} mm wide and deep, not {w} x {h}"
+                        )));
                     }
                     set.duct_width = width;
                     set.duct_height = height;
