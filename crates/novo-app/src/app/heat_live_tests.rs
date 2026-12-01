@@ -281,3 +281,29 @@ fn opening_another_project_drops_the_result_of_the_old_cabinet() {
     assert!(heat.on);
     assert!(!heat.contours);
 }
+
+#[test]
+fn a_cancel_by_the_user_is_not_undone_by_the_automatic_restart() {
+    let (mut p, cab, hot) = fixture();
+    let ctx = egui::Context::default();
+    let mut state = HeatState::new();
+    frame(&mut state, &ctx, &p, cab, 0.0);
+    state.start_current();
+    settle(&mut state, &ctx, &p, cab, 0.0);
+
+    // The cabinet changes and the quiet time has not passed: the user presses
+    // Cancel. The automatic run that was about to start does not.
+    move_hot(&mut p, cab, hot, 300.0, 400.0);
+    frame(&mut state, &ctx, &p, cab, 2.0);
+    assert!(state.live.is_stale());
+    state.cancel_by_user();
+    frame(&mut state, &ctx, &p, cab, 2.6);
+    frame(&mut state, &ctx, &p, cab, 5.0);
+    assert!(!state.running(), "the cancel holds the automatic start");
+
+    // A further edit brings the automatic runs back.
+    move_hot(&mut p, cab, hot, 250.0, 300.0);
+    frame(&mut state, &ctx, &p, cab, 10.0);
+    frame(&mut state, &ctx, &p, cab, 10.6);
+    assert!(state.running(), "an edit starts the automatic run again");
+}
