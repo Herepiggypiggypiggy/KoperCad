@@ -184,13 +184,18 @@ impl super::NovoApp {
                 .map(|d| d.tag.to_string())
                 .unwrap_or_default()
         };
-        let json = SavedHeat::of(&sol, &tag_of).map(|s| s.to_json());
-        let kept = match json {
-            Some(json) => self.backend.set_heat_summary_json(&json),
-            None => true,
-        };
+        // A finished result with nothing to judge replaces the old summary
+        // with an empty one, so the project never reopens with a verdict that
+        // belongs to an earlier run.
+        let saved = SavedHeat::of(&sol, &tag_of);
+        let kept = self
+            .backend
+            .set_heat_summary_json(&saved.as_ref().map(|s| s.to_json()).unwrap_or_default());
         if kept {
             self.cabinet.heat.saved_id = sol.id;
+            if saved.is_none() {
+                self.cabinet.heat.saved = None;
+            }
         }
     }
 
@@ -315,5 +320,38 @@ mod tests {
         let saved = heat.saved.as_ref().expect("the summary came back");
         assert_eq!(saved.to_json(), kept);
         assert_eq!(saved.scenario_key, 99);
+    }
+
+    #[test]
+    fn a_result_with_no_devices_clears_the_old_summary() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.cabinet.heat.solution = Some(Arc::new(solution()));
+        d.app.keep_heat_summary();
+        assert!(
+            d.app
+                .backend
+                .heat_summary_json()
+                .and_then(|j| SavedHeat::from_json(&j))
+                .is_some()
+        );
+
+        let mut empty = solution();
+        let mut snap = (*empty.snapshot).clone();
+        snap.devices.clear();
+        empty.snapshot = Arc::new(snap);
+        empty.id = 8;
+        d.app.cabinet.heat.solution = Some(Arc::new(empty));
+        d.app.keep_heat_summary();
+        assert_eq!(d.app.cabinet.heat.saved_id, 8);
+        assert!(d.app.cabinet.heat.saved.is_none());
+        let back = d.app.backend.heat_summary_json();
+        assert!(
+            back.and_then(|j| SavedHeat::from_json(&j)).is_none(),
+            "the old verdict must not come back after reopening"
+        );
     }
 }
