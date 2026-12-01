@@ -42,6 +42,24 @@ pub(crate) struct MacroBrowser {
     pub(super) status: String,
 }
 
+/// One unreadable file as a row: the file name, then why.
+pub(super) fn problem_line(e: &novo_parts::MacroError) -> String {
+    use novo_parts::MacroError as E;
+    let (path, reason) = match e {
+        E::Format { path, reason } => (path, format!("not a macro file ({reason})")),
+        E::TooNew { path, found, max } => (
+            path,
+            format!("made by a newer KoperCAD (format {found}, this one reads {max})"),
+        ),
+        E::Io { path, source } => (path, source.to_string()),
+        other => return other.to_string(),
+    };
+    let name = path
+        .file_name()
+        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+    format!("{name}: {reason}")
+}
+
 /// What a cached picture belongs to; any change rebuilds it.
 type ThumbKey = (std::path::PathBuf, String, u32);
 
@@ -182,6 +200,19 @@ impl MacroBrowser {
         self.library
             .as_ref()
             .map(|l| l.search(&self.query))
+            .unwrap_or_default()
+    }
+
+    /// Files in the shown library that are not readable macros (broken, or
+    /// from a newer KoperCAD), one line each: file name and reason. Shown as
+    /// rows of their own so a macro is never silently missing.
+    pub(super) fn problem_rows(&self) -> Vec<String> {
+        if !self.query.trim().is_empty() {
+            return Vec::new();
+        }
+        self.library
+            .as_ref()
+            .map(|l| l.problems().iter().map(problem_line).collect())
             .unwrap_or_default()
     }
 
@@ -394,6 +425,7 @@ impl NovoApp {
                 ui.weak(format!("Library: {}", lib.root().display()));
                 ui.separator();
                 let entries = b.entries();
+                let problems = b.problem_rows();
                 // On a short screen the list and the picture give room, so the
                 // buttons under them are in view without scrolling.
                 let screen = ui.ctx().content_rect().height();
@@ -401,8 +433,11 @@ impl NovoApp {
                     .max_height((screen * 0.2).clamp(90.0, 220.0))
                     .id_salt("macro_list")
                     .show(ui, |ui| {
-                        if entries.is_empty() {
+                        if entries.is_empty() && problems.is_empty() {
                             ui.weak("No macros match.");
+                        }
+                        for line in &problems {
+                            ui.colored_label(ui.visuals().error_fg_color, line);
                         }
                         let mut folder = String::new();
                         for e in &entries {
