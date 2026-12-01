@@ -707,7 +707,12 @@ impl NovoApp {
                     }
                 }
             }
-            Err(_) if id == "terminal.strip_down" => {
+            Err(_)
+                if id == "terminal.strip_down"
+                    && self.backend.document().is_some_and(|d| {
+                        !novo_terminals::has_lower_strip(d.project(), &terminals)
+                    }) =>
+            {
                 self.message(Level::Info, "Already on the lowest strip number");
             }
             Err(e) => {

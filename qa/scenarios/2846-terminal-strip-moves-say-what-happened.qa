@@ -1,0 +1,47 @@
+@title Terminal strip: Move down and Renumber say what happened
+@sizes 1366x768 1920x1080
+@area Terminals
+# Where it is: Ctrl+K "Move terminal down in strip" and "Renumber terminals" (Edit > Terminals, the strip table's
+# Move up, Move down and Renumber). The terminal-strips lesson supplies the drawn terminals (two selected).
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+expect "2 selected"
+key ctrl+k
+wait 4
+text move terminal down in strip
+wait 6
+key Enter
+wait 10
+shot moved-down
+expect "terminal"
+check_layout
+key ctrl+k
+wait 4
+text renumber terminals
+wait 6
+key Enter
+wait 20
+shot renumber-window
+check_layout
+click_text "Renumber 2"
+wait 10
+shot renumbered
+expect "Renumbered 2 of"

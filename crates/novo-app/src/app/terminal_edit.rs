@@ -667,7 +667,9 @@ impl NovoApp {
                     let ok = self.edit_strip("Renumber terminals", |tx| {
                         novo_terminals::renumber(tx, strip)
                     });
-                    if ok {
+                    if ok && moved == 0 {
+                        self.message(Level::Info, "Terminals are already in order");
+                    } else if ok {
                         self.message(
                             Level::Info,
                             format!("Renumbered {moved} of {total} terminals, now 1..{total}"),

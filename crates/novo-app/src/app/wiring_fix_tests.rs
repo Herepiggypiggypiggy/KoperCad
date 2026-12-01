@@ -64,6 +64,23 @@ fn the_strip_arrow_keys_keep_working_press_after_press() {
     assert_eq!(strip_tag(&d, terminal), "-X3");
     d.key(egui::Key::ArrowDown, egui::Modifiers::NONE);
     assert_eq!(strip_tag(&d, terminal), "-X2");
+    // Down to the lowest strip, then once more: the one genuine "nothing
+    // below" case says so (other refusals keep their own reason).
+    d.key(egui::Key::ArrowDown, egui::Modifiers::NONE);
+    assert_eq!(strip_tag(&d, terminal), "-X1");
+    assert!(!novo_terminals::has_lower_strip(
+        d.doc().project(),
+        &[terminal]
+    ));
+    d.key(egui::Key::ArrowDown, egui::Modifiers::NONE);
+    assert_eq!(
+        d.app.messages().last().map(|m| m.text.as_str()),
+        Some("Already on the lowest strip number")
+    );
+    assert!(!novo_terminals::has_lower_strip(
+        d.doc().project(),
+        &[terminal]
+    ));
 }
 
 #[test]
