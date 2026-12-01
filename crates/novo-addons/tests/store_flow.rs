@@ -422,7 +422,9 @@ fn a_folder_whose_engine_file_is_missing_is_not_packed() {
     for (name, bytes) in files("demo", "x") {
         std::fs::write(src.join(name), bytes).unwrap();
     }
-    let err = novo_addons::pack::pack_dir(&src, None).unwrap_err().to_string();
+    let err = novo_addons::pack::pack_dir(&src, None)
+        .unwrap_err()
+        .to_string();
     assert!(err.contains("engine.wasm"), "{err}");
 }
 
