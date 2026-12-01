@@ -1225,9 +1225,29 @@ pub(super) fn select_all_if_asked(ui: &egui::Ui, response: &egui::Response, text
     }
 }
 
+/// egui reports a field's lost focus on two passes in a row after Enter.
+/// True when `last` (the pass the loss was last reported on) is the pass
+/// right before `now`: that report repeats the one already handled.
+fn repeats_last_loss(last: Option<u64>, now: u64) -> bool {
+    last.is_some_and(|l| l.saturating_add(1) == now)
+}
+
+/// Whether this field's lost focus is new, not the repeat of the pass before.
+/// A refused edit would otherwise be sent, and refused, twice.
+pub(super) fn lost_focus_once(ui: &egui::Ui, response: &egui::Response) -> bool {
+    if !response.lost_focus() {
+        return false;
+    }
+    let key = response.id.with("lost_focus_pass");
+    let now = ui.ctx().cumulative_pass_nr();
+    let last = ui.data(|d| d.get_temp::<u64>(key));
+    ui.data_mut(|d| d.insert_temp(key, now));
+    !repeats_last_loss(last, now)
+}
+
 /// Enter, or leaving the field after a change, commits it.
 pub(super) fn committed(ui: &egui::Ui, response: &egui::Response) -> bool {
-    response.lost_focus() && !ui.input(|i| i.key_pressed(egui::Key::Escape))
+    lost_focus_once(ui, response) && !ui.input(|i| i.key_pressed(egui::Key::Escape))
 }
 
 /// The "Calculation inputs" rows: the numbers the cable, short-circuit and
@@ -1418,7 +1438,7 @@ fn spec_section(
             if r.has_focus() {
                 ui.data_mut(|d| d.insert_temp(id, text.clone()));
             }
-            if r.lost_focus() {
+            if lost_focus_once(ui, &r) {
                 ui.data_mut(|d| d.remove::<String>(id));
                 if text.trim() != shown.trim() {
                     actions.push(InspectorAction::SetMech(k.key, text.clone()));
@@ -1481,7 +1501,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                 if r.has_focus() {
                     ui.data_mut(|d| d.insert_temp(id, text.clone()));
                 }
-                if r.lost_focus() {
+                if lost_focus_once(ui, &r) {
                     ui.data_mut(|d| d.remove::<String>(id));
                     if text.trim() != shown.trim() {
                         actions.push(InspectorAction::SetInput(key, text.clone()));
@@ -1494,6 +1514,20 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
             );
         },
     );
+}
+
+#[cfg(test)]
+mod lost_focus_tests {
+    use super::repeats_last_loss;
+
+    #[test]
+    fn the_pass_after_a_reported_loss_is_its_repeat() {
+        assert!(!repeats_last_loss(None, 175));
+        assert!(repeats_last_loss(Some(175), 176));
+        // A later loss, after the field was used again, is a new one.
+        assert!(!repeats_last_loss(Some(175), 190));
+        assert!(!repeats_last_loss(Some(175), 175));
+    }
 }
 
 #[cfg(test)]
