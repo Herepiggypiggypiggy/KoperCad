@@ -1,7 +1,7 @@
 @title Empty project: a report export says nothing to write and makes no file
 @area Reports
 @sizes 1366x768 1920x1080
-# REP-084, 105, 171: a new empty project wrote a header-only Device list and reported success.
+# REP-084, 105, 171 (empty project only; a clean project's all-clear report still exports): a new empty project wrote a header-only Device list and reported success.
 fresh
 key ctrl+n
 wait 20
@@ -15,6 +15,6 @@ text export report
 wait 6
 key Enter
 wait 8
-expect "Nothing to write"
+expect "Nothing to report"
 shot refused
 check_layout

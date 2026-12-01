@@ -898,15 +898,9 @@ impl NovoApp {
     /// untitled project), under a name that is free. Never overwrites.
     pub(crate) fn export_report(&mut self, id: &str, format: ReportFormat) -> Option<PathBuf> {
         let output = self.report_output(id)?;
-        if output.sections.iter().all(|s| s.rows.is_empty()) {
-            // A file with only headings is not an export.
-            self.message(
-                Level::Info,
-                format!(
-                    "Nothing to write: {} has no rows yet, so no file was made",
-                    output.title
-                ),
-            );
+        // A project with no devices has nothing for a report to say; a clean
+        // project's all-clear report (Issues with no problems) still exports.
+        if self.refuse_empty_report(&format!("{} file", output.title)) {
             return None;
         }
         let path = self.export_path(&output.title, format)?;
@@ -1766,6 +1760,27 @@ mod export_command_tests {
     use super::super::gate1_tests::Drive;
     use crate::actions::Action;
 
+    /// A project with devices whose report lists nothing (the I/O list of a
+    /// project without a PLC) is an all-clear, and the file that says so is a
+    /// real export: only a project with no devices is refused.
+    #[test]
+    fn an_empty_report_of_a_project_with_devices_still_exports() {
+        use super::ReportFormat;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        d.frame();
+        assert!(d.app.save_to(&dir.path().join("Plant.novo")));
+        d.app.wb.pdf_dir = Some(dir.path().to_owned());
+        let output = d.app.report_output("io").expect("the I/O list exists");
+        assert!(
+            output.sections.iter().all(|s| s.rows.is_empty()),
+            "the example has no PLC, so its I/O list is empty"
+        );
+        assert!(d.app.export_report("io", ReportFormat::Pdf).is_some());
+    }
+
     #[test]
     fn an_empty_project_exports_no_report_file_and_says_why() {
         use super::ReportFormat;
@@ -1778,7 +1793,7 @@ mod export_command_tests {
         for format in [ReportFormat::Pdf, ReportFormat::Excel, ReportFormat::Csv] {
             assert!(d.app.export_report("devices", format).is_none());
             let last = d.app.messages().last().unwrap().text.clone();
-            assert!(last.starts_with("Nothing to write"), "{last}");
+            assert!(last.starts_with("Nothing to report"), "{last}");
         }
         let files = std::fs::read_dir(dir.path())
             .unwrap()
