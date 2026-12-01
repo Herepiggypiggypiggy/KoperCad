@@ -112,7 +112,8 @@ pub(super) fn section(
             "The stored safety functions cannot be read. Editing here replaces them.",
         );
     }
-    ui.horizontal(|ui| {
+    // Wrapped: with a few dozen functions the row would run off the window.
+    ui.horizontal_wrapped(|ui| {
         for (i, f) in state.list.iter().enumerate() {
             if ui.selectable_label(state.selected == i, &f.name).clicked() {
                 state.selected = i;
@@ -157,15 +158,27 @@ pub(super) fn section(
     ui.horizontal(|ui| {
         ui.label("Days per year");
         changed |= ui
-            .add(egui::DragValue::new(&mut f.days).range(1.0..=366.0))
+            .add(
+                egui::DragValue::new(&mut f.days)
+                    .range(1.0..=366.0)
+                    .clamp_existing_to_range(false),
+            )
             .changed();
         ui.label("Hours per day");
         changed |= ui
-            .add(egui::DragValue::new(&mut f.hours).range(0.1..=24.0))
+            .add(
+                egui::DragValue::new(&mut f.hours)
+                    .range(0.1..=24.0)
+                    .clamp_existing_to_range(false),
+            )
             .changed();
         ui.label("Cycle s");
         changed |= ui
-            .add(egui::DragValue::new(&mut f.cycle_s).range(0.1..=86_400.0))
+            .add(
+                egui::DragValue::new(&mut f.cycle_s)
+                    .range(0.1..=86_400.0)
+                    .clamp_existing_to_range(false),
+            )
             .changed();
     });
     for (i, block) in f.blocks.iter_mut().enumerate() {
@@ -286,11 +299,19 @@ fn block_ui(ui: &mut egui::Ui, index: usize, block: &mut Block, devices: &[Strin
     ui.horizontal(|ui| {
         ui.label("DCavg %");
         changed |= ui
-            .add(egui::DragValue::new(&mut block.dc_percent).range(0.0..=99.9))
+            .add(
+                egui::DragValue::new(&mut block.dc_percent)
+                    .range(0.0..=99.9)
+                    .clamp_existing_to_range(false),
+            )
             .changed();
         ui.label("CCF score");
         changed |= ui
-            .add(egui::DragValue::new(&mut block.ccf).range(0..=100))
+            .add(
+                egui::DragValue::new(&mut block.ccf)
+                    .range(0..=100)
+                    .clamp_existing_to_range(false),
+            )
             .changed();
     });
     ui.label("Channel 1");

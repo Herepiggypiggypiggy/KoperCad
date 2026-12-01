@@ -177,6 +177,35 @@ impl SafetyFunction {
         required_pl(s, f, p)
     }
 
+    /// What is wrong with the labels this function carries: a severity,
+    /// frequency, avoidance or block category that is none of the values the
+    /// method knows would otherwise be read as a default and rated.
+    pub fn label_problems(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut check = |what: &str, value: &str, allowed: &[&str]| {
+            if !allowed.contains(&value) {
+                out.push(format!(
+                    "{what} \"{value}\" is not one of {}",
+                    allowed.join(", ")
+                ));
+            }
+        };
+        check("severity", &self.severity, &["S1", "S2"]);
+        check("frequency", &self.frequency, &["F1", "F2"]);
+        check("avoidance", &self.avoidance, &["P1", "P2"]);
+        for b in &self.blocks {
+            check(
+                &format!("category of \"{}\"", b.name),
+                &b.category,
+                &["B", "1", "2", "3", "4"],
+            );
+        }
+        if self.blocks.is_empty() {
+            out.push("it has no blocks".to_owned());
+        }
+        out
+    }
+
     pub fn nop(&self) -> f64 {
         operations_per_year(self.days, self.hours, self.cycle_s)
     }
@@ -405,8 +434,10 @@ pub fn rate(project: &Project, f: &SafetyFunction) -> Rating {
         .map(|b| rate_block(project, b, nop))
         .collect();
     let results: Option<Vec<SubsystemResult>> = blocks.iter().map(|b| b.result.clone()).collect();
+    // A label the method does not know is not read as a default: nothing is
+    // rated until it is fixed.
     let total = results
-        .filter(|r| !r.is_empty())
+        .filter(|r| !r.is_empty() && f.label_problems().is_empty())
         .map(|r| combine_series(&r));
     Rating {
         name: f.name.clone(),
@@ -427,6 +458,13 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
     }
     for f in functions(cx.project) {
         let rating = rate(cx.project, &f);
+        for why in f.label_problems() {
+            out.push(Problem::new(
+                ProblemKind::SafetyBinding,
+                Vec::new(),
+                format!("Safety function \"{}\": {why}, so it is not rated", f.name),
+            ));
+        }
         let mut devices: Vec<AnyId> = Vec::new();
         for b in &rating.blocks {
             devices.extend(b.devices.iter().map(|d| AnyId::from(*d)));
