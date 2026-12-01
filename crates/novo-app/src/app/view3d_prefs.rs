@@ -290,4 +290,45 @@ mod tests {
             ron::from_str("(recent_actions: [\"view.fit\"])").unwrap();
         assert_eq!(old.view3d, View3dPrefs::default());
     }
+
+    #[test]
+    fn inches_and_centimetres_are_a_display_conversion_of_the_mm_model() {
+        use novo_view3d::dimension::LengthUnit::{Cm, Inch, Mm};
+        // Round trips and known values.
+        for mm in [0.0, 1.0, 25.4, 600.0, 1234.5, 99_999.0] {
+            assert!((Inch.from_mm(mm) * 25.4 - mm).abs() < 1e-9);
+            assert!((Cm.from_mm(mm) * 10.0 - mm).abs() < 1e-9);
+            assert_eq!(Mm.from_mm(mm), mm);
+        }
+        assert_eq!(Inch.format(600.0), "23.62 in");
+        assert_eq!(Inch.format(0.0), "0.00 in");
+        assert_eq!(Cm.format(0.04), "0.0 cm");
+        assert_eq!(Cm.format(1000.0), "100.0 cm");
+        // The unit never reaches the typed boxes: they read mm whatever is chosen.
+        let p = prefs(|p| p.unit = "in".into());
+        assert_eq!(super::super::view3d_nudge::parse_mm("600"), Some(600.0));
+        assert_eq!(super::super::view3d_nudge::parse_mm("600 mm"), Some(600.0));
+        // The model's lengths (Dimension::mm) are the same in every unit.
+        assert_eq!(unit_of(&p), Inch);
+    }
+
+    #[test]
+    fn a_settings_file_without_the_new_keys_loads_unchanged() {
+        // A file from the build before this one: other keys only.
+        let old = r#"(recent_actions: ["view.fit"], trackpad_pans: true, reduce_motion: true, appearance_theme: "light")"#;
+        let s: crate::settings::Settings = ron::from_str(old).unwrap();
+        assert_eq!(s.view3d, View3dPrefs::default());
+        assert!(s.trackpad_pans && s.reduce_motion);
+        assert_eq!(s.appearance_theme, "light");
+        // Written again it keeps everything and reads back equal.
+        let back: crate::settings::Settings = ron::from_str(&ron::to_string(&s).unwrap()).unwrap();
+        assert_eq!(back, s);
+        // A partly filled view3d block fills the rest with defaults.
+        let part: crate::settings::Settings = ron::from_str(r#"(view3d: (unit: "cm"))"#).unwrap();
+        assert_eq!(part.view3d.unit, "cm");
+        assert_eq!(part.view3d.quality_id(), "full");
+        assert_eq!(part.view3d.lens_id(), "normal");
+        assert_eq!(part.view3d.start_view_id(), "iso");
+        assert!(part.view3d.start_layers.is_empty());
+    }
 }
