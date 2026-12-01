@@ -229,6 +229,12 @@ impl NovoApp {
         let mut flag_asked = None;
         let mut save_templates = false;
         let (mut load_shared, mut save_shared) = (false, false);
+        let mut contactor = usize::from(self.project_property_is("letter.contactor", "q"));
+        let mut breaker = if self.project_property_is("letter.breaker", "q") {
+            1
+        } else {
+            usize::from(self.project_property_is("letter.breaker", "f")) * 2
+        };
         let stored_offer = self.pin_offer_wanted();
         let mut offer = stored_offer;
         let kinds = generated_kinds();
@@ -279,6 +285,21 @@ impl NovoApp {
                         "A terminal named PE, N or L1 defines that potential",
                     )
                     .on_hover_text("-X4:PE puts PE on its net without any other action");
+                    super::dialog_ui::section(ui, "Tag letters", false);
+                    super::dialog_ui::choice(
+                        ui,
+                        "Contactors",
+                        "K is what most panel builders use. Q follows IEC 81346-2:2019, where a power contactor switches energy. Relay coils and auxiliary contacts stay K. Applies to devices placed from now on.",
+                        &mut contactor,
+                        &[(0, "K"), (1, "Q")],
+                    );
+                    super::dialog_ui::choice(
+                        ui,
+                        "Circuit breakers",
+                        "By purpose: F protects a circuit, Q switches a feeder. Always Q or always F is a company choice, not the standard.",
+                        &mut breaker,
+                        &[(0, "By purpose"), (1, "Always Q"), (2, "Always F")],
+                    );
                     super::dialog_ui::section(ui, "Generated pages", false);
                     super::dialog_ui::note(
                         ui,
@@ -423,6 +444,9 @@ impl NovoApp {
             self.wb.pin_templates_text = Some(templates);
         }
         self.set_project_rules(rules);
+        self.set_project_property("letter.contactor", "q", contactor == 1);
+        self.set_project_property("letter.breaker", "q", breaker == 1);
+        self.set_project_property("letter.breaker", "f", breaker == 2);
         if flag_asked.is_some() {
             self.wb.flags.open = flag_asked;
         }

@@ -333,7 +333,11 @@ impl NovoApp {
     pub(super) fn view3d_visibility(&mut self, id: &str) {
         let mode = &mut self.view3d;
         match id {
-            "view.3d_show_all" => mode.controls.hidden.clear(),
+            "view.3d_show_all" => {
+                mode.controls.hidden.clear();
+                // Replaces a stale "No devices on the plate" left by a select-all.
+                self.message(super::Level::Info, "Everything shown".to_owned());
+            }
             "view.3d_hide" => {
                 let parts: Vec<_> = mode
                     .view
@@ -1883,8 +1887,16 @@ impl NovoApp {
                     .as_ref()
                     .and_then(|lay| mode.place.landing(lay, &cands))
             {
-                place_drop = Some((l.item.raw, l.at.0, l.at.1));
-                mode.place.armed = None;
+                let plate = stored_layout
+                    .as_ref()
+                    .map(|lay| (lay.plate.width, lay.plate.height));
+                if plate.is_some_and(|(w, h)| view3d_place::off_plate(&l, w, h)) {
+                    // Outside the plate: nothing is dropped, the device stays armed.
+                    mode.notice = Some("Off the plate: pick a spot on the plate");
+                } else {
+                    place_drop = Some((l.item.raw, l.at.0, l.at.1));
+                    mode.place.armed = None;
+                }
             } else if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
                 mode.place.armed = None;
             }

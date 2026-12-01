@@ -225,3 +225,35 @@ fn a_device_with_terminal_texts_is_one_device() {
         assert_eq!(project.terminals().count(), 1);
     }
 }
+
+#[test]
+fn text_with_no_tags_is_not_called_empty() {
+    assert_eq!(
+        read_pxf_str("just some notes\nin a text file"),
+        Err(PxfError::NoTags)
+    );
+    assert_eq!(read_pxf_str("  \n \n"), Err(PxfError::Empty));
+    assert_eq!(
+        super::survey_pxf("plain words".as_bytes()).unwrap_err(),
+        PxfError::NoTags
+    );
+    assert_eq!(
+        super::survey_pxf("".as_bytes()).unwrap_err(),
+        PxfError::Empty
+    );
+}
+
+#[test]
+fn a_foreign_root_name_is_shown_without_control_characters_and_cut_short() {
+    let name = format!("a\u{1}b\u{7}{}", "x".repeat(60));
+    let Err(PxfError::NotPxf(shown)) = read_pxf_str(&format!("<{name}/>")) else {
+        panic!("a foreign root is refused");
+    };
+    assert!(!shown.chars().any(char::is_control));
+    assert!(shown.starts_with("ab"));
+    assert_eq!(shown.chars().count(), 24);
+    let Err(PxfError::NotPxf(surveyed)) = super::survey_pxf(format!("<{name}/>").as_bytes()) else {
+        panic!("the survey refuses it too");
+    };
+    assert_eq!(surveyed, shown);
+}

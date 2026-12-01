@@ -47,6 +47,17 @@ impl Material {
         }
     }
 
+    /// Planning wall thickness in mm for a typed enclosure that gives none:
+    /// typical sheet or moulded wall, not a maker's figure.
+    pub fn default_wall_mm(self) -> f64 {
+        match self {
+            Material::Steel => 1.5,
+            Material::Stainless => 1.5,
+            Material::Aluminium => 2.0,
+            Material::Plastic => 3.0,
+        }
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Material::Steel => "steel",
@@ -61,7 +72,9 @@ impl Material {
             "" | "steel" | "staal" | "sheet steel" => Some(Material::Steel),
             "stainless" | "stainless steel" | "rvs" => Some(Material::Stainless),
             "aluminium" | "aluminum" => Some(Material::Aluminium),
-            "plastic" | "polyester" | "kunststof" => Some(Material::Plastic),
+            "plastic" | "polyester" | "kunststof" | "grp" | "polycarbonate" | "abs" => {
+                Some(Material::Plastic)
+            }
             _ => None,
         }
     }
@@ -80,9 +93,24 @@ pub struct EnclosureSize {
     pub plate_height: f64,
     pub margin: f64,
     pub material: Material,
+    /// Sheet or wall thickness in mm; 0 means not given (the material's
+    /// planning thickness, [`Material::default_wall_mm`], is used and shown
+    /// as a default).
+    pub wall: f64,
+    /// Ingress protection code such as `IP66`; empty when not given.
+    pub ip: String,
 }
 
 impl EnclosureSize {
+    /// The wall thickness to plan with and whether it was typed.
+    pub fn wall_or_default(&self) -> (f64, bool) {
+        if self.wall > 0.0 {
+            (self.wall, true)
+        } else {
+            (self.material.default_wall_mm(), false)
+        }
+    }
+
     pub fn plate_usable(&self) -> (f64, f64) {
         (
             (self.plate_width - 2.0 * self.margin).max(0.0),
@@ -94,6 +122,132 @@ impl EnclosureSize {
     pub fn plate_area(&self) -> f64 {
         let (w, h) = self.plate_usable();
         w * h
+    }
+}
+
+/// Kinds of enclosure the "Add type" menu starts from. Generic planning
+/// starting points (material, protection, wall, a typical size), not maker
+/// data: the person types the real size and wall of the box they buy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EnclosureKind {
+    SteelIndoor,
+    StainlessIp66,
+    PolyesterIp66Outdoor,
+    WetAreaIp67,
+    HobbyBox,
+    ExEPolyester,
+}
+
+impl EnclosureKind {
+    pub const ALL: [EnclosureKind; 6] = [
+        EnclosureKind::SteelIndoor,
+        EnclosureKind::StainlessIp66,
+        EnclosureKind::PolyesterIp66Outdoor,
+        EnclosureKind::WetAreaIp67,
+        EnclosureKind::HobbyBox,
+        EnclosureKind::ExEPolyester,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            EnclosureKind::SteelIndoor => "Steel, indoor (IP55)",
+            EnclosureKind::StainlessIp66 => "Stainless steel (IP66)",
+            EnclosureKind::PolyesterIp66Outdoor => "Polyester or GRP, outdoor (IP66)",
+            EnclosureKind::WetAreaIp67 => "Wet area, plastic (IP67)",
+            EnclosureKind::HobbyBox => "Hobby or small box (IP40)",
+            EnclosureKind::ExEPolyester => "Ex e polyester (IP66, check the certificate)",
+        }
+    }
+
+    /// A new list entry of this kind; `n` numbers the default name.
+    pub fn make(self, n: usize) -> EnclosureSize {
+        // Outside size, plate size, margin, material, wall, IP, name.
+        let (w, h, d, pw, ph, margin, material, wall, ip, name) = match self {
+            EnclosureKind::SteelIndoor => (
+                600.0,
+                800.0,
+                300.0,
+                550.0,
+                750.0,
+                10.0,
+                Material::Steel,
+                1.5,
+                "IP55",
+                "Steel",
+            ),
+            EnclosureKind::StainlessIp66 => (
+                600.0,
+                600.0,
+                250.0,
+                530.0,
+                530.0,
+                10.0,
+                Material::Stainless,
+                1.5,
+                "IP66",
+                "Stainless",
+            ),
+            EnclosureKind::PolyesterIp66Outdoor => (
+                500.0,
+                600.0,
+                250.0,
+                430.0,
+                530.0,
+                10.0,
+                Material::Plastic,
+                4.0,
+                "IP66",
+                "Outdoor polyester",
+            ),
+            EnclosureKind::WetAreaIp67 => (
+                400.0,
+                500.0,
+                200.0,
+                330.0,
+                430.0,
+                10.0,
+                Material::Plastic,
+                3.0,
+                "IP67",
+                "Wet area",
+            ),
+            EnclosureKind::HobbyBox => (
+                250.0,
+                200.0,
+                100.0,
+                220.0,
+                170.0,
+                5.0,
+                Material::Plastic,
+                2.5,
+                "IP40",
+                "Small box",
+            ),
+            EnclosureKind::ExEPolyester => (
+                380.0,
+                380.0,
+                180.0,
+                320.0,
+                320.0,
+                10.0,
+                Material::Plastic,
+                4.0,
+                "IP66",
+                "Ex e",
+            ),
+        };
+        EnclosureSize {
+            name: format!("{name} {n}"),
+            width: w,
+            height: h,
+            depth: d,
+            plate_width: pw,
+            plate_height: ph,
+            margin,
+            material,
+            wall,
+            ip: ip.to_owned(),
+        }
     }
 }
 
@@ -117,7 +271,7 @@ pub struct EnclosureCatalog {
 }
 
 const CSV_HEADER: &str =
-    "name;width_mm;height_mm;depth_mm;plate_width_mm;plate_height_mm;margin_mm;material";
+    "name;width_mm;height_mm;depth_mm;plate_width_mm;plate_height_mm;margin_mm;material;wall_mm;ip";
 
 impl EnclosureCatalog {
     pub fn new() -> Self {
@@ -233,6 +387,20 @@ impl EnclosureCatalog {
                 });
                 continue;
             }
+            let wall = match cells.get(8).filter(|c| !c.is_empty()) {
+                None => 0.0,
+                Some(cell) => match parse_mm(cell, separator) {
+                    Some(v) if (0.0..=100.0).contains(&v) => v,
+                    _ => {
+                        errors.push(CatalogError {
+                            line,
+                            message: format!("'{cell}' is not a wall thickness in mm"),
+                        });
+                        continue;
+                    }
+                },
+            };
+            let ip = cells.get(9).copied().unwrap_or("").to_uppercase();
             catalog.upsert(EnclosureSize {
                 name: cells[0].to_string(),
                 width: numbers[0],
@@ -242,6 +410,8 @@ impl EnclosureCatalog {
                 plate_height: numbers[4],
                 margin,
                 material,
+                wall,
+                ip,
             });
         }
         (catalog, errors)
@@ -253,7 +423,7 @@ impl EnclosureCatalog {
         out.push('\n');
         for i in &self.items {
             out.push_str(&format!(
-                "{};{};{};{};{};{};{};{}\n",
+                "{};{};{};{};{};{};{};{};{};{}\n",
                 i.name.replace(';', " "),
                 i.width,
                 i.height,
@@ -261,7 +431,9 @@ impl EnclosureCatalog {
                 i.plate_width,
                 i.plate_height,
                 i.margin,
-                i.material.name()
+                i.material.name(),
+                i.wall,
+                i.ip.replace(';', " ")
             ));
         }
         out

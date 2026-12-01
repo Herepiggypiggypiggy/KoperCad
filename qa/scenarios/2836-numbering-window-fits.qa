@@ -1,0 +1,29 @@
+@title Wire numbering: scheme, scope and order controls wrap inside the docked window
+@sizes 1366x768 1920x1080
+@area Schematic
+# Where it is: Ctrl+K "wire numbering". At 1366 px the window docks 319 px wide; the controls wrap instead of running past the edge.
+click_text "New project"
+wait 20
+key ctrl+k
+text "motor starter dol"
+wait 5
+key Enter
+wait 10
+click_text Options
+wait 10
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+key ctrl+k
+text "wire numbering"
+wait 5
+key Enter
+wait 10
+expect "Numbers ("
+shot numbers-tab
+check_layout
+click_text "Scheme and mode"
+wait 5
+shot scheme-tab
+check_layout

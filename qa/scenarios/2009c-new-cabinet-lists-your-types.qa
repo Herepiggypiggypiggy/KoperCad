@@ -1,0 +1,22 @@
+@title New cabinet window lists the enclosure types you added, with IP in the title
+@area Cabinet
+fresh
+key ctrl+n
+wait 20
+key ctrl+k
+wait 6
+text "enclosures"
+wait 10
+key Enter
+wait 30
+click_text "Add type..."
+wait 6
+click_text "Stainless steel (IP66)"
+wait 20
+click_text Cabinet #1
+wait 20
+click_text "New cabinet..." Button
+wait 30
+shot new-cabinet-list
+expect "Stainless 1"
+check_layout

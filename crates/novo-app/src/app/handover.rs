@@ -642,7 +642,7 @@ mod tests {
         );
         assert_eq!(
             folder_name("Plant.", "2026-10-21"),
-            "Plant. handover 2026-10-21"
+            "Plant handover 2026-10-21"
         );
         assert!(!folder_name("a<b>c|d\"e", "x").contains(['<', '>', '|', '"', '\\']));
     }

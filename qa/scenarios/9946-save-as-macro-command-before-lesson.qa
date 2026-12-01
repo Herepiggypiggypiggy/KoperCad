@@ -1,0 +1,14 @@
+@title Ctrl+K "save as macro" lists the command before the lesson
+@sizes 1366x768 1920x1080
+@area Palette
+# Where: Ctrl+K with nothing selected. The greyed Save as macro command is the first row, the lesson
+# about blocks and macros comes after it.
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text save as macro
+wait 8
+shot palette
+check_layout
+expect "Save"

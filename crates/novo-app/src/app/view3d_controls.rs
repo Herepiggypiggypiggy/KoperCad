@@ -105,6 +105,10 @@ impl Controls {
     /// The door angle, held within what the enclosure's door can do.
     pub(super) fn clamp_door(&mut self, limit: Option<f64>) {
         self.door_deg = self.door_deg.clamp(0.0, limit.unwrap_or(0.0));
+        // Switching the door layer off closes it: it comes back shut.
+        if !self.layers.door {
+            self.door_deg = 0.0;
+        }
     }
 
     /// The door angle the scene should show: closed when the door layer is
@@ -260,9 +264,21 @@ pub(super) fn toolbar(
                 controls.restore = true;
             }
         }
+        // The pane grows to what it holds when its content grows (Section on,
+        // Views opened); a height the person gave it is kept otherwise.
+        let h = ui.min_rect().height();
+        let id = egui::Id::new("view3d_toolbar_content_h");
+        let last = ui.ctx().data(|d| d.get_temp::<f32>(id)).unwrap_or(0.0);
+        if h > last + 0.5 {
+            super::panel_dock::grow_to(ui.ctx(), "view3d_toolbar", h + TOOLBAR_CHROME);
+        }
+        ui.ctx().data_mut(|d| d.insert_temp(id, h));
     });
     changed
 }
+
+/// Header and margins of the pane around its rows.
+const TOOLBAR_CHROME: f32 = 56.0;
 
 /// The Section controls: a plane through the enclosure that cuts the front of
 /// the picture away so the inside shows. Only the picture is cut.
@@ -372,5 +388,18 @@ mod tests {
         assert_eq!(c.door_deg, 120.0);
         c.layers.door = false;
         assert_eq!(c.door_target(Some(120.0)), 0.0);
+    }
+
+    #[test]
+    fn the_door_comes_back_shut_after_its_layer_was_off() {
+        let mut c = Controls {
+            door_deg: 110.0,
+            ..Controls::default()
+        };
+        c.layers.door = false;
+        c.clamp_door(Some(120.0));
+        c.layers.door = true;
+        c.clamp_door(Some(120.0));
+        assert_eq!(c.door_deg, 0.0);
     }
 }

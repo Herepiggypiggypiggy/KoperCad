@@ -14,7 +14,9 @@ pub enum DxfError {
     NotDxf,
     #[error("the DXF file is cut off at line {0}")]
     Truncated(usize),
-    #[error("line {line}: the group code `{text}` is not a number")]
+    #[error(
+        "this is not a DXF file (line {line} should be a number, not `{text}`); a PDF or picture renamed to .dxf looks like this"
+    )]
     BadCode { line: usize, text: String },
 }
 
@@ -68,7 +70,11 @@ fn pairs(text: &str) -> Result<Vec<Pair>, DxfError> {
         let code_text = lines[i].trim();
         let code: i32 = code_text.parse().map_err(|_| DxfError::BadCode {
             line: i + 1,
-            text: code_text.to_string(),
+            text: code_text
+                .chars()
+                .filter(|c| !c.is_control())
+                .take(24)
+                .collect(),
         })?;
         let value = lines.get(i + 1).ok_or(DxfError::Truncated(i + 1))?;
         out.push((

@@ -175,6 +175,7 @@ pub(super) fn read<R: BufRead>(r: R) -> Result<PxfFile, PxfError> {
     // Elements opened outside any object (the root, `EplPxfDir`, ...) and
     // object elements, to match end tags.
     let mut depth = 0usize;
+    let mut saw_text = false;
     let mut open_objects: Vec<usize> = Vec::new(); // depth at which each object opened
 
     let mut pages: Vec<Option<PxfPage>> = Vec::new();
@@ -214,7 +215,9 @@ pub(super) fn read<R: BufRead>(r: R) -> Result<PxfFile, PxfError> {
             Event::Start { name, attrs } => {
                 if header.is_none() {
                     if name != "EplanPxfRoot" {
-                        return Err(PxfError::NotPxf(name));
+                        return Err(PxfError::NotPxf(
+                            name.chars().filter(|c| !c.is_control()).take(24).collect(),
+                        ));
                     }
                     let ty = find(&attrs, "Type").unwrap_or("").to_string();
                     header = Some(PxfHeader {
@@ -301,11 +304,15 @@ pub(super) fn read<R: BufRead>(r: R) -> Result<PxfFile, PxfError> {
                     break;
                 }
             }
-            Event::Text(_) => {}
+            Event::Text(t) => saw_text |= !t.trim().is_empty(),
         }
     }
     let Some(header) = header else {
-        return Err(PxfError::Empty);
+        return Err(if saw_text {
+            PxfError::NoTags
+        } else {
+            PxfError::Empty
+        });
     };
     if depth > 0 {
         return Err(PxfError::Truncated(tokens.line()));

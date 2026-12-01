@@ -1,0 +1,70 @@
+@title Docked Macros, Place from a list and Edit macro parameters reach their buttons
+@sizes 1366x768 1920x1080
+@area Windows
+# Where: File > Macros, Ctrl+K "place list" and Ctrl+K "edit macro parameters". Each opens docked and
+# every button stays on screen, also with 16 pasted lines.
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text macros
+wait 6
+key Enter
+wait 30
+shot macros
+check_layout
+expect_enabled "Import..."
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text place list
+wait 8
+key Enter
+wait 10
+text "F1 mcb 3p x2"
+key Enter
+text "K1 contactor"
+key Enter
+text "Q1 mccb"
+key Enter
+text "M1 motor"
+key Enter
+text "S1 button"
+key Enter
+text "H1 lamp"
+key Enter
+text "T1 transformer"
+key Enter
+text "X1 terminal x3"
+key Enter
+text "F2 fuse"
+key Enter
+text "K2 relay"
+key Enter
+text "Q2 switch"
+key Enter
+text "M2 motor"
+key Enter
+text "S2 button"
+key Enter
+text "H2 lamp"
+key Enter
+text "F3 mcb"
+key Enter
+text "K3 contactor"
+key Enter
+wait 12
+shot place-list
+check_layout
+expect_enabled "Place "
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text edit macro parameters
+wait 8
+key Enter
+wait 20
+shot edit-parameters
+check_layout

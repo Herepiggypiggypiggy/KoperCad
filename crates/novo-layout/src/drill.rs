@@ -295,6 +295,64 @@ pub fn rail_holes(rail: &Rail) -> Vec<(f64, f64)> {
         .collect()
 }
 
+/// Size of a surface, width and height in mm.
+pub(crate) fn surface_size(layout: &CabinetLayout, surface: &Surface) -> (f64, f64) {
+    let plate = (layout.plate.width, layout.plate.height);
+    match surface {
+        Surface::Plate => plate,
+        Surface::Door => layout.surface_sizes.get("door").copied().unwrap_or(plate),
+        Surface::Named(n) => layout.surface_sizes.get(n).copied().unwrap_or(plate),
+    }
+}
+
+/// Moves holes and cut-outs that cannot be drilled where the file says
+/// (centre off the plate, or bigger than the plate) to the problem list:
+/// odd file data must not be printed as real drilling work.
+fn keep_drillable(
+    layout: &CabinetLayout,
+    holes: &mut Vec<HoleRow>,
+    cutouts: &mut Vec<CutoutRow>,
+    problems: &mut Vec<String>,
+) {
+    let on = |surface: &Surface, x: f64, y: f64, w: f64, h: f64| {
+        let (sw, sh) = surface_size(layout, surface);
+        let inside = x >= 0.0 && y >= 0.0 && x <= sw && y <= sh;
+        let fits = w <= sw && h <= sh;
+        inside && fits
+    };
+    holes.retain(|r| {
+        let ok = on(&r.surface, r.x, r.y, r.dia, r.dia);
+        if !ok {
+            problems.push(format!(
+                "{}: hole dia {} mm at {}, {} is off the {} or larger than it",
+                r.source,
+                mm(r.dia),
+                mm(r.x),
+                mm(r.y),
+                r.surface.name()
+            ));
+        }
+        ok
+    });
+    cutouts.retain(|r| {
+        let (w, h) = match r.shape {
+            CutoutShape::Rect { w, h } => (w, h),
+            CutoutShape::Round { dia } => (dia, dia),
+        };
+        let ok = on(&r.surface, r.x, r.y, w, h);
+        if !ok {
+            problems.push(format!(
+                "{}: cut-out at {}, {} is off the {} or larger than it",
+                r.source,
+                mm(r.x),
+                mm(r.y),
+                r.surface.name()
+            ));
+        }
+        ok
+    });
+}
+
 /// The drill and cut-out table for a layout. Rows are grouped by diameter
 /// (one tool change per size), then top to bottom, left to right.
 pub fn drill_table(layout: &CabinetLayout, features: &[DeviceFeatures]) -> DrillTable {
@@ -381,6 +439,8 @@ pub fn drill_table(layout: &CabinetLayout, features: &[DeviceFeatures]) -> Drill
             source: format!("Opening {}", o.name),
         });
     }
+
+    keep_drillable(layout, &mut holes, &mut cutouts, &mut problems);
 
     holes.sort_by(|a, b| {
         a.surface

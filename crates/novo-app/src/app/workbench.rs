@@ -197,6 +197,9 @@ pub(crate) struct Workbench {
     pub(super) terminal_edit: super::terminal_edit::TerminalEdit,
     /// The location typed in the Devices drawer's "Set location" field.
     pub(super) location_edit: String,
+    /// Devices ticked in the Devices drawer (any page); "Set location" acts
+    /// on these and on the drawing selection together.
+    pub(super) devices_checked: std::collections::BTreeSet<u64>,
     /// The terminal proposal Enter accepts, an index into this page's.
     pub(super) proposal: usize,
     /// Where the pointer was when Space went down, until it comes up.
@@ -437,6 +440,7 @@ impl Default for Workbench {
             drawer_cable: None,
             terminal_edit: Default::default(),
             location_edit: String::new(),
+            devices_checked: Default::default(),
             part_catalog: Default::default(),
             cable_edit: Default::default(),
             proposal: 0,
@@ -1598,11 +1602,17 @@ impl NovoApp {
                     .backend
                     .document()
                     .and_then(|d| super::inspector::selected_device(d.project(), &selection));
+                let one_wire = matches!(selection.as_slice(), [AnyId::Wire(_)]);
                 if device.is_some() {
                     let tag = egui::Id::new("inspector_tag");
                     ctx.memory_mut(|m| m.request_focus(tag));
                     // Typing the new tag replaces the old one.
                     super::inspector::select_all_when_focused(ctx, tag);
+                } else if one_wire {
+                    // F2 on a wire: the cursor goes in its wire number.
+                    let number = egui::Id::new("wire_number");
+                    ctx.memory_mut(|m| m.request_focus(number));
+                    super::inspector::select_all_when_focused(ctx, number);
                 }
             }
             "tool.place_wheel" => self.open_wheel(ctx, Vec::new()),
@@ -1885,7 +1895,10 @@ impl NovoApp {
                 self.settings.remember_action(id);
                 self.run_command(ctx, id, None);
             }
-            Target::Run { command, argument } => self.run_command(ctx, command, Some(&argument)),
+            Target::Run { command, argument } => {
+                self.settings.remember_action(command);
+                self.run_command(ctx, command, Some(&argument));
+            }
             Target::Page(page) => self.show_page(page),
             Target::Device(device) => {
                 let to = self.device_main(device);
@@ -2076,6 +2089,10 @@ impl NovoApp {
         f: impl FnOnce(&mut CommandField, &Sources<'_>) -> R,
     ) -> R {
         let mut field = std::mem::take(&mut self.wb.field);
+        // Commands run from keys, menus and rails are recents too.
+        field
+            .palette
+            .sync_recent_commands(self.settings.recent_actions.iter().map(String::as_str));
         let lessons = self.learn.palette_entries();
         let macros = self.wb.macro_place.palette_entries();
         let addons = self.wb.addons.palette_entries();

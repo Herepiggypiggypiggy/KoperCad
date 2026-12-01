@@ -1,0 +1,17 @@
+@title 3D view: click on the problem triangle of -K1 opens Locate and Waive
+@area 3D
+@sizes 1366x768
+open qa/fixtures/cabinet-3d-no-room.novo
+wait 20
+click_text 3D #1
+wait 40
+click 636 381
+wait 8
+expect "Locate"
+expect "Waive"
+shot popover
+check_layout
+click_text Locate Button
+wait 8
+expect_not "Waive"
+shot located

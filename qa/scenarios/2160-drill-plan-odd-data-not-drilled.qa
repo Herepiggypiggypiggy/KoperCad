@@ -1,0 +1,14 @@
+@title Hand drilling plan: exports on a file whose rail is longer than the plate
+@area Cabinet
+# Opens the odd-rails fixture and exports the drill plan; the off-plate rows themselves are covered by the layout tests and the CLI notes in the evidence folder.
+open qa/fixtures/rails-odd.novo
+wait 20
+key ctrl+k
+wait 4
+text Export hand drilling plan
+wait 6
+key Return
+wait 30
+expect_file "/tmp/kopercad-qa-open-*/*drill plan.pdf" 1500
+keep_file "/tmp/kopercad-qa-open-*/*drill plan.pdf"
+shot exported

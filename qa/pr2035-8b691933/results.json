@@ -1,0 +1,340 @@
+{
+  "app_info": {
+    "frame": 75,
+    "id": 6,
+    "ok": true,
+    "pixels_per_point": 1.0,
+    "size": [
+      1366.0,
+      768.0
+    ]
+  },
+  "binary": {
+    "built": "1796071234 (unix time)",
+    "git_head": "8b69193338",
+    "path": "/home/user/target-shared/debug/kopercad",
+    "warning": null
+  },
+  "findings": [],
+  "generated": 1796071235,
+  "platform": "linux",
+  "scenarios": [
+    {
+      "area": "Cabinet",
+      "files": [],
+      "findings": [],
+      "name": "20102-place-all-result-without-stale-not-placed",
+      "seconds": 20.8,
+      "shots": [
+        "shots/20102-place-all-result-without-stale-not-placed-1366x768-01-preview-with-not-placed.png",
+        "shots/20102-place-all-result-without-stale-not-placed-1366x768-02-result.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4519,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-field-overflow.novo"
+        },
+        {
+          "error": null,
+          "ms": 560,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 420,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 683,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 528,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Set plate\""
+        },
+        {
+          "error": null,
+          "ms": 659,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 448,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Place all\" #1"
+        },
+        {
+          "error": null,
+          "ms": 1387,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 727,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "shot preview-with-not-placed"
+        },
+        {
+          "error": null,
+          "ms": 328,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 1331,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 620,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"All panels\""
+        },
+        {
+          "error": null,
+          "ms": 2535,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "wait 60"
+        },
+        {
+          "error": null,
+          "ms": 784,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "shot result"
+        },
+        {
+          "error": null,
+          "ms": 117,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"+CAB2\""
+        },
+        {
+          "error": null,
+          "ms": 95,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "expect_not \"Not placed\""
+        },
+        {
+          "error": null,
+          "ms": 300,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "All panels result does not stand next to an old Not placed line"
+    },
+    {
+      "area": "Cabinet",
+      "files": [],
+      "findings": [],
+      "name": "20102-place-all-result-without-stale-not-placed",
+      "seconds": 25.7,
+      "shots": [
+        "shots/20102-place-all-result-without-stale-not-placed-1920x1080-01-preview-with-not-placed.png",
+        "shots/20102-place-all-result-without-stale-not-placed-1920x1080-02-result.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4767,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cabinet-field-overflow.novo"
+        },
+        {
+          "error": null,
+          "ms": 1056,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 536,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "click_text Cabinet #1"
+        },
+        {
+          "error": null,
+          "ms": 1147,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 30"
+        },
+        {
+          "error": null,
+          "ms": 623,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Set plate\""
+        },
+        {
+          "error": null,
+          "ms": 983,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 544,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"Place all\" #1"
+        },
+        {
+          "error": null,
+          "ms": 1897,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 1359,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "shot preview-with-not-placed"
+        },
+        {
+          "error": null,
+          "ms": 382,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 2020,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 728,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"All panels\""
+        },
+        {
+          "error": null,
+          "ms": 3367,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "wait 60"
+        },
+        {
+          "error": null,
+          "ms": 1360,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "shot result"
+        },
+        {
+          "error": null,
+          "ms": 113,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"+CAB2\""
+        },
+        {
+          "error": null,
+          "ms": 107,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "expect_not \"Not placed\""
+        },
+        {
+          "error": null,
+          "ms": 368,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "check_layout"
+        }
+      ],
+      "title": "All panels result does not stand next to an old Not placed line"
+    }
+  ],
+  "sizes": [
+    "1366x768",
+    "1920x1080"
+  ],
+  "summary": {
+    "blocking": 0,
+    "failed": 0,
+    "findings": 0,
+    "passed": 2,
+    "runs": 2
+  },
+  "sweeps": [],
+  "tool": "kopercad-cli qa run"
+}

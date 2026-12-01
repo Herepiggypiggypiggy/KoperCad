@@ -908,6 +908,8 @@ fn a_picked_enclosure_gives_the_cabinet_its_plate_and_a_record_with_sources() {
         plate_height: 700.0,
         margin: 5.0,
         material: novo_layout::sizing::Material::Steel,
+        wall: 0.0,
+        ip: String::new(),
     }];
     {
         let form = d.app.ol.cabinet_form.as_mut().expect("window open");

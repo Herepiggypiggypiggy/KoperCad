@@ -71,7 +71,9 @@ pub(super) struct CabinetState {
     /// devices the surface rules send there, stored together with it.
     pub(super) surface_preview: Vec<(String, Plan)>,
     /// The plate that would hold every device, kept until its key changes.
-    fit: Option<(FitKey, Option<MountingPlate>)>,
+    /// Plate that holds everything, and how many devices the plan leaves out
+    /// on the current plate.
+    fit: Option<(FitKey, Option<MountingPlate>, usize)>,
     /// What the last All panels did, shown as a banner until closed: a toast
     /// fades, and the status bar is easy to miss after a one-click action.
     pub(super) result: Option<(String, bool)>,
@@ -210,6 +212,9 @@ pub(super) enum Ask {
     SetPlate(StructureId),
     /// Set the plate to new dimensions from the inspector.
     SetPlateSize(StructureId, MountingPlate),
+    /// Move the devices that do not fit to a new cabinet with the same plate
+    /// and enclosure.
+    MoveToNewCabinet(StructureId),
     /// Store the wall thickness of the enclosure, mm (heat needs it).
     SetWall(f64),
     /// "Use this enclosure" from Size the enclosure: plate, inside size and
@@ -428,7 +433,10 @@ pub(super) fn cabinet_table(
                     let size = format!("{} x {}", c.size.width, c.size.height);
                     match layout.placements.iter().find(|p| p.id == c.id) {
                         Some(p) => {
-                            num(ui, size);
+                            // As it stands on the plate: a turned device is
+                            // shown with its sides swapped.
+                            let f = p.footprint();
+                            num(ui, format!("{} x {}", f.w, f.h));
                             num(ui, format!("{}", p.x));
                             num(ui, format!("{}", p.y));
                             ui.label(if p.rotated { "yes" } else { "" });
@@ -703,13 +711,30 @@ impl NovoApp {
                     unplaced,
                     self.cabinet.rules.rules.clone(),
                 );
-                if self.cabinet.fit.as_ref().is_none_or(|(k, _)| *k != key) {
+                if self.cabinet.fit.as_ref().is_none_or(|(k, ..)| *k != key) {
                     let found =
                         cabinet_rules::plate_that_holds(project, s, l, &self.cabinet.rules.rules);
-                    self.cabinet.fit = Some((key, found));
+                    let left = cabinet_rules::plan(project, s, l, &self.cabinet.rules.rules)
+                        .0
+                        .unplaced
+                        .len();
+                    self.cabinet.fit = Some((key, found, left));
                 }
-                self.cabinet.fit.as_ref().and_then(|(_, p)| *p)
+                // A plate wider than the enclosure's inside is no answer: the
+                // devices need another cabinet instead (offered below).
+                let inside = l.enclosure.as_ref().map(|e| (e.width, e.height));
+                self.cabinet
+                    .fit
+                    .as_ref()
+                    .and_then(|(_, p, _)| *p)
+                    .filter(|p| inside.is_none_or(|(w, h)| p.width <= w && p.height <= h))
             }
+            _ => None,
+        };
+        // Devices the plan leaves out of this plate (not the ones still without a
+        // placement), when no plate that fits the enclosure would hold them.
+        let more_cabinet = match (&self.cabinet.fit, unplaced > 0, plate_offer) {
+            (Some((_, _, left)), true, None) if *left > 0 => Some(*left),
             _ => None,
         };
         let homeless = structure.map_or(0, |s| {
@@ -1384,22 +1409,55 @@ impl NovoApp {
                 {
                     accept = Some(Ask::SetPlateSize(s, plate));
                 }
+                // The preview's own count: the devices this plan leaves out.
+                if let Some(n) = (left > 0 && plate_offer.is_none()).then_some(left)
+                    && let Some(s) = structure
+                    && ui
+                        .button(format!("Move {n} to a new cabinet"))
+                        .on_hover_text(
+                            "Cancels this preview, makes a cabinet with the same plate and \
+                             enclosure and moves the devices that do not fit into it",
+                        )
+                        .clicked()
+                {
+                    accept = Some(Ask::MoveToNewCabinet(s));
+                }
             });
             ask = accept.or(ask);
-        } else if let Some(plate) = plate_offer {
-            let text = format!(
-                "Plate too small: {} x {} mm",
-                current_plate.map_or(0.0, |c| c.width),
-                current_plate.map_or(0.0, |c| c.height)
-            );
+        } else if plate_offer.is_some() || more_cabinet.is_some() {
+            let text = match (plate_offer, more_cabinet) {
+                (None, Some(n)) => format!(
+                    "{n} {} not fit on this plate and no plate that fits the enclosure holds {}",
+                    if n == 1 { "device does" } else { "devices do" },
+                    if n == 1 { "it" } else { "them" },
+                ),
+                _ => format!(
+                    "Plate too small: {} x {} mm",
+                    current_plate.map_or(0.0, |c| c.width),
+                    current_plate.map_or(0.0, |c| c.height)
+                ),
+            };
             novo_theme::widgets::banner(ui, novo_theme::widgets::Level::Warning, &text, |ui| {
-                if ui
-                    .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
-                    .on_hover_text("Sets the plate of this panel to that size (one undo step)")
-                    .clicked()
+                if let Some(plate) = plate_offer
+                    && ui
+                        .button(format!("Apply plate {} x {} mm", plate.width, plate.height))
+                        .on_hover_text("Sets the plate of this panel to that size (one undo step)")
+                        .clicked()
                     && let Some(s) = structure
                 {
                     ask = Some(Ask::SetPlateSize(s, plate));
+                }
+                if plate_offer.is_none()
+                    && let Some(n) = more_cabinet
+                    && let Some(s) = structure
+                    && ui
+                        .button(format!("Move {n} to a new cabinet"))
+                        .on_hover_text(
+                            "Makes a cabinet with the same plate and enclosure and moves them into it (one undo step)",
+                        )
+                        .clicked()
+                {
+                    ask = Some(Ask::MoveToNewCabinet(s));
                 }
             });
         }
@@ -2557,7 +2615,13 @@ impl NovoApp {
                             (
                                 key(egui::Key::ArrowRight) - key(egui::Key::ArrowLeft),
                                 key(egui::Key::ArrowDown) - key(egui::Key::ArrowUp),
-                                i.modifiers.shift,
+                                // Shift as held, or as the arrow key itself
+                                // says it was pressed (a key event carries its
+                                // own modifiers).
+                                i.modifiers.shift
+                                    || i.events.iter().any(|e| {
+                                        matches!(e, egui::Event::Key { pressed: true, modifiers, .. } if modifiers.shift)
+                                    }),
                             )
                         });
                         if dx != 0.0 || dy != 0.0 {
@@ -3031,6 +3095,30 @@ impl NovoApp {
         ))
     }
 
+    /// The sentence for a refused drop: nothing was changed.
+    pub(super) fn drop_refusal_text(
+        &self,
+        device: u64,
+        why: novo_layout::state::DropRefusal,
+    ) -> String {
+        use novo_layout::state::DropRefusal;
+        let tag = |id: u64| {
+            self.backend
+                .document()
+                .and_then(|d| d.project().get::<Device>(DeviceId::from(id)))
+                .and_then(|d| d.tag.device_code().map(str::to_owned))
+                .unwrap_or_else(|| "a device".to_owned())
+        };
+        let me = tag(device);
+        match why {
+            DropRefusal::OnDevice(other) => {
+                format!("Not placed: {me} would lie on {}.", tag(other))
+            }
+            DropRefusal::OnDuct(_) => format!("Not placed: {me} would lie on a duct."),
+            DropRefusal::OffPlate => format!("Not placed: {me} would be off the plate."),
+        }
+    }
+
     pub(super) fn cabinet_ask(
         &mut self,
         ask: Ask,
@@ -3058,6 +3146,7 @@ impl NovoApp {
                         | Ask::CoolerLayout(..)
                         | Ask::SetPlate(_)
                         | Ask::SetPlateSize(..)
+                        | Ask::MoveToNewCabinet(_)
                         | Ask::SetWall(_)
                         | Ask::UseEnclosure(..)
                         | Ask::UsePlatePart(..)
@@ -3269,6 +3358,21 @@ impl NovoApp {
                     .as_ref()
                     .and_then(|l| l.placements.iter().find(|p| p.id == device))
                     .is_some_and(|p| p.rotated);
+                if let Some(l) = &layout {
+                    let size = l
+                        .placements
+                        .iter()
+                        .find(|p| p.id == device)
+                        .map(|p| p.size)
+                        .or_else(|| cands.iter().find(|c| c.id == device).map(|c| c.size));
+                    if let Some(why) =
+                        size.and_then(|size| l.drop_refusal(device, size, x, y, rotated))
+                    {
+                        let text = self.drop_refusal_text(device, why);
+                        self.message(Level::Info, text);
+                        return;
+                    }
+                }
                 if self.cabinet_edit("Place device", move |tx| {
                     place_device(tx, structure, device, x, y, rotated)
                 }) {
@@ -3418,9 +3522,25 @@ impl NovoApp {
                 }
             }
             Ask::SetSite(device, site) => {
-                self.cabinet_edit("Set mounting site", move |tx| {
+                let tag = self
+                    .backend
+                    .document()
+                    .and_then(|d| d.project().get::<Device>(DeviceId::from(device)))
+                    .and_then(|d| d.tag.device_code().map(str::to_owned))
+                    .unwrap_or_else(|| "The device".to_owned());
+                if self.cabinet_edit("Set mounting site", move |tx| {
                     super::cabinet_surface_move::set_site(tx, device, site)
-                });
+                }) && site == novo_layout::site::Site::Field
+                {
+                    // It is off the plate and not on the Unplaced list: said
+                    // once, so it does not look as if it vanished.
+                    self.message(
+                        Level::Info,
+                        format!(
+                            "{tag} is in the field now, off the plate. Mounted > In the cabinet brings it back; Undo does too."
+                        ),
+                    );
+                }
             }
             Ask::SetSurface(device, surface) => {
                 let Some(structure) = structure else {
@@ -3447,15 +3567,25 @@ impl NovoApp {
                 });
             }
             Ask::SetPlateSize(s, plate) => {
-                // A preview was made for the old plate.
+                // A preview was made for the old plate; when there was one the
+                // person was placing devices, so plan again on the new plate
+                // instead of leaving an empty plate and no hint to press Place all.
+                let had_preview = self.cabinet.preview.is_some();
                 self.cabinet.preview = None;
                 self.cabinet.surface_preview.clear();
                 let mut resized = 0;
-                if self.cabinet_edit("Set plate size", |tx| {
+                let applied = self.cabinet_edit("Set plate size", |tx| {
                     resized = novo_layout::model::set_plate_following(tx, s, plate)?;
                     Ok(())
-                }) && resized > 0
-                {
+                });
+                if applied && had_preview {
+                    let fresh = self
+                        .backend
+                        .document()
+                        .and_then(|d| novo_layout::model::load(d.project(), s));
+                    self.cabinet_ask(Ask::PlaceAll, Some(s), fresh, cands);
+                }
+                if applied && resized > 0 {
                     self.message(
                         Level::Info,
                         format!(
@@ -3463,6 +3593,39 @@ impl NovoApp {
                             if resized == 1 { "rail or duct" } else { "rails and ducts" },
                             if resized == 1 { "follows" } else { "follow" },
                             if resized == 1 { "rail or duct" } else { "rails and ducts" },
+                        ),
+                    );
+                }
+            }
+            Ask::MoveToNewCabinet(s) => {
+                // The devices the plan could not place (the preview's list when
+                // one is up), else those with no placement.
+                let ids: Vec<u64> = match &self.cabinet.preview {
+                    Some(plan) => plan.unplaced.clone(),
+                    None => match (self.backend.document(), layout.as_ref()) {
+                        (Some(d), Some(l)) => {
+                            self.cabinet.rules.ensure_loaded();
+                            cabinet_rules::plan(d.project(), s, l, &self.cabinet.rules.rules)
+                                .0
+                                .unplaced
+                        }
+                        _ => Vec::new(),
+                    },
+                };
+                self.cabinet.preview = None;
+                self.cabinet.surface_preview.clear();
+                let mut made = None;
+                if self.cabinet_edit("Move devices to a new cabinet", |tx| {
+                    made = novo_layout::model::move_to_new_cabinet(tx, s, &ids)?;
+                    Ok(())
+                }) && let Some((_, tag, moved)) = made
+                {
+                    self.message(
+                        Level::Info,
+                        format!(
+                            "Moved {moved} {} to the new cabinet {}. Switch the Panel list to it and press Place all. Undo puts them back.",
+                            if moved == 1 { "device" } else { "devices" },
+                            tag.location.join("")
                         ),
                     );
                 }
@@ -3605,7 +3768,7 @@ impl NovoApp {
                 let mut overflow = 0;
                 if !plan.unplaced.is_empty()
                     && !plan.placements.is_empty()
-                    && queue.len() + added < MAX_OVERFLOW_CABINETS
+                    && added < MAX_OVERFLOW_CABINETS
                     && let Some((next, next_tag, moved)) =
                         super::cabinet_overflow::move_to_next(tx, id, &plan.unplaced)?
                 {
@@ -3700,6 +3863,7 @@ impl NovoApp {
         }
         line.push('.');
         self.cabinet.result = Some((line, level == Level::Warning));
+        self.dismiss_not_placed();
         self.message(level, text);
     }
 

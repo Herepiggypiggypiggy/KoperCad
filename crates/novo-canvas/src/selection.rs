@@ -21,6 +21,15 @@ impl SelectOp {
             _ => SelectOp::Replace,
         }
     }
+
+    /// The operation for a click on an item: a Shift-click on an item that is
+    /// selected already takes it out again, as a Ctrl-click does.
+    pub fn for_click(self, already_selected: bool) -> Self {
+        match self {
+            SelectOp::Add if already_selected => SelectOp::Toggle,
+            op => op,
+        }
+    }
 }
 
 /// Selected items, remembering the order they were selected in.
@@ -138,5 +147,8 @@ mod tests {
         assert_eq!(SelectOp::from_modifiers(false, false), SelectOp::Replace);
         assert_eq!(SelectOp::from_modifiers(true, false), SelectOp::Add);
         assert_eq!(SelectOp::from_modifiers(true, true), SelectOp::Toggle);
+        assert_eq!(SelectOp::Add.for_click(true), SelectOp::Toggle);
+        assert_eq!(SelectOp::Add.for_click(false), SelectOp::Add);
+        assert_eq!(SelectOp::Replace.for_click(true), SelectOp::Replace);
     }
 }

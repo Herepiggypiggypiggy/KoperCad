@@ -113,13 +113,30 @@ pub(super) fn from_list(items: &[EnclosureSize]) -> Vec<Choice> {
         .iter()
         .map(|e| {
             let t = |v: f64| Some(Field::new(v, Source::Typed));
+            // A typed enclosure always gets a wall so heat and 3D can run:
+            // the typed one, else the material's planning thickness, marked
+            // as a default.
+            let (wall, typed) = e.wall_or_default();
+            let title = if e.ip.is_empty() {
+                e.name.clone()
+            } else {
+                format!("{} · {}", e.name, e.ip)
+            };
             Choice {
-                title: e.name.clone(),
+                title,
                 origin: "Your list",
                 spec: EnclosureSpec {
                     width: t(e.width),
                     height: t(e.height),
                     depth: t(e.depth),
+                    wall: Some(Field::new(
+                        wall,
+                        if typed {
+                            Source::Typed
+                        } else {
+                            Source::Default
+                        },
+                    )),
                     ..EnclosureSpec::default()
                 },
                 plate: MountingPlate {
@@ -747,6 +764,8 @@ mod tests {
             plate_height: 700.0,
             margin: 5.0,
             material: novo_layout::sizing::Material::Steel,
+            wall: 0.0,
+            ip: String::new(),
         };
         let cards = from_list(&[e]);
         assert_eq!(cards[0].spec.depth.unwrap().source, Source::Typed);
@@ -786,6 +805,8 @@ mod tests {
             plate_height: 700.0,
             margin: 5.0,
             material: novo_layout::sizing::Material::Steel,
+            wall: 0.0,
+            ip: String::new(),
         };
         assert!(state_lines(&from_list(&[e])[0])[0].contains("typed by you"));
     }

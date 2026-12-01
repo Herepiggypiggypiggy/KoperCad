@@ -149,6 +149,11 @@ fn lessons() -> Vec<LessonEntry> {
             "Wire numbers",
             "wire numbering potentials draadnummers",
         ),
+        entry(
+            "blocks-and-macros",
+            "Save a circuit once, place it anywhere",
+            "save a circuit as a macro and place it anywhere macros block reuse",
+        ),
     ]
 }
 
@@ -806,4 +811,58 @@ fn a_macro_typed_with_values_and_a_repeat_runs_with_them() {
             values: vec!["400v".into(), "32a".into()]
         }
     );
+}
+
+#[test]
+fn commands_run_from_keys_and_menus_lead_the_empty_field() {
+    let keymap = Keymap::workflow();
+    let mut palette = Palette::default();
+    palette.sync_recent_commands(["view.grid", "edit.duplicate"]);
+    let rows = search(&palette, &keymap, "");
+    let recent: Vec<_> = rows.iter().filter(|r| r.group == "Recent").collect();
+    assert_eq!(recent[0].target, Target::Command("view.grid"));
+    assert_eq!(recent[1].target, Target::Command("edit.duplicate"));
+}
+
+#[test]
+fn save_as_ranks_first_with_a_project_and_export_does_not_lead_it() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "save as");
+    assert_eq!(
+        rows[0].target,
+        Target::Command("file.save_as"),
+        "{}",
+        rows[0].label
+    );
+}
+
+#[test]
+fn a_greyed_command_still_ranks_above_the_lesson_about_it() {
+    // Nothing is selected, so "Save selection as macro" is greyed; the lesson
+    // about macros must not lead the list over the command that was asked for.
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let lessons = lessons();
+    let none = Context {
+        has_project: true,
+        has_page: true,
+        ..Context::default()
+    };
+    for query in ["save as macro", "save macro"] {
+        let sources = Sources {
+            project: None,
+            library: Some(&library),
+            keymap: &keymap,
+            context: none,
+            lessons: &lessons,
+            macros: &[],
+            addons: &[],
+        };
+        let rows = Palette::default().search(query, &sources);
+        assert_eq!(
+            rows[0].target,
+            Target::Command("macro.save"),
+            "{query}: {rows:?}"
+        );
+    }
 }

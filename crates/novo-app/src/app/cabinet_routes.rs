@@ -103,6 +103,9 @@ pub(super) struct Overlay {
     /// Wires with a pin at both ends in the whole project: what the reports
     /// count, so the header can say why the routed count is smaller.
     pub(super) drawn: usize,
+    /// Fill of the fullest sized duct, drawn or from the enclosure's
+    /// catalogue data, as the workbook's Duct fill sheet counts them.
+    pub(super) fullest: Option<f64>,
 }
 
 impl Overlay {
@@ -143,11 +146,15 @@ impl Overlay {
                 self.drawn - self.routes.len()
             ));
         }
-        let fullest = self
+        let drawn_fullest = self
             .ducts
             .iter()
             .filter_map(|d| d.ratio)
             .fold(None, |m: Option<f64>, r| Some(m.map_or(r, |m| m.max(r))));
+        let fullest = match (drawn_fullest, self.fullest) {
+            (Some(a), Some(b)) => Some(a.max(b)),
+            (a, b) => a.or(b),
+        };
         if let Some(r) = fullest {
             text.push_str(&format!(", fullest duct {:.0}%", r * 100.0));
         }
@@ -194,7 +201,14 @@ pub(super) fn overlay(project: &Project, structure: StructureId) -> Overlay {
         })
         .collect();
     let ducts = duct_fills(project, structure, plan);
+    let fullest = plan
+        .fill
+        .iter()
+        .filter(|f| f.capacity_mm2 > 0.0)
+        .map(|f| f.ratio)
+        .fold(None, |m: Option<f64>, r| Some(m.map_or(r, |m| m.max(r))));
     Overlay {
+        fullest,
         routes,
         ducts,
         rows,
@@ -207,6 +221,25 @@ pub(super) fn overlay(project: &Project, structure: StructureId) -> Overlay {
         wall,
         drawn,
     }
+}
+
+/// How many different wire numbers `jobs` carry: a number counts once per
+/// duct, as the workbook's Duct fill sheet counts it.
+fn distinct_numbers(project: &Project, jobs: &[u64]) -> usize {
+    let by_id: std::collections::HashMap<u64, &novo_core::Wire> =
+        project.wires().map(|w| (w.id.raw(), w)).collect();
+    let mut seen: Vec<String> = jobs
+        .iter()
+        .map(|j| {
+            by_id
+                .get(j)
+                .and_then(|w| w.number.clone())
+                .unwrap_or_else(|| format!("#{j}"))
+        })
+        .collect();
+    seen.sort();
+    seen.dedup();
+    seen.len()
 }
 
 /// Every duct of `structure` with how full the plan leaves it.
@@ -236,7 +269,7 @@ pub(super) fn duct_fills(
                 rail: r.id.raw(),
                 rect: (x as f32, y as f32, w as f32, h as f32),
                 ratio: sized.then(|| fill.map_or(0.0, |f| f.ratio)),
-                wires: fill.map_or(0, |f| f.jobs.len()),
+                wires: fill.map_or(0, |f| distinct_numbers(project, &f.jobs)),
             }
         })
         .collect()
@@ -379,7 +412,14 @@ fn chips(
         ),
         None,
     );
-    let overfull = count(&|p| matches!(p, Problem::OverfullDuct { .. }));
+    // Sized ducts over their limit, drawn or from the enclosure's catalogue
+    // data: the same ducts the workbook calls "overfull".
+    let overfull = count(&|p| matches!(p, Problem::OverfullDuct { .. })).max(
+        plan.fill
+            .iter()
+            .filter(|f| f.capacity_mm2 > 0.0 && f.ratio > 1.0)
+            .count(),
+    );
     add(
         overfull,
         "ducts over limit",
@@ -1060,6 +1100,32 @@ mod tests {
         // The duct line is x=150, 40 mm wide: its rectangle spans 130..170.
         assert_eq!(o.ducts[0].rect, (130.0, 100.0, 40.0, 200.0));
         assert!(o.summary().starts_with("1 wire routed, fullest duct"));
+    }
+
+    #[test]
+    fn a_duct_counts_a_wire_number_once() {
+        let (p, cab) = cabinet(Some((40.0, 60.0)));
+        let o = overlay(&p, cab);
+        let job = o.routes[0].wire;
+        // The same wire listed twice is one number; an unknown job is its own.
+        assert_eq!(distinct_numbers(&p, &[job, job]), 1);
+        assert_eq!(distinct_numbers(&p, &[job, u64::MAX]), 2);
+        assert_eq!(o.ducts[0].wires, 1);
+    }
+
+    #[test]
+    fn a_duct_over_its_limit_shows_the_chip_and_the_fullest_figure() {
+        let (p, cab) = cabinet(Some((3.0, 3.0)));
+        let o = overlay(&p, cab);
+        assert!(o.fullest.is_some_and(|r| r > 1.0), "{:?}", o.fullest);
+        assert!(
+            o.chips
+                .iter()
+                .any(|c| c.sentence.contains("over the fill limit")),
+            "{:?}",
+            o.chips
+        );
+        assert!(o.summary().contains("fullest duct"), "{}", o.summary());
     }
 
     #[test]

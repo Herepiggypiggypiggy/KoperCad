@@ -356,3 +356,77 @@ fn rails_and_ducts_that_ran_across_the_plate_follow_a_new_plate_size() {
         .fold(0.0, f64::max);
     assert!(longest_across <= 390.0 + 1e-6, "{longest_across}");
 }
+
+#[test]
+fn small_parts_are_not_planned_as_din_modules() {
+    let mut p = Project::new("t");
+    let (ids, _) = p
+        .transact("setup", |tx| {
+            let mut ids = Vec::new();
+            for tag in ["-C1", "-V1", "-H1", "-P1", "-A1"] {
+                ids.push(tx.add_device(DeviceTag::parse(tag).unwrap(), "")?);
+            }
+            Ok(ids)
+        })
+        .unwrap();
+    let size = |i: usize| {
+        let d = p.get::<novo_core::Device>(ids[i]).unwrap();
+        device_size(&p, d)
+    };
+    assert!(size(0).guessed && size(0).width < 45.0);
+    assert!(size(1).width < size(0).width);
+    assert!(size(2).guessed);
+    assert_eq!(size(3).width, 72.0);
+    // Unknown function: still the DIN module guess.
+    assert_eq!(
+        (size(4).width, size(4).height),
+        novo_layout::DEFAULT_FOOTPRINT_MM
+    );
+}
+
+#[test]
+fn a_transformer_is_sized_by_its_rating() {
+    let mut p = Project::new("t");
+    let (id, _) = p
+        .transact("setup", |tx| {
+            let d = tx.add_device(DeviceTag::parse("-X9").unwrap(), "")?;
+            tx.set_property(d, "power_kva", Some(Value::Float(400.0)))?;
+            Ok(d)
+        })
+        .unwrap();
+    let s = device_size(&p, p.get::<novo_core::Device>(id).unwrap());
+    assert!(s.guessed && s.width >= 1000.0, "{s:?}");
+}
+
+#[test]
+fn devices_that_do_not_fit_move_to_a_new_cabinet_with_the_same_plate() {
+    let (mut p, cab) = project();
+    let before = candidates(&p, cab).len();
+    let moved_ids: Vec<u64> = candidates(&p, cab).iter().take(2).map(|c| c.id).collect();
+    let (made, _) = p
+        .transact("move", |tx| {
+            novo_layout::model::move_to_new_cabinet(tx, cab, &moved_ids)
+        })
+        .unwrap();
+    let (new_id, tag, moved) = made.expect("moved");
+    assert_eq!(moved, 2);
+    assert_eq!(tag.location, vec!["CAB1_2".to_owned()]);
+    assert_eq!(candidates(&p, cab).len(), before - 2);
+    assert_eq!(candidates(&p, new_id).len(), 2);
+    assert_eq!(load(&p, new_id).unwrap().plate.width, 400.0);
+    // A second overflow takes the next number.
+    let rest: Vec<u64> = candidates(&p, cab).iter().take(1).map(|c| c.id).collect();
+    let (again, _) = p
+        .transact("move", |tx| {
+            novo_layout::model::move_to_new_cabinet(tx, cab, &rest)
+        })
+        .unwrap();
+    assert_eq!(again.unwrap().1.location, vec!["CAB1_3".to_owned()]);
+    // Nothing to move changes nothing.
+    let (none, _) = p
+        .transact("move", |tx| {
+            novo_layout::model::move_to_new_cabinet(tx, cab, &[])
+        })
+        .unwrap();
+    assert!(none.is_none());
+}

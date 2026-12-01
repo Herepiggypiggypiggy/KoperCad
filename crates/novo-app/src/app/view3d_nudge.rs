@@ -144,6 +144,23 @@ pub(super) fn parse_mm(text: &str) -> Option<f64> {
         .filter(|v| v.is_finite() && v.abs() <= MAX_TYPED_MM)
 }
 
+/// Whether a typed offset would carry the device off the plate. A device on a
+/// wall or the door counts in that surface's mm, so it is never refused.
+pub(super) fn leaves_plate(
+    layout: &CabinetLayout,
+    device: u64,
+    pos: &Position,
+    typed: (Option<f64>, Option<f64>),
+) -> bool {
+    if layout.off_plate.contains_key(&device) {
+        return false;
+    }
+    typed.0.is_some_and(|x| x < 0.0 || x - pos.x > pos.to_right)
+        || typed
+            .1
+            .is_some_and(|y| y < 0.0 || y - pos.y > pos.to_bottom)
+}
+
 /// The text fields of the Position box.
 #[derive(Debug, Default)]
 pub(crate) struct Fields {
@@ -154,6 +171,8 @@ pub(crate) struct Fields {
     /// A turn asked for in the last `show`, for the caller to take.
     pub(super) turned: Option<super::view3d_models::Turn>,
     for_device: Option<(u64, Position)>,
+    /// The last typed value would have put the device off the plate.
+    refused: bool,
     x: String,
     y: String,
 }
@@ -176,6 +195,9 @@ impl Fields {
         let editing = ctx.memory(|m| m.focused()).is_some_and(|f| {
             f == egui::Id::new("view3d_pos_x") || f == egui::Id::new("view3d_pos_y")
         });
+        if self.for_device.is_some_and(|(d, _)| d != device) {
+            self.refused = false;
+        }
         if !editing && self.for_device != Some((device, pos)) {
             self.x = format!("{:.1}", pos.x);
             self.y = format!("{:.1}", pos.y);
@@ -225,7 +247,12 @@ impl Fields {
                     "Free to the right {:.1} mm, to the bottom {:.1} mm",
                     pos.to_right, pos.to_bottom
                 ));
-                ui.weak("Arrows nudge: grid, Ctrl 5 mm, Shift 1 mm");
+                // The note takes the hint's line, so the pane keeps its height.
+                if self.refused {
+                    ui.colored_label(ui.visuals().warn_fg_color, "Off the plate: not moved");
+                } else {
+                    ui.weak("Arrows nudge: grid, Ctrl 5 mm, Shift 1 mm");
+                }
                 if let Some(row) = &self.model {
                     model_row(ui, row, &mut self.turned);
                 }
@@ -234,7 +261,20 @@ impl Fields {
         if typed == (None, None) {
             return None;
         }
-        set_position(layout, device, typed.0, typed.1)
+        // A typed value that would carry the device off the plate is refused
+        // (a device on a wall or the door counts in that surface's mm).
+        if leaves_plate(layout, device, &pos, typed) {
+            ctx.request_repaint();
+            self.refused = true;
+            self.for_device = None;
+            return None;
+        }
+        // Putting the old value back (the field re-reads it) keeps the note.
+        let edit = set_position(layout, device, typed.0, typed.1);
+        if edit.is_some() {
+            self.refused = false;
+        }
+        edit
     }
 }
 
@@ -393,6 +433,33 @@ mod tests {
         assert_eq!(d, vec![(1, 200.0, 100.0)]);
         assert!(set_position(&l, 1, Some(103.0), Some(100.0)).is_none());
         assert!(set_position(&l, 1, None, None).is_none());
+    }
+
+    #[test]
+    fn typed_values_past_an_edge_leave_the_plate() {
+        let l = layout();
+        let p = position(&l, 1).unwrap();
+        // 103 mm from the left, 45 wide on a 600 wide plate.
+        assert!(leaves_plate(&l, 1, &p, (Some(-1.0), None)));
+        assert!(leaves_plate(&l, 1, &p, (Some(556.0), None)));
+        assert!(!leaves_plate(&l, 1, &p, (Some(555.0), None)));
+        assert!(leaves_plate(&l, 1, &p, (None, Some(-0.5))));
+        assert!(leaves_plate(&l, 1, &p, (None, Some(711.0))));
+        assert!(!leaves_plate(&l, 1, &p, (Some(0.0), Some(710.0))));
+        assert!(!leaves_plate(&l, 1, &p, (None, None)));
+    }
+
+    #[test]
+    fn a_wall_or_door_device_is_not_held_to_the_plate() {
+        let mut l = layout();
+        l.off_plate.insert(1, "Left wall".into());
+        let p = Position {
+            x: 10.0,
+            y: 10.0,
+            to_right: 5.0,
+            to_bottom: 5.0,
+        };
+        assert!(!leaves_plate(&l, 1, &p, (Some(-50.0), Some(99_999.0))));
     }
 
     #[test]

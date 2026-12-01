@@ -180,7 +180,10 @@ impl NovoApp {
                     }
                     // A long submenu (View > 3D has dozens of rows) scrolls
                     // inside the window instead of running off its edge.
-                    let room = (ui.ctx().content_rect().height() - 80.0).max(200.0);
+                    // The submenu opens level with its row, so only the room
+                    // below that row is available.
+                    let room =
+                        (ui.ctx().content_rect().bottom() - ui.cursor().top() - 12.0).max(120.0);
                     ui.menu_button(*name, |ui| {
                         egui::ScrollArea::vertical()
                             .max_height(room)
@@ -253,6 +256,19 @@ impl NovoApp {
 
     /// The text of a command's row; "Next lesson" names the lesson.
     pub(super) fn command_label(&self, info: &'static CommandInfo) -> String {
+        if info.id == "edit.undo" || info.id == "edit.redo" {
+            // The row names the step it takes back or brings back.
+            let doc = self.backend.document();
+            let step = if info.id == "edit.undo" {
+                doc.and_then(|d| d.undo_label())
+            } else {
+                doc.and_then(|d| d.redo_label())
+            };
+            return match step {
+                Some(step) if !step.is_empty() => format!("{} {step}", info.label),
+                _ => info.label.to_owned(),
+            };
+        }
         if info.id != "help.next_lesson" {
             return info.label.to_owned();
         }

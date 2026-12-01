@@ -6,7 +6,7 @@
 use super::terminal_edit::{ToolbarAction, row_menu};
 use eframe::egui;
 use novo_canvas::{Aabb, Mark, MarkKind, MarkTarget, Vec2};
-use novo_core::{AnyId, DeviceId, SymbolRole};
+use novo_core::{AnyId, DeviceId, SymbolRole, TerminalId, TerminalKind};
 use novo_terminals::{Occurrence, Suggestion};
 
 use super::workbench::Drawer;
@@ -130,17 +130,63 @@ impl NovoApp {
     }
 
     pub(super) fn accept_all_proposals(&mut self) {
+        // Connections proposed after a drop come first, in one step.
+        let wires = self
+            .with_editor(|editor, doc| {
+                (!editor.proposals().is_empty()).then(|| editor.accept_all_proposals(doc))
+            })
+            .flatten();
+        if let Some(drawn) = wires {
+            let text = match drawn {
+                0 => "No connection could be drawn".to_owned(),
+                1 => "Drew 1 connection (Ctrl+Z undoes it)".to_owned(),
+                n => format!("Drew {n} connections (Ctrl+Z undoes them)"),
+            };
+            self.message(Level::Info, text);
+        }
         let all = match self.backend.document() {
             Some(doc) => novo_terminals::suggest_terminals(doc.project()),
             None => return,
         };
         if all.is_empty() {
-            self.message(Level::Info, "No terminal proposals");
+            if wires.is_none() {
+                self.message(Level::Info, "No terminal proposals");
+            }
             return;
         }
         let summary = novo_terminals::summarize_suggestions(&all);
+        let no_room: Vec<String> = self
+            .backend
+            .document()
+            .map(|doc| {
+                let project = doc.project();
+                all.iter()
+                    .filter(|s| {
+                        !novo_terminals::has_room(
+                            project,
+                            novo_terminals::Drop {
+                                wire: s.wire,
+                                at: s.at,
+                            },
+                            novo_core::TerminalKind::Feedthrough,
+                        )
+                    })
+                    .map(|s| novo_terminals::wire_description(project, s.wire))
+                    .collect()
+            })
+            .unwrap_or_default();
         self.accept_terminals("Accept all terminals", &all);
-        self.message(Level::Info, format!("Accepted {summary}"));
+        if no_room.is_empty() {
+            self.message(Level::Info, format!("Accepted {summary}"));
+        } else {
+            self.message(
+                Level::Info,
+                format!(
+                    "Accepted {summary}; no room for a terminal on {}",
+                    no_room.join(", ")
+                ),
+            );
+        }
     }
 
     /// Saves how new terminals are spread over strips (one undo step).
@@ -626,10 +672,43 @@ impl NovoApp {
                     view.editor.strip = Some(strip);
                 }
                 self.changed_outside_canvas(&changes);
+                if id == "terminal.connect"
+                    && let Some(doc) = self.backend.document()
+                    && let Some(first) = terminals.first().and_then(|&t| doc.project().terminal(t))
+                {
+                    let skipped =
+                        novo_terminals::skipped_by_bridge(doc.project(), first.strip, &terminals);
+                    let mixed = mixed_earth_bridge(doc.project(), &terminals);
+                    if !skipped.is_empty() {
+                        self.message(
+                            Level::Info,
+                            format!("Bridged, skipping terminal {}", skipped.join(", ")),
+                        );
+                    }
+                    if let Some(why) = mixed {
+                        self.refuse_titled(Level::Warning, "Bridge", why);
+                    }
+                }
             }
             Err(e) => self.message(Level::Error, format!("{label}: {e}")),
         }
     }
+}
+
+/// A jumper that ties a protective-earth terminal to one that is not: the
+/// bridge carries earth onto a live or feed-through terminal. Names the pair.
+fn mixed_earth_bridge(project: &novo_core::Project, terminals: &[TerminalId]) -> Option<String> {
+    let kinds: Vec<(String, bool)> = terminals
+        .iter()
+        .filter_map(|&t| project.terminal(t))
+        .map(|t| (t.name.clone(), t.kind == TerminalKind::ProtectiveEarth))
+        .collect();
+    let pe = kinds.iter().find(|k| k.1)?;
+    let other = kinds.iter().find(|k| !k.1)?;
+    Some(format!(
+        "Bridged PE terminal {} with {}, which is not PE",
+        pe.0, other.0
+    ))
 }
 
 #[cfg(test)]
@@ -652,6 +731,24 @@ mod tests {
                 link: JoinLink::Connector,
             },
         }
+    }
+
+    #[test]
+    fn bridging_pe_with_a_feed_through_terminal_is_named() {
+        let mut doc = novo_core::Document::default();
+        let (ids, _) = doc
+            .transact("strip", |tx| {
+                let strip = tx.add_terminal_strip(novo_core::DeviceTag::parse("-X1")?)?;
+                let a = tx.add_terminal(strip, "1")?;
+                let b = tx.add_terminal(strip, "PE")?;
+                tx.update::<novo_core::Terminal>(b, |t| t.kind = TerminalKind::ProtectiveEarth)?;
+                Ok(vec![a, b])
+            })
+            .unwrap();
+        let why = mixed_earth_bridge(doc.project(), &ids).expect("a warning");
+        assert!(why.contains("PE") && why.contains('1'), "{why}");
+        assert!(mixed_earth_bridge(doc.project(), &ids[..1]).is_none());
+        assert!(mixed_earth_bridge(doc.project(), &ids[1..]).is_none());
     }
 
     #[test]

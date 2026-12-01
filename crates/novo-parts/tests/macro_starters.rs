@@ -302,3 +302,22 @@ fn network_macro_connects_cpu_switch_and_devices() {
     assert_eq!(count(&f, "iec/network/port_ethernet_2p"), 1);
     assert_eq!(count(&f, "iec/network/port_ethernet"), 1);
 }
+
+#[test]
+fn a_starter_the_user_deleted_or_renamed_is_not_installed_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
+    lib.install_starters().unwrap();
+    lib.trash("Starter/E-stop chain.kcmacro").unwrap();
+    lib.rename("Starter/Star-delta starter.kcmacro", "My star delta")
+        .unwrap();
+    let again = lib.install_starters().unwrap();
+    assert!(again.iter().all(|r| matches!(r, Imported::Skipped(_))));
+    let names: Vec<String> = lib.list().0.into_iter().map(|e| e.name).collect();
+    assert!(!names.contains(&"E-stop chain".to_string()), "{names:?}");
+    assert!(
+        !names.contains(&"Star-delta starter".to_string()),
+        "{names:?}"
+    );
+    assert!(names.contains(&"My star delta".to_string()), "{names:?}");
+}

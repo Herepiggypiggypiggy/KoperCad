@@ -1,2 +1,6 @@
 2026-11-30 17:10 UTC First PR from feature-test results: Parts Esc, custom device, contactor parts, import report, DXF result list, docked panes, stale scenarios.
 2026-11-30 17:45 UTC PR 2018 opened; evidence qa/pr2018-0806e4f2 (1146 fails on clean main too). Waiting for reviewer verdict.
+2026-11-30 20:00 UTC PR 2018 merged. Follow-up PR: recent symbols lead the empty Place field (digit kept), plain DXF/PXF/size-cap error texts, terminal end symbol names, "1 symbol has" grammar. Scenarios 186712, 186713.
+Not done, still open: Edit menu Undo/Redo naming the import (needs a label on backend.record), the 27 px layout jump in Parts after an import, Preferences Symbols Clear keeping My symbols, chapter-count clipping at 1366x768.
+2026-11-30 21:00 UTC Second follow-up: Edit menu Undo/Redo name the step; Preferences Symbols Clear takes My symbols out; Choose uses the dialog wrapper; Q on the start screen says why. Scenarios 186714, 186715.
+Findings not changed: the 27 px Parts shift is the toolbar wrapping (Get parts from supplier on a second row) at 1366x768, present before and after an import, not an import effect; widening the window did not remove it and covered the import dock. Chapter counts are already ellipsized on main. The Q/F letter rule (D-16) needs a project setting in novo-core (WS-02) and tag assignment in novo-editor; not started.

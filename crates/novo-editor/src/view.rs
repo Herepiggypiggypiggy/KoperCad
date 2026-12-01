@@ -1473,7 +1473,7 @@ impl SchematicView {
         {
             // A double click on bare grid starts a wire there, without the
             // wire tool; text, devices and wires keep their own double click.
-            self.editor.begin_wire();
+            self.editor.begin_implicit_wire();
             let selection = self.selection();
             if !self.editor.key(document, EditorKey::StartFree, &selection) {
                 self.editor.leave_tool();
@@ -1691,6 +1691,19 @@ impl SchematicView {
                     Some(s)
                 }
                 _ => None,
+            });
+            // A feed's name is renamed the same way (F2).
+            let interruption = interruption.or_else(|| {
+                selection.iter().find_map(|&id| match id {
+                    AnyId::Symbol(s)
+                        if document.project().symbol(s).is_some_and(|s| {
+                            matches!(s.role, SymbolRole::PotentialFeed { .. })
+                        }) =>
+                    {
+                        Some(s)
+                    }
+                    _ => None,
+                })
             });
             let wires: Vec<novo_core::WireId> = selection
                 .iter()
@@ -2520,6 +2533,16 @@ impl SchematicView {
                             .clicked()
                         {
                             chosen = Some(MenuChoice::SelectWhere);
+                        }
+                        if menu_row(ui, &self.shortcuts, "Rename", "edit.rename") {
+                            chosen = Some(MenuChoice::RenameLabel);
+                        }
+                        if ui
+                            .button("Number automatically")
+                            .on_hover_text("L1, L2, L3 ... from left to right")
+                            .clicked()
+                        {
+                            chosen = Some(MenuChoice::Command("interruption.renumber"));
                         }
                         ui.separator();
                     }

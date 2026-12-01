@@ -65,3 +65,30 @@ fn an_opening_on_an_unknown_surface_is_reported_not_dropped() {
     assert_eq!(t.problems.len(), 1);
     assert!(t.problems[0].contains("side") && t.problems[0].contains("left"));
 }
+
+#[test]
+fn rows_off_the_plate_or_bigger_than_it_are_reported_not_drilled() {
+    let mut l = layout(&[
+        ("huge", "plate round 5000 300 400"),
+        ("far", "plate rect 20 20 9999 400"),
+        ("fine", "plate round 20 300 400"),
+    ]);
+    // A 1000 mm rail on a 600 mm plate: the holes past the plate are not drilled.
+    l.rails.push(novo_layout::Rail {
+        id: 1,
+        x: 100.0,
+        y: 100.0,
+        length: 1000.0,
+        vertical: false,
+    });
+    let t = drill_table(&l, &[]);
+    let (_, plate) = t.on(&Surface::Plate);
+    assert_eq!(plate.len(), 1, "{plate:?}");
+    assert_eq!(plate[0].source, "Opening fine");
+    assert!(t.holes.iter().all(|h| h.x <= 600.0), "{:?}", t.holes);
+    assert!(!t.holes.is_empty());
+    let text = t.problems.join("\n");
+    assert!(text.contains("Opening huge"), "{text}");
+    assert!(text.contains("Opening far"), "{text}");
+    assert!(text.contains("Rail 1"), "{text}");
+}

@@ -14,8 +14,8 @@ version = 2
 status = "ready"
 title = "Lay out the mounting plate"
 title_nl = "De montageplaat indelen"
-summary = "Drag devices onto the plate, turn one, read an overlap, undo it and let Place all fill the plate by the rules."
-summary_nl = "Sleep componenten op de plaat, draai er een, lees een overlap, maak die ongedaan en laat Place all de plaat volgens de regels vullen."
+summary = "Drag devices onto the plate, turn one, read a too-close warning, undo it and let Place all fill the plate by the rules."
+summary_nl = "Sleep componenten op de plaat, draai er een, lees een waarschuwing te dicht bij elkaar, maak die ongedaan en laat Place all de plaat volgens de regels vullen."
 track = "cabinet"
 order = 10
 level = "beginner"
@@ -109,32 +109,32 @@ solve = [ { cabinet_rotate = "-F1" } ]
 
 [[step]]
 id = "overlap"
-how = ["Drag -K1 from the list onto the box of -F1.", "Let go; both boxes turn red."]
-how_nl = ["Sleep -K1 uit de lijst op het kader van -F1.", "Laat los; beide kaders worden rood."]
+how = ["Drag -K1 from the list to a spot a few millimetres beside -F1.", "Let go; both boxes turn red."]
+how_nl = ["Sleep -K1 uit de lijst naar een plek een paar millimeter naast -F1.", "Laat los; beide kaders worden rood."]
 title = "Make a mistake on purpose"
 title_nl = "Maak met opzet een fout"
 text = """
-Drag **-K1** from the list so that its box lands on top of **-F1**.
-KoperCAD lets you do it, and marks both boxes red: two devices cannot occupy the same place.
+Drag **-K1** from the list so that its box lands a few millimetres beside **-F1**, closer than the clearance they need.
+KoperCAD lets you do it, and marks both boxes red. (A drop right on top of another device is refused with the reason, and nothing changes.)
 """
 text_nl = """
-Sleep **-K1** uit de lijst zo dat het kader op **-F1** landt.
-KoperCAD laat het toe en kleurt beide kaders rood: twee componenten kunnen niet op dezelfde plek zitten.
+Sleep **-K1** uit de lijst zo dat het kader een paar millimeter naast **-F1** landt, dichterbij dan de vrije ruimte die ze nodig hebben.
+KoperCAD laat het toe en kleurt beide kaders rood. (Direct op een ander component neerzetten wordt geweigerd met de reden, en er verandert niets.)
 """
 point = { ui = "cabinet.canvas" }
 expect = { signal = "cabinet_dropped" }
-solve = [ { cabinet_place = { device = "-K1", x = 30, y = 30 } } ]
+solve = [ { cabinet_place = { device = "-K1", x = 113, y = 20 } } ]
 
 [[step]]
 id = "read-problem"
 title = "Read what is wrong"
 title_nl = "Lees wat er mis is"
 text = """
-Hold the pointer over a red box: the tooltip says what is wrong in words, for example "Overlaps -F1".
+Hold the pointer over a red box: the tooltip says what is wrong in words, for example "Devices too close".
 The strip under the bar now shows a problem count; click it for a list of "device: problem" rows, and click a row to select that device.
 """
 text_nl = """
-Houd de aanwijzer boven een rood kader: de tooltip zegt in woorden wat er mis is, bijvoorbeeld "Overlaps -F1".
+Houd de aanwijzer boven een rood kader: de tooltip zegt in woorden wat er mis is, bijvoorbeeld "Devices too close".
 De kopregel eindigt nu met een aantal problemen; klik erop voor een lijst met regels "component: probleem" en klik een regel om dat component te selecteren.
 """
 point = { ui = "cabinet.problems" }
@@ -240,10 +240,10 @@ id = "done"
 title = "That is the layout"
 title_nl = "Dat is de indeling"
 text = """
-You placed a device by hand, turned it, made an overlap and read it in words, undid it, and let Place all lay out the whole plate by the rules.
+You placed a device by hand, turned it, made a too-close warning and read it in words, undid it, and let Place all lay out the whole plate by the rules.
 Next lesson: the five rails and five ducts Place all added, and what they are for.
 """
 text_nl = """
-Je zette een component met de hand neer, draaide het, maakte een overlap en las die in woorden, maakte het ongedaan en liet Place all de hele plaat volgens de regels indelen.
+Je zette een component met de hand neer, draaide het, maakte een waarschuwing te dicht bij elkaar en las die in woorden, maakte het ongedaan en liet Place all de hele plaat volgens de regels indelen.
 Volgende les: de vijf rails en vijf kanalen die Place all toevoegde en waar ze voor dienen.
 """

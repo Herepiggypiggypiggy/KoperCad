@@ -887,7 +887,7 @@ mod tests {
         };
         let mut field = CommandField::default();
         field.open(Mode::All, None);
-        field.type_text("save as");
+        field.type_text("close project");
         assert!(field.enter(&sources).is_none());
         let said = field.refused.take().expect("a reason");
         assert!(said.contains("No project is open"), "{said}");

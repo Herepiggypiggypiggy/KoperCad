@@ -469,6 +469,14 @@ pub fn accept_suggestions(tx: &mut Tx<'_>, suggestions: &[Suggestion]) -> Result
                 at: s.at,
             })
             .collect();
+        // A wire with no straight stretch long enough is left for the
+        // person; it must not stop the others.
+        let drops: Vec<Drop> = drops
+            .into_iter()
+            .filter(|&d| {
+                crate::place::has_room(tx.project(), d, novo_core::TerminalKind::Feedthrough)
+            })
+            .collect();
         placed.extend(place_terminals(tx, strip, &drops)?);
     }
     Ok(placed)

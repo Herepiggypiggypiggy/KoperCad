@@ -1,0 +1,17 @@
+@title dol 4kW x3 places three feeders and one undo takes them back
+@area Search
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text dol 4kW x3
+wait 8
+key Enter
+wait 10
+click 700 330
+wait 12
+shot three-feeders
+check_layout
+key ctrl+z
+wait 8
+shot after-undo

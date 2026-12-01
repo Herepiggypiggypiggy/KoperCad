@@ -1832,26 +1832,34 @@ fn a_drop_on_a_rail_line_stays_mounted_and_one_off_it_leaves_the_rail() {
 
     // Along the rail, on its line: still mounted, with the new offset.
     let l = layout_of(&d, cab);
+    // A free spot along the rail (a drop on a neighbour is refused).
+    let dx = [60.0, -60.0, 120.0, -120.0, 180.0, -180.0]
+        .into_iter()
+        .find(|dx| {
+            let lay = l.as_ref().unwrap();
+            lay.drop_refusal(device, p.size, p.x + dx, p.y, p.rotated)
+                .is_none()
+                && lay
+                    .drop_refusal(device, p.size, p.x + dx, p.y + 4.0, p.rotated)
+                    .is_none()
+        })
+        .expect("a free spot on the rail");
     d.app
-        .cabinet_ask(Ask::Drop(device, p.x + 60.0, p.y), Some(cab), l, &cands);
+        .cabinet_ask(Ask::Drop(device, p.x + dx, p.y), Some(cab), l, &cands);
     let (moved, mounted) = on(&d);
-    assert_eq!(moved.x, p.x + 60.0);
+    assert_eq!(moved.x, p.x + dx);
     assert_eq!(moved.rail, Some(rail.id));
     assert!(mounted.is_some());
     let record = project(&d)
         .all::<CabinetPlacement>()
         .find(|c| c.device.raw() == device)
         .unwrap();
-    assert_eq!(record.rail_offset, Some(p.x + 60.0 - rail.x));
+    assert_eq!(record.rail_offset, Some(p.x + dx - rail.x));
 
     // Off the line by a few millimetres: not mounted any more.
     let l = layout_of(&d, cab);
-    d.app.cabinet_ask(
-        Ask::Drop(device, p.x + 60.0, p.y + 4.0),
-        Some(cab),
-        l,
-        &cands,
-    );
+    d.app
+        .cabinet_ask(Ask::Drop(device, p.x + dx, p.y + 4.0), Some(cab), l, &cands);
     assert_eq!(on(&d).0.rail, None);
 }
 
@@ -2390,4 +2398,85 @@ fn the_devices_left_out_of_the_sizing_are_listed_in_natural_order() {
     let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
     let left = novo_layout::sizing_model::left_out(project(&d), cab);
     assert_eq!(left.field, ["-M1", "-M2", "-M10"], "-M2 before -M10");
+}
+
+fn overflow_fixture_path() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../qa/fixtures/cabinet-overflow.novo")
+}
+
+/// A cabinet whose 800 x 1000 mm inside cannot hold its 40 devices of
+/// 200 x 200 mm on any plate: Place all offers a new cabinet, not a plate.
+fn build_overflow_fixture(doc: &mut novo_core::Document) {
+    doc.transact("Cabinet overflow", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CP1").unwrap(), "Cabinet", true)?;
+        let part = tx.add_part("ACME", "BIG")?;
+        tx.set_property(part, "width_mm", Some(Value::Float(200.0)))?;
+        tx.set_property(part, "height_mm", Some(Value::Float(200.0)))?;
+        for n in 1..=40 {
+            let device = tx.add_device(DeviceTag::parse(&format!("-K{n}")).unwrap(), "")?;
+            tx.assign_part(device, part)?;
+        }
+        novo_layout::model::set_plate(
+            tx,
+            cab,
+            novo_core::MountingPlate {
+                width: 750.0,
+                height: 950.0,
+                margin: 10.0,
+            },
+        )?;
+        novo_layout::model::set_enclosure(
+            tx,
+            cab,
+            &novo_layout::enclosure::Enclosure {
+                width: 800.0,
+                height: 1000.0,
+                depth: 300.0,
+                plate_setback: 20.0,
+                door: Some(novo_layout::enclosure::Door::default()),
+                front_clearance: None,
+                hinge_side_clearance: None,
+            },
+        )?;
+        Ok(())
+    })
+    .unwrap();
+}
+
+/// Rewrites the fixture: `cargo test -p novo-app write_overflow_fixture -- --ignored`.
+#[test]
+#[ignore = "writes qa/fixtures/cabinet-overflow.novo"]
+fn write_overflow_fixture() {
+    use crate::backend::ProjectBackend;
+    let mut backend = crate::backend::StorageBackend::default();
+    backend.new_project("Cabinet overflow (QA)").unwrap();
+    build_overflow_fixture(backend.document_mut().unwrap());
+    let path = overflow_fixture_path();
+    let _ = std::fs::remove_file(&path);
+    backend.save(&path).unwrap();
+}
+
+#[test]
+fn the_overflow_fixture_does_not_fit_and_moves_to_a_new_cabinet() {
+    let mut doc = novo_core::Document::new(novo_core::Project::new("t"));
+    build_overflow_fixture(&mut doc);
+    let cab = doc.project().structures().find(|s| s.enclosure).unwrap().id;
+    let layout = novo_layout::model::load(doc.project(), cab).unwrap();
+    let plan = super::cabinet_rules::plan(
+        doc.project(),
+        cab,
+        &layout,
+        &novo_layout::rules::RuleSet::standard(),
+    )
+    .0;
+    assert!(!plan.unplaced.is_empty());
+    let ids = plan.unplaced.clone();
+    let mut made = None;
+    doc.transact("move", |tx| {
+        made = novo_layout::model::move_to_new_cabinet(tx, cab, &ids)?;
+        Ok(())
+    })
+    .unwrap();
+    let (_, tag, moved) = made.unwrap();
+    assert_eq!((tag.location, moved), (vec!["CP1_2".to_owned()], ids.len()));
 }
