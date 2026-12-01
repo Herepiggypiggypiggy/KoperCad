@@ -1,0 +1,19 @@
+@title Inspector: a newly typed power loss is no longer marked as an estimate
+@area Heat
+@sizes 1920x1080
+# G1 in the fixture carries an estimated loss. Typing a new loss replaces the figure and drops the flag (it would otherwise come back with a later loss).
+open qa/fixtures/cabinet-cooler-layout.novo
+wait 30
+click_text Cabinet #1
+wait 20
+click 931 474
+wait 10
+expect "Loss is an estimate"
+shot before
+click 1707 516
+key ctrl+a
+text 30
+key Enter
+wait 6
+shot after-new-loss
+check_layout
