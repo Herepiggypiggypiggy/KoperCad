@@ -5,3 +5,7 @@
 - Merged main (after #2027, #2006, #2018); fmt, clippy -D warnings clean; tests for novo-editor, novo-terminals, novo-app pass; full workspace passed on the previous merge.
 - Source head 7ecb7b5; evidence in qa/pr2023-7ecb7b55/ (2823, 2824 at 1366x768 and 1920x1080, check_layout ok, baseline vs clean main in CHECKS.md). PR head is the evidence commit on top (QA files only).
 - Open: strip Up/Down "stops after once" not reproduced headless.
+
+## 2026-12-01
+- PR 3: numbering mode rows always on screen (9941 fixed; 24 and 25 updated, wires are numbered on placement), open-end triangle per cap, motor-phase refusal, typed-value limits, Autopilot and Preferences fit, Tab for wire proposals (egui moved focus before the editor read the key), rail Accept all test. Source head c22577bd; evidence qa/pr-wiring-pr3-c22577bd/.
+- Next: proposals vanishing silently, strip Up/Down feedback, E-23, terminal items, PE-bridge picture in a fresh project, then P-R-B after #2041.
