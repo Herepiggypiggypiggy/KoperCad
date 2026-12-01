@@ -45,6 +45,13 @@ pub(crate) struct LiveView {
     pub(super) poles: PoleState,
     /// A pushbutton held down: the symbol and the poles as they were before.
     held: Option<(SymbolId, PoleState)>,
+    /// While a button is held: the height the text above the Operate buttons had when the press
+    /// began (or has grown to since). The block is kept at least this tall, so the button does not
+    /// slide away under the pointer when the story line or the hint changes length. Zero when
+    /// nothing is held, so the idle layout is the natural one.
+    head_height: f32,
+    /// The height of that block in the last frame.
+    head_last: f32,
     /// Coils switched on by hand, whatever feeds them.
     pub(super) forced: BTreeSet<SymbolId>,
     /// Seconds the bench has run, for timer contacts.
@@ -343,6 +350,7 @@ impl LiveView {
         self.why_mode = false;
         self.why = None;
         self.held = None;
+        self.head_height = 0.0;
     }
 
     /// Escape steps back one level: the Why? click mode, then its answer,
@@ -361,6 +369,12 @@ impl LiveView {
     pub(super) fn reset_poles(&mut self, project: &Project) {
         self.poles = novo_sim::rest_state(project);
         self.held = None;
+    }
+
+    /// Whether a push button is held down right now.
+    #[cfg(test)]
+    pub(super) fn hold_is_down(&self) -> bool {
+        self.held.is_some()
     }
 
     /// A pushbutton goes down: its poles switch to the opposite of the
@@ -780,6 +794,7 @@ impl NovoApp {
     /// Shift+L: the live potentials view on or off.
     pub(super) fn toggle_live(&mut self) {
         self.wb.live.on ^= true;
+        self.wb.live.head_height = 0.0;
         if self.wb.live.on {
             if let Some(doc) = self.backend.document() {
                 self.wb.live.reset_poles(doc.project());
@@ -1423,6 +1438,14 @@ impl NovoApp {
         } else {
             None
         };
+        let held_now = self.wb.live.held.is_some();
+        if !held_now {
+            self.wb.live.head_height = 0.0;
+        } else if self.wb.live.head_height == 0.0 {
+            self.wb.live.head_height = self.wb.live.head_last;
+        }
+        let head_height = self.wb.live.head_height;
+        let mut head_seen = 0.0_f32;
         let card = super::panel::Panel::new(
             "live_card",
             "Live potentials",
@@ -1443,62 +1466,69 @@ impl NovoApp {
             {
                 leave = true;
             }
-            if let Some(c) = super::sim_flags::strip(ui, &live_flags) {
-                flag_click = Some(c);
-            }
-            if !supply {
-                // Nothing can light up, whatever is pressed: say so first.
-                ui.add(egui::Label::new(novo_sim::explain::NO_SUPPLY_FIX).wrap());
-                ui.horizontal_wrapped(|ui| {
-                    if ui
-                        .small_button("Place a feed")
-                        .on_hover_text("Start the Place tool with one potential feed. Click to put it on an open supply point, then right-click it to set L1, L2, L3, N or PE")
-                        .clicked()
-                    {
-                        place_feed = true;
-                    }
-                    if ui
-                        .small_button("Add supply circuit…")
-                        .on_hover_text("Open the Three-phase supply macro: main switch and breakers, with open points for L1 L2 L3, N and PE")
-                        .clicked()
-                    {
-                        add_supply = true;
-                    }
-                });
-                ui.add_space(2.0);
-            }
-            if badges.is_empty() {
-                ui.weak("No switched contacts on this page");
-            } else {
-                let said = story.as_deref().unwrap_or("Nothing is switched on yet.");
-                if supply {
-                    ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap())
-                        .on_hover_text(format!("{closed} of {} poles closed", badges.len()));
+            // Everything above the Operate buttons sits in one block that never gets shorter
+            // while Live runs: the story line and the hint change length as contacts close.
+            let head_min = head_height;
+            let head = ui.scope(|ui| {
+                ui.set_min_height(head_min);
+                if let Some(c) = super::sim_flags::strip(ui, &live_flags) {
+                    flag_click = Some(c);
                 }
-                if story.is_none() && supply && !has_buttons {
-                    // The buttons are on another page: say where.
-                    match &elsewhere {
-                        Some((page, name)) => {
-                            ui.add(egui::Label::new(format!("The buttons are on page {name}.")).wrap());
-                            if ui.small_button(format!("Go to page {name}")).clicked() {
-                                go_to = Some(*page);
+                if !supply {
+                    // Nothing can light up, whatever is pressed: say so first.
+                    ui.add(egui::Label::new(novo_sim::explain::NO_SUPPLY_FIX).wrap());
+                    ui.horizontal_wrapped(|ui| {
+                        if ui
+                            .small_button("Place a feed")
+                            .on_hover_text("Start the Place tool with one potential feed. Click to put it on an open supply point, then right-click it to set L1, L2, L3, N or PE")
+                            .clicked()
+                        {
+                            place_feed = true;
+                        }
+                        if ui
+                            .small_button("Add supply circuit…")
+                            .on_hover_text("Open the Three-phase supply macro: main switch and breakers, with open points for L1 L2 L3, N and PE")
+                            .clicked()
+                        {
+                            add_supply = true;
+                        }
+                    });
+                    ui.add_space(2.0);
+                }
+                if badges.is_empty() {
+                    ui.weak("No switched contacts on this page");
+                } else {
+                    let said = story.as_deref().unwrap_or("Nothing is switched on yet.");
+                    if supply {
+                        ui.add(egui::Label::new(egui::RichText::new(said).strong()).wrap())
+                            .on_hover_text(format!("{closed} of {} poles closed", badges.len()));
+                    }
+                    if story.is_none() && supply && !has_buttons {
+                        // The buttons are on another page: say where.
+                        match &elsewhere {
+                            Some((page, name)) => {
+                                ui.add(egui::Label::new(format!("The buttons are on page {name}.")).wrap());
+                                if ui.small_button(format!("Go to page {name}")).clicked() {
+                                    go_to = Some(*page);
+                                }
+                            }
+                            None => {
+                                ui.weak("This drawing has no push button to press.");
                             }
                         }
-                        None => {
-                            ui.weak("This drawing has no push button to press.");
-                        }
+                    } else if story.is_none() && supply {
+                        ui.weak("Hold a push button below.");
                     }
-                } else if story.is_none() && supply {
-                    ui.weak("Hold a push button below.");
+                    if ui
+                        .small_button("Reset")
+                        .on_hover_text("Back to the plant at rest")
+                        .clicked()
+                    {
+                        open_all = true;
+                    }
                 }
-                if ui
-                    .small_button("Reset")
-                    .on_hover_text("Back to the plant at rest")
-                    .clicked()
-                {
-                    open_all = true;
-                }
-            }
+            });
+            head_seen = head.response.rect.height();
             if !operators.is_empty() {
                 ui.add_space(2.0);
                 ui.label(egui::RichText::new("Operate").strong());
@@ -1656,6 +1686,10 @@ impl NovoApp {
             }
         });
 
+        self.wb.live.head_last = head_seen;
+        if held_now {
+            self.wb.live.head_height = self.wb.live.head_height.max(head_seen);
+        }
         for (id, rect, label) in [
             (
                 "live.card",
@@ -1744,6 +1778,11 @@ impl NovoApp {
         match pressed {
             Some((symbol, group)) if !driven.contains(&symbol) => {
                 self.live_pole_pressed(symbol, group);
+                ctx.request_repaint();
+            }
+            // A press stays down until the mouse button comes up, wherever the pointer is by now:
+            // the button may have moved, or the pointer drifted off it.
+            None if self.wb.live.held.is_some() && ctx.input(|i| i.pointer.primary_down()) => {
                 ctx.request_repaint();
             }
             None if self.wb.live.held.is_some() => {
