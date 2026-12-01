@@ -504,7 +504,11 @@ fn terminal_strips_steps_work_in_the_window() {
     l.click_label("Connect terminals");
     l.frames(3);
     assert_eq!(l.step(), "connect", "the step stays open");
-    assert_eq!(l.phase(), Phase::Active, "a refused bridge does not tick it");
+    assert_eq!(
+        l.phase(),
+        Phase::Active,
+        "a refused bridge does not tick it"
+    );
     assert!(
         l.project()
             .terminal(l.terminal("-X1:4").0)
