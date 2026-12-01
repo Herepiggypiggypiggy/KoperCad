@@ -321,14 +321,48 @@ fn first_free(path: &Path, replaceable: impl Fn(&Path) -> bool) -> PathBuf {
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_default();
+    let ext = path
+        .extension()
+        .map_or_else(|| "pdf".to_owned(), |e| e.to_string_lossy().into_owned());
     let mut n = 1;
     loop {
         let candidate = if n == 1 {
             path.to_owned()
         } else {
-            path.with_file_name(format!("{stem} {n}.pdf"))
+            path.with_file_name(format!("{stem} {n}.{ext}"))
         };
         if !candidate.exists() || replaceable(&candidate) {
+            return candidate;
+        }
+        n += 1;
+    }
+}
+
+/// The first line of every DXF KoperCAD writes (a comment group). A CAD
+/// program that saves the file again rewrites the header and drops it.
+const DXF_MARK: &str = "999\nWritten by KoperCAD";
+
+/// Whether `path` is a DXF this app wrote and no CAD program saved since.
+fn dxf_is_ours(path: &Path) -> bool {
+    std::fs::read_to_string(path).is_ok_and(|text| text.replace("\r\n", "\n").starts_with(DXF_MARK))
+}
+
+/// The DXF of a plate sheet: `path` itself when it is free or ours to
+/// replace, else `<stem> (2).dxf`, `<stem> (3).dxf`... (a plain number is
+/// the door sheet's, `plate 2.dxf`).
+pub(super) fn replaceable_dxf_path(path: &Path) -> PathBuf {
+    let stem = path
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let mut n = 1;
+    loop {
+        let candidate = if n == 1 {
+            path.to_owned()
+        } else {
+            path.with_file_name(format!("{stem} ({n}).dxf"))
+        };
+        if !candidate.exists() || dxf_is_ours(&candidate) {
             return candidate;
         }
         n += 1;
