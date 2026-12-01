@@ -1,0 +1,17 @@
+@title Place macro: typing goes into the search field, not the canvas shortcuts
+@area Schematic
+# SCH-387: letters typed after opening the window zoomed the page out.
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text place macro
+wait 6
+key Return
+wait 20
+text transformer
+wait 6
+expect "Control transformer"
+expect_not "Maintenance socket"
+shot typed-in-field
+check_layout

@@ -24,8 +24,8 @@ impl Default for Viewport {
             center: Vec2::ZERO,
             zoom: 2.0,
             size: Vec2::new(800.0, 600.0),
-            min_zoom: 0.01,
-            max_zoom: 2000.0,
+            min_zoom: 0.2,
+            max_zoom: 80.0,
         }
     }
 }

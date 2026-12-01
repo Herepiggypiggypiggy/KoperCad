@@ -1258,6 +1258,21 @@ impl SchematicView {
         if response.clicked() || response.secondary_clicked() {
             response.request_focus();
         }
+        // The arrow keys are the drawing's (terminal strip keys, nudge): egui
+        // must not use them to move focus off it, which made Up work once
+        // and then go to another widget.
+        if response.has_focus() {
+            response.ctx.memory_mut(|m| {
+                m.set_focus_lock_filter(
+                    response.id,
+                    egui::EventFilter {
+                        horizontal_arrows: true,
+                        vertical_arrows: true,
+                        ..Default::default()
+                    },
+                );
+            });
+        }
         let zoom = self.canvas.viewport.zoom;
         let tolerance = f64::from(self.canvas.pick_tolerance.max(PIN_RADIUS) / zoom);
         // A drag from a pin connects (DESIGN.md §4): the pin under the
@@ -3375,6 +3390,17 @@ mod tests {
             .editor
             .begin_place("iec/connectivity/potential_feed", None);
         let bottom = h.view.rect.height() - y_from_bottom;
+        // Feeds stay on the sheet: pan so that a point on it lies where the
+        // test wants the feed on the screen.
+        let on_sheet = h
+            .view
+            .canvas
+            .viewport
+            .world_to_screen(Vec2::new(100.0, 100.0));
+        h.view
+            .canvas
+            .viewport
+            .pan_by_screen(Vec2::new(200.0, bottom) - on_sheet);
         let world = h
             .view
             .canvas
@@ -3423,11 +3449,14 @@ mod tests {
         h.view
             .editor
             .begin_place("iec/connectivity/potential_feed", None);
-        let world = h
+        let low = Vec2::new(200.0, h.view.rect.height() - 30.0);
+        let on_sheet = h
             .view
             .canvas
             .viewport
-            .screen_to_world(Vec2::new(200.0, h.view.rect.height() - 30.0));
+            .world_to_screen(Vec2::new(100.0, 100.0));
+        h.view.canvas.viewport.pan_by_screen(low - on_sheet);
+        let world = h.view.canvas.viewport.screen_to_world(low);
         let (x, y) = (f64::from(world.x), f64::from(world.y));
         h.click(x, y, egui::PointerButton::Primary);
         h.view.editor.leave_tool();
@@ -4050,6 +4079,10 @@ mod tests {
                 .editor
                 .notice()
                 .is_some_and(|n| n.starts_with("Linked to"))
+        );
+        assert!(
+            !h.view.editor.notice_is_refusal(),
+            "a link that worked is not drawn as an error"
         );
     }
 

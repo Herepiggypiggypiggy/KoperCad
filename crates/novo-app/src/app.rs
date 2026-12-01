@@ -128,6 +128,7 @@ mod emc_stub;
 #[cfg(test)]
 mod emc_tests;
 mod emc_view;
+mod empty_export;
 mod enclosure_pick;
 mod eplan_export;
 mod eplan_import;
@@ -195,6 +196,7 @@ mod heat_progress_tests;
 mod heat_run;
 #[cfg(test)]
 mod heat_run_tests;
+mod heat_saved;
 mod heat_settings;
 mod heat_shell;
 mod heat_spots;
@@ -1837,6 +1839,8 @@ impl NovoApp {
         self.cabinet.heat.advice.close();
         // And for the heat result itself: it would be drawn over the new plate.
         self.cabinet.heat.forget_results();
+        // What the new project's file kept of its last heat result.
+        self.load_heat_summary();
         // The live view, an open drawer and a preview belong to the project
         // they were opened on; a lesson (or any project) starts clean.
         self.wb.live = Default::default();
@@ -1912,6 +1916,7 @@ impl NovoApp {
     /// Gives the backend its chance to autosave, and wakes the app up in
     /// time for the next one even when nothing else repaints.
     fn tick(&mut self, ctx: &egui::Context) {
+        self.keep_heat_summary();
         let now = Instant::now();
         if let Some(depth) = self.backend.document().map(|d| d.undo_depth()) {
             self.view3d.models.observe(depth);

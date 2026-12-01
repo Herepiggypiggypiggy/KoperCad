@@ -173,6 +173,8 @@ pub(super) struct InspectorState {
     description: String,
     delay: String,
     mate: String,
+    /// Why the tag just typed was not taken, under the field until the next edit.
+    tag_error: Option<String>,
     pub(super) filter: String,
     /// The pin: a pinned inspector stays where it is with nothing selected
     /// and shows the page (DESIGN.md §3).
@@ -540,8 +542,10 @@ impl NovoApp {
                 }
                 InspectorAction::Rename(tag) => {
                     let result = self.with_editor(|editor, doc| editor.rename(doc, device, &tag));
+                    // The reason sits under the field: no flag on the drawing.
                     if let Some(Err(reason)) = result {
-                        self.refuse_titled(Level::Warning, "Could not rename", reason);
+                        self.log_only(Level::Warning, format!("Could not rename: {reason}"));
+                        self.wb.inspector.tag_error = Some(reason);
                     }
                 }
                 InspectorAction::Describe(text) => self.describe(device, text),
@@ -884,6 +888,9 @@ fn inspector_body(
                     .font(egui::TextStyle::Heading),
             );
             select_all_if_asked(ui, &tag, &state.tag);
+            if tag.changed() {
+                state.tag_error = None;
+            }
             if committed(ui, &tag) && state.tag.trim() != info.tag {
                 rename = Some(state.tag.trim().to_owned());
             }
@@ -901,6 +908,9 @@ fn inspector_body(
     );
     actions.extend(rename.map(InspectorAction::Rename));
     actions.extend(pin.map(InspectorAction::Pin));
+    if let Some(reason) = &state.tag_error {
+        ui.colored_label(ui.visuals().warn_fg_color, reason);
+    }
     let description = ui.add(
         egui::TextEdit::singleline(&mut state.description)
             .id(description_id)
@@ -1518,7 +1528,63 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
 
 #[cfg(test)]
 mod lost_focus_tests {
-    use super::repeats_last_loss;
+    use super::{committed, repeats_last_loss};
+    use eframe::egui;
+
+    /// Runs one pass of a single text field and says whether it committed.
+    fn pass(ctx: &egui::Context, text: &mut String, events: Vec<egui::Event>) -> bool {
+        let mut done = false;
+        let input = egui::RawInput {
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            let id = egui::Id::new("field");
+            let r = ui.add(egui::TextEdit::singleline(text).id(id));
+            done = committed(ui, &r);
+        });
+        out.textures_delta.clear();
+        done
+    }
+
+    fn enter(pressed: bool) -> egui::Event {
+        egui::Event::Key {
+            key: egui::Key::Enter,
+            physical_key: Some(egui::Key::Enter),
+            pressed,
+            repeat: false,
+            modifiers: Default::default(),
+        }
+    }
+
+    #[test]
+    fn enter_commits_once_and_a_later_loss_is_not_swallowed() {
+        let ctx = egui::Context::default();
+        let mut text = String::from("a");
+        let id = egui::Id::new("field");
+        // The first pass draws it, the next one has the focus.
+        pass(&ctx, &mut text, vec![]);
+        ctx.memory_mut(|m| m.request_focus(id));
+        pass(&ctx, &mut text, vec![]);
+        pass(&ctx, &mut text, vec![]);
+        // Enter, then a few quiet passes: one commit, however egui reports the loss.
+        let mut commits = 0;
+        for events in [vec![enter(true), enter(false)], vec![], vec![], vec![]] {
+            commits += usize::from(pass(&ctx, &mut text, events));
+        }
+        assert_eq!(commits, 1, "the loss after Enter is handled once");
+
+        // Focused again and Enter again, several passes later: a new commit.
+        ctx.memory_mut(|m| m.request_focus(id));
+        for _ in 0..3 {
+            pass(&ctx, &mut text, vec![]);
+        }
+        let mut commits = 0;
+        for events in [vec![enter(true), enter(false)], vec![], vec![]] {
+            commits += usize::from(pass(&ctx, &mut text, events));
+        }
+        assert_eq!(commits, 1, "a real second loss is not swallowed");
+    }
 
     #[test]
     fn the_pass_after_a_reported_loss_is_its_repeat() {

@@ -52,7 +52,10 @@ fn project(dir: &Path, duplicate: bool) -> PathBuf {
         .unwrap();
     p.connect((coil, "A2"), (no, "13")).unwrap();
     if duplicate {
-        p.add_device("-K1", "Second", "general").unwrap();
+        // The script calls refuse a repeated tag; the raw command, as a macro or an
+        // imported file would, does not, and the design checks must find it.
+        p.execute_json(r#"{"command": "add_device", "tag": "-K1", "description": "Second"}"#)
+            .unwrap();
     }
     p.save().unwrap();
     p.close().unwrap();

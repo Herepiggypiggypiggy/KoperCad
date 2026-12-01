@@ -159,7 +159,7 @@ impl NovoApp {
             tip,
             // A refusal reads as one: the Error tint and a warning icon,
             // never colour alone (DESIGN.md §4).
-            refused: view.editor.notice().is_some(),
+            refused: view.editor.notice_is_refusal(),
             proposals: view.editor.proposals().len() + self.page_proposals().len(),
         }
     }

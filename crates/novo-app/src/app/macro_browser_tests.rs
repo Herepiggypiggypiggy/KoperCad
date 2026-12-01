@@ -113,3 +113,44 @@ fn the_macros_window_carries_import_export_pack_and_edit_parameters() {
         Some("cmd.macro.browser")
     );
 }
+
+#[test]
+fn unreadable_and_newer_macros_get_an_error_row_not_silence() {
+    let (dir, mut d) = drive();
+    let root = dir.path().join("Macros");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("Broken.kcmacro"), "{bad").unwrap();
+    std::fs::write(
+        root.join("Future.kcmacro"),
+        r#"{"format":"kopercad-macro","version":99}"#,
+    )
+    .unwrap();
+    let b = &mut d.app.wb.macros;
+    let rows = b.problem_rows();
+    assert_eq!(rows.len(), 2, "{rows:?}");
+    assert!(
+        rows.iter()
+            .any(|r| r.starts_with("Broken.kcmacro: not a macro file"))
+    );
+    assert!(
+        rows.iter()
+            .any(|r| r.starts_with("Future.kcmacro: made by a newer KoperCAD"))
+    );
+    // A search shows only what matches.
+    b.query = "star".into();
+    assert!(b.problem_rows().is_empty());
+}
+
+#[test]
+fn a_hidden_file_name_is_refused_with_its_reason_when_renaming() {
+    let (_dir, mut d) = drive();
+    let b = &mut d.app.wb.macros;
+    b.show();
+    b.selected = Some("Starter/Power supply 24 V.kcmacro".into());
+    b.rename_selected("../../evil");
+    assert!(b.status.contains("start with a dot"), "{}", b.status);
+    assert_eq!(
+        b.selected.as_deref(),
+        Some("Starter/Power supply 24 V.kcmacro")
+    );
+}

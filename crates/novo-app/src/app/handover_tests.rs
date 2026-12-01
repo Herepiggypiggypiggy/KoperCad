@@ -90,6 +90,10 @@ fn the_package_fills_one_folder_and_says_what_it_left_out() {
     let text = pdf.extract_text(&pages).unwrap();
     assert!(text.contains("exact or estimated"), "{text}");
     assert!(text.contains("Left out"), "{text}");
+    assert!(
+        !text.to_lowercase().contains("left out: left out"),
+        "the reason is not prefixed twice: {text}"
+    );
 
     // An old file this run no longer writes is removed, the user's own file stays.
     std::fs::write(folder.join("8 Safety functions.pdf"), b"old").unwrap();

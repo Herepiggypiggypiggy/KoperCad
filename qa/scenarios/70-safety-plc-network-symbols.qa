@@ -13,11 +13,12 @@ click 330 150
 wait 10
 key Escape
 key ctrl+k
+# The safety relay is wide at 1920x1080 (the page is zoomed more): the curtain goes beside it, not on it (an overlapping drop is refused).
 text "light curtain receiver"
 wait 5
 key Enter
 wait 10
-click 600 150
+click 700 150
 wait 10
 key Escape
 key ctrl+k

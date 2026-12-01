@@ -245,3 +245,23 @@ def test_problems_lists_the_open_design_checks():
     assert problem["severity"] == "error"
     assert set(problem) == {"severity", "kind", "label", "message", "page", "at"}
     assert problem["label"] and problem["message"]
+
+
+def test_nonsense_values_raise_koper_error():
+    p = ne.Project("Validation")
+    page = p.add_page("1")
+    p.add_device("-K1")
+    p.add_potential("L1", "line", 400.0)
+    for call, match in [
+        (lambda: p.add_page("1"), "already a page"),
+        (lambda: p.add_page(""), "needs a name"),
+        (lambda: p.add_device("-K1"), "already a device"),
+        (lambda: p.add_potential("L1", "line"), "already a potential"),
+        (lambda: p.add_potential("X", "line", -400.0), "voltage"),
+        (lambda: p.place(page, "fuse", 1e300, 0), "within"),
+        (lambda: p.place(page, "fuse", 0, 0, rotation=45), "rotation"),
+    ]:
+        with pytest.raises(ne.KoperError, match=match):
+            call()
+    # -90 is 270, not an OverflowError.
+    p.place(page, "fuse", 0, 0, rotation=-90)

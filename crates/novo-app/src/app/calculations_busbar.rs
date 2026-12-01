@@ -176,7 +176,7 @@ pub(super) fn report_text(form: &BusbarForm, r: &BusbarReport) -> String {
         Err(e) => out.push_str(&format!("{e}\n")),
     }
     match r.max_current_a {
-        Some(a) => out.push_str(&format!("At most {a:.0} A for {} C\n", form.limit_c)),
+        Some(a) => out.push_str(&format!("At most {} A for {} C\n", a.floor(), form.limit_c)),
         None => out.push_str("No current is allowed: the air is already above the limit\n"),
     }
     out
@@ -306,7 +306,8 @@ pub(super) fn tab(
     }
     match r.max_current_a {
         Some(a) => ui.label(format!(
-            "At most {a:.0} A keeps the hottest point at {} °C",
+            "At most {} A keeps the hottest point at {} °C",
+            a.floor(),
             form.limit_c
         )),
         None => ui.colored_label(
