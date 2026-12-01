@@ -19,6 +19,8 @@ key Enter
 wait 15
 click_text "Parts list"
 wait 8
+click_text "Description"
+wait 4
 expect "Duplicate it to rename or change it"
 shot builtin-hint
 check_layout

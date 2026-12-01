@@ -13,6 +13,7 @@ click_text "Start from example"
 wait 5
 click_text "Devices without a part"
 wait 5
+shot first-example
 click_text "Start from example"
 wait 5
 click_text "Wires without a size"
