@@ -1429,15 +1429,19 @@ impl NovoApp {
         ui.add_space(4.0);
         let mut send = None;
         let st = &mut self.wb.assistant;
-        let edit = ui.add_enabled(
+        // Ctrl+Enter is taken before the text box sees it: a multi-line box
+        // swallows Enter in every form, so reading the key after it never fired.
+        let draft_id = ui.make_persistent_id("assistant-draft");
+        let ctrl_enter = ui.memory(|m| m.has_focus(draft_id))
+            && ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Enter));
+        ui.add_enabled(
             !running,
             egui::TextEdit::multiline(&mut st.draft)
+                .id(draft_id)
                 .desired_rows(3)
                 .desired_width(f32::INFINITY)
                 .hint_text("Ask Claude…  (Ctrl+Enter sends)"),
         );
-        let ctrl_enter = edit.has_focus()
-            && ui.input(|i| i.key_pressed(egui::Key::Enter) && i.modifiers.command);
         ui.horizontal(|ui| {
             let can = !running && !st.draft.trim().is_empty();
             if (ui.add_enabled(can, egui::Button::new("Send")).clicked() || (ctrl_enter && can))

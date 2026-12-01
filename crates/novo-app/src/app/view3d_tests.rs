@@ -463,6 +463,19 @@ fn ctrl_6_opens_the_3d_workspace_from_the_cabinet_and_from_3d_itself() {
 }
 
 #[test]
+fn ctrl_7_opens_commissioning_from_the_cabinet_and_from_3d() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    for from in [Workspace::Cabinet, Workspace::View3d] {
+        d.app.switch_workspace(from);
+        d.frame();
+        assert_eq!(d.app.workspace(), from);
+        press(&mut d, egui::Key::Num7, egui::Modifiers::COMMAND);
+        assert_eq!(d.app.workspace(), Workspace::Commissioning, "from {from:?}");
+    }
+}
+
+#[test]
 fn the_keymap_has_the_3d_keys() {
     use novo_workflow::keymap::{Chord, Focus, Key, Keymap};
     let map = Keymap::workflow();
