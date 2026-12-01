@@ -212,14 +212,27 @@ pub(super) fn plan(
         .map(|d| d.footprint())
         .chain(layout.placements.iter().map(|p| p.footprint()))
         .collect();
-    place_all_around(
+    let (mut plan, mut why) = place_all_around(
         &layout.plate,
         &specs,
         rules,
         layout.rails.iter().map(|r| r.id + 1).max().unwrap_or(1),
         0.0,
         &blocked,
-    )
+    );
+    // Rails the person added by hand and left empty take the rows planned
+    // beside them instead of staying empty (CAB-210).
+    let ducts: Vec<_> = layout.ducts.iter().map(|d| d.footprint()).collect();
+    novo_layout::reuse::reuse_empty_rails(
+        &mut plan,
+        &mut why,
+        &layout.rails,
+        &layout.placements,
+        &ducts,
+        layout.plate.usable(),
+        &specs,
+    );
+    (plan, why)
 }
 
 /// Largest side offered, mm.
