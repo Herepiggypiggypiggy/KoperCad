@@ -10,7 +10,6 @@ Done in the first PR:
 - "Move N to a new cabinet" for devices that do not fit (copies plate and enclosure).
 
 Next:
-- IP and outdoor ambient (min, sun load) on `EnclosureSpec`, shown in heat inputs.
-- New cabinet dialog survives opening the enclosure list (name typed is lost).
+- Outdoor ambient (min, sun load) in heat inputs; a check of fan or grille openings against the IP code.
 - "One cabinet per page group" bulk action for very large projects.
 - Per-device editable guessed size.

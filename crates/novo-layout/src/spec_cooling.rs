@@ -92,5 +92,12 @@ pub fn size_lines(spec: &EnclosureSpec) -> Vec<String> {
     if let Some(n) = spec.notice() {
         lines.push(n.to_owned());
     }
+    if spec.ip_digits().is_some() {
+        // Cooling by a fan or a grille is an opening: it lowers the rating.
+        lines.push(format!(
+            "Protection {}: a fan or grille opening lowers it.",
+            spec.ip.trim().to_ascii_uppercase()
+        ));
+    }
     lines
 }
