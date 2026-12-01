@@ -1,0 +1,36 @@
+@title Assign parts to all devices (1920x1080): "Same for N" gives one part to every row that offers the same parts
+@sizes 1920x1080
+@area Parts
+# Two push buttons offer the same parts. Ticking one and pressing "Same for 1" ticks the other, so the button reads "Assign 2 parts".
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Push button NO"
+wait 10
+key Return
+wait 20
+click 400 300
+wait 10
+click 600 300
+wait 10
+key Escape
+key ctrl+k
+text "Assign parts to all"
+wait 10
+key Return
+wait 20
+expect "Pick one"
+expect "Assign 0 parts"
+shot before-same
+click 591 409
+wait 5
+expect "Same for 1"
+expect "Assign 1 part"
+shot one-ticked
+click_text "Same for 1"
+wait 5
+expect "Assign 2 parts"
+shot both-ticked
+key Escape
+wait 5

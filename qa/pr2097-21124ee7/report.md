@@ -42,3 +42,7 @@ App: 1366.0x768.0 points at scale 1.0.
 - Source at git 21124ee75a (HEAD.txt). 1366x768 and 1920x1080, 17 runs, all pass; the new scenario 2085-assign-all-same-for-n runs at 1366x768 (its coordinates are for that size).
 - Pictures: `/mnt/project-files/qa/pr2097-21124ee7/shots/` (not committed, the repo is public).
 - The three S4 overlap notes are the same ones the run of #2084 (now main) reported: 1582-assign-all-long-list at both sizes and 9945-cables-drawer-part-row-assigns at 1920x1080. This PR changes no layout, only how rows are grouped.
+
+## Addendum: 1920x1080 variant of the new scenario
+
+Code at git e2a6c3888f (only evidence files differ from 21124ee75a). `2085b-assign-all-same-for-n-1920` ticks -S1 at the 1920x1080 position, presses "Same for 1" and expects "Assign 2 parts": pass. Run together with `2085-assign-all-same-for-n` (1366x768): 2 runs, 2 passed, 0 findings. Pictures: `/mnt/project-files/qa/pr2097-21124ee7/shots/2085*.png`.
