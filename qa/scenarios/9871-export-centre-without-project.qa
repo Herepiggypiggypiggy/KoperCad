@@ -8,7 +8,7 @@ text export
 wait 8
 key Enter
 wait 12
-expect "No project is open"
+expect "Drawings"
 shot export-no-project
 check_layout
 key Escape

@@ -505,7 +505,7 @@ impl NovoApp {
             self.add_report_page(&id);
         }
         if preview {
-            self.open_print_preview();
+            self.open_print_preview_for_report(&id);
         }
         if let Some(command) = more {
             self.run_command(ui.ctx(), command, None);
@@ -876,6 +876,21 @@ impl NovoApp {
     pub(crate) fn export_selected_report_pdf(&mut self) -> Option<PathBuf> {
         let id = self.report_selected()?;
         self.export_report(&id, ReportFormat::Pdf)
+    }
+
+    /// `export.report_pdf`: writes the report the Reports workspace shows.
+    /// From another workspace no report was chosen, so it opens the
+    /// Reports workspace to pick one instead of exporting the first one.
+    pub(crate) fn export_report_pdf_command(&mut self) {
+        if self.workspace() == Workspace::Reports {
+            self.export_selected_report_pdf();
+            return;
+        }
+        self.switch_workspace(Workspace::Reports);
+        self.message(
+            Level::Info,
+            "Pick a report, then Export > PDF (or Ctrl+K Export report again)",
+        );
     }
 
     /// Adds report `id` to the drawing as a generated page, as one undo
@@ -1694,4 +1709,30 @@ struct TableLayout {
     widths: Vec<f32>,
     total: f32,
     wide: bool,
+}
+
+#[cfg(test)]
+mod export_command_tests {
+    use super::super::gate1_tests::Drive;
+    use crate::actions::Action;
+
+    #[test]
+    fn export_report_pdf_from_the_drawing_asks_which_report_and_writes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        d.frame();
+        assert!(d.app.save_to(&dir.path().join("Plant.novo")));
+        d.app.wb.pdf_dir = Some(dir.path().to_owned());
+        d.app.wb.queued.push("export.report_pdf");
+        d.frame();
+        d.frame();
+        assert_eq!(d.app.workspace(), super::Workspace::Reports);
+        let wrote = std::fs::read_dir(dir.path())
+            .unwrap()
+            .filter_map(Result::ok)
+            .any(|e| e.path().extension().is_some_and(|x| x == "pdf"));
+        assert!(!wrote, "nothing was exported before a report was picked");
+    }
 }

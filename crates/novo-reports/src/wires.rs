@@ -205,7 +205,7 @@ impl WireList {
             let designation = |pin| crate::wirecut::end_designation(project, pin);
             section.push(
                 vec![
-                    Cell::text(join_distinct(numbers)),
+                    Cell::number_or_text(join_distinct(numbers)),
                     Cell::text(designation(connection.from)),
                     Cell::text(designation(connection.to)),
                     Cell::text(potential),

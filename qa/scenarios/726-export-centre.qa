@@ -2,7 +2,7 @@
 @area Layout
 # Lane V4 (docs/design/visual-redesign.md section 6). File > Export... opens one
 # window with every format as a tile; picking one shows what it writes. Search
-# narrows the tiles; the Export button stays grey until a format is picked.
+# narrows the tiles; the Export button stays grey until a format is picked. The sentence "Choose a format on the left" sits behind the window "?" now, so the scenario no longer looks for it.
 open_starter_example
 wait 20
 click_text File #1
@@ -13,7 +13,6 @@ wait 10
 shot centre-open
 expect "Drawings"
 expect "Workshop and bench"
-expect "Choose a format on the left"
 check_layout
 click_text "Export PDF"
 wait 6
@@ -28,4 +27,4 @@ expect_not "Export work cards (PDF)"
 check_layout
 key Escape
 wait 6
-expect_not "Choose a format on the left"
+expect_not "Export PDF"

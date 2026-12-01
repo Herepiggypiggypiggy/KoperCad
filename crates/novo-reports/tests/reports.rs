@@ -689,6 +689,23 @@ fn xlsx_round_trips() {
             }
         }
     }
+    // Page numbers that are whole numbers are numbers in Excel, so a sort
+    // gives 1, 2, 10 and not 1, 10, 2. The same holds for wire numbers.
+    let toc = outputs
+        .iter()
+        .find(|o| o.sections.first().is_some_and(|s| s.key == "pages"))
+        .expect("table of contents");
+    let sheet = book.worksheet_range(&toc.title).expect("sheet");
+    let (at, n) = toc.sections[0]
+        .rows
+        .iter()
+        .enumerate()
+        .find_map(|(i, r)| match r.cells[0] {
+            Cell::Int(n) => Some((i, n)),
+            _ => None,
+        })
+        .expect("a page with a whole number as its name");
+    assert_eq!(sheet.rows().nth(1 + at).unwrap()[0], Data::Float(n as f64));
 }
 
 #[test]
