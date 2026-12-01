@@ -1195,6 +1195,16 @@ fn workshop_tab(ui: &mut egui::Ui, plates: &[WorkshopPlate], paper: &mut Paper, 
                 .map(|s| novo_pdf::template::tile_plan(&s.sheet, *paper).count())
                 .sum();
             ui.strong(pages_line(&plate.tag, pages, tiles, plate.sheets.len()));
+            if let Some(note) = plate
+                .sheets
+                .first()
+                .and_then(|s| novo_layout::template::large_template_note(pages, s.size.0, s.size.1))
+            {
+                ui.horizontal(|ui| {
+                    ui.weak(note);
+                    super::window_help::mark(ui, novo_layout::template::LARGE_TEMPLATE_HELP);
+                });
+            }
             ui.horizontal_wrapped(|ui| {
                 for s in &plate.sheets {
                     let plan = novo_pdf::template::tile_plan(&s.sheet, *paper);

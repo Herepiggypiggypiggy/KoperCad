@@ -1,0 +1,17 @@
+@title Print preview Workshop: a template of over 30 pages says so and names the drawing scale
+@area Reports
+@sizes 1366x768 1920x1080
+open qa/fixtures/cabinet-huge-enclosure.novo
+wait 20
+key ctrl+k
+wait 5
+text print
+wait 10
+key enter
+wait 30
+click_text Workshop
+wait 15
+expect "pages at 1:1"
+expect "Plate drawing: one A3 sheet at"
+shot workshop-large-template
+check_layout
