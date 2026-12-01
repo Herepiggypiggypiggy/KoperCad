@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use novo_layout::model::{drill_plan, plate_documents};
 use novo_layout::plate_drawing::PlateDocument;
 
-use super::pdf::{replaceable_path, write_replacing};
+use super::pdf::{replaceable_dxf_path, replaceable_path, write_replacing};
 use super::{Level, NovoApp, projects_dir};
 
 impl NovoApp {
@@ -105,7 +105,9 @@ impl NovoApp {
 
     /// The same plate drawing as DXF for a CNC or the panel builder's CAD:
     /// `<project> <enclosure> plate.dxf`, then `... plate 2.dxf` for the
-    /// next sheet (the door). Returns the first file.
+    /// next sheet (the door). An earlier DXF of ours is replaced; one a CAD
+    /// program saved since is kept and the new file gets `(2)`. Returns the
+    /// first file.
     pub(super) fn export_plate_dxf(&mut self) -> Option<PathBuf> {
         let (name, location, docs) = self.plate_sheets()?;
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
@@ -127,11 +129,13 @@ impl NovoApp {
                 format!(" {}", n + 1)
             };
             let file_name = super::workshop::clean(&format!("{name} {location} plate{suffix}.dxf"));
-            let path = dir.join(file_name);
+            let path = replaceable_dxf_path(&dir.join(file_name));
+            let replaced = path.exists();
             let text = novo_interop::dxf::write_dxf(&novo_interop::plate::plate_dxf(doc));
             match write_replacing(&path, text.as_bytes()) {
                 Ok(()) => {
-                    self.message_file(format!("Exported {}", path.display()), &path);
+                    let verb = if replaced { "Replaced" } else { "Exported" };
+                    self.message_file(format!("{verb} {}", path.display()), &path);
                     self.wb.last_export = Some(path.clone());
                     first.get_or_insert(path);
                 }
