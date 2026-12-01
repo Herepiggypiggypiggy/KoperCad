@@ -506,7 +506,7 @@ impl NovoApp {
                             .id_salt("macro_mounting")
                             .show(ui, |ui| super::macro_mounting::show(ui, view, &[]));
                     }
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         if let Some(name) = &mut b.renaming {
                             let edit = ui.text_edit_singleline(name);
                             let done = ui.button("Rename").clicked()
@@ -569,6 +569,10 @@ impl NovoApp {
                     });
                 } else {
                     ui.weak("Select a macro.");
+                    super::window_help::add(
+                        ui.ctx(),
+                        "Files that cannot be read show in red above the list.",
+                    );
                 }
                 ui.separator();
                 ui.horizontal(|ui| {

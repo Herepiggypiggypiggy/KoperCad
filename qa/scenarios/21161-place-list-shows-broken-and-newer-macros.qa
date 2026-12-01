@@ -1,0 +1,18 @@
+@title Place macro window shows an unreadable and a newer-version macro as rows
+@sizes 1366x768 1920x1080
+@area Windows
+# Where: Ctrl+K "place macro" opens the Place macro window. The library holds a broken file and one
+# written by a newer KoperCAD: each is a row above the list, so no macro is silently missing.
+macro_library qa/fixtures/macros-broken
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text place macro
+wait 6
+key Enter
+wait 20
+shot place-error-rows
+check_layout
+expect "Broken.kcmacro: not a macro file"
+expect "Future.kcmacro: made by a newer KoperCAD"

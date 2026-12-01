@@ -50,7 +50,7 @@ pub(crate) struct PlaceWindow {
         Option<std::time::Instant>,
         Vec<novo_workflow::palette::MacroEntry>,
     ),
-    query: String,
+    pub(super) query: String,
     pub(super) selected: Option<String>,
     keep_numbers: bool,
     /// The parts the picked macro carries, and whether to assign them.
@@ -145,6 +145,24 @@ impl PlaceWindow {
             ghost: None,
             anchor: None,
         }
+    }
+
+    /// Files in the library that are not readable macros, one line each, so a
+    /// macro is never silently missing from the list (a search shows only
+    /// what matches).
+    pub(super) fn problem_rows(&self) -> Vec<String> {
+        if !self.query.trim().is_empty() {
+            return Vec::new();
+        }
+        self.library
+            .as_ref()
+            .map(|l| {
+                l.problems()
+                    .iter()
+                    .map(super::macro_browser::problem_line)
+                    .collect()
+            })
+            .unwrap_or_default()
     }
 
     fn entries(&self) -> Vec<MacroEntry> {
@@ -570,6 +588,7 @@ impl NovoApp {
         let can_place = page.is_some();
         let win = &mut self.wb.macro_place;
         let entries = win.entries();
+        let problems = win.problem_rows();
         let window = super::panel::dialog(ctx, "Place macro", [420.0, 580.0])
             .tall()
             .open(super::panel::esc(ctx, &mut open))
@@ -592,10 +611,13 @@ impl NovoApp {
                     }
                 }
                 ui.add_space(4.0);
+                for line in &problems {
+                    ui.colored_label(crate::theme::ui_palette().error, line);
+                }
                 egui::ScrollArea::vertical()
                     .max_height(150.0)
                     .show(ui, |ui| {
-                        if entries.is_empty() {
+                        if entries.is_empty() && problems.is_empty() {
                             ui.weak("No macros");
                             super::window_help::add(
                                 ui.ctx(),

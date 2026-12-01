@@ -620,3 +620,29 @@ fn a_second_placement_replaces_the_parts_card_and_undo_takes_it_away() {
     d.app.run(&ctx, crate::actions::Action::Undo);
     assert_eq!(cards(&d), 0, "undo takes the stale card away");
 }
+
+#[test]
+fn the_place_list_shows_unreadable_and_newer_macros_as_rows() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("Macros");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("Broken.kcmacro"), "{bad").unwrap();
+    std::fs::write(
+        root.join("Future.kcmacro"),
+        r#"{"format":"kopercad-macro","version":99}"#,
+    )
+    .unwrap();
+    let mut win = PlaceWindow::new(Some(MacroLibrary::new(root, "user")));
+    let rows = win.problem_rows();
+    assert_eq!(rows.len(), 2, "{rows:?}");
+    assert!(
+        rows.iter()
+            .any(|r| r.starts_with("Broken.kcmacro: not a macro file"))
+    );
+    assert!(
+        rows.iter()
+            .any(|r| r.starts_with("Future.kcmacro: made by a newer KoperCAD"))
+    );
+    win.query = "star".into();
+    assert!(win.problem_rows().is_empty(), "a search shows only matches");
+}
