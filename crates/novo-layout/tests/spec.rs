@@ -106,3 +106,40 @@ fn csv_refuses_rows_without_source_or_terms() {
         vec![1, 3, 4]
     );
 }
+
+#[test]
+fn the_protection_code_is_stored_read_and_named_in_the_cooling_lines() {
+    use novo_core::Properties;
+    use novo_layout::spec::{EnclosureSpec, Field, Source};
+    let f = |v| Some(Field::new(v, Source::Typed));
+    let spec = EnclosureSpec {
+        ip: "IP66".into(),
+        width: f(600.0),
+        height: f(800.0),
+        depth: f(300.0),
+        wall: f(1.5),
+        ..EnclosureSpec::default()
+    };
+    assert_eq!(spec.ip_digits(), Some((6, 6)));
+    let mut props = Properties::new();
+    spec.write(&mut props);
+    assert_eq!(EnclosureSpec::read(&props).ip, "IP66");
+    assert_eq!(
+        novo_layout::spec_cooling::protection_line(&spec).as_deref(),
+        Some("Protection IP66")
+    );
+    // The size lines stay the source line and the estimate notice only.
+    let lines = novo_layout::spec_cooling::size_lines(&spec);
+    assert!(!lines.iter().any(|l| l.contains("Protection")), "{lines:?}");
+    // No code, no line; a code that is not IP and two digits reads as none.
+    let plain = EnclosureSpec {
+        ip: String::new(),
+        ..spec.clone()
+    };
+    assert_eq!(novo_layout::spec_cooling::protection_line(&plain), None);
+    let odd = EnclosureSpec {
+        ip: "NEMA 4X".into(),
+        ..spec
+    };
+    assert_eq!(odd.ip_digits(), None);
+}

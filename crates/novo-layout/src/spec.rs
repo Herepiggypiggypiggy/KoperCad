@@ -126,6 +126,8 @@ pub struct EnclosureSpec {
     pub article: String,
     /// Series, for example `TS 8`.
     pub series: String,
+    /// Ingress protection code, for example `IP66`; empty when not given.
+    pub ip: String,
     /// Outside size.
     pub width: Option<Field>,
     pub height: Option<Field>,
@@ -350,9 +352,20 @@ impl EnclosureSpec {
     /// True when nothing was chosen.
     pub fn is_empty(&self) -> bool {
         self.article.is_empty()
+            && self.ip.is_empty()
             && self.numbers().iter().all(|f| f.is_none())
             && self.parts.is_empty()
             && self.entries.is_empty()
+    }
+
+    /// The two digits of the protection code (solids, liquids) when `ip` reads
+    /// as `IP` and two digits, for example `IP66`; `X` for a digit is not read.
+    pub fn ip_digits(&self) -> Option<(u8, u8)> {
+        let rest = self.ip.trim().to_ascii_uppercase();
+        let rest = rest.strip_prefix("IP")?;
+        let mut digits = rest.chars().filter_map(|c| c.to_digit(10));
+        let (a, b) = (digits.next()?, digits.next()?);
+        Some((a as u8, b as u8))
     }
 
     /// Writes the record into properties (replacing an earlier one).
@@ -366,6 +379,9 @@ impl EnclosureSpec {
         }
         if !self.series.is_empty() {
             put("series", Value::Text(self.series.clone()));
+        }
+        if !self.ip.is_empty() {
+            put("ip", Value::Text(self.ip.clone()));
         }
         if !self.step_name.is_empty() {
             put("step_name", Value::Text(self.step_name.clone()));
@@ -406,6 +422,7 @@ impl EnclosureSpec {
         EnclosureSpec {
             article: text("article"),
             series: text("series"),
+            ip: text("ip"),
             width: number(NUMBERS[0]),
             height: number(NUMBERS[1]),
             depth: number(NUMBERS[2]),

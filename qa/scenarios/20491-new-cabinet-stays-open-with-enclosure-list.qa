@@ -1,0 +1,20 @@
+@title New cabinet window stays open, with its typed name, when the enclosure list opens
+@area Cabinet
+fresh
+key ctrl+n
+wait 20
+click_text Cabinet #1
+wait 20
+click_text "New cabinet..." Button
+wait 30
+key ctrl+a
+text TANK
+wait 6
+shot name-typed
+click_text "Edit the enclosure list…"
+wait 30
+shot list-opened
+expect "New cabinet"
+expect "Enclosures"
+expect "TANK"
+check_layout

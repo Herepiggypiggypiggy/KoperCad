@@ -144,6 +144,13 @@ impl CoolingSettings {
             .map(|m| m.to_string())
     }
 
+    /// `Protection IP66` when the chosen enclosure states a code.
+    pub(super) fn protection_line(&self) -> Option<String> {
+        self.spec
+            .as_ref()
+            .and_then(novo_layout::spec_cooling::protection_line)
+    }
+
     /// Where the size comes from and the estimate notice, when the size
     /// comes from the enclosure record.
     pub(super) fn size_lines(&self) -> Vec<String> {
@@ -263,6 +270,7 @@ pub(super) fn report_lines(sol: &Solution, settings: &mut CoolingSettings) -> Ve
     };
     let mut lines = selection.report_lines(&basis);
     lines.extend(settings.size_lines());
+    lines.extend(settings.protection_line());
     if sol.duct_loss_w > 0.0 {
         lines.push(format!(
             "The heat includes {:.0} W from wires in ducts (planning upper value).",
@@ -360,6 +368,12 @@ pub(super) fn show(
                         ui.label(small(ESTIMATE_TAG, pal.warning));
                         super::window_help::add(ui.ctx(), novo_layout::spec::ESTIMATE_NOTICE);
                     }
+                });
+            }
+            if let Some(line) = settings.protection_line() {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(small(&line, pal.text_secondary));
+                    super::window_help::add(ui.ctx(), novo_layout::spec_cooling::PROTECTION_RULE);
                 });
             }
             ui.add_space(2.0);
@@ -604,8 +618,19 @@ mod tests {
                 novo_layout::spec::ESTIMATE_NOTICE.to_owned()
             ]
         );
+        // No code, no protection line; a code adds the line but not a size line.
+        assert_eq!(settings.protection_line(), None);
+        let mut with_ip = mk(600.0, 1000.0, 300.0);
+        with_ip.ip = "ip66".into();
+        settings.set_spec(Some(with_ip));
+        assert_eq!(
+            settings.protection_line().as_deref(),
+            Some("Protection IP66")
+        );
+        assert_eq!(settings.size_lines().len(), 2);
         settings.set_spec(None);
         assert!(settings.size_lines().is_empty() && settings.spec_problem().is_none());
+        assert_eq!(settings.protection_line(), None);
     }
 
     #[test]

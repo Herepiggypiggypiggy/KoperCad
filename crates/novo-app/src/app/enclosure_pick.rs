@@ -126,6 +126,7 @@ pub(super) fn from_list(items: &[EnclosureSize]) -> Vec<Choice> {
                 title,
                 origin: "Your list",
                 spec: EnclosureSpec {
+                    ip: e.ip.trim().to_ascii_uppercase(),
                     width: t(e.width),
                     height: t(e.height),
                     depth: t(e.depth),
