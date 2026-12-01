@@ -248,10 +248,10 @@ fn generic_motors_of_different_power_are_not_duplicates() {
         p
     };
     let mut c = Catalog::new();
-    c.upsert(motor("Generic", "GEN-M-15", 15.0));
-    c.upsert(motor("Generic", "GEN-M-1.5", 1.5));
+    c.upsert(motor("Generic", "GEN-X-4150", 15.0));
+    c.upsert(motor("Generic", "GEN-X-2015", 1.5));
     assert!(novo_parts::duplicate_groups(&c).is_empty());
     // The same rating under two order numbers is still reported.
-    c.upsert(motor("Generic", "GEN-M-15B", 15.0));
+    c.upsert(motor("Generic", "GEN-X-9150", 15.0));
     assert_eq!(novo_parts::duplicate_groups(&c).len(), 1);
 }
