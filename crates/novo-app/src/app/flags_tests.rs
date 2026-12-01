@@ -251,3 +251,35 @@ fn an_open_wire_end_is_flagged_at_its_cap_not_on_the_wire() {
         vec![novo_flags::Anchor::Page("3".into(), [10, 20])]
     );
 }
+
+#[test]
+fn a_clicked_glyph_gives_each_flag_once_errors_first() {
+    use super::flags::group_of;
+    let at = vec![AnyId::Symbol(SymbolId(1))];
+    let mut store = novo_flags::FlagStore::new();
+    let warning = store.set(
+        draft(&problem(
+            ProblemKind::UnconnectedPin,
+            Severity::Warning,
+            at.clone(),
+            "A1 not connected",
+        ))
+        .unwrap(),
+    );
+    let error = store.set(
+        draft(&problem(
+            ProblemKind::DuplicateTag,
+            Severity::Error,
+            at,
+            "-K1 is used by 2 devices",
+        ))
+        .unwrap(),
+    );
+    let gone = 999_999_999;
+    // The warning first, twice (not adjacent), a key the store lacks.
+    let keys = vec![warning.0, error.0, warning.0, gone];
+    assert_eq!(group_of(keys, &store), vec![error, warning]);
+    assert_eq!(Sev::Red.rank(), 0);
+    assert!(Sev::Red.rank() < Sev::Yellow.rank());
+    assert!(group_of(vec![gone], &store).is_empty());
+}
