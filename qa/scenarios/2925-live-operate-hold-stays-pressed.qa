@@ -16,18 +16,18 @@ click_text "Switch on Live"
 wait 20
 click_text "Start"
 wait 20
-mouse_down 123 359
+mouse_down 100 289
 wait 400
 expect "push button · pressed"
 expect "brake open"
 shot held-after-400-frames
 # The pointer drifts off the button: the hold stays down until the mouse button comes up.
-move 123 389
+move 100 319
 wait 300
 expect "push button · pressed"
 expect "brake open"
 shot held-with-pointer-off-the-button
-mouse_up 123 389
+mouse_up 100 319
 wait 450
 expect "Stopped from"
 check_layout
