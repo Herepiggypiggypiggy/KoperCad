@@ -1,0 +1,388 @@
+{
+  "app_info": {
+    "frame": 75,
+    "id": 6,
+    "ok": true,
+    "pixels_per_point": 1.0,
+    "size": [
+      1366.0,
+      768.0
+    ]
+  },
+  "binary": {
+    "built": "1796101453 (unix time)",
+    "git_head": "1626a01988",
+    "path": "/tmp/kc-target/debug/kopercad",
+    "warning": null
+  },
+  "findings": [],
+  "generated": 1796101533,
+  "platform": "linux",
+  "scenarios": [
+    {
+      "area": "3D",
+      "files": [],
+      "findings": [],
+      "name": "38-run-card-checks-1366x600",
+      "seconds": 19.0,
+      "shots": [
+        "shots/38-run-card-checks-1366x600-1366x768-01-card-top.png",
+        "shots/38-run-card-checks-1366x600-1366x768-02-card-foot.png"
+      ],
+      "size": "1366x768",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4232,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cable-checks.novo"
+        },
+        {
+          "error": null,
+          "ms": 531,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 643,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "resize 1366 600"
+        },
+        {
+          "error": null,
+          "ms": 272,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 703,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click_text 3D"
+        },
+        {
+          "error": null,
+          "ms": 924,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 1163,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 167,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 428,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "text wire runs"
+        },
+        {
+          "error": null,
+          "ms": 455,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 332,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 963,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 492,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"4   711 mm\""
+        },
+        {
+          "error": null,
+          "ms": 1607,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "wait 60"
+        },
+        {
+          "error": null,
+          "ms": 581,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "shot card-top"
+        },
+        {
+          "error": null,
+          "ms": 219,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "scroll 880 400 -800"
+        },
+        {
+          "error": null,
+          "ms": 302,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 447,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "shot card-foot"
+        },
+        {
+          "error": null,
+          "ms": 80,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Bend radius (model)\""
+        },
+        {
+          "error": null,
+          "ms": 119,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Heat (model)\""
+        }
+      ],
+      "title": "Run card checks on a sized wire: tight corner, hot neighbour (1366x600, the foot of the card)"
+    },
+    {
+      "area": "3D",
+      "files": [],
+      "findings": [],
+      "name": "38-run-card-checks-1366x600",
+      "seconds": 18.9,
+      "shots": [
+        "shots/38-run-card-checks-1366x600-1920x1080-01-card-top.png",
+        "shots/38-run-card-checks-1366x600-1920x1080-02-card-foot.png"
+      ],
+      "size": "1920x1080",
+      "status": "pass",
+      "steps": [
+        {
+          "error": null,
+          "ms": 4056,
+          "n": 1,
+          "note": null,
+          "status": "ok",
+          "step": "open qa/fixtures/cable-checks.novo"
+        },
+        {
+          "error": null,
+          "ms": 868,
+          "n": 2,
+          "note": null,
+          "status": "ok",
+          "step": "wait 20"
+        },
+        {
+          "error": null,
+          "ms": 619,
+          "n": 3,
+          "note": null,
+          "status": "ok",
+          "step": "resize 1366 600"
+        },
+        {
+          "error": null,
+          "ms": 307,
+          "n": 4,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 719,
+          "n": 5,
+          "note": null,
+          "status": "ok",
+          "step": "click_text 3D"
+        },
+        {
+          "error": null,
+          "ms": 955,
+          "n": 6,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 1127,
+          "n": 7,
+          "note": null,
+          "status": "ok",
+          "step": "key ctrl+k"
+        },
+        {
+          "error": null,
+          "ms": 191,
+          "n": 8,
+          "note": null,
+          "status": "ok",
+          "step": "wait 3"
+        },
+        {
+          "error": null,
+          "ms": 460,
+          "n": 9,
+          "note": null,
+          "status": "ok",
+          "step": "text wire runs"
+        },
+        {
+          "error": null,
+          "ms": 455,
+          "n": 10,
+          "note": null,
+          "status": "ok",
+          "step": "wait 4"
+        },
+        {
+          "error": null,
+          "ms": 340,
+          "n": 11,
+          "note": null,
+          "status": "ok",
+          "step": "key Enter"
+        },
+        {
+          "error": null,
+          "ms": 959,
+          "n": 12,
+          "note": null,
+          "status": "ok",
+          "step": "wait 40"
+        },
+        {
+          "error": null,
+          "ms": 484,
+          "n": 13,
+          "note": null,
+          "status": "ok",
+          "step": "click_text \"4   711 mm\""
+        },
+        {
+          "error": null,
+          "ms": 1683,
+          "n": 14,
+          "note": null,
+          "status": "ok",
+          "step": "wait 60"
+        },
+        {
+          "error": null,
+          "ms": 536,
+          "n": 15,
+          "note": null,
+          "status": "ok",
+          "step": "shot card-top"
+        },
+        {
+          "error": null,
+          "ms": 219,
+          "n": 16,
+          "note": null,
+          "status": "ok",
+          "step": "scroll 880 400 -800"
+        },
+        {
+          "error": null,
+          "ms": 299,
+          "n": 17,
+          "note": null,
+          "status": "ok",
+          "step": "wait 10"
+        },
+        {
+          "error": null,
+          "ms": 448,
+          "n": 18,
+          "note": null,
+          "status": "ok",
+          "step": "shot card-foot"
+        },
+        {
+          "error": null,
+          "ms": 80,
+          "n": 19,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Bend radius (model)\""
+        },
+        {
+          "error": null,
+          "ms": 115,
+          "n": 20,
+          "note": null,
+          "status": "ok",
+          "step": "expect \"Heat (model)\""
+        }
+      ],
+      "title": "Run card checks on a sized wire: tight corner, hot neighbour (1366x600, the foot of the card)"
+    }
+  ],
+  "sizes": [
+    "1366x768",
+    "1920x1080"
+  ],
+  "summary": {
+    "blocking": 0,
+    "failed": 0,
+    "findings": 0,
+    "passed": 2,
+    "runs": 2
+  },
+  "sweeps": [],
+  "tool": "kopercad-cli qa run"
+}
