@@ -1200,7 +1200,10 @@ fn workshop_tab(ui: &mut egui::Ui, plates: &[WorkshopPlate], paper: &mut Paper, 
                 .first()
                 .and_then(|s| novo_layout::template::large_template_note(pages, s.size.0, s.size.1))
             {
-                ui.weak(note);
+                ui.horizontal(|ui| {
+                    ui.weak(note);
+                    super::window_help::mark(ui, novo_layout::template::LARGE_TEMPLATE_HELP);
+                });
             }
             ui.horizontal_wrapped(|ui| {
                 for s in &plate.sheets {
