@@ -1,0 +1,22 @@
+@title Cabinet: a length typed with a decimal comma works in the Rails and ducts cells
+@area Cabinet
+@sizes 1366x768
+# PR 2102: "30,5" in the Across cell of a duct is 30.5 mm, not ignored. Pictures: the list before, after the entry.
+open qa/fixtures/cabinet-lesson-t-junctions.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Rails and ducts"
+wait 10
+click 1321 72
+wait 10
+shot before
+click_text "25 mm" #1
+wait 6
+key ctrl+a
+text 30,5
+key Return
+wait 12
+shot after
+expect "30.5 mm"
+check_layout

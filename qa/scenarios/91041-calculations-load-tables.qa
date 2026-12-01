@@ -1,0 +1,32 @@
+@title Calculations: load a licensed table, go back to built-in, a refused file names the line
+@area Check
+open qa/fixtures/chk-calc-rows.novo
+wait 25
+key ctrl+k
+wait 3
+text Calculations
+wait 3
+key Enter
+wait 15
+answer_dialog qa/fixtures/tables/good.csv
+click_text "Load licensed tables..."
+wait 15
+shot loaded
+expect "licensed copy good.csv"
+expect "Built-in tables"
+check_layout
+click_text "Built-in tables"
+wait 10
+expect_not "licensed copy good.csv"
+answer_dialog qa/fixtures/tables/bad.csv
+click_text "Load licensed tables..."
+wait 15
+shot refused
+expect "bad.csv"
+expect "line 2:"
+check_layout
+click_text "Error: "
+wait 4
+shot refusal-popover
+expect "The file was not loaded"
+check_layout

@@ -861,11 +861,9 @@ pub fn menu(project: &Project, target: &Target) -> Vec<Item> {
             });
             items.push(entry("Properties…", Act::Properties(Key::Page(*page))));
             items.push(Item::Separator);
-            items.push(off_unless(
-                entry_keys("Delete page", Act::DeletePage(*page), "Del"),
-                drawn,
-                "Generated pages are turned off in the project rules",
-            ));
+            // A generated page can be deleted too: its kind is then turned off
+            // in the project rules (`Tx::delete_page`), one undo step.
+            items.push(entry_keys("Delete page", Act::DeletePage(*page), "Del"));
             items
         }
     }
@@ -1870,5 +1868,34 @@ mod tests {
         assert!(!enabled("Move up"), "first page cannot move up");
         assert!(enabled("Move down"));
         assert!(enabled("Duplicate page"));
+    }
+
+    #[test]
+    fn a_generated_page_can_be_deleted_but_not_renamed_or_duplicated() {
+        let mut doc = doc_with_tree();
+        let first = doc.project().pages().next().expect("a page").id;
+        doc.transact("Make generated", |tx| {
+            tx.update::<novo_core::Page>(first, |p| {
+                p.kind = PageKind::Generated {
+                    generator: "wirecut".into(),
+                }
+            })
+        })
+        .unwrap();
+        let project = doc.project();
+        let page = project
+            .pages()
+            .find(|p| matches!(p.kind, PageKind::Generated { .. }))
+            .expect("a generated page")
+            .id;
+        let items = menu(project, &Target::Page(page));
+        let enabled = |label: &str| {
+            items
+                .iter()
+                .any(|i| matches!(i, Item::Entry { label: l, enabled: true, .. } if l == label))
+        };
+        assert!(enabled("Delete page"));
+        assert!(!enabled("Rename"));
+        assert!(!enabled("Duplicate page"));
     }
 }

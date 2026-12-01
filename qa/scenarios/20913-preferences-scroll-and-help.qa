@@ -1,0 +1,30 @@
+@title Preferences scrolls with the mouse wheel at 1366x768 and has one ? in its header
+@area Shell
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text preferences
+wait 6
+key Enter
+wait 20
+shot preferences-top
+check_layout
+expect_not "Unsaved changes"
+click_text Help #2
+wait 10
+shot preferences-help-open
+check_layout
+click_text Help #2
+wait 6
+scroll 1200 500 -600
+wait 10
+shot preferences-scrolled
+expect "Autosave every"
+check_layout
+scroll 1200 500 330
+wait 10
+expect "Status bar"
+expect "Buttons in Commissioning and Build mode"
+shot preferences-new-controls
+check_layout

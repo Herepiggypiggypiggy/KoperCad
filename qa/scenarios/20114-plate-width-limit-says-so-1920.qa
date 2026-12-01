@@ -1,0 +1,27 @@
+@title Cabinet: a plate width typed above the limit says it is limited, and a decimal comma works
+@area Cabinet
+@sizes 1920x1080
+# Role B CAB-239/240: 9000 became 5000 silently. Pictures: the card after 99999, after 640,5.
+open qa/fixtures/cabinet-long-tag.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Plate setup"
+wait 30
+click_text "800" #1
+wait 6
+key ctrl+a
+text 99999
+key Return
+wait 12
+shot limited
+expect "Width is limited to"
+click_text "5000" #1
+wait 6
+key ctrl+a
+text 640,5
+key Return
+wait 12
+shot comma
+expect "640.5"
+check_layout

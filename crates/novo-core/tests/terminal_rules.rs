@@ -206,3 +206,23 @@ fn a_hand_toggle_of_the_pe_choice_is_stored_per_terminal_in_one_step() {
         PeOverride::ForcedPe
     );
 }
+
+#[test]
+fn a_file_with_duplicates_opens_under_the_refuse_rule() {
+    let mut doc = Document::new(Project::default());
+    let _ = strip(&mut doc);
+    let mut info = doc.project().info().clone();
+    info.rules.terminals.same_name = SameName::Refuse;
+    let records: Vec<Record> = doc.project().records().collect();
+    let loaded = Project::from_records(info, 0, records).expect("the file opens as it was saved");
+    assert_eq!(loaded.info().rules.terminals.same_name, SameName::Refuse);
+    assert!(!loaded.terminal_designation_groups().is_empty());
+    // The rule still refuses new duplicates.
+    let mut doc = Document::new(loaded);
+    let strip_id = doc.project().terminals().next().unwrap().strip;
+    let name = doc.project().terminals().next().unwrap().name.clone();
+    let err = doc
+        .transact("Another", |tx| tx.add_terminal(strip_id, &name))
+        .unwrap_err();
+    assert!(matches!(err, ModelError::DuplicateTerminal(_)));
+}

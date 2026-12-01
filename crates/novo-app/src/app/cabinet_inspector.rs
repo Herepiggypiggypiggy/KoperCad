@@ -348,23 +348,26 @@ fn show(
             ui.add_space(6.0);
             let mut p = *plate;
             let mut changed = false;
-            for (label, value, max) in [
-                ("Width", &mut p.width, MAX_MM),
-                ("Height", &mut p.height, MAX_MM),
-                ("Margin", &mut p.margin, 200.0),
+            let mut limited: Vec<String> = Vec::new();
+            for (label, value, lo, max) in [
+                ("Width", &mut p.width, 100.0, MAX_MM),
+                ("Height", &mut p.height, 100.0, MAX_MM),
+                ("Margin", &mut p.margin, 0.0, 200.0),
             ] {
                 ui.horizontal(|ui| {
                     ui.label(label);
-                    changed |= ui
-                        .add(
-                            egui::DragValue::new(value)
-                                // A value outside the range stays as it is until
-                                // the person edits it; showing it never edits it.
-                                .clamp_existing_to_range(false)
-                                .range(if label == "Margin" { 0.0 } else { 100.0 }..=max),
-                        )
-                        .changed();
+                    changed |= super::cabinet_surface_size::bounded_value(
+                        ui,
+                        egui::Id::new(("plate_limit", *structure, label)),
+                        label,
+                        value,
+                        (lo, max),
+                        &mut limited,
+                    );
                 });
+            }
+            for note in &limited {
+                ui.weak(note);
             }
             // A drag value that only clamped or rounded what it was given has
             // not been edited: showing the card must never change the plate.

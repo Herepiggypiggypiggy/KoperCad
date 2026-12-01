@@ -195,10 +195,10 @@ pub(super) fn kit_tab(
             break 'plan;
         }
         ui.label(format!(
-            "{} bars and {} reels to buy, {} lines on the shopping list",
-            plan.bars_to_buy(),
-            plan.reels_to_buy(),
-            plan.shopping.len()
+            "{} and {} to buy, {} on the shopping list",
+            super::count_words::count(plan.bars_to_buy(), "bar", "bars"),
+            super::count_words::count(plan.reels_to_buy(), "reel", "reels"),
+            super::count_words::count(plan.shopping.len(), "line", "lines")
         ));
         for p in &plan.problems {
             ui.colored_label(crate::theme::ui_palette().warning, p);

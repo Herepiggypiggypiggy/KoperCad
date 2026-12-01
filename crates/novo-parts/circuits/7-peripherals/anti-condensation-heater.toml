@@ -3,8 +3,8 @@ name = "Anti-condensation heater with hygrostat"
 chapter = "peripherals"
 description = "Small heating element that keeps the cabinet above the dew point, switched by a hygrostat that opens when the air is dry"
 tags = ["heater", "heating", "anti-condensation", "hygrostat", "cabinet", "condensation", "dew point"]
-notes = """The heater is on while the humidity is above the set value and off when the air is dry. \\
-Mount it low in the cabinet, away from plastic parts and cables, with the hygrostat at the top of the cabinet. \\
+notes = """The heater is on while the humidity is above the set value and off when the air is dry. \
+Mount it low in the cabinet, away from plastic parts and cables, with the hygrostat at the top of the cabinet. \
 You connect: the phase above F1 and neutral above the N terminal."""
 
 open = ["f1s.1", "n1.1"]

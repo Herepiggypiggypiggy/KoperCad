@@ -5,9 +5,16 @@ $ErrorActionPreference = 'Stop'
 $Root = Join-Path $env:LOCALAPPDATA 'NovoElectric\experimental'
 New-Item -ItemType Directory -Force -Path $Root | Out-Null
 $Launcher = Join-Path $Root 'run-latest.ps1'
-Copy-Item -Force (Join-Path $PSScriptRoot 'run-latest.ps1') $Launcher
 $Builder = Join-Path $Root 'build-local.ps1'
-Copy-Item -Force (Join-Path $PSScriptRoot 'build-local.ps1') $Builder
+try {
+    Copy-Item -Force (Join-Path $PSScriptRoot 'run-latest.ps1') $Launcher
+    Copy-Item -Force (Join-Path $PSScriptRoot 'build-local.ps1') $Builder
+}
+catch {
+    Write-Host "Could not update the launcher files ($($_.Exception.Message))." -ForegroundColor Red
+    Write-Host 'A KoperCAD launcher is probably running right now: close it and run this again.' -ForegroundColor Red
+    exit 1
+}
 
 $Desktop = [Environment]::GetFolderPath('Desktop')
 # The shortcuts had the earlier product name (NovoElectric); replace them.

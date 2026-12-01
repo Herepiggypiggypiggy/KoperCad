@@ -397,6 +397,45 @@ mod tests {
     use crate::actions::Action;
 
     #[test]
+    fn a_list_on_an_empty_page_lands_inside_the_frame() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.run_command(&ctx, "place.list", None);
+        let mut win = d.app.wb.place_list.take().unwrap();
+        win.set_text("Q mcb 3p x2\n");
+        d.app.wb.place_list = Some(win);
+        d.frame();
+        d.frame();
+        let lines = d
+            .app
+            .wb
+            .place_list
+            .as_ref()
+            .unwrap()
+            .preview
+            .as_ref()
+            .unwrap()
+            .lines
+            .clone();
+        assert!(d.app.place_list_apply(&lines));
+        let library = d.app.library().unwrap();
+        let project = d.app.backend.document().unwrap().project();
+        assert!(project.symbols().count() >= 2);
+        for s in project.symbols() {
+            let lo = library.get(&s.symbol.0).unwrap().bounds().0;
+            let (x, y) = (s.placement.origin.x + lo[0], s.placement.origin.y + lo[1]);
+            assert!(
+                x >= 10.0 && y >= 10.0,
+                "{} sits at {x}, {y}: on the ruler, outside the frame",
+                s.symbol.0
+            );
+        }
+    }
+
+    #[test]
     fn a_pasted_list_places_tagged_devices_as_one_undo_step() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));

@@ -48,6 +48,11 @@ pub struct Salvage {
     /// not be read, so the copy has the defaults. The drawing is intact;
     /// the title block and project rules need to be filled in again.
     pub info_lost: bool,
+    /// Cabinets whose mounting plate was unusable (zero, negative or a margin
+    /// that leaves no room): the cabinet is kept with a repaired plate (the
+    /// usable sizes kept, no margin) that should be checked. The tags, as the
+    /// file gave them.
+    pub plates_removed: Vec<String>,
 }
 
 impl Salvage {
@@ -101,6 +106,12 @@ impl Salvage {
                 "The end of the file was lost: pages after that point, and everything drawn on them, may be missing and cannot be counted."
                     .to_owned(),
             );
+        }
+        if !self.plates_removed.is_empty() {
+            lines.push(format!(
+                "The mounting plate of {} could not be used and was repaired (usable sizes kept, no margin); check it under Cabinet, Plate setup.",
+                self.plates_removed.join(", ")
+            ));
         }
         if self.info_lost {
             lines.push(
@@ -234,6 +245,7 @@ pub fn salvage(path: impl AsRef<Path>) -> Result<Salvage> {
     let (records, mut skipped, mut lost, rows_cut) = read_records(&conn);
     cut_short |= rows_cut;
 
+    let (records, plates_removed) = repair_plates(records);
     let (project, dropped) = assemble(info, next_id, records);
     skipped += dropped.len();
     for record in &dropped {
@@ -254,7 +266,42 @@ pub fn salvage(path: impl AsRef<Path>) -> Result<Salvage> {
         lost,
         cut_short,
         info_lost,
+        plates_removed,
     })
+}
+
+/// A cabinet whose plate the model would refuse is kept with a repaired
+/// plate, rather than lost with all its rails, ducts and placements. Returns the records
+/// and the tags of the cabinets changed.
+fn repair_plates(records: Vec<Record>) -> (Vec<Record>, Vec<String>) {
+    let mut removed = Vec::new();
+    let records = records
+        .into_iter()
+        .map(|record| match record {
+            Record::Structure(mut s) => {
+                if let Some(plate) = s.plate
+                    && (plate.width <= 0.0
+                        || plate.height <= 0.0
+                        || plate.margin < 0.0
+                        || plate.margin * 2.0 >= plate.width.min(plate.height))
+                {
+                    // Keep what is usable of it: a size that is a positive
+                    // number stays, the rest becomes a plain plate with no
+                    // margin, so the rails and placements on it can stay.
+                    let usable = |v: f64, fallback: f64| if v > 0.0 { v } else { fallback };
+                    s.plate = Some(novo_core::MountingPlate {
+                        width: usable(plate.width, 600.0),
+                        height: usable(plate.height, 800.0),
+                        margin: 0.0,
+                    });
+                    removed.push(s.tag.to_string());
+                }
+                Record::Structure(s)
+            }
+            other => other,
+        })
+        .collect();
+    (records, removed)
 }
 
 /// Every record that decodes, how many did not (in all, and by the kind the
