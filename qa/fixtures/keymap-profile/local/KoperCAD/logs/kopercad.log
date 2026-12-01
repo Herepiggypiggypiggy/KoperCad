@@ -21,3 +21,92 @@
 2026-12-01 12:16:42 UTC INFO  novo_app::startup Start: the first frames were drawn
 2026-12-01 12:16:47 UTC WARN  novo_app::app keymap.txt line 2: unknown command `bogus.command` (and 2 more); those lines were skipped
 2026-12-01 12:16:47 UTC INFO  novo_app::app This is an example. Edit freely; Ctrl+S keeps your own copy.
+2026-12-01 13:08:08 UTC INFO  novo_app::diag KoperCAD 0.1.0 (2ddfeb6bd5a5, built 2026-12-01 12:47 UTC) starting on linux x86_64 from /tmp/kc-target/debug/kopercad
+2026-12-01 13:08:08 UTC INFO  novo_app::startup Start: opening the window and the graphics device
+2026-12-01 13:08:08 UTC WARN  winit::platform_impl::linux::x11::xdisplay error setting XSETTINGS; Xft options won't reload automatically
+2026-12-01 13:08:08 UTC WARN  winit::platform_impl::linux::x11::util::randr XRandR reported that the display's 0mm in size, which is certifiably insane
+2026-12-01 13:08:08 UTC INFO  winit::platform_impl::linux::x11::window Guessed window scale factor: 1
+2026-12-01 13:08:09 UTC INFO  novo_app::gpu Graphics adapters found: llvmpipe (LLVM 20.1.2, 256 bits) (Cpu, Vulkan)
+2026-12-01 13:08:09 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - checking that it can draw to the window
+2026-12-01 13:08:09 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - opening the graphics device
+2026-12-01 13:08:09 UTC INFO  novo_app::gpu Using graphics adapter llvmpipe (LLVM 20.1.2, 256 bits) (Cpu, Vulkan) (best ranked adapter that can draw to the window)
+2026-12-01 13:08:09 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - drawing the first frames
+2026-12-01 13:08:09 UTC WARN  egui_wgpu Software rasterizer detected - loss of performance expected. backend: Vulkan, device_type: Cpu, name: "llvmpipe (LLVM 20.1.2, 256 bits)", driver: "llvmpipe", driver_info: "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)", vendor: Mesa (0x10005), subgroup_size: 8..=8, transient_saves_memory: Some(false), limit_bucket: None
+2026-12-01 13:08:09 UTC INFO  novo_app::startup Start: setting up the first screen
+2026-12-01 13:08:09 UTC INFO  novo_app::control control mode: listening on 127.0.0.1:44043
+2026-12-01 13:08:09 UTC INFO  novo_app::startup Start: building the graphics pipelines
+2026-12-01 13:08:09 UTC INFO  novo_app::diag Graphics: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan, driver llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2))
+2026-12-01 13:08:09 UTC INFO  novo_app::startup Start: setting up the first screen
+2026-12-01 13:08:09 UTC WARN  novo_app::app keymap.txt line 2: unknown command `bogus.command` (and 2 more); those lines were skipped
+2026-12-01 13:08:09 UTC INFO  novo_app::startup Start: drawing the first frames
+2026-12-01 13:08:09 UTC INFO  novo_app::display Display: window 1366 x 768 points = 1366 x 768 pixels at scale 1.00, monitor 1406 x 848 points
+2026-12-01 13:08:10 UTC INFO  novo_app::startup Start: the first frames were drawn
+2026-12-01 13:08:13 UTC WARN  novo_app::app keymap.txt line 2: unknown command `bogus.command` (and 2 more); those lines were skipped
+2026-12-01 13:08:13 UTC INFO  novo_app::app This is an example. Edit freely; Ctrl+S keeps your own copy.
+2026-12-01 13:08:20 UTC INFO  novo_app::diag KoperCAD 0.1.0 (2ddfeb6bd5a5, built 2026-12-01 12:47 UTC) starting on linux x86_64 from /tmp/kc-target/debug/kopercad
+2026-12-01 13:08:20 UTC INFO  novo_app::startup Start: opening the window and the graphics device
+2026-12-01 13:08:20 UTC WARN  winit::platform_impl::linux::x11::xdisplay error setting XSETTINGS; Xft options won't reload automatically
+2026-12-01 13:08:20 UTC WARN  winit::platform_impl::linux::x11::util::randr XRandR reported that the display's 0mm in size, which is certifiably insane
+2026-12-01 13:08:20 UTC INFO  winit::platform_impl::linux::x11::window Guessed window scale factor: 1
+2026-12-01 13:08:20 UTC INFO  novo_app::gpu Graphics adapters found: llvmpipe (LLVM 20.1.2, 256 bits) (Cpu, Vulkan)
+2026-12-01 13:08:20 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - checking that it can draw to the window
+2026-12-01 13:08:20 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - opening the graphics device
+2026-12-01 13:08:20 UTC INFO  novo_app::gpu Using graphics adapter llvmpipe (LLVM 20.1.2, 256 bits) (Cpu, Vulkan) (best ranked adapter that can draw to the window)
+2026-12-01 13:08:20 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - drawing the first frames
+2026-12-01 13:08:20 UTC WARN  egui_wgpu Software rasterizer detected - loss of performance expected. backend: Vulkan, device_type: Cpu, name: "llvmpipe (LLVM 20.1.2, 256 bits)", driver: "llvmpipe", driver_info: "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)", vendor: Mesa (0x10005), subgroup_size: 8..=8, transient_saves_memory: Some(false), limit_bucket: None
+2026-12-01 13:08:20 UTC INFO  novo_app::startup Start: setting up the first screen
+2026-12-01 13:08:20 UTC INFO  novo_app::control control mode: listening on 127.0.0.1:41745
+2026-12-01 13:08:20 UTC INFO  novo_app::startup Start: building the graphics pipelines
+2026-12-01 13:08:20 UTC INFO  novo_app::diag Graphics: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan, driver llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2))
+2026-12-01 13:08:20 UTC INFO  novo_app::startup Start: setting up the first screen
+2026-12-01 13:08:20 UTC WARN  novo_app::app keymap.txt line 2: unknown command `bogus.command` (and 2 more); those lines were skipped
+2026-12-01 13:08:21 UTC INFO  novo_app::startup Start: drawing the first frames
+2026-12-01 13:08:21 UTC INFO  novo_app::display Display: window 1366 x 768 points = 1366 x 768 pixels at scale 1.00, monitor 1960 x 1160 points
+2026-12-01 13:08:21 UTC INFO  novo_app::startup Start: the first frames were drawn
+2026-12-01 13:08:25 UTC WARN  novo_app::app keymap.txt line 2: unknown command `bogus.command` (and 2 more); those lines were skipped
+2026-12-01 13:08:25 UTC INFO  novo_app::app This is an example. Edit freely; Ctrl+S keeps your own copy.
+2026-12-01 13:50:20 UTC INFO  novo_app::diag KoperCAD 0.1.0 (6c02ec3341b1, built 2026-12-01 13:33 UTC) starting on linux x86_64 from /tmp/kc-target/debug/kopercad
+2026-12-01 13:50:20 UTC INFO  novo_app::startup Start: opening the window and the graphics device
+2026-12-01 13:50:20 UTC WARN  winit::platform_impl::linux::x11::xdisplay error setting XSETTINGS; Xft options won't reload automatically
+2026-12-01 13:50:20 UTC WARN  winit::platform_impl::linux::x11::util::randr XRandR reported that the display's 0mm in size, which is certifiably insane
+2026-12-01 13:50:20 UTC INFO  winit::platform_impl::linux::x11::window Guessed window scale factor: 1
+2026-12-01 13:50:20 UTC INFO  novo_app::gpu Graphics adapters found: llvmpipe (LLVM 20.1.2, 256 bits) (Cpu, Vulkan)
+2026-12-01 13:50:20 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - checking that it can draw to the window
+2026-12-01 13:50:20 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - opening the graphics device
+2026-12-01 13:50:20 UTC INFO  novo_app::gpu Using graphics adapter llvmpipe (LLVM 20.1.2, 256 bits) (Cpu, Vulkan) (best ranked adapter that can draw to the window)
+2026-12-01 13:50:20 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - drawing the first frames
+2026-12-01 13:50:20 UTC WARN  egui_wgpu Software rasterizer detected - loss of performance expected. backend: Vulkan, device_type: Cpu, name: "llvmpipe (LLVM 20.1.2, 256 bits)", driver: "llvmpipe", driver_info: "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)", vendor: Mesa (0x10005), subgroup_size: 8..=8, transient_saves_memory: Some(false), limit_bucket: None
+2026-12-01 13:50:20 UTC INFO  novo_app::startup Start: setting up the first screen
+2026-12-01 13:50:20 UTC INFO  novo_app::control control mode: listening on 127.0.0.1:45507
+2026-12-01 13:50:20 UTC INFO  novo_app::startup Start: building the graphics pipelines
+2026-12-01 13:50:20 UTC INFO  novo_app::diag Graphics: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan, driver llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2))
+2026-12-01 13:50:21 UTC INFO  novo_app::startup Start: setting up the first screen
+2026-12-01 13:50:21 UTC WARN  novo_app::app keymap.txt line 2: unknown command `bogus.command` (and 2 more); those lines were skipped
+2026-12-01 13:50:21 UTC INFO  novo_app::startup Start: drawing the first frames
+2026-12-01 13:50:21 UTC INFO  novo_app::display Display: window 1406 x 848 points = 1406 x 848 pixels at scale 1.00, monitor 1406 x 848 points
+2026-12-01 13:50:21 UTC WARN  novo_app::display Window size 1406 x 848 points is not usable here; set to 1406 x 768
+2026-12-01 13:50:21 UTC INFO  novo_app::startup Start: the first frames were drawn
+2026-12-01 13:50:25 UTC WARN  novo_app::app keymap.txt line 2: unknown command `bogus.command` (and 2 more); those lines were skipped
+2026-12-01 13:50:25 UTC INFO  novo_app::app This is an example. Edit freely; Ctrl+S keeps your own copy.
+2026-12-01 13:50:31 UTC INFO  novo_app::diag KoperCAD 0.1.0 (6c02ec3341b1, built 2026-12-01 13:33 UTC) starting on linux x86_64 from /tmp/kc-target/debug/kopercad
+2026-12-01 13:50:31 UTC INFO  novo_app::startup Start: opening the window and the graphics device
+2026-12-01 13:50:31 UTC WARN  winit::platform_impl::linux::x11::xdisplay error setting XSETTINGS; Xft options won't reload automatically
+2026-12-01 13:50:31 UTC WARN  winit::platform_impl::linux::x11::util::randr XRandR reported that the display's 0mm in size, which is certifiably insane
+2026-12-01 13:50:31 UTC INFO  winit::platform_impl::linux::x11::window Guessed window scale factor: 1
+2026-12-01 13:50:31 UTC INFO  novo_app::gpu Graphics adapters found: llvmpipe (LLVM 20.1.2, 256 bits) (Cpu, Vulkan)
+2026-12-01 13:50:31 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - checking that it can draw to the window
+2026-12-01 13:50:31 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - opening the graphics device
+2026-12-01 13:50:31 UTC INFO  novo_app::gpu Using graphics adapter llvmpipe (LLVM 20.1.2, 256 bits) (Cpu, Vulkan) (best ranked adapter that can draw to the window)
+2026-12-01 13:50:31 UTC INFO  novo_app::startup Start: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan) - drawing the first frames
+2026-12-01 13:50:31 UTC WARN  egui_wgpu Software rasterizer detected - loss of performance expected. backend: Vulkan, device_type: Cpu, name: "llvmpipe (LLVM 20.1.2, 256 bits)", driver: "llvmpipe", driver_info: "Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)", vendor: Mesa (0x10005), subgroup_size: 8..=8, transient_saves_memory: Some(false), limit_bucket: None
+2026-12-01 13:50:31 UTC INFO  novo_app::startup Start: setting up the first screen
+2026-12-01 13:50:31 UTC INFO  novo_app::control control mode: listening on 127.0.0.1:41169
+2026-12-01 13:50:31 UTC INFO  novo_app::startup Start: building the graphics pipelines
+2026-12-01 13:50:31 UTC INFO  novo_app::diag Graphics: llvmpipe (LLVM 20.1.2, 256 bits) (Vulkan, driver llvmpipe Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2))
+2026-12-01 13:50:32 UTC INFO  novo_app::startup Start: setting up the first screen
+2026-12-01 13:50:32 UTC WARN  novo_app::app keymap.txt line 2: unknown command `bogus.command` (and 2 more); those lines were skipped
+2026-12-01 13:50:32 UTC INFO  novo_app::startup Start: drawing the first frames
+2026-12-01 13:50:32 UTC INFO  novo_app::display Display: window 1366 x 768 points = 1366 x 768 pixels at scale 1.00, monitor 1960 x 1160 points
+2026-12-01 13:50:32 UTC INFO  novo_app::startup Start: the first frames were drawn
+2026-12-01 13:50:36 UTC WARN  novo_app::app keymap.txt line 2: unknown command `bogus.command` (and 2 more); those lines were skipped
+2026-12-01 13:50:36 UTC INFO  novo_app::app This is an example. Edit freely; Ctrl+S keeps your own copy.
