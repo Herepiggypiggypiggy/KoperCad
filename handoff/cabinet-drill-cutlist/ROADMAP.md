@@ -17,3 +17,4 @@ Open questions: none for the owner.
 
 ## Scenario 47 (change report PDF never written), red on main 039e75d9
 First look (no fix yet): the scenario opens "Issue revision" from Ctrl+K, types the description and presses Enter, but the dialog is still open afterwards with an empty "What changed" field and no error, so no revision exists and "Export change report" only reopens the dialog ("No revision yet"). The field asks for focus once (`revisions.rs` `draft.focused`); suspect that focus is lost when the dialog opens from the command palette, so typed text and Enter go nowhere. Decide app bug (focus) versus stale scenario by reproducing in the app with a probe `shot` after typing; do not edit the scenario to hide an app bug. Owner: this thread, after the duct naming PR.
+- Fold into next PR (Lead B): pdf.rs DXF_MARK should use novo_interop::dxf::write::PRODUCER_COMMENT instead of the repeated string.
