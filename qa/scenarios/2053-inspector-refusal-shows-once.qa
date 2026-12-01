@@ -21,3 +21,22 @@ wait 20
 expect_not "(x2)"
 check_layout
 shot after-leaving
+# A good value sent once, then the same text typed again after a different value in between: each is applied.
+click 1155 543
+key ctrl+a
+text 0.6
+key Enter
+wait 10
+click 1155 543
+key ctrl+a
+text 0.7
+key Enter
+wait 10
+click 1155 543
+key ctrl+a
+text 0.6
+key Enter
+wait 10
+expect "0.6"
+expect_not "(x2)"
+shot typed-again
