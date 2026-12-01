@@ -13,6 +13,8 @@ click 475 161
 wait 3
 text Mijn eigen lijst
 wait 3
+expect "Mijn eigen lijst"
+shot name-typed
 click_text "Start from example"
 wait 5
 click_text "Devices without a part"
