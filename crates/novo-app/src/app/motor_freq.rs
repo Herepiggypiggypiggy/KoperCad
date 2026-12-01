@@ -630,6 +630,38 @@ mod tests {
         assert!((pa.stator_current_a - pb.stator_current_a).abs() < 1e-9 * pa.stator_current_a);
     }
 
+    /// A row never shows a rated-torque point that needs more current than the
+    /// drive limit allows (the 100 Hz row of the golden starter did).
+    #[test]
+    fn a_rated_torque_point_never_needs_more_current_than_the_limit() {
+        for limit_percent in [100.0, 110.0, 150.0, 200.0] {
+            let p = Params {
+                limit_percent,
+                ..params()
+            };
+            let v = compute(&motor(), &[], &p).unwrap();
+            let limit = limit_percent / 100.0 * v.rated_current_a;
+            for r in &v.rows {
+                if let Some(a) = r.rated_torque_current_a {
+                    assert!(
+                        a <= limit + 1e-9,
+                        "{} Hz at {limit_percent} %: {a} A over the {limit} A limit",
+                        r.frequency_hz
+                    );
+                    assert!(r.rated_torque_rpm.is_some());
+                }
+            }
+        }
+        // A tight limit takes rated torque away from the field-weakening rows.
+        let tight = Params {
+            limit_percent: 100.0,
+            ..params()
+        };
+        let v = compute(&motor(), &[], &tight).unwrap();
+        let at100 = v.rows.iter().find(|r| r.frequency_hz == 100.0).unwrap();
+        assert!(at100.rated_torque_rpm.is_none());
+    }
+
     #[test]
     fn the_table_covers_the_range_and_the_curves_are_drawn() {
         let v = compute(&motor(), &[], &params()).unwrap();
