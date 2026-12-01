@@ -3,8 +3,8 @@ name = "Maintenance socket with RCBO"
 chapter = "supply"
 description = "Single-phase maintenance socket outlet behind a residual current breaker with overcurrent protection, for service tools on a crane or pump station"
 tags = ["socket", "maintenance", "service", "rcbo", "rcd", "residual current", "230 V", "tools", "crane", "pump"]
-notes = """Wiring example for a service socket: the RCBO trips on a residual current and on overload, so a faulty tool does not take the machine supply down. \\
-Choose the RCBO rating (residual current, curve, current) from the socket and the local rules. This is a wiring example, not a validated design. \\
+notes = """Wiring example for a service socket: the RCBO trips on a residual current and on overload, so a faulty tool does not take the machine supply down. \
+Choose the RCBO rating (residual current, curve, current) from the socket and the local rules. This is a wiring example, not a validated design. \
 You connect: line and neutral above the RCBO and PE above the PE terminal, from a 230 V supply that stays on when the main switch is off."""
 
 open = ["f1s.1,N", "pe1.1"]

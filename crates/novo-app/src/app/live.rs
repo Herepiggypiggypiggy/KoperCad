@@ -779,7 +779,7 @@ fn live_status(supply: bool, badges: bool) -> &'static str {
             "Live potentials: no supply is defined yet. Place a feed or add the supply circuit from the Live card"
         }
         (true, true) => {
-            "Live potentials: the plant is at rest, break contacts closed. Click a pole badge to switch the device, hold a pushbutton"
+            "Live potentials: the plant is at rest, break contacts closed. Click a pole badge to switch the device, hold a pushbutton to press it"
         }
         (true, false) => {
             "Live potentials: the plant is at rest. This page has no switched contacts; use Why? to ask about a wire or a device"

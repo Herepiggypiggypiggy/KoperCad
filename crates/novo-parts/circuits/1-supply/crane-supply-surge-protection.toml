@@ -4,9 +4,9 @@ name = "Crane supply with surge protection"
 chapter = "supply"
 description = "Crane supply from a conductor rail or festoon cable with switch-disconnector, three fuses, a surge arrester per phase to earth and output terminals"
 tags = ["crane", "supply", "conductor rail", "collector", "festoon", "surge arrester", "spd", "overvoltage", "isolator", "fuse", "terminals"]
-notes = """Wiring example for the incoming supply of a crane or other machine fed over sliding contacts: isolator, fuses, and a surge arrester from each phase to earth after the fuses. \\
-Collector rails and festoon cables can pick up switching surges and lightning from the line, so many installations add this; whether you need it and which arrester class fits depends on the site and the maker's data. \\
-Keep the earth leads of the arresters short. Choose the fuses from the total crane load. This is a wiring example, not a validated supply or lightning protection design. \\
+notes = """Wiring example for the incoming supply of a crane or other machine fed over sliding contacts: isolator, fuses, and a surge arrester from each phase to earth after the fuses. \
+Collector rails and festoon cables can pick up switching surges and lightning from the line, so many installations add this; whether you need it and which arrester class fits depends on the site and the maker's data. \
+Keep the earth leads of the arresters short. Choose the fuses from the total crane load. This is a wiring example, not a validated supply or lightning protection design. \
 You connect: L1 L2 L3 above S1 (from the collectors or the festoon cable), PE above the PE terminal, and the feeders below the three terminals X1 to X3."""
 
 open = ["s1s.1,3,5", "x1s.2", "x2s.2", "x3s.2", "pe1.1"]

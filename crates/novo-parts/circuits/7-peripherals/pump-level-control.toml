@@ -4,10 +4,10 @@ name = "Pump level control with dry-run protection"
 chapter = "peripherals"
 description = "Level control for a duty pump and a standby pump with float switches on 24 V DC: dry-run lockout, start and stop level, high level starts the second pump"
 tags = ["pump", "level", "float switch", "dry run", "duty", "standby", "24 V", "relay", "water", "sump"]
-notes = """Wiring example with float switches and two relays. B1 is the dry-run float: it opens when the water falls below the safe minimum and locks out both pumps. B3 is the stop level: it opens when the level has fallen enough and both pumps stop. \\
-B2 is the start level of the duty pump: it closes when the level rises, K1 pulls in and holds itself until B3 or B1 opens. B4 is the high level: it closes when the level keeps rising and K2 starts the standby pump as well. \\
-K1 and K2 are the run requests: use their contacts in the pump feeders (or the run input of the pump drives). To alternate which pump is the duty pump, swap the pump feeders by hand or use your controller; the circuit does not alternate. \\
-This is a wiring example, not a validated design; for drinking water, sewage or fire pumps follow the rules for that application. \\
+notes = """Wiring example with float switches and two relays. B1 is the dry-run float: it opens when the water falls below the safe minimum and locks out both pumps. B3 is the stop level: it opens when the level has fallen enough and both pumps stop. \
+B2 is the start level of the duty pump: it closes when the level rises, K1 pulls in and holds itself until B3 or B1 opens. B4 is the high level: it closes when the level keeps rising and K2 starts the standby pump as well. \
+K1 and K2 are the run requests: use their contacts in the pump feeders (or the run input of the pump drives). To alternate which pump is the duty pump, swap the pump feeders by hand or use your controller; the circuit does not alternate. \
+This is a wiring example, not a validated design; for drinking water, sewage or fire pumps follow the rules for that application. \
 You connect: 24 V DC above F1 and 0 V below the coils of K1 and K2."""
 
 open = ["f1s.1", "k1c.A2", "k2c.A2"]

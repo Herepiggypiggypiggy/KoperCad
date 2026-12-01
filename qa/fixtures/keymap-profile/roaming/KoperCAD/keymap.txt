@@ -1,0 +1,4 @@
+tool.cable = Ctrl+Shift+C
+bogus.command = Ctrl+9
+tool.wire = Ctrl+Shift+@@@
+tool.text = Ctrl+Z

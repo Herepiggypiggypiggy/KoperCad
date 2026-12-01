@@ -4,10 +4,10 @@ name = "Pump duty alternation with impulse relay"
 chapter = "peripherals"
 description = "Alternates the duty pump on every run request: an impulse relay toggles at each request and passes it to the run coil of pump 1 or pump 2"
 tags = ["pump", "alternation", "duty", "standby", "impulse relay", "24 V", "run request", "level control", "relay"]
-notes = """Wiring example for equal wear of two pumps. Each time the run request closes (a float, the level control K1 contact, a PLC output), the impulse relay K3 changes state and the request is passed to the run coil of one pump, then of the other next time. \\
-K3 is an impulse (latching) relay that changes state on every pulse; draw it from an alternating relay module or a stepping relay. K11 and K12 are the run requests for the pump feeders: use their contacts there. \\
-A pump that is blocked or tripped is not skipped: add its fault contact in series with the matching coil, or let your controller do the alternation. \\
-This is a wiring example, not a validated design. \\
+notes = """Wiring example for equal wear of two pumps. Each time the run request closes (a float, the level control K1 contact, a PLC output), the impulse relay K3 changes state and the request is passed to the run coil of one pump, then of the other next time. \
+K3 is an impulse (latching) relay that changes state on every pulse; draw it from an alternating relay module or a stepping relay. K11 and K12 are the run requests for the pump feeders: use their contacts there. \
+A pump that is blocked or tripped is not skipped: add its fault contact in series with the matching coil, or let your controller do the alternation. \
+This is a wiring example, not a validated design. \
 You connect: 24 V DC above F1, 0 V below the coils of K3, K11 and K12."""
 
 open = ["f1s.1", "k3c.A2", "k11c.A2", "k12c.A2"]

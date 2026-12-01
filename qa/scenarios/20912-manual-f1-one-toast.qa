@@ -1,0 +1,14 @@
+@title F1 on another workspace replaces the Manual written toast instead of stacking a second one
+@area Shell
+@env KOPERCAD_NO_BROWSER=1
+open_starter_example
+wait 20
+key F1
+wait 10
+shot f1-schematic
+key ctrl+2
+wait 20
+key F1
+wait 10
+shot f1-cabinet-one-toast
+check_layout

@@ -1,0 +1,25 @@
+@title Coil: a click at the symbol's centre picks it
+@area Schematic
+@sizes 1920x1080
+# Hollow symbols (coils) were only pickable on their outline; the centre now picks too.
+click_text "New project"
+wait 20
+key q
+wait 15
+text contactor coil
+wait 10
+key Enter
+wait 8
+click 500 300
+wait 10
+key Escape
+wait 6
+click 900 600
+wait 10
+expect_not "Contactor coil"
+shot nothing-selected
+click 499 325
+wait 10
+expect "Contactor coil"
+shot centre-picked
+check_layout
