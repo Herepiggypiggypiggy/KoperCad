@@ -26,7 +26,7 @@ click_text Quick
 wait 10
 shot 3d-heat-panel-open
 check_layout
-click_text Simulate #1
+click_text Simulate #2
 wait 40
 expect_not "Heat not run"
 shot 3d-running
