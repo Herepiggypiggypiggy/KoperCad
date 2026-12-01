@@ -304,6 +304,7 @@ mod plc_run;
 mod plc_style;
 mod potentials;
 mod preferences;
+mod preferences_3d;
 mod print_preview;
 mod probe;
 #[cfg(test)]
@@ -380,6 +381,7 @@ mod view3d_duplicate;
 mod view3d_flags;
 #[cfg(test)]
 mod view3d_flags_tests;
+mod view3d_ground;
 mod view3d_heat;
 mod view3d_heat_labels;
 mod view3d_hints;
@@ -394,6 +396,7 @@ mod view3d_pins;
 #[cfg(test)]
 mod view3d_pins_tests;
 mod view3d_place;
+mod view3d_prefs;
 mod view3d_rail;
 #[cfg(test)]
 mod view3d_rail_tests;

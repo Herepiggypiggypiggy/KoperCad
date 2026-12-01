@@ -72,6 +72,12 @@ pub(crate) struct View3dMode {
     /// project revision, pose revision, shown).
     pins_shown: Option<(StructureId, u64, u64, bool)>,
     pin_marks: Vec<novo_view3d::Overlay>,
+    /// The ground grid drawn, and what it was built for (enclosure, project
+    /// revision, pose revision, shown, dark theme).
+    ground_shown: Option<(StructureId, u64, u64, bool, bool)>,
+    ground_marks: Vec<novo_view3d::Overlay>,
+    /// What the preferences last gave this view (`view3d_prefs`).
+    prefs_applied: super::view3d_prefs::Applied,
     /// A device on a wall, roof, floor or extra plate being dragged.
     pub(super) surface_drag: Option<super::view3d_surface_devices::SurfaceDrag>,
     pub(super) library: Arc<MeshLibrary>,
@@ -227,6 +233,9 @@ impl Default for View3dMode {
             surface_panes: Vec::new(),
             pins_shown: None,
             pin_marks: Vec::new(),
+            ground_shown: None,
+            ground_marks: Vec::new(),
+            prefs_applied: Default::default(),
             surface_drag: None,
             library: Arc::new(MeshLibrary::new()),
             pdf_picture: None,
@@ -614,6 +623,19 @@ impl NovoApp {
         }
 
         let now = ui.input(|i| i.time);
+        // Preferences > 3D view: everything at the first frame, only what
+        // changed after that. The first view waits behind anything already
+        // asked for (a selection flown to).
+        if mode.prefs_applied.stale(&self.settings.view3d) {
+            let go = mode.prefs_applied.apply(
+                &self.settings.view3d,
+                &mut mode.controls,
+                &mut mode.view.camera,
+            );
+            if let Some(preset) = go.filter(|_| mode.pending.is_none()) {
+                mode.pending = Some(Pending::Preset(preset));
+            }
+        }
         match mode.pending.take() {
             Some(Pending::Fit) => mode.view.fit(scene, now, options.reduced_motion),
             Some(Pending::FitScene) => mode.view.fit_scene(scene, now, options.reduced_motion),
@@ -782,6 +804,25 @@ impl NovoApp {
             mode.pins_shown = Some(pins_key);
             ghost_changed = true;
         }
+        // The ground grid: rebuilt when the model moved, the switch flipped or
+        // the theme changed.
+        let ground_key = (
+            id,
+            revision,
+            scene.pose_revision,
+            mode.controls.ground_grid,
+            theme == View3dTheme::Dark,
+        );
+        if mode.ground_shown != Some(ground_key) {
+            mode.ground_marks = if mode.controls.ground_grid {
+                let [r, g, b, _] = theme.colors().ground_grid;
+                super::view3d_ground::overlays(&scene.bounds(), [r, g, b])
+            } else {
+                Vec::new()
+            };
+            mode.ground_shown = Some(ground_key);
+            ghost_changed = true;
+        }
         // The grilles and fans of the Heat panel, drawn on their walls whether
         // or not a run exists; the air through each is read from a result that
         // was made for these very openings.
@@ -945,7 +986,12 @@ impl NovoApp {
             } else if let [one] = landings.as_slice() {
                 // One device in the hand: its distances to the neighbours.
                 let gaps = super::view3d_drag_gaps::gaps(lay, one);
-                super::view3d_drag_gaps::show(ui.ctx(), one, &gaps);
+                super::view3d_drag_gaps::show(
+                    ui.ctx(),
+                    one,
+                    &gaps,
+                    super::view3d_prefs::unit_of(&self.settings.view3d),
+                );
             }
         }
         let mut ghost: Vec<_> = landings
@@ -1135,6 +1181,7 @@ impl NovoApp {
             .unwrap_or_default();
         if !animating && (heat_changed || ghost_changed || probe_changed) {
             let mut all = mode.heat_base.clone();
+            all.extend(mode.ground_marks.iter().cloned());
             all.extend(mode.surface_panes.iter().cloned());
             all.extend(mode.pin_marks.iter().cloned());
             all.extend(mode.vent_marks.iter().cloned());
@@ -1147,6 +1194,7 @@ impl NovoApp {
         }
         if animating {
             let mut all = mode.heat_base.clone();
+            all.extend(mode.ground_marks.iter().cloned());
             all.extend(mode.surface_panes.iter().cloned());
             all.extend(mode.pin_marks.iter().cloned());
             all.extend(mode.vent_marks.iter().cloned());
@@ -1240,6 +1288,9 @@ impl NovoApp {
         }
         mode.view.state.display.ssao = mode.controls.ssao;
         mode.view.state.display.dimensions = mode.controls.dimensions;
+        mode.view.state.display.edges = !self.settings.view3d.hide_edges;
+        mode.view.state.display.labels = !self.settings.view3d.hide_labels;
+        mode.view.state.display.unit = super::view3d_prefs::unit_of(&self.settings.view3d);
         // The choice lives in the settings, so it survives a restart.
         mode.view.state.display.trackpad_pans = self.settings.trackpad_pans;
         mode.view.state.display.missing_marks = mode.controls.missing_data;
@@ -1604,14 +1655,23 @@ impl NovoApp {
             {
                 let pal = crate::theme::ui_palette();
                 let font = egui::FontId::proportional(13.0);
-                let text = view3d_measure::mm(r.distance);
+                let text = view3d_measure::length(
+                    r.distance,
+                    super::view3d_prefs::unit_of(&self.settings.view3d),
+                );
                 let galley = ui.painter().layout_no_wrap(text, font, pal.sunken);
                 let chip = egui::Rect::from_center_size(at, galley.size() + egui::vec2(12.0, 6.0));
                 ui.painter().rect_filled(chip, 4.0, pal.warning);
                 ui.painter()
                     .galley(chip.min + egui::vec2(6.0, 3.0), galley, pal.sunken);
             }
-            if view3d_measure::readout(ui.ctx(), out.rect, &mode.measure, reading) {
+            if view3d_measure::readout(
+                ui.ctx(),
+                out.rect,
+                &mode.measure,
+                reading,
+                super::view3d_prefs::unit_of(&self.settings.view3d),
+            ) {
                 mode.measure.clear();
             }
             if ui.input(|i| i.key_pressed(egui::Key::Escape)) {

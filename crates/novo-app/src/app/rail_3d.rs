@@ -68,6 +68,7 @@ pub(super) const LAYERS_FLYOUT: &[&str] = &[
     "view.3d_surfaces",
     "view.3d_duct_fill",
     "view.3d_pins",
+    "view.3d_ground_grid",
     "view.3d_shadows",
     "view.3d_finish",
     "view.3d_ssao",
@@ -76,6 +77,7 @@ pub(super) const LAYERS_FLYOUT: &[&str] = &[
     "view.3d_assembly",
     "view.3d_wire_it",
     "view.3d_trackpad_pans",
+    "app.preferences_3d",
 ];
 
 /// A row that is not a command: its picture, short name and sentence.
@@ -214,6 +216,7 @@ impl NovoApp {
                                 ("view.3d_dimensions", "Measuring"),
                                 ("view.3d_assembly", "Walk through"),
                                 ("view.3d_trackpad_pans", "Handling"),
+                                ("app.preferences_3d", "Settings"),
                             ],
                             true,
                         );

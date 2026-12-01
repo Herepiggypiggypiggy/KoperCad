@@ -58,20 +58,83 @@ const CLEARANCE_EPS_MM: f32 = 0.05;
 
 /// Millimetres as written on a line: one decimal, none when it is whole.
 pub fn format_mm(mm: f32) -> String {
-    let tenths = (mm * 10.0).round() as i64;
-    if tenths % 10 == 0 {
-        format!("{} mm", tenths / 10)
-    } else {
-        format!("{:.1} mm", tenths as f32 / 10.0)
+    LengthUnit::Mm.format(mm)
+}
+
+/// The unit the 3D view writes lengths in. The model, the files and the
+/// typed boxes stay in millimetres; this only changes how a measured length
+/// is read on the picture and in the Measure readout.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LengthUnit {
+    #[default]
+    Mm,
+    Cm,
+    Inch,
+}
+
+impl LengthUnit {
+    pub const ALL: [LengthUnit; 3] = [LengthUnit::Mm, LengthUnit::Cm, LengthUnit::Inch];
+
+    /// The word after the number.
+    pub fn suffix(self) -> &'static str {
+        match self {
+            LengthUnit::Mm => "mm",
+            LengthUnit::Cm => "cm",
+            LengthUnit::Inch => "in",
+        }
+    }
+
+    /// The id stored in the settings.
+    pub fn id(self) -> &'static str {
+        match self {
+            LengthUnit::Mm => "mm",
+            LengthUnit::Cm => "cm",
+            LengthUnit::Inch => "in",
+        }
+    }
+
+    /// The unit with this id; an unknown or empty id is millimetres.
+    pub fn from_id(id: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|u| u.id() == id)
+            .unwrap_or_default()
+    }
+
+    /// Millimetres in this unit.
+    pub fn from_mm(self, mm: f64) -> f64 {
+        match self {
+            LengthUnit::Mm => mm,
+            LengthUnit::Cm => mm / 10.0,
+            LengthUnit::Inch => mm / 25.4,
+        }
+    }
+
+    /// A length as written: millimetres with one decimal only when needed,
+    /// centimetres with one decimal, inches with two (a tenth of a
+    /// millimetre is four hundredths of an inch at the finest).
+    pub fn format(self, mm: f32) -> String {
+        match self {
+            LengthUnit::Mm => {
+                let tenths = (mm * 10.0).round() as i64;
+                if tenths % 10 == 0 {
+                    format!("{} mm", tenths / 10)
+                } else {
+                    format!("{:.1} mm", tenths as f32 / 10.0)
+                }
+            }
+            LengthUnit::Cm => format!("{:.1} cm", self.from_mm(f64::from(mm))),
+            LengthUnit::Inch => format!("{:.2} in", self.from_mm(f64::from(mm))),
+        }
     }
 }
 
-fn line(a: Vec3, b: Vec3, role: Role, prefix: &str) -> Dimension {
+fn line(a: Vec3, b: Vec3, role: Role, prefix: &str, unit: LengthUnit) -> Dimension {
     let mm = (b - a).length();
     let text = if prefix.is_empty() {
-        format_mm(mm)
+        unit.format(mm)
     } else {
-        format!("{prefix} {}", format_mm(mm))
+        format!("{prefix} {}", unit.format(mm))
     };
     Dimension {
         a,
@@ -88,12 +151,21 @@ fn line(a: Vec3, b: Vec3, role: Role, prefix: &str) -> Dimension {
 /// part adds its size and its distances. Several selected parts add nothing:
 /// the picture would be crowded and a distance needs one part.
 pub fn dimensions(scene: &Scene, selection: &BTreeSet<ItemId>) -> Vec<Dimension> {
+    dimensions_in(scene, selection, LengthUnit::Mm)
+}
+
+/// [`dimensions`] with the texts written in `unit`; the lengths stay in mm.
+pub fn dimensions_in(
+    scene: &Scene,
+    selection: &BTreeSet<ItemId>,
+    unit: LengthUnit,
+) -> Vec<Dimension> {
     let mut out = Vec::new();
     let plate = bounds_of(scene, ItemKind::Plate);
     let shell = bounds_of(scene, ItemKind::Enclosure);
     let overall = shell.or(plate);
     if let Some(b) = overall.filter(|b| !b.is_empty()) {
-        overall_lines(&b, shell.is_some(), &mut out);
+        overall_lines(&b, shell.is_some(), unit, &mut out);
     }
     let mut chosen = selection.iter().filter_map(|id| scene.get(*id));
     if let (Some(item), None) = (chosen.next(), chosen.next())
@@ -103,7 +175,7 @@ pub fn dimensions(scene: &Scene, selection: &BTreeSet<ItemId>) -> Vec<Dimension>
         )
     {
         let b = scene.world_bounds(item);
-        part_lines(scene, item.id, &b, plate.as_ref(), &mut out);
+        part_lines(scene, item.id, &b, plate.as_ref(), unit, &mut out);
     }
     out
 }
@@ -145,19 +217,21 @@ fn bounds_of(scene: &Scene, kind: ItemKind) -> Option<Aabb> {
 /// left edge, each standing off so the line does not cover the box. Without
 /// a shell the box is only the plate, whose third side is its thickness, not
 /// a depth of the enclosure: then there is no depth line.
-fn overall_lines(b: &Aabb, has_shell: bool, out: &mut Vec<Dimension>) {
+fn overall_lines(b: &Aabb, has_shell: bool, unit: LengthUnit, out: &mut Vec<Dimension>) {
     let z = b.max.z;
     out.push(line(
         Vec3::new(b.min.x, b.min.y - STAND_OFF_MM, z),
         Vec3::new(b.max.x, b.min.y - STAND_OFF_MM, z),
         Role::Overall,
         "W",
+        unit,
     ));
     out.push(line(
         Vec3::new(b.min.x - STAND_OFF_MM, b.min.y, z),
         Vec3::new(b.min.x - STAND_OFF_MM, b.max.y, z),
         Role::Overall,
         "H",
+        unit,
     ));
     if has_shell && b.max.z - b.min.z > 0.5 {
         out.push(line(
@@ -165,11 +239,19 @@ fn overall_lines(b: &Aabb, has_shell: bool, out: &mut Vec<Dimension>) {
             Vec3::new(b.min.x - STAND_OFF_MM, b.min.y - STAND_OFF_MM, b.max.z),
             Role::Overall,
             "D",
+            unit,
         ));
     }
 }
 
-fn part_lines(scene: &Scene, id: ItemId, b: &Aabb, plate: Option<&Aabb>, out: &mut Vec<Dimension>) {
+fn part_lines(
+    scene: &Scene,
+    id: ItemId,
+    b: &Aabb,
+    plate: Option<&Aabb>,
+    unit: LengthUnit,
+    out: &mut Vec<Dimension>,
+) {
     let z = b.max.z;
     let (cx, cy) = ((b.min.x + b.max.x) * 0.5, (b.min.y + b.max.y) * 0.5);
     // Size: width under the part, height on its left, depth on its lower right edge.
@@ -178,12 +260,14 @@ fn part_lines(scene: &Scene, id: ItemId, b: &Aabb, plate: Option<&Aabb>, out: &m
         Vec3::new(b.max.x, b.min.y - PART_OFF_MM, z),
         Role::Size,
         "W",
+        unit,
     ));
     out.push(line(
         Vec3::new(b.min.x - PART_OFF_MM, b.min.y, z),
         Vec3::new(b.min.x - PART_OFF_MM, b.max.y, z),
         Role::Size,
         "H",
+        unit,
     ));
     if b.max.z - b.min.z > 0.5 {
         out.push(line(
@@ -191,6 +275,7 @@ fn part_lines(scene: &Scene, id: ItemId, b: &Aabb, plate: Option<&Aabb>, out: &m
             Vec3::new(b.max.x + PART_OFF_MM, b.min.y, b.max.z),
             Role::Size,
             "D",
+            unit,
         ));
     }
 
@@ -244,11 +329,11 @@ fn part_lines(scene: &Scene, id: ItemId, b: &Aabb, plate: Option<&Aabb>, out: &m
     // part's own need on that side and the neighbour's on the side facing it.
     let mut gap = |from: Vec3, to: Vec3, near: Near, side: usize, facing: usize| {
         if (to - from).length() >= MIN_GAP_MM {
-            let mut d = line(from, to, role(near.1), "");
+            let mut d = line(from, to, role(near.1), "", unit);
             if let (Some(own), Some(other)) = (own, near.2) {
                 let need = own[side].max(other[facing]);
                 d.required = Some(need);
-                d.text = format!("{} (min {})", d.text, format_mm(need));
+                d.text = format!("{} (min {})", d.text, unit.format(need));
             }
             out.push(d);
         }
@@ -303,6 +388,38 @@ mod tests {
 
     fn find<'a>(d: &'a [Dimension], role: Role, text: &str) -> Option<&'a Dimension> {
         d.iter().find(|d| d.role == role && d.text == text)
+    }
+
+    #[test]
+    fn lengths_are_written_in_the_unit_chosen() {
+        use LengthUnit::{Cm, Inch, Mm};
+        assert_eq!(Mm.format(54.0), "54 mm");
+        assert_eq!(Cm.format(54.0), "5.4 cm");
+        assert_eq!(Cm.format(1235.0), "123.5 cm");
+        assert_eq!(Inch.format(25.4), "1.00 in");
+        assert_eq!(Inch.format(600.0), "23.62 in");
+        assert!((Inch.from_mm(50.8) - 2.0).abs() < 1e-9);
+        for u in LengthUnit::ALL {
+            assert_eq!(LengthUnit::from_id(u.id()), u);
+        }
+        assert_eq!(LengthUnit::from_id(""), Mm);
+        assert_eq!(LengthUnit::from_id("furlong"), Mm);
+    }
+
+    #[test]
+    fn the_texts_of_the_lines_follow_the_unit_and_the_lengths_do_not() {
+        let s = scene();
+        let none = BTreeSet::new();
+        let mm = dimensions_in(&s, &none, LengthUnit::Mm);
+        let inch = dimensions_in(&s, &none, LengthUnit::Inch);
+        assert_eq!(mm.len(), inch.len());
+        assert!(!mm.is_empty());
+        for (a, b) in mm.iter().zip(&inch) {
+            assert_eq!(a.mm, b.mm);
+            assert!(a.text.ends_with(" mm"), "{}", a.text);
+            assert!(b.text.ends_with(" in"), "{}", b.text);
+        }
+        assert_eq!(mm, dimensions(&s, &none));
     }
 
     #[test]

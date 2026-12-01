@@ -7,13 +7,13 @@
 use eframe::egui;
 use novo_layout::Side;
 use novo_layout::state::CabinetLayout;
-use novo_view3d::dimension::format_mm;
+use novo_view3d::dimension::LengthUnit;
 use novo_view3d::scene::ItemKind;
 
 use super::view3d_move::Landing;
 
-fn format_mm_text(mm: f64) -> String {
-    format_mm(mm as f32)
+fn format_text(mm: f64, unit: LengthUnit) -> String {
+    unit.format(mm as f32)
 }
 
 /// Rounding slack when a gap is compared with the need, mm.
@@ -84,18 +84,18 @@ pub(super) fn gaps(layout: &CabinetLayout, landing: &Landing) -> Vec<SideGap> {
 }
 
 /// One line of the card: `left 45 mm (min 60 mm)`.
-pub(super) fn line(g: &SideGap) -> String {
+pub(super) fn line(g: &SideGap, unit: LengthUnit) -> String {
     format!(
         "{} {} (min {})",
         side_name(g.side),
-        format_mm_text(g.mm),
-        format_mm_text(g.need)
+        format_text(g.mm, unit),
+        format_text(g.need, unit)
     )
 }
 
 /// The gaps as a small card by the pointer: green where the clearance is
 /// kept, red where it is not.
-pub(super) fn show(ctx: &egui::Context, landing: &Landing, gaps: &[SideGap]) {
+pub(super) fn show(ctx: &egui::Context, landing: &Landing, gaps: &[SideGap], unit: LengthUnit) {
     let Some(at) = ctx.input(|i| i.pointer.hover_pos()) else {
         return;
     };
@@ -108,8 +108,8 @@ pub(super) fn show(ctx: &egui::Context, landing: &Landing, gaps: &[SideGap]) {
             egui::Frame::popup(ui.style()).show(ui, |ui| {
                 ui.label(format!(
                     "X {}  Y {}",
-                    format_mm_text(landing.at.0),
-                    format_mm_text(landing.at.1)
+                    format_text(landing.at.0, unit),
+                    format_text(landing.at.1, unit)
                 ));
                 for g in gaps {
                     let colour = if g.ok() { p.success } else { p.error };
@@ -127,7 +127,7 @@ pub(super) fn show(ctx: &egui::Context, landing: &Landing, gaps: &[SideGap]) {
                                 p,
                             );
                         }
-                        ui.label(egui::RichText::new(line(g)).color(colour).monospace());
+                        ui.label(egui::RichText::new(line(g, unit)).color(colour).monospace());
                     });
                 }
             });
@@ -198,7 +198,8 @@ mod tests {
             g.iter()
                 .all(|g| g.side != Side::Above && g.side != Side::Below)
         );
-        assert_eq!(line(left), "left 30 mm (min 20 mm)");
+        assert_eq!(line(left, LengthUnit::Mm), "left 30 mm (min 20 mm)");
+        assert_eq!(line(left, LengthUnit::Cm), "left 3.0 cm (min 2.0 cm)");
     }
 
     #[test]
