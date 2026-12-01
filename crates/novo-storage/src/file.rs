@@ -598,6 +598,9 @@ fn ensure_exists(path: &Path) -> Result<()> {
     if crate::reserved_device_name(path) {
         return Err(StorageError::ReservedName(path.to_owned()));
     }
+    if std::fs::metadata(path).is_ok_and(|m| m.is_dir()) {
+        return Err(StorageError::IsAFolder(path.to_owned()));
+    }
     if std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.len() == 0) {
         return Err(StorageError::NotAProject(path.to_owned()));
     }

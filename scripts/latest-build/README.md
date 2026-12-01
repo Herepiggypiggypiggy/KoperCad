@@ -22,3 +22,10 @@ Double-click `import-parts.cmd`. It creates `%APPDATA%\KoperCAD\inbox\<maker>\`,
 reads the BMEcat, CSV and ZIP files you dropped there, checks every part and adds
 them to your parts catalog, then prints a report per maker. Run it again after
 each new download. See `docs/PARTS-BULK-IMPORT.md` in the source repository.
+
+## Size limit
+
+This branch holds one `kopercad.exe`. GitHub refuses a file over 100 MB, so when the exe passes
+100 MB the workflow stops updating this branch (it says so in a warning) and the newest build is
+only on the `experimental` release. Each build's job summary shows the exe size and the headroom,
+and a warning appears from 90 MB. Use `scripts/run-latest.ps1` or the release page then.

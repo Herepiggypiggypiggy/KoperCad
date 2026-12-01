@@ -1132,8 +1132,11 @@ impl NovoApp {
                         ),
                     );
                 }
-                self.message(Level::Info, text);
+                // The parts offer first: the newest message is the one the status bar
+                // keeps, and what the person has to wire next matters more than the
+                // reminder about parts.
                 self.offer_parts_pass();
+                self.message(Level::Info, text);
                 self.wb.macro_place.open = false;
             }
             Err(e) => {

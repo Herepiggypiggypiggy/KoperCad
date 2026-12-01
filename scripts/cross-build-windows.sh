@@ -5,9 +5,12 @@
 #   scripts/cross-build-windows.sh check     # clippy -D warnings for Windows
 #   scripts/cross-build-windows.sh zip DIR   # release build into DIR/kopercad-<sha>-windows.zip
 #
-# Uses the GNU target with MinGW-w64 (apt: gcc-mingw-w64-x86-64). The result
-# links only system DLLs and needs no install or admin rights on Windows, but
-# it has not been run on Windows by this script: only compiled and linked.
+# Uses the GNU target with MinGW-w64 (apt: gcc-mingw-w64-x86-64). The GNU
+# target links the WebView2 loader dynamically (the MSVC target links it
+# statically), so the zip also carries WebView2Loader.dll next to the exe, and
+# scripts/check-windows-imports.sh fails the build if any imported DLL is
+# missing. Needs no install or admin rights on Windows; it has not been run on
+# Windows by this script: only compiled and linked.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 target=x86_64-pc-windows-gnu
@@ -25,7 +28,11 @@ case "${1:-}" in
       cargo build --release -p novo-app --target "$target"
     stage=$(mktemp -d)
     trap 'rm -rf "$stage"' EXIT
-    x86_64-w64-mingw32-strip -o "$stage/kopercad.exe" "${CARGO_TARGET_DIR:-target}/$target/release/kopercad.exe"
+    release="${CARGO_TARGET_DIR:-target}/$target/release"
+    x86_64-w64-mingw32-strip -o "$stage/kopercad.exe" "$release/kopercad.exe"
+    loader=$(find "$release/build" -path '*webview2-com-sys-*/out/x64/WebView2Loader.dll' -print -quit)
+    [ -n "$loader" ] || { echo "WebView2Loader.dll not found under $release/build" >&2; exit 1; }
+    cp "$loader" "$stage/WebView2Loader.dll"
     printf 'KoperCAD %s, cross-built on Linux %s.\nNo install needed: unzip anywhere in your user folder and run kopercad.exe.\nCompiled and linked only; not run on Windows by the build.\n' \
       "$sha" "$(date -u +%Y-%m-%dT%H:%MZ)" > "$stage/BUILD_INFO.txt"
     mkdir -p "$out"
@@ -33,8 +40,9 @@ case "${1:-}" in
     (cd "$stage" && python3 -c "
 import zipfile,sys
 z=zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED)
-[z.write(f) for f in ('kopercad.exe','BUILD_INFO.txt')]
+[z.write(f) for f in ('kopercad.exe','WebView2Loader.dll','BUILD_INFO.txt')]
 z.close()" "$out/kopercad-$sha-windows.zip")
+    scripts/check-windows-imports.sh "$out/kopercad-$sha-windows.zip"
     echo "$out/kopercad-$sha-windows.zip"
     ;;
   *)

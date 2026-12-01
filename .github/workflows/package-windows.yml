@@ -252,7 +252,7 @@ jobs:
           New-Item -ItemType File "$stage\kopercad.portable" | Out-Null
           Copy-Item docs\TESTER-README.md "$stage\README.md"
           Copy-Item RELEASE_NOTES.md, THIRD_PARTY_NOTICES.txt $stage
-          # LICENSE files appear once the licence is decided (B13); copy whatever exists.
+          # The licence files (MIT and Apache-2.0).
           Get-ChildItem -Path . -Filter "LICENSE*" -File | Copy-Item -Destination $stage
           @(
             "KoperCAD $label"
@@ -471,10 +471,17 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            crates/novo-storage/src
       - uses: actions/download-artifact@v4
         with:
           name: KoperCAD-release-files
           path: release
+      - name: Every DLL the exe imports ships in the portable zip
+        run: scripts/check-windows-imports.sh release/KoperCAD-*-portable.zip
       - uses: actions/download-artifact@v4
         with:
           name: controllers-addon
@@ -509,6 +516,8 @@ jobs:
           The program is not code-signed yet, so Windows SmartScreen may warn on first start: choose "More info", then "Run anyway".
           EOF
           fi
+          # Every release names the project file schema it writes (INS-093).
+          ../scripts/schema-version.sh --append notes.md
           # Say what is true about the add-on package: signed (with which key) or not.
           if [ "$ADDON_SIGNED" = "true" ]; then
             key_id=$(unzip -p controllers-*.kcaddon signature | sed -n 's/^key: //p')

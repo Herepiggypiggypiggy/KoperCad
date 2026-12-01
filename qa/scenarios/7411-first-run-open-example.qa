@@ -8,7 +8,7 @@ expect "Open example"
 click_text "Open example"
 wait 20
 shot first-run-templates-and-examples
-expect "Choose a template or example"
+# The hint text is behind the window's "?", so the tiles are the check.
 expect "Open motor starter example"
 check_layout
 click_text "Open motor starter example"

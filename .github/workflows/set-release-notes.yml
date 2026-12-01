@@ -25,7 +25,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          sparse-checkout: docs/release-notes
+          sparse-checkout: |
+            docs/release-notes
+            scripts
       - name: Check the inputs
         run: |
           set -euo pipefail
@@ -39,4 +41,8 @@ jobs:
           [ -n "$id" ] || { echo "no release for $TAG in the newest 100"; exit 1; }
           draft=$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .draft)
           [ "$draft" = "true" ] || { echo "$TAG is published; refusing to change its notes"; exit 1; }
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F "body=@docs/release-notes/$TAG.md" --jq '.tag_name + " draft=" + (.draft|tostring) + " body bytes: " + (.body|length|tostring)'
+          # Name the project file schema of the TAGGED source (INS-093), not main's.
+          gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/crates/novo-storage/src/schema.rs?ref=$TAG" > "$RUNNER_TEMP/schema.rs"
+          cp "docs/release-notes/$TAG.md" "$RUNNER_TEMP/notes.md"
+          scripts/schema-version.sh --append "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/schema.rs"
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F "body=@$RUNNER_TEMP/notes.md" --jq '.tag_name + " draft=" + (.draft|tostring) + " body bytes: " + (.body|length|tostring)'

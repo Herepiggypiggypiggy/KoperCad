@@ -14,6 +14,9 @@ pub enum StorageError {
     /// The file is not a KoperCAD project (or not SQLite at all).
     #[error("{} is not a KoperCAD project file", .0.display())]
     NotAProject(PathBuf),
+    /// The path is a folder: a project is one file (INS-148).
+    #[error("{} is a folder, not a KoperCAD project file. Pick the project file itself (.kopercad)", .0.display())]
+    IsAFolder(PathBuf),
     /// The file was written by a newer KoperCAD that changed the format.
     #[error(
         "{} was saved by a newer version of KoperCAD (file format {found}, this version reads up to {supported})",

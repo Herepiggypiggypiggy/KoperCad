@@ -241,6 +241,8 @@ jobs:
         with:
           name: experimental
           path: out
+      - name: Every DLL the exe imports ships in the zip
+        run: scripts/check-windows-imports.sh out/novoelectric-experimental-windows.zip
       - name: Publish to the latest-build branch
         continue-on-error: true
         run: |
@@ -253,6 +255,10 @@ jobs:
           size=$(stat -c %s stage/kopercad.exe)
           # GitHub refuses a pushed file over 100 MiB; stay under 100 MB. The exe was
           # 95.5 MB on 2026-11-05, so the old 95 MB guard silently froze this branch.
+          # Headroom: say it in the job summary every build, and warn from 90 MB, so the
+          # branch is not found frozen only after it already is (INS size guard).
+          echo "kopercad.exe is $((size / 1000000)) MB of the 100 MB git file limit ($((100 - size / 1000000)) MB headroom)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$size" -gt 90000000 ]; then echo "::warning::kopercad.exe is $((size / 1000000)) MB; the latest-build branch stops updating at 100 MB"; fi
           if [ "$size" -gt 100000000 ]; then echo "::warning::kopercad.exe is $size bytes, over the git file limit; the latest-build branch was NOT updated"; exit 0; fi
           cd stage
           git init -q -b latest-build
