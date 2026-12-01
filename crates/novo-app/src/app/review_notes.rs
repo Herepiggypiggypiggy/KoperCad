@@ -56,11 +56,15 @@ impl Show {
 /// The form that writes a new note: what it is about (a choice among what
 /// the person had selected, the spot they clicked, the page and the project)
 /// and its text.
+/// Frames the new-note box asks for the keyboard focus before giving up.
+const FOCUS_TRIES: u8 = 30;
+
 pub(super) struct Compose {
     options: Vec<(String, NoteTarget)>,
     chosen: usize,
     pub(super) text: String,
-    focus: bool,
+    /// Frames left to ask for the keyboard focus; 0 once it holds or the tries ran out.
+    focus: u8,
 }
 
 impl Compose {
@@ -284,7 +288,7 @@ impl NovoApp {
             options,
             chosen: 0,
             text: String::new(),
-            focus: true,
+            focus: FOCUS_TRIES,
         });
         self.wb.notes.open = true;
         // The spot of the right click is used once.
@@ -744,15 +748,18 @@ fn notes_body(
                     .desired_rows(3)
                     .desired_width(f32::INFINITY),
             );
-            if compose.focus {
+            if compose.focus > 0 {
                 // Started from the command search, the panel is still drawn disabled for its first
-                // frame and a focus asked then is lost: ask again until the box is enabled and holds it.
+                // frame and a focus asked then is lost: ask again until the box is enabled and holds
+                // it. At most FOCUS_TRIES frames, so a panel that is never enabled (read-only
+                // project) does not repaint for ever.
                 if ui.is_enabled() {
                     edit.request_focus();
                 }
                 if ui.is_enabled() && edit.has_focus() {
-                    compose.focus = false;
+                    compose.focus = 0;
                 } else {
+                    compose.focus -= 1;
                     ui.ctx().request_repaint();
                 }
             }
