@@ -1,0 +1,12 @@
+@title Skipped keymap.txt lines keep their warning triangle after a project opens
+@area Shell
+@env KOPERCAD_PROFILE_DIR=qa/fixtures/keymap-profile
+open_starter_example
+wait 30
+shot after-open
+expect "Keymap lines skipped"
+check_layout
+click_text "Keymap lines skipped"
+wait 10
+shot warning-open
+check_layout

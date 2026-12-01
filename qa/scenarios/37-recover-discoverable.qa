@@ -22,7 +22,8 @@ wait 4
 click_text File #1
 wait 6
 shot menu-file
-move 122 123
+# File > Open row (y 85 since Revisions sits below it); click_text closes the menu here.
+move 122 85
 wait 6
 shot menu-open-submenu
 expect "Recover a damaged project"
