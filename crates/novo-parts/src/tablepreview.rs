@@ -688,6 +688,27 @@ fn read_row(
                     );
                 }
             }
+            Target::WireMin | Target::WireMax
+                if crate::wiresize::parse(raw, &column.unit).is_some() =>
+            {
+                match crate::wiresize::parse(raw, &column.unit) {
+                    Some(Ok(w)) => {
+                        // A single size in a "smallest" or "largest" column is that size.
+                        let mm2 = w.min.unwrap_or(w.max);
+                        if column.target == Target::WireMin {
+                            d.wire_min = Some(mm2);
+                        } else {
+                            d.wire_max = Some(w.max);
+                        }
+                        warn(
+                            Severity::Note,
+                            format!("\"{raw}\" is {} mm² ({} converted)", fmt_mm2(mm2), w.unit),
+                        );
+                    }
+                    Some(Err(why)) => warn(Severity::Warning, why),
+                    None => {}
+                }
+            }
             Target::WireMin | Target::WireMax => {
                 if let Some(v) = number(raw, column, &mut warn, assumed, index)
                     && plausible(v, 1000.0, "conductor size in mm²", &mut warn, false, false)
@@ -697,6 +718,31 @@ fn read_row(
                     } else {
                         d.wire_max = Some(v);
                     }
+                }
+            }
+            Target::WireRange if crate::wiresize::parse(raw, &column.unit).is_some() => {
+                match crate::wiresize::parse(raw, &column.unit) {
+                    Some(Ok(w)) => {
+                        d.wire_min = w.min;
+                        d.wire_max = Some(w.max);
+                        let converted = match w.min {
+                            Some(lo) => format!("{} ... {}", fmt_mm2(lo), fmt_mm2(w.max)),
+                            None => fmt_mm2(w.max),
+                        };
+                        warn(
+                            Severity::Note,
+                            format!("\"{raw}\" is {converted} mm² ({} converted)", w.unit),
+                        );
+                        if w.min.is_none() {
+                            warn(
+                                Severity::Note,
+                                "one value, taken as the largest conductor; the smallest is unknown"
+                                    .into(),
+                            );
+                        }
+                    }
+                    Some(Err(why)) => warn(Severity::Warning, why),
+                    None => {}
                 }
             }
             Target::WireRange => match parse_quantity(raw) {
@@ -1039,6 +1085,12 @@ pub(crate) fn price_basis(raw: &str) -> Result<u32, PriceBasis> {
 
 /// Reads a numeric cell in the column's unit. Pushes the reason and returns
 /// `None` when the cell is not one number in a unit that fits.
+/// A conductor area for a note: at most three decimals, no trailing zeros.
+fn fmt_mm2(v: f64) -> String {
+    let t = format!("{v:.3}");
+    t.trim_end_matches('0').trim_end_matches('.').to_owned()
+}
+
 fn number(
     raw: &str,
     column: &crate::tablemap::ColumnMap,
