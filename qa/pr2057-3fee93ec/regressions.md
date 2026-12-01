@@ -15,3 +15,7 @@ Head 3fee93ec9f97bd75bb4ef0372a911cf7085db342 (evidence-only commits on top chan
 The same two scenarios fail the same way on clean main, so they are pre-existing and not caused by this PR. Nothing else fails on either build, so the place palette resize shows no regression in these scenarios.
 
 Built-in library check: `builtin_library_loads_and_validates` (novo-symbols) runs `validate` on every built-in symbol with the new 400 mm, 100 character and 2000 graphics limits and passes locally; it runs in the workspace test job of CI as well.
+
+## Later fix (head 95a05abd6)
+
+CI found my own unit test `generic_motors_of_different_power_are_not_duplicates` failing at 399569661 (the Duplicates change skipped a whole type group instead of splitting it by rating, and the test's order numbers normalised to the same code). Fixed in 95a05abd6: a same-type group is split by rated power, current and voltage and each rating is judged alone; `novo-parts` tests and clippy pass. That commit touches only `crates/novo-parts/src/quality.rs` and its test. No scenario opens the Duplicates view and the place palette and Ctrl+K code is unchanged since the runs above, so those pictures and the head-versus-main table carry over.
