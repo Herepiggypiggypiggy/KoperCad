@@ -1714,11 +1714,13 @@ fn parts_ui(
         });
     }
     let mut search_focused = false;
-    ui.horizontal(|ui| {
+    // Wraps: docked at the side the buttons drop to a second row instead of
+    // overlapping each other.
+    ui.horizontal_wrapped(|ui| {
         let search = ui.add(
             egui::TextEdit::singleline(&mut win.query)
                 .hint_text("Search order number, type or description")
-                .desired_width(280.0),
+                .desired_width(280.0_f32.min(ui.available_width() * 0.7)),
         );
         if win.focus_search {
             // Asked for over several frames: the command palette that opened
@@ -1741,7 +1743,7 @@ fn parts_ui(
                     ui.selectable_value(&mut win.maker, Some(m.clone()), m);
                 }
             });
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        {
             ui.menu_button("More", |ui| {
                 for (label, hint, action) in [
                     (
@@ -1858,7 +1860,7 @@ fn parts_ui(
             {
                 actions.push(PartsAction::NewPart);
             }
-        });
+        }
     });
     suppliers_strip(ui, win, actions);
     if win.guide {
