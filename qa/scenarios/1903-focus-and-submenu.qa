@@ -27,7 +27,7 @@ shot view-3d-submenu
 scroll 1000 400 -3000
 wait 6
 shot view-3d-submenu-scrolled
-click_text "3D select ⏵"
+click_text "3D views ⏵"
 wait 8
-shot view-3d-select-submenu
+shot view-3d-views-submenu
 expect "Isometric"
