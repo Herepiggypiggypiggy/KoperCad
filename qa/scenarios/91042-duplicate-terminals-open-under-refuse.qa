@@ -1,0 +1,14 @@
+@title A file with duplicate terminal names opens under the refuse rule and Problems lists them
+@area Check
+open qa/fixtures/chk-dup-terminal-refuse.novo
+wait 30
+shot opened
+key ctrl+k
+wait 3
+text Problems
+wait 3
+key Enter
+wait 12
+expect "which the project rule refuses"
+shot problems
+check_layout
