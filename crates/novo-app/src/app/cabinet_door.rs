@@ -372,8 +372,17 @@ pub(super) fn sentences(
         out.push((
             false,
             format!(
-                "{} placed devices have no depth in their part and are not checked.",
-                report.unknown_depth.len()
+                "{} no depth in their part and {} not checked.",
+                if report.unknown_depth.len() == 1 {
+                    "1 placed device has".to_owned()
+                } else {
+                    format!("{} placed devices have", report.unknown_depth.len())
+                },
+                if report.unknown_depth.len() == 1 {
+                    "is"
+                } else {
+                    "are"
+                }
             ),
         ));
     }
