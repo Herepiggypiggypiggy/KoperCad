@@ -1,0 +1,27 @@
+@title Place all: devices that fit no plate move to a new cabinet, one undo puts them back
+@area Cabinet
+# PR 2009. qa/fixtures/cabinet-overflow.novo: 40 devices of 200 x 200 mm, enclosure inside 800 x 1000 mm.
+open qa/fixtures/cabinet-overflow.novo
+wait 20
+click_text Cabinet #1
+wait 30
+shot overflow-start
+click_text "Place all"
+wait 20
+shot place-all-preview
+expect "Move 28 to a new cabinet"
+expect_not "Apply plate"
+check_layout
+click_text "Cancel"
+wait 10
+shot banner-after-cancel
+expect "no plate that fits the enclosure holds them"
+click_text "Move 28 to a new cabinet"
+wait 20
+shot moved
+expect "Moved 28 devices to the new cabinet CP1_2"
+check_layout
+key ctrl+z
+wait 20
+shot undone
+expect "40 unplaced"

@@ -167,3 +167,37 @@ fn a_short_header_row_is_skipped() {
     assert!(e.is_empty(), "{e:?}");
     assert_eq!(c.items.len(), 1);
 }
+
+#[test]
+fn wall_and_protection_round_trip_and_old_files_still_read() {
+    let (c, errors) = EnclosureCatalog::from_csv(
+        "name;width_mm;height_mm;depth_mm;plate_width_mm;plate_height_mm;margin_mm;material;wall_mm;ip\n\
+         Outdoor;500;600;250;430;530;10;grp;4;ip66\n\
+         Old;400;500;210;350;450;10;steel\n",
+    );
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(c.items[0].material, Material::Plastic);
+    assert_eq!((c.items[0].wall, c.items[0].ip.as_str()), (4.0, "IP66"));
+    // A row without the new columns has no wall: the material's planning value.
+    assert_eq!(c.items[1].wall_or_default(), (1.5, false));
+    assert_eq!(c.items[0].wall_or_default(), (4.0, true));
+    assert_eq!(EnclosureCatalog::from_csv(&c.to_csv()).0, c);
+}
+
+#[test]
+fn a_bad_wall_is_reported() {
+    let (_, errors) = EnclosureCatalog::from_csv("A;1;1;1;1;1;0;steel;abc");
+    assert_eq!(errors.len(), 1);
+}
+
+#[test]
+fn every_enclosure_kind_makes_a_complete_entry() {
+    for kind in EnclosureKind::ALL {
+        let e = kind.make(1);
+        assert!(e.wall > 0.0 && !e.ip.is_empty(), "{}", kind.label());
+        assert!(e.plate_width <= e.width && e.plate_height <= e.height);
+    }
+    let stainless = EnclosureKind::StainlessIp66.make(2);
+    assert_eq!(stainless.material, Material::Stainless);
+    assert_eq!(stainless.name, "Stainless 2");
+}
