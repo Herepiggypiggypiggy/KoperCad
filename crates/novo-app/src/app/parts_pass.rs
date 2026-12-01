@@ -232,21 +232,25 @@ pub(super) fn pass_tab(
 impl NovoApp {
     /// After devices were placed: a toast offering the pass when some have
     /// no part. Nothing is shown when every device has one.
+    #[cfg(test)]
     pub(super) fn offer_parts_pass(&mut self) {
-        let Some(count) = self
+        if let Some(text) = self.devices_without_part_note() {
+            self.raise_action(text, super::MessageAction::ChooseParts);
+        }
+    }
+
+    /// "6 devices without a part", or `None` when every device has one.
+    pub(super) fn devices_without_part_note(&self) -> Option<String> {
+        let count = self
             .backend
             .document()
             .map(|d| open_count(d.project()))
-            .filter(|&n| n > 0)
-        else {
-            return;
-        };
-        let text = if count == 1 {
+            .filter(|&n| n > 0)?;
+        Some(if count == 1 {
             "1 device without a part".to_owned()
         } else {
             format!("{count} devices without a part")
-        };
-        self.raise_action(text, super::MessageAction::ChooseParts);
+        })
     }
 
     /// Opens the Devices drawer on the devices without a part.

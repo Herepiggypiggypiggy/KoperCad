@@ -265,8 +265,13 @@ impl NovoApp {
                         add = true;
                     }
                     let changed = ed.changed();
+                    // A list that cannot be saved says why now, not on click.
+                    let invalid = validate_parameters(&ed.drafts).err();
                     if ui
-                        .add_enabled(changed && !ed.read_only, egui::Button::new("Save"))
+                        .add_enabled(
+                            changed && !ed.read_only && invalid.is_none(),
+                            egui::Button::new("Save"),
+                        )
                         .clicked()
                     {
                         save = true;
@@ -275,6 +280,11 @@ impl NovoApp {
                         revert = true;
                     }
                 });
+                if let Some(reason) = validate_parameters(&ed.drafts).err()
+                    && !ed.read_only
+                {
+                    ui.colored_label(ui.visuals().error_fg_color, reason);
+                }
                 if !ed.dangling.is_empty() {
                     let names: Vec<String> =
                         ed.dangling.iter().map(|n| format!("{{{n}}}")).collect();

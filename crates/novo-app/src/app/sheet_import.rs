@@ -333,11 +333,6 @@ and Apply is one undo step.",
                 if outdated {
                     ui.colored_label(ui.visuals().warn_fg_color, "Outdated, preview again");
                 }
-                if !import.plan.has_baseline {
-                    ui.weak(
-                        "This file has no baseline, so later edits in the project are not checked",
-                    );
-                }
                 ui.add_space(4.0);
                 ui.horizontal_wrapped(|ui| {
                     let counts = import.counts();
@@ -413,7 +408,7 @@ and Apply is one undo step.",
                 }
                 ui.separator();
                 let n = import.plan.selected();
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     let label =
                         format!("Apply {n} change{} (Enter)", if n == 1 { "" } else { "s" });
                     let apply = ui

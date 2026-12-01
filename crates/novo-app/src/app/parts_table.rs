@@ -602,7 +602,7 @@ fn rows_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) {
     repeated_ui(ui, import);
     let height = (height - (ui.cursor().top() - notes_top)).max(90.0);
     let has_date = import.mapping.column_of(&Target::PriceDate).is_some();
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(egui::RichText::new("What the file tells").weak());
         for c in &import.preview.coverage {
             let price_note = c.label == "Price";

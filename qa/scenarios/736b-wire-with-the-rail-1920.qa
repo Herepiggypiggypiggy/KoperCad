@@ -1,0 +1,36 @@
+@title A wire under way: the tool rail stays put and Select still works (1920x1080)
+@area Schematic
+@sizes 1920x1080
+# The wire hint is a painted step strip (not text a scenario can read), so the scene dump's tool value says whether a wire is under way: `wire_in_progress` after the first click, and not any more after Select.
+# 1920x1080 twin of 736: the pins are at other points of the screen, so the wire starts on the top pin of the first fuse.
+# Replaces the moved-dock scenario (796): the rail is a side panel with no moved or parked state.
+click_text "New project"
+wait 20
+key ctrl+k
+text "motor starter dol"
+wait 5
+key Enter
+wait 10
+click_text Options
+wait 10
+try click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+click 700 400
+wait 5
+shot rail-home
+wait 10
+shot rail-still
+key w
+wait 3
+click 483 131
+wait 5
+shot wire-started-rail-stays
+expect_scene wire_in_progress
+check_layout
+click 23 66
+wait 5
+shot select-from-rail
+expect_scene_not wire_in_progress
+check_layout

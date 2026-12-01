@@ -305,6 +305,17 @@ fn files_that_are_not_projects_are_refused() {
         Err(StorageError::NotAProject(_))
     ));
 
+    // A folder says so in words, not "disk I/O error" (INS-148).
+    let folder = dir.path().join("a folder");
+    std::fs::create_dir(&folder).unwrap();
+    for e in [
+        ProjectFile::open(&folder).err().unwrap(),
+        ProjectFile::read_only(&folder).err().unwrap(),
+    ] {
+        assert!(matches!(e, StorageError::IsAFolder(_)), "{e}");
+        assert!(e.to_string().contains("is a folder"));
+    }
+
     let missing = dir.path().join("missing.novo");
     assert!(matches!(
         ProjectFile::open(&missing),

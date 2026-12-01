@@ -252,7 +252,7 @@ jobs:
           New-Item -ItemType File "$stage\kopercad.portable" | Out-Null
           Copy-Item docs\TESTER-README.md "$stage\README.md"
           Copy-Item RELEASE_NOTES.md, THIRD_PARTY_NOTICES.txt $stage
-          # LICENSE files appear once the licence is decided (B13); copy whatever exists.
+          # The licence files (MIT and Apache-2.0).
           Get-ChildItem -Path . -Filter "LICENSE*" -File | Copy-Item -Destination $stage
           @(
             "KoperCAD $label"
@@ -463,8 +463,38 @@ jobs:
   # Tags vX.Y.Z make a pre-release (the beta is not a stable release yet);
   # release candidate tags vX.Y.Z-rcN make a draft pre-release that only
   # people with write access can see until it is published.
+  # Reads the built files and the source with a read-only token, so the release job
+  # (the only one that can write) needs no repository code.
+  verify-release-files:
+    needs: installer
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      schema: ${{ steps.schema.outputs.schema }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            crates/novo-storage/src
+      - uses: actions/download-artifact@v4
+        with:
+          name: KoperCAD-release-files
+          path: release
+      - name: Every DLL the exe imports ships in the portable zip
+        run: |
+          set -euo pipefail
+          zips=(release/KoperCAD-*-portable.zip)
+          [ "${#zips[@]}" -eq 1 ] || { echo "expected exactly one portable zip, found ${#zips[@]}"; exit 1; }
+          scripts/check-windows-imports.sh "${zips[0]}"
+      - name: Project file schema of this tag
+        id: schema
+        run: echo "schema=$(scripts/schema-version.sh)" >> "$GITHUB_OUTPUT"
+
   release:
-    needs: [installer, controllers-addon]
+    needs: [installer, controllers-addon, verify-release-files]
     # A tag push, or a manual start on a tag (the "Tag a release" workflow).
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -484,6 +514,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           ADDON_SIGNED: ${{ needs.controllers-addon.outputs.signed }}
+          SCHEMA: ${{ needs.verify-release-files.outputs.schema }}
         run: |
           set -euo pipefail
           cd release
@@ -508,6 +539,11 @@ jobs:
 
           The program is not code-signed yet, so Windows SmartScreen may warn on first start: choose "More info", then "Run anyway".
           EOF
+          fi
+          # Every release names the project file schema it writes (INS-093). The number
+          # comes from the code-reading verify job; this job runs no repository code.
+          if ! grep -qi '^\**project file schema' notes.md; then
+            printf '\n**Project file schema %s.** Files this build saves have schema version %s; an older build refuses a newer file untouched and a newer build upgrades an older one on first save (see docs/FILE-COMPATIBILITY.md).\n' "$SCHEMA" "$SCHEMA" >> notes.md
           fi
           # Say what is true about the add-on package: signed (with which key) or not.
           if [ "$ADDON_SIGNED" = "true" ]; then

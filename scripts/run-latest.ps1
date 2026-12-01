@@ -27,6 +27,32 @@ function Get-Exe {
     return Join-Path $Current 'kopercad.exe'
 }
 
+# Replaces $Current with $Next without ever leaving a half-emptied folder.
+# Windows refuses to rename a folder that holds a running exe, so the rename is
+# the "is it in use?" check: nothing is deleted before it succeeds, and the old
+# build comes back if the new one cannot be moved into place (INS-068).
+function Swap-Build([string]$Next, [string]$Current) {
+    $previous = "$Current.previous"
+    # A crash between the two moves of an earlier run: put the old build back.
+    if ((Test-Path $previous) -and -not (Test-Path $Current)) { Move-Item $previous $Current }
+    Remove-Item -Recurse -Force $previous -ErrorAction SilentlyContinue
+    if (Test-Path $previous) { throw 'The old build copy could not be cleaned up; keeping the current build.' }
+    $hadCurrent = Test-Path $Current
+    if ($hadCurrent) {
+        try { Rename-Item -Path $Current -NewName (Split-Path $previous -Leaf) -ErrorAction Stop }
+        catch { throw 'KoperCAD is running (or the folder is open elsewhere); the current build is kept untouched.' }
+    }
+    try { Move-Item $Next $Current -ErrorAction Stop }
+    catch {
+        if ($hadCurrent) {
+            Remove-Item -Recurse -Force $Current -ErrorAction SilentlyContinue
+            Move-Item $previous $Current
+        }
+        throw "The new build could not be put in place ($($_.Exception.Message)); the old build is kept."
+    }
+    Remove-Item -Recurse -Force $previous -ErrorAction SilentlyContinue
+}
+
 New-Item -ItemType Directory -Force -Path $Root | Out-Null
 function Show-Error($text) {
     Add-Type -AssemblyName PresentationFramework
@@ -52,10 +78,9 @@ try {
         $next = Join-Path $Root 'next'
         Remove-Item -Recurse -Force $next -ErrorAction SilentlyContinue
         Expand-Archive -Path (Join-Path $tmp 'novoelectric-experimental-windows.zip') -DestinationPath $next
-        Remove-Item -Recurse -Force $Current -ErrorAction SilentlyContinue
-        # A running copy of the app cannot be deleted; keep it and retry next start.
-        if (Test-Path $Current) { throw 'KoperCAD is running; keeping the current build' }
-        Move-Item $next $Current
+        # A running copy cannot be replaced: the old build stays whole and the
+        # update is retried at the next start.
+        Swap-Build $next $Current
         Set-Content -NoNewline -Path $Stamp -Value $remote
     }
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue

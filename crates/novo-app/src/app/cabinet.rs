@@ -2228,8 +2228,14 @@ impl NovoApp {
                 });
                 // Escape closes the plate card, then the rules panel, before
                 // it does anything else.
+                // A drag in progress takes the Escape first (it cancels the
+                // drag below), whatever card is open.
+                let dragging = self.cabinet.drag.is_some()
+                    || self.cabinet.rails.drag.is_some()
+                    || self.cabinet.rails.resize.is_some();
                 if escape
                     && !has_plan
+                    && !dragging
                     && (self.cabinet.plate_card || self.cabinet.rules.editor_open)
                 {
                     ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
@@ -3287,6 +3293,10 @@ impl NovoApp {
                         }
                         _ => layout.preview(cands),
                     };
+                    // A new answer replaces the old "Not placed" lines: two
+                    // of them with different reasons for the same devices
+                    // told the person nothing.
+                    self.dismiss_not_placed();
                     let sent_elsewhere = self.surface_rule_messages(structure, &layout);
                     let left_out = self.left_out_text(structure, &plan);
                     if plan.placements.is_empty() && !self.cabinet.surface_preview.is_empty() {

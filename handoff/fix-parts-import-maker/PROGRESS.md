@@ -13,3 +13,6 @@ Not done in this PR: CJK/emoji glyph fallback (needs a bundled font, licence and
 
 ## 2026-12-01 PR 2082 (import fixes D-F and G-I)
 AML PE/N kinds and coil-less main function, PXF empty text, crane footprint guess, workbook macro/link refusal, CSV Windows-1252, import panel "?"/wrapped filters/Outdated notice, Generate "?", AML plan "?". Scenarios 186725-186730, 1870 fixed (1366). Evidence qa/pr2082-18fab0c3. Not done: STEP header timestamp (caller passes the clock), "Save rejected rows" button edge at 1366 is tight. Later PR: P-T and M-O findings. Lesson: CI "ubuntu-latest" red after a push is the previous head cancelled by the new push.
+
+## 2026-12-01 PR 2090 (import follow-ups P-T, M-O, install)
+Network list in About and docs/NETWORK.md, not-verified notes, hot-journal message, addons pack missing file, table-import hints, one Placed toast, #2082 nits, manual file types. Evidence qa/pr2090-0d6ae60c. Lesson: every Bash call is a fresh shell, so export CARGO_TARGET_DIR in the same call as cargo, or the build lands in target/ and the QA run uses a stale binary. Left: remaining S4 items of P-T and M-O.

@@ -125,7 +125,7 @@ impl Report for BillOfMaterials {
                 Column::new("order_number", "Order number", 30.0),
                 Column::new("type_number", "Type", 25.0),
                 Column::new("description", "Description", 45.0),
-                Column::new("length_m", "Length (m)", 12.0).right(),
+                Column::new("length_m", "Length (m)", 17.0).right(),
                 Column::new("used_by", "Used by", 50.0),
             ],
         );
