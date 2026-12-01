@@ -70,11 +70,14 @@ pub(crate) fn wire_numbers(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pr
     for (number, nets) in by_number {
         if nets.len() > 1 {
             let at = nets.into_values().flatten().collect::<Vec<_>>();
-            out.push(Problem::new(
+            let mut problem = Problem::new(
                 ProblemKind::WireNumber,
                 at,
                 format!("Wire number {number} is on more than one net"),
-            ));
+            );
+            // The numbering window calls this an error: so does the list.
+            problem.severity = crate::Severity::Error;
+            out.push(problem);
         }
     }
 }

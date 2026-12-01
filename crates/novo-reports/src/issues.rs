@@ -18,7 +18,40 @@ pub fn all(project: &Project) -> Vec<Problem> {
         problem.page = project.wire(b.wire).map(|w| w.page);
         problem
     }));
+    problems.extend(numbering_problems(project));
     problems
+}
+
+/// The wire-number conflicts the numbering window lists and the design check
+/// does not: a net whose wires carry different numbers, or only some of them
+/// a number. (Two nets with one number are the design check's own row.)
+/// Unnumbered nets and numbers off the scheme stay in the window: a project
+/// that has not been numbered yet is not a list of warnings.
+fn numbering_problems(project: &Project) -> Vec<Problem> {
+    use novo_numbering::{ConflictKind, Severity as Sev};
+    let scheme = novo_numbering::Scheme::load(project);
+    novo_numbering::check(project, &scheme)
+        .into_iter()
+        .filter(|c| matches!(c.kind, ConflictKind::Split | ConflictKind::Partial))
+        .map(|c| {
+            let mut problem = Problem::new(
+                ProblemKind::WireNumber,
+                c.wires.iter().map(|w| AnyId::Wire(*w)).collect(),
+                c.message,
+            );
+            problem.severity = match c.severity {
+                Sev::Error => novo_checks::Severity::Error,
+                Sev::Warning => novo_checks::Severity::Warning,
+                Sev::Info => novo_checks::Severity::Info,
+            };
+            problem.page = c
+                .wires
+                .first()
+                .and_then(|w| project.wire(*w))
+                .map(|w| w.page);
+            problem
+        })
+        .collect()
 }
 
 /// The problems that have not been waived.

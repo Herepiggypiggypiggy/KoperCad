@@ -11,6 +11,7 @@ novo-storage.workspace = true
 novo-cables.workspace = true
 novo-checks.workspace = true
 novo-layout.workspace = true
+novo-numbering.workspace = true
 novo-plc.workspace = true
 novo-routing.workspace = true
 novo-terminals.workspace = true
