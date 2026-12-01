@@ -270,6 +270,12 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
                 assumed.push("trip curve not entered, curve C assumed".to_string());
                 McbCurve::C
             });
+            // IEC 60898-1 guarantees only 0.1 s above the upper magnetic
+            // limit; the drawn edges there (3 ms and 12 ms) are typical.
+            assumed.push(
+                "above the magnetic limit only 0.1 s is guaranteed; the 3 ms and 12 ms edges are typical, not guaranteed"
+                    .to_string(),
+            );
             TripCurve::mcb(rated, letter).ok()?
         }
         DeviceType::Fuse => {

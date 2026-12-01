@@ -439,7 +439,7 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                             let r = ui.label(format!("{}  {}", d.tag, d.device.curve.label));
                             if !d.assumed.is_empty() {
                                 r.on_hover_text(d.assumed.join("\n"));
-                                ui.weak("*");
+                                ui.weak("(estimate)");
                             }
                             if let Some(status) = data.and_then(|p| p.status_of(i)) {
                                 ui.colored_label(status_color(status), status_word(status));
@@ -900,10 +900,22 @@ fn selectivity_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study
                             ui.label(&up.tag);
                             ui.label(&down.tag);
                             let s = &p.selectivity;
+                            // A gG link drawn from an estimated melting energy
+                            // gives an estimate, not a guarantee: the report and
+                            // `kopercad-cli calc` use the standard's 1.25 In.
+                            let estimated = s.basis != Basis::MakerTable
+                                && [up, down].iter().any(|d| {
+                                    d.assumed.iter().any(|a| a.contains("estimated melting"))
+                                });
                             let basis = match s.basis {
                                 Basis::Curves => "by curves",
                                 Basis::CurvesAndEnergy => "by curves and let-through energy",
                                 Basis::MakerTable => "by the maker's table",
+                            };
+                            let basis = if estimated {
+                                format!("{basis} (estimate)")
+                            } else {
+                                basis.to_owned()
                             };
                             match s.verdict {
                                 Verdict::Total => {
