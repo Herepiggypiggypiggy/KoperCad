@@ -1164,6 +1164,9 @@ impl NovoApp {
         format: ReportFileFormat,
     ) -> Option<PathBuf> {
         let name = self.project_name()?;
+        if self.refuse_empty_report("commissioning report") {
+            return None;
+        }
         let ext = match format {
             ReportFileFormat::Pdf => "pdf",
             ReportFileFormat::Csv(_) => "csv",
