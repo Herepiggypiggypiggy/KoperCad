@@ -136,11 +136,18 @@ const MAX_ENTRIES: usize = 64;
 
 /// The window (command window or form) docked last: the one Escape closes.
 pub(super) fn last_window(ctx: &egui::Context) -> Option<String> {
+    // The list also remembers windows that are closed (their slot, for the next time they
+    // open): only one that was drawn last frame is on screen to take Escape. A remembered,
+    // closed "Place macro" window used to swallow every Escape of the drawing.
+    let on_screen: Vec<String> = Slot::ALL
+        .into_iter()
+        .flat_map(|slot| shown_before(ctx, slot))
+        .collect();
     list(ctx)
         .into_iter()
         .map(|(n, _)| n)
         .rev()
-        .find(|n| n.starts_with("window:") || n.starts_with("modal:"))
+        .find(|n| (n.starts_with("window:") || n.starts_with("modal:")) && on_screen.contains(n))
 }
 
 fn floated_id() -> egui::Id {
