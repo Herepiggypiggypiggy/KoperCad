@@ -1,0 +1,21 @@
+@title Issue revision: the What changed field takes typing and shows it
+@area Reports
+@sizes 1366x768 1920x1080
+# Regression for the field losing focus after its first frame (typing went nowhere). Opened from the command palette on the Cabinet view; the typed text must be on screen and the hint gone.
+open qa/fixtures/door-cutouts.novo
+wait 20
+click_text "Cabinet" #1
+wait 15
+key ctrl+k
+wait 4
+text Issue revision
+wait 4
+key Enter
+wait 10
+expect "Issue revision A"
+text Test change for the change report
+wait 3
+expect "Test change for the change report"
+expect_not "Motor M3 added"
+shot typed
+check_layout
