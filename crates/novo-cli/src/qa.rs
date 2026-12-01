@@ -714,6 +714,9 @@ enum Palette {
     Ran,
     Disabled,
     Missing,
+    /// The command field never took the typed text: windows left open by earlier commands kept
+    /// the keyboard, so nothing can be said about this command yet.
+    Desync,
 }
 
 /// (id, title) of each shipped lesson that is not a draft.
@@ -851,9 +854,28 @@ impl Ctx<'_> {
         for (i, (id, label)) in todo.into_iter().enumerate() {
             let log_before = std::fs::metadata(self.srv.app_log()).map_or(0, |m| m.len());
             self.done.push(format!("{kind}: {label} ({id})"));
-            let outcome = self.run_in_palette(&label, kind == "lessons");
+            let mut outcome = self.run_in_palette(&label, kind == "lessons");
+            if matches!(outcome, Ok(Palette::Desync)) {
+                // Earlier commands left windows that keep the keyboard. Start the app afresh and
+                // ask again, so the lost keyboard is not reported as a missing command.
+                self.reset_sweep_app()?;
+                before = self.layout_titles();
+                outcome = self.run_in_palette(&label, kind == "lessons");
+            }
             let mut status = "ran";
             match outcome {
+                Ok(Palette::Desync) => {
+                    status = "not-found";
+                    self.add(
+                        "S3",
+                        "palette",
+                        format!("The command field takes no typing before {label}"),
+                        "typing in the command field works on a freshly started app",
+                        format!(
+                            "the text `{label}` never appeared in the field after a restart ({id})"
+                        ),
+                    );
+                }
                 Ok(Palette::Ran) => {}
                 Ok(Palette::Disabled) => status = "unavailable",
                 Ok(Palette::Missing) => {
@@ -876,11 +898,7 @@ impl Ctx<'_> {
                         e,
                     );
                     // Carry on with a fresh app.
-                    self.srv.stop();
-                    self.srv.set_project(None);
-                    self.srv.ensure()?;
-                    let _ = self.step(&["open_starter_example".into()]);
-                    let _ = self.srv.tool("wait", &json!({"frames": 20}));
+                    self.reset_sweep_app()?;
                 }
             }
             if status == "ran" {
@@ -931,6 +949,16 @@ impl Ctx<'_> {
         Ok(())
     }
 
+    /// A fresh app on the starter example, the state a sweep starts from.
+    fn reset_sweep_app(&mut self) -> Result<(), String> {
+        self.srv.stop();
+        self.srv.set_project(None);
+        self.srv.ensure()?;
+        let _ = self.step(&["open_starter_example".into()]);
+        let _ = self.srv.tool("wait", &json!({"frames": 20}));
+        Ok(())
+    }
+
     fn layout_titles(&mut self) -> Vec<String> {
         match (self.tree(), self.window()) {
             (Ok(nodes), Ok(win)) => layout_hits(&nodes, win).into_iter().map(|h| h.2).collect(),
@@ -944,6 +972,7 @@ impl Ctx<'_> {
         // A window left open by an earlier command can keep the keyboard: the field then stays
         // empty. Try again, a little slower, before calling the command missing.
         let mut nodes = Vec::new();
+        let mut typed_ok = false;
         for attempt in 0..3u32 {
             self.srv.tool("key", &json!({"keys": "Escape"}))?;
             if attempt > 0 {
@@ -961,6 +990,7 @@ impl Ctx<'_> {
                     && (n["label"].as_str() == Some(label) || n["value"].as_str() == Some(label))
             });
             if typed {
+                typed_ok = true;
                 break;
             }
         }
@@ -974,7 +1004,11 @@ impl Ctx<'_> {
                 && (!lesson || l.len() > label.len() + 3)
         });
         let Some(row) = row else {
-            return Ok(Palette::Missing);
+            return Ok(if typed_ok {
+                Palette::Missing
+            } else {
+                Palette::Desync
+            });
         };
         if row["disabled"] == json!(true) {
             return Ok(Palette::Disabled);
