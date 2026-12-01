@@ -333,13 +333,14 @@ pub(super) fn preview_card(
                 for (_, name, before, after) in &v.scores {
                     ui.weak(format!("Risk of {name}: {before} of 100 to {after} of 100"));
                 }
+                // What this fix did and did not check is part of its result,
+                // not background: it stays on the screen. The general
+                // disclaimer is behind the "?".
+                ui.add(egui::Label::new(egui::RichText::new(&v.said).weak()).wrap());
                 super::dialog_ui::explained(
                     ui,
                     "Model run, never compliance",
-                    &format!(
-                        "{} A model run on the rules and estimates above. It records what the build must do; the cabinet has to be built that way. Never compliance.",
-                        v.said
-                    ),
+                    "A model run on the rules and estimates above. It records what the build must do; the cabinet has to be built that way. Never compliance.",
                 );
             }
         }
