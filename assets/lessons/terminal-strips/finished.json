@@ -351,7 +351,7 @@
       "kind": "feedthrough",
       "level": 1,
       "order": 70,
-      "jumper": null,
+      "jumper": 1,
       "properties": {}
     },
     {
@@ -361,7 +361,7 @@
       "kind": "feedthrough",
       "level": 1,
       "order": 80,
-      "jumper": 1,
+      "jumper": null,
       "properties": {}
     }
   ],
@@ -554,7 +554,7 @@
       },
       "role": {
         "type": "potential_feed",
-        "potential": 6
+        "potential": 7
       },
       "pins": [
         {
@@ -583,7 +583,7 @@
       },
       "role": {
         "type": "potential_feed",
-        "potential": 7
+        "potential": 6
       },
       "pins": [
         {
@@ -1269,7 +1269,7 @@
     {
       "id": 82,
       "page": 1,
-      "symbol": "iec/terminals/terminal",
+      "symbol": "iec/terminals/terminal_bridged",
       "placement": {
         "origin": {
           "x": 136.0,
@@ -1308,7 +1308,7 @@
     {
       "id": 85,
       "page": 1,
-      "symbol": "iec/terminals/terminal_bridged",
+      "symbol": "iec/terminals/terminal",
       "placement": {
         "origin": {
           "x": 144.0,

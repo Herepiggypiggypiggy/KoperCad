@@ -457,7 +457,7 @@
       },
       "role": {
         "type": "potential_feed",
-        "potential": 6
+        "potential": 7
       },
       "pins": [
         {
@@ -486,7 +486,7 @@
       },
       "role": {
         "type": "potential_feed",
-        "potential": 7
+        "potential": 6
       },
       "pins": [
         {

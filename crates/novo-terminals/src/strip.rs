@@ -295,6 +295,22 @@ pub fn set_jumper(
         }
         strip = Some(t.strip);
     }
+    // A jumper joins neighbours (DESIGN.md, Bridged terminals): a terminal
+    // lying between the ends that is not in the group would be skipped.
+    if let (Some(group), Some(strip)) = (jumper, strip) {
+        let mut members = terminals.to_vec();
+        members.extend(
+            tx.project()
+                .terminals_of_strip(strip)
+                .iter()
+                .filter(|t| t.jumper == Some(group))
+                .map(|t| t.id),
+        );
+        let skipped = skipped_by_bridge(tx.project(), strip, &members);
+        if !skipped.is_empty() {
+            return Err(ModelError::Format(strings::bridge_skips(&skipped)));
+        }
+    }
     for &id in terminals {
         tx.update::<Terminal>(id, |t| t.jumper = jumper)?;
     }
