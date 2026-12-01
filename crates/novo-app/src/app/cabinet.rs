@@ -1378,6 +1378,14 @@ impl NovoApp {
                 }
                 format!("Preview: {n} {}", if n == 1 { "device" } else { "devices" })
             });
+            // Place all: empty rails of yours it could not use, and why. Said
+            // first: the banner is one line and the heat advice is long.
+            if let Some(p) = self.cabinet.preview.as_ref().filter(|p| p.title.is_none()) {
+                for note in &p.notes {
+                    text.push_str(" · ");
+                    text.push_str(note);
+                }
+            }
             // The heat advice is a result of the search: it stays in the banner.
             if let Some(heat) = heat {
                 text.push(' ');
@@ -2008,14 +2016,19 @@ impl NovoApp {
                         ((14.0 / zoom).max(8.0), novo_theme::Palette::of(ui)),
                     );
                     let (openings, _) = novo_layout::model::openings_of(project, s);
-                    super::cabinet_openings::draw(
+                    let opening_tip = super::cabinet_openings::draw(
                         &ui.painter_at(rect),
                         rect,
                         &self.cabinet.view.viewport,
                         &openings,
                         self.cabinet.surface.as_deref().unwrap_or(MAIN_PLATE),
                         novo_theme::Palette::of(ui),
+                        ui.input(|i| i.pointer.hover_pos())
+                            .filter(|_| out.response.hovered()),
                     );
+                    if let Some(tip) = opening_tip {
+                        out.response.clone().on_hover_text(tip);
+                    }
                     if self.cabinet.rails.hover.is_some() {
                         out.response
                             .clone()

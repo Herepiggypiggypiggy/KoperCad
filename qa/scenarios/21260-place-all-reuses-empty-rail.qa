@@ -1,0 +1,21 @@
+@title Cabinet: Place all says why it could not use an empty rail
+@area Cabinet
+# A DIN rail added by hand sits at Top 40 mm. The first row of the plan would stand 15 mm higher than the plate
+# allows if it moved onto it, so Place all keeps its own row and the preview banner names the rail it left out.
+# On main there is no such line: the empty rail is ignored without a word.
+@sizes 1366x768 1920x1080
+open qa/fixtures/cabinet-unplaced-plate.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Rails and ducts"
+wait 10
+click_text "Add DIN rail"
+wait 10
+shot rail-added
+key Escape
+key ctrl+shift+p
+wait 40
+shot preview
+expect "Empty rail at 40 mm not used"
+check_layout

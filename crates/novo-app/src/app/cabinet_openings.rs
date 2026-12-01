@@ -17,7 +17,9 @@ pub(super) fn draw(
     openings: &[Opening],
     surface: &str,
     palette: &novo_theme::Palette,
-) {
+    pointer: Option<egui::Pos2>,
+) -> Option<String> {
+    let mut hovered = None;
     let to_screen = |x: f64, y: f64| {
         let s = view.world_to_screen(novo_canvas::vec2(x as f32, y as f32));
         egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
@@ -25,7 +27,7 @@ pub(super) fn draw(
     let colour = crate::theme::ui_palette().info;
     let ring = egui::Stroke::new(1.0, colour.gamma_multiply(0.45));
     let edge = egui::Stroke::new(1.5, colour);
-    let shape_at = |shape: OpeningShape, x: f64, y: f64, keep: f64, name: &str| {
+    let mut shape_at = |shape: OpeningShape, x: f64, y: f64, keep: f64, name: &str| {
         let (hx, hy) = match shape {
             OpeningShape::Round { dia } => (dia / 2.0, dia / 2.0),
             OpeningShape::Rect { w, h } => (w / 2.0, h / 2.0),
@@ -46,6 +48,15 @@ pub(super) fn draw(
                 painter.rect_filled(area, 1.0, colour.gamma_multiply(0.18));
                 painter.rect_stroke(area, 1.0, edge, egui::StrokeKind::Inside);
             }
+        }
+        if pointer.is_some_and(|p| keep_area.contains(p)) {
+            let what = match shape {
+                OpeningShape::Round { dia } => format!("round {dia:.0} mm"),
+                OpeningShape::Rect { w, h } => format!("{w:.0} x {h:.0} mm"),
+            };
+            hovered = Some(format!(
+                "Opening {name}: {what}. The outer ring ({keep:.0} mm) is a planning clearance, not a measured one."
+            ));
         }
         if keep_area.width() > 28.0 {
             painter.text(
@@ -69,4 +80,5 @@ pub(super) fn draw(
             shape_at(o.shape, exit.x, exit.y, o.keep, &o.name);
         }
     }
+    hovered
 }

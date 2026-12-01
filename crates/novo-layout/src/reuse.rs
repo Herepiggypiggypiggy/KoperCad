@@ -35,7 +35,17 @@ pub fn reuse_empty_rails(
     let size_of = |id: u64| specs.iter().find(|s| s.id == id).map(|s| s.size);
     let mut order: Vec<Rail> = plan.rails.clone();
     order.sort_by(|a, b| a.y.total_cmp(&b.y));
-    for planned in order {
+    // A hand-added rail is offered to the planned row nearest to it only: a
+    // row far away would have to jump over the others.
+    let nearest = |r: &Rail| -> Option<u64> {
+        order
+            .iter()
+            .filter(|p| plan.placements.iter().any(|q| q.rail == p.id))
+            .min_by(|a, b| (a.y - r.y).abs().total_cmp(&(b.y - r.y).abs()))
+            .map(|p| p.id)
+    };
+    let owner: Vec<(u64, Option<u64>)> = free.iter().map(|r| (r.id, nearest(r))).collect();
+    for planned in order.clone() {
         let row: Vec<usize> = plan
             .placements
             .iter()
@@ -69,6 +79,12 @@ pub fn reuse_empty_rails(
             if r.x > lo + 0.5 || r.x + r.length < hi - 0.5 {
                 continue;
             }
+            if !owner
+                .iter()
+                .any(|(id, o)| *id == r.id && *o == Some(planned.id))
+            {
+                continue;
+            }
             let d = (r.y - planned.y).abs();
             if best.is_none_or(|(_, b)| d < b) {
                 best = Some((n, d));
@@ -79,10 +95,14 @@ pub fn reuse_empty_rails(
         let dy = target.y - planned.y;
         // Where the row would stand: devices, and the rail's band.
         let mut shifted: Vec<Rect> = row.iter().filter_map(|&i| rect_at(i, dy, plan)).collect();
+        // The rail keeps to the planned row's extent: a hand-added rail that
+        // runs under the trunk duct is cut back to where the row starts.
+        let start = target.x.max(planned.x);
+        let end = (target.x + target.length).min(planned.x + planned.length);
         shifted.push(Rect {
-            x: lo,
+            x: start,
             y: target.y - RAIL_BAND_MM / 2.0,
-            w: hi - lo,
+            w: end - start,
             h: RAIL_BAND_MM,
         });
         let inside = shifted.iter().all(|r| usable.contains(r));
@@ -120,10 +140,13 @@ pub fn reuse_empty_rails(
                 && duct_rects.iter().all(|d| d.gap(r) >= DUCT_CLEAR_MM)
         });
         if !inside || !clear {
-            plan.notes.push(format!(
-                "The empty rail at y {:.0} mm was left as it is: the row planned for it would not keep its clearances there.",
+            let note = format!(
+                "Empty rail at {:.0} mm not used: a row there would break clearance",
                 target.y
-            ));
+            );
+            if !plan.notes.contains(&note) {
+                plan.notes.push(note);
+            }
             continue;
         }
         for &i in &row {
@@ -142,7 +165,11 @@ pub fn reuse_empty_rails(
             }
         }
         plan.rails.retain(|r| r.id != planned.id);
-        plan.reused.push(target.clone());
+        plan.reused.push(Rail {
+            x: start,
+            length: end - start,
+            ..target.clone()
+        });
         fixed.extend(shifted.iter().copied());
         let id = target.id;
         free.retain(|r| r.id != id);
@@ -238,5 +265,39 @@ mod tests {
         reuse_empty_rails(&mut plan, &mut why, &[hand], &[], &[], USABLE, &[spec(1)]);
         assert_eq!(plan.rails.len(), 1);
         assert_eq!(plan.notes.len(), 1);
+    }
+
+    #[test]
+    fn a_rail_under_the_trunk_duct_is_cut_back_to_the_row() {
+        let (mut plan, mut why) = plan_one(100.0);
+        plan.rails[0].x = 60.0;
+        plan.rails[0].length = 300.0;
+        plan.placements[0].x = 70.0;
+        plan.ducts.push(crate::plan::PlannedDuct {
+            x: 35.0,
+            y: 20.0,
+            length: 380.0,
+            vertical: true,
+            width: 30.0,
+            height: 40.0,
+            class: crate::rules::Class::Mixed,
+        });
+        let hand = Rail {
+            id: 2,
+            x: 10.0,
+            y: 160.0,
+            length: 400.0,
+            vertical: false,
+        };
+        let usable = Rect {
+            x: 0.0,
+            y: 0.0,
+            w: 500.0,
+            h: 500.0,
+        };
+        reuse_empty_rails(&mut plan, &mut why, &[hand], &[], &[], usable, &[spec(1)]);
+        assert_eq!(plan.reused.len(), 1);
+        assert_eq!(plan.reused[0].x, 60.0);
+        assert_eq!(plan.reused[0].length, 300.0);
     }
 }
