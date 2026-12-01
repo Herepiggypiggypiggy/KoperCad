@@ -1349,6 +1349,13 @@ fn panel_input(name: &str, label: &str, input: &str) -> Result<Option<String>, E
                 hint: "; it cannot be negative".into(),
             });
         }
+        if name == keys::LOAD_FACTOR && v > 1.0 {
+            return Err(EditError::Invalid {
+                label: label.into(),
+                value: t.into(),
+                hint: "; use a share from 0 to 1".into(),
+            });
+        }
     }
     Ok(None)
 }

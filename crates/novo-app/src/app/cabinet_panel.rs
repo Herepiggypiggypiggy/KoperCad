@@ -10,8 +10,11 @@ use novo_core::{AnyId, Device, DeviceId, Project};
 use novo_parts::{PanelData, keys};
 
 /// The fields in the order they are shown: key, label, unit.
-const NUMBERS: [(&str, &str, &str); 5] = [
+const NUMBERS: [(&str, &str, &str); 8] = [
     (keys::POWER_LOSS_W, "Power loss", "W"),
+    (keys::LOAD_FACTOR, "Load factor", "0 to 1"),
+    (keys::MAX_AMBIENT_C, "Max ambient", "°C"),
+    (keys::MAX_SURFACE_C, "Max surface", "°C"),
     (keys::CLEARANCE_ABOVE_MM, "Space above", "mm"),
     (keys::CLEARANCE_BELOW_MM, "Space below", "mm"),
     (keys::CLEARANCE_LEFT_MM, "Space left", "mm"),
@@ -22,7 +25,7 @@ const NUMBERS: [(&str, &str, &str); 5] = [
 /// mounting type).
 #[derive(Default)]
 pub(super) struct PanelFields {
-    text: [String; 5],
+    text: [String; 8],
     /// The device the buffers belong to; they are cleared when it changes.
     device: Option<u64>,
 }
@@ -66,6 +69,9 @@ pub(super) fn show(
     let data = panel_data(project, device);
     let current = [
         shown(data.power_loss_w),
+        shown(data.load_factor),
+        shown(data.max_ambient_c),
+        shown(data.max_surface_c),
         shown(data.clearances.above_mm),
         shown(data.clearances.below_mm),
         shown(data.clearances.left_mm),
@@ -73,8 +79,9 @@ pub(super) fn show(
     ];
     let mut edit = None;
     let mut picked: Option<String> = None;
-    let set =
-        current.iter().filter(|v| !v.is_empty()).count() + usize::from(data.mounting.is_some());
+    let set = current.iter().filter(|v| !v.is_empty()).count()
+        + usize::from(data.mounting.is_some())
+        + usize::from(data.loss_estimated);
     novo_theme::widgets::collapsing_section(
         ui,
         ("cabinet_panel_data", id),
@@ -130,6 +137,26 @@ pub(super) fn show(
                     }
                 });
             }
+            ui.horizontal(|ui| {
+                let mut estimated = data.loss_estimated;
+                let r = ui
+                    .add_enabled(
+                        data.power_loss_w.is_some(),
+                        egui::Checkbox::new(&mut estimated, "Loss is an estimate"),
+                    )
+                    .on_hover_text("Planning figure, not from the maker's data sheet");
+                if r.changed() {
+                    edit = Some(PanelEdit {
+                        device: id,
+                        key: keys::POWER_LOSS_SOURCE,
+                        text: if estimated {
+                            novo_parts::ESTIMATED.to_owned()
+                        } else {
+                            String::new()
+                        },
+                    });
+                }
+            });
             ui.horizontal(|ui| {
                 ui.label("Mounting");
                 let mounting = data.mounting;

@@ -89,11 +89,22 @@ impl Clearances {
     }
 }
 
+/// Value of `power_loss_source` for a loss that is a planning estimate.
+pub const ESTIMATED: &str = "estimated";
+
 /// The panel-building data found in a part's properties.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct PanelData {
     /// Power loss at rated load in W.
     pub power_loss_w: Option<f64>,
+    /// Share of the rated loss that occurs in operation, 0 to 1.
+    pub load_factor: Option<f64>,
+    /// Highest air temperature around the device the maker allows, degrees C.
+    pub max_ambient_c: Option<f64>,
+    /// Highest housing surface temperature allowed, degrees C.
+    pub max_surface_c: Option<f64>,
+    /// The loss figure is a planning estimate, not a maker figure.
+    pub loss_estimated: bool,
     pub mounting: Option<Mounting>,
     pub clearances: Clearances,
 }
@@ -119,6 +130,16 @@ impl PanelData {
         };
         PanelData {
             power_loss_w: own.power_loss_w.or(part.power_loss_w),
+            load_factor: own.load_factor.or(part.load_factor),
+            max_ambient_c: own.max_ambient_c.or(part.max_ambient_c),
+            max_surface_c: own.max_surface_c.or(part.max_surface_c),
+            // The flag belongs to the figure it describes: the device's own
+            // loss decides, else the part's.
+            loss_estimated: if own.power_loss_w.is_some() {
+                own.loss_estimated
+            } else {
+                part.loss_estimated
+            },
             mounting: own.mounting.or(part.mounting),
             clearances: Clearances {
                 above_mm: own.clearances.above_mm.or(part.clearances.above_mm),
@@ -135,6 +156,13 @@ impl PanelData {
         let num = |key: &str| properties.get(key).and_then(number);
         PanelData {
             power_loss_w: num(keys::POWER_LOSS_W),
+            load_factor: num(keys::LOAD_FACTOR),
+            max_ambient_c: num(keys::MAX_AMBIENT_C),
+            max_surface_c: num(keys::MAX_SURFACE_C),
+            loss_estimated: matches!(
+                properties.get(keys::POWER_LOSS_SOURCE),
+                Some(Value::Text(t)) if t == ESTIMATED
+            ),
             mounting: match properties.get(keys::MOUNTING) {
                 Some(Value::Text(t)) => Mounting::parse(t),
                 _ => None,
@@ -154,6 +182,9 @@ pub fn is_panel_number_key(key: &str) -> bool {
     matches!(
         key,
         keys::POWER_LOSS_W
+            | keys::LOAD_FACTOR
+            | keys::MAX_AMBIENT_C
+            | keys::MAX_SURFACE_C
             | keys::CLEARANCE_ABOVE_MM
             | keys::CLEARANCE_BELOW_MM
             | keys::CLEARANCE_LEFT_MM

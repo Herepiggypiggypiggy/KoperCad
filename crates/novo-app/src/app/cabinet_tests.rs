@@ -2499,3 +2499,63 @@ fn the_drawer_keys_work_in_the_cabinet_workspace() {
     d.key(egui::Key::Num3, egui::Modifiers::COMMAND);
     assert_eq!(d.app.wb.drawer, Some(super::workbench::Drawer::Terminals));
 }
+
+#[test]
+fn load_factor_limits_and_the_estimate_flag_are_typed_in_the_inspector() {
+    use super::cabinet_panel::PanelEdit;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    add_cabinet(&mut d);
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    let cab = project(&d).structures().find(|s| s.enclosure).unwrap().id;
+    d.app.cabinet_ask(Ask::SetPlate(cab), Some(cab), None, &[]);
+    let device = novo_layout::model::candidates(project(&d), cab)[0].id;
+    let l = layout_of(&d, cab);
+    d.app
+        .cabinet_ask(Ask::Drop(device, 100.0, 120.0), Some(cab), l, &[]);
+    let set = |d: &mut Drive, key: &'static str, text: &str| {
+        let l = layout_of(d, cab);
+        d.app.cabinet_ask(
+            Ask::SetPanelValue(PanelEdit {
+                device,
+                key,
+                text: text.into(),
+            }),
+            Some(cab),
+            l,
+            &[],
+        );
+    };
+    let device_id = novo_core::DeviceId::from(device);
+    let panel = |d: &Drive| {
+        super::cabinet_panel::panel_data(project(d), project(d).device(device_id).unwrap())
+    };
+    set(&mut d, "power_loss_w", "12");
+    set(&mut d, "load_factor", "0.6");
+    set(&mut d, "max_ambient_c", "55");
+    set(&mut d, "max_surface_c", "70");
+    set(&mut d, "power_loss_source", "estimated");
+    let p = panel(&d);
+    assert_eq!(p.load_factor, Some(0.6));
+    assert_eq!(p.max_ambient_c, Some(55.0));
+    assert_eq!(p.max_surface_c, Some(70.0));
+    assert!(p.loss_estimated);
+    // The heat bridge reads the same values.
+    assert!(novo_thermal::bridge::device_loss_estimated(
+        project(&d),
+        project(&d).device(device_id).unwrap()
+    ));
+    // More than 1 is refused and leaves the value as it was.
+    set(&mut d, "load_factor", "1.5");
+    assert_eq!(panel(&d).load_factor, Some(0.6));
+    // Clearing the flag and a value takes them away again.
+    set(&mut d, "power_loss_source", "");
+    set(&mut d, "max_surface_c", "");
+    let p = panel(&d);
+    assert!(!p.loss_estimated);
+    assert_eq!(p.max_surface_c, None);
+}
