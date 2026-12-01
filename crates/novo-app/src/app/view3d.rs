@@ -193,6 +193,8 @@ type HeatSceneKey = (u64, u64, Option<(u64, u64)>);
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Pending {
     Fit,
+    /// The whole cabinet again, selection or not (the view got another size).
+    FitScene,
     /// Frame the selection with its surroundings (a part picked elsewhere).
     FlyTo,
     Preset(ViewPreset),
@@ -614,6 +616,7 @@ impl NovoApp {
         let now = ui.input(|i| i.time);
         match mode.pending.take() {
             Some(Pending::Fit) => mode.view.fit(scene, now, options.reduced_motion),
+            Some(Pending::FitScene) => mode.view.fit_scene(scene, now, options.reduced_motion),
             Some(Pending::FlyTo) => mode.view.fly_to(scene, now, options.reduced_motion),
             Some(Pending::Preset(p)) => mode.view.go_to(p, scene, now, options.reduced_motion),
             None => {}

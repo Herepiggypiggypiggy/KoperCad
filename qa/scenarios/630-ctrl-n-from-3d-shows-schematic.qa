@@ -1,6 +1,6 @@
-@title New project from the 3D workspace shows the schematic, not the greyed 3D tab
+@title New project from the 3D workspace shows the 3D set-up prompt for the empty cabinet
 @area Workspaces
-# Click test C-04: Ctrl+N while 3D is shown left the new project on the greyed 3D tab ("Set a mounting plate in the Cabinet to see it in 3D"). The new project has no plate, so the schematic shows.
+# Click test C-04, updated: since PR 2017 3D opens without a plate and shows an empty state with a button, so Ctrl+N from 3D stays on 3D and shows "Set a mounting plate in the Cabinet to see it in 3D" with "Set up the cabinet" (stale expectation, not an app bug).
 open_starter_example
 wait 20
 click_text 3D #1
@@ -9,6 +9,6 @@ expect "Open door"
 key ctrl+n
 wait 25
 shot after-ctrl-n
-expect_not "Set a mounting plate in the Cabinet"
-expect "Press Q to place a symbol"
+expect "Set a mounting plate in the Cabinet"
+expect "Set up the cabinet"
 check_layout
