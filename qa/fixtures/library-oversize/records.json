@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "records": [
+    {
+      "manufacturer": "Siemens",
+      "order_number": "3RT2016-1AP01",
+      "kind": "step",
+      "file_name": "3rt2016-1ap01.step",
+      "stored_path": "siemens/3rt20161ap01/3rt2016-1ap01.step",
+      "sha256": "f53569fb1a1a9560d27ac76a29ee8c07a28c71908b43ed7f4e5ad8ef7f6b7603",
+      "bytes": 14061,
+      "imported": "2026-10-21",
+      "flow": "manual"
+    }
+  ]
+}

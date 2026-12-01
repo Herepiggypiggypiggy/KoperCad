@@ -1,0 +1,1 @@
+The synthetic K1 model of `library`, scaled by 3 (points only): a wrong-size maker model for the mismatch mark. The STEP file is written by hand for tests; it holds no vendor CAD data. The part record names a catalog part only so the starter example finds it.
