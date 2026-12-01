@@ -1,0 +1,25 @@
+@title 3D 1920x1080: Ctrl+Z takes back a maker model's turn, Ctrl+Y puts it back
+@area 3D
+@sizes 1920x1080
+library qa/fixtures/library
+open_starter_example
+wait 20
+click_text 3D #1
+wait 40
+click 722 452
+wait 40
+key f
+wait 300
+expect "Maker model"
+click_text Roll
+wait 300
+expect "Turned about width 0°, height 0°, depth 90°"
+key ctrl+z
+wait 300
+expect_not "Turned about width"
+shot turn-undone
+key ctrl+y
+wait 300
+expect "Turned about width 0°, height 0°, depth 90°"
+shot turn-redone
+check_layout

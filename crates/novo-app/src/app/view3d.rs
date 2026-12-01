@@ -2125,7 +2125,8 @@ impl NovoApp {
                     *one,
                 ));
                 if let Some(turn) = mode.position.turned.take() {
-                    model_message = mode.models.turn(*one, turn);
+                    let depth = self.backend.document().map_or(0, |d| d.undo_depth());
+                    model_message = mode.models.turn(*one, turn, depth);
                 }
             }
             if state.selection != mode.synced.1 {

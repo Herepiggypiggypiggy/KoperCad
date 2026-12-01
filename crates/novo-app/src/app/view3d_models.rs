@@ -92,6 +92,17 @@ type LibraryRead = (
     BTreeMap<String, [u8; 3]>,
 );
 
+/// One turn of a maker model, kept so Undo and Redo can take it back. `depth`
+/// is the project's undo depth when it was made: the turn comes after every
+/// project step below that depth and before any made later.
+#[derive(Debug, Clone)]
+struct TurnStep {
+    key: PartKey,
+    before: [u8; 3],
+    after: [u8; 3],
+    depth: usize,
+}
+
 /// The models the open enclosure's devices ask for.
 #[derive(Default)]
 pub(super) struct Models {
@@ -107,6 +118,13 @@ pub(super) struct Models {
     mismatched: std::cell::RefCell<std::collections::BTreeSet<u64>>,
     /// Bumped whenever a model arrives, so the scene is built again.
     pub(super) revision: u64,
+    /// Turns the person made, newest last, and the ones undone since.
+    done: Vec<TurnStep>,
+    undone: Vec<TurnStep>,
+    /// The project's undo depth as last seen, and the depth an Undo or Redo
+    /// of the project itself just moved it to (that move is not a new step).
+    last_depth: usize,
+    by_history: Option<usize>,
     /// The STEP records as last read, and the records file's modified time
     /// they were read at, so a rebuild does not read the library again.
     records: Option<LibraryRead>,
@@ -288,7 +306,7 @@ impl Models {
     /// Turns the model of `device`'s part and keeps the turns in the library.
     /// The next scene build asks for the turned model. Returns the message
     /// to show when the turns could not be kept.
-    pub(super) fn turn(&mut self, device: u64, how: Turn) -> Option<String> {
+    pub(super) fn turn(&mut self, device: u64, how: Turn, depth: usize) -> Option<String> {
         let (key, now) = self.parts.get(&device)?.clone();
         let Some(library) = LocalLibrary::open_default() else {
             return Some("Could not open the parts library to keep the model's turns".into());
@@ -297,10 +315,78 @@ impl Models {
         if let Err(e) = library.set_turns(&key, to) {
             return Some(format!("Could not keep the model's turns: {e}"));
         }
+        self.done.push(TurnStep {
+            key,
+            before: now,
+            after: to,
+            depth,
+        });
+        self.undone.clear();
+        self.last_depth = depth;
+        self.by_history = None;
         // Read again, and build the scene again with the turned model asked for.
         self.records = None;
         self.revision += 1;
         None
+    }
+
+    /// A different project replaced the open one: its turns are not this one's.
+    pub(super) fn forget_turns(&mut self) {
+        self.done.clear();
+        self.undone.clear();
+        self.last_depth = 0;
+        self.by_history = None;
+    }
+
+    /// Called with the project's undo depth before Undo or Redo and on each
+    /// tick: a depth that moved other than by history is a new project step,
+    /// which drops the turns waiting to be redone, like the project's own redo.
+    pub(super) fn observe(&mut self, depth: usize) {
+        if depth != self.last_depth {
+            if self.by_history != Some(depth) {
+                self.undone.clear();
+            }
+            self.by_history = None;
+            self.last_depth = depth;
+        }
+    }
+
+    /// The project's own Undo or Redo moved its depth to `depth`.
+    pub(super) fn history_moved(&mut self, depth: usize) {
+        self.by_history = Some(depth);
+    }
+
+    /// Whether Undo (or Redo) would take back a turn rather than a project
+    /// step: the newest turn was made after the project's newest step.
+    pub(super) fn turn_waits(&self, redo: bool, depth: usize) -> bool {
+        let steps = if redo { &self.undone } else { &self.done };
+        steps.last().is_some_and(|t| t.depth == depth)
+    }
+
+    /// Takes back the newest turn (or puts back the last one taken back).
+    /// Returns what to tell the person.
+    pub(super) fn undo_turn(&mut self, redo: bool) -> String {
+        let step = if redo {
+            self.undone.pop()
+        } else {
+            self.done.pop()
+        };
+        let Some(step) = step else {
+            return String::new();
+        };
+        let to = if redo { step.after } else { step.before };
+        let kept = LocalLibrary::open_default().map(|l| l.set_turns(&step.key, to));
+        if !matches!(kept, Some(Ok(()))) {
+            return "Could not keep the model's turns".into();
+        }
+        if redo {
+            self.done.push(step);
+        } else {
+            self.undone.push(step);
+        }
+        self.records = None;
+        self.revision += 1;
+        if redo { "Redone" } else { "Undone" }.into()
     }
 
     /// Moves finished requests into the mesh library. Returns whether a model
@@ -528,6 +614,70 @@ mod tests {
         assert_eq!(m.row(1).unwrap().status, "Maker model");
         m.jobs.insert(1, (1, Outcome::Unusable));
         assert!(m.row(1).unwrap().status.contains("not usable"));
+    }
+
+    #[test]
+    fn a_turn_comes_back_in_order_with_the_project_steps() {
+        let mut m = Models::default();
+        let step = |depth| TurnStep {
+            key: PartKey::new("x", "y"),
+            before: [0; 3],
+            after: [0, 0, 1],
+            depth,
+        };
+        // A project step (depth 1), then a turn, then another project step.
+        m.done.push(step(1));
+        assert!(
+            m.turn_waits(false, 1),
+            "nothing since the turn: it goes first"
+        );
+        assert!(!m.turn_waits(false, 2), "a project step came after it");
+        assert!(!m.turn_waits(false, 0));
+        m.undone.push(step(1));
+        assert!(
+            !m.turn_waits(true, 0),
+            "the project step below comes back first"
+        );
+        assert!(m.turn_waits(true, 1));
+    }
+
+    #[test]
+    fn a_new_project_step_drops_the_turns_waiting_to_be_redone() {
+        let mut m = Models::default();
+        let step = |depth| TurnStep {
+            key: PartKey::new("x", "y"),
+            before: [0; 3],
+            after: [0, 0, 1],
+            depth,
+        };
+        m.observe(1);
+        m.undone.push(step(1));
+        m.observe(1);
+        assert_eq!(m.undone.len(), 1, "nothing changed");
+        // The project's own Undo and Redo move the depth without dropping it.
+        m.history_moved(0);
+        m.observe(0);
+        m.history_moved(1);
+        m.observe(1);
+        assert_eq!(m.undone.len(), 1);
+        // A new step does.
+        m.observe(2);
+        assert!(m.undone.is_empty());
+    }
+
+    #[test]
+    fn a_replaced_project_forgets_the_turns() {
+        let mut m = Models::default();
+        let step = TurnStep {
+            key: PartKey::new("x", "y"),
+            before: [0; 3],
+            after: [0, 0, 1],
+            depth: 0,
+        };
+        m.done.push(step.clone());
+        m.undone.push(step);
+        m.forget_turns();
+        assert!(!m.turn_waits(false, 0) && !m.turn_waits(true, 0));
     }
 
     #[test]
