@@ -118,8 +118,36 @@ pub(super) fn load_with(
             },
         });
         progress.step();
+        pace(cancel);
     }
     Ok(CraneModel::new(out))
+}
+
+/// Test hook of the QA suite (`@env KOPERCAD_STEP_PACE_MS=<ms>`): waits this long after each part,
+/// so that the reading of a small fixture stays on screen long enough to be photographed. Unset in
+/// normal use.
+fn pace(cancel: &AtomicBool) {
+    let Some(ms) = std::env::var("KOPERCAD_STEP_PACE_MS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+    else {
+        return;
+    };
+    let end = Instant::now() + std::time::Duration::from_millis(ms);
+    while Instant::now() < end && !cancel.load(Ordering::Relaxed) {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
+/// The short line of a stage; the count shown never goes above the total.
+fn describe(stage: Stage, done: u32, total: u32) -> String {
+    let n = (done + 1).min(total.max(1));
+    match stage {
+        Stage::Loading => "Reading the file".to_owned(),
+        Stage::Parsing => "Reading the shapes".to_owned(),
+        Stage::Solids => format!("Solid {n} of {total}"),
+        Stage::Simplifying => format!("Part {n} of {total}"),
+    }
 }
 
 /// A model being read on a worker thread.
@@ -157,13 +185,13 @@ impl Loading {
     pub fn progress(&self) -> (Option<f32>, String) {
         let secs = self.started.elapsed().as_secs();
         let (done, total) = self.progress.counts();
-        let what = match self.progress.stage() {
-            Stage::Loading => "Reading the file".to_owned(),
-            Stage::Parsing => "Reading the shapes".to_owned(),
-            Stage::Solids => format!("Solid {} of {total}", (done + 1).min(total.max(1))),
-            Stage::Simplifying => format!("Part {} of {total}", (done + 1).min(total.max(1))),
-        };
+        let what = describe(self.progress.stage(), done, total);
         (self.progress.fraction(), format!("{what} \u{b7} {secs} s"))
+    }
+
+    #[cfg(test)]
+    pub(super) fn cancel_flag(&self) -> Arc<AtomicBool> {
+        self.cancel.clone()
     }
 
     /// The result, once the worker is done.
@@ -185,6 +213,15 @@ impl Drop for Loading {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_stage_line_never_counts_above_the_total() {
+        assert_eq!(describe(Stage::Solids, 0, 5), "Solid 1 of 5");
+        assert_eq!(describe(Stage::Solids, 4, 5), "Solid 5 of 5");
+        assert_eq!(describe(Stage::Solids, 9, 5), "Solid 5 of 5");
+        assert_eq!(describe(Stage::Simplifying, 12, 3), "Part 3 of 3");
+        assert_eq!(describe(Stage::Parsing, 0, 0), "Reading the shapes");
+    }
 
     fn fixture() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))

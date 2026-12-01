@@ -1140,4 +1140,33 @@ ENDSEC;\nEND-ISO-10303-21;"
         let t = "ISO-10303-21;\nDATA;\n#1=CARTESIAN_POINT('',(0.,0.,0.));\nENDSEC;\nEND-ISO-10303-21;\n";
         assert!(super::super::measure_step(t).is_err());
     }
+
+    #[test]
+    fn progress_fraction_stays_inside_its_stage_band() {
+        let p = Progress::new();
+        assert_eq!(p.fraction(), None);
+        p.begin(Stage::Loading, 0);
+        assert_eq!(p.fraction(), None);
+        p.begin(Stage::Parsing, 0);
+        assert_eq!(p.fraction(), None);
+        p.begin(Stage::Solids, 4);
+        assert!((p.fraction().unwrap() - 0.1).abs() < 1e-6);
+        for _ in 0..4 {
+            p.step();
+            let f = p.fraction().unwrap();
+            assert!((0.1..=0.7 + 1e-6).contains(&f), "{f}");
+        }
+        // More steps than the total never push it past the band.
+        p.step();
+        assert!(p.fraction().unwrap() <= 0.7 + 1e-6);
+        p.begin(Stage::Simplifying, 3);
+        assert!((p.fraction().unwrap() - 0.7).abs() < 1e-6);
+        for _ in 0..10 {
+            p.step();
+            let f = p.fraction().unwrap();
+            assert!((0.7 - 1e-6..=1.0).contains(&f), "{f}");
+        }
+        p.begin(Stage::Solids, 0);
+        assert_eq!(p.fraction(), None);
+    }
 }

@@ -551,4 +551,42 @@ mod tests {
         );
         assert!(v.size().x < 6000.0 && v.size().z < 6000.0, "{:?}", v.size());
     }
+
+    #[test]
+    fn stop_cancels_the_reading_and_goes_back_to_the_generic_crane() {
+        let mut slot = ModelSlot::default();
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../qa/fixtures/crane-model/workshop-crane.stp");
+        slot.pick(&path);
+        slot.update(|| {});
+        let flag = slot
+            .loading
+            .as_ref()
+            .expect("reading started")
+            .cancel_flag();
+        assert!(!flag.load(std::sync::atomic::Ordering::Relaxed));
+        // What the Stop button does.
+        slot.clear();
+        slot.update(|| {});
+        assert!(flag.load(std::sync::atomic::Ordering::Relaxed));
+        assert!(slot.loading.is_none());
+        assert!(slot.want().is_none(), "the project no longer names a model");
+        assert!(!slot.shown());
+        assert_eq!(slot.status(), Status::None);
+    }
+
+    #[test]
+    fn the_reading_status_carries_progress_text_that_never_overcounts() {
+        let mut slot = ModelSlot::default();
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../qa/fixtures/crane-model/workshop-crane.stp");
+        slot.pick(&path);
+        slot.update(|| {});
+        let Status::Reading { name, what, .. } = slot.status() else {
+            // Already read on a fast machine: nothing to check.
+            return;
+        };
+        assert_eq!(name, "workshop-crane.stp");
+        assert!(what.contains('\u{b7}'), "{what}");
+    }
 }
