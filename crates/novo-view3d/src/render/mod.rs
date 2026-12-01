@@ -33,6 +33,7 @@ pub const SHADOW_MAP_SIZE: u32 = 1024;
 pub const BLIT_SHADER: &str = include_str!("blit.wgsl");
 
 mod blit;
+pub mod picture;
 pub use blit::{BlitBind, Blitter};
 
 /// How capable the adapter is, from its reported type.

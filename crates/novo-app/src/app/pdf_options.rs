@@ -167,6 +167,7 @@ impl NovoApp {
             .unwrap_or_default();
         let ids: Vec<PageId> = pages.iter().map(|(id, _)| *id).collect();
         let problem = page_set(&state.choice, &ids, self.current_page).err();
+        let has_cabinet = self.view3d_has_cabinet();
         let mut open = true;
         let mut export = false;
         let mut defaults = false;
@@ -209,6 +210,14 @@ impl NovoApp {
                 ui.checkbox(
                     &mut c.review_notes,
                     "Open review notes (bubbles and a list)",
+                );
+                ui.add_enabled(
+                    has_cabinet,
+                    egui::Checkbox::new(&mut c.cabinet_picture, "3D picture of the cabinet"),
+                )
+                .on_hover_text(
+                    "A rendered picture of the cabinet from the 3D view, on a page after the \
+                     drawing. A render, not to scale",
                 );
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {

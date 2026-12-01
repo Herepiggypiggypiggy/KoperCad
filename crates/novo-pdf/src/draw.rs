@@ -150,6 +150,21 @@ impl<'a> PageWriter<'a> {
         self.fill = None;
     }
 
+    /// Paints the image resource `name` into the rectangle (page
+    /// millimetres, top left origin).
+    pub fn image(&mut self, name: Name<'_>, x: f32, y: f32, w: f32, h: f32) {
+        if !(in_range(x) && in_range(y) && in_range(w) && in_range(h)) {
+            return;
+        }
+        self.content.save_state();
+        // The unit square of an image is y up; the page is y down.
+        self.content.transform([w, 0.0, 0.0, -h, x, y + h]);
+        self.content.x_object(name);
+        self.content.restore_state();
+        self.stroke = None;
+        self.fill = None;
+    }
+
     pub fn finish(self) -> Vec<u8> {
         self.content.finish().to_vec()
     }

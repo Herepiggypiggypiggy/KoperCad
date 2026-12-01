@@ -146,6 +146,7 @@ pub fn install(render_state: &egui_wgpu::RenderState, msaa_samples: u32) {
     let info = render_state.adapter.get_info();
     let tier = Tier::of(&info);
     register_adapter(&info.name, &format!("{:?}", info.backend), tier);
+    crate::render::picture::use_device(&render_state.device, &render_state.queue, tier);
     render_state
         .renderer
         .write()
