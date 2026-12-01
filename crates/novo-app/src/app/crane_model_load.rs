@@ -48,6 +48,7 @@ pub(super) fn guess_roles(model: &CraneModel) -> Vec<PartRole> {
 }
 
 /// Reads the file into a model. `cancel` stops it early. The error is a sentence for the person.
+#[cfg(test)]
 pub(super) fn load(path: &Path, cancel: &AtomicBool) -> Result<CraneModel, String> {
     load_with(path, cancel, &Progress::new())
 }
