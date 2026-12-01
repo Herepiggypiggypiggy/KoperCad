@@ -111,8 +111,16 @@ pub(super) fn show(
                 ui.horizontal(|ui| {
                     ui.label(*label);
                     let typed = fields.text[i].trim();
+                    let temperature = novo_parts::is_temperature_key(key);
+                    let (lo, hi) = novo_parts::TEMPERATURE_RANGE_C;
                     let bad = !typed.is_empty()
-                        && novo_parts::parse_number(typed).is_none_or(|v| v < 0.0);
+                        && novo_parts::parse_number(typed).is_none_or(|v| {
+                            if temperature {
+                                !(lo..=hi).contains(&v)
+                            } else {
+                                v < 0.0 || (*key == keys::LOAD_FACTOR && v > 1.0)
+                            }
+                        });
                     let mut field = egui::TextEdit::singleline(&mut fields.text[i])
                         .id_salt(("cabinet_panel_field", id, *key))
                         .hint_text("not set")
@@ -123,7 +131,13 @@ pub(super) fn show(
                     let response = ui.add(field);
                     ui.weak(*unit);
                     if bad {
-                        response.clone().on_hover_text("A number of 0 or more");
+                        response.clone().on_hover_text(if temperature {
+                            format!("A temperature from {lo:.0} to {hi:.0} °C")
+                        } else if *key == keys::LOAD_FACTOR {
+                            "A share from 0 to 1".to_owned()
+                        } else {
+                            "A number of 0 or more".to_owned()
+                        });
                     }
                     if !response.has_focus() && !response.lost_focus() && !bad {
                         fields.text[i] = current[i].clone();
@@ -191,15 +205,39 @@ pub(super) fn show(
     edit
 }
 
-/// The command for an edit, checked like the property sheet checks it.
+/// The command for an edit, checked like the property sheet checks it. A new
+/// or cleared power loss also drops the device's own "estimate" flag: the flag
+/// described the old figure, and would come back with the next one typed.
 pub(super) fn command(
     project: &Project,
     edit: &PanelEdit,
 ) -> Result<Option<novo_core::Command>, novo_parts::EditError> {
     let target = AnyId::from(DeviceId::from(edit.device));
-    novo_parts::PropertySheet::build(project, &[target]).edit(
+    let sheet = novo_parts::PropertySheet::build(project, &[target]);
+    let main = sheet.edit(
         project,
         &novo_parts::RowKey::PartData(edit.key.into()),
         &edit.text,
-    )
+    )?;
+    let own_flag = project
+        .get::<Device>(DeviceId::from(edit.device))
+        .is_some_and(|d| d.properties.contains_key(keys::POWER_LOSS_SOURCE));
+    if edit.key != keys::POWER_LOSS_W || !own_flag {
+        return Ok(main);
+    }
+    let Some(main) = main else {
+        return Ok(None);
+    };
+    let clear = sheet.edit(
+        project,
+        &novo_parts::RowKey::PartData(keys::POWER_LOSS_SOURCE.into()),
+        "",
+    )?;
+    Ok(Some(match clear {
+        Some(clear) => novo_core::Command::Batch {
+            label: "Set power loss".into(),
+            commands: vec![main, clear],
+        },
+        None => main,
+    }))
 }

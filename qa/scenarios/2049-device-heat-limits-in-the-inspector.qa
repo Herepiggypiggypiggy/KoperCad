@@ -41,3 +41,11 @@ wait 6
 expect "share from 0 to 1"
 shot load-factor-too-high
 # The refusal is a message at the bottom left that fades; the layout check ran before it.
+# A temperature limit outside -60 to 300 C is refused and says why.
+click 1164 570
+key ctrl+a
+text 99999
+key Enter
+wait 6
+expect "from -60 to 300"
+shot max-ambient-too-high

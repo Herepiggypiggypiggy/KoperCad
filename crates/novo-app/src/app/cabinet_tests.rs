@@ -2558,4 +2558,44 @@ fn load_factor_limits_and_the_estimate_flag_are_typed_in_the_inspector() {
     let p = panel(&d);
     assert!(!p.loss_estimated);
     assert_eq!(p.max_surface_c, None);
+
+    // A temperature limit outside -60 to 300 °C is refused with a reason and
+    // changes nothing; a cold limit below zero is fine.
+    for bad in ["99999", "-5000", "301", "-61"] {
+        set(&mut d, "max_ambient_c", bad);
+        assert_eq!(panel(&d).max_ambient_c, Some(55.0), "{bad}");
+    }
+    let refusal = d.app.messages().last().unwrap().text.clone();
+    assert!(refusal.contains("from -60 to 300"), "{refusal}");
+    set(&mut d, "max_ambient_c", "-20");
+    assert_eq!(panel(&d).max_ambient_c, Some(-20.0));
+    set(&mut d, "max_ambient_c", "300");
+    assert_eq!(panel(&d).max_ambient_c, Some(300.0));
+
+    // The estimate flag belongs to the figure: a new or cleared loss drops it,
+    // and it does not come back when a loss is typed later.
+    set(&mut d, "power_loss_source", "estimated");
+    assert!(panel(&d).loss_estimated);
+    set(&mut d, "power_loss_w", "15");
+    assert!(
+        !panel(&d).loss_estimated,
+        "a replaced loss is not an estimate"
+    );
+    set(&mut d, "power_loss_source", "estimated");
+    set(&mut d, "power_loss_w", "");
+    set(&mut d, "power_loss_w", "9");
+    let p = panel(&d);
+    assert_eq!(p.power_loss_w, Some(9.0));
+    assert!(
+        !p.loss_estimated,
+        "the flag does not return with a later loss"
+    );
+    // One undo takes back the loss and the flag together.
+    set(&mut d, "power_loss_source", "estimated");
+    set(&mut d, "power_loss_w", "11");
+    assert!(!panel(&d).loss_estimated);
+    d.app.run(&ctx, Action::Undo);
+    let p = panel(&d);
+    assert_eq!(p.power_loss_w, Some(9.0));
+    assert!(p.loss_estimated, "undo restores both");
 }
