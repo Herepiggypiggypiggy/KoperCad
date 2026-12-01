@@ -192,7 +192,7 @@ how = ["Click the round body of terminal **5** (not its end pin, that starts a w
 how_nl = ["Klik op het ronde lichaam van klem **5** (niet op het uiteinde, dat start een draad)", "Houd Shift ingedrukt en klik op het lichaam van klem **6**"]
 point = { area = { page = "Pump and valve feeder", x = 116, y = 110, w = 8, h = 12 } }
 note = [
-  { area = { page = "Pump and valve feeder", x = 132, y = 110, w = 8, h = 12 }, text = "Then this one", text_nl = "Dan deze" },
+  { area = { page = "Pump and valve feeder", x = 132, y = 104, w = 8, h = 12 }, text = "Then this one", text_nl = "Dan deze" },
 ]
 expect = { selected_count = 2 }
 solve = [ { select = "-X1:5" }, { select = "-X1:6", add = true } ]
@@ -219,7 +219,7 @@ Daarna toont de lade bij klem **5** de brug **J1** en staat **6** onder **Bridge
 """
 how = ["Right-click one of the two selected terminals", "Click **Connect terminals** in the menu"]
 how_nl = ["Klik met rechts op een van de twee geselecteerde klemmen", "Klik in het menu op **Connect terminals**"]
-point = { area = { page = "Pump and valve feeder", x = 132, y = 110, w = 8, h = 12 } }
+point = { area = { page = "Pump and valve feeder", x = 132, y = 104, w = 8, h = 12 } }
 expect = { command = "terminal.connect" }
 solve = [ { command = "terminal.connect" } ]
 # verified: right-click row "Connect terminals" appears with 2+ terminals selected
