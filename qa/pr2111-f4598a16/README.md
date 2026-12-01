@@ -1,0 +1,3 @@
+Head f4598a16 (main 5cbfd26 merged in): scenarios 20168, 20169 (both sizes) and 20174 (both sizes) pass, check_layout clean (summary.md). Pictures: /mnt/project-files/qa/pr2111-f4598a16/.
+Tests at this head: fmt, clippy --workspace --all-targets -D warnings clean, cargo test --workspace 8816 passed, 0 failed.
+Baseline: clean main 5cbfd26 (baseline-main-5cbfd26/summary.md): all fail. 20168/20169 on a motor off the 4 mm grid. 20174 fails there on the missing "outside frame" dump field (new in this PR), so that row alone does not show the placement bug; the earlier run with only that field added (main 399d31b) showed 20174 failing at 1920x1080 with devices on the ruler, and the unit test a_list_on_an_empty_page_lands_inside_the_frame fails without the fix.

@@ -2,6 +2,6 @@
 
 | Scenario | 1366x768 | 1920x1080 |
 |---|---|---|
-| 20172-macro-all-on-grid-1366x768 | pass | - |
-| 20173-macro-all-on-grid-1920x1080 | - | pass |
+| 20168-macro-on-grid-1366x768 | pass | - |
+| 20169-macro-on-grid-1920x1080 | - | pass |
 | 20174-place-list-inside-frame | pass | pass |

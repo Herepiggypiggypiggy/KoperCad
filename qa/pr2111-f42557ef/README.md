@@ -1,3 +1,0 @@
-Head run (pass, check_layout clean, both sizes): summary.md. Pictures: /mnt/project-files/qa/pr2111-f42557ef/.
-Tests at this head: cargo fmt, clippy --workspace --all-targets -D warnings clean, cargo test --workspace: 8798 passed, 0 failed (a first run had 54 stale-lesson-embed failures and one test that pinned the old (0,0) empty-page start; fixed by touching build.rs and updating that test, then a full clean run).
-Baseline: main 399d31b plus only the scene dump hook (baseline-main-399d31b/summary.md): 20172 and 20173 fail (one motor off the grid). 20174 fails at 1920x1080 (devices placed on the ruler); at 1366x768 the old placement happened to land inside the frame, so it passes there on both.
