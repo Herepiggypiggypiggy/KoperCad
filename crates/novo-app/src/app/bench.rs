@@ -1334,9 +1334,11 @@ fn label_tab(
     ui.add_space(4.0);
     novo_theme::widgets::section_label(ui, "Label stock");
     let name = state.labels.stock.name();
+    // Tall enough for every stock (sheets and the five tapes) without scrolling.
     egui::ComboBox::from_id_salt("bench_stock")
         .selected_text(name)
         .width(240.0)
+        .height(420.0)
         .show_ui(ui, |ui| {
             for preset in stock_presets() {
                 let selected = state.labels.stock == preset;
