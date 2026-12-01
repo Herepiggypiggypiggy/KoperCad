@@ -4051,6 +4051,10 @@ mod tests {
                 .notice()
                 .is_some_and(|n| n.starts_with("Linked to"))
         );
+        assert!(
+            !h.view.editor.notice_is_refusal(),
+            "a link that worked is not drawn as an error"
+        );
     }
 
     #[test]
