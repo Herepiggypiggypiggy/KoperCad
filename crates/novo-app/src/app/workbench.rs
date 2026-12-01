@@ -1703,9 +1703,7 @@ impl NovoApp {
             "export.pdf_page" => {
                 self.export_pdf_page();
             }
-            "export.report_pdf" => {
-                self.export_selected_report_pdf();
-            }
+            "export.report_pdf" => self.export_report_pdf_command(),
             "report.add_page" => self.add_report_page_command(argument),
             "export.assembly" => {
                 self.export_assembly();

@@ -468,3 +468,34 @@ fn a_project_plan_applies_in_one_undo_step_and_stays_clean() {
     assert!(load(&p, cab).unwrap().placements.is_empty());
     assert!(novo_layout::model::ducts(&p, cab).is_empty());
 }
+
+#[test]
+fn text_over_a_base_changes_only_what_it_names() {
+    let base = RuleSet::standard();
+    let over = RuleSet::parse_over(&base, "gap 5\n").unwrap();
+    assert_eq!(over.gap, 5.0);
+    assert_eq!(over.row_gap, base.row_gap);
+    assert_eq!(over.separation, base.separation);
+    assert_eq!(over.hot, base.hot);
+    assert_eq!(over.rules, base.rules);
+    assert_eq!(over.heat, base.heat);
+}
+
+#[test]
+fn empty_text_over_a_base_changes_nothing() {
+    let base = RuleSet::standard();
+    assert_eq!(RuleSet::parse_over(&base, "").unwrap(), base);
+    assert_eq!(
+        RuleSet::parse_over(&base, "# only a comment\n").unwrap(),
+        base
+    );
+}
+
+#[test]
+fn rule_lines_over_a_base_replace_its_rules() {
+    let base = RuleSet::standard();
+    let over = RuleSet::parse_over(&base, "rule Q zone=top\nrule X zone=bottom\n").unwrap();
+    assert_eq!(over.rules.len(), 2);
+    assert_eq!(over.gap, base.gap);
+    assert!(RuleSet::parse_over(&base, "gap abc").is_err());
+}
