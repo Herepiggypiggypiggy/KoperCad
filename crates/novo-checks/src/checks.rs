@@ -952,6 +952,7 @@ pub(crate) fn wire_overlaps(cx: &Context<'_>, out: &mut Vec<Problem>) {
             }
         }
     }
+    let mut shared: Vec<(novo_core::WireId, novo_core::WireId, f64)> = Vec::new();
     for ((w1, w2), mut stretches) in pairs {
         // Drop the stretches chained from a pin both wires end on.
         let (Some(a), Some(b)) = (project.wire(w1), project.wire(w2)) else {
@@ -976,15 +977,65 @@ pub(crate) fn wire_overlaps(cx: &Context<'_>, out: &mut Vec<Problem>) {
             continue;
         }
         let length: f64 = stretches.iter().map(|(f, t)| f.distance(*t)).sum();
+        shared.push((w1, w2, length));
+    }
+    // Wires that overlap each other, directly or through others, are one
+    // finding: 12 parallel wires are one row, not 66 pairs.
+    let mut group_of: BTreeMap<novo_core::WireId, novo_core::WireId> = BTreeMap::new();
+    fn root(
+        map: &mut BTreeMap<novo_core::WireId, novo_core::WireId>,
+        w: novo_core::WireId,
+    ) -> novo_core::WireId {
+        let parent = *map.entry(w).or_insert(w);
+        if parent == w {
+            return w;
+        }
+        let top = root(map, parent);
+        map.insert(w, top);
+        top
+    }
+    for &(w1, w2, _) in &shared {
+        let (r1, r2) = (root(&mut group_of, w1), root(&mut group_of, w2));
+        if r1 != r2 {
+            group_of.insert(r1.max(r2), r1.min(r2));
+        }
+    }
+    let mut groups: BTreeMap<novo_core::WireId, Vec<(novo_core::WireId, novo_core::WireId, f64)>> =
+        BTreeMap::new();
+    for &(w1, w2, length) in &shared {
+        let r = root(&mut group_of, w1);
+        groups.entry(r).or_default().push((w1, w2, length));
+    }
+    for (_, pairs) in groups {
+        let mut wires: Vec<novo_core::WireId> =
+            pairs.iter().flat_map(|&(a, b, _)| [a, b]).collect();
+        wires.sort();
+        wires.dedup();
+        let at: Vec<AnyId> = wires.iter().map(|&w| w.into()).collect();
+        if let [(w1, w2, length)] = pairs[..] {
+            let (Some(a), Some(b)) = (project.wire(w1), project.wire(w2)) else {
+                continue;
+            };
+            out.push(Problem::new(
+                ProblemKind::WireOverlap,
+                at,
+                format!(
+                    "The wire from {} to {} and the wire from {} to {} share {length:.1} mm of line",
+                    cx.endpoint_label(a.from),
+                    cx.endpoint_label(a.to),
+                    cx.endpoint_label(b.from),
+                    cx.endpoint_label(b.to),
+                ),
+            ));
+            continue;
+        }
+        let longest = pairs.iter().map(|p| p.2).fold(0.0_f64, f64::max);
         out.push(Problem::new(
             ProblemKind::WireOverlap,
-            vec![w1.into(), w2.into()],
+            at,
             format!(
-                "The wire from {} to {} and the wire from {} to {} share {length:.1} mm of line",
-                cx.endpoint_label(a.from),
-                cx.endpoint_label(a.to),
-                cx.endpoint_label(b.from),
-                cx.endpoint_label(b.to),
+                "{} wires run on top of each other, sharing up to {longest:.1} mm of line",
+                wires.len()
             ),
         ));
     }

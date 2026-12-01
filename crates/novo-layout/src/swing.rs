@@ -102,15 +102,11 @@ impl SwingHit {
             ""
         };
         if self.angle_deg <= 0.0 {
-            format!(
-                "{door} on the door touches {what} with the door closed{worst} [{}].",
-                self.rule()
-            )
+            format!("{door} on the door touches {what} with the door closed{worst}.")
         } else {
             format!(
-                "{door} on the door touches {what} when the door is open {:.1} degrees{worst} [{}].",
-                self.angle_deg,
-                self.rule()
+                "{door} on the door touches {what} when the door is open {:.1} degrees{worst}.",
+                self.angle_deg
             )
         }
     }
