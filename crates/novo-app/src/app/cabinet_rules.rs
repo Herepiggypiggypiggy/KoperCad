@@ -488,6 +488,11 @@ pub(super) struct CutLists {
     /// The short name of every duct (`D1`): the name the wire production
     /// report and the bench sheets print as a wire's track.
     pub duct_names: std::collections::BTreeMap<u64, String>,
+    /// `R1`... by rail id: the marks of the plate drawing, the drill plan and
+    /// the assembly checklist.
+    pub marks: std::collections::BTreeMap<u64, String>,
+    /// The rails with no room to spare beyond their devices.
+    pub tight: Vec<u64>,
 }
 
 pub(super) fn cut_lists(project: &Project, structure: StructureId) -> Option<CutLists> {
@@ -519,7 +524,11 @@ pub(super) fn cut_lists(project: &Project, structure: StructureId) -> Option<Cut
             None => sections.push((d.width, d.height, vec![piece])),
         }
     }
+    let marks = novo_layout::marks::rail_marks(&layout.rails);
+    let tight = novo_layout::stock::tight_rails(&layout.rails, &layout.placements);
     Some(CutLists {
+        marks,
+        tight,
         rails,
         ducts: sections
             .into_iter()
@@ -571,9 +580,26 @@ pub(super) fn show_cut_window(
             if let Some((plan, pieces)) = &lists.rails {
                 ui.strong("DIN rail");
                 summary(ui, plan);
-                let label = |id: u64| format!("Rail {id}");
+                let label = |id: u64| {
+                    lists
+                        .marks
+                        .get(&id)
+                        .cloned()
+                        .unwrap_or_else(|| format!("Rail {id}"))
+                };
                 for (n, bar) in plan.bars.iter().enumerate() {
                     ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));
+                }
+                if !lists.tight.is_empty() {
+                    let names: Vec<String> = lists.tight.iter().map(|id| label(*id)).collect();
+                    ui.colored_label(
+                        ui.visuals().warn_fg_color,
+                        format!(
+                            "{} {} shorter than its devices plus 10 mm at each end",
+                            names.join(", "),
+                            if names.len() == 1 { "is" } else { "are" }
+                        ),
+                    );
                 }
                 let changes: Vec<(u64, f64)> = plan
                     .lengths

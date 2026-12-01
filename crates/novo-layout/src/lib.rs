@@ -13,6 +13,7 @@ pub mod drill;
 pub mod drill_plan;
 pub mod enclosure;
 pub mod heat;
+pub mod marks;
 pub mod model;
 pub mod mount;
 pub mod openings;

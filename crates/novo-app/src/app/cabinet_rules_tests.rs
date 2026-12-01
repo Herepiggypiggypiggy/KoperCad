@@ -424,3 +424,29 @@ fn surface_rules_set_from_the_panel_are_stored_on_the_cabinet_and_undo_in_one_st
     let (rules, _) = novo_layout::rules::model::surface_rules(project(&d), cab);
     assert!(rules.standard);
 }
+
+#[test]
+fn the_cut_list_names_rails_by_the_marks_of_the_drawing_not_by_model_ids() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let cab = cabinet(&mut d);
+    place_all(&mut d, cab);
+    let lists = cabinet_rules::cut_lists(project(&d), cab).unwrap();
+    let (plan, _) = lists.rails.as_ref().expect("the example has rails");
+    let label = |id: u64| lists.marks.get(&id).cloned().unwrap_or_default();
+    let mut seen = Vec::new();
+    for bar in &plan.bars {
+        for cut in &bar.cuts {
+            let mark = label(cut.id);
+            assert!(
+                mark.starts_with('R') && mark[1..].parse::<u32>().is_ok(),
+                "{mark:?} for rail {}",
+                cut.id
+            );
+            seen.push(mark);
+        }
+    }
+    seen.sort();
+    seen.dedup();
+    assert!(seen.contains(&"R1".to_owned()), "{seen:?}");
+}
