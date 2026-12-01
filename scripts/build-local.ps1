@@ -38,6 +38,32 @@ $Target = 'x86_64-pc-windows-gnu'
 $Experimental = Join-Path $Base 'experimental'
 New-Item -ItemType Directory -Force -Path $Work, $Experimental | Out-Null
 
+# Replaces $Current with $Next without ever leaving a half-emptied folder.
+# Windows refuses to rename a folder that holds a running exe, so the rename is
+# the "is it in use?" check: nothing is deleted before it succeeds, and the old
+# build comes back if the new one cannot be moved into place (INS-068).
+function Swap-Build([string]$Next, [string]$Current) {
+    $previous = "$Current.previous"
+    # A crash between the two moves of an earlier run: put the old build back.
+    if ((Test-Path $previous) -and -not (Test-Path $Current)) { Move-Item $previous $Current }
+    Remove-Item -Recurse -Force $previous -ErrorAction SilentlyContinue
+    if (Test-Path $previous) { throw 'The old build copy could not be cleaned up; keeping the current build.' }
+    $hadCurrent = Test-Path $Current
+    if ($hadCurrent) {
+        try { Rename-Item -Path $Current -NewName (Split-Path $previous -Leaf) -ErrorAction Stop }
+        catch { throw 'KoperCAD is running (or the folder is open elsewhere); the current build is kept untouched.' }
+    }
+    try { Move-Item $Next $Current -ErrorAction Stop }
+    catch {
+        if ($hadCurrent) {
+            Remove-Item -Recurse -Force $Current -ErrorAction SilentlyContinue
+            Move-Item $previous $Current
+        }
+        throw "The new build could not be put in place ($($_.Exception.Message)); the old build is kept."
+    }
+    Remove-Item -Recurse -Force $previous -ErrorAction SilentlyContinue
+}
+
 function Invoke-Checked([string]$what, [scriptblock]$run) {
     & $run
     if ($LASTEXITCODE -ne 0) { throw "$what failed (exit code $LASTEXITCODE)" }
@@ -139,11 +165,16 @@ $next = Join-Path $Experimental 'next'
 Remove-Item -Recurse -Force $next -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $next | Out-Null
 Copy-Item $built (Join-Path $next 'kopercad.exe')
+# The GNU target links the WebView2 loader dynamically (the MSVC build links it
+# statically), so kopercad.exe will not start without this DLL beside it.
+$loader = Get-ChildItem -Path (Join-Path $env:CARGO_TARGET_DIR "$Target\release\build") -Recurse -Filter WebView2Loader.dll -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -match 'webview2-com-sys-[^\\]+\\out\\x64\\' } | Select-Object -First 1
+if (-not $loader) { throw 'The build finished but WebView2Loader.dll was not found; kopercad.exe would not start.' }
+Copy-Item $loader.FullName (Join-Path $next 'WebView2Loader.dll')
 Set-Content -Path (Join-Path $next 'BUILD_INFO.txt') -Value "KoperCAD local build $stamp`nSource: $Ref at $commit`nBuilt on this PC with the GNU toolchain."
 $current = Join-Path $Experimental 'current'
-Remove-Item -Recurse -Force $current -ErrorAction SilentlyContinue
-if (Test-Path $current) { throw 'KoperCAD is running; close it and run this again.' }
-Move-Item $next $current
+try { Swap-Build $next $current }
+catch { throw "$($_.Exception.Message) Close KoperCAD and run this again." }
 $info = @{ built = $stamp; source = 'local'; ref = $Ref; commit = $commit } | ConvertTo-Json -Compress
 Set-Content -NoNewline -Path (Join-Path $Experimental 'build-info.json') -Value $info
 Write-Host "Done: $Ref at $($commit.Substring(0, 7))."

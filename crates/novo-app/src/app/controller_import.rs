@@ -291,11 +291,22 @@ impl NovoApp {
             [820.0, 640.0],
             |ui| {
                 super::panel::fill_above(ui, 48.0, |ui| {
-                    ui.weak(
-                    "Paste the terminal table of a receiver or pendant page (terminal, function, \
-                 step; Excel columns work). Dutch and English words are understood. Nothing is \
-                 saved until you press Save.",
-                );
+                    super::window_help::add(
+                        ui.ctx(),
+                        "Paste the terminal table of a receiver or pendant page (terminal, function, \
+                         step; Excel columns work). Dutch and English words are understood. Nothing \
+                         is saved until you press Save.",
+                    );
+                    super::window_help::add(
+                        ui.ctx(),
+                        "Step 2 keeps step 1 closed: usual for two-step switches, where the second \
+                         contact closes in addition to the first.",
+                    );
+                    super::window_help::add(
+                        ui.ctx(),
+                        "Motions need main/start: they only work after the main/start row is on \
+                         (when the table has one).",
+                    );
                     ui.add_space(6.0);
                     ui.horizontal_wrapped(|ui| {
                 ui.add_enabled_ui(selection_ready, |ui| {
@@ -390,17 +401,11 @@ impl NovoApp {
                         }
                     });
                     changed |= ui
-                        .checkbox(
-                            &mut w.step2_includes_step1,
-                            "Step 2 keeps the step 1 contact closed (usual for two-step switches)",
-                        )
+                        .checkbox(&mut w.step2_includes_step1, "Step 2 keeps step 1 closed")
                         .changed();
                     changed |= ui
-                    .checkbox(
-                        &mut w.gate_on_main,
-                        "Motions only work after main/start is on (when the table has a main row)",
-                    )
-                    .changed();
+                        .checkbox(&mut w.gate_on_main, "Motions need main/start")
+                        .changed();
                     ui.separator();
                     preview(ui, w, palette, preview_height);
                 });

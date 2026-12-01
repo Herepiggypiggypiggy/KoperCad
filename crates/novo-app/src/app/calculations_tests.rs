@@ -508,3 +508,28 @@ fn a_device_states_its_distance_and_network_in_the_calculation_inputs() {
         assert!(keys.contains(&key), "{key}");
     }
 }
+
+#[test]
+fn licensed_tables_load_from_a_file_and_a_refusal_names_the_line() {
+    use super::calculations::read_tables;
+    let dir = std::env::temp_dir().join(format!("kopercad-tables-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let good = dir.join("good.csv");
+    std::fs::write(
+        &good,
+        "# edition: test 2009\nampacity,PVC,C,3,1.5,18\nampacity,PVC,C,3,2.5,25\n",
+    )
+    .unwrap();
+    let set = read_tables(&good).unwrap();
+    assert!(set.name.contains("licensed copy good.csv"), "{}", set.name);
+    let bad = dir.join("bad.csv");
+    std::fs::write(&bad, "ampacity,PVC,C,3,1.5,30\nampacity,PVC,C,3,2.5,25\n").unwrap();
+    let e = read_tables(&bad).unwrap_err();
+    assert!(e.contains("bad.csv") && e.contains("line 2:"), "{e}");
+    assert!(
+        read_tables(&dir.join("missing.csv"))
+            .unwrap_err()
+            .contains("cannot read")
+    );
+    std::fs::remove_dir_all(&dir).ok();
+}

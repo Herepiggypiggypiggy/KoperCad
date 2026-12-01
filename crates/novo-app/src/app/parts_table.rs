@@ -329,7 +329,7 @@ impl NovoApp {
         let body_height = body_height(screen.y);
         let (mut go, mut cancel) = (false, false);
         let mut changed = false;
-        let title = format!("Import parts from {}", import.file);
+        let title = super::panel::file_title("Import parts from", &import.file);
         let modal = super::panel::modal(
             ctx,
             "parts_table_import",
@@ -566,7 +566,8 @@ fn columns_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) -> 
                         ui.add(
                             egui::Label::new(egui::RichText::new(&column.why).weak().small())
                                 .truncate(),
-                        );
+                        )
+                        .on_hover_text(&column.why);
                         ui.end_row();
                     }
                 });
@@ -626,6 +627,10 @@ fn rows_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) {
     ui.checkbox(&mut import.only_checks, "Only rows with something to check");
     ui.add_space(2.0);
     const WIDTHS: [f32; 4] = [46.0, 112.0, 140.0, 160.0];
+    // The conductor sizes the import will store, in mm² (an AWG or kcmil size is converted).
+    let show_conductor = [Target::WireMin, Target::WireMax, Target::WireRange]
+        .iter()
+        .any(|t| import.mapping.column_of(t).is_some());
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
         for (w, h) in WIDTHS
@@ -633,6 +638,13 @@ fn rows_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) {
             .zip(["Row", "Result", "Maker", "Order number"])
         {
             cell(ui, *w, egui::RichText::new(h).weak());
+        }
+        if show_conductor {
+            cell(
+                ui,
+                CONDUCTOR_WIDTH,
+                egui::RichText::new("Conductor mm²").weak(),
+            );
         }
         ui.label(egui::RichText::new("Description").weak());
     });
@@ -675,6 +687,14 @@ fn rows_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) {
                     cell(ui, WIDTHS[1], egui::RichText::new(text));
                     cell(ui, WIDTHS[2], egui::RichText::new(&row.manufacturer));
                     cell(ui, WIDTHS[3], egui::RichText::new(&row.order_number));
+                    if show_conductor {
+                        let text = row
+                            .part
+                            .and_then(|i| import.preview.parts.get(i))
+                            .map(conductor_text)
+                            .unwrap_or_default();
+                        cell(ui, CONDUCTOR_WIDTH, egui::RichText::new(text));
+                    }
                     ui.add(egui::Label::new(&row.description).truncate());
                 });
                 ui.add_space(2.0);
@@ -692,6 +712,29 @@ fn rows_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) {
                 ));
             }
         });
+}
+
+/// Width of the "Conductor mm²" column of the Rows tab.
+const CONDUCTOR_WIDTH: f32 = 150.0;
+
+/// The conductor range the part will be stored with: `0.326 ... 5.261`, `up to 107.219`, or
+/// nothing when the row has none.
+fn conductor_text(part: &novo_parts::CatalogPart) -> String {
+    let get = |key: &str| match part.data.get(key) {
+        Some(novo_core::Value::Float(f)) => Some(*f),
+        Some(novo_core::Value::Int(i)) => Some(*i as f64),
+        _ => None,
+    };
+    let fmt = |v: f64| {
+        let t = format!("{v:.3}");
+        t.trim_end_matches('0').trim_end_matches('.').to_owned()
+    };
+    match (get("wire_min_mm2"), get("wire_max_mm2")) {
+        (Some(lo), Some(hi)) => format!("{} ... {}", fmt(lo), fmt(hi)),
+        (None, Some(hi)) => format!("up to {}", fmt(hi)),
+        (Some(lo), None) => format!("from {}", fmt(lo)),
+        (None, None) => String::new(),
+    }
 }
 
 /// The columns could not be mapped: one red triangle, each reason a line of

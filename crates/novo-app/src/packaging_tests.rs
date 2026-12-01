@@ -35,6 +35,36 @@ fn the_installer_asks_for_no_admin_rights() {
         "{commonappdata}",
         "{commondesktop}",
         "{commonprograms}",
+        "{commonstartmenu}",
+        "{commonstartup}",
+        "{commonpf}",
+        "{commonpf32}",
+        "{commonpf64}",
+        "{commoncf}",
+        "{commoncf32}",
+        "{commoncf64}",
+        "{commonfonts}",
+        "{commondocs}",
+        "{cf}",
+        "{cf32}",
+        "{cf64}",
+        "{fonts}",
+        "{sd}",
+        // {auto...} and HKA pick a machine-wide place when the installer runs as admin.
+        "{autopf}",
+        "{autopf32}",
+        "{autopf64}",
+        "{autocf}",
+        "{autocf32}",
+        "{autocf64}",
+        "{autoappdata}",
+        "{autodesktop}",
+        "{autoprograms}",
+        "{autostartmenu}",
+        "{autostartup}",
+        "{autofonts}",
+        "{autodocs}",
+        "root: hka",
         "{win}",
         "{sys}",
         "hklm",
@@ -161,8 +191,15 @@ fn the_experimental_zip_has_launchers_readmes_and_one_copy_of_the_program() {
     assert!(
         repo_file("packaging/windows/portable/run-safe-graphics.cmd").contains("--safe-graphics")
     );
-    // The branch for `git clone` users gets the safe graphics launcher too.
-    assert!(workflow.contains("packaging/windows/portable/run-safe-graphics.cmd stage/"));
+    // The branch for `git clone` users gets its own safe graphics launcher (the build is
+    // unpacked into app\\ there) and the whole zip, not the 98.6 MB bare exe.
+    assert!(workflow.contains("scripts/latest-build/run-safe-graphics.cmd"));
+    assert!(workflow.contains("stage/kopercad-latest.zip"));
+    let branch_launcher = repo_file("scripts/latest-build/run-safe-graphics.cmd");
+    assert!(
+        branch_launcher.contains("app\\kopercad.exe")
+            && branch_launcher.contains("--safe-graphics")
+    );
 }
 
 #[test]
@@ -188,4 +225,49 @@ fn the_launcher_scripts_need_no_github_sign_in() {
     }
     let run = repo_file("scripts/run-latest.ps1");
     assert!(run.contains("releases/download/experimental"));
+}
+
+#[test]
+fn the_old_file_type_is_removed_only_with_the_new_one_and_the_lock_check_always_runs() {
+    let lines = code_lines(&script());
+    // Without the file-type task `.novo` still points at the old ProgID: deleting it would
+    // strip the icon and open-with from every .novo file (INS B11).
+    let old = lines
+        .iter()
+        .find(|l| {
+            l.contains("deletekey") && l.contains(".project") && !l.contains("kopercad.project")
+        })
+        .expect("the old ProgID is removed");
+    assert!(old.contains("tasks: associate"), "{old}");
+    // The lock check runs after the close step whether or not PowerShell worked, and covers
+    // the command-line tool too (INS B2).
+    let text = script();
+    assert!(text.contains("while AppIsLocked do"));
+    assert!(text.contains("FileIsLocked('kopercad-cli.exe')"));
+    assert!(!text.contains("if CloseWorked then\n    Exit;"));
+}
+
+#[test]
+fn no_script_line_starts_with_a_hash_that_is_not_a_preprocessor_directive() {
+    // Inno's preprocessor reads every line that starts with "#" as a directive, so a Pascal
+    // line continued with `#13#10` at its start breaks the build ("Unknown preprocessor
+    // directive"). Keep `#13#10` at the end of a line.
+    for line in script().lines() {
+        let t = line.trim_start();
+        if let Some(rest) = t.strip_prefix('#') {
+            let word: String = rest
+                .chars()
+                .take_while(|c| c.is_ascii_alphabetic())
+                .collect();
+            assert!(
+                [
+                    "define", "if", "ifdef", "ifndef", "else", "endif", "include", "pragma",
+                    "error", "emit", "undef", "elif", "ifexist", "ifnexist", "sub", "endsub",
+                    "for", "endfor", "insert", "expr", "dim", "file", "preproc",
+                ]
+                .contains(&word.as_str()),
+                "a line starts with # but is no directive: {line}"
+            );
+        }
+    }
 }

@@ -1,17 +1,32 @@
-@title View > 3D opens inside the window and its last row is reachable
+@title View > 3D and its sibling submenus open inside the window and every row is reachable
 @area 3D
-@sizes 1366x768
 open_starter_example
 wait 20
 click_text 3D #1
 wait 40
 click_text View #1
 wait 8
-click 240 366
+click_text "3D ⏵"
 wait 8
 shot view-3d-submenu
 check_layout
-scroll 960 600 -2000
+click_text "3D views ⏵"
 wait 8
-shot view-3d-submenu-scrolled-end
+shot view-3d-views-submenu
+check_layout
 expect "Top view"
+click_text "3D selection ⏵"
+wait 8
+shot view-3d-selection-submenu
+check_layout
+expect "Select all devices in 3D"
+click_text "3D display ⏵"
+wait 8
+shot view-3d-display-submenu
+check_layout
+expect "Show or hide ambient occlusion in 3D"
+click_text "3D build and wire-it ⏵"
+wait 8
+shot view-3d-build-submenu
+check_layout
+expect "Build order in 3D: next step"

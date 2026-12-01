@@ -45,6 +45,11 @@ Not Rust crates
 * Inter (fonts, subset, bundled in the program and used in PDF export):
   SIL Open Font License 1.1, copyright The Inter Project Authors
   (https://github.com/rsms/inter). Full text: under "Licence texts" (Inter fonts).
+* Noto Sans SC (optional CJK font pack, NOT bundled: `scripts/install-font-pack.ps1`
+  downloads it on request to the person's own `%APPDATA%\\KoperCAD\\fonts` folder, with its
+  licence file beside it): SIL Open Font License 1.1, copyright 2014-2021 Adobe
+  (Source Han Sans) and the Noto Project Authors (https://github.com/notofonts/noto-cjk).
+  The licence text is that of the SIL Open Font License under "Licence texts" (Inter fonts).
 * SQLite (project file engine, built into the program by the libsqlite3-sys
   crate): public domain (https://sqlite.org/copyright.html).
 * The default fonts of the egui toolkit (Hack, Ubuntu-Light, NotoEmoji and
@@ -60,6 +65,14 @@ def run(*args):
 
 
 def main():
+    # Unknown flags must not fall through to a rewrite: a typo of --check in CI would
+    # silently pass and overwrite the file (INS B4).
+    args = sys.argv[1:]
+    if args and args != ["--check"]:
+        if args not in (["--help"], ["-h"]):
+            print(f"unknown argument(s): {' '.join(args)}", file=sys.stderr)
+        print("usage: third-party-notices.py [--check]\n  (no flag) rewrite THIRD_PARTY_NOTICES.txt\n  --check   exit 1 if the file is out of date")
+        sys.exit(0 if args in (["--help"], ["-h"]) else 2)
     meta = json.loads(run("cargo", "metadata", "--format-version", "1", "--locked"))
     tree = run(
         "cargo", "tree", "--locked", "--target", "x86_64-pc-windows-msvc",

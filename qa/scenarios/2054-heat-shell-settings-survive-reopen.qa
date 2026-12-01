@@ -1,0 +1,31 @@
+@title Heat: the shell material chosen in Vents and fans is still there after save and reopen
+@area Heat
+@sizes 1366x768 1920x1080
+# Shell settings are kept in the project (heat_openings_store); a reopened project must show what was typed, not the assumed default.
+open_starter_example
+wait 30
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+try click_text Cancel
+wait 10
+click_text Steel
+wait 6
+click_text Aluminium
+wait 20
+shot typed
+answer_dialog ~/Documents/KoperCAD/heat-shell-persist.kopercad
+key ctrl+shift+s
+wait 20
+expect_file ~/Documents/KoperCAD/heat-shell-persist.kopercad 4000
+open ~/Documents/KoperCAD/heat-shell-persist.kopercad
+wait 30
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+shot reopened
+expect "Aluminium"
+expect "typed by you"
+check_layout

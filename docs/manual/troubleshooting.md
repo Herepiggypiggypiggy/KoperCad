@@ -6,6 +6,11 @@
 - On a machine with no usable graphics, the program falls back instead of failing. If a start-up message appears, copy the problem report (below).
 - To start with clean settings without touching your real ones, run `kopercad.exe --profile-dir C:\Users\you\kopercad-test` (a new empty folder).
 - Windows may say "Windows protected your PC" the first time because the program is not code-signed yet. Choose More info, then Run anyway.
+- **A company PC blocks it** (AppLocker, Smart App Control, or a rule against new programs in your profile): use the portable zip instead of the installer. Unzip it into a folder you can write to (right-click the zip, Properties, tick Unblock first) and start `run.cmd`. IT can allow `%LOCALAPPDATA%\Programs\KoperCAD` for the installed version, or the folder you unzipped to.
+- **Controlled folder access** (Windows Security > Ransomware protection) can stop KoperCAD saving into Documents or Desktop with no message from the program. Allow `kopercad.exe` through it, or save into a folder it does not protect.
+- **OneDrive, other sync folders and network shares**: keep projects on a local disk. A project is a SQLite file; a sync client or a share can lock or half-copy it while it is open. This includes Documents when OneDrive Known Folder Move is on. Copy finished work to the share or sync folder.
+- **Moving to another PC or a roaming profile**: copy `%APPDATA%\KoperCAD` (settings, parts catalogue, key map, templates) and your project files. Logs and recovery files stay on the PC.
+- The installer could not close a running KoperCAD (PowerShell blocked): close KoperCAD yourself, then choose Retry in the installer.
 
 ## Getting your work back
 
@@ -23,6 +28,7 @@
 | Wire lengths with ~ | The cabinet is not laid out and routed yet. See [Model or exact?](numbers.md#wire-lengths) |
 | A part has no weight or price | The part data did not have it. |
 | Heat shows `stalled` | The solver stopped early; the result is marked. Run again or refine. |
+| Chinese, Japanese or Korean text shows as boxes | The program ships only Latin fonts. Put a CJK font (`.ttf`, `.otf`, `.ttc`) in `%APPDATA%\KoperCAD\fonts`, or run `scripts\install-font-pack.ps1` once (it downloads Noto Sans SC, SIL Open Font License), then restart. |
 | Text is cut at a small window | Maximise the window; 1366 x 768 is the smallest tested size. |
 
 ## Report a problem

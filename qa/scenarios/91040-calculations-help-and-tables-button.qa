@@ -1,0 +1,15 @@
+@title Calculations: has its "?" and a Load licensed tables button
+@area Check
+open qa/fixtures/chk-calc-rows.novo
+wait 25
+key ctrl+k
+wait 3
+text Calculations
+wait 3
+key Enter
+wait 15
+shot calculations
+expect "Load licensed tables..."
+expect_not "a Project settings entry is planned"
+tree help
+check_layout

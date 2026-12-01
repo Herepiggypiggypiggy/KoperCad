@@ -1,0 +1,3 @@
+47850bfcdc745acfbcdf234504ff74246f76bcc4
+source at git 47850bfcdc745acfbcdf234504ff74246f76bcc4
+1366x768 and 1920x1080; scenarios 91040, 91041, 91042 with check_layout. Screenshots: /mnt/project-files/qa/pr2104-47850bfc/shots (project mount, not committed).

@@ -160,6 +160,15 @@ impl NovoApp {
         };
         let (keymap, notes) = load(&path);
         self.wb.keymap = keymap;
+        self.keymap_notes = notes;
+        self.raise_keymap_flag();
+    }
+
+    /// The triangle for skipped keymap lines. The lines belong to the program,
+    /// not to a project, so it is raised again whenever a project replaces the
+    /// failed jobs (which is what hid it after the first project opened).
+    pub(super) fn raise_keymap_flag(&mut self) {
+        let notes = self.keymap_notes.clone();
         if let Some(first) = notes.first() {
             let more = notes.len() - 1;
             let tail = if more > 0 {
@@ -183,6 +192,25 @@ impl NovoApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn skipped_lines_stay_flagged_after_a_project_opens() {
+        use crate::actions::Action;
+        use crate::app::gate1_tests::Drive;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.keymap_notes = vec!["line 2: unknown command `bogus`".into()];
+        d.app.raise_keymap_flag();
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        let flags = d.app.job_flags();
+        assert!(
+            flags.iter().any(|f| f.title == "Keymap lines skipped"),
+            "{:?}",
+            flags.iter().map(|f| &f.title).collect::<Vec<_>>()
+        );
+    }
 
     #[test]
     fn the_template_is_created_once_and_changes_no_key() {

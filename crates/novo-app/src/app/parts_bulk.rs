@@ -7,6 +7,7 @@
 //! catalog, its inbox and the library. No admin rights, no maker site is
 //! contacted (docs/PARTS-BULK-IMPORT.md).
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
@@ -44,6 +45,11 @@ struct AssignRow {
     options: Vec<AssignOption>,
     /// The option that will be assigned; `None` skips the device.
     chosen: Option<usize>,
+    /// Rows that offer exactly the same parts share a group number, read
+    /// once when the dialog opens (see [`group_alike`]).
+    group: usize,
+    /// How many other rows are in this row's group.
+    alike: usize,
 }
 
 /// Most parts one device's list offers; the Parts window has the rest.
@@ -93,44 +99,43 @@ fn is_sure(option: &AssignOption) -> bool {
     option.confidence != Confidence::Unsure && !option.size_unchecked
 }
 
-/// The parts a row offers, as order numbers: rows with the same list are
-/// devices of one kind and size (96 identical channels of a macro), so one
-/// choice can serve them all.
-fn offer_of(row: &AssignRow) -> Vec<(&str, &str)> {
-    row.options
+/// Gives rows that offer exactly the same parts (96 identical channels of a
+/// macro) one group number and counts the others in each group, once when
+/// the dialog opens, not on every frame.
+fn group_alike(rows: &mut [AssignRow]) {
+    let mut groups: HashMap<Vec<(&str, &str)>, usize> = HashMap::new();
+    let ids: Vec<usize> = rows
         .iter()
-        .map(|o| (o.part.manufacturer.as_str(), o.part.order_number.as_str()))
-        .collect()
+        .map(|row| {
+            let offer: Vec<(&str, &str)> = row
+                .options
+                .iter()
+                .map(|o| (o.part.manufacturer.as_str(), o.part.order_number.as_str()))
+                .collect();
+            let next = groups.len();
+            *groups.entry(offer).or_insert(next)
+        })
+        .collect();
+    let mut sizes = vec![0usize; groups.len()];
+    for id in &ids {
+        sizes[*id] += 1;
+    }
+    for (row, id) in rows.iter_mut().zip(ids) {
+        row.group = id;
+        row.alike = sizes[id] - 1;
+    }
 }
 
-/// How many other rows offer exactly what row `at` offers.
-fn alike_count(rows: &[AssignRow], at: usize) -> usize {
-    let offer = offer_of(&rows[at]);
-    rows.iter()
-        .enumerate()
-        .filter(|(i, r)| *i != at && offer_of(r) == offer)
-        .count()
-}
-
-/// Gives every row that offers what row `at` offers the part chosen on row
-/// `at`. Returns how many other rows were set.
+/// Gives every row in row `at`'s group the part chosen on row `at`. Returns
+/// how many other rows were set.
 fn apply_to_alike(rows: &mut [AssignRow], at: usize) -> usize {
     let Some(chosen) = rows[at].chosen else {
         return 0;
     };
-    let offer: Vec<(String, String)> = offer_of(&rows[at])
-        .into_iter()
-        .map(|(a, b)| (a.to_owned(), b.to_owned()))
-        .collect();
+    let group = rows[at].group;
     let mut set = 0;
     for (i, row) in rows.iter_mut().enumerate() {
-        let same = row.options.len() == offer.len()
-            && row
-                .options
-                .iter()
-                .zip(&offer)
-                .all(|(o, (m, n))| o.part.manufacturer == *m && o.part.order_number == *n);
-        if i != at && same && row.chosen != Some(chosen) {
+        if i != at && row.group == group && row.chosen != Some(chosen) {
             row.chosen = Some(chosen);
             set += 1;
         }
@@ -446,7 +451,7 @@ impl NovoApp {
             return;
         };
         let proposals = propose_parts(catalog, project, None);
-        let rows: Vec<AssignRow> = proposals
+        let mut rows: Vec<AssignRow> = proposals
             .iter()
             .filter_map(|p| {
                 let device = project.device(p.device)?;
@@ -473,11 +478,14 @@ impl NovoApp {
                         })
                         .collect(),
                     chosen,
+                    group: 0,
+                    alike: 0,
                 })
             })
             .collect();
         // `propose_parts` never returns a proposal with no candidates, so a
         // device without a proposal is one with no fitting catalog part.
+        group_alike(&mut rows);
         let mut none: Vec<&novo_core::Device> = project
             .devices()
             .filter(|d| {
@@ -581,9 +589,6 @@ impl NovoApp {
                                 ui.end_row();
                             }
                             let mut copy_from: Option<usize> = None;
-                            let alike: Vec<usize> = (0..preview.rows.len())
-                                .map(|i| alike_count(&preview.rows, i))
-                                .collect();
                             for (row_at, row) in preview.rows.iter_mut().enumerate() {
                                 let mut on = row.chosen.is_some();
                                 if ui.checkbox(&mut on, "").changed() {
@@ -616,9 +621,9 @@ impl NovoApp {
                                 let o = &row.options[shown];
                                 ui.horizontal(|ui| {
                                     if row.chosen.is_some()
-                                        && alike[row_at] > 0
+                                        && row.alike > 0
                                         && ui
-                                            .small_button(format!("Same for {}", alike[row_at]))
+                                            .small_button(format!("Same for {}", row.alike))
                                             .on_hover_text("Give this part to the other devices that offer the same parts")
                                             .clicked()
                                     {
@@ -823,7 +828,7 @@ mod tests {
         d.app.start_auto_assign_with(&catalog);
         let preview = d.app.wb.auto_assign.as_mut().expect("a preview");
         assert_eq!(preview.rows.len(), 2);
-        assert_eq!(alike_count(&preview.rows, 0), 1);
+        assert_eq!(preview.rows[0].alike, 1);
         // Nothing chosen yet: nothing to copy.
         assert_eq!(apply_to_alike(&mut preview.rows, 0), 0);
         preview.rows[0].chosen = Some(1);

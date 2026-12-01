@@ -627,8 +627,13 @@ impl Mapping {
             }
         }
         for column in &self.columns {
+            let american = matches!(
+                column.target,
+                Target::WireMin | Target::WireMax | Target::WireRange
+            ) && crate::wiresize::is_american_unit(&column.unit);
             if let Some(dim) = column.target.dim()
                 && !column.unit.is_empty()
+                && !american
                 && dim
                     .factor(&column.unit.to_lowercase().replace('²', "2"))
                     .is_none()
@@ -758,6 +763,13 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
     };
     let unit_for = |t: &Target| -> (String, String) {
         match (t.dim(), unit.as_str()) {
+            // `Conductor range [AWG]`: converted to mm² on import.
+            (_, u)
+                if matches!(t, Target::WireMin | Target::WireMax | Target::WireRange)
+                    && crate::wiresize::is_american_unit(u) =>
+            {
+                (u.to_owned(), format!(", {} to mm²", u.to_uppercase()))
+            }
             (Some(dim), u) if !u.is_empty() && dim.factor(u).is_some() => (
                 display_unit(&unit),
                 format!(", unit {} from the header", display_unit(&unit)),
@@ -1028,6 +1040,10 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
         (
             &[
                 "wirerange",
+                "awg",
+                "kcmil",
+                "awgrange",
+                "wiregauge",
                 "conductor",
                 "conductorrange",
                 "conductorsize",
@@ -1200,13 +1216,13 @@ fn display_unit(unit: &str) -> String {
 /// Units a header may carry in brackets or after the name.
 const BRACKET_UNITS: &[&str] = &[
     "a", "ma", "ka", "v", "mv", "kv", "w", "kw", "mw", "hp", "ps", "pk", "btu/h", "mm", "cm", "m",
-    "in", "ft", "mm2", "mm²", "cm2", "°c", "c", "ω/km", "ohm/km",
+    "in", "ft", "mm2", "mm²", "cm2", "°c", "c", "ω/km", "ohm/km", "awg", "kcmil", "mcm",
 ];
 
 /// Units recognised after the name without brackets (`Power loss W`). Short
 /// ambiguous ones (`m`, `c`, `in`) are left out: `Type m` is not a unit.
 const TAIL_UNITS: &[&str] = &[
-    "a", "ma", "ka", "v", "kv", "w", "kw", "mw", "ps", "mm", "cm", "mm2", "mm²",
+    "a", "ma", "ka", "v", "kv", "w", "kw", "mw", "ps", "mm", "cm", "mm2", "mm²", "awg", "kcmil",
 ];
 
 /// Splits `Rated current [A]`, `Nennstrom (A)`, `Verlustleistung in W` and
@@ -1214,6 +1230,10 @@ const TAIL_UNITS: &[&str] = &[
 /// The unit is empty when the header names none.
 pub fn split_header(header: &str) -> (String, String) {
     let h = header.trim();
+    // A column that is just `AWG` holds American conductor sizes.
+    if h.eq_ignore_ascii_case("awg") || h.eq_ignore_ascii_case("kcmil") {
+        return (h.to_owned(), h.to_lowercase());
+    }
     for (open, close) in [('[', ']'), ('(', ')')] {
         if h.ends_with(close)
             && let Some(at) = h.rfind(open)

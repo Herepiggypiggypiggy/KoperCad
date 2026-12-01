@@ -56,7 +56,7 @@ Source: "{#RepoRoot}\target\release\kopercad-cli.exe"; DestDir: "{app}"; Flags: 
 Source: "{#RepoRoot}\docs\TESTER-README.md"; DestDir: "{app}"; DestName: "README.md"; Flags: ignoreversion
 Source: "{#RepoRoot}\RELEASE_NOTES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
-; LICENSE files (B13) are added here once the licence is decided.
+; The licence files (MIT and Apache-2.0, both in the repository root).
 Source: "{#RepoRoot}\LICENSE*"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
@@ -73,7 +73,9 @@ Root: HKCU; Subkey: "Software\Classes\KoperCAD.Project"; ValueType: string; Valu
 Root: HKCU; Subkey: "Software\Classes\KoperCAD.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: associate
 Root: HKCU; Subkey: "Software\Classes\KoperCAD.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: associate
 
-Root: HKCU; Subkey: "Software\Classes\{#OldAppName}.Project"; Flags: dontcreatekey deletekey
+; Only with the file-type task: an unticked task leaves .novo pointing at the old ProgID, so
+; deleting it here would strip the icon and open-with from .novo files (INS B11).
+Root: HKCU; Subkey: "Software\Classes\{#OldAppName}.Project"; Flags: dontcreatekey deletekey; Tasks: associate
 
 ; Clean up what the installer wrote under the earlier name (NovoElectric), so
 ; an upgrade leaves one shortcut and one file type behind.
@@ -93,9 +95,11 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
   wait (Wait-Process -Timeout), so no loop of ours can run long and a hung step cannot block an
   install: ask the window to close, wait up to the given seconds for the answer to "Save changes?",
   then end what is left. A portable copy elsewhere is left alone. Per-user process, no admin rights.
-  If company policy blocks PowerShell this does nothing and the old locked-file message returns.
+  If company policy blocks PowerShell the step cannot run: the function returns False, and
+  AskUserToCloseApp then checks whether the exe is really locked and asks for a manual close
+  instead of leaving Inno's generic locked-file error (INS-030).
   The recovery copy is offered at the next start. }
-procedure CloseRunningApp(Silent: Boolean);
+function CloseRunningApp(Silent: Boolean): Boolean;
 var
   Code, Seconds: Integer;
   Cmd, Path: String;
@@ -114,20 +118,76 @@ begin
     'if ($p.Count -gt 0) { $p | ForEach-Object { [void]$_.CloseMainWindow() }; ' +
     '$p | Wait-Process -Timeout ' + IntToStr(Seconds) + ' -ErrorAction SilentlyContinue; ' +
     '$p | Where-Object { -not $_.HasExited } | Stop-Process -Force -ErrorAction SilentlyContinue }; exit 0"';
-  Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Result := Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+end;
+
+{ True when the installed file cannot be renamed, which is what a running copy looks like to
+  Windows. The rename is undone at once. }
+function FileIsLocked(Name: String): Boolean;
+var
+  Path: String;
+begin
+  Path := ExpandConstant('{app}\') + Name;
+  Result := False;
+  if FileExists(Path) then
+    if RenameFile(Path, Path + '.lockcheck') then
+      RenameFile(Path + '.lockcheck', Path)
+    else
+      Result := True;
+end;
+
+{ KoperCAD or the command-line tool (kopercad-cli.exe, started from a terminal or a script) is
+  running. The close step only matches the program, so the tool is found here. }
+function AppIsLocked: Boolean;
+begin
+  Result := FileIsLocked('{#AppExe}') or FileIsLocked('kopercad-cli.exe');
+end;
+
+{ Called after the automatic close step, always: that step can exit fine and still miss the
+  process (an 8.3 short profile path, a program that ignores the close request, the command-line
+  tool). While something still holds the files, say so in plain words and let the user close it,
+  instead of Inno's generic locked-file message. Returns an empty string when the install may go on. }
+function AskUserToCloseApp(CloseWorked, Silent: Boolean): String;
+var
+  Text, Why: String;
+begin
+  Result := '';
+  if CloseWorked then
+    Why := 'the installer could not close it'
+  else
+    Why := 'PowerShell is blocked by company policy, so the installer cannot close it';
+  Text := 'KoperCAD (or its command-line tool, kopercad-cli) is still running: ' + Why + '.' + #13#10 + #13#10 +
+    'Save your work and close KoperCAD yourself (File > Exit), and end kopercad-cli if you started it ' +
+    'in a terminal, then choose Retry. Cancel stops without changing anything.';
+  while AppIsLocked do
+  begin
+    if Silent then
+    begin
+      Result := 'KoperCAD or kopercad-cli is running and the installer could not close it (' + Why + '). Close it and run the installer again.';
+      Exit;
+    end;
+    if MsgBox(Text, mbError, MB_RETRYCANCEL) = IDCANCEL then
+    begin
+      Result := 'Installation stopped: KoperCAD is still running. Close it and run the installer again.';
+      Exit;
+    end;
+  end;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  CloseRunningApp(WizardSilent);
-  Result := '';
+  Result := AskUserToCloseApp(CloseRunningApp(WizardSilent), WizardSilent);
 end;
 
 function InitializeUninstall: Boolean;
+var
+  Problem: String;
 begin
   { WizardSilent exists only in Setup; the uninstaller has UninstallSilent. }
-  CloseRunningApp(UninstallSilent);
-  Result := True;
+  Problem := AskUserToCloseApp(CloseRunningApp(UninstallSilent), UninstallSilent);
+  Result := Problem = '';
+  if not Result and not UninstallSilent then
+    MsgBox(Problem, mbInformation, MB_OK);
 end;
 
 { The program is removed; projects are never touched. Settings, logs and the

@@ -1,0 +1,22 @@
+@title Place macro: the placed macro sits on the grid
+@area Schematic
+@sizes 1920x1080
+click_text "New project"
+wait 20
+key ctrl+k
+text "place macro"
+wait 5
+key Enter
+wait 10
+click 1759 103
+wait 4
+text motor starter dol
+wait 5
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+expect_scene "-K1"
+expect_scene "off grid: 1, symbols: 11,"
+shot macro-on-grid
+check_layout

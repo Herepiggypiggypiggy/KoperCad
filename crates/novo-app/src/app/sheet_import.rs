@@ -321,7 +321,7 @@ impl NovoApp {
         let modal = super::panel::modal(
             ctx,
             "sheet_import",
-            format!("Import {}", import.file_name),
+            super::panel::file_title("Import", &import.file_name),
             [600.0, 540.0],
             |ui| {
                 super::window_help::add(

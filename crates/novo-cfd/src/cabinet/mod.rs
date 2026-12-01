@@ -304,8 +304,15 @@ impl Solver for CabinetSolver {
         scenario
             .check_sources()
             .map_err(|e| CfdError::Setup(e.to_string()))?;
+        let stalled = scenario.fans_cannot_move_air();
         let lowered = scenario.lowered();
         let scenario = &*lowered;
+        let note = |mut s: CfdSnapshot| {
+            if stalled {
+                s.notes.push(Scenario::FANS_STALLED_NOTE.into());
+            }
+            s
+        };
         control.set_phase("Planning the grid");
         let mesh = self.mesh_for(fidelity)?;
         let reduce_it = match self.large {
@@ -315,7 +322,9 @@ impl Solver for CabinetSolver {
                 .is_ok_and(|p| p.grid.cells() as f64 > AUTO_RATIO * mesh.target_cells as f64),
         };
         if !reduce_it {
-            return self.solve_scenario(scenario, fidelity, control, publish);
+            return self
+                .solve_scenario(scenario, fidelity, control, publish)
+                .map(note);
         }
         control.set_phase("Reducing the cabinet");
         let Some(red) = reduce_with(
@@ -330,7 +339,7 @@ impl Solver for CabinetSolver {
         };
         let mut inner = |s: &CfdSnapshot| publish(&expand(s, &red, scenario));
         let done = self.solve_scenario(&red.scenario, fidelity, control, &mut inner)?;
-        Ok(expand(&done, &red, scenario))
+        Ok(note(expand(&done, &red, scenario)))
     }
 }
 

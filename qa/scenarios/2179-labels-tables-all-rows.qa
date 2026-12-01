@@ -1,0 +1,17 @@
+@title Reports > Labels: every table shows all its rows under one scroll bar
+@area Reports
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+click_text Reports
+wait 10
+click_text Labels
+wait 15
+shot top
+scroll 700 500 -6000
+wait 6
+expect "CABLE LABELS"
+expect "Motor cable 4G1.5"
+expect "Pump motor 2.2 kW"
+shot bottom
+check_layout

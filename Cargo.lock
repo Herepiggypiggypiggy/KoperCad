@@ -3460,6 +3460,7 @@ dependencies = [
  "eframe",
  "egui",
  "egui-phosphor",
+ "ttf-parser",
 ]
 
 [[package]]

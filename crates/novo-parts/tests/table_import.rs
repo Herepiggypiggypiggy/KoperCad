@@ -260,6 +260,75 @@ fn a_terminal_block_with_a_count_gets_its_terminals_with_the_conductor_range() {
 }
 
 #[test]
+fn american_conductor_sizes_are_converted_to_square_millimetres() {
+    let sheet = csv_sheet(
+        "Maker;Order number;Function;Connections;Connection type;Conductor range [AWG]\n\
+Example Maker;T-1;terminal;2;screw;22-10\n\
+Example Maker;T-2;terminal;2;screw;4/0 AWG\n\
+Example Maker;T-3;terminal;2;screw;12 AWG - 500 kcmil\n\
+Example Maker;T-4;terminal;2;screw;14.5\n\
+Example Maker;T-5;terminal;2;screw;2,5 mm²\n\
+Example Maker;T-6;terminal;2;screw;-3 AWG\n\
+Example Maker;T-7;terminal;2;screw;14 AWG\n",
+    );
+    let mapping = Mapping::suggest(&sheet, 0);
+    assert_eq!(
+        *target_of(&mapping, "Conductor range [AWG]"),
+        Target::WireRange
+    );
+    let p = preview(&sheet, &mapping);
+    // A range reads from the larger gauge number to the smaller, whichever way it is written.
+    assert_eq!(p.parts[0].terminals[0].wire_mm2, Some((0.326, 5.261)));
+    assert!(
+        p.rows[0]
+            .issues
+            .iter()
+            .any(|i| i.message.contains("AWG converted"))
+    );
+    // One size is the largest conductor; the smallest stays unknown.
+    assert!(p.parts[1].data.contains_key("wire_max_mm2"));
+    assert!(!p.parts[1].data.contains_key("wire_min_mm2"));
+    // Mixed AWG and kcmil.
+    assert_eq!(p.parts[2].terminals[0].wire_mm2, Some((3.309, 253.354)));
+    // Not an AWG size: left unknown with a warning, never guessed.
+    assert!(!p.parts[3].data.contains_key("wire_max_mm2"));
+    assert!(
+        p.rows[3]
+            .issues
+            .iter()
+            .any(|i| i.message.contains("not an AWG size"))
+    );
+    // "-3 AWG" is refused, not read as 3 AWG.
+    assert!(!p.parts[5].data.contains_key("wire_max_mm2"));
+    assert!(p.rows[5].issues.iter().any(|i| i.message.contains("sign")));
+    assert_eq!(
+        p.parts[6].data.get("wire_max_mm2"),
+        Some(&novo_core::Value::Float(2.081))
+    );
+    // The metric cell in the same column is read as it is.
+    assert!(p.parts[4].data.contains_key("wire_max_mm2"));
+}
+
+#[test]
+fn an_awg_column_without_a_unit_in_the_header_or_cells_is_not_guessed() {
+    // Plain numbers under a header that does not say AWG stay square millimetres.
+    let sheet = csv_sheet(
+        "Maker;Order number;Function;Connections;Connection type;Conductor range\n\
+Example Maker;T-1;terminal;2;screw;14\n",
+    );
+    let p = preview(&sheet, &Mapping::suggest(&sheet, 0));
+    assert_eq!(p.parts[0].terminals[0].wire_mm2, None);
+    assert!(p.parts[0].data.contains_key("wire_max_mm2"));
+    // The header AWG alone names the unit.
+    let sheet = csv_sheet(
+        "Maker;Order number;Function;Connections;Connection type;AWG\n\
+Example Maker;T-1;terminal;2;screw;14\n",
+    );
+    let p = preview(&sheet, &Mapping::suggest(&sheet, 0));
+    assert!(p.parts[0].data.contains_key("wire_max_mm2"));
+}
+
+#[test]
 fn an_excel_workbook_with_a_title_row_and_several_sheets_reads_through_the_same_path() {
     use rust_xlsxwriter::Workbook;
     let mut book = Workbook::new();

@@ -667,7 +667,12 @@ impl BenchCut {
         // a reel, so their metres are not metres to pull.
         let on_cable = |j: &WireCutJob| j.cable.is_some();
         let reel_mm = |list: &[&WireCutJob]| -> f64 {
-            list.iter().filter(|j| !on_cable(j)).map(|j| j.cut_mm).sum()
+            // `+ 0.0`: an empty f64 sum is -0.0, which prints as "-0".
+            list.iter()
+                .filter(|j| !on_cable(j))
+                .map(|j| j.cut_mm)
+                .sum::<f64>()
+                + 0.0
         };
         for (mm2, colour, list) in &groups {
             let mm: f64 = reel_mm(list);

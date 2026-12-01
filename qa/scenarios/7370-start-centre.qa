@@ -15,7 +15,8 @@ wait 10
 shot centre-open
 expect "Templates"
 expect "Examples"
-expect "Templates and examples"
+# The "Choose a template or example" hint sits behind the window's "?" (one "?" per window).
+expect "Open motor starter example"
 check_layout
 click_text "New pump station"
 wait 6
@@ -30,4 +31,4 @@ expect_not "New pump station"
 check_layout
 key Escape
 wait 6
-expect_not "Templates and examples"
+expect_not "Open EMC example"

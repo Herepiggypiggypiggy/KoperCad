@@ -329,6 +329,28 @@ pub fn glyph_at(placed: &[Placed], cursor: Vec2) -> Option<&Placed> {
     })
 }
 
+/// Every glyph under `cursor`: an error and a warning on one device sit at
+/// the same spot, and a click must reach both. Errors come first.
+pub fn glyphs_at(placed: &[Placed], cursor: Vec2) -> Vec<&Placed> {
+    let mut found: Vec<&Placed> = placed
+        .iter()
+        .filter(|p| match p {
+            Placed::Glyph { pos, .. } => pos.distance(cursor) <= GLYPH_SIZE * 0.75,
+            Placed::Outline { .. } | Placed::Path { .. } => false,
+        })
+        .collect();
+    found.sort_by_key(|p| {
+        !matches!(
+            p,
+            Placed::Glyph {
+                kind: MarkKind::Error,
+                ..
+            }
+        )
+    });
+    found
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -382,6 +404,42 @@ mod tests {
             assert!(placed.iter().any(|p| matches!(p,
                 Placed::Glyph { kind: MarkKind::Override, pos, .. } if pos.distance(tl) < 1e-3)));
         }
+    }
+
+    #[test]
+    fn glyphs_at_reaches_every_glyph_under_the_cursor_errors_first() {
+        let placed = vec![
+            Placed::Glyph {
+                kind: MarkKind::Warning,
+                pos: Vec2::new(100.0, 100.0),
+                marks: vec![0],
+            },
+            Placed::Glyph {
+                kind: MarkKind::Error,
+                pos: Vec2::new(102.0, 100.0),
+                marks: vec![1],
+            },
+            // Further than 0.75 of a glyph from the cursor.
+            Placed::Glyph {
+                kind: MarkKind::Error,
+                pos: Vec2::new(100.0 + GLYPH_SIZE * 0.75 + 1.0, 100.0),
+                marks: vec![2],
+            },
+        ];
+        let found = glyphs_at(&placed, Vec2::new(100.0, 100.0));
+        assert_eq!(found.len(), 2);
+        assert!(matches!(
+            found[0],
+            Placed::Glyph { kind: MarkKind::Error, marks, .. } if marks == &vec![1]
+        ));
+        assert!(matches!(
+            found[1],
+            Placed::Glyph {
+                kind: MarkKind::Warning,
+                ..
+            }
+        ));
+        assert!(glyphs_at(&placed, Vec2::new(500.0, 500.0)).is_empty());
     }
 
     #[test]

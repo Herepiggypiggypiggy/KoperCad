@@ -43,6 +43,8 @@ The full text is in `docs/FILE-COMPATIBILITY.md`.
 
 File > Import… (the Import centre, which lists what it brings in by purpose): DXF and DWG backgrounds, EPLAN and crane projects, AutomationML, controller profiles, parts tables, folders and CAD parts exports, spreadsheets, PLC tags. File > Export… (the Export centre, which lists every format by purpose): PDF (whole set, one page, variant), DXF, STEP of the cabinet, reports, handover package, PLC lists, print preview.
 
+A parts table may give conductor sizes in American units (`14 AWG`, `#14`, `4/0 AWG`, `22-10 AWG`, `250 kcmil`, or plain numbers under a header `[AWG]`). They are converted to mm² with the standard AWG formula and the preview names the converted value on each row; a size that is not an AWG size is left unknown with a warning.
+
 ## Command line and Python
 
 `kopercad-cli` reads a project without opening the app (it never writes to the project): checks, reports, PDF export, comparison of revisions. Run `kopercad-cli --help`. `kopercad-cli manual <folder>` writes this manual to a folder. The Python module `kopercad` scripts the same functions.

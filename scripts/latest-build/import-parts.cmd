@@ -11,7 +11,7 @@ if exist ".git" (
   git fetch --depth 1 origin latest-build
   if not errorlevel 1 git reset --hard FETCH_HEAD
 )
-set "CLI=%~dp0kopercad-cli.exe"
+set "CLI=%~dp0app\kopercad-cli.exe"
 if not exist "%CLI%" set "CLI=%LOCALAPPDATA%\NovoElectric\experimental\current\kopercad-cli.exe"
 if not exist "%CLI%" (
   echo kopercad-cli.exe was not found. It ships with builds made after the parts import was added;

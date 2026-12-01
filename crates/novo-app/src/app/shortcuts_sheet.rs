@@ -217,19 +217,45 @@ impl NovoApp {
 fn row_ui(ui: &mut egui::Ui, row: &Row) -> Option<&'static str> {
     let mut clicked = None;
     ui.horizontal(|ui| {
-        match (row.command, row.unavailable) {
-            (Some(id), None) if row.note.is_none() => {
-                if ui.link(row.label).clicked() {
-                    clicked = Some(id);
+        // The keys and notes on the right keep their width; the name on the
+        // left is cut to what is left, so a long name never runs past the edge.
+        let width_of = |ui: &egui::Ui, text: &str, font: egui::FontId| {
+            ui.painter()
+                .layout_no_wrap(text.to_owned(), font, egui::Color32::PLACEHOLDER)
+                .size()
+                .x
+                + ui.spacing().item_spacing.x
+        };
+        let body = egui::TextStyle::Body.resolve(ui.style());
+        let mono = egui::TextStyle::Monospace.resolve(ui.style());
+        let mut right = 0.0;
+        if let Some(why) = row.unavailable.or(row.note) {
+            right += width_of(ui, why, body.clone());
+        }
+        if !row.keys.is_empty() {
+            right += width_of(ui, &row.keys.join("  /  "), mono);
+        }
+        if let Some(scope) = row.scope {
+            right += width_of(ui, scope, body);
+        }
+        let room = (ui.available_width() - right - 8.0).max(60.0);
+        ui.scope(|ui| {
+            ui.set_max_width(room);
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+            match (row.command, row.unavailable) {
+                (Some(id), None) if row.note.is_none() => {
+                    if ui.link(row.label).clicked() {
+                        clicked = Some(id);
+                    }
+                }
+                (Some(_), Some(_)) => {
+                    ui.add_enabled(false, egui::Label::new(row.label));
+                }
+                _ => {
+                    ui.label(row.label);
                 }
             }
-            (Some(_), Some(_)) => {
-                ui.add_enabled(false, egui::Label::new(row.label));
-            }
-            _ => {
-                ui.label(row.label);
-            }
-        }
+        });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if let Some(why) = row.unavailable {
                 ui.weak(why);

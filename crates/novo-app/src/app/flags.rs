@@ -34,6 +34,9 @@ pub(super) struct FlagUi {
     /// The EMC suggestion the open popover can preview (worked out once per
     /// popover, not per frame): the flag it was worked out for and the fix.
     emc_fix: Option<(FlagId, Option<novo_emc::Fix>)>,
+    /// Every flag under the glyph that was clicked (a cluster, or an error and
+    /// a warning on one spot), errors first; the popover steps through them.
+    group: Vec<FlagId>,
     /// What Retry runs for each job flag (wiring lane).
     pub(super) retry: HashMap<FlagId, super::flags_wiring::JobRetry>,
     /// The transient flags of refused edits (lane T7).
@@ -56,6 +59,7 @@ impl Default for FlagUi {
             index: HashMap::new(),
             open: None,
             emc_fix: None,
+            group: Vec::new(),
             retry: HashMap::new(),
             edit: Default::default(),
             jobs: HashMap::new(),
@@ -264,6 +268,20 @@ pub(super) fn mark_kind(flag: &novo_flags::Flag) -> novo_canvas::MarkKind {
     }
 }
 
+/// The flags under a clicked glyph: the ones the store still has, errors
+/// (red) first, each at most once, otherwise in the order the glyph gave.
+pub(super) fn group_of(keys: Vec<u64>, store: &FlagStore) -> Vec<FlagId> {
+    let mut seen = std::collections::HashSet::new();
+    let mut group: Vec<FlagId> = keys
+        .into_iter()
+        .map(FlagId)
+        .filter(|id| store.get(*id).is_some() && seen.insert(*id))
+        .collect();
+    // A stable sort: equal severities keep their order.
+    group.sort_by_key(|id| store.get(*id).map(|f| f.severity.rank()));
+    group
+}
+
 impl NovoApp {
     /// Brings the flag store up to the shown problems. Cheap when nothing
     /// changed: one revision compare.
@@ -385,12 +403,9 @@ impl NovoApp {
         let Some((keys, at)) = self.canvas.schematic().and_then(|v| v.take_mark_click()) else {
             return;
         };
-        let store = &self.wb.flags.store;
-        if let Some(id) = keys
-            .into_iter()
-            .map(FlagId)
-            .find(|id| store.get(*id).is_some())
-        {
+        let group = group_of(keys, &self.wb.flags.store);
+        if let Some(&id) = group.first() {
+            self.wb.flags.group = group;
             self.wb.flags.open = Some((id, at));
         }
     }
@@ -427,6 +442,7 @@ impl NovoApp {
             .flatten();
         let mut chosen: Option<Action> = None;
         let mut dismiss = false;
+        let mut step: Option<FlagId> = None;
         let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
         let area = egui::Area::new(egui::Id::new("flag_popover"))
             .order(egui::Order::Foreground)
@@ -435,6 +451,21 @@ impl NovoApp {
             .show(ctx, |ui| {
                 egui::Frame::popup(ui.style()).show(ui, |ui| {
                     ui.set_max_width(320.0);
+                    let position = self.wb.flags.group.iter().position(|g| *g == id);
+                    if let Some(i) = position
+                        && self.wb.flags.group.len() > 1
+                    {
+                        let n = self.wb.flags.group.len();
+                        ui.horizontal(|ui| {
+                            if ui.small_button("‹").clicked() {
+                                step = Some(self.wb.flags.group[(i + n - 1) % n]);
+                            }
+                            ui.weak(format!("{} of {n}", i + 1));
+                            if ui.small_button("›").clicked() {
+                                step = Some(self.wb.flags.group[(i + 1) % n]);
+                            }
+                        });
+                    }
                     ui.horizontal(|ui| {
                         ui.label(
                             egui::RichText::new(novo_theme::icons::status::WARNING)
@@ -506,6 +537,9 @@ impl NovoApp {
         if clicked_away && !just_opened {
             close = true;
         }
+        if let Some(next) = step {
+            self.wb.flags.open = Some((next, at));
+        }
         if let Some(action) = chosen {
             close = true;
             self.run_flag_action(&flag, index, action, ctx);
@@ -516,6 +550,7 @@ impl NovoApp {
         }
         if close {
             self.wb.flags.open = None;
+            self.wb.flags.group.clear();
             self.wb.flags.emc_fix = None;
         }
     }

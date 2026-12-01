@@ -1,0 +1,7 @@
+Maker;Order number;Function;Connections;Connection type;Conductor range [AWG]
+Example Maker;AW-1;terminal;2;screw;22-10
+Example Maker;AW-2;terminal;2;screw;4/0 AWG
+Example Maker;AW-3;terminal;2;push-in;12 AWG - 500 kcmil
+Example Maker;AW-4;terminal;2;screw;14.5
+Example Maker;AW-5;terminal;2;screw;14 AWG
+Example Maker;AW-6;terminal;2;screw;-3 AWG
