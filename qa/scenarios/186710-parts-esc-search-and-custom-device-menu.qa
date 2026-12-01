@@ -10,7 +10,7 @@ text Parts
 wait 10
 key Return
 wait 20
-click 180 130
+click 180 168
 text zzzzq
 wait 10
 expect "zzzzq"
