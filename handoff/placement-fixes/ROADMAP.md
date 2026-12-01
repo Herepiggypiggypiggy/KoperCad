@@ -26,5 +26,5 @@ Backlog from role B reports (CAB D-F-B, G-I-B), for the follow-up PR(s):
 - Opening Plate setup on cabinet-3d-no-room.novo resized a rail, marked the project unsaved and enabled Undo: opening must not mutate.
 - S4: "Plate used -0 %" with nothing placed; unlabelled door check boxes; "1 placed devices" grammar.
 - Escape does not cancel a drag (device is dropped).
-- Place rules "Edit as text": a partial or empty text silently resets unmentioned values; typing e-acute in an emptied box may lose focus.
+- DONE in branch place-rules-text-fixes: Edit as text keeps unnamed values (RuleSet::parse_over), fixed text box id (focus), Undo hover names the change, per-control "?" replaced by hover. Not reproduced from code: Enter on the preview (Enter guard uses egui_wants_keyboard_input); Edit menu Undo names (CAB-189) is separate.
 - #2012 follow-up (done locally on branch followup-2012, commit 6bd2229, waiting for the owner's OK to push a second branch).

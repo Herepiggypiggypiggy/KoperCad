@@ -1,0 +1,1 @@
+Baseline: clean main 2e45d0a1915772e59848f0358103b70d838679ad with only scenario 187101 added: 2 of 2 failed. Fixed: source at git 65eabee0506b75c32d45c5a20ebffc435a075349: 2 of 2 pass; one S4 check_layout 'may overlap' at 1920x1080 (docks stack on purpose; see shots/*finding-1.png). 1366x768 and 1920x1080. No results.json or logs committed.

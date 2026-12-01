@@ -122,7 +122,7 @@ fn optional_mm(
     let mut changed = false;
     ui.horizontal(|ui| {
         let mut own = value.is_some();
-        if ui.checkbox(&mut own, label).changed() {
+        if ui.checkbox(&mut own, label).on_hover_text(help).changed() {
             *value = own.then_some(default);
             changed = true;
         }
@@ -131,7 +131,6 @@ fn optional_mm(
         } else {
             ui.weak(format!("standard ({default:.0} mm)"));
         }
-        dialog_ui::help(ui, help);
     });
     changed
 }
@@ -145,13 +144,13 @@ fn row_choice<T: Copy + PartialEq>(
     options: &[(T, &str)],
 ) {
     ui.horizontal(|ui| {
-        ui.add_sized([86.0, 20.0], egui::Label::new(label));
+        ui.add_sized([86.0, 20.0], egui::Label::new(label))
+            .on_hover_text(help);
         let mut index = options.iter().position(|(v, _)| v == value).unwrap_or(0);
         let labels: Vec<&str> = options.iter().map(|(_, l)| *l).collect();
         if novo_theme::widgets::segmented(ui, &mut index, &labels) {
             *value = options[index].0;
         }
-        dialog_ui::help(ui, help);
     });
 }
 
@@ -224,7 +223,17 @@ fn card(
             }
         });
         // The card in words is the setting itself: it stays on the card.
-        dialog_ui::hint(ui, &rule_sentence(rule));
+        let said = rule_sentence(rule);
+        // Only the first sentence stays on the card; the rest is on hover.
+        let short = said
+            .split_once(". ")
+            .map_or(said.as_str(), |(first, _)| first);
+        let short = if short.ends_with('.') {
+            short.to_owned()
+        } else {
+            format!("{short}.")
+        };
+        dialog_ui::hint(ui, &short).on_hover_text(&said);
         ui.add_space(4.0);
 
         // The letter codes, as a short text field.
@@ -234,7 +243,14 @@ fn card(
             .unwrap_or_else(|| rule.codes.join(", "));
         ui.horizontal(|ui| {
             ui.label("Letters");
-            let r = ui.add(egui::TextEdit::singleline(&mut buffer).desired_width(120.0));
+            let r = ui
+                .add(egui::TextEdit::singleline(&mut buffer).desired_width(120.0))
+                .on_hover_text(
+                    "The first letters of the device tags this rule is for, e.g. Q for -Q1 and \
+                     -Q12, QA for -QA3 only. Separate letters with commas. * is every kind not \
+                     named by another rule. A device follows the rule with the longest matching \
+                     letters.",
+                );
             if r.changed() {
                 let codes: Vec<String> = buffer
                     .split([',', ' ', ';'])
@@ -251,12 +267,6 @@ fn card(
             } else {
                 ui.data_mut(|d| d.remove_temp::<String>(id));
             }
-            dialog_ui::help(
-                ui,
-                "The first letters of the device tags this rule is for, e.g. Q for -Q1 and -Q12, \
-                 QA for -QA3 only. Separate letters with commas. * is every kind not named by \
-                 another rule. A device follows the rule with the longest matching letters.",
-            );
         });
 
         if !shared.is_empty() {
@@ -344,9 +354,8 @@ enum Edit {
 fn number(ui: &mut egui::Ui, label: &str, help: &str, value: &mut f64, max: f64) -> bool {
     let mut changed = false;
     ui.horizontal(|ui| {
-        ui.label(label);
+        ui.label(label).on_hover_text(help);
         changed = mm_drag(ui, value, max);
-        dialog_ui::help(ui, help);
     });
     changed
 }
@@ -361,7 +370,7 @@ fn plain_number(
 ) -> bool {
     let mut changed = false;
     ui.horizontal(|ui| {
-        ui.label(label);
+        ui.label(label).on_hover_text(help);
         changed = ui
             .add(
                 egui::DragValue::new(value)
@@ -370,7 +379,6 @@ fn plain_number(
                     .suffix(suffix),
             )
             .changed();
-        dialog_ui::help(ui, help);
     });
     changed
 }
@@ -488,9 +496,7 @@ pub(super) fn show(
                     .suffix(" mm"),
             )
             .changed();
-        ui.label("deep");
-        dialog_ui::help(
-            ui,
+        ui.label("deep").on_hover_text(
             "The cross-section of the ducts Place all draws. Route all checks how full they get.",
         );
     });
@@ -498,18 +504,20 @@ pub(super) fn show(
     dialog_ui::section(ui, "Hot devices", false);
     ui.horizontal(|ui| {
         let mut on = rules.hot.is_some();
-        if ui.checkbox(&mut on, "Move hot devices").changed() {
+        if ui
+            .checkbox(&mut on, "Move hot devices")
+            .on_hover_text(
+                "A device that gives off at least this much heat (power loss from its part data) \
+                 goes to the chosen zone whatever its kind, with extra room on each side.",
+            )
+            .changed()
+        {
             rules.hot = on.then_some(HotRule {
                 min_loss_w: 25.0,
                 zone: Zone::Middle,
             });
             changed = true;
         }
-        dialog_ui::help(
-            ui,
-            "A device that gives off at least this much heat (power loss from its part data) goes \
-             to the chosen zone whatever its kind, with extra room on each side.",
-        );
     });
     if let Some(hot) = &mut rules.hot {
         changed |= plain_number(
@@ -533,16 +541,18 @@ pub(super) fn show(
     ui.add_space(6.0);
     ui.horizontal(|ui| {
         let mut on = rules.heat.is_some();
-        if ui.checkbox(&mut on, "Heat-aware placement").changed() {
+        if ui
+            .checkbox(&mut on, "Heat-aware placement")
+            .on_hover_text(
+                "Spreads hot devices, keeps devices that mind heat away from them and below \
+                 them. Needs power loss and a maximum ambient on the parts. A planning score, \
+                 not a temperature: check the result in the Heat view.",
+            )
+            .changed()
+        {
             rules.heat = on.then(HeatPlace::default);
             changed = true;
         }
-        dialog_ui::help(
-            ui,
-            "Spreads hot devices, keeps devices that mind heat away from them and below them. \
-             Needs power loss and a maximum ambient on the parts. A planning score, not a \
-             temperature: check the result in the Heat view.",
-        );
     });
     if let Some(heat) = &mut rules.heat {
         changed |= plain_number(
@@ -633,7 +643,9 @@ pub(super) fn show_surfaces(ui: &mut egui::Ui, rules: &SurfaceRules) -> Option<O
                 ui.label("Goes to");
                 let id = ui.id().with(("surface", i));
                 let mut name: String = ui.data(|d| d.get_temp(id)).unwrap_or_else(|| rule.surface.clone());
-                let r = ui.add(egui::TextEdit::singleline(&mut name).desired_width(90.0));
+                let r = ui
+                    .add(egui::TextEdit::singleline(&mut name).desired_width(90.0))
+                    .on_hover_text("The name of a surface of this cabinet: door, side, roof... Press Enter to keep it. A name the cabinet does not have leaves its devices on the plate and says so.");
                 if r.has_focus() {
                     ui.data_mut(|d| d.insert_temp(id, name.clone()));
                 } else {
@@ -643,13 +655,14 @@ pub(super) fn show_surfaces(ui: &mut egui::Ui, rules: &SurfaceRules) -> Option<O
                     rule.surface = name.trim().to_ascii_lowercase();
                     changed = true;
                 }
-                dialog_ui::help(ui, "The name of a surface of this cabinet: door, side, roof... Press Enter to keep it. A name the cabinet does not have leaves its devices on the plate and says so.");
             });
             ui.horizontal(|ui| {
                 ui.label("Letters");
                 let id = ui.id().with(("surface_codes", i));
                 let mut text: String = ui.data(|d| d.get_temp(id)).unwrap_or_else(|| rule.codes.join(", "));
-                let r = ui.add(egui::TextEdit::singleline(&mut text).desired_width(120.0));
+                let r = ui
+                    .add(egui::TextEdit::singleline(&mut text).desired_width(120.0))
+                    .on_hover_text("The first letters of the device tags, e.g. H for lamps, S for switches and buttons, P for meters. Press Enter to keep them.");
                 if r.has_focus() {
                     ui.data_mut(|d| d.insert_temp(id, text.clone()));
                 } else {
@@ -666,7 +679,6 @@ pub(super) fn show_surfaces(ui: &mut egui::Ui, rules: &SurfaceRules) -> Option<O
                         changed = true;
                     }
                 }
-                dialog_ui::help(ui, "The first letters of the device tags, e.g. H for lamps, S for switches and buttons, P for meters. Press Enter to keep them.");
                 if ui.small_button("Delete").on_hover_text("Remove this rule").clicked() {
                     delete = Some(i);
                 }
