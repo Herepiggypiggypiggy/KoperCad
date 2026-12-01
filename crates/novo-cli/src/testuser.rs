@@ -193,6 +193,9 @@ impl Server {
     }
 
     pub(crate) fn tool(&mut self, name: &str, a: &Value) -> Result<Vec<Value>, String> {
+        if let Some(missing) = missing_arguments(name, a) {
+            return Err(format!("{name} needs {missing}"));
+        }
         let text = |s: String| Ok(vec![json!({"type": "text", "text": s})]);
         match name {
             "screenshot" => self.screenshot(),
@@ -882,6 +885,20 @@ screenshot's pixels are points times its scale). Prefer click_text for labelled 
 click with coordinates for the drawing canvas, which has no labels. Work from the goal, not from code. \
 Report where you got stuck, what you expected and what you saw.";
 
+/// The required arguments of tool `name` that `a` lacks, as `x, y`; `None`
+/// when all are there (or the tool is unknown, which the dispatch reports).
+fn missing_arguments(name: &str, a: &Value) -> Option<String> {
+    let all = tools();
+    let tool = all.as_array()?.iter().find(|t| t["name"] == name)?;
+    let missing: Vec<&str> = tool["inputSchema"]["required"]
+        .as_array()?
+        .iter()
+        .filter_map(Value::as_str)
+        .filter(|k| a.get(*k).is_none_or(Value::is_null))
+        .collect();
+    (!missing.is_empty()).then(|| missing.join(", "))
+}
+
 fn tools() -> Value {
     let num = json!({"type": "number"});
     let pt = json!({"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2});
@@ -915,6 +932,18 @@ fn tools() -> Value {
             "click",
             "Click at window point x,y. count 2 = double click.",
             json!({"x": num, "y": num, "button": btn, "count": num, "modifiers": mods}),
+            json!(["x", "y"])
+        ),
+        tool(
+            "mouse_down",
+            "Press a mouse button at x,y and keep it held (use mouse_up to release); for drags that need steps in between.",
+            json!({"x": num, "y": num, "button": btn, "modifiers": mods}),
+            json!(["x", "y"])
+        ),
+        tool(
+            "mouse_up",
+            "Release the mouse button at x,y.",
+            json!({"x": num, "y": num, "button": btn, "modifiers": mods}),
             json!(["x", "y"])
         ),
         tool(
@@ -958,6 +987,24 @@ fn tools() -> Value {
             "Resize the window (points), for example 1366x768 or 1920x1080.",
             json!({"w": num, "h": num}),
             json!(["w", "h"])
+        ),
+        tool(
+            "scene",
+            "Text dump of the model behind the screen: page, devices, wires, nets and cabinets. parts: only these keys (the workspace, project and page always stay).",
+            json!({"parts": {"type": "array", "items": {"type": "string"}}}),
+            json!([])
+        ),
+        tool(
+            "answer_dialog",
+            "Queue the answer for the next native file dialog: path (one file or folder) or paths (several). Leave both out to cancel it.",
+            json!({"path": {"type": "string"}, "paths": {"type": "array", "items": {"type": "string"}}}),
+            json!([])
+        ),
+        tool(
+            "dialogs",
+            "The native file dialogs the app has opened and how they were answered.",
+            json!({}),
+            json!([])
         ),
         tool(
             "info",
@@ -1037,6 +1084,53 @@ fn wait_chunks(frames: u32) -> Vec<u32> {
 #[cfg(test)]
 mod tests {
     use super::{base64, wait_chunks};
+
+    #[test]
+    fn tools_list_names_every_tool_the_dispatch_handles() {
+        let listed: Vec<String> = super::tools()
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["name"].as_str().unwrap().to_owned())
+            .collect();
+        for name in [
+            "scene",
+            "answer_dialog",
+            "dialogs",
+            "mouse_down",
+            "mouse_up",
+            "click",
+            "click_text",
+            "screenshot",
+        ] {
+            assert!(listed.iter().any(|l| l == name), "{name} not listed");
+        }
+        let mut sorted = listed.clone();
+        sorted.sort();
+        sorted.dedup();
+        assert_eq!(sorted.len(), listed.len(), "a tool is listed twice");
+    }
+
+    #[test]
+    fn a_call_with_missing_arguments_is_an_error_not_ok() {
+        use serde_json::json;
+        assert_eq!(
+            super::missing_arguments("click", &json!({})),
+            Some("x, y".into())
+        );
+        assert_eq!(
+            super::missing_arguments("click", &json!({"x": 1})),
+            Some("y".into())
+        );
+        assert_eq!(
+            super::missing_arguments("click", &json!({"x": 1, "y": 2})),
+            None
+        );
+        assert!(super::missing_arguments("mouse_down", &json!(null)).is_some());
+        assert!(super::missing_arguments("key", &json!({})).is_some());
+        assert!(super::missing_arguments("screenshot", &json!({})).is_none());
+        assert!(super::missing_arguments("answer_dialog", &json!({})).is_none());
+    }
 
     #[test]
     fn a_long_wait_is_sent_in_pieces_that_add_up() {

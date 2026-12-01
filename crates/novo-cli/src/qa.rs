@@ -191,11 +191,17 @@ fn load_all(paths: &[PathBuf], only: Option<&str>) -> Result<(Vec<Scenario>, Vec
     Ok((out, bad))
 }
 
-/// `WxH` with two positive whole numbers (`1366x768`).
+/// Largest window side a run accepts, in points: a bigger window than any
+/// screen only makes the app and the virtual display hang.
+pub(crate) const MAX_SIZE: u32 = 8192;
+
+/// `WxH` with two positive whole numbers, each at most [`MAX_SIZE`]
+/// (`1366x768`).
 pub(crate) fn valid_size(s: &str) -> bool {
-    s.split_once('x').is_some_and(
-        |(w, h)| matches!((w.parse::<u32>(), h.parse::<u32>()), (Ok(w), Ok(h)) if w > 0 && h > 0),
-    )
+    s.split_once('x').is_some_and(|(w, h)| {
+        matches!((w.parse::<u32>(), h.parse::<u32>()),
+            (Ok(w), Ok(h)) if (1..=MAX_SIZE).contains(&w) && (1..=MAX_SIZE).contains(&h))
+    })
 }
 
 /// Header lines `@title`, `@area`, `@sizes`, `@slow`, `@env`; every other non-blank, non-`#`
@@ -224,7 +230,7 @@ pub(crate) fn parse_scenario(file: &str, text: &str) -> Result<Scenario, String>
                 "sizes" => {
                     if let Some(bad) = words[1..].iter().find(|w| !valid_size(w)) {
                         return Err(format!(
-                            "line {}: `{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768)",
+                            "line {}: `{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768, each side 1 to {MAX_SIZE})",
                             i + 1
                         ));
                     }
@@ -1800,7 +1806,7 @@ fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure> {
     }
     if let Some(bad) = r.sizes.iter().find(|z| !valid_size(z)) {
         return Err(usage(format!(
-            "`{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768)"
+            "`{bad}` is not a size (write WIDTHxHEIGHT, like 1366x768, each side 1 to {MAX_SIZE})"
         )));
     }
     let sizes = if r.sizes.is_empty() {
@@ -2643,10 +2649,23 @@ mod tests {
     #[test]
     fn sizes_must_be_width_x_height() {
         assert!(super::valid_size("1366x768"));
-        for bad in ["foo", "1366", "x768", "0x768", "1366x", "13.5x7", "-1x5"] {
+        assert!(super::valid_size("8192x8192"));
+        for bad in [
+            "foo",
+            "1366",
+            "x768",
+            "0x768",
+            "1366x",
+            "13.5x7",
+            "-1x5",
+            "100000x100000",
+            "8193x768",
+            "1366x8193",
+        ] {
             assert!(!super::valid_size(bad), "{bad}");
         }
         assert!(parse_scenario("t", "@sizes 1366x768 foo\nshot a\n").is_err());
+        assert!(parse_scenario("t", "@sizes 100000x100000\nshot a\n").is_err());
         assert!(parse_scenario("t", "@sizes 1366x768 1920x1080\nshot a\n").is_ok());
     }
 
