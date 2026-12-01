@@ -257,7 +257,10 @@ impl NovoApp {
                     "Texts from the drawing; sheet pitch from published data, never printed here",
                 ));
             }
-            None => skipped.push("labels".to_owned()),
+            None => skipped.push(
+                "labels (no wire ends to label, or the label stock does not fit its sheet)"
+                    .to_owned(),
+            ),
         }
         match self.kitting_pdf(true) {
             Some((bytes, _)) => {
@@ -292,7 +295,7 @@ impl NovoApp {
         }
         match self.export_bench_packet_to(&folder.join(PACKET_FILE), &separate) {
             Some(_) => done.push("bench packet".to_owned()),
-            None => skipped.push("bench packet".to_owned()),
+            None => skipped.push("bench packet (no wires with an end in the cabinet)".to_owned()),
         }
         if done.is_empty() {
             self.wiring_job_flag(
