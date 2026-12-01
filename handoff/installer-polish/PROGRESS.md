@@ -13,3 +13,6 @@
 - 2026-10-23: PR 2 (update check, installer script tests, scenarios 210/211). 12 unit tests pass, clippy clean, QA 4 runs 0 failed. Windows-only list above still stands, plus: Check for updates against real GitHub from a Windows PC behind a proxy.
 
 - 2026-10-26: clean-profile pass, PR #1515 (installer CI extended, two uninstall fixes). Installer job green on 9c01d91.
+
+## latest-build branch holds a zip (2026-12-01)
+The live experimental `kopercad.exe` was 98.6 MB, 1.4 MB under GitHub's 100 MB file limit, so the `latest-build` branch would have frozen within a few builds. The branch now commits `kopercad-latest.zip` (about 46 MB, exe + cli compressed); `run.cmd` unpacks it into `app\` with tar.exe (PowerShell Expand-Archive fallback), `run-safe-graphics.cmd` and `import-parts.cmd` read `app\`. Job summary shows the headroom; warning from 80 MB. Chosen over a release-asset-only flow because git clones keep working and nothing needs admin rights. Not run on Windows: run.cmd unpack, run-safe-graphics.cmd, import-parts.cmd from a fresh clone and from an old clone that still tracked kopercad.exe.

@@ -2,6 +2,8 @@
 rem Updates this folder to the newest build and starts it. No admin rights.
 rem The branch is replaced by a single new commit on every build, so fetch
 rem and reset (not pull) is the update that always works.
+rem The build is kopercad-latest.zip; it is unpacked into app\ with tar.exe (Windows 10 and
+rem later) or, failing that, PowerShell. No admin rights.
 rem The window stays open when KoperCAD does not start, so the message can be read.
 rem No parenthesised blocks: a folder or user name containing ")" would break them.
 cd /d "%~dp0"
@@ -37,22 +39,30 @@ exit /b 1
 :info
 echo.
 git log -1 --format="Build on disk: %%s" 2>nul
+if not exist "kopercad-latest.zip" goto unpacked
+echo Unpacking the build into app\ ...
+if exist "app" rmdir /s /q "app"
+if exist "app" goto noreset
+mkdir "app"
+tar -xf "kopercad-latest.zip" -C "app" 2>nul
+if not exist "app\kopercad.exe" powershell -NoProfile -Command "Expand-Archive -LiteralPath 'kopercad-latest.zip' -DestinationPath 'app' -Force"
+:unpacked
 if exist "BUILD_INFO.txt" set /p KC_INFO=<"BUILD_INFO.txt"
 if exist "BUILD_INFO.txt" echo %KC_INFO%
-if exist "kopercad.exe" for %%F in ("kopercad.exe") do echo kopercad.exe file date: %%~tF
+if exist "app\kopercad.exe" for %%F in ("app\kopercad.exe") do echo kopercad.exe file date: %%~tF
 echo Builds are republished about every two hours, so the newest build can be older than main.
 echo The same build time is in Help, About and in the first line of the log.
 echo.
-if not exist "kopercad.exe" goto missing
-echo Starting KoperCAD from %CD% ...
-start "" /wait ".\kopercad.exe"
+if not exist "app\kopercad.exe" goto missing
+echo Starting KoperCAD from %CD%\app ...
+start "" /wait ".\app\kopercad.exe"
 set "KC_EXIT=%errorlevel%"
 if not "%KC_EXIT%"=="0" goto failed
 exit /b 0
 :missing
 echo.
-echo kopercad.exe is missing from this folder.
-echo Antivirus or SmartScreen may have removed it. Restore it, or run again after git reset.
+echo app\kopercad.exe is missing: the unpack failed or antivirus or SmartScreen removed it.
+echo Close anything scanning this folder and run run.cmd again.
 pause
 exit /b 1
 :failed
