@@ -1,0 +1,4 @@
+# Test B: checks (CHK) chunks A-T, role B adversarial
+Scope: adversarial testing of catalog 10 (checks, standards, calculations, safety, EMC, Autopilot, numbering, commissioning), report only, no app code changes.
+Done (2026-12-01, app dd1eaf6): hostile calc JSON fuzz (94), hostile maker-pair and table CSV, hostile tags/properties/pages/waivers via Python, 100 qa fixtures determinism+reopen, hostile safety.functions fixtures (24), big-project GUI cost, empty-project windows, Wire numbering hostile prefix.
+Next (not done): rule-by-rule hostile data for Standards (J, K), EMC (N), Single-line numbers (O), Autopilot sizing/apply/undo with hostile wire data (P), numbering Start/Digits huge and locks (R), critic regressions (S), commissioning rows (T); light theme (my Preferences "Light" click did not switch the look, find the right step); release build for timings.
