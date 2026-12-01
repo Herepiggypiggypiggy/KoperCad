@@ -1,0 +1,18 @@
+@title Preferences: the four cross-reference choices fit inside the window
+@area Preferences
+@sizes 1920x1080
+click_text "New project"
+wait 20
+key ctrl+k
+wait 6
+text preferences
+wait 8
+key Enter
+wait 10
+expect "Cross references on screen"
+wait 6
+scroll 1750 540 -700
+wait 6
+shot cross-references-row
+expect "Hidden"
+check_layout

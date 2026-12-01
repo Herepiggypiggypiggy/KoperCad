@@ -93,6 +93,18 @@ impl NovoApp {
             .map(|d| novo_canvas::cabinet::box_item(d.raw()))
             .collect();
         let unplaced = self.unplaced_tags(&devices);
+        // Nothing to show: stay where the person is, instead of opening an empty Cabinet. (The 3D
+        // view still has the cabinet to look at.)
+        if to == Workspace::Cabinet && unplaced.len() == devices.len() {
+            self.message(
+                Level::Info,
+                format!(
+                    "Not placed in a cabinet yet, so nothing to show: {}",
+                    unplaced.join(", ")
+                ),
+            );
+            return;
+        }
         self.cabinet.table = false;
         self.cabinet.view.selection.apply(
             items.iter().copied(),

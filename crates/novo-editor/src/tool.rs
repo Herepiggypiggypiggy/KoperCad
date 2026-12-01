@@ -499,6 +499,9 @@ fn join_left_plan(
     }
 }
 
+/// Starts of the notices that say an edit worked.
+const SUCCESS_NOTICES: &[&str] = &["Linked to"];
+
 /// The reason shown when a line would lie over another wire.
 fn overlap_notice(_refusal: &Refusal) -> String {
     "Overlaps another wire".into()
@@ -668,6 +671,14 @@ impl Editor {
     /// The last message for the user (a refused edit and why).
     pub fn notice(&self) -> Option<&str> {
         self.notice.as_deref()
+    }
+
+    /// Whether the last message is a refusal. A few messages report a success ("Linked to -K1")
+    /// and must not be drawn like an error.
+    pub fn notice_is_refusal(&self) -> bool {
+        self.notice
+            .as_deref()
+            .is_some_and(|n| !SUCCESS_NOTICES.iter().any(|ok| n.starts_with(ok)))
     }
 
     /// Says why a key did nothing; shown like any refused edit.
