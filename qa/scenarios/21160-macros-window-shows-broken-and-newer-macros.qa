@@ -15,10 +15,17 @@ shot macros-error-rows
 check_layout
 expect "Broken.kcmacro: not a macro file"
 expect "Future.kcmacro: made by a newer KoperCAD"
+click_text "" TextInput #1
+wait 4
+text "Power supply"
+wait 8
 click_text "Power supply 24 V"
 wait 6
 click_text "Rename"
 wait 6
+click_text "" TextInput #2
+wait 3
+key ctrl+a
 text "../../evil"
 key Enter
 wait 8

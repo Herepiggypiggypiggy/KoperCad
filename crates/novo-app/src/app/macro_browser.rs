@@ -429,15 +429,17 @@ impl NovoApp {
                 // On a short screen the list and the picture give room, so the
                 // buttons under them are in view without scrolling.
                 let screen = ui.ctx().content_rect().height();
+                // Unreadable files sit above the list, so they never push the
+                // macros out of its small scroll area.
+                for line in &problems {
+                    ui.colored_label(crate::theme::ui_palette().error, line);
+                }
                 egui::ScrollArea::vertical()
                     .max_height((screen * 0.2).clamp(90.0, 220.0))
                     .id_salt("macro_list")
                     .show(ui, |ui| {
                         if entries.is_empty() && problems.is_empty() {
                             ui.weak("No macros match.");
-                        }
-                        for line in &problems {
-                            ui.colored_label(crate::theme::ui_palette().error, line);
                         }
                         let mut folder = String::new();
                         for e in &entries {
