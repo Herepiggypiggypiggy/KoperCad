@@ -1,3 +1,0 @@
-12fe67d1
-source at git 12fe67d1
-sizes: 1366x768 (7670) and 1920x1080 (7671), check_layout clean

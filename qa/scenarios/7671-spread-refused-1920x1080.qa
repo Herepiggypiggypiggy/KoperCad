@@ -15,6 +15,8 @@ text spread devices across in 3d
 wait 5
 key Enter
 wait 20
-expect "need more room than they have"
+move 300 600
+wait 6
+expect "Spread: no room"
 shot spread-refused
 check_layout

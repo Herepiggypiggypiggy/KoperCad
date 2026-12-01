@@ -3398,10 +3398,7 @@ impl NovoApp {
                     }
                     _ => {
                         let ids: Vec<u64> = picked.to_vec();
-                        self.message(
-                            Level::Info,
-                            super::view3d_align::not_arranged(layout.as_ref(), &ids, op),
-                        );
+                        self.arrange_failed(layout.as_ref(), &ids, op, false);
                     }
                 }
             }
