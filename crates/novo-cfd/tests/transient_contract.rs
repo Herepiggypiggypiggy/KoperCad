@@ -150,3 +150,34 @@ fn stub_transient_reports_unsupported_levels_bad_specs_and_cancel() {
         .unwrap_err();
     assert!(matches!(e, CfdError::Cancelled));
 }
+
+#[test]
+fn every_frame_judges_its_own_temperature_against_the_limits() {
+    let spec = TransientSpec {
+        duration_s: 1800.0,
+        frame_interval_s: 300.0,
+        ..TransientSpec::default()
+    };
+    let mut frames = Vec::new();
+    StubSolver
+        .solve_transient(
+            &scenario(),
+            Fidelity::Coarse,
+            &spec,
+            &Control::new(),
+            &mut |f| frames.push(f.clone()),
+        )
+        .unwrap();
+    let margins: Vec<f64> = frames
+        .iter()
+        .map(|f| {
+            let d = &f.snapshot.devices[0];
+            let want = (55.0 - d.air_c).min(70.0 - d.surface_c);
+            let got = d.margin_k.expect("limits are known");
+            assert!((got - want).abs() < 1e-9, "{got} vs {want} at {}", f.time_s);
+            got
+        })
+        .collect();
+    // The margin shrinks as the device heats up; it is not one number for all frames.
+    assert!(margins[0] > *margins.last().unwrap() + 1.0, "{margins:?}");
+}
