@@ -10,6 +10,11 @@ wait 6
 key Enter
 wait 10
 expect "Added page"
+click_text "Pages"
+wait 6
+click 200 630
+wait 8
+shot generated-page-open
 key ctrl+k
 wait 4
 text delete page
@@ -17,7 +22,7 @@ wait 6
 shot palette-delete-page
 key Enter
 wait 10
-expect "Wire production (Ctrl+Z undoes)"
+expect "Deleted page 60 Wire production (Ctrl+Z undoes)"
 shot after-delete
 key ctrl+z
 wait 6
