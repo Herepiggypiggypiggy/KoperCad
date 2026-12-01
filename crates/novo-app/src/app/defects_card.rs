@@ -458,7 +458,7 @@ impl NovoApp {
             Ok(t) => t,
             Err(e) => {
                 self.message(
-                    Level::Error,
+                    Level::Info,
                     format!("Could not read the walk-through: {e}"),
                 );
                 return;
@@ -481,7 +481,7 @@ impl NovoApp {
                 self.message(Level::Info, format!("Imported walk-through {name}"));
             }
             Err(e) => self.message(
-                Level::Error,
+                Level::Info,
                 format!("{} is not a walk-through: {e}", path.display()),
             ),
         }
