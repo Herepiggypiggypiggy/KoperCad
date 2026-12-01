@@ -8,12 +8,32 @@ click_text 3D #1
 wait 30
 click_text Heat #1
 wait 20
-try click_text Cancel
+click_text Cancel
 wait 10
+click_text Auto #1
+wait 10
+try click_text Cancel
+wait 30
 click_text "Add opening"
 wait 10
 click_text "Filter fan, low on the door"
 wait 10
 expect_not "Enter the datasheet values"
+click 238 510
+key ctrl+a
+text 8.7
+key Enter
+wait 20
+expect "8.7 m³/h"
 shot fan-card
 check_layout
+scroll 200 450 -400
+wait 10
+click 164 490
+key ctrl+a
+text 20
+key Enter
+wait 20
+expect "20 mm"
+expect_not "mm mm"
+shot insulation-20-mm
