@@ -15,8 +15,8 @@ shot plate-field-overview
 check_layout
 click_text "Exposure map" #1
 wait 15
-expect "Magnetic field of the drawn currents"
-expect "a model"
+# The legend names the map as a model; the longer sentence is behind its "?" tooltip, not on screen.
+expect "Exposure map (model)"
 shot plate-field-map
 check_layout
 click_text "Field at sensitive device" #1
