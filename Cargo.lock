@@ -3295,6 +3295,7 @@ dependencies = [
  "quick-xml",
  "rust_xlsxwriter",
  "thiserror 2.0.21",
+ "zip 9.1.3",
 ]
 
 [[package]]

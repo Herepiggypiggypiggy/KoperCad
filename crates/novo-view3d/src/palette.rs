@@ -165,7 +165,7 @@ pub const HOVER: Rgba = rgb(0x8FA8C8);
 pub const COLORS_DARK: ThemeColors = ThemeColors {
     background_top: rgb(0x0E0E10),
     background_bottom: rgb(0x151517),
-    ground_grid: rgb(0x232327),
+    ground_grid: rgb(0x4A4A52),
     edge_factor: 0.45,
     // BG_2 at 85%.
     label_chip: [0x1B, 0x1B, 0x1E, 217],
@@ -179,7 +179,7 @@ pub const COLORS_DARK: ThemeColors = ThemeColors {
 pub const COLORS_LIGHT: ThemeColors = ThemeColors {
     background_top: rgb(0xECEAE6),
     background_bottom: rgb(0xDEDCD7),
-    ground_grid: rgb(0xCFCDC8),
+    ground_grid: rgb(0x9C9A95),
     edge_factor: 0.55,
     label_chip: [0xFF, 0xFF, 0xFF, 230],
     label_text: rgb(0x1B1B1E),

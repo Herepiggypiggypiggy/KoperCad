@@ -45,6 +45,7 @@ pub(crate) enum ViewOption {
     Surfaces,
     DuctFill,
     ConnectionPoints,
+    GroundGrid,
     Shadows,
     MetalFinish,
     Occlusion,
@@ -144,6 +145,15 @@ pub(crate) const ALL: &[Spec] = &[
                Connection points.",
         home: Layer,
         command: "view.3d_pins",
+    },
+    Spec {
+        option: ViewOption::GroundGrid,
+        label: "Ground grid",
+        hint: "A grid on the floor under the cabinet, fading out with the distance, \
+               with the footprint outlined. The spacing is a round number picked from \
+               the cabinet's size.",
+        home: Layer,
+        command: "view.3d_ground_grid",
     },
     Spec {
         option: ViewOption::Shadows,
@@ -316,6 +326,7 @@ pub(crate) fn read(
         ViewOption::Surfaces => c.surfaces,
         ViewOption::DuctFill => c.duct_fill,
         ViewOption::ConnectionPoints => c.pins,
+        ViewOption::GroundGrid => c.ground_grid,
         ViewOption::Shadows => c.shadows,
         ViewOption::MetalFinish => c.finish,
         ViewOption::Occlusion => c.ssao,
@@ -342,6 +353,52 @@ pub(crate) fn snapshot(mode: &View3dMode, heat: &HeatState, trackpad_pans: bool)
     values
 }
 
+/// Sets an option whose state is one field of the toolbar's [`Controls`]:
+/// the layers, the drawing aids and the render switches. False for any other
+/// option, which has an owner of its own ([`Owners::write`]).
+pub(crate) fn write_control(c: &mut Controls, option: ViewOption, on: bool) -> bool {
+    match option {
+        ViewOption::Enclosure => c.layers.shell = on,
+        ViewOption::Door => c.layers.door = on,
+        ViewOption::Wires => c.layers.wires = on,
+        ViewOption::DeviceShapes => c.layers.shapes = on,
+        ViewOption::SlottedDucts => c.layers.slots = on,
+        ViewOption::Surfaces => c.surfaces = on,
+        ViewOption::DuctFill => c.duct_fill = on,
+        ViewOption::ConnectionPoints => c.pins = on,
+        ViewOption::GroundGrid => c.ground_grid = on,
+        ViewOption::Shadows => c.shadows = on,
+        ViewOption::MetalFinish => c.finish = on,
+        ViewOption::Occlusion => c.ssao = on,
+        ViewOption::MissingData => c.missing_data = on,
+        ViewOption::Dimensions => c.dimensions = on,
+        _ => return false,
+    }
+    true
+}
+
+/// Whether a control-field option is on: [`write_control`]'s reading side.
+/// False for any other option.
+pub(crate) fn read_control(c: &Controls, option: ViewOption) -> bool {
+    match option {
+        ViewOption::Enclosure => c.layers.shell,
+        ViewOption::Door => c.layers.door,
+        ViewOption::Wires => c.layers.wires,
+        ViewOption::DeviceShapes => c.layers.shapes,
+        ViewOption::SlottedDucts => c.layers.slots,
+        ViewOption::Surfaces => c.surfaces,
+        ViewOption::DuctFill => c.duct_fill,
+        ViewOption::ConnectionPoints => c.pins,
+        ViewOption::GroundGrid => c.ground_grid,
+        ViewOption::Shadows => c.shadows,
+        ViewOption::MetalFinish => c.finish,
+        ViewOption::Occlusion => c.ssao,
+        ViewOption::MissingData => c.missing_data,
+        ViewOption::Dimensions => c.dimensions,
+        _ => false,
+    }
+}
+
 /// The owners of the options, borrowed field by field so a surface can write
 /// while the scene (which lives in the same mode) is still borrowed.
 pub(crate) struct Owners<'a> {
@@ -361,19 +418,22 @@ impl Owners<'_> {
     pub(crate) fn write(&mut self, option: ViewOption, on: bool) {
         let c = &mut *self.controls;
         match option {
-            ViewOption::Enclosure => c.layers.shell = on,
-            ViewOption::Door => c.layers.door = on,
-            ViewOption::Wires => c.layers.wires = on,
-            ViewOption::DeviceShapes => c.layers.shapes = on,
-            ViewOption::SlottedDucts => c.layers.slots = on,
-            ViewOption::Surfaces => c.surfaces = on,
-            ViewOption::DuctFill => c.duct_fill = on,
-            ViewOption::ConnectionPoints => c.pins = on,
-            ViewOption::Shadows => c.shadows = on,
-            ViewOption::MetalFinish => c.finish = on,
-            ViewOption::Occlusion => c.ssao = on,
-            ViewOption::MissingData => c.missing_data = on,
-            ViewOption::Dimensions => c.dimensions = on,
+            ViewOption::Enclosure
+            | ViewOption::Door
+            | ViewOption::Wires
+            | ViewOption::DeviceShapes
+            | ViewOption::SlottedDucts
+            | ViewOption::Surfaces
+            | ViewOption::DuctFill
+            | ViewOption::ConnectionPoints
+            | ViewOption::GroundGrid
+            | ViewOption::Shadows
+            | ViewOption::MetalFinish
+            | ViewOption::Occlusion
+            | ViewOption::MissingData
+            | ViewOption::Dimensions => {
+                write_control(c, option, on);
+            }
             ViewOption::TrackpadPans => *self.trackpad_pans = on,
             ViewOption::Heat => self.heat.on = on,
             ViewOption::Emc => self.emc.on = on,
@@ -487,7 +547,7 @@ mod tests {
             assert_eq!(ViewOption::from_command(s.command), Some(s.option));
         }
         // Every variant is in the table once.
-        assert_eq!(ALL.len(), 22);
+        assert_eq!(ALL.len(), 23);
     }
 
     #[test]

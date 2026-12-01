@@ -1,0 +1,44 @@
+@title Preferences: the 3D view page holds quality, lens, first view, unit and what is on at start
+@sizes 1366x768 1920x1080
+@area 3D
+# Where it is: top bar mark > Preferences > "3D view" page, or Ctrl+K "3D view settings", or 3D rail > Layers > 3D view settings.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+key ctrl+k
+wait 4
+text 3d view settings
+wait 6
+key Enter
+wait 30
+expect "Render quality"
+expect "Lens"
+expect "First view"
+expect "Measurements in"
+expect "On at start"
+shot page
+check_layout
+check_text
+scroll 1200 500 -900
+wait 10
+expect "Use what is on now"
+shot page-scrolled
+check_layout
+scroll 1200 500 900
+wait 10
+click_text in #1
+wait 10
+expect "Wire and heat texts stay in mm."
+shot unit-note
+wait 10
+click_text Done
+wait 20
+click_text 3D #1
+wait 40
+click_text Layers #1
+wait 20
+click_text Dimensions #1
+wait 10
+key Escape
+wait 20
+shot unit-inches
+check_layout

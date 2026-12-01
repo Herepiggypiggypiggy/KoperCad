@@ -1,5 +1,6 @@
 @title Parts: Add CAD files shows the STEP model health line
 @area Parts
+@sizes 1366x768
 # Each STEP file gets a swatch (its colour), a verdict and its name; the details are behind the "?".
 # Hand-made fixtures: a coloured plate that reads cleanly, one with a geometry kind KoperCAD cannot read exactly, and a broken file.
 fresh
@@ -16,11 +17,11 @@ expect "Reads cleanly"
 expect "Mounting plate"
 shot clean-plate
 check_layout
-click 276 229
+click 275 302
 wait 15
 expect "kopercad-cli parts step-health"
 shot details
-click 276 229
+click 275 302
 wait 10
 click_text "Close"
 wait 10

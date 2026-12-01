@@ -318,6 +318,9 @@ pub struct CanvasView {
     /// panels that open or resize after the first frame change the canvas
     /// size, and the fit is redone for the new size.
     fit_settle: Option<FitSettle>,
+    /// The canvas size last frame, so a drawer or panel that opens keeps the
+    /// drawing where it is instead of moving it by half the new size.
+    last_size: Option<Vec2>,
     /// What to bring into view; see [`Self::reveal`].
     reveal_pending: Option<PendingReveal>,
     /// A jump gliding to its target: where it started, where it ends and
@@ -527,6 +530,7 @@ impl CanvasView {
             card_room: [0.0; 2],
             card_shift: None,
             fit_settle: None,
+            last_size: None,
             reveal_pending: None,
             reveal_zoom: 4.0,
             reveal_margin: 48.0,
@@ -844,7 +848,19 @@ impl CanvasView {
         response: egui::Response,
         scene: &Scene,
     ) -> CanvasOutput {
-        self.viewport.size = Vec2::new(rect.width(), rect.height()).max(Vec2::ONE);
+        let new_size = Vec2::new(rect.width(), rect.height()).max(Vec2::ONE);
+        if let Some(old) = self.last_size
+            && old.x > 1.0
+            && self.fit_pending.is_none()
+            && self.fit_settle.is_none()
+            && self.glide.is_none()
+            && (new_size - old).abs().max_element() > 0.5
+        {
+            // Keep the top-left of the drawing fixed, not its centre.
+            self.viewport.center += (new_size - old) * (0.5 / self.viewport.zoom.max(f32::EPSILON));
+        }
+        self.last_size = Some(new_size);
+        self.viewport.size = new_size;
         if rect.width() > 1.0
             && let Some((center, zoom)) = self.view_pending.take()
         {
@@ -1493,11 +1509,19 @@ impl CanvasView {
                 .map_or(c, |(a, _)| *a);
             note(at(from + Vec2::new(0.0, 8.0)), &m.text);
         }
-        let Some(Placed::Glyph { pos, marks, .. }) =
-            cursor.and_then(|c| marks::glyph_at(&placed, c))
-        else {
+        let under = cursor
+            .map(|c| marks::glyphs_at(&placed, c))
+            .unwrap_or_default();
+        let Some(Placed::Glyph { pos, .. }) = under.first().copied() else {
             return Vec::new();
         };
+        let marks: Vec<usize> = under
+            .iter()
+            .flat_map(|p| match p {
+                Placed::Glyph { marks, .. } => marks.clone(),
+                _ => Vec::new(),
+            })
+            .collect();
         let text: Vec<&str> = marks
             .iter()
             .filter_map(|&i| self.marks.list.get(i))
@@ -1507,7 +1531,7 @@ impl CanvasView {
         if !text.is_empty() {
             note(at(*pos + Vec2::new(10.0, 6.0)), &text.join("\n"));
         }
-        marks.clone()
+        marks
     }
 
     fn paint_labels(&self, ui: &egui::Ui, rect: egui::Rect, scene: &Scene) {

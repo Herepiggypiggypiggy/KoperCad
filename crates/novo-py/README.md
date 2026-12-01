@@ -1,7 +1,7 @@
 # kopercad (Python API)
 
 Open, edit and save KoperCAD project files from Python, headless. Every
-call is one command and one undo step, the same commands the app runs.
+call is one command and one undo step, the same commands the app runs. The history holds the last 1000 steps; older ones cannot be undone.
 
 ## Build and install (no admin rights)
 

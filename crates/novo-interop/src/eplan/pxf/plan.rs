@@ -532,6 +532,35 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
             .map(|d| d.tag.clone())
             .chain(project.devices().map(|d| d.tag.clone()))
             .collect();
+        // Devices with neither a footprint from a mounting plate sheet nor a
+        // part that has a size: the cabinet view uses its default for them.
+        let catalog_size: std::collections::BTreeSet<(String, String)> = project
+            .parts()
+            .filter(|p| {
+                ["width_mm", "height_mm"]
+                    .iter()
+                    .all(|k| p.properties.contains_key(*k))
+            })
+            .map(|p| (p.manufacturer.clone(), p.order_number.clone()))
+            .collect();
+        let no_footprint = devices
+            .iter()
+            .filter(|d| d.kind != DeviceKind::TerminalStrip)
+            .filter(|d| {
+                !layouts
+                    .iter()
+                    .any(|l| super::layout_apply::covers(l, &d.tag))
+            })
+            .filter(|d| {
+                d.order_number.is_empty()
+                    || !catalog_size.contains(&(d.manufacturer.clone(), d.order_number.clone()))
+            })
+            .count();
+        report.guess(
+            "devices without a footprint",
+            no_footprint,
+            "neither the export nor the catalog gives a size, so the cabinet view uses its default footprint until a parts import fills it in",
+        );
         for l in &layouts {
             let missing = super::layout_apply::unmatched(l, &device_tags);
             report.note(format!(

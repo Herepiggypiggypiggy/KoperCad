@@ -83,6 +83,10 @@ pub fn read_row(row: &Row, words: &WordList) -> Reading {
     let mut r = Reading::default();
     let mut covered = vec![false; tokens.len()];
     let mut speed = None;
+    // A single word that names a motion and a direction at once ("hijsen")
+    // gives way to a direction word of its own in the same text: "Hijsen
+    // neer" is the hoist going down. A phrase ("hoist up") does not.
+    let mut combo_dirs = Vec::new();
     for h in &hits {
         covered[h.start..h.start + h.len].fill(true);
         r.known = true;
@@ -91,13 +95,20 @@ pub fn read_row(row: &Row, words: &WordList) -> Reading {
             Tag::Dir(d) => r.dirs.push(*d),
             Tag::Combo(m, d) => {
                 r.motions.push(m.clone());
-                r.dirs.push(*d);
+                if h.len == 1 {
+                    combo_dirs.push(*d);
+                } else {
+                    r.dirs.push(*d);
+                }
             }
             Tag::Pair(m) => r.pair = r.pair.clone().or(Some(m.clone())),
             Tag::Speed(n) => speed = speed.or(Some(*n)),
             Tag::Role(role) => r.role = r.role.or(Some(*role)),
             Tag::Kind(k) => r.kind = r.kind.clone().or(Some(k.clone())),
         }
+    }
+    if r.dirs.is_empty() {
+        r.dirs = combo_dirs;
     }
     r.motions.dedup();
     r.dirs.dedup();

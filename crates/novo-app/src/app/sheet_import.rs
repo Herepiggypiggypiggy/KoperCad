@@ -89,10 +89,18 @@ pub(super) struct SheetImport {
     book: Workbook,
     groups: Vec<RowGroup>,
     filter: Filter,
+    /// The project's revision when the plan was made: a plan for an older
+    /// project is outdated.
+    revision: u64,
 }
 
 impl SheetImport {
-    pub(super) fn new(file_name: String, plan: ImportPlan, book: Workbook) -> SheetImport {
+    pub(super) fn new(
+        file_name: String,
+        plan: ImportPlan,
+        book: Workbook,
+        revision: u64,
+    ) -> SheetImport {
         let groups = row_groups(&plan);
         SheetImport {
             file_name,
@@ -100,6 +108,7 @@ impl SheetImport {
             book,
             groups,
             filter: Filter::All,
+            revision,
         }
     }
 
@@ -235,7 +244,8 @@ impl NovoApp {
             self.message(Level::Info, text);
             return;
         }
-        self.wb.sheet_import = Some(SheetImport::new(name, plan, book));
+        let revision = doc.project().revision();
+        self.wb.sheet_import = Some(SheetImport::new(name, plan, book, revision));
     }
 
     /// Writes the rejected rows to `<project> rejected rows.xlsx` next to the
@@ -303,20 +313,28 @@ impl NovoApp {
         let Some(mut import) = self.wb.sheet_import.take() else {
             return;
         };
+        let outdated = self
+            .backend
+            .document()
+            .is_some_and(|d| d.project().revision() != import.revision);
+        let mut again = false;
         let modal = super::panel::modal(
             ctx,
             "sheet_import",
-            format!("Import {}", import.file_name),
+            super::panel::file_title("Import", &import.file_name),
             [600.0, 540.0],
             |ui| {
+                super::window_help::add(
+                    ctx,
+                    "Tick the changes to apply. The project stays as it is until Apply, \
+and Apply is one undo step.",
+                );
                 ui.weak(import.plan.summary());
-                if !import.plan.has_baseline {
-                    ui.weak(
-                        "This file has no baseline, so later edits in the project are not checked",
-                    );
+                if outdated {
+                    ui.colored_label(ui.visuals().warn_fg_color, "Outdated, preview again");
                 }
                 ui.add_space(4.0);
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     let counts = import.counts();
                     for (filter, count) in Filter::ALL.into_iter().zip(counts) {
                         let text = format!("{} {count}", filter.label());
@@ -324,14 +342,14 @@ impl NovoApp {
                             import.filter = filter;
                         }
                     }
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.small_button("None").clicked() {
-                            import.set_listed(false);
-                        }
-                        if ui.small_button("All").clicked() {
-                            import.set_listed(true);
-                        }
-                    });
+                });
+                ui.horizontal(|ui| {
+                    if ui.small_button("All").clicked() {
+                        import.set_listed(true);
+                    }
+                    if ui.small_button("None").clicked() {
+                        import.set_listed(false);
+                    }
                 });
                 if import.plan.conflicts().next().is_some() {
                     ui.horizontal(|ui| {
@@ -390,10 +408,15 @@ impl NovoApp {
                 }
                 ui.separator();
                 let n = import.plan.selected();
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     let label =
                         format!("Apply {n} change{} (Enter)", if n == 1 { "" } else { "s" });
-                    let apply = ui.add_enabled(n > 0, egui::Button::new(label)).clicked();
+                    let apply = ui
+                        .add_enabled(n > 0 && !outdated, egui::Button::new(label))
+                        .clicked();
+                    if outdated && ui.button("Preview again").clicked() {
+                        again = true;
+                    }
                     let cancel = ui.button("Cancel (Esc)").clicked();
                     let rejected = import.plan.rejected.len();
                     let save = ui
@@ -409,17 +432,33 @@ impl NovoApp {
             },
         );
         let (apply, cancel, save) = modal.inner;
+        if again {
+            self.wb.sheet_import = None;
+            self.preview_again(import);
+            return;
+        }
         if save {
             self.save_rejected_rows(&import.plan, &import.book);
         }
         let enter = ctx.input(|i| i.key_pressed(egui::Key::Enter));
-        if apply || (enter && !import.plan.is_empty()) {
+        if !outdated && (apply || (enter && !import.plan.is_empty())) {
             self.apply_sheet_import(&import.plan);
         } else if cancel || modal.should_close() {
             // Dropped: the project was never touched.
         } else {
             self.wb.sheet_import = Some(import);
         }
+    }
+
+    /// Plans the same workbook again against the project as it is now.
+    fn preview_again(&mut self, old: SheetImport) {
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let catalog = Catalog::load_default().unwrap_or_default();
+        let plan = plan_import_with(doc.project(), &old.book, &catalog);
+        let revision = doc.project().revision();
+        self.wb.sheet_import = Some(SheetImport::new(old.file_name, plan, old.book, revision));
     }
 
     /// Applies the selected changes as one undo step.

@@ -57,6 +57,10 @@ jobs:
           shared-key: linux-lint
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
+      # THIRD_PARTY_NOTICES.txt ships in the installer, the zip and About: it must
+      # list every crate in Cargo.lock (INS-294/295). Fix: python3 tools/third-party-notices.py
+      - name: Third-party notices are up to date
+        run: python3 tools/third-party-notices.py --check
       # The workspace build unifies features, so a headless build of novo-editor
       # (novo-cli, novo-py) only breaks when checked on its own.
       - run: cargo check -p novo-editor --all-targets --no-default-features

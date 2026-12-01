@@ -26,8 +26,27 @@ You have one of two things:
   choosing a folder go to `data\documents` too. Move your projects out before
   you delete the folder, which removes everything. (The installed version keeps them under %LOCALAPPDATA%\KoperCAD.)
 
+Downloaded zip: before unzipping, right-click the zip, choose Properties, tick
+**Unblock** at the bottom and press OK. Otherwise Windows marks every file inside
+as downloaded from the internet and may warn on each start.
+
 Windows may show a blue "Windows protected your PC" box the first time, because
 the program is not code-signed yet. Choose "More info", then "Run anyway".
+
+If your company blocks the installer or the program (AppLocker, Smart App Control,
+or a rule against new programs in your profile), the portable zip is the fallback:
+unzip it into a folder you can write to (Documents) and start run.cmd. Ask IT to
+allow `%LOCALAPPDATA%\Programs\KoperCAD` (installer) or the folder you unzipped to.
+If Controlled folder access is on, allow kopercad.exe to write to your project folder.
+Keep projects on a local disk: not in a OneDrive or Dropbox folder (including
+Documents when OneDrive backs it up) and not on a network share. A project is a
+SQLite file; a sync client or a share can lock, copy or half-sync it while it is
+open. Work locally and copy the finished file to the share or the sync folder.
+
+To update the portable zip: close KoperCAD, unzip the new zip into a NEW folder,
+copy your `data` folder from the old folder into it, start run.cmd, and delete the
+old folder once your projects open. The installer updates in place over the old
+version; close KoperCAD first.
 
 To check that your download is complete, compare it with the SHA256SUMS file on
 the release page. In PowerShell:
@@ -105,6 +124,13 @@ Everything is in your own user profile. You can look at it all in File Explorer
 
 KoperCAD never writes to Program Files or to the registry outside your own user
 settings.
+
+Moving to another PC: close KoperCAD, copy the folder `%APPDATA%\KoperCAD` (settings,
+parts catalogue, key map, templates) to the same place on the other PC, and copy
+your project files. Do not copy `%LOCALAPPDATA%\KoperCAD` (logs, recovery files,
+graphics notes): it is specific to the PC. On a portable copy, copy its `data` folder
+instead. If Documents is redirected into OneDrive on your PC, "Documents\KoperCAD"
+is a synced folder: save projects somewhere local (see the warning in section 1).
 
 Autosave: while a project is open the program saves a recovery copy regularly.
 If it stops unexpectedly (a crash, a power cut), start it again and it offers the

@@ -1,0 +1,47 @@
+@title Cabinet inspector: load factor, max ambient, max surface and the estimate flag can be typed
+@area Heat
+@sizes 1920x1080
+# Catalog HEAT-005..010 had no field in the app: they could only come from part files.
+open qa/fixtures/cabinet-cooler-layout.novo
+wait 30
+click_text Cabinet #1
+wait 20
+shot cabinet
+click 931 474
+wait 10
+shot selected
+expect "Load factor"
+expect "Max ambient"
+expect "Max surface"
+check_layout
+click 1710 543
+text 0.6
+key Enter
+wait 6
+click 1715 597
+text 70
+key Enter
+wait 6
+shot typed
+expect "Loss is an estimate"
+shot estimate-flag
+click_text "Loss is an estimate"
+wait 6
+shot estimate-set
+# More than 1 is refused with a message and nothing changes.
+click 1710 543
+key ctrl+a
+text 1.5
+key Enter
+wait 6
+expect "share from 0 to 1"
+shot load-factor-too-high
+# The refusal is a message at the bottom left that fades; the layout check ran before it.
+# A temperature limit outside -60 to 300 C is refused and says why.
+click 1719 570
+key ctrl+a
+text 99999
+key Enter
+wait 6
+expect "from -60 to 300"
+shot max-ambient-too-high

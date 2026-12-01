@@ -13,7 +13,19 @@ scripts/qa.sh list
 
 Same thing without the wrapper: `kopercad-cli qa run [FILES|FOLDERS] [--size WxH]...
 [--out DIR] [--only TEXT] [--slow] [--app PATH]`. Exit code 0 when every run passed,
-1 when a step failed or a finding of severity S1 to S3 was raised.
+1 when a step failed or a finding of severity S1 to S3 was raised, 2 for a usage error
+(an unknown `--size`, no scenario file found) or when a scenario file was skipped because
+it does not parse (the run reports which file and why, and runs the others).
+`--size` and `@sizes` take `WIDTHxHEIGHT` (`1366x768`); anything else is refused.
+`wait` takes 1 to 600 frames and `wait_s` 0 to 300 seconds; a value outside that is clamped
+and the run prints a warning. The run deletes its profile and project-copy folders in the
+temp folder when it ends.
+
+`scripts/qa.sh` adds its own exit codes before the program starts: 3 a missing prerequisite
+(Linux packages), 4 the program is older than the source, 5 the Controllers add-on package
+`target/addons/controllers-*.kcaddon` is missing and `--only` names 5620, 5630 or 1580
+(build it with `scripts/build-controllers-addon.sh`). Note that 3 and 4 mean something else
+for `kopercad-cli` itself (read and write errors); read the wrapper's message.
 
 It builds on the visual test user (`docs/testing/visual-test-user.md`): the same
 `kopercad --control` app, the same empty first-run profile for every scenario, the
@@ -78,7 +90,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `shot label` | labelled screenshot |
 | `expect "text"`, `expect_not "text"` | a label or value containing the text is (not) in the widget tree; a miss is a finding (S3) |
 | `expect_enabled "Label"`, `expect_disabled "Label"` | the control with this label (icon glyphs ignored) is enabled / disabled; a miss is a finding |
-| `expect_scene "text"` | the project data dump (`scene`) contains the text: checks the canvas without reading pixels |
+| `expect_scene "text"`, `expect_scene_not "text"` | the project data dump (`scene`) contains / does not contain the text: checks the canvas without reading pixels. The dump has `"tool"` (the schematic tool in hand: `select`, `wire`, `wire_in_progress`, `place`, `move`, `cable`, `paste`, `text`), e.g. `expect_scene wire_in_progress` |
 | `expect_dialog "text"` | a native file dialog request since the last `expect_dialog` contains the text (title, `filter .ext`, suggested name); the lines are printed so the run log keeps them |
 | `expect_file "path" [bytes]` | a file exists with at least that many bytes; `~/` is the app home, one `*` allowed |
 | `keep_file "path"` | copy the file an export wrote (same path rules as `expect_file`, every `*` match) into `files/` beside the report and list it under "Files kept" in `report.md` and `files` in `results.json`, so auditors can open the real PDF, DXF or CSV |

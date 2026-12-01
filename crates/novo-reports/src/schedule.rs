@@ -92,7 +92,7 @@ impl Report for CableSchedule {
             vec![
                 Column::new("cable", "Cable", 20.0),
                 Column::new("type", "Type", 18.0),
-                Column::new("length_m", "Length (m)", 10.0).right(),
+                Column::new("length_m", "Length (m)", 17.0).right(),
                 Column::new("core", "Core", 8.0),
                 Column::new("cross_section_mm2", "mm²", 7.0).right(),
                 Column::new("number", "Wire no.", 10.0),

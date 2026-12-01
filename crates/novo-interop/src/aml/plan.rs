@@ -373,6 +373,7 @@ impl AmlPlan {
                     tx.update::<Terminal>(tid, |x| {
                         x.level = t.level;
                         x.jumper = t.jumper;
+                        x.kind = t.kind;
                     })?;
                     terminal_ids.insert((i, t.name.clone()), tid);
                     created += 1;

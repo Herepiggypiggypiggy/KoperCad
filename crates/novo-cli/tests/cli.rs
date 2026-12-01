@@ -237,6 +237,92 @@ fn export_dxf_writes_one_file_or_one_per_page() {
 }
 
 #[test]
+fn export_dxf_and_plate_keep_a_dxf_another_cad_program_saved() {
+    let dir = tempfile::tempdir().unwrap();
+    let drilled = drilled_project(dir.path(), 2);
+    let paged = project(dir.path(), false);
+    let theirs = b"0\r\nSECTION\r\n2\r\nHEADER\r\n0\r\nENDSEC\r\n0\r\nEOF\r\n";
+    for (command, path, extra) in [
+        ("dxf", &paged, &["--page", "1"][..]),
+        ("plate", &drilled, &[][..]),
+    ] {
+        let out = dir.path().join(format!("{command}.dxf"));
+        std::fs::write(&out, theirs).unwrap();
+        let mut args = vec!["export", command, s(path), "-o", s(&out)];
+        args.extend_from_slice(extra);
+        let run = novo(&args);
+        assert_eq!(run.code, exit::OK, "{}", run.err);
+        // Their file is untouched, ours went next to it and the note says so.
+        assert_eq!(std::fs::read(&out).unwrap(), theirs, "{command}");
+        let next = dir.path().join(format!("{command} (2).dxf"));
+        let text = std::fs::read_to_string(&next).unwrap();
+        assert!(text.contains("Written by KoperCAD"), "{command}");
+        assert!(
+            run.out.contains("kept") && run.out.contains("(2).dxf"),
+            "{}",
+            run.out
+        );
+        // Again: our own file is replaced, no (3) appears.
+        let run = novo(&args);
+        assert_eq!(run.code, exit::OK, "{}", run.err);
+        assert!(!dir.path().join(format!("{command} (3).dxf")).exists());
+        // A file of ours at the requested name is simply replaced.
+        std::fs::remove_file(&out).unwrap();
+        let run = novo(&args);
+        assert_eq!(run.code, exit::OK, "{}", run.err);
+        let run = novo(&args);
+        assert_eq!(run.code, exit::OK, "{}", run.err);
+        assert!(!run.out.contains("kept"), "{}", run.out);
+    }
+}
+
+#[test]
+fn every_file_export_says_when_it_replaces_a_file_and_keeps_a_foreign_pdf() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = project(dir.path(), false);
+
+    // A format with no marker (CSV): the second run replaces the file and says so.
+    let csv = dir.path().join("b.csv");
+    let first = novo(&["export", "bom", s(&path), "-o", s(&csv)]);
+    assert_eq!(first.code, exit::OK, "{}", first.err);
+    assert!(!first.out.contains("replaced"), "{}", first.out);
+    let again = novo(&["export", "bom", s(&path), "-o", s(&csv)]);
+    assert_eq!(again.code, exit::OK, "{}", again.err);
+    assert!(again.out.contains("note: replaced") && again.out.contains("b.csv"));
+
+    // A PDF of ours is replaced with a note, no numbered copy appears.
+    let pdf = dir.path().join("p.pdf");
+    assert_eq!(
+        novo(&["export", "pdf", s(&path), "-o", s(&pdf)]).code,
+        exit::OK
+    );
+    let again = novo(&["export", "pdf", s(&path), "-o", s(&pdf)]);
+    assert!(again.out.contains("note: replaced"), "{}", again.out);
+    assert!(!dir.path().join("p (2).pdf").exists());
+
+    // A PDF a viewer saved over (a second %%EOF from markup) is kept.
+    let mut edited = std::fs::read(&pdf).unwrap();
+    edited.extend_from_slice(b"\n%viewer markup\n%%EOF\n");
+    std::fs::write(&pdf, &edited).unwrap();
+    let again = novo(&["export", "pdf", s(&path), "-o", s(&pdf)]);
+    assert_eq!(again.code, exit::OK, "{}", again.err);
+    assert_eq!(std::fs::read(&pdf).unwrap(), edited);
+    assert!(dir.path().join("p (2).pdf").exists());
+    assert!(
+        again.out.contains("is kept") && again.out.contains("p (2).pdf"),
+        "{}",
+        again.out
+    );
+
+    // A file of another kind is never mistaken for ours: a text file named .pdf.
+    let odd = dir.path().join("q.pdf");
+    std::fs::write(&odd, b"my notes").unwrap();
+    let run = novo(&["export", "pdf", s(&path), "-o", s(&odd)]);
+    assert_eq!(std::fs::read(&odd).unwrap(), b"my notes");
+    assert!(run.out.contains("q (2).pdf"), "{}", run.out);
+}
+
+#[test]
 fn check_runs_the_design_checks() {
     let dir = tempfile::tempdir().unwrap();
     let clean = dir.path().join("clean.novo");
@@ -301,6 +387,10 @@ fn bad_input_and_usage_have_their_own_codes() {
     assert_eq!(usage.code, exit::USAGE);
     assert!(!usage.err.contains('\u{1b}'), "no terminal escape codes");
     assert_eq!(novo(&["export", "pdf", "x.novo"]).code, exit::USAGE);
+    // Every group accepts --help, ask-claude-eval too (it parses its own options).
+    let eval_help = novo(&["ask-claude-eval", "--help"]);
+    assert_eq!(eval_help.code, exit::OK);
+    assert!(eval_help.out.contains("--only ID"), "{}", eval_help.out);
     let help = novo(&["--help"]);
     assert_eq!(help.code, exit::OK);
     assert!(help.out.contains("Exit codes"));
@@ -397,6 +487,14 @@ fn export_labels_in_two_layouts() {
         run.out.starts_with("'-K1\tContactor\t") || run.out.starts_with("-K1\tContactor\t"),
         "{}",
         run.out
+    );
+
+    let run = novo(&["export", "labels", s(&path), "--layout", "brother"]);
+    assert_eq!(run.code, exit::USAGE, "{}", run.out);
+    assert!(
+        run.err.contains("one kind of label per file"),
+        "{}",
+        run.err
     );
 
     let run = novo(&["export", "labels", s(&path), "--layout", "zebra"]);
@@ -602,6 +700,12 @@ fn commissioning_report_writes_pdf_csv_and_xlsx() {
     assert!(csv.out.contains("Progress per cabinet"), "{}", csv.out);
     assert!(csv.out.contains("Pending"));
     assert!(csv.out.contains("Customer"));
+    let nl = novo(&["commissioning-report", file, "--language", "nl"]);
+    assert_eq!(nl.code, exit::OK, "{}", nl.err);
+    assert!(nl.out.contains("Voortgang per kast"), "{}", nl.out);
+    assert!(nl.out.contains("Goedgekeurd,0"), "{}", nl.out);
+    assert!(!nl.out.contains("Progress per"), "{}", nl.out);
+    assert!(!nl.out.contains("Pending"), "{}", nl.out);
 
     for name in ["report.pdf", "report.xlsx", "report.csv"] {
         let target = dir.path().join(name);
@@ -673,6 +777,29 @@ fn export_plc_writes_the_address_plan_and_refuses_what_it_cannot() {
 
     let run = novo(&["export", "plc", s(&path), "--format", "tia", "-o", s(&out)]);
     assert_eq!(run.code, exit::OK, "{}", run.err);
+    assert!(
+        run.out.contains("not yet tried in TIA Portal"),
+        "{}",
+        run.out
+    );
+
+    // Again: our own file is replaced; one anyone else saved is kept.
+    for format in ["tia", "hardware", "plcopen", "studio5000", "csv"] {
+        let run = novo(&["export", "plc", s(&path), "--format", format, "-o", s(&out)]);
+        assert_eq!(run.code, exit::OK, "{format}: {}", run.err);
+        let again = novo(&["export", "plc", s(&path), "--format", format, "-o", s(&out)]);
+        assert_eq!(again.code, exit::OK, "{format}: {}", again.err);
+        assert!(!again.out.contains("kept"), "{format}: {}", again.out);
+    }
+    let foreign = out.join("demo PLC I-O list.csv");
+    assert!(foreign.exists());
+    std::fs::write(&foreign, "foreign").unwrap();
+    let run = novo(&["export", "plc", s(&path), "--format", "csv", "-o", s(&out)]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    assert_eq!(std::fs::read_to_string(&foreign).unwrap(), "foreign");
+    assert!(run.out.contains("demo PLC I-O list 2.csv"), "{}", run.out);
+    assert!(run.out.contains("kept"), "{}", run.out);
+    assert!(out.join("demo PLC I-O list 2.csv").exists());
 
     let run = novo(&["export", "plc", s(&path), "--format", "s7", "-o", s(&out)]);
     assert_eq!(run.code, exit::USAGE);
@@ -1251,6 +1378,10 @@ fn eplan_script_is_written_and_an_export_is_checked() {
     ]);
     assert_eq!(r.code, exit::OK, "{}", r.err);
     assert!(r.out.contains("self-test"));
+    // The folder the script wrote checks its self-test file.
+    let r = novo(&["eplan", "check", target.to_str().unwrap()]);
+    assert_eq!(r.code, exit::OK, "{}", r.err);
+    assert!(r.out.contains("self-test"), "{}{}", r.out, r.err);
     // An export folder from an older script is flagged.
     let export = dir.path().join("export");
     std::fs::create_dir(&export).unwrap();

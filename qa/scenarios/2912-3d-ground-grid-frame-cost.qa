@@ -1,0 +1,20 @@
+@title 3D: frame cost of the ground grid, on against off, standing and panning
+@sizes 1366x768
+@area 3D
+# Where it is: 3D rail > Layers > Ground grid. Read the numbers under "Measurements" in report.md.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 40
+note grid on
+frame_stats none 120
+frame_stats pan 120
+key ctrl+k
+wait 4
+text ground grid
+wait 6
+key Enter
+wait 30
+note grid off
+frame_stats none 120
+frame_stats pan 120

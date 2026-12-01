@@ -86,7 +86,15 @@ fn read_head(path: &Path) -> Result<String, Failure> {
 
 fn check(path: &Path, out: &mut dyn Write) -> Result<i32, Failure> {
     let (dir, pxf) = if path.is_dir() {
-        (path.to_path_buf(), path.join(es::EXCHANGE_FILE))
+        // The folder the script just wrote holds the self-test file when the
+        // person has not exported a project yet.
+        let project = path.join(es::EXCHANGE_FILE);
+        let pxf = if !project.exists() && path.join(es::SELF_TEST_FILE).exists() {
+            path.join(es::SELF_TEST_FILE)
+        } else {
+            project
+        };
+        (path.to_path_buf(), pxf)
     } else {
         (
             path.parent().map(Path::to_path_buf).unwrap_or_default(),

@@ -1,0 +1,21 @@
+@title Parts table import of 100,000 rows
+@area Parts
+open_starter_example
+wait 20
+answer_dialog /tmp/s4/big.csv
+click_text File
+wait 4
+click_text "Import..."
+wait 4
+text "table"
+wait 4
+click_text "Import parts table"
+wait 2
+click_text "Import" Button #1
+wait 60
+shot columns
+check_layout
+click_text Rows Button
+wait 20
+shot rows
+check_layout

@@ -304,6 +304,7 @@ mod plc_run;
 mod plc_style;
 mod potentials;
 mod preferences;
+mod preferences_3d;
 mod print_preview;
 mod probe;
 #[cfg(test)]
@@ -380,6 +381,7 @@ mod view3d_duplicate;
 mod view3d_flags;
 #[cfg(test)]
 mod view3d_flags_tests;
+mod view3d_ground;
 mod view3d_heat;
 mod view3d_heat_labels;
 mod view3d_hints;
@@ -394,6 +396,7 @@ mod view3d_pins;
 #[cfg(test)]
 mod view3d_pins_tests;
 mod view3d_place;
+mod view3d_prefs;
 mod view3d_rail;
 #[cfg(test)]
 mod view3d_rail_tests;
@@ -3377,9 +3380,11 @@ impl NovoApp {
                 ui.add_space(novo_theme::space::M);
                 ui.label("Made by KoperVonk");
                 ui.weak("Free software, MIT or Apache-2.0, at your choice");
-                ui.weak("Works offline. Nothing is sent unless you use Ask Claude");
-                ui.weak("(your question goes to Anthropic with your own key)");
-                ui.weak("or press Check for updates (asks GitHub for the release list).");
+                ui.weak("Works offline. Four things use the network, each only when you use it: Ask Claude, Send datasheet, Check for updates and the TraceParts lookup.");
+                window_help::add(
+                    ctx,
+                    "Ask Claude: your question and the project data it needs go to Anthropic, with your own key.\n\nSend datasheet (in Ask Claude): the datasheet you pick goes to Anthropic.\n\nCheck for updates: asks GitHub for the release list, sends no project data.\n\nTraceParts lookup: needs your own TraceParts key; sends part numbers to api-gateway.traceparts.com.",
+                );
                 ui.add_space(novo_theme::space::M);
                 ui.columns(2, |cols| {
                     cols[0].vertical_centered(|ui| {

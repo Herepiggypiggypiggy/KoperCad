@@ -65,7 +65,10 @@ pub(super) fn place_lines(
         cell_w = cell_w.max(hi[0] - lo[0]);
         cell_h = cell_h.max(hi[1] - lo[1]);
     }
-    let round5 = |v: f64| (v / 5.0).ceil() * 5.0;
+    // Cells are whole grid steps, so every device lands on the grid.
+    let step = if view.grid > 0.0 { view.grid } else { 5.0 };
+    let round5 = |v: f64| (v / step).ceil() * step;
+    let snap = |v: f64| (v / step).round() * step;
     let cell = (
         round5(cell_w.max(4.0) + GAP.0),
         round5(cell_h.max(4.0) + GAP.1),
@@ -105,7 +108,8 @@ pub(super) fn place_lines(
                     options.parent = DeviceTag::parse(&format!("-{tag}")).ok();
                 }
             }
-            let placement = Placement::at(Point::new(corner.x - lo[0], corner.y - lo[1]));
+            let placement =
+                Placement::at(Point::new(snap(corner.x - lo[0]), snap(corner.y - lo[1])));
             let id = edit::place(tx, page, symbol, placement, &options)?;
             report.devices += 1;
             report.symbols.push(id);

@@ -357,7 +357,8 @@ pub fn build(
             depth: 0,
             key: key.clone(),
             kind: RowKind::Generated {
-                pages: generated.len(),
+                // One row per sheet, so the count matches the rows listed.
+                pages: generated.iter().map(|(_, s)| s.len()).sum(),
             },
             foldable: true,
         });
@@ -408,14 +409,17 @@ pub fn foldable_keys(rows: &[TreeRow]) -> Vec<String> {
 /// label matches, each with the group and cabinet it is in.
 pub fn filtered(project: &Project, rows: &[PageRow], filter: &str) -> Vec<(PageRow, String)> {
     let filter = filter.to_lowercase();
+    // `=A1` and `+CAB` ask for a structure, not for words in a title.
+    let structural = filter.starts_with(['=', '+']);
     rows.iter()
-        .filter(|r| r.label.to_lowercase().contains(&filter))
-        .map(|r| {
+        .filter_map(|r| {
             let place = project
                 .page(r.page)
                 .map(|p| p.structure.to_string())
                 .unwrap_or_default();
-            (r.clone(), place)
+            let hit = r.label.to_lowercase().contains(&filter)
+                || (structural && place.to_lowercase().contains(&filter));
+            hit.then(|| (r.clone(), place))
         })
         .collect()
 }
@@ -1054,7 +1058,7 @@ pub fn add_page(
     title: &str,
     after: Option<PageId>,
 ) -> Result<PageId> {
-    let name = tx.project().next_page_name(structure);
+    let name = name_after(tx, structure, after)?;
     let created = tx.execute(Command::AddPage {
         name,
         title: title.trim().into(),
@@ -1073,6 +1077,20 @@ pub fn add_page(
         place_after(tx, page, after)?;
     }
     Ok(page)
+}
+
+/// The name for a page that goes right after `after`: a name that sorts
+/// between the two neighbours (`1a` after `1`), re-lettering a run when
+/// needed. Without `after` the next free number.
+fn name_after(tx: &mut Tx<'_>, structure: &DeviceTag, after: Option<PageId>) -> Result<String> {
+    let Some(after) = after else {
+        return Ok(tx.project().next_page_name(structure));
+    };
+    let plan = novo_editor::pages::plan_insert(tx.project(), Some(after), |p| p.frozen.is_some());
+    for (page, name) in plan.renames {
+        tx.update::<novo_core::Page>(page, |p| p.name = name)?;
+    }
+    Ok(plan.name)
 }
 
 /// Puts `page` right after `after` in their group and cabinet.
@@ -1101,7 +1119,7 @@ pub fn duplicate_page(tx: &mut Tx<'_>, source: PageId) -> Result<PageId> {
             .ok_or(novo_core::ModelError::NotFound(source.into()))?;
         (p.structure.clone(), p.title.clone(), p.format)
     };
-    let name = tx.project().next_page_name(&structure);
+    let name = name_after(tx, &structure, Some(source))?;
     let created = tx.execute(Command::AddPage {
         name,
         title,
@@ -1526,6 +1544,17 @@ mod tests {
     }
 
     #[test]
+    fn a_structure_in_the_filter_finds_the_pages_of_it() {
+        let doc = doc_with_tree();
+        let rows = rows_of(&doc);
+        let by_group = filtered(doc.project(), &rows, "=G1");
+        assert!(by_group.len() >= 2, "the pages of =G1: {}", by_group.len());
+        assert!(by_group.iter().all(|(_, place)| place.contains("G1")));
+        let by_cabinet = filtered(doc.project(), &rows, "+A1");
+        assert!(!by_cabinet.is_empty());
+    }
+
+    #[test]
     fn the_groups_view_nests_cabinets_in_groups_and_shows_empty_ones() {
         let doc = doc_with_tree();
         let tree = build(
@@ -1604,7 +1633,7 @@ mod tests {
             .transact("new", |tx| add_page(tx, &s, "Inserted", Some(first)))
             .unwrap();
         let p = doc.project().page(new).unwrap();
-        assert_eq!(p.name, "3");
+        assert_eq!(p.name, "1a");
         let order: Vec<&str> = doc
             .project()
             .sibling_pages(new)
@@ -1795,7 +1824,7 @@ mod tests {
         let (copy, _) = doc.transact("dup", |tx| duplicate_page(tx, motor)).unwrap();
         let p = doc.project().page(copy).unwrap();
         assert_eq!(p.title, "Motor");
-        assert_eq!(p.name, "3");
+        assert_eq!(p.name, "1a");
         let siblings = doc.project().sibling_pages(motor);
         let at = siblings.iter().position(|s| *s == motor).unwrap();
         assert_eq!(siblings[at + 1], copy);

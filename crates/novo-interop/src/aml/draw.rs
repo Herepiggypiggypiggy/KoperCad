@@ -489,6 +489,14 @@ pub(super) fn draw(
     let mut out = DrawStats::default();
     let mut placed: Vec<Option<Placed>> = Vec::new();
     let mut main_taken: BTreeSet<DeviceId> = BTreeSet::new();
+    // A device with no coil (a motor, a lamp, a breaker's poles) has its main
+    // function in the first symbol it is drawn with.
+    let has_coil: BTreeSet<DeviceId> = plant
+        .symbols
+        .iter()
+        .filter(|s| design(s, 297.0).coil)
+        .filter_map(|s| s.device.and_then(|d| devices.get(&d).copied()))
+        .collect();
     for sym in &plant.symbols {
         let device = sym.device.and_then(|d| devices.get(&d).copied());
         let wanted = match sym.device {
@@ -523,7 +531,7 @@ pub(super) fn draw(
             },
             (None, Some(_), Some(device)) => SymbolRole::Device {
                 device,
-                main: d.coil && main_taken.insert(device),
+                main: (d.coil || !has_coil.contains(&device)) && main_taken.insert(device),
             },
             _ => SymbolRole::Unassigned,
         };

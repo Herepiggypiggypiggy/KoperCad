@@ -7,6 +7,7 @@
 //! catalog, its inbox and the library. No admin rights, no maker site is
 //! contacted (docs/PARTS-BULK-IMPORT.md).
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
@@ -44,6 +45,11 @@ struct AssignRow {
     options: Vec<AssignOption>,
     /// The option that will be assigned; `None` skips the device.
     chosen: Option<usize>,
+    /// Rows that offer exactly the same parts share a group number, read
+    /// once when the dialog opens (see [`group_alike`]).
+    group: usize,
+    /// How many other rows are in this row's group.
+    alike: usize,
 }
 
 /// Most parts one device's list offers; the Parts window has the rest.
@@ -91,6 +97,50 @@ pub(crate) fn open_folder(path: &Path) -> Result<(), String> {
 /// part is chosen by size, the size was compared.
 fn is_sure(option: &AssignOption) -> bool {
     option.confidence != Confidence::Unsure && !option.size_unchecked
+}
+
+/// Gives rows that offer exactly the same parts (96 identical channels of a
+/// macro) one group number and counts the others in each group, once when
+/// the dialog opens, not on every frame.
+fn group_alike(rows: &mut [AssignRow]) {
+    let mut groups: HashMap<Vec<(&str, &str)>, usize> = HashMap::new();
+    let ids: Vec<usize> = rows
+        .iter()
+        .map(|row| {
+            let offer: Vec<(&str, &str)> = row
+                .options
+                .iter()
+                .map(|o| (o.part.manufacturer.as_str(), o.part.order_number.as_str()))
+                .collect();
+            let next = groups.len();
+            *groups.entry(offer).or_insert(next)
+        })
+        .collect();
+    let mut sizes = vec![0usize; groups.len()];
+    for id in &ids {
+        sizes[*id] += 1;
+    }
+    for (row, id) in rows.iter_mut().zip(ids) {
+        row.group = id;
+        row.alike = sizes[id] - 1;
+    }
+}
+
+/// Gives every row in row `at`'s group the part chosen on row `at`. Returns
+/// how many other rows were set.
+fn apply_to_alike(rows: &mut [AssignRow], at: usize) -> usize {
+    let Some(chosen) = rows[at].chosen else {
+        return 0;
+    };
+    let group = rows[at].group;
+    let mut set = 0;
+    for (i, row) in rows.iter_mut().enumerate() {
+        if i != at && row.group == group && row.chosen != Some(chosen) {
+            row.chosen = Some(chosen);
+            set += 1;
+        }
+    }
+    set
 }
 
 /// The option a row takes when its tick is set: the sure one, else the first.
@@ -336,17 +386,30 @@ impl NovoApp {
                 open_inbox = ui.button("Open inbox folder").clicked();
             });
             ui.add_space(4.0);
-            // The per-maker table keeps its columns: it scrolls sideways
-            // instead of wrapping into broken rows.
-            egui::ScrollArea::both()
-                .max_height(360.0)
-                .auto_shrink([false, true])
+            // The per-maker table keeps its columns (it scrolls sideways, with a
+            // scroll bar that stays visible); the lines under it wrap, so no
+            // sentence is cut off at the edge of a narrow pane.
+            let (table, rest) = report
+                .text
+                .split_once("\n\n")
+                .unwrap_or((report.text.as_str(), ""));
+            // The window or pane scrolls the whole form, so no inner height limit.
+            egui::ScrollArea::horizontal()
+                .id_salt("parts_bulk_table")
+                .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
                 .show(ui, |ui| {
                     ui.add(
-                        egui::Label::new(egui::RichText::new(&report.text).monospace())
+                        egui::Label::new(egui::RichText::new(table).monospace())
                             .wrap_mode(egui::TextWrapMode::Extend),
                     );
                 });
+            if !rest.is_empty() {
+                ui.add_space(6.0);
+                ui.add(
+                    egui::Label::new(egui::RichText::new(rest).monospace())
+                        .wrap_mode(egui::TextWrapMode::Wrap),
+                );
+            }
         });
         if open_inbox && let Some(dir) = default_inbox() {
             match open_folder(&dir) {
@@ -388,7 +451,7 @@ impl NovoApp {
             return;
         };
         let proposals = propose_parts(catalog, project, None);
-        let rows: Vec<AssignRow> = proposals
+        let mut rows: Vec<AssignRow> = proposals
             .iter()
             .filter_map(|p| {
                 let device = project.device(p.device)?;
@@ -415,11 +478,14 @@ impl NovoApp {
                         })
                         .collect(),
                     chosen,
+                    group: 0,
+                    alike: 0,
                 })
             })
             .collect();
         // `propose_parts` never returns a proposal with no candidates, so a
         // device without a proposal is one with no fitting catalog part.
+        group_alike(&mut rows);
         let mut none: Vec<&novo_core::Device> = project
             .devices()
             .filter(|d| {
@@ -488,7 +554,6 @@ impl NovoApp {
                 );
                 ui.add_space(4.0);
                 if preview.rows.is_empty() {
-                    ui.label("No part fits");
                     super::window_help::add(
                         ui.ctx(),
                         "No part in the catalog fits any of the devices without a part.",
@@ -523,7 +588,8 @@ impl NovoApp {
                                 }
                                 ui.end_row();
                             }
-                            for row in &mut preview.rows {
+                            let mut copy_from: Option<usize> = None;
+                            for (row_at, row) in preview.rows.iter_mut().enumerate() {
                                 let mut on = row.chosen.is_some();
                                 if ui.checkbox(&mut on, "").changed() {
                                     row.chosen = on.then(|| best_sure(row).unwrap_or(0));
@@ -554,6 +620,15 @@ impl NovoApp {
                                     });
                                 let o = &row.options[shown];
                                 ui.horizontal(|ui| {
+                                    if row.chosen.is_some()
+                                        && row.alike > 0
+                                        && ui
+                                            .small_button(format!("Same for {}", row.alike))
+                                            .on_hover_text("Give this part to the other devices that offer the same parts")
+                                            .clicked()
+                                    {
+                                        copy_from = Some(row_at);
+                                    }
                                     if o.confidence == Confidence::Unsure {
                                         let flag = super::parts_flags::RowFlag::new(
                                             novo_flags::Severity::Yellow,
@@ -566,7 +641,11 @@ impl NovoApp {
                                     // contradiction: the kind is certain, the part is not.
                                     let pick = row.chosen.is_none() && several_sure(row);
                                     ui.colored_label(
-                                        confidence_colour(palette, o.confidence),
+                                        if pick {
+                                            palette.text_secondary
+                                        } else {
+                                            confidence_colour(palette, o.confidence)
+                                        },
                                         if pick {
                                             "Pick one"
                                         } else {
@@ -581,6 +660,9 @@ impl NovoApp {
                                 };
                                 ui.add(egui::Label::new(egui::RichText::new(why).weak()).wrap());
                                 ui.end_row();
+                            }
+                            if let Some(at) = copy_from {
+                                apply_to_alike(&mut preview.rows, at);
                             }
                         });
                 });
@@ -597,7 +679,11 @@ impl NovoApp {
                     );
                     ui.horizontal(|ui| {
                         super::parts_flags::inline(ui, &flag);
-                        ui.label(format!("No part fits {}", preview.none.len()));
+                        let n = preview.none.len();
+                        ui.label(format!(
+                            "{n} device{}: no part fits",
+                            if n == 1 { "" } else { "s" }
+                        ));
                     });
                 }
                 ui.add_space(8.0);
@@ -730,6 +816,27 @@ mod tests {
         d.app.backend.document_mut().unwrap().undo().unwrap();
         let project = d.app.backend.document().unwrap().project();
         assert!(project.devices().all(|dev| dev.parts.is_empty()));
+    }
+
+    #[test]
+    fn one_choice_serves_every_row_that_offers_the_same_parts() {
+        let (_dir, mut d) = drive_with_devices();
+        let mut catalog = contactor_catalog();
+        let mut other = CatalogPart::new("Acme", "C-2");
+        other.letter_codes = vec!["K".into()];
+        catalog.upsert(other);
+        d.app.start_auto_assign_with(&catalog);
+        let preview = d.app.wb.auto_assign.as_mut().expect("a preview");
+        assert_eq!(preview.rows.len(), 2);
+        assert_eq!(preview.rows[0].alike, 1);
+        // Nothing chosen yet: nothing to copy.
+        assert_eq!(apply_to_alike(&mut preview.rows, 0), 0);
+        preview.rows[0].chosen = Some(1);
+        assert_eq!(apply_to_alike(&mut preview.rows, 0), 1);
+        assert_eq!(preview.rows[1].chosen, Some(1));
+        // Already the same: nothing more to set.
+        assert_eq!(apply_to_alike(&mut preview.rows, 0), 0);
+        assert_eq!(preview.chosen_count(), 2);
     }
 
     #[test]

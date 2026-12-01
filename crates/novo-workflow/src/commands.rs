@@ -1283,7 +1283,7 @@ pub const COMMANDS: &[CommandInfo] = &[
             &["plc", "addresses", "i/o"],
             Needs::Project,
         ),
-        &["renumber io"],
+        &["renumber io", "renumber plc", "renumber plc io"],
     ),
     // Bare `link` asks for the contact, then the coil (LINK_PICK_CONTACT,
     // LINK_PICK_COIL), previews and runs on Enter; `link -K3 -K1` names the
@@ -1991,6 +1991,28 @@ pub const COMMANDS: &[CommandInfo] = &[
         "View",
         &["connection points", "pins", "terminals"],
         Needs::Project,
+    ),
+    cmd(
+        "view.3d_ground_grid",
+        "Show or hide the ground grid in 3D",
+        "View",
+        &["ground grid", "floor", "grid", "raster"],
+        Needs::Project,
+    ),
+    cmd(
+        "app.preferences_3d",
+        "3D view settings",
+        "View",
+        &[
+            "3d settings",
+            "render quality",
+            "units",
+            "inches",
+            "lens",
+            "field of view",
+            "start view",
+        ],
+        Needs::Nothing,
     ),
     cmd(
         "view.3d_missing_data",
@@ -3813,7 +3835,7 @@ pub const COMMANDS: &[CommandInfo] = &[
     verb(
         cmd(
             "export.wirecut_page",
-            "Add wire production page (PDF)",
+            "Add wire production page",
             "Export",
             &["wire cut", "print", "pdf", "ferrule", "labels"],
             Needs::Project,

@@ -99,6 +99,24 @@ fn ml(lang: &str, text: &str) -> Option<String> {
     (!clean.is_empty()).then(|| format!("{lang}@{clean};"))
 }
 
+/// The `P11` line of a device: the description text when there is one and
+/// the part number when the device has a part. An empty text is never
+/// written (it hangs EPLAN's import), so a part without a description has
+/// only its part number, and a device with neither has no line.
+fn device_line(text: Option<&str>, part: Option<&str>) -> Option<String> {
+    let text = text.filter(|t| !t.is_empty());
+    match (text, part) {
+        (Some(t), Some(p)) => Some(format!(
+            "      <P11 P20027=\"{}\" P20100_1=\"{}\"/>",
+            esc(t),
+            esc(p)
+        )),
+        (Some(t), None) => Some(format!("      <P11 P20027=\"{}\"/>", esc(t))),
+        (None, Some(p)) => Some(format!("      <P11 P20100_1=\"{}\"/>", esc(p))),
+        (None, None) => None,
+    }
+}
+
 fn num(v: f64) -> String {
     let s = format!("{v:.3}");
     s.trim_end_matches('0').trim_end_matches('.').to_string()
@@ -249,21 +267,10 @@ pub fn write_pxf(project: &Project, opts: &PxfWriteOptions) -> PxfExport {
                     let key = mapper.to_eplan(&s.symbol.0).and_then(|t| t.key);
                     place(&mut w, &mut counts, s, sh, &f, key, |w| {
                         let text = ml(&opts.lang, &dev.description);
-                        match (part, text) {
-                            (Some(p), text) => {
-                                let t =
-                                    part_number(&p.manufacturer, &p.type_number, &p.order_number);
-                                let _ = writeln!(
-                                    w.out,
-                                    "      <P11 P20027=\"{}\" P20100_1=\"{}\"/>",
-                                    esc(&text.unwrap_or_default()),
-                                    esc(&t)
-                                );
-                            }
-                            (None, Some(t)) => {
-                                let _ = writeln!(w.out, "      <P11 P20027=\"{}\"/>", esc(&t));
-                            }
-                            (None, None) => {}
+                        let number = part
+                            .map(|p| part_number(&p.manufacturer, &p.type_number, &p.order_number));
+                        if let Some(line) = device_line(text.as_deref(), number.as_deref()) {
+                            let _ = writeln!(w.out, "{line}");
                         }
                     });
                     drawn_devices.insert(*device);
@@ -350,20 +357,10 @@ pub fn write_pxf(project: &Project, opts: &PxfWriteOptions) -> PxfExport {
                 let _ = writeln!(w.out, "    <O17 A1=\"{id}\">");
                 w.tag(&f);
                 let text = ml(&opts.lang, &dev.description);
-                match (part, text) {
-                    (Some(p), text) => {
-                        let t = part_number(&p.manufacturer, &p.type_number, &p.order_number);
-                        let _ = writeln!(
-                            w.out,
-                            "      <P11 P20027=\"{}\" P20100_1=\"{}\"/>",
-                            esc(&text.unwrap_or_default()),
-                            esc(&t)
-                        );
-                    }
-                    (None, Some(t)) => {
-                        let _ = writeln!(w.out, "      <P11 P20027=\"{}\"/>", esc(&t));
-                    }
-                    (None, None) => {}
+                let number =
+                    part.map(|p| part_number(&p.manufacturer, &p.type_number, &p.order_number));
+                if let Some(line) = device_line(text.as_deref(), number.as_deref()) {
+                    let _ = writeln!(w.out, "{line}");
                 }
                 let _ = writeln!(w.out, "    </O17>");
                 counts.unplaced += 1;

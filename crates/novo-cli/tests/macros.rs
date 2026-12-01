@@ -127,3 +127,19 @@ fn several_macros_need_a_pack_name_and_never_write_an_unimportable_file() {
     assert!(err.contains("kcmacropack"), "{err}");
     assert!(!out.exists(), "nothing is written");
 }
+
+#[test]
+fn list_shows_a_row_for_a_file_that_is_not_a_macro() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("Broken.kcmacro"), "{ not json").unwrap();
+    let lib = dir.path().to_str().unwrap();
+    let (code, out, _) = novo(&["macros", "list", "--library", lib]);
+    assert_eq!(code, exit::OK);
+    assert!(
+        out.contains("error\t") && out.contains("Broken.kcmacro"),
+        "{out}"
+    );
+    assert!(!out.contains("No macros."), "{out}");
+    let (_, json, _) = novo(&["macros", "list", "--library", lib, "--json"]);
+    assert!(json.contains("\"error\""), "{json}");
+}

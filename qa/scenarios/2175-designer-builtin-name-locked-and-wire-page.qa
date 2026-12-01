@@ -1,0 +1,26 @@
+@title Report designer: a built-in template says Duplicate first; wire production page command
+@area Reports
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text add wire production page
+wait 6
+shot command-palette
+key Enter
+wait 10
+expect "Added page"
+key ctrl+k
+wait 4
+text report designer
+wait 6
+key Enter
+wait 15
+click_text "Parts list"
+wait 8
+click_text "Description"
+wait 4
+expect "Duplicate it to rename or change it"
+shot builtin-hint
+check_layout

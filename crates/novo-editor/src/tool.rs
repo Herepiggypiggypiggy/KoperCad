@@ -2467,14 +2467,41 @@ impl Editor {
         label: &str,
         how: impl Fn(Point) -> Transform,
     ) -> bool {
-        let Some(c) = edit::pivot(doc.project(), selection, self.grid) else {
+        // Free text turns where it stands (R only; a mirrored text would
+        // read backwards).
+        let texts: Vec<novo_core::TextId> = if label == "Rotate" {
+            selection
+                .iter()
+                .filter_map(|id| match id {
+                    AnyId::Text(t) => Some(*t),
+                    _ => None,
+                })
+                .filter(|t| {
+                    doc.project()
+                        .text(*t)
+                        .is_some_and(|t| t.attached_to.is_none())
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let Some(c) = edit::pivot(doc.project(), selection, self.grid)
+            .or_else(|| (!texts.is_empty()).then_some(Point::ZERO))
+        else {
             return false;
         };
         let settle = self.auto_connect;
         let how = &how;
+        let texts = &texts;
         // The edit is repeatable: a refused first attempt rolled back.
         let attempt = |refuse: bool| {
             move |tx: &mut novo_core::Tx<'_>| {
+                for &t in texts {
+                    if let Some(mut placement) = tx.project().text(t).map(|t| t.placement) {
+                        placement.rotation = placement.rotation.then(Rotation::R90);
+                        tx.move_text(t, placement)?;
+                    }
+                }
                 if refuse {
                     edit::transform_interactive(tx, selection, how(c))?;
                 } else {
@@ -3052,7 +3079,7 @@ impl Editor {
             Tool::Place(_) if self.row.is_some() => {
                 match self.row_plan(doc, page) {
                     Some((at, stopped, pitch)) => format!(
-                        "Row ×{} · pitch {pitch} mm{} · +/- spacing · R/X turn · Esc cancels",
+                        "Row ×{} · pitch {pitch} mm{} · +/- or wheel spacing · R/X turn · Esc cancels",
                         at.len(),
                         if stopped.is_some() {
                             " · stops before another device"

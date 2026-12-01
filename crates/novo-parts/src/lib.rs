@@ -67,6 +67,7 @@ mod tablemap;
 mod tablepreview;
 pub mod tp_handoff;
 pub mod traceparts;
+pub mod wiresize;
 pub mod xlsx_guard;
 
 pub use assign::{
@@ -83,7 +84,7 @@ pub use bmecat::{
 pub use browser::{BrowserRow, RowAction, browser_rows};
 pub use bulk::{
     InboxError, InboxOptions, InboxReport, MakerSummary, default_inbox, import_inbox, maker_guide,
-    prepare_inbox,
+    makers_with_files, prepare_inbox,
 };
 pub use bundle::{
     Applied, BUNDLE_FORMAT, Bundle, BundleError, BundleMode, Choices, ExportOptions, ExportReport,
@@ -133,7 +134,10 @@ pub use macros::{
     user_macros_dir, validate_parameters,
 };
 pub use makers::{ALIAS_FILE_NAME, MakerAliases};
-pub use panel::{Clearances, Mounting, PanelData, is_panel_number_key, migrate_properties};
+pub use panel::{
+    Clearances, ESTIMATED, Mounting, PanelData, TEMPERATURE_RANGE_C, is_panel_number_key,
+    is_temperature_key, migrate_properties,
+};
 pub use pins::{
     CONNECTION_SOURCE_KEY, CONNECTION_SOURCE_PROPERTY, ConnectionData, POSITIONS_SOURCE_KEY,
     POSITIONS_SOURCE_PROPERTY, connection_data, connection_source, placed_terminals,
