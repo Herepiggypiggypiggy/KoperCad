@@ -23,5 +23,5 @@ shot heat-preview
 click_text Simulate #2
 wait 10
 shot heat-empty
-expect "Cannot simulate"
+expect "Nothing to heat"
 # The hot-spot cards are painted text, not widgets, so the picture (heat-empty) shows they are gone.
