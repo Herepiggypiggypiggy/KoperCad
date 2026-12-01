@@ -1744,6 +1744,39 @@ fn parts_ui(
                 }
             });
         {
+            if widgets::ghost_button(ui, "New part\u{2026}")
+                .on_hover_text("Add a part by hand to your own catalog.")
+                .clicked()
+            {
+                actions.push(PartsAction::NewPart);
+            }
+            if ui
+                .button("Import catalog files")
+                .on_hover_text(
+                    "Read BMEcat, CSV or ZIP catalog files from a maker or wholesaler into your catalog. You can also drop them on this window.",
+                )
+                .clicked()
+            {
+                actions.push(PartsAction::ImportCatalogFiles);
+            }
+            if ui
+                .button("Add CAD files\u{2026}")
+                .on_hover_text(
+                    "Pick the STEP, DXF or ZIP files you downloaded, any number at once. KoperCAD reads each file, finds the parts it is for and shows why before it stores anything. You can also drop them on this window.",
+                )
+                .clicked()
+            {
+                actions.push(PartsAction::AddCadFiles);
+            }
+            if ui
+                .button("Import table\u{2026}")
+                .on_hover_text(
+                    "Read a CSV or Excel parts table with any columns: you say what each column is, check the rows, then add them. You can also drop an .xlsx file on this window.",
+                )
+                .clicked()
+            {
+                actions.push(PartsAction::ImportTable);
+            }
             ui.menu_button("More", |ui| {
                 for (label, hint, action) in [
                     (
@@ -1827,39 +1860,6 @@ fn parts_ui(
                     ui.close();
                 }
             });
-            if ui
-                .button("Import table\u{2026}")
-                .on_hover_text(
-                    "Read a CSV or Excel parts table with any columns: you say what each column is, check the rows, then add them. You can also drop an .xlsx file on this window.",
-                )
-                .clicked()
-            {
-                actions.push(PartsAction::ImportTable);
-            }
-            if ui
-                .button("Add CAD files\u{2026}")
-                .on_hover_text(
-                    "Pick the STEP, DXF or ZIP files you downloaded, any number at once. KoperCAD reads each file, finds the parts it is for and shows why before it stores anything. You can also drop them on this window.",
-                )
-                .clicked()
-            {
-                actions.push(PartsAction::AddCadFiles);
-            }
-            if ui
-                .button("Import catalog files")
-                .on_hover_text(
-                    "Read BMEcat, CSV or ZIP catalog files from a maker or wholesaler into your catalog. You can also drop them on this window.",
-                )
-                .clicked()
-            {
-                actions.push(PartsAction::ImportCatalogFiles);
-            }
-            if widgets::ghost_button(ui, "New part\u{2026}")
-                .on_hover_text("Add a part by hand to your own catalog.")
-                .clicked()
-            {
-                actions.push(PartsAction::NewPart);
-            }
         }
     });
     suppliers_strip(ui, win, actions);
