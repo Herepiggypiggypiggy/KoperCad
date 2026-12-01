@@ -1,0 +1,32 @@
+@title Reports: the Length (m) header shows in full in the bill of materials, cable schedule and cable diagram
+@area Reports
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text bill of materials
+wait 6
+key Enter
+wait 20
+expect "Length (m)"
+shot bill-of-materials
+check_layout
+key ctrl+k
+wait 4
+text cable schedule
+wait 6
+key Enter
+wait 20
+expect "Length (m)"
+shot cable-schedule
+check_layout
+key ctrl+k
+wait 4
+text cable diagram
+wait 6
+key Enter
+wait 20
+expect "Length (m)"
+shot cable-diagram
+check_layout

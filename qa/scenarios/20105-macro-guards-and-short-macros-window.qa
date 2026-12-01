@@ -1,0 +1,59 @@
+@title Macro editor refuses a duplicate name on screen; Macros window fits; Save as macro name has focus
+@area Macros
+@sizes 1366x768 1920x1080
+# Guards for PR 2087: Save is off with a red reason for a duplicate parameter name, the Macros window keeps its
+# buttons in view on a short screen, and the Save as macro window opens with the Name field ready to type.
+open_starter_example
+wait 20
+key ctrl+k
+text macros window
+wait 8
+key Enter
+wait 20
+click_text "Maintenance socket with RCBO"
+wait 12
+shot macros-selected
+expect_enabled "Place"
+check_layout
+key Escape
+wait 6
+key ctrl+k
+text edit macro parameters
+wait 8
+key Enter
+wait 20
+shot editor
+click_text "Add parameter"
+wait 6
+click_text "Add parameter"
+wait 6
+key shift+Tab
+key shift+Tab
+key shift+Tab
+key shift+Tab
+key shift+Tab
+key shift+Tab
+key shift+Tab
+key shift+Tab
+key shift+Tab
+wait 4
+key ctrl+a
+text param1
+wait 8
+shot duplicate-name
+expect "twice"
+expect_disabled "Save"
+# Save as macro: typing at once lands in the Name field because it has focus.
+key Escape
+click 400 300
+key ctrl+a
+wait 6
+key ctrl+k
+text save as macro
+wait 8
+key Enter
+wait 20
+text Typed at once
+wait 8
+shot save-as-macro
+expect "Typed at once"

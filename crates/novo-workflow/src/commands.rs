@@ -3835,7 +3835,7 @@ pub const COMMANDS: &[CommandInfo] = &[
     verb(
         cmd(
             "export.wirecut_page",
-            "Add wire production page (PDF)",
+            "Add wire production page",
             "Export",
             &["wire cut", "print", "pdf", "ferrule", "labels"],
             Needs::Project,

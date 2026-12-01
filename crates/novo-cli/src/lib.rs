@@ -726,7 +726,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             let project = read(&file)?;
             let text = project.to_json();
             match output {
-                Some(path) => write_output(&file, &path, text.as_bytes())?,
+                Some(path) => write_output(&file, &path, text.as_bytes(), out)?,
                 None => print(out, &text)?,
             }
             Ok(exit::OK)
@@ -775,7 +775,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
         }) => {
             let project = read(&file)?;
             let bytes = pdf(&project, &pages)?;
-            write_output(&file, &output, &bytes)?;
+            write_output(&file, &output, &bytes, out)?;
             Ok(exit::OK)
         }
         Cmd::Export(Export::Plate {
@@ -795,12 +795,12 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                         let path = numbered(&output, n);
                         let text =
                             novo_interop::dxf::write_dxf(&novo_interop::plate::plate_dxf(doc));
-                        write_dxf_output(&file, &path, text.as_bytes(), out)?;
+                        write_output(&file, &path, text.as_bytes(), out)?;
                     }
                 }
                 OutputKind::Pdf => {
                     let bytes = plate_pdf(&project, enclosure.as_deref())?;
-                    write_output(&file, &output, &bytes)?;
+                    write_output(&file, &output, &bytes, out)?;
                 }
             }
             Ok(exit::OK)
@@ -827,7 +827,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                 ));
             }
             let bytes = novo_pdf::drill_plan::export_drill_plan_pdf(&plan);
-            write_output(&file, &output, &bytes)?;
+            write_output(&file, &output, &bytes, out)?;
             Ok(exit::OK)
         }
         Cmd::Export(Export::Template {
@@ -857,7 +857,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                     Failure::new(exit::USAGE, format!("{} has no mounting plate", chosen.1))
                 })?;
             let bytes = novo_pdf::template::export_template_pdf(&sheets, &name, paper);
-            write_output(&file, &output, &bytes)?;
+            write_output(&file, &output, &bytes, out)?;
             let pages = sheets.iter().fold(0usize, |n, sh| {
                 n.saturating_add(novo_pdf::template::page_count(sh, paper))
             });
@@ -870,7 +870,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             if let Some(path) = cards {
                 match novo_pdf::template_cards::export_cutout_cards_pdf(&sheets, &name) {
                     Some(c) => {
-                        write_output(&file, &path, &c.pdf)?;
+                        write_output(&file, &path, &c.pdf, out)?;
                         print(out, &format!("{} cut-outs on {} cards", c.cutouts, c.pages))?;
                     }
                     None => print(out, "No cut-outs to put on cards")?,
@@ -878,7 +878,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             }
             if let Some(path) = scale_check {
                 let bytes = novo_pdf::template_cards::export_scale_check_pdf(&name);
-                write_output(&file, &path, &bytes)?;
+                write_output(&file, &path, &bytes, out)?;
             }
             Ok(exit::OK)
         }
@@ -919,7 +919,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                     ..Default::default()
                 },
             );
-            write_output(&file, &output, export.text.as_bytes())?;
+            write_output(&file, &output, export.text.as_bytes(), out)?;
             print(out, &export.report.text())?;
             Ok(exit::OK)
         }
@@ -941,7 +941,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                 .and_then(|dxf| {
                     let bytes = std::fs::read(&dxf)
                         .map_err(|e| Failure::new(exit::READ, format!("{}: {e}", dxf.display())))?;
-                    write_output(&file, &output, &bytes)
+                    write_output(&file, &output, &bytes, out)
                 });
             let _ = std::fs::remove_dir_all(&work);
             result?;
@@ -1624,7 +1624,7 @@ fn export_step(
                 "several enclosures: give a directory as output, or pick one with --enclosure",
             ));
         };
-        write_output(input, output, one.export.text.as_bytes())?;
+        write_output(input, output, one.export.text.as_bytes(), out)?;
         print(out, &one.export.report.text())?;
     } else {
         std::fs::create_dir_all(output).map_err(|e| {
@@ -1635,7 +1635,7 @@ fn export_step(
         })?;
         for f in &files {
             let name = format!("{}.stp", file_stem(&f.tag));
-            write_output(input, &output.join(name), f.export.text.as_bytes())?;
+            write_output(input, &output.join(name), f.export.text.as_bytes(), out)?;
         }
         print(out, &format!("{} STEP files written", files.len()))?;
     }
@@ -1733,7 +1733,7 @@ fn query_command(file: &Path, args: QueryArgs, out: &mut dyn Write) -> Result<i3
                 ));
             }
         };
-        write_output(file, path, &bytes)?;
+        write_output(file, path, &bytes, out)?;
         print(out, &format!("{} rows", result.rows.len()))?;
         return Ok(exit::OK);
     }
@@ -1797,31 +1797,42 @@ fn query_json(value: &novo_reports::query::QValue) -> serde_json::Value {
     }
 }
 
-fn write_output(input: &Path, output: &Path, bytes: &[u8]) -> Result<(), Failure> {
-    novo_py::write_export(output, bytes, Some(input))
-        .map_err(|e| Failure::new(exit::WRITE, e.to_string()))
-}
-
-/// Writes a DXF. A `.dxf` another CAD program saved is never overwritten (the
-/// app keeps such files too): the drawing goes to the next free `<stem> (n).dxf`
-/// and a note says so. A file of ours (its first line is our producer comment)
-/// or no file is replaced as usual.
-fn write_dxf_output(
+/// Writes an export file. Never over the input or another project or recovery
+/// file (the shared guard in `novo_py::write_export`), atomically, and never
+/// silently over a file that was already there:
+///
+/// - a PDF or DXF that KoperCAD wrote is replaced, with a note;
+/// - a PDF or DXF that another program saved since (a viewer's markup, a CAD
+///   program's header) is kept: the export goes to the next free
+///   `<stem> (n).<ext>` and a note says so, the same rule as the app;
+/// - other formats (CSV, Excel, text, PLC files) carry no marker to tell
+///   ours from the person's own edits, so the file is replaced and a note
+///   says which one.
+fn write_output(
     input: &Path,
     output: &Path,
     bytes: &[u8],
     out: &mut dyn Write,
 ) -> Result<(), Failure> {
-    let ours = |path: &Path| -> bool {
-        use std::io::Read;
-        let mut head = [0u8; 64];
-        std::fs::File::open(path)
-            .and_then(|mut f| f.read(&mut head))
-            .is_ok_and(|n| novo_interop::dxf::is_written_by_us(&head[..n]))
+    let write = |path: &Path| {
+        novo_py::write_export(path, bytes, Some(input))
+            .map_err(|e| Failure::new(exit::WRITE, e.to_string()))
     };
-    let replaceable = |path: &Path| !path.exists() || ours(path);
-    if replaceable(output) {
-        return write_output(input, output, bytes);
+    novo_py::check_export_target(output, Some(input))
+        .map_err(|e| Failure::new(exit::WRITE, e.to_string()))?;
+    if !output.is_file() {
+        return write(output);
+    }
+    let kind = if bytes.starts_with(b"%PDF") {
+        Marked::Pdf
+    } else if novo_interop::dxf::is_written_by_us(bytes) {
+        Marked::Dxf
+    } else {
+        Marked::None
+    };
+    if kind == Marked::None || is_ours(output, kind) {
+        write(output)?;
+        return print(out, &format!("note: replaced {}", output.display()));
     }
     let stem = output
         .file_stem()
@@ -1830,20 +1841,54 @@ fn write_dxf_output(
     let ext = output
         .extension()
         .map(|e| e.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "dxf".to_owned());
+        .unwrap_or_default();
     let path = (2..)
         .map(|n| output.with_file_name(format!("{stem} ({n}).{ext}")))
-        .find(|p| replaceable(p))
+        .find(|p| !p.is_file() || is_ours(p, kind))
         .expect("an unbounded range has a free name");
-    write_output(input, &path, bytes)?;
+    let replaced = path.is_file();
+    write(&path)?;
     print(
         out,
         &format!(
-            "note: {} was saved by another CAD program and is kept; wrote {} instead",
+            "note: {} was saved by another program and is kept; {} {} instead",
             output.display(),
+            if replaced { "replaced" } else { "wrote" },
             path.display()
         ),
     )
+}
+
+/// What an export carries that shows KoperCAD wrote it.
+#[derive(Clone, Copy, PartialEq)]
+enum Marked {
+    Pdf,
+    Dxf,
+    None,
+}
+
+/// Whether `path` is a file of `kind` that KoperCAD wrote and nobody saved
+/// since: a DXF starts with our producer comment (a CAD program rewrites the
+/// header); a PDF has our one Producer and one `%%EOF` (a viewer's markup
+/// appends another).
+fn is_ours(path: &Path, kind: Marked) -> bool {
+    let Ok(bytes) = std::fs::read(path) else {
+        return false;
+    };
+    match kind {
+        Marked::Dxf => novo_interop::dxf::is_written_by_us(&bytes[..bytes.len().min(64)]),
+        Marked::Pdf => {
+            let count = |pattern: &[u8]| {
+                bytes
+                    .windows(pattern.len())
+                    .filter(|w| *w == pattern)
+                    .count()
+            };
+            count(b"/Producer (KoperCAD)") + count(b"/Producer (NovoElectric)") == 1
+                && count(b"%%EOF") == 1
+        }
+        Marked::None => false,
+    }
 }
 
 /// Writes reports (`ids`; every report when empty) to `output` as .xlsx or
@@ -1865,7 +1910,7 @@ fn export_reports(
         Some(path) => {
             if novo_py::is_project_path(path) {
                 // Say why before complaining about the file type.
-                return write_output(file, path, &[]).map(|()| exit::OK);
+                return write_output(file, path, &[], out).map(|()| exit::OK);
             }
             let format = match ReportFormat::from_path(path).map_err(usage)? {
                 ReportFormat::Csv(_) => ReportFormat::Csv(csv),
@@ -1873,7 +1918,7 @@ fn export_reports(
             };
             let bytes = novo_py::report_bytes_in(&project, ids, format, args.language.as_deref())
                 .map_err(usage)?;
-            write_output(file, path, &bytes)?;
+            write_output(file, path, &bytes, out)?;
             // A CSV of nothing is only the byte order mark: say so, so an
             // empty file is not taken for a failed export.
             if matches!(format, ReportFormat::Csv(_)) && bytes.len() <= 3 {
@@ -1920,7 +1965,7 @@ fn export_wirecut(args: &ReportArgs, out: &mut dyn Write) -> Result<i32, Failure
     };
     let text = novo_reports::wire_cut_csv(&jobs, &options);
     match &args.output {
-        Some(path) => write_output(&args.file, path, text.as_bytes())?,
+        Some(path) => write_output(&args.file, path, text.as_bytes(), out)?,
         None => out
             .write_all(text.as_bytes())
             .map_err(|e| Failure::new(exit::WRITE, format!("cannot write output: {e}")))?,
@@ -1986,7 +2031,7 @@ fn commissioning_report(
             };
             let bytes = novo_pdf::report_bytes(&report, format, &options)
                 .map_err(|e| Failure::new(exit::WRITE, e.to_string()))?;
-            write_output(file, path, &bytes)?;
+            write_output(file, path, &bytes, out)?;
         }
         None => {
             let csv = CsvOptions { bom: false, ..csv };
@@ -2027,9 +2072,9 @@ fn export_labels(args: &LabelArgs, out: &mut dyn Write) -> Result<i32, Failure> 
     match &args.output {
         Some(path) => {
             if novo_py::is_project_path(path) {
-                return write_output(&args.file, path, &[]).map(|()| exit::OK);
+                return write_output(&args.file, path, &[], out).map(|()| exit::OK);
             }
-            write_output(&args.file, path, text.as_bytes())?;
+            write_output(&args.file, path, text.as_bytes(), out)?;
         }
         None => {
             // A byte order mark is only noise on a terminal or in a pipe.
@@ -2325,7 +2370,7 @@ fn export_plc(
                 None => format!("{name} {n}"),
             });
         }
-        write_output(input, &path, &file.bytes)?;
+        write_output(input, &path, &file.bytes, out)?;
         if path != wanted {
             print(
                 out,
@@ -2339,6 +2384,18 @@ fn export_plc(
     }
     for warning in &exported.warnings {
         print(out, &format!("note: {warning}"))?;
+    }
+    let tool = match format {
+        novo_plc::link::LinkFormat::PlcOpen => Some("CODESYS"),
+        novo_plc::link::LinkFormat::Tia => Some("TIA Portal"),
+        novo_plc::link::LinkFormat::Studio5000 => Some("Studio 5000"),
+        _ => None,
+    };
+    if let Some(tool) = tool {
+        print(
+            out,
+            &format!("note: not yet tried in {tool}; import it into a test project first"),
+        )?;
     }
     Ok(())
 }
@@ -2369,7 +2426,7 @@ fn export_dxf(
                 "a .dxf output holds one page: pick it with --page, or give a directory",
             ));
         };
-        return write_dxf_output(input, output, render(*id)?.as_bytes(), out);
+        return write_output(input, output, render(*id)?.as_bytes(), out);
     }
     std::fs::create_dir_all(output).map_err(|e| {
         Failure::new(
@@ -2383,7 +2440,7 @@ fn export_dxf(
         while !used.insert(stem.to_lowercase()) {
             stem.push('_');
         }
-        write_dxf_output(
+        write_output(
             input,
             &output.join(format!("{stem}.dxf")),
             render(id)?.as_bytes(),

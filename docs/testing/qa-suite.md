@@ -13,7 +13,19 @@ scripts/qa.sh list
 
 Same thing without the wrapper: `kopercad-cli qa run [FILES|FOLDERS] [--size WxH]...
 [--out DIR] [--only TEXT] [--slow] [--app PATH]`. Exit code 0 when every run passed,
-1 when a step failed or a finding of severity S1 to S3 was raised.
+1 when a step failed or a finding of severity S1 to S3 was raised, 2 for a usage error
+(an unknown `--size`, no scenario file found) or when a scenario file was skipped because
+it does not parse (the run reports which file and why, and runs the others).
+`--size` and `@sizes` take `WIDTHxHEIGHT` (`1366x768`); anything else is refused.
+`wait` takes 1 to 600 frames and `wait_s` 0 to 300 seconds; a value outside that is clamped
+and the run prints a warning. The run deletes its profile and project-copy folders in the
+temp folder when it ends.
+
+`scripts/qa.sh` adds its own exit codes before the program starts: 3 a missing prerequisite
+(Linux packages), 4 the program is older than the source, 5 the Controllers add-on package
+`target/addons/controllers-*.kcaddon` is missing and `--only` names 5620, 5630 or 1580
+(build it with `scripts/build-controllers-addon.sh`). Note that 3 and 4 mean something else
+for `kopercad-cli` itself (read and write errors); read the wrapper's message.
 
 It builds on the visual test user (`docs/testing/visual-test-user.md`): the same
 `kopercad --control` app, the same empty first-run profile for every scenario, the

@@ -292,3 +292,30 @@ fn a_surface_called_door_is_not_named_twice() {
     let note = summary.note("door").expect("the example has a door");
     assert!(!note.to_lowercase().contains("door door"), "{note}");
 }
+
+/// Escape during a rail grip drag or resize cancels it, and the plate card
+/// that is open stays (it used to take the key and leave the drag running).
+#[test]
+fn escape_cancels_a_rail_drag_and_keeps_the_plate_card() {
+    use eframe::egui;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let _ = example_cabinet(&mut d);
+    d.app.cabinet.plate_card = true;
+    d.frame();
+    d.app.cabinet.rails.drag = Some(super::cabinet_rails::RailDrag {
+        id: 1,
+        grab: (0.0, 0.0),
+        at: (10.0, 10.0),
+        stop: None,
+    });
+    d.frame_with(vec![egui::Event::Key {
+        key: egui::Key::Escape,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    }]);
+    assert!(d.app.cabinet.rails.drag.is_none(), "the drag is cancelled");
+    assert!(d.app.cabinet.plate_card, "the card stays open");
+}

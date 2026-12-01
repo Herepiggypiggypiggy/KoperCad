@@ -192,7 +192,7 @@ impl Report for CableDiagram {
             vec![
                 Column::new("tag", "Cable", 25.0),
                 Column::new("type", "Type", 20.0),
-                Column::new("length_m", "Length (m)", 12.0).right(),
+                Column::new("length_m", "Length (m)", 17.0).right(),
                 Column::new("from", "From", 18.0),
                 Column::new("to", "To", 18.0),
                 Column::new("used", "Used", 10.0).right(),

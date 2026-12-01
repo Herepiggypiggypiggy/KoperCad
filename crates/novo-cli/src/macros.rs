@@ -107,6 +107,14 @@ pub(crate) fn run(cmd: Macros, out: &mut dyn Write) -> Result<i32, Failure> {
         Macros::List { lib, query, json } => {
             let lib = library(&lib)?;
             let entries = lib.search(query.as_deref().unwrap_or(""));
+            // Files that are not readable macros are rows of their own, so a
+            // broken macro is not mistaken for a missing one. A search shows
+            // only what matches.
+            let broken: Vec<String> = if query.as_deref().is_none_or(|q| q.trim().is_empty()) {
+                lib.list().1.iter().map(ToString::to_string).collect()
+            } else {
+                Vec::new()
+            };
             if json {
                 let rows: Vec<_> = entries
                     .iter()
@@ -117,6 +125,7 @@ pub(crate) fn run(cmd: Macros, out: &mut dyn Write) -> Result<i32, Failure> {
                             "parameters": e.parameters, "members": e.members, "parts": e.parts,
                         })
                     })
+                    .chain(broken.iter().map(|e| json!({ "error": e })))
                     .collect();
                 print(
                     out,
@@ -132,7 +141,10 @@ pub(crate) fn run(cmd: Macros, out: &mut dyn Write) -> Result<i32, Failure> {
                         ),
                     )?;
                 }
-                if entries.is_empty() {
+                for e in &broken {
+                    print(out, &format!("error\t{e}"))?;
+                }
+                if entries.is_empty() && broken.is_empty() {
                     print(out, "No macros.")?;
                 }
             }

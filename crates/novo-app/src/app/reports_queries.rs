@@ -111,9 +111,7 @@ impl NovoApp {
                     ui.menu_button("Start from example", |ui| {
                         for (title, sql) in EXAMPLES {
                             if ui.button(*title).clicked() {
-                                if state.name.trim().is_empty() {
-                                    state.name = (*title).to_owned();
-                                }
+                                state.name = name_after_example(&state.name, title);
                                 state.sql = (*sql).to_owned();
                                 ui.close();
                             }
@@ -432,4 +430,33 @@ fn preview_table(ui: &mut egui::Ui, result: &QueryResult) {
                     }
                 });
         });
+}
+
+/// The name after "Start from example": it follows the examples, but a name
+/// the person typed stays.
+fn name_after_example(current: &str, title: &str) -> String {
+    let typed = !current.trim().is_empty() && !EXAMPLES.iter().any(|(t, _)| *t == current.trim());
+    if typed {
+        current.to_owned()
+    } else {
+        title.to_owned()
+    }
+}
+
+#[cfg(test)]
+mod example_name_tests {
+    use super::*;
+
+    #[test]
+    fn the_name_follows_the_examples_and_keeps_a_typed_one() {
+        let (first, second) = (EXAMPLES[0].0, EXAMPLES[1].0);
+        assert_eq!(name_after_example("", first), first);
+        assert_eq!(
+            name_after_example(first, second),
+            second,
+            "not stuck on the first"
+        );
+        assert_eq!(name_after_example("  ", second), second);
+        assert_eq!(name_after_example("My list", second), "My list");
+    }
 }

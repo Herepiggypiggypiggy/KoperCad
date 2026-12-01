@@ -1,0 +1,24 @@
+@title My reports: a name the person typed stays when an example is picked
+@area Reports
+@sizes 1366x768 1920x1080
+fresh
+key ctrl+n
+wait 20
+key ctrl+k
+text my reports
+wait 3
+key Enter
+wait 10
+click 475 161
+wait 3
+text Mijn eigen lijst
+wait 3
+expect "Mijn eigen lijst"
+shot name-typed
+click_text "Start from example"
+wait 5
+click_text "Devices without a part"
+wait 6
+expect "Mijn eigen lijst"
+shot typed-name-kept
+check_layout
