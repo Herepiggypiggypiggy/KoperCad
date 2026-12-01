@@ -519,7 +519,7 @@ fn reports_print_in_the_chosen_language() {
     assert_eq!(dutch.code, exit::OK, "{}", dutch.err);
     assert!(dutch.out.contains("Omschrijving"), "{}", dutch.out);
     assert!(!dutch.out.contains("Description"));
-    assert!(dutch.out.contains("'-K1"), "cell values stay as they are");
+    assert!(dutch.out.contains("=\"\"-K1"), "tags are guarded as text");
 
     let bad = novo(&["export", "devices", s(&path), "--language", "xx"]);
     assert_eq!(bad.code, exit::USAGE);
@@ -544,9 +544,17 @@ fn export_reports_as_excel_and_csv() {
     let run = novo(&["export", "devices", s(&path)]);
     assert_eq!(run.code, exit::OK, "{}", run.err);
     assert!(!run.out.starts_with('\u{feff}'), "no BOM on stdout");
+    // Excel shows the tag as text: the text formula, no apostrophe.
+    assert!(
+        run.out.contains("\"=\"\"-K1\"\"\"") && !run.out.contains("'-K1"),
+        "{}",
+        run.out
+    );
+    let run = novo(&["export", "devices", s(&path), "--apostrophe"]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
     assert!(run.out.contains("'-K1"), "{}", run.out);
 
-    // `--plain-text` leaves tags as they are, for programs that read the CSV.
+    // `--plain-text` leaves all text as it is, for programs that read the CSV.
     let run = novo(&["export", "devices", s(&path), "--plain-text"]);
     assert_eq!(run.code, exit::OK, "{}", run.err);
     assert!(

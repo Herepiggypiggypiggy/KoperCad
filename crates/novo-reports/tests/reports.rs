@@ -719,7 +719,9 @@ fn csv_quotes_and_localises() {
     let devices = report(&doc, "devices");
     let csv = to_csv(&devices, &CsvOptions::default());
     assert!(csv.starts_with("\u{feff}Tag,Function,Location,Description,"));
-    assert!(csv.contains("'=A1+FLD-M1,'=A1,'+FLD,\"Pump, \"\"main\"\"\",Device,"));
+    assert!(csv.contains(
+        "\"=\"\"=A1+FLD-M1\"\"\",\"=\"\"=A1\"\"\",\"=\"\"+FLD\"\"\",\"Pump, \"\"main\"\"\",Device,"
+    ));
     assert!(csv.ends_with("\r\n"));
 
     let wires = report(&doc, "wires");
@@ -727,6 +729,7 @@ fn csv_quotes_and_localises() {
         delimiter: ';',
         bom: false,
         excel_safe: false,
+        text_formula: false,
     };
     let csv = to_csv(&wires, &semicolon);
     assert!(csv.starts_with("Wire no.;From;To;"));
@@ -754,9 +757,12 @@ fn csv_for_excel_never_starts_a_text_field_with_a_formula_character() {
             let csv = to_csv(&output, &options);
             for line in csv.trim_start_matches('\u{feff}').lines() {
                 for field in line.split(delimiter) {
+                    // Text a spreadsheet would run is the text formula
+                    // `="..."` (quoted in CSV, so it begins `"=""`).
                     let field = field.trim_start_matches('"');
+                    let wrapped = field.starts_with("=\"\"");
                     assert!(
-                        !field.starts_with(['=', '+', '-', '@', '\t']),
+                        wrapped || !field.starts_with(['=', '+', '-', '@', '\t']),
                         "{}: {field:?} in {line:?}",
                         output.title
                     );
@@ -765,7 +771,17 @@ fn csv_for_excel_never_starts_a_text_field_with_a_formula_character() {
         }
     }
     let devices = report(&doc, "devices");
+    // Default: Excel shows -K1 and @SUM(1+1) as plain text.
     let csv = to_csv(&devices, &CsvOptions::default());
+    assert!(csv.contains("\r\n\"=\"\"-K1\"\"\",,,\"=\"\"-24 V relay\"\"\","));
+    assert!(csv.contains(",\"=\"\"@SUM(1+1)\"\"\","));
+    assert!(!csv.contains("'-K1"));
+    // The apostrophe form on request.
+    let apostrophe = CsvOptions {
+        text_formula: false,
+        ..CsvOptions::default()
+    };
+    let csv = to_csv(&devices, &apostrophe);
     assert!(csv.contains("\r\n'-K1,,,'-24 V relay,"));
     assert!(csv.contains(",'@SUM(1+1),"));
     // Numbers stay numbers, even negative ones.
@@ -788,6 +804,27 @@ fn csv_for_excel_never_starts_a_text_field_with_a_formula_character() {
         ..CsvOptions::default()
     };
     assert!(to_csv(&devices, &raw).contains("\r\n-K1,,,-24 V relay,"));
+    // A formula-looking call after a letter is still guarded.
+    assert_eq!(
+        to_csv(
+            &ReportOutput {
+                report: "n".into(),
+                title: "T".into(),
+                revision: 0,
+                sections: vec![{
+                    let mut s = novo_reports::Section::new(
+                        "n",
+                        "",
+                        vec![novo_reports::Column::new("v", "Value", 1.0)],
+                    );
+                    s.push(vec![Cell::Text("-SUM(1)".into())], vec![]);
+                    s
+                }],
+            },
+            &CsvOptions::default()
+        ),
+        "\u{feff}Value\r\n\"=\"\"-SUM(1)\"\"\"\r\n"
+    );
 }
 
 #[test]
@@ -1399,7 +1436,7 @@ fn label_csv_layouts() {
     let labels = report(&doc, "labels");
     let generic = labels_csv(&labels, &["terminals"], LabelLayout::Generic);
     assert!(generic.contains("Line 1,Line 2,Line 3"), "{generic}");
-    assert!(generic.contains("'=A1+CAB-X1,PE,"), "{generic}");
+    assert!(generic.contains("\"=\"\"=A1+CAB-X1\"\"\",PE,"), "{generic}");
     assert!(!generic.contains("Wire labels"), "only the asked kind");
 
     let brother = labels_csv(&labels, &["terminals"], LabelLayout::Brother);
