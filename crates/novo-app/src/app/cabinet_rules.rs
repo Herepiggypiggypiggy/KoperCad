@@ -70,7 +70,7 @@ pub(super) struct RulesState {
     /// would not change.
     saved: String,
     /// Earlier rule sets, newest last, for Undo in the panel.
-    history: Vec<RuleSet>,
+    history: Vec<(RuleSet, &'static str)>,
     /// When the last edit was made, to fold a drag into one undo step.
     last_edit: f64,
     /// One line for the editor: what the last save or check did.
@@ -393,10 +393,13 @@ pub(super) fn show_rules_window(
             let can_undo = !state.history.is_empty();
             if ui
                 .add_enabled(can_undo, egui::Button::new("Undo"))
-                .on_hover_text("Go back one change in this panel")
+                .on_hover_text(match state.history.last() {
+                    Some((_, name)) => format!("Undo: {name}"),
+                    None => String::new(),
+                })
                 .on_disabled_hover_text("Nothing to undo yet in this panel")
                 .clicked()
-                && let Some(previous) = state.history.pop()
+                && let Some((previous, _)) = state.history.pop()
             {
                 state.rules = previous;
                 state.text = state.rules.to_text();
@@ -410,7 +413,7 @@ pub(super) fn show_rules_window(
                 "Replace all rules with KoperCAD's default rules?",
                 state.rules != standard,
             ) {
-                state.history.push(state.rules.clone());
+                state.history.push((state.rules.clone(), "default rules"));
                 state.rules = standard;
                 state.text = state.rules.to_text();
                 state.notice = None;
@@ -434,13 +437,17 @@ pub(super) fn show_rules_window(
             .default_open(false)
             .show(ui, |ui| {
                 dialog_ui_hint(ui);
+                // A fixed id: the cards above come and go as the text is
+                // typed, and an id taken from the position would lose focus.
                 let r = ui.add(
                     egui::TextEdit::multiline(&mut state.text)
+                        .id(egui::Id::new("place_rules_text"))
                         .code_editor()
                         .desired_rows(10)
                         .desired_width(f32::INFINITY),
                 );
-                match RuleSet::parse(&state.text) {
+                // Text that names only some settings changes only those.
+                match RuleSet::parse_over(&state.rules, &state.text) {
                     Ok(rules) => {
                         if r.changed() {
                             state.rules = rules;
@@ -453,10 +460,15 @@ pub(super) fn show_rules_window(
                 }
             });
     });
-    if state.rules != before && state.history.last() != Some(&before) {
+    if state.rules != before && state.history.last().map(|(r, _)| r) != Some(&before) {
         // A drag changes the rules every frame: one undo step per burst.
         if now - state.last_edit > 0.8 {
-            state.history.push(before);
+            let name = if text_edit {
+                "text edit"
+            } else {
+                change_name(&before, &state.rules)
+            };
+            state.history.push((before, name));
             if state.history.len() > 50 {
                 state.history.remove(0);
             }
@@ -472,11 +484,34 @@ pub(super) fn show_rules_window(
     ask
 }
 
+/// What changed between two rule sets, in a few words for the Undo hover.
+fn change_name(before: &RuleSet, after: &RuleSet) -> &'static str {
+    if before.rules.len() < after.rules.len() {
+        "added a kind of device"
+    } else if before.rules.len() > after.rules.len() {
+        "removed a kind of device"
+    } else if before.rules != after.rules {
+        "changed a kind of device"
+    } else if before.gap != after.gap || before.row_gap != after.row_gap {
+        "spacing"
+    } else if before.separation != after.separation
+        || before.duct_width != after.duct_width
+        || before.duct_height != after.duct_height
+    {
+        "wiring ducts"
+    } else if before.hot != after.hot || before.hot_gap != after.hot_gap {
+        "hot devices"
+    } else {
+        "heat-aware placement"
+    }
+}
+
 fn dialog_ui_hint(ui: &mut egui::Ui) {
     super::window_help::add(
         ui.ctx(),
         "The same rules as a file: one per line. Letter codes, then zone=, rail=, class=, \
-         gap=, above=, below= in mm. `heat on` / `heat off`. Edits here apply once the text reads.",
+         gap=, above=, below= in mm. `heat on` / `heat off`. Edits here apply once the text reads. \
+         A line you leave out keeps its current value.",
     );
 }
 

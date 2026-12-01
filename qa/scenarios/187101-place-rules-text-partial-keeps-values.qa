@@ -1,0 +1,37 @@
+@title Place rules: Edit as text with partial or empty text keeps the other values, é keeps focus
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Role B found that typing only "gap 5" (or emptying the box) set every other value to zero and unticked
+# Move hot devices, and that typing in the emptied box lost focus. Text now changes only what it names.
+open qa/fixtures/cabinet-unplaced-plate.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Rules"
+wait 10
+scroll 1150 450 -2500
+scroll 1700 600 -2500
+wait_s 1
+click_text "Edit as text"
+wait 10
+scroll 1150 450 -2500
+scroll 1700 600 -2500
+wait_s 1
+shot text-open
+click_text "row_gap"
+key ctrl+a
+text gap 5
+wait 10
+shot partial-text
+expect "From a power loss of"
+expect "Circuit breakers"
+key ctrl+a
+key Delete
+wait 10
+shot emptied-box
+expect "From a power loss of"
+expect "Circuit breakers"
+text rule é zone=top
+wait 10
+shot e-acute-typed
+expect_not "Inspector"

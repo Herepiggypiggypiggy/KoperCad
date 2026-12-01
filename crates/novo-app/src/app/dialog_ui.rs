@@ -12,7 +12,7 @@ pub(super) fn section(ui: &mut egui::Ui, text: &str, first: bool) {
 }
 
 /// A small, quiet, wrapping line of help.
-pub(super) fn hint(ui: &mut egui::Ui, text: &str) {
+pub(super) fn hint(ui: &mut egui::Ui, text: &str) -> egui::Response {
     ui.add(
         egui::Label::new(
             egui::RichText::new(text)
@@ -20,7 +20,7 @@ pub(super) fn hint(ui: &mut egui::Ui, text: &str) {
                 .weak(),
         )
         .wrap(),
-    );
+    )
 }
 
 /// Explanation of a form: it lives behind the "?" of the window, never in the body.

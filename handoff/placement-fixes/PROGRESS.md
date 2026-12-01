@@ -1,2 +1,3 @@
 2026-11-30 17:00 UTC placement fixes: zones, drop refusal, rail/duct free spot, typed values, schematic overlap refusal; tests added, clippy clean.
 2026-12-01 #2035 merged (overflow cap, stale Not placed). #2087 merged (macro placed line, Plate setup no edit on open, Escape cancels rail grips, second Place all, CLI macros list error rows, Save disabled on bad parameters). Next PR: circuit notes shown ("You connect"), stray backslashes in 17 circuit files, parts card one at a time and gone after undo, decimal comma in rail cells, "-0 mm scrap".
+2026-12-01 16:10 UTC place rules text fixes: parse_over, fixed text id, Undo names, hover instead of ? marks; scenario 187101 fails on main, passes fixed; PR from branch place-rules-text-fixes.
