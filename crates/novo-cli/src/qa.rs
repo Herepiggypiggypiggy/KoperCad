@@ -239,6 +239,7 @@ const KNOWN_VERBS: &[&str] = &[
     "expect",
     "expect_not",
     "expect_scene",
+    "expect_scene_not",
     "expect_dialog",
     "expect_file",
     "keep_file",
@@ -1406,6 +1407,20 @@ impl Ctx<'_> {
                         format!("`{want}` not in the project data"),
                         &format!("the scene dump contains `{want}`"),
                         "not found".into(),
+                    );
+                }
+                Ok(())
+            }
+            "expect_scene_not" => {
+                let want = need(1, "text")?;
+                let r = self.srv.send(json!({"cmd": "scene"}))?;
+                if r["scene"].to_string().contains(want) {
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("`{want}` is in the project data"),
+                        &format!("the scene dump does not contain `{want}`"),
+                        "found".into(),
                     );
                 }
                 Ok(())

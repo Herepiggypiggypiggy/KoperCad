@@ -157,7 +157,22 @@ impl NovoApp {
                 },
             }));
         }
+        // The tool in hand, so a scenario can say a wire is under way (the step strip is painted
+        // text it cannot read).
+        let tool = self.canvas.schematic_ref().map(|v| match v.editor.tool() {
+            novo_editor::Tool::Select => "select",
+            novo_editor::Tool::Place(_) => "place",
+            novo_editor::Tool::Wire(w) if w.start.is_some() || !w.corners.is_empty() => {
+                "wire_in_progress"
+            }
+            novo_editor::Tool::Wire(_) => "wire",
+            novo_editor::Tool::Move(_) => "move",
+            novo_editor::Tool::Cable(_) => "cable",
+            novo_editor::Tool::Paste(_) => "paste",
+            novo_editor::Tool::Text => "text",
+        });
         json!({
+            "tool": tool,
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),
             "saved": !self.backend.is_dirty(),

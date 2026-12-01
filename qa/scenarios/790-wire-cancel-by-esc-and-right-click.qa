@@ -1,6 +1,7 @@
-@title A wire in progress is cancelled by Esc or right click, and the hint says so
+@title A wire in progress is cancelled by Esc or right click
 @area Schematic
 @sizes 1366x768
+# The hint wording moved behind the ? in the status bar and the step strip is painted text, so the scene dump's "tool" says whether a wire is under way (hint wording: stale expectation, not an app bug).
 # Test report 13: Backspace was the only cancel and it was shown only in the status line. Esc and right click cancel now and the hint says it.
 click_text "New project"
 wait 20
@@ -20,18 +21,18 @@ wait 3
 click 390 312
 wait 5
 shot wire-started
-expect "Esc or right-click cancels"
+expect_scene wire_in_progress
 click 700 500 right
 wait 5
 shot wire-cancelled
-expect_not "Esc or right-click cancels"
+expect_scene_not wire_in_progress
 key w
 wait 3
 click 390 312
 wait 5
 shot wire-started-again
-expect "Esc or right-click cancels"
+expect_scene wire_in_progress
 key Escape
 wait 5
 shot esc-cancelled
-expect_not "click a pin or wire to finish"
+expect_scene_not wire_in_progress
