@@ -1,8 +1,8 @@
 # KoperCAD QA run
 
-Platform linux, window sizes 1366x768, 1920x1080. 4 run(s): 4 passed, 0 failed; 2 finding(s) (0 blocking, S1 to S3).
+Platform linux, window sizes 1366x768, 1920x1080. 8 run(s): 8 passed, 0 failed; 2 finding(s) (0 blocking, S1 to S3).
 
-Program: `/home/user/target/debug/kopercad`, built 1796147337 (unix time), source at git 1374509e62.
+Program: `/home/user/target/debug/kopercad`, built 1796149077 (unix time), source at git 3302458566.
 
 App: 1366.0x768.0 points at scale 1.0.
 
@@ -11,9 +11,13 @@ App: 1366.0x768.0 points at scale 1.0.
 | Scenario | Area | Size | Result | Findings | Pictures |
 |---|---|---|---|---|---|
 | Preferences: the four cross-reference choices fit inside the window (20181-preferences-hidden-segment-fits-1366x768) | Preferences | 1366x768 | pass | F-001 | 2 |
-| Preferences: the four cross-reference choices fit inside the window (20183-preferences-hidden-segment-fits-1920x1080) | Preferences | 1920x1080 | pass | F-002 | 2 |
 | Show in Cabinet for a device that is not on a plate stays on the drawing (20182-show-in-cabinet-unplaced-stays-put) | Schematic | 1366x768 | pass | - | 1 |
 | Show in Cabinet for a device that is not on a plate stays on the drawing (20182-show-in-cabinet-unplaced-stays-put) | Schematic | 1920x1080 | pass | - | 1 |
+| Preferences: the four cross-reference choices fit inside the window (20183-preferences-hidden-segment-fits-1920x1080) | Preferences | 1920x1080 | pass | F-002 | 2 |
+| Wires from one pin that part after a shared stretch show a dot where they part (20184-wires-branch-dot-where-they-part-1366x768) | Schematic | 1366x768 | pass | - | 1 |
+| Wires from one pin that part after a shared stretch show a dot where they part (20185-wires-branch-dot-where-they-part-1920x1080) | Schematic | 1920x1080 | pass | - | 1 |
+| A contact given its coil's tag reads Linked to as a success, not a refusal (20186-linked-to-coil-is-not-a-refusal-1366x768) | Schematic | 1366x768 | pass | - | 1 |
+| A contact given its coil's tag reads Linked to as a success, not a refusal (20187-linked-to-coil-is-not-a-refusal-1920x1080) | Schematic | 1920x1080 | pass | - | 1 |
 
 ## Findings
 
