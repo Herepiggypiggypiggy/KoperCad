@@ -684,7 +684,8 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         super::panel::dialog(ctx, "Generate pages from a spec sheet", [560.0, 560.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.weak(
+                super::window_help::add(
+                    ctx,
                     "One row per macro: Macro, Page, Structure, When, then a column for each macro \
 parameter. Pages and tags are made fresh; nothing is generated if any row has a problem.",
                 );
@@ -878,9 +879,9 @@ parameter. Pages and tags are made fresh; nothing is generated if any row has a 
                     headers: rows.remove(0),
                     rows,
                 }),
-            _ => std::fs::read_to_string(&path)
+            _ => std::fs::read(&path)
                 .map_err(|e| e.to_string())
-                .map(|t| SpecSheet::from_csv(&t)),
+                .map(|b| SpecSheet::from_csv(&novo_interop::sheets::decode_csv(&b))),
         };
         match sheet {
             Ok(sheet) => {

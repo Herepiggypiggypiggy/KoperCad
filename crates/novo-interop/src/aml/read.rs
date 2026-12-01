@@ -9,7 +9,7 @@
 
 use std::collections::BTreeMap;
 
-use novo_core::{DeviceKind, DeviceTag, Value};
+use novo_core::{DeviceKind, DeviceTag, TerminalKind, Value};
 use thiserror::Error;
 
 use crate::eplan::xml::{Node, XmlError, parse};
@@ -40,6 +40,26 @@ pub struct PlantTerminal {
     pub name: String,
     pub level: u8,
     pub jumper: Option<u32>,
+    pub kind: TerminalKind,
+}
+
+/// The terminal kind a file states (`Kind`, as this program writes it), or
+/// else the one the name says: `PE` and `N` are what they are called.
+fn terminal_kind(stated: Option<&str>, name: &str) -> TerminalKind {
+    let key = |s: &str| s.trim().to_ascii_lowercase().replace(['_', '-', ' '], "");
+    match stated.map(key).as_deref() {
+        Some("protectiveearth" | "pe") => return TerminalKind::ProtectiveEarth,
+        Some("neutral" | "n") => return TerminalKind::Neutral,
+        Some("fuse") => return TerminalKind::Fuse,
+        Some("disconnect") => return TerminalKind::Disconnect,
+        Some("feedthrough") => return TerminalKind::Feedthrough,
+        _ => {}
+    }
+    match key(name).as_str() {
+        "pe" => TerminalKind::ProtectiveEarth,
+        "n" => TerminalKind::Neutral,
+        _ => TerminalKind::Feedthrough,
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -603,6 +623,7 @@ impl Reader {
                         .and_then(|v| v.parse().ok())
                         .unwrap_or(1),
                     jumper: first(&a, &["Jumper"]).and_then(|v| v.parse().ok()),
+                    kind: terminal_kind(first(&a, &["Kind"]), n),
                 });
             }
         }
