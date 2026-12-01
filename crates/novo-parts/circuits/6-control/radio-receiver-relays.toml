@@ -3,10 +3,10 @@ name = "Radio receiver with interposing relays"
 chapter = "control"
 description = "Radio receiver with six dry outputs on one common, each driving an interposing relay whose contact is a clean command for the crane control"
 tags = ["radio", "receiver", "remote control", "relay", "commands", "crane", "controller", "interposing"]
-notes = """The receiver block is generic: outputs 1 to 6 close to the common (COM) while the matching function is held on the transmitter. \\
-A typical crane assignment is hoist up and down in two steps (1 to 4) and one more motion (5 and 6); rename the relays to your motions. \\
-Each relay (K11 to K16) gives one make contact for the control, so the receiver never carries the crane's contactor currents. \\
-In the live view the receiver outputs follow a virtual controller (Simulate > Controller panel). \\
+notes = """The receiver block is generic: outputs 1 to 6 close to the common (COM) while the matching function is held on the transmitter. \
+A typical crane assignment is hoist up and down in two steps (1 to 4) and one more motion (5 and 6); rename the relays to your motions. \
+Each relay (K11 to K16) gives one make contact for the control, so the receiver never carries the crane's contactor currents. \
+In the live view the receiver outputs follow a virtual controller (Simulate > Controller panel). \
 You connect: the control supply above F1, the receiver supply as the maker says, 0 V below the relay coils, and the contacts K11 to K16 to your control."""
 
 parameter = [

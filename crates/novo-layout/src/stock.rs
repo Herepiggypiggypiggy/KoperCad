@@ -125,6 +125,8 @@ impl CutPlan {
             .iter()
             .filter(|b| !b.offcut_kept(&self.stock))
             .fold(0.0, |sum, b| sum + b.left)
+            // Rounding can leave -0.0000001, which prints as "-0".
+            .max(0.0)
     }
 
     /// Length of offcuts long enough to keep.
@@ -133,6 +135,7 @@ impl CutPlan {
             .iter()
             .filter(|b| b.offcut_kept(&self.stock))
             .fold(0.0, |sum, b| sum + b.left)
+            .max(0.0)
     }
 }
 

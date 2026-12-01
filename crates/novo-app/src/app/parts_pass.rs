@@ -233,6 +233,8 @@ impl NovoApp {
     /// After devices were placed: a toast offering the pass when some have
     /// no part. Nothing is shown when every device has one.
     pub(super) fn offer_parts_pass(&mut self) {
+        // One card at a time: a second placement replaces the first.
+        self.retire_parts_card();
         let Some(count) = self
             .backend
             .document()
@@ -247,6 +249,16 @@ impl NovoApp {
             format!("{count} devices without a part")
         };
         self.raise_action(text, super::MessageAction::ChooseParts);
+    }
+
+    /// Takes the "N devices without a part" card off the screen: its count
+    /// is out of date after an undo or a newer placement.
+    pub(super) fn retire_parts_card(&mut self) {
+        for m in &mut self.messages {
+            if m.action == Some(super::MessageAction::ChooseParts) {
+                m.dismissed = true;
+            }
+        }
     }
 
     /// Opens the Devices drawer on the devices without a part.
@@ -391,6 +403,25 @@ mod tests {
         .unwrap();
         d.app.wb.part_catalog.set_for_test(two_contactors_catalog());
         (dir, d)
+    }
+
+    #[test]
+    fn a_second_offer_replaces_the_first_and_an_undo_takes_the_card_away() {
+        let (_dir, mut d) = drive();
+        let cards = |d: &crate::app::gate1_tests::Drive| {
+            d.app
+                .messages
+                .iter()
+                .filter(|m| {
+                    !m.dismissed && m.action == Some(crate::app::MessageAction::ChooseParts)
+                })
+                .count()
+        };
+        d.app.offer_parts_pass();
+        d.app.offer_parts_pass();
+        assert_eq!(cards(&d), 1, "one card, not two");
+        d.app.retire_parts_card();
+        assert_eq!(cards(&d), 0);
     }
 
     #[test]
