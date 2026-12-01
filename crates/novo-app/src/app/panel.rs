@@ -2625,3 +2625,42 @@ mod tests {
         let _ = home;
     }
 }
+
+/// A window title "`prefix` `file name`" where a long file name is cut in the middle with an
+/// ellipsis (the extension stays), so the title never runs over the window's own buttons.
+pub(crate) fn file_title(prefix: &str, name: &str) -> String {
+    const KEEP: usize = 44;
+    let count = name.chars().count();
+    if count <= KEEP {
+        return format!("{prefix} {name}");
+    }
+    let ext_len = name
+        .rfind('.')
+        .map(|i| name[i..].chars().count())
+        .filter(|n| *n <= 8)
+        .unwrap_or(0);
+    let tail: String = name.chars().skip(count - ext_len.max(6)).collect();
+    let head: String = name
+        .chars()
+        .take(KEEP.saturating_sub(tail.chars().count() + 1))
+        .collect();
+    format!("{prefix} {head}\u{2026}{tail}")
+}
+
+#[cfg(test)]
+mod file_title_tests {
+    use super::file_title;
+
+    #[test]
+    fn a_short_name_is_kept_and_a_long_one_is_cut_in_the_middle() {
+        assert_eq!(file_title("Import", "parts.csv"), "Import parts.csv");
+        let t = file_title(
+            "Import",
+            "Devices-import-1867-with-a-very-long-name-from-the-plant.csv",
+        );
+        assert!(t.starts_with("Import Devices-import"), "{t}");
+        assert!(t.ends_with("plant.csv") || t.ends_with(".csv"), "{t}");
+        assert!(t.contains('\u{2026}'));
+        assert!(t.chars().count() <= "Import ".len() + 45, "{t}");
+    }
+}

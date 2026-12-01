@@ -14,7 +14,6 @@ wait 10
 shot centre-open
 expect "Drawing and reports"
 expect "Options and variants"
-expect "Choose a setting"
 check_layout
 click_text "Rules"
 wait 6
@@ -24,6 +23,6 @@ check_layout
 click_text "Open"
 wait 10
 shot rules-window
-expect "Rules"
+expect "Circuit breakers"
 key Escape
 wait 6

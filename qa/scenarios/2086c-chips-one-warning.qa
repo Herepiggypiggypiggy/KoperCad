@@ -1,0 +1,15 @@
+@title Issues list chips: "1 warning", not "1 warnings"
+@area Schematic
+open_starter_example
+wait 20
+key ctrl+k
+wait 3
+text Problems
+wait 3
+key Enter
+wait 10
+expect "1 warning"
+expect_not "1 warnings"
+expect_not "1 infos"
+shot chips
+check_layout

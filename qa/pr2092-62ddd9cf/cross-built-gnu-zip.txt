@@ -1,0 +1,47 @@
+$ scripts/cross-build-windows.sh zip /tmp/zipout   (GNU target, release build 9m42s; the script's last step runs the check)
+   kopercad.exe 108141056
+   WebView2Loader.dll 160880
+   BUILD_INFO.txt 193
+    ---------
+    108302129
+
+$ objdump -p kopercad.exe | grep 'DLL Name'
+	DLL Name: ADVAPI32.dll
+	DLL Name: KERNEL32.dll
+	DLL Name: WebView2Loader.dll
+	DLL Name: advapi32.dll
+	DLL Name: api-ms-win-core-path-l1-1-0.dll
+	DLL Name: api-ms-win-core-synch-l1-2-0.dll
+	DLL Name: api-ms-win-core-winrt-error-l1-1-0.dll
+	DLL Name: api-ms-win-core-winrt-l1-1-0.dll
+	DLL Name: bcrypt.dll
+	DLL Name: bcryptprimitives.dll
+	DLL Name: combase.dll
+	DLL Name: comctl32.dll
+	DLL Name: dwmapi.dll
+	DLL Name: dxgi.dll
+	DLL Name: gdi32.dll
+	DLL Name: imm32.dll
+	DLL Name: kernel32.dll
+	DLL Name: msvcrt.dll
+	DLL Name: ntdll.dll
+	DLL Name: ole32.dll
+	DLL Name: oleaut32.dll
+	DLL Name: opengl32.dll
+	DLL Name: propsys.dll
+	DLL Name: setupapi.dll
+	DLL Name: shell32.dll
+	DLL Name: shlwapi.dll
+	DLL Name: user32.dll
+	DLL Name: userenv.dll
+	DLL Name: uxtheme.dll
+	DLL Name: ws2_32.dll
+
+$ scripts/check-windows-imports.sh $z
+ok: every imported DLL is a Windows system DLL or ships beside the exe
+exit 0
+
+--- same zip rebuilt without WebView2Loader.dll
+$ scripts/check-windows-imports.sh nodll.zip
+FAIL: nodll.zip/kopercad.exe imports WebView2Loader.dll, which is neither a Windows system DLL nor next to it
+exit 1

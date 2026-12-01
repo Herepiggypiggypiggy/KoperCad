@@ -1,4 +1,4 @@
-@title Place macro: the placed macro sits on the grid
+@title Place macro: every symbol of the placed macro sits on the grid, inside the frame
 @area Schematic
 @sizes 1366x768
 click_text "New project"

@@ -915,11 +915,16 @@ pub(super) fn show_docked<R>(
                 } else {
                     8.0 + BUTTON
                 };
+                // The buttons on the right (the other slots, float and close) keep their room;
+                // a longer title is cut with an ellipsis instead of running over them.
+                let title_room = (header.width() - title_x - BUTTON * 5.0 - 12.0).max(40.0);
+                let title_font = egui::FontId::proportional(13.0);
+                let shown = fit_title(ui, title, &title_font, title_room);
                 ui.painter().text(
                     header.left_center() + egui::vec2(title_x, 0.0),
                     egui::Align2::LEFT_CENTER,
-                    title,
-                    egui::FontId::proportional(13.0),
+                    shown,
+                    title_font,
                     pal.text_strong,
                 );
                 ui.scope_builder(
@@ -1040,6 +1045,30 @@ pub(super) fn show_docked<R>(
     // The pane fills its share of the slot whatever its content used.
     out.response.rect = sub;
     Some(egui::InnerResponse::new(out.inner, out.response))
+}
+
+/// `text` cut in the middle with an ellipsis until it is at most `room` points wide.
+fn fit_title(ui: &egui::Ui, text: &str, font: &egui::FontId, room: f32) -> String {
+    let width = |t: &str| {
+        ui.painter()
+            .layout_no_wrap(t.to_owned(), font.clone(), egui::Color32::WHITE)
+            .size()
+            .x
+    };
+    if width(text) <= room {
+        return text.to_owned();
+    }
+    let chars: Vec<char> = text.chars().collect();
+    let tail_len = chars.len().min(8);
+    let tail: String = chars[chars.len() - tail_len..].iter().collect();
+    for head_len in (1..chars.len() - tail_len).rev() {
+        let head: String = chars[..head_len].iter().collect();
+        let cut = format!("{head}\u{2026}{tail}");
+        if width(&cut) <= room {
+            return cut;
+        }
+    }
+    format!("\u{2026}{tail}")
 }
 
 /// The dock buttons in the title bar of a floating panel: painted on the

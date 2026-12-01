@@ -1,0 +1,3 @@
+6c02ec3341b1255d45b4f41c0b3fa2812da1f039
+source at git 6c02ec3341b1255d45b4f41c0b3fa2812da1f039 (code head; 20911 rerun at both sizes from the cleaned fixture on tree 1b5427a8d1380ef9e5eb501c777ef281e3be366c, report-20911-clean-fixture.md)
+clean main baseline: source at git e3e2037c15e37142912bd144e14c0ae3d5ef7fec

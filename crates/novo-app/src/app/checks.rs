@@ -320,8 +320,8 @@ impl NovoApp {
         let summary = self.counted_summary();
         let counts = [summary.errors, summary.warnings, summary.infos];
         ui.horizontal_wrapped(|ui| {
-            for (i, name) in ["errors", "warnings", "infos"].into_iter().enumerate() {
-                let chip = format!("{} {name}", counts[i]);
+            for (i, name) in ["error", "warning", "info"].into_iter().enumerate() {
+                let chip = chip_text(counts[i], name);
                 let response = novo_theme::widgets::chip(ui, &chip, self.wb.issue_filter[i]);
                 self.learn_row("issues.list", &chip, response.rect);
                 if response.clicked() {
@@ -787,7 +787,34 @@ impl NovoApp {
             _ => None,
         });
         self.jump(Place { page, symbol }, true);
+        // A problem that names several symbols (a tag used twice) selects
+        // every one of them on the page it opened.
+        let here: Vec<AnyId> = self
+            .backend
+            .document()
+            .map(|doc| {
+                problem
+                    .at
+                    .iter()
+                    .filter(|id| match id {
+                        AnyId::Symbol(s) => {
+                            doc.project().symbol(*s).is_some_and(|x| x.page == page)
+                        }
+                        _ => false,
+                    })
+                    .copied()
+                    .collect()
+            })
+            .unwrap_or_default();
+        if here.len() > 1 {
+            self.wb.pending_items = Some((page, here));
+        }
     }
+}
+
+/// "1 warning", "0 warnings": the filter chip's text.
+fn chip_text(count: usize, name: &str) -> String {
+    format!("{count} {name}{}", if count == 1 { "" } else { "s" })
 }
 
 /// Seconds since a problem was chosen, or `None` once the choice is stale:
@@ -854,5 +881,18 @@ mod cleared_tests {
         assert!(!issues_cleared(None, 0));
         assert!(!issues_cleared(Some(3), 1));
         assert!(!issues_cleared(Some(0), 2));
+    }
+}
+
+#[cfg(test)]
+mod chip_tests {
+    use super::chip_text;
+
+    #[test]
+    fn chips_are_pluralised() {
+        assert_eq!(chip_text(0, "error"), "0 errors");
+        assert_eq!(chip_text(1, "warning"), "1 warning");
+        assert_eq!(chip_text(1, "info"), "1 info");
+        assert_eq!(chip_text(14, "warning"), "14 warnings");
     }
 }
