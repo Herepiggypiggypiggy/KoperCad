@@ -1,0 +1,14 @@
+@title Import spreadsheet refuses a workbook with macros in a sentence
+@sizes 1366x768 1920x1080
+@area Schematic
+click_text "New project"
+wait 20
+answer_dialog qa/fixtures/macro-workbook-1867.xlsx
+key ctrl+k
+text "import spreadsheet"
+wait 5
+key Enter
+wait 20
+expect "macros"
+shot macros-refused
+check_layout

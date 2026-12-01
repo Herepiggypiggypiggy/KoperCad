@@ -1,0 +1,18 @@
+@title AutomationML import plan: hint behind the "?", footprint guess listed
+@sizes 1366x768 1920x1080
+@area Fixtures
+click_text "New project"
+wait 20
+answer_dialog crates/novo-interop/tests/fixtures/aml/hoist-feeder.aml
+key ctrl+k
+text Import AutomationML
+wait 6
+key Enter
+wait 20
+expect "devices without a footprint"
+shot aml-plan
+check_layout
+click_text Import #1 Button
+wait 20
+shot aml-imported
+check_layout

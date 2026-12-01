@@ -340,7 +340,10 @@ impl NovoApp {
                 ui.add_space(4.0);
                 ui.label(import.plan.summary());
                 ui.add_space(6.0);
-                ui.weak("An import only adds. Anything that exists keeps what the project says.");
+                super::window_help::add(
+                    ctx,
+                    "An import only adds. Anything that exists keeps what the project says.",
+                );
                 if !import.report.lossy.is_empty()
                     || !import.report.guessed.is_empty()
                     || !import.report.notes.is_empty()
