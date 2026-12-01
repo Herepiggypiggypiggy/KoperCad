@@ -11,7 +11,7 @@
 //!   module data. Written from the published layout; not yet tried against
 //!   Studio 5000 itself.
 
-use rust_xlsxwriter::{Format, Workbook};
+use rust_xlsxwriter::{DocProperties, Format, Workbook};
 
 use crate::address::AddressStyle;
 use crate::index::PlcIndex;
@@ -78,6 +78,37 @@ impl LinkFormat {
             LinkFormat::Csv | LinkFormat::Studio5000 | LinkFormat::Hardware => "csv",
             LinkFormat::PlcOpen => "xml",
             LinkFormat::Tia => "xlsx",
+        }
+    }
+}
+
+/// Written into every file of a format that can carry it, so a later export
+/// can tell its own earlier file from one a person or another tool saved.
+const OWN_MARK: &str = "Written by KoperCAD";
+
+/// Whether `bytes` is an earlier `format` export of ours that nobody saved
+/// again since (another program rewriting the file drops the mark, and so
+/// does a changed header). The command line replaces such a file and keeps
+/// every other one.
+pub fn is_own_export(format: LinkFormat, bytes: &[u8]) -> bool {
+    let text = || String::from_utf8_lossy(bytes).replace("\r\n", "\n");
+    match format {
+        LinkFormat::Csv => text()
+            .trim_start_matches('\u{feff}')
+            .starts_with(&format!("{}\n", CSV_HEADER.join(";"))),
+        LinkFormat::Hardware => text().starts_with("\u{feff}Station;Slot;Card;Channels;"),
+        LinkFormat::PlcOpen => text().contains("productName=\"KoperCAD\""),
+        LinkFormat::Studio5000 => text().contains("remark,Owner = KoperCAD"),
+        LinkFormat::Tia => {
+            use std::io::Read;
+            let Ok(mut zip) = zip::ZipArchive::new(std::io::Cursor::new(bytes)) else {
+                return false;
+            };
+            let Ok(core) = zip.by_name("docProps/core.xml") else {
+                return false;
+            };
+            let mut xml = String::new();
+            core.take(1 << 16).read_to_string(&mut xml).is_ok() && xml.contains(OWN_MARK)
         }
     }
 }
@@ -299,6 +330,7 @@ pub const TIA_HEADER: [&str; 10] = [
 
 fn tia(tags: &[&Tag], station: &str) -> Vec<u8> {
     let mut book = Workbook::new();
+    book.set_properties(&DocProperties::new().set_comment(OWN_MARK));
     let sheet = book.add_worksheet();
     let title = if station.is_empty() {
         "PLC tags".to_owned()

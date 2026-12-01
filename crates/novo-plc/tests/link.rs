@@ -518,3 +518,58 @@ fn line_numbers_in_plcopen_follow_the_file() {
         );
     }
 }
+
+/// `project()` plus `-K7` (`DI2`, inputs from byte 20, no slot).
+fn with_slotless_card() -> Document {
+    let mut doc = project();
+    doc.transact("Slotless card", |tx| {
+        let k7 = tx.add_device_of_kind(DeviceTag::parse("-K7")?, "", DeviceKind::Plc)?;
+        tx.set_property(k7, CHANNELS, Some(Value::from("DI2")))?;
+        tx.set_property(k7, START_INPUT, Some(Value::Int(20)))?;
+        Ok::<_, novo_core::ModelError>(())
+    })
+    .unwrap();
+    doc
+}
+
+#[test]
+fn only_our_own_unchanged_files_are_recognised() {
+    use novo_plc::link::is_own_export;
+    let doc = project();
+    for format in LinkFormat::ALL {
+        let out = export(
+            doc.project(),
+            &index(&doc),
+            format,
+            &ExportOptions::default(),
+        );
+        for file in &out.files {
+            assert!(is_own_export(format, &file.bytes), "{format:?}");
+            assert!(!is_own_export(format, b"foreign"), "{format:?}");
+        }
+    }
+}
+
+#[test]
+fn studio_5000_leaves_out_a_card_with_no_slot_and_says_so() {
+    let doc = with_slotless_card();
+    let out = export(
+        doc.project(),
+        &index(&doc),
+        LinkFormat::Studio5000,
+        &ExportOptions {
+            include_spares: true,
+            ..ExportOptions::default()
+        },
+    );
+    let all: String = out.files.iter().map(text).collect();
+    assert!(!all.contains("Local:?"), "{all}");
+    assert!(all.contains("Local:2:"), "{all}");
+    assert!(
+        out.warnings
+            .iter()
+            .any(|w| w.contains("-K7") && w.contains("no slot")),
+        "{:?}",
+        out.warnings
+    );
+}

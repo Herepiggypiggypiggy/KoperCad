@@ -1,0 +1,40 @@
+@title Delete on a corner the wire needs is refused with a reason and the bend stays at right angles
+@area Schematic
+@sizes 1366x768
+click_text "New project"
+wait 20
+key q
+wait 15
+text lamp
+wait 10
+key Enter
+wait 8
+click 400 200
+wait 8
+click 700 450
+wait 8
+key Escape
+wait 6
+click 1332 128
+wait 8
+key w
+wait 6
+click 401 235
+wait 6
+click 401 330
+wait 6
+click 702 330
+wait 6
+click 702 452
+wait 10
+key Escape
+wait 6
+shot bend
+click 401 330
+wait 8
+shot corner-selected
+key Delete
+wait 10
+expect "right angles"
+shot corner-kept-with-reason
+check_layout

@@ -549,6 +549,25 @@ pub fn origin_in_view(
         .filter(|_| drawn)
         .map(|(min, _)| Point::new(min.x.max(10.0) + 10.0, min.y.max(10.0) + 10.0));
     let fit = |p: Point| fit_on_sheet(p, extent, view.sheet, view.grid);
+    // The origin, not only the box corner, sits on the grid: the box's own
+    // offset is rarely a multiple of the step.
+    let grid = view.grid;
+    let to_origin = |at: Point| {
+        let o = to_origin(at);
+        if grid > 0.0 {
+            Point::new((o.x / grid).round() * grid, (o.y / grid).round() * grid)
+        } else {
+            o
+        }
+    };
+    let beside = if grid > 0.0 {
+        Point::new(
+            (beside.x / grid).round() * grid,
+            (beside.y / grid).round() * grid,
+        )
+    } else {
+        beside
+    };
     if pointer.is_none() && corner.is_none() {
         return (beside, false);
     }

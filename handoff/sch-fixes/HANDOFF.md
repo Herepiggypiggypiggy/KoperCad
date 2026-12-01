@@ -1,0 +1,3 @@
+# SCH fixes: handoff
+Branch claude/project-thread-xjg7zj. Code: outline_tree.rs (page names via plan_insert, filter by structure, generated count), outline.rs (number with dot refused, Delete asks), clipboard.rs (paste in place does not settle), tool.rs (R turns free text, wheel changes row pitch), edit.rs (delete corner keeps right angles), shape.rs (small hollow boxes pick inside), widget.rs (drawer keeps top-left), macro_place.rs and place_list.rs (grid), novo-parts place_list.rs (3p), NFPA symbols copied from IEC block symbols.
+Open: dense-row tag collisions, triangles covering feed names, double-click on a wire (could not reproduce, unit test passes; likely harness), keep-original-tags falls back by design.
