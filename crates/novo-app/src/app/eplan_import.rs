@@ -282,7 +282,7 @@ impl NovoApp {
         let modal = super::panel::modal(
             ctx,
             "eplan_import",
-            format!("Import {}", import.file),
+            super::panel::file_title("Import", &import.file),
             [500.0, 540.0],
             |ui| {
                 super::window_help::add(

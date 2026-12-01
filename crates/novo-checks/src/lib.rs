@@ -834,6 +834,24 @@ pub fn check(project: &Project) -> Vec<Problem> {
     check_with(project, &project.netlist())
 }
 
+/// A terminal nothing is wired to is one fault: "Terminal -X1:1 has no wire
+/// on any side" says it, so the "not connected" warning for the same
+/// terminal symbol goes (a side that touches another point stays).
+fn drop_double_terminal_warnings(problems: &mut Vec<Problem>) {
+    let unwired: std::collections::HashSet<AnyId> = problems
+        .iter()
+        .filter(|p| p.kind == ProblemKind::UnwiredTerminal)
+        .flat_map(|p| p.at.iter().copied())
+        .collect();
+    problems.retain(|p| {
+        !(p.kind == ProblemKind::UnconnectedPin
+            && p.severity == Severity::Warning
+            && p.at.len() == 1
+            && unwired.contains(&p.at[0])
+            && !p.message.contains("another point"))
+    });
+}
+
 /// Runs every check, reading connectivity from `netlist`, which must be
 /// current for `project` ([`Netlist::is_current`]).
 pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
@@ -864,6 +882,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     connection_rules::duplicate_pages(&cx, &mut problems);
     connection_rules::dangling_junctions(&cx, &mut problems);
     house_rules::terminals_and_plugs(&cx, &mut problems);
+    drop_double_terminal_warnings(&mut problems);
     house_rules::stray_wire_ends(&cx, &mut problems);
     house_rules::contact_types(&cx, &mut problems);
     house_rules::contact_positions(&cx, &mut problems);
@@ -1114,6 +1133,37 @@ impl<'a> Context<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unwired_terminal_is_one_warning() {
+        use novo_core::SymbolId;
+        let sym = AnyId::Symbol(SymbolId(1));
+        let other = AnyId::Symbol(SymbolId(2));
+        let terminal_row = Problem::new(
+            ProblemKind::UnwiredTerminal,
+            vec![sym, AnyId::Symbol(SymbolId(9))],
+            "Terminal -X1:1 has no wire on any side".to_owned(),
+        );
+        let pin_row = |at: AnyId, text: &str| {
+            Problem::new(ProblemKind::UnconnectedPin, vec![at], text.to_owned())
+        };
+        let mut problems = vec![
+            terminal_row,
+            pin_row(sym, "-X1:1: 1, 2 not connected"),
+            pin_row(sym, "-X1:1: 1 touches another point but no wire joins them"),
+            pin_row(other, "-K1: A1, A2 not connected"),
+        ];
+        drop_double_terminal_warnings(&mut problems);
+        let texts: Vec<&str> = problems.iter().map(|p| p.message.as_str()).collect();
+        assert_eq!(
+            texts,
+            [
+                "Terminal -X1:1 has no wire on any side",
+                "-X1:1: 1 touches another point but no wire joins them",
+                "-K1: A1, A2 not connected",
+            ]
+        );
+    }
 
     #[test]
     fn pill_text_follows_counts() {

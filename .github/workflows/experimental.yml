@@ -241,19 +241,25 @@ jobs:
         with:
           name: experimental
           path: out
+      - name: Every DLL the exe imports ships in the zip
+        run: scripts/check-windows-imports.sh out/novoelectric-experimental-windows.zip
       - name: Publish to the latest-build branch
         continue-on-error: true
         run: |
-          # One orphan commit with the exe, run.cmd and README, force-pushed
-          # each build so the branch never grows and deleting it removes the
-          # build. For running kopercad.exe straight from a git clone.
-          mkdir stage && unzip -q out/novoelectric-experimental-windows.zip kopercad.exe kopercad-cli.exe BUILD_INFO.txt -d stage
-          cp scripts/latest-build/run.cmd scripts/latest-build/import-parts.cmd scripts/latest-build/README.md stage/
-          cp packaging/windows/portable/run-safe-graphics.cmd stage/
-          size=$(stat -c %s stage/kopercad.exe)
-          # GitHub refuses a pushed file over 100 MiB; stay under 100 MB. The exe was
-          # 95.5 MB on 2026-11-05, so the old 95 MB guard silently froze this branch.
-          if [ "$size" -gt 100000000 ]; then echo "::warning::kopercad.exe is $size bytes, over the git file limit; the latest-build branch was NOT updated"; exit 0; fi
+          # One orphan commit with the whole experimental zip (compressed, about half
+          # the size of the bare exe), run.cmd and README, force-pushed each build so
+          # the branch never grows and deleting it removes the build. run.cmd unpacks
+          # the zip into app\ (tar.exe ships with Windows 10 and later; no admin rights).
+          # The bare 98.6 MB kopercad.exe was 1.4 MB from GitHub's 100 MB file limit.
+          mkdir stage && cp out/novoelectric-experimental-windows.zip stage/kopercad-latest.zip
+          unzip -q -j out/novoelectric-experimental-windows.zip BUILD_INFO.txt -d stage
+          cp scripts/latest-build/run.cmd scripts/latest-build/run-safe-graphics.cmd scripts/latest-build/import-parts.cmd scripts/latest-build/README.md stage/
+          size=$(stat -c %s stage/kopercad-latest.zip)
+          # GitHub refuses a pushed file over 100 MiB; stay under 100 MB. Say the
+          # headroom every build and warn from 80 MB, so a frozen branch is no surprise.
+          echo "kopercad-latest.zip is $((size / 1000000)) MB of the 100 MB git file limit ($((100 - size / 1000000)) MB headroom)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$size" -gt 80000000 ]; then echo "::warning::kopercad-latest.zip is $((size / 1000000)) MB; the latest-build branch stops updating at 100 MB"; fi
+          if [ "$size" -gt 100000000 ]; then echo "::warning::kopercad-latest.zip is $size bytes, over the git file limit; the latest-build branch was NOT updated"; exit 0; fi
           cd stage
           git init -q -b latest-build
           git config user.name "github-actions[bot]"

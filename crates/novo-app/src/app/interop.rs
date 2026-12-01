@@ -334,7 +334,7 @@ impl NovoApp {
         let modal = super::panel::modal(
             ctx,
             "aml_import",
-            format!("Import {}", import.file),
+            super::panel::file_title("Import", &import.file),
             [460.0, 0.0],
             |ui| {
                 ui.add_space(4.0);

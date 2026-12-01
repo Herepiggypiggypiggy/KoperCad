@@ -6,6 +6,15 @@ lines into `v0.1.0-<next>.md` when the next release candidate is cut.
 (Earlier contents of this file, wire-rule, I/O import and cable-length items, shipped in the
 rc3 builds and are in `v0.1.0-rc3.md` or the history of this file.)
 
+## Install, update and launcher fixes (not tested on real Windows)
+
+- **Builds made on your own PC** (`build-local.ps1`) and the zip cross-built on Linux now include `WebView2Loader.dll`; without it the program could not start. The released installer and zip were not affected.
+- **The "latest" launchers never leave a half-emptied folder.** If KoperCAD is running during an update, the old build stays whole and the update is retried at the next start.
+- **Installer:** when PowerShell is blocked and KoperCAD is still running, the installer says so and asks you to close it (Retry or Cancel) instead of a generic locked-file message.
+- Opening a folder as a project says it is a folder. `kopercad-cli ask-claude-eval --help` works. THIRD_PARTY_NOTICES.txt lists all 307 crates (it listed 222).
+- Every release now names the **project file schema** it writes (currently 3).
+- The guide covers the Unblock tick, AppLocker and Smart App Control PCs (use the portable zip), Controlled folder access, OneDrive and network shares (keep projects local), moving settings to another PC and updating the portable zip.
+
 ## Start-up and experimental builds (PR #1580)
 
 - **Windows: DirectX 12 is tried before Vulkan** for the same graphics adapter. This changes the graphics path of every Windows user and is **not tested on real Windows hardware yet**. It follows a hardware report: on an Intel UHD laptop (driver 31.0.101.2125) the Vulkan path crashed the whole program with no window and no message, while DirectX 12 and safe graphics started fine. Help > About and Copy problem report show the adapter and backend in use.

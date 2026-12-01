@@ -1,0 +1,14 @@
+@title Import panel: a long file name is cut with an ellipsis in the title
+@sizes 1366x768 1920x1080
+@area Schematic
+click_text "New project"
+wait 20
+answer_dialog qa/fixtures/Devices-import-1867-plant-north-hall-line-3-revision-12-final-for-the-customer-approval.csv
+key ctrl+k
+text "import spreadsheet"
+wait 5
+key Enter
+wait 20
+expect "Rejected"
+shot long-name-title
+check_layout
