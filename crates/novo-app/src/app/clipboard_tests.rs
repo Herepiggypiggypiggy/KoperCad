@@ -137,3 +137,24 @@ fn the_edit_commands_are_run_by_the_app() {
         assert!(super::workbench::app_runs(id), "{id}");
     }
 }
+
+#[test]
+fn paste_in_place_on_the_original_does_not_wire_the_copy_to_it() {
+    let (_dir, mut d) = drive();
+    let a = d.place("coil", 80.0, 48.0);
+    select(&mut d, &[a]);
+    d.frame_with(vec![egui::Event::Copy]);
+    d.app
+        .run_command(&d.ctx.clone(), "edit.paste_in_place", None);
+    d.frame();
+    assert_eq!(
+        d.doc().project().symbols().count(),
+        2,
+        "a copy on the original"
+    );
+    assert_eq!(
+        d.doc().project().wires().count(),
+        0,
+        "no wire to the original"
+    );
+}

@@ -3357,32 +3357,82 @@ fn feed_below_a_pin(mode: novo_editor::tool::ConnectMode, gap: f64) {
     );
 }
 
+/// A wire between two open ends with the given bends.
+fn bent_wire(
+    doc: &mut Document,
+    page: PageId,
+    ends: (Point, Point),
+    route: Vec<Point>,
+) -> novo_core::WireId {
+    doc.transact("Wire", |tx| {
+        let wire = tx.connect_on(
+            page,
+            Endpoint::Free { at: ends.0 },
+            Endpoint::Free { at: ends.1 },
+        )?;
+        tx.update::<novo_core::Wire>(wire, |w| w.route = route)?;
+        Ok(wire)
+    })
+    .unwrap()
+    .0
+}
+
+fn right_angles(doc: &Document, wire: novo_core::WireId) -> bool {
+    let points = novo_editor::geometry::wire_points(doc.project(), wire).unwrap();
+    points
+        .windows(2)
+        .all(|w| (w[0].x - w[1].x).abs() < 1e-6 || (w[0].y - w[1].y).abs() < 1e-6)
+}
+
 #[test]
-fn deleting_a_corner_of_a_u_bend_leaves_no_diagonal() {
+fn deleting_a_corner_of_a_u_bend_straightens_it_and_drops_both_corners() {
     let (mut doc, page, _) = setup();
-    let (wire, _) = doc
-        .transact("Wire", |tx| {
-            let wire = tx.connect_on(
-                page,
-                Endpoint::Free { at: p(0.0, 0.0) },
-                Endpoint::Free { at: p(40.0, 0.0) },
-            )?;
-            // A U-bend: down, across, up.
-            tx.update::<novo_core::Wire>(wire, |w| {
-                w.route = vec![p(0.0, 20.0), p(40.0, 20.0)];
-            })?;
-            Ok(wire)
-        })
-        .unwrap();
+    let wire = bent_wire(
+        &mut doc,
+        page,
+        (p(0.0, 0.0), p(40.0, 0.0)),
+        vec![p(0.0, 20.0), p(40.0, 20.0)],
+    );
+    let depth = doc.undo_depth();
     doc.transact("Delete corner", |tx| edit::remove_corner(tx, wire, 1))
         .unwrap();
-    let points = novo_editor::geometry::wire_points(doc.project(), wire).unwrap();
-    for pair in points.windows(2) {
-        let (a, b) = (pair[0], pair[1]);
-        assert!(
-            (a.x - b.x).abs() < 1e-6 || (a.y - b.y).abs() < 1e-6,
-            "diagonal from {a:?} to {b:?}"
-        );
+    assert!(doc.project().wire(wire).unwrap().route.is_empty());
+    assert!(right_angles(&doc, wire));
+    assert_eq!(doc.undo_depth(), depth + 1);
+}
+
+#[test]
+fn deleting_a_corner_whose_neighbours_line_up_runs_straight_between_them() {
+    let (mut doc, page, _) = setup();
+    // Out, a bump up and back: the middle two corners are the bump.
+    let wire = bent_wire(
+        &mut doc,
+        page,
+        (p(0.0, 0.0), p(60.0, 0.0)),
+        vec![p(20.0, 0.0), p(20.0, 10.0), p(40.0, 10.0), p(40.0, 0.0)],
+    );
+    doc.transact("Delete corner", |tx| edit::remove_corner(tx, wire, 0))
+        .unwrap();
+    let route = doc.project().wire(wire).unwrap().route.clone();
+    assert!(route.len() < 4, "corners dropped: {route:?}");
+    assert!(right_angles(&doc, wire));
+}
+
+#[test]
+fn deleting_a_corner_the_wire_needs_is_refused_and_changes_nothing() {
+    let (mut doc, page, _) = setup();
+    // A lone L-bend and a Z-bend cannot lose a corner and stay orthogonal.
+    for (end, route) in [
+        (p(40.0, 30.0), vec![p(0.0, 30.0)]),
+        (p(10.0, 10.0), vec![p(5.0, 0.0), p(5.0, 10.0)]),
+    ] {
+        let wire = bent_wire(&mut doc, page, (p(0.0, 0.0), end), route.clone());
+        let depth = doc.undo_depth();
+        let refused = doc.transact("Delete corner", |tx| edit::remove_corner(tx, wire, 0));
+        assert!(refused.is_err(), "refused for {route:?}");
+        assert_eq!(doc.project().wire(wire).unwrap().route, route, "unchanged");
+        assert_eq!(doc.undo_depth(), depth, "no empty undo step");
+        assert!(right_angles(&doc, wire));
     }
 }
 

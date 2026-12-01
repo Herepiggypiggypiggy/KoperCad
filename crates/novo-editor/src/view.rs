@@ -3737,14 +3737,23 @@ mod tests {
     }
 
     #[test]
-    fn delete_on_a_selected_corner_takes_the_bend_out() {
+    fn delete_on_a_corner_the_wire_needs_is_refused_with_a_reason() {
         let mut h = Harness::new();
         let (wire, corner) = wire_with_a_corner(&mut h);
         let depth = h.doc.undo_depth();
         h.click(corner.x, corner.y, egui::PointerButton::Primary);
         h.key(Key::Delete);
-        assert!(h.doc.project().wire(wire).unwrap().route.is_empty());
-        assert_eq!(h.doc.undo_depth(), depth + 1);
+        // The only bend of an L cannot go without a diagonal.
+        assert_eq!(h.doc.project().wire(wire).unwrap().route.len(), 1);
+        assert_eq!(h.doc.undo_depth(), depth, "no empty undo step");
+        assert!(
+            h.view
+                .editor
+                .notice()
+                .is_some_and(|n| n.contains("right angles")),
+            "{:?}",
+            h.view.editor.notice()
+        );
         assert_eq!(h.view.wire_part, None);
     }
 
@@ -4037,6 +4046,48 @@ mod tests {
         assert!(h.view.canvas.selection.is_empty());
         // The symbol stays on the pointer for the next one.
         assert!(matches!(h.view.editor.tool(), Tool::Place(_)));
+    }
+
+    #[test]
+    fn the_wheel_during_a_row_drag_changes_the_pitch_and_does_not_zoom() {
+        let mut h = Harness::new();
+        h.view.editor.auto_connect = false;
+        h.view.editor.begin_place("iec/contacts/no", None);
+        let a = h.screen(60.0, 60.0);
+        let b = h.screen(220.0, 62.0);
+        let button = |pos, pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        };
+        h.frame(vec![egui::Event::PointerMoved(a)]);
+        h.frame(vec![button(a, true)]);
+        for i in 1..=8 {
+            let t = i as f32 / 8.0;
+            h.frame(vec![egui::Event::PointerMoved(a + (b - a) * t)]);
+        }
+        assert!(h.view.editor.row_active(), "a row is in progress");
+        let zoom = h.view.canvas.viewport.zoom;
+        let wheel = |dy: f32| egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Line,
+            delta: egui::vec2(0.0, dy),
+            phase: egui::TouchPhase::Move,
+            modifiers: Modifiers::NONE,
+        };
+        h.frame(vec![wheel(1.0)]);
+        h.frame(vec![wheel(1.0)]);
+        assert_eq!(h.view.canvas.viewport.zoom, zoom, "the wheel did not zoom");
+        let wide = h.view.editor.status(&h.doc, h.page);
+        h.frame(vec![wheel(-1.0)]);
+        h.frame(vec![wheel(-1.0)]);
+        h.frame(vec![wheel(-1.0)]);
+        assert_eq!(h.view.canvas.viewport.zoom, zoom);
+        let narrow = h.view.editor.status(&h.doc, h.page);
+        assert_ne!(
+            wide, narrow,
+            "the hint shows another pitch: {wide:?} {narrow:?}"
+        );
     }
 
     #[test]

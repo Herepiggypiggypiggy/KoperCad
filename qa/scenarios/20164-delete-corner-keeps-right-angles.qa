@@ -1,4 +1,4 @@
-@title Delete on a selected corner of a bend keeps the wire at right angles
+@title Delete on a corner the wire needs is refused with a reason and the bend stays at right angles
 @area Schematic
 @sizes 1366x768
 click_text "New project"
@@ -35,5 +35,6 @@ wait 8
 shot corner-selected
 key Delete
 wait 10
-shot corner-deleted
+expect "right angles"
+shot corner-kept-with-reason
 check_layout

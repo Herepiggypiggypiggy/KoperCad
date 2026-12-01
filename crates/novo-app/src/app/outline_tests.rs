@@ -1014,3 +1014,25 @@ fn a_page_added_after_another_gets_a_name_that_sorts_between() {
     sorted.sort_by(|a, b| novo_core::natural_cmp(a, b));
     assert_eq!(names, sorted, "the list order and the numbers agree");
 }
+
+#[test]
+fn a_page_number_with_a_dot_is_refused_and_the_form_stays_open() {
+    let (_dir, mut d) = drive();
+    let page = d.doc().project().pages().next().unwrap().id;
+    let name = d.doc().project().page(page).unwrap().name.clone();
+    d.app
+        .perform(Act::Properties(super::outline_tree::Key::Page(page)));
+    d.frame();
+    let Some(super::outline::PropsForm::Page { number, .. }) = d.app.ol.props.as_mut() else {
+        panic!("the page form opens");
+    };
+    *number = "3.4".into();
+    key(&mut d, egui::Key::Enter, egui::Modifiers::NONE);
+    d.frame();
+    assert_eq!(
+        d.doc().project().page(page).unwrap().name,
+        name,
+        "unchanged"
+    );
+    assert!(d.app.ol.props.is_some(), "the form stays open");
+}

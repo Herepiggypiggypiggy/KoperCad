@@ -1491,8 +1491,17 @@ fn check_kept(project: &Project, wire: WireId, together: &[WireId]) -> Result<()
 }
 
 /// Takes the bend at `index` out of a wire's route (a selected corner,
-/// Delete). The wire then runs straight between its neighbours; a result
-/// that would share a stretch with another wire is refused.
+/// Delete). The wire stays at right angles, and the result always has fewer
+/// corners than before:
+///
+/// 1. the neighbours line up: the wire runs straight between them;
+/// 2. they do not: the wire is routed again between its ends (the router
+///    picks the fewest bends), which may take several corners out at once
+///    (a U-bend between two open ends becomes a straight wire);
+/// 3. the router needs as many corners as the wire has: the delete is
+///    refused with the reason, and nothing changes (a lone L-bend, a Z).
+///
+/// A result that would share a stretch with another wire is refused.
 pub fn remove_corner(tx: &mut Tx<'_>, wire: WireId, index: usize) -> Result<()> {
     let Some(w) = tx.project().wire(wire) else {
         return Ok(());
@@ -1500,29 +1509,28 @@ pub fn remove_corner(tx: &mut Tx<'_>, wire: WireId, index: usize) -> Result<()> 
     if index >= w.route.len() {
         return Ok(());
     }
+    let before = w.route.len();
     tx.update::<Wire>(wire, |w| {
         w.route.remove(index);
     })?;
-    // Neighbours that are not in line would be joined by a diagonal: a
-    // right-angle elbow goes between them instead. A wire left with no bend
-    // at all is the straight line the person asked for.
-    if tx.project().wire(wire).is_some_and(|w| !w.route.is_empty())
-        && let Some(points) = wire_points(tx.project(), wire)
-    {
-        let mut route: Vec<Point> = Vec::new();
-        for pair in points.windows(2) {
-            let (a, b) = (pair[0], pair[1]);
-            if (a.x - b.x).abs() > 1e-6 && (a.y - b.y).abs() > 1e-6 {
-                route.push(Point::new(b.x, a.y));
-            }
-            route.push(b);
-        }
-        route.pop();
-        if route.len() != points.len().saturating_sub(2) {
-            tx.update::<Wire>(wire, |w| w.route = route)?;
-        }
+    let orthogonal = wire_points(tx.project(), wire).is_some_and(|pts| {
+        pts.windows(2)
+            .all(|p| (p[0].x - p[1].x).abs() < EPS || (p[0].y - p[1].y).abs() < EPS)
+    });
+    if orthogonal {
+        return check_kept(tx.project(), wire, &[wire]);
     }
-    check_kept(tx.project(), wire, &[wire])
+    reroute_with(tx, wire, true)?;
+    let after = tx.project().wire(wire).map_or(0, |w| w.route.len());
+    if after >= before {
+        return Err(ModelError::Refused {
+            what: "This corner".into(),
+            reason:
+                "the wire needs it to stay at right angles. Move a pin or drag the run instead."
+                    .into(),
+        });
+    }
+    Ok(())
 }
 
 /// The part of a wire that is dragged (the canvas's `WirePartKind`).
