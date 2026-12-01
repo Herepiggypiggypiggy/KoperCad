@@ -457,9 +457,14 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                         ui.checkbox(&mut state.show_cables, "Cable damage curves");
                         ui.checkbox(&mut state.show_motors, "Motor starts");
                         ui.add_space(8.0);
-                        novo_theme::widgets::section_label(ui, "AGAINST CABLE AND MOTOR (BAND LIMITS, NOT MAKER CURVES)");
-                        ui.weak("Estimate from typical values, not a protection design or a safety function.");
-                        ui.weak("Cable time: heating formula on the section in the diagram, not a maker curve.");
+                        ui.horizontal(|ui| {
+                            novo_theme::widgets::section_label(ui, "AGAINST CABLE AND MOTOR");
+                            novo_theme::widgets::help_mark(
+                                ui,
+                                "Band limits, not maker curves. Not a protection design or a safety function. Cable time: heating formula on the section in the diagram.",
+                            );
+                        });
+                        ui.weak("Estimate from typical values");
                         for c in &data.checks {
                             let Some(d) = study.devices.get(c.device) else {
                                 continue;
@@ -475,9 +480,7 @@ fn curves_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study) {
                         }
                     }
                     ui.add_space(6.0);
-                    ui.weak(
-                        "* stands for something the project did not state; hover for what was assumed.",
-                    );
+                    ui.weak("* assumed, hover");
                 });
         });
         ui.separator();
@@ -1054,7 +1057,8 @@ fn rating_tab(ui: &mut egui::Ui, state: &mut ProtectionState, _study: &Study, ro
                     }
                 });
             ui.add_space(8.0);
-            ui.weak(
+            super::window_help::note(
+                ui,
                 "Marked ratings come from the property sccr_ka on the device or its part. Defaults are the UL 508A table for unmarked parts, planning values to check against the edition in force. Terminals, busbars and the enclosure are not read from the drawing yet.",
             );
         });

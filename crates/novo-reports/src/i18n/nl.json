@@ -324,6 +324,18 @@
     "Span": "Overspanning",
     "Lifting height": "Hefhoogte",
     "Duty classification": "Klasse-indeling",
+    "Labelled": "Gelabeld",
+    "Tested": "Getest",
+    "Continuity": "Doorgang",
+    "Commissioning engineer": "Inbedrijfsteller",
+    "Minor": "Klein",
+    "Major": "Groot",
+    "Blocking": "Blokkerend",
+    "Open": "Open",
+    "Fixed": "Verholpen",
+    "Verified": "Gecontroleerd",
+    "Won't fix": "Niet oplossen",
+    "Run": "Run",
     "No revision issued yet": "Nog geen revisie uitgegeven"
   }
 }

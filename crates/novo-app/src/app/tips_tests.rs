@@ -295,7 +295,11 @@ fn no_tooltip_has_a_key_typed_into_its_text() {
         let src = std::fs::read_to_string(&file).unwrap();
         for (at, _) in src.match_indices(".on_hover_text(") {
             let rest = &src[at + ".on_hover_text(".len()..];
-            let rest = &rest[..rest.len().min(200)];
+            let mut end = rest.len().min(200);
+            while !rest.is_char_boundary(end) {
+                end -= 1;
+            }
+            let rest = &rest[..end];
             let Some(open) = rest.find('"') else { continue };
             // Only a literal argument: nothing but whitespace before it.
             if !rest[..open].trim().is_empty() {

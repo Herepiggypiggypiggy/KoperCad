@@ -262,20 +262,24 @@ fn header(ui: &mut egui::Ui, win: &mut FaultsWindow, note: &mut Option<Note>) {
                  not; slowest whether the cable is still protected.",
             );
     });
-    ui.weak(
-        "How it works: a fault is a scenario. The program applies it to the network of the \
-         study, finds the current through each protective device, and plays out which device \
-         trips and when. Add faults by right-clicking a wire, device or terminal in the \
-         drawing > Add fault.",
+    super::window_help::add(
+        ui.ctx(),
+        "A fault is a scenario. The program applies it to the network of the study, finds the \
+         current through each protective device, and plays out which device trips and when. Add \
+         faults by right-clicking a wire, device or terminal in the drawing > Add fault.",
     );
     if win.example {
         novo_theme::widgets::banner(
             ui,
             novo_theme::widgets::Level::Warning,
-            "Example study: a built-in pump feeder, not your drawing. It shows until you add a \
-             fault of your own (right-click in the drawing > Add fault). Save study writes it \
-             next to the project to edit by hand.",
+            "Example study, not your drawing",
             |_| {},
+        );
+        super::window_help::add(
+            ui.ctx(),
+            "The example study is a built-in pump feeder. It shows until you add a fault of your \
+             own (right-click in the drawing > Add fault). Save study writes it next to the \
+             project to edit by hand.",
         );
     }
     for w in &win.prepared.warnings {
@@ -895,24 +899,32 @@ impl NovoApp {
             .id(super::panel::keep_id(ctx, egui::Id::new("add_fault")))
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.weak(
-                    "Adds a fault to this project's fault list; Simulate > Fault scenarios \
-                     runs it.",
+                super::window_help::add(
+                    ctx,
+                    "Adds a fault to this project's fault list; Simulate > Fault scenarios runs it.",
                 );
-                egui::ComboBox::from_label("Where")
-                    .selected_text(win.targets[win.target].clone())
-                    .show_ui(ui, |ui| {
-                        for (i, t) in win.targets.iter().enumerate() {
-                            ui.selectable_value(&mut win.target, i, t);
-                        }
-                    });
-                egui::ComboBox::from_label("What")
-                    .selected_text(win.choice.label())
-                    .width(300.0)
-                    .show_ui(ui, |ui| {
-                        for c in FaultChoice::ALL {
-                            ui.selectable_value(&mut win.choice, c, c.label());
-                        }
+                egui::Grid::new("add_fault_form")
+                    .num_columns(2)
+                    .show(ui, |ui| {
+                        ui.label("Where");
+                        egui::ComboBox::from_id_salt("add_fault_where")
+                            .selected_text(win.targets[win.target].clone())
+                            .show_ui(ui, |ui| {
+                                for (i, t) in win.targets.iter().enumerate() {
+                                    ui.selectable_value(&mut win.target, i, t);
+                                }
+                            });
+                        ui.end_row();
+                        ui.label("What");
+                        egui::ComboBox::from_id_salt("add_fault_what")
+                            .selected_text(win.choice.label())
+                            .width(260.0)
+                            .show_ui(ui, |ui| {
+                                for c in FaultChoice::ALL {
+                                    ui.selectable_value(&mut win.choice, c, c.label());
+                                }
+                            });
+                        ui.end_row();
                     });
                 if matches!(win.choice, FaultChoice::Short(k) if k != FaultKind::OpenPhase) {
                     ui.add(

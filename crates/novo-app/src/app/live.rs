@@ -852,7 +852,7 @@ impl NovoApp {
         if ctx.input(|i| i.key_pressed(egui::Key::Escape))
             && !self.wb.field.is_open()
             && !self.outline_open
-            && !ctx.egui_wants_keyboard_input()
+            && !ctx.text_edit_focused()
             && !egui::Popup::is_any_open(ctx)
             && !self.wb.live.popup_at_start
             && !super::panel::dialog_on_top(ctx)
@@ -1184,6 +1184,13 @@ impl NovoApp {
                 .layer_id_at(pointer)
                 .is_none_or(|l| l.order == egui::Order::Background)
         {
+            // A badge is part of its device: a click on it asks about that device.
+            let on_badge = badges
+                .iter()
+                .map(|b| (b.symbol, b.at))
+                .chain(coils.iter().map(|b| (b.symbol, b.at)))
+                .find(|(_, at)| to_screen(*at).distance(pointer) <= BADGE * 1.2)
+                .map(|(symbol, _)| Target::Symbol(symbol));
             let device = project
                 .symbols()
                 .filter(|s| s.page == page && s.pins.len() >= 2)
@@ -1198,6 +1205,7 @@ impl NovoApp {
                 })
                 .min_by(|a, b| a.0.total_cmp(&b.0))
                 .map(|(_, id)| Target::Symbol(id));
+            let device = on_badge.or(device);
             let wire = || {
                 wires
                     .iter()
@@ -1212,6 +1220,9 @@ impl NovoApp {
             asked = device.or_else(wire);
         }
 
+        // While asking why, the badges only show: a click on one explains its
+        // device instead of operating it.
+        let explaining = self.wb.live.why_mode || alt;
         // Pole badges: a click closes or opens the pole.
         let mut clicked: Option<(SymbolId, usize, bool)> = None;
         let reduced = self.settings.reduce_motion;
@@ -1231,6 +1242,7 @@ impl NovoApp {
                 .order(egui::Order::Middle)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
+                .interactable(!explaining)
                 .show(ctx, |ui| {
                     let (rect, response) = ui
                         .allocate_exact_size(
@@ -1307,6 +1319,7 @@ impl NovoApp {
                 .order(egui::Order::Middle)
                 .pivot(egui::Align2::CENTER_CENTER)
                 .fixed_pos(at)
+                .interactable(!explaining)
                 .show(ctx, |ui| {
                     let (rect, response) = ui
                         .allocate_exact_size(egui::Vec2::splat(BADGE * 2.4), egui::Sense::click());

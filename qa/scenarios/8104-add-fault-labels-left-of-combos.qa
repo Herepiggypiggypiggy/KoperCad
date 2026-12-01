@@ -1,0 +1,17 @@
+@title Add fault: the labels Where and What sit left of their boxes
+@area Live
+@sizes 1366x768
+open qa/fixtures/coil-open-return.novo
+wait 30
+key Escape
+wait 5
+click 410 250 right
+wait 10
+wait 10
+shot menu
+click_text "Add fault..."
+wait 20
+expect "Where"
+expect "What"
+shot add-fault
+check_layout
