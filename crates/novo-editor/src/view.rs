@@ -1402,11 +1402,14 @@ impl SchematicView {
             self.editor
                 .follow_pointer(point(w), f64::from(HOLD_PX / zoom));
         }
-        if self.editor.dragging()
-            && response.drag_stopped_by(egui::PointerButton::Primary)
-            && let Some(w) = out.cursor_raw
-        {
-            self.editor.click(document, page, point(w), tolerance);
+        if self.editor.dragging() && response.drag_stopped_by(egui::PointerButton::Primary) {
+            if let Some(w) = out.cursor_raw {
+                self.editor.click(document, page, point(w), tolerance);
+            } else {
+                // Released over the status bar, a dock or outside the window: the wire
+                // is dropped, not left rubber-banding.
+                self.editor.leave_tool();
+            }
         }
         if let Some(drag) = &mut self.label_drag {
             if let Some(w) = out.cursor_raw {

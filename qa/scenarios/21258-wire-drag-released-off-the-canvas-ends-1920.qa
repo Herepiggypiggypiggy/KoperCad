@@ -1,0 +1,18 @@
+@title A wire drag released on the status bar is dropped, not left rubber-banding, 1920
+@area Schematic
+@sizes 1920x1080
+# SCH-104b: the tool stayed "wire_in_progress" after a release outside the canvas.
+click_text "New project"
+wait 20
+key q
+text fuse
+key Return
+click 650 258
+wait 10
+key Escape
+wait 6
+drag 652 312 900 1068
+wait 10
+shot released-on-status-bar
+expect_scene_not wire_in_progress
+check_layout

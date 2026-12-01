@@ -292,6 +292,10 @@ pub fn rename_problem(new: &str, problem: crate::RenameProblem, taken_by: &str) 
     match problem {
         crate::RenameProblem::Empty => "The new name would be empty.".to_owned(),
         crate::RenameProblem::Taken(_) => format!("{new} is already used by {taken_by}."),
+        crate::RenameProblem::Invalid => "A name cannot hold a space.".to_owned(),
+        crate::RenameProblem::TooLong => {
+            format!("A name has at most {} characters.", crate::MAX_NAME_CHARS)
+        }
     }
 }
 
