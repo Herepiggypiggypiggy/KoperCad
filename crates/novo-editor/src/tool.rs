@@ -551,6 +551,8 @@ pub struct Editor {
     text_request: Option<Point>,
     notice: Option<String>,
     wiring_note: Option<String>,
+    /// Proposals that were dropped without being accepted or declined, once.
+    dropped: Option<String>,
     link_hint: Option<String>,
     row: Option<RowDrag>,
     changes: ChangeSet,
@@ -590,6 +592,7 @@ impl Editor {
             text_request: None,
             notice: None,
             wiring_note: None,
+            dropped: None,
             link_hint: None,
             row: None,
             changes: ChangeSet::default(),
@@ -654,6 +657,12 @@ impl Editor {
     /// Information, not a refusal: the drop itself succeeded.
     pub fn wiring_note(&self) -> Option<&str> {
         self.wiring_note.as_deref()
+    }
+
+    /// Says once that proposed connections were dropped unanswered (Escape,
+    /// undo, another edit or drop), so they never vanish silently.
+    pub fn take_dropped_note(&mut self) -> Option<String> {
+        self.dropped.take()
     }
 
     /// The last message for the user (a refused edit and why).
@@ -950,7 +959,7 @@ impl Editor {
         if p.parent.is_some() {
             return false;
         }
-        self.proposals.clear();
+        self.drop_proposals();
         self.row = Some(RowDrag::new(at));
         true
     }
@@ -1134,7 +1143,7 @@ impl Editor {
             return true;
         }
         if !self.proposals.is_empty() {
-            self.proposals.clear();
+            self.drop_proposals();
             return true;
         }
         match &mut self.tool {
@@ -1237,7 +1246,7 @@ impl Editor {
             return Clicked::Unhandled;
         };
         // Clicking elsewhere leaves proposals unaccepted.
-        self.proposals.clear();
+        self.drop_proposals();
         match self.tool.clone() {
             // A click on a pin starts a wire there, with no tool switch; the
             // next click continues it.
@@ -1611,6 +1620,7 @@ impl Editor {
             .filter_map(|&s| project.symbol(s).cloned())
             .collect();
         let found = self.facing(project, &placed);
+        self.drop_proposals();
         self.proposals = found.wires;
         // Unusual pairs are asked about, with the reason on the status line.
         let mut doubts = Vec::new();
@@ -1704,9 +1714,22 @@ impl Editor {
     /// a page change, undo or redo, or any other edit ends them, so Enter
     /// never draws a line the preview no longer shows.
     pub fn clear_proposals(&mut self) {
-        self.proposals.clear();
+        self.drop_proposals();
         self.proposal = 0;
         self.held = None;
+    }
+
+    /// Empties the proposals and says so: they never vanish without a word.
+    fn drop_proposals(&mut self) {
+        let n = self.proposals.len();
+        if n > 0 {
+            self.proposals.clear();
+            self.dropped = Some(format!(
+                "{n} proposed connection{} dropped (place the part again to see {})",
+                if n == 1 { "" } else { "s" },
+                if n == 1 { "it" } else { "them" },
+            ));
+        }
     }
 
     /// The highlighted proposal: the one Enter accepts and Delete declines.
