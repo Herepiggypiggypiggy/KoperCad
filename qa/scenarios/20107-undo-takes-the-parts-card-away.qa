@@ -1,0 +1,24 @@
+@title Undo takes the "devices without a part" card away
+@area Macros
+@sizes 1366x768 1920x1080
+# PR 2102: the card counted devices that an Undo removed. Pictures: with the card, and after Undo.
+click_text "New project"
+wait 20
+key ctrl+k
+text "motor starter dol"
+wait 5
+key Enter
+wait 10
+click_text Options
+wait 10
+try click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+shot with-card
+expect "without a part"
+key ctrl+z
+wait 20
+shot after-undo
+expect_not "without a part"
+check_layout
