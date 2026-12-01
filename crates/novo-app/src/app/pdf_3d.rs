@@ -21,6 +21,7 @@ use novo_view3d::build::{DOOR_HINGE, Options, model};
 use novo_view3d::camera::ViewPreset;
 use novo_view3d::{Camera, Look, MeshLibrary, Scene};
 
+use super::heat_3d::{self, Place};
 use super::view3d::enclosure;
 use super::{Level, NovoApp};
 
@@ -63,6 +64,7 @@ impl NovoApp {
         &mut self,
         view: &str,
         door: bool,
+        heat: bool,
     ) -> Vec<novo_pdf::CabinetPicture> {
         let Some((revision, tag, door_deg, fresh)) = self.picture_source() else {
             return Vec::new();
@@ -96,8 +98,31 @@ impl NovoApp {
             None => Camera::default(),
         };
         let door_deg = door_deg.filter(|_| door);
+        // The heat page: the devices tinted by the result the 3D view holds.
+        let solution = self.cabinet.heat.solution().filter(|_| heat);
+        let scale = self.view3d.heat.scale;
+        let heat_scene = solution.as_ref().map(|sol| {
+            let place = Place {
+                plate_x: sol.plate[0],
+                plate_y: sol.plate[1],
+                frame: scene.frame,
+            };
+            let tinted =
+                heat_3d::tint_devices(&scene, &sol.snapshot, sol.ambient, place, scale, sol.id);
+            let r = heat_3d::range_for(&sol.snapshot, sol.ambient, scale);
+            let key = novo_pdf::ColourKey {
+                colours: (0..=16)
+                    .map(|i| novo_theme::heat::ramp(i as f32 / 16.0))
+                    .collect(),
+                label: "Device colour: air temperature at the device (estimate)".to_owned(),
+                low: format!("{:.0} \u{b0}C", r.lo),
+                high: format!("{:.0} \u{b0}C", r.hi),
+            };
+            (Arc::new(tinted), key, sol.ambient)
+        });
+        let heat_id = solution.as_ref().map(|s| s.id);
         let key = format!(
-            "{revision}|{tag}|{camera:?}|{shown}|{}|{door_deg:?}",
+            "{revision}|{tag}|{camera:?}|{shown}|{}|{door_deg:?}|{heat_id:?}|{scale:?}",
             scene.revision
         );
         if let Some((k, pictures)) = &self.view3d.pdf_picture
@@ -136,22 +161,35 @@ impl NovoApp {
             format!("3D view {tag}")
         };
         // The closed cabinet always; the open door as a second page.
-        let mut shots: Vec<(Option<f32>, String, String)> =
-            vec![(None, "3D".to_owned(), title.clone())];
+        let mut shots: Vec<(Option<f32>, bool, String, String)> =
+            vec![(None, false, "3D".to_owned(), title.clone())];
         if let Some(deg) = door_deg {
             shots.push((
                 Some(deg),
+                false,
                 "3D door open".to_owned(),
                 format!("{title}, door open"),
             ));
         }
+        if heat_scene.is_some() {
+            shots.push((
+                None,
+                true,
+                "3D heat".to_owned(),
+                format!("{title}, heat (estimate)"),
+            ));
+        }
         let mut pictures = Vec::new();
-        for (open, name, heading) in shots {
+        for (open, hot, name, heading) in shots {
+            let shot_scene: &Scene = match (&heat_scene, hot) {
+                (Some((s, _, _)), true) => s,
+                _ => &scene,
+            };
             let angle = open.and_then(|deg| {
                 novo_view3d::door::open_angle(&scene, DOOR_HINGE, deg).map(|a| (DOOR_HINGE, a))
             });
             match novo_view3d::render::picture::render_with_door(
-                &scene,
+                shot_scene,
                 &library,
                 &camera,
                 &Look::light(),
@@ -163,9 +201,18 @@ impl NovoApp {
                     if let Some(deg) = open {
                         caption.insert(1, format!("Door open {deg:.0} degrees"));
                     }
-                    if let Ok(pic) = novo_pdf::CabinetPicture::from_rgba(
+                    if let (true, Some((_, _, ambient))) = (hot, &heat_scene) {
+                        caption.push(format!(
+                            "Air temperature at each device from the heat simulation, \
+                             outside air {ambient:.0} \u{b0}C"
+                        ));
+                    }
+                    if let Ok(mut pic) = novo_pdf::CabinetPicture::from_rgba(
                         p.width, p.height, &p.rgba, heading, caption,
                     ) {
+                        if let (true, Some((_, key, _))) = (hot, &heat_scene) {
+                            pic = pic.with_key(key.clone());
+                        }
                         pictures.push(pic.named(name));
                     }
                 }

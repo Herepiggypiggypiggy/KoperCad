@@ -213,6 +213,8 @@ pub struct PdfChoice {
     pub picture_view: String,
     /// A second picture with the door open as far as it goes.
     pub picture_door: bool,
+    /// A further picture with the devices coloured by the heat result.
+    pub picture_heat: bool,
     /// `"black"` (print style) or `"colour"`.
     pub look: String,
     /// The document title; empty uses the project name.
@@ -234,6 +236,7 @@ impl Default for PdfChoice {
             cabinet_picture: false,
             picture_view: "workspace".into(),
             picture_door: false,
+            picture_heat: false,
             look: "black".into(),
             title: String::new(),
         }

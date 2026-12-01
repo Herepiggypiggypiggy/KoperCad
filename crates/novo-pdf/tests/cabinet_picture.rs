@@ -225,3 +225,27 @@ fn two_pictures_are_two_pages_each_with_its_own_image_and_label() {
     assert!(bytes.windows(12).any(|w| w == b"3D door open"));
     assert_eq!(bytes, export_pdf(doc.project(), &options).unwrap());
 }
+
+#[test]
+fn a_colour_key_is_printed_under_the_picture_with_its_words() {
+    let doc = doc();
+    let keyed = picture().with_key(novo_pdf::ColourKey {
+        colours: vec![[0, 0, 255], [255, 0, 0]],
+        label: "Device colour KEYLABEL".into(),
+        low: "LOWEND".into(),
+        high: "HIGHEND".into(),
+    });
+    let options = PdfOptions {
+        cabinet_pictures: vec![keyed],
+        ..PdfOptions::default()
+    };
+    let pdf = parse(&export_pdf(doc.project(), &options).unwrap());
+    let last = *pdf.get_pages().keys().last().unwrap();
+    let text = pdf.extract_text(&[last]).unwrap();
+    for word in ["KEYLABEL", "LOWEND", "HIGHEND"] {
+        assert!(text.contains(word), "{word} in {text}");
+    }
+    let plain = parse(&export_pdf(doc.project(), &with_picture()).unwrap());
+    let l = *plain.get_pages().keys().last().unwrap();
+    assert!(!plain.extract_text(&[l]).unwrap().contains("KEYLABEL"));
+}

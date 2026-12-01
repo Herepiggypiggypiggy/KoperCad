@@ -157,7 +157,11 @@ impl NovoApp {
             },
             print,
             cabinet_pictures: if choice.cabinet_picture {
-                self.cabinet_pictures_for_pdf(&choice.picture_view, choice.picture_door)
+                self.cabinet_pictures_for_pdf(
+                    &choice.picture_view,
+                    choice.picture_door,
+                    choice.picture_heat,
+                )
             } else {
                 // The flag of a picture left out goes with the option.
                 self.job_ok(super::pdf_3d::JOB);
