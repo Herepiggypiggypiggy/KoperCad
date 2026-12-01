@@ -55,6 +55,9 @@ fn every_state_has_words_and_the_one_fitting_action() {
     assert_eq!(shown.action, None);
     assert!(shown.detail.contains("not converged"));
     assert_eq!(shown.tone, Tone::Warn);
+    // A cancelled run keeps its last result but is not "done".
+    assert_eq!(shown.short, "Heat not converged");
+    assert_eq!(shown.words, "Heat stopped before it converged");
 
     let old = describe(&SimStatus::OutOfDate, true);
     assert_eq!(old.words, "Heat is out of date");
@@ -174,4 +177,14 @@ fn the_cabinet_shows_the_same_chip_in_the_status_bar() {
     }
     let text = painted_text(&mut d, egui::vec2(1366.0, 768.0));
     assert!(!text.contains("Heat not run"), "{text}");
+}
+
+#[test]
+fn a_run_with_no_heat_source_says_so_plainly() {
+    use super::heat::nothing_to_heat;
+    let mut snap = super::heat_3d_tests::snapshot();
+    snap.devices.clear();
+    assert!(nothing_to_heat(&snap));
+    assert!(super::heat::NOTHING_TO_HEAT.starts_with("Nothing to heat"));
+    assert!(!super::heat::NOTHING_TO_HEAT.contains("balance"));
 }

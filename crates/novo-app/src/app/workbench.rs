@@ -1252,8 +1252,11 @@ impl NovoApp {
                 if id == "heat.toggle" && self.workspace() == Workspace::View3d {
                     self.toggle_view3d_option(ViewOption::Heat);
                 } else {
-                    // Simulate stays in the 3D view when it is the one open.
-                    if !(id == "heat.simulate" && self.workspace() == Workspace::View3d) {
+                    // Simulate and Cooler layout stay in the 3D view when it is
+                    // the one open.
+                    let stays = matches!(id, "heat.simulate" | "heat.cooler_layout")
+                        && self.workspace() == Workspace::View3d;
+                    if !stays {
                         self.switch_workspace(Workspace::Cabinet);
                         self.cabinet.table = false;
                     } else {

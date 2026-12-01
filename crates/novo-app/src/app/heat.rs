@@ -157,6 +157,9 @@ pub(super) struct HeatState {
     pub(super) advice: super::heat_sweep::CoolingAdvice,
     /// The search for a cooler layout of the rails (`heat.cooler_layout`).
     pub(super) layout: super::heat_layout::LayoutSearch,
+    /// Moves the 3D view's Cooler layout window asked for; the app applies
+    /// them at the start of the next frame (it needs the project for edits).
+    pub(super) layout_apply: Option<(novo_core::StructureId, Vec<novo_thermal::placement::Move>)>,
     /// The cooling what-if wizard (`heat.cooling_whatif`).
     pub(super) whatif: super::heat_whatif::Wizard,
     /// Commands the panel asks the app to run (the panel has no file access).
@@ -253,6 +256,7 @@ impl HeatState {
             transient_wanted: false,
             advice: Default::default(),
             layout: Default::default(),
+            layout_apply: None,
             whatif: Default::default(),
             app_commands: Vec::new(),
         }
@@ -984,6 +988,15 @@ fn without_level_name(headline: &str, label: &str) -> String {
         Some(c) => c.to_uppercase().chain(chars).collect(),
         None => String::new(),
     }
+}
+
+/// What a run says when no device in it gives off heat.
+pub(super) const NOTHING_TO_HEAT: &str = "Nothing to heat: no device gives off heat.";
+
+/// True when the result has no device that loses power, so there is no heat
+/// balance to be off by.
+pub(super) fn nothing_to_heat(snap: &novo_cfd::CfdSnapshot) -> bool {
+    snap.devices.iter().all(|d| d.loss_w <= 0.0)
 }
 
 pub(super) fn status_label(p: &novo_cfd::Progress, validated: bool) -> String {
@@ -2396,7 +2409,14 @@ fn legend(
                 }
                 // Not converged, or "steady" with a poor heat balance or
                 // drifting temperatures: one line here, the numbers on hover.
-                if conv.verdict != novo_cfd::large::Verdict::Converged || conv.lines.len() > 1 {
+                if nothing_to_heat(&sol.snapshot) {
+                    ui.label(small(
+                        NOTHING_TO_HEAT,
+                        crate::theme::ui_palette().text_secondary,
+                    ));
+                } else if conv.verdict != novo_cfd::large::Verdict::Converged
+                    || conv.lines.len() > 1
+                {
                     ui.label(small(&conv.headline, crate::theme::ui_palette().warning))
                         .on_hover_text(conv.lines.join("\n"));
                 }
