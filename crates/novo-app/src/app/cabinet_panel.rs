@@ -214,11 +214,13 @@ pub(super) fn command(
 ) -> Result<Option<novo_core::Command>, novo_parts::EditError> {
     let target = AnyId::from(DeviceId::from(edit.device));
     let sheet = novo_parts::PropertySheet::build(project, &[target]);
-    let main = sheet.edit(
-        project,
-        &novo_parts::RowKey::PartData(edit.key.into()),
-        &edit.text,
-    )?;
+    let main = sheet
+        .edit(
+            project,
+            &novo_parts::RowKey::PartData(edit.key.into()),
+            &edit.text,
+        )
+        .map_err(|e| named(e, edit.key))?;
     let own_flag = project
         .get::<Device>(DeviceId::from(edit.device))
         .is_some_and(|d| d.properties.contains_key(keys::POWER_LOSS_SOURCE));
@@ -240,4 +242,29 @@ pub(super) fn command(
         },
         None => main,
     }))
+}
+
+/// The sheet names a field it has no row for `part.<key>`; the inspector says
+/// what its own label says.
+fn named(error: novo_parts::EditError, key: &str) -> novo_parts::EditError {
+    use novo_parts::EditError;
+    let raw = format!("part.{key}");
+    let Some((_, label, _)) = NUMBERS.iter().find(|(k, _, _)| *k == key) else {
+        return error;
+    };
+    match error {
+        EditError::NotANumber { label: l } if l == raw => EditError::NotANumber {
+            label: (*label).into(),
+        },
+        EditError::Invalid {
+            label: l,
+            value,
+            hint,
+        } if l == raw => EditError::Invalid {
+            label: (*label).into(),
+            value,
+            hint,
+        },
+        other => other,
+    }
 }

@@ -2567,6 +2567,8 @@ fn load_factor_limits_and_the_estimate_flag_are_typed_in_the_inspector() {
     }
     let refusal = d.app.messages().last().unwrap().text.clone();
     assert!(refusal.contains("from -60 to 300"), "{refusal}");
+    assert!(refusal.starts_with("Max ambient cannot be"), "{refusal}");
+    assert!(!refusal.contains("part."), "{refusal}");
     set(&mut d, "max_ambient_c", "-20");
     assert_eq!(panel(&d).max_ambient_c, Some(-20.0));
     set(&mut d, "max_ambient_c", "300");
