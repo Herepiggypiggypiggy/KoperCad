@@ -6,7 +6,7 @@ Already done on main before this thread (do not redo): Edit menu undo names (#20
 
 Found open and fixed here:
 1. PR A: rail marks. The cut list called rails "Rail 86" (model id) while the drill plan, template and assembly checklist count "Rail 1" / R1 from the top left; the plate drawing named no rail at all. Now `novo_layout::marks::rail_marks` gives R1.. everywhere, the plate drawing prints the mark at the start of each rail, tags of narrow neighbours move to further rows, and the cut list warns when a rail is shorter than its devices plus 10 mm at each end (`stock::tight_rails`).
-2. PR B (patch kept, branch restarts after PR A merges): `kopercad-cli export plate -o x.dxf` wrote a PDF named .dxf. Now a .dxf output writes DXF (door sheet as `x 2.dxf`), other extensions are refused for plate, drill-plan and template.
+2. PR B (merged state: see PROGRESS): `kopercad-cli export plate -o x.dxf` wrote a PDF named .dxf. Now a .dxf output writes DXF (door sheet as `x 2.dxf`), other extensions are refused for plate, drill-plan and template.
 
 Next, in order:
 - PR C: duct names. The cut list names ducts D1.. by model id over the whole project (as the wire production report does, tested), assembly/kitting/drill plan count D1.. by position per enclosure, the plate drawing prints no duct marks. Pick one scheme for plate documents without breaking the wire report names.
