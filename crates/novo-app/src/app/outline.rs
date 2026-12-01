@@ -1825,7 +1825,7 @@ impl NovoApp {
             .document()
             .and_then(|d| d.project().page(page))
             .is_some_and(|p| !matches!(p.kind, PageKind::Generated { .. }));
-        if !drawn {
+        if !drawn && id != "page.delete" {
             self.message(
                 Level::Info,
                 "Generated pages are kept by the project: change them under Reports",

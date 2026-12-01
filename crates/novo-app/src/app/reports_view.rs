@@ -469,7 +469,9 @@ impl NovoApp {
                 .show(ui, |ui| {
                     let mut jump = None;
                     for (section, order) in output.sections.iter().zip(&orders) {
-                        if let Some(source) = self.section_table(ui, section, order, &lit) {
+                        if let Some(source) =
+                            self.section_table(ui, section, order, &lit, output.sections.len() > 1)
+                        {
                             jump = Some(source);
                         }
                         ui.add_space(12.0);
@@ -648,6 +650,7 @@ impl NovoApp {
         section: &Section,
         order: &[usize],
         lit: &[AnyId],
+        stacked: bool,
     ) -> Option<AnyId> {
         if !section.title.is_empty() {
             section_label(ui, &section.title);
@@ -665,11 +668,11 @@ impl NovoApp {
                 .id_salt(("report_cols", &section.key))
                 .auto_shrink([false, true])
                 .show(ui, |ui| {
-                    jump = self.section_rows(ui, section, order, lit, &layout);
+                    jump = self.section_rows(ui, section, order, lit, &layout, stacked);
                 });
             return jump;
         }
-        self.section_rows(ui, section, order, lit, &layout)
+        self.section_rows(ui, section, order, lit, &layout, stacked)
     }
 
     fn table_layout(&self, ui: &egui::Ui, section: &Section, keep: &[usize]) -> TableLayout {
@@ -721,6 +724,7 @@ impl NovoApp {
         order: &[usize],
         lit: &[AnyId],
         layout: &TableLayout,
+        stacked: bool,
     ) -> Option<AnyId> {
         let TableLayout {
             keep,
@@ -757,7 +761,7 @@ impl NovoApp {
             let step = ROW_HEIGHT + ui.spacing().item_spacing.y;
             area = area.vertical_scroll_offset((pos as f32 - 4.0).max(0.0) * step);
         }
-        area.show_rows(ui, ROW_HEIGHT, order.len(), |ui, range| {
+        let mut draw_rows = |ui: &mut egui::Ui, range: std::ops::Range<usize>| {
             for &index in &order[range] {
                 let row = &section.rows[index];
                 let texts: Vec<String> = row.cells.iter().map(|c| c.to_string()).collect();
@@ -796,7 +800,14 @@ impl NovoApp {
                     jump = Some(*source);
                 }
             }
-        });
+        };
+        if stacked {
+            // Several tables under one another share the page's scroll bar: a
+            // scroll area in each cut the later tables down to a row or two.
+            draw_rows(ui, 0..order.len());
+        } else {
+            area.show_rows(ui, ROW_HEIGHT, order.len(), draw_rows);
+        }
         jump
     }
 
