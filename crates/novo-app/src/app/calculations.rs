@@ -92,6 +92,22 @@ fn row_numbers(row: &Row) -> String {
     }
 }
 
+/// `3 circuits, 0 failing, 1 needs inputs`: a circuit that cannot be
+/// calculated yet is not "passing", and Issues may still flag it.
+fn circuits_line(sheet: &CalcSheet) -> String {
+    let mut text = format!(
+        "{} circuits, {} failing",
+        sheet.circuits.len(),
+        sheet.failing()
+    );
+    match sheet.needing_inputs() {
+        0 => {}
+        1 => text.push_str(", 1 needs inputs"),
+        n => text.push_str(&format!(", {n} need inputs")),
+    }
+    text
+}
+
 fn circuit_summary(entry: &CircuitEntry) -> String {
     let wire = if entry.wire_label.is_empty() {
         String::new()
@@ -99,7 +115,12 @@ fn circuit_summary(entry: &CircuitEntry) -> String {
         format!(" · {}", entry.wire_label)
     };
     match &entry.report {
-        None => format!("{}{wire} · needs inputs", entry.tag),
+        None if entry.missing.is_empty() => format!("{}{wire} · needs inputs", entry.tag),
+        None => format!(
+            "{}{wire} · needs inputs: {}",
+            entry.tag,
+            entry.missing.join(", ")
+        ),
         Some(r) => {
             let fails = r.failures().count();
             let unknown = r
@@ -370,11 +391,7 @@ fn circuits(
         return;
     }
     ui.horizontal(|ui| {
-        ui.label(format!(
-            "{} circuits, {} failing",
-            sheet.circuits.len(),
-            sheet.failing()
-        ));
+        ui.label(circuits_line(sheet));
         ui.checkbox(only_issues, "Only circuits with a problem or missing input");
     });
     for entry in &sheet.circuits {
@@ -478,6 +495,11 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                     }
                 });
         }
+    }
+    if entry.report.is_none() {
+        ui.weak(
+            "Not calculated yet. Check > Issues can still list a problem for this device, found with planning values; the missing inputs make the calculation exact.",
+        );
     }
     for m in &entry.missing {
         ui.colored_label(crate::theme::ui_palette().warning, format!("Missing: {m}"));
@@ -646,5 +668,29 @@ mod tests {
     #[test]
     fn the_planning_note_is_always_available_to_the_views() {
         assert!(PLANNING_NOTE.contains("planning values"));
+    }
+
+    fn entry(missing: &[&str]) -> CircuitEntry {
+        CircuitEntry {
+            device: novo_core::DeviceId(1),
+            tag: "=A1+CAB-F1".into(),
+            wire: None,
+            wire_label: String::new(),
+            judged_wires: 0,
+            missing: missing.iter().map(|m| (*m).to_owned()).collect(),
+            report: None,
+            smallest_section_mm2: None,
+            section_mm2: None,
+        }
+    }
+
+    #[test]
+    fn a_circuit_that_needs_inputs_says_which_and_the_header_counts_it() {
+        let e = entry(&["length_m", "breaking_capacity_ka"]);
+        assert_eq!(
+            circuit_summary(&e),
+            "=A1+CAB-F1 · needs inputs: length_m, breaking_capacity_ka"
+        );
+        assert_eq!(circuit_summary(&entry(&[])), "=A1+CAB-F1 · needs inputs");
     }
 }
