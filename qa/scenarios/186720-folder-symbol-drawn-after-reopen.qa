@@ -1,5 +1,6 @@
 @title Symbol folder: a symbol from My symbol folder is drawn the same after save and reopen
 @area Parts
+@sizes 1366x768
 # PRT D-F-B issue 4: the reopened drawing showed the placeholder box. Where the user finds it: Preferences > Symbols > Choose..., Q, type the symbol.
 click_text "New project"
 wait 20
