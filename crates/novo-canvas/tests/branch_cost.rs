@@ -76,6 +76,9 @@ fn fan_outs_stay_cheap() {
             worst = worst.max(t);
             total += t;
         }
-        eprintln!("move {label}: mean {:.3} ms, worst {worst:.3} ms", total / 20.0);
+        eprintln!(
+            "move {label}: mean {:.3} ms, worst {worst:.3} ms",
+            total / 20.0
+        );
     }
 }

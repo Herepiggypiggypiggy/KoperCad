@@ -159,6 +159,15 @@ impl NovoApp {
             .schematic_ref()
             .and_then(|v| v.scene())
             .map_or(0, |s| s.branch_dot_count(p));
+        // The editor's last message and whether the status bar shows it as a refusal (warning
+        // icon and tint).
+        let notice = self.canvas.schematic_ref().map_or_else(String::new, |v| {
+            format!(
+                "notice: {}, refusal: {}",
+                v.editor.notice().unwrap_or("none"),
+                v.editor.notice_is_refusal()
+            )
+        });
         let mut cabinets = Vec::new();
         for s in p.structures().filter(|s| s.plate.is_some()) {
             let Some(layout) = novo_layout::model::load(p, s.id) else {
@@ -224,6 +233,7 @@ impl NovoApp {
             "page_symbols": symbols,
             "grid_mm": grid,
             "grid_summary": grid_summary,
+            "editor_notice": notice,
             "branch_dots": format!("branch dots: {branch_dots}"),
             "off_grid": off_grid,
             "contents_summary": self.contents_summary(),

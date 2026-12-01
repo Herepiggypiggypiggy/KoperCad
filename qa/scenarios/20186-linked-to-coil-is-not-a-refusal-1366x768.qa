@@ -1,0 +1,36 @@
+@title A contact given its coil's tag reads "Linked to" as a success, not a refusal
+@area Schematic
+@sizes 1366x768
+click_text "New project"
+wait 20
+key q
+wait 15
+text contactor coil
+wait 10
+key Enter
+wait 8
+click 500 300
+wait 10
+key Escape
+wait 6
+key q
+wait 15
+text normally open
+wait 10
+key Enter
+wait 8
+click 800 300
+wait 10
+key Escape
+wait 6
+click 800 300
+wait 6
+key F2
+wait 5
+text K1
+key Enter
+wait 8
+expect "Linked to"
+expect_scene "notice: Linked to -K1, refusal: false"
+shot linked-status-line
+check_layout
