@@ -410,6 +410,34 @@ fn packing_is_deterministic_and_a_folder_round_trips() {
 }
 
 #[test]
+fn a_signed_pack_needs_its_engine_file_too_and_is_signed_once_it_is_there() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("src");
+    std::fs::create_dir_all(src.join("data")).unwrap();
+    let text = format!(
+        "{}\n[engine]\nfile = \"engine.wasm\"\nhost_api = 1\n",
+        manifest("demo", "1.0.0", "")
+    );
+    std::fs::write(src.join("manifest.toml"), text).unwrap();
+    for (name, bytes) in files("demo", "x") {
+        std::fs::write(src.join(name), bytes).unwrap();
+    }
+    // Signing does not excuse a missing file.
+    let err = novo_addons::pack::pack_dir(&src, Some(&signer()))
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("engine.wasm"), "{err}");
+    // With the engine file in the folder the package is written and signed.
+    std::fs::write(src.join("engine.wasm"), b"\0asm\x01\0\0\0").unwrap();
+    let bytes = novo_addons::pack::pack_dir(&src, Some(&signer())).unwrap();
+    let store = trusting_store(dir.path());
+    let i = store
+        .install_bytes(&bytes, InstallOptions::default())
+        .unwrap();
+    assert!(i.package.trust.is_signed());
+}
+
+#[test]
 fn installing_the_version_that_a_roll_back_left_behind_keeps_it() {
     // 1.0.0, 2.0.0, Roll back (active 1.0.0, previous 2.0.0), then the 2.0.0 file again.
     let dir = tempfile::tempdir().unwrap();

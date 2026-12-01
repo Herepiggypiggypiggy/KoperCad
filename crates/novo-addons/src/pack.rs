@@ -41,7 +41,15 @@ pub fn pack_dir(folder: &Path, signer: Option<&Signer32<'_>>) -> Result<Vec<u8>>
     }
     let manifest =
         manifest.ok_or_else(|| AddonError::Manifest("the folder has no manifest.toml".into()))?;
-    pack_parts(&manifest, &data, signer)
+    let bytes = pack_parts(&manifest, &data, signer)?;
+    // A folder whose manifest names a file it does not hold would give a
+    // package that cannot be installed: it is not written.
+    if let Err(e) = Package::read(&bytes, &TrustStore::default()) {
+        return Err(AddonError::Manifest(format!(
+            "{e}. Is a file the manifest names missing from the folder (a built engine.wasm, for instance)?"
+        )));
+    }
+    Ok(bytes)
 }
 
 /// The same from memory: `manifest` without `[files]`, plus the data files.

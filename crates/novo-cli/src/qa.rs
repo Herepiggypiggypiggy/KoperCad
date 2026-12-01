@@ -122,6 +122,12 @@ struct StepLine {
 fn load_all(paths: &[PathBuf], only: Option<&str>) -> Result<Vec<Scenario>, String> {
     let mut files = Vec::new();
     let defaults = [PathBuf::from("qa/scenarios")];
+    if paths.is_empty() && !defaults[0].is_dir() {
+        return Err(
+            "there is no qa/scenarios folder here: run this from the repository root, or name a scenario file or folder"
+                .into(),
+        );
+    }
     for p in if paths.is_empty() {
         &defaults[..]
     } else {
