@@ -189,6 +189,76 @@ pub struct PlacedPart {
     pub soup: Soup,
 }
 
+/// What a reading of a big file is doing, for a progress bar: written by the worker thread, read
+/// by the window every frame. Plain atomics, nothing is locked.
+#[derive(Debug, Default)]
+pub struct Progress {
+    stage: std::sync::atomic::AtomicU8,
+    done: std::sync::atomic::AtomicU32,
+    total: std::sync::atomic::AtomicU32,
+}
+
+/// The step a reading is in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Stage {
+    /// Reading the file from disk.
+    Loading,
+    /// Making sense of the file's text (its length is not known beforehand).
+    Parsing,
+    /// Building the shape of each solid.
+    Solids,
+    /// Cutting each part down to its triangle share.
+    Simplifying,
+}
+
+impl Progress {
+    pub fn new() -> Progress {
+        Progress::default()
+    }
+
+    /// Moves to `stage` with `total` items to do (0 when unknown).
+    pub fn begin(&self, stage: Stage, total: u32) {
+        self.done.store(0, Ordering::Relaxed);
+        self.total.store(total, Ordering::Relaxed);
+        self.stage.store(stage as u8, Ordering::Relaxed);
+    }
+
+    /// One more item of the stage is done.
+    pub fn step(&self) {
+        self.done.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub fn stage(&self) -> Stage {
+        match self.stage.load(Ordering::Relaxed) {
+            0 => Stage::Loading,
+            1 => Stage::Parsing,
+            2 => Stage::Solids,
+            _ => Stage::Simplifying,
+        }
+    }
+
+    /// Items done and in all for the stage; the total is 0 while it is not known.
+    pub fn counts(&self) -> (u32, u32) {
+        (
+            self.done.load(Ordering::Relaxed),
+            self.total.load(Ordering::Relaxed),
+        )
+    }
+
+    /// How far the whole reading is, 0 to 1, or `None` while the stage has no count. Loading and
+    /// parsing take the first tenth, the solids the next six tenths, the cutting down the rest.
+    pub fn fraction(&self) -> Option<f32> {
+        let (done, total) = self.counts();
+        let part = |n: u32, of: u32| (n as f32 / of.max(1) as f32).min(1.0);
+        match self.stage() {
+            Stage::Loading | Stage::Parsing => None,
+            Stage::Solids if total > 0 => Some(0.1 + 0.6 * part(done, total)),
+            Stage::Simplifying if total > 0 => Some(0.7 + 0.3 * part(done, total)),
+            _ => None,
+        }
+    }
+}
+
 /// Every placed solid as its own part, so that a model can be split into its pieces (wheel,
 /// drum, hook block, ...) instead of one lump. Parts are in file order.
 pub fn placed_parts(
@@ -196,6 +266,17 @@ pub fn placed_parts(
     opts: &StepOptions,
     cancel: &AtomicBool,
 ) -> Result<(Vec<PlacedPart>, StepStats), BuildError> {
+    placed_parts_progress(text, opts, cancel, &Progress::new())
+}
+
+/// [`placed_parts`] that reports to `progress`: parsing, then each distinct solid built.
+pub fn placed_parts_progress(
+    text: &str,
+    opts: &StepOptions,
+    cancel: &AtomicBool,
+    progress: &Progress,
+) -> Result<(Vec<PlacedPart>, StepStats), BuildError> {
+    progress.begin(Stage::Parsing, 0);
     let file = StepFile::parse(text)?;
     let mut reader = Reader::new(&file, opts.chord_tol_mm);
     let placed = placed_solids(&file, &reader, opts);
@@ -203,6 +284,8 @@ pub fn placed_parts(
         return Err(BuildError::NoGeometry);
     }
     let paint = Paint::of(&file);
+    let distinct: HashSet<u32> = placed.iter().map(|(s, _)| *s).collect();
+    progress.begin(Stage::Solids, distinct.len() as u32);
     let mut stats = StepStats::default();
     let mut soups: HashMap<u32, Soup> = HashMap::new();
     let mut parts = Vec::new();
@@ -215,6 +298,7 @@ pub fn placed_parts(
             let s = solid_soup(&file, &mut reader, *solid, opts, cancel, &mut stats, &paint)?;
             soups.insert(*solid, s);
             stats.solids += 1;
+            progress.step();
         }
         let mut soup = Soup::default();
         soup.append(&soups[solid], xf);
@@ -1055,5 +1139,34 @@ ENDSEC;\nEND-ISO-10303-21;"
     fn a_file_without_solids_is_not_measured() {
         let t = "ISO-10303-21;\nDATA;\n#1=CARTESIAN_POINT('',(0.,0.,0.));\nENDSEC;\nEND-ISO-10303-21;\n";
         assert!(super::super::measure_step(t).is_err());
+    }
+
+    #[test]
+    fn progress_fraction_stays_inside_its_stage_band() {
+        let p = Progress::new();
+        assert_eq!(p.fraction(), None);
+        p.begin(Stage::Loading, 0);
+        assert_eq!(p.fraction(), None);
+        p.begin(Stage::Parsing, 0);
+        assert_eq!(p.fraction(), None);
+        p.begin(Stage::Solids, 4);
+        assert!((p.fraction().unwrap() - 0.1).abs() < 1e-6);
+        for _ in 0..4 {
+            p.step();
+            let f = p.fraction().unwrap();
+            assert!((0.1..=0.7 + 1e-6).contains(&f), "{f}");
+        }
+        // More steps than the total never push it past the band.
+        p.step();
+        assert!(p.fraction().unwrap() <= 0.7 + 1e-6);
+        p.begin(Stage::Simplifying, 3);
+        assert!((p.fraction().unwrap() - 0.7).abs() < 1e-6);
+        for _ in 0..10 {
+            p.step();
+            let f = p.fraction().unwrap();
+            assert!((0.7 - 1e-6..=1.0).contains(&f), "{f}");
+        }
+        p.begin(Stage::Solids, 0);
+        assert_eq!(p.fraction(), None);
     }
 }
