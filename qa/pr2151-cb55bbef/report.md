@@ -1,6 +1,6 @@
 # Follow-ups QA report
 
-Source at git 520049ed (full sha in HEAD.txt) on main 520049e plus scenario files only (no source change).
+Source at git cb55bbef (full sha in HEAD.txt) on main 520049e plus scenario files only (no source change).
 
 Platform linux, window sizes 1366x768, 1920x1080. 2 run(s): 2 passed, 0 failed; 0 finding(s) (0 blocking, S1 to S3).
 | Assembly print pack: the wire table with its Cable column fits the page (2238-assembly-pack-wire-table-with-cable-column) | Reports | 1366x768 | pass | - | 1 |
