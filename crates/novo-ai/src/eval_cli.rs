@@ -21,7 +21,32 @@ use crate::key::{ApiKey, KeyStore};
 use std::io::Write;
 use std::path::PathBuf;
 
+const USAGE: &str = "\
+Usage: kopercad-cli ask-claude-eval [options]
+
+Runs the Ask Claude evaluation scenarios. Without --real a scripted model
+answers (no network, no key). With --real your own Anthropic API key is used
+(ANTHROPIC_API_KEY, or the key saved in KoperCAD under Help > Ask Claude);
+a run costs a few cents per scenario. The key is never printed or written.
+
+Options:
+  --only ID        run one scenario (repeatable)
+  --list           list the scenarios
+  --real           use your own API key instead of the scripted model
+  --model ID       model for --real (default: the app's default)
+  --effort LEVEL   low, medium or high
+  --budget USD     stop a scenario past this estimated cost (default 0.60)
+  --out DIR        write report.md (and replay files with --replay)
+  --verbose        print every tool call and its answer
+  --replay         also write KOPERCAD_AI_REPLAY files (scripted replies) to --out
+  -h, --help       show this text
+";
+
 pub fn run(args: &[String], out_w: &mut dyn Write) -> i32 {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        let _ = out_w.write_all(USAGE.as_bytes());
+        return 0;
+    }
     let mut args = args.iter().cloned();
     let (mut real, mut verbose, mut list, mut replay) = (false, false, false, false);
     let mut only: Vec<String> = Vec::new();

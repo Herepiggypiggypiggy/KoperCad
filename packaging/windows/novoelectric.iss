@@ -56,7 +56,7 @@ Source: "{#RepoRoot}\target\release\kopercad-cli.exe"; DestDir: "{app}"; Flags: 
 Source: "{#RepoRoot}\docs\TESTER-README.md"; DestDir: "{app}"; DestName: "README.md"; Flags: ignoreversion
 Source: "{#RepoRoot}\RELEASE_NOTES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
-; LICENSE files (B13) are added here once the licence is decided.
+; The licence files (MIT and Apache-2.0, both in the repository root).
 Source: "{#RepoRoot}\LICENSE*"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
@@ -93,9 +93,11 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
   wait (Wait-Process -Timeout), so no loop of ours can run long and a hung step cannot block an
   install: ask the window to close, wait up to the given seconds for the answer to "Save changes?",
   then end what is left. A portable copy elsewhere is left alone. Per-user process, no admin rights.
-  If company policy blocks PowerShell this does nothing and the old locked-file message returns.
+  If company policy blocks PowerShell the step cannot run: the function returns False, and
+  AskUserToCloseApp then checks whether the exe is really locked and asks for a manual close
+  instead of leaving Inno's generic locked-file error (INS-030).
   The recovery copy is offered at the next start. }
-procedure CloseRunningApp(Silent: Boolean);
+function CloseRunningApp(Silent: Boolean): Boolean;
 var
   Code, Seconds: Integer;
   Cmd, Path: String;
@@ -114,20 +116,67 @@ begin
     'if ($p.Count -gt 0) { $p | ForEach-Object { [void]$_.CloseMainWindow() }; ' +
     '$p | Wait-Process -Timeout ' + IntToStr(Seconds) + ' -ErrorAction SilentlyContinue; ' +
     '$p | Where-Object { -not $_.HasExited } | Stop-Process -Force -ErrorAction SilentlyContinue }; exit 0"';
-  Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Result := Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+end;
+
+{ True when the installed exe cannot be renamed, which is what a running copy looks like to
+  Windows. The rename is undone at once. }
+function AppExeIsLocked: Boolean;
+var
+  Exe: String;
+begin
+  Exe := ExpandConstant('{app}\{#AppExe}');
+  Result := False;
+  if FileExists(Exe) then
+    if RenameFile(Exe, Exe + '.lockcheck') then
+      RenameFile(Exe + '.lockcheck', Exe)
+    else
+      Result := True;
+end;
+
+{ Called after the automatic close step. When that step could not run (PowerShell blocked) and
+  KoperCAD is still running, say so in plain words and let the user close it, instead of
+  Inno's generic locked-file message. Returns an empty string when the install may go on. }
+function AskUserToCloseApp(CloseWorked, Silent: Boolean): String;
+var
+  Text: String;
+begin
+  Result := '';
+  if CloseWorked then
+    Exit;
+  Text := 'KoperCAD is still running, and this PC does not let the installer close it ' +
+    '(PowerShell is blocked by company policy).' + #13#10 + #13#10 +
+    'Save your work and close KoperCAD yourself (File > Exit), then choose Retry. ' +
+    'Cancel stops without changing anything.';
+  while AppExeIsLocked do
+  begin
+    if Silent then
+    begin
+      Result := 'KoperCAD is running and PowerShell is blocked, so the installer could not close it. Close KoperCAD and run the installer again.';
+      Exit;
+    end;
+    if MsgBox(Text, mbError, MB_RETRYCANCEL) = IDCANCEL then
+    begin
+      Result := 'Installation stopped: KoperCAD is still running. Close it and run the installer again.';
+      Exit;
+    end;
+  end;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  CloseRunningApp(WizardSilent);
-  Result := '';
+  Result := AskUserToCloseApp(CloseRunningApp(WizardSilent), WizardSilent);
 end;
 
 function InitializeUninstall: Boolean;
+var
+  Problem: String;
 begin
   { WizardSilent exists only in Setup; the uninstaller has UninstallSilent. }
-  CloseRunningApp(UninstallSilent);
-  Result := True;
+  Problem := AskUserToCloseApp(CloseRunningApp(UninstallSilent), UninstallSilent);
+  Result := Problem = '';
+  if not Result and not UninstallSilent then
+    MsgBox(Problem, mbInformation, MB_OK);
 end;
 
 { The program is removed; projects are never touched. Settings, logs and the
