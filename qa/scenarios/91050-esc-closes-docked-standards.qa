@@ -1,6 +1,5 @@
 @title Esc closes Calculations, Ask Claude and the docked Standards check, one at a time
 @area Check
-@sizes 1366x768
 open qa/fixtures/chk-golden.kopercad
 wait 25
 key ctrl+k
