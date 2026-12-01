@@ -25,9 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          sparse-checkout: |
-            docs/release-notes
-            scripts
+          sparse-checkout: docs/release-notes
       - name: Check the inputs
         run: |
           set -euo pipefail
@@ -44,5 +42,10 @@ jobs:
           # Name the project file schema of the TAGGED source (INS-093), not main's.
           gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/crates/novo-storage/src/schema.rs?ref=$TAG" > "$RUNNER_TEMP/schema.rs"
           cp "docs/release-notes/$TAG.md" "$RUNNER_TEMP/notes.md"
-          scripts/schema-version.sh --append "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/schema.rs"
+          # Inline sed, not a repository script: this job holds the write token.
+          n=$(sed -n 's/.*Migration { to: \([0-9][0-9]*\),.*/\1/p' "$RUNNER_TEMP/schema.rs" | sort -n | tail -1)
+          [ -n "$n" ] || { echo "no migration list in schema.rs at $TAG"; exit 1; }
+          if ! grep -qi '^\**project file schema' "$RUNNER_TEMP/notes.md"; then
+            printf '\n**Project file schema %s.** Files this build saves have schema version %s; an older build refuses a newer file untouched and a newer build upgrades an older one on first save (see docs/FILE-COMPATIBILITY.md).\n' "$n" "$n" >> "$RUNNER_TEMP/notes.md"
+          fi
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F "body=@$RUNNER_TEMP/notes.md" --jq '.tag_name + " draft=" + (.draft|tostring) + " body bytes: " + (.body|length|tostring)'
