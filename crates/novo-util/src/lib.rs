@@ -5,4 +5,5 @@
 //! name, a length limit, accent folding) keep a thin local wrapper and call
 //! the shared core.
 
+pub mod csv;
 pub mod slug;
