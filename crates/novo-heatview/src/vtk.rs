@@ -14,7 +14,7 @@
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use novo_cfd::{CfdSnapshot, MaterialKind};
+use novo_thermal::cfd_result::{CfdSnapshot, MaterialKind};
 
 /// Length unit of the coordinates in the file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -367,7 +367,9 @@ pub fn paraview_candidates(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use novo_cfd::{AccuracyStatement, Fidelity, Grid3, MaterialInfo, Progress, Residuals};
+    use novo_thermal::cfd_result::{
+        AccuracyStatement, Fidelity, Grid3, MaterialInfo, Progress, Residuals,
+    };
 
     fn unb64(s: &str) -> Vec<u8> {
         let val = |c: u8| match c {

@@ -1,10 +1,10 @@
 //! Helpers on a CFD snapshot, checked on analytic fields.
 
-use novo_cfd::{
+use novo_heatview::cfd::{self, Axis, Plane, Trace};
+use novo_thermal::cfd_result::{
     AccuracyStatement, CfdSnapshot, Fidelity, Grid3, MaterialInfo, MaterialKind, Progress,
     Residuals,
 };
-use novo_heatview::cfd::{self, Axis, Plane, Trace};
 
 /// 100 x 80 x 60 mm, 20 x 16 x 12 cells; `T = x / 10 + 20` and a wind of
 /// 1 m/s along +x. A 20 mm cube device stands on the plate at the origin.

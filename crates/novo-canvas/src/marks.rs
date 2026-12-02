@@ -321,14 +321,6 @@ fn distance(p: &Placed, c: Vec2) -> f32 {
     }
 }
 
-/// The glyph under `cursor` (screen points), for its hover text.
-pub fn glyph_at(placed: &[Placed], cursor: Vec2) -> Option<&Placed> {
-    placed.iter().find(|p| match p {
-        Placed::Glyph { pos, .. } => pos.distance(cursor) <= GLYPH_SIZE * 0.75,
-        Placed::Outline { .. } | Placed::Path { .. } => false,
-    })
-}
-
 /// Every glyph under `cursor`: an error and a warning on one device sit at
 /// the same spot, and a click must reach both. Errors come first.
 pub fn glyphs_at(placed: &[Placed], cursor: Vec2) -> Vec<&Placed> {

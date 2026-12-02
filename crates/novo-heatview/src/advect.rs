@@ -24,7 +24,7 @@
 //! (the settled air against the solved air, K) so the program can state it.
 //! Frame as [`crate::cfd`]: `y` down, millimetres; time is in seconds.
 
-use novo_cfd::CfdSnapshot;
+use novo_thermal::cfd_result::CfdSnapshot;
 
 /// Air density, kg/m3, and specific heat, J/kgK.
 use crate::flux::{AIR_CP, AIR_DENSITY};
@@ -318,7 +318,7 @@ impl Advector {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use novo_cfd::{
+    use novo_thermal::cfd_result::{
         AccuracyStatement, Fidelity, Grid3, MaterialInfo, MaterialKind, Progress, Residuals,
     };
 

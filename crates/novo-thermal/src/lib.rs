@@ -14,6 +14,7 @@
 mod advice;
 pub mod bridge;
 pub mod busbar;
+pub mod cfd_result;
 pub mod cooling;
 mod flow;
 pub mod forced;

@@ -54,7 +54,7 @@ use novo_core::{
     AnyId, DeviceId, DismissalId, Netlist, PageId, Project, Properties, Result, Tx, Value,
 };
 
-use crate::{Context, Problem, ProblemKind, Severity};
+use crate::{Context, Problem, ProblemKind};
 
 pub use ampacity::{Awg, awg_for_area};
 pub use report::{NOTICE, lines, to_csv, to_markdown};
@@ -626,13 +626,4 @@ fn finish(env: &Env<'_>, mut sink: Sink) -> ComplianceReport {
 /// The page a problem is on, by name, for report lines.
 pub(crate) fn page_name(project: &Project, page: Option<PageId>) -> Option<String> {
     page.and_then(|id| project.page(id)).map(|p| p.name.clone())
-}
-
-#[allow(dead_code)]
-pub(crate) fn severity_word(severity: Severity) -> &'static str {
-    match severity {
-        Severity::Error => "error",
-        Severity::Warning => "warning",
-        Severity::Info => "info",
-    }
 }
