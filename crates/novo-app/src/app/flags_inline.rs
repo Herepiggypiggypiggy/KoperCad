@@ -86,9 +86,35 @@ pub(super) fn note_row(
     title: &str,
     detail: &[String],
 ) -> egui::Response {
+    note_row_in(ui, severity, unchecked, title, detail, false)
+}
+
+/// `note_row` whose text wraps at the edge of the space it is in (a docked form).
+pub(super) fn note_row_wrapped(
+    ui: &mut egui::Ui,
+    severity: Severity,
+    unchecked: bool,
+    title: &str,
+    detail: &[String],
+) -> egui::Response {
+    note_row_in(ui, severity, unchecked, title, detail, true)
+}
+
+fn note_row_in(
+    ui: &mut egui::Ui,
+    severity: Severity,
+    unchecked: bool,
+    title: &str,
+    detail: &[String],
+    wrap: bool,
+) -> egui::Response {
     let row = ui.horizontal(|ui| {
         let tri = triangle(ui, severity, unchecked, title);
-        let text = ui.add(egui::Label::new(title).sense(egui::Sense::click()));
+        let mut label = egui::Label::new(title).sense(egui::Sense::click());
+        if wrap {
+            label = label.wrap();
+        }
+        let text = ui.add(label);
         detail_popup(&tri, detail);
         // The popup is tied to the triangle; the text opens the same one.
         if text.clicked() {
