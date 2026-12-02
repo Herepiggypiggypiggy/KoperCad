@@ -7,6 +7,7 @@ license.workspace = true
 
 [dependencies]
 novo-core.workspace = true
+novo-util.workspace = true
 novo-drive.workspace = true
 novo-machine.workspace = true
 novo-symbols.workspace = true

@@ -3142,6 +3142,9 @@ dependencies = [
 [[package]]
 name = "novo-drive"
 version = "0.1.0"
+dependencies = [
+ "novo-util",
+]
 
 [[package]]
 name = "novo-editor"
@@ -3163,6 +3166,7 @@ dependencies = [
  "novo-core",
  "novo-layout",
  "novo-routing",
+ "novo-util",
 ]
 
 [[package]]
@@ -3391,6 +3395,7 @@ dependencies = [
  "novo-drive",
  "novo-machine",
  "novo-symbols",
+ "novo-util",
  "serde",
  "serde_json",
 ]
