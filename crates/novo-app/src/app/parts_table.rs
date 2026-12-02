@@ -12,7 +12,8 @@ use std::path::{Path, PathBuf};
 use eframe::egui;
 use novo_parts::{
     Catalog, DataSource, DuplicateRule, ImportPreview, Mapping, RowStatus, SavedMappings, Severity,
-    TableFile, Target, build_preview, guess_header_row, saved_mappings_path, user_catalog_path,
+    TableFile, Target, build_preview_with, guess_header_row, saved_mappings_path,
+    user_catalog_path,
 };
 use novo_theme::widgets;
 
@@ -41,6 +42,8 @@ pub(crate) struct PartsTableImport {
     tab: usize,
     only_checks: bool,
     today: String,
+    /// Read once when the window opens, not on every refresh.
+    aliases: novo_parts::MakerAliases,
 }
 
 fn existing_catalog(path: Option<&Path>) -> Catalog {
@@ -80,6 +83,9 @@ impl PartsTableImport {
             tab: 0,
             only_checks: false,
             today,
+            aliases: novo_parts::MakerAliases::default_path()
+                .map(|p| novo_parts::MakerAliases::load(&p))
+                .unwrap_or_default(),
         };
         me.start_sheet();
         me
@@ -132,12 +138,13 @@ impl PartsTableImport {
 
     /// Reads every row again after any change to the mapping.
     pub(crate) fn refresh(&mut self) {
-        self.preview = build_preview(
+        self.preview = build_preview_with(
             self.sheet(),
             &self.mapping,
             &self.file,
             &self.today,
             &self.existing,
+            &self.aliases,
         );
     }
 
