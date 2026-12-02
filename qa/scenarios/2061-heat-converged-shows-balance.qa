@@ -1,14 +1,19 @@
 @title 3D Heat: a finished run shows its heat balance under the level
 @area 3D
+@sizes 1366x768 1920x1080
 # A Quick run that settles shows "Heat balance N % off" next to the level, so the number is never hidden.
-# A Quick run kept as A, then a Balanced run stopped part way as B: the difference includes the solver level, and the legend says so.
+# The Cabinet legend draws the same line only in the Cabinet view and this panel only in 3D, so the two are never on screen together.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20
 click_text 3D #1
 wait 30
-click_text Heat #1
-wait 20
-click_text Cancel
+key ctrl+k
+wait 4
+text switch heat on
+wait 6
+key Enter
+wait 5
+try click_text Cancel
 wait 10
 click_text Auto #1
 wait 10

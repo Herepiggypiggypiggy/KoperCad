@@ -975,10 +975,6 @@ fn compare_controls(ui: &mut egui::Ui, state: &mut HeatState) {
     }
 }
 
-/// Fidelity as the header and legend say it: a result that has not been
-/// checked against benchmarks is a preview, never just "converged".
-/// The accuracy headline without the level's name, which the status line
-/// above it already shows ("Coarse 3D" and "Coarse grid:" are the same level).
 /// "Heat balance 0.8 % off" for a converged result: how far heat in and heat
 /// out are apart. Empty when there is no balance to report.
 pub(super) fn balance_line(snap: &novo_cfd::CfdSnapshot) -> Option<String> {
@@ -992,6 +988,10 @@ pub(super) fn balance_line(snap: &novo_cfd::CfdSnapshot) -> Option<String> {
     ))
 }
 
+/// Fidelity as the header and legend say it: a result that has not been
+/// checked against benchmarks is a preview, never just "converged".
+/// The accuracy headline without the level's name, which the status line
+/// above it already shows ("Coarse 3D" and "Coarse grid:" are the same level).
 fn without_level_name(headline: &str, label: &str) -> String {
     let rest = headline
         .strip_prefix(label)
