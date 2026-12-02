@@ -10,7 +10,7 @@
 //! This is derived from the result, not a second solve: its accuracy is that of
 //! the solved fields. Frame as [`crate::cfd`]: `y` down.
 
-use novo_cfd::CfdSnapshot;
+use novo_thermal::cfd_result::CfdSnapshot;
 
 use crate::cfd::{Trace, taps, trace_field};
 
@@ -210,7 +210,7 @@ pub fn lines(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use novo_cfd::{
+    use novo_thermal::cfd_result::{
         AccuracyStatement, Fidelity, Grid3, MaterialInfo, MaterialKind, Progress, Residuals,
     };
 
