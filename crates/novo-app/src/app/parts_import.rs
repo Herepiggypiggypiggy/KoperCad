@@ -522,7 +522,7 @@ pub(crate) fn save_parts_to_user_catalog(path: &Path, parts: &[CatalogPart]) -> 
         Catalog::new()
     };
     for p in parts {
-        user.upsert(p.clone());
+        user.upsert_import(p.clone());
     }
     let tmp = path.with_extension("json.tmp");
     user.save(&tmp).map_err(|e| e.to_string())?;

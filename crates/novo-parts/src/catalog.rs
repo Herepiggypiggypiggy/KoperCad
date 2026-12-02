@@ -538,6 +538,19 @@ impl Catalog {
         }
     }
 
+    /// [`upsert`](Self::upsert) for a part read from a file: a part without a
+    /// price takes the price of the one it replaces, so a file that states no
+    /// price never wipes a price imported or typed before. Returns `true` when
+    /// the part is new.
+    pub fn upsert_import(&mut self, mut part: CatalogPart) -> bool {
+        if part.price.is_none()
+            && let Some(old) = self.get(&part.key())
+        {
+            part.price = old.price.clone();
+        }
+        self.upsert(part)
+    }
+
     /// Removes a part. Returns it if it was there.
     pub fn remove(&mut self, key: &PartKey) -> Option<CatalogPart> {
         let index = self.index.get(key).copied()?;
