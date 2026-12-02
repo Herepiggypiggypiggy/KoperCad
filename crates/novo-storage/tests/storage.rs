@@ -924,3 +924,43 @@ fn autosave_waits_only_for_the_time_left_not_a_second_interval() {
     assert!(session.autosave_if_due(doc.project()).unwrap());
     assert_eq!(session.autosave_wait(), Duration::ZERO);
 }
+
+#[test]
+fn save_as_onto_a_damaged_project_or_another_database_does_not_replace_it() {
+    let (dir, _) = temp();
+    let doc = Document::default();
+
+    // An existing KoperCAD project that lost its meta table.
+    let good = dir.path().join("good.novo");
+    ProjectFile::create(&good, doc.project()).unwrap();
+    let damaged = dir.path().join("damaged.novo");
+    std::fs::copy(&good, &damaged).unwrap();
+    let conn = rusqlite::Connection::open(&damaged).unwrap();
+    conn.execute_batch("DROP TABLE meta;").unwrap();
+    drop(conn);
+    let before = std::fs::read(&damaged).unwrap();
+    match ProjectFile::create(&damaged, doc.project()) {
+        Err(StorageError::CannotSave { why, .. }) => assert!(why.contains("damaged"), "{why}"),
+        other => panic!("expected a refusal, got {:?}", other.map(|_| ())),
+    }
+    assert_eq!(std::fs::read(&damaged).unwrap(), before);
+
+    // Another program's database.
+    let other = dir.path().join("other.novo");
+    let conn = rusqlite::Connection::open(&other).unwrap();
+    conn.execute_batch("CREATE TABLE t (x INTEGER); INSERT INTO t VALUES (1);")
+        .unwrap();
+    drop(conn);
+    assert!(matches!(
+        ProjectFile::create(&other, doc.project()),
+        Err(StorageError::CannotSave { .. })
+    ));
+
+    // A plain text file and an empty file are replaced, as before.
+    let text = dir.path().join("text.novo");
+    std::fs::write(&text, "just text").unwrap();
+    ProjectFile::create(&text, doc.project()).unwrap();
+    let empty = dir.path().join("empty.novo");
+    std::fs::write(&empty, "").unwrap();
+    ProjectFile::create(&empty, doc.project()).unwrap();
+}
