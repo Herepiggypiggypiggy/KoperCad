@@ -37,6 +37,9 @@ const BACKGROUND_FROM: usize = 1500;
 
 /// How far past the visible Issues list a row is still built, points.
 const ISSUE_ROW_MARGIN: f32 = 120.0;
+/// Lists up to this many rows are built whole, as they always were: only a
+/// list longer than this builds just the rows on screen.
+const ISSUE_CULL_FROM: usize = 300;
 /// The height assumed for a row that has not been built yet, points.
 const ISSUE_ROW_GUESS: f32 = 40.0;
 
@@ -391,12 +394,13 @@ impl NovoApp {
                 }
                 let clip = ui.clip_rect();
                 let gap = ui.spacing().item_spacing.y;
+                let cull = problems.len() > ISSUE_CULL_FROM;
                 let flashed = self.wb.problem_flash.map(|f| f.0);
                 let flash_at = flashed.and_then(|f| problems.iter().position(|(i, _)| *i == f));
                 for (n, (i, p)) in problems.iter().enumerate() {
                     let cached = self.wb.issue_row_heights.get(&p.message).copied();
                     let y = ui.cursor().min.y;
-                    let below = y > clip.max.y + ISSUE_ROW_MARGIN;
+                    let below = cull && y > clip.max.y + ISSUE_ROW_MARGIN;
                     if below && flash_at.is_none_or(|f| f < n) {
                         // Everything from here down is out of view: one block.
                         let rest: f32 = problems[n..]
@@ -413,7 +417,8 @@ impl NovoApp {
                         ui.allocate_space(egui::vec2(width, (rest - gap).max(0.0)));
                         break;
                     }
-                    if let Some(h) = cached
+                    if cull
+                        && let Some(h) = cached
                         && y + h < clip.min.y - ISSUE_ROW_MARGIN
                         && flashed != Some(*i)
                     {
