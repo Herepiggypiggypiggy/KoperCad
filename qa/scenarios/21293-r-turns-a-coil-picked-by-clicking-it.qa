@@ -1,0 +1,23 @@
+@title R turns a contactor coil that was picked by clicking its body
+@area Schematic
+@sizes 1366x768
+# The tester's report: R and Rotate left the contactor coil at R0 with no message.
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 930 480
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+click 926 495
+wait 10
+expect_scene "turned: 0"
+key r
+wait 10
+shot turned
+expect_scene "turned: 1"
+check_layout
