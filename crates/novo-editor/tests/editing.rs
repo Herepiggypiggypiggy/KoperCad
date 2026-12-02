@@ -3573,6 +3573,23 @@ fn a_device_moved_onto_another_goes_back_with_a_reason() {
 }
 
 #[test]
+fn r_turns_a_selected_coil_when_the_pick_landed_on_its_pin_and_started_a_wire() {
+    let (mut doc, page, mut editor) = setup();
+    editor.begin_place("iec/coils/contactor", None);
+    editor.click(&mut doc, page, p(40.0, 40.0), TOL);
+    editor.leave_tool();
+    let coil = symbol_at(&doc, page, p(40.0, 40.0));
+    let before = doc.project().symbol(coil).unwrap().placement;
+    // The pick falls within reach of a pin: a wire starts there, the coil stays selected.
+    click_pin(&mut editor, &mut doc, page, coil, "A1");
+    assert!(matches!(editor.tool(), novo_editor::Tool::Wire(_)));
+    let turned = editor.key(&mut doc, EditorKey::Rotate, &[AnyId::Symbol(coil)]);
+    let after = doc.project().symbol(coil).unwrap().placement;
+    assert!(turned && before.rotation != after.rotation);
+    assert!(matches!(editor.tool(), novo_editor::Tool::Select));
+}
+
+#[test]
 fn an_earth_placed_with_the_tool_and_wired_by_clicks_gives_the_net_pe() {
     let (mut doc, page, mut editor) = setup();
     editor.begin_place("iec/coils/relay", None);

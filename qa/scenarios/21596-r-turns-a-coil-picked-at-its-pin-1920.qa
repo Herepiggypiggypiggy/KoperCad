@@ -1,0 +1,23 @@
+@title (1920) R turns a contactor coil that was picked next to its pin, where the click also starts a wire
+@area Schematic
+@sizes 1920x1080
+# The tester's report: click the coil, press R, and nothing turns because the click started a wire.
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 1441 676
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+click 1447 673
+wait 10
+expect_scene_not R90
+key r
+wait 10
+shot turned
+expect_scene R90
+check_layout

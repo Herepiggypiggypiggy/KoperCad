@@ -56,6 +56,10 @@ pub struct WireTool {
     /// Pulling an open end: a release on nothing leaves the end open
     /// where the pointer is, instead of cancelling.
     pub pull: bool,
+    /// Started by a plain click on a pin with nothing in hand. A click that lands
+    /// on a small part near its pin starts a wire by design, so R and X on such a
+    /// wire turn the selected part, which is what the click was meant to pick.
+    pub picked: bool,
 }
 
 /// How the wire tool turns clicks into a route (DESIGN.md §4, "Wiring
@@ -1297,6 +1301,7 @@ impl Editor {
                         aim: None,
                         replacing: None,
                         pull: false,
+                        picked: true,
                     });
                     self.notice = None;
                     Clicked::Step
@@ -1911,6 +1916,7 @@ impl Editor {
             aim: None,
             replacing: None,
             pull: false,
+            picked: false,
         });
         self.notice = None;
         true
@@ -2004,6 +2010,7 @@ impl Editor {
             aim: None,
             replacing: Some(id),
             pull,
+            picked: false,
         });
         self.notice = None;
         true
@@ -2407,6 +2414,21 @@ impl Editor {
             EditorKey::Rotate | EditorKey::Mirror => {
                 let rotate = key == EditorKey::Rotate;
                 let corners = self.wire_mode == WiringMode::Corners;
+                // A wire that only a click on a pin started, with a part selected:
+                // the click was a pick, so the key turns the part and the wire goes.
+                if let Tool::Wire(w) = &self.tool
+                    && w.picked
+                    && w.corners.is_empty()
+                    && !w.drag
+                    && !selection.is_empty()
+                {
+                    self.tool = Tool::Select;
+                    return if rotate {
+                        self.rotate_selection(doc, selection)
+                    } else {
+                        self.mirror_selection(doc, selection)
+                    };
+                }
                 match &mut self.tool {
                     // R flips the elbow of the leg in progress; in Lines it
                     // does nothing, and it never rotates the wire.
