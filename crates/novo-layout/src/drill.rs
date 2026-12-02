@@ -2,7 +2,7 @@
 //! plate (and the door) for a layout, as a numbered table.
 //!
 //! The data comes from three part property keys (R0 of
-//! `docs/PRO-PANEL-GAP-ANALYSIS.md`): [`MOUNTING_KEY`], [`HOLE_PATTERN_KEY`]
+//! `docs/audit/PRO-PANEL-GAP-ANALYSIS.md`): [`MOUNTING_KEY`], [`HOLE_PATTERN_KEY`]
 //! and [`CUTOUT_KEY`]. Maker data fills them, or the user types them; nothing
 //! is guessed. DIN rails get their own screw holes from fixed defaults.
 //!

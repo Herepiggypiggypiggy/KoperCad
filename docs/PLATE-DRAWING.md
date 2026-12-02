@@ -1,6 +1,6 @@
 # Plate drawing and drill table
 
-R5 of `docs/PRO-PANEL-GAP-ANALYSIS.md`: a dimensioned mounting-plate drawing and
+R5 of `docs/audit/PRO-PANEL-GAP-ANALYSIS.md`: a dimensioned mounting-plate drawing and
 a numbered drill-hole and cut-out table, as PDF and DXF. Generic output only;
 machine formats wait until the workshop names its machine.
 
