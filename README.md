@@ -117,6 +117,7 @@ user: per-user install, writes only under `%LOCALAPPDATA%`, `%APPDATA%` and Docu
 | Path | What |
 | --- | --- |
 | `crates/novo-*` | The Rust workspace; owners and purposes are listed in `CLAUDE.md` |
+| `docs/README.md` | Index of all documentation, grouped |
 | `docs/DESIGN.md` | The design of the app: interaction, pages, wiring, revisions |
 | `docs/design/` | Per-feature designs (PLC, wiring modes, UI guidelines) and mock-ups |
 | `docs/ROADMAP.md` | Where the project is, what 0.1 contains, what comes next |

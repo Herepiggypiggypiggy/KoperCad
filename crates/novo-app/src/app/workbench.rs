@@ -180,6 +180,7 @@ pub(crate) struct Workbench {
     pub(super) custom_symbols: super::symbol_folder::CustomSymbols,
     /// The custom device creator window.
     pub(super) custom_device: super::custom_device::CustomDeviceUi,
+    pub(super) device_table: Option<super::device_table::DeviceTable>,
     /// Several items to select together on a page, once it is shown (a
     /// cable's core wires from the outline).
     pub(super) pending_items: Option<(PageId, Vec<AnyId>)>,
@@ -444,6 +445,7 @@ impl Default for Workbench {
             pending_item: None,
             custom_symbols: Default::default(),
             custom_device: Default::default(),
+            device_table: None,
             pending_items: None,
             hover_preview: Vec::new(),
             canvas_area: None,
@@ -820,6 +822,7 @@ pub(super) const APP_COMMANDS: &[&str] = &[
     "parts.clear",
     "parts.describe",
     "parts.remove_unused",
+    "parts.table",
     "project.standard",
     "project.rules",
     "edit.renumber",
@@ -1112,6 +1115,9 @@ impl NovoApp {
     /// the canvas first. Taken before the canvas runs, which would read it
     /// as its own Escape ladder while the pointer is over the drawing.
     pub(super) fn escape_popups(&mut self, ctx: &egui::Context) {
+        // A menu that was open when this frame began owns this Escape: egui closes it while the
+        // frame is drawn, and a window drawn after it would otherwise see the same key.
+        super::panel::note_popup_at_frame_start(ctx);
         let open = self.wb.field.is_open()
             || self.wb.occurrences.is_some()
             || self.wb.flags.open.is_some()
@@ -1914,6 +1920,7 @@ impl NovoApp {
             "parts.clear" => self.clear_selected_parts(),
             "parts.describe" => self.open_describe_recipes(),
             "parts.remove_unused" => self.remove_unused_project_parts(),
+            "parts.table" => self.open_device_table(),
             "project.standard" => self.wb.project_settings = true,
             "project.rules" => self.wb.project_rules = true,
             "edit.renumber" => self.open_device_renumber(argument),

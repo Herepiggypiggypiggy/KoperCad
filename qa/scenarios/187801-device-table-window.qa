@@ -1,0 +1,19 @@
+@title Device table: every device as an editable table with Apply, Copy and Reload
+@area Parts
+@sizes 1366x768 1920x1080
+# Guard for I-24: the bulk device table had no entry in the program.
+# Where the user finds it: Edit > Part tools > Device table, or Ctrl+K "device table".
+open_starter_example
+wait 20
+key ctrl+k
+text device table
+wait 8
+key Enter
+wait 15
+shot device-table
+expect "Device table"
+expect "Description"
+expect_enabled "Apply"
+expect_enabled "Copy"
+expect_enabled "Reload"
+check_layout

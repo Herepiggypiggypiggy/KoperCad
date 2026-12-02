@@ -847,6 +847,7 @@ impl<'a> Dialog<'a> {
             let escape = ctx.input(|i| i.key_pressed(egui::Key::Escape))
                 && !ctx.egui_wants_keyboard_input()
                 && !novo_theme::widgets::popup_owns_escape(ctx)
+                && !popup_was_open_at_frame_start(ctx)
                 && super::panel_dock::last_window(ctx).as_deref() == Some(name.as_str());
             if (take_closed(ctx, &name) || escape)
                 && let Some(open) = open
@@ -1031,11 +1032,58 @@ pub(super) fn dialog_on_top(ctx: &egui::Context) -> bool {
         })
 }
 
+fn popup_at_start_id() -> egui::Id {
+    egui::Id::new("popup_open_at_frame_start")
+}
+
+fn popup_frame_id() -> egui::Id {
+    egui::Id::new("popup_open_at_frame_start_frame")
+}
+
+fn popup_at_end_id() -> egui::Id {
+    egui::Id::new("popup_open_at_frame_end")
+}
+
+/// Remembers whether a menu or popup is open as the frame ends (call it last, every pass): egui
+/// closes a menu on Escape while the next frame is read in, so only the end of the one before
+/// still knows it was open.
+pub(super) fn note_popup_at_frame_end(ctx: &egui::Context) {
+    let open = egui::Popup::is_any_open(ctx);
+    ctx.data_mut(|d| d.insert_temp(popup_at_end_id(), open));
+}
+
+/// Takes what the last frame ended with as the state this frame began with (call it first, every
+/// pass: a frame can run several passes and only the first one counts).
+pub(super) fn note_popup_at_frame_start(ctx: &egui::Context) {
+    ctx.on_end_pass(
+        "popup_open_at_frame_end",
+        std::sync::Arc::new(|ui: &mut egui::Ui| note_popup_at_frame_end(ui.ctx())),
+    );
+    let frame = ctx.cumulative_frame_nr();
+    if ctx.data(|d| d.get_temp::<u64>(popup_frame_id())) == Some(frame) {
+        return;
+    }
+    let was_open = ctx
+        .data(|d| d.get_temp::<bool>(popup_at_end_id()))
+        .unwrap_or(false);
+    ctx.data_mut(|d| {
+        d.insert_temp(popup_frame_id(), frame);
+        d.insert_temp(popup_at_start_id(), was_open);
+    });
+}
+
+/// Whether a menu or popup was open as this frame began: Escape was for it, not for a window.
+pub(super) fn popup_was_open_at_frame_start(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(popup_at_start_id()))
+        .unwrap_or(false)
+}
+
 /// Whether a form or command window docked as a pane would take Escape
 /// (the drawing must leave the key to it).
 pub(super) fn docked_form_takes_escape(ctx: &egui::Context) -> bool {
     super::panel_dock::last_window(ctx).is_some()
         && !egui::Popup::is_any_open(ctx)
+        && !popup_was_open_at_frame_start(ctx)
         && !ctx.egui_wants_keyboard_input()
 }
 
@@ -1063,6 +1111,7 @@ pub(super) fn esc<'a>(ctx: &egui::Context, open: &'a mut bool) -> &'a mut bool {
         && !ctx.data(|d| d.get_temp::<bool>(esc_off_id()).unwrap_or(false))
         && ctx.input(|i| i.key_pressed(egui::Key::Escape))
         && !ctx.egui_wants_keyboard_input()
+        && !popup_was_open_at_frame_start(ctx)
         && top_middle_layer(ctx) == Some(egui::LayerId::new(egui::Order::Middle, id))
     {
         *open = false;
@@ -1373,6 +1422,7 @@ fn modal_impl<R: Default>(
             // field holding the keyboard).
             escape_ok: super::panel_dock::last_window(ctx).as_deref() == Some(dock_name.as_str())
                 && !egui::Popup::is_any_open(ctx)
+                && !popup_was_open_at_frame_start(ctx)
                 && !ctx.egui_wants_keyboard_input(),
             escape_taken: Default::default(),
         };
@@ -1504,7 +1554,7 @@ fn modal_impl<R: Default>(
         inner: shown.and_then(|r| r.inner).unwrap_or_default(),
         ctx: ctx.clone(),
         clicked_outside,
-        escape_ok: top_modal && !any_popup,
+        escape_ok: top_modal && !any_popup && !popup_was_open_at_frame_start(ctx),
         escape_taken: Default::default(),
     }
 }
