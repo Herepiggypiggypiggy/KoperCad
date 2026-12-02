@@ -80,7 +80,17 @@ pub(super) fn hint_for(id: &str) -> Option<&'static str> {
 impl NovoApp {
     /// Whether the menus are words in the top bar this frame.
     pub(super) fn menu_bar_wide(&self) -> bool {
-        self.window_width >= MENU_BAR_FROM
+        self.bar_width() >= MENU_BAR_FROM
+    }
+
+    /// The window width as the top bar has to read it: Touch density makes the words, buttons and
+    /// gaps about a quarter wider, so the bar drops its optional parts as if the window were
+    /// narrower by that much (otherwise the Search button and Help run off the right edge).
+    pub(super) fn bar_width(&self) -> f32 {
+        match self.settings.density_choice() {
+            novo_theme::Density::Touch => self.window_width / 1.25,
+            _ => self.window_width,
+        }
     }
 
     /// F10 moves the focus to the menu bar (the first menu when the bar
