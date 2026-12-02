@@ -753,12 +753,17 @@ fn notes_body(
                 // frame and a focus asked then is lost: ask again until the box is enabled and holds
                 // it. At most FOCUS_TRIES frames, so a panel that is never enabled (read-only
                 // project) does not repaint for ever.
-                if ui.is_enabled() {
-                    edit.request_focus();
-                }
-                if ui.is_enabled() && edit.has_focus() {
+                //
+                // Holding the focus once is not enough: when the panel is already open (the second
+                // note in a row) the box has the focus in the first frame, the command search then
+                // closes and hands the keyboard back to the list, and the typed text is lost. So the
+                // request goes on for every try, unless the person clicked somewhere on purpose.
+                if ui.input(|i| i.pointer.any_pressed()) && !edit.has_focus() {
                     compose.focus = 0;
                 } else {
+                    if ui.is_enabled() {
+                        edit.request_focus();
+                    }
                     compose.focus -= 1;
                     ui.ctx().request_repaint();
                 }

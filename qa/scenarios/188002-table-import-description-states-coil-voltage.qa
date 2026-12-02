@@ -1,0 +1,22 @@
+@title Parts table import: a list with only a description still gets the coil voltage its text states
+@sizes 1366x768 1920x1080
+@area Parts
+# Two rows with the data only in the description text; "What the file tells" counts the coil voltage read from it.
+open_starter_example
+wait 20
+answer_dialog qa/fixtures/parts/description-only.csv
+click_text File
+wait 4
+click_text "Import..."
+wait 4
+text "table"
+wait 4
+click_text "Import parts table"
+wait 2
+click_text "Import" Button #1
+wait 20
+click_text Rows Button
+wait 10
+shot rows
+check_layout
+expect "Coil voltage 2/2"

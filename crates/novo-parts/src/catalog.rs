@@ -726,6 +726,11 @@ impl Catalog {
     /// one is complete, so a crash never leaves half a catalog. Parent
     /// folders are created (under the user's profile; no admin rights).
     pub fn save(&self, path: &Path) -> Result<(), CatalogError> {
+        *SAVES
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .entry(path.to_path_buf())
+            .or_insert(0) += 1;
         let io_err = |source| CatalogError::Io {
             path: path.into(),
             source,
@@ -777,6 +782,21 @@ impl Catalog {
         Ok(catalog)
     }
 }
+
+/// How many times this process has written the catalog file at `path`. A view that caches
+/// a catalog file compares it as well as the file's size and time, so a write that changes
+/// neither (the same size within one clock tick) is never missed.
+pub fn catalog_saves(path: &Path) -> u64 {
+    SAVES
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get(path)
+        .copied()
+        .unwrap_or(0)
+}
+
+static SAVES: std::sync::Mutex<std::collections::BTreeMap<PathBuf, u64>> =
+    std::sync::Mutex::new(std::collections::BTreeMap::new());
 
 /// Finds the first part of a catalog file that does not read, for the
 /// message: its place, how many there are, its maker and order number.

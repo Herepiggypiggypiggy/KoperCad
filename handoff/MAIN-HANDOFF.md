@@ -21,14 +21,14 @@ Last updated 2026-10-14 17:17 UTC (final from the first lead session) by the int
 - **Threads busy:** Schematic editor, Canvas engine, App shell, Fast keyboard, Workflow, Layout, Pages, Terminals, Potentials. Release idle.
 - **Next on the 26-point list:** points 8 (wheel Other), 9 (rotate selection), 18 (search, Ctrl+K), 20 (cable), 22/23 follow-ups; hands-on checks for 14/16. Follow-ups noted on merged PRs: #266 PE state in menu row, #275 chips, #278 timer in Shift+L, highlight render path for Show where it goes.
 - **Rules unchanged;** new: put new tests in a new file, not appended to `tests/editing.rs` (it caused repeated conflicts). `claude/local-builds` branch could not be deleted by the lead (gate denied); content is on main.
-- The PROGRESS clock labels in `handoff/integration-lead/PROGRESS.md` before this entry are mixed local/UTC; entries from here on are UTC.
+- The PROGRESS clock labels in `handoff/archive/integration-lead/PROGRESS.md` before this entry are mixed local/UTC; entries from here on are UTC.
 
 ## 0d. State at 2026-10-15 10:40 UTC (integration lead)
 - **Main 2d5fff7**, about 919 tests passing (design reviewer's merged run), no open PRs. Product is **KoperCAD** by **KoperVonk** (#201); repo is `Herepiggypiggypiggy/kopercad` (old slug redirects; old-name API calls fail). Code, crates and data folders keep `novo-*` / NovoElectric for now.
 - **Builds:** experimental build 2 published 10:07Z on main 424234a. Build 3 waits for double-click text / wire-number rename (WS-01, on the label_hit query from #232). Release dispatches builds by manual dispatch (5-14 min).
 - **Shipped today (Tadjiro's UI list):** drag-move without M, pin-click wire, double-click open end / free wire, drop contact on coil to link, row placement and strip pitch, right-click menu + place wheel (Q for Place), grid dots, box-select highlight and N selected, device properties inspector, contrast and joints palette, wire.open check, Endpoint::Free.
 - **Open:** text/wire-number rename (WS-01), end-cap drag/resume and 4 px cap (WS-03/WS-06), inspector pin/slide/override arrows, DESIGN nits (grab radius, junction dot radius, +/- spacing wording, Link-to hint wording), repo-slug PR (Release, scripts/installer/Cargo.toml/workflows/docs), README Windows line is stale, GitHub repo description and topics (only Tadjiro).
-- **Rules:** token-saving mode (no polling, short messages, one reviewer pass per head); main reviewer session_016C9nTT8cN7voW8t1NQUG4W and design reviewer session_0114emQ5fSFrzcALbR4S18TU; a head that moves after READY goes back to its reviewer; squash with the full SHA and an overriding commit message; one line per merge batch in `handoff/integration-lead/PROGRESS.md`.
+- **Rules:** token-saving mode (no polling, short messages, one reviewer pass per head); main reviewer session_016C9nTT8cN7voW8t1NQUG4W and design reviewer session_0114emQ5fSFrzcALbR4S18TU; a head that moves after READY goes back to its reviewer; squash with the full SHA and an overriding commit message; one line per merge batch in `handoff/archive/integration-lead/PROGRESS.md`.
 
 ## 0c. State at 2026-10-15 04:00 UTC (integration lead)
 - **Main d563971**, 713 tests passing locally (fmt, clippy -D warnings clean, Linux). Merged 02:50-03:55: #87, #111, #115-#125, #127-#132, #134, #135, #137 (#116 DESIGN page names; #119 page freeze; #124 shared IEC 81346-2:2019 letter_code table in novo-symbols; #125 blocks; #134 Inter subset for Unicode PDF text).
@@ -37,7 +37,7 @@ Last updated 2026-10-14 17:17 UTC (final from the first lead session) by the int
 - **Rules applied tonight:** a head that moves after READY goes back to its reviewer (#122, #124, #126); a third reviewer's pending blocking finding holds a merge (#126).
 
 ## 0b. State at 2026-10-15 02:55 UTC (integration lead cse_01FiLvRBKEcNNHbQEGhYyL1S)
-- **Main 89971f4.** main + #87 + #111 + #117 + #115 tested together: fmt and clippy -D warnings clean, `cargo test --workspace` 679 passed, 0 failed, 2 ignored (Linux). Since 21:20 this lead merged 35 PRs (#80 through #117); see `handoff/integration-lead/PROGRESS.md`.
+- **Main 89971f4.** main + #87 + #111 + #117 + #115 tested together: fmt and clippy -D warnings clean, `cargo test --workspace` 679 passed, 0 failed, 2 ignored (Linux). Since 21:20 this lead merged 35 PRs (#80 through #117); see `handoff/archive/integration-lead/PROGRESS.md`.
 - **CI still down** (Actions billing); CI fails within seconds on every push. Local checks remain the signal; Windows unverified.
 - **Decisions since §0a:** contactor K by default, project rule for Q; MCB F, MPCB Q, overload F (DESIGN §6, #92). Generated sheets are 20a, 20b … skipping i, l and o, never dotted (#108, #110, #115). Pending #116: page names never contain a dot, and inserted pages take letters (3a). The terminal article comes from `Terminal.part`, else strip `terminal_part.<kind>`, through one resolver (#99). Structure nodes and Dismissal records are in core (#117). WS-08 owns one shared `letter_code(function)` table in novo-symbols.
 - **Open PRs:** #105 WS-01 focus (needs A's delta READY on 2a83164), #112 WS-08 (A), #113 WS-06 (A + design), #116 DESIGN page names (design reviewer).
@@ -57,7 +57,7 @@ Last updated 2026-10-14 17:17 UTC (final from the first lead session) by the int
 
 ## 0. Current state (2026-10-14 20:30 UTC, wrap-up by cloud coordinator session_01DZ68tTULUv7Uhe8ecKbC47)
 Sections 6 and 11 below are the 17:17 snapshot; this section supersedes them. **Project threads resuming at 23:20 UTC: read `handoff/RESUME-2320.md` next.**
-- **Who runs the project:** from 17:30 to 20:30 UTC a cloud coordinator ran it (see `handoff/cloud-coordinator/`). It has stopped, as have all cloud reviewers and workers (`handoff/coordinator/cloud-roster.md`); the owner is near their credit limit. Coordination returns to the project's integration lead thread.
+- **Who runs the project:** from 17:30 to 20:30 UTC a cloud coordinator ran it (see `handoff/archive/cloud-coordinator/`). It has stopped, as have all cloud reviewers and workers (`handoff/archive/coordinator/cloud-roster.md`); the owner is near their credit limit. Coordination returns to the project's integration lead thread.
 - **Review policy:**
   - Original threads' PRs: main reviewer (correctness); UI PRs also need the design reviewer.
   - New-crate PRs: two correctness reviewers where available.
@@ -71,9 +71,9 @@ Sections 6 and 11 below are the 17:17 snapshot; this section supersedes them. **
 - **Open PRs at wrap-up:**
   | PR | What | Reviewer | State |
   | --- | --- | --- | --- |
-  | #72 | One terminal article source: strip row, BOM and missing-parts agree (fixer) | main reviewer | **not reviewed yet**; checklist in `handoff/reviewer-a/ROADMAP.md`. It touches novo-reports/Cargo.toml, which #68 also changed, so expect a trivial conflict: keep one `novo-terminals` line. |
+  | #72 | One terminal article source: strip row, BOM and missing-parts agree (fixer) | main reviewer | **not reviewed yet**; checklist in `handoff/archive/reviewer-a/ROADMAP.md`. It touches novo-reports/Cargo.toml, which #68 also changed, so expect a trivial conflict: keep one `novo-terminals` line. |
   | #73 | ws13 handoff | | superseded: its files went into #69. Close it. |
-- **Follow-ups owed (not in any open PR).** The full lists are in `handoff/reviewer-a/ROADMAP.md`, `handoff/reviewer-c/ROADMAP.md`, `handoff/design-reviewer/HANDOFF.md` (10 UI notes) and `handoff/gate1-integration/HANDOFF.md`. Main items:
+- **Follow-ups owed (not in any open PR).** The full lists are in `handoff/archive/reviewer-a/ROADMAP.md`, `handoff/archive/reviewer-c/ROADMAP.md`, `handoff/archive/design-reviewer/HANDOFF.md` (10 UI notes) and `handoff/archive/gate1-integration/HANDOFF.md`. Main items:
   - WS-01:
     - Don't overwrite a user's own PDF next to the .novo (`/Producer` check, or temp file + rename).
     - Focus::Canvas applies while a panel button has focus.

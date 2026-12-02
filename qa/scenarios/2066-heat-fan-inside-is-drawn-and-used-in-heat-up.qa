@@ -1,0 +1,31 @@
+@title Heat: a fan inside goes into the heat-up and is drawn on the heat map
+@area Heat
+@sizes 1366x768 1920x1080
+# Issue 11. The Fans inside text says the heat-up includes the fan and that it is drawn on the map; the fan is added, the heat-up runs and the pictures show the fan ring and jet arrow.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 30
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+try click_text Cancel
+wait 10
+click_text "Settings for the next run"
+wait 10
+scroll 170 560 -400
+wait 10
+click_text "Add fan inside"
+wait 10
+expect "2D estimate and heat-up"
+shot fan-added
+check_layout
+scroll 1190 450 400
+wait 10
+click_text Heat-up
+wait_s 60
+shot heat-up-with-fan
+check_layout
+click_text Cabinet
+wait 30
+shot cabinet-map-with-fan
+check_layout

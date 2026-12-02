@@ -1,0 +1,23 @@
+@title Parts window docked at the side: the table keeps its width and the detail pane goes below it (1920x1080)
+@area Parts
+@sizes 1920x1080
+# Shell: docked at the side the detail pane took the width and the table ran off the right edge. Where the user finds it: Ctrl+K, parts; dock button in the window title bar; pick a row.
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text parts
+wait 6
+key Enter
+wait 30
+click 1704 80
+wait 30
+expect "More"
+expect_not "No part picked"
+shot docked-table
+check_layout
+click_text "3RT2016-1BB41"
+wait 20
+expect "Use for selected device"
+shot docked-picked
+check_layout
