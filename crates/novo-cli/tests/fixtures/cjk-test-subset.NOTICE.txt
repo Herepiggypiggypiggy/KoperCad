@@ -1,0 +1,4 @@
+cjk-test-subset.ttf is a subset (eleven glyphs and the space) of Droid Sans Fallback,
+Copyright (C) 2006-2010 Google Corp., licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). It is used only by tests of the PDF font pack
+and is not shipped in the program. Its OS/2 fsType is 8 (editable embedding allowed).
