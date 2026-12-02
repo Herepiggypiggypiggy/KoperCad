@@ -27,7 +27,6 @@
 //! # Ok::<(), novo_py::ScriptError>(())
 //! ```
 
-use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -35,10 +34,14 @@ use novo_core::{
     AnyId, ChangeSet, Command, DeviceId, DeviceKind, DeviceTag, Document, Endpoint, ModelError,
     PageFormat, PageId, PageKind, PartId, Placement, Point, PotentialId, PotentialKind,
     PotentialSpec, Project, Rotation, SymbolId, SymbolKey, SymbolRole, TagError, TerminalId,
-    WireId, natural_cmp,
+    WireId,
 };
 use novo_storage::{Session, StorageError, autosave_path};
 use novo_symbols::Library;
+
+pub use novo_reports::snapshot::{
+    devices_json, endpoint_name, nets_json, pages_json, potentials_json, wires_json,
+};
 use serde_json::{Value, json};
 use thiserror::Error;
 
@@ -834,37 +837,9 @@ pub fn info_json(p: &Project, path: Option<&Path>) -> Value {
     })
 }
 
-pub fn pages_json(p: &Project) -> Value {
-    Value::Array(
-        p.pages_in_order()
-            .into_iter()
-            .map(|page| json!({"id": page.id.raw(), "name": page.name, "title": page.title}))
-            .collect(),
-    )
-}
-
-pub fn devices_json(p: &Project) -> Value {
-    let mut devices: Vec<_> = p.devices().collect();
-    devices.sort_by(|a, b| natural_cmp(&a.tag.to_string(), &b.tag.to_string()));
-    Value::Array(
-        devices
-            .into_iter()
-            .map(|d| {
-                json!({
-                    "id": d.id.raw(),
-                    "tag": d.tag.to_string(),
-                    "description": d.description,
-                    "kind": d.kind,
-                })
-            })
-            .collect(),
-    )
-}
-
 /// The open problems of the project as one JSON list: the issue list of
 /// `novo_reports::issues`, the same on every route.
 pub fn problems_json(p: &Project) -> Value {
-    use novo_checks::Severity;
     let key = |kind: novo_checks::ProblemKind| {
         let mut key = String::new();
         for (i, c) in format!("{kind:?}").chars().enumerate() {
@@ -880,11 +855,7 @@ pub fn problems_json(p: &Project) -> Value {
             .iter()
             .map(|q| {
                 json!({
-                    "severity": match q.severity {
-                        Severity::Error => "error",
-                        Severity::Warning => "warning",
-                        Severity::Info => "info",
-                    },
+                    "severity": q.severity.name(),
                     "kind": key(q.kind),
                     "label": q.kind.label(),
                     "message": q.message,
@@ -894,118 +865,4 @@ pub fn problems_json(p: &Project) -> Value {
             })
             .collect(),
     )
-}
-
-pub fn potentials_json(p: &Project) -> Value {
-    let mut potentials: Vec<_> = p.potentials().collect();
-    potentials.sort_by(|a, b| natural_cmp(&a.name, &b.name));
-    Value::Array(
-        potentials
-            .into_iter()
-            .map(|pot| {
-                json!({
-                    "id": pot.id.raw(),
-                    "name": pot.name,
-                    "kind": pot.kind,
-                    "voltage": pot.voltage,
-                })
-            })
-            .collect(),
-    )
-}
-
-/// How a netlist names an endpoint: `-K1:13` and `-X1:3` for devices and
-/// terminals; `feed L1:1`, `ip A:1` and `symbol 12:1` for symbols without a
-/// tag, so their pins stay distinct.
-pub fn endpoint_name(p: &Project, end: Endpoint) -> String {
-    let (symbol, pin) = match end {
-        Endpoint::Pin { symbol, pin } => (symbol, pin),
-        Endpoint::Junction { junction } => return junction.to_string(),
-        Endpoint::Free { at } => return format!("open end ({:.1}, {:.1})", at.x, at.y),
-    };
-    let Some(instance) = p.symbol(symbol) else {
-        return format!("{symbol} pin {pin}");
-    };
-    let pin_name = instance
-        .pins
-        .get(usize::from(pin))
-        .map_or_else(|| pin.to_string(), |pin| pin.name.clone());
-    match &instance.role {
-        SymbolRole::Device { .. } | SymbolRole::Terminal { .. } => p
-            .pin_designation(novo_core::PinRef::new(symbol, pin))
-            .unwrap_or(pin_name),
-        SymbolRole::PotentialFeed { potential } => {
-            let name = p.potential(*potential).map_or("?", |pot| pot.name.as_str());
-            format!("feed {name}:{pin_name}")
-        }
-        SymbolRole::Interruption { name } => format!("ip {name}:{pin_name}"),
-        SymbolRole::Unassigned => format!("symbol {}:{pin_name}", symbol.raw()),
-    }
-}
-
-fn potential_names(p: &Project, ids: &[PotentialId]) -> Vec<String> {
-    let mut names: Vec<String> = ids
-        .iter()
-        .filter_map(|id| p.potential(*id).map(|pot| pot.name.clone()))
-        .collect();
-    names.sort_by(|a, b| natural_cmp(a, b));
-    names
-}
-
-pub fn wires_json(p: &Project) -> Value {
-    let netlist = p.netlist();
-    let mut wires: Vec<_> = p.wires().collect();
-    wires.sort_by_key(|w| w.id);
-    Value::Array(
-        wires
-            .into_iter()
-            .map(|w| {
-                let potentials = netlist
-                    .net_of_wire(w)
-                    .map(|net| potential_names(p, &netlist.net(net).potentials))
-                    .unwrap_or_default();
-                json!({
-                    "id": w.id.raw(),
-                    "page": w.page.raw(),
-                    "from": endpoint_name(p, w.from),
-                    "to": endpoint_name(p, w.to),
-                    "number": w.number,
-                    "potentials": potentials,
-                })
-            })
-            .collect(),
-    )
-}
-
-pub fn nets_json(p: &Project) -> Value {
-    let netlist = p.netlist();
-    let mut nets: Vec<(Vec<String>, Value)> = netlist
-        .nets()
-        .iter()
-        .map(|net| {
-            let mut pins: Vec<String> = net
-                .endpoints
-                .iter()
-                .filter(|e| e.as_pin().is_some())
-                .map(|&e| endpoint_name(p, e))
-                .collect();
-            pins.sort_by(|a, b| natural_cmp(a, b));
-            let junctions = net.endpoints.len() - pins.len();
-            let value = json!({
-                "pins": pins,
-                "junctions": junctions,
-                "wires": net.wires.iter().map(|w| w.raw()).collect::<Vec<_>>(),
-                "potentials": potential_names(p, &net.potentials),
-            });
-            (pins, value)
-        })
-        .collect();
-    nets.sort_by(|a, b| {
-        a.0.iter()
-            .zip(&b.0)
-            .map(|(x, y)| natural_cmp(x, y))
-            .find(|o| *o != Ordering::Equal)
-            .unwrap_or_else(|| a.0.len().cmp(&b.0.len()))
-    });
-    Value::Array(nets.into_iter().map(|(_, v)| v).collect())
 }

@@ -141,17 +141,6 @@ impl SegmentIndex {
     }
 }
 
-/// Stretches `route` would share with the wires already on `page`, ignoring
-/// `ignore` (the wire being edited).
-pub fn route_overlaps(
-    project: &Project,
-    page: PageId,
-    route: &[Point],
-    ignore: &[WireId],
-) -> Vec<Overlap> {
-    SegmentIndex::new(project, page).overlaps(route, ignore)
-}
-
 /// Every pair of wires on a page that share a stretch, each pair once, for
 /// the `wire.overlap` check.
 pub fn page_overlaps(project: &Project, page: PageId) -> Vec<(WireId, Overlap)> {

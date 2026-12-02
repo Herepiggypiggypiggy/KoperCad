@@ -263,38 +263,19 @@ impl Default for CsvOptions {
     }
 }
 
-fn csv_field(text: &str, delimiter: char) -> String {
-    if text.contains([delimiter, '"', '\n', '\r']) {
-        format!("\"{}\"", text.replace('"', "\"\""))
-    } else {
-        text.to_owned()
-    }
-}
-
-/// Whether a spreadsheet could read `text` as a formula: it starts with `=`,
-/// `+`, `-`, `@`, tab or CR. Every IEC 81346 tag does (`-K1`, `=A1+CAB-K1`),
-/// and Excel would turn `-K1` into a cell reference.
-fn needs_guard(text: &str) -> bool {
-    text.starts_with(['=', '+', '-', '@', '\t', '\r'])
-}
-
 /// A text field as written, neutralised when `excel_safe` asks for it.
 fn csv_text(text: &str, options: &CsvOptions) -> String {
-    if !(options.excel_safe && needs_guard(text)) {
-        return text.to_owned();
-    }
-    // A formula's text literal is limited to 255 characters.
-    if options.text_formula && text.chars().count() <= 250 {
-        format!("=\"{}\"", text.replace('"', "\"\""))
+    if options.excel_safe && novo_util::csv::needs_guard(text) {
+        novo_util::csv::guard(text, options.text_formula)
     } else {
-        format!("'{text}")
+        text.to_owned()
     }
 }
 
 fn csv_line(fields: impl IntoIterator<Item = String>, options: &CsvOptions, out: &mut String) {
     let line: Vec<String> = fields
         .into_iter()
-        .map(|f| csv_field(&f, options.delimiter))
+        .map(|f| novo_util::csv::field(&f, options.delimiter))
         .collect();
     out.push_str(&line.join(&options.delimiter.to_string()));
     out.push_str("\r\n");

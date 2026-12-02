@@ -16,11 +16,11 @@ use novo_core::{
     DeviceId, Direction, Endpoint, JunctionId, PageId, Pin, Placement, Point, Rotation, SymbolId,
     SymbolRole, TerminalId, TextAnchor, TextContent, TextPlacement, Tx, Wire,
 };
-use novo_symbols::{Library, Pack, Symbol};
+use novo_symbols::{Library, Pack};
 
 use super::read::{Plant, PlantPin, PlantSymbol};
 use crate::eplan::pxf::{PxfShape, ShapeKind, background_properties};
-use crate::eplan::symbols::match_pins;
+use crate::eplan::symbols::{match_pins, model_groups, model_pins};
 
 const BOX_SYMBOL: &str = "import/box";
 const INTERRUPTION: &str = "iec/connectivity/interruption_point";
@@ -38,40 +38,6 @@ fn direction(faces: &[String]) -> Option<Direction> {
         "right" => Some(Direction::Right),
         _ => None,
     })
-}
-
-fn to_direction(d: novo_symbols::Direction) -> Direction {
-    match d {
-        novo_symbols::Direction::Up => Direction::Up,
-        novo_symbols::Direction::Down => Direction::Down,
-        novo_symbols::Direction::Left => Direction::Left,
-        novo_symbols::Direction::Right => Direction::Right,
-    }
-}
-
-fn model_pins(symbol: &Symbol) -> Vec<Pin> {
-    symbol
-        .connections
-        .iter()
-        .map(|c| {
-            let pin = Pin::new(c.id.clone(), c.at[0], c.at[1]).with_direction(to_direction(c.dir));
-            if c.optional { pin.optional() } else { pin }
-        })
-        .collect()
-}
-
-fn model_groups(symbol: &Symbol) -> (Vec<Vec<u16>>, Vec<Vec<u16>>) {
-    let to16 =
-        |g: &Vec<usize>| -> Vec<u16> { g.iter().filter_map(|&i| u16::try_from(i).ok()).collect() };
-    let bridges: Vec<Vec<u16>> = symbol.bridges().iter().map(to16).collect();
-    let pass: Vec<Vec<u16>> = symbol
-        .pass_through()
-        .paths()
-        .iter()
-        .map(to16)
-        .filter(|g| !bridges.contains(g))
-        .collect();
-    (bridges, pass)
 }
 
 /// KoperCAD symbols (IEC pack, without the prefix) a plain `kind` can be

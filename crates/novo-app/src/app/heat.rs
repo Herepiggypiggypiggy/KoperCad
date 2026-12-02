@@ -1475,6 +1475,17 @@ pub(super) fn paint_over(
     if delta.is_none() && numbers {
         paint_peaks(&painter, cache, input, &to_screen, &badges);
     }
+    // Over the hot-spot cards, so a card never hides the ring and the jet arrow.
+    if let Source::Solved(sol) = &cache.source {
+        let ink = crate::theme::ui_palette().text_strong;
+        super::heat_inside_fans::paint(
+            &painter,
+            &state.settings.inside,
+            sol.plate,
+            ink,
+            &to_screen,
+        );
+    }
     let stale = matches!(&cache.source, Source::Solved(sol) if state.live.out_of_date(sol, layout_key(input)));
     if let Some(d) = delta {
         let tag = |id: u64| {

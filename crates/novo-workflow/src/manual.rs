@@ -594,15 +594,7 @@ fn kbd(keys: &str) -> String {
 
 /// A heading's anchor: lower case, letters and digits, dashes between words.
 pub fn slug(text: &str) -> String {
-    let mut out = String::new();
-    for c in text.chars() {
-        if c.is_alphanumeric() {
-            out.extend(c.to_lowercase());
-        } else if !out.is_empty() && !out.ends_with('-') {
-            out.push('-');
-        }
-    }
-    out.trim_end_matches('-').to_string()
+    novo_util::slug::slug_with(text, '-', char::is_alphanumeric)
 }
 
 /// The headings of a Markdown source as anchors, for link checks.

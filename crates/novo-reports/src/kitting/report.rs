@@ -1,8 +1,6 @@
 //! The kitting report: what to pick for each build phase, how to cut the
 //! bars, the reels, and the shopping list.
 
-use novo_core::EntityKind;
-
 use super::cutting::Source;
 use super::plan::{KitPlan, Phase, kit_plan, num};
 use super::settings::KitSettings;
@@ -316,22 +314,7 @@ impl Report for Kitting {
     }
 
     fn dependencies(&self) -> Dependencies {
-        use EntityKind::*;
-        Dependencies::on(&[
-            Page,
-            Device,
-            Symbol,
-            Junction,
-            Wire,
-            Potential,
-            Terminal,
-            Cable,
-            Structure,
-            Rail,
-            CabinetPlacement,
-            Part,
-        ])
-        .with_info()
+        Dependencies::wire_list_inputs()
     }
 
     fn proposed_by_default(&self) -> bool {

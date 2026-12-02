@@ -2174,8 +2174,9 @@ impl NovoApp {
         self.window_height = ctx.content_rect().height();
         self.sync_panels(&ctx);
         if panel_dock::take_changed(&ctx) {
-            // The canvas got another size: fit the drawing into what is left.
-            self.canvas.zoom_to_fit();
+            // The canvas got another size. The drawing stays where it is (the canvas keeps
+            // its top-left fixed); a view that is still the opening fit follows the new size
+            // by itself (`settle_fit`), so no fit is asked for here.
             // The 3D view refits too (it frames the cabinet in its own rectangle): the whole
             // cabinet, not the selection (a pick opens the Position panel, which docks).
             self.view3d.pending = Some(view3d::Pending::FitScene);
@@ -2704,7 +2705,7 @@ impl NovoApp {
     /// Mark (project menu), Schematic | Cabinet, breadcrumb, then "Search
     /// or run" and the saved state on the right.
     fn top_bar(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
-        let fit = menu_bar::TopBarFit::at(self.window_width);
+        let fit = menu_bar::TopBarFit::at(self.bar_width());
         let focus = self.menu_key_pressed(ui.ctx());
         // The Help button asks for the menu at the Help area.
         let help_asked = match self.wb.app_menu.open_at.take() {
@@ -2726,7 +2727,7 @@ impl NovoApp {
             ui.separator();
             // Undo and redo leave the dock for the bar; where the menu words need the
             // room (a window narrower than 1250) the dock keeps them.
-            if self.window_width >= 1250.0 {
+            if self.bar_width() >= 1250.0 {
                 self.undo_redo_buttons(ui, picked);
                 ui.separator();
             }
@@ -2819,7 +2820,7 @@ impl NovoApp {
         // bar has no room for the word.
         let text = match self.outline_mode {
             OutlineMode::Commissioning => self.outline_mode.icon(),
-            _ if self.window_width < menu_bar::ICON_ONLY_BELOW => self.outline_mode.icon(),
+            _ if self.bar_width() < menu_bar::ICON_ONLY_BELOW => self.outline_mode.icon(),
             mode => mode.label(),
         };
         let toggle = ui
@@ -2866,7 +2867,7 @@ impl NovoApp {
             self.breadcrumb_link = Some(link);
             // Narrower than 1250 the menu words need the room; the page name still
             // opens the outline.
-            if self.window_width >= 1250.0 {
+            if self.bar_width() >= 1250.0 {
                 self.page_switcher_button(ui);
             }
         }

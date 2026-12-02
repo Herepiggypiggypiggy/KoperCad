@@ -1,0 +1,6 @@
+2026-12-02 13:37 UTC thread started; read plan, map, CLAUDE.md. No open PR touches crates/novo-cli.
+2026-12-02 13:50 UTC baseline: built kopercad-cli from main 8465815, golden script (203 runs: help of every subcommand, info/check/query/export/revisions/import/calc/manual on the Motor starter example and a cabinet fixture) hashes stable across two runs. Files in golden/.
+2026-12-02 14:10 UTC PR 1 code done: lib.rs 2,554 -> 281 lines; cli.rs 508; commands/ 14 files. fmt, clippy -D warnings, 102 novo-cli tests (same as before), pub items identical, golden hash identical (d27da7c6...).
+2026-12-02 14:50 UTC PR 1 #2221 un-drafted at head 8b6a80e8 after full workspace tests (8,989 passed, 0 failed). Reported to the coordinator.
+2026-12-02 15:10 UTC #2217 merged; PR 2 code: qa.rs (2,900) -> qa/{mod 113, scenario 245, checks 379, steps 1188, runner 307, report 409, tests 311}.rs. fmt, clippy, 102 cli tests, golden hash identical vs main 6f828e9e. qa smoke (scenarios 01-08, 20, 30, both sizes, kopercad-cli qa run, same app binary): main's cli and new cli give identical results.json (19 runs, 0 failed, same 4 S4 findings).
+2026-12-02 15:55 UTC #2221 merged. PR 2 #2255 un-drafted after full workspace tests (8,998 passed, 0 failed); main merged in.

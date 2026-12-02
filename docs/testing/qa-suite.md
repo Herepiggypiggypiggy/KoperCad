@@ -170,7 +170,17 @@ so `~/Documents/KoperCAD/*ferrules.pdf` finds exports that need no file dialog (
 the file name and in the folder name). `answer_dialog ~/...` and `open ~/...` work the same way; an
 `open` of a `~/` project keeps the profile, so a project saved by the run can be reopened.
 
-## The restructure safety net (lane 7)
+## Where evidence lives
+
+Evidence (reports, pictures, run folders such as `qa/pr<N>-<sha8>/`) is never committed. Run with
+`--out /mnt/project-files/qa/pr<N>-<sha8>/` and name that folder in the PR. `qa/` holds only
+`scenarios/`, `fixtures/`, `replay/`, `gates/` and `README.md` (`qa/.gitignore` enforces it, and the
+`QA evidence guard` workflow fails a PR created on or after 2026-12-03 that adds anything else;
+older PRs only get a warning). The 232 evidence folders that used to be committed were copied
+unchanged to `/mnt/project-files/qa-archive/` (screenshots re-encoded by the mount, same pixels) and removed from the tree;
+git history still has them, so an old `qa/pr<N>-<sha8>/` path in a handoff or note is found there.
+
+## The restructure QA gate (lane 7)
 
 Every restructure PR ("Restructure, no behaviour change.") shows these from its exact head, next to
 a run on clean main (name its sha). Evidence goes to the project mount, never into `qa/`.
@@ -184,6 +194,17 @@ All are bash scripts that run on Linux CI and in Git Bash on Windows without adm
 needs the same virtual screen packages as `scripts/qa.sh` on Linux. Add a scenario to the list only
 when its number is unique and it is cheap (no long `wait_s`); list lines must name existing files, so
 a rename is caught by the script (see `qa/scenarios/numbers-alias.txt`).
+
+## The restructure safety net, outputs and public surface (lane 7)
+
+Besides the QA gate (`scripts/qa-gate.sh`, lane 7 PR 2), a restructure PR shows:
+
+| Gate | Command | What it proves |
+| --- | --- | --- |
+| G5 outputs | `scripts/golden-outputs.sh --check` | wire list, BOM, device list (CSV and XLSX cell content), terminals, cables, contents, cutlist, check results, project info, command table and default keymap of the example project hash the same as `qa/gates/golden-outputs.sha256`. A PR meant to change one of these runs `--update` and says so |
+| G3 public surface | `scripts/public-items.sh --out /tmp/before` on main, again into `/tmp/after`, then `scripts/public-items.sh --diff /tmp/before /tmp/after` | the `pub` items of every crate (file-independent, so moves behind `pub use` do not show) are identical |
+
+Both are bash (Linux CI, Git Bash on Windows, no admin rights). `golden-outputs.sh` builds the example project with `crates/novo-tests/examples/golden_dump.rs`, which also dumps the command table and the default keymap.
 
 ## Checks
 

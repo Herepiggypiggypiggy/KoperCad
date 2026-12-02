@@ -18,9 +18,10 @@
 //!
 //! The values are made up for the fixture: a generic 30 kW hoist motor, not any manufacturer's data.
 
+use crate::build::{at, pins, tag};
 use novo_core::{
-    DeviceId, DeviceTag, Document, Endpoint, Page, PageId, Pin, Placement, Point, PotentialKind,
-    Result, SymbolId, SymbolInstance, SymbolRole, Tx,
+    DeviceId, Document, Endpoint, Page, PageId, Point, PotentialKind, Result, SymbolId,
+    SymbolInstance, SymbolRole, Tx,
 };
 
 /// Handles to the closed-loop winch project.
@@ -33,18 +34,6 @@ pub struct ClosedWinch {
     pub motor_sym: SymbolId,
     /// The second winch (device and motor symbol) of the pair fixture.
     pub second: Option<(DeviceId, SymbolId)>,
-}
-
-fn at(x: f64, y: f64) -> Placement {
-    Placement::at(Point::new(x, y))
-}
-
-fn tag(text: &str) -> DeviceTag {
-    DeviceTag::parse(text).expect("fixture tags are valid")
-}
-
-fn pins(list: &[(&str, f64, f64)]) -> Vec<Pin> {
-    list.iter().map(|&(n, x, y)| Pin::new(n, x, y)).collect()
 }
 
 fn role(device: DeviceId, main: bool) -> SymbolRole {

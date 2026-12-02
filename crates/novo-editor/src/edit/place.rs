@@ -1,0 +1,267 @@
+//! Placing devices and symbols.
+
+use super::*;
+
+/// What a placement attaches to, beyond the symbol itself.
+#[derive(Debug, Clone, Default)]
+pub struct PlaceOptions {
+    /// The device a symbol belongs to: the parent of a child symbol (an
+    /// auxiliary contact of `-K1`) or the device whose main function is
+    /// placed (`coil K1`).
+    /// Untyped aspects come from the page's structure. A tag that names no
+    /// device yet creates it (scripts); the editor refuses that with a
+    /// notice instead.
+    pub parent: Option<DeviceTag>,
+    /// Terminal strip for terminal symbols; `None` joins the strip the
+    /// terminal is drawn next to, else starts a strip with the next free
+    /// `-X` number (see [`adjacent_strip`]).
+    pub strip: Option<DeviceId>,
+    /// Potential of a potential feed; `None` gives the first of `L1`, `L2`,
+    /// `L3`, ... that no feed on the page carries yet (see [`next_feed_name`]).
+    pub potential: Option<PotentialId>,
+    /// Name of an interruption point; `None` gives the next free one.
+    pub interruption: Option<String>,
+    /// Connect pins that land on wires (on by default; scripts may turn it
+    /// off).
+    pub auto_connect: bool,
+    /// How a new device is numbered.
+    pub numbering: Numbering,
+    /// A numbered terminal drawn before the first of its strip takes number
+    /// 1 and the strip is renumbered after it (the editor sets it; scripts
+    /// and examples number by hand).
+    pub renumber_before_first: bool,
+}
+
+impl PlaceOptions {
+    pub fn new() -> Self {
+        PlaceOptions {
+            auto_connect: true,
+            ..PlaceOptions::default()
+        }
+    }
+}
+
+/// Gives the device of a freshly placed main symbol the properties a custom
+/// device starts with. A key the device already has is kept, and a symbol
+/// that is not the main function of its device (a contact of an existing
+/// device) changes nothing.
+pub fn apply_device_defaults(
+    tx: &mut Tx<'_>,
+    symbol: SymbolId,
+    defaults: &novo_core::Properties,
+) -> Result<()> {
+    let Some(SymbolRole::Device { device, main: true }) =
+        tx.project().symbol(symbol).map(|s| s.role.clone())
+    else {
+        return Ok(());
+    };
+    for (key, value) in defaults {
+        let has = tx
+            .project()
+            .device(device)
+            .is_some_and(|d| d.properties.contains_key(key));
+        if !has {
+            tx.set_property(device, key.clone(), Some(value.clone()))?;
+        }
+    }
+    Ok(())
+}
+
+/// The symbol carrying `device`'s main function, if it has one.
+pub fn main_symbol(project: &Project, device: DeviceId) -> Option<SymbolId> {
+    project
+        .symbols_of_device(device)
+        .into_iter()
+        .find(|s| matches!(s.role, SymbolRole::Device { main: true, .. }))
+        .map(|s| s.id)
+}
+
+/// A new device for a placed symbol: a plug or socket (function
+/// `connector.*`) is a connector, which gives it the Other half field and the
+/// plug checks, anything else an ordinary device.
+fn add_device_for(
+    tx: &mut Tx<'_>,
+    symbol: &Symbol,
+    tag: DeviceTag,
+    description: String,
+) -> Result<DeviceId> {
+    if symbol.function.starts_with("connector.") {
+        tx.add_device_of_kind(tag, description, DeviceKind::Connector)
+    } else {
+        tx.add_device(tag, description)
+    }
+}
+
+/// Places a library symbol as a tagged device (or terminal, potential feed,
+/// interruption point) with no questions asked, and connects its pins to
+/// what they land on. Returns the new symbol.
+pub fn place(
+    tx: &mut Tx<'_>,
+    page: PageId,
+    symbol: &Symbol,
+    placement: Placement,
+    options: &PlaceOptions,
+) -> Result<SymbolId> {
+    let mut pins = model_pins(symbol);
+    let (bridges, pass_through) = model_groups(symbol);
+    let mut provisional_feed: Option<String> = None;
+    let mut renumber_after: Option<DeviceId> = None;
+    let role = match classify(symbol) {
+        SymbolClass::Main { letter } => {
+            let letter = crate::catalog::letter_for(symbol, tx.project(), letter);
+            let device = match &options.parent {
+                // `coil K1`: the main function of that device, created when
+                // it does not exist yet. A device has one main function, so
+                // a second one is refused.
+                Some(tag) => {
+                    let tag = complete_tag(tx.project(), page, tag);
+                    match tx.project().devices_by_tag(&tag).first() {
+                        Some(&d) => {
+                            if let Some(main) = main_symbol(tx.project(), d) {
+                                return Err(ModelError::AlreadyExists(main.into()));
+                            }
+                            d
+                        }
+                        None => add_device_for(tx, symbol, tag, symbol.name.clone())?,
+                    }
+                }
+                None => {
+                    let tag = new_device_tag(tx.project(), page, letter, options.numbering);
+                    add_device_for(tx, symbol, tag, symbol.name.clone())?
+                }
+            };
+            SymbolRole::Device { device, main: true }
+        }
+        SymbolClass::Child { letter } => {
+            let device = match &options.parent {
+                Some(tag) => {
+                    let tag = complete_tag(tx.project(), page, tag);
+                    match tx.project().devices_by_tag(&tag).first() {
+                        Some(&d) => d,
+                        None => tx.add_device(tag, "")?,
+                    }
+                }
+                None => {
+                    let tag = new_device_tag(tx.project(), page, letter, options.numbering);
+                    add_device_for(tx, symbol, tag, symbol.name.clone())?
+                }
+            };
+            let defaults: Vec<&str> = pins.iter().map(|p| p.name.as_str()).collect();
+            if let Some(names) = child_pin_names(tx.project(), device, &defaults) {
+                for (pin, name) in pins.iter_mut().zip(names) {
+                    pin.name = name;
+                }
+            }
+            SymbolRole::Device {
+                device,
+                main: false,
+            }
+        }
+        SymbolClass::Terminal { kind } => {
+            let strip = match options.strip.filter(|s| strip_exists(tx.project(), *s)) {
+                Some(s) => s,
+                None => strip_for(tx, page, placement.origin)?,
+            };
+            let levels = bridges.len().max(1);
+            let name = next_terminal_name(tx.project(), strip, kind);
+            // A numbered terminal drawn before the first one of its strip
+            // goes first and the strip is renumbered after it.
+            let first = matches!(
+                kind,
+                TerminalKind::Feedthrough | TerminalKind::Fuse | TerminalKind::Disconnect
+            ) && options.renumber_before_first
+                && drawn_before_the_strip(tx.project(), page, strip, placement.origin);
+            let first_order = tx
+                .project()
+                .terminals_of_strip(strip)
+                .iter()
+                .map(|t| t.order)
+                .min()
+                .map(|o| o - 10);
+            let mut terminals = Vec::with_capacity(levels);
+            for level in 0..levels {
+                let t = tx.add_terminal(strip, name.clone())?;
+                tx.update::<Terminal>(t, |t| {
+                    t.kind = kind;
+                    t.level = u8::try_from(level + 1).unwrap_or(u8::MAX);
+                    if let Some(order) = first_order.filter(|_| first) {
+                        t.order = order;
+                    }
+                })?;
+                terminals.push(t);
+            }
+            renumber_after = first.then_some(strip);
+            SymbolRole::Terminal { terminals }
+        }
+        SymbolClass::PotentialFeed => {
+            let potential = match options.potential {
+                Some(p) if tx.project().potential(p).is_some() => p,
+                // The earth feed is PE, not the next line conductor.
+                _ if symbol.id.ends_with("/potential_feed_pe") => {
+                    find_or_add_potential(tx, "PE", PotentialKind::ProtectiveEarth, None)?
+                }
+                // A fresh name for now; what the feed is attached to decides
+                // later (see `feed_name`).
+                _ => {
+                    let name = next_feed_name(tx.project(), page);
+                    let id = find_or_add_potential(tx, &name, PotentialKind::Line, None)?;
+                    provisional_feed = Some(name);
+                    id
+                }
+            };
+            SymbolRole::PotentialFeed { potential }
+        }
+        SymbolClass::Interruption => SymbolRole::Interruption {
+            name: options
+                .interruption
+                .clone()
+                .unwrap_or_else(|| next_interruption_name(tx.project())),
+        },
+        SymbolClass::Plain => SymbolRole::Unassigned,
+    };
+    let key = novo_core::SymbolKey(symbol.id.clone());
+    let id = tx.insert(|id| SymbolInstance {
+        id,
+        page,
+        symbol: key,
+        placement,
+        role,
+        pins,
+        bridges,
+        pass_through,
+        feeds: Vec::new(),
+        properties: Default::default(),
+    })?;
+    if let Some(strip) = renumber_after {
+        novo_terminals::renumber(tx, strip)?;
+    }
+    // An earth symbol is the protective earth potential on its net.
+    if matches!(symbol.function.as_str(), "earth" | "earth.pe") {
+        let pe = find_or_add_potential(tx, "PE", PotentialKind::ProtectiveEarth, None)?;
+        tx.set_pin_feed(id, 0, Some(pe))?;
+    }
+    if options.auto_connect {
+        auto_connect(tx, id)?;
+    } else {
+        // Whatever the preference, a pin on an open wire end is that wire's end.
+        join_coincident(tx, page)?;
+    }
+    if let Some(name) = provisional_feed {
+        feed_name::mark(tx, id, &name)?;
+        feed_name::retarget(tx, page)?;
+    }
+    Ok(id)
+}
+
+/// The name a new potential feed gets: the first of `L1`, `L2`, `L3`, ...
+/// that no potential in the project carries yet, so a row of feeds reads
+/// L1, L2, L3 and a new feed never joins an existing conductor by its name.
+/// (`page` is kept for the callers; the rule is the project's.)
+/// (Same rule as `novo_workflow::insert::next_feed_name`.)
+pub fn next_feed_name(project: &Project, _page: PageId) -> String {
+    let taken: Vec<&str> = project.potentials().map(|p| p.name.as_str()).collect();
+    (1u32..)
+        .map(|n| format!("L{n}"))
+        .find(|name| !taken.iter().any(|t| t.eq_ignore_ascii_case(name)))
+        .expect("an unbounded range has a free name")
+}

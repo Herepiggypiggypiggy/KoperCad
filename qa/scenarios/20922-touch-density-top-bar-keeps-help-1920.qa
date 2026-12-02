@@ -1,0 +1,18 @@
+@title Touch density at 1920x1080: the full search field and Help stay on the top bar
+@area Shell
+@sizes 1920x1080
+# Shell: with Touch density the page breadcrumb ran into the search field and Help disappeared. Where the user finds it: File > Preferences > Density > Touch.
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text preferences
+wait 6
+key Enter
+wait 40
+click_text Touch
+wait 40
+shot touch-top-bar-1920
+expect "Help"
+expect "Ctrl+K"
+check_layout

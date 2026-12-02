@@ -11,6 +11,7 @@ name = "kopercad"
 path = "src/main.rs"
 
 [dependencies]
+novo-util.workspace = true
 eframe = { workspace = true, features = ["persistence"] }
 novo-addons.workspace = true
 novo-controller.workspace = true
@@ -49,7 +50,7 @@ novo-view3d.workspace = true
 novo-ai.workspace = true
 novo-py.workspace = true
 glam.workspace = true
-novo-tests.workspace = true
+novo-examples.workspace = true
 log = "0.4"
 env_logger = { version = "0.11", default-features = false, features = ["auto-color"] }
 rfd = "0.17"
@@ -63,6 +64,7 @@ sha2.workspace = true
 zip.workspace = true
 
 [dev-dependencies]
+novo-tests.workspace = true
 novo-cfd = { workspace = true, features = ["demo"] }
 ron = "0.12"
 tempfile.workspace = true
