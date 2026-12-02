@@ -2516,6 +2516,28 @@ pub(crate) fn render_report(v: &Value) -> String {
     s
 }
 
+/// Words after the coordinates of a pointer step: `right`, `middle`, `line`, `page` and the held
+/// keys `ctrl`, `shift`, `alt`, in any order.
+fn pointer_words(words: &[String], args: &mut Value) -> Result<(), String> {
+    let mut held = Vec::new();
+    for word in words {
+        match word.as_str() {
+            "ctrl" | "shift" | "alt" => held.push(json!(word)),
+            "right" | "middle" => args["button"] = json!(word),
+            "line" | "page" => args["unit"] = json!(word),
+            other => {
+                return Err(format!(
+                    "`{other}` is not right, middle, line, page, ctrl, shift or alt"
+                ));
+            }
+        }
+    }
+    if !held.is_empty() {
+        args["modifiers"] = json!(held);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -2794,26 +2816,4 @@ mod tests {
         assert!(sum.contains("| t | FAIL F-001 |"));
         assert!(sum.contains("- F-001 S3 (A, 1366x768): cut off"));
     }
-}
-
-/// Words after the coordinates of a pointer step: `right`, `middle`, `line`, `page` and the held
-/// keys `ctrl`, `shift`, `alt`, in any order.
-fn pointer_words(words: &[String], args: &mut Value) -> Result<(), String> {
-    let mut held = Vec::new();
-    for word in words {
-        match word.as_str() {
-            "ctrl" | "shift" | "alt" => held.push(json!(word)),
-            "right" | "middle" => args["button"] = json!(word),
-            "line" | "page" => args["unit"] = json!(word),
-            other => {
-                return Err(format!(
-                    "`{other}` is not right, middle, line, page, ctrl, shift or alt"
-                ));
-            }
-        }
-    }
-    if !held.is_empty() {
-        args["modifiers"] = json!(held);
-    }
-    Ok(())
 }
