@@ -121,6 +121,10 @@ pub enum LanguageFileError {
     Parse(#[from] serde_json::Error),
     #[error("the file has no language code")]
     NoCode,
+    #[error(
+        "the language code \"{0}\" is not a short code of letters, digits and dashes, such as nl or pt-br"
+    )]
+    BadCode(String),
 }
 
 impl Catalog {
@@ -134,10 +138,22 @@ impl Catalog {
     /// placeholders are returned with their reasons by the caller through
     /// [`Catalog::problems`] (or dropped by `ProjectTable::put_language`).
     pub fn from_json(text: &str) -> Result<Catalog, LanguageFileError> {
+        // Editors on Windows put a byte order mark in front of the text.
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         let mut c: Catalog = serde_json::from_str(text)?;
         c.code = c.code.trim().to_lowercase();
         if c.code.is_empty() {
             return Err(LanguageFileError::NoCode);
+        }
+        if c.code.len() > 16
+            || !c
+                .code
+                .chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_')
+        {
+            return Err(LanguageFileError::BadCode(
+                c.code.chars().take(32).collect(),
+            ));
         }
         Ok(c)
     }
