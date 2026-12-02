@@ -1,7 +1,7 @@
 # End-user acceptance: handoff
 
 State (2026-10-21 evening): round 2 done, fixes in one pull request from branch `claude/project-thread-ty2h8s`
-(scenarios `58-acceptance-plc-card.qa`, `59-acceptance-multipage.qa`). Findings: `/mnt/project-files/audit/acceptance/round2-findings.md`,
+(scenarios `21099-acceptance-plc-card.qa`, `59-acceptance-multipage.qa`). Findings: `/mnt/project-files/audit/acceptance/round2-findings.md`,
 pictures in `audit/acceptance/round2/`.
 
 Resume
