@@ -79,6 +79,10 @@ impl PreviewAir {
                 // for it either (that would panic again every frame). The next
                 // edit starts a fresh worker.
                 Err(TryRecvError::Disconnected) => {
+                    // Logged once: the key is cached below, so there is no retry.
+                    log::warn!(
+                        "The heat preview's air-rise solve stopped without an answer; the fitted figure is used for this cabinet."
+                    );
                     self.cached = Some((job_key, None));
                     self.job = None;
                     if job_key == key {
