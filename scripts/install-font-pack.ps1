@@ -17,15 +17,16 @@ param([ValidateSet("SC", "Hebrew", "All")][string]$Pack = "SC")
 $ErrorActionPreference = "Stop"
 $cjk = "https://github.com/notofonts/noto-cjk/raw/main/Sans"
 $noto = "https://github.com/notofonts/notofonts.github.io/raw/main/fonts"
+# The licence comes before its font, so a failed licence download never leaves a font without one.
 $files = @()
 if ($Pack -eq "SC" -or $Pack -eq "All") {
-    $files += @{ Url = "$cjk/SubsetOTF/SC/NotoSansSC-Regular.otf"; Name = "NotoSansSC-Regular.otf"; MinBytes = 1000000 }
     $files += @{ Url = "$cjk/LICENSE"; Name = "NotoSansSC-LICENSE.txt"; MinBytes = 1000 }
+    $files += @{ Url = "$cjk/SubsetOTF/SC/NotoSansSC-Regular.otf"; Name = "NotoSansSC-Regular.otf"; MinBytes = 1000000 }
 }
 if ($Pack -eq "Hebrew" -or $Pack -eq "All") {
     # Not yet tried against the live site from a Windows machine: a wrong address stops here with a clear message.
-    $files += @{ Url = "$noto/NotoSansHebrew/hinted/ttf/NotoSansHebrew-Regular.ttf"; Name = "NotoSansHebrew-Regular.ttf"; MinBytes = 20000 }
     $files += @{ Url = "$noto/NotoSansHebrew/LICENSE"; Name = "NotoSansHebrew-LICENSE.txt"; MinBytes = 1000 }
+    $files += @{ Url = "$noto/NotoSansHebrew/hinted/ttf/NotoSansHebrew-Regular.ttf"; Name = "NotoSansHebrew-Regular.ttf"; MinBytes = 20000 }
 }
 $root = $env:KOPERCAD_PROFILE_DIR
 if ($root) { $dir = Join-Path $root "roaming\KoperCAD\fonts" }
