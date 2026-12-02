@@ -1,0 +1,23 @@
+@title Parts table import: SE and SCHNEI are read as Schneider Electric
+@sizes 1366x768 1920x1080
+@area Parts
+# Three rows from one maker written three ways; the Rows tab must show one maker name.
+open_starter_example
+wait 20
+answer_dialog qa/fixtures/parts/short-maker-codes.csv
+click_text File
+wait 4
+click_text "Import..."
+wait 4
+text "table"
+wait 4
+click_text "Import parts table"
+wait 2
+click_text "Import" Button #1
+wait 20
+click_text Rows Button
+wait 10
+shot rows
+check_layout
+expect "Schneider Electric"
+expect_not "SCHNEI "
