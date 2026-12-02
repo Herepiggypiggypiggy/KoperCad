@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use novo_core::{ChangeSet, EntityKind, Page, PageKind, Project};
+use novo_core::{ChangeSet, EntityKind, PageKind, Project};
 
 use crate::table::ReportOutput;
 
@@ -259,14 +259,6 @@ impl LiveReports {
             .iter()
             .find(|e| e.report.id() == id)
             .map(|e| e.report.as_ref())
-    }
-
-    /// The report a generated page shows, if it is registered.
-    pub fn report_of_page(&self, page: &Page) -> Option<&dyn Report> {
-        match &page.kind {
-            PageKind::Generated { generator } => self.report(generator),
-            _ => None,
-        }
     }
 
     /// Tells the cache about one transaction (an edit, undo or redo) after

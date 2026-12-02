@@ -28,8 +28,6 @@
 //! Where the user finds it: Cabinet, Heat layer (radiation split) once the
 //! 2D model takes its device-to-wall factors from here (the next H2 step).
 
-use novo_layout::Rect;
-
 pub type V3 = [f64; 3];
 
 /// Stefan-Boltzmann constant, W/(m2 K4).
@@ -693,19 +691,6 @@ pub fn device_exchanges(scn: &crate::model::Scenario) -> Vec<Option<f64>> {
             (r.exchange > 0.0).then_some(r.exchange)
         })
         .collect()
-}
-
-/// `Rect` helper for callers that hold 2D footprints: a footprint rectangle
-/// of the cabinet plate as a box from the plate up to `height_mm`, in metres.
-pub fn footprint_box(r: &Rect, plate_z_mm: f64, height_mm: f64) -> (V3, V3) {
-    (
-        [r.x / 1000.0, r.y / 1000.0, plate_z_mm / 1000.0],
-        [
-            (r.x + r.w) / 1000.0,
-            (r.y + r.h) / 1000.0,
-            (plate_z_mm + height_mm) / 1000.0,
-        ],
-    )
 }
 
 #[cfg(test)]

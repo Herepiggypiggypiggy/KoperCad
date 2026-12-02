@@ -5,7 +5,7 @@
 //! through the `novo-core` edit API; nothing here touches the model
 //! directly.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
     AnyId, Device, DeviceId, DeviceKind, DeviceTag, Direction, Endpoint, JunctionId, ModelError,
@@ -2183,18 +2183,6 @@ pub fn wire_near(project: &Project, page: PageId, p: Point, tolerance: f64) -> O
         })
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(w, _)| w)
-}
-
-/// Every symbol of a device, by page, for "go to" lists and highlights.
-pub fn device_symbols_by_page(
-    project: &Project,
-    device: DeviceId,
-) -> HashMap<PageId, Vec<SymbolId>> {
-    let mut out: HashMap<PageId, Vec<SymbolId>> = HashMap::new();
-    for s in project.symbols_of_device(device) {
-        out.entry(s.page).or_default().push(s.id);
-    }
-    out
 }
 
 /// The device a selected object belongs to, if any.
