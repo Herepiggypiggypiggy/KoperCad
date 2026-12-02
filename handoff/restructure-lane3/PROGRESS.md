@@ -1,2 +1,4 @@
 # Progress
 - 2026-12-02: PR 1 (slug) pushed on claude/restructure-lane3-slug; novo-util, controller, workflow, parts tests pass, clippy clean, novo-app compiles.
+- 2026-12-02: PR 2 (CSV field + guard) prepared locally on claude/restructure-lane3-csv (reports+interop tests pass); pushed only after #2234 merges (max 2 open PRs per lane, no stacking). checks csv_cell and parts quality csv_field left local (different behaviour).
+- 2026-12-02: #2234 merged. PR 2 = CSV + crate count 40 + honest table rows.
