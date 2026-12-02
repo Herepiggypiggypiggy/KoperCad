@@ -1,0 +1,17 @@
+@title Add CAD files: a file named MCADPP0003371_3D_LC1D09BD is matched to LC1D09BD
+@sizes 1366x768 1920x1080
+@area Parts
+# The article number stands after other words and an underscore; the panel names the order number it found.
+fresh
+key ctrl+k
+text "parts"
+wait 10
+key Return
+wait 20
+answer_dialog qa/fixtures/parts/cad/MCADPP0003371_3D_LC1D09BD.stp
+click_text "Add CAD files"
+wait 30
+expect "Add CAD files"
+expect "which holds the order number LC1D09BD"
+shot matched
+check_layout

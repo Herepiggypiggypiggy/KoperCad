@@ -1,0 +1,18 @@
+@title Languages window: a language file saved with a byte order mark loads
+@sizes 1366x768 1920x1080
+@area Reports
+# Windows editors put a byte order mark in front of the text; the file used to be refused as "not a language file".
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text languages
+wait 6
+key Enter
+wait 8
+answer_dialog qa/fixtures/files/language-with-bom.kopercad-lang.json
+click_text "Load language file..."
+wait 10
+shot loaded
+expect "Loaded 1 texts for de"
+check_layout

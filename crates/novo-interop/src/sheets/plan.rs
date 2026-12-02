@@ -49,7 +49,7 @@ use super::new_rows::{
 
 /// A row's key in the baseline: its Id, and on the cores sheet the core.
 type BaseKey = (u64, usize);
-use super::grid::{Cell, Table, TableKind, Workbook};
+use super::grid::{Cell, Row, Table, TableKind, Workbook};
 
 /// One cell the import would change.
 #[derive(Debug, Clone)]
@@ -685,6 +685,30 @@ pub fn plan_import_with(project: &Project, workbook: &Workbook, catalog: &Catalo
     plan
 }
 
+/// What every row of one table reads: the matched columns, where the Id and
+/// core number sit, and the rows the file's baseline holds.
+struct TableCx<'a> {
+    project: &'a Project,
+    catalog: &'a Catalog,
+    table: &'a Table,
+    kind: TableKind,
+    columns: Vec<Option<Field>>,
+    id_col: Option<usize>,
+    core_col: Option<usize>,
+    base_rows: BTreeMap<BaseKey, BTreeMap<String, &'a Cell>>,
+}
+
+/// What the rows read so far leave behind for the next ones.
+#[derive(Default)]
+struct TableState {
+    first_line: BTreeMap<(AnyId, Option<usize>), usize>,
+    /// Wires asked for by rows already accepted, and the cable they would sit on:
+    /// the project alone cannot tell that two rows want one free wire.
+    claims: BTreeMap<novo_core::WireId, (CableId, usize)>,
+    matched_by_key: usize,
+    pending_cores: Vec<PendingCore>,
+}
+
 fn plan_table(
     project: &Project,
     catalog: &Catalog,
@@ -694,10 +718,69 @@ fn plan_table(
 ) {
     let kind = table.kind;
     let known = fields(project, kind);
+    let columns = read_columns(table, &known, plan);
+    let id_col = columns
+        .iter()
+        .position(|f| f.as_ref().is_some_and(Field::is_id));
+    note_missing_id(kind, id_col, plan);
+    let base_rows = baseline_rows(workbook, kind);
+    let core_col = columns
+        .iter()
+        .position(|f| f.as_ref().is_some_and(|f| f.slot == Slot::CoreNo));
+    let cx = TableCx {
+        project,
+        catalog,
+        table,
+        kind,
+        columns,
+        id_col,
+        core_col,
+        base_rows,
+    };
+    let mut st = TableState::default();
+    for row in &table.rows {
+        if row.cells.iter().all(Cell::is_blank) {
+            continue;
+        }
+        plan.rows_read += 1;
+        let Some((by_id, id)) = identify_row(&cx, &mut st, plan, row) else {
+            continue;
+        };
+        let Some(core) = core_of_row(&cx, &mut st, plan, row, id) else {
+            continue;
+        };
+        let Some(item) = first_of_item(&cx, &mut st, plan, row, (id, core)) else {
+            continue;
+        };
+        edit_row(&cx, &mut st, plan, row, (by_id, id, core), item);
+    }
+    let TableState {
+        claims,
+        matched_by_key,
+        pending_cores,
+        ..
+    } = st;
+    if kind == TableKind::Cores {
+        place_cores(project, pending_cores, &claims, plan);
+    }
+    if matched_by_key > 0 {
+        plan.notes.push(format!(
+            "{}: {matched_by_key} row{} had no Id and {} matched by name",
+            kind.name(),
+            plural(matched_by_key),
+            if matched_by_key == 1 { "was" } else { "were" },
+        ));
+    }
+}
+
+/// The sheet columns this table matched to fields, with a note for every one
+/// that was ignored or doubled.
+fn read_columns(table: &Table, known: &[Field], plan: &mut ImportPlan) -> Vec<Option<Field>> {
+    let kind = table.kind;
     let mut columns: Vec<Option<Field>> = Vec::with_capacity(table.headers.len());
     let mut seen: BTreeSet<String> = BTreeSet::new();
     for header in &table.headers {
-        let field = match_field(&known, header);
+        let field = match_field(known, header);
         let field = match field {
             Some(f) if !seen.insert(f.header.to_lowercase()) => {
                 plan.notes.push(format!(
@@ -719,9 +802,10 @@ fn plan_table(
         };
         columns.push(field);
     }
-    let id_col = columns
-        .iter()
-        .position(|f| f.as_ref().is_some_and(Field::is_id));
+    columns
+}
+
+fn note_missing_id(kind: TableKind, id_col: Option<usize>, plan: &mut ImportPlan) {
     if id_col.is_none() {
         plan.notes.push(format!(
             "{}: no Id column; rows are matched by {}",
@@ -734,8 +818,13 @@ fn plan_table(
             }
         ));
     }
+}
 
-    // The baseline rows by Id, with their own column order.
+/// The baseline rows by Id, with their own column order.
+fn baseline_rows(
+    workbook: &Workbook,
+    kind: TableKind,
+) -> BTreeMap<BaseKey, BTreeMap<String, &Cell>> {
     let base_table = workbook.baseline_of(kind);
     let mut base_rows: BTreeMap<BaseKey, BTreeMap<String, &Cell>> = BTreeMap::new();
     if let Some(base) = base_table
@@ -764,349 +853,403 @@ fn plan_table(
             base_rows.insert((id, no), by_header);
         }
     }
+    base_rows
+}
 
-    let core_col = columns
-        .iter()
-        .position(|f| f.as_ref().is_some_and(|f| f.slot == Slot::CoreNo));
-    let mut first_line: BTreeMap<(AnyId, Option<usize>), usize> = BTreeMap::new();
-    // Wires asked for by rows already accepted, and the cable they would sit on:
-    // the project alone cannot tell that two rows want one free wire.
-    let mut claims: BTreeMap<novo_core::WireId, (CableId, usize)> = BTreeMap::new();
-    let mut matched_by_key = 0usize;
-    let mut pending_cores: Vec<PendingCore> = Vec::new();
-    for row in &table.rows {
-        if row.cells.iter().all(Cell::is_blank) {
-            continue;
+/// Which item is this row: by its Id, by its key, or a new one (None when the
+/// row was rejected or added as new).
+fn identify_row(
+    cx: &TableCx<'_>,
+    st: &mut TableState,
+    plan: &mut ImportPlan,
+    row: &Row,
+) -> Option<(Option<u64>, AnyId)> {
+    let project = cx.project;
+    let catalog = cx.catalog;
+    let table = cx.table;
+    let kind = cx.kind;
+    let id_col = cx.id_col;
+    let core_col = cx.core_col;
+    let columns = &cx.columns;
+    let reject = |plan: &mut ImportPlan, item: String, reasons: Vec<String>| {
+        plan.rejected.push(Rejected {
+            table: kind,
+            line: row.line,
+            item,
+            reasons,
+        });
+    };
+    let cell_at = |c: usize| row.cells.get(c).cloned().unwrap_or_default();
+    let by_id = match id_col.map(|c| parse_id(&cell_at(c))) {
+        Some(Err(e)) => {
+            reject(plan, String::new(), vec![e]);
+            return None;
         }
-        plan.rows_read += 1;
-        let reject = |plan: &mut ImportPlan, item: String, reasons: Vec<String>| {
-            plan.rejected.push(Rejected {
-                table: kind,
-                line: row.line,
-                item,
-                reasons,
-            });
-        };
-        let cell_at = |c: usize| row.cells.get(c).cloned().unwrap_or_default();
-
-        // Which item is this row?
-        let by_id = match id_col.map(|c| parse_id(&cell_at(c))) {
-            Some(Err(e)) => {
-                reject(plan, String::new(), vec![e]);
-                continue;
+        Some(Ok(Some(raw))) => Some(raw),
+        _ => None,
+    };
+    let id = match by_id {
+        Some(raw) => {
+            let id = any_id(kind, raw);
+            if !project.contains(id) {
+                reject(
+                    plan,
+                    format!("Id {raw}"),
+                    vec![format!(
+                        "the {} with Id {raw} no longer exists in the project (deleted after the export?)",
+                        kind.noun()
+                    )],
+                );
+                return None;
             }
-            Some(Ok(Some(raw))) => Some(raw),
-            _ => None,
-        };
-        let id = match by_id {
-            Some(raw) => {
-                let id = any_id(kind, raw);
-                if !project.contains(id) {
-                    reject(
-                        plan,
-                        format!("Id {raw}"),
-                        vec![format!(
-                            "the {} with Id {raw} no longer exists in the project (deleted after the export?)",
-                            kind.noun()
-                        )],
-                    );
-                    continue;
-                }
+            id
+        }
+        None => match find_by_key(project, table, &row.cells) {
+            Ok(id) => {
+                st.matched_by_key += 1;
                 id
             }
-            None => match find_by_key(project, table, &row.cells) {
-                Ok(id) => {
-                    matched_by_key += 1;
-                    id
-                }
-                Err(why) => {
-                    // A row added to an export (the sheet has an Id column) is a new
-                    // device, terminal, cable or core; in a sheet without one an
-                    // unknown name is more likely a typo.
-                    if id_col.is_some() {
-                        let added = match kind {
-                            TableKind::Devices => new_device(
-                                project,
-                                catalog,
-                                &columns,
-                                &row.cells,
-                                &plan.new_devices,
-                            )
-                            .map(|r| {
-                                r.map(|mut new| {
-                                    new.line = row.line;
-                                    plan.new_devices.push(new);
+            Err(why) => {
+                // A row added to an export (the sheet has an Id column) is a new
+                // device, terminal, cable or core; in a sheet without one an
+                // unknown name is more likely a typo.
+                if id_col.is_some() {
+                    let added = match kind {
+                        TableKind::Devices => {
+                            new_device(project, catalog, columns, &row.cells, &plan.new_devices)
+                                .map(|r| {
+                                    r.map(|mut new| {
+                                        new.line = row.line;
+                                        plan.new_devices.push(new);
+                                    })
                                 })
-                            }),
-                            TableKind::Terminals => new_terminal(
-                                project,
-                                &columns,
-                                &row.cells,
-                                &plan.new_devices,
-                                &plan.new_terminals,
-                            )
-                            .map(|r| {
-                                r.map(|mut new| {
-                                    new.line = row.line;
-                                    plan.new_terminals.push(new);
-                                })
-                            }),
-                            TableKind::Cables => {
-                                new_cable(project, &columns, &row.cells, &plan.new_cables).map(
-                                    |r| {
-                                        r.map(|mut new| {
-                                            new.line = row.line;
-                                            plan.new_cables.push(new);
-                                        })
-                                    },
-                                )
-                            }
-                            TableKind::Cores => core_without_id(
-                                project, &columns, &row.cells, core_col, row.line, plan,
-                            )
-                            .map(|r| r.map(|p| pending_cores.push(p))),
-                            TableKind::Wires => None,
-                        };
-                        match added {
-                            Some(Ok(())) => continue,
-                            Some(Err(reasons)) => {
-                                reject(plan, String::new(), reasons);
-                                continue;
-                            }
-                            None => {}
                         }
-                    }
-                    reject(plan, String::new(), vec![why]);
-                    continue;
-                }
-            },
-        };
-        // On the cores sheet the second half of the key: which core.
-        let core = if kind == TableKind::Cores {
-            let n = core_col.map(cell_at);
-            let count = match id {
-                AnyId::Cable(c) => project.cable(c).map_or(0, |c| c.cores.len()),
-                _ => 0,
-            };
-            match n.as_ref().and_then(core_no) {
-                Some(n) if n >= 1 && n <= count => Some(n - 1),
-                Some(n) if n > count => {
-                    // One past the end adds a core; the rows are numbered together below.
-                    let tag = match id {
-                        AnyId::Cable(c) => project.cable(c).map(|c| c.tag.clone()),
-                        _ => None,
+                        TableKind::Terminals => new_terminal(
+                            project,
+                            columns,
+                            &row.cells,
+                            &plan.new_devices,
+                            &plan.new_terminals,
+                        )
+                        .map(|r| {
+                            r.map(|mut new| {
+                                new.line = row.line;
+                                plan.new_terminals.push(new);
+                            })
+                        }),
+                        TableKind::Cables => {
+                            new_cable(project, columns, &row.cells, &plan.new_cables).map(|r| {
+                                r.map(|mut new| {
+                                    new.line = row.line;
+                                    plan.new_cables.push(new);
+                                })
+                            })
+                        }
+                        TableKind::Cores => {
+                            core_without_id(project, columns, &row.cells, core_col, row.line, plan)
+                                .map(|r| r.map(|p| st.pending_cores.push(p)))
+                        }
+                        TableKind::Wires => None,
                     };
-                    let (AnyId::Cable(cable), Some(tag)) = (id, tag) else {
-                        continue;
-                    };
-                    match pending_core(
-                        &columns,
-                        &row.cells,
-                        row.line,
-                        CoreTarget::Existing(cable),
-                        tag,
-                        Some(n),
-                    ) {
-                        Ok(p) => pending_cores.push(p),
-                        Err(reasons) => reject(plan, item_name(project, id, None), reasons),
+                    match added {
+                        Some(Ok(())) => return None,
+                        Some(Err(reasons)) => {
+                            reject(plan, String::new(), reasons);
+                            return None;
+                        }
+                        None => {}
                     }
-                    continue;
                 }
-                Some(n) => {
-                    reject(
-                        plan,
-                        item_name(project, id, None),
-                        vec![format!(
-                            "{} has no core {n}; cores are numbered from 1",
-                            item_name(project, id, None),
-                        )],
-                    );
-                    continue;
-                }
-                None => {
-                    reject(
-                        plan,
-                        item_name(project, id, None),
-                        vec!["Core No: needs the core's position (1, 2, ...)".into()],
-                    );
-                    continue;
-                }
+                reject(plan, String::new(), vec![why]);
+                return None;
             }
-        } else {
-            None
+        },
+    };
+    Some((by_id, id))
+}
+
+/// On the cores sheet the second half of the key: which core (None when the row
+/// was rejected or added as a new core).
+fn core_of_row(
+    cx: &TableCx<'_>,
+    st: &mut TableState,
+    plan: &mut ImportPlan,
+    row: &Row,
+    id: AnyId,
+) -> Option<Option<usize>> {
+    let project = cx.project;
+    let kind = cx.kind;
+    let core_col = cx.core_col;
+    let columns = &cx.columns;
+    let reject = |plan: &mut ImportPlan, item: String, reasons: Vec<String>| {
+        plan.rejected.push(Rejected {
+            table: kind,
+            line: row.line,
+            item,
+            reasons,
+        });
+    };
+    let cell_at = |c: usize| row.cells.get(c).cloned().unwrap_or_default();
+    let core = if kind == TableKind::Cores {
+        let n = core_col.map(cell_at);
+        let count = match id {
+            AnyId::Cable(c) => project.cable(c).map_or(0, |c| c.cores.len()),
+            _ => 0,
         };
-        let item = item_name(project, id, core);
-        if let Some(&first) = first_line.get(&(id, core)) {
-            reject(
-                plan,
-                item,
-                vec![format!(
-                    "this {} is already on row {first}; the first row counts",
-                    kind.noun()
-                )],
-            );
+        match n.as_ref().and_then(core_no) {
+            Some(n) if n >= 1 && n <= count => Some(n - 1),
+            Some(n) if n > count => {
+                // One past the end adds a core; the rows are numbered together below.
+                let tag = match id {
+                    AnyId::Cable(c) => project.cable(c).map(|c| c.tag.clone()),
+                    _ => None,
+                };
+                let (AnyId::Cable(cable), Some(tag)) = (id, tag) else {
+                    return None;
+                };
+                match pending_core(
+                    columns,
+                    &row.cells,
+                    row.line,
+                    CoreTarget::Existing(cable),
+                    tag,
+                    Some(n),
+                ) {
+                    Ok(p) => st.pending_cores.push(p),
+                    Err(reasons) => reject(plan, item_name(project, id, None), reasons),
+                }
+                return None;
+            }
+            Some(n) => {
+                reject(
+                    plan,
+                    item_name(project, id, None),
+                    vec![format!(
+                        "{} has no core {n}; cores are numbered from 1",
+                        item_name(project, id, None),
+                    )],
+                );
+                return None;
+            }
+            None => {
+                reject(
+                    plan,
+                    item_name(project, id, None),
+                    vec!["Core No: needs the core's position (1, 2, ...)".into()],
+                );
+                return None;
+            }
+        }
+    } else {
+        None
+    };
+    Some(core)
+}
+
+/// The item name of the row, unless an earlier row already counted for it.
+fn first_of_item(
+    cx: &TableCx<'_>,
+    st: &mut TableState,
+    plan: &mut ImportPlan,
+    row: &Row,
+    (id, core): (AnyId, Option<usize>),
+) -> Option<String> {
+    let project = cx.project;
+    let kind = cx.kind;
+    let reject = |plan: &mut ImportPlan, item: String, reasons: Vec<String>| {
+        plan.rejected.push(Rejected {
+            table: kind,
+            line: row.line,
+            item,
+            reasons,
+        });
+    };
+    let item = item_name(project, id, core);
+    if let Some(&first) = st.first_line.get(&(id, core)) {
+        reject(
+            plan,
+            item,
+            vec![format!(
+                "this {} is already on row {first}; the first row counts",
+                kind.noun()
+            )],
+        );
+        return None;
+    }
+    st.first_line.insert((id, core), row.line);
+    Some(item)
+}
+
+/// The changes one row asks for, or why it is rejected.
+fn edit_row(
+    cx: &TableCx<'_>,
+    st: &mut TableState,
+    plan: &mut ImportPlan,
+    row: &Row,
+    (by_id, id, core): (Option<u64>, AnyId, Option<usize>),
+    item: String,
+) {
+    let project = cx.project;
+    let catalog = cx.catalog;
+    let table = cx.table;
+    let kind = cx.kind;
+    let columns = &cx.columns;
+    let base_rows = &cx.base_rows;
+    let reject = |plan: &mut ImportPlan, item: String, reasons: Vec<String>| {
+        plan.rejected.push(Rejected {
+            table: kind,
+            line: row.line,
+            item,
+            reasons,
+        });
+    };
+    let cell_at = |c: usize| row.cells.get(c).cloned().unwrap_or_default();
+    let base = by_id.and_then(|raw| base_rows.get(&(raw, core.map_or(0, |i| i + 1))));
+    // The key of a core is its position. If the cores were reordered
+    // after the export, the position no longer means the same core:
+    // a row that edits something is refused rather than applied to
+    // the wrong core.
+    let reordered = match (core, base, id) {
+        (Some(i), Some(b), AnyId::Cable(c)) => project.cable(c).and_then(|cable| {
+            let was = b.get("core").map(|c| c.as_text()).unwrap_or_default();
+            let here = cable.cores.get(i).map_or("", |c| c.name.as_str());
+            (was != here && cable.cores.iter().any(|c| c.name == was)).then(|| {
+                format!(
+                    "core {} was '{was}' in the export but the cores of this cable have \
+                         been reordered since; export again",
+                    i + 1
+                )
+            })
+        }),
+        _ => None,
+    };
+    let mut errors = Vec::new();
+    let mut changes = Vec::new();
+    let mut row_claims = Vec::new();
+    for (c, field) in columns.iter().enumerate() {
+        let Some(field) = field else { continue };
+        if !field.editable() {
             continue;
         }
-        first_line.insert((id, core), row.line);
-
-        let base = by_id.and_then(|raw| base_rows.get(&(raw, core.map_or(0, |i| i + 1))));
-        // The key of a core is its position. If the cores were reordered
-        // after the export, the position no longer means the same core:
-        // a row that edits something is refused rather than applied to
-        // the wrong core.
-        let reordered = match (core, base, id) {
-            (Some(i), Some(b), AnyId::Cable(c)) => project.cable(c).and_then(|cable| {
-                let was = b.get("core").map(|c| c.as_text()).unwrap_or_default();
-                let here = cable.cores.get(i).map_or("", |c| c.name.as_str());
-                (was != here && cable.cores.iter().any(|c| c.name == was)).then(|| {
-                    format!(
-                        "core {} was '{was}' in the export but the cores of this cable have \
-                         been reordered since; export again",
-                        i + 1
-                    )
-                })
-            }),
+        let cell = cell_at(c);
+        let like = match &field.slot {
+            Slot::Property(key) => current_value(project, id, key),
             _ => None,
         };
-        let mut errors = Vec::new();
-        let mut changes = Vec::new();
-        let mut row_claims = Vec::new();
-        for (c, field) in columns.iter().enumerate() {
-            let Some(field) = field else { continue };
-            if !field.editable() {
-                continue;
-            }
-            let cell = cell_at(c);
-            let like = match &field.slot {
-                Slot::Property(key) => current_value(project, id, key),
-                _ => None,
-            };
-            let mut parsed = match parse(field, &cell, like.as_ref()) {
-                Ok(p) => p,
-                Err(e) => {
-                    // A value the project already holds is not a change, however odd it is
-                    // (a long generated wire number, a house colour): an export read back
-                    // unedited must show no rejects.
-                    let held = read(project, id, core, field).as_text();
-                    if !held.is_empty() && held == cell.as_text() {
-                        continue;
-                    }
-                    errors.push(e);
+        let mut parsed = match parse(field, &cell, like.as_ref()) {
+            Ok(p) => p,
+            Err(e) => {
+                // A value the project already holds is not a change, however odd it is
+                // (a long generated wire number, a house colour): an export read back
+                // unedited must show no rejects.
+                let held = read(project, id, core, field).as_text();
+                if !held.is_empty() && held == cell.as_text() {
                     continue;
                 }
-            };
-            if let Parsed::Part(Some(part)) = &mut parsed {
-                let manufacturer = table
-                    .column("Manufacturer")
-                    .and_then(|c| row.cells.get(c))
-                    .map(|c| c.as_text().trim().to_owned())
-                    .unwrap_or_default();
-                *part = PartRef::new(catalog, &part.order_number, &manufacturer);
-            }
-            let now = project_canon(project, id, core, field, like.as_ref());
-            let sheet = parsed.canon();
-            if sheet == now {
+                errors.push(e);
                 continue;
             }
-            if matches!(parsed, Parsed::Part(_))
-                && matches!(id, AnyId::Device(d) if project.device(d).is_some_and(|d| d.parts.len() > 1))
-            {
-                errors.push(format!(
-                    "{}: the device has several parts; change them in the part panel",
-                    field.header
-                ));
-                continue;
+        };
+        if let Parsed::Part(Some(part)) = &mut parsed {
+            let manufacturer = table
+                .column("Manufacturer")
+                .and_then(|c| row.cells.get(c))
+                .map(|c| c.as_text().trim().to_owned())
+                .unwrap_or_default();
+            *part = PartRef::new(catalog, &part.order_number, &manufacturer);
+        }
+        let now = project_canon(project, id, core, field, like.as_ref());
+        let sheet = parsed.canon();
+        if sheet == now {
+            continue;
+        }
+        if matches!(parsed, Parsed::Part(_))
+            && matches!(id, AnyId::Device(d) if project.device(d).is_some_and(|d| d.parts.len() > 1))
+        {
+            errors.push(format!(
+                "{}: the device has several parts; change them in the part panel",
+                field.header
+            ));
+            continue;
+        }
+        let base_canon = base
+            .and_then(|b| b.get(&field.header.to_lowercase()))
+            .and_then(|cell| parse(field, cell, like.as_ref()).ok())
+            .map(|p| p.canon());
+        let conflict = match base_canon {
+            Some(b) if b == sheet => continue, // the sheet did not touch it
+            Some(b) if b != now => Some(b),    // both changed it
+            _ => None,
+        };
+        let before = match (&field.slot, &like) {
+            (Slot::Property(_), Some(v)) => display_value(v),
+            _ => read(project, id, core, field).as_text(),
+        };
+        if field.slot == Slot::CoreWireId
+            && let Parsed::Number(Some(n)) = &parsed
+        {
+            let wire = novo_core::WireId::from(*n as u64);
+            match (project.wire(wire), project.core_of_wire(wire), id) {
+                (None, ..) => {
+                    errors.push(format!("{}: wire {n} does not exist", field.header));
+                    continue;
+                }
+                (_, Some((other, _)), AnyId::Cable(this)) if other != this => {
+                    let tag = project.cable(other).map(|c| c.tag.to_string());
+                    errors.push(format!(
+                        "{}: wire {n} is already on cable {}; free it there first",
+                        field.header,
+                        tag.unwrap_or_default()
+                    ));
+                    continue;
+                }
+                _ => {}
             }
-            let base_canon = base
-                .and_then(|b| b.get(&field.header.to_lowercase()))
-                .and_then(|cell| parse(field, cell, like.as_ref()).ok())
-                .map(|p| p.canon());
-            let conflict = match base_canon {
-                Some(b) if b == sheet => continue, // the sheet did not touch it
-                Some(b) if b != now => Some(b),    // both changed it
-                _ => None,
-            };
-            let before = match (&field.slot, &like) {
-                (Slot::Property(_), Some(v)) => display_value(v),
-                _ => read(project, id, core, field).as_text(),
-            };
-            if field.slot == Slot::CoreWireId
-                && let Parsed::Number(Some(n)) = &parsed
-            {
-                let wire = novo_core::WireId::from(*n as u64);
-                match (project.wire(wire), project.core_of_wire(wire), id) {
-                    (None, ..) => {
-                        errors.push(format!("{}: wire {n} does not exist", field.header));
-                        continue;
-                    }
-                    (_, Some((other, _)), AnyId::Cable(this)) if other != this => {
+            if let AnyId::Cable(this) = id {
+                match st.claims.get(&wire) {
+                    Some(&(other, line)) if other != this => {
                         let tag = project.cable(other).map(|c| c.tag.to_string());
                         errors.push(format!(
-                            "{}: wire {n} is already on cable {}; free it there first",
+                            "{}: wire {n} is already given to cable {} on row {line}; \
+                                 a wire sits on one cable",
                             field.header,
                             tag.unwrap_or_default()
                         ));
                         continue;
                     }
-                    _ => {}
-                }
-                if let AnyId::Cable(this) = id {
-                    match claims.get(&wire) {
-                        Some(&(other, line)) if other != this => {
-                            let tag = project.cable(other).map(|c| c.tag.to_string());
-                            errors.push(format!(
-                                "{}: wire {n} is already given to cable {} on row {line}; \
-                                 a wire sits on one cable",
-                                field.header,
-                                tag.unwrap_or_default()
-                            ));
-                            continue;
-                        }
-                        _ => row_claims.push((wire, this)),
-                    }
+                    _ => row_claims.push((wire, this)),
                 }
             }
-            changes.push(Change {
-                id,
-                core,
-                table: kind,
-                line: row.line,
-                item: item.clone(),
-                header: field.header.clone(),
-                before,
-                after: parsed.shown(),
-                selected: conflict.is_none(),
-                conflict,
-                field: field.clone(),
-                parsed,
-            });
         }
-        if !changes.is_empty()
-            && let Some(why) = reordered
-        {
-            errors.push(why);
-        }
-        if !errors.is_empty() {
-            reject(plan, item, errors);
-        } else if changes.is_empty() {
-            plan.rows_unchanged += 1;
-        } else {
-            for (wire, cable) in row_claims {
-                claims.entry(wire).or_insert((cable, row.line));
-            }
-            plan.changes.extend(changes);
-        }
+        changes.push(Change {
+            id,
+            core,
+            table: kind,
+            line: row.line,
+            item: item.clone(),
+            header: field.header.clone(),
+            before,
+            after: parsed.shown(),
+            selected: conflict.is_none(),
+            conflict,
+            field: field.clone(),
+            parsed,
+        });
     }
-    if kind == TableKind::Cores {
-        place_cores(project, pending_cores, &claims, plan);
+    if !changes.is_empty()
+        && let Some(why) = reordered
+    {
+        errors.push(why);
     }
-    if matched_by_key > 0 {
-        plan.notes.push(format!(
-            "{}: {matched_by_key} row{} had no Id and {} matched by name",
-            kind.name(),
-            plural(matched_by_key),
-            if matched_by_key == 1 { "was" } else { "were" },
-        ));
+    if !errors.is_empty() {
+        reject(plan, item, errors);
+    } else if changes.is_empty() {
+        plan.rows_unchanged += 1;
+    } else {
+        for (wire, cable) in row_claims {
+            st.claims.entry(wire).or_insert((cable, row.line));
+        }
+        plan.changes.extend(changes);
     }
 }
 
