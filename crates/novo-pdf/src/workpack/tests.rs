@@ -1,4 +1,3 @@
-
 use super::*;
 use novo_layout::drill::{DeviceFeatures, Hole, Surface};
 use novo_layout::state::CabinetLayout;
