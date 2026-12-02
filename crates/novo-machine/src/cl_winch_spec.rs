@@ -17,36 +17,11 @@ use crate::bindings::SensorBinding;
 use crate::cl_pair_loop::ClPairModule;
 use crate::cl_winch_loop::{ClWinchBinding, ClWinchModule, LoadMonitor};
 use crate::hoist_loop::{LimitKind, LimitSwitch};
-use crate::spec::{SpecError, SpecKey};
+use crate::spec::{SpecError, SpecKey, num, tag};
 use crate::sync_winch::{Beam, PartnerAction, Rope, Supervision, SyncMode, WinchPair};
 
 /// Property key that marks a motor as a closed-loop winch.
 pub const CLOSED_WINCH_KEY: &str = "cw_mass_kg";
-
-const fn num(
-    key: &'static str,
-    label: &'static str,
-    unit: &'static str,
-    default: &'static str,
-) -> SpecKey {
-    SpecKey {
-        key,
-        label,
-        unit,
-        default,
-        text: false,
-    }
-}
-
-const fn tag(key: &'static str, label: &'static str) -> SpecKey {
-    SpecKey {
-        key,
-        label,
-        unit: "",
-        default: "",
-        text: true,
-    }
-}
 
 /// The rows, in the order the property sheet shows them. `cw_mass_kg` comes first and has no
 /// default: setting it turns the motor into a closed-loop winch.

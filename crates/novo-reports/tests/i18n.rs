@@ -677,3 +677,24 @@ fn the_commissioning_report_is_dutch_all_through() {
         assert!(!text.contains(english), "{english} stays English: {text}");
     }
 }
+
+#[test]
+fn a_language_file_with_a_byte_order_mark_loads_and_odd_codes_are_refused() {
+    let with_bom =
+        "\u{feff}{\"code\":\"de\",\"name\":\"Deutsch\",\"entries\":{\"Wire\":\"Draht\"}}";
+    assert_eq!(Catalog::from_json(with_bom).unwrap().code, "de");
+    for code in ["../../x", "d e", &"x".repeat(40)] {
+        let file = format!("{{\"code\":\"{code}\",\"entries\":{{}}}}");
+        assert!(
+            matches!(
+                Catalog::from_json(&file),
+                Err(i18n::LanguageFileError::BadCode(_))
+            ),
+            "{code}"
+        );
+    }
+    assert!(Catalog::from_json(r#"{"code":"pt-br","entries":{}}"#).is_ok());
+    // A decimal sign that is not a comma or a point loads and is not used.
+    let odd = Catalog::from_json(r#"{"code":"de","decimal":"5","entries":{}}"#).unwrap();
+    assert_eq!(odd.decimal_char(), None);
+}

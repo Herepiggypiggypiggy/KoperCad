@@ -5,9 +5,10 @@
 //!
 //! The values are made up for the fixture: a generic hoist, not any manufacturer's data.
 
+use crate::build::{at, pins, tag, three_pole, two_pin};
 use novo_core::{
-    DeviceId, DeviceTag, Document, Endpoint, Page, PageId, Pin, Placement, Point, PotentialKind,
-    Result, SymbolId, SymbolInstance, SymbolRole, Tx,
+    DeviceId, Document, Endpoint, Page, PageId, Point, PotentialKind, Result, SymbolId,
+    SymbolInstance, SymbolRole, Tx,
 };
 
 /// Handles to the hoist project.
@@ -21,33 +22,6 @@ pub struct Hoist {
     pub down: SymbolId,
     pub limit: SymbolId,
     pub motor_sym: SymbolId,
-}
-
-fn at(x: f64, y: f64) -> Placement {
-    Placement::at(Point::new(x, y))
-}
-
-fn tag(text: &str) -> DeviceTag {
-    DeviceTag::parse(text).expect("fixture tags are valid")
-}
-
-fn pins(list: &[(&str, f64, f64)]) -> Vec<Pin> {
-    list.iter().map(|&(n, x, y)| Pin::new(n, x, y)).collect()
-}
-
-fn three_pole() -> Vec<Pin> {
-    pins(&[
-        ("1", 0.0, 0.0),
-        ("2", 0.0, 16.0),
-        ("3", 8.0, 0.0),
-        ("4", 8.0, 16.0),
-        ("5", 16.0, 0.0),
-        ("6", 16.0, 16.0),
-    ])
-}
-
-fn two_pin(a: &str, b: &str) -> Vec<Pin> {
-    pins(&[(a, 0.0, 0.0), (b, 0.0, 16.0)])
 }
 
 fn role(device: DeviceId, main: bool) -> SymbolRole {

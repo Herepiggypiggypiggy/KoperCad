@@ -1,7 +1,12 @@
 # Lane 8 handoff
 
-## State
-- PR 2250 (even): removes 14 unused functions. PR 2251 (odd): `Dependencies::wire_list_inputs` for five reports.
+## State (2026-12-02 21:15Z)
+- Merged: 2250 (14 unused functions), 2251 (`Dependencies::wire_list_inputs`), 2272 (novo-machine `num`/`tag`),
+  2277 (interop `model_pins`/`model_groups`), 2281 (one `novo_util::complex::Complex` for sim, drive, emc),
+  2289 (heat `stored_text`, lesson `collect_text`, novo-tests builders).
+- Open: 2269 (hoist run shares circuit reader with novo-sim), green, waiting on its reviewer.
+- Left on purpose: `contact_limit_property` (xref and checks use different `ContactKind` types), novo-machine loop `new` and
+  `step_after_settle`, `direction` repeats in novo-terminals/novo-parts, two unused novo-cfd functions (cfd owner).
 - Verification recipe: remove, then `cargo clippy --workspace --all-targets --all-features -- -D warnings`
   (unused imports show up one crate at a time), fmt, tests of touched crates. In cloud sessions use
   `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0` or the disk allowance runs out.
@@ -20,6 +25,5 @@ advance_temperature). Merging them is a numerics change, not tidy-up. Safe step:
 (films, openings, temperature) in lane 5e.
 
 ## Complex numbers
-novo-sim::analog::Complex (108 lines), novo-drive::induction::C (59), novo-emc::busbar::C. novo-drive has no
-internal deps, novo-emc does not depend on drive or sim. Only a new shared crate below all three (novo-util,
-PR 2234, lane 3) can hold one type. Needs coordinator OK; do after 2234 merges.
+Done in 2281: checked operator by operator, add/sub/mul/mul-f64/div/neg bit-identical in all three; `polar_deg`/`deg` kept for
+emc; `recip` uses drive's direct form (sim never called it). Test counts unchanged (449).

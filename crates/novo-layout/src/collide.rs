@@ -14,35 +14,9 @@
 //! depth and is flagged as such (`Body::is_fallback`); results that involve
 //! such a body say so through `approximate`.
 
-type V3 = [f64; 3];
+use novo_util::vec3::{V3, add, cross, dist, dot, len, scale, sub};
 
 const EPS: f64 = 1e-9;
-
-fn sub(a: V3, b: V3) -> V3 {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn add(a: V3, b: V3) -> V3 {
-    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-}
-fn scale(a: V3, s: f64) -> V3 {
-    [a[0] * s, a[1] * s, a[2] * s]
-}
-fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-fn cross(a: V3, b: V3) -> V3 {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-fn len(a: V3) -> f64 {
-    dot(a, a).sqrt()
-}
-fn dist(a: V3, b: V3) -> f64 {
-    len(sub(a, b))
-}
 
 /// A triangle mesh.
 #[derive(Debug, Clone, PartialEq, Default)]

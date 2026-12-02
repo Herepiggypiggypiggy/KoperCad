@@ -15,12 +15,11 @@
 #![allow(clippy::needless_range_loop)]
 
 mod circuit;
-mod complex;
 mod matrix;
 pub mod motor;
 mod solve;
 
 pub use circuit::{Circuit, Element, G_OFF, GROUND, Node, R_ON, Wave};
-pub use complex::Complex;
 pub use matrix::{Lu, Matrix};
+pub use novo_util::complex::Complex;
 pub use solve::{AcSolution, Error, Event, Method, Trace, solve_ac, solve_dc, transient};

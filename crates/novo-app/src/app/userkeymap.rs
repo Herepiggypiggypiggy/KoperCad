@@ -213,6 +213,24 @@ mod tests {
     }
 
     #[test]
+    fn the_start_screen_tiles_show_the_remapped_key() {
+        use crate::app::gate1_tests::Drive;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        let before = d.app.start_tile_keys(&ctx);
+        assert_eq!(before[0].as_deref(), Some("Ctrl+N"), "{before:?}");
+        let path = dir.path().join(KEYMAP_FILE);
+        std::fs::write(&path, "file.new = Ctrl+Shift+N\n").unwrap();
+        let (map, notes) = load(&path);
+        assert!(notes.is_empty(), "{notes:?}");
+        d.app.wb.keymap = map;
+        let after = d.app.start_tile_keys(&ctx);
+        assert_eq!(after[0].as_deref(), Some("Ctrl+Shift+N"), "{after:?}");
+        assert_eq!(after[1], before[1]);
+    }
+
+    #[test]
     fn the_template_is_created_once_and_changes_no_key() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("KoperCAD").join(KEYMAP_FILE);

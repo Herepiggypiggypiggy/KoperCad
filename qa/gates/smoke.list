@@ -1,0 +1,4 @@
+# Five acceptance scenarios, about 8 minutes: used by `scripts/qa-gate.sh smoke --prove` to show the gate fails on a broken change without a full run.
+01-start-and-example.qa
+02-workspaces.qa
+03-menus.qa

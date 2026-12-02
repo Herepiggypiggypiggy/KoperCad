@@ -111,8 +111,16 @@ impl InboxReport {
         if self.makers.is_empty() {
             t.push_str("No parts were read.\n");
         } else {
+            // The maker column is as wide as the longest name, so none is cut.
+            let w = self
+                .makers
+                .keys()
+                .map(|m| m.chars().count() + 1)
+                .max()
+                .unwrap_or(0)
+                .max(18);
             t.push_str(&format!(
-                "{:<18}{:>6}{:>6}{:>5}{:>8}{:>6}{:>8}{:>8}{:>9}{:>6}\n",
+                "{:<w$}{:>6}{:>6}{:>5}{:>8}{:>6}{:>8}{:>8}{:>9}{:>6}\n",
                 "Maker",
                 "files",
                 "parts",
@@ -126,8 +134,8 @@ impl InboxReport {
             ));
             for (maker, m) in &self.makers {
                 t.push_str(&format!(
-                    "{:<18}{:>6}{:>6}{:>5}{:>8}{:>6}{:>8}{:>8}{:>9}{:>6}\n",
-                    truncate(maker, 17),
+                    "{:<w$}{:>6}{:>6}{:>5}{:>8}{:>6}{:>8}{:>8}{:>9}{:>6}\n",
+                    maker,
                     m.files,
                     m.read,
                     m.added,
@@ -192,10 +200,6 @@ fn section(out: &mut String, title: &str, lines: &[String], cap: usize) {
     }
 }
 
-fn truncate(s: &str, n: usize) -> String {
-    s.chars().take(n).collect()
-}
-
 /// The default inbox: `inbox` next to the user's catalog
 /// (`%APPDATA%\KoperCAD\inbox` on Windows).
 pub fn default_inbox() -> Option<PathBuf> {
@@ -204,20 +208,17 @@ pub fn default_inbox() -> Option<PathBuf> {
 
 /// Folder name for a maker: `phoenix-contact`.
 fn slug(name: &str) -> String {
-    let mut s = String::new();
-    for c in name.chars().flat_map(char::to_lowercase) {
-        let c = match c {
+    let folded: String = name
+        .chars()
+        .flat_map(char::to_lowercase)
+        .map(|c| match c {
             'ü' => 'u',
             'ö' => 'o',
             'ä' => 'a',
-            c if c.is_ascii_alphanumeric() => c,
-            _ => '-',
-        };
-        if c != '-' || !s.ends_with('-') {
-            s.push(c);
-        }
-    }
-    s.trim_matches('-').to_owned()
+            c => c,
+        })
+        .collect();
+    novo_util::slug::slug_ascii(&folded, '-')
 }
 
 /// Creates the inbox with one folder per known maker and a `_wholesaler`
@@ -352,7 +353,18 @@ pub fn import_inbox(
 
     // Duplicates inside the run: the later file wins.
     let mut unique: BTreeMap<_, CatalogPart> = BTreeMap::new();
-    for p in std::mem::take(&mut run.parts) {
+    // One name per maker: `SE` and `SCHNEI` are Schneider Electric, so the same article from two
+    // files is one part (the user's own codes sit beside the catalog).
+    let aliases = crate::MakerAliases::load(&catalog_path.with_file_name(crate::ALIAS_FILE_NAME));
+    for (maker, m) in std::mem::take(&mut run.report.makers) {
+        run.report
+            .makers
+            .entry(aliases.display(&maker))
+            .or_default()
+            .files += m.files;
+    }
+    for mut p in std::mem::take(&mut run.parts) {
+        p.manufacturer = aliases.display(&p.manufacturer);
         if let Some(old) = unique.get(&p.key())
             && let Some(what) = differs(old, &p)
         {
@@ -1053,6 +1065,41 @@ mod tests {
         fs::write(&file, priced("3044076", Some("50.00"))).unwrap();
         import_inbox(&inbox, Some(&cat), &opts()).unwrap();
         assert_eq!(price_of(), Some(50.0), "a new price replaces it");
+    }
+
+    #[test]
+    fn short_maker_codes_become_one_maker_name() {
+        let dir = tempfile::tempdir().unwrap();
+        let inbox = dir.path().join("inbox");
+        prepare_inbox(&inbox).unwrap();
+        fs::write(
+            inbox.join("phoenix-contact/a.xml"),
+            bmecat_file("SE", "ZZ-1", 2),
+        )
+        .unwrap();
+        fs::write(
+            inbox.join("phoenix-contact/b.xml"),
+            bmecat_file("SCHNEI", "ZZ-2", 2),
+        )
+        .unwrap();
+        fs::write(
+            inbox.join("phoenix-contact/c.xml"),
+            bmecat_file("Schneider Electric", "ZZ-3", 2),
+        )
+        .unwrap();
+        let cat = dir.path().join("parts.json");
+        let r = import_inbox(&inbox, Some(&cat), &opts()).unwrap();
+        let makers: Vec<_> = r.makers.keys().cloned().collect();
+        assert_eq!(makers, ["Schneider Electric"], "{}", r.render());
+        assert_eq!(Catalog::load(&cat).unwrap().len(), 3);
+    }
+
+    #[test]
+    fn a_long_maker_name_is_not_cut_in_the_summary() {
+        let mut r = InboxReport::default();
+        r.makers
+            .insert("Schneider Electric".into(), MakerSummary::default());
+        assert!(r.render().contains("Schneider Electric "), "{}", r.render());
     }
 
     fn opts() -> InboxOptions {

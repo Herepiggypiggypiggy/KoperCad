@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# The restructure QA gate (G4, Restructure lane 7): runs the scenarios of qa/gates/<name>.list at
+# 1366x768 and 1920x1080 through scripts/qa.sh and exits non-zero when any run fails.
+#
+#   scripts/qa-gate.sh [restructure] --out DIR   run the gate (default list: restructure)
+#   scripts/qa-gate.sh --prove --out DIR          run the gate plus qa/gates/guard-must-fail.qa and
+#                                                 require the run to FAIL (proves the gate bites)
+#   scripts/qa-gate.sh --with-pending ...         also run <name>-pending.list (known red on main, see that file)
+#   scripts/qa-gate.sh --list                     print the scenario files of the list
+#
+# DIR gets what scripts/qa.sh writes (report.md, summary.md, results.json) plus gate.md (git sha,
+# totals, seconds) and timings.tsv (scenario file, slower of the two sizes in seconds). Put DIR on the
+# project mount, not in the repository (docs/testing/qa-suite.md). Same environment as qa.sh:
+# KOPERCAD_BIN_DIR, a virtual screen on Linux, Git Bash on Windows, no admin rights.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+name=restructure; out=""; prove=0; list=0; pending=0
+while [ $# -gt 0 ]; do
+  case $1 in
+    --out) out=$2; shift 2 ;;
+    --prove) prove=1; shift ;;
+    --list) list=1; shift ;;
+    --with-pending) pending=1; shift ;;
+    -*) echo "qa-gate: unknown option $1" >&2; exit 2 ;;
+    *) name=$1; shift ;;
+  esac
+done
+file=qa/gates/$name.list
+[ -f "$file" ] || { echo "qa-gate: no list $file" >&2; exit 2; }
+files=()
+lists=("$file")
+[ "$pending" = 1 ] && [ -f "qa/gates/$name-pending.list" ] && lists+=("qa/gates/$name-pending.list")
+while IFS= read -r l; do
+  l=${l%$'\r'}
+  case $l in ''|'#'*) continue ;; esac
+  [ -f "qa/scenarios/$l" ] || { echo "qa-gate: $file names $l, which does not exist (renamed? see qa/scenarios/numbers-alias.txt)" >&2; exit 2; }
+  files+=("qa/scenarios/$l")
+done < <(cat "${lists[@]}")
+if [ "$list" = 1 ]; then printf '%s\n' "${files[@]#qa/scenarios/}"; exit 0; fi
+[ -n "$out" ] || { echo "qa-gate: --out DIR is required" >&2; exit 2; }
+[ "$prove" = 1 ] && files+=(qa/gates/guard-must-fail.qa)
+start=$(date +%s)
+set +e
+scripts/qa.sh run "${files[@]}" --out "$out"
+code=$?
+set -e
+secs=$(( $(date +%s) - start ))
+sha=$(git rev-parse HEAD 2>/dev/null || echo unknown)
+{
+  echo "# Restructure gate: $name"
+  echo
+  echo "- source at git $sha"
+  echo "- scenarios: ${#files[@]}, exit code $code, wall time ${secs} s"
+  [ "$prove" = 1 ] && echo "- prove mode: the guard scenario is in the run, so a pass here is a gate defect"
+} > "$out/gate.md"
+if command -v python3 >/dev/null 2>&1 && [ -f "$out/results.json" ]; then
+  python3 -I - "$out/results.json" > "$out/timings.tsv" <<'PY'
+import json, sys
+t = {}
+for s in json.load(open(sys.argv[1]))["scenarios"]:
+    t[s["name"] + ".qa"] = max(t.get(s["name"] + ".qa", 0), s.get("seconds", 0))
+for k in sorted(t):
+    print("%s\t%.0f" % (k, t[k]))
+PY
+fi
+if [ "$prove" = 1 ]; then
+  if [ "$code" -ne 0 ]; then echo "qa-gate: PROVED: the guard scenario made the gate fail (exit $code)"; exit 0; fi
+  echo "qa-gate: NOT PROVED: the gate passed with the guard scenario in it" >&2; exit 1
+fi
+exit "$code"
