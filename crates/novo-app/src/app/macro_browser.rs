@@ -12,7 +12,8 @@ use std::path::{Path, PathBuf};
 
 use eframe::egui;
 use novo_parts::{
-    Imported, MacroEntry, MacroLibrary, MacroUpdate, OnConflict, Thumbnail, macro_updates,
+    Imported, MacroEntry, MacroLibrary, MacroUpdate, OnConflict, Thumbnail, macro_missing,
+    macro_updates,
 };
 
 use super::{Level, NovoApp};
@@ -171,6 +172,23 @@ impl MacroBrowser {
             .collect()
     }
 
+    /// Definitions of the project whose library file is gone, from the
+    /// library that file was placed from.
+    pub(super) fn missing_for(&self, project: &novo_core::Project) -> Vec<(String, String)> {
+        let sources: Vec<_> = project
+            .block_definitions()
+            .filter_map(|d| d.source.as_ref().map(|s| (d.name.as_str(), s)))
+            .collect();
+        let mut out: Vec<_> = [&self.user_library, &self.company_library]
+            .into_iter()
+            .flatten()
+            .flat_map(|lib| macro_missing(lib, sources.iter().copied()))
+            .collect();
+        out.sort();
+        out.dedup();
+        out
+    }
+
     /// Copies the selected macro into the person's own library (a company
     /// macro is placed from there); the copy gets a free name.
     pub(super) fn copy_selected_to_user(&mut self) {
@@ -266,6 +284,10 @@ impl MacroBrowser {
     }
 
     pub(super) fn rename_selected(&mut self, name: &str) {
+        if self.company {
+            self.status = "Company macros are read-only; copy it to your macros first".into();
+            return;
+        }
         let (Some(lib), Some(sel)) = (&self.library, self.selected.clone()) else {
             return;
         };
@@ -279,6 +301,10 @@ impl MacroBrowser {
     }
 
     pub(super) fn move_selected(&mut self, folder: &str) {
+        if self.company {
+            self.status = "Company macros are read-only; copy it to your macros first".into();
+            return;
+        }
         let (Some(lib), Some(sel)) = (&self.library, self.selected.clone()) else {
             return;
         };
@@ -293,6 +319,10 @@ impl MacroBrowser {
 
     /// Deleting is moving to the trash, so it can be undone from the list.
     pub(super) fn trash_selected(&mut self) {
+        if self.company {
+            self.status = "Company macros are read-only; copy it to your macros first".into();
+            return;
+        }
         let (Some(lib), Some(sel)) = (&self.library, self.selected.take()) else {
             return;
         };
@@ -394,6 +424,10 @@ impl NovoApp {
             .backend
             .document()
             .map(|d| self.wb.macros.updates_for(d.project()))
+            .unwrap_or_default();
+        let missing: Vec<(String, String)> = self
+            .document()
+            .map(|d| self.wb.macros.missing_for(d.project()))
             .unwrap_or_default();
         let window = super::panel::dialog(ctx, "Macros", [520.0, 520.0])
             .scroll([false, true])
@@ -506,6 +540,22 @@ impl NovoApp {
                             .id_salt("macro_mounting")
                             .show(ui, |ui| super::macro_mounting::show(ui, view, &[]));
                     }
+                    let read_only = b.company;
+                    if read_only {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.colored_label(
+                                crate::theme::ui_palette().warning,
+                                "Company macro: read-only",
+                            );
+                            if ui
+                                .button("Copy to my macros")
+                                .on_hover_text("Place it from your own library")
+                                .clicked()
+                            {
+                                b.copy_selected_to_user();
+                            }
+                        });
+                    }
                     ui.horizontal_wrapped(|ui| {
                         if let Some(name) = &mut b.renaming {
                             let edit = ui.text_edit_singleline(name);
@@ -518,11 +568,15 @@ impl NovoApp {
                                 b.rename_selected(&new);
                             }
                         } else {
-                            if ui.button("Rename").clicked() {
+                            if ui
+                                .add_enabled(!read_only, egui::Button::new("Rename"))
+                                .clicked()
+                            {
                                 b.renaming = Some(e.name.clone());
                             }
                             let mut folders = lib.folders();
                             folders.insert(0, String::new());
+                            ui.add_enabled_ui(!read_only, |ui| {
                             egui::ComboBox::from_id_salt("macro_move")
                                 .selected_text("Move to...")
                                 .show_ui(ui, |ui| {
@@ -537,6 +591,7 @@ impl NovoApp {
                                         }
                                     }
                                 });
+                            });
                             if ui.button("Export...").clicked() {
                                 export = crate::dialogs::FileDialog::new()
                                     .set_title("Export macro")
@@ -545,24 +600,19 @@ impl NovoApp {
                                     .save_file();
                             }
                             if ui
-                                .button("Edit parameters...")
+                                .add_enabled(!read_only, egui::Button::new("Edit parameters..."))
                                 .on_hover_text("Define, change and remove the macro's parameters")
                                 .clicked()
                             {
                                 edit = Some(e.path.clone());
                             }
-                            if b.company {
-                                if ui
-                                    .button("Copy to my macros")
-                                    .on_hover_text("Place it from your own library")
-                                    .clicked()
-                                {
-                                    b.copy_selected_to_user();
-                                }
-                            } else if ui.button("Place").clicked() {
+                            if !read_only && ui.button("Place").clicked() {
                                 place = Some(e.name.clone());
                             }
-                            if ui.button("Delete").clicked() {
+                            if ui
+                                .add_enabled(!read_only, egui::Button::new("Delete"))
+                                .clicked()
+                            {
                                 b.trash_selected();
                             }
                         }
@@ -601,6 +651,16 @@ impl NovoApp {
                         });
                     }
                 });
+                if !missing.is_empty() {
+                    ui.separator();
+                    novo_theme::widgets::section_label(ui, "Not in your library");
+                    for (def, path) in &missing {
+                        ui.colored_label(
+                            crate::theme::ui_palette().error,
+                            format!("{def}: {path} is not in your library any more"),
+                        );
+                    }
+                }
                 if !updates.is_empty() {
                     ui.separator();
                     novo_theme::widgets::section_label(ui, "Newer in the library");
