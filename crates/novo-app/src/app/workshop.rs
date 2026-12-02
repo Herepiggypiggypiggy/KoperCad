@@ -27,9 +27,7 @@ use super::NovoApp;
 use super::bench_packet::PACKET_FILE;
 use super::flags_wiring::{JobRetry, job};
 
-/// Most pages one template PDF may take. A plate this large is a data entry
-/// slip (metres typed as millimetres); printing it would not be.
-const MAX_TEMPLATE_PAGES: usize = 300;
+use novo_layout::template::MAX_TEMPLATE_PAGES;
 
 /// The kitting and shopping list the pack carries.
 const KITTING_FILE: &str = "3 Kitting list.pdf";

@@ -235,6 +235,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::PlateTooBig,
         ProblemKind::DoorSwing,
         ProblemKind::EnclosureDataMissing,
+        // Own fixture; see tests/machining_data.
+        ProblemKind::MachiningData,
         // Own fixtures; see tests/eplan_style.
         ProblemKind::AmbiguousInterruption,
         ProblemKind::WireNumber,

@@ -482,6 +482,14 @@ impl<'a> ImportJob<'a> {
         url: Option<&str>,
         flow: ImportFlow,
     ) -> Result<(), String> {
+        // Only the kinds the library knows are stored. An executable, a script or any other file
+        // must never get into the library (and from there into a shared library bundle), whatever
+        // way it arrived: the picker, a drop or a download folder.
+        if FileKind::of_file_name(name) == FileKind::Other {
+            return Err(format!(
+                "{name} is not stored: the library takes STEP (.stp, .step, .p21), DXF, ZIP, EDZ and catalog files (BMEcat .xml, CSV) only"
+            ));
+        }
         // A ZIP is read once here: its STEP file for the size, its readme for
         // the terms link. The ZIP itself is what gets stored.
         let is_archive = matches!(FileKind::of_file_name(name), FileKind::Zip | FileKind::Edz);

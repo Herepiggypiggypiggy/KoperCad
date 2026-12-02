@@ -2148,6 +2148,7 @@ impl NovoApp {
                     || *id == "view.command_field_here"
                     || matches!(*id, "help.manual" | "help.context")
                     || *id == "view.3d"
+                    || *id == "view.commissioning"
                     || id.starts_with("layout.")
                     || *id == "view.3d_door"
                     || id.starts_with("view.3d_align")

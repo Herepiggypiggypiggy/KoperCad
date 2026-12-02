@@ -97,6 +97,52 @@ fn req_positive(obj: &Value, key: &str, path: &str) -> Result<f64, String> {
     }
 }
 
+/// The most a value may be and still be a real installation: past these the
+/// number is a typing slip, not a design, and a PASS or FAIL on it would be a
+/// wrong number shown as a judgement. Refused with the field and the range.
+mod limits {
+    pub const VOLTAGE_V: (f64, f64) = (1.0, 100_000.0);
+    pub const SHORT_CIRCUIT_KA: (f64, f64) = (0.001, 1_000.0);
+    pub const SECTION_MM2: (f64, f64) = (0.05, 3_000.0);
+    pub const LENGTH_M: (f64, f64) = (0.001, 100_000.0);
+    pub const CURRENT_A: (f64, f64) = (0.001, 1_000_000.0);
+    pub const ICU_KA: (f64, f64) = (0.001, 1_000.0);
+    pub const I2T: (f64, f64) = (1.0, 1.0e12);
+}
+
+fn in_range(v: f64, (lo, hi): (f64, f64), path: &str, unit: &str) -> Result<f64, String> {
+    if v >= lo && v <= hi {
+        Ok(v)
+    } else {
+        Err(format!(
+            "{path}: {v} {unit} is outside the range this calculation accepts ({lo} to {hi} {unit})"
+        ))
+    }
+}
+
+fn opt_ranged(
+    obj: &Value,
+    key: &str,
+    path: &str,
+    range: (f64, f64),
+    unit: &str,
+) -> Result<Option<f64>, String> {
+    opt_number(obj, key, path)?
+        .map(|v| in_range(v, range, &format!("{path}.{key}"), unit))
+        .transpose()
+}
+
+fn req_ranged(
+    obj: &Value,
+    key: &str,
+    path: &str,
+    range: (f64, f64),
+    unit: &str,
+) -> Result<f64, String> {
+    let v = req_positive(obj, key, path)?;
+    in_range(v, range, &format!("{path}.{key}"), unit)
+}
+
 fn opt_text<'a>(obj: &'a Value, key: &str, path: &str) -> Result<Option<&'a str>, String> {
     match obj.get(key) {
         None | Some(Value::Null) => Ok(None),
@@ -106,7 +152,7 @@ fn opt_text<'a>(obj: &'a Value, key: &str, path: &str) -> Result<Option<&'a str>
 }
 
 fn supply(v: &Value) -> Result<(f64, SourceModel), String> {
-    let voltage = opt_number(v, "voltage", "supply")?.unwrap_or(400.0);
+    let voltage = opt_ranged(v, "voltage", "supply", limits::VOLTAGE_V, "V")?.unwrap_or(400.0);
     if let Some(t) = v.get("transformer").filter(|t| !t.is_null()) {
         let mut tr = Transformer::new(
             req_number(t, "kva", "supply.transformer")?,
@@ -130,23 +176,35 @@ fn supply(v: &Value) -> Result<(f64, SourceModel), String> {
             .ok_or("supply.transformer: values are not a valid transformer")?;
         return Ok((voltage, src));
     }
-    let max = req_number(v, "short_circuit_ka", "supply")?;
-    let min = opt_number(v, "min_short_circuit_ka", "supply")?;
+    let max = req_ranged(
+        v,
+        "short_circuit_ka",
+        "supply",
+        limits::SHORT_CIRCUIT_KA,
+        "kA",
+    )?;
+    let min = opt_ranged(
+        v,
+        "min_short_circuit_ka",
+        "supply",
+        limits::SHORT_CIRCUIT_KA,
+        "kA",
+    )?;
     let src = SourceModel::from_short_circuit(max, min, voltage)
         .ok_or("supply: short-circuit currents must be positive and min ≤ max")?;
     Ok((voltage, src))
 }
 
 fn device(v: &Value, path: &str) -> Result<Device, String> {
-    let rated = req_positive(v, "rated_a", path)?;
+    let rated = req_ranged(v, "rated_a", path, limits::CURRENT_A, "A")?;
     let kind = opt_text(v, "type", path)?
         .unwrap_or("none")
         .to_ascii_lowercase();
     let mut d = Device {
         id: opt_text(v, "id", path)?.map(str::to_owned),
         rated_a: rated,
-        icu_ka: opt_number(v, "icu_ka", path)?,
-        let_through_i2t: opt_number(v, "let_through_i2t", path)?,
+        icu_ka: opt_ranged(v, "icu_ka", path, limits::ICU_KA, "kA")?,
+        let_through_i2t: opt_ranged(v, "let_through_i2t", path, limits::I2T, "A²s")?,
         ..Device::default()
     };
     match kind.as_str() {
@@ -227,14 +285,14 @@ fn cable(v: &Value, path: &str, label: &str, notes: &mut Vec<String>) -> Result<
         }
     };
     Ok(CableData {
-        section_mm2: req_number(v, "section_mm2", path)?,
+        section_mm2: req_ranged(v, "section_mm2", path, limits::SECTION_MM2, "mm²")?,
         insulation,
         method,
         ambient_c,
         grouped_circuits: whole("grouped_circuits", 1, notes)?,
-        length_m: req_number(v, "length_m", path)?,
+        length_m: req_ranged(v, "length_m", path, limits::LENGTH_M, "m")?,
         parallel: whole("parallel", 1, notes)?,
-        pe_mm2: opt_number(v, "pe_mm2", path)?,
+        pe_mm2: opt_ranged(v, "pe_mm2", path, limits::SECTION_MM2, "mm²")?,
     })
 }
 
@@ -299,13 +357,15 @@ pub fn parse(root: &Value) -> Result<Plant, String> {
         )?;
         let design = CircuitDesign {
             name: name.clone(),
-            load_current_a: req_positive(c, "load_a", &path)?,
+            load_current_a: req_ranged(c, "load_a", &path, limits::CURRENT_A, "A")?,
             power_factor,
             supply: supply_kind,
-            voltage: opt_number(c, "voltage", &path)?.unwrap_or(match supply_kind {
-                Supply::ThreePhase => voltage,
-                Supply::TwoWire => voltage / 3.0_f64.sqrt(),
-            }),
+            voltage: opt_ranged(c, "voltage", &path, limits::VOLTAGE_V, "V")?.unwrap_or(
+                match supply_kind {
+                    Supply::ThreePhase => voltage,
+                    Supply::TwoWire => voltage / 3.0_f64.sqrt(),
+                },
+            ),
             device: dev,
             overload_setting_a: opt_number(c, "overload_setting_a", &path)?,
             cable: cab,
@@ -546,6 +606,43 @@ mod tests {
         let mut v = sample();
         v["circuits"][0]["load_a"] = json!(0);
         assert!(parse(&v).unwrap_err().contains("greater than zero"));
+    }
+
+    #[test]
+    fn values_that_are_not_physics_are_refused_with_their_field() {
+        let cases: [(&str, &str, Value); 9] = [
+            ("supply", "voltage", json!(1.0e12)),
+            ("supply", "voltage", json!(0)),
+            ("supply", "voltage", json!(-230)),
+            ("circuit.cable", "section_mm2", json!(1.0e308)),
+            ("circuit.cable", "section_mm2", json!(1.0e-300)),
+            ("circuit.cable", "length_m", json!(1.0e308)),
+            ("circuit.cable", "length_m", json!(1.0e-300)),
+            ("circuit.device", "icu_ka", json!(-5)),
+            ("circuit.device", "rated_a", json!(1.0e-300)),
+        ];
+        for (place, key, value) in cases {
+            let mut v = json!({
+                "supply": { "voltage": 400, "short_circuit_ka": 10 },
+                "circuits": [{ "name": "Q1", "load_a": 10, "device": { "type": "none", "rated_a": 16 },
+                  "cable": { "section_mm2": 2.5, "length_m": 20 } }]
+            });
+            match place {
+                "supply" => v["supply"][key] = value.clone(),
+                "circuit.cable" => v["circuits"][0]["cable"][key] = value.clone(),
+                _ => v["circuits"][0]["device"][key] = value.clone(),
+            }
+            let err = parse(&v).unwrap_err();
+            assert!(err.contains(key), "{place}.{key} = {value}: {err}");
+            assert!(err.contains("range"), "{place}.{key} = {value}: {err}");
+        }
+        // Real values still go through.
+        let ok = json!({
+            "supply": { "voltage": 400, "short_circuit_ka": 10 },
+            "circuits": [{ "name": "Q1", "load_a": 10, "device": { "type": "none", "rated_a": 16, "icu_ka": 6 },
+              "cable": { "section_mm2": 2.5, "length_m": 20 } }]
+        });
+        assert!(parse(&ok).is_ok());
     }
 
     fn sample() -> Value {
