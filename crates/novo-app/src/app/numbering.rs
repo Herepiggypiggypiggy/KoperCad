@@ -501,6 +501,9 @@ impl NovoApp {
     }
 }
 
+/// The most characters of the sample line shown; the rest is in the tooltip.
+const SAMPLE_CHARS: usize = 22;
+
 fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
     ui.horizontal(|ui| {
         ui.label("Scheme");
@@ -514,7 +517,12 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         // One line however long the prefix is: a wrapped sample pushed the
         // Renumber row below the window's bottom edge.
         let sample = scheme.sample();
-        ui.add(egui::Label::new(egui::RichText::new(&sample).weak()).truncate())
+        let short: String = if sample.chars().count() > SAMPLE_CHARS {
+            sample.chars().take(SAMPLE_CHARS).chain(['…']).collect()
+        } else {
+            sample.clone()
+        };
+        ui.add(egui::Label::new(egui::RichText::new(short).weak()).truncate())
             .on_hover_text(sample);
     });
     ui.horizontal_wrapped(|ui| {

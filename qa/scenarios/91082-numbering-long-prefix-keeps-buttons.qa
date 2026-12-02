@@ -25,8 +25,7 @@ wait 5
 click 1135 176
 text PLANT-NORTH-HALL-LINE-3-WIRE-
 wait 5
-click_text "Preview"
-wait 5
 expect "Save scheme only"
+expect_not "LINE-3-WIRE-2"
 shot long-prefix
 check_layout
