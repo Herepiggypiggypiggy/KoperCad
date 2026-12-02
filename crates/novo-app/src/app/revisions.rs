@@ -262,6 +262,13 @@ impl NovoApp {
             .map(|p| p.name.clone())
             .unwrap_or_default();
         let project_latest = project.latest_revision().map(|r| r.index.clone());
+        let was_locked = project.page(page).is_some_and(|p| p.locked.is_some());
+        // Nothing to change: say so instead of reporting a lock that did not move.
+        if lock == was_locked {
+            let state = if lock { "already locked" } else { "not locked" };
+            self.message(Level::Info, format!("Page {name} is {state}"));
+            return;
+        }
         let command = if lock {
             let Some(latest) = project.latest_revision() else {
                 self.message(
@@ -451,6 +458,29 @@ impl NovoApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unlock_page_on_a_page_that_was_never_locked_says_so() {
+        use crate::actions::Action;
+        use crate::app::gate1_tests::Drive;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        d.frame();
+        d.app.set_page_lock(false);
+        let said: Vec<String> = d.app.messages().iter().map(|m| m.text.clone()).collect();
+        assert!(
+            said.iter().any(|t| t.ends_with("is not locked")),
+            "{said:?}"
+        );
+        assert!(
+            !said
+                .iter()
+                .any(|t| t.ends_with(" unlocked. Undo locks it again")),
+            "{said:?}"
+        );
+    }
 
     #[test]
     fn the_civil_date_of_a_day_count() {

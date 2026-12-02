@@ -708,6 +708,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21301-start-screen-shows-remapped-new-project-key | Start screen: the New project tile shows the key of the user's keymap | Shell | both | env | 3 | - |
 | 21302-start-card-remove-menu | Start screen: right-click a recent project card, Remove from list takes it off the list | Start | 1366x768 |  | 19 | - |
 | 21303-start-card-remove-menu-1920 | Start screen: right-click a recent project card, Remove from list takes it off the list | Start | 1920x1080 |  | 19 | - |
+| 21304-unlock-page-never-locked-says-so | Unlock page on a page that was never locked says it is not locked | Revisions | both |  | 12 | - |
 | 214-workpack-cancel-writes-nothing | Work cards: cancelling the save dialog writes nothing | 3D | both |  | 22 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
 | 21591-page-number-dot-reason-in-the-form | Page properties shows why a page number with a dot is refused, as you type | Schematic | 1366x768 |  | 16 | - |
