@@ -18,7 +18,6 @@
 //! Where WebView2 is missing, or on other systems, [`launch`] says so and
 //! the Parts window opens the normal browser and watches Downloads instead.
 
-use std::path::PathBuf;
 use std::process::{Child, Command};
 
 use novo_parts::supplier_site::{self, Supplier};
@@ -152,13 +151,6 @@ pub fn launch(supplier: &Supplier, order: Option<&str>) -> Launch {
         Ok(child) => Launch::Started(child),
         Err(e) => Launch::Failed(e.to_string()),
     }
-}
-
-/// Where the supplier's downloads land, created when needed.
-pub fn landing_for(supplier: &Supplier) -> Option<PathBuf> {
-    let dir = supplier_site::landing_dir(&supplier_site::browser_root()?, &supplier.id).ok()?;
-    std::fs::create_dir_all(&dir).ok()?;
-    Some(dir)
 }
 
 #[cfg(test)]

@@ -144,8 +144,66 @@ pub fn single_line(
                 .to_owned(),
         );
     }
+    let parent = parents(&items);
+    let tags: Vec<String> = items.iter().map(|i| tag_of(project, i.device)).collect();
+    let order = tree_order(&items, &tags, &parent);
 
-    // Parents.
+    let supply_ik = crate::calc_checks::supply_max_ka(project);
+    let supply_ik_fig = supply_figure(project, supply_ik);
+    let mut nodes = vec![supply_node(project, supply_ik_fig)];
+    boxes(project, &items, (&order, &tags), &sheet, &mut nodes);
+
+    // Runs.
+    let node_item: HashMap<usize, usize> = order
+        .iter()
+        .enumerate()
+        .map(|(n, (item, _))| (n + 1, *item))
+        .collect();
+    let (stated_on_wire, mut runs) = find_runs(&inputs, &items, &node_item, &nodes);
+
+    // Currents, from the leaves up.
+    let mut div = Diversity::default();
+    branch_currents(
+        &inputs,
+        &items,
+        &node_item,
+        &mut nodes,
+        (&runs, &stated_on_wire),
+        &mut div,
+    );
+    supply_current(project, &mut nodes, &mut div);
+
+    let pass = link_pass(
+        &inputs,
+        &mut nodes,
+        &mut runs,
+        &inline,
+        (supply_ik, drop_limit),
+    );
+    let unfed_tags = closing_notes(
+        &mut notes,
+        project,
+        &nodes,
+        (&unfed, &signals_left_out),
+        (div, pass),
+    );
+    SingleLine {
+        nodes,
+        voltage_v: voltage,
+        supply_ik_ka: supply_ik_fig,
+        drop_limit_percent: drop_limit,
+        drop_limit_stated,
+        supply_text: sheet.supply.clone(),
+        notes,
+        missing: sheet.missing.clone(),
+        unfed: unfed_tags,
+        tables: tables.disclosure(),
+        planning_values: sheet.planning_values,
+    }
+}
+
+/// Which device hangs on which: the neighbour closest to the supply that carries the net.
+fn parents(items: &[Item]) -> Vec<Option<usize>> {
     let by_load: Vec<(usize, &Item)> = items.iter().enumerate().collect();
     let mut parent: Vec<Option<usize>> = vec![None; items.len()];
     for (i, item) in &by_load {
@@ -176,9 +234,11 @@ pub fn single_line(
             steps += 1;
         }
     }
+    parent
+}
 
-    // Order: depth first from the supply, siblings by tag.
-    let tags: Vec<String> = items.iter().map(|i| tag_of(project, i.device)).collect();
+/// Depth first from the supply, siblings by tag: (item, parent node) in node order.
+fn tree_order(items: &[Item], tags: &[String], parent: &[Option<usize>]) -> Vec<(usize, usize)> {
     let mut kids: Vec<Vec<usize>> = vec![Vec::new(); items.len()];
     let mut roots: Vec<usize> = Vec::new();
     for (i, p) in parent.iter().enumerate() {
@@ -192,9 +252,34 @@ pub fn single_line(
     for k in &mut kids {
         sort(k);
     }
+    let mut order: Vec<(usize, usize)> = Vec::new(); // (item, parent node)
+    {
+        fn walk(
+            item: usize,
+            parent_node: usize,
+            kids: &[Vec<usize>],
+            order: &mut Vec<(usize, usize)>,
+            next: &mut usize,
+        ) {
+            let id = *next;
+            *next += 1;
+            order.push((item, parent_node));
+            for &k in &kids[item] {
+                walk(k, id, kids, order, next);
+            }
+        }
+        let mut next = 1;
+        for &r in &roots {
+            walk(r, 0, &kids, &mut order, &mut next);
+        }
+    }
+    order
+}
 
-    let supply_ik = crate::calc_checks::supply_max_ka(project);
-    let supply_ik_fig = match supply_ik {
+/// The supply's short-circuit current as a figure.
+fn supply_figure(project: &Project, supply_ik: Option<f64>) -> Figure {
+    let props = &project.info().properties;
+    match supply_ik {
         Some(ik) => {
             let stated = number(props, crate::calc_checks::SUPPLY_SHORT_CIRCUIT_KA).is_some();
             Figure::new(
@@ -207,8 +292,12 @@ pub fn single_line(
             )
         }
         None => Figure::MISSING,
-    };
-    let mut nodes = vec![Node {
+    }
+}
+
+/// The box of the supply, node 0.
+fn supply_node(project: &Project, supply_ik_fig: Figure) -> Node {
+    Node {
         id: 0,
         kind: Kind::Supply,
         device: None,
@@ -234,37 +323,20 @@ pub fn single_line(
         ik_exact: true,
         icu_status: Status::Pass,
         depth: 0,
-    }];
-    let mut node_of_item: Vec<usize> = vec![usize::MAX; items.len()];
-    let mut order: Vec<(usize, usize)> = Vec::new(); // (item, parent node)
-    {
-        fn walk(
-            item: usize,
-            parent_node: usize,
-            kids: &[Vec<usize>],
-            order: &mut Vec<(usize, usize)>,
-            next: &mut usize,
-        ) {
-            let id = *next;
-            *next += 1;
-            order.push((item, parent_node));
-            for &k in &kids[item] {
-                walk(k, id, kids, order, next);
-            }
-        }
-        let mut next = 1;
-        for &r in &roots {
-            walk(r, 0, &kids, &mut order, &mut next);
-        }
     }
-    for (n, (item, _)) in order.iter().enumerate() {
-        node_of_item[*item] = n + 1;
-    }
+}
 
-    // Boxes, with the facts that need no neighbour.
+/// The boxes, with the facts that need no neighbour, and their place in the tree.
+fn boxes(
+    project: &Project,
+    items: &[Item],
+    (order, tags): (&[(usize, usize)], &[String]),
+    sheet: &calc_view::CalcSheet,
+    nodes: &mut Vec<Node>,
+) {
     let verdicts: HashMap<DeviceId, &calc_view::CircuitEntry> =
         sheet.circuits.iter().map(|c| (c.device, c)).collect();
-    for (item_index, parent_node) in &order {
+    for (item_index, parent_node) in order {
         let item = &items[*item_index];
         let device = project.device(item.device);
         let id = nodes.len();
@@ -349,13 +421,16 @@ pub fn single_line(
         nodes[id].depth = nodes[p].depth + 1;
         nodes[p].children.push(id);
     }
+}
 
-    // Runs.
-    let node_item: HashMap<usize, usize> = order
-        .iter()
-        .enumerate()
-        .map(|(n, (item, _))| (n + 1, *item))
-        .collect();
+/// The run of every box: the best route from its parent, the wire currents stated on it.
+fn find_runs(
+    inputs: &Inputs,
+    items: &[Item],
+    node_item: &HashMap<usize, usize>,
+    nodes: &[Node],
+) -> (HashMap<usize, f64>, Runs) {
+    let (project, netlist) = (inputs.project, inputs.netlist);
     let mut stated_on_wire: HashMap<usize, f64> = HashMap::new();
     let mut runs: HashMap<usize, (Route, NetId, usize, RunFacts)> = HashMap::new();
     for id in 1..nodes.len() {
@@ -395,15 +470,31 @@ pub fn single_line(
                         .or_insert(i);
                 }
             }
-            let facts = run_facts(&inputs, net, poles);
+            let facts = run_facts(inputs, net, poles);
             runs.insert(id, (r, net, poles, facts));
         }
     }
+    (stated_on_wire, runs)
+}
 
-    // Currents, from the leaves up.
-    let mut diversity_applied: Vec<(String, f64)> = Vec::new();
-    let mut diversity_unused: Vec<String> = Vec::new();
-    let mut diversity_invalid: Vec<String> = Vec::new();
+/// What the diversity factors did.
+#[derive(Default)]
+struct Diversity {
+    applied: Vec<(String, f64)>,
+    unused: Vec<String>,
+    invalid: Vec<String>,
+}
+
+/// Currents, from the leaves up: stated on the wire, the load's own, or the sum of what hangs below.
+fn branch_currents(
+    inputs: &Inputs,
+    items: &[Item],
+    node_item: &HashMap<usize, usize>,
+    nodes: &mut [Node],
+    (runs, stated_on_wire): (&Runs, &HashMap<usize, f64>),
+    div: &mut Diversity,
+) {
+    let (project, voltage) = (inputs.project, inputs.voltage);
     let mut order_up: Vec<usize> = (1..nodes.len()).collect();
     order_up.sort_by_key(|n| std::cmp::Reverse(nodes[*n].depth));
     for &id in &order_up {
@@ -418,7 +509,7 @@ pub fn single_line(
         let factor = match diversity(raw_factor) {
             Ok(f) => f,
             Err(()) => {
-                diversity_invalid.push(format!(
+                div.invalid.push(format!(
                     "the factor at {} is {}",
                     nodes[id].tag,
                     raw_factor.map_or_else(|| "not a number".to_owned(), fmt)
@@ -469,7 +560,7 @@ pub fn single_line(
         };
         if !own.is_missing() {
             if factor.is_some() {
-                diversity_unused.push(nodes[id].tag.clone());
+                div.unused.push(nodes[id].tag.clone());
             }
             nodes[id].current_a = own;
             nodes[id].current_basis = basis;
@@ -522,7 +613,7 @@ pub fn single_line(
             if let Some(f) = factor {
                 sum *= f;
                 nodes[id].diversity = Some(f);
-                diversity_applied.push((nodes[id].tag.clone(), f));
+                div.applied.push((nodes[id].tag.clone(), f));
             }
             nodes[id].current_a = Figure::calculated(sum);
             nodes[id].current_basis = format!(
@@ -550,13 +641,17 @@ pub fn single_line(
             nodes[id].loads_without_current = without;
         }
         if counted == 0 && factor.is_some() {
-            diversity_unused.push(nodes[id].tag.clone());
+            div.unused.push(nodes[id].tag.clone());
         }
         if counted > 0 {
             nodes[id].loads_without_current = without;
         }
     }
-    // The supply carries the sum of its branches.
+}
+
+/// The supply carries the sum of its branches.
+fn supply_current(project: &Project, nodes: &mut [Node], div: &mut Diversity) {
+    let props = &project.info().properties;
     {
         let mut sum = 0.0;
         let mut counted = 0;
@@ -575,7 +670,7 @@ pub fn single_line(
         let supply_factor = match diversity(raw_supply) {
             Ok(f) => f,
             Err(()) => {
-                diversity_invalid.push(format!(
+                div.invalid.push(format!(
                     "the factor at the supply is {}",
                     raw_supply.map_or_else(|| "not a number".to_owned(), fmt)
                 ));
@@ -587,7 +682,7 @@ pub fn single_line(
                 Some(f) => {
                     sum *= f;
                     nodes[0].diversity = Some(f);
-                    diversity_applied.push(("the supply".to_owned(), f));
+                    div.applied.push(("the supply".to_owned(), f));
                     format!("sum of the branches × {} diversity", fmt(f))
                 }
                 None => "sum of the branches, no diversity".to_owned(),
@@ -595,12 +690,29 @@ pub fn single_line(
             nodes[0].current_a = Figure::calculated(sum);
             nodes[0].current_basis = basis;
         } else if supply_factor.is_some() {
-            diversity_unused.push("the supply".to_owned());
+            div.unused.push("the supply".to_owned());
         }
         nodes[0].loads_without_current = without;
     }
+}
 
-    // Links, top down, so the cumulative drop and the protector are known.
+/// What the top-down pass over the links counted for the notes.
+struct LinkPass {
+    phase_voltage_used: bool,
+    restarted: Vec<String>,
+    ik_through_converter: bool,
+    breaking_judged_along_run: bool,
+}
+
+/// Links, top down, so the cumulative drop and the protector are known.
+fn link_pass(
+    inputs: &Inputs,
+    nodes: &mut [Node],
+    runs: &mut Runs,
+    inline: &HashMap<SymbolId, (DeviceId, Kind)>,
+    (supply_ik, drop_limit): (Option<f64>, f64),
+) -> LinkPass {
+    let (project, voltage) = (inputs.project, inputs.voltage);
     let mut phase_voltage_used = false;
     let mut order_down: Vec<usize> = (1..nodes.len()).collect();
     order_down.sort_by_key(|n| nodes[*n].depth);
@@ -652,7 +764,7 @@ pub fn single_line(
             .into_iter()
             .collect();
         let mut link = build_link(
-            &inputs,
+            inputs,
             RunInput {
                 route,
                 current: nodes[id].current_a,
@@ -746,7 +858,33 @@ pub fn single_line(
         }
         nodes[id].link = Some(link);
     }
+    LinkPass {
+        phase_voltage_used,
+        restarted,
+        ik_through_converter,
+        breaking_judged_along_run,
+    }
+}
 
+/// The notes under the diagram. Returns the tags of the devices with no supply.
+fn closing_notes(
+    notes: &mut Vec<String>,
+    project: &Project,
+    nodes: &[Node],
+    (unfed, signals_left_out): (&BTreeSet<DeviceId>, &BTreeSet<DeviceId>),
+    (div, pass): (Diversity, LinkPass),
+) -> Vec<String> {
+    let Diversity {
+        applied: diversity_applied,
+        unused: diversity_unused,
+        invalid: diversity_invalid,
+    } = div;
+    let LinkPass {
+        phase_voltage_used,
+        mut restarted,
+        ik_through_converter,
+        breaking_judged_along_run,
+    } = pass;
     let mut unfed_tags: Vec<String> = unfed
         .iter()
         .map(|d| tag_of(project, *d))
@@ -865,20 +1003,11 @@ pub fn single_line(
                 .to_owned(),
         );
     }
-    SingleLine {
-        nodes,
-        voltage_v: voltage,
-        supply_ik_ka: supply_ik_fig,
-        drop_limit_percent: drop_limit,
-        drop_limit_stated,
-        supply_text: sheet.supply.clone(),
-        notes,
-        missing: sheet.missing.clone(),
-        unfed: unfed_tags,
-        tables: tables.disclosure(),
-        planning_values: sheet.planning_values,
-    }
+    unfed_tags
 }
+
+/// The runs found for the boxes: route, net, poles and facts.
+type Runs = HashMap<usize, (Route, NetId, usize, RunFacts)>;
 
 /// The pins and wire ends that define the potentials of a net.
 fn source_endpoints(project: &Project, netlist: &Netlist, net: NetId) -> Vec<Endpoint> {

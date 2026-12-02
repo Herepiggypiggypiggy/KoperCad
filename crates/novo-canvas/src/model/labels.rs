@@ -1,0 +1,220 @@
+//! Label hits, text records and the drawn text of symbols.
+
+use super::*;
+
+/// Which kind of text a label is, for rename and edit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LabelKind {
+    /// The tag of a device's symbol.
+    DeviceTag,
+    /// The name of a terminal on a strip (`1`, `PE`).
+    TerminalName,
+    /// The name of an interruption point.
+    InterruptionName,
+    WireNumber,
+    /// The name of a potential, on its feed or its wire.
+    Potential,
+    Literal,
+    Property,
+    /// Text the canvas adds itself (a symbol's art text, the strip name):
+    /// shown, not edited by double click.
+    Fixed,
+    /// A cross-reference note next to a symbol (text or a contact table's
+    /// text): not edited by double click, but dragged by hand
+    /// ([`PageScene::note_offset_after`]).
+    Note,
+}
+
+/// The kind of the name a symbol of this role shows.
+fn role_label_kind(role: &SymbolRole) -> LabelKind {
+    match role {
+        SymbolRole::Terminal { .. } => LabelKind::TerminalName,
+        SymbolRole::Interruption { .. } => LabelKind::InterruptionName,
+        SymbolRole::PotentialFeed { .. } => LabelKind::Potential,
+        SymbolRole::Device { .. } | SymbolRole::Unassigned => LabelKind::DeviceTag,
+    }
+}
+
+/// The label under a pick ([`PageScene::label_hit`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LabelHit {
+    /// The object the text belongs to: the host of a text record, the symbol
+    /// of its tag, the wire of its number.
+    pub owner: AnyId,
+    /// The text record, when the text is one.
+    pub text: Option<TextId>,
+    pub kind: LabelKind,
+}
+
+/// A device tag as drawn on `page`: the product part alone (`-XM1`) when the
+/// tag has the page's own structure, which the title block already names.
+/// Properties, reports and pages of another structure keep the full tag.
+pub(super) fn drawn_tag(project: &Project, page: PageId, tag: &DeviceTag) -> String {
+    let same = project
+        .page(page)
+        .is_some_and(|p| !p.structure.is_empty() && p.structure.same_structure(tag));
+    if same && !tag.product.is_empty() {
+        let product = DeviceTag {
+            product: tag.product.clone(),
+            ..DeviceTag::default()
+        };
+        return product.to_string();
+    }
+    tag.to_string()
+}
+
+/// The text shown next to a symbol: its device tag, terminal designation,
+/// interruption point name or potential name.
+pub fn symbol_text(project: &Project, sym: &SymbolInstance) -> Option<String> {
+    match &sym.role {
+        SymbolRole::Device { device, .. } => project
+            .device(*device)
+            .map(|d| drawn_tag(project, sym.page, &d.tag)),
+        // Terminals sit a few mm apart on a strip, so they show only their
+        // own name (1, 2, ...); the full designation (-X1:2) would run over
+        // the neighbours. One name per level; levels usually share it.
+        SymbolRole::Terminal { terminals } => {
+            let mut names: Vec<String> = Vec::new();
+            for t in terminals {
+                if let Some(n) = project.terminal(*t).map(|t| t.name.clone())
+                    && !names.contains(&n)
+                {
+                    names.push(n);
+                }
+            }
+            (!names.is_empty()).then(|| names.join(" / "))
+        }
+        SymbolRole::Interruption { name } => Some(name.clone()),
+        SymbolRole::PotentialFeed { potential } => {
+            project.potential(*potential).map(|p| p.name.clone())
+        }
+        SymbolRole::Unassigned => None,
+    }
+}
+
+/// Poles of one device drawn side by side (the three single-pole symbols of
+/// a power contactor, 8 mm apart): a pole this close to an earlier pole of
+/// the same device and kind shares that pole's tag. Millimetres, between
+/// symbol origins.
+const POLE_TAG_DX: f64 = 24.0;
+
+const POLE_TAG_DY: f64 = 10.0;
+
+/// Whether `sym` is a symbol whose device already shows its tag beside it.
+/// The pins of a plug and the boxes an import draws for the parts of one
+/// device name themselves once on a page (a plug of twenty pins, each pin
+/// keeping its own number); the poles of one device drawn in a row do the
+/// same, so the single-pole symbols (`*_1p`) of a three-pole contactor or
+/// breaker do not print their tag three times over each other. Two contacts of a device far apart keep a tag each.
+pub(super) fn repeats_pin_tag(project: &Project, sym: &SymbolInstance) -> bool {
+    let SymbolRole::Device { device, .. } = &sym.role else {
+        return false;
+    };
+    let pin_like = matches!(
+        novo_symbols::Pack::path_of(&sym.symbol.0),
+        "connectivity/device_pin" | "import/box"
+    );
+    let pole = novo_symbols::Pack::path_of(&sym.symbol.0).ends_with("_1p");
+    project.symbols_of_device(*device).into_iter().any(|o| {
+        o.id < sym.id
+            && o.page == sym.page
+            && o.symbol == sym.symbol
+            && (pin_like
+                || (pole
+                    && (o.placement.origin.x - sym.placement.origin.x).abs() <= POLE_TAG_DX
+                    && (o.placement.origin.y - sym.placement.origin.y).abs() <= POLE_TAG_DY))
+    })
+}
+
+impl PageScene {
+    /// The label a pick hit, with what it belongs to and what kind of text
+    /// it is, so a double click can rename a tag, a wire number or a free
+    /// text. `None` when the pick did not hit text.
+    pub fn label_hit(&self, project: &Project, hit: &Hit) -> Option<LabelHit> {
+        let index = hit.label?;
+        let id = self.model_id(hit.id)?;
+        match id {
+            AnyId::Text(t) => {
+                let text = project.text(t)?;
+                let kind = match text.content {
+                    TextContent::DeviceTag => text
+                        .attached_to
+                        .and_then(|h| match h {
+                            AnyId::Symbol(s) => project.symbol(s),
+                            _ => None,
+                        })
+                        .map_or(LabelKind::DeviceTag, |s| role_label_kind(&s.role)),
+                    TextContent::WireNumber => LabelKind::WireNumber,
+                    TextContent::Potential => LabelKind::Potential,
+                    TextContent::Literal { .. } => LabelKind::Literal,
+                    TextContent::Property { .. } => LabelKind::Property,
+                };
+                Some(LabelHit {
+                    owner: text.attached_to.unwrap_or(id),
+                    text: Some(t),
+                    kind,
+                })
+            }
+            // A symbol's own tag is its first label when no text record
+            // draws it; everything after is the canvas's own text.
+            AnyId::Symbol(s) => {
+                let sym = project.symbol(s)?;
+                let has_record = project.texts_of(s).into_iter().any(|t| {
+                    project
+                        .text(t)
+                        .is_some_and(|t| t.content == TextContent::DeviceTag)
+                });
+                let tag = index == 0 && !has_record && symbol_text(project, sym).is_some();
+                Some(LabelHit {
+                    owner: id,
+                    text: None,
+                    kind: if tag {
+                        role_label_kind(&sym.role)
+                    } else if self.note_slots.get(&s).is_some_and(|n| index >= n.labels) {
+                        LabelKind::Note
+                    } else {
+                        LabelKind::Fixed
+                    },
+                })
+            }
+            AnyId::Wire(_) => Some(LabelHit {
+                owner: id,
+                text: None,
+                kind: LabelKind::WireNumber,
+            }),
+            _ => None,
+        }
+    }
+
+    pub(super) fn sync_text(&mut self, project: &Project, id: TextId) {
+        let Some(text) = project.text(id).filter(|t| t.page == self.page) else {
+            self.text_hosts.remove(&id);
+            self.remove(id.into());
+            return;
+        };
+        match text.attached_to {
+            Some(host) => self.text_hosts.insert(id, host),
+            None => self.text_hosts.remove(&id),
+        };
+        // A label whose source is missing (an unnumbered wire) shows nothing
+        // and has nothing to pick.
+        let shown = project.text_string(id).unwrap_or_default();
+        let Some(pos) = project.text_position(id).filter(|_| !shown.is_empty()) else {
+            self.remove(id.into());
+            return;
+        };
+        let color = match text.content {
+            TextContent::DeviceTag => self.style.tag_color,
+            TextContent::WireNumber | TextContent::Potential => self.style.wire.color,
+            TextContent::Literal { .. } | TextContent::Property { .. } => self.style.symbol.color,
+        };
+        let mut item = Item::new(self.layers.texts);
+        item.labels.push(
+            Label::new(vec(pos), shown, text.height_mm as f32)
+                .anchored(anchor(text.placement.anchor))
+                .rotated(angle(text.placement.rotation))
+                .colored(color),
+        );
+        self.put(id.into(), item);
+    }
+}

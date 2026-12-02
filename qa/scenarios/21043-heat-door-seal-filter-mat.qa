@@ -25,6 +25,8 @@ expect "Filter mat"
 shot grille-added
 # Let the panel finish scrolling: a click on a row that is still moving lands on its neighbour.
 wait 40
+scroll 170 560 120
+wait 40
 click_text "None"
 wait 5
 shot filter-menu
@@ -34,8 +36,6 @@ wait 10
 expect "Dust on it"
 expect "clean"
 shot filter-new
-scroll 170 560 -300
-wait 40
 click_text "0 %"
 key ctrl+a
 text 100

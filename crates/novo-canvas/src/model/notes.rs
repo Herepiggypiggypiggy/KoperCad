@@ -1,0 +1,813 @@
+//! Symbol notes and the placement of tags and notes.
+
+use super::*;
+
+/// How far a device tag keeps from the page frame lines, in mm, plus this
+/// fraction of its own width. Text is drawn no smaller than a readable pixel
+/// size, so at the fit zoom of a small window it is wider than its box in mm
+/// (about 1.7 times at A3 in 1366 px): the extra room keeps it off the border
+/// there too.
+const TAG_FRAME_CLEAR: f32 = 1.5;
+
+const TAG_FRAME_CLEAR_PER_WIDTH: f32 = 0.8;
+
+/// Text drawn next to a symbol that the model does not hold itself, such
+/// as a cross reference (`/2.3` under a contact, a coil's contact image).
+/// It is part of the printed drawing, so it lives in the scene: the canvas
+/// and the PDF show the same text in the same place.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SymbolNote {
+    pub symbol: SymbolId,
+    /// One line per row.
+    pub lines: Vec<String>,
+    /// Draw in [`ModelStyle::note_warning_color`].
+    pub warning: bool,
+    /// Where the note sits relative to its symbol.
+    pub anchor: NoteAnchor,
+    /// A coil's contact table, drawn under the symbol with the contact
+    /// symbols, pins and locations in columns; `lines` then holds only
+    /// what goes below the table (warnings). Empty: `lines` is the note.
+    pub rows: Vec<NoteRow>,
+    /// How tightly the table is drawn.
+    pub density: NoteDensity,
+    /// Whether the note is drawn at [`ModelStyle::note_fade_alpha`] so it
+    /// stays out of the way of lines, parts and text it overlaps.
+    pub fade: NoteFade,
+}
+
+/// How much of a note is drawn on screen.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum NoteFade {
+    /// Full opacity.
+    #[default]
+    Clear,
+    /// Always at the fade opacity.
+    Faded,
+    /// At the fade opacity only while it overlaps a wire, a symbol or text
+    /// that no free place nearby avoids (or that its person moved it onto);
+    /// at full opacity otherwise.
+    WhereCrossed,
+}
+
+/// Where a [`SymbolNote`] sits relative to its symbol's ink.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum NoteAnchor {
+    /// Above the top right corner.
+    #[default]
+    TopRight,
+    /// Under the symbol, left-aligned with it: a coil's contact image
+    /// (IEC 61082).
+    Below,
+    /// Right of the symbol on its centre line, under the tag when it has
+    /// one: a contact's or interruption point's single reference.
+    Right,
+}
+
+/// How far the user moved the symbol's note from where its anchor puts it.
+fn note_offset(sym: &SymbolInstance) -> Option<Vec2> {
+    let get = |key: &str| match sym.properties.get(key) {
+        Some(novo_core::Value::Float(v)) => Some(*v as f32),
+        Some(novo_core::Value::Int(v)) => Some(*v as f32),
+        _ => None,
+    };
+    let (dx, dy) = (get(NOTE_DX), get(NOTE_DY));
+    (dx.is_some() || dy.is_some()).then(|| Vec2::new(dx.unwrap_or(0.0), dy.unwrap_or(0.0)))
+}
+
+/// A device's tag in its symbol's item (the first label): where the symbol's
+/// library asks for it, and where it is drawn after the free place search
+/// (see `PageScene::place_tags`).
+#[derive(Clone, Debug)]
+pub(super) struct TagSlot {
+    pub(super) preferred: (Vec2, Anchor),
+    /// The symbol's ink, which the free places are measured from.
+    pub(super) ink: crate::Aabb,
+    /// Where the tag is drawn now.
+    pub(super) at: (Vec2, Anchor),
+}
+
+/// A note in its symbol's item: its text, or under a coil its contact
+/// table, drawn after everything else the item has.
+#[derive(Clone, Debug)]
+pub(super) struct NoteSlot {
+    /// How many primitives and labels the item has before the note.
+    pub(super) primitives: usize,
+    pub(super) labels: usize,
+    /// The symbol's ink, which the free places are measured from.
+    ink: crate::Aabb,
+    what: NoteWhat,
+    /// The user's offset from the default place (zero when never moved).
+    offset: Vec2,
+    /// Where the anchor asks for the note (with the user's offset).
+    preferred: (Vec2, Anchor),
+    /// Where the note is drawn now: `(position, anchor of the whole note)`.
+    at: (Vec2, Anchor),
+    /// The note's place when the user moved it: it stays there.
+    moved: bool,
+    /// The note's fade, from its [`SymbolNote`].
+    fade: NoteFade,
+    /// The note still overlaps a wire, a symbol or text at `at`.
+    crossed: bool,
+}
+
+#[derive(Clone, Debug)]
+enum NoteWhat {
+    /// A line or lines of text, at the place its anchor asks for.
+    Text(Label),
+    /// A contact table (and the warning under it), `size` big.
+    Table { note: SymbolNote, size: Vec2 },
+}
+
+/// The least distance from its symbol's ink, in mm, that a change can still
+/// move a note from (see [`NoteSlot::reach`] for the real, per-note value).
+const NOTE_REACH: f32 = 60.0;
+
+impl NoteSlot {
+    /// How far from the symbol's ink a change can reach the note: the last
+    /// search ring, the slide along a side, and the note's own size, but not
+    /// less than [`NOTE_REACH`]. A tall contact table reaches farther than a
+    /// line of text.
+    fn reach(&self, height: f32) -> f32 {
+        let size = match &self.what {
+            NoteWhat::Table { size, .. } => *size,
+            NoteWhat::Text(base) => {
+                let b = base.bounds();
+                b.max - b.min
+            }
+        };
+        (crate::note_place::MAX_RING
+            + 1.0
+            + 4.0 * height
+            + size.x.max(size.y)
+            + crate::note_place::PAD)
+            .max(NOTE_REACH)
+    }
+}
+
+/// Symbol properties (in mm) a user-moved note's offset is kept in, from
+/// the place its anchor asks for.
+pub const NOTE_DX: &str = "note_dx";
+
+pub const NOTE_DY: &str = "note_dy";
+
+/// Two names of one row of terminals, in mm, need this much room between
+/// them besides their own width: the terminal's body and some air.
+const NAME_ROOM: f64 = 4.6;
+
+/// Shift of a terminal's name along its symbol's y axis, mm, for rows so
+/// tight that the names would run into the next terminal: the terminals of
+/// the row put their names on two levels, alternately, so each name has
+/// twice the width. Only terminals whose wires run up and down (a row side
+/// by side on the page); a column of terminals has room already.
+pub(super) fn terminal_levels(project: &Project, page: PageId) -> HashMap<SymbolId, f32> {
+    use novo_core::Rotation;
+    // Level shift: the name's anchor sits at the body's middle, 4 mm down.
+    const LEVEL: f32 = 2.4;
+    // One strip per row: where another strip starts in the row its name
+    // sits among these terminals (a strip name is placed per run, stage 3b).
+    // Per (row, strip): x, symbol and name width.
+    type Row = Vec<(f64, SymbolId, f64)>;
+    let mut rows: HashMap<(i64, novo_core::DeviceId), Row> = HashMap::new();
+    let mut tagged: Vec<(i64, f64)> = Vec::new();
+    for id in project.page_contents(page).symbols {
+        let Some(sym) = project.symbol(id) else {
+            continue;
+        };
+        if !matches!(sym.placement.rotation, Rotation::R0 | Rotation::R180) {
+            continue;
+        }
+        if matches!(sym.role, SymbolRole::Device { .. }) {
+            // Its tag hangs below the body: no name goes down there.
+            tagged.push((
+                (sym.placement.origin.y / 2.5).round() as i64,
+                sym.placement.origin.x,
+            ));
+            continue;
+        }
+        if !matches!(sym.role, SymbolRole::Terminal { .. }) {
+            continue;
+        }
+        let Some(text) = symbol_text(project, sym) else {
+            continue;
+        };
+        let width = text.chars().count() as f64 * 3.0 * f64::from(crate::text::ADVANCE);
+        let SymbolRole::Terminal { terminals } = &sym.role else {
+            continue;
+        };
+        let Some(strip) = terminals
+            .first()
+            .and_then(|t| project.terminal(*t))
+            .map(|t| t.strip)
+        else {
+            continue;
+        };
+        let row = (sym.placement.origin.y / 2.5).round() as i64;
+        rows.entry((row, strip))
+            .or_default()
+            .push((sym.placement.origin.x, id, width));
+    }
+    let mut levels = HashMap::new();
+    for ((row_key, _), mut row) in rows {
+        row.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        // Runs: neighbours at most STRIP_RUN_GAP apart.
+        let mut start = 0;
+        while start < row.len() {
+            let mut end = start + 1;
+            while end < row.len() && row[end].0 - row[end - 1].0 <= STRIP_RUN_GAP {
+                end += 1;
+            }
+            let run = &row[start..end];
+            let pitch = run
+                .windows(2)
+                .map(|w| w[1].0 - w[0].0)
+                .fold(f64::INFINITY, f64::min);
+            let widest = run.iter().map(|r| r.2).fold(0.0, f64::max);
+            if run.len() > 1 && pitch < widest + NAME_ROOM {
+                for (i, (x, id, _)) in run.iter().enumerate() {
+                    let under_tag = tagged
+                        .iter()
+                        .any(|(r, tx)| *r == row_key && (tx - x).abs() < 8.0);
+                    levels.insert(
+                        *id,
+                        if i % 2 == 0 {
+                            -LEVEL
+                        } else if under_tag {
+                            0.0
+                        } else {
+                            LEVEL
+                        },
+                    );
+                }
+            }
+            start = end;
+        }
+    }
+    levels
+}
+
+/// The terminals with a terminal of another strip within `CROWD` to their
+/// left on the same row: a strip name placed left of them would run into
+/// that strip's terminal names.
+pub(super) fn terminal_crowds(
+    project: &Project,
+    page: PageId,
+) -> std::collections::HashSet<SymbolId> {
+    use novo_core::Rotation;
+    const CROWD: f64 = 40.0;
+    // Per line (a row of horizontal terminals, a column of rotated ones):
+    // position along it, symbol and its strip (none for a device, such as
+    // a PE block). A device is on both kinds of line.
+    type Entry = (f64, SymbolId, Option<novo_core::DeviceId>);
+    let mut rows: HashMap<(bool, i64), Vec<Entry>> = HashMap::new();
+    for id in project.page_contents(page).symbols {
+        let Some(sym) = project.symbol(id) else {
+            continue;
+        };
+        let o = sym.placement.origin;
+        let strip = match &sym.role {
+            SymbolRole::Terminal { terminals } => {
+                let Some(t) = terminals.first().and_then(|t| project.terminal(*t)) else {
+                    continue;
+                };
+                Some(t.strip)
+            }
+            SymbolRole::Device { .. } => None,
+            _ => continue,
+        };
+        let vertical = matches!(sym.placement.rotation, Rotation::R90 | Rotation::R270);
+        if strip.is_none() || !vertical {
+            rows.entry((false, (o.y / 2.5).round() as i64))
+                .or_default()
+                .push((o.x, id, strip));
+        }
+        if strip.is_none() || vertical {
+            rows.entry((true, (o.x / 2.5).round() as i64))
+                .or_default()
+                .push((o.y, id, strip));
+        }
+    }
+    let mut crowded = std::collections::HashSet::new();
+    for (_, mut row) in rows {
+        row.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        for (i, (x, id, strip)) in row.iter().enumerate() {
+            if strip.is_none() {
+                continue;
+            }
+            // A device (a PE block, a wide marker) has its origin
+            // somewhere inside its body: it counts a little behind too.
+            let device_near = row
+                .iter()
+                .any(|(px, _, s)| s.is_none() && (-14.0..=CROWD).contains(&(x - px)));
+            let other = device_near
+                || row[..i]
+                    .iter()
+                    .rev()
+                    .take_while(|(px, ..)| x - px <= CROWD)
+                    .any(|(px, _, s)| px < x && s != strip);
+            if other {
+                crowded.insert(*id);
+            }
+        }
+    }
+    crowded
+}
+
+/// The anchor of a tag whose library position was moved by `place`. The tag
+/// stays horizontal, so mirroring or a half turn cannot turn its text; what
+/// they turn is the side the text grows to, and the anchor has to follow, or
+/// the text grows back over the symbol it was moved away from. A quarter
+/// turn moves the position only: the text still grows sideways.
+pub(super) fn tag_anchor_after(anchor: Anchor, place: &crate::shape::Placement) -> Anchor {
+    use Anchor::*;
+    let grows = match anchor {
+        TopLeft | CenterLeft | BottomLeft => 1.0,
+        TopRight | CenterRight | BottomRight => -1.0,
+        TopCenter | Center | BottomCenter => return anchor,
+    };
+    let x = place.affine().transform_vector2(Vec2::new(grows, 0.0)).x;
+    match (anchor, x) {
+        (TopLeft, x) if x < -0.5 => TopRight,
+        (CenterLeft, x) if x < -0.5 => CenterRight,
+        (BottomLeft, x) if x < -0.5 => BottomRight,
+        (TopRight, x) if x > 0.5 => TopLeft,
+        (CenterRight, x) if x > 0.5 => CenterLeft,
+        (BottomRight, x) if x > 0.5 => BottomLeft,
+        _ => anchor,
+    }
+}
+
+impl PageScene {
+    /// The offset (mm, from the default place) that puts `symbol`'s note
+    /// `delta` further on than it is drawn now. It is what a drag of the
+    /// note stores in the symbol's `note_dx` and `note_dy` properties; the
+    /// note keeps the anchor its symbol gives it, so the whole note ends
+    /// exactly `delta` from where it was, whichever free place it was at.
+    /// `None` when the symbol has no text note on this page.
+    pub fn note_offset_after(&self, symbol: SymbolId, delta: Vec2) -> Option<Vec2> {
+        let slot = self.note_slots.get(&symbol)?;
+        let item = self.scene.get(item_id(AnyId::Symbol(symbol)))?;
+        let (min, size) = match &slot.what {
+            NoteWhat::Text(_) => {
+                let b = item.labels.get(slot.labels)?.bounds();
+                (b.min, b.max - b.min)
+            }
+            NoteWhat::Table { size, .. } => (slot.at.0 - slot.at.1.fractions() * *size, *size),
+        };
+        let default = slot.preferred.0 - slot.offset;
+        Some(min + delta + slot.preferred.1.fractions() * size - default)
+    }
+
+    /// Replaces the notes drawn next to symbols (cross references). Only
+    /// symbols whose note changed are redrawn, so calling this every frame
+    /// with the same notes costs a comparison. Returns whether anything
+    /// changed.
+    pub fn set_notes(
+        &mut self,
+        project: &Project,
+        notes: impl IntoIterator<Item = SymbolNote>,
+        art: &dyn SymbolArt,
+    ) -> bool {
+        let mut fresh: HashMap<SymbolId, SymbolNote> = HashMap::new();
+        for note in notes {
+            if !note.rows.is_empty() || !note.lines.iter().all(|l| l.trim().is_empty()) {
+                fresh.insert(note.symbol, note);
+            }
+        }
+        let mut touched: Vec<SymbolId> = self
+            .notes
+            .iter()
+            .filter(|(id, n)| fresh.get(id) != Some(n))
+            .map(|(id, _)| *id)
+            .collect();
+        touched.extend(
+            fresh
+                .iter()
+                .filter(|(id, n)| self.notes.get(id) != Some(n))
+                .map(|(id, _)| *id),
+        );
+        touched.sort();
+        touched.dedup();
+        self.notes = fresh;
+        for &id in &touched {
+            self.sync_symbol(project, id, art);
+        }
+        !touched.is_empty()
+    }
+
+    /// The notes currently drawn, by symbol.
+    pub fn notes(&self) -> impl Iterator<Item = &SymbolNote> {
+        self.notes.values()
+    }
+
+    /// Adds a note to the symbol's item: its text, and under a coil the
+    /// contact table with the text of any warning below it. The note goes
+    /// to its preferred place next to the symbol or, when wires, symbols or
+    /// text cover that, to the first free place nearby (see
+    /// [`crate::note_place`]).
+    pub(super) fn add_note(
+        &self,
+        id: SymbolId,
+        item: &mut Item,
+        tag: Option<&Label>,
+        note: &SymbolNote,
+        sym: &SymbolInstance,
+    ) -> Option<NoteSlot> {
+        let offset = note_offset(sym);
+        let (primitives, labels) = (item.primitives.len(), item.labels.len());
+        let mut slot = if note.rows.is_empty() || note.anchor != NoteAnchor::Below {
+            if note.lines.is_empty() {
+                return None;
+            }
+            let (ink, mut base) = self.note_label(item, tag, note);
+            base.pos += offset.unwrap_or(Vec2::ZERO);
+            NoteSlot {
+                primitives,
+                labels,
+                ink,
+                offset: offset.unwrap_or(Vec2::ZERO),
+                preferred: (base.pos, base.anchor),
+                at: (base.pos, base.anchor),
+                what: NoteWhat::Text(base),
+                moved: offset.is_some(),
+                fade: note.fade,
+                crossed: false,
+            }
+        } else {
+            let ink = item
+                .primitives
+                .iter()
+                .fold(crate::Aabb::EMPTY, |b, p| b.union(&p.shape.bounds()));
+            let (left, top) = if ink.is_empty() {
+                let at = item.snap_points.first().map_or(Vec2::ZERO, |s| s.pos);
+                (at.x, at.y)
+            } else {
+                (ink.min.x, ink.max.y)
+            };
+            let origin = Vec2::new(left, top + 1.0) + offset.unwrap_or(Vec2::ZERO);
+            let (_, _, bounds) = self.table_parts(note, origin, false);
+            NoteSlot {
+                primitives,
+                labels,
+                ink,
+                offset: offset.unwrap_or(Vec2::ZERO),
+                preferred: (origin, Anchor::TopLeft),
+                at: (origin, Anchor::TopLeft),
+                what: NoteWhat::Table {
+                    note: note.clone(),
+                    size: bounds.max - bounds.min,
+                },
+                moved: offset.is_some(),
+                fade: note.fade,
+                crossed: false,
+            }
+        };
+        (slot.at, slot.crossed) = self.chosen_place(&slot, item, id);
+        let (p, l) = self.note_parts(&slot, slot.at, slot.crossed);
+        item.primitives.extend(p);
+        item.labels.extend(l);
+        Some(slot)
+    }
+
+    /// `color` as `note` is drawn: at the fade opacity when it is faded.
+    fn note_tone(&self, color: Color, note: &SymbolNote, crossed: bool) -> Color {
+        if note.fade == NoteFade::Faded || (note.fade == NoteFade::WhereCrossed && crossed) {
+            let a = u16::from(color.0[3]) * u16::from(self.style.note_fade_alpha) / 255;
+            color.with_alpha(u8::try_from(a).unwrap_or(u8::MAX))
+        } else {
+            color
+        }
+    }
+
+    /// The contact table of `note` with its top left corner at `origin`.
+    fn table_layout(
+        &self,
+        note: &SymbolNote,
+        origin: Vec2,
+        crossed: bool,
+    ) -> note_table::NoteTable {
+        let color = if note.warning {
+            self.style.note_warning_color
+        } else {
+            self.style.note_color
+        };
+        note_table::layout(
+            &note.rows,
+            note.density,
+            origin,
+            self.style.tag_height,
+            Stroke::world(0.25, self.note_tone(color, note, crossed)),
+            self.note_tone(self.style.note_color, note, crossed),
+            self.note_tone(self.style.note_dim_color, note, crossed),
+        )
+    }
+
+    /// The contact a double click at `at` (page coordinates) on a coil's
+    /// contact table leads to: the coil whose table is there, and the
+    /// symbol of the row under the point. `None` outside every table or on
+    /// a spare row.
+    pub fn note_row_at(&self, at: Vec2) -> Option<(SymbolId, SymbolId)> {
+        self.note_slots.iter().find_map(|(&coil, slot)| {
+            let NoteWhat::Table { note, size } = &slot.what else {
+                return None;
+            };
+            let origin = slot.at.0 - slot.at.1.fractions() * *size;
+            let table = self.table_layout(note, origin, false);
+            let row = note.rows.get(table.row_at(at)?)?;
+            Some((coil, row.target?))
+        })
+    }
+
+    /// The contact table of `note` with its top left corner at `origin`,
+    /// and the warning text under it: what is drawn, and the box it takes.
+    fn table_parts(
+        &self,
+        note: &SymbolNote,
+        origin: Vec2,
+        crossed: bool,
+    ) -> (Vec<crate::Primitive>, Vec<Label>, crate::Aabb) {
+        let h = self.style.tag_height;
+        let table = self.table_layout(note, origin, crossed);
+        let mut bounds = table.bounds;
+        let mut labels = table.labels.clone();
+        if !note.lines.is_empty() {
+            let warn = Label::new(
+                Vec2::new(origin.x, table.bottom() + 0.3 * h),
+                note.lines.join("\n"),
+                h,
+            )
+            .anchored(Anchor::TopLeft);
+            let warn = if note.warning {
+                warn.colored(self.note_tone(self.style.note_warning_color, note, crossed))
+                    .keeping_color()
+            } else {
+                warn.colored(self.note_tone(self.style.note_color, note, crossed))
+            };
+            bounds = bounds.union(&warn.bounds());
+            labels.push(warn);
+        }
+        (table.primitives, labels, bounds)
+    }
+
+    /// What `slot` draws with its note at `at`.
+    fn note_parts(
+        &self,
+        slot: &NoteSlot,
+        at: (Vec2, Anchor),
+        crossed: bool,
+    ) -> (Vec<crate::Primitive>, Vec<Label>) {
+        match &slot.what {
+            NoteWhat::Text(base) => {
+                let mut label = base.clone();
+                label.pos = at.0;
+                label.anchor = at.1;
+                if slot.fade == NoteFade::WhereCrossed && crossed {
+                    let a =
+                        u16::from(label.color.0[3]) * u16::from(self.style.note_fade_alpha) / 255;
+                    label.color = label.color.with_alpha(u8::try_from(a).unwrap_or(u8::MAX));
+                }
+                (Vec::new(), vec![label])
+            }
+            NoteWhat::Table { note, size } => {
+                let origin = at.0 - at.1.fractions() * *size;
+                let (p, l, _) = self.table_parts(note, origin, crossed);
+                (p, l)
+            }
+        }
+    }
+
+    /// Where `slot`'s note goes: where the user put it, else the first
+    /// free place. `item` is the symbol's item as it is now (the note's own
+    /// parts, after `slot.primitives` and `slot.labels`, do not count as
+    /// obstacles).
+    fn chosen_place(&self, slot: &NoteSlot, item: &Item, id: SymbolId) -> ((Vec2, Anchor), bool) {
+        let preferred = slot.preferred;
+        let later = |key: ItemId| match self.ids.get(&key) {
+            Some(AnyId::Symbol(s)) if *s > id => self
+                .note_slots
+                .get(s)
+                // A note the user put somewhere is fixed: it is there
+                // whatever its id, so everything keeps clear of it.
+                .filter(|slot| !slot.moved)
+                .map(|slot| (slot.primitives, slot.labels)),
+            _ => None,
+        };
+        let obstacles = crate::note_place::Obstacles {
+            scene: &self.scene,
+            own: item,
+            own_id: item_id(AnyId::Symbol(id)),
+            keep: (slot.primitives, slot.labels),
+            later: &later,
+            no_tag: &|_| false,
+        };
+        if slot.moved {
+            let (p, l) = self.note_parts(slot, preferred, false);
+            return (preferred, obstacles.blocks(&p, &l));
+        }
+        let height = self.style.tag_height;
+        for at in crate::note_place::candidates(preferred, &slot.ink, height) {
+            let (p, l) = self.note_parts(slot, at, false);
+            if !obstacles.blocks(&p, &l) {
+                return (at, false);
+            }
+        }
+        // Nowhere is free: it stays at the preferred place, crossed.
+        (preferred, true)
+    }
+
+    /// Places every device tag against the drawing as it is now: the tag
+    /// stays where its symbol's library asks for it unless wires, symbols or
+    /// text cover that place, and then moves to the first free place of the
+    /// same fixed list the notes use. Tags go down one symbol at a time in
+    /// id order and a tag keeps clear only of the tags before it, so the
+    /// result does not depend on where the others happen to be drawn at the
+    /// moment. `changed` limits the work to tags near those boxes (more
+    /// tags may then move, a tag moving back is found the same way).
+    /// Returns where tags were and are now, for the notes to follow.
+    pub(super) fn place_tags(&mut self, changed: Option<&[crate::Aabb]>) -> Vec<crate::Aabb> {
+        let mut ids: Vec<SymbolId> = self.tag_slots.keys().copied().collect();
+        ids.sort();
+        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut touched = Vec::new();
+        let height = self.style.tag_height;
+        for id in ids {
+            let key = item_id(AnyId::Symbol(id));
+            let Some(item) = self.scene.get(key) else {
+                continue;
+            };
+            let slot = &self.tag_slots[&id];
+            if let Some(boxes) = &changed {
+                // Near a changed box, or where the tag is drawn now.
+                let reach = slot.ink.expand(crate::note_place::MAX_RING + 8.0 * height);
+                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                    continue;
+                }
+            }
+            let Some(base) = item.labels.first().cloned() else {
+                continue;
+            };
+            let mut own = item.clone();
+            own.labels.remove(0);
+            let later_tag = |k: ItemId| {
+                matches!(self.ids.get(&k), Some(AnyId::Symbol(s)) if *s > id
+                    && self.tag_slots.contains_key(s))
+            };
+            let obstacles = crate::note_place::Obstacles {
+                scene: &self.scene,
+                own: &own,
+                own_id: key,
+                keep: (own.primitives.len(), own.labels.len()),
+                later: &|_| None,
+                no_tag: &later_tag,
+            };
+            let mut at = slot.preferred;
+            // Two passes over the same places: first with room round the tag
+            // to the frame (see `TAG_FRAME_CLEAR`), then with the bare
+            // minimum. A place that is only tight against the frame is used
+            // when no roomier place is free, never traded for a wire.
+            'passes: for roomy in [true, false] {
+                for cand in crate::note_place::candidates(slot.preferred, &slot.ink, height) {
+                    let mut label = base.clone();
+                    label.pos = cand.0;
+                    label.anchor = cand.1;
+                    let room = if roomy {
+                        TAG_FRAME_CLEAR + TAG_FRAME_CLEAR_PER_WIDTH * label.size().x
+                    } else {
+                        crate::note_place::PAD
+                    };
+                    let b = label.bounds().expand(room);
+                    let on_frame = self.scene.sheet().is_some_and(|sheet| {
+                        !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
+                            || sheet
+                                .lines
+                                .iter()
+                                .any(|(p, q)| crate::geom::segment_intersects_aabb(*p, *q, &b))
+                    });
+                    if !on_frame && !obstacles.blocks(&[], std::slice::from_ref(&label)) {
+                        at = cand;
+                        break 'passes;
+                    }
+                }
+            }
+            if at == slot.at && at == (base.pos, base.anchor) {
+                continue;
+            }
+            let before = self.scene.item_bounds(key);
+            let mut item = item.clone();
+            item.labels[0].pos = at.0;
+            item.labels[0].anchor = at.1;
+            self.scene.insert(key, item);
+            if let Some(slot) = self.tag_slots.get_mut(&id) {
+                slot.at = at;
+            }
+            let after = self.scene.item_bounds(key);
+            for b in before.into_iter().chain(after) {
+                touched.push(b);
+                if let Some(boxes) = &mut changed {
+                    boxes.push(b);
+                }
+            }
+        }
+        touched
+    }
+
+    /// Places every note again against the drawing as it is now: a wire
+    /// drawn through a note, or a symbol moved onto it, moves the note to a
+    /// free place, and a note moves back when the way is clear. Returns
+    /// whether any note moved.
+    pub(super) fn refresh_notes(&mut self, changed: Option<&[crate::Aabb]>) -> bool {
+        let mut ids: Vec<SymbolId> = self.note_slots.keys().copied().collect();
+        ids.sort();
+        let mut changed: Option<Vec<crate::Aabb>> = changed.map(<[_]>::to_vec);
+        let mut moved = false;
+        for id in ids {
+            let key = item_id(AnyId::Symbol(id));
+            let Some(item) = self.scene.get(key) else {
+                continue;
+            };
+            let slot = &self.note_slots[&id];
+            if slot.moved && slot.fade != NoteFade::WhereCrossed {
+                continue;
+            }
+            if let Some(boxes) = &changed {
+                let reach = slot.ink.expand(slot.reach(self.style.tag_height));
+                if !boxes.iter().any(|b| b.intersects(&reach)) {
+                    continue;
+                }
+            }
+            let (at, crossed) = self.chosen_place(slot, item, id);
+            if at == slot.at && crossed == slot.crossed {
+                continue;
+            }
+            let (p, l) = self.note_parts(slot, at, crossed);
+            let before = self.scene.item_bounds(key);
+            let mut item = item.clone();
+            item.primitives.truncate(slot.primitives);
+            item.labels.truncate(slot.labels);
+            item.primitives.extend(p);
+            item.labels.extend(l);
+            self.scene.insert(key, item);
+            if let Some(slot) = self.note_slots.get_mut(&id) {
+                slot.at = at;
+                slot.crossed = crossed;
+            }
+            // Notes after this one may now have to move, or move back.
+            if let Some(boxes) = &mut changed {
+                boxes.extend(before);
+                boxes.extend(self.scene.item_bounds(key));
+            }
+            moved = true;
+        }
+        moved
+    }
+
+    /// A note next to the symbol's ink (see [`NoteAnchor`]), in the tag's
+    /// size so both read alike. A warning keeps its colour while the
+    /// symbol is selected.
+    fn note_label(
+        &self,
+        item: &Item,
+        tag: Option<&Label>,
+        note: &SymbolNote,
+    ) -> (crate::Aabb, Label) {
+        let ink = item
+            .primitives
+            .iter()
+            .fold(crate::Aabb::EMPTY, |b, p| b.union(&p.shape.bounds()));
+        let ink = if ink.is_empty() {
+            let at = item.snap_points.first().map_or(Vec2::ZERO, |s| s.pos);
+            crate::Aabb::from_corners(at, at)
+        } else {
+            ink
+        };
+        let h = self.style.tag_height;
+        let (pos, anchor) = match note.anchor {
+            NoteAnchor::TopRight => (
+                Vec2::new(ink.max.x + 1.0, ink.min.y - 0.5),
+                Anchor::BottomLeft,
+            ),
+            NoteAnchor::Below => (Vec2::new(ink.min.x, ink.max.y + 1.0), Anchor::TopLeft),
+            NoteAnchor::Right => match tag {
+                // One line under the tag, aligned with it.
+                Some(t) => {
+                    let b = t.bounds();
+                    (Vec2::new(b.min.x, b.max.y + 0.2 * h), Anchor::TopLeft)
+                }
+                None => (
+                    Vec2::new(ink.max.x + 1.0, ink.center().y),
+                    Anchor::CenterLeft,
+                ),
+            },
+        };
+        let label = Label::new(pos, note.lines.join("\n"), h)
+            .anchored(anchor)
+            .secondary();
+        let label = if note.warning {
+            label
+                .colored(self.note_tone(self.style.note_warning_color, note, false))
+                .keeping_color()
+        } else {
+            label.colored(self.note_tone(self.style.note_color, note, false))
+        };
+        (ink, label)
+    }
+}

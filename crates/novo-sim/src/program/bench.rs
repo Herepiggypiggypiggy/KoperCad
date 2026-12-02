@@ -53,15 +53,6 @@ impl IoMap {
     pub fn output_symbol(&self, address: Address) -> Option<SymbolId> {
         self.outputs.get(&address).copied()
     }
-
-    /// The address a drawn channel is wired to, input or output.
-    pub fn address_of(&self, symbol: SymbolId) -> Option<Address> {
-        self.inputs
-            .iter()
-            .chain(&self.outputs)
-            .find(|(_, s)| **s == symbol)
-            .map(|(a, _)| *a)
-    }
 }
 
 /// A program the drawing does not provide for.
