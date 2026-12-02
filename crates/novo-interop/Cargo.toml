@@ -6,6 +6,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+novo-util.workspace = true
 novo-core.workspace = true
 novo-checks.workspace = true
 novo-numbering.workspace = true

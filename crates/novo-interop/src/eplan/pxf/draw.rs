@@ -31,7 +31,9 @@ use super::runs::{RunEnd, RunPoint, wires_from_runs};
 use crate::eplan::nets::{
     ConnGraph, ConnPoint, Dir, Interruption, NetIssue, PinKey, ReconNets, rebuild_nets,
 };
-use crate::eplan::symbols::{EplanSymbol, Port, SymbolMapper, Target, fit_geometry};
+use crate::eplan::symbols::{
+    EplanSymbol, Port, SymbolMapper, Target, fit_geometry, model_groups, model_pins,
+};
 
 /// EPLAN is y up from the bottom of the sheet; KoperCAD is y down from the
 /// top of an A3 landscape page.
@@ -206,40 +208,6 @@ fn direction_of(bits: u8) -> Option<Direction> {
         Dir::Left => Direction::Left,
         Dir::Right => Direction::Right,
     })
-}
-
-fn to_direction(d: novo_symbols::Direction) -> Direction {
-    match d {
-        novo_symbols::Direction::Up => Direction::Up,
-        novo_symbols::Direction::Down => Direction::Down,
-        novo_symbols::Direction::Left => Direction::Left,
-        novo_symbols::Direction::Right => Direction::Right,
-    }
-}
-
-fn model_pins(symbol: &Symbol) -> Vec<Pin> {
-    symbol
-        .connections
-        .iter()
-        .map(|c| {
-            let pin = Pin::new(c.id.clone(), c.at[0], c.at[1]).with_direction(to_direction(c.dir));
-            if c.optional { pin.optional() } else { pin }
-        })
-        .collect()
-}
-
-fn model_groups(symbol: &Symbol) -> (Vec<Vec<u16>>, Vec<Vec<u16>>) {
-    let to16 =
-        |g: &Vec<usize>| -> Vec<u16> { g.iter().filter_map(|&i| u16::try_from(i).ok()).collect() };
-    let bridges: Vec<Vec<u16>> = symbol.bridges().iter().map(to16).collect();
-    let pass: Vec<Vec<u16>> = symbol
-        .pass_through()
-        .paths()
-        .iter()
-        .map(to16)
-        .filter(|g| !bridges.contains(g))
-        .collect();
-    (bridges, pass)
 }
 
 /// The KoperCAD symbol (IEC pack, without the pack prefix) a function of
