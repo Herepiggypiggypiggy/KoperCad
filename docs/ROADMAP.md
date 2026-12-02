@@ -56,6 +56,6 @@ The blockers (summary, owners are in the plan):
 
 - `docs/DESIGN.md` and `docs/design/`: how the program is meant to work.
 - `docs/WINDOWS-CHECK.md`: what only a person on a Windows PC can confirm.
-- `docs/TEST_REPORT.md`: the tester's rounds.
+- `docs/audit/TEST_REPORT.md`: the tester's rounds.
 - `docs/thermal-validation.md`, `docs/PROTECTION.md`, `docs/functional-safety.md`: what the models are and how far to trust them.
 - `handoff/MAIN-HANDOFF.md` and `handoff/<thread>/`: the state of every workstream.

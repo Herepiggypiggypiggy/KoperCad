@@ -7,7 +7,7 @@ Scope: whole-cabinet 3D CFD for real machine cabinets (real machine: 115 devices
 - Results expanded to every real device (air of the block, housing from own loss and film, wide bands), hot spots rebuilt, notes and accuracy limits extended. `ENCLOSURE_VALIDATED` stays false.
 - `LargeMode` (Auto / Off / Force) on `CabinetSolver`; Auto reduces when the full grid is over 1.5 times the level budget.
 - `large::convergence` verdict and `large::reduced_summary`; the Heat legend shows both.
-- Tests `crates/novo-cfd/tests/large.rs`, QA scenario `qa/scenarios/40-large-cabinet-heat.qa`, example `crates/novo-cfd/examples/large_cabinet.rs`.
+- Tests `crates/novo-cfd/tests/large.rs`, QA scenario `qa/scenarios/21076-large-cabinet-heat.qa`, example `crates/novo-cfd/examples/large_cabinet.rs`.
 
 ## Next (in order)
 1. Heat-aware Place all and cooler layout should call the reduced model for a whole-cabinet check.

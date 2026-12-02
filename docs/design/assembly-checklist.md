@@ -2,7 +2,7 @@
 
 The workshop sheet for building one cabinet from the project. It answers the
 question "what do I do next, and in which order" without anyone opening the
-CAD program. It is the R8 item of `docs/PRO-PANEL-GAP-ANALYSIS.md`.
+CAD program. It is the R8 item of `docs/audit/PRO-PANEL-GAP-ANALYSIS.md`.
 
 Machine-neutral on purpose: the output is a report (table, CSV, later PDF).
 Files for a drilling, cutting or wire-processing machine are a separate,

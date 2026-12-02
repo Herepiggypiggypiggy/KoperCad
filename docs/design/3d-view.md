@@ -3,7 +3,7 @@
 How KoperCAD draws a cabinet in 3D inside the egui/wgpu app, and the small
 interface three more threads build against. This extends `docs/DESIGN.md`
 (Cabinet canvas) and `docs/design/cabinet-layout.md`; where they disagree,
-DESIGN.md wins. It is ranked R9 in `docs/PRO-PANEL-GAP-ANALYSIS.md`: 3D is the
+DESIGN.md wins. It is ranked R9 in `docs/audit/PRO-PANEL-GAP-ANALYSIS.md`: 3D is the
 presentation of the layout chain (schematic, placement, routing), never a
 second place where the cabinet is edited.
 

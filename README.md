@@ -124,7 +124,7 @@ user: per-user install, writes only under `%LOCALAPPDATA%`, `%APPDATA%` and Docu
 | `docs/TESTER-README.md` | The first page for test users (also shipped in the release zip) |
 | `RELEASE_NOTES.md` | What is in the current release and what is not |
 | `THIRD_PARTY_NOTICES.txt` | Licences of the software KoperCAD includes (`tools/third-party-notices.py` writes it) |
-| `docs/TEST_REPORT.md` | The tester's rounds and gate results |
+| `docs/audit/TEST_REPORT.md` | The tester's rounds and gate results |
 | `handoff/` | Per-workstream hand-over files and the project-wide `MAIN-HANDOFF.md` |
 | `assets/branding/` | Icons and the KoperCAD / KoperVonk lockup |
 | `scripts/` | Launchers, installer and build scripts |
