@@ -26,7 +26,7 @@ use novo_core::{Direction, Pin, Point, Rotation};
 use novo_symbols::{Graphic, Library, Pack, Symbol, drawn};
 
 use super::library::{DOWN, LEFT, LibPort, Match, RIGHT, UP};
-use super::model::{BoxFrame, DeviceRole, PageClass, PxfFile};
+use super::model::{BoxFrame, DeviceRole, PageClass, PxfDevice, PxfFile};
 use super::runs::{RunEnd, RunPoint, wires_from_runs};
 use crate::eplan::nets::{
     ConnGraph, ConnPoint, Dir, Interruption, NetIssue, PinKey, ReconNets, rebuild_nets,
@@ -319,13 +319,31 @@ struct Placed {
     file_pos: BTreeMap<u16, Point>,
 }
 
+/// The drawing as it is built up, page by page.
+struct Pass {
+    out: Drawing,
+    graph: ConnGraph,
+    placed: Vec<Placed>,
+    by_key: BTreeMap<PinKey, (usize, u16, usize)>,
+}
+
+/// What every step reads: the file, how its symbols map, and the pages drawn.
+struct Cx<'a> {
+    file: &'a PxfFile,
+    mapper: &'a SymbolMapper,
+    lib: &'static Library,
+    drawn_pages: BTreeSet<usize>,
+}
+
 /// Builds the drawing of every circuit-diagram page of `file`.
 pub(super) fn draw(file: &PxfFile, mapper: &SymbolMapper, only: &BTreeSet<usize>) -> Drawing {
     let lib = Library::shared(Pack::Iec);
-    let mut out = Drawing::default();
-    let mut graph = ConnGraph::default();
-    let mut placed: Vec<Placed> = Vec::new();
-    let mut by_key: BTreeMap<PinKey, (usize, u16, usize)> = BTreeMap::new();
+    let mut pass = Pass {
+        out: Drawing::default(),
+        graph: ConnGraph::default(),
+        placed: Vec::new(),
+        by_key: BTreeMap::new(),
+    };
     let drawn_pages: BTreeSet<usize> = file
         .pages
         .iter()
@@ -333,258 +351,289 @@ pub(super) fn draw(file: &PxfFile, mapper: &SymbolMapper, only: &BTreeSet<usize>
         .filter(|(i, p)| p.class() == PageClass::Schematic && only.contains(i))
         .map(|(i, _)| i)
         .collect();
-    out.stats.pages = drawn_pages.len();
+    pass.out.stats.pages = drawn_pages.len();
+    let cx = Cx {
+        file,
+        mapper,
+        lib,
+        drawn_pages,
+    };
 
     for (di, d) in file.devices.iter().enumerate() {
-        let (Some(page), Some((x, y)), Some(sref)) = (d.page, d.position, d.symbol) else {
-            continue;
-        };
-        if !drawn_pages.contains(&page) || d.role == DeviceRole::Cable {
-            continue;
-        }
-        let key3 = (sref.number, sref.variant, sref.library);
-        let found =
-            file.library
-                .symbol(d.function_def, d.library_id, key3, d.variant, d.pins.len());
-        let Some((lsym, quality)) = found else {
-            out.stats.unplaced += 1;
-            continue;
-        };
-        let Some(ports) = lsym.variants.get(&(d.variant as u32)) else {
-            out.stats.unplaced += 1;
-            continue;
-        };
-        let function = file
-            .library
-            .function(key3)
-            .map(|f| f.name.get("en_US").to_string())
-            .unwrap_or_default();
-        if quality > Match::SameFamily {
-            out.stats.loose += 1;
-            *out.stats
-                .loose_functions
-                .entry(function.clone())
-                .or_default() += 1;
-        }
-        let owner = format!("d{di}");
-        let role = match d.role {
-            DeviceRole::Terminal => Role::Terminal {
-                strip: d.tag.full(),
-                name: d.terminal_text.trim().to_string(),
-            },
-            _ if d.tag.is_empty() => Role::Plain,
-            _ => Role::Device {
-                tag: d.tag.full(),
-                rank: 0,
-            },
-        };
-        let conductor = match &role {
-            Role::Terminal { strip, name } => Some(format!("T:{strip}:{name}")),
-            _ => None,
-        };
-        // The variant's own drawing and points, turned by the placement's
-        // matrix (the identity in every file seen so far).
-        let turned = d.matrix != [1.0, 0.0, 0.0, 1.0];
-        let moved: Vec<LibPort> = ports.iter().map(|p| turn_port(p, d.matrix)).collect();
-        let ports: &[LibPort] = &moved;
-        let art_g: Option<Vec<Graphic>> = lsym
-            .art
-            .get(&(d.variant as u32))
-            .filter(|a| !a.is_empty() && d.frame.is_none())
-            .map(|a| turn_art(a, d.matrix));
-        let art_text = art_g.as_deref().map(drawn::encode);
-        if art_g.is_none() && d.frame.is_none() {
-            *out.stats
-                .no_art_functions
-                .entry(if function.is_empty() {
-                    "no function name".to_string()
-                } else {
-                    function.clone()
-                })
-                .or_default() += 1;
-        }
-        if art_g.is_some() {
-            out.stats.art_symbols += 1;
-            if turned {
-                out.stats.art_turned += 1;
-            }
-        }
-        let pin_names: Vec<String> = (0..ports.len())
-            .map(|i| d.pins.get(i).cloned().unwrap_or_default())
-            .collect();
+        place_device(&cx, &mut pass, di, d);
+    }
+    add_nodes(&cx, &mut pass);
+    add_interruptions(&cx, &mut pass);
+    let nets = rebuild(&mut pass);
+    add_wires(&mut pass, &nets);
+    finish(pass, nets)
+}
 
-        // Artwork: a library symbol of the same pin count, else a box.
-        let (lib_symbol, port_conn) = if d.frame.is_some() {
-            // A placement with a rectangle of its own is a box of that size.
-            (None, Vec::new())
-        } else {
-            pick_library_symbol(
-                lib,
-                mapper,
-                &function,
-                &d.tag.letters,
-                &pin_names,
-                ports,
-                matches!(role, Role::Terminal { .. }),
-            )
-        };
-        let frame = d.frame.as_ref().map(box_rect);
-        let origin_pos = |first: &LibPort| Point::new(x + first.x, PAGE_HEIGHT - (y + first.y));
-        let first = ports.first().copied().unwrap_or(LibPort {
-            index: 0,
-            x: 0.0,
-            y: 0.0,
-            dirs: 0,
-        });
-        let mut box_label = String::new();
-        let (key, origin, pins, bridges, pass_through, pin_of_port) = match lib_symbol {
-            Some(sym) => {
-                let pins = model_pins(sym);
-                let (bridges, pass) = model_groups(sym);
-                let c0 = port_conn[0];
-                let at = origin_pos(&first);
-                let mut pins = pins;
-                let origin = if art_g.is_some() {
-                    // EPLAN's own pins: the symbol sits at its insertion point.
-                    for (j, p) in ports.iter().enumerate() {
-                        let pin = &mut pins[port_conn[j]];
-                        pin.offset = Point::new(p.x, -p.y);
-                        if let Some(dir) = direction_of(p.dirs) {
-                            pin.direction = Some(dir);
-                        }
-                    }
-                    Point::new(x, PAGE_HEIGHT - y)
-                } else {
-                    Point::new(at.x - pins[c0].offset.x, at.y - pins[c0].offset.y)
-                };
-                let mut map = BTreeMap::new();
+/// One placed device: its symbol (library or box), pins and connection points.
+fn place_device(cx: &Cx<'_>, pass: &mut Pass, di: usize, d: &PxfDevice) {
+    let file = cx.file;
+    let mapper = cx.mapper;
+    let lib = cx.lib;
+    let drawn_pages = &cx.drawn_pages;
+    let Pass {
+        out,
+        graph,
+        placed,
+        by_key,
+    } = pass;
+    let (Some(page), Some((x, y)), Some(sref)) = (d.page, d.position, d.symbol) else {
+        return;
+    };
+    if !drawn_pages.contains(&page) || d.role == DeviceRole::Cable {
+        return;
+    }
+    let key3 = (sref.number, sref.variant, sref.library);
+    let found = file
+        .library
+        .symbol(d.function_def, d.library_id, key3, d.variant, d.pins.len());
+    let Some((lsym, quality)) = found else {
+        out.stats.unplaced += 1;
+        return;
+    };
+    let Some(ports) = lsym.variants.get(&(d.variant as u32)) else {
+        out.stats.unplaced += 1;
+        return;
+    };
+    let function = file
+        .library
+        .function(key3)
+        .map(|f| f.name.get("en_US").to_string())
+        .unwrap_or_default();
+    if quality > Match::SameFamily {
+        out.stats.loose += 1;
+        *out.stats
+            .loose_functions
+            .entry(function.clone())
+            .or_default() += 1;
+    }
+    let owner = format!("d{di}");
+    let role = match d.role {
+        DeviceRole::Terminal => Role::Terminal {
+            strip: d.tag.full(),
+            name: d.terminal_text.trim().to_string(),
+        },
+        _ if d.tag.is_empty() => Role::Plain,
+        _ => Role::Device {
+            tag: d.tag.full(),
+            rank: 0,
+        },
+    };
+    let conductor = match &role {
+        Role::Terminal { strip, name } => Some(format!("T:{strip}:{name}")),
+        _ => None,
+    };
+    // The variant's own drawing and points, turned by the placement's
+    // matrix (the identity in every file seen so far).
+    let turned = d.matrix != [1.0, 0.0, 0.0, 1.0];
+    let moved: Vec<LibPort> = ports.iter().map(|p| turn_port(p, d.matrix)).collect();
+    let ports: &[LibPort] = &moved;
+    let art_g: Option<Vec<Graphic>> = lsym
+        .art
+        .get(&(d.variant as u32))
+        .filter(|a| !a.is_empty() && d.frame.is_none())
+        .map(|a| turn_art(a, d.matrix));
+    let art_text = art_g.as_deref().map(drawn::encode);
+    if art_g.is_none() && d.frame.is_none() {
+        *out.stats
+            .no_art_functions
+            .entry(if function.is_empty() {
+                "no function name".to_string()
+            } else {
+                function.clone()
+            })
+            .or_default() += 1;
+    }
+    if art_g.is_some() {
+        out.stats.art_symbols += 1;
+        if turned {
+            out.stats.art_turned += 1;
+        }
+    }
+    let pin_names: Vec<String> = (0..ports.len())
+        .map(|i| d.pins.get(i).cloned().unwrap_or_default())
+        .collect();
+
+    // Artwork: a library symbol of the same pin count, else a box.
+    let (lib_symbol, port_conn) = if d.frame.is_some() {
+        // A placement with a rectangle of its own is a box of that size.
+        (None, Vec::new())
+    } else {
+        pick_library_symbol(
+            lib,
+            mapper,
+            &function,
+            &d.tag.letters,
+            &pin_names,
+            ports,
+            matches!(role, Role::Terminal { .. }),
+        )
+    };
+    let frame = d.frame.as_ref().map(box_rect);
+    let origin_pos = |first: &LibPort| Point::new(x + first.x, PAGE_HEIGHT - (y + first.y));
+    let first = ports.first().copied().unwrap_or(LibPort {
+        index: 0,
+        x: 0.0,
+        y: 0.0,
+        dirs: 0,
+    });
+    let mut box_label = String::new();
+    let (key, origin, pins, bridges, pass_through, pin_of_port) = match lib_symbol {
+        Some(sym) => {
+            let pins = model_pins(sym);
+            let (bridges, pass) = model_groups(sym);
+            let c0 = port_conn[0];
+            let at = origin_pos(&first);
+            let mut pins = pins;
+            let origin = if art_g.is_some() {
+                // EPLAN's own pins: the symbol sits at its insertion point.
                 for (j, p) in ports.iter().enumerate() {
-                    map.insert(p.index, port_conn[j] as u16);
-                    if !pin_names[j].is_empty() {
-                        pins[port_conn[j]].name = pin_names[j].clone();
+                    let pin = &mut pins[port_conn[j]];
+                    pin.offset = Point::new(p.x, -p.y);
+                    if let Some(dir) = direction_of(p.dirs) {
+                        pin.direction = Some(dir);
                     }
                 }
-                out.stats.library_symbols += 1;
-                (
-                    format!("iec/{}", sym.id.trim_start_matches("iec/")),
-                    origin,
-                    pins,
-                    bridges,
-                    pass,
-                    map,
-                )
-            }
-            None => {
-                let origin = Point::new(x, PAGE_HEIGHT - y);
-                let mut map = BTreeMap::new();
-                let pins: Vec<Pin> = ports
-                    .iter()
-                    .enumerate()
-                    .map(|(j, p)| {
-                        map.insert(p.index, j as u16);
-                        let name = if pin_names[j].is_empty() {
-                            (j + 1).to_string()
-                        } else {
-                            pin_names[j].clone()
-                        };
-                        let pin = Pin::new(name, p.x, -p.y);
-                        match direction_of(p.dirs) {
-                            Some(dir) => pin.with_direction(dir),
-                            None => pin,
-                        }
-                    })
-                    .collect();
-                let bridges = if conductor.is_some() {
-                    vec![(0..pins.len() as u16).collect()]
-                } else {
-                    Vec::new()
-                };
-                out.stats.box_symbols += 1;
-                let label = if function.is_empty() {
-                    "no function name".to_string()
-                } else {
-                    function.clone()
-                };
-                *out.stats.box_functions.entry(label).or_default() += 1;
-                if art_g.is_none() {
-                    box_label = if frame.is_some() {
-                        // The tag names a framed box; "Black box" would say nothing.
-                        box_caption("", d.type_text.get("en_US"), &d.part_number)
-                    } else {
-                        box_caption(&function, d.type_text.get("en_US"), &d.part_number)
-                    };
+                Point::new(x, PAGE_HEIGHT - y)
+            } else {
+                Point::new(at.x - pins[c0].offset.x, at.y - pins[c0].offset.y)
+            };
+            let mut map = BTreeMap::new();
+            for (j, p) in ports.iter().enumerate() {
+                map.insert(p.index, port_conn[j] as u16);
+                if !pin_names[j].is_empty() {
+                    pins[port_conn[j]].name = pin_names[j].clone();
                 }
-                *out.stats
-                    .box_kinds
-                    .entry((
-                        function.clone(),
-                        d.tag.letters.clone(),
-                        d.pins.clone(),
-                        ports.len(),
-                    ))
-                    .or_default() += 1;
-                (
-                    BOX_SYMBOL.to_string(),
-                    origin,
-                    pins,
-                    bridges,
-                    Vec::new(),
-                    map,
-                )
             }
-        };
-
-        let role = match role {
-            Role::Device { tag, .. } => Role::Device {
-                rank: main_rank(
-                    &key,
-                    lib_symbol.map(|s| s.function.as_str()),
-                    &d.tag.letters,
-                ),
-                tag,
-            },
-            r => r,
-        };
-        let idx = placed.len();
-        let mut page_pos = BTreeMap::new();
-        let mut file_pos = BTreeMap::new();
-        for p in ports {
-            let pk = PinKey(format!("{owner}:{}", p.index));
-            let mut cp = ConnPoint::pin(&pk.0, page as u32, x + p.x, y + p.y, Dir::Up);
-            cp.facing = dirs_of(p.dirs);
-            cp.owner = Some(owner.clone());
-            cp.conductor = conductor.clone();
-            graph.points.push(cp);
-            let pin = pin_of_port[&p.index];
-            by_key.insert(pk, (idx, pin, page));
-            let kp = &pins[pin as usize];
-            file_pos.insert(pin, Point::new(x, PAGE_HEIGHT - y));
-            let at = Point::new(origin.x + kp.offset.x, origin.y + kp.offset.y);
-            let want = Point::new(x + p.x, PAGE_HEIGHT - (y + p.y));
-            out.stats.pins_checked += 1;
-            if (at.x - want.x).hypot(at.y - want.y) > 0.05 {
-                out.stats.pins_off += 1;
-            }
-            page_pos.insert(pin, at);
-        }
-        placed.push(Placed {
-            symbol: DrawnSymbol {
-                page,
-                key,
+            out.stats.library_symbols += 1;
+            (
+                format!("iec/{}", sym.id.trim_start_matches("iec/")),
                 origin,
                 pins,
                 bridges,
-                pass_through,
-                role,
-                label: box_label,
-                frame,
-                art: art_text,
-            },
-            page_pos,
-            file_pos,
-        });
-    }
+                pass,
+                map,
+            )
+        }
+        None => {
+            let origin = Point::new(x, PAGE_HEIGHT - y);
+            let mut map = BTreeMap::new();
+            let pins: Vec<Pin> = ports
+                .iter()
+                .enumerate()
+                .map(|(j, p)| {
+                    map.insert(p.index, j as u16);
+                    let name = if pin_names[j].is_empty() {
+                        (j + 1).to_string()
+                    } else {
+                        pin_names[j].clone()
+                    };
+                    let pin = Pin::new(name, p.x, -p.y);
+                    match direction_of(p.dirs) {
+                        Some(dir) => pin.with_direction(dir),
+                        None => pin,
+                    }
+                })
+                .collect();
+            let bridges = if conductor.is_some() {
+                vec![(0..pins.len() as u16).collect()]
+            } else {
+                Vec::new()
+            };
+            out.stats.box_symbols += 1;
+            let label = if function.is_empty() {
+                "no function name".to_string()
+            } else {
+                function.clone()
+            };
+            *out.stats.box_functions.entry(label).or_default() += 1;
+            if art_g.is_none() {
+                box_label = if frame.is_some() {
+                    // The tag names a framed box; "Black box" would say nothing.
+                    box_caption("", d.type_text.get("en_US"), &d.part_number)
+                } else {
+                    box_caption(&function, d.type_text.get("en_US"), &d.part_number)
+                };
+            }
+            *out.stats
+                .box_kinds
+                .entry((
+                    function.clone(),
+                    d.tag.letters.clone(),
+                    d.pins.clone(),
+                    ports.len(),
+                ))
+                .or_default() += 1;
+            (
+                BOX_SYMBOL.to_string(),
+                origin,
+                pins,
+                bridges,
+                Vec::new(),
+                map,
+            )
+        }
+    };
 
+    let role = match role {
+        Role::Device { tag, .. } => Role::Device {
+            rank: main_rank(
+                &key,
+                lib_symbol.map(|s| s.function.as_str()),
+                &d.tag.letters,
+            ),
+            tag,
+        },
+        r => r,
+    };
+    let idx = placed.len();
+    let mut page_pos = BTreeMap::new();
+    let mut file_pos = BTreeMap::new();
+    for p in ports {
+        let pk = PinKey(format!("{owner}:{}", p.index));
+        let mut cp = ConnPoint::pin(&pk.0, page as u32, x + p.x, y + p.y, Dir::Up);
+        cp.facing = dirs_of(p.dirs);
+        cp.owner = Some(owner.clone());
+        cp.conductor = conductor.clone();
+        graph.points.push(cp);
+        let pin = pin_of_port[&p.index];
+        by_key.insert(pk, (idx, pin, page));
+        let kp = &pins[pin as usize];
+        file_pos.insert(pin, Point::new(x, PAGE_HEIGHT - y));
+        let at = Point::new(origin.x + kp.offset.x, origin.y + kp.offset.y);
+        let want = Point::new(x + p.x, PAGE_HEIGHT - (y + p.y));
+        out.stats.pins_checked += 1;
+        if (at.x - want.x).hypot(at.y - want.y) > 0.05 {
+            out.stats.pins_off += 1;
+        }
+        page_pos.insert(pin, at);
+    }
+    placed.push(Placed {
+        symbol: DrawnSymbol {
+            page,
+            key,
+            origin,
+            pins,
+            bridges,
+            pass_through,
+            role,
+            label: box_label,
+            frame,
+            art: art_text,
+        },
+        page_pos,
+        file_pos,
+    });
+}
+
+fn add_nodes(cx: &Cx<'_>, pass: &mut Pass) {
+    let file = cx.file;
+    let drawn_pages = &cx.drawn_pages;
+    let Pass { graph, .. } = pass;
     // Connection nodes: legs by kind, found by looking at the drawings.
     for (ni, n) in file.nodes.iter().enumerate() {
         let (Some(page), Some((x, y))) = (n.page, n.position) else {
@@ -598,11 +647,22 @@ pub(super) fn draw(file: &PxfFile, mapper: &SymbolMapper, only: &BTreeSet<usize>
             .points
             .push(ConnPoint::node(&format!("n{ni}"), page as u32, x, y, legs));
     }
+}
 
+fn add_interruptions(cx: &Cx<'_>, pass: &mut Pass) {
+    let file = cx.file;
+    let lib = cx.lib;
+    let drawn_pages = &cx.drawn_pages;
+    let Pass {
+        out,
+        graph,
+        placed,
+        by_key,
+    } = pass;
     // Interruption points: one connection that faces any way, so whatever
     // faces it joins it.
     let lib_ip = lib.get(INTERRUPTION);
-    let shown = shown_point_names(file, &drawn_pages);
+    let shown = shown_point_names(file, drawn_pages);
     for (ii, ip) in file.interruptions.iter().enumerate() {
         let (Some(page), Some((x, y))) = (ip.page, ip.position) else {
             continue;
@@ -655,9 +715,12 @@ pub(super) fn draw(file: &PxfFile, mapper: &SymbolMapper, only: &BTreeSet<usize>
         });
         out.stats.interruptions += 1;
     }
+}
 
-    // Nets, then wires per page.
-    let nets = rebuild_nets(&graph);
+/// The nets of the connection graph, with a count of every issue found.
+fn rebuild(pass: &mut Pass) -> ReconNets {
+    let Pass { out, graph, .. } = pass;
+    let nets = rebuild_nets(graph);
     for issue in &nets.issues {
         let what = match issue {
             NetIssue::UnpairedInterruption { .. } => "interruption points without a partner",
@@ -673,7 +736,16 @@ pub(super) fn draw(file: &PxfFile, mapper: &SymbolMapper, only: &BTreeSet<usize>
         *out.stats.issues.entry(what).or_default() += 1;
     }
     out.stats.nets = nets.connected_nets();
+    nets
+}
 
+fn add_wires(pass: &mut Pass, nets: &ReconNets) {
+    let Pass {
+        out,
+        graph,
+        placed,
+        by_key,
+    } = pass;
     // Wires are the runs EPLAN implies, through its nodes; T and cross nodes
     // become junctions the wires end on.
     let mut run_points: Vec<RunPoint> = Vec::with_capacity(graph.points.len());
@@ -717,6 +789,15 @@ pub(super) fn draw(file: &PxfFile, mapper: &SymbolMapper, only: &BTreeSet<usize>
             });
         }
     }
+}
+
+fn finish(pass: Pass, nets: ReconNets) -> Drawing {
+    let Pass {
+        mut out,
+        graph,
+        placed,
+        by_key,
+    } = pass;
     let mut net_of: BTreeMap<(usize, u16), usize> = BTreeMap::new();
     for (ni, net) in nets.nets.iter().enumerate() {
         for k in &net.pins {
