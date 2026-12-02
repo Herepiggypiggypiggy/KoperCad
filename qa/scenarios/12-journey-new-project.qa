@@ -11,7 +11,7 @@ text circuit breaker
 wait 6
 click_text "Miniature circuit breaker, 3-pole" Button
 wait 6
-click 450 200
+click 700 200
 wait 6
 key Escape
 key q
@@ -20,7 +20,7 @@ text contactor
 wait 6
 click_text "Contactor main contacts, 3-pole" Button
 wait 6
-click 450 350
+click 700 350
 wait 6
 key Escape
 shot placed

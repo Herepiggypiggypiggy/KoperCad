@@ -1,0 +1,29 @@
+@title Heat: exporting a run that stopped before it settled says it is not converged
+@area Heat
+@sizes 1366x768 1920x1080
+# The ParaView export of a run cancelled part way is written, and the message says the temperatures are not final.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 30
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+try click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 6
+click_text Cancel
+wait 20
+click_text ParaView
+wait 20
+expect "exported temperatures are not final"
+shot export-not-converged
+check_layout
