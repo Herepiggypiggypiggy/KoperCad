@@ -1,9 +1,9 @@
 @title Menu trim: rows that moved to a rail are gone from View, the rail still has them
 @area Layout
 # Lane V2c (docs/design/visual-redesign.md sections 5.2 and 14). View no longer
-# lists the 3D and Cabinet rows that the rails draw (Align, Spread, Measure,
-# Section, Rails and ducts, Cut list); the heat rows are under Simulate > Heat.
-# The 3D submenu keeps the layer switches that have no rail row.
+# lists the 3D and Cabinet rows that the rails draw (Align, Spread, Rails and ducts, Cut list);
+# the heat rows are under Simulate > Heat. The 3D submenu keeps the layer switches that have no
+# rail row, and the rail rows people asked to find in View too (Measure, Section, Move, Hide).
 open_starter_example
 wait 20
 click_text View #1
@@ -16,13 +16,15 @@ click_text "3D views ⏵"
 wait 8
 shot view-3d-views-submenu
 expect "Isometric"
-# Back to the plain 3D list for the old negative checks. "Section plane" is red on clean main too
-# (the section-plane row was added to View > 3D after this scenario was written): not hidden here.
+# Back to the plain 3D list. Tester feedback after lane V2c: the View menus list what the rails carry
+# too (PLACEMENTS in menus.rs, "Tester feedback" block), so the 3D list keeps Measure, Section, Move
+# mode, Hide, Isolate and Show all; only the Align and Spread rows stay out of it (they are in the
+# 3D align submenu). This scenario used to expect no section row and was red on main since then.
 click_text "3D ⏵"
 wait 8
 expect_not "Spread down"
 expect_not "Align left"
-expect_not "Section plane"
+expect "section plane"
 key Escape
 wait 6
 click_text Simulate #1

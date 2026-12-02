@@ -133,7 +133,7 @@ fn main() {
     let wires = project.wires().count();
 
     // `--save-project FILE`: keep the generated project to open in the app (the
-    // QA scenario `qa/scenarios/40-scale-frames.qa` opens it).
+    // QA scenario `qa/scenarios/21077-scale-frames.qa` opens it).
     if let Some(out) = arg(&args, "--save-project") {
         let _ = std::fs::remove_file(&out);
         novo_storage::ProjectFile::create(std::path::Path::new(&out), project).expect("save");

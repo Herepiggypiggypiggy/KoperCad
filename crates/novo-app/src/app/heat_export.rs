@@ -28,6 +28,18 @@ pub(super) struct Written {
     pub files: usize,
 }
 
+/// Said beside the export of a run that stopped before it settled.
+const NOT_CONVERGED: &str = "This run had not converged: the exported temperatures are not final";
+
+/// The line that says where the files went.
+fn exported_text(open: &Path, converged: bool) -> String {
+    let tail = if converged { "" } else { " (not converged)" };
+    format!(
+        "Exported the heat result for ParaView (a model, not validated){tail}: {}",
+        open.display()
+    )
+}
+
 fn safe(name: &str) -> String {
     super::workshop::clean(name)
 }
@@ -145,13 +157,15 @@ impl NovoApp {
         let date = super::revisions::today();
         match write_files(&dir, &stem, &stem, &date, &refs, &shown.snapshot) {
             Ok(w) => {
-                self.message_file(
-                    format!(
-                        "Exported the heat result for ParaView (a model, not validated): {}",
-                        w.open.display()
-                    ),
-                    &w.open,
-                );
+                let converged = frames
+                    .last()
+                    .map_or(shown.snapshot.progress.converged, |(_, s)| {
+                        s.progress.converged
+                    });
+                self.message_file(exported_text(&w.open, converged), &w.open);
+                if !converged {
+                    self.message(Level::Warning, NOT_CONVERGED);
+                }
                 self.wb.last_export = Some(w.open.clone());
                 Some(w)
             }
@@ -230,6 +244,27 @@ mod tests {
         }
         let last = std::fs::read_to_string(dir.path().join("P heat-up 0002.vtr")).unwrap();
         assert!(last.contains("Name=\"TimeSeconds\" NumberOfTuples=\"1\" format=\"ascii\">600<"));
+    }
+
+    #[test]
+    fn a_directory_where_the_file_goes_is_an_error_naming_the_path() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir(dir.path().join("P heat.vtr")).unwrap();
+        let s = snapshot();
+        let e = write_files(dir.path(), "P", "P", "2026-11-04", &[], &s).unwrap_err();
+        assert!(e.starts_with("could not write "), "{e}");
+        assert!(e.contains("P heat.vtr"), "{e}");
+        assert!(
+            !dir.path().join("P heat.py").exists(),
+            "no script without the grid"
+        );
+    }
+
+    #[test]
+    fn a_run_that_had_not_converged_says_so_in_the_export_line() {
+        let p = Path::new("/x/P heat.vtr");
+        assert!(exported_text(p, false).contains("(not converged)"));
+        assert!(!exported_text(p, true).contains("converged"));
     }
 
     #[test]

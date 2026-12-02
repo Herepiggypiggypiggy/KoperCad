@@ -445,8 +445,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2031-devices-drawer-tick-location | Devices drawer: tick several devices and set their location in one step | Schematic | 1366x768 |  | 22 | - |
 | 2032-devices-drawer-tick-location-wide | (wide) Devices drawer: tick several devices and set their location in one step | Schematic | 1920x1080 |  | 22 | - |
 | 204-learn-work-cards | Lesson walk: work-cards (print one step, all cards, what is exact) | Learn | both |  | 64 | - |
-| 2041-heat-margin-words-hot-spots-and-heat-up | 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1366x768 |  | 38 | - |
-| 2042-heat-margin-words-hot-spots-and-heat-up-wide | (wide) 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1920x1080 |  | 38 | - |
+| 2041-heat-margin-words-hot-spots-and-heat-up | 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1366x768 |  | 40 | - |
+| 2042-heat-margin-words-hot-spots-and-heat-up-wide | (wide) 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1920x1080 |  | 40 | - |
 | 2043-size-inside-below-ambient-and-fan-card | Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1366x768 |  | 22 | - |
 | 2044-size-inside-below-ambient-and-fan-card-wide | (wide) Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1920x1080 |  | 22 | - |
 | 2045-vents-fan-card-and-insulation | Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1366x768 |  | 35 | - |
@@ -480,6 +480,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20632-3d-pe-terminal-strip-1920 | 3D view: PE terminals are yellow with a green band (1920x1080) | 3D | 1920x1080 |  | 13 | - |
 | 2064-heat-balance-keeps-small-wire-heat | Heat: The balance does not round a small wire heat down to 0 W | Heat | both | slow | 27 | - |
 | 2065-heat-up-only-project-saves-its-estimate | Heat: a project with only a heat-up run keeps it, labelled as a 2D heat-up estimate | Heat | both |  | 39 | - |
+| 2067-heat-paraview-export-says-not-converged | Heat: exporting a run that stopped before it settled says it is not converged | Heat | both |  | 25 | - |
 | 207-learn-cooling-advice | Lesson walk: cooling-advice (sweep, headline, options, add, check) | Learn | both |  | 42 | - |
 | 2074-crane-model-reading-stop | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1366x768) | Simulate | 1366x768 | env | 23 | - |
 | 2074b-crane-model-reading-stop-1920 | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1920x1080) | Simulate | 1920x1080 | env | 23 | - |
@@ -690,13 +691,21 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21272-plug-has-other-half-field-1920 | A plug from the palette shows the Other half field in the Inspector (1920) | Schematic | 1920x1080 |  | 14 | - |
 | 21275-wire-goes-round-the-coil-between | A wire between two coils goes round a third coil between them | Schematic | 1366x768 |  | 31 | - |
 | 21276-wire-goes-round-the-coil-between-1920 | A wire between two coils goes round a third coil between them (1920) | Schematic | 1920x1080 |  | 31 | - |
+| 21281-r-flips-the-elbow-out-of-a-pin | R makes the wire turn the other way out of a pin | Schematic | 1366x768 |  | 33 | - |
+| 21282-r-flips-the-elbow-out-of-a-pin-1920 | R makes the wire turn the other way out of a pin (1920) | Schematic | 1920x1080 |  | 33 | - |
 | 21290-company-macro-is-read-only | Company macro shows a read-only label, Rename, Move and Edit parameters are off, Copy to my macros is in view | Windows | both |  | 38 | - |
 | 21291-macros-window-says-placed-macro-source-is-gone | Macros window says a placed macro is not in your library after its file is deleted | Windows | both |  | 25 | - |
+| 21293-r-turns-a-coil-picked-by-clicking-it | R turns a contactor coil that was picked by clicking its body | Schematic | 1366x768 |  | 19 | - |
+| 21294-r-turns-a-coil-picked-by-clicking-it-1920 | R turns a contactor coil that was picked by clicking its body (1920) | Schematic | 1920x1080 |  | 19 | - |
 | 213-workpack-asks-where | Work cards: the PDF asks where to save, then says the folder | 3D | both |  | 25 | - |
 | 214-workpack-cancel-writes-nothing | Work cards: cancelling the save dialog writes nothing | 3D | both |  | 22 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
+| 21591-page-number-dot-reason-in-the-form | Page properties shows why a page number with a dot is refused, as you type | Schematic | 1366x768 |  | 16 | - |
+| 21592-page-number-dot-reason-in-the-form-1920 | Page properties shows why a page number with a dot is refused, as you type (1920) | Schematic | 1920x1080 |  | 16 | - |
 | 216-emc-preview-panel-width | Schematic: the EMC fix preview keeps the net-class panel narrow (1366) | Schematic | 1366x768 |  | 28 | - |
 | 2160-drill-plan-odd-data-not-drilled | Hand drilling plan: exports on a file whose rail is longer than the plate | Cabinet | both |  | 11 | - |
+| 21601-docked-panel-keeps-the-zoom | Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1366x768 |  | 21 | - |
+| 21602-docked-panel-keeps-the-zoom-1920 | (1920) Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1920x1080 |  | 21 | - |
 | 2161-plate-export-hostile-name | Plate drawing PDF: a project name with characters Windows cannot store still exports to a safe file name | Cabinet | both |  | 11 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
