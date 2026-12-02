@@ -260,6 +260,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["ongebruikte onderdelen"],
         &["opruimen", "ongebruikt", "artikelen opruimen"],
     ),
+    nl(
+        "parts.table",
+        &["apparatentabel"],
+        &["tabel", "excel", "spreadsheet", "apparaten"],
+    ),
     nl("project.standard", &["tekennorm"], &["norm", "standaard"]),
     nl(
         "project.options",

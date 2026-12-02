@@ -108,6 +108,7 @@ mod defects_card_tests;
 mod describe_recipes;
 mod designer;
 mod device_renumber;
+mod device_table;
 mod diagnostics;
 mod dialog_ui;
 mod dock;
@@ -2449,6 +2450,7 @@ impl NovoApp {
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
         self.custom_device_window(&ctx);
+        self.device_table_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);
         self.place_list_window(&ctx);

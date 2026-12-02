@@ -1,6 +1,6 @@
 # Variants and generated engineering
 
-Owner: Variants thread (brief 6 of `docs/AMBITION-REVIEW.md`, PR #504). Status: engines and first UI shipped
+Owner: Variants thread (brief 6 of `docs/audit/AMBITION-REVIEW.md`, PR #504). Status: engines and first UI shipped
 in one PR; round trip with the spreadsheet engine and the 3 entry points below are in.
 
 ## Goal

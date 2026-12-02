@@ -24,9 +24,9 @@ From about 17:30 to 20:30 UTC a cloud coordinator ran the project while the proj
   - Move `lopdf` into `[workspace.dependencies]`.
   - Route the follow-ups in MAIN-HANDOFF §0 to the owning threads.
   - Schedule your own health-review check-in.
-- **Main reviewer:** cloud reviewers A, B and C have stopped. Their method, checklists and every open non-blocking note are in `handoff/reviewer-a`, `reviewer-b` and `reviewer-c`; reviewer-a/ROADMAP.md is the longest list. First: review #72 (checklist in reviewer-a/ROADMAP.md).
-- **Design reviewer:** #53 merged with your cloud counterpart's design READY. `handoff/design-reviewer/HANDOFF.md` lists 10 UI design notes still owed; route them to WS-01 and WS-03.
-- **WS-01 app shell:** #46 (Workbench) and **#53** are merged. #53, by the cloud Gate 1 worker, hosts the editor, command field, terminals drawer, xref, checks and PDF export in novo-app. You own novo-app again; read `handoff/gate1-integration/HANDOFF.md`, which maps each file to the engine it hosts. Its follow-ups are yours:
+- **Main reviewer:** cloud reviewers A, B and C have stopped. Their method, checklists and every open non-blocking note are in `handoff/archive/reviewer-a`, `reviewer-b` and `reviewer-c`; reviewer-a/ROADMAP.md is the longest list. First: review #72 (checklist in reviewer-a/ROADMAP.md).
+- **Design reviewer:** #53 merged with your cloud counterpart's design READY. `handoff/archive/design-reviewer/HANDOFF.md` lists 10 UI design notes still owed; route them to WS-01 and WS-03.
+- **WS-01 app shell:** #46 (Workbench) and **#53** are merged. #53, by the cloud Gate 1 worker, hosts the editor, command field, terminals drawer, xref, checks and PDF export in novo-app. You own novo-app again; read `handoff/archive/gate1-integration/HANDOFF.md`, which maps each file to the engine it hosts. Its follow-ups are yours:
   - Don't overwrite a user's own PDF next to the `.novo`: check `/Producer`, or write a temp file and rename.
   - Focus::Canvas applies while a panel button has focus.
   - Remove the app's accept-all workaround that #63 made redundant.

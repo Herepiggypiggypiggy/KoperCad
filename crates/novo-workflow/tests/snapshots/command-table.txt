@@ -117,6 +117,7 @@ CommandInfo { id: "parts.auto_assign", label: "Assign parts to all devices", gro
 CommandInfo { id: "parts.clear", label: "Remove parts from selected devices", group: "Edit", keywords: ["clear part", "unassign", "article"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "parts.describe", label: "Describe devices from parts", group: "Edit", keywords: ["description", "recipe", "text", "label", "bom"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "parts.remove_unused", label: "Remove unused parts", group: "Edit", keywords: ["unused", "clean up", "purge", "article"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "parts.table", label: "Device table", group: "Edit", keywords: ["spreadsheet", "excel", "bulk edit", "paste", "copy table", "devices"], verbs: ["device table", "edit devices as table"], arguments: [], needs: Project }
 CommandInfo { id: "edit.parts_centre", label: "Part tools...", group: "Edit", keywords: ["parts", "catalog", "assign parts", "articles"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "edit.numbering_centre", label: "Numbering...", group: "Edit", keywords: ["numbering centre", "wire numbers", "tags", "potentials"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "edit.renumber", label: "Renumber devices", group: "Edit", keywords: ["numbering", "number"], verbs: ["renumber"], arguments: ["page", "selection", "project"], needs: Project }
@@ -533,6 +534,7 @@ Aliases { command: "edit.shared_properties", verbs: ["eigenschappen bewerken"], 
 Aliases { command: "parts.clear", verbs: ["onderdeel verwijderen"], words: ["artikel wissen", "ontkoppelen"] }
 Aliases { command: "parts.describe", verbs: ["omschrijving uit onderdelen"], words: ["omschrijving", "beschrijving", "recept"] }
 Aliases { command: "parts.remove_unused", verbs: ["ongebruikte onderdelen"], words: ["opruimen", "ongebruikt", "artikelen opruimen"] }
+Aliases { command: "parts.table", verbs: ["apparatentabel"], words: ["tabel", "excel", "spreadsheet", "apparaten"] }
 Aliases { command: "project.standard", verbs: ["tekennorm"], words: ["norm", "standaard"] }
 Aliases { command: "project.options", verbs: ["projectopties", "varianten"], words: ["opties van het project", "uitvoeringen", "machineopties"] }
 Aliases { command: "project.variant", verbs: ["variant"], words: ["uitvoering", "configuratie"] }
