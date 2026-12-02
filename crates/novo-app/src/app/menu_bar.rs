@@ -85,10 +85,12 @@ impl NovoApp {
 
     /// The window width as the top bar has to read it: Touch density makes the words, buttons and
     /// gaps about a quarter wider, so the bar drops its optional parts as if the window were
-    /// narrower by that much (otherwise the Search button and Help run off the right edge).
+    /// narrower by that much (otherwise the Search button and Help run off the right edge). From
+    /// 1500 points up the bar has room to spare at Touch density too, so it keeps the full fit
+    /// there (the long Search field and the longer project name).
     pub(super) fn bar_width(&self) -> f32 {
         match self.settings.density_choice() {
-            novo_theme::Density::Touch => self.window_width / 1.25,
+            novo_theme::Density::Touch if self.window_width < 1500.0 => self.window_width / 1.25,
             _ => self.window_width,
         }
     }
