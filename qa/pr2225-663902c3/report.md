@@ -2,7 +2,7 @@
 
 Platform linux, window sizes 1366x768, 1920x1080. 4 run(s): 4 passed, 0 failed; 0 finding(s) (0 blocking, S1 to S3).
 
-Program: `/tmp/ctarget/debug/kopercad`, built 1796221178 (unix time), source at git 2b8c9ff1.
+Program: `/tmp/ctarget/debug/kopercad`, built 1796223607 (unix time), source at git 663902c3.
 
 App: 1366.0x768.0 points at scale 1.0.
 
