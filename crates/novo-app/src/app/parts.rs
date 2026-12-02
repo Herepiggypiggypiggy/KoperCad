@@ -32,6 +32,8 @@ use super::parts_import::{Checked, Import, Phase};
 use super::revisions::today;
 use super::{Level, NovoApp};
 
+/// Below this width the detail pane goes under the table instead of beside it.
+const NARROW_WIDTH: f32 = 560.0;
 /// The detail pane is a share of the window, kept between these widths.
 const DETAIL_MIN: f32 = 280.0;
 const DETAIL_MAX: f32 = 420.0;
@@ -1939,6 +1941,21 @@ fn parts_ui(
         egui::Panel::bottom("parts_status")
             .resizable(false)
             .show(ui, |ui| status_ui(ui, win, dragging, actions));
+    }
+    if ui.available_width() < NARROW_WIDTH {
+        // Docked at the side the table and a detail pane would not both fit: the detail goes
+        // below the table, and only once a part is picked. Fixed heights: the docked pane
+        // has no height of its own to share out.
+        let width = ui.available_width();
+        let table_height = if win.selected.is_some() { 240.0 } else { 420.0 };
+        ui.allocate_ui(egui::vec2(width, table_height), |ui| {
+            list_ui(ui, win, &rows, actions);
+        });
+        if win.selected.is_some() {
+            ui.separator();
+            ui.allocate_ui(egui::vec2(width, 300.0), |ui| detail_ui(ui, win, actions));
+        }
+        return;
     }
     let detail_width = (ui.available_width() * 0.38).clamp(DETAIL_MIN, DETAIL_MAX);
     egui::Panel::right("parts_detail")
