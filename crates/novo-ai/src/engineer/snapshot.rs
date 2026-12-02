@@ -30,7 +30,7 @@ pub fn snapshot_of(p: &Project, selected: &[u64], scope: DataScope) -> Snapshot 
             "cables": p.cables().count(),
             "parts": p.parts().count(),
         },
-        "pages": novo_py::pages_json(p),
+        "pages": novo_reports::snapshot::pages_json(p),
         "devices": tags,
         "sections_for_read_project": ["pages", "devices", "symbols", "wires", "nets", "potentials", "terminals", "parts", "problems", "wire_numbers", "standards", "cabinet"],
     });
@@ -67,7 +67,7 @@ pub fn snapshot_of(p: &Project, selected: &[u64], scope: DataScope) -> Snapshot 
             })
             .collect();
         snap.project = json!({
-            "pages": novo_py::pages_json(p),
+            "pages": novo_reports::snapshot::pages_json(p),
             "devices": devices,
             "symbols": symbols_json(p),
             // Enclosures with plate, rails, placed and unplaced devices and layout problems.
@@ -75,9 +75,9 @@ pub fn snapshot_of(p: &Project, selected: &[u64], scope: DataScope) -> Snapshot 
             "standards": json!({
                 "selected": novo_checks::standards::selected(p).iter().map(|s| s.short()).collect::<Vec<_>>(),
             }),
-            "wires": novo_py::wires_json(p),
-            "nets": novo_py::nets_json(p),
-            "potentials": novo_py::potentials_json(p),
+            "wires": novo_reports::snapshot::wires_json(p),
+            "nets": novo_reports::snapshot::nets_json(p),
+            "potentials": novo_reports::snapshot::potentials_json(p),
             "terminals": terminals,
             "parts": p.parts().map(|x| json!({
                 "id": x.id.raw(), "manufacturer": x.manufacturer,
@@ -108,7 +108,7 @@ pub fn snapshot_of(p: &Project, selected: &[u64], scope: DataScope) -> Snapshot 
 
 /// Devices with what an engineer reads first: description, properties, parts.
 fn devices_rich(p: &Project) -> Value {
-    let base = novo_py::devices_json(p);
+    let base = novo_reports::snapshot::devices_json(p);
     let Some(list) = base.as_array() else {
         return base;
     };
