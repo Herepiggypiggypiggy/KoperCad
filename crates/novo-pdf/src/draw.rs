@@ -284,7 +284,7 @@ impl<'a> PageWriter<'a> {
             return;
         }
         // (runs of (font, encoded text), width in mm)
-        let lines: Vec<(Vec<(&[u8], Vec<u8>)>, f32)> = label
+        let lines: Vec<(Runs, f32)> = label
             .text
             .lines()
             .map(|line| {
@@ -358,6 +358,9 @@ impl<'a> PageWriter<'a> {
         c.end_text();
     }
 }
+
+/// One line's text as runs of (font resource name, encoded bytes).
+type Runs = Vec<(&'static [u8], Vec<u8>)>;
 
 fn rgb(c: Color) -> [f32; 3] {
     let [r, g, b, _] = c.0;
