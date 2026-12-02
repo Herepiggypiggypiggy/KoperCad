@@ -1,6 +1,6 @@
 # Handoff lane 5b
 
-Branch `claude/project-thread-yd6yy6` in kopercad. Two commits: snapshot test first, then the split. PR number and head sha are in PROGRESS.md.
+Branch `claude/project-thread-yd6yy6` in kopercad. Two commits: snapshot test first, then the split. PR #2230.
 
 How it works: each area file holds `pub(super) const ENTRIES`; `commands.rs` / `language.rs` join them with a const fn (`merge()`), so `COMMANDS` and `DUTCH` keep their types and order. The snapshot test dumps groups, commands, default keys, Dutch aliases and arguments.
 
