@@ -4,3 +4,4 @@
 2026-12-02 19:50 UTC workpack::build merged (#2271). kit_plan cut into pick and shopping functions; novo-reports tests same counts, clippy clean. PR opened. Disk filled twice: scripts/free-disk.sh frees little, rm -rf the shared target and rebuild. view3d_show still waits for #2239.
 
 - 2026-12-02: #2286 export_project merged. `cabinet` (novo-reports assembly.rs) 454 -> 29 lines, PR below.
+- 2026-12-02: `export_project` (novo-interop aml/write.rs) 430 -> 46 lines, PR #2286 (even: even lead + Main A). #2278 kit_plan merged.

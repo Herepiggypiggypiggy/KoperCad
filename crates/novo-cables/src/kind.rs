@@ -191,8 +191,7 @@ impl CableType {
 pub const SHIELD_KEY: &str = "shield";
 
 fn format_mm2(mm2: f64) -> String {
-    let text = format!("{mm2:.2}");
-    text.trim_end_matches('0').trim_end_matches('.').to_owned()
+    novo_util::fmt::trim_decimals(mm2, 2)
 }
 
 /// The types offered when choosing a cable by hand: colour-coded power

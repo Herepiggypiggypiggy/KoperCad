@@ -6,7 +6,6 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-novo-util.workspace = true
 novo-core.workspace = true
 novo-storage.workspace = true
 novo-cables.workspace = true
@@ -16,6 +15,7 @@ novo-numbering.workspace = true
 novo-plc.workspace = true
 novo-routing.workspace = true
 novo-terminals.workspace = true
+novo-util.workspace = true
 rust_xlsxwriter.workspace = true
 serde.workspace = true
 serde_json.workspace = true
