@@ -72,6 +72,23 @@ fn the_review_comes_first_and_enter_builds_one_undo_step() {
 }
 
 #[test]
+fn enter_builds_the_import_also_in_the_reports_workspace() {
+    // Hardware test REP-316: the Reports table took Enter for its row jump and the review did
+    // nothing; only the button worked.
+    let (dir, mut d) = project();
+    let path = dir.path().join("signals.csv");
+    std::fs::write(&path, LIST).unwrap();
+    d.app.switch_workspace(super::workspace::Workspace::Reports);
+    d.frame();
+    assert!(d.app.plc_import_list_from(&path));
+    d.frame();
+    assert!(d.app.wb.plc_list.is_some());
+    d.key(egui::Key::Enter, egui::Modifiers::NONE);
+    assert!(d.app.wb.plc_list.is_none(), "Enter confirms the review");
+    assert_eq!(cards(d.doc().project()).len(), 3);
+}
+
+#[test]
 fn a_file_that_is_not_a_list_is_refused_with_the_reason() {
     let (dir, mut d) = project();
     let path = dir.path().join("notes.csv");
