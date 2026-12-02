@@ -246,6 +246,67 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
     let mut report = Report::default();
     let mut tree = Tree::default();
 
+    add_structures(project, &mut tree);
+    let (mut interfaces, terminal_ids) = add_terminals(project, &mut report);
+    let Drawn {
+        mut symbol_els,
+        mut page_symbols,
+        drawn_pin,
+    } = add_symbols(project, &mut report);
+    let Nets {
+        pin_ids,
+        net_els,
+        links,
+    } = add_nets(project, &mut report, &drawn_pin, &terminal_ids);
+    add_devices(
+        project,
+        &mut report,
+        &mut tree,
+        &pin_ids,
+        (&mut interfaces, &mut symbol_els),
+    );
+    add_cables(project, &mut report, &mut tree);
+
+    let structures = project.structures().count();
+    report.moved("locations and sections", structures);
+
+    let (root, name) = assemble(
+        project,
+        &mut report,
+        tree,
+        &mut page_symbols,
+        Nets {
+            pin_ids,
+            net_els,
+            links,
+        },
+    );
+    add_loss_notes(project, &mut report);
+
+    let file = caex_file(options, name, root);
+    let mut text = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
+    write(&file, 0, &mut text);
+    AmlExport { text, report }
+}
+
+/// Elements waiting to hang under their device.
+type ByDevice = BTreeMap<DeviceId, Vec<El>>;
+
+/// The drawn symbols, by owner and by page, and the drawn pin of each symbol pin.
+struct Drawn {
+    symbol_els: BTreeMap<DeviceId, Vec<El>>,
+    page_symbols: BTreeMap<PageId, Vec<El>>,
+    drawn_pin: BTreeMap<(SymbolId, u16), String>,
+}
+
+/// The nets as elements, their links and the device pin ids they used.
+struct Nets {
+    pin_ids: BTreeMap<(DeviceId, String), String>,
+    net_els: Vec<El>,
+    links: Vec<El>,
+}
+
+fn add_structures(project: &Project, tree: &mut Tree) {
     for s in project.structures() {
         let plate = s.plate.map(|p| (p.width, p.height));
         let mut el = structure_el(&s.tag.to_string(), &s.description, s.enclosure, plate);
@@ -254,8 +315,13 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
         }
         tree.structure(&s.tag, el);
     }
+}
 
-    // Interfaces: terminals on their strips, pins as the nets need them.
+/// Interfaces: terminals on their strips, pins as the nets need them.
+fn add_terminals(
+    project: &Project,
+    report: &mut Report,
+) -> (BTreeMap<DeviceId, Vec<El>>, BTreeMap<TerminalId, String>) {
     let mut interfaces: BTreeMap<DeviceId, Vec<El>> = BTreeMap::new();
     let mut terminal_ids: BTreeMap<TerminalId, String> = BTreeMap::new();
     for strip in project
@@ -281,10 +347,13 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
         }
         report.moved("terminals", project.terminals_of_strip(strip.id).len());
     }
+    (interfaces, terminal_ids)
+}
 
-    // Drawn symbols: one element per symbol under its device or strip (an
-    // interruption point under its page), with the pins where they sit on the
-    // page. The file's y runs up from the bottom of the sheet.
+/// Drawn symbols: one element per symbol under its device or strip (an
+/// interruption point under its page), with the pins where they sit on the
+/// page. The file's y runs up from the bottom of the sheet.
+fn add_symbols(project: &Project, report: &mut Report) -> Drawn {
     let mut symbol_els: BTreeMap<DeviceId, Vec<El>> = BTreeMap::new();
     let mut page_symbols: BTreeMap<PageId, Vec<El>> = BTreeMap::new();
     let mut drawn_pin: BTreeMap<(SymbolId, u16), String> = BTreeMap::new();
@@ -372,8 +441,20 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
         multi_level,
         "a multi-level terminal symbol is written with its first terminal",
     );
+    Drawn {
+        symbol_els,
+        page_symbols,
+        drawn_pin,
+    }
+}
 
-    // Nets: member pins, resolved to device pins and terminals.
+/// Nets: member pins, resolved to device pins and terminals.
+fn add_nets(
+    project: &Project,
+    report: &mut Report,
+    drawn_pin: &BTreeMap<(SymbolId, u16), String>,
+    terminal_ids: &BTreeMap<TerminalId, String>,
+) -> Nets {
     let netlist = project.netlist();
     let mut pin_ids: BTreeMap<(DeviceId, String), String> = BTreeMap::new();
     let mut net_els: Vec<El> = Vec::new();
@@ -493,8 +574,20 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
         unresolved,
         "interruption points and unassigned symbols have no device to attach to",
     );
+    Nets {
+        pin_ids,
+        net_els,
+        links,
+    }
+}
 
-    // Devices.
+fn add_devices(
+    project: &Project,
+    report: &mut Report,
+    tree: &mut Tree,
+    pin_ids: &BTreeMap<(DeviceId, String), String>,
+    (interfaces, symbol_els): (&mut ByDevice, &mut ByDevice),
+) {
     let placements: BTreeMap<DeviceId, &CabinetPlacement> = project
         .all::<CabinetPlacement>()
         .map(|p| (p.device, p))
@@ -502,7 +595,7 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
     let mut devices = 0usize;
     for d in project.devices() {
         let mut el = device_el(project, d, &placements);
-        for (key, id) in &pin_ids {
+        for (key, id) in pin_ids {
             if key.0 == d.id {
                 el.push(
                     El::new("ExternalInterface")
@@ -522,8 +615,10 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
         devices += 1;
     }
     report.moved("devices", devices);
+}
 
-    // Cables and their cores.
+/// Cables and their cores.
+fn add_cables(project: &Project, report: &mut Report, tree: &mut Tree) {
     let mut cables = 0usize;
     for c in project.cables() {
         let mut el = El::new("InternalElement")
@@ -572,11 +667,17 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
         cables += 1;
     }
     report.moved("cables", cables);
+}
 
-    let structures = project.structures().count();
-    report.moved("locations and sections", structures);
-
-    // Assemble.
+/// The project element with its structure, pages, nets and links.
+fn assemble(
+    project: &Project,
+    report: &mut Report,
+    tree: Tree,
+    page_symbols: &mut BTreeMap<PageId, Vec<El>>,
+    nets: Nets,
+) -> (El, String) {
+    let Nets { net_els, links, .. } = nets;
     let name = if project.info().name.is_empty() {
         "Project".to_string()
     } else {
@@ -628,7 +729,10 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
     for l in links {
         root.push(l);
     }
+    (root, name)
+}
 
+fn add_loss_notes(project: &Project, report: &mut Report) {
     report.lost(
         "page graphics",
         project.pages().count(),
@@ -640,7 +744,9 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
         "wires are exported as nets, without their drawn route",
     );
     report.note("Devices keep their tag, description, article and properties; placed devices carry a Frame.");
+}
 
+fn caex_file(options: &AmlOptions, name: String, root: El) -> El {
     let mut file = El::new("CAEXFile")
         .attr("FileName", format!("{name}.aml"))
         .attr("SchemaVersion", "2.15")
@@ -667,12 +773,8 @@ pub fn export_project(project: &Project, options: &AmlOptions) -> AmlExport {
     file.push(interface_lib());
     file.push(role_lib());
     file.push(base_role_lib());
-
-    let mut text = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
-    write(&file, 0, &mut text);
-    AmlExport { text, report }
+    file
 }
-
 fn device_el(
     project: &Project,
     d: &Device,

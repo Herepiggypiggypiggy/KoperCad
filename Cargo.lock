@@ -3022,6 +3022,7 @@ dependencies = [
  "novo-core",
  "novo-parts",
  "novo-tests",
+ "novo-util",
 ]
 
 [[package]]

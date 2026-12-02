@@ -336,6 +336,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 187801-device-table-window | Device table: every device as an editable table with Apply, Copy and Reload | Parts | both |  | 14 | - |
 | 187901-custom-device-creator-parts-catalog | Custom device creator can add the device to the parts catalog | Parts | both |  | 14 | - |
 | 188-workpack-print-this-step | Work cards: the Build order strip prints the step on screen as one card | 3D | both |  | 24 | - |
+| 188001-table-import-short-maker-codes | Parts table import: SE and SCHNEI are read as Schneider Electric | Parts | both |  | 19 | - |
 | 188002-table-import-description-states-coil-voltage | Parts table import: a list with only a description still gets the coil voltage its text states | Parts | both |  | 18 | - |
 | 188003-cad-file-with-extra-characters-is-not-checked | Add CAD files: a file named 3RT2016-1AP01X is not "Checked" against 3RT2016-1AP01 | Parts | both |  | 14 | - |
 | 188004-field-import-newer-file-says-so | Commissioning: a field results file from a newer KoperCAD says so in words | Commissioning | both |  | 13 | - |
@@ -706,6 +707,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21294-r-turns-a-coil-picked-by-clicking-it-1920 | R turns a contactor coil that was picked by clicking its body (1920) | Schematic | 1920x1080 |  | 19 | - |
 | 213-workpack-asks-where | Work cards: the PDF asks where to save, then says the folder | 3D | both |  | 25 | - |
 | 21301-start-screen-shows-remapped-new-project-key | Start screen: the New project tile shows the key of the user's keymap | Shell | both | env | 3 | - |
+| 21302-start-card-remove-menu | Start screen: right-click a recent project card, Remove from list takes it off the list | Start | 1366x768 |  | 19 | - |
+| 21303-start-card-remove-menu-1920 | Start screen: right-click a recent project card, Remove from list takes it off the list | Start | 1920x1080 |  | 19 | - |
 | 214-workpack-cancel-writes-nothing | Work cards: cancelling the save dialog writes nothing | 3D | both |  | 22 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
 | 21591-page-number-dot-reason-in-the-form | Page properties shows why a page number with a dot is refused, as you type | Schematic | 1366x768 |  | 16 | - |

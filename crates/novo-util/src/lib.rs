@@ -7,4 +7,5 @@
 
 pub mod complex;
 pub mod csv;
+pub mod fmt;
 pub mod slug;
