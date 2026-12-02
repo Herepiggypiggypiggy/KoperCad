@@ -632,7 +632,7 @@ fn gap_insert_search_ignores_case() {
     // In the Gate 1 project the next contactor is -K2, the next motor -M2
     // in the field, and a new location starts again at 1. An MCB is coded
     // F (protection), so after -F1 it gets -F2; the fixture's -Q1 is typed
-    // by hand (observation O1 in docs/TEST_REPORT.md).
+    // by hand (observation O1 in docs/audit/TEST_REPORT.md).
     let doc = Document::new(Project::new("Gate 1"));
     let dir = tempfile::tempdir().unwrap();
     let session = Session::create(dir.path().join("gate1.novo"), doc.project()).unwrap();

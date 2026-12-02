@@ -11,7 +11,7 @@ git fetch origin && git checkout -B claude/learning-backlog-2 origin/main
 export CARGO_TARGET_DIR=/tmp/ctarget CARGO_INCREMENTAL=0
 cargo test -p novo-app --lib every_shipped_lesson_replays   # about 2 minutes
 cargo test -p novo-tests --test lessons
-scripts/qa.sh run qa/scenarios/200-learn-emc-net-classes.qa --out /tmp/q   # set KOPERCAD_BIN_DIR=/tmp/ctarget/debug
+scripts/qa.sh run qa/scenarios/21049-learn-emc-net-classes.qa --out /tmp/q   # set KOPERCAD_BIN_DIR=/tmp/ctarget/debug
 ```
 Generated docs: `UPDATE_ANCHORS_DOC=1 UPDATE_UI_NAMES=1 cargo test -p novo-app --lib -- learn`.
 
