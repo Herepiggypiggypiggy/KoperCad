@@ -10,7 +10,7 @@ const SHELL_ONLY: &[&str] = &["tool.place_wheel", "edit.properties"];
 /// Every `"a.b"` id after `MenuChoice::Command(` or in a `menu_row` or
 /// `(label, id)` pair of the context menu in the editor's source.
 fn menu_ids() -> Vec<String> {
-    let src = include_str!("../../../novo-editor/src/view.rs");
+    let src = include_str!("../../../novo-editor/src/view/menus.rs");
     let start = src.find("fn context_menu(").expect("context_menu");
     let end = src[start..].find("\nenum MenuChoice").expect("enum") + start;
     let body = &src[start..end];
