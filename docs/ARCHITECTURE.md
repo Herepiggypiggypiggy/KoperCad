@@ -20,6 +20,7 @@ Read from the bottom up; a crate depends only on crates in its own layer or belo
 | Domain engines | `novo-editor`, `novo-plc`, `novo-sim`, `novo-emc`, `novo-cfd`, `novo-thermal`, `novo-routing`, `novo-cables`, `novo-terminals`, `novo-xref`, `novo-numbering`, `novo-parts`, `novo-workflow`, `novo-learn`, `novo-machine`, `novo-layout` | The electrical and cabinet logic: editing tools, PLC and I/O, simulation, EMC rules, thermal and flow solvers, wire routing, cables, terminals, cross references, wire numbering, part catalog, keyboard commands, lessons, crane model, cabinet layout. |
 | Foundation | `novo-core`, `novo-symbols`, `novo-storage`, `novo-canvas`, `novo-drive`, `novo-controller`, `novo-addons`, `novo-flags`, `novo-safety`, `novo-theme` | Model, IEC 60617 symbols, SQLite project file, GPU canvas (needs only core and symbols), drive and motor, virtual controller, add-on manager, problem flags, functional safety calculation, design tokens. Most of these have no internal dependencies. |
 | Test support | `novo-tests` | Fixtures and cross-crate tests (also used by `novo-app` today, see below). |
+| Examples | `novo-examples` | Shipped example projects; `novo-core` only. |
 
 Most depended on: `novo-core` (28 dependants), `novo-symbols` (15), `novo-layout` (14), then `novo-parts` and `novo-storage` (8 each).
 

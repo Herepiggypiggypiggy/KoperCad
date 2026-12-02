@@ -77,6 +77,7 @@ coordinator in its own small PR first.
 | `novo-controller` | Controller | Virtual operator controller for the live view: controls, signals, interlocks from plain-data profiles (pure) |
 | `novo-addons` | Add-ons | Add-on manager core: `.kcaddon` packages, per-user install registry, compatibility, permissions, sandboxed add-on host (pure; plan `plans/controller-live-view.md` section 5b) |
 | `novo-tests` | Tester | Cross-crate tests and the Gate 1 fixture |
+| `novo-examples` | Restructure lane 2 | Shipped example projects; novo-core only (internal, not user-visible) |
 | `novo-app` | WS-01 | Application shell, wiring crates together |
 
 Rules:
