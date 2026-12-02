@@ -82,8 +82,13 @@ fn width_mm(text: &str, size: f32, bold: bool) -> f32 {
             font::text_width(&bytes)
         }
     } else {
-        // Outside WinAnsi the line is set in Inter; estimate generously.
-        size * 0.62 * text.chars().count() as f32
+        // Outside WinAnsi the line is set in Inter or a pack font; estimate
+        // generously, a CJK character being as wide as it is tall.
+        let em: f32 = text
+            .chars()
+            .map(|c| if (c as u32) >= 0x2E80 { 1.0 } else { 0.62 })
+            .sum();
+        size * em
     }
 }
 
@@ -429,7 +434,7 @@ fn write_sheets(
     info.finish();
 
     let mut inter = inter::Inter::new();
-    let mut inter_id: Option<Ref> = None;
+    let mut inter_ids: std::collections::BTreeMap<usize, Ref> = std::collections::BTreeMap::new();
     let mut bold_id: Option<Ref> = None;
     let (page_w, page_h) = (blank.0 as f32, blank.1 as f32);
     for (i, (page_ref, content_ref)) in ids.iter().enumerate() {
@@ -476,9 +481,9 @@ fn write_sheets(
         let mut resources = page.resources();
         let mut fonts = resources.fonts();
         fonts.pair(Name(font::FONT_NAME), font_id);
-        if writer.uses_inter() {
-            let id = *inter_id.get_or_insert_with(&mut alloc);
-            fonts.pair(Name(inter::FONT_NAME), id);
+        for face in writer.inter_faces() {
+            let id = *inter_ids.entry(face).or_insert_with(&mut alloc);
+            fonts.pair(Name(inter::font_name(face)), id);
         }
         if writer.uses_bold() {
             let id = *bold_id.get_or_insert_with(&mut alloc);
@@ -490,8 +495,8 @@ fn write_sheets(
         let data = writer.finish();
         pdf.stream(*content_ref, &data);
     }
-    if let Some(id) = inter_id {
-        inter.write(&mut pdf, id, &mut alloc);
+    for (face, id) in inter_ids {
+        inter.write(&mut pdf, face, id, &mut alloc);
     }
     if let Some(id) = bold_id {
         pdf.type1_font(id)

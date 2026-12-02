@@ -31,6 +31,7 @@ mod draw;
 pub mod drill_plan;
 mod font;
 mod inter;
+pub use inter::set_fallback_fonts;
 mod picture;
 pub mod plate;
 pub mod print;
@@ -686,7 +687,7 @@ pub fn export_pdf_with_reports(
 
     // Embedded only when some line needs it (see `inter`).
     let mut inter = inter::Inter::new();
-    let mut inter_id: Option<Ref> = None;
+    let mut inter_ids: std::collections::BTreeMap<usize, Ref> = std::collections::BTreeMap::new();
     // Helvetica-Bold, written only when a page uses it.
     let mut bold_id: Option<Ref> = None;
     let mut picture_ids: Vec<Option<Ref>> = vec![None; options.cabinet_pictures.len()];
@@ -763,9 +764,9 @@ pub fn export_pdf_with_reports(
         let mut resources = page.resources();
         let mut fonts = resources.fonts();
         fonts.pair(Name(font::FONT_NAME), font_id);
-        if writer.uses_inter() {
-            let id = *inter_id.get_or_insert_with(&mut alloc);
-            fonts.pair(Name(inter::FONT_NAME), id);
+        for face in writer.inter_faces() {
+            let id = *inter_ids.entry(face).or_insert_with(&mut alloc);
+            fonts.pair(Name(inter::font_name(face)), id);
         }
         if writer.uses_bold() {
             let id = *bold_id.get_or_insert_with(&mut alloc);
@@ -787,8 +788,8 @@ pub fn export_pdf_with_reports(
         pdf.stream(o.content, &data);
     }
 
-    if let Some(id) = inter_id {
-        inter.write(&mut pdf, id, &mut alloc);
+    for (face, id) in inter_ids {
+        inter.write(&mut pdf, face, id, &mut alloc);
     }
     for (id, picture) in picture_ids.iter().zip(&options.cabinet_pictures) {
         let Some(id) = *id else { continue };
