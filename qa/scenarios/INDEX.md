@@ -716,6 +716,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2161-plate-export-hostile-name | Plate drawing PDF: a project name with characters Windows cannot store still exports to a safe file name | Cabinet | both |  | 11 | - |
 | 21611-pin-menu-connect-from-here | Right click on a pin offers Connect from here, which starts a wire at that pin | Schematic | 1366x768 |  | 21 | - |
 | 21612-pin-menu-connect-from-here-1920 | (1920) Right click on a pin offers Connect from here, which starts a wire at that pin | Schematic | 1920x1080 |  | 21 | - |
+| 21613-long-wire-menu-fits-the-window-1920 | (1920) The long wire right-click menu moves up to fit the window and ends with Delete in reach | Schematic | 1920x1080 |  | 18 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |

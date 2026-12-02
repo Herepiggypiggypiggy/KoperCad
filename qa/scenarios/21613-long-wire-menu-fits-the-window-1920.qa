@@ -1,0 +1,22 @@
+@title (1920) The long wire right-click menu moves up to fit the window and ends with Delete in reach
+@area Schematic
+@sizes 1920x1080
+# SCH-303: the wire menu ran off the bottom of the window and Delete was out of reach.
+click_text "New project"
+wait 20
+double_click 1098 556
+wait 5
+move 1247 705
+wait 5
+double_click 1247 705
+wait 10
+key Escape
+wait 5
+key Escape
+wait 5
+click 1101 630 right
+wait 10
+shot wire-menu
+expect "Declare source: PE"
+expect "Delete"
+check_layout

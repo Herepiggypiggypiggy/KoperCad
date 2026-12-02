@@ -25,9 +25,10 @@ impl SchematicView {
                 .max(screen.left()),
             menu.anchor
                 .y
-                .min(screen.bottom() - menu.size.y)
+                .min(screen.bottom() - menu.size.y.min(screen.height() - 16.0))
                 .max(screen.top()),
         );
+        let mut full_h = 0.0_f32;
         let area = egui::Area::new(egui::Id::new("novo-editor-context"))
             .order(egui::Order::Foreground)
             .constrain(false)
@@ -36,8 +37,9 @@ impl SchematicView {
                 egui::Frame::menu(ui.style()).show(ui, |ui| {
                     ui.set_min_width(220.0);
                     // A menu taller than the window scrolls instead of running off it.
-                    egui::ScrollArea::vertical()
+                    let scroll = egui::ScrollArea::vertical()
                         .max_height((screen.height() - 16.0).max(120.0))
+                        .min_scrolled_height((screen.height() - 16.0).max(120.0))
                         .auto_shrink([true, true])
                         .show(ui, |ui| {
                     // DESIGN.md §4: on an object its own actions come first;
@@ -432,13 +434,19 @@ impl SchematicView {
                         }
                     }
                     });
+                    full_h = scroll.content_size.y;
                 });
             });
         let clicked_outside = !menu.opened
             && ctx.input(|i| i.pointer.any_pressed())
             && !area.response.contains_pointer();
         menu.opened = false;
-        menu.size = area.response.rect.size();
+        // The height the whole menu wants, not the part the screen shows, so the next frame
+        // places a tall menu where all of it (or the window's height of it) fits.
+        menu.size = egui::vec2(
+            area.response.rect.width(),
+            (full_h + 12.0).max(area.response.rect.height()),
+        );
         let anchor = menu.anchor;
         let wires = menu.potentials.wires.clone();
         let device = menu.device;
