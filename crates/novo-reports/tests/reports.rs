@@ -1707,12 +1707,34 @@ fn write_spec_duct_fixtures() {
 
 #[test]
 fn my_reports_is_named_in_dutch_in_a_dutch_workbook() {
-    use novo_reports::Report;
     use novo_reports::i18n::{ProjectTable, Translator, translate_output};
     use novo_reports::query::SavedQueries;
+    use novo_reports::{Column, Report, Section};
     let (doc, _) = starter();
     let english = SavedQueries.generate(doc.project());
     let dutch = translate_output(&english, &Translator::new("nl", &ProjectTable::default()));
     assert_eq!(english.title, "My reports");
     assert_eq!(dutch.title, "Mijn rapporten");
+
+    // The "problem" section of an unreadable preset list is named in Dutch too.
+    let mut problem = Section::new(
+        "problem",
+        "My reports",
+        vec![Column::new("problem", "Problem", 80.0)],
+    );
+    problem.push(vec![Cell::text("x")], Vec::new());
+    let broken = ReportOutput {
+        report: SavedQueries::ID.into(),
+        title: "My reports".into(),
+        revision: 0,
+        sections: vec![problem],
+    };
+    let tr = Translator::new("nl", &ProjectTable::default());
+    let translated = translate_output(&broken, &tr);
+    assert_eq!(translated.sections[0].title, "Mijn rapporten");
+
+    // And the sheet of a real workbook carries the Dutch name.
+    let bytes = xlsx_bytes(&[&translated]).expect("xlsx");
+    let book: Xlsx<_> = open_workbook_from_rs(Cursor::new(bytes)).expect("opens");
+    assert_eq!(book.sheet_names(), ["Mijn rapporten"]);
 }
