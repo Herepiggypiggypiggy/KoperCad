@@ -242,6 +242,9 @@ pub fn build_preview(
             ..Default::default()
         };
     }
+    let aliases = crate::MakerAliases::default_path()
+        .map(|p| crate::MakerAliases::load(&p))
+        .unwrap_or_default();
     let mut rows: Vec<PreviewRow> = Vec::new();
     let mut built: Vec<Option<CatalogPart>> = Vec::new();
     let mut by_key: HashMap<PartKey, usize> = HashMap::new();
@@ -263,7 +266,15 @@ pub fn build_preview(
             issues: Vec::new(),
             part: None,
         };
-        match read_row(cells, mapping, file, today, &mut row, &mut assumed) {
+        match read_row(
+            cells,
+            mapping,
+            file,
+            today,
+            &aliases,
+            &mut row,
+            &mut assumed,
+        ) {
             Some(part) => {
                 row.manufacturer = part.manufacturer.clone();
                 row.order_number = part.order_number.clone();
@@ -520,6 +531,7 @@ fn read_row(
     mapping: &Mapping,
     file: &str,
     today: &str,
+    aliases: &crate::MakerAliases,
     row: &mut PreviewRow,
     assumed: &mut BTreeSet<usize>,
 ) -> Option<CatalogPart> {
@@ -785,6 +797,8 @@ fn read_row(
     if d.manufacturer.is_empty() {
         d.manufacturer = mapping.default_manufacturer.trim().to_owned();
     }
+    // `SE` and `SCHNEI` are Schneider Electric: one name per maker.
+    d.manufacturer = aliases.display(&d.manufacturer);
     if d.order_number.is_empty() {
         row.issues.push(Issue {
             severity: Severity::Error,
