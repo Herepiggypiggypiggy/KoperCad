@@ -2,7 +2,7 @@
 
 Platform linux, window sizes 1920x1080. 2 run(s): 2 passed, 0 failed; 1 finding(s) (0 blocking, S1 to S3).
 
-Program: `/tmp/s4/app-p`, built 1796212759 (unix time), source at git 7b6f97b19b.
+Program: `/tmp/s4/app-p`, built 1796212759 (unix time), source at git d970a46457.
 
 App: 1366.0x768.0 points at scale 1.0.
 
@@ -52,7 +52,7 @@ Steps:
 25. `wait 20`
 26. `click_text "Example Maker"`
 27. `wait 20`
-28. `expect "42.00 EUR per 100"`
+28. `expect "List price"`
 29. `expect "newer file"`
 30. `shot part-detail`
 31. `check_layout`

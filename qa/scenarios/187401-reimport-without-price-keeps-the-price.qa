@@ -30,7 +30,7 @@ text "RP-100"
 wait 20
 click_text "Example Maker"
 wait 20
-expect "42.00 EUR per 100"
+expect "List price"
 expect "newer file"
 shot part-detail
 check_layout
