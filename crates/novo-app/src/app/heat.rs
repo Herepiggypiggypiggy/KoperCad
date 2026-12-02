@@ -2522,6 +2522,42 @@ mod tests {
         assert_eq!(thin_ticks(all.clone(), r, 180.0, TICK_GAP), all);
     }
 
+    fn solution_with_id(id: u64) -> Arc<Solution> {
+        Arc::new(Solution {
+            snapshot: Arc::new(super::super::heat_3d_tests::snapshot()),
+            id,
+            scenario_key: 0,
+            layout_key: 0,
+            ambient: 35.0,
+            plate: [0.0, 0.0, 600.0, 800.0],
+            messages: Vec::new(),
+            enclosure: None,
+            duct_loss_w: 0.0,
+            wire_notes: Vec::new(),
+        })
+    }
+
+    #[test]
+    fn each_snapshot_of_a_run_has_its_own_id_so_the_picture_refreshes() {
+        // Coarse, then Medium, then Fine publish one snapshot each with the next id;
+        // the drawn picture is cached by that id, so a new level is never drawn from
+        // the cache of the one before it.
+        let mut input = input();
+        input.solution = Some(solution_with_id(1));
+        let coarse = key(&input);
+        assert_eq!(key(&input), coarse, "the same snapshot keeps its cache");
+        input.solution = Some(solution_with_id(2));
+        let medium = key(&input);
+        assert_ne!(coarse, medium);
+        input.solution = Some(solution_with_id(3));
+        assert_ne!(medium, key(&input));
+        // The kept result A is part of the key too.
+        input.kept = Some(solution_with_id(1));
+        let with_a = key(&input);
+        input.kept = Some(solution_with_id(4));
+        assert_ne!(with_a, key(&input));
+    }
+
     #[test]
     fn a_converged_result_shows_its_heat_balance_and_others_do_not() {
         let mut snap = super::super::heat_3d_tests::snapshot();
