@@ -1,0 +1,23 @@
+@title Start screen: right-click a recent project card, Remove from list takes it off the list
+@area Start
+@sizes 1366x768
+# Shell: a recent card could not be removed. Where the user finds it: the start screen, Recent projects, right-click a card > Remove from list.
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 20
+key ctrl+k
+wait 6
+text close project
+wait 8
+key Enter
+wait 20
+expect "Open v0.1-motor-starter"
+shot card-before
+click 545 240 right
+wait 8
+shot card-menu
+click_text "Remove from list"
+wait 10
+shot card-removed
+expect_not "Open v0.1-motor-starter"
+expect "Try the fast keys"
+check_layout

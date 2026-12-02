@@ -1,0 +1,6 @@
+# The app writes its settings and log here while scenario 21301 runs: keep only the keymap.
+*
+!.gitignore
+!roaming/
+!roaming/KoperCAD/
+!roaming/KoperCAD/keymap.txt

@@ -19,10 +19,11 @@
 //! Wire lengths come from where the devices sit on the plates, so they vary with
 //! the cabinet and the slot.
 
+use crate::build::{at, pins, tag, three_pole, two_pin};
 use novo_core::{
-    CableCore, Device, DeviceId, DeviceTag, Document, Endpoint, MountingPlate, PageId, PartId, Pin,
-    Placement, Point, PotentialId, PotentialKind, RailKind, Result, StructureId, SymbolId,
-    SymbolInstance, SymbolRole, Terminal, TerminalKind, Tx, Value,
+    CableCore, Device, DeviceId, Document, Endpoint, MountingPlate, PageId, PartId, Pin, Point,
+    PotentialId, PotentialKind, RailKind, Result, StructureId, SymbolId, SymbolInstance,
+    SymbolRole, Terminal, TerminalKind, Tx, Value,
 };
 
 /// How big the project is.
@@ -101,33 +102,6 @@ impl Rng {
     fn range(&mut self, lo: usize, hi: usize) -> usize {
         lo + self.below(hi - lo + 1)
     }
-}
-
-fn tag(text: &str) -> DeviceTag {
-    DeviceTag::parse(text).expect("generated tags are valid")
-}
-
-fn at(x: f64, y: f64) -> Placement {
-    Placement::at(Point::new(x, y))
-}
-
-fn pins(list: &[(&str, f64, f64)]) -> Vec<Pin> {
-    list.iter().map(|&(n, x, y)| Pin::new(n, x, y)).collect()
-}
-
-fn three_pole() -> Vec<Pin> {
-    pins(&[
-        ("1", 0.0, 0.0),
-        ("2", 0.0, 16.0),
-        ("3", 8.0, 0.0),
-        ("4", 8.0, 16.0),
-        ("5", 16.0, 0.0),
-        ("6", 16.0, 16.0),
-    ])
-}
-
-fn two_pin(a: &str, b: &str) -> Vec<Pin> {
-    pins(&[(a, 0.0, 0.0), (b, 0.0, 16.0)])
 }
 
 fn role(device: DeviceId, main: bool) -> SymbolRole {

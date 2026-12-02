@@ -1,0 +1,140 @@
+//! Renaming, potentials by name, and finding what is under a point.
+
+use super::*;
+
+/// Renames what a symbol's label names when it is not a device: its
+/// terminal (and the others of the symbol that share the name), the
+/// potential a feed carries (an existing one by that name, else a new one
+/// of the same kind), or an interruption point. Refused with the reason
+/// when the name is empty or already taken on the strip's level.
+pub fn rename_label(
+    tx: &mut Tx<'_>,
+    symbol: SymbolId,
+    name: &str,
+) -> std::result::Result<(), String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("A name cannot be empty".into());
+    }
+    let role = tx
+        .project()
+        .symbol(symbol)
+        .map(|s| s.role.clone())
+        .ok_or("The symbol no longer exists")?;
+    let fail = |e: novo_core::ModelError| e.to_string();
+    match role {
+        SymbolRole::Terminal { terminals } => {
+            let Some(first) = terminals.first().and_then(|t| tx.project().terminal(*t)) else {
+                return Err("The terminal no longer exists".into());
+            };
+            let old = first.name.clone();
+            if old == name {
+                return Ok(());
+            }
+            let mine: Vec<_> = terminals
+                .iter()
+                .filter(|t| tx.project().terminal(**t).is_some_and(|t| t.name == old))
+                .copied()
+                .collect();
+            for &t in &mine {
+                let this = tx.project().terminal(t).ok_or("The terminal is gone")?;
+                let taken = tx.project().terminals_of_strip(this.strip).iter().any(|o| {
+                    o.id != t && !mine.contains(&o.id) && o.level == this.level && o.name == name
+                });
+                if taken {
+                    return Err(format!("{name} is already used on this strip"));
+                }
+            }
+            let implied = novo_terminals::kind_for_terminal_name(tx.project(), name);
+            for t in mine {
+                tx.update::<novo_core::Terminal>(t, |t| t.name = name.to_string())
+                    .map_err(fail)?;
+                // N and PE name their kind: a plain terminal becomes it.
+                let plain = tx
+                    .project()
+                    .terminal(t)
+                    .is_some_and(|t| t.kind == TerminalKind::Feedthrough);
+                if let Some(kind) = implied.filter(|_| plain) {
+                    novo_terminals::set_kind(tx, t, kind).map_err(fail)?;
+                }
+            }
+            Ok(())
+        }
+        SymbolRole::PotentialFeed { potential } => {
+            let (kind, voltage) = tx
+                .project()
+                .potential(potential)
+                .map(|p| (p.kind, p.voltage))
+                .ok_or("The potential no longer exists")?;
+            let id = find_or_add_potential(tx, name, kind, voltage).map_err(fail)?;
+            tx.set_role(symbol, SymbolRole::PotentialFeed { potential: id })
+                .map_err(fail)
+        }
+        SymbolRole::Interruption { .. } => tx
+            .set_role(
+                symbol,
+                SymbolRole::Interruption {
+                    name: name.to_string(),
+                },
+            )
+            .map_err(fail),
+        _ => Err("This label cannot be renamed here".into()),
+    }
+}
+
+/// A potential by name, created with `kind` and `voltage` when missing.
+pub fn find_or_add_potential(
+    tx: &mut Tx<'_>,
+    name: &str,
+    kind: PotentialKind,
+    voltage: Option<f64>,
+) -> Result<PotentialId> {
+    let existing = tx
+        .project()
+        .potentials()
+        .find(|p| p.name == name)
+        .map(|p| (p.id, p.voltage));
+    if let Some((id, old)) = existing {
+        if old.is_none() && voltage.is_some() {
+            tx.update::<novo_core::Potential>(id, |p| p.voltage = voltage)?;
+        }
+        return Ok(id);
+    }
+    let id = tx.add_potential(name, kind)?;
+    if voltage.is_some() {
+        tx.update::<novo_core::Potential>(id, |p| p.voltage = voltage)?;
+    }
+    Ok(id)
+}
+
+/// Renames a device after checking the new tag, so a refused rename never
+/// reaches the model. Contacts and references follow automatically: they
+/// point at the device, not at its tag.
+pub fn rename(tx: &mut Tx<'_>, device: DeviceId, tag: DeviceTag) -> Result<()> {
+    tx.set_tag(device, tag)
+}
+
+/// Which wires are under a point, by distance (for selection in tests and
+/// scripts).
+pub fn wire_near(project: &Project, page: PageId, p: Point, tolerance: f64) -> Option<WireId> {
+    project
+        .page_contents(page)
+        .wires
+        .into_iter()
+        .filter_map(|w| {
+            let pts = wire_points(project, w)?;
+            let (_, _, d) = locate_on_polyline(&pts, p)?;
+            (d <= tolerance).then_some((w, d))
+        })
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(w, _)| w)
+}
+
+/// The device a selected object belongs to, if any.
+pub fn device_of(project: &Project, id: AnyId) -> Option<DeviceId> {
+    match id {
+        AnyId::Device(d) => project.device(d).map(|d: &Device| d.id),
+        AnyId::Symbol(s) => project.symbol(s)?.device(),
+        _ => None,
+    }
+}
