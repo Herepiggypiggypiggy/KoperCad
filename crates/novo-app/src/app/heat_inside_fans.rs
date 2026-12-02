@@ -168,9 +168,9 @@ pub(super) fn paint(
     painter: &egui::Painter,
     fans: &[InsideFan],
     plate: [f64; 4],
+    ink: egui::Color32,
     to_screen: &dyn Fn(f64, f64) -> egui::Pos2,
 ) {
-    let ink = egui::Color32::from_rgb(235, 235, 240);
     let stroke = egui::Stroke::new(1.6, ink);
     for f in fans {
         let (x, y) = (f.x_mm - plate[0], f.y_mm - plate[1]);

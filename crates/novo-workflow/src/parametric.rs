@@ -626,30 +626,6 @@ pub fn place_parametric(
     Ok(Ok(placed))
 }
 
-/// What a parametric placement would take, without changing the project.
-pub fn preview_parametric(
-    project: &novo_core::Project,
-    def: &BlockDefinition,
-    page: PageId,
-    origin: Point,
-    opts: &ParametricOptions,
-) -> ModelResult<Result<Vec<crate::macro_place::Report>, Problems>> {
-    let mut copy = project.clone();
-    let (result, _) = copy.transact("Preview parametric macro", |tx| {
-        place_parametric(tx, def, page, origin, opts)
-    })?;
-    Ok(result.map(|v| v.into_iter().map(|p| p.report).collect()))
-}
-
-/// The parameter values a placed instance holds, for the inspector and the
-/// spec-sheet export. Names in the definition's order.
-pub fn values_of(
-    project: &novo_core::Project,
-    instance: novo_core::BlockInstanceId,
-) -> Vec<(String, Value)> {
-    project.block_values(instance)
-}
-
 /// A map of the asked (non-calculated) values by name.
 pub fn asked_values(def: &BlockDefinition, values: &[(String, Value)]) -> BTreeMap<String, Value> {
     let derived: BTreeSet<String> = params(def)
