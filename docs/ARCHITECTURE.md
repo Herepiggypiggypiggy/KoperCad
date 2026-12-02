@@ -1,6 +1,6 @@
 # Architecture
 
-One page: the crates, the layers they sit in, and where a new feature goes. Measured on `main` ad13d132 (2026-12-02): 39 crates, about 777,000 lines of Rust. Crate owners and one-line purposes are in [`../CLAUDE.md`](../CLAUDE.md); the interface is described in [`DESIGN.md`](DESIGN.md).
+One page: the crates, the layers they sit in, and where a new feature goes. Measured on `main` ad13d132 (2026-12-02): 40 crates, about 777,000 lines of Rust. Crate owners and one-line purposes are in [`../CLAUDE.md`](../CLAUDE.md); the interface is described in [`DESIGN.md`](DESIGN.md).
 
 ## Rules that shape everything
 
@@ -18,7 +18,7 @@ Read from the bottom up; a crate depends only on crates in its own layer or belo
 | Outputs and interchange | `novo-pdf`, `novo-interop`, `novo-revisions`, `novo-commissioning` | PDF export, DXF/EPLAN/STEP/Excel, revisions and diff, commissioning mode. |
 | Results and checks | `novo-reports`, `novo-checks`, `novo-view3d`, `novo-heatview` | Generated pages and lists, design checks and standards rules, the 3D cabinet view, heat visuals. |
 | Domain engines | `novo-editor`, `novo-plc`, `novo-sim`, `novo-emc`, `novo-cfd`, `novo-thermal`, `novo-routing`, `novo-cables`, `novo-terminals`, `novo-xref`, `novo-numbering`, `novo-parts`, `novo-workflow`, `novo-learn`, `novo-machine`, `novo-layout` | The electrical and cabinet logic: editing tools, PLC and I/O, simulation, EMC rules, thermal and flow solvers, wire routing, cables, terminals, cross references, wire numbering, part catalog, keyboard commands, lessons, crane model, cabinet layout. |
-| Foundation | `novo-core`, `novo-symbols`, `novo-storage`, `novo-canvas`, `novo-drive`, `novo-controller`, `novo-addons`, `novo-flags`, `novo-safety`, `novo-theme`, `novo-util` | Model, IEC 60617 symbols, SQLite project file, GPU canvas (needs only core and symbols), drive and motor, virtual controller, add-on manager, problem flags, functional safety calculation, design tokens, shared helpers (slug, CSV, mm formatting). Most of these have no internal dependencies. |
+| Foundation | `novo-core`, `novo-symbols`, `novo-storage`, `novo-canvas`, `novo-drive`, `novo-controller`, `novo-addons`, `novo-flags`, `novo-safety`, `novo-theme`, `novo-util` | Model, IEC 60617 symbols, SQLite project file, GPU canvas (needs only core and symbols), drive and motor, virtual controller, add-on manager, problem flags, functional safety calculation, design tokens, shared helpers (slug, CSV; more to follow). Most of these have no internal dependencies. |
 | Test support | `novo-tests` | Fixtures and cross-crate tests (also used by `novo-app` today, see below). |
 | Examples | `novo-examples` | Shipped example projects; `novo-core` only. |
 
