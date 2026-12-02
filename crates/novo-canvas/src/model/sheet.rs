@@ -1,0 +1,438 @@
+//! Page frame, title block, revision table and the imported underlay.
+
+use super::*;
+
+/// Width of the page frame margin, in mm.
+pub const FRAME_MARGIN: f32 = 10.0;
+
+const TITLE_BLOCK_WIDTH: f32 = 140.0;
+
+const TITLE_ROW: f32 = 6.0;
+
+const TITLE_ROWS: usize = 6;
+
+/// The revision table above the title block: a header and at most this many
+/// revisions, newest nearest the title block.
+const TABLE_ROW: f32 = 5.0;
+
+const TABLE_ROWS: usize = 5;
+
+/// The revision fields a title block prints (DESIGN §7), worked out by the
+/// caller from the issued revisions: the canvas only draws them.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct TitleRevisions {
+    /// The page's own revision, `(index, date)`: the latest in which the
+    /// page changed. `None` for a page added since the latest revision.
+    pub page: Option<(String, String)>,
+    /// The project's revision, the latest index; `None` before the first.
+    pub project: Option<String>,
+    /// Every issued revision, newest first, for the revision table above
+    /// the title block (DESIGN §7). Empty draws no table.
+    pub table: Vec<RevisionRow>,
+}
+
+/// One line of the revision table.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct RevisionRow {
+    pub index: String,
+    pub date: String,
+    pub author: String,
+    pub description: String,
+}
+
+impl TitleRevisions {
+    /// The text of the title block's revision row: "B  2026-09-01", with
+    /// "(set D)" when the project is further on than the page.
+    pub fn text(&self) -> String {
+        let page = self
+            .page
+            .as_ref()
+            .map(|(index, date)| format!("{index}  {date}"));
+        let set = self
+            .project
+            .as_ref()
+            .filter(|p| self.page.as_ref().is_none_or(|(index, _)| index != *p))
+            .map(|p| format!("(set {p})"));
+        [page, set]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join("  ")
+    }
+}
+
+/// One printed sheet of a generated page (a report): text boxes and rules
+/// laid out by its generator (novo-reports' `layout_sheet`), in page
+/// millimetres with the origin at the sheet's top left. The canvas stays
+/// independent of the report crate; callers convert.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SheetContent {
+    /// Printed where the page name goes: `20`, or `20b` for the second
+    /// of several sheets.
+    pub name: String,
+    /// "n of m" for the title block when the caller counts sheets (a
+    /// generated page can print as several); `None` counts pages.
+    pub number: Option<(usize, usize)>,
+    pub texts: Vec<SheetText>,
+    pub lines: Vec<SheetLine>,
+}
+
+/// A line of text in a box; text wider than the box is cut to fit.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SheetText {
+    /// Top-left corner, mm.
+    pub min: Vec2,
+    pub size: Vec2,
+    pub text: String,
+    /// Character height, mm.
+    pub height: f32,
+    /// Where in the box: `CenterLeft`, `Center` or `CenterRight` (the text
+    /// is always centred vertically).
+    pub align: Anchor,
+    /// A header cell, drawn bold.
+    pub bold: bool,
+}
+
+/// A rule of a sheet's table.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SheetLine {
+    pub from: Vec2,
+    pub to: Vec2,
+    /// The outline and header rule; thin between rows.
+    pub heavy: bool,
+}
+
+/// `text` cut with an ellipsis so that it fits `width` mm at `height`,
+/// by the same width estimate as [`Label::size`].
+fn fit_text(text: &str, width: f32, height: f32, bold: bool) -> String {
+    let advance = crate::text::advance(bold) * height;
+    if advance <= 0.0 {
+        return text.to_owned();
+    }
+    let max = (width / advance).floor().max(0.0) as usize;
+    if text.chars().count() <= max {
+        return text.to_owned();
+    }
+    if max == 0 {
+        return String::new();
+    }
+    let mut out: String = text.chars().take(max - 1).collect();
+    out.push('…');
+    out
+}
+
+/// A drawing shown under a page, already in page millimetres (y down). It
+/// is reference only: never selected, snapped to or printed by the page
+/// exporters, which do not set one.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Underlay {
+    pub primitives: Vec<Primitive>,
+    pub labels: Vec<Label>,
+}
+
+/// Item id of the bridge bars of a page's jumper groups (no model object
+/// has this id).
+pub(super) const BARS_ITEM: ItemId = ItemId(u64::MAX - 1);
+
+const UNDERLAY_ITEM: ItemId = ItemId(u64::MAX - 2);
+
+impl PageScene {
+    /// Shows `sheet` inside the frame: the content of a generated page
+    /// (a report) and its sheet name and number in the title block. `None`
+    /// goes back to the page alone. Kept across rebuilds. Returns whether
+    /// anything changed.
+    pub fn set_sheet(&mut self, project: &Project, sheet: Option<SheetContent>) -> bool {
+        if sheet == self.sheet {
+            return false;
+        }
+        self.sheet = sheet;
+        self.frame(project);
+        true
+    }
+
+    /// Sets the revision fields of the title block (DESIGN §7): the page's
+    /// own revision and the project's. `None` goes back to the project
+    /// properties. Kept across rebuilds. Returns whether anything changed.
+    pub fn set_revisions(&mut self, project: &Project, revisions: Option<TitleRevisions>) -> bool {
+        if revisions == self.revisions {
+            return false;
+        }
+        self.revisions = revisions;
+        self.frame(project);
+        true
+    }
+
+    /// Shows `underlay` under the page, or nothing for `None`. Kept across
+    /// rebuilds. Returns whether anything changed.
+    pub fn set_underlay(&mut self, underlay: Option<Underlay>) -> bool {
+        if underlay == self.underlay {
+            return false;
+        }
+        self.underlay = underlay;
+        self.draw_underlay();
+        true
+    }
+
+    pub(super) fn draw_underlay(&mut self) {
+        self.scene.remove(UNDERLAY_ITEM);
+        let Some(u) = &self.underlay else {
+            return;
+        };
+        let mut item = Item::new(self.layers.underlay).unselectable();
+        item.primitives = u.primitives.clone();
+        item.labels = u.labels.clone();
+        self.scene.insert(UNDERLAY_ITEM, item);
+    }
+
+    /// The sheet shown, if any.
+    pub fn sheet(&self) -> Option<&SheetContent> {
+        self.sheet.as_ref()
+    }
+
+    pub(super) fn frame(&mut self, project: &Project) {
+        let Some(page) = project.page(self.page) else {
+            return;
+        };
+        let (w, h) = page.format.size_mm();
+        let size = Vec2::new(w as f32, h as f32);
+        let color = self.style.frame_color;
+        let ink = Stroke::world(0.5, color);
+        let thin = Stroke::world(0.25, color);
+        // The sheet's fill is painted by the view under the grid dots, not
+        // by this item, so the dots show inside the page.
+        let sheet = Primitive::stroked(Shape::rect(Vec2::ZERO, size), thin);
+        let inner_min = Vec2::splat(FRAME_MARGIN);
+        let inner_max = size - Vec2::splat(FRAME_MARGIN);
+        let mut item = Item::new(self.layers.frame)
+            .with(sheet)
+            .with(Primitive::stroked(Shape::rect(inner_min, inner_max), ink))
+            .unselectable();
+
+        // Column numbers in the top and bottom margins, on the same grid as
+        // PageFormat::column_at, so a cross reference like 3.4 reads off
+        // the page.
+        let columns = page.format.columns.max(1);
+        let col_w = size.x / f32::from(columns);
+        for c in 0..columns {
+            let x0 = f32::from(c) * col_w;
+            let x1 = x0 + col_w;
+            if c > 0 {
+                for (y0, y1) in [(0.0, FRAME_MARGIN), (inner_max.y, size.y)] {
+                    item.primitives.push(Primitive::stroked(
+                        Shape::line(Vec2::new(x0, y0), Vec2::new(x0, y1)),
+                        thin,
+                    ));
+                }
+            }
+            let cx = (x0 + x1) * 0.5;
+            for cy in [FRAME_MARGIN * 0.5, size.y - FRAME_MARGIN * 0.5] {
+                item.labels.push(
+                    Label::new(Vec2::new(cx, cy), (c + 1).to_string(), 3.0)
+                        .anchored(Anchor::Center)
+                        .colored(self.style.sheet_text_color),
+                );
+            }
+        }
+
+        if let Some(sheet) = &self.sheet {
+            for l in &sheet.lines {
+                let stroke = if l.heavy { ink } else { thin };
+                item.primitives
+                    .push(Primitive::stroked(Shape::line(l.from, l.to), stroke));
+            }
+            for t in &sheet.texts {
+                let fx = t.align.fractions().x;
+                let pos = Vec2::new(t.min.x + fx * t.size.x, t.min.y + 0.5 * t.size.y);
+                let anchor = match fx {
+                    f if f < 0.25 => Anchor::CenterLeft,
+                    f if f > 0.75 => Anchor::CenterRight,
+                    _ => Anchor::Center,
+                };
+                let text = fit_text(&t.text, t.size.x, t.height, t.bold);
+                if !text.is_empty() {
+                    item.labels.push(
+                        Label::new(pos, text, t.height)
+                            .anchored(anchor)
+                            .colored(self.style.tag_color)
+                            .bolded(t.bold)
+                            .fitted_to(t.size.x),
+                    );
+                }
+            }
+        }
+        self.title_block(project, page, inner_max, &mut item);
+        let mut lines = Vec::new();
+        for p in &item.primitives {
+            frame_segments(&p.shape, &mut lines);
+        }
+        self.scene.set_sheet(Some(Sheet {
+            rect: crate::Aabb::from_corners(Vec2::ZERO, size),
+            fill: self.style.sheet_fill,
+            lines,
+        }));
+        self.scene.insert(item_id(self.page), item);
+    }
+
+    /// The title block in the bottom-right corner of the inner frame
+    /// (docs/DESIGN.md §3): project, page name and title, "n of m", the
+    /// page's `=function +location`, revision and drawn / checked by.
+    ///
+    /// The revision row comes from [`Self::set_revisions`]; without it (and
+    /// for drawn by / checked by) it is read from the project's `revision`,
+    /// `revision_date`, `drawn_by` and `checked_by` properties.
+    fn title_block(
+        &self,
+        project: &Project,
+        page: &novo_core::Page,
+        corner: Vec2,
+        item: &mut Item,
+    ) {
+        let color = self.style.frame_color;
+        let thin = Stroke::world(0.25, color);
+        let size = Vec2::new(TITLE_BLOCK_WIDTH, TITLE_ROW * TITLE_ROWS as f32);
+        let min = corner - size;
+        item.primitives
+            .push(Primitive::stroked(Shape::rect(min, corner), thin));
+        for r in 1..TITLE_ROWS {
+            let y = min.y + TITLE_ROW * r as f32;
+            item.primitives.push(Primitive::stroked(
+                Shape::line(Vec2::new(min.x, y), Vec2::new(corner.x, y)),
+                thin,
+            ));
+        }
+        // Schematic pages count among themselves: generated pages (reports)
+        // number their own sheets, so a growing report never renumbers a
+        // frozen schematic page (DESIGN.md §8).
+        let generated = |p: &novo_core::Page| matches!(p.kind, PageKind::Generated { .. });
+        let order: Vec<_> = project
+            .pages_in_order()
+            .into_iter()
+            .filter(|p| generated(p) == generated(page))
+            .collect();
+        let (n, of) = self
+            .sheet
+            .as_ref()
+            .and_then(|s| s.number)
+            .unwrap_or_else(|| {
+                let n = order
+                    .iter()
+                    .position(|p| p.id == page.id)
+                    .map_or(0, |i| i + 1);
+                (n, order.len())
+            });
+        let text = |props: &novo_core::Properties, key: &str| match props.get(key) {
+            Some(novo_core::Value::Text(t)) => t.clone(),
+            Some(novo_core::Value::Int(i)) => i.to_string(),
+            _ => String::new(),
+        };
+        let info = &project.info().properties;
+        // The page's own structure; older files kept it in a property.
+        let structure = if page.structure.is_empty() {
+            text(&page.properties, "structure")
+        } else {
+            page.structure.to_string()
+        };
+        let revision = match &self.revisions {
+            Some(revisions) => revisions.text(),
+            None => [text(info, "revision"), text(info, "revision_date")]
+                .into_iter()
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join("  "),
+        };
+        let people = match (text(info, "drawn_by"), text(info, "checked_by")) {
+            (d, c) if d.is_empty() && c.is_empty() => String::new(),
+            (d, c) => format!("{d} / {c}"),
+        };
+        let name = self.sheet.as_ref().map_or(&page.name, |s| &s.name);
+        let page_line = if page.title.is_empty() {
+            name.clone()
+        } else {
+            format!("{name}  {}", page.title)
+        };
+        let rows = [
+            ("Project", project.info().name.clone()),
+            ("Page", page_line),
+            ("Sheet", format!("{n} of {of}")),
+            ("Structure", structure),
+            ("Revision", revision),
+            ("Drawn / checked", people),
+        ];
+        for (r, (caption, value)) in rows.into_iter().enumerate() {
+            let y = min.y + TITLE_ROW * (r as f32 + 0.5);
+            item.labels.push(
+                Label::new(Vec2::new(min.x + 2.0, y), caption, 2.0)
+                    .secondary()
+                    .anchored(Anchor::CenterLeft)
+                    .colored(self.style.sheet_text_color),
+            );
+            if !value.is_empty() {
+                item.labels.push(
+                    Label::new(Vec2::new(min.x + 24.0, y), value, 3.0)
+                        .anchored(Anchor::CenterLeft)
+                        .colored(self.style.sheet_text_color),
+                );
+            }
+        }
+        if let Some(revisions) = self.revisions.as_ref().filter(|r| !r.table.is_empty()) {
+            self.revision_table(&revisions.table, min, size.x, item);
+        }
+    }
+
+    /// Redraws the bridge bars of the page's jumper groups.
+    pub(super) fn sync_bars(&mut self, project: &Project) {
+        let bars = bridge_bars(project, self.page);
+        if bars.is_empty() {
+            self.scene.remove(BARS_ITEM);
+            return;
+        }
+        let stroke = Stroke::world(0.5, self.style.symbol.color);
+        let mut item = Item::new(self.layers.symbols).unselectable();
+        for (a, b) in bars {
+            item = item.with(Primitive::stroked(Shape::line(a, b), stroke));
+        }
+        self.scene.insert(BARS_ITEM, item);
+    }
+
+    /// The revision table: Rev, Date, By and what changed, in the width of
+    /// the title block and directly above it (`block_min` is the title
+    /// block's top left). Shows the latest revisions that fit; the oldest
+    /// are left off.
+    fn revision_table(&self, rows: &[RevisionRow], block_min: Vec2, width: f32, item: &mut Item) {
+        let color = self.style.frame_color;
+        let thin = Stroke::world(0.25, color);
+        let shown = rows.len().min(TABLE_ROWS);
+        let height = TABLE_ROW * (shown + 1) as f32;
+        let min = Vec2::new(block_min.x, block_min.y - height);
+        item.primitives.push(Primitive::stroked(
+            Shape::rect(min, Vec2::new(min.x + width, block_min.y)),
+            thin,
+        ));
+        for r in 1..=shown {
+            let y = min.y + TABLE_ROW * r as f32;
+            item.primitives.push(Primitive::stroked(
+                Shape::line(Vec2::new(min.x, y), Vec2::new(min.x + width, y)),
+                thin,
+            ));
+        }
+        // Columns: Rev, Date, By, Description.
+        let columns = [2.0, 12.0, 36.0, 48.0];
+        let mut put = |row: usize, cells: [&str; 4]| {
+            let y = min.y + TABLE_ROW * (row as f32 + 0.5);
+            for (x, text) in columns.into_iter().zip(cells) {
+                if !text.is_empty() {
+                    item.labels.push(
+                        Label::new(Vec2::new(min.x + x, y), text, 2.5)
+                            .anchored(Anchor::CenterLeft)
+                            .colored(self.style.sheet_text_color),
+                    );
+                }
+            }
+        };
+        put(0, ["Rev", "Date", "By", "Changed"]);
+        // Newest at the bottom, nearest the title block.
+        for (i, r) in rows.iter().take(shown).enumerate() {
+            put(shown - i, [&r.index, &r.date, &r.author, &r.description]);
+        }
+    }
+}

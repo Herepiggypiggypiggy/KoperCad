@@ -708,6 +708,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21596-r-turns-a-coil-picked-at-its-pin-1920 | (1920) R turns a contactor coil that was picked next to its pin, where the click also starts a wire | Schematic | 1920x1080 |  | 19 | - |
 | 216-emc-preview-panel-width | Schematic: the EMC fix preview keeps the net-class panel narrow (1366) | Schematic | 1366x768 |  | 28 | - |
 | 2160-drill-plan-odd-data-not-drilled | Hand drilling plan: exports on a file whose rail is longer than the plate | Cabinet | both |  | 11 | - |
+| 21601-docked-panel-keeps-the-zoom | Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1366x768 |  | 21 | - |
+| 21602-docked-panel-keeps-the-zoom-1920 | (1920) Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1920x1080 |  | 21 | - |
 | 2161-plate-export-hostile-name | Plate drawing PDF: a project name with characters Windows cannot store still exports to a safe file name | Cabinet | both |  | 11 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
