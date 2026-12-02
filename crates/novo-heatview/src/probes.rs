@@ -6,7 +6,7 @@
 //! that is not a solid; a slotted wire duct counts as air, like in the
 //! slices. These are readings of a model, not measurements.
 
-use novo_cfd::CfdSnapshot;
+use novo_thermal::cfd_result::CfdSnapshot;
 
 use crate::cfd;
 
@@ -163,7 +163,7 @@ fn is_air(snap: &CfdSnapshot, id: u16) -> bool {
         || snap
             .materials
             .iter()
-            .any(|m| m.id == id && m.kind == novo_cfd::MaterialKind::Duct)
+            .any(|m| m.id == id && m.kind == novo_thermal::cfd_result::MaterialKind::Duct)
 }
 
 /// Overlap of the cell `[a, b]` with `[lo, hi]`, as a fraction of the cell.
@@ -261,7 +261,7 @@ pub fn air_histogram(snap: &CfdSnapshot, bins: usize) -> Vec<(f64, f64, f64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use novo_cfd::{
+    use novo_thermal::cfd_result::{
         AccuracyStatement, CfdSnapshot, Fidelity, Grid3, MaterialInfo, MaterialKind, Progress,
         Residuals,
     };

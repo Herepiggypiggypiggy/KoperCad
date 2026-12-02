@@ -1,7 +1,7 @@
 @title 3D Heat: add a fan inside the cabinet, the Fans inside section shows the row and the model label
 @area 3D
 @sizes 1366x768
-# Lane H8. Fans inside are circulation fans with no opening; 2D estimate only, labelled model, with assumed start values.
+# Lane H8. Fans inside are circulation fans with no opening; 2D estimate and heat-up, labelled model, with assumed start values.
 open_starter_example
 wait 20
 click_text 3D #1
@@ -11,7 +11,7 @@ wait 20
 scroll 170 560 -400
 wait 10
 expect "Fans inside"
-expect "(model, 2D estimate only)"
+expect "(model, 2D estimate and heat-up)"
 click_text "Add fan inside"
 wait 10
 expect "Fan inside, right (model)"

@@ -16,7 +16,7 @@ use novo_core::{
 use crate::catalog::{Catalog, SymbolClass, classify, model_groups, model_pins};
 use crate::edit::{self, PlaceOptions, Transform};
 use crate::geometry::{self, EPS, Target, endpoint_direction, route_through, snap, target_at};
-use crate::lines::{self, elbow, exact_bends, lock_axis};
+use crate::lines::{self, exact_bends, lock_axis};
 use crate::naming::{self, Numbering, parse_tag_input, tag_conflict};
 use crate::overlap::Refusal;
 use crate::potential::{self, FEED_PE_SYMBOL, FEED_SYMBOL, FeedSymbols, PotentialMenu, Suggestion};
@@ -1366,7 +1366,13 @@ impl Editor {
                         match self.wire_mode {
                             WiringMode::Corners => {
                                 if w.flip
-                                    && let Some(e) = elbow(last, at, true)
+                                    && let Some(e) = lines::flip_elbow(
+                                        doc.project(),
+                                        start,
+                                        w.corners.is_empty(),
+                                        last,
+                                        at,
+                                    )
                                 {
                                     w.corners.push(e);
                                 }
@@ -2082,7 +2088,13 @@ impl Editor {
             WiringMode::Corners => {
                 if w.flip {
                     let last = corners.last().copied().unwrap_or(start.position());
-                    if let Some(e) = elbow(last, end.position(), true) {
+                    if let Some(e) = lines::flip_elbow(
+                        doc.project(),
+                        start,
+                        corners.is_empty(),
+                        last,
+                        end.position(),
+                    ) {
                         corners.push(e);
                     }
                 }
@@ -2160,7 +2172,13 @@ impl Editor {
             let mut corners = w.corners.clone();
             if w.flip && !w.drag {
                 let last = corners.last().copied().unwrap_or(a);
-                corners.extend(elbow(last, b, true));
+                corners.extend(lines::flip_elbow(
+                    project,
+                    start,
+                    w.corners.is_empty(),
+                    last,
+                    b,
+                ));
             }
             corners
         };
@@ -2566,6 +2584,22 @@ impl Editor {
         label: &str,
         how: impl Fn(Point) -> Transform,
     ) -> bool {
+        // A device picked by its tag (search, the outline) turns by its
+        // drawn symbols on this page.
+        let page = self.hovered.map(|(page, _)| page);
+        let expanded: Vec<AnyId> = selection
+            .iter()
+            .flat_map(|&id| match id {
+                AnyId::Device(d) => doc
+                    .project()
+                    .symbols()
+                    .filter(|s| s.device() == Some(d) && page.is_none_or(|p| s.page == p))
+                    .map(|s| AnyId::Symbol(s.id))
+                    .collect::<Vec<_>>(),
+                other => vec![other],
+            })
+            .collect();
+        let selection = expanded.as_slice();
         // Free text turns where it stands (R only; a mirrored text would
         // read backwards).
         let texts: Vec<novo_core::TextId> = if label == "Rotate" {
@@ -3298,6 +3332,8 @@ impl Editor {
             {
                 format!("{n} · Esc to stop")
             }
+            // The hint may already say the same thing (Lines over a wire).
+            Some(n) if text.starts_with(n.as_str()) => text,
             Some(n) => format!("{n} · {text}"),
             None => text,
         }
@@ -3405,7 +3441,13 @@ impl Editor {
                             let mut corners = w.corners.clone();
                             if w.flip {
                                 let last = corners.last().copied().unwrap_or(a);
-                                corners.extend(elbow(last, to_point, true));
+                                corners.extend(lines::flip_elbow(
+                                    project,
+                                    start,
+                                    w.corners.is_empty(),
+                                    last,
+                                    to_point,
+                                ));
                             }
                             corners
                         };
