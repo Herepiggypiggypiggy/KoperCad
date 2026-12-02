@@ -208,3 +208,53 @@ fn generated_pages_export_deterministically_and_in_black() {
         }
     }
 }
+
+/// Each row of the contents page is a link to the PDF page it lists.
+#[test]
+fn the_contents_page_rows_are_links_to_their_pages() {
+    let mut doc = Document::default();
+    motor_starter(&mut doc).expect("fixture builds");
+    doc.transact("Contents", |tx| {
+        let toc = tx.add_page("0")?;
+        tx.update::<Page>(toc, |p| {
+            p.title = "Contents".into();
+            p.kind = PageKind::Generated {
+                generator: "toc".into(),
+            };
+        })
+    })
+    .expect("contents page");
+    let pdf = parse(&export_pdf(doc.project(), &PdfOptions::default()).unwrap());
+    let pages = pdf.get_pages();
+    let first = pages[&1];
+    // Find the contents page: the one with a link per listed page.
+    let mut found = false;
+    for id in pages.values() {
+        let links: Vec<_> = pdf
+            .get_page_annotations(*id)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|a| a.get(b"Subtype").and_then(Object::as_name).ok() == Some(b"Link"))
+            .collect();
+        let text = String::from_utf8_lossy(&pdf.get_page_content(*id)).into_owned();
+        if !text.contains("Contents") && !text.contains("Page group") {
+            continue;
+        }
+        // Three rows: the contents page itself and the two schematic pages.
+        if links.len() == 3 {
+            found = true;
+            let targets: Vec<_> = links
+                .iter()
+                .map(|a| {
+                    let action = a.get(b"A").unwrap().as_dict().unwrap();
+                    let dest = action.get(b"D").unwrap().as_array().unwrap();
+                    dest[0].as_reference().unwrap()
+                })
+                .collect();
+            let all: Vec<_> = pages.values().copied().collect();
+            assert!(targets.iter().all(|t| all.contains(t)));
+            assert!(targets.contains(&first), "a row leads to page 1");
+        }
+    }
+    assert!(found, "the contents page has one link per listed page");
+}

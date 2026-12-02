@@ -10,7 +10,7 @@
 
 use std::ops::Range;
 
-use novo_core::PageFormat;
+use novo_core::{AnyId, PageFormat};
 
 use crate::table::{Align, ReportOutput};
 
@@ -181,6 +181,19 @@ pub struct Line {
     pub heavy: bool,
 }
 
+/// A table row's area on a laid-out page and the model objects it describes, so a renderer can
+/// make the row clickable (the contents page of a PDF links each row to its page).
+#[derive(Debug, Clone, PartialEq)]
+pub struct RowBox {
+    /// Top-left corner of the row, mm.
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+    /// What the row describes (the report row's sources); empty for a row that describes nothing.
+    pub sources: Vec<AnyId>,
+}
+
 /// A report page as positioned text and rules, ready to draw.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct PageLayout {
@@ -189,6 +202,8 @@ pub struct PageLayout {
     pub height: f64,
     pub texts: Vec<TextBox>,
     pub lines: Vec<Line>,
+    /// The table rows of the page, in order (empty for a layout that is not a table).
+    pub rows: Vec<RowBox>,
 }
 
 impl PageLayout {
@@ -432,7 +447,17 @@ pub fn layout_page(report: &ReportOutput, page: &ReportPage, setup: &PageSetup) 
     }
     let mut y = y0 + setup.header_row_mm;
     let mut rules = vec![(y0, true), (y, true)];
+    let table_right = edges.last().copied().unwrap_or(x0);
     for row in &section.rows[page.rows.clone()] {
+        if !row.sources.is_empty() {
+            layout.rows.push(RowBox {
+                x: x0,
+                y,
+                width: table_right - x0,
+                height: setup.row_mm,
+                sources: row.sources.clone(),
+            });
+        }
         for (i, column) in section.columns.iter().enumerate() {
             let text = row
                 .cells

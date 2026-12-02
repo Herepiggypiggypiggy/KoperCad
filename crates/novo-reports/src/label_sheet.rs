@@ -448,6 +448,7 @@ pub fn layout_labels(items: &[LabelItem], settings: &LabelSettings) -> LabelRun 
                     height: h,
                     texts: boxes,
                     lines: Vec::new(),
+                    rows: Vec::new(),
                 };
                 if settings.outlines {
                     page.lines.extend(outline(0.0, 0.0, length, h));
