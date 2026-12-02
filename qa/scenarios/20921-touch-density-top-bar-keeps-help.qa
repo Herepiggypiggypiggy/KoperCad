@@ -1,0 +1,19 @@
+@title Touch density at 1366x768: the menu words give way so the search field and Help fit
+@area Shell
+@sizes 1366x768
+# Shell: with Touch density the page breadcrumb ran into the search field and Help disappeared. Where the user finds it: File > Preferences > Density > Touch.
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text preferences
+wait 6
+key Enter
+wait 40
+click_text Touch
+wait 40
+shot touch-top-bar
+expect "Help"
+expect_not "Simulate"
+expect "Ctrl+K"
+check_layout

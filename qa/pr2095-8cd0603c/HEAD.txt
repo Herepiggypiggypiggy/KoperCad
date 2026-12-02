@@ -1,4 +1,0 @@
-8cd0603c93a6b960a2828d4d657d459c2df0fd94
-source at git 8cd0603c (code); later commits only add 736b and evidence
-report.md: 736 (1366x768), 736b (1920x1080), 790 (1366x768), 790b (1920x1080), all pass
-sweep-view-22/: `sweep_commands View max=22` (the first 22 View-group commands, in the scenario sweep-view-22.qa, run with --slow). Before the fix the same sweep reported every command from the 17th (Grid and snap) on as not found, because a window kept the keyboard; the palette now checks the typed text arrived and retries up to 3 times. 0 findings.

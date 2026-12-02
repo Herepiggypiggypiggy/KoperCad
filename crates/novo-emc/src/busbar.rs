@@ -44,7 +44,6 @@
 //! slab formula is reported in `docs/busbar-impedance.md`.
 
 use std::f64::consts::PI;
-use std::ops::{Add, Div, Mul, Neg, Sub};
 
 /// Vacuum permeability, H/m.
 pub const MU0: f64 = 4.0e-7 * PI;
@@ -63,86 +62,8 @@ pub const NOT_MODELLED: &[&str] = &[
 
 // ---------------------------------------------------------------- complex
 
-/// A complex number (the module needs nothing more than the four rules).
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
-pub struct C {
-    pub re: f64,
-    pub im: f64,
-}
-
-impl C {
-    pub const ZERO: C = C { re: 0.0, im: 0.0 };
-    pub const ONE: C = C { re: 1.0, im: 0.0 };
-
-    pub fn new(re: f64, im: f64) -> C {
-        C { re, im }
-    }
-
-    /// Magnitude and phase in degrees to a complex number.
-    pub fn polar(mag: f64, deg: f64) -> C {
-        let a = deg.to_radians();
-        C::new(mag * a.cos(), mag * a.sin())
-    }
-
-    pub fn abs(self) -> f64 {
-        self.re.hypot(self.im)
-    }
-
-    /// Phase in degrees.
-    pub fn deg(self) -> f64 {
-        self.im.atan2(self.re).to_degrees()
-    }
-
-    pub fn conj(self) -> C {
-        C::new(self.re, -self.im)
-    }
-
-    pub fn norm_sq(self) -> f64 {
-        self.re * self.re + self.im * self.im
-    }
-}
-
-impl Add for C {
-    type Output = C;
-    fn add(self, o: C) -> C {
-        C::new(self.re + o.re, self.im + o.im)
-    }
-}
-impl Sub for C {
-    type Output = C;
-    fn sub(self, o: C) -> C {
-        C::new(self.re - o.re, self.im - o.im)
-    }
-}
-impl Mul for C {
-    type Output = C;
-    fn mul(self, o: C) -> C {
-        C::new(
-            self.re * o.re - self.im * o.im,
-            self.re * o.im + self.im * o.re,
-        )
-    }
-}
-impl Mul<f64> for C {
-    type Output = C;
-    fn mul(self, k: f64) -> C {
-        C::new(self.re * k, self.im * k)
-    }
-}
-impl Div for C {
-    type Output = C;
-    fn div(self, o: C) -> C {
-        let d = o.norm_sq();
-        let n = self * o.conj();
-        C::new(n.re / d, n.im / d)
-    }
-}
-impl Neg for C {
-    type Output = C;
-    fn neg(self) -> C {
-        C::new(-self.re, -self.im)
-    }
-}
+/// A complex number: the shared type of `novo-util`.
+pub use novo_util::complex::Complex as C;
 
 /// Solve `A X = B` for a dense complex `n x n` matrix `a` (row-major) and
 /// `m` right-hand sides (`b[k]` is column `k`). LU with partial pivoting.
@@ -416,9 +337,9 @@ impl Setup {
             length_mm,
             hz,
             group_current: vec![
-                C::polar(amps, 0.0),
-                C::polar(amps, -120.0),
-                C::polar(amps, 120.0),
+                C::polar_deg(amps, 0.0),
+                C::polar_deg(amps, -120.0),
+                C::polar_deg(amps, 120.0),
             ],
             group_name: vec!["L1".into(), "L2".into(), "L3".into()],
             mesh: Mesh::default(),
@@ -546,7 +467,7 @@ pub fn solve_network(
             let mut s = C::ZERO;
             for i in 0..n {
                 if group_of[i] == a {
-                    s = s + y[b][i];
+                    s += y[b][i];
                 }
             }
             yg[a * g + b] = s;
@@ -568,7 +489,7 @@ pub fn solve_network(
         .map(|a| {
             let mut s = C::ZERO;
             for b in 0..g {
-                s = s + zg[a][b] * group_current[b];
+                s += zg[a][b] * group_current[b];
             }
             s
         })
@@ -577,7 +498,7 @@ pub fn solve_network(
     for (i, c) in cur.iter_mut().enumerate() {
         let mut s = C::ZERO;
         for k in 0..g {
-            s = s + y[k][i] * v[k];
+            s += y[k][i] * v[k];
         }
         *c = s;
     }
@@ -800,7 +721,7 @@ pub fn solve(setup: &Setup) -> Option<Solution> {
     let mut closs = vec![0.0; nc];
     let mut filaments = Vec::with_capacity(n);
     for (i, f) in fils.iter().enumerate() {
-        ccur[f.conductor] = ccur[f.conductor] + cur[i];
+        ccur[f.conductor] += cur[i];
         let loss = r[i] * cur[i].norm_sq();
         closs[f.conductor] += loss;
         filaments.push(FilamentResult {
@@ -990,8 +911,8 @@ mod tests {
             let mf = m as f64;
             t0 = -(t0 * h2) * (1.0 / (mf * mf));
             t1 = -(t1 * h2) * (1.0 / (mf * (mf + 1.0)));
-            j0 = j0 + t0;
-            j1 = j1 + t1;
+            j0 += t0;
+            j1 += t1;
         }
         ((z * 0.5) * j0 / j1).re
     }

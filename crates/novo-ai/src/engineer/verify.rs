@@ -3,7 +3,6 @@
 //! are computed here, by the program, not by the model, so the card the
 //! person reads is not Claude's opinion of its own work.
 
-use novo_checks::Severity;
 use novo_core::Project;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -17,20 +16,12 @@ pub struct Line {
     pub page: Option<String>,
 }
 
-fn severity_name(s: Severity) -> &'static str {
-    match s {
-        Severity::Error => "error",
-        Severity::Warning => "warning",
-        Severity::Info => "info",
-    }
-}
-
 /// The open problems of the Issues list (waived ones excluded).
 pub fn problems(project: &Project) -> Vec<Line> {
     let mut out: Vec<Line> = novo_reports::issues::open(project)
         .iter()
         .map(|p| Line {
-            severity: severity_name(p.severity),
+            severity: p.severity.name(),
             kind: format!("{:?}", p.kind),
             message: friendly_message(&p.message),
             page: p.page.and_then(|g| project.page(g)).map(|g| g.name.clone()),

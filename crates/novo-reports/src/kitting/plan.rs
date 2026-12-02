@@ -518,15 +518,7 @@ fn reel_groups(
 /// Plans the kitting of `project` under `settings`.
 pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
     let mut problems = Vec::new();
-    let settings = if settings.is_valid() {
-        settings.clone()
-    } else {
-        problems.push(
-            "The kitting settings are not valid (a length, a pack or the allowance is out of range): defaults used"
-                .to_owned(),
-        );
-        KitSettings::default()
-    };
+    let settings = effective_settings(settings, &mut problems);
     let (held, held_problems) = OnHand::parse(&settings.on_hand);
     problems.extend(held_problems);
 
@@ -541,7 +533,68 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
 
     // ------------------------------------------------------------ Prepare
     let saw = saw_plans(project, &enclosures, &settings, &held);
-    for s in &saw {
+    prepare_picks(&saw, &mut picks, &mut shopping);
+
+    // -------------------------------------------------------------- Mount
+    mount_picks(project, &enclosures, &mut picks);
+    let standard = FerruleStandard::of(project);
+    fastener_picks(
+        project,
+        &enclosures,
+        (&settings, &held, &standard),
+        (&mut picks, &mut shopping),
+    );
+
+    // --------------------------------------------------------------- Wire
+    let jobs = bench_jobs(project);
+    let hookup: Vec<&WireCutJob> = jobs.iter().filter(|j| j.cable.is_none()).collect();
+    let reels = reel_groups(&hookup, &settings, &held, &mut problems);
+    reel_picks(&reels, &settings, (&mut picks, &mut shopping));
+    cable_picks(project, &jobs, &mut picks);
+    wire_problems(&hookup, &jobs, &mut problems);
+    ferrule_picks(
+        &jobs,
+        (&settings, &held, &standard),
+        (&mut picks, &mut shopping),
+    );
+    lug_picks(
+        &jobs,
+        (&settings, &held, &standard),
+        (&mut picks, &mut shopping),
+    );
+
+    // -------------------------------------------------------------- Label
+    label_picks(project, &held, (&mut picks, &mut shopping));
+
+    // ---------------------------------------------- Shopping: BOM + stock
+    let merged = merge_shopping(project, &settings, &held, shopping, &mut problems);
+
+    KitPlan {
+        settings,
+        saw,
+        reels,
+        picks,
+        shopping: merged,
+        problems,
+    }
+}
+
+/// The settings in force: the given ones, or the defaults with a problem when they are out of range.
+fn effective_settings(settings: &KitSettings, problems: &mut Vec<String>) -> KitSettings {
+    if settings.is_valid() {
+        settings.clone()
+    } else {
+        problems.push(
+            "The kitting settings are not valid (a length, a pack or the allowance is out of range): defaults used"
+                .to_owned(),
+        );
+        KitSettings::default()
+    }
+}
+
+/// Prepare: the bars to buy and the offcuts to take from the bin.
+fn prepare_picks(saw: &[SawPlan], picks: &mut Vec<PickLine>, shopping: &mut Vec<ShopLine>) {
+    for s in saw {
         let mut new_by_len: Vec<(f64, usize, Vec<&SawBar>)> = Vec::new();
         for bar in &s.bars {
             if let Source::New(l) = bar.source {
@@ -592,9 +645,11 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             });
         }
     }
+}
 
-    // -------------------------------------------------------------- Mount
-    for e in &enclosures {
+/// Mount: the parts of every device on the plate, per enclosure.
+fn mount_picks(project: &Project, enclosures: &[&Structure], picks: &mut Vec<PickLine>) {
+    for e in enclosures {
         let tag = e.tag.to_string();
         let mut parts: BTreeMap<(String, String), (Vec<String>, usize, String)> = BTreeMap::new();
         let mut placed: Vec<(&CabinetPlacement, &Device)> = project
@@ -639,10 +694,17 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             });
         }
     }
-    // Fasteners: one per drilled hole, with spares.
-    let standard = FerruleStandard::of(project);
+}
+
+/// Fasteners: one per drilled hole, with spares.
+fn fastener_picks(
+    project: &Project,
+    enclosures: &[&Structure],
+    (settings, held, standard): (&KitSettings, &OnHand, &FerruleStandard),
+    (picks, shopping): (&mut Vec<PickLine>, &mut Vec<ShopLine>),
+) {
     let mut holes: BTreeMap<String, usize> = BTreeMap::new();
-    for e in &enclosures {
+    for e in enclosures {
         if let Some((_, table)) = plate_documents(project, e.id) {
             for (_, dia, n) in table.summary() {
                 *holes.entry(novo_layout::drill::mm(dia)).or_default() += n;
@@ -666,7 +728,7 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
         });
         let have = f64::from(held.item(&[&item]));
         shopping.push(pack_line(
-            &settings,
+            settings,
             &item,
             qty as f64,
             have,
@@ -674,12 +736,15 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             "screws",
         ));
     }
+}
 
-    // --------------------------------------------------------------- Wire
-    let jobs = bench_jobs(project);
-    let hookup: Vec<&WireCutJob> = jobs.iter().filter(|j| j.cable.is_none()).collect();
-    let reels = reel_groups(&hookup, &settings, &held, &mut problems);
-    for g in &reels {
+/// Wire: the part reels to take and the new reels to buy, per wire group.
+fn reel_picks(
+    reels: &[ReelGroup],
+    settings: &KitSettings,
+    (picks, shopping): (&mut Vec<PickLine>, &mut Vec<ShopLine>),
+) {
+    for g in reels {
         let basis = if g.estimated > 0 {
             Basis::Estimate
         } else {
@@ -732,7 +797,11 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             });
         }
     }
-    for run in cable_runs(project, &jobs) {
+}
+
+/// Wire: the cable drum, a line per cable run.
+fn cable_picks(project: &Project, jobs: &[WireCutJob], picks: &mut Vec<PickLine>) {
+    for run in cable_runs(project, jobs) {
         picks.push(PickLine {
             phase: Phase::Wire,
             item: format!("Cable {}", run.tag),
@@ -747,6 +816,10 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             },
         });
     }
+}
+
+/// Wire: what is not sized or only estimated.
+fn wire_problems(hookup: &[&WireCutJob], jobs: &[WireCutJob], problems: &mut Vec<String>) {
     let unsized_wires = hookup
         .iter()
         .filter(|j| j.cross_section_mm2.is_none())
@@ -763,7 +836,15 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             jobs.len()
         ));
     }
-    for f in ferrule_counts(&jobs, &standard) {
+}
+
+/// Wire: ferrules to crimp, with spares and packs.
+fn ferrule_picks(
+    jobs: &[WireCutJob],
+    (settings, held, standard): (&KitSettings, &OnHand, &FerruleStandard),
+    (picks, shopping): (&mut Vec<PickLine>, &mut Vec<ShopLine>),
+) {
+    for f in ferrule_counts(jobs, standard) {
         let qty = with_spares(f.pieces, standard.spare_percent);
         let item = format!(
             "Ferrule {}{}",
@@ -789,7 +870,7 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
         });
         let have = f64::from(held.item(&[&f.ferrule, &item]));
         shopping.push(pack_line(
-            &settings,
+            settings,
             &item,
             qty as f64,
             have,
@@ -797,8 +878,16 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             "ferrules",
         ));
     }
+}
+
+/// Wire: lugs for the ends that state one, with spares and packs.
+fn lug_picks(
+    jobs: &[WireCutJob],
+    (settings, held, standard): (&KitSettings, &OnHand, &FerruleStandard),
+    (picks, shopping): (&mut Vec<PickLine>, &mut Vec<ShopLine>),
+) {
     let mut lugs: BTreeMap<String, usize> = BTreeMap::new();
-    for j in &jobs {
+    for j in jobs {
         for end in [&j.end_a, &j.end_b] {
             if end.ferrule.is_none() && end.processing_basis == crate::StripBasis::Stated {
                 *lugs.entry(end.processing.clone()).or_default() += 1;
@@ -818,7 +907,7 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
         });
         let have = f64::from(held.item(&[&what]));
         shopping.push(pack_line(
-            &settings,
+            settings,
             &what,
             qty as f64,
             have,
@@ -826,8 +915,14 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             "lugs",
         ));
     }
+}
 
-    // -------------------------------------------------------------- Label
+/// Label: the label stock.
+fn label_picks(
+    project: &Project,
+    held: &OnHand,
+    (picks, shopping): (&mut Vec<PickLine>, &mut Vec<ShopLine>),
+) {
     let label_settings = LabelSettings::of(project);
     let labels = Labels.generate(project);
     let items = label_items(&labels, &label_settings.kinds);
@@ -862,8 +957,16 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             note: format!("{} labels printed", run.labels),
         });
     }
+}
 
-    // ---------------------------------------------- Shopping: BOM + stock
+/// The shopping list: the parts of the bill of materials, then the build's own stock folded in.
+fn merge_shopping(
+    project: &Project,
+    settings: &KitSettings,
+    held: &OnHand,
+    shopping: Vec<ShopLine>,
+    problems: &mut Vec<String>,
+) -> Vec<ShopLine> {
     let mut merged: Vec<ShopLine> = Vec::new();
     let bom = BillOfMaterials.generate(project);
     let mut without = 0;
@@ -942,15 +1045,7 @@ pub fn kit_plan(project: &Project, settings: &KitSettings) -> KitPlan {
             .cmp(&(b.shop == Shop::Stock))
             .then_with(|| natural_cmp(&a.item, &b.item))
     });
-
-    KitPlan {
-        settings,
-        saw,
-        reels,
-        picks,
-        shopping: merged,
-        problems,
-    }
+    merged
 }
 
 /// A counted item sold in packs: the buy quantity rounds up to whole packs.
