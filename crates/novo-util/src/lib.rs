@@ -6,4 +6,5 @@
 //! the shared core.
 
 pub mod csv;
+pub mod fmt;
 pub mod slug;
