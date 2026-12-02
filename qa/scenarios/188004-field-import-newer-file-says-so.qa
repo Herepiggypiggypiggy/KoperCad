@@ -1,0 +1,17 @@
+@title Commissioning: a field results file from a newer KoperCAD says so in words
+@sizes 1366x768 1920x1080
+@area Commissioning
+# The file is a field results file of version 99. It is refused with a sentence that names the cause, not "Not a field results file".
+open_starter_example
+wait 20
+click_text Commissioning #1
+wait 20
+answer_dialog qa/fixtures/files/field-results-newer.kcfield
+click_text "Your name"
+wait 6
+click 277 370
+wait 20
+shot newer-file
+expect "from a newer KoperCAD"
+expect "Update KoperCAD"
+check_layout

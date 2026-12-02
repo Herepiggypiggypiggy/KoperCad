@@ -944,22 +944,18 @@ impl NovoApp {
         let package = match FieldPackage::from_json(&text) {
             Ok(package) => package,
             Err(e) => {
+                let name = path.file_name().map_or_else(
+                    || path.display().to_string(),
+                    |n| n.to_string_lossy().into_owned(),
+                );
+                let (title, sentence) = field_import_failure(&e, &name);
                 self.job_error(
                     job::FIELD_IMPORT,
-                    "Not a field results file",
+                    title,
                     &format!("{}: {e}", path.display()),
                     true,
                 );
-                self.message(
-                    Level::Info,
-                    format!(
-                        "Not a field results file: {}",
-                        path.file_name().map_or_else(
-                            || path.display().to_string(),
-                            |n| n.to_string_lossy().into_owned()
-                        )
-                    ),
-                );
+                self.message(Level::Info, sentence);
                 return;
             }
         };
@@ -2281,5 +2277,42 @@ fn signing_area(ui: &mut egui::Ui, mode: &mut CommissioningMode, id: u64) {
         mode.signing = None;
     } else if cancel {
         mode.signing = None;
+    }
+}
+
+/// What a field results file that did not import says, in words: the job's
+/// title and the sentence for the status bar. A file from a newer version
+/// is not called "not a field results file".
+fn field_import_failure(e: &novo_commissioning::FieldError, name: &str) -> (&'static str, String) {
+    use novo_commissioning::FieldError;
+    match e {
+        FieldError::NotAFieldFile => (
+            "Not a field results file",
+            format!("Not a field results file: {name}"),
+        ),
+        FieldError::TooNew(v) => (
+            "Field results file is from a newer KoperCAD",
+            format!("{name} is from a newer KoperCAD (version {v}). Update KoperCAD to import it."),
+        ),
+        FieldError::Unreadable(_) => (
+            "Field results file is damaged",
+            format!("{name} is damaged and was not imported."),
+        ),
+    }
+}
+
+#[cfg(test)]
+mod field_import_failure_tests {
+    use super::*;
+    use novo_commissioning::FieldError;
+
+    #[test]
+    fn each_failure_says_what_is_wrong() {
+        let (t, s) = field_import_failure(&FieldError::TooNew(99), "a.kcfield");
+        assert!(t.contains("newer") && s.contains("version 99") && s.contains("Update"));
+        let (_, s) = field_import_failure(&FieldError::Unreadable("x".into()), "a.kcfield");
+        assert!(s.contains("damaged"));
+        let (_, s) = field_import_failure(&FieldError::NotAFieldFile, "a.kcfield");
+        assert!(s.starts_with("Not a field results file"));
     }
 }
