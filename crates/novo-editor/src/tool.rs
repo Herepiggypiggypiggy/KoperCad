@@ -900,6 +900,32 @@ impl Editor {
         self.set_tool(Tool::Wire(WireTool::default()));
     }
 
+    /// The pin the pointer is on with nothing in hand (what a right click there would use).
+    pub fn pin_under_pointer(&self) -> Option<(SymbolId, u16)> {
+        match (&self.tool, self.target) {
+            (Tool::Select, Some(Target::Endpoint(Endpoint::Pin { symbol, pin }, _))) => {
+                Some((symbol, pin))
+            }
+            _ => None,
+        }
+    }
+
+    /// Starts a wire at `pin` of `symbol` (the right-click menu's Connect from here).
+    pub fn begin_wire_at_pin(&mut self, doc: &Document, symbol: SymbolId, pin: u16) -> bool {
+        let Some(at) = doc
+            .project()
+            .symbol(symbol)
+            .and_then(|s| s.pin_position(pin))
+        else {
+            return false;
+        };
+        self.set_tool(Tool::Wire(WireTool {
+            start: Some(Target::Endpoint(Endpoint::Pin { symbol, pin }, at)),
+            ..WireTool::default()
+        }));
+        true
+    }
+
     /// C: draw a cable. Click points for a line over the wires that belong
     /// to it; click the last point again or press Enter to finish.
     pub fn begin_cable(&mut self) {

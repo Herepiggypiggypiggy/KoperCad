@@ -1,0 +1,25 @@
+@title (1920) Right click on a pin offers Connect from here, which starts a wire at that pin
+@area Schematic
+@sizes 1920x1080
+# SCH-301: the pin had no entry of its own in the menu.
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 1441 676
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+move 1447 673
+wait 6
+click 1447 673 right
+wait 10
+shot menu
+expect "Connect from here"
+check_layout
+click_text "Connect from here"
+wait 10
+expect_scene wire_in_progress

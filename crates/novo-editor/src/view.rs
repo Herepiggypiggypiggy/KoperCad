@@ -126,6 +126,8 @@ struct ContextMenu {
     /// Selected terminals: the PE rows.
     pe: Option<PeMenu>,
     device: Option<DeviceId>,
+    /// The pin under the pointer when the menu opened: Connect from here starts a wire there.
+    connect: Option<(novo_core::SymbolId, u16)>,
     /// Drawn terminals in the selection (terminal actions show for these).
     terminals: usize,
     /// Interruption points in the selection.
@@ -1364,6 +1366,7 @@ impl SchematicView {
                 feed: potential_menu::feed_menu(document.project(), &selection),
                 pe: potential_menu::pe_menu(document.project(), &selection),
                 device,
+                connect: self.editor.pin_under_pointer(),
                 terminals,
                 interruptions,
                 interruption,
