@@ -2929,7 +2929,7 @@ impl NovoApp {
                                 && let Some(problem) =
                                     novo_editor::pages::page_name_problem(number.trim())
                             {
-                                super::flags_inline::note_row(
+                                super::flags_inline::note_row_wrapped(
                                     ui,
                                     novo_flags::Severity::Red,
                                     false,
