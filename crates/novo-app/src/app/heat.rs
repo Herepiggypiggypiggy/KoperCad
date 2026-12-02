@@ -1467,9 +1467,6 @@ pub(super) fn paint_over(
         paint_contours(&painter, cache, &to_screen);
     }
     paint_rims(&painter, cache, input, &to_screen);
-    if let Source::Solved(sol) = &cache.source {
-        super::heat_inside_fans::paint(&painter, &state.settings.inside, sol.plate, &to_screen);
-    }
     // The badge pills, which the hot-spot cards keep clear of.
     let mut badges: Vec<Rect> = Vec::new();
     if state.badges && numbers {
@@ -1477,6 +1474,17 @@ pub(super) fn paint_over(
     }
     if delta.is_none() && numbers {
         paint_peaks(&painter, cache, input, &to_screen, &badges);
+    }
+    // Over the hot-spot cards, so a card never hides the ring and the jet arrow.
+    if let Source::Solved(sol) = &cache.source {
+        let ink = crate::theme::ui_palette().text_strong;
+        super::heat_inside_fans::paint(
+            &painter,
+            &state.settings.inside,
+            sol.plate,
+            ink,
+            &to_screen,
+        );
     }
     let stale = matches!(&cache.source, Source::Solved(sol) if state.live.out_of_date(sol, layout_key(input)));
     if let Some(d) = delta {
