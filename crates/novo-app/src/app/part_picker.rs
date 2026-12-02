@@ -27,14 +27,21 @@ const LIMIT: usize = 30;
 #[derive(Default)]
 pub(super) struct PickerCatalog {
     catalog: Option<Catalog>,
-    /// Size and modification time of the user's catalog file when `catalog` was read.
-    stamp: Option<(u64, std::time::SystemTime)>,
+    /// Size, modification time and the count of catalog writes in this process when `catalog`
+    /// was read. The count catches a write that left size and time as they were.
+    stamp: Option<Stamp>,
 }
 
-/// Size and modification time of the catalog file at `path`, `None` when there is none.
-fn catalog_stamp(path: Option<&std::path::Path>) -> Option<(u64, std::time::SystemTime)> {
+type Stamp = (u64, std::time::SystemTime, u64);
+
+/// What identifies the catalog file at `path` as it is now, `None` when there is none.
+fn catalog_stamp(path: Option<&std::path::Path>) -> Option<Stamp> {
     let meta = std::fs::metadata(path?).ok()?;
-    Some((meta.len(), meta.modified().ok()?))
+    Some((
+        meta.len(),
+        meta.modified().ok()?,
+        novo_parts::catalog_saves(path?),
+    ))
 }
 
 impl PickerCatalog {
@@ -600,6 +607,52 @@ mod tests {
         user.save(&file).unwrap();
         assert!(picker.ensure_at(Some(&file)).is_none());
         assert_eq!(picker.get().unwrap().parts().len(), starter + 1);
+    }
+
+    #[test]
+    fn a_write_that_keeps_size_and_time_is_still_picked_up() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("parts.json");
+        let part = |order: &str| CatalogPart {
+            manufacturer: "Example Maker".into(),
+            order_number: order.into(),
+            ..Default::default()
+        };
+        let mut first = Catalog::new();
+        first.upsert(part("AAAA-1"));
+        first.save(&file).unwrap();
+        let time = std::fs::metadata(&file).unwrap().modified().unwrap();
+        let mut picker = PickerCatalog::default();
+        assert!(picker.ensure_at(Some(&file)).is_none());
+        assert!(
+            picker
+                .get()
+                .unwrap()
+                .find("Example Maker", "AAAA-1")
+                .is_some()
+        );
+        // The next import writes a file of the same size and the clock has not moved on.
+        let mut second = Catalog::new();
+        second.upsert(part("BBBB-1"));
+        second.save(&file).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(&file)
+            .unwrap()
+            .set_modified(time)
+            .unwrap();
+        assert_eq!(
+            std::fs::metadata(&file).unwrap().len(),
+            first.to_json().len() as u64
+        );
+        assert!(picker.ensure_at(Some(&file)).is_none());
+        assert!(
+            picker
+                .get()
+                .unwrap()
+                .find("Example Maker", "BBBB-1")
+                .is_some()
+        );
     }
 
     #[test]

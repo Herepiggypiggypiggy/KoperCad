@@ -96,7 +96,7 @@ pub use cadmatch::{
 };
 pub use catalog::{
     CATALOG_FORMAT_VERSION, Catalog, CatalogError, CatalogPart, Dimensions, MergePreview, PartKey,
-    keys, user_catalog_path,
+    catalog_saves, keys, user_catalog_path,
 };
 pub use csv::{
     Column, DelimitedRow, ImportError, ImportReport, ParseError, column_for, import_catalog,

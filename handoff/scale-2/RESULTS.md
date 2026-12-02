@@ -4,7 +4,7 @@ Machine: cloud container, 4 vCPU Xeon 2.1 GHz (shared), 15 GB RAM, no GPU. Relea
 
 ## Where the numbers come from
 
-* Engine steps: `scripts/scale-bench.sh --size large --budget` (see SCALE-1 in `handoff/scale/RESULTS.md`). All 30 steps now have a limit; none is over.
+* Engine steps: `scripts/scale-bench.sh --size large --budget` (see SCALE-1 in `handoff/archive/scale/RESULTS.md`). All 30 steps now have a limit; none is over.
 * The window: `cargo test --release -p novo-app --lib scale_tests -- --nocapture` (headless egui frames, CPU only, 1366x768). Frame time here is egui layout and our code, **not** GPU time. The GPU side is covered by QA scenario 40 on a real GPU.
 * CI (debug build) runs the same test on 150 pages with the limits scaled (x12 for debug, x pages/600), so a cost that grows with pages x pages goes over while a slow CI machine does not.
 

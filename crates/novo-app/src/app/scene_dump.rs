@@ -233,9 +233,53 @@ impl NovoApp {
                 .map(|j| format!("junction at {:.1}, {:.1} mm", j.position.x, j.position.y))
                 .collect()
         });
+        // One line per wire on the page with its bends, so a scenario can see
+        // whether a route went round something.
+        let wire_bends: Vec<String> = page.map_or_else(Vec::new, |id| {
+            p.wires()
+                .filter(|w| w.page == id)
+                .map(|w| {
+                    let bends = novo_editor::geometry::wire_points(p, w.id).unwrap_or_default();
+                    let inner = bends.get(1..bends.len().saturating_sub(1)).unwrap_or(&[]);
+                    if inner.is_empty() {
+                        "wire bends: none".to_owned()
+                    } else {
+                        let list: Vec<String> = inner
+                            .iter()
+                            .map(|b| format!("{:.1}, {:.1}", b.x, b.y))
+                            .collect();
+                        format!("wire bends: {} mm", list.join(" | "))
+                    }
+                })
+                .collect()
+        });
+        let wire_potentials: Vec<String> = page.map_or_else(Vec::new, |id| {
+            let netlist = p.netlist();
+            p.wires()
+                .filter(|w| w.page == id)
+                .map(|w| {
+                    let names: Vec<&str> = netlist
+                        .net_of_wire(w)
+                        .map(|n| netlist.net(n).potentials.clone())
+                        .unwrap_or_default()
+                        .into_iter()
+                        .filter_map(|pot| p.potential(pot))
+                        .map(|pot| pot.name.as_str())
+                        .collect();
+                    let name = if names.is_empty() {
+                        "none".to_owned()
+                    } else {
+                        names.join(", ")
+                    };
+                    format!("wire potential: {name}")
+                })
+                .collect()
+        });
         json!({
             "tool": tool,
             "junctions": junctions,
+            "wire_bends": wire_bends,
+            "wire_potentials": wire_potentials,
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),
             "saved": !self.backend.is_dirty(),

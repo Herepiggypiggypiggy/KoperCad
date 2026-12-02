@@ -27,7 +27,7 @@ In `handoff/ws25/generator/` (needs python 3.11+):
 - `gen_growth.py <symbols dir>`: writes the new IEC symbols by deriving them from existing IEC ones.
 - `gen_nfpa.py <symbols dir>`: writes the whole `symbols/nfpa` tree from the IEC tree: `REDRAW` entries supply NFPA artwork, `SAME` globs copy identical artwork, pilot lights are built in `main`. Anything without an entry is deliberately absent. It deletes NFPA files it no longer generates.
 - `symlib.py`: helpers. Run in this order after any IEC change: `gen_growth.py` then `gen_nfpa.py`, then `git status`.
-- The old WS-05 generator (`handoff/ws5/`) no longer reproduces the IEC files; IEC files are hand-maintained.
+- The old WS-05 generator (`handoff/archive/ws5/`) no longer reproduces the IEC files; IEC files are hand-maintained.
 
 ## Resume
 
