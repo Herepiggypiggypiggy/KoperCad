@@ -1,1 +1,0 @@
-Addendum after merging main bacb4084e777a1b5e7699b45a92e68535e9c65f3 into the branch (conflict from #2111 and #2125). Scenario 187101: 2 of 2 pass at 1366x768 and 1920x1080, source at git 60228671217dfd20c919fb204f9466c91a459890. Same S4 check_layout note at 1920x1080 as pr2129-65eabee0. Baseline on clean main unchanged: see pr2129-65eabee0/main-baseline.
