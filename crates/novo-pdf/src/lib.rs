@@ -449,12 +449,32 @@ pub fn draw_sheets(
         if let Some(revisions) = options.title_revisions.get(&page.id) {
             scene.set_revisions(project, Some(revisions.clone()));
         }
+        // The rows of a generated page that describe a page (the contents page) lead to it.
+        let mut row_links: Vec<DrawnLink> = Vec::new();
         if let Some(number) = sheet.number {
             let layout = sheet
                 .generated
                 .as_ref()
                 .and_then(|g| reports.layout_sheet(project, g))
                 .unwrap_or_default();
+            if options.links {
+                for row in &layout.rows {
+                    let Some(target) = row.sources.iter().find_map(|s| match s {
+                        AnyId::Page(p) => index_of.get(p).copied(),
+                        _ => None,
+                    }) else {
+                        continue;
+                    };
+                    let (x, y) = (row.x as f32, row.y as f32);
+                    row_links.push(DrawnLink {
+                        bounds: Aabb {
+                            min: Vec2::new(x, y),
+                            max: Vec2::new(x + row.width as f32, y + row.height as f32),
+                        },
+                        target: (target, (0.0, 0.0)),
+                    });
+                }
+            }
             scene.set_sheet(project, Some(sheet_content(&sheet.name, number, &layout)));
         }
         let s = scene.scene();
@@ -501,6 +521,7 @@ pub fn draw_sheets(
                 links.push(DrawnLink { bounds, target });
             }
         }
+        links.extend(row_links);
         let (w, h) = page.format.size_mm();
         out.push(DrawnSheet {
             name: sheet.name.clone(),
