@@ -97,6 +97,7 @@ Proposal column: red for Error, yellow for Warning, "none" for Info (nothing is 
 | `DoorGapTight` | Door gap tight | Warning | yellow | device | list; Cabinet top view, side panel sentence, pill |
 | `DepthUnknown` | Depth unknown | Info | none (listed, not a triangle) | device | list only (Info); side panel sentence |
 | `PlateTooBig` | Plate too big | Error | red | plate / enclosure | list; Cabinet banner with Apply plate, side panel |
+| `MachiningData` | Hole or cut-out data | Warning (Error off the surface) | yellow or red | device | list; the drilling plan page says the same |
 | `SafetyLevelNotMet` | Safety level not met | Error | red | safety function | list; Safety report text |
 | `SafetyBinding` | Safety function binding | Warning | yellow | safety function | list; Safety panel text |
 | `DoorSwing` | Door swing | Warning | yellow | device on the door | list; Cabinet side panel, pill |

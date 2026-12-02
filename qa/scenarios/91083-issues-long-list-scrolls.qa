@@ -1,0 +1,19 @@
+@title Issues: a list of a thousand rows opens fast and scrolls from the first row to the last
+@area Schematic
+@sizes 1366x768 1920x1080
+# Where it is: the error and warning pills in the top bar open the Issues list. Only the rows on screen are built.
+open qa/fixtures/chk-many-issues.kopercad
+wait 30
+click_text "200 errors"
+wait 10
+expect "is used by 3 devices"
+shot first-rows
+frame_stats none 20
+scroll 170 400 -30000
+wait 10
+shot scrolled-to-end
+expect "has no part"
+check_layout
+scroll 170 400 30000
+wait 10
+expect "is used by 3 devices"

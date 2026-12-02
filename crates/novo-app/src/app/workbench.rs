@@ -263,6 +263,10 @@ pub(crate) struct Workbench {
     pub(super) recovered: Option<Vec<String>>,
     /// The outline's Issues filter chips: errors, warnings, infos shown.
     pub(super) issue_filter: [bool; 3],
+    /// Heights the Issues rows measured, by message, and the list width they
+    /// were measured at: rows out of view take their height from here.
+    pub(super) issue_row_heights: std::collections::HashMap<String, f32>,
+    pub(super) issue_row_width: f32,
     /// F8 position in the problem list.
     pub(super) problem_at: Option<usize>,
     /// The problem row just chosen: its index in the list, when it was
@@ -476,6 +480,8 @@ impl Default for Workbench {
             outline_asked: false,
             job_pill_rect: egui::Rect::NOTHING,
             issue_filter: [true; 3],
+            issue_row_heights: std::collections::HashMap::new(),
+            issue_row_width: 0.0,
             problem_at: None,
             problem_flash: None,
             waiving: None,
