@@ -341,6 +341,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 188003-cad-file-with-extra-characters-is-not-checked | Add CAD files: a file named 3RT2016-1AP01X is not "Checked" against 3RT2016-1AP01 | Parts | both |  | 14 | - |
 | 188004-field-import-newer-file-says-so | Commissioning: a field results file from a newer KoperCAD says so in words | Commissioning | both |  | 13 | - |
 | 188005-language-file-with-bom-loads | Languages window: a language file saved with a byte order mark loads | Reports | both |  | 14 | - |
+| 188007-cad-file-with-order-number-after-other-words-is-checked | Add CAD files: a file named MCADPP0003371_3D_LC1D09BD is matched to LC1D09BD | Parts | both |  | 13 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
 | 18901-enclosure-spec-small-depth | Chosen enclosure, small box: depth error, no resonance note | Check | both |  | 22 | 20 |
