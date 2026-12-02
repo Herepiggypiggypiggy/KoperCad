@@ -2,9 +2,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use novo_core::{
-    AnyId, Endpoint, EntityKind, PageId, PinRef, Project, SymbolRole, Wire, natural_cmp,
-};
+use novo_core::{AnyId, Endpoint, PageId, PinRef, Project, SymbolRole, Wire, natural_cmp};
 
 use crate::lengths::{self, Connection as Measured};
 use crate::order::{join_distinct, location_text};
@@ -74,23 +72,8 @@ impl Report for WireList {
     }
 
     fn dependencies(&self) -> Dependencies {
-        use EntityKind::*;
         // The netlist (potentials) also reads the project rules.
-        Dependencies::on(&[
-            Page,
-            Device,
-            Symbol,
-            Junction,
-            Wire,
-            Potential,
-            Terminal,
-            Cable,
-            CabinetPlacement,
-            Rail,
-            Part,
-            Structure,
-        ])
-        .with_info()
+        Dependencies::wire_list_inputs()
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {
