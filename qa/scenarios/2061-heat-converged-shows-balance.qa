@@ -22,7 +22,8 @@ wait 10
 click_text Quick
 wait 10
 click_text Simulate #2
-wait_s 60
+wait_s 100
+expect "Heat done"
 shot balance-line
 expect "Heat balance"
 check_layout

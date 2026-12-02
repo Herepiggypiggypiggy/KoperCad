@@ -22,13 +22,15 @@ wait 10
 click_text Quick
 wait 10
 click_text Simulate #2
-wait_s 60
+wait_s 100
+# Slow runners: the run must be finished before it is kept; the failure then names the cause.
+expect "Heat done"
 click_text "Keep as A"
 wait 10
 click_text Balanced
 wait 10
 click_text Simulate #2
-wait_s 90
+wait_s 130
 try click_text Cancel
 wait 20
 click_text "Δ B − A"
