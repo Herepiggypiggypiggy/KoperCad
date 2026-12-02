@@ -27,6 +27,7 @@ impl NovoApp {
             items,
             solution: self.cabinet.heat.solution(),
             kept: None,
+            air_rise_k: self.cabinet.heat.preview_air.and_then(|(_, v)| v),
         };
         let temps = super::heat::drawn_temps(&input);
         let hottest = input
@@ -51,11 +52,12 @@ impl NovoApp {
             "hot_spot_cards": cards,
             // One token a scenario can look for with `expect_scene`.
             "summary": format!(
-                "heat {}: hottest {} first card {} total {:.0} W",
+                "heat {}: hottest {} first card {} total {:.0} W peak {:.0} C",
                 if input.solution.is_some() { "solver" } else { "preview" },
                 hottest.map_or("none", |(i, _)| i.tag.as_str()),
                 cards.first().map_or("none", String::as_str),
                 total,
+                hottest.map_or(0.0, |(_, t)| *t),
             ),
         })
     }

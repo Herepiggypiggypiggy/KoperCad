@@ -42,6 +42,7 @@ fn preview(project: &Project, cab: StructureId) -> Input {
         items: items_of(project, &layout, &tag),
         solution: None,
         kept: None,
+        air_rise_k: None,
     }
 }
 

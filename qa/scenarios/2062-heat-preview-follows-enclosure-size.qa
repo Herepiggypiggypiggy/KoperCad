@@ -1,0 +1,15 @@
+@title Heat preview on a big sealed cabinet reads near the 2D model, not 20 K over it
+@area Cabinet
+@sizes 1366x768 1920x1080
+# The preview's hottest device is read from the scene dump (the cards are painted, not text).
+# The preview before any run takes the air rise from the quick model of the real enclosure (estimate). T1 here runs about 117 C in the 2D model; the fitted lesson-cabinet figure alone said 140 C.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 30
+click_text Cabinet #1
+wait 30
+key shift+h
+wait 60
+shot preview-big-cabinet
+expect "Preview, not a solver result"
+expect_scene "peak 12"
+check_layout

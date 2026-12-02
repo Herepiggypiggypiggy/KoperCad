@@ -291,6 +291,15 @@ fn verdict_line(
         .small()
         .color(pal.text_secondary),
     );
+    if !running
+        && !stale
+        && let Some(line) = super::heat::balance_line(snap)
+    {
+        ui.label(egui::RichText::new(line).small().color(pal.text_secondary))
+            .on_hover_text(
+                "How far heat in and heat out of the cabinet are apart at the end of the run",
+            );
+    }
     super::window_help::add(
         ui.ctx(),
         if running {
