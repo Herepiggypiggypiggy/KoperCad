@@ -1,34 +1,77 @@
 //! With a font pack installed, a line Inter cannot carry (CJK) is set in the
-//! pack font and embedded as a subset; without the pack it prints as before.
-//! The test is skipped on a machine with no CJK font.
+//! pack font and embedded as a subset; without the pack nothing is embedded
+//! and the bytes are as before. The font is a tiny subset kept with the
+//! tests, so these run everywhere.
+//!
+//! Set `KOPERCAD_PDF_OUT` to a folder to also keep the PDFs (for pdftotext and pdftoppm).
 
 use novo_core::{Document, Page};
-use novo_pdf::{PdfOptions, export_pdf};
+use novo_pdf::{PdfOptions, ReportPdfOptions, export_pdf, export_report_pdf};
+use novo_reports::{Cell, Column, ReportOutput, Section};
 use novo_tests::motor_starter;
 
-fn cjk_font() -> Option<Vec<u8>> {
-    [
-        "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
-        "C:\\Windows\\Fonts\\msyh.ttc",
-    ]
-    .iter()
-    .find_map(|p| std::fs::read(p).ok())
-}
+const FONT: &[u8] = include_bytes!("fixtures/cjk-test-subset.ttf");
 
-#[test]
-fn a_cjk_title_is_embedded_from_the_font_pack() {
-    let Some(font) = cjk_font() else {
-        return;
-    };
+fn project(title: &str) -> Document {
     let mut doc = Document::default();
     let ms = motor_starter(&mut doc).expect("fixture builds");
     doc.transact("Title", |tx| {
-        tx.update::<Page>(ms.main_page, |p| p.title = "电机".into())
+        tx.update::<Page>(ms.main_page, |p| p.title = title.into())
     })
     .expect("title");
-    novo_pdf::set_fallback_fonts(vec![font]);
-    let bytes = export_pdf(doc.project(), &PdfOptions::default()).expect("exports");
-    let text = String::from_utf8_lossy(&bytes);
+    doc
+}
+
+fn report() -> ReportOutput {
+    let mut section = Section::new("a", "电机", vec![Column::new("name", "控制器", 40.0)]);
+    section.push(vec![Cell::text("电机")], Vec::new());
+    ReportOutput {
+        report: "t".into(),
+        title: "电机".into(),
+        revision: 0,
+        sections: vec![section],
+    }
+}
+
+fn keep(name: &str, bytes: &[u8]) {
+    if let Some(dir) = std::env::var_os("KOPERCAD_PDF_OUT") {
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(std::path::Path::new(&dir).join(name), bytes).unwrap();
+    }
+}
+
+#[test]
+fn cjk_text_is_embedded_from_the_font_pack_and_latin_only_exports_do_not_change() {
+    let latin = project("Motor starter");
+    let cjk = project("电机");
+    let report = report();
+    let opts = PdfOptions::default();
+    let ropts = ReportPdfOptions::default();
+
+    // Before the pack: CJK prints as empty boxes, Latin is unchanged.
+    let latin_before = export_pdf(latin.project(), &opts).expect("exports");
+    let cjk_before = export_pdf(cjk.project(), &opts).expect("exports");
+    let report_before = export_report_pdf(&[&report], &ropts);
+    keep("latin-no-pack.pdf", &latin_before);
+    keep("cjk-no-pack.pdf", &cjk_before);
+    keep("report-no-pack.pdf", &report_before);
+    assert!(!String::from_utf8_lossy(&cjk_before).contains("/FP1"));
+
+    novo_pdf::set_fallback_fonts(vec![FONT.to_vec()]);
+
+    let latin_after = export_pdf(latin.project(), &opts).expect("exports");
+    assert_eq!(
+        latin_before, latin_after,
+        "a Latin-only export is byte-identical"
+    );
+
+    let cjk_after = export_pdf(cjk.project(), &opts).expect("exports");
+    keep("cjk-pack.pdf", &cjk_after);
+    let text = String::from_utf8_lossy(&cjk_after);
     assert!(text.contains("/FP1"), "the pack font is a page resource");
     assert!(text.contains("PackFont1"), "the subset is embedded");
+
+    let report_after = export_report_pdf(&[&report], &ropts);
+    keep("report-pack.pdf", &report_after);
+    assert!(String::from_utf8_lossy(&report_after).contains("PackFont1"));
 }

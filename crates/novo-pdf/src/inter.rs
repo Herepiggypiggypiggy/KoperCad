@@ -44,11 +44,18 @@ static PACK: OnceLock<Vec<&'static [u8]>> = OnceLock::new();
 pub fn set_fallback_fonts(fonts: Vec<Vec<u8>>) {
     let usable: Vec<&'static [u8]> = fonts
         .into_iter()
-        .filter(|b| Face::parse(b, 0).is_ok())
+        .filter(|b| embeddable(b))
         .take(FACE_NAMES.len() - 1)
         .map(|b| &*Box::leak(b.into_boxed_slice()))
         .collect();
     let _ = PACK.set(usable);
+}
+
+/// Whether `bytes` is a font that may be embedded in a document: it parses and its OS/2
+/// `fsType` is not "restricted license embedding" (a font with no OS/2 table is allowed).
+fn embeddable(bytes: &[u8]) -> bool {
+    Face::parse(bytes, 0)
+        .is_ok_and(|f| f.permissions() != Some(ttf_parser::Permissions::Restricted))
 }
 
 /// One face of the export: its glyphs numbered in order of first use.
@@ -250,15 +257,23 @@ mod tests {
 mod pack_tests {
     use super::*;
 
-    /// Any installed font with CJK glyphs; the test is skipped where none is.
+    /// A tiny CJK test font shipped with the tests (see its NOTICE file).
     fn cjk_font() -> Option<Vec<u8>> {
-        [
-            "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
-            "C:\\Windows\\Fonts\\simsun.ttc",
-            "C:\\Windows\\Fonts\\msyh.ttc",
-        ]
-        .iter()
-        .find_map(|p| std::fs::read(p).ok())
+        Some(include_bytes!("../tests/fixtures/cjk-test-subset.ttf").to_vec())
+    }
+
+    #[test]
+    fn a_font_that_forbids_embedding_is_refused() {
+        let mut font = include_bytes!("../tests/fixtures/cjk-test-subset.ttf").to_vec();
+        assert!(embeddable(&font));
+        // OS/2 fsType (offset 8 in the table) to 2: restricted license embedding.
+        let at = font
+            .windows(4)
+            .position(|w| w == b"OS/2")
+            .map(|i| u32::from_be_bytes(font[i + 8..i + 12].try_into().unwrap()) as usize)
+            .unwrap();
+        font[at + 8..at + 10].copy_from_slice(&2u16.to_be_bytes());
+        assert!(!embeddable(&font));
     }
 
     #[test]
