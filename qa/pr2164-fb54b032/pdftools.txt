@@ -1,0 +1,24 @@
+== pdftotext report-pack.pdf (logical order, bidi marks)
+‫שלום ‪123‬‬
+‫שלום ‪123‬‬
+‫אבג‬
+‫שלום ‪123‬‬
+‫‪page 1 / 1‬‬
+== pdftotext hebrew-pack.pdf (title block)
+57:123 ‫ שלום‬1
+== pdfinfo report-pack
+Pages:           1
+PDF version:     1.7
+== pdffonts report-pack
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+Helvetica                            Type 1            WinAnsi          no  no  no       3  0
+UUFYFK+PackFont1                     CID TrueType      Identity-H       yes yes yes      8  0
+== pdfinfo hebrew-pack
+Pages:           2
+PDF version:     1.7
+== pdffonts hebrew-pack
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+Helvetica                            Type 1            WinAnsi          no  no  no       3  0
+OBVSDF+PackFont1                     CID TrueType      Identity-H       yes yes yes     14  0

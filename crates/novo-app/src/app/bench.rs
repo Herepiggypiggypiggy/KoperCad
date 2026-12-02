@@ -364,7 +364,8 @@ impl NovoApp {
     }
 
     pub(super) fn export_labels(&mut self) -> Option<PathBuf> {
-        let path = self.bench_path("labels", "pdf")?;
+        let (dir, stem) = self.export_base()?;
+        let path = Self::pick_pdf("Save the label sheets", &dir, &format!("{stem} labels.pdf"))?;
         self.export_labels_to(&path)
     }
 
@@ -417,11 +418,40 @@ impl NovoApp {
         let Some((dir, stem)) = self.export_base() else {
             return Vec::new();
         };
-        self.export_labels_csv_in(&dir, &stem)
+        let kinds = self.label_csv_kinds();
+        let name = if kinds.len() == 1 {
+            format!("{stem} labels {} brother.csv", kinds[0])
+        } else {
+            format!("{stem} labels brother.csv")
+        };
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .set_title("Save the label files")
+            .set_directory(&dir)
+            .set_file_name(name)
+            .add_filter("CSV", &["csv"])
+            .save_file()
+        else {
+            return Vec::new();
+        };
+        let path = if path.extension().is_some() {
+            path
+        } else {
+            path.with_extension("csv")
+        };
+        if kinds.len() == 1 {
+            return self.export_labels_csv_to(&path);
+        }
+        // One file per kind, named after the chosen name, beside it.
+        let chosen_dir = path.parent().map(Path::to_owned).unwrap_or(dir);
+        let chosen = path
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or(stem);
+        self.export_labels_csv_in(&chosen_dir, &chosen)
     }
 
-    /// [`Self::export_labels_csv`] into `dir`, files named after `stem`.
-    pub fn export_labels_csv_in(&mut self, dir: &Path, stem: &str) -> Vec<PathBuf> {
+    /// The label kinds a CSV export writes: the ones with rows.
+    fn label_csv_kinds(&mut self) -> Vec<String> {
         let Some(inputs) = self.bench_inputs() else {
             return Vec::new();
         };
@@ -434,11 +464,47 @@ impl NovoApp {
         } else {
             inputs.labels.kinds.clone()
         };
+        kinds
+            .into_iter()
+            .filter(|k| report.section(k).is_some())
+            .collect()
+    }
+
+    /// The one label kind with rows, as a Brother file at exactly `path`.
+    pub fn export_labels_csv_to(&mut self, path: &Path) -> Vec<PathBuf> {
+        let kinds = self.label_csv_kinds();
+        let Some(project) = self.machine() else {
+            return Vec::new();
+        };
+        let Some(kind) = kinds.first() else {
+            self.message(Level::Info, "No labels to export for the chosen kinds yet");
+            return Vec::new();
+        };
+        let report = Labels.generate(&project);
+        let text = novo_reports::labels_csv(
+            &report,
+            &[kind.as_str()],
+            novo_reports::LabelLayout::Brother,
+        );
+        self.bench_write(
+            "export.labels",
+            path,
+            text.as_bytes(),
+            &format!("{kind} labels"),
+        )
+        .into_iter()
+        .collect()
+    }
+
+    /// [`Self::export_labels_csv`] into `dir`, files named after `stem`.
+    pub fn export_labels_csv_in(&mut self, dir: &Path, stem: &str) -> Vec<PathBuf> {
+        let kinds = self.label_csv_kinds();
+        let Some(project) = self.machine() else {
+            return Vec::new();
+        };
+        let report = Labels.generate(&project);
         let mut out = Vec::new();
         for kind in kinds {
-            if report.section(&kind).is_none() {
-                continue;
-            }
             let text = novo_reports::labels_csv(
                 &report,
                 &[kind.as_str()],

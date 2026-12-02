@@ -34,7 +34,7 @@ shot pinned
 click_text Line
 wait 10
 click 880 480
-click 1050 720
+click 900 600
 wait 20
 expect "Copy as CSV"
 expect "Along"

@@ -27,6 +27,7 @@ mod addon_keys;
 mod addons;
 mod audit;
 mod eplan;
+mod font_pack;
 mod macros;
 mod parts;
 mod qa;
@@ -572,6 +573,7 @@ where
     I: IntoIterator<Item = T>,
     T: Into<std::ffi::OsString> + Clone,
 {
+    font_pack::install();
     let cli = match Cli::try_parse_from(args) {
         Ok(cli) => cli,
         Err(e) => {

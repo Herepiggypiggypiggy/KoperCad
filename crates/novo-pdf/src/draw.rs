@@ -24,7 +24,8 @@ pub struct PageWriter<'a> {
     fill: Option<Color>,
     /// The export's Inter subset, for lines outside WinAnsi.
     inter: &'a mut Inter,
-    uses_inter: bool,
+    /// The faces of [`Inter`] this page set text in.
+    inter_faces: std::collections::BTreeSet<usize>,
     uses_bold: bool,
     /// Thinnest stroke on paper, in paper mm, while a placed sheet is
     /// drawn (a sheet printed small keeps readable lines).
@@ -86,7 +87,7 @@ impl<'a> PageWriter<'a> {
             stroke: None,
             fill: None,
             inter,
-            uses_inter: false,
+            inter_faces: std::collections::BTreeSet::new(),
             uses_bold: false,
             min_width: 0.0,
             scale: 1.0,
@@ -124,8 +125,15 @@ impl<'a> PageWriter<'a> {
 
     /// Whether the page set any text in Inter (its resources then need the
     /// font).
+    #[cfg(test)]
     pub fn uses_inter(&self) -> bool {
-        self.uses_inter
+        !self.inter_faces.is_empty()
+    }
+
+    /// The faces of the Inter set (0 is Inter, 1.. the font pack) the page
+    /// set text in; its resources need each of them.
+    pub fn inter_faces(&self) -> Vec<usize> {
+        self.inter_faces.iter().copied().collect()
     }
 
     /// Whether the page set any text in Helvetica-Bold.
@@ -290,9 +298,9 @@ impl<'a> PageWriter<'a> {
                     let w = font::text_width(&bytes) * size;
                     (font::FONT_NAME, bytes, w)
                 } else {
-                    let (bytes, w) = self.inter.encode(line);
-                    self.uses_inter = true;
-                    (inter::FONT_NAME, bytes, w * size)
+                    let (face, bytes, w) = self.inter.encode_line(line);
+                    self.inter_faces.insert(face);
+                    (inter::font_name(face), bytes, w * size)
                 }
             })
             .collect();

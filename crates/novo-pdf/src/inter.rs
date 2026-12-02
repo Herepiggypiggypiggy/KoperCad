@@ -9,6 +9,7 @@
 //! copied. Characters Inter lacks print as its empty `.notdef` box.
 
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
 use pdf_writer::types::{CidFontType, FontFlags, SystemInfo, UnicodeCmap};
 use pdf_writer::{Finish, Name, Pdf, Rect, Ref, Str};
@@ -19,8 +20,15 @@ use ttf_parser::{Face, GlyphId};
 /// `crates/novo-theme/assets/fonts/Inter-LICENSE.txt`).
 const INTER: &[u8] = include_bytes!("../../novo-theme/assets/fonts/Inter-Regular.ttf");
 
-/// Name of the font resource on pages that use it.
-pub const FONT_NAME: &[u8] = b"F2";
+/// Resource names of the faces: Inter, then the font pack's fonts.
+const FACE_NAMES: [&[u8]; 9] = [
+    b"F2", b"FP1", b"FP2", b"FP3", b"FP4", b"FP5", b"FP6", b"FP7", b"FP8",
+];
+
+/// The resource name of face `face` (0 is Inter, 1.. the font pack).
+pub fn font_name(face: usize) -> &'static [u8] {
+    FACE_NAMES[face.min(FACE_NAMES.len() - 1)]
+}
 
 const IDENTITY: SystemInfo = SystemInfo {
     registry: Str(b"Adobe"),
@@ -28,55 +36,183 @@ const IDENTITY: SystemInfo = SystemInfo {
     supplement: 0,
 };
 
-/// The Inter glyphs an export uses, numbered in order of first use.
-pub struct Inter {
+static PACK: OnceLock<Vec<&'static [u8]>> = OnceLock::new();
+
+/// Fonts for scripts Inter lacks (the person's font pack), tried in order for
+/// a line Inter cannot carry. Set once at start-up; later calls are ignored.
+/// The files are kept for the life of the program.
+pub fn set_fallback_fonts(fonts: Vec<Vec<u8>>) {
+    let usable: Vec<&'static [u8]> = fonts
+        .into_iter()
+        .filter(|b| embeddable(b))
+        .take(FACE_NAMES.len() - 1)
+        .map(|b| &*Box::leak(b.into_boxed_slice()))
+        .collect();
+    let _ = PACK.set(usable);
+}
+
+/// Whether `c` is a Hebrew letter or point (Hebrew block and its presentation forms).
+fn is_hebrew(c: char) -> bool {
+    matches!(c as u32, 0x0590..=0x05FF | 0xFB1D..=0xFB4F)
+}
+
+/// The mirror image of a bracket in right-to-left text; other characters are unchanged.
+fn mirrored(c: char) -> char {
+    match c {
+        '(' => ')',
+        ')' => '(',
+        '[' => ']',
+        ']' => '[',
+        '{' => '}',
+        '}' => '{',
+        '<' => '>',
+        '>' => '<',
+        '«' => '»',
+        '»' => '«',
+        other => other,
+    }
+}
+
+/// `line` in display order. A line with Hebrew is reordered by the Unicode bidirectional
+/// algorithm, so right-to-left text reads right to left on the page and numbers and Latin
+/// words inside it keep their order; the characters are drawn left to right, as the PDF
+/// writer places them. Any other line is returned as it is, so Latin and CJK output does not
+/// change. (Arabic needs joining forms as well and is not reordered.)
+fn display_order(line: &str) -> std::borrow::Cow<'_, str> {
+    if !line.chars().any(is_hebrew) {
+        return std::borrow::Cow::Borrowed(line);
+    }
+    let info = unicode_bidi::BidiInfo::new(line, None);
+    let mut out = String::with_capacity(line.len());
+    for para in &info.paragraphs {
+        let (levels, runs) = info.visual_runs(para, para.range.clone());
+        for run in runs {
+            let text = &line[run.clone()];
+            if levels[run.start].is_rtl() {
+                out.extend(text.chars().rev().map(mirrored));
+            } else {
+                out.push_str(text);
+            }
+        }
+    }
+    std::borrow::Cow::Owned(out)
+}
+
+/// Whether `bytes` is a font that may be embedded in a document: it parses and its OS/2
+/// `fsType` is not "restricted license embedding" (a font with no OS/2 table is allowed).
+fn embeddable(bytes: &[u8]) -> bool {
+    Face::parse(bytes, 0)
+        .is_ok_and(|f| f.permissions() != Some(ttf_parser::Permissions::Restricted))
+}
+
+/// One face of the export: its glyphs numbered in order of first use.
+struct Slot {
+    data: &'static [u8],
     face: Face<'static>,
     remapper: GlyphRemapper,
     /// Subset glyph id → width (1/1000 em) and the character it shows.
     glyphs: BTreeMap<u16, (f32, Option<char>)>,
 }
 
-impl Inter {
-    pub fn new() -> Self {
-        Self {
-            face: Face::parse(INTER, 0).expect("the bundled Inter font parses"),
+impl Slot {
+    fn new(data: &'static [u8]) -> Option<Self> {
+        Some(Self {
+            data,
+            face: Face::parse(data, 0).ok()?,
             remapper: GlyphRemapper::new(),
             glyphs: BTreeMap::new(),
-        }
+        })
     }
 
     fn per_mille(&self, units: f32) -> f32 {
         units * 1000.0 / f32::from(self.face.units_per_em())
     }
 
+    /// How many of the line's visible characters this face has.
+    fn covers(&self, line: &str) -> usize {
+        line.chars()
+            .filter(|c| !c.is_whitespace() && self.face.glyph_index(*c).is_some())
+            .count()
+    }
+}
+
+/// The glyphs an export uses, numbered in order of first use: Inter first,
+/// then the font pack's fonts for lines Inter cannot carry.
+pub struct Inter {
+    slots: Vec<Slot>,
+}
+
+impl Inter {
+    pub fn new() -> Self {
+        let mut slots = vec![Slot::new(INTER).expect("the bundled Inter font parses")];
+        slots.extend(
+            PACK.get()
+                .into_iter()
+                .flatten()
+                .filter_map(|data| Slot::new(data)),
+        );
+        Self { slots }
+    }
+
+    /// The face that sets `line`: Inter when it has every visible
+    /// character, else the first pack font that does, else the one that has
+    /// most of them. A line is never split over two faces.
+    fn face_for(&self, line: &str) -> usize {
+        let visible = line.chars().filter(|c| !c.is_whitespace()).count();
+        if self.slots[0].covers(line) == visible {
+            return 0;
+        }
+        let mut best = (0, self.slots[0].covers(line));
+        for (i, slot) in self.slots.iter().enumerate().skip(1) {
+            let n = slot.covers(line);
+            if n == visible {
+                return i;
+            }
+            if n > best.1 {
+                best = (i, n);
+            }
+        }
+        best.0
+    }
+
     /// One line as two-byte subset glyph ids, and its width in units of
     /// the font size.
+    #[cfg(test)]
     pub fn encode(&mut self, line: &str) -> (Vec<u8>, f32) {
+        let (_, bytes, width) = self.encode_line(line);
+        (bytes, width)
+    }
+
+    /// Like [`Self::encode`], and the face the line is set in.
+    pub fn encode_line(&mut self, line: &str) -> (usize, Vec<u8>, f32) {
+        let at = self.face_for(line);
+        let slot = &mut self.slots[at];
         let mut bytes = Vec::with_capacity(line.len() * 2);
         let mut width = 0.0;
-        for c in line.chars() {
+        for c in display_order(line).chars() {
             let c = if c == '\t' { ' ' } else { c };
-            let gid = self.face.glyph_index(c).unwrap_or(GlyphId(0));
-            let advance = self.face.glyph_hor_advance(gid).unwrap_or(0);
-            let w = self.per_mille(f32::from(advance));
-            let new = self.remapper.remap(gid.0);
-            self.glyphs
+            let gid = slot.face.glyph_index(c).unwrap_or(GlyphId(0));
+            let advance = slot.face.glyph_hor_advance(gid).unwrap_or(0);
+            let w = slot.per_mille(f32::from(advance));
+            let new = slot.remapper.remap(gid.0);
+            slot.glyphs
                 .entry(new)
                 .or_insert((w, (gid.0 != 0).then_some(c)));
             bytes.extend(new.to_be_bytes());
             width += w;
         }
-        (bytes, width / 1000.0)
+        (at, bytes, width / 1000.0)
     }
 
-    /// Writes the font (Type 0 at `font`, with its CID font, descriptor,
+    /// Writes face `face` (Type 0 at `font`, with its CID font, descriptor,
     /// subset file and ToUnicode map at fresh refs from `alloc`).
-    pub fn write(&self, pdf: &mut Pdf, font: Ref, mut alloc: impl FnMut() -> Ref) {
+    pub fn write(&self, pdf: &mut Pdf, face: usize, font: Ref, mut alloc: impl FnMut() -> Ref) {
+        let slot = &self.slots[face.min(self.slots.len() - 1)];
         let (cid, descriptor, file, to_unicode) = (alloc(), alloc(), alloc(), alloc());
         // A subset is named with a tag unique to its glyphs (PDF 9.6.4),
         // derived from them so exports stay reproducible.
         let mut hash: u32 = 0x811c_9dc5;
-        for gid in self.remapper.remapped_gids() {
+        for gid in slot.remapper.remapped_gids() {
             for b in gid.to_be_bytes() {
                 hash = (hash ^ u32::from(b)).wrapping_mul(0x0100_0193);
             }
@@ -84,7 +220,11 @@ impl Inter {
         let tag: String = (0..6)
             .map(|i| char::from(b'A' + ((hash >> (i * 5)) % 26) as u8))
             .collect();
-        let base = format!("{tag}+Inter-Regular");
+        let base = if face == 0 {
+            format!("{tag}+Inter-Regular")
+        } else {
+            format!("{tag}+PackFont{face}")
+        };
 
         pdf.type0_font(font)
             .base_font(Name(base.as_bytes()))
@@ -101,32 +241,33 @@ impl Inter {
             .default_width(0.0)
             .cid_to_gid_map_predefined(Name(b"Identity"));
         let mut widths = cid_font.widths();
-        for (gid, (w, _)) in &self.glyphs {
+        for (gid, (w, _)) in &slot.glyphs {
             widths.consecutive(*gid, [*w]);
         }
         widths.finish();
         cid_font.finish();
 
-        let b = self.face.global_bounding_box();
-        let s = |v: i16| self.per_mille(f32::from(v));
+        let b = slot.face.global_bounding_box();
+        let s = |v: i16| slot.per_mille(f32::from(v));
         pdf.font_descriptor(descriptor)
             .name(Name(base.as_bytes()))
             .flags(FontFlags::NON_SYMBOLIC)
             .bbox(Rect::new(s(b.x_min), s(b.y_min), s(b.x_max), s(b.y_max)))
             .italic_angle(0.0)
-            .ascent(s(self.face.ascender()))
-            .descent(s(self.face.descender()))
-            .cap_height(s(self.face.capital_height().unwrap_or(1490)))
+            .ascent(s(slot.face.ascender()))
+            .descent(s(slot.face.descender()))
+            .cap_height(s(slot.face.capital_height().unwrap_or(1490)))
             .stem_v(80.0)
             .font_file2(file);
 
+        // A collection (.ttc) is subset by its first font, as it is parsed.
         let data =
-            subsetter::subset(INTER, 0, &self.remapper).expect("the bundled Inter font subsets");
+            subsetter::subset(slot.data, 0, &slot.remapper).expect("a font that parsed subsets");
         pdf.stream(file, &data)
             .pair(Name(b"Length1"), data.len() as i32);
 
         let mut cmap = UnicodeCmap::new(Name(b"Custom"), IDENTITY);
-        for (gid, (_, c)) in &self.glyphs {
+        for (gid, (_, c)) in &slot.glyphs {
             if let Some(c) = c {
                 cmap.pair(*gid, *c);
             }
@@ -156,5 +297,78 @@ mod tests {
         let (b, _) = inter.encode("aΩ");
         assert_eq!(a, [0, 1, 0, 2]);
         assert_eq!(b, [0, 2, 0, 1]);
+    }
+}
+
+#[cfg(test)]
+mod pack_tests {
+    use super::*;
+
+    /// A tiny CJK test font shipped with the tests (see its NOTICE file).
+    fn cjk_font() -> Option<Vec<u8>> {
+        Some(include_bytes!("../tests/fixtures/cjk-test-subset.ttf").to_vec())
+    }
+
+    #[test]
+    fn a_font_that_forbids_embedding_is_refused() {
+        let mut font = include_bytes!("../tests/fixtures/cjk-test-subset.ttf").to_vec();
+        assert!(embeddable(&font));
+        // OS/2 fsType (offset 8 in the table) to 2: restricted license embedding.
+        let at = font
+            .windows(4)
+            .position(|w| w == b"OS/2")
+            .map(|i| u32::from_be_bytes(font[i + 8..i + 12].try_into().unwrap()) as usize)
+            .unwrap();
+        font[at + 8..at + 10].copy_from_slice(&2u16.to_be_bytes());
+        assert!(!embeddable(&font));
+    }
+
+    #[test]
+    fn a_cjk_line_is_set_in_the_pack_font_and_a_latin_line_stays_in_inter() {
+        let Some(bytes) = cjk_font() else {
+            return;
+        };
+        set_fallback_fonts(vec![bytes]);
+        let mut inter = Inter::new();
+        let (latin, _, _) = inter.encode_line("Motor Ω");
+        let (cjk, bytes, width) = inter.encode_line("电机");
+        assert_eq!(latin, 0);
+        assert_eq!(cjk, 1, "CJK goes to the first pack font");
+        assert_ne!(&bytes[..2], [0, 0], "the CJK glyph is not .notdef");
+        assert!(width > 0.0);
+        let mut pdf = Pdf::new();
+        let mut next = 10;
+        let mut alloc = || {
+            next += 1;
+            Ref::new(next)
+        };
+        inter.write(&mut pdf, 1, Ref::new(5), &mut alloc);
+        assert!(pdf.finish().len() > 200);
+    }
+}
+
+#[cfg(test)]
+mod bidi_tests {
+    use super::*;
+
+    #[test]
+    fn hebrew_is_reordered_and_numbers_keep_their_order() {
+        // Logical "אבג 123": right-to-left text with a number, displayed with the
+        // number on the left and the letters reversed.
+        assert_eq!(display_order("אבג 123"), "123 גבא");
+        assert_eq!(display_order("אבג"), "גבא");
+    }
+
+    #[test]
+    fn brackets_are_mirrored_in_right_to_left_text() {
+        assert_eq!(display_order("(אב)"), "(בא)");
+    }
+
+    #[test]
+    fn a_line_without_hebrew_is_left_alone() {
+        assert!(matches!(
+            display_order("Motor Ω 电机"),
+            std::borrow::Cow::Borrowed(_)
+        ));
     }
 }
