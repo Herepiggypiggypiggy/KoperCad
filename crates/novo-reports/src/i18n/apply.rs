@@ -10,6 +10,7 @@ use super::translator::Translator;
 /// project (a strip's tag, a cable's number). Only these are translated
 /// and counted as missing.
 pub const FIXED_SECTION_TITLES: &[&str] = &[
+    "My reports",
     "Title page",
     "Revisions",
     "Structure overview",
@@ -65,6 +66,20 @@ pub fn is_fixed_title(title: &str) -> bool {
 /// is translated only when all of it is one of these (or fills a
 /// [`FIXED_CELL_PATTERNS`] entry), so a tag or a part name is never touched.
 pub const FIXED_CELL_TEXTS: &[&str] = &[
+    "N/A",
+    "Run",
+    "Labelled",
+    "Tested",
+    "Continuity",
+    "Torque",
+    "Commissioning engineer",
+    "Minor",
+    "Major",
+    "Blocking",
+    "Open",
+    "Fixed",
+    "Verified",
+    "Won't fix",
     "Checks",
     "Passed",
     "Failed",

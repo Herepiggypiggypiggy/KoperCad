@@ -222,7 +222,7 @@ impl PyProject {
         symbol: &str,
         x: f64,
         y: f64,
-        rotation: u16,
+        rotation: i64,
         mirrored: bool,
         device: Option<u64>,
         main: bool,

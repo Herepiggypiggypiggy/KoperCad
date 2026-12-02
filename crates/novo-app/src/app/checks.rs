@@ -393,8 +393,17 @@ impl NovoApp {
                     text.append(
                         &p.message,
                         0.0,
-                        egui::TextFormat::simple(font, ui.visuals().text_color()),
+                        egui::TextFormat::simple(font.clone(), ui.visuals().text_color()),
                     );
+                    // A finding of a selected standard says which one, so an
+                    // IEC and an NFPA row for one wire do not read as twins.
+                    if let Some(label) = standard_label(p) {
+                        text.append(
+                            &format!("  {label}"),
+                            0.0,
+                            egui::TextFormat::simple(font, pal.text_secondary),
+                        );
+                    }
                     // The triangle has its own column; the text, wrapped or
                     // not, starts after it.
                     let row = ui
@@ -812,6 +821,15 @@ impl NovoApp {
     }
 }
 
+/// The standard a design-check finding comes from (`IEC 60204-1`, `NFPA 79`,
+/// `UL 508A`), for the Issues row; none for any other kind of problem.
+pub(super) fn standard_label(p: &Problem) -> Option<&'static str> {
+    if p.kind != novo_checks::ProblemKind::Standard {
+        return None;
+    }
+    novo_checks::standards::rule(p.rule?).map(|r| r.set.short())
+}
+
 /// "1 warning", "0 warnings": the filter chip's text.
 fn chip_text(count: usize, name: &str) -> String {
     format!("{count} {name}{}", if count == 1 { "" } else { "s" })
@@ -894,5 +912,46 @@ mod chip_tests {
         assert_eq!(chip_text(1, "warning"), "1 warning");
         assert_eq!(chip_text(1, "info"), "1 info");
         assert_eq!(chip_text(14, "warning"), "14 warnings");
+    }
+}
+
+#[cfg(test)]
+mod standard_label_tests {
+    use super::standard_label;
+    use novo_checks::{Problem, ProblemKind};
+
+    fn standard(rule: &'static str) -> Problem {
+        let mut p = Problem::new(ProblemKind::Standard, vec![], "x".to_owned());
+        p.rule = Some(rule);
+        p
+    }
+
+    #[test]
+    fn a_standards_row_names_its_standard() {
+        assert_eq!(
+            standard_label(&standard("iec60204.pe-colour")),
+            Some("IEC 60204-1")
+        );
+        assert_eq!(
+            standard_label(&standard("nfpa79.pe-colour")),
+            Some("NFPA 79")
+        );
+        assert_eq!(
+            standard_label(&standard("ul508a.sccr-adequate")),
+            Some("UL 508A")
+        );
+        // Other kinds, and EMC rules, carry no label.
+        let mut emc = Problem::new(ProblemKind::Emc, vec![], "x".to_owned());
+        emc.rule = Some("EMC-01");
+        assert_eq!(standard_label(&emc), None);
+    }
+
+    #[test]
+    fn the_colour_hints_name_the_colours_each_standard_allows() {
+        use novo_checks::standards::document::fix_hint;
+        assert!(fix_hint("iec60204.neutral-colour").contains("blue"));
+        assert!(fix_hint("nfpa79.neutral-colour").contains("white or grey"));
+        assert!(fix_hint("nfpa79.pe-colour").contains("green or green-yellow"));
+        assert!(fix_hint("iec60204.pe-colour").contains("green-yellow"));
     }
 }

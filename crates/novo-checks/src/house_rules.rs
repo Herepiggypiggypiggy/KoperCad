@@ -149,6 +149,50 @@ pub(crate) fn terminals_and_plugs(cx: &Context<'_>, out: &mut Vec<Problem>) {
     }
 }
 
+/// Two wires between the same two pins, and a wire from a pin of a one- or
+/// two-pin device to the device's own other pin (a short across the load).
+/// The editor refuses both; this finds those from imports, scripts and older
+/// files.
+pub(crate) fn redundant_wires(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    let mut seen: std::collections::BTreeMap<
+        (novo_core::PinRef, novo_core::PinRef),
+        novo_core::WireId,
+    > = std::collections::BTreeMap::new();
+    for wire in project.wires() {
+        let (Some(a), Some(b)) = (wire.from.as_pin(), wire.to.as_pin()) else {
+            continue;
+        };
+        if a.symbol == b.symbol {
+            let few = project.symbol(a.symbol).is_some_and(|s| s.pins.len() <= 2);
+            if few {
+                out.push(Problem::new(
+                    ProblemKind::RedundantWire,
+                    vec![wire.id.into()],
+                    format!(
+                        "The wire from {} to {} shorts the device",
+                        cx.endpoint_label(wire.from),
+                        cx.endpoint_label(wire.to)
+                    ),
+                ));
+            }
+            continue;
+        }
+        let key = if a <= b { (a, b) } else { (b, a) };
+        if let Some(first) = seen.insert(key, wire.id) {
+            out.push(Problem::new(
+                ProblemKind::RedundantWire,
+                vec![first.into(), wire.id.into()],
+                format!(
+                    "{} and {} are wired together more than once",
+                    cx.endpoint_label(wire.from),
+                    cx.endpoint_label(wire.to)
+                ),
+            ));
+        }
+    }
+}
+
 /// C03: an open wire end that lies on a pin, a junction or another wire
 /// without being connected. It looks joined on the page and is not.
 pub(crate) fn stray_wire_ends(cx: &Context<'_>, out: &mut Vec<Problem>) {

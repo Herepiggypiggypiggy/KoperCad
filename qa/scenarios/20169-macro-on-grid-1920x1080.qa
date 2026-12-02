@@ -1,4 +1,4 @@
-@title Place macro: the placed macro sits on the grid
+@title Place macro: every symbol of the placed macro sits on the grid, inside the frame
 @area Schematic
 @sizes 1920x1080
 click_text "New project"
@@ -17,6 +17,6 @@ wait 10
 click_text Place Button
 wait 20
 expect_scene "-K1"
-expect_scene "off grid: 1, symbols: 11,"
+expect_scene "off grid: 0, symbols: 11, grid 4 mm, outside frame: 0"
 shot macro-on-grid
 check_layout

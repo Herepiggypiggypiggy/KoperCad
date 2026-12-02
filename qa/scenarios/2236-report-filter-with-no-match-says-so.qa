@@ -1,0 +1,21 @@
+@title Report filter with no match says so and counts zero
+@area Reports
+@sizes 1366x768 1920x1080
+# REP A-C-B issue 2: a filter that matches nothing showed bare headers and no hint.
+open_starter_example
+wait 20
+click_text Reports
+wait 6
+click_text "Device list"
+wait 6
+key ctrl+f
+wait 2
+text qqqzzz
+wait 6
+shot no-match
+expect "No rows match"
+expect "0 match the filter"
+check_layout
+key Escape
+wait 4
+expect_not "No rows match"

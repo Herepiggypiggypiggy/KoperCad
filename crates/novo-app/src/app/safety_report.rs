@@ -81,6 +81,9 @@ impl NovoApp {
     /// Writes the safety report as a PDF next to the project file.
     pub(super) fn export_safety_report(&mut self) -> Option<std::path::PathBuf> {
         let name = self.project_name()?;
+        if self.refuse_empty_report("safety report") {
+            return None;
+        }
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
         let Some(path) = report_path_for(
             "safety",
@@ -98,6 +101,9 @@ impl NovoApp {
     /// Writes one sheet per safety function as a PDF next to the project file.
     pub(super) fn export_safety_sheets(&mut self) -> Option<std::path::PathBuf> {
         let name = self.project_name()?;
+        if self.refuse_empty_report("safety sheets file") {
+            return None;
+        }
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
         let Some(path) = report_path_for(
             "safety sheets",

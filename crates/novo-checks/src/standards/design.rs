@@ -163,6 +163,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::WireOverlap,
             ProblemKind::OpenWire,
             ProblemKind::StrayWireEnd,
+            ProblemKind::RedundantWire,
             ProblemKind::DanglingJunction,
             ProblemKind::UntaggedDevice,
             ProblemKind::SameShortTag,

@@ -275,6 +275,13 @@ pub fn connect_needs_two() -> String {
     "select two or more terminals to connect".to_owned()
 }
 
+pub fn bridge_skips(skipped: &[String]) -> String {
+    format!(
+        "terminal {} lies between them: select it too, or bridge neighbours only",
+        skipped.join(", ")
+    )
+}
+
 pub fn not_on_one_strip() -> String {
     "a jumper can only bridge terminals of one strip".to_owned()
 }
@@ -285,6 +292,10 @@ pub fn rename_problem(new: &str, problem: crate::RenameProblem, taken_by: &str) 
     match problem {
         crate::RenameProblem::Empty => "The new name would be empty.".to_owned(),
         crate::RenameProblem::Taken(_) => format!("{new} is already used by {taken_by}."),
+        crate::RenameProblem::Invalid => "A name cannot hold a space.".to_owned(),
+        crate::RenameProblem::TooLong => {
+            format!("A name has at most {} characters.", crate::MAX_NAME_CHARS)
+        }
     }
 }
 

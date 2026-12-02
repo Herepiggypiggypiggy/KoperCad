@@ -74,6 +74,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `user_catalog FILE` | restart with this parts catalog file (`parts.json` format) as the user catalog in the profile, so parts with terminals or other data the starter set lacks are there; every later launch of the scenario has it too |
 | `fresh` | restart with no project |
 | `supplier_list FILE` | restart with this `suppliers.json` in the profile's browser folder, so the supplier list (or its problem) is there from the start; every later launch of the scenario has it too |
+| `macro_library FOLDER` | restart with the `.kcmacro` files of this folder in the user's macro library, so broken or newer macros are there from the start; every later launch of the scenario has them too |
 | `library DIR` | restart with this parts library (a folder holding `records.json` and the files it names) copied into the profile, so maker models and other library files are there from the start; every later launch of the scenario has it too |
 | `click_text "Label" [Role] [#n]` | click the enabled widget with this label (exact match first); `#2` = second match (a label can be a menu and a workspace button) |
 | `click X Y [right\|middle\|double] [ctrl] [shift]`, `move X Y`, `drag X1 Y1 X2 Y2`, `scroll X Y DY` | pointer, window points (`double` presses twice quickly, like `double_click X Y`) |
@@ -90,7 +91,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `shot label` | labelled screenshot |
 | `expect "text"`, `expect_not "text"` | a label or value containing the text is (not) in the widget tree; a miss is a finding (S3) |
 | `expect_enabled "Label"`, `expect_disabled "Label"` | the control with this label (icon glyphs ignored) is enabled / disabled; a miss is a finding |
-| `expect_scene "text"`, `expect_scene_not "text"` | the project data dump (`scene`) contains / does not contain the text: checks the canvas without reading pixels. The dump has `"tool"` (the schematic tool in hand: `select`, `wire`, `wire_in_progress`, `place`, `move`, `cable`, `paste`, `text`), e.g. `expect_scene wire_in_progress` |
+| `expect_scene "text"`, `expect_scene_not "text"` | the project data dump (`scene`) contains / does not contain the text: checks the canvas without reading pixels. The dump has `"tool"` (the schematic tool in hand: `select`, `wire`, `wire_in_progress`, `place`, `move`, `cable`, `paste`, `text`), e.g. `expect_scene wire_in_progress`. With Heat on in the Cabinet view the dump also has a `heat` entry whose `summary` reads `heat preview: hottest <tag> first card <tag> total <N> W peak <N> C` (`solver` instead of `preview` after a run); `peak` is the hottest device's drawn temperature in whole degrees, e.g. `expect_scene "peak 12"` (120 to 129 C). The preview's air rise comes from a background solve, so wait a few seconds after switching Heat on. |
 | `expect_dialog "text"` | a native file dialog request since the last `expect_dialog` contains the text (title, `filter .ext`, suggested name); the lines are printed so the run log keeps them |
 | `expect_file "path" [bytes]` | a file exists with at least that many bytes; `~/` is the app home, one `*` allowed |
 | `keep_file "path"` | copy the file an export wrote (same path rules as `expect_file`, every `*` match) into `files/` beside the report and list it under "Files kept" in `report.md` and `files` in `results.json`, so auditors can open the real PDF, DXF or CSV |
@@ -258,3 +259,10 @@ Scenarios 5620 and 1580 install `target/addons/controllers-0.2.0.kcaddon`. `scri
 is missing or older than `addons/controllers` and `crates/novo-controller` (needs
 `rustup target add wasm32-unknown-unknown`). Without the file the install dialog never opens, and the run
 stops at the "I trust this file" step although the trust flow is fine.
+
+## Scale scenarios need generated projects
+
+`1905-big-lists` opens `target/dense5000.novo` and `target/p1000.novo`; `40-scale-frames` opens
+`target/scale600.novo`. They are not committed. `scripts/qa.sh --slow` (or `--only` naming those scenarios) runs
+`scripts/qa-generate.sh` first, which writes the missing ones with release builds (a few minutes the first time;
+`--force` rewrites them). The commands it runs are in the headers of the two scenarios.

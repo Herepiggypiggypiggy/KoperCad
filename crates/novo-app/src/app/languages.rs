@@ -265,10 +265,12 @@ impl NovoApp {
         super::panel::dialog(ctx, "Languages", [620.0, 560.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                super::dialog_ui::hint(
+                super::window_help::note(
                     ui,
                     "The language of reports, generated pages and PDFs. The menus and \
-                     commands stay English.",
+                     commands stay English. English prints the texts as the program writes \
+                     them; a text without a translation prints in English. A project can \
+                     carry its own translations.",
                 );
                 ui.add_space(4.0);
                 widgets::section_label(ui, "Report language");
@@ -280,10 +282,7 @@ impl NovoApp {
                     }
                 });
                 if translator.is_english() {
-                    super::dialog_ui::hint(
-                        ui,
-                        "English prints the texts as the program writes them.",
-                    );
+                    ui.weak("No translation table for English.");
                 } else {
                     let missing = table_rows
                         .iter()
@@ -339,8 +338,12 @@ impl NovoApp {
                     egui::ScrollArea::vertical()
                         .max_height(table_height)
                         .show(ui, |ui| {
+                            // Two equal columns that fit the window, so the
+                            // translation box is never pushed past its edge.
+                            let column = ((ui.available_width() - 24.0) / 2.0).max(120.0);
                             egui::Grid::new("language_rows")
                                 .num_columns(2)
+                                .min_col_width(column)
                                 .striped(true)
                                 .show(ui, |ui| {
                                     ui.label(
@@ -358,7 +361,7 @@ impl NovoApp {
                                         if win.only_missing && r.source != Source::Missing {
                                             continue;
                                         }
-                                        ui.label(&r.english);
+                                        ui.add(egui::Label::new(&r.english).truncate());
                                         let id = egui::Id::new(("language_row", &r.english));
                                         let focused = ui.memory(|m| m.has_focus(id));
                                         let buffer =
@@ -370,7 +373,7 @@ impl NovoApp {
                                             egui::TextEdit::singleline(buffer)
                                                 .id(id)
                                                 .hint_text(&r.english)
-                                                .desired_width(260.0),
+                                                .desired_width(column),
                                         );
                                         if response.lost_focus() && *buffer != r.text {
                                             edit = Some((r.english.clone(), buffer.clone()));

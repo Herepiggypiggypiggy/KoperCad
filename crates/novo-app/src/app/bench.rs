@@ -188,14 +188,31 @@ impl NovoApp {
     /// Puts the window's default size and colours on the wires that have
     /// none, as one undo step, and says how many it changed.
     pub(super) fn fill_wire_defaults(&mut self, defaults: &WireDefaults) {
-        let mut counts = (0, 0);
+        // The count is in wires of the cut list (one per connection), the same
+        // unit as the "Size N wires" button; a connection can hold several
+        // wire records.
+        let before = self
+            .backend
+            .document()
+            .map(|d| unset_wires(d.project()))
+            .unwrap_or_default();
         if !self.edit_project("Fill in wire sizes and colours", |tx| {
-            counts = apply_wire_defaults(tx, defaults)?;
+            apply_wire_defaults(tx, defaults)?;
             Ok(())
         }) {
             return;
         }
-        let (sized, coloured) = counts;
+        let after = self
+            .backend
+            .document()
+            .map(|d| unset_wires(d.project()))
+            .unwrap_or_default();
+        let sized = before
+            .connections_no_size
+            .saturating_sub(after.connections_no_size);
+        let coloured = before
+            .connections_no_colour
+            .saturating_sub(after.connections_no_colour);
         let text = match (sized, coloured) {
             (0, 0) => "No wire needed a size or a colour".to_owned(),
             (s, 0) => format!("Set the size of {}", super::count_words::wires(s)),
@@ -347,7 +364,8 @@ impl NovoApp {
     }
 
     pub(super) fn export_labels(&mut self) -> Option<PathBuf> {
-        let path = self.bench_path("labels", "pdf")?;
+        let (dir, stem) = self.export_base()?;
+        let path = Self::pick_pdf("Save the label sheets", &dir, &format!("{stem} labels.pdf"))?;
         self.export_labels_to(&path)
     }
 
@@ -370,13 +388,15 @@ impl NovoApp {
         }
         let name = self.machine_title().unwrap_or_default();
         let bytes = novo_pdf::export_layouts_pdf(&run.pages, &format!("{name}  Labels"), &[]);
-        let mut what = format!("{} labels on {} {}", run.labels, run.pages.len(), {
+        let mut what = format!(
+            "{} on {}",
+            super::count_words::count(run.labels, "label", "labels"),
             if run.per_page > 1 {
-                "sheets"
+                super::count_words::count(run.pages.len(), "sheet", "sheets")
             } else {
-                "pieces of tape"
+                super::count_words::count(run.pages.len(), "piece of tape", "pieces of tape")
             }
-        });
+        );
         if items != run.labels {
             what.push_str(&format!(
                 " ({items} labels x {} copies)",
@@ -398,11 +418,40 @@ impl NovoApp {
         let Some((dir, stem)) = self.export_base() else {
             return Vec::new();
         };
-        self.export_labels_csv_in(&dir, &stem)
+        let kinds = self.label_csv_kinds();
+        let name = if kinds.len() == 1 {
+            format!("{stem} labels {} brother.csv", kinds[0])
+        } else {
+            format!("{stem} labels brother.csv")
+        };
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .set_title("Save the label files")
+            .set_directory(&dir)
+            .set_file_name(name)
+            .add_filter("CSV", &["csv"])
+            .save_file()
+        else {
+            return Vec::new();
+        };
+        let path = if path.extension().is_some() {
+            path
+        } else {
+            path.with_extension("csv")
+        };
+        if kinds.len() == 1 {
+            return self.export_labels_csv_to(&path);
+        }
+        // One file per kind, named after the chosen name, beside it.
+        let chosen_dir = path.parent().map(Path::to_owned).unwrap_or(dir);
+        let chosen = path
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or(stem);
+        self.export_labels_csv_in(&chosen_dir, &chosen)
     }
 
-    /// [`Self::export_labels_csv`] into `dir`, files named after `stem`.
-    pub fn export_labels_csv_in(&mut self, dir: &Path, stem: &str) -> Vec<PathBuf> {
+    /// The label kinds a CSV export writes: the ones with rows.
+    fn label_csv_kinds(&mut self) -> Vec<String> {
         let Some(inputs) = self.bench_inputs() else {
             return Vec::new();
         };
@@ -415,11 +464,47 @@ impl NovoApp {
         } else {
             inputs.labels.kinds.clone()
         };
+        kinds
+            .into_iter()
+            .filter(|k| report.section(k).is_some())
+            .collect()
+    }
+
+    /// The one label kind with rows, as a Brother file at exactly `path`.
+    pub fn export_labels_csv_to(&mut self, path: &Path) -> Vec<PathBuf> {
+        let kinds = self.label_csv_kinds();
+        let Some(project) = self.machine() else {
+            return Vec::new();
+        };
+        let Some(kind) = kinds.first() else {
+            self.message(Level::Info, "No labels to export for the chosen kinds yet");
+            return Vec::new();
+        };
+        let report = Labels.generate(&project);
+        let text = novo_reports::labels_csv(
+            &report,
+            &[kind.as_str()],
+            novo_reports::LabelLayout::Brother,
+        );
+        self.bench_write(
+            "export.labels",
+            path,
+            text.as_bytes(),
+            &format!("{kind} labels"),
+        )
+        .into_iter()
+        .collect()
+    }
+
+    /// [`Self::export_labels_csv`] into `dir`, files named after `stem`.
+    pub fn export_labels_csv_in(&mut self, dir: &Path, stem: &str) -> Vec<PathBuf> {
+        let kinds = self.label_csv_kinds();
+        let Some(project) = self.machine() else {
+            return Vec::new();
+        };
+        let report = Labels.generate(&project);
         let mut out = Vec::new();
         for kind in kinds {
-            if report.section(&kind).is_none() {
-                continue;
-            }
             let text = novo_reports::labels_csv(
                 &report,
                 &[kind.as_str()],
@@ -695,7 +780,7 @@ fn workshop_strip(
                 ui.close();
             }
         });
-        novo_theme::widgets::help_mark(
+        super::window_help::note(
             ui,
             "Print for the bench writes one folder next to the project, in working order: print scale check, drilling templates and drill plans, work cards, labels, kitting list, and the bench packet (cover, build order, cut list, ferrules, a tick sheet per schematic page, terminal plans). More has the single PDFs.",
         );
@@ -902,7 +987,7 @@ fn cut_tab(
     ui.add_space(4.0);
     defaults_row(ui, &mut state.defaults, &cache.unset, act);
     ui.add_space(4.0);
-    super::window_help::mark(
+    super::window_help::note(
         ui,
         &format!(
             "Cut length = route + {} mm per end for a ferrule ({} mm from {} mm² for a lug). Change the allowances under Cabinet > Routes.",
@@ -1003,7 +1088,7 @@ fn defaults_row(
             }));
         }
     });
-    super::dialog_ui::explained(
+    explain(
         ui,
         "Size choice",
         "The size is a choice for the bench; the standards check still judges it against the breaker.",
@@ -1097,7 +1182,7 @@ fn ferrule_tab(
 ) {
     ui.horizontal(|ui| {
         novo_theme::widgets::section_label(ui, "Ferrule standard");
-        super::window_help::mark(
+        super::window_help::note(
             ui,
             "Colour, contact length, overall length, crimp profile and tool die per cross-section. The default is the DIN 46228-4 colour code as commonly sold; makers differ, above 16 mm² in particular. Edit it to match your stock.",
         );
@@ -1315,9 +1400,11 @@ fn label_tab(
     ui.add_space(4.0);
     novo_theme::widgets::section_label(ui, "Label stock");
     let name = state.labels.stock.name();
+    // Tall enough for every stock (sheets and the five tapes) without scrolling.
     egui::ComboBox::from_id_salt("bench_stock")
         .selected_text(name)
         .width(240.0)
+        .height(420.0)
         .show_ui(ui, |ui| {
             for preset in stock_presets() {
                 let selected = state.labels.stock == preset;
@@ -1332,13 +1419,21 @@ fn label_tab(
     }
     ui.horizontal_wrapped(|ui| {
         ui.label("Copies of each");
-        ui.add(egui::DragValue::new(&mut state.labels.copies).range(1..=99));
+        ui.add(egui::DragValue::new(&mut state.labels.copies).range(1..=99))
+            .on_hover_text("1 to 99. A higher number typed here is set to 99.");
+        if state.labels.copies >= 99 {
+            ui.weak("99 is the most");
+        }
         if matches!(state.labels.stock, LabelStock::Sheet(_)) {
             ui.label("Start at label");
             ui.add(egui::DragValue::new(&mut state.labels.start_slot).range(1..=999))
                 .on_hover_text(
-                    "Continue on a partly used sheet: the first free sticker, counted row by row",
+                    "Continue on a partly used sheet: the first free sticker, counted row by \
+                     row. 1 to 999; a higher number is set to 999.",
                 );
+            if state.labels.start_slot >= 999 {
+                ui.weak("999 is the most");
+            }
         }
     });
     ui.collapsing("Printer fit", |ui| {
@@ -1361,7 +1456,7 @@ fn label_tab(
                     .suffix(" mm down"),
             );
         });
-        super::dialog_ui::explained(ui, "Print at 100%, not fit to page", "Print at 100% (actual size), not fit to page. Test on plain paper and hold it against the sheet to the light.");
+        explain(ui, "Print at 100%, not fit to page", "Print at 100% (actual size), not fit to page. Test on plain paper and hold it against the sheet to the light.");
     });
     let valid = state.labels.is_valid();
     if !valid {
@@ -1379,13 +1474,12 @@ fn label_tab(
             ui.weak("No labels for the chosen kinds yet");
         } else {
             ui.label(format!(
-                "{} labels on {} {}",
-                run.labels,
-                run.pages.len(),
+                "{} on {}",
+                super::count_words::count(run.labels, "label", "labels"),
                 if run.per_page > 1 {
-                    "sheets"
+                    super::count_words::count(run.pages.len(), "sheet", "sheets")
                 } else {
-                    "pieces of tape"
+                    super::count_words::count(run.pages.len(), "piece of tape", "pieces of tape")
                 }
             ));
         }
@@ -1482,7 +1576,7 @@ fn tape_fields(ui: &mut egui::Ui, t: &mut TapeStock) {
             ui.add(egui::DragValue::new(len).range(5.0..=300.0).suffix(" mm"));
         }
     });
-    super::dialog_ui::explained(
+    explain(
         ui,
         "Label tape",
         "One label per page, as wide as the tape. Print it from the printer's driver at the tape size.",
@@ -1539,4 +1633,10 @@ fn print_check(ui: &mut egui::Ui, check: &mut [String; 3], act: &mut Option<Act>
     } else if !check[0].trim().is_empty() || !check[1].trim().is_empty() {
         ui.weak("Type both sides of the square in millimetres and the scale you printed at.");
     }
+}
+
+/// A small heading whose explanation goes behind the window's one "?".
+fn explain(ui: &mut egui::Ui, label: &str, text: &str) {
+    novo_theme::widgets::section_label(ui, label);
+    super::window_help::note(ui, text);
 }

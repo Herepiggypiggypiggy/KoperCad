@@ -1,0 +1,38 @@
+@title Rename terminals refuses a name with a space, with the reason, 1920
+@sizes 1920x1080
+@area Windows
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+key ctrl+k
+wait 4
+text rename terminals
+wait 8
+key Enter
+wait 30
+# SCH-098b: "A B" and a 200 character name were accepted.
+click 1745 469
+text 2
+click 1745 511
+text A B
+wait 10
+expect "A name cannot hold a space"
+shot space
+check_layout

@@ -943,12 +943,12 @@ fn a_pin_on_a_crossing_joins_only_the_wire_it_runs_along() {
     editor.auto_connect = false;
     // Two coils left and right, two coils above and below: a + of wires.
     editor.begin_place("iec/coils/relay", None);
-    for (x, y) in [(0.0, 80.0), (160.0, 80.0)] {
+    for (x, y) in [(40.0, 80.0), (200.0, 80.0)] {
         editor.click(&mut doc, page, p(x, y), TOL);
     }
     editor.leave_tool();
-    let a = symbol_at(&doc, page, p(0.0, 80.0));
-    let b = symbol_at(&doc, page, p(160.0, 80.0));
+    let a = symbol_at(&doc, page, p(40.0, 80.0));
+    let b = symbol_at(&doc, page, p(200.0, 80.0));
     editor.begin_wire();
     // A2 of the left coil to A2 of the right coil.
     click_pin(&mut editor, &mut doc, page, a, "A2");
@@ -957,7 +957,7 @@ fn a_pin_on_a_crossing_joins_only_the_wire_it_runs_along() {
     let horizontal = doc.project().wires().next().unwrap().id;
     let pts = edit_points(&doc, horizontal);
     // A vertical wire crossing it: between two terminals above and below.
-    let cross_x = 80.0;
+    let cross_x = 120.0;
     let y = pts.iter().map(|p| p.y).fold(f64::NAN, f64::max);
     editor.auto_connect = false;
     editor.begin_place("iec/terminals/terminal", None);
@@ -1063,11 +1063,11 @@ fn turning_a_moved_coil_connects_where_it_lands_not_where_it_was() {
     let (mut doc, page, mut editor) = setup();
     editor.auto_connect = false;
     editor.begin_place("iec/terminals/terminal", None);
-    editor.click(&mut doc, page, p(0.0, 100.0), TOL);
-    editor.click(&mut doc, page, p(200.0, 140.0), TOL);
+    editor.click(&mut doc, page, p(40.0, 100.0), TOL);
+    editor.click(&mut doc, page, p(240.0, 140.0), TOL);
     editor.leave_tool();
-    let t1 = symbol_at(&doc, page, p(0.0, 100.0));
-    let t2 = symbol_at(&doc, page, p(200.0, 140.0));
+    let t1 = symbol_at(&doc, page, p(40.0, 100.0));
+    let t2 = symbol_at(&doc, page, p(240.0, 140.0));
     editor.begin_wire();
     click_pin(&mut editor, &mut doc, page, t1, "2");
     click_pin(&mut editor, &mut doc, page, t2, "1");
@@ -1086,10 +1086,10 @@ fn turning_a_moved_coil_connects_where_it_lands_not_where_it_was() {
     let mid_x = ((a.x + b.x) / 2.0 / 4.0).round() * 4.0;
     editor.auto_connect = true;
     editor.begin_place("iec/coils/relay", None);
-    editor.click(&mut doc, page, p(100.0, 300.0), TOL);
+    editor.click(&mut doc, page, p(100.0, 200.0), TOL);
     editor.leave_tool();
-    let coil = AnyId::Symbol(symbol_at(&doc, page, p(100.0, 300.0)));
-    editor.hover(&doc, page, p(100.0, 300.0), TOL);
+    let coil = AnyId::Symbol(symbol_at(&doc, page, p(100.0, 200.0)));
+    editor.hover(&doc, page, p(100.0, 200.0), TOL);
     assert!(editor.begin_move(&[coil]));
     assert!(editor.key(&mut doc, EditorKey::Rotate, &[coil]));
     // Unturned, the coil (vertical, pins above and below its origin) at

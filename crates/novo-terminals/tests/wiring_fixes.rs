@@ -21,7 +21,7 @@ fn three_terminals(doc: &mut Document) -> (novo_core::DeviceId, Vec<TerminalId>)
 }
 
 #[test]
-fn a_bridge_over_a_terminal_is_allowed_and_names_the_one_it_skips() {
+fn a_bridge_over_a_terminal_is_refused_and_names_the_one_it_skips() {
     let mut doc = Document::default();
     let (strip, t) = three_terminals(&mut doc);
     assert_eq!(
@@ -29,9 +29,14 @@ fn a_bridge_over_a_terminal_is_allowed_and_names_the_one_it_skips() {
         ["2"]
     );
     assert!(skipped_by_bridge(doc.project(), strip, &[t[0], t[1]]).is_empty());
-    doc.transact("connect", |tx| connect_terminals(tx, &[t[0], t[2]]))
+    let refused = doc.transact("connect", |tx| connect_terminals(tx, &[t[0], t[2]]));
+    let reason = refused.unwrap_err().to_string();
+    assert!(reason.contains("terminal 2 lies between"), "{reason}");
+    assert!(doc.project().terminal(t[0]).unwrap().jumper.is_none());
+    // The neighbours, or all three, bridge fine.
+    doc.transact("connect", |tx| connect_terminals(tx, &t))
         .unwrap();
-    assert!(doc.project().terminal(t[1]).unwrap().jumper.is_none());
+    assert!(doc.project().terminal(t[1]).unwrap().jumper.is_some());
 }
 
 #[test]
@@ -136,4 +141,31 @@ fn a_no_room_message_names_the_wire_not_its_internal_id() {
     let text = wire_description(doc.project(), wire);
     assert_eq!(text, "wire 7");
     assert!(!text.contains('#'));
+}
+
+#[test]
+fn a_rename_to_a_name_with_a_space_or_too_long_is_a_problem_and_refused() {
+    let mut doc = Document::default();
+    let (strip, t) = three_terminals(&mut doc);
+    let long = "x".repeat(MAX_NAME_CHARS + 1);
+    for (replace, want) in [
+        ("A B", RenameProblem::Invalid),
+        (long.as_str(), RenameProblem::TooLong),
+    ] {
+        let preview = rename_preview(doc.project(), strip, "2", replace);
+        assert_eq!(preview[0].problem, Some(want), "{replace}");
+        let refused = doc.transact("rename", |tx| rename(tx, strip, "2", replace));
+        assert!(refused.is_err());
+        assert_eq!(doc.project().terminal(t[1]).unwrap().name, "2");
+    }
+    // A name of the longest allowed length is fine.
+    let ok = "y".repeat(MAX_NAME_CHARS);
+    assert_eq!(
+        rename_preview(doc.project(), strip, "2", &ok)[0].problem,
+        None
+    );
+    assert_eq!(
+        strings::rename_problem("A B", RenameProblem::Invalid, ""),
+        "A name cannot hold a space."
+    );
 }

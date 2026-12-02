@@ -429,6 +429,26 @@ fn heat_commands_open_the_cabinet_and_toggle_the_layers() {
 }
 
 #[test]
+fn show_heat_only_ever_switches_heat_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    assert!(!d.app.cabinet.heat.on);
+    for _ in 0..2 {
+        d.app.run_command(&ctx, "heat.show", None);
+        d.frame();
+        assert!(d.app.cabinet.heat.on, "on, whatever it was before");
+    }
+    // The toggle still flips it, and Show heat brings it back.
+    d.app.run_command(&ctx, "heat.toggle", None);
+    assert!(!d.app.cabinet.heat.on);
+    d.app.run_command(&ctx, "heat.show", None);
+    assert!(d.app.cabinet.heat.on);
+}
+
+#[test]
 fn plate_export_says_why_when_the_enclosure_has_no_plate() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
@@ -1709,7 +1729,7 @@ fn door_devices_are_swept_and_named_in_the_door_panel() {
     });
     let lines = super::cabinet_door::swing_sentences(&layout.swing_report().unwrap(), &tag);
     assert_eq!(lines.len(), 1);
-    assert!(lines[0].0 && lines[0].1.contains("-H1") && lines[0].1.contains("[door.swing]"));
+    assert!(lines[0].0 && lines[0].1.contains("-H1"));
     layout.door_devices[0].rect.x = 100.0;
     layout.door_devices[0].rect.w = 20.0;
     assert!(

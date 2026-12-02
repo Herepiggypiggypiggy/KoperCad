@@ -1,0 +1,19 @@
+@title Live card: a walk-through file is imported and listed
+@area Live
+# The card used to promise an import that did not exist.
+open qa/fixtures/coil-open-return.novo
+wait 30
+key shift+l
+wait 20
+key ctrl+k
+wait 3
+text Defects and walk-throughs
+wait 4
+key Enter
+wait 20
+answer_dialog qa/fixtures/walkthrough-import.json
+click_text "Import…"
+wait 20
+expect "Imported walk-through"
+shot imported
+check_layout

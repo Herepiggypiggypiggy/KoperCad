@@ -1,0 +1,33 @@
+@title Terminal-strips lesson bridges the neighbouring 0 V terminals 5 and 6
+@area Learn
+# The lesson's pointer boxes sit on 5 and 6, the bridge is accepted and the drawer lists it.
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 20
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Do it for me"
+wait 30
+try click_text "Next"
+wait 20
+shot 01-pointer-on-5-and-6
+expect "Select two terminals that carry the same"
+check_layout
+try click_text "Do it for me"
+wait 30
+expect "2 selected"
+shot 02-5-and-6-selected
+try click_text "Do it for me"
+wait 30
+shot 03-bridged
+expect "J1"
+check_layout

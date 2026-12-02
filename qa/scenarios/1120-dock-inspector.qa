@@ -23,7 +23,7 @@ wait 30
 shot docked-bottom
 check_layout
 # The third button floats the pane again, where the panel was before.
-click 1321 520
+click 1321 614
 wait 30
 expect "Siemens"
 shot floated-again

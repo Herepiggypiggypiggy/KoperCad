@@ -91,6 +91,21 @@ case ${1:-run} in list|report) ;; *)
     esac
   fi ;;
 esac
+# The @slow scale scenarios (1905-big-lists, 40-scale-frames) open big generated projects under target/
+# that are not committed. Make them when the run would include those scenarios and they are missing.
+case ${1:-run} in list|report) ;; *)
+  want=0; only=""; prev=""
+  for a in "$@"; do
+    [ "$a" = "--slow" ] && want=1
+    [ "$prev" = "--only" ] && only=$a
+    prev=$a
+  done
+  case $only in *1905* | *big-lists* | *scale-frames* | *40-scale*) want=1 ;; esac
+  if [ "$want" = 1 ] && { [ ! -f target/dense5000.novo ] || [ ! -f target/p1000.novo ] || [ ! -f target/scale600.novo ]; }; then
+    echo "qa.sh: writing the generated scale projects under target/ (scripts/qa-generate.sh)" >&2
+    scripts/qa-generate.sh >&2
+  fi ;;
+esac
 case ${1:-run} in
   list) shift; exec "$bin/kopercad-cli" qa list "$@" ;;
   report) shift; exec "$bin/kopercad-cli" qa report "$@" ;;

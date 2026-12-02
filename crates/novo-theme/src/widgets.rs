@@ -478,6 +478,26 @@ pub fn segmented_with_rects(
         .inner_margin(Margin::same(2))
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
+            // Segments wider than the row (four options in a narrow window) give up some of their
+            // side padding instead of running past the window edge.
+            let font = egui::TextStyle::Button.resolve(ui.style());
+            let text_width: f32 = labels
+                .iter()
+                .map(|label| {
+                    ui.painter()
+                        .layout_no_wrap(
+                            (*label).to_owned(),
+                            font.clone(),
+                            egui::Color32::PLACEHOLDER,
+                        )
+                        .size()
+                        .x
+                })
+                .sum();
+            let count = labels.len() as f32;
+            let spare = ui.available_width() - text_width - 2.0 * (count - 1.0);
+            let pad = (spare / (2.0 * count)).clamp(2.0, ui.spacing().button_padding.x);
+            ui.spacing_mut().button_padding.x = pad;
             ui.horizontal(|ui| {
                 for (i, label) in labels.iter().enumerate() {
                     let response = segment(ui, label, *current == i);
@@ -1134,6 +1154,25 @@ mod tests {
         });
         out.textures_delta.clear();
         assert!(right <= 232.5, "the last tab ends at {right}, past the row");
+    }
+
+    #[test]
+    fn segments_shrink_their_padding_to_fit_a_narrow_row() {
+        let ctx = egui::Context::default();
+        crate::apply(&ctx);
+        let mut right = 0.0_f32;
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            ui.set_max_width(232.0);
+            let mut current = 0;
+            let (_, rects) =
+                segmented_with_rects(ui, &mut current, &["Full", "Overlap", "Faded", "Hidden"]);
+            right = rects.last().map_or(0.0, |(r, _)| r.right()) - ui.min_rect().left();
+        });
+        out.textures_delta.clear();
+        assert!(
+            right <= 232.5,
+            "the last segment ends at {right}, past the row"
+        );
     }
 
     #[test]

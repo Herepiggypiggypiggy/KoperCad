@@ -5,15 +5,15 @@
 click_text "Open example"
 wait 20
 shot start-button
-expect "Choose a template or example"
+expect "Templates and examples"
 check_layout
 wait 120
 shot start-button-later
-expect "Choose a template or example"
+expect "Templates and examples"
 check_layout
 key Escape
 wait 6
-expect_not "Choose a template or example"
+expect_not "Templates and examples"
 key ctrl+k
 wait 6
 text open example
@@ -21,7 +21,7 @@ wait 8
 key Enter
 wait 20
 shot palette
-expect "Choose a template or example"
+expect "Templates and examples"
 check_layout
 key Escape
 wait 6
@@ -33,7 +33,7 @@ wait 6
 click_text "Open example"
 wait 20
 shot file-menu
-expect "Choose a template or example"
+expect "Templates and examples"
 check_layout
 wait 120
 shot file-menu-later

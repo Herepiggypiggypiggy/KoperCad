@@ -393,7 +393,7 @@ fn motor_starter() -> Result<MacroFile> {
             let f1s = s.put("iec/protection/fuse_3p", 40.0, 40.0, f1, true)?;
             let k1m = s.put("iec/contactors/main_3p", 40.0, 72.0, k1, false)?;
             let f2s = s.put("iec/protection/overload_relay", 40.0, 104.0, f2, true)?;
-            let m1s = s.put("iec/motors/motor_3ph", 40.0, 150.0, m1, true)?;
+            let m1s = s.put("iec/motors/motor_3ph", 40.0, 152.0, m1, true)?;
             for p in 0..3u16 {
                 s.wire((f1s, 2 * p + 1), (k1m, 2 * p))?;
                 s.wire((k1m, 2 * p + 1), (f2s, 2 * p))?;

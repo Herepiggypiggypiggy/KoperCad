@@ -482,6 +482,17 @@ impl NovoApp {
                                         &["The new name is empty".to_owned()],
                                     );
                                 }
+                                Some(p @ (RenameProblem::Invalid | RenameProblem::TooLong)) => {
+                                    let why =
+                                        novo_terminals::strings::rename_problem(&c.new, p, "");
+                                    super::flags_inline::note_row(
+                                        ui,
+                                        novo_flags::Severity::Red,
+                                        false,
+                                        &format!("{line}: {why}"),
+                                        &[why],
+                                    );
+                                }
                                 Some(RenameProblem::Taken(o)) => {
                                     let why =
                                         format!("{} is already used by {}", c.new, name_of(o));

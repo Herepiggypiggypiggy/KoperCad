@@ -175,7 +175,7 @@ impl PlcRun {
         self.notes = notes;
         for u in bench.unbound() {
             self.notes.push(format!(
-                "{} is used by the program but no {} channel is drawn there",
+                "{}: no {} channel drawn",
                 u.address,
                 if u.is_input { "input" } else { "output" }
             ));
@@ -321,13 +321,14 @@ impl NovoApp {
                     );
                 }
                 for n in &plc.notes {
-                    note_row(
-                        ui,
-                        Severity::Yellow,
-                        false,
-                        "I/O not matched",
-                        std::slice::from_ref(n),
-                    );
+                    // The address and the reason are the row; the way out is
+                    // under the triangle.
+                    let fix = if n.ends_with("channel drawn") {
+                        "Draw a channel with this address (Draw > Add PLC card), or change the address in the program"
+                    } else {
+                        "Change the address in the program or on the card"
+                    };
+                    note_row(ui, Severity::Yellow, false, n, &[fix.to_owned()]);
                 }
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);

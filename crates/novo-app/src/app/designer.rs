@@ -1088,6 +1088,17 @@ mod tests {
         d
     }
 
+    /// The saved starter example: reports with rows to write.
+    fn example_app(dir: &Path) -> Drive {
+        let mut d = Drive::new(&dir.join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        d.frame();
+        assert!(d.app.save_to(&dir.join("Plant.novo")));
+        d.frame();
+        d
+    }
+
     fn open(d: &mut Drive, user: &Path) {
         d.app.wb.queued.push("report.designer");
         d.frame();
@@ -1245,7 +1256,7 @@ mod tests {
     #[test]
     fn the_reports_workspace_prints_through_a_template() {
         let dir = tempfile::tempdir().unwrap();
-        let mut d = app(dir.path());
+        let mut d = example_app(dir.path());
         d.app.show_report("devices");
         let plain = d.app.export_report("devices", ReportFormat::Pdf).unwrap();
         assert!(is_pdf(&plain));
@@ -1299,7 +1310,7 @@ mod tests {
     #[test]
     fn a_dutch_project_prints_dutch_reports() {
         let dir = tempfile::tempdir().unwrap();
-        let mut d = app(dir.path());
+        let mut d = example_app(dir.path());
         let t = builtin::report_a4("Wire list", "wires");
         let texts = |d: &Drive, t: &Template| -> Vec<String> {
             d.app

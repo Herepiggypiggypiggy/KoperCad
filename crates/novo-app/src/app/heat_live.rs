@@ -92,6 +92,11 @@ impl Live {
         self.stale
     }
 
+    /// Key of the cabinet's thermal scenario at the last frame, if it has one.
+    pub(super) fn current_scenario_key(&self) -> Option<u64> {
+        self.current.as_ref().map(|c| c.scenario_key)
+    }
+
     /// The project revision the last Cabinet or 3D frame handed over, if any.
     pub(super) fn synced_revision(&self) -> Option<u64> {
         self.current.as_ref().map(|c| c.key.1)
@@ -120,6 +125,14 @@ impl Live {
 }
 
 impl HeatState {
+    /// Mean air rise over ambient of the cabinet as the quick lumped model
+    /// gives it, K (an estimate). It scales the preview to the enclosure's
+    /// size. Solved on a worker thread; `None` until the first answer.
+    pub(super) fn preview_air_rise(&mut self, ctx: &egui::Context) -> Option<f64> {
+        let (scenario, key) = self.current_scenario()?;
+        self.preview_air.get(key, &scenario, ctx)
+    }
+
     /// The scenario of the cabinet as the Heat view follows it now, with its
     /// key. `None` when the bridge cannot build one.
     pub(super) fn current_scenario(&self) -> Option<(Arc<Scenario>, u64)> {

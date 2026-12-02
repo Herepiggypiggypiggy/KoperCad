@@ -240,3 +240,37 @@ fn a_thin_neutral_wire_is_not_judged_and_the_line_wire_is_reported() {
     assert_eq!(c.wire, Some(line_side), "{c:?}");
     assert_eq!(c.judged_wires, 1);
 }
+
+/// One project, one panel rating: the Calculations sheet and the Protection
+/// study read the same components in the same order (marked rating, else a
+/// protective device's interrupting rating, else the default of its kind).
+#[test]
+fn calculations_and_the_protection_window_give_one_panel_rating() {
+    use novo_checks::protection::model::Study;
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 2.5, 20.0);
+    doc.transact("ratings", |tx| {
+        tx.set_property(ms.f1, "breaking_capacity_ka", Some(50.0.into()))?;
+        tx.set_property(ms.f1, "rated_current_a", Some(16.0.into()))?;
+        tx.set_property(ms.k1, "sccr_ka", Some(10.0.into()))?;
+        tx.set_property(ms.f2, "rated_current_a", Some(6.3.into()))?;
+        tx.set_property(ms.f2, "sccr_ka", Some(8.0.into()))
+    })
+    .unwrap();
+    let calc = sheet(&doc).panel.result.panel_ka;
+    let project = doc.project();
+    let study = Study::read(project, &project.netlist());
+    let protection = study.sccr("Gate 1").panel_sccr_ka;
+    assert_eq!(calc, Some(8.0), "calculations");
+    assert_eq!(protection, 8.0, "protection window");
+    // The fuse's interrupting rating, not a default, counts in both.
+    doc.transact("relay up", |tx| {
+        tx.set_property(ms.f2, "sccr_ka", Some(60.0.into()))
+    })
+    .unwrap();
+    let calc = sheet(&doc).panel.result.panel_ka;
+    let project = doc.project();
+    let study = Study::read(project, &project.netlist());
+    assert_eq!(calc, Some(10.0));
+    assert_eq!(study.sccr("Gate 1").panel_sccr_ka, 10.0);
+}

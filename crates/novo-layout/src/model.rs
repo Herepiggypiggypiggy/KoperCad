@@ -773,6 +773,12 @@ pub fn apply_plan(tx: &mut Tx<'_>, id: StructureId, plan: &Plan) -> Result<()> {
             rails.insert(rail.id, (*model_id, rail.vertical, rail.x, rail.y));
         }
     }
+    for rail in &plan.reused {
+        rails.insert(
+            rail.id,
+            (RailId::from(rail.id), rail.vertical, rail.x, rail.y),
+        );
+    }
     for duct in &plan.ducts {
         let created = tx.execute(Command::AddRail {
             structure: id,

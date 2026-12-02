@@ -8,9 +8,9 @@
 //! tool, then the selection.
 
 use novo_core::{
-    AnyId, ChangeSet, DeviceId, DeviceTag, Direction, Document, Endpoint, PageId, Placement, Point,
-    Project, Rotation, SymbolId, SymbolInstance, SymbolKey, SymbolRole, TextAnchor, TextContent,
-    TextId, TextPlacement, WireId,
+    AnyId, ChangeSet, DeviceId, DeviceTag, Direction, Document, Endpoint, PageId, PinRef,
+    Placement, Point, Project, Rotation, SymbolId, SymbolInstance, SymbolKey, SymbolRole,
+    TextAnchor, TextContent, TextId, TextPlacement, WireId,
 };
 
 use crate::catalog::{Catalog, SymbolClass, classify, model_groups, model_pins};
@@ -499,7 +499,36 @@ fn join_left_plan(
     }
 }
 
+/// Starts of the notices that say an edit worked.
+const SUCCESS_NOTICES: &[&str] = &["Linked to"];
+
 /// The reason shown when a line would lie over another wire.
+/// Why a wire between these two ends is refused: the two pins are already
+/// wired together, or both are pins of one device with at most two pins
+/// (a wire across it shorts it). `replacing` is the wire being moved, which
+/// does not count.
+fn redundant_wire_reason(
+    project: &Project,
+    replacing: Option<WireId>,
+    start: Target,
+    end: Target,
+) -> Option<String> {
+    let pin = |t: Target| match t {
+        Target::Endpoint(Endpoint::Pin { symbol, pin }, _) => Some(PinRef::new(symbol, pin)),
+        _ => None,
+    };
+    let (a, b) = (pin(start)?, pin(end)?);
+    if a.symbol == b.symbol && project.symbol(a.symbol).is_some_and(|s| s.pins.len() <= 2) {
+        return Some("A wire across one device would short it".into());
+    }
+    let twin = project.wires().any(|w| {
+        Some(w.id) != replacing
+            && matches!((w.from.as_pin(), w.to.as_pin()),
+                (Some(f), Some(t)) if (f, t) == (a, b) || (f, t) == (b, a))
+    });
+    twin.then(|| "These pins are already wired together".into())
+}
+
 fn overlap_notice(_refusal: &Refusal) -> String {
     "Overlaps another wire".into()
 }
@@ -668,6 +697,14 @@ impl Editor {
     /// The last message for the user (a refused edit and why).
     pub fn notice(&self) -> Option<&str> {
         self.notice.as_deref()
+    }
+
+    /// Whether the last message is a refusal. A few messages report a success ("Linked to -K1")
+    /// and must not be drawn like an error.
+    pub fn notice_is_refusal(&self) -> bool {
+        self.notice
+            .as_deref()
+            .is_some_and(|n| !SUCCESS_NOTICES.iter().any(|ok| n.starts_with(ok)))
     }
 
     /// Says why a key did nothing; shown like any refused edit.
@@ -1453,6 +1490,12 @@ impl Editor {
         page: PageId,
         mine: &[SymbolId],
     ) -> Option<novo_core::ModelError> {
+        if let Some(reason) = row::sheet_clash(project, &self.catalog, page, mine) {
+            return Some(novo_core::ModelError::Refused {
+                what: "Not placed".into(),
+                reason,
+            });
+        }
         let (a, b) = row::device_clash(project, &self.catalog, page, mine)?;
         let tag = |s: SymbolId| {
             project
@@ -2079,6 +2122,9 @@ impl Editor {
         start: Target,
         end: Target,
     ) -> std::result::Result<(), String> {
+        if let Some(reason) = redundant_wire_reason(project, w.replacing, start, end) {
+            return Err(reason);
+        }
         let (a, b) = (start.position(), end.position());
         let lines = self.wire_mode == WiringMode::Lines && !w.drag;
         let corners = if lines {
@@ -2145,6 +2191,10 @@ impl Editor {
         rest.corners.pop();
         if start == end {
             self.notice = Some("Pick a different end for the wire".into());
+            return true;
+        }
+        if let Some(reason) = redundant_wire_reason(doc.project(), rest.replacing, start, end) {
+            self.notice = Some(reason);
             return true;
         }
         self.commit_wire(doc, page, rest, start, end);

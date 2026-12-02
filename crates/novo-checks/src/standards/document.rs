@@ -211,12 +211,14 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         "iec60204.pe-size" | "nfpa79.ground-size" | "ul508a.ground-size" => {
             "Select the protective or grounding wire and set its cross-section in the Inspector (or the cable core), at least the size the finding names."
         }
-        "iec60204.pe-colour" | "nfpa79.pe-colour" => {
+        "iec60204.pe-colour" => {
             "Select the wire and set its colour to green-yellow; use that colour on protective earth only."
         }
-        "iec60204.neutral-colour" | "nfpa79.neutral-colour" => {
-            "Select the neutral wire and set its colour to blue."
+        "nfpa79.pe-colour" => {
+            "Select the wire and set its colour to green or green-yellow; use those colours on grounding conductors only."
         }
+        "iec60204.neutral-colour" => "Select the neutral wire and set its colour to blue.",
+        "nfpa79.neutral-colour" => "Select the neutral wire and set its colour to white or grey.",
         "iec60204.conductor-colour" | "nfpa79.conductor-colour" => {
             "Select the wires named in the finding and set the colour for their circuit type in the Inspector."
         }
@@ -236,7 +238,7 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
             "Add an overload relay or motor protection breaker, or set `thermal_protection = true` on a motor with a built-in thermal sensor."
         }
         "iec60204.estop-present" | "nfpa79.estop-present" => {
-            "Add an emergency stop device, or state `machine.estop_required = false` in Project settings when your risk assessment says none is needed."
+            "Add an emergency stop device, or state `machine.estop_required = false` in Check > Electrical inputs when your risk assessment says none is needed."
         }
         "iec60204.estop-contact" | "nfpa79.estop-contact" => {
             "Use a normally closed, positively opening contact for the emergency stop; set the device's contact property accordingly."
@@ -254,7 +256,7 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
             "Set the lamp colour on the indicator to one that fits its function."
         }
         "iec60204.nameplate" | "nfpa79.nameplate" | "ul508a.nameplate" => {
-            "Fill in the machine data in Project settings: rated voltage, phases, frequency and full-load current."
+            "Fill in the machine data in Check > Electrical inputs: rated voltage, phases, frequency and full-load current."
         }
         "iec60204.conductor-ampacity" => {
             "Select the wire (or its cable) and set the installation method (B1, B2 or C) in the Inspector, or set a default for the whole project in Project settings (`machine.installation_method`). Then increase the wire cross-section or lower the protective device rating (`rated_current_a`), as the finding says."
@@ -275,7 +277,7 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
             "Enter `sccr_ka` on each power component's device or part, from its data sheet or marking."
         }
         "ul508a.sccr-marking" => {
-            "State the panel's marked rating in Project settings (`panel.sccr_ka`) and the available fault current (`supply.short_circuit_ka`)."
+            "State the panel's marked rating in Check > Electrical inputs (`panel.sccr_ka`) and the available fault current (`supply.short_circuit_ka`)."
         }
         _ => {
             "Open the page named in the finding, select the item and correct it in the Inspector, then run the check again."

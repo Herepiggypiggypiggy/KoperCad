@@ -27,6 +27,7 @@ impl NovoApp {
             items,
             solution: self.cabinet.heat.solution(),
             kept: None,
+            air_rise_k: self.cabinet.heat.preview_air.latest(),
         };
         let temps = super::heat::drawn_temps(&input);
         let hottest = input
@@ -51,11 +52,12 @@ impl NovoApp {
             "hot_spot_cards": cards,
             // One token a scenario can look for with `expect_scene`.
             "summary": format!(
-                "heat {}: hottest {} first card {} total {:.0} W",
+                "heat {}: hottest {} first card {} total {:.0} W peak {:.0} C",
                 if input.solution.is_some() { "solver" } else { "preview" },
                 hottest.map_or("none", |(i, _)| i.tag.as_str()),
                 cards.first().map_or("none", String::as_str),
                 total,
+                hottest.map_or(0.0, |(_, t)| *t),
             ),
         })
     }
@@ -136,11 +138,38 @@ impl NovoApp {
                 )
             })
             .collect();
+        // Symbols whose drawing starts on the ruler, outside the frame (the frame's inner edge is
+        // 10 mm from the sheet's corner).
+        let outside_frame = self.library().map_or(0, |library| {
+            p.symbols()
+                .filter(|s| Some(s.page) == page)
+                .filter(|s| {
+                    library.get(&s.symbol.0).is_some_and(|sym| {
+                        let lo = sym.bounds().0;
+                        s.placement.origin.x + lo[0] < 10.0 || s.placement.origin.y + lo[1] < 10.0
+                    })
+                })
+                .count()
+        });
         let grid_summary = format!(
-            "off grid: {}, symbols: {}, grid {grid} mm",
+            "off grid: {}, symbols: {}, grid {grid} mm, outside frame: {outside_frame}",
             off_grid.len(),
             symbols.len()
         );
+        let branch_dots = self
+            .canvas
+            .schematic_ref()
+            .and_then(|v| v.scene())
+            .map_or(0, |s| s.branch_dot_count(p));
+        // The editor's last message and whether the status bar shows it as a refusal (warning
+        // icon and tint).
+        let notice = self.canvas.schematic_ref().map_or_else(String::new, |v| {
+            format!(
+                "notice: {}, refusal: {}",
+                v.editor.notice().unwrap_or("none"),
+                v.editor.notice_is_refusal()
+            )
+        });
         let mut cabinets = Vec::new();
         for s in p.structures().filter(|s| s.plate.is_some()) {
             let Some(layout) = novo_layout::model::load(p, s.id) else {
@@ -195,8 +224,18 @@ impl NovoApp {
             novo_editor::Tool::Paste(_) => "paste",
             novo_editor::Tool::Text => "text",
         });
+        // The stored junction dots of the page, so a scenario can tell a dragged dot moved.
+        let junctions: Vec<String> = page.map_or_else(Vec::new, |pg| {
+            p.page_contents(pg)
+                .junctions
+                .iter()
+                .filter_map(|&j| p.junction(j))
+                .map(|j| format!("junction at {:.1}, {:.1} mm", j.position.x, j.position.y))
+                .collect()
+        });
         json!({
             "tool": tool,
+            "junctions": junctions,
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),
             "saved": !self.backend.is_dirty(),
@@ -206,6 +245,8 @@ impl NovoApp {
             "page_symbols": symbols,
             "grid_mm": grid,
             "grid_summary": grid_summary,
+            "editor_notice": notice,
+            "branch_dots": format!("branch dots: {branch_dots}"),
             "off_grid": off_grid,
             "contents_summary": self.contents_summary(),
             "text_audit": text_audit,

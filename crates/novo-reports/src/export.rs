@@ -74,65 +74,96 @@ pub fn xlsx_bytes(reports: &[&ReportOutput]) -> Result<Vec<u8>, ExportError> {
     let bold = Format::new().set_bold();
     let mut taken: Vec<String> = Vec::new();
     for report in reports {
+        // The production workbook: each table is a sheet of its own, so it
+        // can be sorted and filtered, instead of tables stacked on one sheet.
+        if report.report == crate::WireCut::ID && report.sections.len() > 1 {
+            for section in &report.sections {
+                let short = section_sheet_title(section);
+                let name = sheet_name(&short, &taken);
+                let sheet = workbook.add_worksheet();
+                sheet.set_name(&name)?;
+                taken.push(name);
+                write_sheet(sheet, report, &[section], &bold)?;
+            }
+            continue;
+        }
         let name = sheet_name(&report.title, &taken);
         let sheet = workbook.add_worksheet();
         sheet.set_name(&name)?;
         taken.push(name);
-
-        let titled = report.sections.len() > 1;
-        let mut widths: Vec<usize> = Vec::new();
-        let mut row: u32 = 0;
-        for section in &report.sections {
-            if titled {
-                let title = if section.title.is_empty() {
-                    &report.title
-                } else {
-                    &section.title
-                };
-                sheet.write_string_with_format(row, 0, excel_text(title), &bold)?;
-                row += 1;
-            }
-            for (c, column) in section.columns.iter().enumerate() {
-                let c16 = col(c)?;
-                sheet.write_string_with_format(row, c16, excel_text(&column.header), &bold)?;
-                widen(&mut widths, c, column.header.chars().count());
-            }
-            if !titled {
-                sheet.set_freeze_panes(row + 1, 0)?;
-            }
-            row += 1;
-            for data in &section.rows {
-                for (c, cell) in data.cells.iter().enumerate() {
-                    let c16 = col(c)?;
-                    match cell {
-                        Cell::Empty => continue,
-                        Cell::Text(text) => {
-                            sheet.write_string(row, c16, excel_text(text))?;
-                        }
-                        Cell::Int(value) => {
-                            sheet.write_number(row, c16, *value as f64)?;
-                        }
-                        Cell::Number(value) => {
-                            sheet.write_number(row, c16, *value)?;
-                        }
-                    }
-                    widen(&mut widths, c, cell.to_string().chars().count());
-                }
-                row += 1;
-            }
-            row += 1;
-        }
-        if let Some(note) = trailing_note(report) {
-            sheet.write_string(row, 0, excel_text(note))?;
-        }
-        for (c, chars) in widths.into_iter().enumerate() {
-            sheet.set_column_width(col(c)?, (chars + 2).clamp(6, 60) as f64)?;
-        }
+        let all: Vec<&crate::Section> = report.sections.iter().collect();
+        write_sheet(sheet, report, &all, &bold)?;
     }
     if reports.is_empty() {
         workbook.add_worksheet();
     }
     Ok(workbook.save_to_buffer()?)
+}
+
+/// The first part of a section title, for a sheet name.
+fn section_sheet_title(section: &crate::Section) -> String {
+    let t = section.title.split(" · ").next().unwrap_or(&section.title);
+    let t = if t.is_empty() { &section.key } else { t };
+    t.to_owned()
+}
+
+/// Writes `sections` one below the other on `sheet`.
+fn write_sheet(
+    sheet: &mut rust_xlsxwriter::Worksheet,
+    report: &ReportOutput,
+    sections: &[&crate::Section],
+    bold: &Format,
+) -> Result<(), ExportError> {
+    let titled = sections.len() > 1;
+    let mut widths: Vec<usize> = Vec::new();
+    let mut row: u32 = 0;
+    for section in sections {
+        if titled {
+            let title = if section.title.is_empty() {
+                &report.title
+            } else {
+                &section.title
+            };
+            sheet.write_string_with_format(row, 0, excel_text(title), bold)?;
+            row += 1;
+        }
+        for (c, column) in section.columns.iter().enumerate() {
+            let c16 = col(c)?;
+            sheet.write_string_with_format(row, c16, excel_text(&column.header), bold)?;
+            widen(&mut widths, c, column.header.chars().count());
+        }
+        if !titled {
+            sheet.set_freeze_panes(row + 1, 0)?;
+        }
+        row += 1;
+        for data in &section.rows {
+            for (c, cell) in data.cells.iter().enumerate() {
+                let c16 = col(c)?;
+                match cell {
+                    Cell::Empty => continue,
+                    Cell::Text(text) => {
+                        sheet.write_string(row, c16, excel_text(text))?;
+                    }
+                    Cell::Int(value) => {
+                        sheet.write_number(row, c16, *value as f64)?;
+                    }
+                    Cell::Number(value) => {
+                        sheet.write_number(row, c16, *value)?;
+                    }
+                }
+                widen(&mut widths, c, cell.to_string().chars().count());
+            }
+            row += 1;
+        }
+        row += 1;
+    }
+    if let Some(note) = trailing_note(report) {
+        sheet.write_string(row, 0, excel_text(note))?;
+    }
+    for (c, chars) in widths.into_iter().enumerate() {
+        sheet.set_column_width(col(c)?, (chars + 2).clamp(6, 60) as f64)?;
+    }
+    Ok(())
 }
 
 /// [`xlsx_bytes`] written to a file. The workbook is written next to the
@@ -208,12 +239,17 @@ pub struct CsvOptions {
     pub delimiter: char,
     /// Start with a UTF-8 byte order mark so Excel reads `mm²` correctly.
     pub bom: bool,
-    /// Keep spreadsheets from evaluating text as a formula: a text field
-    /// starting with `=`, `+`, `-`, `@`, tab or CR (every IEC 81346 tag:
-    /// `=A1+CAB-K1`, `-K1`) gets a leading `'`. Excel shows that apostrophe
-    /// in the cell; for clean cells use the xlsx export. Turn this off for
-    /// CSV read by other programs. Numbers are never changed.
+    /// Keep spreadsheets from evaluating text as a formula. Text starting
+    /// with `=`, `+`, `-`, `@`, tab or CR (every device tag: `-K1`,
+    /// `=A1+CAB-K1`) is written as the text formula `="-K1"`, which Excel
+    /// shows as plain `-K1`; with `text_formula` off it gets a leading `'`
+    /// instead, which Excel shows. Programs other than a spreadsheet see the
+    /// wrapper (or the apostrophe): turn this off for CSV they read. Numbers
+    /// are never changed. Not yet verified in real Excel on Windows.
     pub excel_safe: bool,
+    /// With `excel_safe`: write guarded text as `="..."` (clean in Excel);
+    /// off, with a leading apostrophe.
+    pub text_formula: bool,
 }
 
 impl Default for CsvOptions {
@@ -222,6 +258,7 @@ impl Default for CsvOptions {
             delimiter: ',',
             bom: true,
             excel_safe: true,
+            text_formula: true,
         }
     }
 }
@@ -234,12 +271,23 @@ fn csv_field(text: &str, delimiter: char) -> String {
     }
 }
 
+/// Whether a spreadsheet could read `text` as a formula: it starts with `=`,
+/// `+`, `-`, `@`, tab or CR. Every IEC 81346 tag does (`-K1`, `=A1+CAB-K1`),
+/// and Excel would turn `-K1` into a cell reference.
+fn needs_guard(text: &str) -> bool {
+    text.starts_with(['=', '+', '-', '@', '\t', '\r'])
+}
+
 /// A text field as written, neutralised when `excel_safe` asks for it.
 fn csv_text(text: &str, options: &CsvOptions) -> String {
-    if options.excel_safe && text.starts_with(['=', '+', '-', '@', '\t', '\r']) {
-        format!("'{text}")
+    if !(options.excel_safe && needs_guard(text)) {
+        return text.to_owned();
+    }
+    // A formula's text literal is limited to 255 characters.
+    if options.text_formula && text.chars().count() <= 250 {
+        format!("=\"{}\"", text.replace('"', "\"\""))
     } else {
-        text.to_owned()
+        format!("'{text}")
     }
 }
 

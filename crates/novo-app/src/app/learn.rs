@@ -58,6 +58,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "build_step_done",
     "supply_current_set",
     "autopilot_applied",
+    "terminals_bridged",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its

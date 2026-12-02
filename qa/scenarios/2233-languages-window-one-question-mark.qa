@@ -1,0 +1,18 @@
+@title Languages window: one question mark, the translation column fits
+@area Reports
+@sizes 1366x768 1920x1080
+# REP M-P issue 2: the window had no "?" and its Translation column was cut off at 1366x768.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text languages
+wait 6
+key Enter
+wait 8
+click_text "Nederlands"
+wait 8
+shot dutch
+expect "Report language"
+expect_not "The language of reports, generated pages and PDFs"
+check_layout

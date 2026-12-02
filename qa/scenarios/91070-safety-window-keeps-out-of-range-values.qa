@@ -1,0 +1,26 @@
+@title Safety functions: opening a function with an out-of-range DCavg changes nothing and it stays not rated
+@area Check
+open qa/fixtures/chk-safety-binding.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+click_text "R dc120"
+wait 5
+shot window
+expect "120"
+expect_not "Unsaved changes"
+check_layout
+key Escape
+wait 3
+key ctrl+k
+wait 3
+text Problems
+wait 3
+key Enter
+wait 10
+shot issues
+expect "out of range"

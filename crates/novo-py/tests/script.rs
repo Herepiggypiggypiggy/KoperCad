@@ -399,3 +399,78 @@ fn revisions_and_compare_read_the_kept_snapshots() {
         Err(ScriptError::UnknownRevision(_))
     ));
 }
+
+fn invalid<T>(r: Result<T, ScriptError>, word: &str) {
+    match r {
+        Err(ScriptError::Invalid(m)) => assert!(m.contains(word), "{m}"),
+        Err(other) => panic!("{other}"),
+        Ok(_) => panic!("accepted ({word})"),
+    }
+}
+
+#[test]
+fn nonsense_values_are_refused_with_a_reason_and_change_nothing() {
+    let mut p = ScriptProject::new("Validation");
+    let page = p.add_page("1", "").unwrap();
+    let k1 = p.add_device("-K1", "", "general").unwrap();
+    let l1 = p.add_potential("L1", "line", Some(400.0)).unwrap();
+    let a = p
+        .place(page, "fuse", 0.0, 0.0, 0, false, Role::Unassigned)
+        .unwrap();
+    let b = p
+        .place(page, "fuse", 40.0, 0.0, 0, false, Role::Unassigned)
+        .unwrap();
+    let wire = p.connect((a, "2"), (b, "1")).unwrap();
+    let before = p.to_json();
+    invalid(p.add_page("1", ""), "already a page");
+    invalid(p.add_page("  ", ""), "needs a name");
+    invalid(p.add_device("-K1", "", "general"), "already a device");
+    let k2 = p.add_device("-K2", "", "general").unwrap();
+    invalid(p.set_tag(k2, "-K1"), "already a device");
+    invalid(p.add_terminal(k1, ""), "needs a name");
+    invalid(p.add_potential("L1", "line", None), "already a potential");
+    invalid(p.add_potential("", "line", None), "needs a name");
+    invalid(p.add_potential("X", "line", Some(-400.0)), "voltage");
+    invalid(p.add_potential("X", "line", Some(f64::NAN)), "voltage");
+    invalid(
+        p.place(page, "fuse", 1e300, 0.0, 0, false, Role::Unassigned),
+        "within",
+    );
+    invalid(
+        p.place(page, "fuse", 0.0, f64::INFINITY, 0, false, Role::Unassigned),
+        "within",
+    );
+    invalid(p.connect((a, "2"), (b, "1")), "already connected");
+    invalid(p.connect((b, "1"), (a, "2")), "already connected");
+    invalid(p.connect((a, "2"), (a, "2")), "two different pins");
+    invalid(
+        p.assign_potentials(&[wire], &["L1", "L2"]),
+        "one name per wire",
+    );
+    invalid(p.assign_potentials(&[wire], &[]), "one name per wire");
+    // Only the two good additions above changed anything.
+    let after = p.to_json();
+    assert_ne!(after, before);
+    assert!(p.project().devices().count() == 2);
+    let _ = l1;
+}
+
+#[test]
+fn a_negative_or_whole_turn_rotation_is_the_same_turn_and_fractions_are_refused() {
+    let mut p = ScriptProject::new("Rotation");
+    let page = p.add_page("1", "").unwrap();
+    for (given, ok) in [
+        (-90, true),
+        (360, true),
+        (450, true),
+        (-270, true),
+        (45, false),
+        (1_000_000_001, false),
+    ] {
+        let r = p.place(page, "fuse", 0.0, 0.0, given, false, Role::Unassigned);
+        assert_eq!(r.is_ok(), ok, "{given}: {r:?}");
+        if !ok {
+            assert!(matches!(r, Err(ScriptError::UnknownValue { .. })));
+        }
+    }
+}

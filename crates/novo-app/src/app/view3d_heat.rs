@@ -144,6 +144,12 @@ pub(super) fn show(
             jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
             let running = state.running();
             super::heat_cooling::show(ui, &sol, &mut state.cooling, stale, running);
+        } else if let Some(saved) = state.saved.clone() {
+            let out_of_date = state
+                .live
+                .current_scenario_key()
+                .is_some_and(|k| k != saved.scenario_key);
+            super::heat_saved::show(ui, &saved, out_of_date);
         }
         ui.horizontal_wrapped(|ui| heat::simulate_controls_with(ui, state, false));
         let running = state.running();
@@ -285,6 +291,15 @@ fn verdict_line(
         .small()
         .color(pal.text_secondary),
     );
+    if !running
+        && !stale
+        && let Some(line) = super::heat::balance_line(snap)
+    {
+        ui.label(egui::RichText::new(line).small().color(pal.text_secondary))
+            .on_hover_text(
+                "How far heat in and heat out of the cabinet are apart at the end of the run",
+            );
+    }
     super::window_help::add(
         ui.ctx(),
         if running {

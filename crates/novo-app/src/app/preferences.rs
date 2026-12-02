@@ -37,6 +37,8 @@ impl NovoApp {
         let mut prefs_3d = self.settings.view3d.clone();
         let mut trackpad = self.settings.trackpad_pans;
         let on_now = super::preferences_3d::on_now(&self.view3d.controls);
+        // A running lesson draws the facing wires whatever is chosen here.
+        let lesson_running = self.learn.running().is_some();
         let width = novo_theme::dialog_width::MEDIUM;
         let modal = super::panel::modal_fill(
             ctx,
@@ -54,17 +56,22 @@ impl NovoApp {
                         return;
                     }
                     section(ui, "Connections", true);
-                    choice(
-                        ui,
-                        "Auto connections",
-                        "Wires between facing free pins after you place or move a symbol.",
-                        &mut mode,
-                        &[
-                            (ConnectMode::Draw, "Draw them"),
-                            (ConnectMode::Ask, "Ask me"),
-                            (ConnectMode::Never, "Never"),
-                        ],
-                    );
+                    ui.add_enabled_ui(!lesson_running, |ui| {
+                        choice(
+                            ui,
+                            "Auto connections",
+                            "Wires between facing free pins after you place or move a symbol.",
+                            &mut mode,
+                            &[
+                                (ConnectMode::Draw, "Draw them"),
+                                (ConnectMode::Ask, "Ask me"),
+                                (ConnectMode::Never, "Never"),
+                            ],
+                        );
+                    });
+                    if lesson_running {
+                        ui.weak("A lesson is running: facing wires are drawn.");
+                    }
                     choice(
                         ui,
                         "Moving a symbol",

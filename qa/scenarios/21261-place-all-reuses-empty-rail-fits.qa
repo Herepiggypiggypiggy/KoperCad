@@ -1,0 +1,45 @@
+@title Cabinet: Place all moves the first row onto a hand-added empty rail
+@area Cabinet
+# The rail is added by hand and set to Left 55, Top 55, Length 535 (length first: Left refuses 55 while the length
+# is 580). The planned first row is at the same height, so Place all stands the devices on it and adds no extra rail:
+# Rail 91 to Rail 95 after Accept. On main the empty rail 91 stays and the plan adds Rail 92 to Rail 96.
+@sizes 1366x768 1920x1080
+open qa/fixtures/cabinet-unplaced-plate.novo
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Rails and ducts"
+wait 10
+click_text "Add DIN rail"
+wait 10
+click_text "580 mm"
+key ctrl+a
+text 535
+key Return
+wait 5
+click_text "10 mm"
+key ctrl+a
+text 55
+key Return
+wait 5
+click_text "40 mm"
+key ctrl+a
+text 55
+key Return
+wait 5
+shot rail-set
+tree mm
+key Escape
+key ctrl+shift+p
+wait 40
+shot preview
+expect_not "Empty rail at"
+click_text "Accept"
+wait 40
+shot after
+click_text "Rails and ducts"
+wait 10
+tree "Rail 9"
+expect_not "Rail 96"
+expect_not "Duct overlaps something"
+check_layout

@@ -204,6 +204,9 @@ pub(crate) struct Workbench {
     pub(super) devices_checked: std::collections::BTreeSet<u64>,
     /// The terminal proposal Enter accepts, an index into this page's.
     pub(super) proposal: usize,
+    /// The proposal the last accept only brought into view: the next accept
+    /// takes it even if the view has not settled on it yet.
+    pub(super) proposal_revealed: Option<usize>,
     /// Where the pointer was when Space went down, until it comes up.
     pub(super) space_down: Option<egui::Pos2>,
     /// The pointer on the drawing (mm), when it is over the canvas.
@@ -449,6 +452,7 @@ impl Default for Workbench {
             part_catalog: Default::default(),
             cable_edit: Default::default(),
             proposal: 0,
+            proposal_revealed: None,
             space_down: None,
             pointer_world: None,
             last_pointer: None,
@@ -852,6 +856,7 @@ pub(super) const APP_COMMANDS: &[&str] = &[
     "view.fit_sheet",
     "cabinet.place-all",
     "heat.toggle",
+    "heat.show",
     "heat.airflow",
     "heat.contours",
     "heat.simulate",
@@ -1121,6 +1126,20 @@ impl NovoApp {
         let window_on_top =
             super::panel::dialog_on_top(ctx) || super::panel::docked_form_takes_escape(ctx);
         let modal = self.modal_open();
+        // Live is left (or its Why? mode dropped) before the drawing sees the
+        // key: the drawing consumes Escape while it has the keyboard.
+        if self.wb.live.on
+            && !window_on_top
+            && !modal
+            && !self.wb.field.is_open()
+            && !self.outline_open
+            && !ctx.text_edit_focused()
+            && !egui::Popup::is_any_open(ctx)
+            && !self.wb.live.popup_at_start
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+        {
+            self.wb.live.escape();
+        }
         if let Some(view) = self.canvas.schematic() {
             view.yield_escape = window_on_top || modal;
         }
@@ -1168,6 +1187,9 @@ impl NovoApp {
             self.tour_tick("place");
             self.arm_place_hold(ctx);
         } else if id == "view.command_field_here" {
+            if self.controller_owns_space() {
+                return;
+            }
             self.wb.space_down = ctx.pointer_latest_pos().or(Some(egui::Pos2::ZERO));
         } else {
             self.run_command(ctx, id, None);
@@ -1274,6 +1296,15 @@ impl NovoApp {
                     }
                     self.cabinet.heat.command(id);
                 }
+            }
+            "heat.show" if self.is_open() => {
+                // Unlike the toggle this only ever switches Heat on, so a
+                // script or a lesson gets the same view whatever it was.
+                if self.workspace() != Workspace::View3d {
+                    self.switch_workspace(Workspace::Cabinet);
+                    self.cabinet.table = false;
+                }
+                self.cabinet.heat.on = true;
             }
             "heat.cooling_whatif" if self.is_open() => {
                 // The preview is drawn in the 3D view, so the wizard lives there.
@@ -1703,9 +1734,7 @@ impl NovoApp {
             "export.pdf_page" => {
                 self.export_pdf_page();
             }
-            "export.report_pdf" => {
-                self.export_selected_report_pdf();
-            }
+            "export.report_pdf" => self.export_report_pdf_command(),
             "report.add_page" => self.add_report_page_command(argument),
             "export.assembly" => {
                 self.export_assembly();

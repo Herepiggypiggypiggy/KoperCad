@@ -36,6 +36,7 @@ mod cabinet_group;
 mod cabinet_inspector;
 mod cabinet_maker_plate;
 mod cabinet_menu;
+mod cabinet_openings;
 mod cabinet_overflow;
 mod cabinet_panel;
 mod cabinet_rail_ends;
@@ -127,6 +128,7 @@ mod emc_stub;
 #[cfg(test)]
 mod emc_tests;
 mod emc_view;
+mod empty_export;
 mod enclosure_pick;
 mod eplan_export;
 mod eplan_import;
@@ -185,6 +187,7 @@ mod heat_modes_tests;
 mod heat_numbers;
 mod heat_openings;
 mod heat_openings_store;
+mod heat_preview_air;
 #[cfg(test)]
 mod heat_preview_tests;
 mod heat_probe;
@@ -194,6 +197,7 @@ mod heat_progress_tests;
 mod heat_run;
 #[cfg(test)]
 mod heat_run_tests;
+mod heat_saved;
 mod heat_settings;
 mod heat_shell;
 mod heat_spots;
@@ -238,6 +242,8 @@ mod link;
 mod live;
 mod live_anim;
 mod live_flow;
+#[cfg(test)]
+mod live_hold_tests;
 mod machine;
 #[cfg(test)]
 mod machine_tests;
@@ -891,11 +897,14 @@ impl NovoApp {
             .storage
             .and_then(|s| eframe::get_value(s, Settings::STORAGE_KEY))
             .unwrap_or_default();
+        let pack = crate::font_pack::load();
+        // PDFs set a line Inter lacks (CJK) in the same pack fonts.
+        novo_pdf::set_fallback_fonts(pack.iter().map(|f| f.bytes.clone()).collect());
         novo_theme::apply_with_fonts(
             &cc.egui_ctx,
             settings.theme_choice(),
             settings.density_choice(),
-            &crate::font_pack::load(),
+            &pack,
         );
         let mut app = Self::with_settings(backend, canvas, settings);
         app.load_user_keymap();
@@ -1834,6 +1843,8 @@ impl NovoApp {
         self.cabinet.heat.advice.close();
         // And for the heat result itself: it would be drawn over the new plate.
         self.cabinet.heat.forget_results();
+        // What the new project's file kept of its last heat result.
+        self.load_heat_summary();
         // The live view, an open drawer and a preview belong to the project
         // they were opened on; a lesson (or any project) starts clean.
         self.wb.live = Default::default();
@@ -1909,6 +1920,7 @@ impl NovoApp {
     /// Gives the backend its chance to autosave, and wakes the app up in
     /// time for the next one even when nothing else repaints.
     fn tick(&mut self, ctx: &egui::Context) {
+        self.keep_heat_summary();
         let now = Instant::now();
         if let Some(depth) = self.backend.document().map(|d| d.undo_depth()) {
             self.view3d.models.observe(depth);

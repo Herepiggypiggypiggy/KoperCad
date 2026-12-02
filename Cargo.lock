@@ -3280,6 +3280,7 @@ dependencies = [
  "subsetter",
  "thiserror 2.0.21",
  "ttf-parser",
+ "unicode-bidi",
 ]
 
 [[package]]
@@ -3327,6 +3328,7 @@ dependencies = [
  "novo-checks",
  "novo-core",
  "novo-layout",
+ "novo-numbering",
  "novo-plc",
  "novo-routing",
  "novo-storage",

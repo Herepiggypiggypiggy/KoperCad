@@ -181,21 +181,21 @@ id = "select-two"
 title = "Select two terminals that carry the same signal"
 title_nl = "Selecteer twee klemmen met hetzelfde signaal"
 text = """
-Terminals **5** and **7** both carry 0 V, so they can be bridged.
+Terminals **5** and **6** both carry 0 V and stand next to each other, so they can be bridged.
 Selecting both is the first half of that: the next step bridges them.
 """
 text_nl = """
-Klemmen **5** en **7** voeren allebei 0 V, dus ze kunnen gebrugd worden.
+Klemmen **5** en **6** voeren allebei 0 V en staan naast elkaar, dus ze kunnen gebrugd worden.
 Beide selecteren is de eerste helft daarvan: de volgende stap brugt ze.
 """
-how = ["Click the round body of terminal **5** (not its end pin, that starts a wire)", "Hold Shift and click the body of terminal **7**"]
-how_nl = ["Klik op het ronde lichaam van klem **5** (niet op het uiteinde, dat start een draad)", "Houd Shift ingedrukt en klik op het lichaam van klem **7**"]
+how = ["Click the round body of terminal **5** (not its end pin, that starts a wire)", "Hold Shift and click the body of terminal **6**"]
+how_nl = ["Klik op het ronde lichaam van klem **5** (niet op het uiteinde, dat start een draad)", "Houd Shift ingedrukt en klik op het lichaam van klem **6**"]
 point = { area = { page = "Pump and valve feeder", x = 116, y = 110, w = 8, h = 12 } }
 note = [
-  { area = { page = "Pump and valve feeder", x = 140, y = 110, w = 8, h = 12 }, text = "Then this one", text_nl = "Dan deze" },
+  { area = { page = "Pump and valve feeder", x = 132, y = 104, w = 8, h = 12 }, text = "Then this one", text_nl = "Dan deze" },
 ]
 expect = { selected_count = 2 }
-solve = [ { select = "-X1:5" }, { select = "-X1:7", add = true } ]
+solve = [ { select = "-X1:5" }, { select = "-X1:6", add = true } ]
 # GAP solve: `select` takes a device tag; selecting a terminal by designation (`-X1:5`) is not
 #   in the engine yet.
 # verified: Shift+click adds to the selection (crates/novo-canvas/src/selection.rs
@@ -210,17 +210,17 @@ title_nl = "Brug ze met een brug"
 text = """
 A {tip:jumper} joins the two terminals electrically, so one signal feeds both without extra wire.
 There is no key for this, only the right-click menu.
-Afterwards the drawer gives terminal **5** the jumper **J1** and lists **7** under **Bridged to**.
+Afterwards the drawer gives terminal **5** the jumper **J1** and lists **6** under **Bridged to**.
 """
 text_nl = """
 Een {tip:jumper} verbindt de twee klemmen elektrisch, zodat één signaal beide voedt zonder extra draad.
 Hier is geen toets voor, alleen het rechtsklikmenu.
-Daarna toont de lade bij klem **5** de brug **J1** en staat **7** onder **Bridged to**.
+Daarna toont de lade bij klem **5** de brug **J1** en staat **6** onder **Bridged to**.
 """
 how = ["Right-click one of the two selected terminals", "Click **Connect terminals** in the menu"]
 how_nl = ["Klik met rechts op een van de twee geselecteerde klemmen", "Klik in het menu op **Connect terminals**"]
-point = { area = { page = "Pump and valve feeder", x = 140, y = 110, w = 8, h = 12 } }
-expect = { command = "terminal.connect" }
+point = { area = { page = "Pump and valve feeder", x = 132, y = 104, w = 8, h = 12 } }
+expect = { signal = "terminals_bridged" }
 solve = [ { command = "terminal.connect" } ]
 # verified: right-click row "Connect terminals" appears with 2+ terminals selected
 #   (crates/novo-editor/src/view.rs context menu) and runs terminal.connect -> terminals.rs
@@ -228,7 +228,8 @@ solve = [ { command = "terminal.connect" } ]
 # GAP: `terminal.connect` (and terminal.disconnect, terminal.strip_up/down/lowest) have no row
 #   in the command field (not in APP_COMMANDS, workbench.rs), so the right-click menu is the only
 #   mouse path; the lesson names it. Owner: Workflow thread / app shell.
-# GAP check: no check kind for "a jumper group is set"; the command event is the closest.
+# The step ticks on the signal `terminals_bridged`, raised only when the bridge was made: a refused
+#   bridge (a terminal in between) leaves the step open.
 # verified headless: step connect (right click, then a click on the painted row "Connect terminals").
 
 [[step]]
@@ -317,12 +318,12 @@ title = "Terminals done"
 title_nl = "Klemmen klaar"
 text = """
 Numbers are the lowest free one, PE and N wires get PE and N, and every edit is one undo step.
-Compare with the finished result: strip -X1 lists terminals 1 to 7 with 5 and 7 bridged, and strip -X2 holds the PE terminal.
+Compare with the finished result: strip -X1 lists terminals 1 to 7 with 5 and 6 bridged, and strip -X2 holds the PE terminal.
 Next lesson: how a strip is printed as a connection screen.
 """
 text_nl = """
 Nummers zijn het laagste vrije nummer, PE- en N-draden krijgen PE en N, en elke wijziging is één stap ongedaan maken.
-Vergelijk met het eindresultaat: strook -X1 toont klem 1 tot 7 met 5 en 7 gebrugd, en strook -X2 bevat de PE-klem.
+Vergelijk met het eindresultaat: strook -X1 toont klem 1 tot 7 met 5 en 6 gebrugd, en strook -X2 bevat de PE-klem.
 Volgende les: hoe een strook als klemmenplan wordt afgedrukt.
 """
 pause = true
