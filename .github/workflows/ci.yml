@@ -55,6 +55,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: linux-lint
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # THIRD_PARTY_NOTICES.txt ships in the installer, the zip and About: it must
@@ -108,7 +109,10 @@ jobs:
     name: test (workspace)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The nextest step alone takes 17 to 27 minutes depending on the runner; with disk
+    # cleanup and doc tests the job used to hit the old 30 minute limit and was
+    # cancelled in the cache save step although every test had passed.
+    timeout-minutes: 60
     steps:
       # The workspace test build fills the runner disk ("No space left on
       # device" while linking novo-cli). Remove preinstalled tooling this
@@ -124,6 +128,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: linux-test
+          # Only main saves the cache: pull requests restore it, and saving a large
+          # cache on every PR push costs minutes at the end of the slowest job.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
