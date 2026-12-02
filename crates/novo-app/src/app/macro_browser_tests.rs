@@ -154,3 +154,49 @@ fn a_hidden_file_name_is_refused_with_its_reason_when_renaming() {
         Some("Starter/Power supply 24 V.kcmacro")
     );
 }
+
+#[test]
+fn a_company_macro_is_read_only_and_copying_makes_an_editable_one() {
+    let (dir, mut d) = drive();
+    let company = dir.path().join("Company");
+    let lib = MacroLibrary::new(&company, "company");
+    lib.install_standard().unwrap();
+    let b = &mut d.app.wb.macros;
+    b.set_company_folder(Some(&company));
+    b.show_company(true);
+    assert!(b.company);
+    b.selected = Some("Starter/E-stop chain.kcmacro".into());
+    b.rename_selected("Renamed");
+    b.move_selected("");
+    b.trash_selected();
+    assert!(company.join("Starter/E-stop chain.kcmacro").exists());
+    assert!(b.status.contains("read-only"), "{}", b.status);
+    b.selected = Some("Starter/E-stop chain.kcmacro".into());
+    b.copy_selected_to_user();
+    assert_eq!(b.status, "Copied to your macros");
+    b.show_company(false);
+    b.selected = Some("Starter/E-stop chain.kcmacro".into());
+    b.rename_selected("Mine");
+    assert!(!b.status.contains("read-only"), "{}", b.status);
+}
+
+#[test]
+fn a_placed_macro_whose_library_file_is_gone_is_reported() {
+    use novo_core::BlockSource;
+    let dir = tempfile::tempdir().unwrap();
+    let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
+    lib.install_standard().unwrap();
+    let source = BlockSource {
+        library: "user/Gone/Missing.kcmacro".into(),
+        version: 1,
+    };
+    let kept = BlockSource {
+        library: "user/Starter/E-stop chain.kcmacro".into(),
+        version: 1,
+    };
+    let miss = novo_parts::macro_missing(&lib, [("Missing", &source), ("Kept", &kept)]);
+    assert_eq!(
+        miss,
+        vec![("Missing".to_string(), "Gone/Missing.kcmacro".to_string())]
+    );
+}

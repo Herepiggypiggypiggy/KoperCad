@@ -1,0 +1,658 @@
+{
+  "format": "kopercad-macro",
+  "version": 1,
+  "name": "Heater with thermostat",
+  "description": "Three-phase heater switched by a thermostat with an independent high-limit thermostat",
+  "author": "KoperCAD",
+  "tags": [
+    "heater",
+    "heating",
+    "thermostat",
+    "temperature",
+    "limit",
+    "contactor"
+  ],
+  "revision": 1,
+  "definition": {
+    "id": 24,
+    "name": "Heater with thermostat",
+    "description": "Three-phase heater switched by a thermostat with an independent high-limit thermostat",
+    "parameters": [
+      {
+        "name": "power",
+        "default": 6.0,
+        "description": "Heater power in kW"
+      }
+    ],
+    "members": [
+      {
+        "record": "device",
+        "id": 2,
+        "tag": "-F1",
+        "description": "Heater breaker",
+        "kind": "general",
+        "parts": [],
+        "properties": {}
+      },
+      {
+        "record": "device",
+        "id": 3,
+        "tag": "-K1",
+        "description": "Heater contactor",
+        "kind": "general",
+        "parts": [],
+        "properties": {}
+      },
+      {
+        "record": "device",
+        "id": 4,
+        "tag": "-E1",
+        "description": "Heater {power} kW",
+        "kind": "general",
+        "parts": [],
+        "properties": {
+          "power_kw": "{power}"
+        }
+      },
+      {
+        "record": "device",
+        "id": 5,
+        "tag": "-F2",
+        "description": "Control circuit breaker",
+        "kind": "general",
+        "parts": [],
+        "properties": {}
+      },
+      {
+        "record": "device",
+        "id": 6,
+        "tag": "-B1",
+        "description": "Control thermostat",
+        "kind": "general",
+        "parts": [],
+        "properties": {}
+      },
+      {
+        "record": "device",
+        "id": 7,
+        "tag": "-B2",
+        "description": "High-limit thermostat",
+        "kind": "general",
+        "parts": [],
+        "properties": {}
+      },
+      {
+        "record": "symbol",
+        "id": 8,
+        "page": 0,
+        "symbol": "iec/protection/mcb_3p",
+        "placement": {
+          "origin": {
+            "x": 40.0,
+            "y": 40.0
+          },
+          "rotation": "0",
+          "mirrored": false
+        },
+        "role": {
+          "type": "device",
+          "device": 2,
+          "main": true
+        },
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "2",
+            "offset": {
+              "x": 0.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          },
+          {
+            "name": "3",
+            "offset": {
+              "x": 8.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "4",
+            "offset": {
+              "x": 8.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          },
+          {
+            "name": "5",
+            "offset": {
+              "x": 16.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "6",
+            "offset": {
+              "x": 16.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          }
+        ],
+        "bridges": [],
+        "pass_through": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "properties": {}
+      },
+      {
+        "record": "symbol",
+        "id": 9,
+        "page": 0,
+        "symbol": "iec/contactors/main_3p",
+        "placement": {
+          "origin": {
+            "x": 40.0,
+            "y": 72.0
+          },
+          "rotation": "0",
+          "mirrored": false
+        },
+        "role": {
+          "type": "device",
+          "device": 3,
+          "main": false
+        },
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "2",
+            "offset": {
+              "x": 0.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          },
+          {
+            "name": "3",
+            "offset": {
+              "x": 8.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "4",
+            "offset": {
+              "x": 8.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          },
+          {
+            "name": "5",
+            "offset": {
+              "x": 16.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "6",
+            "offset": {
+              "x": 16.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          }
+        ],
+        "bridges": [],
+        "pass_through": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "properties": {}
+      },
+      {
+        "record": "symbol",
+        "id": 10,
+        "page": 0,
+        "symbol": "iec/passive/heater_3ph",
+        "placement": {
+          "origin": {
+            "x": 40.0,
+            "y": 112.0
+          },
+          "rotation": "0",
+          "mirrored": false
+        },
+        "role": {
+          "type": "device",
+          "device": 4,
+          "main": true
+        },
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "2",
+            "offset": {
+              "x": 8.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "3",
+            "offset": {
+              "x": 16.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          }
+        ],
+        "bridges": [],
+        "properties": {}
+      },
+      {
+        "record": "symbol",
+        "id": 17,
+        "page": 0,
+        "symbol": "iec/protection/mcb_1p",
+        "placement": {
+          "origin": {
+            "x": 100.0,
+            "y": 40.0
+          },
+          "rotation": "0",
+          "mirrored": false
+        },
+        "role": {
+          "type": "device",
+          "device": 5,
+          "main": true
+        },
+        "pins": [
+          {
+            "name": "1",
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "2",
+            "offset": {
+              "x": 0.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          }
+        ],
+        "bridges": [],
+        "pass_through": [
+          [
+            0,
+            1
+          ]
+        ],
+        "properties": {}
+      },
+      {
+        "record": "symbol",
+        "id": 18,
+        "page": 0,
+        "symbol": "iec/sensors/temperature_no",
+        "placement": {
+          "origin": {
+            "x": 100.0,
+            "y": 72.0
+          },
+          "rotation": "0",
+          "mirrored": false
+        },
+        "role": {
+          "type": "device",
+          "device": 6,
+          "main": true
+        },
+        "pins": [
+          {
+            "name": "13",
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "14",
+            "offset": {
+              "x": 0.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          }
+        ],
+        "bridges": [],
+        "pass_through": [
+          [
+            0,
+            1
+          ]
+        ],
+        "properties": {}
+      },
+      {
+        "record": "symbol",
+        "id": 19,
+        "page": 0,
+        "symbol": "iec/sensors/temperature_nc",
+        "placement": {
+          "origin": {
+            "x": 100.0,
+            "y": 96.0
+          },
+          "rotation": "0",
+          "mirrored": false
+        },
+        "role": {
+          "type": "device",
+          "device": 7,
+          "main": true
+        },
+        "pins": [
+          {
+            "name": "21",
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "22",
+            "offset": {
+              "x": 0.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          }
+        ],
+        "bridges": [],
+        "pass_through": [
+          [
+            0,
+            1
+          ]
+        ],
+        "properties": {}
+      },
+      {
+        "record": "symbol",
+        "id": 20,
+        "page": 0,
+        "symbol": "iec/coils/contactor",
+        "placement": {
+          "origin": {
+            "x": 100.0,
+            "y": 120.0
+          },
+          "rotation": "0",
+          "mirrored": false
+        },
+        "role": {
+          "type": "device",
+          "device": 3,
+          "main": true
+        },
+        "pins": [
+          {
+            "name": "A1",
+            "offset": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "direction": "up"
+          },
+          {
+            "name": "A2",
+            "offset": {
+              "x": 0.0,
+              "y": 16.0
+            },
+            "direction": "down"
+          }
+        ],
+        "bridges": [],
+        "properties": {}
+      },
+      {
+        "record": "wire",
+        "id": 11,
+        "page": 0,
+        "from": {
+          "type": "pin",
+          "symbol": 8,
+          "pin": 1
+        },
+        "to": {
+          "type": "pin",
+          "symbol": 9,
+          "pin": 0
+        },
+        "route": [],
+        "number": null,
+        "color": null,
+        "cross_section_mm2": null,
+        "properties": {}
+      },
+      {
+        "record": "wire",
+        "id": 12,
+        "page": 0,
+        "from": {
+          "type": "pin",
+          "symbol": 8,
+          "pin": 3
+        },
+        "to": {
+          "type": "pin",
+          "symbol": 9,
+          "pin": 2
+        },
+        "route": [],
+        "number": null,
+        "color": null,
+        "cross_section_mm2": null,
+        "properties": {}
+      },
+      {
+        "record": "wire",
+        "id": 13,
+        "page": 0,
+        "from": {
+          "type": "pin",
+          "symbol": 8,
+          "pin": 5
+        },
+        "to": {
+          "type": "pin",
+          "symbol": 9,
+          "pin": 4
+        },
+        "route": [],
+        "number": null,
+        "color": null,
+        "cross_section_mm2": null,
+        "properties": {}
+      },
+      {
+        "record": "wire",
+        "id": 14,
+        "page": 0,
+        "from": {
+          "type": "pin",
+          "symbol": 9,
+          "pin": 1
+        },
+        "to": {
+          "type": "pin",
+          "symbol": 10,
+          "pin": 0
+        },
+        "route": [],
+        "number": null,
+        "color": null,
+        "cross_section_mm2": null,
+        "properties": {}
+      },
+      {
+        "record": "wire",
+        "id": 15,
+        "page": 0,
+        "from": {
+          "type": "pin",
+          "symbol": 9,
+          "pin": 3
+        },
+        "to": {
+          "type": "pin",
+          "symbol": 10,
+          "pin": 1
+        },
+        "route": [],
+        "number": null,
+        "color": null,
+        "cross_section_mm2": null,
+        "properties": {}
+      },
+      {
+        "record": "wire",
+        "id": 16,
+        "page": 0,
+        "from": {
+          "type": "pin",
+          "symbol": 9,
+          "pin": 5
+        },
+        "to": {
+          "type": "pin",
+          "symbol": 10,
+          "pin": 2
+        },
+        "route": [],
+        "number": null,
+        "color": null,
+        "cross_section_mm2": null,
+        "properties": {}
+      },
+      {
+        "record": "wire",
+        "id": 21,
+        "page": 0,
+        "from": {
+          "type": "pin",
+          "symbol": 17,
+          "pin": 1
+        },
+        "to": {
+          "type": "pin",
+          "symbol": 18,
+          "pin": 0
+        },
+        "route": [],
+        "number": null,
+        "color": null,
+        "cross_section_mm2": null,
+        "properties": {}
+      },
+      {
+        "record": "wire",
+        "id": 22,
+        "page": 0,
+        "from": {
+          "type": "pin",
+          "symbol": 18,
+          "pin": 1
+        },
+        "to": {
+          "type": "pin",
+          "symbol": 19,
+          "pin": 0
+        },
+        "route": [],
+        "number": null,
+        "color": null,
+        "cross_section_mm2": null,
+        "properties": {}
+      },
+      {
+        "record": "wire",
+        "id": 23,
+        "page": 0,
+        "from": {
+          "type": "pin",
+          "symbol": 19,
+          "pin": 1
+        },
+        "to": {
+          "type": "pin",
+          "symbol": 20,
+          "pin": 0
+        },
+        "route": [],
+        "number": null,
+        "color": null,
+        "cross_section_mm2": null,
+        "properties": {}
+      }
+    ],
+    "properties": {}
+  }
+}
