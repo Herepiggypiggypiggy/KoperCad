@@ -1635,3 +1635,31 @@ fn a_saved_report_exports_through_the_cli() {
         book.sheet_names()
     );
 }
+
+#[test]
+fn exports_list_the_machine_the_options_choose_like_the_app() {
+    // Hardware test REP-104: the app listed 8 devices for this file, the command line 11.
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/machine-options.novo");
+    let project = novo_storage::ProjectFile::read(&fixture).unwrap();
+    let choice = novo_workflow::options::current(&project);
+    let variant = novo_workflow::options::variant_project(&project, &choice).unwrap();
+    let (all, kept) = (project.devices().count(), variant.devices().count());
+    assert!(kept < all, "the fixture's choice leaves devices out");
+
+    let run = novo(&["export", "devices", s(&fixture)]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    // Every kept device is listed and every left-out one is not.
+    for d in variant.devices() {
+        assert!(run.out.contains(&d.tag.to_string()), "{} missing", d.tag);
+    }
+    let left_out: Vec<String> = project
+        .devices()
+        .filter(|d| variant.device(d.id).is_none())
+        .map(|d| d.tag.to_string())
+        .collect();
+    assert!(!left_out.is_empty());
+    for tag in left_out {
+        assert!(!run.out.contains(&tag), "{tag} is not part of this machine");
+    }
+}
