@@ -141,7 +141,8 @@ pub use panel::{
 pub use pins::{
     CONNECTION_SOURCE_KEY, CONNECTION_SOURCE_PROPERTY, ConnectionData, POSITIONS_SOURCE_KEY,
     POSITIONS_SOURCE_PROPERTY, connection_data, connection_source, placed_terminals,
-    positions_estimated, terminal_position, write_properties as write_terminal_positions,
+    positions_estimated, terminal_position, wire_range_problem,
+    write_properties as write_terminal_positions,
 };
 pub use plain::plain_io_error;
 pub use quality::{
