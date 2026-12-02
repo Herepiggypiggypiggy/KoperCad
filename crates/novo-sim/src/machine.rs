@@ -375,33 +375,11 @@ impl<F: FnMut(&PoleState, f64) -> Settled> CircuitPort for PlantPort<'_, F> {
     }
 
     fn motor_feed(&self, motor: &str) -> MotorFeed {
-        let run = self
-            .by_tag
-            .get(motor)
-            .into_iter()
-            .flatten()
-            .find_map(|id| self.states.motors.get(id));
-        match run {
-            // The first winding set of a two-speed motor symbol is the slow (fine) one.
-            Some(MotorRun::Running { direction, speed }) => MotorFeed::Fed {
-                winding: if *speed == 0 {
-                    WindingSel::Fine
-                } else {
-                    WindingSel::Coarse
-                },
-                direction: match direction {
-                    crate::Direction::Forward => Direction::Positive,
-                    crate::Direction::Reverse => Direction::Negative,
-                },
-            },
-            _ => MotorFeed::Off,
-        }
+        motor_feed_of(self.by_tag, &self.states, motor)
     }
 
     fn is_energised(&self, device: &str) -> bool {
-        self.by_tag.get(device).into_iter().flatten().any(|id| {
-            self.coils.contains(id) || self.states.lamps.get(id).copied().unwrap_or(false)
-        })
+        is_energised_of(self.by_tag, &self.states, &self.coils, device)
     }
 
     fn set_contact(&mut self, device: &str, closed: bool) {
@@ -418,16 +396,68 @@ impl<F: FnMut(&PoleState, f64) -> Settled> CircuitPort for PlantPort<'_, F> {
     }
 
     fn motor_humming(&self, motor: &str) -> bool {
-        self.by_tag
-            .get(motor)
-            .into_iter()
-            .flatten()
-            .any(|id| matches!(self.states.motors.get(id), Some(MotorRun::PhaseLoss)))
+        motor_humming_of(self.by_tag, &self.states, motor)
     }
 }
 
+/// What a motor of the settled circuit is fed with, found by its device tag. Shared by the
+/// walk-through plants and the live view's hoist run, so both read the circuit the same way.
+pub fn motor_feed_of(
+    by_tag: &BTreeMap<String, Vec<SymbolId>>,
+    states: &DeviceStates,
+    motor: &str,
+) -> MotorFeed {
+    let run = by_tag
+        .get(motor)
+        .into_iter()
+        .flatten()
+        .find_map(|id| states.motors.get(id));
+    match run {
+        // The first winding set of a two-speed motor symbol is the slow (fine) one.
+        Some(MotorRun::Running { direction, speed }) => MotorFeed::Fed {
+            winding: if *speed == 0 {
+                WindingSel::Fine
+            } else {
+                WindingSel::Coarse
+            },
+            direction: match direction {
+                crate::Direction::Forward => Direction::Positive,
+                crate::Direction::Reverse => Direction::Negative,
+            },
+        },
+        _ => MotorFeed::Off,
+    }
+}
+
+/// Whether a coil or lamp of the device is energised in the settled circuit.
+pub fn is_energised_of(
+    by_tag: &BTreeMap<String, Vec<SymbolId>>,
+    states: &DeviceStates,
+    coils: &BTreeSet<SymbolId>,
+    device: &str,
+) -> bool {
+    by_tag
+        .get(device)
+        .into_iter()
+        .flatten()
+        .any(|id| coils.contains(id) || states.lamps.get(id).copied().unwrap_or(false))
+}
+
+/// Whether a motor is fed on too few phases and hums.
+pub fn motor_humming_of(
+    by_tag: &BTreeMap<String, Vec<SymbolId>>,
+    states: &DeviceStates,
+    motor: &str,
+) -> bool {
+    by_tag
+        .get(motor)
+        .into_iter()
+        .flatten()
+        .any(|id| matches!(states.motors.get(id), Some(MotorRun::PhaseLoss)))
+}
+
 /// Symbols by full device tag.
-pub(crate) fn symbols_by_tag(project: &Project) -> BTreeMap<String, Vec<SymbolId>> {
+pub fn symbols_by_tag(project: &Project) -> BTreeMap<String, Vec<SymbolId>> {
     let mut by_tag: BTreeMap<String, Vec<SymbolId>> = BTreeMap::new();
     for symbol in project.symbols() {
         if let Some(device) = symbol.device().and_then(|d| project.device(d)) {
