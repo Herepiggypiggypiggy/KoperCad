@@ -162,6 +162,17 @@ pub enum Severity {
     Info,
 }
 
+impl Severity {
+    /// The lower-case name every route prints: `error`, `warning`, `info`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Severity::Error => "error",
+            Severity::Warning => "warning",
+            Severity::Info => "info",
+        }
+    }
+}
+
 /// What a problem is about. Each kind has one fixed [`Severity`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum ProblemKind {
