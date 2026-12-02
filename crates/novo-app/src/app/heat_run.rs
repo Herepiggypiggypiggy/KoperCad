@@ -34,6 +34,9 @@ pub(super) struct Solution {
     pub duct_loss_w: f64,
     /// What the wire heat in the ducts rests on.
     pub wire_notes: Vec<String>,
+    /// A frame of a heat-up (the 2D estimate over time), not a solver run:
+    /// it is shown like a result but never kept as the project's saved one.
+    pub heat_up_frame: bool,
 }
 
 pub(super) enum Event {
