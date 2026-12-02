@@ -731,6 +731,7 @@ fn a_value_the_project_already_holds_is_never_a_reject_on_a_plain_round_trip() {
 fn an_unedited_export_of_every_qa_fixture_reads_back_without_rejects() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../qa/fixtures");
     let mut checked = 0;
+    let mut skipped: Vec<String> = Vec::new();
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path
@@ -739,14 +740,20 @@ fn an_unedited_export_of_every_qa_fixture_reads_back_without_rejects() {
         {
             continue;
         }
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
         let Ok(project) = novo_storage::ProjectFile::read(&path) else {
-            continue; // hostile fixtures that the loader refuses
+            skipped.push(format!("{name} (the loader refuses it)"));
+            continue;
         };
         // A project with nothing to list has no workbook to read back.
         let Ok(book) = xlsx_bytes(&export_project(&project)).map(|b| read_xlsx(&b)) else {
+            skipped.push(format!("{name} (nothing to list)"));
             continue;
         };
-        let Ok(book) = book else { continue };
+        let Ok(book) = book else {
+            skipped.push(format!("{name} (the workbook does not read back)"));
+            continue;
+        };
         let plan = plan_import(&project, &book);
         assert!(
             plan.rejected.is_empty(),
@@ -757,4 +764,25 @@ fn an_unedited_export_of_every_qa_fixture_reads_back_without_rejects() {
         checked += 1;
     }
     assert!(checked > 5, "only {checked} fixtures were read");
+    // A skipped fixture is named, so a fixture that stops loading is noticed.
+    eprintln!("{checked} fixtures checked, {} skipped:", skipped.len());
+    for line in &skipped {
+        eprintln!("  skipped {line}");
+    }
+    let unexpected: Vec<&String> = skipped
+        .iter()
+        .filter(|line| !EXPECTED_SKIPS.iter().any(|name| line.starts_with(name)))
+        .collect();
+    assert!(
+        unexpected.is_empty(),
+        "fixtures skipped without being listed in EXPECTED_SKIPS: {unexpected:#?}"
+    );
 }
+
+/// Fixtures the test may skip, by file name: damaged files the loader refuses, and a project
+/// with nothing to list. A new skip fails the test until it is listed here on purpose.
+const EXPECTED_SKIPS: [&str; 3] = [
+    "cable-proposals-none.novo",
+    "damaged-cut-short.novo",
+    "damaged-bad-plate.novo",
+];

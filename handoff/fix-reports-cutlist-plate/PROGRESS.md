@@ -10,3 +10,4 @@
 2026-12-02 10:20 UTC Second pass: CLI export template refuses above MAX_TEMPLATE_PAGES (300), shared with the app (REP-264)
 - Test-only PR: the unedited-export fixture loop also reads qa/fixtures/*.kopercad
 - Test-only PR: CLI wire cut, labels and PDF follow the chosen machine (lead follow-up to #2185)
+- Test-only PR: the fixture round-trip test names every skipped fixture and fails on an unlisted one
