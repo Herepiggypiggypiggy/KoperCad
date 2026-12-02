@@ -1,3 +1,0 @@
-476ffa9f
-source at git 476ffa9f
-sizes: 1366x768 (7630, 7631) and 1920x1080 (7632, 7633); app source unchanged since 476ffa9f, later commits add QA files only

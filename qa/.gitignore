@@ -1,0 +1,8 @@
+# Evidence (reports, pictures, run folders) lives on the project mount, not here.
+# Only these belong in qa/: scenarios, fixtures, replay files, this README.
+/*
+!/.gitignore
+!/README.md
+!/scenarios/
+!/fixtures/
+!/replay/
