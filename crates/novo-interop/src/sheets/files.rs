@@ -262,20 +262,6 @@ impl Default for CsvOptions {
     }
 }
 
-/// Whether a spreadsheet could read `text` as a formula: it starts with `=`,
-/// `+`, `-`, `@`, tab or CR. Every tag does.
-fn needs_guard(text: &str) -> bool {
-    text.starts_with(['=', '+', '-', '@', '\t', '\r'])
-}
-
-fn csv_field(text: &str, delimiter: char) -> String {
-    if text.contains([delimiter, '"', '\n', '\r']) {
-        format!("\"{}\"", text.replace('"', "\"\""))
-    } else {
-        text.to_owned()
-    }
-}
-
 /// One table as CSV (RFC 4180, CRLF line ends). CSV has no baseline: an
 /// import from it cannot tell a sheet edit from a later project edit.
 pub fn to_csv(table: &Table, options: &CsvOptions) -> String {
@@ -285,14 +271,9 @@ pub fn to_csv(table: &Table, options: &CsvOptions) -> String {
     }
     let delimiter = options.delimiter.to_string();
     let safe = |t: &str| {
-        if options.excel_safe && needs_guard(t) {
-            // The text formula `="-K1"`: Excel shows plain text. Longer than
-            // a formula literal allows (255), the apostrophe form.
-            if t.chars().count() <= 250 {
-                format!("=\"{}\"", t.replace('"', "\"\""))
-            } else {
-                format!("'{t}")
-            }
+        if options.excel_safe && novo_util::csv::needs_guard(t) {
+            // The text formula `="-K1"`: Excel shows plain text.
+            novo_util::csv::guard(t, true)
         } else {
             t.to_owned()
         }
@@ -300,7 +281,7 @@ pub fn to_csv(table: &Table, options: &CsvOptions) -> String {
     let line = |fields: Vec<String>, out: &mut String| {
         let fields: Vec<String> = fields
             .iter()
-            .map(|f| csv_field(f, options.delimiter))
+            .map(|f| novo_util::csv::field(f, options.delimiter))
             .collect();
         out.push_str(&fields.join(&delimiter));
         out.push_str("\r\n");
