@@ -420,15 +420,54 @@ pub fn layout_page(report: &ReportOutput, page: &ReportPage, setup: &PageSetup) 
         bold,
     };
     for (i, column) in section.columns.iter().enumerate() {
-        layout.texts.push(cell(
-            edges[i],
-            edges[i + 1],
-            y0,
-            setup.header_row_mm,
-            column.header.clone(),
-            column.align,
-            true,
-        ));
+        let room = (edges[i + 1] - edges[i] - 2.0 * pad).max(0.0);
+        let one_line = |text: &str| text.chars().count() as f64 * setup.text_mm * HEADER_EM;
+        if one_line(&column.header) <= room || !column.header.contains(' ') {
+            let mut b = cell(
+                edges[i],
+                edges[i + 1],
+                y0,
+                setup.header_row_mm,
+                column.header.clone(),
+                column.align,
+                true,
+            );
+            // One word wider than its column is made smaller, not cut off.
+            let need = one_line(&column.header);
+            if need > room && room > 0.0 {
+                b.text_mm = (setup.text_mm * room / need).max(setup.text_mm * 0.6);
+            }
+            layout.texts.push(b);
+            continue;
+        }
+        // A header too wide for a narrow column (A4 portrait) is set on two lines, split at
+        // the space nearest the middle, instead of being cut off with an ellipsis.
+        let mid = column.header.chars().count() / 2;
+        let split = column
+            .header
+            .char_indices()
+            .filter(|(_, c)| *c == ' ')
+            .min_by_key(|(at, _)| column.header[..*at].chars().count().abs_diff(mid))
+            .map_or(0, |(at, _)| at);
+        let (first, second) = (column.header[..split].trim(), column.header[split..].trim());
+        let half = setup.header_row_mm / 2.0;
+        for (k, line) in [first, second].into_iter().enumerate() {
+            let mut b = cell(
+                edges[i],
+                edges[i + 1],
+                y0 + half * k as f64,
+                half,
+                line.to_owned(),
+                column.align,
+                true,
+            );
+            // A line that is still wider than the column is made smaller, not cut.
+            let need = one_line(line);
+            if need > room && room > 0.0 {
+                b.text_mm = (setup.text_mm * room / need).max(setup.text_mm * 0.6);
+            }
+            layout.texts.push(b);
+        }
     }
     let mut y = y0 + setup.header_row_mm;
     let mut rules = vec![(y0, true), (y, true)];
@@ -536,6 +575,85 @@ mod header_tests {
             header.width + 2.0 * setup.padding_mm >= needed - 1e-6,
             "{} wide, needs {needed}",
             header.width
+        );
+    }
+
+    /// On a narrow page (A4 portrait) a header that does not fit its column is set on two
+    /// lines, not cut off: every header is on the page in full, each line inside its column.
+    #[test]
+    fn headers_too_wide_for_a_narrow_page_are_set_on_two_lines() {
+        let heads = [
+            "Wire no.",
+            "From",
+            "To",
+            "Potential",
+            "Colour",
+            "mm²",
+            "Cable",
+            "Location",
+            "Route length mm",
+            "Length basis",
+            "Torque",
+        ];
+        let columns: Vec<Column> = heads.iter().map(|h| Column::new(h, h, 14.0)).collect();
+        let mut section = Section::new("wires", "", columns);
+        section.rows.push(Row::new(
+            heads.iter().map(|_| Cell::text("=A1+CAB-F1:2")).collect(),
+            Vec::new(),
+        ));
+        let output = ReportOutput {
+            report: "wires".into(),
+            title: "Wire list".into(),
+            revision: 0,
+            sections: vec![section],
+        };
+        let portrait = novo_core::PageFormat {
+            size: novo_core::PaperSize::A4,
+            landscape: false,
+            columns: 10,
+        };
+        let setup = PageSetup::for_format(portrait);
+        let pages = paginate(&output, &setup);
+        let layout = layout_page(&output, &pages[0], &setup);
+        let header_y = setup.table_area().1;
+        let in_header: Vec<&TextBox> = layout
+            .texts
+            .iter()
+            .filter(|t| t.y >= header_y - 1e-9 && t.y < header_y + setup.header_row_mm)
+            .collect();
+        for head in heads {
+            let words: Vec<&str> = head.split(' ').collect();
+            let whole = in_header.iter().any(|t| t.text == head);
+            let lines: Vec<&&TextBox> = in_header
+                .iter()
+                .filter(|t| words.iter().any(|w| t.text.split(' ').any(|x| x == *w)))
+                .collect();
+            assert!(
+                whole || lines.len() >= 2 || words.len() == 1,
+                "{head} is cut: {in_header:?}"
+            );
+        }
+        // No header line is wider than its column at the size it is drawn.
+        for t in &in_header {
+            let need = t.text.chars().count() as f64 * t.text_mm * HEADER_EM;
+            assert!(
+                need <= t.width + 1e-6,
+                "{} needs {need} mm in {}",
+                t.text,
+                t.width
+            );
+        }
+        // Two-line headers keep both lines inside the 8 mm header row.
+        assert!(
+            in_header
+                .iter()
+                .all(|t| t.y + t.height <= header_y + setup.header_row_mm + 1e-9)
+        );
+        assert!(
+            in_header
+                .iter()
+                .any(|t| t.text == "Route" || t.text == "length"),
+            "Route length mm is split: {in_header:?}"
         );
     }
 }

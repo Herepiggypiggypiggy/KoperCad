@@ -6,3 +6,4 @@
 - Reports Test B: empty report exports say nothing to write, a filter with no match says so and counts, copies/start limits are shown, the docked bench no longer pushes the report header under the list, CLI labels refuse a .xlsx/.pdf name (scenarios 2235-2237).
 2026-12-02 03:30 UTC Mixed-script PDF lines: a line is split into runs by face (Inter, then the font pack fonts), drawn on one baseline; single-face lines byte-identical; troubleshooting wording for -Pack All fixed
 2026-12-02 04:30 UTC #2170 merged. PR: right-to-left lines in a left-anchored label sit against the right edge of the text box; combining marks (Hebrew points, Arabic vowel signs) stay after their letter when a run is reversed and are centred over it (moves out and back in a TJ array); width unchanged
+2026-12-02 12:00 UTC Second pass: narrow-page table headers set on two lines or smaller, not cut (WIR B25)
