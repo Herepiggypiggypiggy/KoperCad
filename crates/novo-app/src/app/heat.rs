@@ -70,6 +70,9 @@ pub(super) struct Input {
     pub solution: Option<Arc<Solution>>,
     /// The result kept as A for comparison.
     pub kept: Option<Arc<Solution>>,
+    /// Mean air rise over ambient from a quick lumped model of the actual
+    /// enclosure, K (an estimate): scales the preview to the cabinet's size.
+    pub air_rise_k: Option<f64>,
 }
 
 /// What a run needs to remember about the moment it started.
@@ -145,6 +148,8 @@ pub(super) struct HeatState {
     pub(super) saved_id: u64,
     /// Result kept as A for comparison.
     pub(super) kept: Option<Arc<Solution>>,
+    /// The quick lumped model's air rise for the preview, by scenario key.
+    pub(super) preview_air: Option<(u64, Option<f64>)>,
     pub(super) pending: Option<Meta>,
     runs: u64,
     /// The last run's outcome in words: failed, cancelled or the bridge's
@@ -234,6 +239,7 @@ impl HeatState {
             fit_wanted: false,
             split: 0.5,
             kept: None,
+            preview_air: None,
             map: true,
             contours: true,
             airflow: false,
@@ -707,6 +713,7 @@ fn key(input: &Input) -> u64 {
         layout_key(input),
         input.solution.as_ref().map(|s| s.id),
         input.kept.as_ref().map(|s| s.id),
+        input.air_rise_k.map(f64::to_bits),
     )
         .hash(&mut h);
     h.finish()
@@ -722,6 +729,7 @@ fn build(input: &Input) -> Cache {
         width: input.plate.0,
         height: input.plate.1,
         ambient: input.ambient,
+        air_rise_k: input.air_rise_k,
         devices: input
             .items
             .iter()
@@ -2560,6 +2568,7 @@ mod tests {
             ],
             solution: None,
             kept: None,
+            air_rise_k: None,
         }
     }
 

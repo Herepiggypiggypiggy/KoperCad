@@ -2411,6 +2411,7 @@ fn run_heat(
         items: heat::items_of(project, layout, &tag_of),
         solution: None,
         kept: None,
+        air_rise_k: None,
     };
     if wants_run {
         heat::start_run(heat, project, id, &input);
