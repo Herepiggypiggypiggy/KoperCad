@@ -1,6 +1,7 @@
 # Installs the optional KoperCAD font pack, SIL Open Font License 1.1, from the Noto projects:
 #   SC      Noto Sans SC (Chinese; other CJK fonts you put in the same folder work too). Default.
 #   Hebrew  Noto Sans Hebrew (the letters in the program and in PDFs).
+#   Emoji   Noto Emoji (one-colour emoji and symbols in PDFs and in the program).
 #   Arabic  Noto Sans Arabic (joined letters in PDFs; the font needs the presentation forms).
 #   All     every pack above.
 # Any other .ttf, .otf or .ttc file in the folder is used too.
@@ -14,7 +15,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\install-font-pack.ps1 -Pack Hebrew
 #
 # Restart KoperCAD afterwards. To remove the pack, delete the folder.
-param([ValidateSet("SC", "Hebrew", "Arabic", "All")][string]$Pack = "SC")
+param([ValidateSet("SC", "Hebrew", "Arabic", "Emoji", "All")][string]$Pack = "SC")
 $ErrorActionPreference = "Stop"
 $cjk = "https://github.com/notofonts/noto-cjk/raw/main/Sans"
 $noto = "https://github.com/notofonts/notofonts.github.io/raw/main/fonts"
@@ -23,6 +24,11 @@ $files = @()
 if ($Pack -eq "SC" -or $Pack -eq "All") {
     $files += @{ Url = "$cjk/LICENSE"; Name = "NotoSansSC-LICENSE.txt"; MinBytes = 1000 }
     $files += @{ Url = "$cjk/SubsetOTF/SC/NotoSansSC-Regular.otf"; Name = "NotoSansSC-Regular.otf"; MinBytes = 1000000 }
+}
+if ($Pack -eq "Emoji" -or $Pack -eq "All") {
+    # Not yet tried against the live site from a Windows machine. One-colour outlines: colour emoji are not supported.
+    $files += @{ Url = "https://github.com/google/fonts/raw/main/ofl/notoemoji/OFL.txt"; Name = "NotoEmoji-LICENSE.txt"; MinBytes = 1000 }
+    $files += @{ Url = "https://github.com/google/fonts/raw/main/ofl/notoemoji/NotoEmoji%5Bwght%5D.ttf"; Name = "NotoEmoji.ttf"; MinBytes = 100000 }
 }
 if ($Pack -eq "Arabic" -or $Pack -eq "All") {
     # Not yet tried against the live site from a Windows machine.

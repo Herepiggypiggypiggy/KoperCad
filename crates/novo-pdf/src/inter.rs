@@ -51,6 +51,13 @@ pub fn set_fallback_fonts(fonts: Vec<Vec<u8>>) {
     let _ = PACK.set(usable);
 }
 
+/// Characters that only shape an emoji sequence and draw nothing in a one-colour font:
+/// variation selectors (the emoji or text form), the zero-width joiner and space, and the
+/// skin-tone modifiers. A sequence such as "👍🏽" prints as its base character.
+fn is_sequence_mark(c: char) -> bool {
+    matches!(c as u32, 0xFE00..=0xFE0F | 0x200B | 0x200D | 0x1F3FB..=0x1F3FF)
+}
+
 /// Whether `c` is a Hebrew letter or point (Hebrew block and its presentation forms).
 fn is_hebrew(c: char) -> bool {
     matches!(c as u32, 0x0590..=0x05FF | 0xFB1D..=0xFB4F)
@@ -139,6 +146,7 @@ impl Slot {
     /// How many of the line's visible characters this face has.
     fn covers(&self, line: &str) -> usize {
         line.chars()
+            .filter(|c| !is_sequence_mark(*c))
             .filter(|c| !c.is_whitespace() && self.face.glyph_index(*c).is_some())
             .count()
     }
@@ -166,7 +174,10 @@ impl Inter {
     /// character, else the first pack font that does, else the one that has
     /// most of them. A line is never split over two faces.
     fn face_for(&self, line: &str) -> usize {
-        let visible = line.chars().filter(|c| !c.is_whitespace()).count();
+        let visible = line
+            .chars()
+            .filter(|c| !c.is_whitespace() && !is_sequence_mark(*c))
+            .count();
         if self.slots[0].covers(line) == visible {
             return 0;
         }
@@ -198,7 +209,7 @@ impl Inter {
         let mut bytes = Vec::with_capacity(line.len() * 2);
         let mut width = 0.0;
         let shown = display_order(line, |c| slot.face.glyph_index(c).is_some());
-        for c in shown.chars() {
+        for c in shown.chars().filter(|c| !is_sequence_mark(*c)) {
             let c = if c == '\t' { ' ' } else { c };
             let gid = slot.face.glyph_index(c).unwrap_or(GlyphId(0));
             let advance = slot.face.glyph_hor_advance(gid).unwrap_or(0);

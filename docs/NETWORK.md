@@ -13,4 +13,4 @@ The TraceParts key is kept per user in `%APPDATA%\KoperCAD\traceparts.json`, nev
 
 Links to supplier pages (for example "Get parts from supplier") open your own browser; KoperCAD itself does not call those sites.
 
-Not part of KoperCAD, and not one of the four: the script `scripts/install-font-pack.ps1`, which you run yourself, downloads the optional fonts (Noto Sans SC for CJK by default, Noto Sans Hebrew with `-Pack Hebrew`, Noto Sans Arabic with `-Pack Arabic`, each with its licence) from github.com. KoperCAD itself never downloads a font; it only reads `.ttf`, `.otf` and `.ttc` files from `%APPDATA%\KoperCAD\fonts`.
+Not part of KoperCAD, and not one of the four: the script `scripts/install-font-pack.ps1`, which you run yourself, downloads the optional fonts (Noto Sans SC for CJK by default, Noto Sans Hebrew with `-Pack Hebrew`, Noto Sans Arabic with `-Pack Arabic`, Noto Emoji with `-Pack Emoji`, each with its licence) from github.com. KoperCAD itself never downloads a font; it only reads `.ttf`, `.otf` and `.ttc` files from `%APPDATA%\KoperCAD\fonts`.
