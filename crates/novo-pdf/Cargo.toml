@@ -16,6 +16,7 @@ flate2 = { workspace = true }
 pdf-writer = { workspace = true }
 subsetter = { workspace = true }
 ttf-parser = { workspace = true }
+unicode-bidi = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]

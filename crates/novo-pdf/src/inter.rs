@@ -51,6 +51,53 @@ pub fn set_fallback_fonts(fonts: Vec<Vec<u8>>) {
     let _ = PACK.set(usable);
 }
 
+/// Whether `c` is a Hebrew letter or point (Hebrew block and its presentation forms).
+fn is_hebrew(c: char) -> bool {
+    matches!(c as u32, 0x0590..=0x05FF | 0xFB1D..=0xFB4F)
+}
+
+/// The mirror image of a bracket in right-to-left text; other characters are unchanged.
+fn mirrored(c: char) -> char {
+    match c {
+        '(' => ')',
+        ')' => '(',
+        '[' => ']',
+        ']' => '[',
+        '{' => '}',
+        '}' => '{',
+        '<' => '>',
+        '>' => '<',
+        '«' => '»',
+        '»' => '«',
+        other => other,
+    }
+}
+
+/// `line` in display order. A line with Hebrew is reordered by the Unicode bidirectional
+/// algorithm, so right-to-left text reads right to left on the page and numbers and Latin
+/// words inside it keep their order; the characters are drawn left to right, as the PDF
+/// writer places them. Any other line is returned as it is, so Latin and CJK output does not
+/// change. (Arabic needs joining forms as well and is not reordered.)
+fn display_order(line: &str) -> std::borrow::Cow<'_, str> {
+    if !line.chars().any(is_hebrew) {
+        return std::borrow::Cow::Borrowed(line);
+    }
+    let info = unicode_bidi::BidiInfo::new(line, None);
+    let mut out = String::with_capacity(line.len());
+    for para in &info.paragraphs {
+        let (levels, runs) = info.visual_runs(para, para.range.clone());
+        for run in runs {
+            let text = &line[run.clone()];
+            if levels[run.start].is_rtl() {
+                out.extend(text.chars().rev().map(mirrored));
+            } else {
+                out.push_str(text);
+            }
+        }
+    }
+    std::borrow::Cow::Owned(out)
+}
+
 /// Whether `bytes` is a font that may be embedded in a document: it parses and its OS/2
 /// `fsType` is not "restricted license embedding" (a font with no OS/2 table is allowed).
 fn embeddable(bytes: &[u8]) -> bool {
@@ -142,7 +189,7 @@ impl Inter {
         let slot = &mut self.slots[at];
         let mut bytes = Vec::with_capacity(line.len() * 2);
         let mut width = 0.0;
-        for c in line.chars() {
+        for c in display_order(line).chars() {
             let c = if c == '\t' { ' ' } else { c };
             let gid = slot.face.glyph_index(c).unwrap_or(GlyphId(0));
             let advance = slot.face.glyph_hor_advance(gid).unwrap_or(0);
@@ -297,5 +344,31 @@ mod pack_tests {
         };
         inter.write(&mut pdf, 1, Ref::new(5), &mut alloc);
         assert!(pdf.finish().len() > 200);
+    }
+}
+
+#[cfg(test)]
+mod bidi_tests {
+    use super::*;
+
+    #[test]
+    fn hebrew_is_reordered_and_numbers_keep_their_order() {
+        // Logical "אבג 123": right-to-left text with a number, displayed with the
+        // number on the left and the letters reversed.
+        assert_eq!(display_order("אבג 123"), "123 גבא");
+        assert_eq!(display_order("אבג"), "גבא");
+    }
+
+    #[test]
+    fn brackets_are_mirrored_in_right_to_left_text() {
+        assert_eq!(display_order("(אב)"), "(בא)");
+    }
+
+    #[test]
+    fn a_line_without_hebrew_is_left_alone() {
+        assert!(matches!(
+            display_order("Motor Ω 电机"),
+            std::borrow::Cow::Borrowed(_)
+        ));
     }
 }
