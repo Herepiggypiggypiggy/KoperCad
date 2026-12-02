@@ -96,6 +96,7 @@ pub mod kitting;
 mod label_sheet;
 mod labels;
 mod lengths;
+pub mod snapshot;
 pub use lengths::RunPath;
 mod order;
 pub mod packet;

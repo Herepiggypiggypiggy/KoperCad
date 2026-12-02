@@ -194,13 +194,20 @@ fn row_tile(ui: &mut egui::Ui, spec: &TileSpec) -> egui::Response {
     let title = ui
         .painter()
         .layout_no_wrap(spec.title.to_owned(), title_font, title_color);
+    // With a key chip the caption is one line, cut with an ellipsis: a longer key must not wrap it
+    // onto a second line and make this tile taller than its neighbours. Without a chip it wraps.
     let caption = (!spec.caption.is_empty()).then(|| {
-        ui.painter().layout(
+        let mut job = egui::text::LayoutJob::simple(
             spec.caption.to_owned(),
             FontId::proportional(12.0),
             p.text_secondary,
             wrap,
-        )
+        );
+        if spec.key.is_some() {
+            job.wrap.max_rows = 1;
+            job.wrap.break_anywhere = true;
+        }
+        ui.painter().layout_job(job)
     });
     let text_height = title.size().y + caption.as_ref().map_or(0.0, |c| c.size().y + 1.0);
     let height = (text_height.max(icon_box) + 2.0 * pad).max(if spec.primary { 66.0 } else { 0.0 });
@@ -459,18 +466,30 @@ impl NovoApp {
         }
     }
 
+    /// The keys beside the four tiles (New project, Open project, Open example, Try the fast keys):
+    /// the user's keymap as the menus show it, so a remapped New project does not keep saying Ctrl+N.
+    pub(super) fn start_tile_keys(&self, ctx: &egui::Context) -> [Option<String>; 4] {
+        [
+            Action::NewProject,
+            Action::OpenProject,
+            Action::OpenExample,
+            Action::TryFastKeys,
+        ]
+        .map(|a| self.command_shortcut_text(ctx, a.id()))
+    }
+
     /// The mark and the four tiles, then the quiet extras.
     fn start_ways_in(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         let p = ui_palette();
         lockup_left(ui);
         ui.add_space(24.0);
         let first_run = self.first_run();
-        let key_of = |ui: &egui::Ui, a: Action| a.shortcut().map(|s| ui.ctx().format_shortcut(&s));
+        let keys = self.start_tile_keys(ui.ctx());
         let tiles = [
             (
                 Action::NewProject,
                 icons::FILE_PLUS,
-                "Name it when you save",
+                "Name it on save",
                 !first_run,
             ),
             (Action::OpenProject, icons::FOLDER_OPEN, "", false),
@@ -487,12 +506,12 @@ impl NovoApp {
                 first_run,
             ),
         ];
-        for (action, icon, caption, primary) in tiles {
+        for ((action, icon, caption, primary), key) in tiles.into_iter().zip(keys) {
             let spec = TileSpec {
                 icon,
                 title: action.label(),
                 caption,
-                key: key_of(ui, action),
+                key,
                 primary,
                 enabled: self.is_enabled(action),
             };
@@ -651,15 +670,34 @@ impl NovoApp {
             });
             ui.add_space(14.0);
         }
-        if let Some(path) = open {
-            if !path.exists() {
-                // The card says "File not found"; the click says it too, once.
-                self.message(Level::Error, format!("File not found: {}", path.display()));
-                return;
-            }
-            let ctx = ui.ctx().clone();
-            self.leave_then(&ctx, Leaving::OpenPath(path));
+        // "Remove from list" in a card's right-click menu.
+        let removed: Option<PathBuf> = ui
+            .ctx()
+            .data_mut(|d| d.remove_temp(egui::Id::new("start_card_remove")));
+        if let Some(path) = removed {
+            self.settings.forget_recent(&path);
         }
+        if let Some(path) = open {
+            let ctx = ui.ctx().clone();
+            self.open_recent(&ctx, path);
+        }
+    }
+
+    /// A click on a recent card. A file that is gone says so once and leaves the list: the card
+    /// had no other way out.
+    pub(super) fn open_recent(&mut self, ctx: &egui::Context, path: PathBuf) {
+        if !path.exists() {
+            self.settings.forget_recent(&path);
+            self.message(
+                Level::Error,
+                format!(
+                    "File not found: {}. Removed from the recent list.",
+                    path.display()
+                ),
+            );
+            return;
+        }
+        self.leave_then(ctx, Leaving::OpenPath(path));
     }
 
     /// One recent project; true when it was clicked.
@@ -735,9 +773,17 @@ impl NovoApp {
         let label = format!("Open {name}");
         response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &label));
         let clicked = response.clicked();
-        response
+        let response = response
             .on_hover_text(path.display().to_string())
             .on_hover_cursor(egui::CursorIcon::PointingHand);
+        response.context_menu(|ui| {
+            if ui.button("Remove from list").clicked() {
+                ui.ctx().data_mut(|d| {
+                    d.insert_temp(egui::Id::new("start_card_remove"), path.to_path_buf());
+                });
+                ui.close();
+            }
+        });
         clicked
     }
 

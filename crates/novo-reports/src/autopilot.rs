@@ -1139,18 +1139,6 @@ pub fn groups(project: &Project, plan: &Autopilot) -> Vec<Group> {
         .collect()
 }
 
-/// The proposals as a map from wire to what is proposed, for tests and
-/// for checking a plan against the model.
-pub fn by_wire(plan: &Autopilot) -> BTreeMap<WireId, Vec<&Proposal>> {
-    let mut map: BTreeMap<WireId, Vec<&Proposal>> = BTreeMap::new();
-    for p in &plan.proposals {
-        for w in &p.wires {
-            map.entry(*w).or_default().push(p);
-        }
-    }
-    map
-}
-
 /// How much of what the workshop pack needs is in place.
 ///
 /// Every wire has four things to settle (number, cross-section, colour, a

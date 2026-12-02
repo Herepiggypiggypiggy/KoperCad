@@ -28,35 +28,12 @@
 //! Where the user finds it: Cabinet, Heat layer (radiation split) once the
 //! 2D model takes its device-to-wall factors from here (the next H2 step).
 
-use novo_layout::Rect;
-
-pub type V3 = [f64; 3];
+pub use novo_util::vec3::V3;
+use novo_util::vec3::{add, cross, dot, len as norm, scale, sub};
 
 /// Stefan-Boltzmann constant, W/(m2 K4).
 pub const SIGMA: f64 = 5.670_374_419e-8;
 
-fn sub(a: V3, b: V3) -> V3 {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-fn cross(a: V3, b: V3) -> V3 {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-fn norm(a: V3) -> f64 {
-    dot(a, a).sqrt()
-}
-fn scale(a: V3, s: f64) -> V3 {
-    [a[0] * s, a[1] * s, a[2] * s]
-}
-fn add(a: V3, b: V3) -> V3 {
-    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-}
 fn unit(a: V3) -> V3 {
     scale(a, 1.0 / norm(a))
 }
@@ -693,19 +670,6 @@ pub fn device_exchanges(scn: &crate::model::Scenario) -> Vec<Option<f64>> {
             (r.exchange > 0.0).then_some(r.exchange)
         })
         .collect()
-}
-
-/// `Rect` helper for callers that hold 2D footprints: a footprint rectangle
-/// of the cabinet plate as a box from the plate up to `height_mm`, in metres.
-pub fn footprint_box(r: &Rect, plate_z_mm: f64, height_mm: f64) -> (V3, V3) {
-    (
-        [r.x / 1000.0, r.y / 1000.0, plate_z_mm / 1000.0],
-        [
-            (r.x + r.w) / 1000.0,
-            (r.y + r.h) / 1000.0,
-            (plate_z_mm + height_mm) / 1000.0,
-        ],
-    )
 }
 
 #[cfg(test)]

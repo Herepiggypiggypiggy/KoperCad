@@ -209,9 +209,68 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
         .map(|p| (p.structure.to_string(), p.name.clone()))
         .collect();
 
-    let mut existing = Vec::new();
-    let mut unreadable = 0usize;
+    let structures = plan_structures(file, &have_structure);
+    let pages = plan_pages(file, opts, &have_page);
+    let mut found = plan_devices(file, opts, &have_device);
+    let cores = attach_cores(file, &have_device, &mut found);
 
+    // The report: what this plan carries, then what the format part leaves.
+    let mut report = Report::default();
+    let terminals: usize = found.devices.iter().map(|d| d.terminals.len()).sum();
+    let strips = found
+        .devices
+        .iter()
+        .filter(|d| d.kind == DeviceKind::TerminalStrip)
+        .count();
+    report.moved("sections and locations", structures.len());
+    let created: BTreeSet<usize> = pages.pages.iter().map(|p| p.source).collect();
+    let drawn = draw_parts(file, opts, &created);
+    report_counts(&mut report, &pages, &found, (terminals, strips));
+    let file_report = file.report();
+    report.lossy.extend(
+        file_report
+            .lossy
+            .iter()
+            .filter(|l| l.what != "other objects")
+            .cloned(),
+    );
+    if opts.draw {
+        report_drawn(&mut report, project, file, &found.devices, &drawn);
+    } else {
+        report_undrawn(&mut report, file, found.placements);
+    }
+    report_tail(
+        &mut report,
+        file,
+        &file_report,
+        (&found, &cores, pages.existing),
+    );
+
+    let project_info = project_info_of(project, file, opts);
+    if let Some((n, _)) = &project_info {
+        report.note(format!("Project name set from the file: {n}."));
+    }
+
+    let mut plan = PxfPlan {
+        structures,
+        pages: pages.pages,
+        drawing: drawn.drawing,
+        texts: drawn.texts,
+        graphics: drawn.graphics,
+        layouts: drawn.layouts,
+        devices: found.devices,
+        cables: found.cables,
+        existing: found.existing,
+        project_info,
+        report,
+        revision: project.revision(),
+    };
+    add_net_check(&mut plan, project);
+    plan
+}
+
+/// What the sections and locations of the file add to the project.
+fn plan_structures(file: &PxfFile, have_structure: &BTreeSet<String>) -> Vec<NewStructure> {
     // Sections and locations, from the pages and from every tag.
     let mut wanted: BTreeSet<String> = BTreeSet::new();
     let mut note_structure = |function: &str, location: &str| {
@@ -230,14 +289,29 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
     for d in &file.devices {
         note_structure(&d.tag.function, &d.tag.location);
     }
-    let structures: Vec<NewStructure> = wanted
+    wanted
         .into_iter()
         .filter(|s| !have_structure.contains(s))
         .filter_map(|s| DeviceTag::parse(&s).ok())
         .map(|tag| NewStructure { tag })
-        .collect();
+        .collect()
+}
 
-    // Pages: one empty page per EPLAN page.
+/// The pages the import would add, and how many it leaves out.
+struct PagePlan {
+    pages: Vec<NewPage>,
+    /// Pages whose name the project already has.
+    existing: usize,
+    /// Generated report pages, which are not carried.
+    report_pages: usize,
+}
+
+/// Pages: one empty page per EPLAN page.
+fn plan_pages(
+    file: &PxfFile,
+    opts: &PxfOptions,
+    have_page: &BTreeSet<(String, String)>,
+) -> PagePlan {
     let mut pages = Vec::new();
     let mut page_names: BTreeSet<(String, String)> = BTreeSet::new();
     let mut pages_existing = 0usize;
@@ -272,8 +346,31 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
             });
         }
     }
+    PagePlan {
+        pages,
+        existing: pages_existing,
+        report_pages,
+    }
+}
 
-    // One logical device per tag, in file order.
+/// The devices and cables the import would add, in file order, with what it counted on the way.
+struct DevicePlan {
+    devices: Vec<NewDevice>,
+    cables: Vec<NewCable>,
+    cable_at: BTreeMap<String, usize>,
+    cable_of_id: BTreeMap<ObjId, usize>,
+    /// Tags the project already holds, left as they are.
+    existing: Vec<String>,
+    unreadable: usize,
+    placements: usize,
+    repeats: usize,
+    renames: RenameLog,
+}
+
+/// One logical device per tag, in file order.
+fn plan_devices(file: &PxfFile, opts: &PxfOptions, have_device: &BTreeSet<String>) -> DevicePlan {
+    let mut existing = Vec::new();
+    let mut unreadable = 0usize;
     let mut devices: Vec<NewDevice> = Vec::new();
     let mut strip_at: BTreeMap<String, usize> = BTreeMap::new();
     let mut device_at: BTreeMap<String, usize> = BTreeMap::new();
@@ -381,8 +478,38 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
             }
         }
     }
+    DevicePlan {
+        devices,
+        cables,
+        cable_at,
+        cable_of_id,
+        existing,
+        unreadable,
+        placements,
+        repeats,
+        renames,
+    }
+}
 
-    // Cores go to their cable by tag, in core-number order.
+/// How the cores found their cable.
+struct CoreCounts {
+    orphan: usize,
+    of_existing: usize,
+    by_id: usize,
+}
+
+/// Cores go to their cable by tag, in core-number order.
+fn attach_cores(
+    file: &PxfFile,
+    have_device: &BTreeSet<String>,
+    found: &mut DevicePlan,
+) -> CoreCounts {
+    let DevicePlan {
+        cable_at,
+        cable_of_id,
+        cables,
+        ..
+    } = found;
     let mut orphan_cores = 0usize;
     let mut cores_of_existing = 0usize;
     let mut core_numbers: BTreeMap<usize, Vec<String>> = BTreeMap::new();
@@ -411,18 +538,29 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
         list.sort_by(|a, b| core_order(a, b));
         cables[i].cores = list;
     }
+    CoreCounts {
+        orphan: orphan_cores,
+        of_existing: cores_of_existing,
+        by_id: cores_by_id,
+    }
+}
 
-    // The report: what this plan carries, then what the format part leaves.
-    let mut report = Report::default();
-    let terminals: usize = devices.iter().map(|d| d.terminals.len()).sum();
-    let strips = devices
-        .iter()
-        .filter(|d| d.kind == DeviceKind::TerminalStrip)
-        .count();
-    report.moved("sections and locations", structures.len());
-    let created: BTreeSet<usize> = pages.iter().map(|p| p.source).collect();
+/// What drawing the circuit-diagram pages makes.
+struct Drawn {
+    drawing: Drawing,
+    texts: Vec<NewText>,
+    graphics: BTreeMap<usize, PageGraphics>,
+    gstats: graphics::GraphicsStats,
+    layouts: Vec<LayoutSheet>,
+    /// Mounting plate sheets that show a cabinet already placed.
+    layout_options: usize,
+    layout_skipped: Vec<String>,
+}
+
+/// The drawings, free texts, background graphics and cabinet sheets of the pages that are created.
+fn draw_parts(file: &PxfFile, opts: &PxfOptions, created: &BTreeSet<usize>) -> Drawn {
     let drawing = if opts.draw {
-        draw(file, &SymbolMapper::new(novo_symbols::Pack::Iec), &created)
+        draw(file, &SymbolMapper::new(novo_symbols::Pack::Iec), created)
     } else {
         Drawing::default()
     };
@@ -445,7 +583,7 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
         Vec::new()
     };
     let (graphics, gstats) = if opts.draw {
-        graphics::build(&file.shapes, &created)
+        graphics::build(&file.shapes, created)
     } else {
         Default::default()
     };
@@ -468,194 +606,223 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
     } else {
         Vec::new()
     };
-    report.moved("pages", pages.len());
+    Drawn {
+        drawing,
+        texts,
+        graphics,
+        gstats,
+        layouts,
+        layout_options,
+        layout_skipped,
+    }
+}
+
+/// The report lines for what the plan carries.
+fn report_counts(
+    report: &mut Report,
+    pages: &PagePlan,
+    found: &DevicePlan,
+    (terminals, strips): (usize, usize),
+) {
+    report.moved("pages", pages.pages.len());
     report.lost(
         "generated report pages",
-        report_pages,
+        pages.report_pages,
         "contents, parts and terminal lists EPLAN generated; KoperCAD generates its own from the data",
     );
-    report.moved("devices", devices.len() - strips);
+    report.moved("devices", found.devices.len() - strips);
     report.moved("terminal strips", strips);
     report.moved("terminals", terminals);
-    report.moved("cables", cables.len());
+    report.moved("cables", found.cables.len());
     report.moved(
         "cable cores",
-        cables.iter().map(|c| c.cores.len()).sum::<usize>(),
+        found.cables.iter().map(|c| c.cores.len()).sum::<usize>(),
     );
-    let file_report = file.report();
-    report.lossy.extend(
-        file_report
-            .lossy
-            .iter()
-            .filter(|l| l.what != "other objects")
-            .cloned(),
-    );
+}
+
+/// The report lines of the drawn pages: symbols, wires, texts, graphics, cabinet sheets.
+fn report_drawn(
+    report: &mut Report,
+    project: &Project,
+    file: &PxfFile,
+    devices: &[NewDevice],
+    drawn: &Drawn,
+) {
+    let Drawn {
+        drawing,
+        texts,
+        graphics,
+        gstats,
+        layouts,
+        layout_options,
+        layout_skipped,
+    } = drawn;
+    let layout_options = *layout_options;
     let st = &drawing.stats;
-    if opts.draw {
-        report.moved("symbols drawn", drawing.symbols.len());
-        report.moved("wires", st.wires);
-        report.lost(
-            "symbol drawings",
-            st.unplaced,
-            "the file's library does not explain them, so they are not placed",
-        );
-        report.moved("free texts", texts.len());
-        let shown: usize = graphics.values().map(|g| g.shapes).sum();
-        report.moved("lines, rectangles, arcs and location boxes", shown);
-        report.lost(
-            "lines outside the sheet",
-            gstats.outside,
-            "the height index marks at the sheet edge; KoperCAD draws its own frame",
-        );
-        report.lost(
-            "page drawings that are too large",
-            gstats.too_large.len(),
-            "more geometry than a page background can hold",
-        );
-        if shown > 0 {
-            report.note(format!(
+    report.moved("symbols drawn", drawing.symbols.len());
+    report.moved("wires", st.wires);
+    report.lost(
+        "symbol drawings",
+        st.unplaced,
+        "the file's library does not explain them, so they are not placed",
+    );
+    report.moved("free texts", texts.len());
+    let shown: usize = graphics.values().map(|g| g.shapes).sum();
+    report.moved("lines, rectangles, arcs and location boxes", shown);
+    report.lost(
+        "lines outside the sheet",
+        gstats.outside,
+        "the height index marks at the sheet edge; KoperCAD draws its own frame",
+    );
+    report.lost(
+        "page drawings that are too large",
+        gstats.too_large.len(),
+        "more geometry than a page background can hold",
+    );
+    if shown > 0 {
+        report.note(format!(
                 "Lines, rectangles, arcs and {} location boxes sit in the background drawing of {} pages (View > Show or hide the DXF background), grey and thin: positions and sizes are exact, pen widths and dash patterns are not carried.",
                 gstats.location_boxes, gstats.pages
             ));
-        }
-        if layout_options > 0 {
-            report.note(format!(
+    }
+    if layout_options > 0 {
+        report.note(format!(
                 "{layout_options} more mounting plate sheets show a cabinet that is already placed (layout options); they stay as drawings and are not placed a second time."
             ));
-        }
-        for n in &layout_skipped {
-            report.note(n.clone());
-        }
-        // Devices the project already holds are placed too (see layout_apply).
-        let device_tags: Vec<DeviceTag> = devices
-            .iter()
-            .map(|d| d.tag.clone())
-            .chain(project.devices().map(|d| d.tag.clone()))
-            .collect();
-        // Devices with neither a footprint from a mounting plate sheet nor a
-        // part that has a size: the cabinet view uses its default for them.
-        let catalog_size: std::collections::BTreeSet<(String, String)> = project
-            .parts()
-            .filter(|p| {
-                ["width_mm", "height_mm"]
-                    .iter()
-                    .all(|k| p.properties.contains_key(*k))
-            })
-            .map(|p| (p.manufacturer.clone(), p.order_number.clone()))
-            .collect();
-        let no_footprint = devices
-            .iter()
-            .filter(|d| d.kind != DeviceKind::TerminalStrip)
-            .filter(|d| {
-                !layouts
-                    .iter()
-                    .any(|l| super::layout_apply::covers(l, &d.tag))
-            })
-            .filter(|d| {
-                d.order_number.is_empty()
-                    || !catalog_size.contains(&(d.manufacturer.clone(), d.order_number.clone()))
-            })
-            .count();
-        report.guess(
+    }
+    for n in layout_skipped {
+        report.note(n.clone());
+    }
+    // Devices the project already holds are placed too (see layout_apply).
+    let device_tags: Vec<DeviceTag> = devices
+        .iter()
+        .map(|d| d.tag.clone())
+        .chain(project.devices().map(|d| d.tag.clone()))
+        .collect();
+    // Devices with neither a footprint from a mounting plate sheet nor a
+    // part that has a size: the cabinet view uses its default for them.
+    let catalog_size: std::collections::BTreeSet<(String, String)> = project
+        .parts()
+        .filter(|p| {
+            ["width_mm", "height_mm"]
+                .iter()
+                .all(|k| p.properties.contains_key(*k))
+        })
+        .map(|p| (p.manufacturer.clone(), p.order_number.clone()))
+        .collect();
+    let no_footprint = devices
+        .iter()
+        .filter(|d| d.kind != DeviceKind::TerminalStrip)
+        .filter(|d| {
+            !layouts
+                .iter()
+                .any(|l| super::layout_apply::covers(l, &d.tag))
+        })
+        .filter(|d| {
+            d.order_number.is_empty()
+                || !catalog_size.contains(&(d.manufacturer.clone(), d.order_number.clone()))
+        })
+        .count();
+    report.guess(
             "devices without a footprint",
             no_footprint,
             "neither the export nor the catalog gives a size, so the cabinet view uses its default footprint until a parts import fills it in",
         );
-        for l in &layouts {
-            let missing = super::layout_apply::unmatched(l, &device_tags);
-            report.note(format!(
+    for l in layouts {
+        let missing = super::layout_apply::unmatched(l, &device_tags);
+        report.note(format!(
                 "Cabinet +{}: {} {:.0} x {:.0} mm plate from the mounting plate sheet, {} rails, {} ducts, {} devices placed.",
                 l.location, l.cabinet, l.width, l.height, l.rails.len(), l.ducts.len(), l.devices.len() - missing
             ));
-            report.guess(
-                format!("device footprints on +{}", l.location),
-                l.devices.len() - missing,
-                "the outlines drawn on the mounting plate sheet, not the parts' own data",
-            );
-            report.guess(
-                format!("rails and ducts on +{}", l.location),
-                l.rails.len() + l.ducts.len(),
-                "read from the rectangles drawn on the sheet",
-            );
-            if missing > 0 {
-                report.note(format!(
+        report.guess(
+            format!("device footprints on +{}", l.location),
+            l.devices.len() - missing,
+            "the outlines drawn on the mounting plate sheet, not the parts' own data",
+        );
+        report.guess(
+            format!("rails and ducts on +{}", l.location),
+            l.rails.len() + l.ducts.len(),
+            "read from the rectangles drawn on the sheet",
+        );
+        if missing > 0 {
+            report.note(format!(
                     "Cabinet +{}: {missing} {} drawn on the mounting plate sheet could not be placed because the project has no device with that name in this location.",
                     l.location,
                     if missing == 1 { "device" } else { "devices" }
                 ));
-            }
-            for n in &l.notes {
-                report.note(n.clone());
-            }
         }
-        report.lost(
-            "free texts",
-            file.texts.len() - texts.len(),
-            "empty, or on a page that is not drawn",
-        );
-        let mut drawn = vec![format!("{} circuit-diagram pages", st.pages)];
-        for (n, what) in [
-            (st.art_symbols, "symbols drawn with EPLAN's own artwork"),
-            (
-                st.library_symbols,
-                "symbols meaning a KoperCAD library symbol",
-            ),
-            (st.box_symbols, "devices drawn as labelled boxes"),
-            (
-                st.interruptions,
-                "interruption points (links between pages)",
-            ),
-            (st.wires, "wires"),
-        ] {
-            if n > 0 {
-                drawn.push(format!("{n} {what}"));
-            }
+        for n in &l.notes {
+            report.note(n.clone());
         }
-        report.note(format!(
+    }
+    report.lost(
+        "free texts",
+        file.texts.len() - texts.len(),
+        "empty, or on a page that is not drawn",
+    );
+    let mut drawn = vec![format!("{} circuit-diagram pages", st.pages)];
+    for (n, what) in [
+        (st.art_symbols, "symbols drawn with EPLAN's own artwork"),
+        (
+            st.library_symbols,
+            "symbols meaning a KoperCAD library symbol",
+        ),
+        (st.box_symbols, "devices drawn as labelled boxes"),
+        (
+            st.interruptions,
+            "interruption points (links between pages)",
+        ),
+        (st.wires, "wires"),
+    ] {
+        if n > 0 {
+            drawn.push(format!("{n} {what}"));
+        }
+    }
+    report.note(format!(
             "Drawn: {}. Symbols the export draws keep EPLAN's artwork and pin positions; the others are KoperCAD's nearest match (a box where none fits); positions, pin counts, tags and which points are one net come from the file, so the nets are the ones EPLAN has. Wires and junctions are the runs and nodes of the file.",
             drawn.join(", ")
         ));
-        report.note(format!(
-            "Connection points checked against the file: {} of {} are where the file has them.",
-            st.pins_checked - st.pins_off,
-            st.pins_checked
-        ));
-        if !st.no_art_functions.is_empty() {
-            let list: Vec<String> = st
-                .no_art_functions
-                .iter()
-                .map(|(f, n)| format!("{f} x{n}"))
-                .collect();
-            report.note(format!(
-                "No drawing for these in the export, so KoperCAD's symbol or a box stands in: {}.",
-                list.join(", ")
-            ));
-        }
-        if !st.box_functions.is_empty() {
-            let list: Vec<String> = st
-                .box_functions
-                .iter()
-                .map(|(f, n)| format!("{f} x{n}"))
-                .collect();
-            report.note(format!("Drawn as boxes: {}.", list.join(", ")));
-        }
-        for ((function, letters, pins, ports), n) in &st.box_kinds {
-            report.note(format!(
-                "Box kind: function \"{function}\"; tag letters \"{letters}\"; pins [{}]; {ports} connection points in the library symbol; x{n}.",
-                pins.join("|")
-            ));
-        }
-        report.guess(
-            "symbols drawn as labelled boxes",
-            st.box_symbols,
-            "no KoperCAD symbol has that function and pin count; the pins are where EPLAN has them",
-        );
-        let loose: Vec<String> = st
-            .loose_functions
+    report.note(format!(
+        "Connection points checked against the file: {} of {} are where the file has them.",
+        st.pins_checked - st.pins_off,
+        st.pins_checked
+    ));
+    if !st.no_art_functions.is_empty() {
+        let list: Vec<String> = st
+            .no_art_functions
             .iter()
             .map(|(f, n)| format!("{f} x{n}"))
             .collect();
-        report.guess(
+        report.note(format!(
+            "No drawing for these in the export, so KoperCAD's symbol or a box stands in: {}.",
+            list.join(", ")
+        ));
+    }
+    if !st.box_functions.is_empty() {
+        let list: Vec<String> = st
+            .box_functions
+            .iter()
+            .map(|(f, n)| format!("{f} x{n}"))
+            .collect();
+        report.note(format!("Drawn as boxes: {}.", list.join(", ")));
+    }
+    for ((function, letters, pins, ports), n) in &st.box_kinds {
+        report.note(format!(
+                "Box kind: function \"{function}\"; tag letters \"{letters}\"; pins [{}]; {ports} connection points in the library symbol; x{n}.",
+                pins.join("|")
+            ));
+    }
+    report.guess(
+        "symbols drawn as labelled boxes",
+        st.box_symbols,
+        "no KoperCAD symbol has that function and pin count; the pins are where EPLAN has them",
+    );
+    let loose: Vec<String> = st
+        .loose_functions
+        .iter()
+        .map(|(f, n)| format!("{f} x{n}"))
+        .collect();
+    report.guess(
             "symbols matched loosely",
             st.loose,
             format!(
@@ -663,40 +830,55 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
                 loose.join(", ")
             ),
         );
-        report.note(format!(
+    report.note(format!(
             "{} wires run along the runs and nodes the file implies: corners at its nodes, {} junctions where three or more runs meet.",
             st.wires, st.junctions
         ));
-        report.lost(
+    report.lost(
             "connection dots without a third run",
             st.dots_dropped,
             "a node that only one or two runs reach is a corner or a stub, not a junction; a dot there would be a connection with nothing on it",
         );
-        report.guess(
+    report.guess(
             "busbar rails",
             st.busbar_rails,
             "the file holds no line between the connection points of a busbar; the points of one potential inside the busbar frame (L1.1, L1.4, ...) are joined left to right, as EPLAN shows them",
         );
-        for (what, n) in &st.issues {
-            report.note(format!("Net check: {n} {what}."));
-        }
-    } else {
-        report.lost(
-            "symbol drawings",
-            placements,
-            "drawing was switched off; pages are created empty",
-        );
-        report.lost(
-            "texts",
-            file.texts.len(),
-            "free texts need a place on a drawn page",
-        );
-        report.lost(
-            "interruption points",
-            file.interruptions.len(),
-            "they become cross references once the pages are drawn",
-        );
+    for (what, n) in &st.issues {
+        report.note(format!("Net check: {n} {what}."));
     }
+}
+
+/// The report lines when drawing was switched off.
+fn report_undrawn(report: &mut Report, file: &PxfFile, placements: usize) {
+    report.lost(
+        "symbol drawings",
+        placements,
+        "drawing was switched off; pages are created empty",
+    );
+    report.lost(
+        "texts",
+        file.texts.len(),
+        "free texts need a place on a drawn page",
+    );
+    report.lost(
+        "interruption points",
+        file.interruptions.len(),
+        "they become cross references once the pages are drawn",
+    );
+}
+
+/// The report lines about renames, cores, repeats and what the project already holds.
+fn report_tail(
+    report: &mut Report,
+    file: &PxfFile,
+    file_report: &Report,
+    (found, cores, pages_existing): (&DevicePlan, &CoreCounts, usize),
+) {
+    let (unreadable, repeats) = (found.unreadable, found.repeats);
+    let (orphan_cores, cores_by_id, cores_of_existing) =
+        (cores.orphan, cores.by_id, cores.of_existing);
+    let (renames, existing) = (&found.renames, &found.existing);
     if let Some(l) = file_report.lossy.iter().find(|l| l.what == "other objects") {
         report.lossy.push(l.clone());
     }
@@ -752,8 +934,15 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
     if file.header.kind == PxfKind::PageMacro {
         report.note("A page macro: its pages are added to the project like a project's.");
     }
+}
 
-    let project_info = project
+/// The project name from the file, only for a project that holds no device yet.
+fn project_info_of(
+    project: &Project,
+    file: &PxfFile,
+    opts: &PxfOptions,
+) -> Option<(String, String)> {
+    project
         .devices()
         .next()
         .is_none()
@@ -768,25 +957,11 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
             };
             (name, t.to_string())
         })
-        .filter(|(n, _)| !n.is_empty());
-    if let Some((n, _)) = &project_info {
-        report.note(format!("Project name set from the file: {n}."));
-    }
+        .filter(|(n, _)| !n.is_empty())
+}
 
-    let mut plan = PxfPlan {
-        structures,
-        pages,
-        drawing,
-        texts,
-        graphics,
-        layouts,
-        devices,
-        cables,
-        existing,
-        project_info,
-        report,
-        revision: project.revision(),
-    };
+/// Draws the pages on a copy of the project and says whether its nets equal EPLAN's.
+fn add_net_check(plan: &mut PxfPlan, project: &Project) {
     if !plan.drawing.symbols.is_empty()
         && let Ok(Some((_, _, Some(c)))) = plan.apply_checked(&mut Document::new(project.clone()))
     {
@@ -807,7 +982,6 @@ pub fn plan_pxf(project: &Project, file: &PxfFile, opts: &PxfOptions) -> PxfPlan
             )
         });
     }
-    plan
 }
 
 impl PxfPlan {

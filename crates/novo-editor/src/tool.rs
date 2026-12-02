@@ -16,7 +16,7 @@ use novo_core::{
 use crate::catalog::{Catalog, SymbolClass, classify, model_groups, model_pins};
 use crate::edit::{self, PlaceOptions, Transform};
 use crate::geometry::{self, EPS, Target, endpoint_direction, route_through, snap, target_at};
-use crate::lines::{self, elbow, exact_bends, lock_axis};
+use crate::lines::{self, exact_bends, lock_axis};
 use crate::naming::{self, Numbering, parse_tag_input, tag_conflict};
 use crate::overlap::Refusal;
 use crate::potential::{self, FEED_PE_SYMBOL, FEED_SYMBOL, FeedSymbols, PotentialMenu, Suggestion};
@@ -56,6 +56,10 @@ pub struct WireTool {
     /// Pulling an open end: a release on nothing leaves the end open
     /// where the pointer is, instead of cancelling.
     pub pull: bool,
+    /// Started by a plain click on a pin with nothing in hand. A click that lands
+    /// on a small part near its pin starts a wire by design, so R and X on such a
+    /// wire turn the selected part, which is what the click was meant to pick.
+    pub picked: bool,
 }
 
 /// How the wire tool turns clicks into a route (DESIGN.md §4, "Wiring
@@ -337,6 +341,19 @@ fn segments_touch(a: Point, b: Point, c: Point, d: Point, tolerance: f64) -> boo
 }
 
 /// The pin nearest `p`.
+/// Whether the part that holds the start pin of `w` is in `selection`, itself or as its device.
+fn picked_part_selected(doc: &Document, w: &WireTool, selection: &[AnyId]) -> bool {
+    let Some(Target::Endpoint(Endpoint::Pin { symbol, .. }, _)) = w.start else {
+        return false;
+    };
+    let device = doc.project().symbol(symbol).and_then(|s| s.device());
+    selection.iter().any(|id| match id {
+        AnyId::Symbol(s) => *s == symbol,
+        AnyId::Device(d) => Some(*d) == device,
+        _ => false,
+    })
+}
+
 fn nearest_pin(pins: &[(u16, Point)], p: Point) -> (u16, Point) {
     pins.iter()
         .copied()
@@ -1297,6 +1314,7 @@ impl Editor {
                         aim: None,
                         replacing: None,
                         pull: false,
+                        picked: true,
                     });
                     self.notice = None;
                     Clicked::Step
@@ -1348,7 +1366,13 @@ impl Editor {
                         match self.wire_mode {
                             WiringMode::Corners => {
                                 if w.flip
-                                    && let Some(e) = elbow(last, at, true)
+                                    && let Some(e) = lines::flip_elbow(
+                                        doc.project(),
+                                        start,
+                                        w.corners.is_empty(),
+                                        last,
+                                        at,
+                                    )
                                 {
                                     w.corners.push(e);
                                 }
@@ -1911,6 +1935,7 @@ impl Editor {
             aim: None,
             replacing: None,
             pull: false,
+            picked: false,
         });
         self.notice = None;
         true
@@ -1946,14 +1971,6 @@ impl Editor {
             .filter(|(d, _)| *d <= tolerance)
             .min_by(|a, b| a.0.total_cmp(&b.0))
             .map(|(_, e)| e)
-    }
-
-    /// Whether `open_end_at` finds a cap under the hovered point.
-    pub fn open_end_hovered(&self, doc: &Document) -> bool {
-        let (Some((page, tolerance)), Some(at)) = (self.hovered, self.cursor) else {
-            return false;
-        };
-        self.open_end_at(doc, page, at, tolerance).is_some()
     }
 
     /// Takes hold of the open end under `raw`: with `pull` the end follows
@@ -2004,6 +2021,7 @@ impl Editor {
             aim: None,
             replacing: Some(id),
             pull,
+            picked: false,
         });
         self.notice = None;
         true
@@ -2062,7 +2080,13 @@ impl Editor {
             WiringMode::Corners => {
                 if w.flip {
                     let last = corners.last().copied().unwrap_or(start.position());
-                    if let Some(e) = elbow(last, end.position(), true) {
+                    if let Some(e) = lines::flip_elbow(
+                        doc.project(),
+                        start,
+                        corners.is_empty(),
+                        last,
+                        end.position(),
+                    ) {
                         corners.push(e);
                     }
                 }
@@ -2140,7 +2164,13 @@ impl Editor {
             let mut corners = w.corners.clone();
             if w.flip && !w.drag {
                 let last = corners.last().copied().unwrap_or(a);
-                corners.extend(elbow(last, b, true));
+                corners.extend(lines::flip_elbow(
+                    project,
+                    start,
+                    w.corners.is_empty(),
+                    last,
+                    b,
+                ));
             }
             corners
         };
@@ -2407,6 +2437,35 @@ impl Editor {
             EditorKey::Rotate | EditorKey::Mirror => {
                 let rotate = key == EditorKey::Rotate;
                 let corners = self.wire_mode == WiringMode::Corners;
+                // A wire that only a click on a pin started, with a part selected:
+                // the click was a pick, so the key turns the part and the wire goes.
+                // Only while the pointer is still on that part: once it has moved away
+                // the wire is a real one and R flips its elbow.
+                let on_part = match (&self.tool, self.hovered, self.hover_raw) {
+                    (
+                        Tool::Wire(WireTool {
+                            start: Some(Target::Endpoint(Endpoint::Pin { symbol, .. }, _)),
+                            ..
+                        }),
+                        Some((page, _)),
+                        Some(raw),
+                    ) => part_at(doc.project(), page, raw) == Some(*symbol),
+                    _ => false,
+                };
+                if let Tool::Wire(w) = &self.tool
+                    && w.picked
+                    && on_part
+                    && w.corners.is_empty()
+                    && !w.drag
+                    && picked_part_selected(doc, w, selection)
+                {
+                    self.tool = Tool::Select;
+                    return if rotate {
+                        self.rotate_selection(doc, selection)
+                    } else {
+                        self.mirror_selection(doc, selection)
+                    };
+                }
                 match &mut self.tool {
                     // R flips the elbow of the leg in progress; in Lines it
                     // does nothing, and it never rotates the wire.
@@ -2517,6 +2576,22 @@ impl Editor {
         label: &str,
         how: impl Fn(Point) -> Transform,
     ) -> bool {
+        // A device picked by its tag (search, the outline) turns by its
+        // drawn symbols on this page.
+        let page = self.hovered.map(|(page, _)| page);
+        let expanded: Vec<AnyId> = selection
+            .iter()
+            .flat_map(|&id| match id {
+                AnyId::Device(d) => doc
+                    .project()
+                    .symbols()
+                    .filter(|s| s.device() == Some(d) && page.is_none_or(|p| s.page == p))
+                    .map(|s| AnyId::Symbol(s.id))
+                    .collect::<Vec<_>>(),
+                other => vec![other],
+            })
+            .collect();
+        let selection = expanded.as_slice();
         // Free text turns where it stands (R only; a mirrored text would
         // read backwards).
         let texts: Vec<novo_core::TextId> = if label == "Rotate" {
@@ -3249,6 +3324,8 @@ impl Editor {
             {
                 format!("{n} · Esc to stop")
             }
+            // The hint may already say the same thing (Lines over a wire).
+            Some(n) if text.starts_with(n.as_str()) => text,
             Some(n) => format!("{n} · {text}"),
             None => text,
         }
@@ -3356,7 +3433,13 @@ impl Editor {
                             let mut corners = w.corners.clone();
                             if w.flip {
                                 let last = corners.last().copied().unwrap_or(a);
-                                corners.extend(elbow(last, to_point, true));
+                                corners.extend(lines::flip_elbow(
+                                    project,
+                                    start,
+                                    w.corners.is_empty(),
+                                    last,
+                                    to_point,
+                                ));
                             }
                             corners
                         };

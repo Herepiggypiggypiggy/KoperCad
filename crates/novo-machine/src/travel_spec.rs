@@ -13,36 +13,11 @@ use novo_drive::induction::{FitOptions, InductionMotor};
 
 use crate::bindings::SensorBinding;
 use crate::hoist_loop::{LimitKind, LimitSwitch};
-use crate::spec::{SpecError, SpecKey};
+use crate::spec::{SpecError, SpecKey, num, tag};
 use crate::travel_loop::{Grip, Gust, TravelBinding, TravelLoad, TravelModule, Wind};
 
 /// Property key that marks a motor as a travel axis.
 pub const TRAVEL_KEY: &str = "trav_mass_kg";
-
-const fn num(
-    key: &'static str,
-    label: &'static str,
-    unit: &'static str,
-    default: &'static str,
-) -> SpecKey {
-    SpecKey {
-        key,
-        label,
-        unit,
-        default,
-        text: false,
-    }
-}
-
-const fn tag(key: &'static str, label: &'static str) -> SpecKey {
-    SpecKey {
-        key,
-        label,
-        unit: "",
-        default: "",
-        text: true,
-    }
-}
 
 /// The rows, in the order the property sheet shows them. `trav_mass_kg` comes first and has no
 /// default: setting it turns the motor into a travel axis.

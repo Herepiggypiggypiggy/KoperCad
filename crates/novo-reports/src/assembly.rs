@@ -25,11 +25,12 @@
 use std::collections::BTreeMap;
 
 use novo_core::{
-    AnyId, CabinetPlacement, Device, DeviceId, DeviceTag, EntityKind, Part, Project, Rail,
+    AnyId, CabinetPlacement, Device, DeviceId, DeviceTag, MountingPlate, Part, Project, Rail,
     RailKind, Structure, natural_cmp,
 };
-use novo_layout::drill::mm as drill_mm;
+use novo_layout::drill::{DrillTable, mm as drill_mm};
 use novo_layout::model::{load, plate_documents};
+use novo_layout::state::CabinetLayout;
 
 use crate::WireList;
 use crate::report::{Dependencies, Report};
@@ -154,23 +155,8 @@ impl Report for AssemblyChecklist {
     }
 
     fn dependencies(&self) -> Dependencies {
-        use EntityKind::*;
         // The wire list's inputs plus the cabinet layout and the parts.
-        Dependencies::on(&[
-            Page,
-            Device,
-            Symbol,
-            Junction,
-            Wire,
-            Potential,
-            Terminal,
-            Cable,
-            Structure,
-            Rail,
-            CabinetPlacement,
-            Part,
-        ])
-        .with_info()
+        Dependencies::wire_list_inputs()
     }
 
     fn proposed_by_default(&self) -> bool {
@@ -212,6 +198,31 @@ impl Report for AssemblyChecklist {
     }
 }
 
+/// What every section of one cabinet's checklist reads.
+struct Cx<'a> {
+    project: &'a Project,
+    enclosure: &'a Structure,
+    tag: String,
+    source: AnyId,
+    pieces: Vec<Piece<'a>>,
+}
+
+impl Cx<'_> {
+    fn key(&self, step: &str) -> String {
+        format!("{}:{step}", self.tag)
+    }
+
+    fn title(&self, n: usize, name: &str) -> String {
+        format!("{}  {n} {name}", self.tag)
+    }
+}
+
+/// The rails by mark and the placed devices of the cabinet, in reading order.
+struct Placed<'a> {
+    mark_of: BTreeMap<u64, &'a Piece<'a>>,
+    devices: Vec<(&'a CabinetPlacement, &'a Device)>,
+}
+
 /// The five tables of one enclosure.
 fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Vec<Section> {
     let tag = enclosure.tag.to_string();
@@ -220,11 +231,35 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
     };
     let layout = load(project, enclosure.id);
     let pieces = pieces(project, enclosure);
-    let key = |step: &str| format!("{tag}:{step}");
-    let title = |n: usize, name: &str| format!("{tag}  {n} {name}");
     let source = AnyId::from(enclosure.id);
+    let cx = Cx {
+        project,
+        enclosure,
+        tag,
+        source,
+        pieces,
+    };
 
-    // 1. Prepare: the plate, then the pieces to cut, grouped by length.
+    let prepare = prepare_section(&cx, plate);
+    let drilling = plate_documents(project, enclosure.id).map(|(_, table)| table);
+    let table = drilling.unwrap_or_default();
+    let drill = drill_section(&cx, &table);
+    let pl = placed_devices(&cx);
+    let mount = mount_section(&cx, &pl);
+    let (wire, estimated) = wire_section(&cx, wires);
+    let wires_here = wire.rows.len();
+    let label = label_section(&cx, &pl);
+    let check = check_section(&cx, &pl, &layout, &table, (wires_here, estimated));
+
+    vec![prepare, drill, mount, wire, label, check]
+}
+
+/// 1. Prepare: the plate, then the pieces to cut, grouped by length.
+fn prepare_section(cx: &Cx<'_>, plate: MountingPlate) -> Section {
+    let source = cx.source;
+    let pieces = &cx.pieces;
+    let key = |step: &str| cx.key(step);
+    let title = |n: usize, name: &str| cx.title(n, name);
     let mut prepare = Section::new(
         &key("prepare"),
         &title(1, "Prepare"),
@@ -255,7 +290,7 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
         vec![source],
     );
     let mut groups: Vec<(String, f64, Vec<&Piece<'_>>)> = Vec::new();
-    for piece in &pieces {
+    for piece in pieces {
         let name = piece.name();
         let length = (piece.rail.length * 10.0).round() / 10.0;
         match groups
@@ -296,9 +331,15 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
         );
     }
 
-    // 2. Drill: the holes and cut-outs of the plate drawing, one tool at a
-    // time (smallest hole first), then the cut-outs.
-    let drilling = plate_documents(project, enclosure.id).map(|(_, table)| table);
+    prepare
+}
+
+/// Drill: the holes and cut-outs of the plate drawing, one tool at a
+/// time (smallest hole first), then the cut-outs.
+fn drill_section(cx: &Cx<'_>, table: &DrillTable) -> Section {
+    let source = cx.source;
+    let key = |step: &str| cx.key(step);
+    let title = |n: usize, name: &str| cx.title(n, name);
     let mut drill = Section::new(
         &key("drill"),
         &title(2, "Drill"),
@@ -312,7 +353,6 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
             ("done", "Done", 7.0, false),
         ]),
     );
-    let table = drilling.unwrap_or_default();
     let mut n = 0;
     for (surface, dia, count) in table.summary() {
         n += 1;
@@ -374,7 +414,46 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
         );
     }
 
-    // 3. Mount: rails and ducts, then devices in reading order.
+    drill
+}
+
+/// The rails by mark and the devices placed in the cabinet, in reading order.
+fn placed_devices<'a>(cx: &'a Cx<'a>) -> Placed<'a> {
+    let project = cx.project;
+    let enclosure = cx.enclosure;
+    let pieces = &cx.pieces;
+    let mark_of: BTreeMap<u64, &Piece<'_>> = pieces.iter().map(|p| (p.rail.id.raw(), p)).collect();
+    let mut placed: Vec<(&CabinetPlacement, &Device)> = project
+        .all::<CabinetPlacement>()
+        .filter(|p| p.structure == enclosure.id)
+        .filter_map(|p| Some((p, project.get::<Device>(p.device)?)))
+        .collect();
+    // Reading order: a device on a rail sits at its rail's row.
+    let row = |p: &CabinetPlacement| {
+        p.rail
+            .and_then(|r| mark_of.get(&r.raw()))
+            .map_or(p.y, |piece| piece.rail.y)
+    };
+    placed.sort_by(|(a, da), (b, db)| {
+        row(a)
+            .total_cmp(&row(b))
+            .then(a.x.total_cmp(&b.x))
+            .then_with(|| natural_cmp(&da.tag.to_string(), &db.tag.to_string()))
+    });
+    Placed {
+        mark_of,
+        devices: placed,
+    }
+}
+
+/// 3. Mount: rails and ducts, then devices in reading order.
+fn mount_section(cx: &Cx<'_>, pl: &Placed<'_>) -> Section {
+    let project = cx.project;
+    let pieces = &cx.pieces;
+    let mark_of = &pl.mark_of;
+    let placed = &pl.devices;
+    let key = |step: &str| cx.key(step);
+    let title = |n: usize, name: &str| cx.title(n, name);
     let mut mount = Section::new(
         &key("mount"),
         &title(3, "Mount"),
@@ -390,7 +469,7 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
         ]),
     );
     let mut n = 0;
-    for piece in &pieces {
+    for piece in pieces {
         n += 1;
         mount.push(
             vec![
@@ -414,25 +493,7 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
             vec![AnyId::from(piece.rail.id)],
         );
     }
-    let mark_of: BTreeMap<u64, &Piece<'_>> = pieces.iter().map(|p| (p.rail.id.raw(), p)).collect();
-    let mut placed: Vec<(&CabinetPlacement, &Device)> = project
-        .all::<CabinetPlacement>()
-        .filter(|p| p.structure == enclosure.id)
-        .filter_map(|p| Some((p, project.get::<Device>(p.device)?)))
-        .collect();
-    // Reading order: a device on a rail sits at its rail's row.
-    let row = |p: &CabinetPlacement| {
-        p.rail
-            .and_then(|r| mark_of.get(&r.raw()))
-            .map_or(p.y, |piece| piece.rail.y)
-    };
-    placed.sort_by(|(a, da), (b, db)| {
-        row(a)
-            .total_cmp(&row(b))
-            .then(a.x.total_cmp(&b.x))
-            .then_with(|| natural_cmp(&da.tag.to_string(), &db.tag.to_string()))
-    });
-    for (placement, device) in &placed {
+    for (placement, device) in placed {
         n += 1;
         let on = match placement
             .rail
@@ -459,7 +520,14 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
         );
     }
 
-    // 4. Wire: the wire list's connections with an end in this cabinet.
+    mount
+}
+
+/// 4. Wire: the wire list's connections with an end in this cabinet.
+fn wire_section(cx: &Cx<'_>, wires: &ReportOutput) -> (Section, usize) {
+    let enclosure = cx.enclosure;
+    let key = |step: &str| cx.key(step);
+    let title = |n: usize, name: &str| cx.title(n, name);
     let mut wire = Section::new(
         &key("wire"),
         &title(4, "Wire"),
@@ -516,9 +584,17 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
             );
         }
     }
-    let wires_here = wire.rows.len();
 
-    // 5. Label: one per placed device.
+    (wire, estimated)
+}
+
+/// 5. Label: one per placed device.
+fn label_section(cx: &Cx<'_>, pl: &Placed<'_>) -> Section {
+    let project = cx.project;
+    let mark_of = &pl.mark_of;
+    let placed = &pl.devices;
+    let key = |step: &str| cx.key(step);
+    let title = |n: usize, name: &str| cx.title(n, name);
     let mut label = Section::new(
         &key("label"),
         &title(5, "Label"),
@@ -545,7 +621,23 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
         );
     }
 
-    // 6. Check: what the model knows, then the checks a person does.
+    label
+}
+
+/// 6. Check: what the model knows, then the checks a person does.
+fn check_section(
+    cx: &Cx<'_>,
+    pl: &Placed<'_>,
+    layout: &Option<CabinetLayout>,
+    table: &DrillTable,
+    (wires_here, estimated): (usize, usize),
+) -> Section {
+    let project = cx.project;
+    let enclosure = cx.enclosure;
+    let source = cx.source;
+    let placed = &pl.devices;
+    let key = |step: &str| cx.key(step);
+    let title = |n: usize, name: &str| cx.title(n, name);
     let mut check = Section::new(
         &key("check"),
         &title(6, "Check"),
@@ -665,7 +757,7 @@ fn cabinet(project: &Project, enclosure: &Structure, wires: &ReportOutput) -> Ve
         );
     }
 
-    vec![prepare, drill, mount, wire, label, check]
+    check
 }
 
 /// Rails before ducts in the cutting group order.

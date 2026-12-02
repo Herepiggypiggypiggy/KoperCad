@@ -1,0 +1,9 @@
+[package]
+name = "novo-util"
+description = "Small shared helpers used by several crates: slugs, complex numbers, CSV fields, number formatting and three-vector math (pure, no dependencies)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
