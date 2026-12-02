@@ -333,6 +333,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 18760b-duct-carries-column-1920 | Cabinet: Rails and ducts has an optional Carries column per duct | Cabinet | 1920x1080 |  | 20 | - |
 | 18761-bench-packet-signoff | Bench packet: the wiring sign-off sheet is written with the packet | Reports | both |  | 16 | - |
 | 187701-eod-import-records-its-file | Parts database import records the file it came from | Parts | both | env | 26 | - |
+| 187801-device-table-window | Device table: every device as an editable table with Apply, Copy and Reload | Parts | both |  | 14 | - |
 | 188-workpack-print-this-step | Work cards: the Build order strip prints the step on screen as one card | 3D | both |  | 24 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
@@ -476,6 +477,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20630-3d-step-colours | 3D view: a STEP model keeps the colours of its file | 3D | both |  | 12 | - |
 | 20631-3d-pe-terminal-strip | 3D view: PE terminals are yellow with a green band, other strips keep their colour | 3D | 1366x768 |  | 13 | - |
 | 20632-3d-pe-terminal-strip-1920 | 3D view: PE terminals are yellow with a green band (1920x1080) | 3D | 1920x1080 |  | 13 | - |
+| 2064-heat-balance-keeps-small-wire-heat | Heat: The balance does not round a small wire heat down to 0 W | Heat | both | slow | 27 | - |
+| 2065-heat-up-only-project-saves-its-estimate | Heat: a project with only a heat-up run keeps it, labelled as a 2D heat-up estimate | Heat | both |  | 39 | - |
 | 207-learn-cooling-advice | Lesson walk: cooling-advice (sweep, headline, options, add, check) | Learn | both |  | 42 | - |
 | 2074-crane-model-reading-stop | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1366x768) | Simulate | 1366x768 | env | 23 | - |
 | 2074b-crane-model-reading-stop-1920 | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1920x1080) | Simulate | 1920x1080 | env | 23 | - |
@@ -498,6 +501,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20915-parts-toolbar-wraps-when-narrow-1920 | Parts window toolbar at 1920x1080: whole in the floating window and when docked at the side | Parts | 1920x1080 |  | 32 | - |
 | 20916-ask-claude-ctrl-enter-sends | Ctrl+Enter sends the question in Ask Claude | Assistant | 1366x768 | env | 33 | - |
 | 20917-commissioning-key-from-cabinet-and-3d | Ctrl+7 opens Commissioning from the Cabinet and from the 3D view | Shell | both |  | 17 | - |
+| 20918-parts-docked-detail-below-the-table | Parts window docked at the side: the table keeps its width and the detail pane goes below it (1366x768) | Parts | 1366x768 |  | 19 | - |
+| 20919-parts-docked-detail-below-the-table-1920 | Parts window docked at the side: the table keeps its width and the detail pane goes below it (1920x1080) | Parts | 1920x1080 |  | 19 | - |
+| 20920-escape-closes-the-menu-before-preferences | Escape with the F10 menu open closes only the menu, the next Escape closes Preferences | Shell | both |  | 24 | - |
 | 21-acceptance-macro-place | Place macro: a click on the macro's name picks it | Schematic | 1366x768 |  | 21 | - |
 | 210-about-update-check | About: Check for updates answers from a release list | Start | both | env | 19 | - |
 | 21000-fixture-crane-import | Crane configurator project import | Fixtures | both |  | 16 | - |
