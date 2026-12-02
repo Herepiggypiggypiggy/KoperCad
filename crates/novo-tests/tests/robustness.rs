@@ -1,5 +1,5 @@
 //! Bad input never makes a project unsaveable or unopenable (finding F1 in
-//! docs/TEST_REPORT.md), and library terminals with several levels place
+//! docs/audit/TEST_REPORT.md), and library terminals with several levels place
 //! and connect as separate nets.
 
 use novo_core::*;

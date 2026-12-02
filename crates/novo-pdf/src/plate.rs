@@ -1,4 +1,4 @@
-//! Plate drawing PDF (R5 of `docs/PRO-PANEL-GAP-ANALYSIS.md`): per surface
+//! Plate drawing PDF (R5 of `docs/audit/PRO-PANEL-GAP-ANALYSIS.md`): per surface
 //! a dimensioned drawing on an A3 landscape sheet at a standard scale, the
 //! drill and cut-out tables beside it, and continuation sheets when the
 //! tables are long. The marks come from `novo_layout::plate_drawing`; the
