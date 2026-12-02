@@ -187,3 +187,40 @@ fn the_address_style_is_chosen_in_the_card_dialog_and_in_one_undo_step() {
         AddressStyle::Rockwell
     );
 }
+
+/// The review is a dialog like the others: Ctrl+Z and Ctrl+S wait behind it (an undo under
+/// it would change the project the review was planned against), and work again after Esc.
+#[test]
+fn undo_waits_behind_the_review_and_works_after_it() {
+    let (dir, mut d) = project();
+    let path = dir.path().join("signals.csv");
+    std::fs::write(&path, LIST).unwrap();
+    assert!(d.app.plc_import_list_from(&path));
+    d.frame();
+    d.key(egui::Key::Enter, egui::Modifiers::NONE);
+    let depth = d.doc().undo_depth();
+    assert!(depth > 0, "the import is an undo step");
+
+    assert!(d.app.plc_import_list_from(&path));
+    d.frame();
+    d.key(egui::Key::Z, egui::Modifiers::COMMAND);
+    assert_eq!(
+        d.doc().undo_depth(),
+        depth,
+        "Ctrl+Z waits behind the review"
+    );
+    assert!(d.app.wb.plc_list.is_some(), "the review stays open");
+    d.key(egui::Key::S, egui::Modifiers::COMMAND);
+    assert!(
+        d.app.wb.plc_list.is_some(),
+        "Ctrl+S does not close the review"
+    );
+
+    d.key(egui::Key::Escape, egui::Modifiers::NONE);
+    assert!(d.app.wb.plc_list.is_none());
+    d.key(egui::Key::Z, egui::Modifiers::COMMAND);
+    assert!(
+        d.doc().undo_depth() < depth,
+        "Ctrl+Z undoes the import after Esc"
+    );
+}

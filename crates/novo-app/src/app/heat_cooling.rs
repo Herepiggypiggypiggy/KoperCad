@@ -273,8 +273,8 @@ pub(super) fn report_lines(sol: &Solution, settings: &mut CoolingSettings) -> Ve
     lines.extend(settings.protection_line());
     if sol.duct_loss_w > 0.0 {
         lines.push(format!(
-            "The heat includes {:.0} W from wires in ducts (planning upper value).",
-            sol.duct_loss_w
+            "The heat includes {} W from wires in ducts (planning upper value).",
+            watts(sol.duct_loss_w)
         ));
     }
     lines.push(
@@ -447,13 +447,13 @@ pub(super) fn show(
                     };
                     let row_text = if sol.duct_loss_w > 0.0 {
                         format!(
-                            "Loss to carry out: {:.0} W (devices {:.0} W + wires in ducts {:.0} W)",
-                            n.loss_w,
-                            n.loss_w - sol.duct_loss_w,
-                            sol.duct_loss_w
+                            "Loss to carry out: {} W (devices {} W + wires in ducts {} W)",
+                            watts(n.loss_w),
+                            watts(n.loss_w - sol.duct_loss_w),
+                            watts(sol.duct_loss_w)
                         )
                     } else {
-                        format!("Loss to carry out: {:.0} W", n.loss_w)
+                        format!("Loss to carry out: {} W", watts(n.loss_w))
                     };
                     row(ui, row_text);
                     row(
@@ -534,8 +534,28 @@ fn source_word(source: &Source) -> &'static str {
     }
 }
 
+/// Watts for a sentence: whole watts, but a small fraction is not rounded
+/// away ("0.4 W" stays "0.4 W", not "0 W"; 14 W stays "14 W").
+pub(super) fn watts(w: f64) -> String {
+    if w.abs() < 10.0 && (w - w.round()).abs() >= 0.05 {
+        format!("{w:.1}")
+    } else {
+        format!("{w:.0}")
+    }
+}
+
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn small_wire_heat_keeps_its_fraction_in_the_balance() {
+        assert_eq!(watts(0.4), "0.4");
+        assert_eq!(watts(0.04), "0");
+        assert_eq!(watts(14.0), "14");
+        assert_eq!(watts(14.4), "14");
+        assert_eq!(watts(2.5), "2.5");
+        assert_eq!(watts(0.0), "0");
+    }
     use super::*;
 
     #[test]
