@@ -1,8 +1,8 @@
 # KoperCAD QA run
 
-Platform linux, window sizes 1366x768, 1920x1080. 2 run(s): 2 passed, 0 failed; 0 finding(s) (0 blocking, S1 to S3).
+Platform linux, window sizes 1366x768, 1920x1080. 4 run(s): 4 passed, 0 failed; 0 finding(s) (0 blocking, S1 to S3).
 
-Program: `/tmp/ctarget/debug/kopercad`, built 1796220802 (unix time), source at git 99f79001.
+Program: `/tmp/ctarget/debug/kopercad`, built 1796221178 (unix time), source at git 2b8c9ff1.
 
 App: 1366.0x768.0 points at scale 1.0.
 
@@ -12,6 +12,8 @@ App: 1366.0x768.0 points at scale 1.0.
 |---|---|---|---|---|---|
 | R turns a contactor coil that was picked next to its pin, where the click also starts a wire (21595-r-turns-a-coil-picked-at-its-pin) | Schematic | 1366x768 | pass | - | 1 |
 | (1920) R turns a contactor coil that was picked next to its pin, where the click also starts a wire (21596-r-turns-a-coil-picked-at-its-pin-1920) | Schematic | 1920x1080 | pass | - | 1 |
+| Hostile: every kind of key while a tool is half-finished (601-hostile-keys-in-odd-states) | Hostile | 1366x768 | pass | - | 6 |
+| Hostile: every kind of key while a tool is half-finished (601-hostile-keys-in-odd-states) | Hostile | 1920x1080 | pass | - | 6 |
 
 ## Findings
 
