@@ -20,6 +20,7 @@ use novo_learn::Phase;
 use novo_workflow::palette::Mode;
 
 use super::gate1_tests::Drive;
+use super::lesson_verify_outputs::collect_text;
 
 /// A lesson run in a headless window.
 pub(super) struct Lx {
@@ -30,21 +31,6 @@ pub(super) struct Lx {
     /// Every text painted in the last frame with its rectangle, bottom layer first: the
     /// visible labels a person can click.
     pub(super) labels: Vec<(String, egui::Rect)>,
-}
-
-fn collect_text(shape: &egui::epaint::Shape, out: &mut Vec<(String, egui::Rect)>) {
-    use egui::epaint::Shape;
-    match shape {
-        Shape::Text(t) => {
-            let r = t.galley.rect;
-            out.push((
-                t.galley.text().to_string(),
-                egui::Rect::from_min_size(t.pos + r.min.to_vec2(), r.size()),
-            ));
-        }
-        Shape::Vec(v) => v.iter().for_each(|s| collect_text(s, out)),
-        _ => {}
-    }
 }
 
 impl Lx {

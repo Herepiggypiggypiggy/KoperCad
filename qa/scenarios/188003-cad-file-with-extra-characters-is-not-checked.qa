@@ -1,0 +1,18 @@
+@title Add CAD files: a file named 3RT2016-1AP01X is not "Checked" against 3RT2016-1AP01
+@sizes 1366x768 1920x1080
+@area Parts
+# The file says a longer word that only starts with the article; the panel says "Probably this part" and why.
+fresh
+key ctrl+k
+text "parts"
+wait 10
+key Return
+wait 20
+answer_dialog qa/fixtures/parts/cad/3RT2016-1AP01X.stp
+click_text "Add CAD files"
+wait 30
+expect "Add CAD files"
+expect "Probably this part"
+expect "goes on"
+shot matched
+check_layout

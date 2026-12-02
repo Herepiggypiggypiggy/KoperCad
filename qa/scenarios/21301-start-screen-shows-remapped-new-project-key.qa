@@ -1,0 +1,7 @@
+@title Start screen: the New project tile shows the key of the user's keymap
+@area Shell
+@env KOPERCAD_PROFILE_DIR=qa/fixtures/keymap-new-profile
+# Shell: with file.new remapped to Ctrl+Shift+N the New project tile still said Ctrl+N. The key chip is painted, not a widget, so the scenario only takes the picture (the guard is the unit test the_start_screen_tiles_show_the_remapped_key). Where the user finds it: the start screen with no project open; keys come from keymap.txt.
+wait 20
+shot start-screen
+check_layout

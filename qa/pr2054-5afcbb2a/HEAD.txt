@@ -1,5 +1,0 @@
-5afcbb2a
-source at git 5afcbb2a
-sizes: 1366x768 (7660 rail, 771 existing rail card) and 1920x1080 (7661 duct), check_layout clean
-baseline-main/: scenario 771 run with crates/ reset to origin/main (the report's git line names this branch's head because only the working tree was reset): 0 findings on both, results match
-The card title overlapping the two arrow icons at 1366x768 is old: it is in the same card on main (see shot 7660 and baseline 771)

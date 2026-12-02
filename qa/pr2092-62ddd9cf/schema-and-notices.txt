@@ -1,9 +1,0 @@
-$ scripts/schema-version.sh
-3
-$ cp docs/release-notes/v0.1.0-rc16.md n.md; scripts/schema-version.sh --append n.md (twice); diff
-233a234,235
-> 
-> **Project file schema 3.** Files this build saves have schema version 3; an older build refuses a newer file untouched and a newer build upgrades an older one on first save (see docs/FILE-COMPATIBILITY.md).
-grep count: 1
-$ python3 tools/third-party-notices.py --check
-exit 0

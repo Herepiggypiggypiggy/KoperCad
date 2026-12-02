@@ -217,13 +217,7 @@ pub(super) fn text(fans: &[InsideFan]) -> String {
 
 /// What the project holds for `id` as text; empty for none.
 pub(super) fn stored_text(project: &Project, id: StructureId) -> String {
-    match project
-        .get::<novo_core::Structure>(id)
-        .and_then(|s| s.properties.get(KEY))
-    {
-        Some(Value::Text(t)) => t.clone(),
-        _ => String::new(),
-    }
+    super::heat_settings::stored_structure_text(project, id, KEY)
 }
 
 /// The fans in `stored`; a damaged text gives none (the file still opens).

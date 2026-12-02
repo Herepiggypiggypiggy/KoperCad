@@ -1,4 +1,0 @@
-Scenarios 2823-macro-wires-numbered and 2824-feed-menu-and-free-wire, program built from git 1eae2cb292 (HEAD.txt; source at git 1eae2cb292e6283076725188032e0c6d644f4ed2).
-Sizes 1366x768 and 1920x1080: 0 failed, 0 findings. check_layout: ok at both sizes in both scenarios.
-Baseline on clean main (before this change): the same pre-existing failures as on the branch in 1146, 223/224, 310, 7374, 99/99b (scenario drift, not touched here); 2824 fails on main and passes on the branch; 2823 passes on both (its numbers show in the shot).
-Tests on this head: novo-editor, novo-terminals and novo-app (wiring_fix, macro) pass; fmt and clippy -D warnings clean. Delta from the previous evidence head is only the merge of main (conflict in macro_actions.rs: typed copies in one undo step, then macro-wire numbering).
