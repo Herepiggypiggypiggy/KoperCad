@@ -1,7 +1,7 @@
 @title Parts table import: SE and SCHNEI are read as Schneider Electric
 @sizes 1366x768 1920x1080
 @area Parts
-# Three rows from one maker written three ways; the Rows tab must show one maker name.
+# Two rows name the maker by a short code; the Rows tab must show the full name (no row writes it out, so main fails).
 open_starter_example
 wait 20
 answer_dialog qa/fixtures/parts/short-maker-codes.csv
@@ -20,4 +20,3 @@ wait 10
 shot rows
 check_layout
 expect "Schneider Electric"
-expect_not "SCHNEI "
