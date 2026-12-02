@@ -38,7 +38,6 @@ Most depended on: `novo-core` (28 dependants), `novo-symbols` (15), `novo-layout
 - `novo-app` depends on `novo-tests` as a regular dependency (the example project builder lives there).
 - `novo-ai` depends on `novo-py` for JSON snapshot helpers.
 - `novo-interop` depends on `novo-view3d` (STEP import uses the scene and mesh model).
-- `novo-heatview` depends on `novo-cfd`, though it is meant to be pure.
 - `novo-pdf` and `novo-interop` link the GPU canvas crate for drawing primitives.
 - `novo-plc` depends on `novo-editor` for the wiring routine.
 - `novo-checks` (10 internal dependencies) and `novo-reports` (9) sit in the middle, so changes there recompile most of the stack.
