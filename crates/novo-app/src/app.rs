@@ -2607,6 +2607,7 @@ impl NovoApp {
             || self.wb.renumber.is_some()
             || self.wb.page_form.is_some()
             || self.wb.sheet_import.is_some()
+            || self.wb.plc_list.is_some()
             || self.ol.dialog_open()
             || self.backend.recovery_offer().is_some()
             || self.leaving.is_some()
