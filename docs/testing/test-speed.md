@@ -91,13 +91,21 @@ runs the what-if solver, in about 15 tests of 15 to 20 s each).
 | 6.8 | novo-app | `app::learn_replay::every_shipped_lesson_replays_from_its_own_solve` |
 | 6.8 | novo-thermal::outside | `dark_paint_in_the_sun_is_hotter_than_white` |
 
-## Findings that drive the next lane 6 PRs
+## Findings that drive the next lane 6 PRs (corrected after review of the first version)
 
-1. Debug info is on for every test build (`debuginfo=2`). It filled a cloud disk in one workspace build and
-   adds link time in CI. Setting `CARGO_PROFILE_DEV_DEBUG=0` for the CI test jobs needs no code change.
-2. 88 integration test files in `novo-tests`, 34 in `novo-checks`, 34 in `novo-interop` and so on are one
-   binary each (441 test binaries in total); every binary is linked separately.
-3. Repeated heavy set-up inside `novo-app` tests (what-if wizard, lesson replays) can share one cached result per
-   test binary without changing what is asserted.
+1. Debug info: CI already sets `CARGO_PROFILE_DEV_DEBUG: line-tables-only` (`ci.yml` top-level `env`), so there is
+   nothing to gain there. The default `debuginfo=2` only hurts local and cloud-session builds, where it filled a
+   disk in one workspace build; run `CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0` locally.
+2. Test binaries, counted on main `6c0d4355`: `ls crates/*/tests/*.rs` gives 451 integration test files, one binary
+   each (`novo-tests` 50, `novo-interop` 32, `novo-reports` 29, `novo-parts` 26, `novo-layout` 26, `novo-checks` 25,
+   all counts of top-level files only). The workspace test build (novo-cfd excluded) links 439 test executables, which
+   include the unit-test binary of each crate. The first version of this page counted every `.rs` file under a
+   `tests` folder, helpers included, and was wrong. Every binary is linked separately.
+3. `nextest` runs each test in its own process, so a per-process cache (`OnceLock`) does not help across tests.
+   `heat_whatif_tests.rs` has such a cache in `answered()`, but its roughly 15 tests each still run the 16 s
+   solver (186 s of test time). Sharing that result needs a change to how the tests are run, not a cache: see the
+   options in the next PR, with the test count kept identical.
 4. `text_conflicts` (two tests, 166 s) and `learn_replay` (108 s) are single tests that dominate their binaries;
    nextest already runs them in parallel with the rest, so they set the floor of the wall time.
+5. In `novo-app`, 2397 of 2618 tests take under a second (741 s together) and 40 tests over 5 s take 525 s.
+   The slow 40 are the target; the median test is 0.09 s.
