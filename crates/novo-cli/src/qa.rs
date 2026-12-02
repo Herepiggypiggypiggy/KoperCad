@@ -2541,6 +2541,21 @@ fn pointer_words(words: &[String], args: &mut Value) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn pointer_words_set_button_unit_and_held_keys() {
+        let words = |w: &[&str]| w.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let mut args = serde_json::json!({});
+        super::pointer_words(&words(&["middle", "shift", "line", "alt"]), &mut args).unwrap();
+        assert_eq!(args["button"], "middle");
+        assert_eq!(args["unit"], "line");
+        assert_eq!(args["modifiers"], serde_json::json!(["shift", "alt"]));
+        let mut none = serde_json::json!({});
+        super::pointer_words(&[], &mut none).unwrap();
+        assert!(none.get("button").is_none() && none.get("modifiers").is_none());
+        let err = super::pointer_words(&words(&["left"]), &mut none).unwrap_err();
+        assert!(err.contains("`left`"));
+    }
+
+    #[test]
     fn text_check_skips_table_cells_but_not_sentences() {
         let long = "TeSys D contactor, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO";
         let node = |label: &str, x0: f64, x1: f64, y: f64| serde_json::json!({"role": "Label", "label": label, "rect": [x0, y, x1, y + 16.0]});
