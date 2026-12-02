@@ -1,0 +1,29 @@
+@title Macros window says a placed macro is not in your library after its file is deleted
+@sizes 1366x768 1920x1080
+@area Windows
+# Where: place "Maintenance socket with RCBO" (Ctrl+K "place macro"), then Ctrl+K "macros", select it and Delete; the Macros window lists it under "Not in your library".
+click_text "New project"
+wait 20
+key ctrl+k
+text "place macro"
+wait 5
+key Enter
+wait 10
+click_text "Maintenance socket with RCBO" Label
+wait 10
+click_text Place Button
+wait 20
+expect "Placed Maintenance socket with RCBO"
+key ctrl+k
+wait 4
+text macros
+wait 6
+key Enter
+wait 30
+click_text "Maintenance socket with RCBO  (9)"
+wait 6
+click_text "Delete" Button
+wait 10
+shot source-gone
+check_layout
+expect "is not in your library any more"
