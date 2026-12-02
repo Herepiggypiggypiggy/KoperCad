@@ -334,6 +334,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 18761-bench-packet-signoff | Bench packet: the wiring sign-off sheet is written with the packet | Reports | both |  | 16 | - |
 | 187701-eod-import-records-its-file | Parts database import records the file it came from | Parts | both | env | 26 | - |
 | 187801-device-table-window | Device table: every device as an editable table with Apply, Copy and Reload | Parts | both |  | 14 | - |
+| 187901-custom-device-creator-parts-catalog | Custom device creator can add the device to the parts catalog | Parts | both |  | 14 | - |
 | 188-workpack-print-this-step | Work cards: the Build order strip prints the step on screen as one card | 3D | both |  | 24 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
@@ -444,8 +445,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2031-devices-drawer-tick-location | Devices drawer: tick several devices and set their location in one step | Schematic | 1366x768 |  | 22 | - |
 | 2032-devices-drawer-tick-location-wide | (wide) Devices drawer: tick several devices and set their location in one step | Schematic | 1920x1080 |  | 22 | - |
 | 204-learn-work-cards | Lesson walk: work-cards (print one step, all cards, what is exact) | Learn | both |  | 64 | - |
-| 2041-heat-margin-words-hot-spots-and-heat-up | 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1366x768 |  | 38 | - |
-| 2042-heat-margin-words-hot-spots-and-heat-up-wide | (wide) 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1920x1080 |  | 38 | - |
+| 2041-heat-margin-words-hot-spots-and-heat-up | 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1366x768 |  | 40 | - |
+| 2042-heat-margin-words-hot-spots-and-heat-up-wide | (wide) 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1920x1080 |  | 40 | - |
 | 2043-size-inside-below-ambient-and-fan-card | Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1366x768 |  | 22 | - |
 | 2044-size-inside-below-ambient-and-fan-card-wide | (wide) Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1920x1080 |  | 22 | - |
 | 2045-vents-fan-card-and-insulation | Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1366x768 |  | 35 | - |
