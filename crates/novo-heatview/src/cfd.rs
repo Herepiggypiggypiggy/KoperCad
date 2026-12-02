@@ -7,7 +7,7 @@
 //! and are blended trilinearly; solid cells are the ones whose material id
 //! is not 0.
 
-use novo_cfd::CfdSnapshot;
+use novo_thermal::cfd_result::CfdSnapshot;
 
 use crate::field::{Grid, Scalar, Vector};
 
@@ -177,7 +177,7 @@ pub fn solid_at(snap: &CfdSnapshot, p: [f64; 3]) -> bool {
         && !snap
             .materials
             .iter()
-            .any(|m| m.id == id && m.kind == novo_cfd::MaterialKind::Duct)
+            .any(|m| m.id == id && m.kind == novo_thermal::cfd_result::MaterialKind::Duct)
 }
 
 /// Is the point inside the interior.
@@ -253,10 +253,10 @@ pub fn front_plane_z(snap: &CfdSnapshot) -> f64 {
         for j in 0..g.ny {
             for i in 0..g.nx {
                 let m = snap.material[g.index(i, j, k)];
-                let is_device = snap
-                    .materials
-                    .iter()
-                    .any(|mi| mi.id == m && matches!(mi.kind, novo_cfd::MaterialKind::Device(_)));
+                let is_device = snap.materials.iter().any(|mi| {
+                    mi.id == m
+                        && matches!(mi.kind, novo_thermal::cfd_result::MaterialKind::Device(_))
+                });
                 if is_device && !seen.contains(&m) {
                     seen.push(m);
                     fronts.push(k);
