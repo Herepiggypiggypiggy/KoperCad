@@ -334,6 +334,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 18761-bench-packet-signoff | Bench packet: the wiring sign-off sheet is written with the packet | Reports | both |  | 16 | - |
 | 187701-eod-import-records-its-file | Parts database import records the file it came from | Parts | both | env | 26 | - |
 | 187801-device-table-window | Device table: every device as an editable table with Apply, Copy and Reload | Parts | both |  | 14 | - |
+| 187901-custom-device-creator-parts-catalog | Custom device creator can add the device to the parts catalog | Parts | both |  | 14 | - |
 | 188-workpack-print-this-step | Work cards: the Build order strip prints the step on screen as one card | 3D | both |  | 24 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
@@ -479,6 +480,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20632-3d-pe-terminal-strip-1920 | 3D view: PE terminals are yellow with a green band (1920x1080) | 3D | 1920x1080 |  | 13 | - |
 | 2064-heat-balance-keeps-small-wire-heat | Heat: The balance does not round a small wire heat down to 0 W | Heat | both | slow | 27 | - |
 | 2065-heat-up-only-project-saves-its-estimate | Heat: a project with only a heat-up run keeps it, labelled as a 2D heat-up estimate | Heat | both |  | 39 | - |
+| 2067-heat-paraview-export-says-not-converged | Heat: exporting a run that stopped before it settled says it is not converged | Heat | both |  | 25 | - |
 | 207-learn-cooling-advice | Lesson walk: cooling-advice (sweep, headline, options, add, check) | Learn | both |  | 42 | - |
 | 2074-crane-model-reading-stop | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1366x768) | Simulate | 1366x768 | env | 23 | - |
 | 2074b-crane-model-reading-stop-1920 | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1920x1080) | Simulate | 1920x1080 | env | 23 | - |
