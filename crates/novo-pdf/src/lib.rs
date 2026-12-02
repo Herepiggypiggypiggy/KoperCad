@@ -27,6 +27,7 @@
 //! bytes (no dates, no random file id), so exports can be compared and
 //! cached.
 
+mod arabic;
 mod draw;
 pub mod drill_plan;
 mod font;

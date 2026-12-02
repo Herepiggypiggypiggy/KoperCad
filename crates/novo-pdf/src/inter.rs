@@ -3,10 +3,11 @@
 //! bundles for the interface.
 //!
 //! A line that fits WinAnsi stays in Helvetica, which every reader has, so
-//! most exports embed nothing. Any other line is set in Inter as a whole,
-//! so one line never mixes two faces. Only the glyphs used are embedded,
-//! as a CID font with a ToUnicode map, so the text can be searched and
-//! copied. Characters Inter lacks print as its empty `.notdef` box.
+//! most exports embed nothing. Any other line is set in Inter, and a
+//! character Inter lacks comes from the first font pack font that has it, so
+//! a line may be drawn in several runs on one baseline. Only the glyphs used
+//! are embedded, as a CID font with a ToUnicode map, so the text can be
+//! searched and copied. Characters no face has print as the empty `.notdef` box.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -51,6 +52,13 @@ pub fn set_fallback_fonts(fonts: Vec<Vec<u8>>) {
     let _ = PACK.set(usable);
 }
 
+/// Characters that only shape an emoji sequence and draw nothing in a one-colour font:
+/// variation selectors (the emoji or text form), the zero-width joiner and space, and the
+/// skin-tone modifiers. A sequence such as "👍🏽" prints as its base character.
+fn is_sequence_mark(c: char) -> bool {
+    matches!(c as u32, 0xFE00..=0xFE0F | 0x200B | 0x200D | 0x1F3FB..=0x1F3FF)
+}
+
 /// Whether `c` is a Hebrew letter or point (Hebrew block and its presentation forms).
 fn is_hebrew(c: char) -> bool {
     matches!(c as u32, 0x0590..=0x05FF | 0xFB1D..=0xFB4F)
@@ -77,11 +85,19 @@ fn mirrored(c: char) -> char {
 /// algorithm, so right-to-left text reads right to left on the page and numbers and Latin
 /// words inside it keep their order; the characters are drawn left to right, as the PDF
 /// writer places them. Any other line is returned as it is, so Latin and CJK output does not
-/// change. (Arabic needs joining forms as well and is not reordered.)
-fn display_order(line: &str) -> std::borrow::Cow<'_, str> {
-    if !line.chars().any(is_hebrew) {
+/// change. Arabic letters are joined first (see `arabic`).
+fn display_order(line: &str, has: impl Fn(char) -> bool) -> std::borrow::Cow<'_, str> {
+    let arabic = line.chars().any(crate::arabic::is_arabic);
+    if !arabic && !line.chars().any(is_hebrew) {
         return std::borrow::Cow::Borrowed(line);
     }
+    // Arabic letters take their joined forms first, then the line is put in display order.
+    let shaped = if arabic {
+        std::borrow::Cow::Owned(crate::arabic::shape(line, has))
+    } else {
+        std::borrow::Cow::Borrowed(line)
+    };
+    let line: &str = &shaped;
     let info = unicode_bidi::BidiInfo::new(line, None);
     let mut out = String::with_capacity(line.len());
     for para in &info.paragraphs {
@@ -127,13 +143,6 @@ impl Slot {
     fn per_mille(&self, units: f32) -> f32 {
         units * 1000.0 / f32::from(self.face.units_per_em())
     }
-
-    /// How many of the line's visible characters this face has.
-    fn covers(&self, line: &str) -> usize {
-        line.chars()
-            .filter(|c| !c.is_whitespace() && self.face.glyph_index(*c).is_some())
-            .count()
-    }
 }
 
 /// The glyphs an export uses, numbered in order of first use: Inter first,
@@ -154,54 +163,66 @@ impl Inter {
         Self { slots }
     }
 
-    /// The face that sets `line`: Inter when it has every visible
-    /// character, else the first pack font that does, else the one that has
-    /// most of them. A line is never split over two faces.
-    fn face_for(&self, line: &str) -> usize {
-        let visible = line.chars().filter(|c| !c.is_whitespace()).count();
-        if self.slots[0].covers(line) == visible {
-            return 0;
-        }
-        let mut best = (0, self.slots[0].covers(line));
-        for (i, slot) in self.slots.iter().enumerate().skip(1) {
-            let n = slot.covers(line);
-            if n == visible {
-                return i;
-            }
-            if n > best.1 {
-                best = (i, n);
-            }
-        }
-        best.0
+    /// The first face that has a glyph for `c`: Inter, else the first pack font.
+    fn face_of(&self, c: char) -> Option<usize> {
+        self.slots
+            .iter()
+            .position(|s| s.face.glyph_index(c).is_some())
     }
 
     /// One line as two-byte subset glyph ids, and its width in units of
     /// the font size.
     #[cfg(test)]
     pub fn encode(&mut self, line: &str) -> (Vec<u8>, f32) {
-        let (_, bytes, width) = self.encode_line(line);
-        (bytes, width)
+        let (runs, width) = self.encode_runs(line);
+        (runs.into_iter().flat_map(|(_, b)| b).collect(), width)
     }
 
-    /// Like [`Self::encode`], and the face the line is set in.
-    pub fn encode_line(&mut self, line: &str) -> (usize, Vec<u8>, f32) {
-        let at = self.face_for(line);
-        let slot = &mut self.slots[at];
-        let mut bytes = Vec::with_capacity(line.len() * 2);
+    /// The line as runs, each set in one face (a character takes the first face that has it,
+    /// spaces and other characters no face has stay with the run before), with the whole
+    /// line's width in units of the font size. A line one face carries is a single run.
+    pub fn encode_runs(&mut self, line: &str) -> (Vec<(usize, Vec<u8>)>, f32) {
+        let shown = display_order(line, |c| self.face_of(c).is_some());
+        let chars: Vec<char> = shown
+            .chars()
+            .filter(|c| !is_sequence_mark(*c))
+            .map(|c| if c == '\t' { ' ' } else { c })
+            .collect();
+        // The face of each character; blanks and unknown characters inherit.
+        let own: Vec<Option<usize>> = chars
+            .iter()
+            .map(|c| {
+                if c.is_whitespace() {
+                    None
+                } else {
+                    self.face_of(*c)
+                }
+            })
+            .collect();
+        let first = own.iter().flatten().next().copied().unwrap_or(0);
+        let mut at = first;
+        let mut runs: Vec<(usize, Vec<u8>)> = Vec::new();
         let mut width = 0.0;
-        for c in display_order(line).chars() {
-            let c = if c == '\t' { ' ' } else { c };
-            let gid = slot.face.glyph_index(c).unwrap_or(GlyphId(0));
+        for (c, own) in chars.iter().zip(&own) {
+            at = own.unwrap_or(at);
+            let slot = &mut self.slots[at];
+            let gid = slot.face.glyph_index(*c).unwrap_or(GlyphId(0));
             let advance = slot.face.glyph_hor_advance(gid).unwrap_or(0);
             let w = slot.per_mille(f32::from(advance));
             let new = slot.remapper.remap(gid.0);
             slot.glyphs
                 .entry(new)
-                .or_insert((w, (gid.0 != 0).then_some(c)));
-            bytes.extend(new.to_be_bytes());
+                .or_insert((w, (gid.0 != 0).then_some(*c)));
+            if runs.last().is_none_or(|(f, _)| *f != at) {
+                runs.push((at, Vec::with_capacity(line.len() * 2)));
+            }
+            runs.last_mut()
+                .expect("a run was just pushed")
+                .1
+                .extend(new.to_be_bytes());
             width += w;
         }
-        (at, bytes, width / 1000.0)
+        (runs, width / 1000.0)
     }
 
     /// Writes face `face` (Type 0 at `font`, with its CID font, descriptor,
@@ -310,6 +331,19 @@ mod pack_tests {
     }
 
     #[test]
+    fn a_mixed_line_is_split_into_runs_by_face() {
+        set_fallback_fonts(vec![cjk_font().unwrap()]);
+        let mut inter = Inter::new();
+        let (runs, width) = inter.encode_runs("Ω 电机 5 kW");
+        let faces: Vec<usize> = runs.iter().map(|r| r.0).collect();
+        assert_eq!(faces, [0, 1, 0], "Inter, the pack font, Inter again");
+        for (_, bytes) in &runs {
+            assert!(bytes.chunks(2).all(|g| g != [0, 0]), "no .notdef box");
+        }
+        assert!(width > 0.0);
+    }
+
+    #[test]
     fn a_font_that_forbids_embedding_is_refused() {
         let mut font = include_bytes!("../tests/fixtures/cjk-test-subset.ttf").to_vec();
         assert!(embeddable(&font));
@@ -330,11 +364,13 @@ mod pack_tests {
         };
         set_fallback_fonts(vec![bytes]);
         let mut inter = Inter::new();
-        let (latin, _, _) = inter.encode_line("Motor Ω");
-        let (cjk, bytes, width) = inter.encode_line("电机");
-        assert_eq!(latin, 0);
-        assert_eq!(cjk, 1, "CJK goes to the first pack font");
-        assert_ne!(&bytes[..2], [0, 0], "the CJK glyph is not .notdef");
+        let (latin, _) = inter.encode_runs("Motor Ω");
+        let (cjk, width) = inter.encode_runs("电机");
+        assert_eq!(latin.len(), 1);
+        assert_eq!(latin[0].0, 0);
+        assert_eq!(cjk.len(), 1);
+        assert_eq!(cjk[0].0, 1, "CJK goes to the first pack font");
+        assert_ne!(&cjk[0].1[..2], [0, 0], "the CJK glyph is not .notdef");
         assert!(width > 0.0);
         let mut pdf = Pdf::new();
         let mut next = 10;
@@ -355,20 +391,42 @@ mod bidi_tests {
     fn hebrew_is_reordered_and_numbers_keep_their_order() {
         // Logical "אבג 123": right-to-left text with a number, displayed with the
         // number on the left and the letters reversed.
-        assert_eq!(display_order("אבג 123"), "123 גבא");
-        assert_eq!(display_order("אבג"), "גבא");
+        assert_eq!(display_order("אבג 123", |_| true), "123 גבא");
+        assert_eq!(display_order("אבג", |_| true), "גבא");
     }
 
     #[test]
     fn brackets_are_mirrored_in_right_to_left_text() {
-        assert_eq!(display_order("(אב)"), "(בא)");
+        assert_eq!(display_order("(אב)", |_| true), "(בא)");
     }
 
     #[test]
     fn a_line_without_hebrew_is_left_alone() {
         assert!(matches!(
-            display_order("Motor Ω 电机"),
+            display_order("Motor Ω 电机", |_| true),
             std::borrow::Cow::Borrowed(_)
         ));
+    }
+}
+
+#[cfg(test)]
+mod arabic_order_tests {
+    use super::*;
+
+    #[test]
+    fn an_arabic_word_is_joined_and_reads_right_to_left() {
+        // beh beh beh (logical, initial to final): joined forms, then reversed for display.
+        assert_eq!(
+            display_order("\u{0628}\u{0628}\u{0628}", |_| true),
+            "\u{FE90}\u{FE92}\u{FE91}"
+        );
+    }
+
+    #[test]
+    fn arabic_with_a_number_keeps_the_number_in_order() {
+        assert_eq!(
+            display_order("\u{0628}\u{0628} 12", |_| true),
+            "12 \u{FE90}\u{FE91}"
+        );
     }
 }
