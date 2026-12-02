@@ -12,7 +12,8 @@ use novo_parts::{
 };
 use serde_json::json;
 
-use crate::{Failure, exit, print};
+use crate::commands::print;
+use crate::{Failure, exit};
 
 /// Which library to work on.
 #[derive(Debug, Args)]
