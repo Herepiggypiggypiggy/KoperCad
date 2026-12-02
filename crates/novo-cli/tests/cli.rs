@@ -1056,6 +1056,37 @@ fn export_template_tiles_the_plate_and_checks_the_paper() {
     assert!(run.err.contains("a4 or a3"), "{}", run.err);
 }
 
+#[test]
+fn export_template_refuses_a_plate_that_would_take_hundreds_of_pages() {
+    use novo_core::{DeviceTag, MountingPlate, Project};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("huge.novo");
+    let mut p = Project::new("Huge");
+    p.transact("setup", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB1").unwrap(), "Cabinet", true)?;
+        // Metres typed as millimetres: a 20 m plate.
+        tx.set_plate(
+            cab,
+            Some(MountingPlate {
+                width: 20000.0,
+                height: 20000.0,
+                margin: 10.0,
+            }),
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    novo_storage::ProjectFile::create(&path, &p)
+        .unwrap()
+        .close()
+        .unwrap();
+    let out = dir.path().join("huge.pdf");
+    let run = novo(&["export", "template", s(&path), "-o", s(&out)]);
+    assert_eq!(run.code, exit::USAGE, "{}", run.err);
+    assert!(run.err.contains("pages (the limit is 300)"), "{}", run.err);
+    assert!(!out.exists(), "nothing is written");
+}
+
 /// A saved project with a cabinet: an enclosure with a plate and two devices.
 fn cabinet_project(dir: &Path) -> PathBuf {
     use novo_core::{DeviceTag, MountingPlate, Project};
