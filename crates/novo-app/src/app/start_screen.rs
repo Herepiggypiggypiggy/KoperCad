@@ -651,15 +651,34 @@ impl NovoApp {
             });
             ui.add_space(14.0);
         }
-        if let Some(path) = open {
-            if !path.exists() {
-                // The card says "File not found"; the click says it too, once.
-                self.message(Level::Error, format!("File not found: {}", path.display()));
-                return;
-            }
-            let ctx = ui.ctx().clone();
-            self.leave_then(&ctx, Leaving::OpenPath(path));
+        // "Remove from list" in a card's right-click menu.
+        let removed: Option<PathBuf> = ui
+            .ctx()
+            .data_mut(|d| d.remove_temp(egui::Id::new("start_card_remove")));
+        if let Some(path) = removed {
+            self.settings.forget_recent(&path);
         }
+        if let Some(path) = open {
+            let ctx = ui.ctx().clone();
+            self.open_recent(&ctx, path);
+        }
+    }
+
+    /// A click on a recent card. A file that is gone says so once and leaves the list: the card
+    /// had no other way out.
+    pub(super) fn open_recent(&mut self, ctx: &egui::Context, path: PathBuf) {
+        if !path.exists() {
+            self.settings.forget_recent(&path);
+            self.message(
+                Level::Error,
+                format!(
+                    "File not found: {}. Removed from the recent list.",
+                    path.display()
+                ),
+            );
+            return;
+        }
+        self.leave_then(ctx, Leaving::OpenPath(path));
     }
 
     /// One recent project; true when it was clicked.
@@ -735,9 +754,17 @@ impl NovoApp {
         let label = format!("Open {name}");
         response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &label));
         let clicked = response.clicked();
-        response
+        let response = response
             .on_hover_text(path.display().to_string())
             .on_hover_cursor(egui::CursorIcon::PointingHand);
+        response.context_menu(|ui| {
+            if ui.button("Remove from list").clicked() {
+                ui.ctx().data_mut(|d| {
+                    d.insert_temp(egui::Id::new("start_card_remove"), path.to_path_buf());
+                });
+                ui.close();
+            }
+        });
         clicked
     }
 

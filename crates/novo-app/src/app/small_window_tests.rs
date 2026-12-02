@@ -114,6 +114,21 @@ fn the_start_screen_scrolls_when_the_recent_list_does_not_fit() {
     );
 }
 
+#[test]
+fn clicking_a_recent_card_whose_file_is_gone_removes_it_from_the_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let gone = dir.path().join("old-project.novo");
+    let ctx = d.ctx.clone();
+    d.app.settings.recent_projects = vec![gone.clone()];
+    d.app.open_recent(&ctx, gone.clone());
+    assert!(
+        d.app.settings.recent_projects.is_empty(),
+        "{:?}",
+        d.app.settings.recent_projects
+    );
+}
+
 fn learn_rect(d: &Drive) -> egui::Rect {
     let ids = d.ctx.memory(|m| m.areas().visible_layer_ids());
     let layer = ids
