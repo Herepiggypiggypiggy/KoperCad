@@ -25,35 +25,10 @@ use novo_drive::rope::RopeConfig;
 use crate::bindings::SensorBinding;
 use crate::drive_hoist_loop::{DriveHoistBinding, DriveHoistModule, DriveHoistParts, HeatConfig};
 use crate::hoist_loop::{LimitKind, LimitSwitch};
-use crate::spec::{SpecError, SpecKey};
+use crate::spec::{SpecError, SpecKey, num, tag};
 
 /// Property key that marks a motor as a drive hoist.
 pub const DRIVE_HOIST_KEY: &str = "dh_mass_kg";
-
-const fn num(
-    key: &'static str,
-    label: &'static str,
-    unit: &'static str,
-    default: &'static str,
-) -> SpecKey {
-    SpecKey {
-        key,
-        label,
-        unit,
-        default,
-        text: false,
-    }
-}
-
-const fn tag(key: &'static str, label: &'static str) -> SpecKey {
-    SpecKey {
-        key,
-        label,
-        unit: "",
-        default: "",
-        text: true,
-    }
-}
 
 /// The rows, in the order the property sheet shows them. `dh_mass_kg` comes first and has no
 /// default: setting it turns the motor into a drive hoist.

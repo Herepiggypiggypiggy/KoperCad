@@ -56,6 +56,10 @@ pub struct WireTool {
     /// Pulling an open end: a release on nothing leaves the end open
     /// where the pointer is, instead of cancelling.
     pub pull: bool,
+    /// Started by a plain click on a pin with nothing in hand. A click that lands
+    /// on a small part near its pin starts a wire by design, so R and X on such a
+    /// wire turn the selected part, which is what the click was meant to pick.
+    pub picked: bool,
 }
 
 /// How the wire tool turns clicks into a route (DESIGN.md §4, "Wiring
@@ -337,6 +341,19 @@ fn segments_touch(a: Point, b: Point, c: Point, d: Point, tolerance: f64) -> boo
 }
 
 /// The pin nearest `p`.
+/// Whether the part that holds the start pin of `w` is in `selection`, itself or as its device.
+fn picked_part_selected(doc: &Document, w: &WireTool, selection: &[AnyId]) -> bool {
+    let Some(Target::Endpoint(Endpoint::Pin { symbol, .. }, _)) = w.start else {
+        return false;
+    };
+    let device = doc.project().symbol(symbol).and_then(|s| s.device());
+    selection.iter().any(|id| match id {
+        AnyId::Symbol(s) => *s == symbol,
+        AnyId::Device(d) => Some(*d) == device,
+        _ => false,
+    })
+}
+
 fn nearest_pin(pins: &[(u16, Point)], p: Point) -> (u16, Point) {
     pins.iter()
         .copied()
@@ -1297,6 +1314,7 @@ impl Editor {
                         aim: None,
                         replacing: None,
                         pull: false,
+                        picked: true,
                     });
                     self.notice = None;
                     Clicked::Step
@@ -1917,6 +1935,7 @@ impl Editor {
             aim: None,
             replacing: None,
             pull: false,
+            picked: false,
         });
         self.notice = None;
         true
@@ -2002,6 +2021,7 @@ impl Editor {
             aim: None,
             replacing: Some(id),
             pull,
+            picked: false,
         });
         self.notice = None;
         true
@@ -2417,6 +2437,35 @@ impl Editor {
             EditorKey::Rotate | EditorKey::Mirror => {
                 let rotate = key == EditorKey::Rotate;
                 let corners = self.wire_mode == WiringMode::Corners;
+                // A wire that only a click on a pin started, with a part selected:
+                // the click was a pick, so the key turns the part and the wire goes.
+                // Only while the pointer is still on that part: once it has moved away
+                // the wire is a real one and R flips its elbow.
+                let on_part = match (&self.tool, self.hovered, self.hover_raw) {
+                    (
+                        Tool::Wire(WireTool {
+                            start: Some(Target::Endpoint(Endpoint::Pin { symbol, .. }, _)),
+                            ..
+                        }),
+                        Some((page, _)),
+                        Some(raw),
+                    ) => part_at(doc.project(), page, raw) == Some(*symbol),
+                    _ => false,
+                };
+                if let Tool::Wire(w) = &self.tool
+                    && w.picked
+                    && on_part
+                    && w.corners.is_empty()
+                    && !w.drag
+                    && picked_part_selected(doc, w, selection)
+                {
+                    self.tool = Tool::Select;
+                    return if rotate {
+                        self.rotate_selection(doc, selection)
+                    } else {
+                        self.mirror_selection(doc, selection)
+                    };
+                }
                 match &mut self.tool {
                     // R flips the elbow of the leg in progress; in Lines it
                     // does nothing, and it never rotates the wire.

@@ -705,6 +705,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
 | 21591-page-number-dot-reason-in-the-form | Page properties shows why a page number with a dot is refused, as you type | Schematic | 1366x768 |  | 16 | - |
 | 21592-page-number-dot-reason-in-the-form-1920 | Page properties shows why a page number with a dot is refused, as you type (1920) | Schematic | 1920x1080 |  | 16 | - |
+| 21595-r-turns-a-coil-picked-at-its-pin | R turns a contactor coil that was picked next to its pin, where the click also starts a wire | Schematic | 1366x768 |  | 19 | - |
+| 21596-r-turns-a-coil-picked-at-its-pin-1920 | (1920) R turns a contactor coil that was picked next to its pin, where the click also starts a wire | Schematic | 1920x1080 |  | 19 | - |
 | 216-emc-preview-panel-width | Schematic: the EMC fix preview keeps the net-class panel narrow (1366) | Schematic | 1366x768 |  | 28 | - |
 | 2160-drill-plan-odd-data-not-drilled | Hand drilling plan: exports on a file whose rail is longer than the plate | Cabinet | both |  | 11 | - |
 | 21601-docked-panel-keeps-the-zoom | Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1366x768 |  | 21 | - |
