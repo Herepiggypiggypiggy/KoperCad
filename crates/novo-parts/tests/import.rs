@@ -644,7 +644,7 @@ fn an_executable_or_any_other_unknown_file_is_never_stored_in_the_library() {
         "9000-0001",
     ] {
         let path = files.path().join(name);
-        fs::write(&path, b"MZ not a model").unwrap();
+        fs::write(&path, b"plain text, not a model").unwrap();
         let mut job = ImportJob::new(&lib, &src, &f, "Example Maker", "9000-0001", "d");
         match job.import_file(&path, ImportFlow::Manual).clone() {
             ImportState::Failed(why) => {

@@ -174,3 +174,26 @@ fn retain_removes_many_parts_in_one_pass_and_keeps_lookups_right() {
     assert!(catalog.find("Siemens", "1000-000000").is_some());
     assert_eq!(catalog.search("1003-000003", 5).len(), 1);
 }
+
+#[test]
+fn a_catalog_with_one_unreadable_part_names_that_part() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("parts.json");
+    std::fs::write(
+        &path,
+        r#"{"format":1,"parts":[
+            {"manufacturer":"Acme","order_number":"GOOD-1"},
+            {"manufacturer":"Acme","order_number":"WEIRD-2","data":{"weird":null}},
+            {"manufacturer":"Acme","order_number":"GOOD-3"}]}"#,
+    )
+    .unwrap();
+    let error = novo_parts::Catalog::load(&path).expect_err("refused");
+    let text = error.to_string();
+    assert!(text.contains("part 2 of 3"), "{text}");
+    assert!(text.contains("Acme WEIRD-2"), "{text}");
+    assert!(text.contains("file is unchanged"), "{text}");
+    // A file that is not JSON at all keeps the plain message.
+    std::fs::write(&path, "not json").unwrap();
+    let plain = novo_parts::Catalog::load(&path).err().unwrap().to_string();
+    assert!(plain.contains("is not valid"), "{plain}");
+}

@@ -733,7 +733,10 @@ fn an_unedited_export_of_every_qa_fixture_reads_back_without_rejects() {
     let mut checked = 0;
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
-        if path.extension().is_none_or(|e| e != "novo") {
+        if path
+            .extension()
+            .is_none_or(|e| e != "novo" && e != "kopercad")
+        {
             continue;
         }
         let Ok(project) = novo_storage::ProjectFile::read(&path) else {

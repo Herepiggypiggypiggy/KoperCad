@@ -199,3 +199,58 @@ fn a_ferrule_where_the_part_forbids_one() {
     assert_eq!(p.len(), 1);
     assert!(p[0].message.contains("does not allow"));
 }
+
+/// Sets one property on the first part of the fixture.
+fn set_part_property(f: &mut Fixture, key: &str, value: Value) {
+    let id = f.project.parts().next().unwrap().id;
+    f.project
+        .transact("set", |tx| {
+            tx.update::<Part>(id, |p| {
+                p.properties.insert(key.into(), value);
+            })
+        })
+        .unwrap();
+}
+
+#[test]
+fn a_wire_range_that_contradicts_itself_is_named_not_skipped_silently() {
+    let mut part = catalog_part(Some(DataSource::MakerDatasheet));
+    part.terminals[0].wire_mm2 = Some((4.0, 2.5));
+    let f = fixture(Some(part), 0, &[Some(1.5), Some(1.5)]);
+    let hits = found(&f.project, ProblemKind::WireRange);
+    assert_eq!(hits.len(), 1, "once per point, not per wire: {hits:?}");
+    let text = &hits[0].message;
+    assert!(text.contains("cannot be used"), "{text}");
+    assert!(
+        text.contains("minimum 4") && text.contains("maximum 2.5"),
+        "{text}"
+    );
+    assert!(text.contains("maker"), "{text}");
+}
+
+#[test]
+fn zero_negative_and_text_wire_figures_are_named_too() {
+    for (key, value, shown) in [
+        ("pin.1.wire_min_mm2", Value::Float(0.0), "minimum 0"),
+        ("pin.1.wire_min_mm2", Value::Float(-1.5), "minimum -1.5"),
+        (
+            "pin.1.wire_max_mm2",
+            Value::Text("big".into()),
+            "maximum \"big\"",
+        ),
+    ] {
+        let mut f = fixture(Some(catalog_part(None)), 0, &[Some(1.5)]);
+        set_part_property(&mut f, key, value);
+        let hits = found(&f.project, ProblemKind::WireRange);
+        assert_eq!(hits.len(), 1, "{key}: {hits:?}");
+        assert!(hits[0].message.contains(shown), "{}", hits[0].message);
+    }
+}
+
+#[test]
+fn a_usable_range_and_a_part_without_one_stay_quiet() {
+    let f = fixture(Some(catalog_part(None)), 0, &[Some(1.5)]);
+    assert!(found(&f.project, ProblemKind::WireRange).is_empty());
+    let f = fixture(Some(catalog_part(None)), 1, &[Some(1.5)]);
+    assert!(found(&f.project, ProblemKind::WireRange).is_empty());
+}
