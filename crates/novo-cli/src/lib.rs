@@ -779,7 +779,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             output,
             pages,
         }) => {
-            let project = read(&file)?;
+            let project = read_machine(&file)?;
             let bytes = pdf(&project, &pages)?;
             write_output(&file, &output, &bytes, out)?;
             Ok(exit::OK)
@@ -1544,6 +1544,23 @@ fn read(path: &Path) -> Result<Project, Failure> {
     ProjectFile::read(path).map_err(|e| read_failure(path, &e))
 }
 
+/// The project as outputs read it: with the machine's current choice of options applied, the
+/// same variant the app lists and exports (what the choice leaves out is left out). A project
+/// without options is read as it is.
+fn read_machine(path: &Path) -> Result<Project, Failure> {
+    let project = read(path)?;
+    if novo_workflow::options::options(&project).is_empty() {
+        return Ok(project);
+    }
+    let choice = novo_workflow::options::current(&project);
+    novo_workflow::options::machine_project(&project, &choice).map_err(|e| {
+        Failure::new(
+            exit::READ,
+            format!("cannot apply the options of {}: {e}", path.display()),
+        )
+    })
+}
+
 fn read_failure(path: &Path, e: &novo_storage::StorageError) -> Failure {
     Failure::new(exit::READ, format!("cannot read {}: {e}", path.display()))
 }
@@ -1905,7 +1922,7 @@ fn export_reports(
     args: &ReportArgs,
     out: &mut dyn Write,
 ) -> Result<i32, Failure> {
-    let project = read(file)?;
+    let project = read_machine(file)?;
     let usage = |e: novo_py::ScriptError| Failure::new(exit::USAGE, e.to_string());
     let csv = CsvOptions {
         delimiter: args.delimiter.unwrap_or(','),
@@ -1954,7 +1971,7 @@ fn export_wirecut(args: &ReportArgs, out: &mut dyn Write) -> Result<i32, Failure
     if !csv_path {
         return export_reports(&args.file, &["wirecut"], args, out);
     }
-    let project = read(&args.file)?;
+    let project = read_machine(&args.file)?;
     let jobs = novo_reports::wire_cut_jobs(&project);
     // The same job file as the app writes: `;` and a byte order mark in a
     // file, nothing but the plain header and rows on standard output. Like
@@ -2072,7 +2089,7 @@ fn export_labels(args: &LabelArgs, out: &mut dyn Write) -> Result<i32, Failure> 
             novo_reports::Labels::KINDS.join(", ")
         )));
     }
-    let project = read(&args.file)?;
+    let project = read_machine(&args.file)?;
     let labels = novo_reports::Report::generate(&novo_reports::Labels, &project);
     let kinds: Vec<&str> = args.kinds.iter().map(String::as_str).collect();
     let mut text = novo_reports::labels_csv(&labels, &kinds, layout);
