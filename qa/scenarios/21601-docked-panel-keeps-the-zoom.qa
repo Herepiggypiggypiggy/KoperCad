@@ -1,0 +1,25 @@
+@title Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were
+@area Schematic
+@sizes 1366x768
+# The tester's report: with a symbol placed, opening Preferences re-zoomed the sheet from 57% to 159%.
+click_text "New project"
+wait 20
+key q
+text lamp
+key Return
+click 400 250
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+expect "Zoom 57%"
+key ctrl+k
+wait 4
+text preferences
+wait 6
+key Return
+wait 20
+shot docked
+expect "Zoom 57%"
+check_layout

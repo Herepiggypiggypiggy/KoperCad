@@ -1,0 +1,191 @@
+//! Dragging: wire parts, and the labels picked up on their own.
+
+use super::*;
+
+impl SchematicView {
+    /// Press on a wire and drag: a corner moves alone, a run moves its two
+    /// corners, snapped to the grid; release drops, Esc puts it back.
+    pub(super) fn part_drag_step(
+        &mut self,
+        document: &mut Document,
+        out: &novo_canvas::widget::CanvasOutput,
+        response: &egui::Response,
+        ui: &egui::Ui,
+    ) {
+        let idle = !self.swallow
+            && !self.popup_open()
+            && !self.editor.tool_active()
+            && !self.editor.dragging()
+            && !self.drag_move
+            && self.label_drag.is_none();
+        if idle
+            && self.part_drag.is_none()
+            && response.drag_started_by(egui::PointerButton::Primary)
+            && let Some(o) = ui.input(|i| i.pointer.press_origin())
+            && let Some(scene) = &self.scene
+        {
+            let local = o - self.rect.min;
+            let w = self
+                .canvas
+                .viewport
+                .screen_to_world(Vec2::new(local.x, local.y));
+            let tol = self
+                .canvas
+                .viewport
+                .screen_to_world_len(self.canvas.pick_tolerance);
+            if scene
+                .scene()
+                .pick(w, tol, self.canvas.viewport.zoom)
+                .is_none()
+                && let Some(part) = scene.wire_part_at(document.project(), w, tol)
+            {
+                // The canvas began a band on the same press.
+                self.canvas.escape();
+                self.canvas.selection.clear();
+                self.wire_part = Some(part);
+                self.part_drag = Some(PartDrag {
+                    part,
+                    from: point(w),
+                    to: point(w),
+                });
+            }
+        }
+        let Some(drag) = &mut self.part_drag else {
+            return;
+        };
+        if let Some(w) = out.cursor_raw {
+            drag.to = point(w);
+        }
+        if response.drag_stopped_by(egui::PointerButton::Primary) {
+            let (part, kind) = (drag.part, part_kind(drag.part.kind));
+            let delta = self
+                .editor
+                .part_delta(document, part.wire, kind, drag.from, drag.to);
+            self.part_drag = None;
+            // Bends may be added, so the index no longer names the part.
+            self.wire_part = None;
+            self.editor.move_wire_part(document, part.wire, kind, delta);
+        }
+    }
+
+    /// Whether a wire's line is under the pointer. Wires are not canvas
+    /// hits, so "bare grid" has to ask.
+    pub(super) fn wire_under(&self, document: &Document, at: Option<Vec2>) -> bool {
+        let tol = self
+            .canvas
+            .viewport
+            .screen_to_world_len(self.canvas.pick_tolerance);
+        at.zip(self.scene.as_ref())
+            .is_some_and(|(w, scene)| scene.wire_part_at(document.project(), w, tol).is_some())
+    }
+
+    /// Wires are picked by part: a click selects the corner or the run
+    /// under the pointer, a double click all of the wire, Esc drops the
+    /// part. The part under the pointer is emphasised while nothing else
+    /// is going on.
+    pub(super) fn wire_parts(
+        &mut self,
+        document: &Document,
+        out: &novo_canvas::widget::CanvasOutput,
+        response: &egui::Response,
+    ) {
+        let project = document.project();
+        let idle = !self.editor.tool_active()
+            && !self.editor.dragging()
+            && !self.drag_move
+            && self.part_drag.is_none()
+            && self.label_drag.is_none()
+            && !self.popup_open()
+            && !self.swallow;
+        let tol = self
+            .canvas
+            .viewport
+            .screen_to_world_len(self.canvas.pick_tolerance);
+        let Some(scene) = &mut self.scene else {
+            return;
+        };
+        if self.wire_part.is_some_and(|p| !part_exists(project, p)) {
+            self.wire_part = None;
+        }
+        let under = out
+            .cursor_raw
+            .filter(|_| idle && out.hit.is_none())
+            .and_then(|w| scene.wire_part_at(project, w, tol));
+        if idle && response.double_clicked_by(egui::PointerButton::Primary) {
+            if let Some(part) = under {
+                self.canvas
+                    .selection
+                    .apply([item_id(part.wire)], SelectOp::Replace);
+                self.wire_part = None;
+            }
+        } else if idle && response.clicked_by(egui::PointerButton::Primary) {
+            self.wire_part = if out.clicked_hit.is_none() {
+                under
+            } else {
+                None
+            };
+        }
+        // Anything selected on its own takes over from a wire part.
+        if !self.canvas.selection.is_empty() {
+            self.wire_part = None;
+        }
+        let want = self.wire_part.or(under);
+        if want != self.wire_focus {
+            scene.set_wire_focus(project, want);
+            self.wire_focus = want;
+        }
+    }
+}
+
+pub(super) fn part_kind(kind: WirePartKind) -> crate::edit::PartKind {
+    match kind {
+        WirePartKind::Corner(i) => crate::edit::PartKind::Corner(i),
+        WirePartKind::Segment(k) => crate::edit::PartKind::Segment(k),
+    }
+}
+
+/// Whether the wire still has the corner or run `part` names.
+pub(super) fn part_exists(project: &novo_core::Project, part: WirePart) -> bool {
+    project.wire(part.wire).is_some_and(|w| match part.kind {
+        WirePartKind::Corner(i) => i < w.route.len(),
+        WirePartKind::Segment(k) => k <= w.route.len(),
+    })
+}
+
+/// The label a press at `at` picked up, when it is text that can move on its
+/// own: a text record, or text the canvas draws for a tag or wire number.
+pub(super) fn label_drag_at(
+    scene: &PageScene,
+    document: &Document,
+    hit: &novo_canvas::scene::Hit,
+    at: Point,
+) -> Option<LabelDrag> {
+    let project = document.project();
+    let found = scene.label_hit(project, hit)?;
+    if found.kind == LabelKind::Fixed {
+        return None;
+    }
+    let label = scene.scene().get(hit.id)?.labels.get(hit.label?)?.clone();
+    let source = match found.text {
+        _ if found.kind == LabelKind::Note => match found.owner {
+            AnyId::Symbol(s) => LabelSource::Note(s),
+            _ => return None,
+        },
+        Some(text) => LabelSource::Record(text),
+        None => LabelSource::Drawn {
+            owner: found.owner,
+            content: match found.owner {
+                AnyId::Wire(_) => TextContent::WireNumber,
+                _ => TextContent::DeviceTag,
+            },
+            at: point(label.pos),
+            anchor: model::text_anchor(label.anchor),
+        },
+    };
+    Some(LabelDrag {
+        source,
+        label,
+        from: at,
+        to: at,
+    })
+}

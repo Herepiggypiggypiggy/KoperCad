@@ -19,6 +19,7 @@ section 1, how to read the output in `docs/testing/restructure-gates.md`). One s
 | G4 | `gates/g4-qa-gate.sh` | the QA restructure subset at 1366x768 and 1920x1080 (`qa/gates/restructure.list`, lane 7) |
 | G5 | `gates/g5-golden-outputs.sh` | deterministic exports hash the same (runs `golden-outputs.sh`, lane 7) |
 
+`gates/test-gates.sh` proves the gates fail when they must (a failing `cargo metadata`, a changed golden hash, a missing baseline).
 Every gate ends with `GATE Gn: PASS`, `FAIL` or `SKIPPED (reason)` and exits 0, 1 or 3.
 `--dry-run` prints the commands only. `scripts/gate.sh all` runs G1, G2, G3 and G5.
 
@@ -61,4 +62,4 @@ Every gate ends with `GATE Gn: PASS`, `FAIL` or `SKIPPED (reason)` and exits 0, 
 | `run-latest.ps1` | starts the newest `experimental` build, downloading it when newer |
 | `build-local.ps1` | builds on this PC and refreshes the shortcut's copy |
 | `install-font-pack.ps1` | optional Noto font pack (SIL OFL) |
-| `latest-build/` | files the experimental workflow publishes to the `latest-build` branch |
+| `../packaging/latest-build/` | (moved out of scripts/) the files the experimental workflow publishes to the `latest-build` branch |

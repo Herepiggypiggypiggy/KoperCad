@@ -253,7 +253,7 @@ jobs:
           # The bare 98.6 MB kopercad.exe was 1.4 MB from GitHub's 100 MB file limit.
           mkdir stage && cp out/novoelectric-experimental-windows.zip stage/kopercad-latest.zip
           unzip -q -j out/novoelectric-experimental-windows.zip BUILD_INFO.txt -d stage
-          cp scripts/latest-build/run.cmd scripts/latest-build/run-safe-graphics.cmd scripts/latest-build/import-parts.cmd scripts/latest-build/README.md stage/
+          cp packaging/latest-build/run.cmd packaging/latest-build/run-safe-graphics.cmd packaging/latest-build/import-parts.cmd packaging/latest-build/README.md stage/
           size=$(stat -c %s stage/kopercad-latest.zip)
           # GitHub refuses a pushed file over 100 MiB; stay under 100 MB. Say the
           # headroom every build and warn from 80 MB, so a frozen branch is no surprise.

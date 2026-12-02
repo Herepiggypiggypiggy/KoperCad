@@ -187,7 +187,7 @@ fn write_plant_fixture() {
     let mut backend = crate::backend::StorageBackend::default();
     backend.new_project("Remote motor (example)").unwrap();
     let doc = backend.document_mut().unwrap();
-    let ms = novo_tests::motor_starter(doc).unwrap();
+    let ms = novo_examples::motor_starter(doc).unwrap();
     doc.transact("Plant", |tx| {
         novo_checks::standards::set_info_property(
             tx,

@@ -22,7 +22,6 @@ novo-cables.workspace = true
 novo-layout.workspace = true
 novo-thermal.workspace = true
 novo-sim.workspace = true
-novo-py.workspace = true
 novo-storage.workspace = true
 
 [dev-dependencies]

@@ -71,7 +71,7 @@ pub(crate) fn build_example_named(
         for page in empty {
             tx.delete_page(page)?;
         }
-        novo_tests::motor_starter_in(tx)?;
+        novo_examples::motor_starter_in(tx)?;
         give_potentials_their_voltage(tx)?;
         // The pages are filed by their devices' tags (=A1, +CAB), so the
         // outline shows the example as a tree.

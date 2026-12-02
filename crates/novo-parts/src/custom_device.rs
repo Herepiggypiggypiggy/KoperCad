@@ -344,22 +344,20 @@ fn note(text: impl Into<String>) -> Problem {
 /// A file name and id segment from a name: lowercase letters, digits and
 /// `-`; `EV charger 22 kW` becomes `ev-charger-22-kw`.
 pub fn slug(name: &str) -> String {
-    let mut out = String::new();
-    for c in name.trim().to_lowercase().chars() {
-        let c = match c {
+    let folded: String = name
+        .trim()
+        .to_lowercase()
+        .chars()
+        .map(|c| match c {
             'ä' | 'á' | 'à' | 'â' => 'a',
             'ö' | 'ó' | 'ò' | 'ô' => 'o',
             'ü' | 'ú' | 'ù' | 'û' => 'u',
             'é' | 'è' | 'ê' | 'ë' => 'e',
             'í' | 'ì' | 'î' | 'ï' => 'i',
             other => other,
-        };
-        if c.is_ascii_alphanumeric() {
-            out.push(c.to_ascii_lowercase());
-        } else if !out.ends_with('-') && !out.is_empty() {
-            out.push('-');
-        }
-    }
+        })
+        .collect();
+    let mut out = novo_util::slug::slug_ascii(&folded, '-');
     out.truncate(48);
     let out = out.trim_matches('-').to_owned();
     if out.is_empty() { "device".into() } else { out }
