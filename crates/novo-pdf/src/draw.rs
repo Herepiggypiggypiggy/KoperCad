@@ -283,8 +283,8 @@ impl<'a> PageWriter<'a> {
         if size <= 0.0 || label.color.0[3] == 0 || label.text.trim().is_empty() {
             return;
         }
-        // (font, encoded line, width in mm)
-        let lines: Vec<(&[u8], Vec<u8>, f32)> = label
+        // (runs of (font, encoded text), width in mm)
+        let lines: Vec<(Vec<(&[u8], Vec<u8>)>, f32)> = label
             .text
             .lines()
             .map(|line| {
@@ -292,19 +292,25 @@ impl<'a> PageWriter<'a> {
                     let bytes = font::encode(line);
                     let w = font::bold_text_width(&bytes) * size;
                     self.uses_bold = true;
-                    (font::BOLD_NAME, bytes, w)
+                    (vec![(font::BOLD_NAME, bytes)], w)
                 } else if font::is_winansi(line) {
                     let bytes = font::encode(line);
                     let w = font::text_width(&bytes) * size;
-                    (font::FONT_NAME, bytes, w)
+                    (vec![(font::FONT_NAME, bytes)], w)
                 } else {
-                    let (face, bytes, w) = self.inter.encode_line(line);
-                    self.inter_faces.insert(face);
-                    (inter::font_name(face), bytes, w * size)
+                    let (runs, w) = self.inter.encode_runs(line);
+                    let runs = runs
+                        .into_iter()
+                        .map(|(face, bytes)| {
+                            self.inter_faces.insert(face);
+                            (inter::font_name(face), bytes)
+                        })
+                        .collect();
+                    (runs, w * size)
                 }
             })
             .collect();
-        let widths: Vec<f32> = lines.iter().map(|l| l.2).collect();
+        let widths: Vec<f32> = lines.iter().map(|l| l.1).collect();
         let box_w = widths.iter().copied().fold(0.0, f32::max);
         let box_h = lines.len() as f32 * size;
         let frac = label.anchor.fractions();
@@ -316,13 +322,14 @@ impl<'a> PageWriter<'a> {
         let c = &mut self.content;
         c.begin_text();
         let mut current: Option<&[u8]> = None;
-        for (i, ((name, line, _), w)) in lines.iter().zip(&widths).enumerate() {
-            if line.is_empty() {
+        for (i, ((runs, _), w)) in lines.iter().zip(&widths).enumerate() {
+            if runs.iter().all(|(_, b)| b.is_empty()) {
                 continue;
             }
-            if current != Some(*name) {
-                c.set_font(Name(name), 1.0);
-                current = Some(*name);
+            let first = runs[0].0;
+            if current != Some(first) {
+                c.set_font(Name(first), 1.0);
+                current = Some(first);
             }
             let local =
                 origin + Vec2::new(frac.x * (box_w - w), (i as f32 + font::BASELINE) * size);
@@ -339,7 +346,14 @@ impl<'a> PageWriter<'a> {
                 continue;
             }
             c.set_text_matrix(matrix);
-            c.show(Str(line));
+            // The runs of a line follow each other on one baseline.
+            for (name, bytes) in runs {
+                if current != Some(*name) {
+                    c.set_font(Name(name), 1.0);
+                    current = Some(*name);
+                }
+                c.show(Str(bytes));
+            }
         }
         c.end_text();
     }
