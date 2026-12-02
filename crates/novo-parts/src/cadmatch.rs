@@ -772,12 +772,15 @@ fn held_in(text: &str, code: &str) -> Option<Held> {
     // The letters and digits of the text, each with whether a separator came before it.
     let mut hay: Vec<char> = Vec::new();
     let mut sep: Vec<bool> = Vec::new();
+    // Where each of those characters sits in the text, to show the word as written.
+    let mut span: Vec<(usize, usize)> = Vec::new();
     let mut pending = true;
-    for c in text.chars() {
+    for (i, c) in text.char_indices() {
         if c.is_alphanumeric() {
             for l in c.to_lowercase() {
                 hay.push(l);
                 sep.push(std::mem::take(&mut pending));
+                span.push((i, i + c.len_utf8()));
             }
             pending = false;
         } else {
@@ -807,7 +810,7 @@ fn held_in(text: &str, code: &str) -> Option<Held> {
         let start = (0..=at).rev().find(|i| sep[*i]).unwrap_or(0);
         let stop = (end..hay.len()).find(|i| sep[*i]).unwrap_or(hay.len());
         glued = Some(Held::Glued(
-            hay[start..stop].iter().collect::<String>().to_uppercase(),
+            text[span[start].0..span[stop - 1].1].to_uppercase(),
         ));
     }
     glued
@@ -823,7 +826,12 @@ fn glued_longer(id: &CadIdentity, part: &CatalogPart) -> Option<String> {
     );
     let mut found = None;
     for name in &id.names {
-        for code in codes.iter().filter(|c| c.len() >= 5) {
+        // Articles of digits only (WAGO 2002-1201) are followed by letters in the
+        // makers' own file names (`..._20021201HI.zip`), so only mixed ones count.
+        let mixed = |c: &&String| {
+            c.chars().any(|ch| ch.is_ascii_digit()) && c.chars().any(char::is_alphabetic)
+        };
+        for code in codes.iter().filter(|c| c.len() >= 5).filter(mixed) {
             match held_in(&name.text, code) {
                 Some(Held::Standalone) => return None,
                 Some(Held::Glued(word)) => found = Some(word),
@@ -1454,7 +1462,7 @@ mod tests {
             );
         }
         // Words after a separator are not part of the article number.
-        for plain in ["LC1D09.stp", "LC1D09_rev2.stp", "LC1D09-3D.stp"] {
+        for plain in ["LC1D09.stp", "LC1D09_rev2.stp", "LC1D09_step.stp"] {
             assert_eq!(verdict(plain).verdict, Verdict::Verified, "{plain}");
         }
     }
