@@ -1,6 +1,6 @@
 # Documentation index
 
-Start with [`TESTER-README.md`](TESTER-README.md) if you use the program, [`DESIGN.md`](DESIGN.md) if you change the interface, and [`../CLAUDE.md`](../CLAUDE.md) for the crates if you change the code. [`ROADMAP.md`](ROADMAP.md) says where the project is.
+Start with [`TESTER-README.md`](TESTER-README.md) if you use the program, [`DESIGN.md`](DESIGN.md) if you change the interface, and [`ARCHITECTURE.md`](ARCHITECTURE.md) (crates, layers, where to add a feature) if you change the code. [`ROADMAP.md`](ROADMAP.md) says where the project is.
 
 ## Using KoperCAD
 
@@ -45,6 +45,7 @@ Start with [`TESTER-README.md`](TESTER-README.md) if you use the program, [`DESI
 | [`EMC.md`](EMC.md) | EMC plan and scope (rules EMC-01..20) |
 | [`thermal-validation.md`](thermal-validation.md) | Thermal solver validation against known cases |
 | [`ROADMAP.md`](ROADMAP.md) | Roadmap summary |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Crates, layers and where to add a feature |
 
 ## Tester and Windows hands-on checks
 
