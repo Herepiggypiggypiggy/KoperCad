@@ -64,6 +64,37 @@ fn is_hebrew(c: char) -> bool {
     matches!(c as u32, 0x0590..=0x05FF | 0xFB1D..=0xFB4F)
 }
 
+/// Whether `c` is a combining mark that sits on the letter before it (Hebrew points and
+/// cantillation, Arabic vowel signs and Quranic marks, the general combining diacritics).
+fn is_mark(c: char) -> bool {
+    matches!(c as u32,
+        0x0300..=0x036F
+        | 0x0591..=0x05BD
+        | 0x05BF
+        | 0x05C1..=0x05C2
+        | 0x05C4..=0x05C5
+        | 0x05C7
+        | 0x064B..=0x065F
+        | 0x0670
+        | 0x06D6..=0x06DC
+        | 0x06DF..=0x06E4
+        | 0x06E7..=0x06E8
+        | 0x06EA..=0x06ED)
+}
+
+/// `text` with its letters in reverse order but each combining mark kept after its letter,
+/// as a right-to-left run is laid out left to right (brackets mirrored).
+fn reversed_clusters(text: &str) -> impl Iterator<Item = char> {
+    let mut clusters: Vec<Vec<char>> = Vec::new();
+    for c in text.chars() {
+        match clusters.last_mut() {
+            Some(last) if is_mark(c) => last.push(c),
+            _ => clusters.push(vec![c]),
+        }
+    }
+    clusters.into_iter().rev().flatten().map(mirrored)
+}
+
 /// The mirror image of a bracket in right-to-left text; other characters are unchanged.
 fn mirrored(c: char) -> char {
     match c {
@@ -105,7 +136,7 @@ fn display_order(line: &str, has: impl Fn(char) -> bool) -> std::borrow::Cow<'_,
         for run in runs {
             let text = &line[run.clone()];
             if levels[run.start].is_rtl() {
-                out.extend(text.chars().rev().map(mirrored));
+                out.extend(reversed_clusters(text));
             } else {
                 out.push_str(text);
             }
@@ -114,11 +145,34 @@ fn display_order(line: &str, has: impl Fn(char) -> bool) -> std::borrow::Cow<'_,
     std::borrow::Cow::Owned(out)
 }
 
+/// Whether the line's paragraph reads right to left: its first letter with a strong direction
+/// is Hebrew or Arabic (the Unicode bidirectional algorithm's default rule). Lines without
+/// such letters, which is every Latin and CJK line, are left to right.
+pub fn is_rtl(line: &str) -> bool {
+    if !line
+        .chars()
+        .any(|c| is_hebrew(c) || crate::arabic::is_arabic(c))
+    {
+        return false;
+    }
+    let info = unicode_bidi::BidiInfo::new(line, None);
+    info.paragraphs.first().is_some_and(|p| p.level.is_rtl())
+}
+
 /// Whether `bytes` is a font that may be embedded in a document: it parses and its OS/2
 /// `fsType` is not "restricted license embedding" (a font with no OS/2 table is allowed).
 fn embeddable(bytes: &[u8]) -> bool {
     Face::parse(bytes, 0)
         .is_ok_and(|f| f.permissions() != Some(ttf_parser::Permissions::Restricted))
+}
+
+/// A piece of a run: glyph ids to show, or a move along the baseline.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Piece {
+    /// Two-byte subset glyph ids.
+    Glyphs(Vec<u8>),
+    /// Move the pen right by this many thousandths of the font size (negative is left).
+    Move(f32),
 }
 
 /// One face of the export: its glyphs numbered in order of first use.
@@ -175,13 +229,24 @@ impl Inter {
     #[cfg(test)]
     pub fn encode(&mut self, line: &str) -> (Vec<u8>, f32) {
         let (runs, width) = self.encode_runs(line);
-        (runs.into_iter().flat_map(|(_, b)| b).collect(), width)
+        let bytes = runs
+            .into_iter()
+            .flat_map(|(_, pieces)| pieces)
+            .filter_map(|p| match p {
+                Piece::Glyphs(b) => Some(b),
+                Piece::Move(_) => None,
+            })
+            .flatten()
+            .collect();
+        (bytes, width)
     }
 
     /// The line as runs, each set in one face (a character takes the first face that has it,
     /// spaces and other characters no face has stay with the run before), with the whole
     /// line's width in units of the font size. A line one face carries is a single run.
-    pub fn encode_runs(&mut self, line: &str) -> (Vec<(usize, Vec<u8>)>, f32) {
+    /// A combining mark is centred over the letter before it (moves out and back), so Hebrew
+    /// points and Arabic vowel signs sit on their letters without the font's own positioning.
+    pub fn encode_runs(&mut self, line: &str) -> (Vec<(usize, Vec<Piece>)>, f32) {
         let shown = display_order(line, |c| self.face_of(c).is_some());
         let chars: Vec<char> = shown
             .chars()
@@ -201,26 +266,49 @@ impl Inter {
             .collect();
         let first = own.iter().flatten().next().copied().unwrap_or(0);
         let mut at = first;
-        let mut runs: Vec<(usize, Vec<u8>)> = Vec::new();
+        let mut runs: Vec<(usize, Vec<Piece>)> = Vec::new();
         let mut width = 0.0;
+        // The last letter shown: (face, advance, centre of its outline), thousandths of an em.
+        let mut base: Option<(usize, f32, f32)> = None;
         for (c, own) in chars.iter().zip(&own) {
             at = own.unwrap_or(at);
             let slot = &mut self.slots[at];
             let gid = slot.face.glyph_index(*c).unwrap_or(GlyphId(0));
             let advance = slot.face.glyph_hor_advance(gid).unwrap_or(0);
             let w = slot.per_mille(f32::from(advance));
+            let centre = slot
+                .face
+                .glyph_bounding_box(gid)
+                .map(|r| slot.per_mille(f32::from(r.x_min) + f32::from(r.x_max)) / 2.0);
             let new = slot.remapper.remap(gid.0);
             slot.glyphs
                 .entry(new)
                 .or_insert((w, (gid.0 != 0).then_some(*c)));
             if runs.last().is_none_or(|(f, _)| *f != at) {
-                runs.push((at, Vec::with_capacity(line.len() * 2)));
+                runs.push((at, Vec::new()));
             }
-            runs.last_mut()
-                .expect("a run was just pushed")
-                .1
-                .extend(new.to_be_bytes());
+            let pieces = &mut runs.last_mut().expect("a run was just pushed").1;
+            let attach = match (is_mark(*c), base, centre) {
+                (true, Some((f, base_w, base_centre)), Some(mark_centre)) if f == at => {
+                    Some(base_centre - mark_centre - base_w)
+                }
+                _ => None,
+            };
+            if let Some(out) = attach {
+                // Out to the centre of the letter, show the mark, and back to the letter's end.
+                pieces.push(Piece::Move(out));
+                pieces.push(Piece::Glyphs(new.to_be_bytes().to_vec()));
+                pieces.push(Piece::Move(-(out + w)));
+                continue;
+            }
+            match pieces.last_mut() {
+                Some(Piece::Glyphs(b)) => b.extend(new.to_be_bytes()),
+                _ => pieces.push(Piece::Glyphs(new.to_be_bytes().to_vec())),
+            }
             width += w;
+            if !is_mark(*c) {
+                base = centre.map(|ctr| (at, w, ctr));
+            }
         }
         (runs, width / 1000.0)
     }
@@ -337,8 +425,12 @@ mod pack_tests {
         let (runs, width) = inter.encode_runs("Ω 电机 5 kW");
         let faces: Vec<usize> = runs.iter().map(|r| r.0).collect();
         assert_eq!(faces, [0, 1, 0], "Inter, the pack font, Inter again");
-        for (_, bytes) in &runs {
-            assert!(bytes.chunks(2).all(|g| g != [0, 0]), "no .notdef box");
+        for (_, pieces) in &runs {
+            for piece in pieces {
+                if let Piece::Glyphs(bytes) = piece {
+                    assert!(bytes.chunks(2).all(|g| g != [0, 0]), "no .notdef box");
+                }
+            }
         }
         assert!(width > 0.0);
     }
@@ -370,7 +462,10 @@ mod pack_tests {
         assert_eq!(latin[0].0, 0);
         assert_eq!(cjk.len(), 1);
         assert_eq!(cjk[0].0, 1, "CJK goes to the first pack font");
-        assert_ne!(&cjk[0].1[..2], [0, 0], "the CJK glyph is not .notdef");
+        let Piece::Glyphs(first) = &cjk[0].1[0] else {
+            panic!("glyphs first");
+        };
+        assert_ne!(&first[..2], [0, 0], "the CJK glyph is not .notdef");
         assert!(width > 0.0);
         let mut pdf = Pdf::new();
         let mut next = 10;
@@ -398,6 +493,25 @@ mod bidi_tests {
     #[test]
     fn brackets_are_mirrored_in_right_to_left_text() {
         assert_eq!(display_order("(אב)", |_| true), "(בא)");
+    }
+
+    #[test]
+    fn a_paragraph_is_right_to_left_when_its_first_letter_is() {
+        assert!(is_rtl("אבג abc"));
+        assert!(is_rtl("12 אבג"));
+        assert!(!is_rtl("abc אבג"));
+        assert!(!is_rtl("Motor 电机"));
+        assert!(is_rtl("\u{0628}\u{0628}"));
+    }
+
+    #[test]
+    fn a_point_stays_after_its_letter_when_a_run_is_reversed() {
+        // Logical: shin, shin dot (U+05C1), lamed. Displayed right to left: lamed first,
+        // then the shin with its point after it.
+        assert_eq!(
+            display_order("\u{05E9}\u{05C1}\u{05DC}", |_| true),
+            "\u{05DC}\u{05E9}\u{05C1}"
+        );
     }
 
     #[test]
