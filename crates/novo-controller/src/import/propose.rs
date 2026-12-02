@@ -179,15 +179,8 @@ impl Proposal {
 /// A profile id and file name: lower-case letters, digits and hyphens. Never empty (`controller`
 /// when the text has no letter or digit) and never a name Windows reserves for a device.
 pub fn slug(text: &str) -> String {
-    let mut out = String::new();
-    for c in text.to_lowercase().chars() {
-        if c.is_ascii_alphanumeric() {
-            out.push(c);
-        } else if !out.ends_with('-') && !out.is_empty() {
-            out.push('-');
-        }
-    }
-    let out = out.trim_end_matches('-').to_owned();
+    // Lower-case first: some non-ASCII capitals (the Kelvin sign) lower-case to ASCII letters.
+    let out = novo_util::slug::slug_ascii(&text.to_lowercase(), '-');
     let numbered = |prefix: &str| {
         out.strip_prefix(prefix)
             .is_some_and(|n| n.len() == 1 && n != "0" && n.chars().all(|c| c.is_ascii_digit()))

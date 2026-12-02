@@ -36,7 +36,7 @@ pub struct SpecKey {
     pub text: bool,
 }
 
-const fn num(
+pub(crate) const fn num(
     key: &'static str,
     label: &'static str,
     unit: &'static str,
@@ -51,7 +51,7 @@ const fn num(
     }
 }
 
-const fn tag(key: &'static str, label: &'static str) -> SpecKey {
+pub(crate) const fn tag(key: &'static str, label: &'static str) -> SpecKey {
     SpecKey {
         key,
         label,

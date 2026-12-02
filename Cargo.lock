@@ -2973,6 +2973,7 @@ dependencies = [
  "novo-drive",
  "novo-editor",
  "novo-emc",
+ "novo-examples",
  "novo-flags",
  "novo-heatview",
  "novo-interop",
@@ -2995,6 +2996,7 @@ dependencies = [
  "novo-tests",
  "novo-theme",
  "novo-thermal",
+ "novo-util",
  "novo-view3d",
  "novo-workflow",
  "novo-xref",
@@ -3122,6 +3124,7 @@ dependencies = [
 name = "novo-controller"
 version = "0.1.0"
 dependencies = [
+ "novo-util",
  "serde",
  "serde_json",
  "toml 1.1.8+spec-1.1.0",
@@ -3204,6 +3207,7 @@ dependencies = [
  "novo-storage",
  "novo-symbols",
  "novo-tests",
+ "novo-util",
  "novo-view3d",
  "rust_xlsxwriter",
  "serde",
@@ -3261,6 +3265,7 @@ dependencies = [
  "novo-symbols",
  "novo-terminals",
  "novo-tests",
+ "novo-util",
  "quick-xml",
  "rust_xlsxwriter",
  "serde",
@@ -3342,6 +3347,7 @@ dependencies = [
  "novo-storage",
  "novo-terminals",
  "novo-tests",
+ "novo-util",
  "rust_xlsxwriter",
  "serde",
  "serde_json",
@@ -3436,6 +3442,7 @@ dependencies = [
  "novo-core",
  "novo-editor",
  "novo-emc",
+ "novo-examples",
  "novo-interop",
  "novo-layout",
  "novo-machine",
@@ -3485,6 +3492,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "novo-util"
+version = "0.1.0"
+
+[[package]]
 name = "novo-view3d"
 version = "0.1.0"
 dependencies = [
@@ -3514,6 +3525,7 @@ dependencies = [
  "novo-symbols",
  "novo-tests",
  "novo-theme",
+ "novo-util",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
