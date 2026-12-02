@@ -21,7 +21,7 @@ use novo_layout::rules::RuleSet;
 use novo_layout::state::CabinetLayout;
 
 /// The Issues kinds that are about what lies on a mounting plate.
-pub(super) const PLATE_KINDS: [ProblemKind; 14] = [
+pub(super) const PLATE_KINDS: [ProblemKind; 15] = [
     ProblemKind::DeviceCollision,
     ProblemKind::DeviceOutsidePlate,
     ProblemKind::DevicesTooClose,
@@ -35,6 +35,7 @@ pub(super) const PLATE_KINDS: [ProblemKind; 14] = [
     ProblemKind::DoorGapTight,
     ProblemKind::DepthUnknown,
     ProblemKind::PlateTooBig,
+    ProblemKind::MachiningData,
     ProblemKind::DoorSwing,
 ];
 

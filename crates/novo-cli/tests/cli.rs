@@ -1056,6 +1056,37 @@ fn export_template_tiles_the_plate_and_checks_the_paper() {
     assert!(run.err.contains("a4 or a3"), "{}", run.err);
 }
 
+#[test]
+fn export_template_refuses_a_plate_that_would_take_hundreds_of_pages() {
+    use novo_core::{DeviceTag, MountingPlate, Project};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("huge.novo");
+    let mut p = Project::new("Huge");
+    p.transact("setup", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB1").unwrap(), "Cabinet", true)?;
+        // Metres typed as millimetres: a 20 m plate.
+        tx.set_plate(
+            cab,
+            Some(MountingPlate {
+                width: 20000.0,
+                height: 20000.0,
+                margin: 10.0,
+            }),
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    novo_storage::ProjectFile::create(&path, &p)
+        .unwrap()
+        .close()
+        .unwrap();
+    let out = dir.path().join("huge.pdf");
+    let run = novo(&["export", "template", s(&path), "-o", s(&out)]);
+    assert_eq!(run.code, exit::USAGE, "{}", run.err);
+    assert!(run.err.contains("pages (the limit is 300)"), "{}", run.err);
+    assert!(!out.exists(), "nothing is written");
+}
+
 /// A saved project with a cabinet: an enclosure with a plate and two devices.
 fn cabinet_project(dir: &Path) -> PathBuf {
     use novo_core::{DeviceTag, MountingPlate, Project};
@@ -1634,4 +1665,32 @@ fn a_saved_report_exports_through_the_cli() {
         "{:?}",
         book.sheet_names()
     );
+}
+
+#[test]
+fn exports_list_the_machine_the_options_choose_like_the_app() {
+    // Hardware test REP-104: the app listed 8 devices for this file, the command line 11.
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/machine-options.novo");
+    let project = novo_storage::ProjectFile::read(&fixture).unwrap();
+    let choice = novo_workflow::options::current(&project);
+    let variant = novo_workflow::options::variant_project(&project, &choice).unwrap();
+    let (all, kept) = (project.devices().count(), variant.devices().count());
+    assert!(kept < all, "the fixture's choice leaves devices out");
+
+    let run = novo(&["export", "devices", s(&fixture)]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    // Every kept device is listed and every left-out one is not.
+    for d in variant.devices() {
+        assert!(run.out.contains(&d.tag.to_string()), "{} missing", d.tag);
+    }
+    let left_out: Vec<String> = project
+        .devices()
+        .filter(|d| variant.device(d.id).is_none())
+        .map(|d| d.tag.to_string())
+        .collect();
+    assert!(!left_out.is_empty());
+    for tag in left_out {
+        assert!(!run.out.contains(&tag), "{tag} is not part of this machine");
+    }
 }

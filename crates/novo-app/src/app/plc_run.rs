@@ -164,7 +164,11 @@ impl PlcRun {
         let program = match Program::parse(&self.text) {
             Ok(p) => p,
             Err(e) => {
+                // The old program stops: a window that goes on running text
+                // it no longer shows would be the wrong program at work.
                 self.error = Some(e.to_string());
+                self.running = false;
+                self.looped = None;
                 return;
             }
         };
@@ -593,6 +597,21 @@ mod tests {
             e.contains("line 2") && e.contains("`b` is not declared"),
             "{e}"
         );
+    }
+
+    #[test]
+    fn a_mistake_after_a_good_run_stops_the_old_program() {
+        let p = plant();
+        let mut plc = PlcRun {
+            text: EXAMPLE.to_owned(),
+            ..PlcRun::default()
+        };
+        plc.run(p.doc.project(), &FromKey);
+        assert!(plc.is_running());
+        plc.text = "VAR a : BOOL; END_VAR\nb := a;".into();
+        plc.run(p.doc.project(), &FromKey);
+        assert!(!plc.is_running(), "the old text must not keep running");
+        assert!(plc.error.is_some());
     }
 
     #[test]
