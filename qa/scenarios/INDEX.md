@@ -18,7 +18,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 10-journey-export | Journey: example project to PDF, Excel, CSV and workshop pack | Journeys | both |  | 20 | - |
 | 100-cabinet-emc-left-out | Cabinet plate: EMC view says how many wires with no duct route are left out | Cabinet | 1920x1080 |  | 19 | - |
 | 10b-ask-claude-wire-number-1920 | (1920) Ask Claude suggests a wire number and Apply changes it | Assistant | 1920x1080 | env | 38 | - |
-| 11-journey-workshop-output | Journey: workshop and bench output from the example project | Journeys | both |  | 67 | - |
+| 11-journey-workshop-output | Journey: workshop and bench output from the example project | Journeys | both |  | 68 | - |
 | 110-3d-heat-vents-cooling | 3D Heat vents: the Cooling selection proposes a fan and the Vents panel adds it | 3D | both |  | 46 | - |
 | 1100-navigator-moves-and-resizes | Pages navigator flyout: drag by its title bar, resize from its corner, View > Reset panel layout | Windows | 1366x768 |  | 25 | - |
 | 1100b-navigator-column-1920 | Pinned navigator column at 1920x1080: its edge is dragged wider and View > Reset panel layout restores 248 pt | Windows | 1920x1080 |  | 13 | - |
@@ -336,6 +336,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 187801-device-table-window | Device table: every device as an editable table with Apply, Copy and Reload | Parts | both |  | 14 | - |
 | 187901-custom-device-creator-parts-catalog | Custom device creator can add the device to the parts catalog | Parts | both |  | 14 | - |
 | 188-workpack-print-this-step | Work cards: the Build order strip prints the step on screen as one card | 3D | both |  | 24 | - |
+| 188002-table-import-description-states-coil-voltage | Parts table import: a list with only a description still gets the coil voltage its text states | Parts | both |  | 18 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
 | 18901-enclosure-spec-small-depth | Chosen enclosure, small box: depth error, no resonance note | Check | both |  | 22 | - |
@@ -480,6 +481,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20632-3d-pe-terminal-strip-1920 | 3D view: PE terminals are yellow with a green band (1920x1080) | 3D | 1920x1080 |  | 13 | - |
 | 2064-heat-balance-keeps-small-wire-heat | Heat: The balance does not round a small wire heat down to 0 W | Heat | both | slow | 27 | - |
 | 2065-heat-up-only-project-saves-its-estimate | Heat: a project with only a heat-up run keeps it, labelled as a 2D heat-up estimate | Heat | both |  | 39 | - |
+| 2066-heat-fan-inside-is-drawn-and-used-in-heat-up | Heat: a fan inside goes into the heat-up and is drawn on the heat map | Heat | both |  | 27 | - |
 | 2067-heat-paraview-export-says-not-converged | Heat: exporting a run that stopped before it settled says it is not converged | Heat | both |  | 25 | - |
 | 207-learn-cooling-advice | Lesson walk: cooling-advice (sweep, headline, options, add, check) | Learn | both |  | 42 | - |
 | 2074-crane-model-reading-stop | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1366x768) | Simulate | 1366x768 | env | 23 | - |
@@ -702,6 +704,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
 | 21591-page-number-dot-reason-in-the-form | Page properties shows why a page number with a dot is refused, as you type | Schematic | 1366x768 |  | 16 | - |
 | 21592-page-number-dot-reason-in-the-form-1920 | Page properties shows why a page number with a dot is refused, as you type (1920) | Schematic | 1920x1080 |  | 16 | - |
+| 21595-r-turns-a-coil-picked-at-its-pin | R turns a contactor coil that was picked next to its pin, where the click also starts a wire | Schematic | 1366x768 |  | 19 | - |
+| 21596-r-turns-a-coil-picked-at-its-pin-1920 | (1920) R turns a contactor coil that was picked next to its pin, where the click also starts a wire | Schematic | 1920x1080 |  | 19 | - |
 | 216-emc-preview-panel-width | Schematic: the EMC fix preview keeps the net-class panel narrow (1366) | Schematic | 1366x768 |  | 28 | - |
 | 2160-drill-plan-odd-data-not-drilled | Hand drilling plan: exports on a file whose rail is longer than the plate | Cabinet | both |  | 11 | - |
 | 21601-docked-panel-keeps-the-zoom | Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1366x768 |  | 21 | - |
