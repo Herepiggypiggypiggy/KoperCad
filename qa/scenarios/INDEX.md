@@ -334,7 +334,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 18761-bench-packet-signoff | Bench packet: the wiring sign-off sheet is written with the packet | Reports | both |  | 16 | - |
 | 187701-eod-import-records-its-file | Parts database import records the file it came from | Parts | both | env | 26 | - |
 | 187801-device-table-window | Device table: every device as an editable table with Apply, Copy and Reload | Parts | both |  | 14 | - |
+| 187901-custom-device-creator-parts-catalog | Custom device creator can add the device to the parts catalog | Parts | both |  | 14 | - |
 | 188-workpack-print-this-step | Work cards: the Build order strip prints the step on screen as one card | 3D | both |  | 24 | - |
+| 188002-table-import-description-states-coil-voltage | Parts table import: a list with only a description still gets the coil voltage its text states | Parts | both |  | 18 | - |
+| 188003-cad-file-with-extra-characters-is-not-checked | Add CAD files: a file named 3RT2016-1AP01X is not "Checked" against 3RT2016-1AP01 | Parts | both |  | 14 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
 | 18901-enclosure-spec-small-depth | Chosen enclosure, small box: depth error, no resonance note | Check | both |  | 22 | - |
@@ -479,6 +482,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20632-3d-pe-terminal-strip-1920 | 3D view: PE terminals are yellow with a green band (1920x1080) | 3D | 1920x1080 |  | 13 | - |
 | 2064-heat-balance-keeps-small-wire-heat | Heat: The balance does not round a small wire heat down to 0 W | Heat | both | slow | 27 | - |
 | 2065-heat-up-only-project-saves-its-estimate | Heat: a project with only a heat-up run keeps it, labelled as a 2D heat-up estimate | Heat | both |  | 39 | - |
+| 2066-heat-fan-inside-is-drawn-and-used-in-heat-up | Heat: a fan inside goes into the heat-up and is drawn on the heat map | Heat | both |  | 27 | - |
 | 207-learn-cooling-advice | Lesson walk: cooling-advice (sweep, headline, options, add, check) | Learn | both |  | 42 | - |
 | 2074-crane-model-reading-stop | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1366x768) | Simulate | 1366x768 | env | 23 | - |
 | 2074b-crane-model-reading-stop-1920 | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1920x1080) | Simulate | 1920x1080 | env | 23 | - |
@@ -688,11 +692,17 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21272-plug-has-other-half-field-1920 | A plug from the palette shows the Other half field in the Inspector (1920) | Schematic | 1920x1080 |  | 14 | - |
 | 21275-wire-goes-round-the-coil-between | A wire between two coils goes round a third coil between them | Schematic | 1366x768 |  | 31 | - |
 | 21276-wire-goes-round-the-coil-between-1920 | A wire between two coils goes round a third coil between them (1920) | Schematic | 1920x1080 |  | 31 | - |
+| 21281-r-flips-the-elbow-out-of-a-pin | R makes the wire turn the other way out of a pin | Schematic | 1366x768 |  | 33 | - |
+| 21282-r-flips-the-elbow-out-of-a-pin-1920 | R makes the wire turn the other way out of a pin (1920) | Schematic | 1920x1080 |  | 33 | - |
 | 21290-company-macro-is-read-only | Company macro shows a read-only label, Rename, Move and Edit parameters are off, Copy to my macros is in view | Windows | both |  | 38 | - |
 | 21291-macros-window-says-placed-macro-source-is-gone | Macros window says a placed macro is not in your library after its file is deleted | Windows | both |  | 25 | - |
+| 21293-r-turns-a-coil-picked-by-clicking-it | R turns a contactor coil that was picked by clicking its body | Schematic | 1366x768 |  | 19 | - |
+| 21294-r-turns-a-coil-picked-by-clicking-it-1920 | R turns a contactor coil that was picked by clicking its body (1920) | Schematic | 1920x1080 |  | 19 | - |
 | 213-workpack-asks-where | Work cards: the PDF asks where to save, then says the folder | 3D | both |  | 25 | - |
 | 214-workpack-cancel-writes-nothing | Work cards: cancelling the save dialog writes nothing | 3D | both |  | 22 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
+| 21591-page-number-dot-reason-in-the-form | Page properties shows why a page number with a dot is refused, as you type | Schematic | 1366x768 |  | 16 | - |
+| 21592-page-number-dot-reason-in-the-form-1920 | Page properties shows why a page number with a dot is refused, as you type (1920) | Schematic | 1920x1080 |  | 16 | - |
 | 216-emc-preview-panel-width | Schematic: the EMC fix preview keeps the net-class panel narrow (1366) | Schematic | 1366x768 |  | 28 | - |
 | 2160-drill-plan-odd-data-not-drilled | Hand drilling plan: exports on a file whose rail is longer than the plate | Cabinet | both |  | 11 | - |
 | 2161-plate-export-hostile-name | Plate drawing PDF: a project name with characters Windows cannot store still exports to a safe file name | Cabinet | both |  | 11 | - |
