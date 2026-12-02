@@ -1697,3 +1697,15 @@ fn write_spec_duct_fixtures() {
         novo_storage::ProjectFile::create(&path, doc.project()).expect("save");
     }
 }
+
+#[test]
+fn my_reports_is_named_in_dutch_in_a_dutch_workbook() {
+    use novo_reports::Report;
+    use novo_reports::i18n::{ProjectTable, Translator, translate_output};
+    use novo_reports::query::SavedQueries;
+    let (doc, _) = starter();
+    let english = SavedQueries.generate(doc.project());
+    let dutch = translate_output(&english, &Translator::new("nl", &ProjectTable::default()));
+    assert_eq!(english.title, "My reports");
+    assert_eq!(dutch.title, "Mijn rapporten");
+}

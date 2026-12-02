@@ -10,6 +10,7 @@ use super::translator::Translator;
 /// project (a strip's tag, a cable's number). Only these are translated
 /// and counted as missing.
 pub const FIXED_SECTION_TITLES: &[&str] = &[
+    "My reports",
     "Title page",
     "Revisions",
     "Structure overview",
