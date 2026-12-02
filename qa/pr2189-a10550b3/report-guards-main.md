@@ -2,7 +2,7 @@
 
 Platform linux, window sizes 1366x768, 1920x1080. 4 run(s): 0 passed, 4 failed; 12 finding(s) (10 blocking, S1 to S3).
 
-Program: `/tmp/main-bin/kopercad`, built 1796209081 (unix time), source at git a10550b35f.
+Program: `/tmp/main-bin/kopercad`, built 1796209081 (unix time), source at git 697473b245 (clean main; the runner printed the sha of the scenario folder, a10550b35f, which is only where the .qa files and fixtures were read from).
 
 App: 1366.0x768.0 points at scale 1.0.
 
