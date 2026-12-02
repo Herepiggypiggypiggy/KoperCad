@@ -8,7 +8,8 @@ wait 30
 click_text Cabinet #1
 wait 30
 key shift+h
-wait 60
+# The preview's air rise is solved on a worker thread (4 to 12 s in a debug build): wait for it.
+wait_s 40
 shot preview-big-cabinet
 expect "Preview, not a solver result"
 expect_scene "peak 12"
