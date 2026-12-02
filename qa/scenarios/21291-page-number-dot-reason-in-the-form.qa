@@ -1,0 +1,20 @@
+@title Page properties shows why a page number with a dot is refused, as you type
+@area Schematic
+@sizes 1366x768
+# SCH-268: the refusal was a transient line after Enter; nothing stood by the field.
+click_text "New project"
+wait 20
+click_text Pages
+wait 20
+click 150 253 right
+wait 8
+click_text "Properties…"
+wait 10
+key shift+Tab
+key ctrl+a
+text "1.5"
+wait 8
+shot dot-reason
+expect "Page number:"
+expect "reserved"
+check_layout
