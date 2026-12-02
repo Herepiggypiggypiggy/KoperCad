@@ -4,3 +4,4 @@
 2026-12-02 15:55 UTC #2228 merged. 2.2 on main plus merge, PR opened. 2.5 dropped. 2.1 waits for novo-examples crate PR #2229.
 2026-12-02 18:20 UTC #2260 merged. 2.1 pushed with a merge of main; QA 01-08, 20, 30 at both sizes passed on 1c0402fb (evidence /mnt/project-files/qa/restructure-2-1-head/).
 2026-12-02 19:40 UTC 2.6 and 2.7 examined: premises false; 2.6 follow-up recorded in HANDOFF.md (editor editing-core crate).
+2026-12-02 21:00 UTC 2.3 checked: interop links only view3d model feature (headless); a real fix is a scene-model crate split, recorded in HANDOFF.md. Lane 2 done.
