@@ -160,6 +160,51 @@ impl InsideFan {
     }
 }
 
+/// The fans inside on the heat map, so a result, a heat-up frame or the
+/// preview shows where they blow: a ring the size of the fan with an arrow
+/// along its jet (a dot for a fan at the plate, a cross at the door).
+/// `plate` is the plate rectangle in the interior frame, mm.
+pub(super) fn paint(
+    painter: &egui::Painter,
+    fans: &[InsideFan],
+    plate: [f64; 4],
+    to_screen: &dyn Fn(f64, f64) -> egui::Pos2,
+) {
+    let ink = egui::Color32::from_rgb(235, 235, 240);
+    let stroke = egui::Stroke::new(1.6, ink);
+    for f in fans {
+        let (x, y) = (f.x_mm - plate[0], f.y_mm - plate[1]);
+        if x < 0.0 || y < 0.0 || x > plate[2] || y > plate[3] {
+            continue;
+        }
+        let c = to_screen(x, y);
+        let r = (to_screen(x + 0.5 * f.diameter_mm, y) - c).x.abs().max(6.0);
+        painter.circle_stroke(c, r, stroke);
+        let (dx, dy) = match f.dir {
+            Dir::Right => (1.0, 0.0),
+            Dir::Left => (-1.0, 0.0),
+            Dir::Up => (0.0, -1.0),
+            Dir::Down => (0.0, 1.0),
+            Dir::ToPlate => {
+                painter.circle_filled(c, 0.25 * r, ink);
+                continue;
+            }
+            Dir::ToDoor => {
+                let k = 0.4 * r;
+                painter.line_segment([c + egui::vec2(-k, -k), c + egui::vec2(k, k)], stroke);
+                painter.line_segment([c + egui::vec2(-k, k), c + egui::vec2(k, -k)], stroke);
+                continue;
+            }
+        };
+        let d = egui::vec2(dx, dy);
+        let tip = c + d * (1.8 * r);
+        painter.line_segment([c, tip], stroke);
+        let side = egui::vec2(-d.y, d.x) * (0.45 * r);
+        painter.line_segment([tip, tip - d * (0.6 * r) + side], stroke);
+        painter.line_segment([tip, tip - d * (0.6 * r) - side], stroke);
+    }
+}
+
 /// The text the fans are stored as; empty for none.
 pub(super) fn text(fans: &[InsideFan]) -> String {
     if fans.is_empty() {
@@ -249,10 +294,10 @@ pub(super) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclos
              flow through the fan is set by the loop the air finds, not by a vent. Model, \
              not measured: how much a given fan lowers a given part. Flow and pressure are the \
              maker's free-air values; Installed lowers them. A new fan starts with assumed \
-             values. Used by the 2D estimate only; the 3D picture does not show them yet.",
+             values. Used by the 2D estimate and its heat-up over time, drawn on the map; the 3D picture does not show them yet. A part outside the jet changes little.",
         );
         ui.label(
-            egui::RichText::new("(model, 2D estimate only)")
+            egui::RichText::new("(model, 2D estimate and heat-up)")
                 .small()
                 .color(pal.text_secondary),
         );

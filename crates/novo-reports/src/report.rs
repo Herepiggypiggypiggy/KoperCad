@@ -70,6 +70,28 @@ impl Dependencies {
         self
     }
 
+    /// What the wire list reads: the netlist (potentials, junctions), terminals, cables,
+    /// the cabinet layout, parts and structure, and the project info. Shared by the wire
+    /// list, wire cutting, kitting, assembly and the query presets.
+    pub fn wire_list_inputs() -> Self {
+        use EntityKind::*;
+        Dependencies::on(&[
+            Page,
+            Device,
+            Symbol,
+            Junction,
+            Wire,
+            Potential,
+            Terminal,
+            Cable,
+            CabinetPlacement,
+            Rail,
+            Part,
+            Structure,
+        ])
+        .with_info()
+    }
+
     /// Everything: for reports that cannot say what they read.
     pub fn everything() -> Self {
         use EntityKind::*;
