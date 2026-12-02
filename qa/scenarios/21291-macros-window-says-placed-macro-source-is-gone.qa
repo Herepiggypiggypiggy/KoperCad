@@ -1,0 +1,37 @@
+@title Macros window says a placed macro is not in your library after its file is deleted
+@sizes 1366x768 1920x1080
+@area Windows
+# Where: place "Motor starter DOL" (Ctrl+K "place macro"), then Ctrl+K "macros", select it and Delete; the Macros window lists it under "Not in your library".
+click_text "New project"
+wait 20
+key ctrl+k
+text "place macro"
+wait 5
+key Enter
+wait 10
+click 1205 103
+wait 4
+text motor starter dol
+wait 5
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+expect_scene "-K1"
+key ctrl+k
+wait 4
+text macros
+wait 6
+key Enter
+wait 30
+click_text "" TextInput #1
+wait 4
+text "Motor starter DOL"
+wait 8
+click_text "Motor starter DOL"
+wait 6
+click_text "Delete" Button
+wait 10
+shot source-gone
+check_layout
+expect "is not in your library any more"
