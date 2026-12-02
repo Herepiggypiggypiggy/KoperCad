@@ -1,3 +1,0 @@
-7ffa5638
-source at git 7ffa5638
-sizes: 1366x768 (7640, 52) and 1920x1080 (7641, 53), check_layout clean; program built from this source (clean tree); 52 failed on clean main with the old click point
