@@ -2922,7 +2922,22 @@ impl NovoApp {
                         ..
                     } => {
                         ui.label("Number");
-                        ui.add(egui::TextEdit::singleline(number).desired_width(120.0));
+                        ui.vertical(|ui| {
+                            ui.add(egui::TextEdit::singleline(number).desired_width(120.0));
+                            // The reason stands where the person typed it.
+                            if !number.trim().is_empty()
+                                && let Some(problem) =
+                                    novo_editor::pages::page_name_problem(number.trim())
+                            {
+                                super::flags_inline::note_row(
+                                    ui,
+                                    novo_flags::Severity::Red,
+                                    false,
+                                    &format!("Page number: {problem}"),
+                                    &[problem.to_string()],
+                                );
+                            }
+                        });
                         ui.end_row();
                         ui.label("Title");
                         let t = ui.add(egui::TextEdit::singleline(title).desired_width(260.0));
