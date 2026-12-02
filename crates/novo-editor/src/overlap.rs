@@ -196,9 +196,11 @@ fn blocking(
     start_wires: &[WireId],
     b: Point,
     end_wires: &[WireId],
+    (a_pin, b_pin): (bool, bool),
 ) -> Vec<Overlap> {
-    for (pin, wires) in [(a, start_wires), (b, end_wires)] {
+    for (pin, other, other_pin, wires) in [(a, b, b_pin, start_wires), (b, a, a_pin, end_wires)] {
         let mut at = pin;
+        let mut allowed: Vec<Overlap> = Vec::new();
         while let Some(i) = found.iter().position(|o| {
             wires.contains(&o.wire) && (o.from.approx_eq(at, EPS) || o.to.approx_eq(at, EPS))
         }) {
@@ -208,6 +210,13 @@ fn blocking(
             } else {
                 o.from
             };
+            allowed.push(o);
+        }
+        // A wire that runs along its pin's wires all the way to its other
+        // end adds nothing of its own: it is a second copy of that stretch,
+        // not a branch that parts from it.
+        if !other_pin && !allowed.is_empty() && at.approx_eq(other, EPS) {
+            found.extend(allowed);
         }
     }
     found
@@ -228,7 +237,7 @@ pub fn route_refusal(
 ) -> Option<Refusal> {
     let (a, b) = (*points.first()?, *points.last()?);
     let found = SegmentIndex::new(project, page).overlaps(points, ignore);
-    blocking(found, a, start_wires, b, end_wires)
+    blocking(found, a, start_wires, b, end_wires, (true, true))
         .first()
         .map(|o| Refusal {
             other: o.wire,
@@ -263,16 +272,57 @@ pub fn plan_route(
     ignore: &[WireId],
 ) -> Result<Vec<Point>, Refusal> {
     let index = SegmentIndex::new(project, page);
+    // A copy of a stretch is refused where the wire ends in the open (on
+    // another wire); between two pins it is the wire the pins already have.
+    let pin_at = |at: Point| {
+        project.page_contents(page).symbols.iter().any(|id| {
+            project.symbol(*id).is_some_and(|s| {
+                (0..s.pins.len()).any(|i| {
+                    s.pin_position(i as u16)
+                        .is_some_and(|p| p.approx_eq(at, EPS))
+                })
+            })
+        })
+    };
+    let pins = (pin_at(a), pin_at(b));
     let check = |bends: &[Point]| -> Vec<Overlap> {
         let mut pts = vec![a];
         pts.extend_from_slice(bends);
         pts.push(b);
-        blocking(index.overlaps(&pts, ignore), a, start_wires, b, end_wires)
+        blocking(
+            index.overlaps(&pts, ignore),
+            a,
+            start_wires,
+            b,
+            end_wires,
+            pins,
+        )
+    };
+    let boxes = if corners.is_empty() {
+        device_boxes(project, page, a, b)
+    } else {
+        Vec::new()
     };
     let default = route_through(a, from, corners, b, to);
     let first = check(&default);
+    let on_device = |bends: &[Point]| {
+        !boxes.is_empty() && {
+            let mut pts = vec![a];
+            pts.extend_from_slice(bends);
+            pts.push(b);
+            pts.windows(2)
+                .any(|s| boxes.iter().any(|bx| segment_hits_box(s[0], s[1], *bx)))
+        }
+    };
     let Some(refusal) = first.first() else {
-        return Ok(default);
+        if !on_device(&default) {
+            return Ok(default);
+        }
+        // The plain route runs through another device: take the nearest
+        // route clear of it and of the wires, else keep the plain one.
+        return Ok(
+            clear_route(a, from, b, to, &default, &check, &on_device, true).unwrap_or(default),
+        );
     };
     let refusal = Refusal {
         other: refusal.wire,
@@ -292,6 +342,7 @@ pub fn plan_route(
         Point::new(a.x.min(b.x) - room, a.y.min(b.y) - room),
         Point::new(a.x.max(b.x) + room, a.y.max(b.y) + room),
     );
+    let mut wire_clear: Option<Vec<Point>> = None;
     for step in 1..=WIDE_NUDGE_STEPS {
         for sign in [1.0, -1.0] {
             let bends = simplify(
@@ -303,11 +354,92 @@ pub fn plan_route(
                 p.x >= lo.x - EPS && p.x <= hi.x + EPS && p.y >= lo.y - EPS && p.y <= hi.y + EPS
             });
             if inside && bends != default && check(&bends).is_empty() {
-                return Ok(bends);
+                if !on_device(&bends) {
+                    return Ok(bends);
+                }
+                wire_clear.get_or_insert(bends);
             }
         }
     }
-    Err(refusal)
+    if let Some(bends) = clear_route(a, from, b, to, &default, &check, &on_device, false) {
+        return Ok(bends);
+    }
+    wire_clear.ok_or(refusal)
+}
+
+/// The first route that goes out of the pins and round by a side leg and
+/// clears both the wires and the devices, nearest side leg first. With
+/// `plain`, the pins' own routes with other shifts count too.
+#[allow(clippy::too_many_arguments)]
+fn clear_route(
+    a: Point,
+    from: Option<Direction>,
+    b: Point,
+    to: Option<Direction>,
+    default: &[Point],
+    check: &dyn Fn(&[Point]) -> Vec<Overlap>,
+    on_device: &dyn Fn(&[Point]) -> bool,
+    plain: bool,
+) -> Option<Vec<Point>> {
+    for step in 1..=WIDE_NUDGE_STEPS {
+        for sign in [1.0, -1.0] {
+            let shift = sign * f64::from(step) * NUDGE_STEP;
+            let mut tries = Vec::new();
+            if plain {
+                tries.push(simplify(a, route_offset(a, from, b, to, shift), b));
+            }
+            if let Some(r) = crate::geometry::sidestep(a, from, b, to, shift) {
+                tries.push(r);
+            }
+            for bends in tries {
+                if bends != default && check(&bends).is_empty() && !on_device(&bends) {
+                    return Some(bends);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// How far a device's body is taken to reach beyond its outermost pins
+/// sideways, in mm.
+const BODY_MARGIN: f64 = 3.0;
+
+/// The page-space boxes of the devices on `page` a wire from `a` to `b`
+/// must not cross: the box of each symbol's pins, grown by [`BODY_MARGIN`].
+/// A symbol with a pin at `a` or `b` is the wire's own and is left out. The
+/// symbols' drawn bounds live in the catalog the model does not carry, so
+/// this is the box a wire could not pass without touching a pin or the body
+/// between them.
+fn device_boxes(project: &Project, page: PageId, a: Point, b: Point) -> Vec<(Point, Point)> {
+    let mut out = Vec::new();
+    for id in project.page_contents(page).symbols {
+        let Some(s) = project.symbol(id) else {
+            continue;
+        };
+        let pins: Vec<Point> = (0..s.pins.len())
+            .filter_map(|i| s.pin_position(i as u16))
+            .collect();
+        if pins.is_empty()
+            || pins
+                .iter()
+                .any(|p| p.approx_eq(a, EPS) || p.approx_eq(b, EPS))
+        {
+            continue;
+        }
+        let min = |f: fn(&Point) -> f64| pins.iter().map(f).fold(f64::INFINITY, f64::min);
+        let max = |f: fn(&Point) -> f64| pins.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
+        out.push((
+            Point::new(min(|p| p.x) - BODY_MARGIN, min(|p| p.y) - BODY_MARGIN),
+            Point::new(max(|p| p.x) + BODY_MARGIN, max(|p| p.y) + BODY_MARGIN),
+        ));
+    }
+    out
+}
+
+/// Whether the axis-aligned segment `a`-`b` touches the box.
+fn segment_hits_box(a: Point, b: Point, (lo, hi): (Point, Point)) -> bool {
+    a.x.max(b.x) >= lo.x && a.x.min(b.x) <= hi.x && a.y.max(b.y) >= lo.y && a.y.min(b.y) <= hi.y
 }
 
 #[cfg(test)]

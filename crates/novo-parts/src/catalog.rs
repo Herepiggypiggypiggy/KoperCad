@@ -389,6 +389,18 @@ pub enum CatalogError {
         path: PathBuf,
         source: serde_json::Error,
     },
+    #[error(
+        "the parts catalog {path} has a part that cannot be read: part {number} of {total}, {part}: {source}; the file is unchanged and its other parts are not loaded"
+    )]
+    BadPart {
+        path: PathBuf,
+        /// 1-based place of the part in the file.
+        number: usize,
+        total: usize,
+        /// Manufacturer and order number as far as they can be read.
+        part: String,
+        source: serde_json::Error,
+    },
     #[error("the parts catalog {path} was written by a newer KoperCAD (format {found})")]
     TooNew { path: PathBuf, found: u32 },
 }
@@ -538,6 +550,19 @@ impl Catalog {
         }
     }
 
+    /// [`upsert`](Self::upsert) for a part read from a file: a part without a
+    /// price takes the price of the one it replaces, so a file that states no
+    /// price never wipes a price imported or typed before. Returns `true` when
+    /// the part is new.
+    pub fn upsert_import(&mut self, mut part: CatalogPart) -> bool {
+        if part.price.is_none()
+            && let Some(old) = self.get(&part.key())
+        {
+            part.price = old.price.clone();
+        }
+        self.upsert(part)
+    }
+
     /// Removes a part. Returns it if it was there.
     pub fn remove(&mut self, key: &PartKey) -> Option<CatalogPart> {
         let index = self.index.get(key).copied()?;
@@ -677,9 +702,18 @@ impl Catalog {
             source,
         })?;
         Catalog::from_json(&text).map_err(|e| match e {
-            FromJsonError::Format(source) => CatalogError::Format {
-                path: path.into(),
-                source,
+            FromJsonError::Format(source) => match bad_part(&text) {
+                Some((number, total, part, source)) => CatalogError::BadPart {
+                    path: path.into(),
+                    number,
+                    total,
+                    part,
+                    source,
+                },
+                None => CatalogError::Format {
+                    path: path.into(),
+                    source,
+                },
             },
             FromJsonError::TooNew(found) => CatalogError::TooNew {
                 path: path.into(),
@@ -763,6 +797,25 @@ pub fn catalog_saves(path: &Path) -> u64 {
 
 static SAVES: std::sync::Mutex<std::collections::BTreeMap<PathBuf, u64>> =
     std::sync::Mutex::new(std::collections::BTreeMap::new());
+
+/// Finds the first part of a catalog file that does not read, for the
+/// message: its place, how many there are, its maker and order number.
+fn bad_part(text: &str) -> Option<(usize, usize, String, serde_json::Error)> {
+    let file: serde_json::Value = serde_json::from_str(text).ok()?;
+    let parts = file.get("parts")?.as_array()?;
+    parts.iter().enumerate().find_map(|(i, v)| {
+        let source = serde_json::from_value::<CatalogPart>(v.clone()).err()?;
+        let field = |name: &str| v.get(name).and_then(|x| x.as_str()).unwrap_or("").trim();
+        let name = format!("{} {}", field("manufacturer"), field("order_number"));
+        let name = name.trim();
+        let name = if name.is_empty() {
+            "no maker or order number".to_owned()
+        } else {
+            name.to_owned()
+        };
+        Some((i + 1, parts.len(), name, source))
+    })
+}
 
 enum FromJsonError {
     Format(serde_json::Error),

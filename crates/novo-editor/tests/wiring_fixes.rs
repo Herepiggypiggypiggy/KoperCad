@@ -315,3 +315,134 @@ fn a_wire_that_ties_two_phases_of_one_motor_together_is_refused() {
     assert!(err.to_string().contains("two phases of one motor"), "{err}");
     assert_eq!(doc.project().wires().count(), wires);
 }
+
+fn coil_key() -> &'static str {
+    "iec/coils/relay"
+}
+
+#[test]
+fn a_wire_between_two_coils_goes_round_a_third_coil_between_them() {
+    let (mut doc, page) = setup();
+    let k1 = place(&mut doc, page, coil_key(), p(80.0, 40.0));
+    let k3 = place(&mut doc, page, coil_key(), p(80.0, 100.0));
+    let k2 = place(&mut doc, page, coil_key(), p(80.0, 160.0));
+    let ((e1, a), (e2, b)) = (pin(&doc, k1, "A2"), pin(&doc, k2, "A1"));
+    assert!(
+        a.y < doc.project().symbol(k3).unwrap().pin_position(0).unwrap().y
+            && b.y > doc.project().symbol(k3).unwrap().pin_position(1).unwrap().y,
+        "the third coil lies between the two pins"
+    );
+    let wire = doc
+        .transact("wire", |tx| {
+            edit::draw_wire(
+                tx,
+                page,
+                Target::Endpoint(e1, a),
+                &[],
+                Target::Endpoint(e2, b),
+            )
+        })
+        .unwrap()
+        .0;
+    let through = |doc: &Document| {
+        let pts = novo_editor::geometry::wire_points(doc.project(), wire).unwrap();
+        let k = doc.project().symbol(k3).unwrap();
+        let ys: Vec<f64> = (0..k.pins.len())
+            .map(|i| k.pin_position(i as u16).unwrap().y)
+            .collect();
+        let (top, bottom) = (ys[0].min(ys[1]), ys[0].max(ys[1]));
+        let x = k.pin_position(0).unwrap().x;
+        pts.windows(2).any(|s| {
+            (s[0].x - s[1].x).abs() < 1e-6
+                && (s[0].x - x).abs() < 3.0
+                && s[0].y.min(s[1].y) < bottom
+                && s[0].y.max(s[1].y) > top
+        })
+    };
+    assert!(!through(&doc), "the wire runs through the third coil");
+    // Re-route keeps it clear too.
+    doc.transact("reroute", |tx| edit::reroute(tx, wire))
+        .unwrap();
+    assert!(!through(&doc), "Re-route puts it back through the coil");
+}
+
+#[test]
+fn a_second_wire_that_only_repeats_the_first_wires_first_leg_is_refused() {
+    let (mut doc, page) = setup();
+    let k1 = place(&mut doc, page, coil_key(), p(80.0, 80.0));
+    let (pin_e, at) = pin(&doc, k1, "A1");
+    let corner = p(at.x, at.y - 20.0);
+    let far = p(at.x - 30.0, at.y - 20.0);
+    // First wire: pin up to a corner and on to the left.
+    doc.transact("first", |tx| {
+        edit::draw_wire(
+            tx,
+            page,
+            Target::Endpoint(pin_e, at),
+            &[corner],
+            Target::Endpoint(Endpoint::Free { at: far }, far),
+        )
+    })
+    .unwrap();
+    // Second wire from the same pin to the first wire's corner.
+    let first_wire = doc.project().wires().next().unwrap().id;
+    let second = doc.transact("second", |tx| {
+        edit::draw_wire(
+            tx,
+            page,
+            Target::Endpoint(pin_e, at),
+            &[],
+            Target::Wire(first_wire, corner),
+        )
+    });
+    assert!(
+        second.is_err(),
+        "a coincident copy of the first leg is drawn"
+    );
+}
+
+#[test]
+fn a_plug_and_a_socket_from_the_palette_are_connectors() {
+    let (mut doc, page) = setup();
+    for (i, key) in [
+        "iec/terminals/plug",
+        "iec/terminals/socket",
+        "iec/terminals/plug_3p_pe",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let s = place(&mut doc, page, key, p(40.0 + 40.0 * i as f64, 60.0));
+        let device = doc.project().symbol(s).unwrap().device().unwrap();
+        assert_eq!(
+            doc.project().device(device).unwrap().kind,
+            novo_core::DeviceKind::Connector,
+            "{key}"
+        );
+    }
+}
+
+#[test]
+fn an_earth_symbol_wired_to_a_pin_gives_that_net_the_pe_potential() {
+    let (mut doc, page) = setup();
+    let earth = place(&mut doc, page, "iec/earth/earth", p(40.0, 120.0));
+    let motor = place(&mut doc, page, "iec/coils/relay", p(100.0, 40.0));
+    let (pe_pin, at) = pin(&doc, motor, "A2");
+    let earth_pin = (Endpoint::pin(earth, 0), pin_at(&doc, earth));
+    doc.transact("wire", |tx| {
+        edit::draw_wire(
+            tx,
+            page,
+            Target::Endpoint(earth_pin.0, earth_pin.1),
+            &[],
+            Target::Endpoint(pe_pin, at),
+        )
+    })
+    .unwrap();
+    let potential = doc
+        .project()
+        .netlist()
+        .potential_of(pe_pin)
+        .expect("the motor's PE pin is on the earth net");
+    assert_eq!(doc.project().potential(potential).unwrap().name, "PE");
+}

@@ -1,0 +1,18 @@
+@title A plug from the palette shows the Other half field in the Inspector
+@area Schematic
+@sizes 1366x768
+# SCH-243: the field only existed for devices of kind Connector, and a palette plug was general.
+click_text "New project"
+wait 20
+key q
+text plug
+key Return
+click 400 250
+wait 10
+key Escape
+wait 6
+key ctrl+a
+wait 6
+shot plug-selected
+expect "Other half"
+check_layout

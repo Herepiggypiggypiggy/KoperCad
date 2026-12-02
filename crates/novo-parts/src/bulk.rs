@@ -477,7 +477,8 @@ pub fn import_inbox(
 }
 
 /// Adds a part. Maker parts XML adds to a part that is already there (its
-/// price and classification stay); anything else replaces it.
+/// price and classification stay); anything else replaces it, except that a
+/// part without a price keeps the price of the one it replaces.
 fn upsert_merged(catalog: &mut Catalog, p: CatalogPart) {
     let from_xml = p
         .provenance
@@ -488,7 +489,7 @@ fn upsert_merged(catalog: &mut Catalog, p: CatalogPart) {
     } else {
         None
     };
-    catalog.upsert(merged.unwrap_or(p));
+    catalog.upsert_import(merged.unwrap_or(p));
 }
 
 fn file_of(p: &CatalogPart) -> String {
@@ -1015,6 +1016,43 @@ mod tests {
 <FEATURE><FNAME>Poles</FNAME><FVALUE>{poles}</FVALUE></FEATURE></PRODUCT_FEATURES>
 </PRODUCT></T_NEW_CATALOG></BMECAT>"#
         )
+    }
+
+    fn priced(pid: &str, price: Option<&str>) -> String {
+        let block = price.map_or(String::new(), |amount| {
+            format!(
+                r#"<PRODUCT_ORDER_DETAILS><ORDER_UNIT>C62</ORDER_UNIT><CONTENT_UNIT>C62</CONTENT_UNIT><NO_CU_PER_OU>1</NO_CU_PER_OU></PRODUCT_ORDER_DETAILS><PRODUCT_PRICE_DETAILS><PRODUCT_PRICE price_type="net_list"><PRICE_AMOUNT>{amount}</PRICE_AMOUNT><PRICE_CURRENCY>EUR</PRICE_CURRENCY></PRODUCT_PRICE></PRODUCT_PRICE_DETAILS>"#
+            )
+        });
+        bmecat_file("Phoenix Contact GmbH &amp; Co. KG", pid, 2).replace(
+            "</PRODUCT></T_NEW_CATALOG>",
+            &format!("{block}</PRODUCT></T_NEW_CATALOG>"),
+        )
+    }
+
+    #[test]
+    fn a_later_file_without_a_price_keeps_the_price_already_there() {
+        let dir = tempfile::tempdir().unwrap();
+        let inbox = dir.path().join("inbox");
+        prepare_inbox(&inbox).unwrap();
+        let cat = dir.path().join("parts.json");
+        let price_of = || {
+            let c = Catalog::load(&cat).unwrap();
+            c.parts()
+                .iter()
+                .find(|p| p.order_number == "3044076")
+                .and_then(|p| p.price.as_ref().map(|x| x.amount))
+        };
+        let file = inbox.join("phoenix-contact/cat.xml");
+        fs::write(&file, priced("3044076", Some("42.00"))).unwrap();
+        import_inbox(&inbox, Some(&cat), &opts()).unwrap();
+        assert_eq!(price_of(), Some(42.0));
+        fs::write(&file, priced("3044076", None)).unwrap();
+        import_inbox(&inbox, Some(&cat), &opts()).unwrap();
+        assert_eq!(price_of(), Some(42.0), "a file without a price keeps it");
+        fs::write(&file, priced("3044076", Some("50.00"))).unwrap();
+        import_inbox(&inbox, Some(&cat), &opts()).unwrap();
+        assert_eq!(price_of(), Some(50.0), "a new price replaces it");
     }
 
     fn opts() -> InboxOptions {
