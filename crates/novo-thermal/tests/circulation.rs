@@ -209,3 +209,26 @@ fn the_in_plane_jet_weakens_with_distance_from_the_fan() {
     let (near, mid, far) = (h_at(260.0), h_at(500.0), h_at(680.0));
     assert!(near > mid && mid > far, "{near} {mid} {far}");
 }
+
+#[test]
+fn a_fan_inside_cools_the_device_in_a_heat_up_too() {
+    let run = |sc: &Scenario| {
+        simulate_transient(
+            sc,
+            &TransientSettings {
+                duration_s: 3600.0,
+                steps: 60,
+                start_from_steady: false,
+                ..TransientSettings::default()
+            },
+        )
+        .unwrap()
+        .samples
+        .last()
+        .unwrap()
+        .device_c[0]
+    };
+    let still = run(&scenario(vec![device(1, 400.0, 500.0, 120.0, 100.0, 60.0)]));
+    let blown = run(&with_fan(200.0, BlowDirection::Right));
+    assert!(blown < still - 0.5, "fan {blown} C, no fan {still} C");
+}
