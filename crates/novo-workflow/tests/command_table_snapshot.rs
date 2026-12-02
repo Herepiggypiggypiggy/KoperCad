@@ -46,7 +46,10 @@ fn command_table_and_keymap_match_the_snapshot() {
         std::fs::write(path, &now).unwrap();
         return;
     }
-    let want = std::fs::read_to_string(path).expect("snapshot file");
+    // A Windows checkout may turn the file's line ends into CRLF.
+    let want = std::fs::read_to_string(path)
+        .expect("snapshot file")
+        .replace("\r\n", "\n");
     // Compare line by line first so a failure names the first difference.
     for (i, (a, b)) in now.lines().zip(want.lines()).enumerate() {
         assert_eq!(a, b, "snapshot differs at line {}", i + 1);
