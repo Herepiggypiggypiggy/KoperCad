@@ -55,7 +55,6 @@ Start with [`TESTER-README.md`](TESTER-README.md) if you use the program, [`DESI
 | [`WINDOWS-CHECK.md`](WINDOWS-CHECK.md) | What only a person on Windows can confirm |
 | [`WINDOWS-CLEAN-PROFILE.md`](WINDOWS-CLEAN-PROFILE.md) | Installer and first start on a clean PC |
 | [`HANDS-ON-STANDARD.md`](HANDS-ON-STANDARD.md), [`HANDS-ON-WHEEL.md`](HANDS-ON-WHEEL.md) | Short hands-on checks |
-| [`TEST_REPORT.md`](TEST_REPORT.md) | The tester's rounds and gate results (source comments cite this path) |
 | [`lessons/`](lessons/COVERAGE.md) | Learning module coverage and gaps |
 | [`examples/`](examples/) | Sample data |
 
@@ -65,7 +64,8 @@ Start with [`TESTER-README.md`](TESTER-README.md) if you use the program, [`DESI
 | --- | --- |
 | [`audit/AMBITION-REVIEW.md`](audit/AMBITION-REVIEW.md) | Is KoperCAD special and complete yet (2026-10-15) |
 | [`audit/ui-coverage-cabinet-3d-sim.md`](audit/ui-coverage-cabinet-3d-sim.md) | UI coverage of cabinet, 3D and simulation |
-| [`PRO-PANEL-GAP-ANALYSIS.md`](PRO-PANEL-GAP-ANALYSIS.md) | Panel building gap analysis (source comments cite this path) |
+| [`audit/TEST_REPORT.md`](audit/TEST_REPORT.md) | The tester's rounds and gate results |
+| [`audit/PRO-PANEL-GAP-ANALYSIS.md`](audit/PRO-PANEL-GAP-ANALYSIS.md) | Panel building gap analysis |
 | [`design/visual-audit-2026-10-16.md`](design/visual-audit-2026-10-16.md), [`design/3d-panels-audit.md`](design/3d-panels-audit.md) | Visual audits, kept beside their screenshots |
 
 ## Building and releasing

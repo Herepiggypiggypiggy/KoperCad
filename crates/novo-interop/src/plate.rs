@@ -1,4 +1,4 @@
-//! Plate drawing to DXF (R5 of `docs/PRO-PANEL-GAP-ANALYSIS.md`): the
+//! Plate drawing to DXF (R5 of `docs/audit/PRO-PANEL-GAP-ANALYSIS.md`): the
 //! dimensioned mounting plate or door, with its drill and cut-out tables
 //! beside it.
 //!
