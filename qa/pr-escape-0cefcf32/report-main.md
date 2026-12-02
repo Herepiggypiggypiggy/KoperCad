@@ -1,5 +1,7 @@
 # KoperCAD QA run
 
+Baseline: this run used the crates/ of main 697cd60c39ac5c728b47bc43cfdaadf06892967d (see COMPARISON.md); the line below shows the work-tree HEAD, not main.
+
 Platform linux, window sizes 1366x768, 1920x1080. 2 run(s): 1 passed, 1 failed; 1 finding(s) (1 blocking, S1 to S3).
 
 Program: `/tmp/kc-target/debug/kopercad`, built 1796218528 (unix time), source at git 0cefcf326b.
