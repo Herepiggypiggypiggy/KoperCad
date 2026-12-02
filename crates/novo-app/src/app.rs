@@ -896,11 +896,14 @@ impl NovoApp {
             .storage
             .and_then(|s| eframe::get_value(s, Settings::STORAGE_KEY))
             .unwrap_or_default();
+        let pack = crate::font_pack::load();
+        // PDFs set a line Inter lacks (CJK) in the same pack fonts.
+        novo_pdf::set_fallback_fonts(pack.iter().map(|f| f.bytes.clone()).collect());
         novo_theme::apply_with_fonts(
             &cc.egui_ctx,
             settings.theme_choice(),
             settings.density_choice(),
-            &crate::font_pack::load(),
+            &pack,
         );
         let mut app = Self::with_settings(backend, canvas, settings);
         app.load_user_keymap();
