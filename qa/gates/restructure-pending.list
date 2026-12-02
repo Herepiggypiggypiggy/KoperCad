@@ -1,0 +1,11 @@
+# Scenarios that belong in the restructure gate but are red on clean main (81ff3620), so they are
+# NOT run by default: a gate that is red before the change proves nothing. They run with
+# `scripts/qa-gate.sh --with-pending`. Move a line to restructure.list once its scenario is fixed.
+# Seen 2026-12-02 at 1366x768 and 1920x1080, twice, same result:
+#  11-journey-workshop-output  both sizes: no `*labels.pdf` export found in the app home
+#  12-journey-new-project      1920x1080 only: the first click lands outside the sheet frame ("Not placed:
+#                              It would lie outside the sheet frame"), so F1 and K1 are not in the project
+#  795-interruption-tip-connects  1366x768: expects "click a pin or wire to finish", the tip now reads "Click a pin to finish"
+11-journey-workshop-output.qa
+12-journey-new-project.qa
+795-interruption-tip-connects.qa

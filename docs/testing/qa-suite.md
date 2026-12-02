@@ -180,6 +180,21 @@ older PRs only get a warning). The 232 evidence folders that used to be committe
 unchanged to `/mnt/project-files/qa-archive/` (screenshots re-encoded by the mount, same pixels) and removed from the tree;
 git history still has them, so an old `qa/pr<N>-<sha8>/` path in a handoff or note is found there.
 
+## The restructure QA gate (lane 7)
+
+Every restructure PR ("Restructure, no behaviour change.") shows these from its exact head, next to
+a run on clean main (name its sha). Evidence goes to the project mount, never into `qa/`.
+
+| Gate | Command | What it proves |
+| --- | --- | --- |
+| G4 QA | `scripts/qa-gate.sh --out /mnt/project-files/qa/pr<N>-<sha8>` | the 61 scenarios of `qa/gates/restructure.list` (acceptance 01 to 08, 20, 30, journeys 10 and 13, one to four per app area) pass at 1366x768 and 1920x1080, about 41 minutes on a 4-core cloud box. Journey 11 and 12 and scenario 795 are red on main and wait in `restructure-pending.list` (`--with-pending` runs them). `--list` prints them; `gate.md` in the output has the sha and wall time; `timings.tsv` the seconds per scenario |
+| G4 self-test | `scripts/qa-gate.sh smoke --prove --out DIR` | runs the 3 scenarios of `smoke.list` plus `qa/gates/guard-must-fail.qa` and requires the run to fail (about 3 minutes; leave out `smoke` to prove the full list), so a green gate is not a gate that cannot fail |
+
+All are bash scripts that run on Linux CI and in Git Bash on Windows without admin rights; the gate
+needs the same virtual screen packages as `scripts/qa.sh` on Linux. Add a scenario to the list only
+when its number is unique and it is cheap (no long `wait_s`); list lines must name existing files, so
+a rename is caught by the script (see `qa/scenarios/numbers-alias.txt`).
+
 ## The restructure safety net, outputs and public surface (lane 7)
 
 Besides the QA gate (`scripts/qa-gate.sh`, lane 7 PR 2), a restructure PR shows:

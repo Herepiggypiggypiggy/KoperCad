@@ -1,0 +1,97 @@
+# Restructure gate (G4): about 60 scenarios at 1366x768 and 1920x1080.
+# The acceptance set (01 to 08, 20, 30), the journeys 10 to 13, then one to four scenarios per app area.
+# One scenario file name per line; scripts/qa-gate.sh restructure runs them.
+# Chosen among scenarios whose number is unique and that cost little wall time (no long wait_s), so a rename
+# cannot invalidate a line and the run stays bounded. Measured seconds: qa/scenarios/INDEX.md.
+
+# Acceptance and journeys
+01-start-and-example.qa
+02-workspaces.qa
+03-menus.qa
+04-command-search.qa
+05-fixture-motor-starter.qa
+06-fixture-aml-import.qa
+08-autopilot.qa
+20-regressions-critic.qa
+30-heat-cabinet.qa
+10-journey-export.qa
+13-journey-cabinet.qa
+
+# 3D
+183-workpack-from-build-order.qa
+343-3d-fly-to-selection.qa
+19690-3d-heat-shell-setup.qa
+186790-3d-navigation-and-editing-fixes.qa
+# Appearance
+340-high-contrast.qa
+# Cabinet
+2493-cabinet-esc-cards.qa
+2105-cutlist-apply-lengths.qa
+2043-size-inside-below-ambient-and-fan-card.qa
+470-emc-fixit-move-out-of-field.qa
+# Cables
+2460-cabinet-ctrl4-cables-drawer.qa
+# Calculations
+186700-calc-mechanical.qa
+# Check
+91060-calculations-panel-sccr-and-badges.qa
+18901-enclosure-spec-small-depth.qa
+# Commissioning
+225-wire-test-list-whole-rows.qa
+9533-commissioning-failed-check-and-redline.qa
+# Editor
+92-enter-in-dialog.qa
+# Examples
+761-gallery-mcc-menu.qa
+# Files
+9522-job-flag-failed-import-1366x768.qa
+# Fixtures
+186728-aml-import-plan-help.qa
+# Heat
+18970-heat-refuses-20m-enclosure-pr1898.qa
+2053-inspector-refusal-shows-once.qa
+# Hostile
+604-hostile-empty-project-everything.qa
+603-hostile-resize.qa
+# Import
+186711-dxf-background-lists-skipped.qa
+# Layout
+20041-layout-autopilot-toc.qa
+20162-drawer-keeps-the-drawing-put.qa
+# Learn
+281-learn-nav-card.qa
+120-drawing-standard-click-ticks.qa
+# Live
+8100-live-leaves-by-keys.qa
+18111-status-bar-defect-and-fast-keys.qa
+# Macros
+187301-save-macro-with-terminals-says-what-to-deselect.qa
+# Options
+170-options-ghost-and-columns.qa
+# Palette
+9946-save-as-macro-command-before-lesson.qa
+# Parts
+702-parts-library-bundle.qa
+186723-child-query-card-shows-its-symbol.qa
+187401-reimport-without-price-keeps-the-price.qa
+# Reports
+9452-wire-it-nothing-to-run.qa
+2179-labels-tables-all-rows.qa
+9831-io-list-symbols-without-card.qa
+# Schematic
+190-review-notes-page-note.qa
+2032-devices-drawer-tick-location-wide.qa
+20187-linked-to-coil-is-not-a-refusal-1920x1080.qa
+# Search
+9870-ctrl-k-recents-lead.qa
+# Shell
+20917-commissioning-key-from-cabinet-and-3d.qa
+# Simulate
+9508-sim-flags-live-1920x1080.qa
+1762d-closed-winch-channel-walkthrough.qa
+# Terminals
+2461-lesson-pill-not-checking.qa
+9202-terminals-toolbar-one-row.qa
+# Windows
+1144-card-docks-right-and-folds.qa
+1132-docked-panels-share-an-edge.qa

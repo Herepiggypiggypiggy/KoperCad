@@ -1,47 +1,6 @@
 //! Small vector and transform helpers (f64, millimetres).
 
-pub type V3 = [f64; 3];
-
-pub fn add(a: V3, b: V3) -> V3 {
-    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-}
-pub fn sub(a: V3, b: V3) -> V3 {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-pub fn scale(a: V3, k: f64) -> V3 {
-    [a[0] * k, a[1] * k, a[2] * k]
-}
-pub fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-pub fn cross(a: V3, b: V3) -> V3 {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-pub fn len(a: V3) -> f64 {
-    dot(a, a).sqrt()
-}
-pub fn dist(a: V3, b: V3) -> f64 {
-    len(sub(a, b))
-}
-/// Unit vector, or `fallback` for a zero vector.
-pub fn unit_or(a: V3, fallback: V3) -> V3 {
-    let l = len(a);
-    if l < 1e-12 {
-        fallback
-    } else {
-        scale(a, 1.0 / l)
-    }
-}
-pub fn unit(a: V3) -> V3 {
-    unit_or(a, [0.0, 0.0, 1.0])
-}
-pub fn lerp(a: V3, b: V3, t: f64) -> V3 {
-    add(scale(a, 1.0 - t), scale(b, t))
-}
+pub use novo_util::vec3::{V3, add, cross, dist, dot, len, lerp, scale, sub, unit, unit_or};
 
 /// A right-handed coordinate frame (STEP `AXIS2_PLACEMENT_3D`).
 #[derive(Debug, Clone, Copy)]
