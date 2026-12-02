@@ -1,0 +1,15 @@
+@title Wire size check names a part whose wire range contradicts itself
+@area Check
+@sizes 1366x768 1920x1080
+# Guard: a terminal part states minimum 4 and maximum 2.5 mm2. The check used to stay silent; it now says the
+# range cannot be used and that the wire size is not checked there.
+open qa/fixtures/connection-points-contradicting.novo
+wait 20
+key ctrl+k
+text Problems
+key enter
+wait 10
+shot issues
+expect "cannot be used"
+expect "not checked"
+check_layout

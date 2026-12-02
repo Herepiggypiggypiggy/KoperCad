@@ -344,6 +344,10 @@ fn sheet(
     }
 }
 
+/// Most pages one template PDF may take. A plate this large is a data entry slip (metres typed
+/// as millimetres); printing it would not be. The app and the command line both refuse above it.
+pub const MAX_TEMPLATE_PAGES: usize = 300;
+
 /// From this many pages a 1:1 template is more than a person can tile and tape.
 pub const LARGE_TEMPLATE_PAGES: usize = 30;
 

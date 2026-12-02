@@ -48,6 +48,7 @@ fn dummy(id: u64) -> Arc<Solution> {
         enclosure: None,
         duct_loss_w: 0.0,
         wire_notes: Vec::new(),
+        heat_up_frame: false,
     })
 }
 

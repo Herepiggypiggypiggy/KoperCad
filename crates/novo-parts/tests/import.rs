@@ -625,3 +625,42 @@ fn a_job_without_a_solid_measurer_says_the_size_is_only_an_estimate() {
         out.notes
     );
 }
+
+#[test]
+fn an_executable_or_any_other_unknown_file_is_never_stored_in_the_library() {
+    let lib_dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let lib = LocalLibrary::at(lib_dir.path());
+    let f = ScriptedFetcher::default();
+    let src = SourceTable::default();
+    for name in [
+        "9000-0001.exe",
+        "9000-0001.EXE",
+        "9000-0001.stp.exe",
+        "9000-0001.bat",
+        "9000-0001.ps1",
+        "9000-0001.dll",
+        "9000-0001.pdf",
+        "9000-0001",
+    ] {
+        let path = files.path().join(name);
+        fs::write(&path, b"plain text, not a model").unwrap();
+        let mut job = ImportJob::new(&lib, &src, &f, "Example Maker", "9000-0001", "d");
+        match job.import_file(&path, ImportFlow::Manual).clone() {
+            ImportState::Failed(why) => {
+                assert!(why.contains("not stored"), "{name}: {why}");
+                assert!(why.contains(name), "{name}: {why}");
+            }
+            other => panic!("{name} was accepted: {other:?}"),
+        }
+    }
+    assert!(!lib.has(&key()), "nothing was stored");
+    // The kinds the library takes still go in.
+    let ok = files.path().join("9000-0001.STP");
+    fs::write(&ok, STEP).unwrap();
+    let mut job = ImportJob::new(&lib, &src, &f, "Example Maker", "9000-0001", "d");
+    assert!(matches!(
+        job.import_file(&ok, ImportFlow::Manual),
+        ImportState::Done(_)
+    ));
+}

@@ -622,7 +622,7 @@ impl PartsWindow {
     fn collect_import(&mut self, now: f64) {
         if let Some(done) = self.import.as_mut().and_then(|i| i.tick(now)) {
             for p in done.changed {
-                self.catalog.upsert(p);
+                self.catalog.upsert_import(p);
             }
         }
         if let Some(panel) = self.cad.as_mut() {

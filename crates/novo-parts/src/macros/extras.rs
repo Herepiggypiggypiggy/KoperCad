@@ -217,3 +217,28 @@ pub fn macro_updates<'a>(
     out.sort_by(|a, b| a.definition.cmp(&b.definition));
     out
 }
+
+/// Definitions of a project whose macro file is gone from `library`: the
+/// project keeps its own copy, but the file it was placed from cannot be
+/// found any more. A source naming another library is skipped; an unreadable
+/// (but present) file is not reported here, the problem rows show it.
+/// Returns `(definition name, library path)`, sorted by definition name.
+pub fn macro_missing<'a>(
+    library: &MacroLibrary,
+    sources: impl IntoIterator<Item = (&'a str, &'a BlockSource)>,
+) -> Vec<(String, String)> {
+    let prefix = format!("{}/", library.label());
+    let mut out: Vec<(String, String)> = sources
+        .into_iter()
+        .filter_map(|(name, source)| {
+            let path = source.library.strip_prefix(&prefix)?;
+            matches!(
+                library.load(path),
+                Err(crate::macros::MacroError::NotFound(_))
+            )
+            .then(|| (name.to_owned(), path.to_owned()))
+        })
+        .collect();
+    out.sort();
+    out
+}

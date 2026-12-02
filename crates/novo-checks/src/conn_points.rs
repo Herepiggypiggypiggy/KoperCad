@@ -10,7 +10,9 @@
 use std::collections::BTreeMap;
 
 use novo_core::{AnyId, Endpoint, PinRef, Project, SymbolId, SymbolRole, Value, Wire};
-use novo_parts::{ConnectionData, FerruleRule, connection_data, connection_source};
+use novo_parts::{
+    ConnectionData, FerruleRule, connection_data, connection_source, wire_range_problem,
+};
 
 use crate::{Context, Problem, ProblemKind, Severity};
 
@@ -44,8 +46,21 @@ impl PointData {
 /// The connection data of the part at `pin`, or `None` when the point has no
 /// part or the part states nothing about it.
 pub fn point_data(project: &Project, pin: PinRef) -> Option<PointData> {
+    let (name, part_ids) = parts_at(project, pin)?;
+    part_ids.into_iter().find_map(|id| {
+        let props = &project.part(id)?.properties;
+        let data = connection_data(props, &name);
+        (!data.is_empty()).then(|| PointData {
+            data,
+            source: connection_source(props).unwrap_or("unknown").to_owned(),
+        })
+    })
+}
+
+/// The pin's name and the parts behind it.
+fn parts_at(project: &Project, pin: PinRef) -> Option<(String, Vec<novo_core::PartId>)> {
     let symbol = project.symbol(pin.symbol)?;
-    let name = &symbol.pins.get(usize::from(pin.pin))?.name;
+    let name = symbol.pins.get(usize::from(pin.pin))?.name.clone();
     let part_ids = match &symbol.role {
         SymbolRole::Device { device, .. } => project.device(*device)?.parts.clone(),
         SymbolRole::Terminal { .. } => {
@@ -56,12 +71,19 @@ pub fn point_data(project: &Project, pin: PinRef) -> Option<PointData> {
         }
         _ => return None,
     };
+    Some((name, part_ids))
+}
+
+/// When a part states a wire range for the point that cannot be used (minimum
+/// above maximum, zero, negative, text): the figures and the part, so the check
+/// can say the data is unusable instead of staying silent.
+fn unusable_range(project: &Project, pin: PinRef) -> Option<String> {
+    let (name, part_ids) = parts_at(project, pin)?;
     part_ids.into_iter().find_map(|id| {
-        let props = &project.part(id)?.properties;
-        let data = connection_data(props, name);
-        (!data.is_empty()).then(|| PointData {
-            data,
-            source: connection_source(props).unwrap_or("unknown").to_owned(),
+        let part = project.part(id)?;
+        wire_range_problem(&part.properties, &name).map(|figures| {
+            let source = connection_source(&part.properties).unwrap_or("source not stated");
+            format!("{figures}, {source}")
         })
     })
 }
@@ -87,6 +109,7 @@ fn number(value: f64) -> String {
 pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
     let mut count: BTreeMap<(SymbolId, u16), Vec<&Wire>> = BTreeMap::new();
+    let mut warned: std::collections::BTreeSet<(SymbolId, u16)> = Default::default();
     for wire in project.wires() {
         let section = wire_section(project, wire);
         for end in [wire.from, wire.to] {
@@ -95,10 +118,22 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
             };
             let at_pin = PinRef::new(symbol, pin);
             count.entry((symbol, pin)).or_default().push(wire);
-            let Some(point) = point_data(project, at_pin) else {
+            let Some(place) = project.pin_designation(at_pin) else {
                 continue;
             };
-            let Some(place) = project.pin_designation(at_pin) else {
+            if section.is_some()
+                && warned.insert((symbol, pin))
+                && let Some(figures) = unusable_range(project, at_pin)
+            {
+                out.push(Problem::new(
+                    ProblemKind::WireRange,
+                    vec![AnyId::from(wire.id), AnyId::from(symbol)],
+                    format!(
+                        "The part at {place} states a wire range that cannot be used ({figures}); the wire size is not checked there"
+                    ),
+                ));
+            }
+            let Some(point) = point_data(project, at_pin) else {
                 continue;
             };
             let label = wire

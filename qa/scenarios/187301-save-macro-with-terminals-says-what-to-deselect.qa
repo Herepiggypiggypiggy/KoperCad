@@ -1,0 +1,22 @@
+@title Save as macro with terminals selected says what to deselect
+@area Macros
+@sizes 1366x768 1920x1080
+# Guard for the raw "Symbol#18 cannot be part of a block" message: selecting everything and saving as a macro
+# now names what cannot go in (terminals, feeds) and says to deselect them.
+open_starter_example
+wait 20
+click 400 300
+key ctrl+a
+wait 6
+key ctrl+k
+text save as macro
+wait 8
+key Enter
+wait 20
+text Whole page
+key Enter
+wait 12
+shot refused
+expect "Deselect them"
+expect_not "Symbol#"
+check_layout
