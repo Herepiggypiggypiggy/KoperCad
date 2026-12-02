@@ -979,6 +979,19 @@ fn compare_controls(ui: &mut egui::Ui, state: &mut HeatState) {
 /// checked against benchmarks is a preview, never just "converged".
 /// The accuracy headline without the level's name, which the status line
 /// above it already shows ("Coarse 3D" and "Coarse grid:" are the same level).
+/// "Heat balance 0.8 % off" for a converged result: how far heat in and heat
+/// out are apart. Empty when there is no balance to report.
+pub(super) fn balance_line(snap: &novo_cfd::CfdSnapshot) -> Option<String> {
+    let p = &snap.progress;
+    if !p.converged || !p.energy_balance_rel.is_finite() {
+        return None;
+    }
+    Some(format!(
+        "Heat balance {:.1} % off",
+        100.0 * p.energy_balance_rel.abs()
+    ))
+}
+
 fn without_level_name(headline: &str, label: &str) -> String {
     let rest = headline
         .strip_prefix(label)
@@ -2426,6 +2439,11 @@ fn legend(
                 {
                     ui.label(small(&conv.headline, crate::theme::ui_palette().warning))
                         .on_hover_text(conv.lines.join("\n"));
+                } else if let Some(line) = balance_line(&sol.snapshot) {
+                    // A trusted result still shows how closely heat in and
+                    // heat out match, so the number is never hidden.
+                    ui.label(small(&line, crate::theme::ui_palette().text_secondary))
+                        .on_hover_text(conv.lines.join("\n"));
                 }
                 let a = &sol.snapshot.accuracy;
                 // The status line above already names the level.
@@ -2494,6 +2512,22 @@ mod tests {
         assert!(kept.windows(2).all(|w| gap(w[0], w[1]) >= TICK_GAP));
         // A tall bar keeps every tick.
         assert_eq!(thin_ticks(all.clone(), r, 180.0, TICK_GAP), all);
+    }
+
+    #[test]
+    fn a_converged_result_shows_its_heat_balance_and_others_do_not() {
+        let mut snap = super::super::heat_3d_tests::snapshot();
+        snap.progress.converged = true;
+        snap.progress.energy_balance_rel = -0.0123;
+        assert_eq!(
+            balance_line(&snap).as_deref(),
+            Some("Heat balance 1.2 % off")
+        );
+        snap.progress.converged = false;
+        assert_eq!(balance_line(&snap), None);
+        snap.progress.converged = true;
+        snap.progress.energy_balance_rel = f64::NAN;
+        assert_eq!(balance_line(&snap), None);
     }
 
     fn input() -> Input {
