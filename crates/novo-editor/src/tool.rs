@@ -1954,14 +1954,6 @@ impl Editor {
             .map(|(_, e)| e)
     }
 
-    /// Whether `open_end_at` finds a cap under the hovered point.
-    pub fn open_end_hovered(&self, doc: &Document) -> bool {
-        let (Some((page, tolerance)), Some(at)) = (self.hovered, self.cursor) else {
-            return false;
-        };
-        self.open_end_at(doc, page, at, tolerance).is_some()
-    }
-
     /// Takes hold of the open end under `raw`: with `pull` the end follows
     /// the pointer (a drag, released on a pin or wire it connects, else it
     /// stays open where it is dropped); without it the wire is resumed from

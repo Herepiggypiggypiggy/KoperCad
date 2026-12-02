@@ -457,6 +457,10 @@ struct FitSettle {
     center: Vec2,
     zoom: f32,
     frames: u32,
+    /// What the scene held when the fit was made: a drawing that has grown
+    /// since is not refitted when the canvas changes size (a panel opening
+    /// must not zoom the person's work).
+    content: Option<Aabb>,
 }
 
 impl FitSettle {
@@ -468,6 +472,7 @@ impl FitSettle {
             center: viewport.center,
             zoom: viewport.zoom,
             frames: FIT_SETTLE_FRAMES,
+            content: None,
         }
     }
 }
@@ -804,6 +809,9 @@ impl CanvasView {
         if moved || displaced || settle.frames == 0 || self.viewport.size.x <= 1.0 {
             return;
         }
+        if settle.content.is_some_and(|c| c != scene.content_bounds()) {
+            return;
+        }
         settle.frames -= 1;
         if (self.viewport.size - settle.size).abs().max_element() > 0.5
             || (self.fit_reserve_bottom - settle.reserve).abs() > 0.5
@@ -811,6 +819,7 @@ impl CanvasView {
             self.fit_scene(scene, settle.kind);
             settle = FitSettle {
                 frames: settle.frames,
+                content: settle.content,
                 ..FitSettle::of(settle.kind, &self.viewport, self.fit_reserve_bottom)
             };
         }
@@ -877,7 +886,10 @@ impl CanvasView {
             self.card_shift = None;
             self.glide = None;
             self.fit_scene(scene, kind);
-            self.fit_settle = Some(FitSettle::of(kind, &self.viewport, self.fit_reserve_bottom));
+            self.fit_settle = Some(FitSettle {
+                content: Some(scene.content_bounds()),
+                ..FitSettle::of(kind, &self.viewport, self.fit_reserve_bottom)
+            });
         } else {
             let moved = response.dragged()
                 || response.clicked()
@@ -2393,6 +2405,23 @@ mod tests {
         let seen = view.viewport.visible_world();
         assert!(seen.contains_point(Vec2::new(20.0, 20.0)));
         assert!(seen.contains_point(Vec2::new(80.0, 120.0)));
+    }
+
+    #[test]
+    fn a_drawing_that_grew_after_the_fit_is_not_refitted_when_a_panel_opens() {
+        let scene = page_scene();
+        let mut view = CanvasView::new();
+        view.viewport.size = Vec2::new(1280.0, 700.0);
+        view.fit_scene(&scene, Fit::Content);
+        view.fit_settle = Some(FitSettle {
+            content: Some(scene.content_bounds()),
+            ..FitSettle::of(Fit::Content, &view.viewport, view.fit_reserve_bottom)
+        });
+        let before = (view.viewport.center, view.viewport.zoom);
+        let grown = page_scene_with_drawing_at_the_right();
+        view.viewport.size = Vec2::new(980.0, 700.0);
+        view.settle_fit(&grown, false);
+        assert_eq!((view.viewport.center, view.viewport.zoom), before);
     }
 
     #[test]

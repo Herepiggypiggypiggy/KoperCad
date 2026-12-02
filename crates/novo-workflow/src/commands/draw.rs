@@ -1,0 +1,288 @@
+//! Command table: Draw: tools, cables, wires, PLC and I/O.
+//!
+//! A contiguous slice of the table; `super::COMMANDS` joins the slices in
+//! order, so the order of the command field and the menus is unchanged.
+
+use super::{CommandInfo, Needs, cmd, verb, with_arguments};
+
+pub(super) const ENTRIES: &[CommandInfo] = &[
+    // Draw
+    verb(
+        cmd(
+            "file.import_centre",
+            "Import...",
+            "Project",
+            &["import centre", "import center", "bring in"],
+            Needs::Nothing,
+        ),
+        &["import", "import centre"],
+    ),
+    verb(
+        cmd(
+            "file.start_centre",
+            "Templates and examples...",
+            "Project",
+            &[
+                "templates",
+                "examples",
+                "new from template",
+                "start from",
+                "sample",
+            ],
+            Needs::Nothing,
+        ),
+        &["templates", "examples", "start from"],
+    ),
+    verb(
+        cmd(
+            "file.project_centre",
+            "Project settings...",
+            "Project",
+            &[
+                "project settings",
+                "standard",
+                "rules",
+                "options",
+                "variants",
+                "languages",
+            ],
+            Needs::Project,
+        ),
+        &["project settings", "settings"],
+    ),
+    verb(
+        cmd(
+            "import.spreadsheet",
+            "Import spreadsheet",
+            "Project",
+            &["excel", "csv", "xlsx", "device list"],
+            Needs::Project,
+        ),
+        &["import spreadsheet", "import sheet", "import excel"],
+    ),
+    cmd(
+        "tool.repeat",
+        "Repeat last tool",
+        "Draw",
+        &["again"],
+        Needs::Page,
+    ),
+    cmd(
+        "tool.place",
+        "Place symbol",
+        "Draw",
+        &["insert", "device", "component"],
+        Needs::Page,
+    ),
+    // Opens the custom device creator; the argument is the name typed in a
+    // search that found nothing.
+    verb(
+        cmd(
+            "device.create",
+            "Create custom device",
+            "Draw",
+            &[
+                "custom", "own", "symbol", "device", "new", "make", "busbar", "charger", "pins",
+                "library", "part",
+            ],
+            Needs::Nothing,
+        ),
+        &[
+            "custom device",
+            "create device",
+            "new device",
+            "make device",
+        ],
+    ),
+    cmd(
+        "tool.connect",
+        "Connect",
+        "Draw",
+        &["wire", "chain"],
+        Needs::Page,
+    ),
+    // Shift+W with no argument switches; the argument names the mode. The
+    // mode is a user preference, so no project or page is needed.
+    with_arguments(
+        verb(
+            cmd(
+                "wire.mode",
+                "Wiring mode",
+                "Draw",
+                &[
+                    "mode", "corners", "lines", "eplan", "autocad", "draw", "wire", "route",
+                ],
+                Needs::Nothing,
+            ),
+            &["wiring mode"],
+        ),
+        &["corners", "lines"],
+    ),
+    // C: draw a line; every wire it touches becomes a core of one cable.
+    cmd(
+        "tool.cable",
+        "Cable",
+        "Draw",
+        &["cable", "cores", "bundle"],
+        Needs::Page,
+    ),
+    // Shift+T: a click on the page, then the words of a free note.
+    cmd(
+        "draw.text",
+        "Add text",
+        "Draw",
+        &["note", "annotation", "comment"],
+        Needs::Page,
+    ),
+    // Cables that exist: the Cables drawer (Ctrl+4) shows the one they act on.
+    verb(
+        cmd(
+            "cable.rename",
+            "Rename cable",
+            "Draw",
+            &["cable tag", "-W1"],
+            Needs::Project,
+        ),
+        &["rename cable"],
+    ),
+    cmd(
+        "cable.delete",
+        "Delete cable",
+        "Draw",
+        &["remove cable", "cores"],
+        Needs::Project,
+    ),
+    verb(
+        cmd(
+            "cable.retype",
+            "Change cable type",
+            "Draw",
+            &["cores", "4G1.5", "shielded", "section"],
+            Needs::Project,
+        ),
+        &["cable type"],
+    ),
+    cmd(
+        "cable.restore_proposals",
+        "Restore declined cable proposals",
+        "Draw",
+        &["declined", "undo decline", "propose again"],
+        Needs::Project,
+    ),
+    // Only while a wire is being drawn (Keymap::resolve_while_wiring).
+    cmd(
+        "wire.end_on_part",
+        "End wire on part",
+        "Draw",
+        &["terminate", "end wire", "finish on part"],
+        Needs::Page,
+    ),
+    cmd(
+        "wire.next_pin",
+        "Next connection point",
+        "Draw",
+        &["cycle pin", "next pin", "next connection"],
+        Needs::Page,
+    ),
+    cmd("edit.rotate", "Rotate", "Draw", &["turn"], Needs::Selection),
+    cmd(
+        "edit.reset_note",
+        "Reset note position",
+        "Draw",
+        &["note", "cross reference", "contact image", "label"],
+        Needs::Selection,
+    ),
+    cmd("edit.mirror", "Mirror", "Draw", &["flip"], Needs::Selection),
+    // PLC and I/O (docs/design/plc.md section 4): the command surface only
+    // names them; the app shell runs them through novo-plc.
+    verb(
+        cmd(
+            "plc.add_card",
+            "Add PLC card",
+            "Draw",
+            &[
+                "plc",
+                "card",
+                "module",
+                "i/o",
+                "address style",
+                "siemens",
+                "rockwell",
+            ],
+            Needs::Page,
+        ),
+        &["add card"],
+    ),
+    cmd(
+        "plc.overview",
+        "PLC overview (cards, channels, addresses)",
+        "Draw",
+        &[
+            "plc",
+            "cards",
+            "channels",
+            "addresses",
+            "i/o",
+            "address plan",
+        ],
+        Needs::Project,
+    ),
+    verb(
+        cmd(
+            "plc.to_plc",
+            "Send signal to PLC",
+            "Draw",
+            &["plc", "channel", "input", "output", "i/o"],
+            Needs::Selection,
+        ),
+        &["to plc"],
+    ),
+    verb(
+        cmd(
+            "proposal.accept",
+            "Accept proposal",
+            "Draw",
+            &[],
+            Needs::Page,
+        ),
+        &["accept"],
+    ),
+    verb(
+        cmd(
+            "proposal.accept_all",
+            "Accept all proposals",
+            "Draw",
+            &[],
+            Needs::Page,
+        ),
+        &["accept all"],
+    ),
+    cmd("proposal.next", "Next proposal", "Draw", &[], Needs::Page),
+    verb(
+        cmd(
+            "place.list",
+            "Place devices from a pasted list...",
+            "Draw",
+            &[
+                "paste list",
+                "parts list",
+                "bill of materials in",
+                "from excel",
+                "place many",
+                "bulk place",
+            ],
+            Needs::Page,
+        ),
+        &["place list", "paste list"],
+    ),
+    verb(
+        cmd(
+            "draw.tidy",
+            "Tidy routes",
+            "Draw",
+            &["reroute"],
+            Needs::Selection,
+        ),
+        &["tidy"],
+    ),
+];

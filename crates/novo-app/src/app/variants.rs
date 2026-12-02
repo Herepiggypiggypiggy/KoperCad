@@ -1082,15 +1082,7 @@ fn add_option_form(
 
 /// `Export 480 V` becomes `export_480_v`.
 fn slug(label: &str) -> String {
-    let mut out = String::new();
-    for c in label.trim().chars() {
-        if c.is_ascii_alphanumeric() {
-            out.push(c.to_ascii_lowercase());
-        } else if !out.ends_with('_') && !out.is_empty() {
-            out.push('_');
-        }
-    }
-    let out = out.trim_end_matches('_').to_owned();
+    let out = novo_util::slug::slug_ascii(label, '_');
     if out.starts_with(|c: char| c.is_ascii_digit()) {
         format!("o_{out}")
     } else {
