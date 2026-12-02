@@ -8,4 +8,5 @@
 2026-12-02 04:30 UTC #2170 merged. PR: right-to-left lines in a left-anchored label sit against the right edge of the text box; combining marks (Hebrew points, Arabic vowel signs) stay after their letter when a run is reversed and are centred over it (moves out and back in a TJ array); width unchanged
 2026-12-02 11:30 UTC Second pass: PDF contents page rows link to their pages (PageLayout.rows)
 2026-12-02 10:20 UTC Second pass: CLI export template refuses above MAX_TEMPLATE_PAGES (300), shared with the app (REP-264)
+- Test-only PR: the unedited-export fixture loop also reads qa/fixtures/*.kopercad
 - Test-only PR: CLI wire cut, labels and PDF follow the chosen machine (lead follow-up to #2185)
