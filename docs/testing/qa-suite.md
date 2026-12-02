@@ -54,6 +54,14 @@ double quotes group words. Header lines: `@title`, `@area` (Schematic, Cabinet,
 3D, Heat, Commissioning, Reports, Learn, Parts, Fixtures...), `@sizes 1366x768`
 (override the run's sizes), `@slow` (only with `--slow`).
 
+Every scenario number (the part before the first `-`, with an optional letter such as `1135b`
+for the 1920 twin) is used once; a test fails on a repeat, so take an unused number. The old
+shared numbers were renamed in December 2026: `qa/scenarios/numbers-alias.txt` maps every old
+file name to its new one, and `scripts/qa-alias.sh <old name or number>` looks one up. Old
+numbers in earlier PR notes and handoffs mean the renamed file. `qa/scenarios/INDEX.md` lists
+every scenario (title, area, sizes, steps); `scripts/qa-index.sh` regenerates it and
+`scripts/qa-index.sh --check` fails when it is stale.
+
 ```
 @title Every workspace of the example
 @area Workspaces
@@ -130,17 +138,17 @@ anyway" button), so the folder is of a project that still has an open problem.
 
 | Scenario | Files kept |
 |---|---|
-| `38-bench-packet`, `39-print-scale-check`, `40-workshop-pack-files`, `41-workshop-cutout-cards`, `42-plate-drawing-files` | bench packet, print scale check, workshop pack, door cut-out cards, plate drawing PDF and DXF |
-| `43-standards-report-files` | standards report PDF and Excel |
-| `44-plc-files` | PLC I/O list, address plan, PLCopen XML, TIA Excel, Studio 5000 CSV (the demo I/O list is imported first, so the files carry tags) |
-| `45-punch-list-step-files` | punch list PDF, STEP cabinet model |
-| `46-export-files-example` | page PDF, report PDF, page DXF, wire production workbook, AutomationML |
-| `47-export-files-wiring-dxf-change-report` | wiring plan DXF, change report PDF |
-| `48-spec-sheet-file` | spec sheet workbook |
-| `49-handover-safety-files` | handover folder (contents, drawing set, revisions, parts, wires, terminals, cables, safety, Excel lists) and the safety function sheets |
-| `50-variant-bulk-edit-files` | variant PDF, bulk edit workbook |
-| `51-pdf-options-eplan-files` | PDF with options (in colour), EPLAN project file |
-| `52-wire-production-page-file` | all-pages PDF with the wire production page added |
+| `38-bench-packet`, `21075-print-scale-check`, `21078-workshop-pack-files`, `21080-workshop-cutout-cards`, `21081-plate-drawing-files` | bench packet, print scale check, workshop pack, door cut-out cards, plate drawing PDF and DXF |
+| `21085-standards-report-files` | standards report PDF and Excel |
+| `21087-plc-files` | PLC I/O list, address plan, PLCopen XML, TIA Excel, Studio 5000 CSV (the demo I/O list is imported first, so the files carry tags) |
+| `21088-punch-list-step-files` | punch list PDF, STEP cabinet model |
+| `21089-export-files-example` | page PDF, report PDF, page DXF, wire production workbook, AutomationML |
+| `21090-export-files-wiring-dxf-change-report` | wiring plan DXF, change report PDF |
+| `21091-spec-sheet-file` | spec sheet workbook |
+| `21092-handover-safety-files` | handover folder (contents, drawing set, revisions, parts, wires, terminals, cables, safety, Excel lists) and the safety function sheets |
+| `21093-variant-bulk-edit-files` | variant PDF, bulk edit workbook |
+| `21094-pdf-options-eplan-files` | PDF with options (in colour), EPLAN project file |
+| `21096-wire-production-page-file` | all-pages PDF with the wire production page added |
 | `183-workpack-from-build-order`, `184-workpack-command-and-menu`, `185-workpack-bench-output-light`, `187-workpack-hot-cabinet`, `189-workpack-vent-cards`, `196-workpack-wiring-opening-cards`, `500-workpack-cut-strips` | work cards PDF (the example project, the hot cabinet fixture, four grilles as cut-out cards); 185 runs in the light look |
 
 Not covered yet, and no export has a content check by a program: the plate DXF of a cabinet other than
@@ -166,11 +174,22 @@ the file name and in the folder name). `answer_dialog ~/...` and `open ~/...` wo
 
 Evidence (reports, pictures, run folders such as `qa/pr<N>-<sha8>/`) is never committed. Run with
 `--out /mnt/project-files/qa/pr<N>-<sha8>/` and name that folder in the PR. `qa/` holds only
-`scenarios/`, `fixtures/`, `replay/` and `README.md` (`qa/.gitignore` enforces it, and the
+`scenarios/`, `fixtures/`, `replay/`, `gates/` and `README.md` (`qa/.gitignore` enforces it, and the
 `QA evidence guard` workflow fails a PR created on or after 2026-12-03 that adds anything else;
 older PRs only get a warning). The 232 evidence folders that used to be committed were copied
 unchanged to `/mnt/project-files/qa-archive/` (screenshots re-encoded by the mount, same pixels) and removed from the tree;
 git history still has them, so an old `qa/pr<N>-<sha8>/` path in a handoff or note is found there.
+
+## The restructure safety net, outputs and public surface (lane 7)
+
+Besides the QA gate (`scripts/qa-gate.sh`, lane 7 PR 2), a restructure PR shows:
+
+| Gate | Command | What it proves |
+| --- | --- | --- |
+| G5 outputs | `scripts/golden-outputs.sh --check` | wire list, BOM, device list (CSV and XLSX cell content), terminals, cables, contents, cutlist, check results, project info, command table and default keymap of the example project hash the same as `qa/gates/golden-outputs.sha256`. A PR meant to change one of these runs `--update` and says so |
+| G3 public surface | `scripts/public-items.sh --out /tmp/before` on main, again into `/tmp/after`, then `scripts/public-items.sh --diff /tmp/before /tmp/after` | the `pub` items of every crate (file-independent, so moves behind `pub use` do not show) are identical |
+
+Both are bash (Linux CI, Git Bash on Windows, no admin rights). `golden-outputs.sh` builds the example project with `crates/novo-tests/examples/golden_dump.rs`, which also dumps the command table and the default keymap.
 
 ## Checks
 
@@ -276,7 +295,7 @@ stops at the "I trust this file" step although the trust flow is fine.
 
 ## Scale scenarios need generated projects
 
-`1905-big-lists` opens `target/dense5000.novo` and `target/p1000.novo`; `40-scale-frames` opens
+`1905-big-lists` opens `target/dense5000.novo` and `target/p1000.novo`; `21077-scale-frames` opens
 `target/scale600.novo`. They are not committed. `scripts/qa.sh --slow` (or `--only` naming those scenarios) runs
 `scripts/qa-generate.sh` first, which writes the missing ones with release builds (a few minutes the first time;
 `--force` rewrites them). The commands it runs are in the headers of the two scenarios.

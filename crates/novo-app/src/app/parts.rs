@@ -32,9 +32,26 @@ use super::parts_import::{Checked, Import, Phase};
 use super::revisions::today;
 use super::{Level, NovoApp};
 
+/// Below this width the detail pane goes under the table instead of beside it.
+const NARROW_WIDTH: f32 = 560.0;
 /// The detail pane is a share of the window, kept between these widths.
 const DETAIL_MIN: f32 = 280.0;
 const DETAIL_MAX: f32 = 420.0;
+
+/// The heights of the docked Parts window's table (with a part picked, without) and of the detail
+/// below it: shares of the window height (240, 420 and 300 points at 768), never less than a
+/// readable number of text lines, so a larger interface size or font keeps whole rows.
+fn docked_heights(ui: &egui::Ui) -> ((f32, f32), f32) {
+    let screen = ui.ctx().content_rect().height();
+    let line = ui.text_style_height(&egui::TextStyle::Body) + ui.spacing().item_spacing.y;
+    (
+        (
+            (screen * 0.31).max(line * 10.0),
+            (screen * 0.55).max(line * 18.0),
+        ),
+        (screen * 0.39).max(line * 13.0),
+    )
+}
 
 /// The window's first size: the old 820 x 520 on a small screen, more on a
 /// large one so the table is not squeezed (a person can still resize it).
@@ -1940,6 +1957,28 @@ fn parts_ui(
             .resizable(false)
             .show(ui, |ui| status_ui(ui, win, dragging, actions));
     }
+    if ui.available_width() < NARROW_WIDTH {
+        // Docked at the side the table and a detail pane would not both fit: the detail goes
+        // below the table, and only once a part is picked. The docked pane has no height of its
+        // own to share out, so the heights follow the window and the text size.
+        let width = ui.available_width();
+        let (table_height, detail_height) = docked_heights(ui);
+        let table_height = if win.selected.is_some() {
+            table_height.0
+        } else {
+            table_height.1
+        };
+        ui.allocate_ui(egui::vec2(width, table_height), |ui| {
+            list_ui(ui, win, &rows, actions);
+        });
+        if win.selected.is_some() {
+            ui.separator();
+            ui.allocate_ui(egui::vec2(width, detail_height), |ui| {
+                detail_ui(ui, win, actions)
+            });
+        }
+        return;
+    }
     let detail_width = (ui.available_width() * 0.38).clamp(DETAIL_MIN, DETAIL_MAX);
     egui::Panel::right("parts_detail")
         .default_size(detail_width)
@@ -2861,6 +2900,36 @@ mod tests {
             modifiers: egui::Modifiers::NONE,
         };
         vec![egui::Event::PointerMoved(at), button(true), button(false)]
+    }
+
+    /// The docked window's heights follow the window and the text size (240, 420 and 300 at 768).
+    #[test]
+    fn docked_heights_follow_the_window_height_and_the_text_size() {
+        let heights = |screen: egui::Vec2, scale: f32| {
+            let ctx = themed();
+            let mut out = ((0.0, 0.0), 0.0);
+            for _ in 0..2 {
+                let input = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, screen)),
+                    ..Default::default()
+                };
+                ctx.set_zoom_factor(scale);
+                let mut full = ctx.run_ui(input, |ui| out = docked_heights(ui));
+                full.textures_delta.clear();
+            }
+            out
+        };
+        let small = heights(egui::vec2(1366.0, 768.0), 1.0);
+        assert!(
+            (small.0.0 - 238.0).abs() < 4.0 && (small.0.1 - 422.0).abs() < 4.0,
+            "{small:?}"
+        );
+        assert!((small.1 - 300.0).abs() < 4.0, "{small:?}");
+        let tall = heights(egui::vec2(1920.0, 1080.0), 1.0);
+        assert!(
+            tall.0.0 > small.0.0 + 80.0 && tall.1 > small.1 + 100.0,
+            "{tall:?}"
+        );
     }
 
     /// The part rows of the list are packed one under the next: clicking

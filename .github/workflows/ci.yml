@@ -55,6 +55,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: linux-lint
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # THIRD_PARTY_NOTICES.txt ships in the installer, the zip and About: it must
@@ -108,7 +109,10 @@ jobs:
     name: test (workspace)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The nextest step alone takes 17 to 27 minutes depending on the runner; with disk
+    # cleanup and doc tests the job used to hit the old 30 minute limit and was
+    # cancelled in the cache save step although every test had passed.
+    timeout-minutes: 60
     steps:
       # The workspace test build fills the runner disk ("No space left on
       # device" while linking novo-cli). Remove preinstalled tooling this
@@ -124,6 +128,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: linux-test
+          # Only main saves the cache: pull requests restore it, and saving a large
+          # cache on every PR push costs minutes at the end of the slowest job.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
@@ -277,22 +284,7 @@ jobs:
       - name: failing tests in the job summary
         if: always()
         shell: pwsh
-        run: |
-          foreach ($f in "tests.log", "doctests.log") {
-            $path = Join-Path $env:RUNNER_TEMP $f
-            if (-not (Test-Path $path)) { continue }
-            $lines = Get-Content $path
-            $bad = $lines | Where-Object { $_ -match '^test .* \.\.\. FAILED$' -or $_ -match 'panicked at' -or $_ -match 'error: test failed' -or $_ -match 'error: could not compile' -or $_ -match 'STATUS_' -or $_ -match 'process didn''t exit successfully' }
-            if ($bad) {
-              "### Windows $f" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-              '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
-              $bad | Select-Object -First 80 | Out-File -Append $env:GITHUB_STEP_SUMMARY
-              # Also in the step log: it is the last step, so its output lands in the log tail the API returns.
-              Write-Host "Failing tests in ${f}:"
-              $bad | Select-Object -First 80 | ForEach-Object { Write-Host $_ }
-              '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
-            }
-          }
+        run: scripts/ci/windows-failing-tests.ps1 -Logs tests.log,doctests.log
       - name: full test log
         if: failure()
         uses: actions/upload-artifact@v4

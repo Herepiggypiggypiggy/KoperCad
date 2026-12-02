@@ -248,3 +248,29 @@ fn renaming_onto_another_device_is_refused_not_overwritten() {
     assert!(err.contains("pick another name"), "{err}");
     assert_eq!(d.app.project_custom_specs().len(), 2);
 }
+
+#[test]
+fn the_creator_can_also_add_the_device_to_the_parts_catalog() {
+    let (dir, mut d) = drive();
+    fill(&mut d, "EV charger");
+    let catalog = dir.path().join("parts.json");
+    d.app.wb.custom_device.set_targets_for_test(true, false);
+    d.app
+        .wb
+        .custom_device
+        .set_catalog_for_test(catalog.clone(), "Own design", "");
+    d.app.wb.custom_device.open = true;
+    // A catalog part needs an order number; nothing is written without one.
+    let refused = d.app.save_custom_device_for_test().unwrap_err();
+    assert!(refused.contains("order number"), "{refused}");
+    assert!(!catalog.exists());
+    d.app
+        .wb
+        .custom_device
+        .set_catalog_for_test(catalog.clone(), "Own design", "EVC-1");
+    d.app.save_custom_device_for_test().unwrap();
+    let saved = novo_parts::Catalog::load(&catalog).unwrap();
+    let part = saved.find("Own design", "EVC-1").expect("the catalog part");
+    assert_eq!(part.description, "EV charger");
+    assert!(part.data.contains_key("power_loss_w"));
+}

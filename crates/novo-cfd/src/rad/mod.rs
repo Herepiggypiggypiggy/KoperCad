@@ -36,14 +36,14 @@
 
 mod couple;
 mod patches;
-mod paths;
+
 pub mod radiosity;
 mod trace;
 mod viewfactor;
 
 pub use couple::{RadInputs, RadLoad, RadPlan, RadState, WallBc};
+pub use novo_thermal::cfd_result::HeatPaths;
 pub use patches::{Emissivity, FaceRef, Patch, PatchKind, PatchSet, PatchSettings, RearPlate};
-pub use paths::HeatPaths;
 pub use radiosity::{RadResult, SIGMA};
 pub use viewfactor::{ViewFactorSettings, ViewFactors};
 

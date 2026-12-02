@@ -108,6 +108,7 @@ mod defects_card_tests;
 mod describe_recipes;
 mod designer;
 mod device_renumber;
+mod device_table;
 mod diagnostics;
 mod dialog_ui;
 mod dock;
@@ -2173,8 +2174,9 @@ impl NovoApp {
         self.window_height = ctx.content_rect().height();
         self.sync_panels(&ctx);
         if panel_dock::take_changed(&ctx) {
-            // The canvas got another size: fit the drawing into what is left.
-            self.canvas.zoom_to_fit();
+            // The canvas got another size. The drawing stays where it is (the canvas keeps
+            // its top-left fixed); a view that is still the opening fit follows the new size
+            // by itself (`settle_fit`), so no fit is asked for here.
             // The 3D view refits too (it frames the cabinet in its own rectangle): the whole
             // cabinet, not the selection (a pick opens the Position panel, which docks).
             self.view3d.pending = Some(view3d::Pending::FitScene);
@@ -2449,6 +2451,7 @@ impl NovoApp {
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
         self.custom_device_window(&ctx);
+        self.device_table_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);
         self.place_list_window(&ctx);

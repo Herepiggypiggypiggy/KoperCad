@@ -12,7 +12,7 @@ base="${1:?base ref, for example origin/main}"
 created="${2:-}"
 CUTOFF="2026-12-03T00:00:00Z"
 bad=$(git diff --name-only --diff-filter=AR "$base"...HEAD -- qa \
-  | grep -v -E '^qa/(scenarios/|fixtures/|replay/|README\.md$|\.gitignore$)' || true)
+  | grep -v -E '^qa/(scenarios/|fixtures/|replay/|gates/|README\.md$|\.gitignore$)' || true)
 [ -z "$bad" ] && { echo "qa/: only scenarios, fixtures and replay files added."; exit 0; }
 if [ -n "$created" ] && [[ "$created" < "$CUTOFF" ]]; then
   echo "::warning::This pull request (created $created) adds evidence under qa/. Move it to the project mount before it merges:"

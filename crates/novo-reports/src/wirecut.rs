@@ -5,8 +5,7 @@
 use std::collections::BTreeMap;
 
 use novo_core::{
-    AnyId, CableId, Device, DeviceId, EntityKind, PinRef, Project, Rail, StructureId, SymbolRole,
-    WireId,
+    AnyId, CableId, Device, DeviceId, PinRef, Project, Rail, StructureId, SymbolRole, WireId,
 };
 use novo_core::{Value, natural_cmp};
 
@@ -884,22 +883,7 @@ impl Report for WireCut {
     }
 
     fn dependencies(&self) -> Dependencies {
-        use EntityKind::*;
-        Dependencies::on(&[
-            Page,
-            Device,
-            Symbol,
-            Junction,
-            Wire,
-            Potential,
-            Terminal,
-            Cable,
-            CabinetPlacement,
-            Rail,
-            Part,
-            Structure,
-        ])
-        .with_info()
+        Dependencies::wire_list_inputs()
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {

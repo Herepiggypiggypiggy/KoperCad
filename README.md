@@ -117,13 +117,14 @@ user: per-user install, writes only under `%LOCALAPPDATA%`, `%APPDATA%` and Docu
 | Path | What |
 | --- | --- |
 | `crates/novo-*` | The Rust workspace; owners and purposes are listed in `CLAUDE.md` |
+| `docs/README.md` | Index of all documentation, grouped |
 | `docs/DESIGN.md` | The design of the app: interaction, pages, wiring, revisions |
 | `docs/design/` | Per-feature designs (PLC, wiring modes, UI guidelines) and mock-ups |
 | `docs/ROADMAP.md` | Where the project is, what 0.1 contains, what comes next |
 | `docs/TESTER-README.md` | The first page for test users (also shipped in the release zip) |
 | `RELEASE_NOTES.md` | What is in the current release and what is not |
 | `THIRD_PARTY_NOTICES.txt` | Licences of the software KoperCAD includes (`tools/third-party-notices.py` writes it) |
-| `docs/TEST_REPORT.md` | The tester's rounds and gate results |
+| `docs/audit/TEST_REPORT.md` | The tester's rounds and gate results |
 | `handoff/` | Per-workstream hand-over files and the project-wide `MAIN-HANDOFF.md` |
 | `assets/branding/` | Icons and the KoperCAD / KoperVonk lockup |
 | `scripts/` | Launchers, installer and build scripts |
