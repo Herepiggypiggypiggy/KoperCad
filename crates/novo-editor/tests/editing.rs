@@ -3627,7 +3627,9 @@ fn r_turns_a_coil_selected_as_its_device() {
         "turned {turned}, notice {:?}",
         editor.notice()
     );
+}
 
+#[test]
 fn an_earth_placed_with_the_tool_and_wired_by_clicks_gives_the_net_pe() {
     let (mut doc, page, mut editor) = setup();
     editor.begin_place("iec/coils/relay", None);
