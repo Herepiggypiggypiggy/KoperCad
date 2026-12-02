@@ -34,9 +34,11 @@ click_text Heat-up
 wait_s 60
 shot heat-up-end
 check_layout
-click 797 518
+click_text Play
+click_text Pause
 wait 20
 expect_not "over its limit"
 expect_not "over its air limit"
+expect "under its air limit"
 shot heat-up-start
 check_layout

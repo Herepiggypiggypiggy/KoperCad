@@ -1467,6 +1467,9 @@ pub(super) fn paint_over(
         paint_contours(&painter, cache, &to_screen);
     }
     paint_rims(&painter, cache, input, &to_screen);
+    if let Source::Solved(sol) = &cache.source {
+        super::heat_inside_fans::paint(&painter, &state.settings.inside, sol.plate, &to_screen);
+    }
     // The badge pills, which the hot-spot cards keep clear of.
     let mut badges: Vec<Rect> = Vec::new();
     if state.badges && numbers {

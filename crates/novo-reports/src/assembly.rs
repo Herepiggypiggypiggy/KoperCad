@@ -25,8 +25,8 @@
 use std::collections::BTreeMap;
 
 use novo_core::{
-    AnyId, CabinetPlacement, Device, DeviceId, DeviceTag, EntityKind, Part, Project, Rail,
-    RailKind, Structure, natural_cmp,
+    AnyId, CabinetPlacement, Device, DeviceId, DeviceTag, Part, Project, Rail, RailKind, Structure,
+    natural_cmp,
 };
 use novo_layout::drill::mm as drill_mm;
 use novo_layout::model::{load, plate_documents};
@@ -154,23 +154,8 @@ impl Report for AssemblyChecklist {
     }
 
     fn dependencies(&self) -> Dependencies {
-        use EntityKind::*;
         // The wire list's inputs plus the cabinet layout and the parts.
-        Dependencies::on(&[
-            Page,
-            Device,
-            Symbol,
-            Junction,
-            Wire,
-            Potential,
-            Terminal,
-            Cable,
-            Structure,
-            Rail,
-            CabinetPlacement,
-            Part,
-        ])
-        .with_info()
+        Dependencies::wire_list_inputs()
     }
 
     fn proposed_by_default(&self) -> bool {
