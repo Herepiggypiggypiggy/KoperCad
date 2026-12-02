@@ -226,6 +226,42 @@ pub(crate) fn detour(
     }
 }
 
+/// A route that leaves each pin a short way along its own direction and goes
+/// round by a side leg `side` millimetres from the first pin's line (the
+/// second pin's for a horizontal pair), for two pins that face the same way
+/// along one axis. `None` for pins on different axes or without directions.
+pub(crate) fn sidestep(
+    a: Point,
+    from: Option<Direction>,
+    b: Point,
+    to: Option<Direction>,
+    side: f64,
+) -> Option<Vec<Point>> {
+    let (fa, fb) = (from?, to?);
+    let (va, vb) = (fa.vector(), fb.vector());
+    let a1 = Point::new(a.x + va.x * STUB, a.y + va.y * STUB);
+    let b1 = Point::new(b.x + vb.x * STUB, b.y + vb.y * STUB);
+    match (is_vertical(fa), is_vertical(fb)) {
+        (true, true) => {
+            let x = a.x + side;
+            Some(simplify(
+                a,
+                vec![a1, Point::new(x, a1.y), Point::new(x, b1.y), b1],
+                b,
+            ))
+        }
+        (false, false) => {
+            let y = a.y + side;
+            Some(simplify(
+                a,
+                vec![a1, Point::new(a1.x, y), Point::new(b1.x, y), b1],
+                b,
+            ))
+        }
+        _ => None,
+    }
+}
+
 /// A full route through user corners: bends between `a`, each corner and
 /// `b`, with the corners themselves included.
 pub fn route_through(
