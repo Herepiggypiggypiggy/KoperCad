@@ -3228,6 +3228,7 @@ name = "novo-layout"
 version = "0.1.0"
 dependencies = [
  "novo-core",
+ "novo-util",
 ]
 
 [[package]]
@@ -3493,6 +3494,7 @@ dependencies = [
  "novo-core",
  "novo-layout",
  "novo-parts",
+ "novo-util",
  "serde",
  "thiserror 2.0.21",
 ]

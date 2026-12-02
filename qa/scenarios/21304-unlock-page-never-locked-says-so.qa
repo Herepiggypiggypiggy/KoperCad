@@ -1,0 +1,15 @@
+@title Unlock page on a page that was never locked says it is not locked
+@area Revisions
+# Shell: Unlock page on a never-locked page said "Page 1 unlocked. Undo locks it again". Where the user finds it: File > Revisions > Unlock page (or Ctrl+K, Unlock page).
+open_starter_example
+wait 30
+key ctrl+k
+wait 6
+text unlock page
+wait 8
+key Enter
+wait 20
+shot unlock-never-locked
+expect "is not locked"
+expect_not "Undo locks it again"
+check_layout

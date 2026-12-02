@@ -30,7 +30,7 @@ use crate::input::{Input, P, Role, Run};
 use crate::report::*;
 
 const MU0: f64 = 4.0e-7 * std::f64::consts::PI;
-type V3 = [f64; 3];
+use novo_util::vec3::{V3, cross, dot, len as norm, sub};
 
 /// A current in one wire: RMS amplitude and phase at the model frequency.
 #[derive(Debug, Clone, PartialEq)]
@@ -103,23 +103,6 @@ pub struct FieldSetup {
 }
 
 // ---- Biot-Savart -----------------------------------------------------------
-
-fn sub(a: V3, b: V3) -> V3 {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-fn cross(a: V3, b: V3) -> V3 {
-    [
-        a[1] * b[2] - a[2] * b[1],
-        a[2] * b[0] - a[0] * b[2],
-        a[0] * b[1] - a[1] * b[0],
-    ]
-}
-fn norm(a: V3) -> f64 {
-    dot(a, a).sqrt()
-}
 
 /// A straight piece of conductor with a complex current, metres and amperes.
 #[derive(Debug, Clone, Copy, PartialEq)]

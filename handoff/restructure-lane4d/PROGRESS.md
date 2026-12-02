@@ -5,3 +5,5 @@
 
 - 2026-12-02: #2286 export_project merged. `cabinet` (novo-reports assembly.rs) 454 -> 29 lines, PR below.
 - 2026-12-02: `export_project` (novo-interop aml/write.rs) 430 -> 46 lines, PR #2286 (even: even lead + Main A). #2278 kit_plan merged.
+
+- 2026-12-02: #2295 cabinet merged. `plan_table` (novo-interop sheets/plan.rs) 425 -> 63 lines, PR below.
