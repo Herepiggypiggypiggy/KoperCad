@@ -1,0 +1,30 @@
+# Restructure gates G1 to G5
+
+A restructure PR changes no behaviour (plan: `handoff/codebase-map/RESTRUCTURE-PLAN.md`). It proves that
+with five gates, each one script (index in `scripts/README.md`). Run them from the PR's exact head and
+paste the last line of each into the PR with the head sha.
+
+| Gate | Command | Required for |
+| --- | --- | --- |
+| G1 build and lint | `scripts/gate.sh g1` | every PR |
+| G2 tests | `scripts/gate.sh g2` (changed crates and dependants), once `scripts/gate.sh g2 --workspace` before READY | every PR |
+| G3 public surface | `scripts/gate.sh g3` | crates with a public API |
+| G4 QA gate | `scripts/gate.sh g4 --out /mnt/project-files/qa/<name>` | `novo-app`, `novo-canvas`, `novo-editor`, `novo-view3d`, `novo-theme` |
+| G5 golden outputs | `scripts/gate.sh g5` | reports, checks, pdf, interop, workflow, parts |
+
+Reading the output:
+
+- The last line is `GATE Gn: PASS`, `GATE Gn: FAIL` or `GATE Gn: SKIPPED (reason)`; the exit code is 0, 1 or 3.
+  A PR that cannot show a gate says which one and why; a SKIPPED line is that statement.
+- G2 also prints `TESTS passed=N failed=N ignored=N`. Run it on clean main (name the sha) and on the head:
+  the numbers must match unless the PR moves tests, in which case it lists them.
+- `--dry-run` prints what a gate would run. `BASE_REF=<sha>` changes the base G2 diffs against
+  (default: merge base with `origin/main`).
+- G3, G4 and G5 are built by the QA-gate lane (`scripts/public-items.sh`, `qa/gates/restructure.list`,
+  `scripts/golden-outputs.sh`). Until those files are in the checkout the gate reports SKIPPED; the gate
+  scripts start using them as soon as they exist, with no change here.
+- Evidence (pictures, reports) goes to the project mount, never into `qa/`.
+
+CI already runs the G1 commands (`lint` job in `.github/workflows/ci.yml`) and the full test run, so a green
+Linux CI is the same fact as G1 plus the workspace G2 on that head; the scripts are for running them before
+pushing and for the numbers a PR must quote.
