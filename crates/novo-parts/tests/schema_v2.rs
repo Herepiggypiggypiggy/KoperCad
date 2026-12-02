@@ -187,7 +187,7 @@ fn a_catalog_with_one_unreadable_part_names_that_part() {
             {"manufacturer":"Acme","order_number":"GOOD-3"}]}"#,
     )
     .unwrap();
-    let error = novo_parts::Catalog::load(&path).err().expect("refused");
+    let error = novo_parts::Catalog::load(&path).expect_err("refused");
     let text = error.to_string();
     assert!(text.contains("part 2 of 3"), "{text}");
     assert!(text.contains("Acme WEIRD-2"), "{text}");
