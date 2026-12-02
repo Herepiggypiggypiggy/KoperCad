@@ -280,3 +280,40 @@ fn the_file_pane_has_start_tiles_recent_rows_and_data_tiles_and_loses_no_command
     });
     assert_eq!(open, Some(2));
 }
+
+#[test]
+fn escape_closes_the_open_menu_before_a_docked_preferences_pane() {
+    let (_dir, mut d) = hidden_names();
+    d.app.wb.queued.push("app.preferences");
+    d.frame();
+    d.frame();
+    assert!(d.app.wb.preferences, "Preferences is open");
+    d.key(egui::Key::F10, egui::Modifiers::NONE);
+    d.frame();
+    d.frame();
+    assert!(egui::Popup::is_any_open(&d.ctx), "the menu is open");
+    d.key(egui::Key::Escape, egui::Modifiers::NONE);
+    d.frame();
+    assert!(
+        !egui::Popup::is_any_open(&d.ctx),
+        "the first Escape closed the menu"
+    );
+    assert!(d.app.wb.preferences, "and left Preferences open");
+    d.frame();
+    d.frame();
+    d.key(egui::Key::Escape, egui::Modifiers::NONE);
+    d.frame();
+    assert!(!d.app.wb.preferences, "the next Escape closes Preferences");
+}
+
+#[test]
+fn escape_alone_still_closes_preferences() {
+    let (_dir, mut d) = hidden_names();
+    d.app.wb.queued.push("app.preferences");
+    d.frame();
+    d.frame();
+    assert!(d.app.wb.preferences);
+    d.key(egui::Key::Escape, egui::Modifiers::NONE);
+    d.frame();
+    assert!(!d.app.wb.preferences, "Escape closes Preferences");
+}
