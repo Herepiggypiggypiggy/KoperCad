@@ -741,7 +741,7 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
         // a thumbnail.
         let side_max = SIDE_MAX
             .min(screen.width() * 0.5)
-            .min(ui.available_width() - MIN_CANVAS)
+            .min(ui.available_width() - min_canvas(screen.width()))
             .max(SIDE_MIN);
         if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(widen_id(slot)))
             && slot != Slot::Bottom
@@ -782,6 +782,13 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
 
 /// The canvas width the side slots leave at least (points).
 const MIN_CANVAS: f32 = 560.0;
+
+/// The canvas width a window of `screen_width` points leaves at least: in a small window (1366 x
+/// 768 at 200 % interface size is 683 points) 560 would squeeze a docked pane down to its minimum,
+/// cutting its title and values, so the canvas gives up to a share of the width instead.
+fn min_canvas(screen_width: f32) -> f32 {
+    MIN_CANVAS.min(screen_width * 0.45)
+}
 
 /// What a header button asked for.
 enum Ask {
