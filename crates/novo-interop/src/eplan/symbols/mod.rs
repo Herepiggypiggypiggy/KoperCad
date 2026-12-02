@@ -26,6 +26,7 @@
 
 mod generic;
 mod geometry;
+mod model;
 mod pins;
 mod table;
 mod user;
@@ -38,6 +39,7 @@ use crate::report::Report;
 
 pub use generic::generic_symbol;
 pub use geometry::{Fit, MAX_COST_PER_POINT, MAX_POINTS, Port, fit as fit_geometry};
+pub(crate) use model::{model_groups, model_pins};
 pub use pins::{PinMap, match_pins};
 pub use table::{Entry, Table, name_score, normalize};
 pub use user::{SymbolKey, UserTable};

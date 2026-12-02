@@ -1,0 +1,410 @@
+//! What the view paints over the page: tool preview, snap label, wire guide, refusal mark, proposals.
+
+use super::*;
+
+impl SchematicView {
+    /// Draws the tool preview into the page scene, replacing last frame's.
+    pub(super) fn update_preview(&mut self, document: &Document, page: PageId) {
+        let Some(scene) = &mut self.scene else {
+            return;
+        };
+        let layer = scene.layers().symbols;
+        for id in self.previews.drain(..) {
+            scene.scene_mut().remove(id);
+        }
+        let preview = self.editor.preview(document, page);
+        self.free_pin_count = preview.free_pins.len();
+        self.snap_label = match (&preview.target, &preview.target_label) {
+            (Some(at), Some(text)) if matches!(self.editor.tool(), crate::tool::Tool::Wire(_)) => {
+                Some((*at, text.clone()))
+            }
+            _ => None,
+        };
+        let ghost_color = opacity(self.canvas.style.hover.color, GHOST_ALPHA);
+        let ghost = Stroke::world(0.35, ghost_color);
+        let mut items: Vec<Item> = Vec::new();
+        for sym in &preview.symbols {
+            let local = self
+                .art
+                .artwork(sym)
+                .unwrap_or_else(|| PlaceholderArt::draw(sym, ghost));
+            let place = model::placement(&sym.placement);
+            let mut item = Item::new(layer).unselectable();
+            item.primitives = local
+                .iter()
+                .map(|p| {
+                    let mut p = p.transformed(&place);
+                    p.stroke = p.stroke.map(|s| Stroke {
+                        color: ghost_color,
+                        ..s
+                    });
+                    p.fill = p.fill.map(|_| ghost_color);
+                    p
+                })
+                .collect();
+            items.push(item);
+        }
+        if let Some(drag) = &self.part_drag
+            && let Some(w) = document.project().wire(drag.part.wire)
+            && let (Some(a), Some(b)) = (
+                document.project().endpoint_position(w.from),
+                document.project().endpoint_position(w.to),
+            )
+        {
+            let kind = part_kind(drag.part.kind);
+            let delta = self
+                .editor
+                .part_delta(document, drag.part.wire, kind, drag.from, drag.to);
+            let mut pts = vec![a];
+            pts.extend(
+                self.editor
+                    .moved_route(document, drag.part.wire, kind, delta)
+                    .unwrap_or_default(),
+            );
+            pts.push(b);
+            items.push(Item::new(layer).unselectable().with(Primitive::stroked(
+                Shape::polyline(pts.iter().map(|p| model::vec(*p)), false),
+                ghost,
+            )));
+        }
+        if let Some(drag) = &self.label_drag {
+            let d = self.editor.label_delta(drag.from, drag.to);
+            let mut label = drag.label.clone();
+            label.pos += Vec2::new(d.x as f32, d.y as f32);
+            label.color = ghost_color;
+            items.push(
+                Item::new(scene.layers().texts)
+                    .unselectable()
+                    .with_label(label),
+            );
+        }
+        for path in preview.paths.iter().filter(|p| p.len() >= 2) {
+            let pts = path.iter().map(|p| model::vec(*p));
+            items.push(
+                Item::new(layer)
+                    .unselectable()
+                    .with(Primitive::stroked(Shape::polyline(pts, false), ghost)),
+            );
+        }
+        if preview.wire.len() >= 2 {
+            let pts = preview.wire.iter().map(|p| model::vec(*p));
+            items.push(
+                Item::new(layer)
+                    .unselectable()
+                    .with(Primitive::stroked(Shape::polyline(pts, false), ghost)),
+            );
+        }
+        if let Some(piece) = &preview.piece {
+            // The corner or T the next click places: its arms as short
+            // stubs and a handle dot, so the pointer shows what R flips.
+            let at = model::vec(piece.at);
+            for d in &piece.arms {
+                let v = d.vector();
+                let end = model::vec(Point::new(piece.at.x + v.x * 3.0, piece.at.y + v.y * 3.0));
+                items.push(Item::new(layer).unselectable().with(Primitive::stroked(
+                    Shape::polyline([at, end], false),
+                    Stroke::screen(3.0, self.canvas.style.hover.color),
+                )));
+            }
+            items.push(Item::new(layer).unselectable().with(Primitive::stroked(
+                Shape::circle(at, 0.8),
+                Stroke::screen(2.0, self.canvas.style.hover.color),
+            )));
+        }
+        if let Some((lo, hi)) = preview.refused {
+            // The row stopped before this position: another device is in
+            // the way. A red box with a cross where the next symbol would be.
+            let red = Stroke::screen(2.0, self.canvas.style.error);
+            let (a, b) = (model::vec(lo), model::vec(hi));
+            let (c, d) = (Vec2::new(a.x, b.y), Vec2::new(b.x, a.y));
+            for shape in [
+                Shape::polyline([a, d, b, c, a], false),
+                Shape::polyline([a, b], false),
+                Shape::polyline([c, d], false),
+            ] {
+                items.push(
+                    Item::new(layer)
+                        .unselectable()
+                        .with(Primitive::stroked(shape, red)),
+                );
+            }
+        }
+        if !preview.proposals.is_empty() {
+            let zoom = self.canvas.viewport.zoom;
+            items.push(proposal_item(
+                layer,
+                &preview.proposals,
+                preview.current,
+                zoom,
+                self.canvas.style.proposal,
+            ));
+        }
+        for at in &preview.free_pins {
+            // A ring on every pin that can still take a wire.
+            items.push(Item::new(layer).unselectable().with(Primitive::stroked(
+                Shape::circle(model::vec(*at), 0.9),
+                Stroke::screen(1.5, opacity(self.canvas.style.hover.color, 140)),
+            )));
+        }
+        if let Some(t) = preview.target {
+            items.push(Item::new(layer).unselectable().with(Primitive::stroked(
+                Shape::circle(model::vec(t), 1.2),
+                Stroke::screen(2.0, self.canvas.style.hover.color),
+            )));
+        }
+        for (i, item) in items.into_iter().enumerate() {
+            let id = ItemId(PREVIEW_BASE - i as u64);
+            scene.scene_mut().insert(id, item);
+            self.previews.push(id);
+        }
+    }
+
+    /// What the wire tool would connect to, in small text beside the snap
+    /// ring. Shown at once and gone when the pointer leaves: no animation.
+    pub(super) fn paint_snap_label(&self, ui: &egui::Ui) {
+        let Some((at, text)) = &self.snap_label else {
+            return;
+        };
+        let s = self.canvas.viewport.world_to_screen(model::vec(*at));
+        let pos = self.rect.min + egui::vec2(s.x, s.y) + egui::vec2(10.0, -22.0);
+        let painter = ui.painter_at(self.rect);
+        let visuals = ui.visuals();
+        let galley = painter.layout_no_wrap(
+            text.clone(),
+            egui::FontId::proportional(12.0),
+            visuals.text_color(),
+        );
+        let pad = egui::vec2(5.0, 2.0);
+        let size = galley.size() + pad * 2.0;
+        let x = pos
+            .x
+            .min(self.rect.right() - size.x - 4.0)
+            .max(self.rect.left() + 4.0);
+        let y = pos
+            .y
+            .min(self.rect.bottom() - size.y - 4.0)
+            .max(self.rect.top() + 4.0);
+        let frame = egui::Rect::from_min_size(egui::pos2(x, y), size);
+        let [r, g, b, _] = self.canvas.style.hover.color.0;
+        painter.rect(
+            frame,
+            3.0,
+            visuals.window_fill,
+            egui::Stroke::new(1.0, egui::Color32::from_rgb(r, g, b)),
+            egui::StrokeKind::Inside,
+        );
+        painter.galley(frame.min + pad, galley, visuals.text_color());
+    }
+
+    /// The three steps of a wire in words, over the top of the drawing while
+    /// the wire tool is on, with the step the person is at lit. The keys
+    /// stay in the status bar; this says what to do.
+    pub(super) fn paint_wire_guide(&mut self, ui: &egui::Ui) {
+        let Some(step) = self.editor.wire_step() else {
+            self.guide_pill = None;
+            return;
+        };
+        let (current, other) = match self.editor.wire_mode() {
+            crate::tool::WiringMode::Corners => ("Corners", "Lines"),
+            crate::tool::WiringMode::Lines => ("Lines", "Corners"),
+        };
+        let pins = match self.free_pin_count {
+            0 => "no free pins".to_owned(),
+            1 => "1 free pin (ringed)".to_owned(),
+            n => format!("{n} free pins (ringed)"),
+        };
+        let steps = [
+            "1  Click a pin to start".to_owned(),
+            "2  Click empty space to turn".to_owned(),
+            "3  Click a pin to finish".to_owned(),
+            pins,
+            format!("Shape: {current} · click for {other}"),
+        ];
+        let painter = ui.painter_at(self.rect);
+        let visuals = ui.visuals();
+        let [r, g, b, _] = self.canvas.style.hover.color.0;
+        let accent = egui::Color32::from_rgb(r, g, b);
+        let font = egui::FontId::proportional(13.0);
+        let galleys: Vec<_> = steps
+            .iter()
+            .enumerate()
+            .map(|(i, t)| {
+                let color = if i == step {
+                    accent
+                } else {
+                    visuals.weak_text_color()
+                };
+                // The step you are at is marked with an arrow, not only lit.
+                let text = if i == step {
+                    format!("→ {t}")
+                } else {
+                    t.clone()
+                };
+                painter.layout_no_wrap(text, font.clone(), color)
+            })
+            .collect();
+        let gap = 18.0;
+        let pad = egui::vec2(12.0, 6.0);
+        let width: f32 =
+            galleys.iter().map(|g| g.size().x).sum::<f32>() + gap * (galleys.len() as f32 - 1.0);
+        let height = galleys.iter().map(|g| g.size().y).fold(0.0, f32::max);
+        let size = egui::vec2(width, height) + pad * 2.0;
+        let frame = egui::Rect::from_min_size(
+            egui::pos2(
+                self.rect.center().x - size.x / 2.0,
+                self.rect.bottom() - size.y - 12.0,
+            ),
+            size,
+        );
+        painter.rect(
+            frame,
+            6.0,
+            visuals.window_fill,
+            egui::Stroke::new(1.0, visuals.window_stroke.color),
+            egui::StrokeKind::Inside,
+        );
+        let mut x = frame.left() + pad.x;
+        let last = galleys.len() - 1;
+        for (i, g) in galleys.into_iter().enumerate() {
+            let w = g.size().x;
+            if i == last {
+                // The switch: a framed word, so it reads as a button.
+                let pill = egui::Rect::from_min_size(
+                    egui::pos2(x - 6.0, frame.top() + 3.0),
+                    egui::vec2(w + 12.0, frame.height() - 6.0),
+                );
+                let over = ui
+                    .input(|i| i.pointer.hover_pos())
+                    .is_some_and(|p| pill.contains(p));
+                painter.rect(
+                    pill,
+                    4.0,
+                    if over {
+                        visuals.widgets.hovered.weak_bg_fill
+                    } else {
+                        egui::Color32::TRANSPARENT
+                    },
+                    egui::Stroke::new(1.0, accent),
+                    egui::StrokeKind::Inside,
+                );
+                if over {
+                    ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                }
+                self.guide_pill = Some(pill);
+                painter.galley(egui::pos2(x, frame.top() + pad.y), g, visuals.text_color());
+                break;
+            }
+            painter.galley(egui::pos2(x, frame.top() + pad.y), g, visuals.text_color());
+            x += w + gap;
+        }
+    }
+
+    /// A thin cross where the last click was refused and the reason beside
+    /// it. Quiet on purpose: no motion, and gone after a moment or at the
+    /// next click.
+    pub(super) fn paint_refusal(&mut self, ui: &egui::Ui) {
+        let Some(mark) = &self.refusal else {
+            return;
+        };
+        let age = mark.since.elapsed();
+        let alpha = refusal_alpha(age, self.reduce_motion);
+        if alpha <= 0.0 {
+            self.refusal = None;
+            return;
+        }
+        let s = self.canvas.viewport.world_to_screen(mark.at);
+        let at = self.rect.min + egui::vec2(s.x, s.y);
+        let painter = ui.painter_at(self.rect);
+        let [r, g, b, _] = self.canvas.style.warning.0;
+        let tint = egui::Color32::from_rgba_unmultiplied(r, g, b, (alpha * 255.0) as u8);
+        let stroke = egui::Stroke::new(1.5, tint);
+        let h = 5.0;
+        painter.line_segment([at + egui::vec2(-h, -h), at + egui::vec2(h, h)], stroke);
+        painter.line_segment([at + egui::vec2(-h, h), at + egui::vec2(h, -h)], stroke);
+        let mut text: String = mark.reason.chars().take(90).collect();
+        if mark.reason.chars().count() > 90 {
+            text.push('…');
+        }
+        let visuals = ui.visuals();
+        let fade = |c: egui::Color32| c.gamma_multiply(alpha);
+        let galley = painter.layout_no_wrap(
+            text,
+            egui::FontId::proportional(12.5),
+            fade(visuals.text_color()),
+        );
+        let pad = egui::vec2(6.0, 3.0);
+        let mut pos = at + egui::vec2(10.0, 8.0);
+        // Keep the whole note inside the drawing.
+        let size = galley.size() + pad * 2.0;
+        pos.x = pos
+            .x
+            .min(self.rect.right() - size.x - 4.0)
+            .max(self.rect.left() + 4.0);
+        pos.y = pos
+            .y
+            .min(self.rect.bottom() - size.y - 4.0)
+            .max(self.rect.top() + 4.0);
+        let frame = egui::Rect::from_min_size(pos, size);
+        painter.rect(
+            frame,
+            3.0,
+            fade(visuals.window_fill),
+            egui::Stroke::new(1.0, tint),
+            egui::StrokeKind::Inside,
+        );
+        painter.galley(pos + pad, galley, visuals.text_color());
+        // Repaint only when something changes: at the fade, then at the end.
+        let fade_at = REFUSAL_SHOWN - REFUSAL_FADE;
+        let wait = if self.reduce_motion {
+            REFUSAL_SHOWN - age
+        } else if age < fade_at {
+            fade_at - age
+        } else {
+            Duration::from_millis(16)
+        };
+        ui.ctx()
+            .request_repaint_after(wait.max(Duration::from_millis(1)));
+    }
+}
+
+/// `color` at `alpha`.
+pub(super) fn opacity(color: Color, alpha: u8) -> Color {
+    let [r, g, b, _] = color.0;
+    Color::rgba(r, g, b, alpha)
+}
+
+/// Proposal marks (DESIGN.md §5), in the canvas style's proposal colour:
+/// dashed at that strength (about 55%) and 1 px; the highlighted one, which
+/// Enter takes, dashed at full strength and 2 px with the
+/// "↵ accept · Tab next" hint. Never solid, so none reads as a drawn wire.
+pub(super) fn proposal_item(
+    layer: novo_canvas::LayerId,
+    proposals: &[(Point, Point)],
+    current: Option<usize>,
+    zoom: f32,
+    color: Color,
+) -> Item {
+    let mut item = Item::new(layer).unselectable();
+    let strong = opacity(color, 255);
+    for (i, &(a, b)) in proposals.iter().enumerate() {
+        let line = Shape::line(model::vec(a), model::vec(b));
+        let stroke = if current == Some(i) {
+            let gap = 4.0 / zoom;
+            let mid = model::vec(a).lerp(model::vec(b), 0.5);
+            item.labels.push(
+                Label::new(mid + Vec2::new(gap, -gap), PROPOSAL_HINT, HINT_PX / zoom)
+                    .anchored(Anchor::BottomLeft)
+                    .colored(strong),
+            );
+            Stroke::screen(2.0, strong)
+        } else {
+            Stroke::screen(1.0, color)
+        };
+        item.primitives.extend(
+            crate::art::dashes(&line)
+                .into_iter()
+                .map(|dash| Primitive::stroked(dash, stroke)),
+        );
+    }
+    item
+}

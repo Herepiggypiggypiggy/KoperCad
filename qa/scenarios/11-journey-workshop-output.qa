@@ -1,6 +1,6 @@
 @title Journey: workshop and bench output from the example project
 @area Journeys
-# Each export runs through the command palette and must leave its own file in the app's Documents/KoperCAD.
+# The label sheets ask where to save (PR 2155), so that step answers the save dialog. Each export runs through the command palette and must leave its own file in the app's Documents/KoperCAD.
 open_starter_example
 wait 20
 key ctrl+k
@@ -31,6 +31,7 @@ key ctrl+k
 wait 4
 text Export label sheets (PDF)
 wait 6
+answer_dialog ~/Documents/KoperCAD/example-labels.pdf
 key Enter
 wait 30
 shot export-4

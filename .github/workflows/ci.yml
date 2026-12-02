@@ -284,22 +284,7 @@ jobs:
       - name: failing tests in the job summary
         if: always()
         shell: pwsh
-        run: |
-          foreach ($f in "tests.log", "doctests.log") {
-            $path = Join-Path $env:RUNNER_TEMP $f
-            if (-not (Test-Path $path)) { continue }
-            $lines = Get-Content $path
-            $bad = $lines | Where-Object { $_ -match '^test .* \.\.\. FAILED$' -or $_ -match 'panicked at' -or $_ -match 'error: test failed' -or $_ -match 'error: could not compile' -or $_ -match 'STATUS_' -or $_ -match 'process didn''t exit successfully' }
-            if ($bad) {
-              "### Windows $f" | Out-File -Append $env:GITHUB_STEP_SUMMARY
-              '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
-              $bad | Select-Object -First 80 | Out-File -Append $env:GITHUB_STEP_SUMMARY
-              # Also in the step log: it is the last step, so its output lands in the log tail the API returns.
-              Write-Host "Failing tests in ${f}:"
-              $bad | Select-Object -First 80 | ForEach-Object { Write-Host $_ }
-              '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
-            }
-          }
+        run: scripts/ci/windows-failing-tests.ps1 -Logs tests.log,doctests.log
       - name: full test log
         if: failure()
         uses: actions/upload-artifact@v4

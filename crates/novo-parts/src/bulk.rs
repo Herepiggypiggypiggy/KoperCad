@@ -204,20 +204,17 @@ pub fn default_inbox() -> Option<PathBuf> {
 
 /// Folder name for a maker: `phoenix-contact`.
 fn slug(name: &str) -> String {
-    let mut s = String::new();
-    for c in name.chars().flat_map(char::to_lowercase) {
-        let c = match c {
+    let folded: String = name
+        .chars()
+        .flat_map(char::to_lowercase)
+        .map(|c| match c {
             'ü' => 'u',
             'ö' => 'o',
             'ä' => 'a',
-            c if c.is_ascii_alphanumeric() => c,
-            _ => '-',
-        };
-        if c != '-' || !s.ends_with('-') {
-            s.push(c);
-        }
-    }
-    s.trim_matches('-').to_owned()
+            c => c,
+        })
+        .collect();
+    novo_util::slug::slug_ascii(&folded, '-')
 }
 
 /// Creates the inbox with one folder per known maker and a `_wholesaler`
