@@ -337,6 +337,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 187901-custom-device-creator-parts-catalog | Custom device creator can add the device to the parts catalog | Parts | both |  | 14 | - |
 | 188-workpack-print-this-step | Work cards: the Build order strip prints the step on screen as one card | 3D | both |  | 24 | - |
 | 188002-table-import-description-states-coil-voltage | Parts table import: a list with only a description still gets the coil voltage its text states | Parts | both |  | 18 | - |
+| 188004-field-import-newer-file-says-so | Commissioning: a field results file from a newer KoperCAD says so in words | Commissioning | both |  | 13 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
 | 18901-enclosure-spec-small-depth | Chosen enclosure, small box: depth error, no resonance note | Check | both |  | 22 | - |
@@ -508,6 +509,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20918-parts-docked-detail-below-the-table | Parts window docked at the side: the table keeps its width and the detail pane goes below it (1366x768) | Parts | 1366x768 |  | 19 | - |
 | 20919-parts-docked-detail-below-the-table-1920 | Parts window docked at the side: the table keeps its width and the detail pane goes below it (1920x1080) | Parts | 1920x1080 |  | 19 | - |
 | 20920-escape-closes-the-menu-before-preferences | Escape with the F10 menu open closes only the menu, the next Escape closes Preferences | Shell | both |  | 24 | - |
+| 20921-touch-density-top-bar-keeps-help | Touch density at 1366x768: the menu words give way so the search field and Help fit | Shell | 1366x768 |  | 15 | - |
+| 20922-touch-density-top-bar-keeps-help-1920 | Touch density at 1920x1080: the full search field and Help stay on the top bar | Shell | 1920x1080 |  | 14 | - |
 | 20923-preferences-at-683-points | Preferences in a window 683 points wide (1366x768 at 200 % interface size): title and values whole | Layout | 683x384 |  | 9 | - |
 | 21-acceptance-macro-place | Place macro: a click on the macro's name picks it | Schematic | 1366x768 |  | 21 | - |
 | 210-about-update-check | About: Check for updates answers from a release list | Start | both | env | 19 | - |

@@ -1,0 +1,20 @@
+name: QA evidence guard
+
+# Fails a pull request that adds files under qa/ other than scenarios, fixtures,
+# replay files and the README. Cheap (no build); pull requests created before
+# 2026-12-03 only get a warning, see scripts/check-qa-evidence.sh.
+on:
+  pull_request:
+    paths: ["qa/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/check-qa-evidence.sh "origin/${{ github.base_ref }}" "${{ github.event.pull_request.created_at }}"
