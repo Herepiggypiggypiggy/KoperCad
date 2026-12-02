@@ -180,3 +180,32 @@ fn without_the_enclosure_the_preview_overshoots_a_big_cabinet() {
     let d = solved.iter().find(|d| d.id == input.items[t1].id).unwrap();
     assert!(preview[t1] - d.surface_c > 15.0);
 }
+
+#[test]
+fn the_preview_air_rise_is_solved_off_the_ui_thread_and_older_answers_stand_in() {
+    use super::heat_preview_air::PreviewAir;
+    let (project, _layout, cab) = lesson_cabinet();
+    let bridge = scenario_from_project(&project, cab, &BridgeOptions::default()).unwrap();
+    let scenario = std::sync::Arc::new(bridge.scenario);
+    let ctx = eframe::egui::Context::default();
+    let mut air = PreviewAir::default();
+    // The first call returns at once with nothing: the worker has only started.
+    assert_eq!(air.get(1, &scenario, &ctx), None);
+    assert!(air.busy());
+    // The answer arrives later and is kept for that scenario.
+    let t0 = std::time::Instant::now();
+    let first = loop {
+        if let Some(v) = air.get(1, &scenario, &ctx) {
+            break v;
+        }
+        assert!(t0.elapsed().as_secs() < 120, "the worker never answered");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    };
+    assert!(first > 0.0 && first < 60.0, "{first}");
+    assert!(!air.busy());
+    assert_eq!(air.get(1, &scenario, &ctx), Some(first));
+    // An edit (another key) keeps showing the older answer while a new solve runs.
+    assert_eq!(air.get(2, &scenario, &ctx), Some(first));
+    assert!(air.busy());
+    assert_eq!(air.latest(), Some(first));
+}

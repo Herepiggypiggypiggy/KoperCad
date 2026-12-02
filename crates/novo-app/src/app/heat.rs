@@ -149,7 +149,7 @@ pub(super) struct HeatState {
     /// Result kept as A for comparison.
     pub(super) kept: Option<Arc<Solution>>,
     /// The quick lumped model's air rise for the preview, by scenario key.
-    pub(super) preview_air: Option<(u64, Option<f64>)>,
+    pub(super) preview_air: super::heat_preview_air::PreviewAir,
     pub(super) pending: Option<Meta>,
     runs: u64,
     /// The last run's outcome in words: failed, cancelled or the bridge's
@@ -239,7 +239,7 @@ impl HeatState {
             fit_wanted: false,
             split: 0.5,
             kept: None,
-            preview_air: None,
+            preview_air: Default::default(),
             map: true,
             contours: true,
             airflow: false,

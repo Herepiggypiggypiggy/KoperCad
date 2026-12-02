@@ -27,7 +27,7 @@ impl NovoApp {
             items,
             solution: self.cabinet.heat.solution(),
             kept: None,
-            air_rise_k: self.cabinet.heat.preview_air.and_then(|(_, v)| v),
+            air_rise_k: self.cabinet.heat.preview_air.latest(),
         };
         let temps = super::heat::drawn_temps(&input);
         let hottest = input

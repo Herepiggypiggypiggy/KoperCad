@@ -126,21 +126,11 @@ impl Live {
 
 impl HeatState {
     /// Mean air rise over ambient of the cabinet as the quick lumped model
-    /// gives it, K (an estimate), kept per scenario. It scales the preview
-    /// to the enclosure's size; `None` before a scenario exists.
-    pub(super) fn preview_air_rise(&mut self) -> Option<f64> {
+    /// gives it, K (an estimate). It scales the preview to the enclosure's
+    /// size. Solved on a worker thread; `None` until the first answer.
+    pub(super) fn preview_air_rise(&mut self, ctx: &egui::Context) -> Option<f64> {
         let (scenario, key) = self.current_scenario()?;
-        if let Some((k, v)) = self.preview_air
-            && k == key
-        {
-            return v;
-        }
-        let v = novo_thermal::simulate_steady(&scenario)
-            .ok()
-            .map(|r| r.balance.mean_air_c - scenario.ambient_c)
-            .filter(|v| v.is_finite() && *v >= 0.0);
-        self.preview_air = Some((key, v));
-        v
+        self.preview_air.get(key, &scenario, ctx)
     }
 
     /// The scenario of the cabinet as the Heat view follows it now, with its
