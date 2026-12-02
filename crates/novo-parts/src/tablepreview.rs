@@ -1096,8 +1096,7 @@ pub(crate) fn price_basis(raw: &str) -> Result<u32, PriceBasis> {
 /// `None` when the cell is not one number in a unit that fits.
 /// A conductor area for a note: at most three decimals, no trailing zeros.
 fn fmt_mm2(v: f64) -> String {
-    let t = format!("{v:.3}");
-    t.trim_end_matches('0').trim_end_matches('.').to_owned()
+    novo_util::fmt::trim_decimals(v, 3)
 }
 
 fn number(
