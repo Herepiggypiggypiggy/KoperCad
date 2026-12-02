@@ -151,8 +151,13 @@ impl NovoApp {
                 })
                 .count()
         });
+        let turned = p
+            .symbols()
+            .filter(|s| Some(s.page) == page)
+            .filter(|s| format!("{:?}", s.placement.rotation) != "R0")
+            .count();
         let grid_summary = format!(
-            "off grid: {}, symbols: {}, grid {grid} mm, outside frame: {outside_frame}",
+            "off grid: {}, symbols: {}, grid {grid} mm, outside frame: {outside_frame}, turned: {turned}",
             off_grid.len(),
             symbols.len()
         );

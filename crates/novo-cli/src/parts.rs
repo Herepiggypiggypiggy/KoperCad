@@ -12,7 +12,8 @@ use novo_parts::{
     user_catalog_path,
 };
 
-use crate::{Failure, exit, print};
+use crate::commands::print;
+use crate::{Failure, exit};
 
 #[derive(Debug, Args)]
 pub(crate) struct Where {

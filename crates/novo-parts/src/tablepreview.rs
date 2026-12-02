@@ -914,6 +914,15 @@ fn make_part(d: Draft, mapping: &Mapping, file: &str, today: &str) -> CatalogPar
             source_keys.push(key.into());
         }
     }
+    // A list that only has a description column still states data in it
+    // (`Spoel 24 V DC / 2 hulpcontacten 1 NO + 1 NC`): read what the text says
+    // outright; a column of its own wins over the text.
+    for (key, v) in crate::stated_data(&[part.description.as_str()]) {
+        if !part.data.contains_key(&key) {
+            part.data.insert(key.clone(), v);
+            source_keys.push(key);
+        }
+    }
     if let Some(n) = d.connection_count {
         part.data
             .insert(lk::CONNECTION_COUNT.into(), Value::Int(n as i64));
@@ -1354,7 +1363,7 @@ fn coverage_of(parts: &[CatalogPart]) -> Vec<Coverage> {
     let total = parts.len();
     let count = |f: &dyn Fn(&CatalogPart) -> bool| parts.iter().filter(|p| f(p)).count();
     let has_data = |p: &CatalogPart, key: &str| p.data.contains_key(key);
-    let rows: [(&'static str, usize); 9] = [
+    let rows: [(&'static str, usize); 10] = [
         ("Description", count(&|p| !p.description.is_empty())),
         (
             "Dimensions (width, height, depth)",
@@ -1365,6 +1374,7 @@ fn coverage_of(parts: &[CatalogPart]) -> Vec<Coverage> {
             "Rated current",
             count(&|p| has_data(p, eng::RATED_CURRENT_A)),
         ),
+        ("Coil voltage", count(&|p| has_data(p, eng::COIL_VOLTAGE_V))),
         (
             "Conductor range",
             count(&|p| has_data(p, lk::WIRE_MIN_MM2) && has_data(p, lk::WIRE_MAX_MM2)),

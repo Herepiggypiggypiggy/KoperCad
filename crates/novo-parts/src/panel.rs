@@ -1,7 +1,7 @@
 //! Panel-building data of a part: power loss, mounting type and the free
 //! space the maker asks for around it. Stored as plain part properties
 //! (see [`keys`](crate::keys)), so a project file and a catalog carry them
-//! without any new model type. See `docs/PRO-PANEL-GAP-ANALYSIS.md` (R0, R1).
+//! without any new model type. See `docs/audit/PRO-PANEL-GAP-ANALYSIS.md` (R0, R1).
 
 use novo_core::{Properties, Value};
 

@@ -234,6 +234,7 @@ pub const PARTS_SECTIONS: &[Section] = &[
             "parts.describe",
             "parts.clear",
             "parts.remove_unused",
+            "parts.table",
         ],
     },
 ];
@@ -466,6 +467,7 @@ pub fn describe(id: &str) -> &'static str {
         "parts.describe" => "Writes the description of each device from its part.",
         "parts.clear" => "Takes the parts off the selected devices.",
         "parts.remove_unused" => "Removes the parts no device uses any more.",
+        "parts.table" => "Every device as a row to edit or paste from Excel.",
         "wires.number" => "Gives every wire without a number the next free one.",
         "wires.renumber" => "Numbers all wires again, from the scheme and the locks.",
         "wires.check_numbers" => "Lists wires that share a number or break the scheme.",
@@ -585,7 +587,7 @@ mod tests {
     }
 
     #[test]
-    fn the_parts_centre_lists_the_six_part_commands_once() {
+    fn the_parts_centre_lists_the_seven_part_commands_once() {
         let mut seen = HashSet::new();
         for id in Centre::Parts.ids() {
             assert!(get(id).is_some(), "{id} is not a command");
@@ -593,7 +595,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Parts), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 6);
+        assert_eq!(seen.len(), 7);
         assert_eq!(Centre::Parts.button("parts.auto_assign"), "Assign");
         assert_eq!(Centre::Parts.button("parts.remove_unused"), "Remove");
     }
