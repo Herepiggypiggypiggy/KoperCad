@@ -24,6 +24,13 @@ case ${1:-list} in
       [ $r = 0 ] || [ $r = 3 ] || { rc=1; break; }
     done
     echo "--"; printf '%s\n' "${summary[@]}"; exit $rc ;;
-  list) sed -n 's/^# Gate \(G[0-9]\), \([^:]*\): \(.*\)/\1 \2: \3/p' $g/g*.sh | head -20 ;;
+  list) cat <<'LIST'
+G1 build and lint    fmt, clippy -D warnings, third-party notices, headless novo-editor checks (the CI lint job)
+G2 tests             tests of the changed crates and their dependants, with a pass/fail/ignored count
+G3 public surface    the pub items of every crate equal those of the base (needs scripts/public-items.sh)
+G4 QA gate           the QA restructure subset at 1366x768 and 1920x1080 (needs qa/gates/restructure.list and --out)
+G5 golden outputs    deterministic exports hash as in qa/gates/golden-outputs.sha256 (needs scripts/golden-outputs.sh)
+LIST
+    ;;
   *) echo "usage: scripts/gate.sh g1|g2|g3|g4|g5|all|list" >&2; exit 2 ;;
 esac
