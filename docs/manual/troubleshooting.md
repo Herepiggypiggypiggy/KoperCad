@@ -28,7 +28,8 @@
 | Wire lengths with ~ | The cabinet is not laid out and routed yet. See [Model or exact?](numbers.md#wire-lengths) |
 | A part has no weight or price | The part data did not have it. |
 | Heat shows `stalled` | The solver stopped early; the result is marked. Run again or refine. |
-| Chinese, Japanese or Korean text shows as boxes | The program ships only Latin fonts. Put a CJK font (`.ttf`, `.otf`, `.ttc`) in `%APPDATA%\KoperCAD\fonts`, or run `scripts\install-font-pack.ps1` once (it downloads Noto Sans SC, SIL Open Font License), then restart. |
+| Chinese, Japanese or Korean text shows as boxes | The program ships only Latin fonts. Put a CJK font (`.ttf`, `.otf`, `.ttc`) in `%APPDATA%\KoperCAD\fonts`, or run `scripts\install-font-pack.ps1` once (it downloads Noto Sans SC, SIL Open Font License), then restart. PDFs from the app and from `kopercad-cli` use the same folder. |
+| Hebrew text shows as boxes, in the program or in a PDF | The same folder: Noto Sans SC has no Hebrew. Run `scripts\install-font-pack.ps1 -Pack Hebrew` (Noto Sans Hebrew, SIL Open Font License; `-Pack All` installs both), or put any Hebrew `.ttf` in the folder, then restart. PDFs set Hebrew right to left. The Hebrew download address has not yet been tried from a Windows machine. |
 | Text is cut at a small window | Maximise the window; 1366 x 768 is the smallest tested size. |
 
 ## Report a problem
