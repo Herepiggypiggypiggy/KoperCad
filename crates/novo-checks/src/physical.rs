@@ -411,19 +411,37 @@ fn machining(
         .map(|d| novo_layout::model::features(project, d))
         .collect();
     let table = novo_layout::drill::drill_table(layout, &features);
+    // One row per device or rail: a rail longer than its plate would
+    // otherwise give a row for every hole along it.
+    // (An unreadable pattern and a position off the plate are two rows.)
+    let mut groups: Vec<(String, bool, Vec<&String>)> = Vec::new();
     for text in &table.problems {
+        let label = text.split(':').next().unwrap_or("").to_owned();
+        let off = text.contains(" off the ");
+        match groups.iter_mut().find(|(l, o, _)| *l == label && *o == off) {
+            Some((_, _, list)) => list.push(text),
+            None => groups.push((label, off, vec![text])),
+        }
+    }
+    for (label, off, list) in groups {
         let at = features
             .iter()
-            .find(|f| text.starts_with(&format!("{}:", f.label)))
+            .find(|f| f.label == label)
             .map(|f| AnyId::Device(DeviceId::from(f.id)))
             .into_iter()
             .collect();
-        let mut problem = Problem::new(
-            ProblemKind::MachiningData,
-            at,
-            format!("{text}; it is left out of the drilling plan"),
-        );
-        if text.contains(" off the ") {
+        let message = match list.as_slice() {
+            [one] => format!("{one}; it is left out of the drilling plan"),
+            many => format!(
+                "{} holes or cut-outs of {label} are left out of the drilling plan, for example: {}",
+                many.len(),
+                many[0]
+                    .split_once(": ")
+                    .map_or(many[0].as_str(), |(_, r)| r)
+            ),
+        };
+        let mut problem = Problem::new(ProblemKind::MachiningData, at, message);
+        if off {
             problem.severity = crate::Severity::Error;
         }
         out.push(problem);
