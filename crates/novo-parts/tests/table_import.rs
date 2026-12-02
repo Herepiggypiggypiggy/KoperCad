@@ -947,3 +947,25 @@ fn a_product_list_with_item_description_gets_its_description() {
         Target::Description
     );
 }
+
+#[test]
+fn a_description_only_list_still_gives_the_coil_and_contact_data_its_text_states() {
+    let sheet = csv_sheet(
+        "Maker;Order number;Description\n\
+Example Maker;DS-1;Spoel 24 V DC / 2 hulpcontacten 1 NO + 1 NC\n\
+Example Maker;DS-2;Coil 230 V AC / Rated current 12 A\n\
+Example Maker;DS-3;Contactor, 24 V\n",
+    );
+    let mapping = Mapping::suggest(&sheet, 0);
+    let p = preview(&sheet, &mapping);
+    let one = &p.parts[0].data;
+    assert_eq!(one["coil_voltage_v"], novo_core::Value::Float(24.0));
+    assert_eq!(one["aux_contacts_no"], novo_core::Value::Int(1));
+    assert_eq!(one["aux_contacts_nc"], novo_core::Value::Int(1));
+    assert_eq!(
+        p.parts[1].data["coil_voltage_v"],
+        novo_core::Value::Float(230.0)
+    );
+    // A number without its label states nothing.
+    assert!(!p.parts[2].data.contains_key("coil_voltage_v"));
+}

@@ -1,0 +1,37 @@
+@title R makes the wire turn the other way out of a pin (1920)
+@area Schematic
+@sizes 1920x1080
+# WIR-A-03: out of a pin R flipped to the route the pin already gave, so nothing changed.
+click_text "New project"
+wait 20
+key q
+text coil
+key Return
+click 650 228
+wait 10
+key Escape
+wait 6
+key q
+text coil
+key Return
+click 1097 556
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+key w
+wait 6
+click 652 272
+wait 6
+move 829 407
+wait 6
+key r
+wait 6
+click 829 407
+wait 6
+click 1099 552
+wait 10
+shot flipped-wire
+expect_scene "wire bends: 124.0,"
+check_layout

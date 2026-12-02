@@ -39,6 +39,37 @@ pub fn elbow(prev: Point, to: Point, flip: bool) -> Option<Point> {
     })
 }
 
+/// The elbow R gives a leg from `last` to `to`: the opposite of the route the
+/// wire would take without R. Out of a pin the unflipped route leaves along
+/// the pin's own axis, so R turns it to the other one; after a corner or out
+/// of a point on a wire the unflipped elbow follows the longer axis.
+/// `None` when the points are aligned.
+pub fn flip_elbow(
+    project: &Project,
+    start: Target,
+    first_leg: bool,
+    last: Point,
+    to: Point,
+) -> Option<Point> {
+    let (dx, dy) = ((to.x - last.x).abs(), (to.y - last.y).abs());
+    if dx < EPS || dy < EPS {
+        return None;
+    }
+    let pin_dir = match start {
+        Target::Endpoint(e, _) if first_leg => endpoint_direction(project, e),
+        _ => None,
+    };
+    let default_horizontal = match pin_dir {
+        Some(d) => !matches!(d, novo_core::Direction::Up | novo_core::Direction::Down),
+        None => dx >= dy,
+    };
+    Some(if default_horizontal {
+        Point::new(last.x, to.y)
+    } else {
+        Point::new(to.x, last.y)
+    })
+}
+
 /// The bends of a drawn wire from `a` through `vertices` to `b`: the
 /// vertices themselves, plus one right-angle bend in front of any point the
 /// previous one is not aligned with (a pin the last click did not line up

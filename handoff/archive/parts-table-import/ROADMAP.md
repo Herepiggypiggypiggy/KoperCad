@@ -9,7 +9,7 @@ EPLAN rule: no EPLAN macros, libraries, manual text or motor data are copied; cu
 - Mapping engine: suggestions from EN/DE/NL header words, units in headers, ETIM/ECLASS by shape; saved mappings by header signature.
 - Preview engine: unit conversion, plausibility checks, duplicates, new/changed/unchanged against the catalog, field coverage, assumed units, plain-text report.
 - App: File > Import parts > "Import parts from a table (CSV or Excel)", palette, Parts window button, .xlsx drop; Columns and Rows steps; Add.
-- QA scenario `qa/scenarios/21-parts-table-import.qa`; docs `docs/PARTS-TABLE-IMPORT.md`.
+- QA scenario `qa/scenarios/21056-parts-table-import.qa`; docs `docs/PARTS-TABLE-IMPORT.md`.
 
 ## Next (in order)
 1. Inbox bulk import reads `.xlsx` through the same mapping when a saved mapping or an unambiguous suggestion exists, else lists the file for the dialog.

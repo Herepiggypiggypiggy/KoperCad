@@ -11,7 +11,8 @@ use novo_addons::pack::{Signer32, sign_package};
 use novo_addons::trust::{Trust, TrustStore, is_date, sha256_hex};
 use novo_addons::{AddonError, Package};
 
-use crate::{Failure, exit, print};
+use crate::commands::print;
+use crate::{Failure, exit};
 
 fn fail(e: AddonError) -> Failure {
     Failure::new(exit::READ, e.to_string())

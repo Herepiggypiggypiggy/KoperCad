@@ -1,7 +1,7 @@
 //! Saved queries ("presets") that travel with the project, and the report
 //! that prints them.
 
-use novo_core::{AddonBlock, EntityKind, Project, Result, Tx};
+use novo_core::{AddonBlock, Project, Result, Tx};
 use serde::{Deserialize, Serialize};
 
 use super::eval::{QueryResult, run};
@@ -218,22 +218,7 @@ impl Report for SavedQueries {
         // The tables read what the wire list and device list read (the
         // netlist, routes and rails included), and the presets live in the
         // project info. Free text on a page is not in any table.
-        use EntityKind::*;
-        Dependencies::on(&[
-            Page,
-            Device,
-            Symbol,
-            Junction,
-            Wire,
-            Potential,
-            Terminal,
-            Cable,
-            CabinetPlacement,
-            Rail,
-            Part,
-            Structure,
-        ])
-        .with_info()
+        Dependencies::wire_list_inputs()
     }
 
     fn proposed_by_default(&self) -> bool {
