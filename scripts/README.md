@@ -61,4 +61,4 @@ Every gate ends with `GATE Gn: PASS`, `FAIL` or `SKIPPED (reason)` and exits 0, 
 | `run-latest.ps1` | starts the newest `experimental` build, downloading it when newer |
 | `build-local.ps1` | builds on this PC and refreshes the shortcut's copy |
 | `install-font-pack.ps1` | optional Noto font pack (SIL OFL) |
-| `latest-build/` | files the experimental workflow publishes to the `latest-build` branch |
+| `../packaging/latest-build/` | (moved out of scripts/) the files the experimental workflow publishes to the `latest-build` branch |
