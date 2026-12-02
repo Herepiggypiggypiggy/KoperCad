@@ -102,6 +102,7 @@ impl<'a> View<'a> {
             plate_rear_c: None,
             plate_field_c: None,
             wall_field_c: None,
+            wall_outer_field_c: None,
             devices: Vec::new(),
             hot_spots: Vec::new(),
             progress: Progress {
@@ -160,7 +161,9 @@ impl<'a> View<'a> {
                     .collect(),
             )
         });
-        s.wall_field_c = Some(self.wall_fields(flow, &s.material));
+        let (inner, outer) = self.wall_fields(flow, &s.material);
+        s.wall_field_c = Some(inner);
+        s.wall_outer_field_c = Some(outer);
         let (devices, unresolved) = self.devices(flow);
         s.devices = devices;
         s.heat_paths = self.heat_paths(flow);
@@ -177,25 +180,30 @@ impl<'a> View<'a> {
 
     /// Inner surface temperature of each of the six walls (see
     /// [`CfdSnapshot::wall_field_c`]), with the shell's inner film.
-    fn wall_fields(&self, flow: &FlowSolver, material: &[u16]) -> [Vec<f32>; 6] {
+    fn wall_fields(&self, flow: &FlowSolver, material: &[u16]) -> ([Vec<f32>; 6], [Vec<f32>; 6]) {
         use novo_thermal::shell::{BOTTOM, FRONT, LEFT, REAR, RIGHT, TOP};
         // Solver faces: x min, x max, y min, y max, z min, z max.
         let shell_face = [LEFT, RIGHT, TOP, BOTTOM, REAR, FRONT];
         let model = self.scn.shell();
         let b = model.b_factors(&self.scn.enclosure);
         let scale = self.scn.params.wall_k_scale;
-        std::array::from_fn(|f| {
+        let mut outer: [Vec<f32>; 6] = Default::default();
+        let inner = std::array::from_fn(|f| {
             let sf = shell_face[f];
             // Same stack as the shell report: a face that gives off no heat reads the air.
             let stack = (b[sf] > 0.0).then(|| {
                 (
                     model.u_panel(sf) * scale,
                     model.films_of(sf).h_in,
+                    model.films_of(sf).h_out,
                     self.scn.ambient_c + model.outside.sun_offset_k[sf],
                 )
             });
-            flow.wall_surface_temps(f, stack, material)
-        })
+            let (i, o) = flow.wall_surface_temps_both(f, stack, material);
+            outer[f] = o;
+            i
+        });
+        (inner, outer)
     }
 
     /// Heat flux out of solid cells into the air, W/m2 of exposed face

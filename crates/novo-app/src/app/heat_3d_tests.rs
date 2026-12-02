@@ -53,6 +53,7 @@ pub(super) fn snapshot() -> CfdSnapshot {
         plate_rear_c: None,
         plate_field_c: None,
         wall_field_c: None,
+        wall_outer_field_c: None,
         devices: Vec::new(),
         hot_spots: Vec::new(),
         progress: Progress {
@@ -563,4 +564,133 @@ fn walls_and_door_are_coloured_apart_and_sit_on_their_own_faces() {
         .collect();
     assert!(xs.iter().any(|x| (*x - (-10.0 + 0.5)).abs() < 1e-3));
     assert!(xs.iter().any(|x| (*x - (90.0 - 0.5)).abs() < 1e-3));
+}
+
+fn only_walls() -> Heat3d {
+    Heat3d {
+        plate: false,
+        walls: true,
+        door: false,
+        ..Heat3d::default()
+    }
+}
+
+#[test]
+fn one_face_switch_hides_one_wall_and_the_plate_faces_switch_apart() {
+    let snap = with_walls(snapshot());
+    let mut h = only_walls();
+    assert_eq!(surface_meshes(&snap, place(), RANGE, &h).len(), 5);
+    h.faces[2] = false;
+    assert_eq!(surface_meshes(&snap, place(), RANGE, &h).len(), 4);
+    // The plate's rear copy alone: every vertex behind the plate body.
+    let mut snap = snapshot();
+    let (nx, ny) = (snap.grid.nx, snap.grid.ny);
+    snap.plate_field_c = Some(vec![25.0; nx * ny]);
+    let mut p = Heat3d {
+        walls: false,
+        ..Heat3d::default()
+    };
+    let both = surface_meshes(&snap, place(), RANGE, &p);
+    p.faces[6] = false;
+    let rear = surface_meshes(&snap, place(), RANGE, &p);
+    assert_eq!(both[0].indices.len(), 2 * rear[0].indices.len());
+    p.faces = [true; 8];
+    p.faces[7] = false;
+    let front = surface_meshes(&snap, place(), RANGE, &p);
+    assert_eq!(front[0].indices.len(), rear[0].indices.len());
+    p.faces[6] = false;
+    assert!(surface_meshes(&snap, place(), RANGE, &p).is_empty());
+}
+
+#[test]
+fn the_outer_side_reads_the_outer_field_and_sits_outside_the_box() {
+    let mut snap = with_walls(snapshot());
+    let inner = snap.wall_field_c.clone().unwrap();
+    snap.wall_outer_field_c = Some(inner.clone().map(|f| f.iter().map(|t| t - 8.0).collect()));
+    let g = snap.grid.clone();
+    let mut h = only_walls();
+    h.wall_scale_fit = false;
+    let before = surface_meshes(&snap, place(), RANGE, &h);
+    h.outside = true;
+    let after = surface_meshes(&snap, place(), RANGE, &h);
+    assert_eq!(before.len(), after.len());
+    assert_ne!(
+        before[0].colors, after[0].colors,
+        "colder values, other colours"
+    );
+    let xs: Vec<f32> = after
+        .iter()
+        .flat_map(|m| m.positions.iter().map(|p| p.x))
+        .collect();
+    let (lo, hi) = (
+        g.x_edges_mm[0] as f32 - 10.0,
+        *g.x_edges_mm.last().unwrap() as f32 - 10.0,
+    );
+    // Plate x -10: the box ends sit just outside the interior.
+    assert!(
+        xs.iter()
+            .any(|x| *x < lo || *x > hi + 100.0 || (*x - lo).abs() > 0.0)
+    );
+    assert!(super::heat_3d::wall_plane(&snap, 0, true) < g.x_edges_mm[0]);
+    assert!(super::heat_3d::wall_plane(&snap, 1, true) > *g.x_edges_mm.last().unwrap());
+    assert!(super::heat_3d::wall_plane(&snap, 0, false) > g.x_edges_mm[0]);
+}
+
+#[test]
+fn the_wall_scale_fits_the_walls_and_never_gets_narrower_than_three_kelvin() {
+    use super::heat_surfaces::wall_range;
+    let snap = with_walls(snapshot());
+    let h = only_walls();
+    let r = wall_range(&snap, &h).expect("range");
+    assert!(
+        (r.lo - 20.0).abs() < 1e-6 && (r.hi - 30.0).abs() < 1e-6,
+        "{r:?}"
+    );
+    // Nearly equal walls: three kelvin wide, centred.
+    let mut flat = snapshot();
+    let sizes = [flat.grid.ny * flat.grid.nz; 6];
+    flat.wall_field_c = Some(std::array::from_fn(|f| {
+        vec![40.0 + 0.1 * f as f32; sizes[f]]
+    }));
+    let r = wall_range(&flat, &h).expect("range");
+    assert!((r.hi - r.lo - 3.0).abs() < 1e-6, "{r:?}");
+    // Off, or nothing shown: no own scale.
+    assert!(
+        wall_range(
+            &snap,
+            &Heat3d {
+                wall_scale_fit: false,
+                ..h
+            }
+        )
+        .is_none()
+    );
+    assert!(wall_range(&snap, &Heat3d { walls: false, ..h }).is_none());
+}
+
+#[test]
+fn the_pointer_reads_the_surface_it_is_over() {
+    use super::heat_surfaces::{FACE_NAMES, hit};
+    use novo_view3d::Ray;
+    let snap = with_walls(snapshot());
+    let g = snap.grid.clone();
+    let h = only_walls();
+    // From in front of the door looking down the plate normal at the first cell:
+    // the rear wall (z min) is the first wall map reached in the scene frame.
+    // The test field has a value in the first and the last cell of each wall only.
+    let first = |e: &Vec<f64>| 0.5 * (e[0] + e[1]);
+    let pl = place();
+    let origin = pl.world([first(&g.x_edges_mm), first(&g.y_edges_mm), 1000.0]);
+    let ray = Ray {
+        origin,
+        dir: glam::Vec3::new(0.0, 0.0, -1.0),
+    };
+    let got = hit(&snap, pl, &ray, &h).expect("a surface");
+    assert_eq!(FACE_NAMES[got.face], "Rear wall");
+    assert!(got.temperature_c.is_finite());
+    assert!(got.text().contains("estimate"));
+    // The same ray with the rear wall switched off meets nothing else along its way.
+    let mut off = h;
+    off.faces[4] = false;
+    assert!(hit(&snap, pl, &ray, &off).is_none());
 }
