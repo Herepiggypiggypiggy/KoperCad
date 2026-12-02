@@ -3164,6 +3164,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "novo-examples"
+version = "0.1.0"
+dependencies = [
+ "novo-core",
+]
+
+[[package]]
 name = "novo-flags"
 version = "0.1.0"
 dependencies = [
