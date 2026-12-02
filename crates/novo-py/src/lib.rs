@@ -840,7 +840,6 @@ pub fn info_json(p: &Project, path: Option<&Path>) -> Value {
 /// The open problems of the project as one JSON list: the issue list of
 /// `novo_reports::issues`, the same on every route.
 pub fn problems_json(p: &Project) -> Value {
-    use novo_checks::Severity;
     let key = |kind: novo_checks::ProblemKind| {
         let mut key = String::new();
         for (i, c) in format!("{kind:?}").chars().enumerate() {
@@ -856,11 +855,7 @@ pub fn problems_json(p: &Project) -> Value {
             .iter()
             .map(|q| {
                 json!({
-                    "severity": match q.severity {
-                        Severity::Error => "error",
-                        Severity::Warning => "warning",
-                        Severity::Info => "info",
-                    },
+                    "severity": q.severity.name(),
                     "kind": key(q.kind),
                     "label": q.kind.label(),
                     "message": q.message,
