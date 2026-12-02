@@ -170,6 +170,17 @@ so `~/Documents/KoperCAD/*ferrules.pdf` finds exports that need no file dialog (
 the file name and in the folder name). `answer_dialog ~/...` and `open ~/...` work the same way; an
 `open` of a `~/` project keeps the profile, so a project saved by the run can be reopened.
 
+## The restructure safety net, outputs and public surface (lane 7)
+
+Besides the QA gate (`scripts/qa-gate.sh`, lane 7 PR 2), a restructure PR shows:
+
+| Gate | Command | What it proves |
+| --- | --- | --- |
+| G5 outputs | `scripts/golden-outputs.sh --check` | wire list, BOM, device list (CSV and XLSX cell content), terminals, cables, contents, cutlist, check results, project info, command table and default keymap of the example project hash the same as `qa/gates/golden-outputs.sha256`. A PR meant to change one of these runs `--update` and says so |
+| G3 public surface | `scripts/public-items.sh --out /tmp/before` on main, again into `/tmp/after`, then `scripts/public-items.sh --diff /tmp/before /tmp/after` | the `pub` items of every crate (file-independent, so moves behind `pub use` do not show) are identical |
+
+Both are bash (Linux CI, Git Bash on Windows, no admin rights). `golden-outputs.sh` builds the example project with `crates/novo-tests/examples/golden_dump.rs`, which also dumps the command table and the default keymap.
+
 ## Checks
 
 Always on: the app's own log is scanned for `panicked at`, `fatal runtime error`,
