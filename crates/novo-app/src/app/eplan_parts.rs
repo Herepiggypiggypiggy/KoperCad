@@ -196,6 +196,22 @@ impl EplanPartsImport {
                 })
                 .map_err(|e| e.to_string()),
         };
+        // Parts from a database or text export say which file they came from and when, so the
+        // Review queue groups them under the file instead of "unknown file".
+        if let Ok(report) = &mut self.read
+            && !matches!(self.source, Source::Portal(_))
+        {
+            let today = super::revisions::today();
+            for part in &mut report.parts {
+                let provenance = part.provenance.get_or_insert_with(Default::default);
+                if provenance.file.is_empty() {
+                    provenance.file = self.file.clone();
+                }
+                if provenance.imported.is_empty() {
+                    provenance.imported = today.clone();
+                }
+            }
+        }
         if let Ok(report) = &self.read {
             let preview = existing.preview_merge(&report.parts);
             self.added = preview.added.len();

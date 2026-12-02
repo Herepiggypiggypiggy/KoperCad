@@ -289,7 +289,14 @@ fn a_parts_database_is_read_on_a_worker_merged_by_maker_and_the_names_are_kept()
     preview.reread_for_test(&existing);
     assert_eq!(preview.parts()[2].manufacturer, "Example Works");
     assert!(d.app.confirm_eplan_parts());
-    assert_eq!(Catalog::load(&cat).unwrap().parts().len(), 3);
+    let saved = Catalog::load(&cat).unwrap();
+    assert_eq!(saved.parts().len(), 3);
+    // Each part says which file it came from and when, so the Review queue can group by file.
+    for part in saved.parts() {
+        let from = part.provenance.as_ref().expect("provenance");
+        assert_eq!(from.file, "Articles.eod");
+        assert!(!from.imported.is_empty());
+    }
     // The name is kept for the next import.
     d.app
         .start_eplan_parts_job(std::slice::from_ref(&file), Some(cat));
