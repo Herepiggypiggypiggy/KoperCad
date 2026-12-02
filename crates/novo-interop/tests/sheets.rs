@@ -650,3 +650,108 @@ fn supply_leads_name_their_potential_in_from_and_to() {
         "no lead is just the bare pin \"1\": {ends:?}"
     );
 }
+
+#[test]
+fn a_wire_number_and_colour_that_cannot_be_real_are_rejected_in_the_preview() {
+    let (doc, _) = starter();
+    let mut book = export_project(doc.project());
+    let wire = {
+        let t = book.table(TableKind::Wires).unwrap();
+        match t.rows[0].cells[0] {
+            Cell::Number(n) => n as u64,
+            _ => panic!(),
+        }
+    };
+    // A number beyond what can be typed, and a colour no standard knows.
+    set(
+        &mut book,
+        TableKind::Wires,
+        wire,
+        "Number",
+        Cell::text("123456789012345678901234567890"),
+    );
+    set(
+        &mut book,
+        TableKind::Wires,
+        wire,
+        "Color",
+        Cell::text("sparkly"),
+    );
+    let plan = plan_import(doc.project(), &book);
+    let report = plan.rejected_report();
+    assert!(report.contains("longer than 24 characters"), "{report}");
+    assert!(report.contains("is not a wire colour"), "{report}");
+    assert_eq!(plan.selected(), 0, "neither is offered as a change");
+
+    // A real number and colour names (a code, a name, a bi-colour) pass.
+    for colour in ["BK", "blue", "green/yellow"] {
+        let mut book = export_project(doc.project());
+        set(
+            &mut book,
+            TableKind::Wires,
+            wire,
+            "Number",
+            Cell::text("L1-3"),
+        );
+        set(
+            &mut book,
+            TableKind::Wires,
+            wire,
+            "Color",
+            Cell::text(colour),
+        );
+        let plan = plan_import(doc.project(), &book);
+        assert!(
+            plan.rejected.is_empty(),
+            "{colour}: {}",
+            plan.rejected_report()
+        );
+    }
+}
+
+#[test]
+fn a_value_the_project_already_holds_is_never_a_reject_on_a_plain_round_trip() {
+    let (mut doc, _) = starter();
+    let wire = doc.project().wires().next().expect("a wire").id;
+    // A 30-character generated number and a house colour the standards do not know.
+    doc.transact("odd values", |tx| {
+        tx.update::<novo_core::Wire>(wire, |w| {
+            w.number = Some("W-123456789012345678901234567".into());
+            w.color = Some("RAL 5015".into());
+        })
+    })
+    .unwrap();
+    let book = via_xlsx(&export_project(doc.project()));
+    let plan = plan_import(doc.project(), &book);
+    assert!(plan.rejected.is_empty(), "{}", plan.rejected_report());
+    assert_eq!(plan.selected(), 0, "no edits, no changes");
+}
+
+#[test]
+fn an_unedited_export_of_every_qa_fixture_reads_back_without_rejects() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../qa/fixtures");
+    let mut checked = 0;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "novo") {
+            continue;
+        }
+        let Ok(project) = novo_storage::ProjectFile::read(&path) else {
+            continue; // hostile fixtures that the loader refuses
+        };
+        // A project with nothing to list has no workbook to read back.
+        let Ok(book) = xlsx_bytes(&export_project(&project)).map(|b| read_xlsx(&b)) else {
+            continue;
+        };
+        let Ok(book) = book else { continue };
+        let plan = plan_import(&project, &book);
+        assert!(
+            plan.rejected.is_empty(),
+            "{}: {}",
+            path.display(),
+            plan.rejected_report()
+        );
+        checked += 1;
+    }
+    assert!(checked > 5, "only {checked} fixtures were read");
+}

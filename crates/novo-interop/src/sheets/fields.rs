@@ -505,7 +505,29 @@ pub(crate) fn parse(field: &Field, cell: &Cell, like: Option<&Value>) -> Result<
                 Ok(Parsed::Text(text))
             }
         }
-        Slot::WireNumber | Slot::WireColor => {
+        Slot::WireNumber => {
+            // The limits of typing a wire number: a mark is read on a ferrule or a label.
+            if text.chars().count() > novo_numbering::MAX_TYPED_LEN {
+                return Err(format!(
+                    "{header}: '{text}' is longer than {} characters",
+                    novo_numbering::MAX_TYPED_LEN
+                ));
+            }
+            if text.chars().any(char::is_control) {
+                return Err(format!("{header}: a wire number has no control characters"));
+            }
+            if !text.is_empty() && text.chars().all(|c| matches!(c, '-' | '+')) {
+                return Err(format!("{header}: a wire number needs more than a sign"));
+            }
+            Ok(Parsed::OptText((!text.is_empty()).then_some(text)))
+        }
+        Slot::WireColor => {
+            // A colour the standards know by code or name (BK, black, GNYE, green/yellow ...).
+            if !text.is_empty() && novo_checks::standards::Colour::parse(&text).is_none() {
+                return Err(format!(
+                    "{header}: '{text}' is not a wire colour (use a name such as black or blue, or a code such as BK or GNYE)"
+                ));
+            }
             Ok(Parsed::OptText((!text.is_empty()).then_some(text)))
         }
         Slot::TerminalLevel => whole(&text, header, 1, 255).map(|n| Parsed::Number(Some(n))),
