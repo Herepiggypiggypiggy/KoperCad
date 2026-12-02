@@ -72,7 +72,7 @@ Rust crates (307)
 * color 0.3.3: Apache-2.0 OR MIT  https://github.com/linebender/color
 * colorchoice 1.0.5: MIT OR Apache-2.0  https://github.com/rust-cli/anstyle.git
 * const-oid 0.10.2: Apache-2.0 OR MIT  https://github.com/RustCrypto/formats
-* cookie 0.18.2: MIT OR Apache-2.0  https://github.com/SergioBenitez/cookie-rs
+* cookie 0.18.3: MIT OR Apache-2.0  https://github.com/SergioBenitez/cookie-rs
 * core_detect 1.0.0: MIT/Apache-2.0  https://github.com/thomcc/core_detect
 * cpufeatures 0.2.17: MIT OR Apache-2.0  https://github.com/RustCrypto/utils
 * cpufeatures 0.3.1: MIT OR Apache-2.0  https://github.com/RustCrypto/utils
@@ -3253,7 +3253,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Text 41, shipped with: cookie 0.18.2
+Text 41, shipped with: cookie 0.18.3
 ==============================================================================
 Apache License
                         Version 2.0, January 2004
@@ -3459,7 +3459,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==============================================================================
-Text 42, shipped with: cookie 0.18.2
+Text 42, shipped with: cookie 0.18.3
 ==============================================================================
 Copyright (c) 2017 Sergio Benitez
 Copyright (c) 2014 Alex Crichton
