@@ -932,15 +932,6 @@ fn sheet_bookmark(sheet: &Sheet) -> String {
     title
 }
 
-/// `1  Main circuit`, or just the name for an untitled page.
-pub fn bookmark_title(page: &Page) -> String {
-    if page.title.is_empty() {
-        page.name.clone()
-    } else {
-        format!("{}  {}", page.name, page.title)
-    }
-}
-
 /// Where a click on a canvas item should go: the index of the target page
 /// in the export and the point on it (mm).
 ///

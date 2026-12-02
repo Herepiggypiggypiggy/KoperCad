@@ -23,6 +23,7 @@ Reading the output:
 - G3, G4 and G5 are built by the QA-gate lane (`scripts/public-items.sh`, `qa/gates/restructure.list`,
   `scripts/golden-outputs.sh`). Until those files are in the checkout the gate reports SKIPPED; the gate
   scripts start using them as soon as they exist, with no change here.
+- G3 and G5 compare, never just print: G3 diffs the base's `pub` list with the head's, G5 runs `golden-outputs.sh --check` against `qa/gates/golden-outputs.sha256`; both exit 1 on a difference. `scripts/gates/test-gates.sh` checks that the gates fail when they should.
 - Evidence (pictures, reports) goes to the project mount, never into `qa/`.
 
 CI already runs the G1 commands (`lint` job in `.github/workflows/ci.yml`) and the full test run, so a green

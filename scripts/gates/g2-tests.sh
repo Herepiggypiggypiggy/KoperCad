@@ -32,7 +32,8 @@ fi
 
 if [ "$all" = 0 ] && [ ${#crates[@]} -gt 0 ]; then
   # Add the dependants (normal, dev and build edges) among the workspace crates.
-  mapfile -t crates < <(cargo metadata --format-version 1 --no-deps | python3 -I -c '
+  meta=$(cargo metadata --format-version 1 --no-deps) || { echo "GATE G2: FAIL (cargo metadata failed)"; exit 1; }
+  deps=$(printf '%s' "$meta" | python3 -I -c '
 import json, sys
 meta = json.load(sys.stdin)
 names = {p["name"] for p in meta["packages"]}
@@ -47,7 +48,9 @@ while changed:
     for n, d in deps.items():
         if n not in want and d & want:
             want.add(n); changed = True
-print("\n".join(sorted(want)))' "${crates[@]}")
+print("\n".join(sorted(want)))' "${crates[@]}") || { echo "GATE G2: FAIL (could not work out the dependants)"; exit 1; }
+  [ -n "$deps" ] || { echo "GATE G2: FAIL (the dependants list came back empty)"; exit 1; }
+  mapfile -t crates <<<"$deps"
 fi
 
 if [ "$all" = 1 ]; then

@@ -1,0 +1,329 @@
+//! Wires, junctions and branch dots.
+
+use super::*;
+
+pub(super) fn junctions_of(w: &novo_core::Wire) -> [Option<JunctionId>; 2] {
+    w.ends().map(|e| match e {
+        Endpoint::Junction { junction } => Some(junction),
+        Endpoint::Pin { .. } | Endpoint::Free { .. } => None,
+    })
+}
+
+/// The straight segments of a frame shape, for keeping grid dots clear.
+pub(super) fn frame_segments(shape: &Shape, out: &mut Vec<(Vec2, Vec2)>) {
+    match shape {
+        Shape::Line { a, b } => out.push((*a, *b)),
+        Shape::Rect { min, max } => {
+            let c = [*min, Vec2::new(max.x, min.y), *max, Vec2::new(min.x, max.y)];
+            out.extend((0..4).map(|i| (c[i], c[(i + 1) % 4])));
+        }
+        Shape::Polyline { points, closed } => {
+            out.extend(points.windows(2).map(|w| (w[0], w[1])));
+            if let (true, Some(f), Some(l)) = (*closed, points.first(), points.last()) {
+                out.push((*l, *f));
+            }
+        }
+        _ => {}
+    }
+}
+
+impl PageScene {
+    pub(super) fn sync_junction(&mut self, project: &Project, id: JunctionId) {
+        let Some(j) = project.junction(id).filter(|j| j.page == self.page) else {
+            self.remove(id.into());
+            return;
+        };
+        let p = vec(j.position);
+        // Which way each wire leaves: towards its first bend or far end.
+        let dirs: Vec<Vec2> = project
+            .wires_at(Endpoint::junction(id))
+            .filter_map(|w| self.wire_points(project, w))
+            .map(|pts| {
+                let next = if pts[0].distance(p) < 1e-4 {
+                    pts.iter().find(|q| q.distance(p) > 1e-4)
+                } else {
+                    pts.iter().rev().find(|q| q.distance(p) > 1e-4)
+                };
+                // A wire that never leaves the point still counts.
+                next.map_or(Vec2::ZERO, |q| *q - p)
+            })
+            .collect();
+        let mut item = Item::new(self.layers.wires).with_snap(SnapPoint::connection(p));
+        item.primitives = junction_glyph(JunctionGlyph::from_directions(dirs), p, &self.style);
+        self.put(id.into(), item);
+    }
+
+    /// How many branch dots the page draws where wires part after a shared stretch (each point
+    /// once, however many wires draw it): counted from the scene's own primitives, so it is what
+    /// is on screen. For the scene dump and tests.
+    pub fn branch_dot_count(&self, project: &Project) -> usize {
+        let mut seen = BTreeSet::new();
+        for w in project.wires().filter(|w| w.page == self.page) {
+            let Some(item) = self.scene.get(item_id(w.id)) else {
+                continue;
+            };
+            for prim in &item.primitives {
+                if let Shape::Circle { center, .. } = prim.shape
+                    && prim.fill == Some(self.style.joint_color)
+                {
+                    seen.insert((
+                        (center.x * 100.0).round() as i64,
+                        (center.y * 100.0).round() as i64,
+                    ));
+                }
+            }
+        }
+        seen.len()
+    }
+
+    /// A wire's polyline: start, route bends, end.
+    pub(super) fn wire_points(&self, project: &Project, id: WireId) -> Option<Vec<Vec2>> {
+        let w = project.wire(id)?;
+        let a = project.endpoint_position(w.from)?;
+        let b = project.endpoint_position(w.to)?;
+        let mut pts = vec![vec(a)];
+        pts.extend(w.route.iter().map(|p| vec(*p)));
+        pts.push(vec(b));
+        Some(pts)
+    }
+
+    /// The corners of this wire where it parts from another wire that starts at the same end:
+    /// the two share a stretch and go different ways from there, which is a branch of the net
+    /// that no stored junction marks. A touch of two unrelated wires is not one.
+    fn divergence_points(&self, project: &Project, id: WireId, pts: &[Vec2]) -> Vec<Vec2> {
+        const EPS: f32 = 1e-3;
+        let Some(w) = project.wire(id) else {
+            return Vec::new();
+        };
+        if pts.len() < 3 {
+            return Vec::new();
+        }
+        let mut others: Vec<Vec<Vec2>> = Vec::new();
+        let mut seen = BTreeSet::new();
+        for end in w.ends() {
+            for other in project.wires_at(end) {
+                if other != id
+                    && seen.insert(other)
+                    && project.wire(other).is_some_and(|o| o.page == self.page)
+                    && let Some(points) = self.wire_points(project, other)
+                {
+                    others.push(points);
+                }
+            }
+        }
+        let unit = |d: Vec2| {
+            let l = d.length();
+            if l < EPS { Vec2::ZERO } else { d / l }
+        };
+        let mut out = Vec::new();
+        for i in 1..pts.len() - 1 {
+            let p = pts[i];
+            // The ways the wires leave this point.
+            let mut dirs = vec![unit(pts[i - 1] - p), unit(pts[i + 1] - p)];
+            for o in &others {
+                for (k, q) in o.iter().enumerate() {
+                    if q.distance(p) < EPS {
+                        if k > 0 {
+                            dirs.push(unit(o[k - 1] - p));
+                        }
+                        if k + 1 < o.len() {
+                            dirs.push(unit(o[k + 1] - p));
+                        }
+                    }
+                }
+                for seg in o.windows(2) {
+                    let (a, b) = (seg[0], seg[1]);
+                    let ab = b - a;
+                    let t = (p - a).dot(ab) / ab.length_squared().max(EPS);
+                    if t > EPS && t < 1.0 - EPS && (a + ab * t).distance(p) < EPS {
+                        dirs.push(unit(a - p));
+                        dirs.push(unit(b - p));
+                    }
+                }
+            }
+            let mut distinct: Vec<Vec2> = Vec::new();
+            for d in dirs.into_iter().filter(|d| *d != Vec2::ZERO) {
+                if !distinct.iter().any(|e| (*e - d).length() < 0.01) {
+                    distinct.push(d);
+                }
+            }
+            let stored = project
+                .junctions()
+                .any(|j| j.page == self.page && vec(j.position).distance(p) < EPS);
+            if distinct.len() >= 3 && !stored {
+                out.push(p);
+            }
+        }
+        out
+    }
+
+    pub(super) fn sync_wire(&mut self, project: &Project, id: WireId) {
+        let Some(w) = project.wire(id).filter(|w| w.page == self.page) else {
+            self.wire_junctions.remove(&id);
+            self.wire_ends.remove(&id);
+            self.wire_cables.remove(&id);
+            self.remove(id.into());
+            return;
+        };
+        self.wire_junctions.insert(id, junctions_of(w));
+        self.wire_ends.insert(id, w.ends());
+        let Some(pts) = self.wire_points(project, id) else {
+            self.remove(id.into());
+            return;
+        };
+        let stroke = self
+            .wire_looks
+            .get(&id)
+            .map_or(self.style.wire, |l| Stroke::screen(l.width, l.color));
+        // A wire that is a core of a cable lies in a wide sheath in the
+        // cable colour, with the cable's tag along it, so the cable shows
+        // on the drawing and not only in the Cables drawer.
+        let cable = project.cable_of_wire(id).and_then(|c| project.cable(c));
+        match cable {
+            Some(c) => self.wire_cables.insert(id, c.id),
+            None => self.wire_cables.remove(&id),
+        };
+        let mut item = Item::new(self.layers.wires);
+        if cable.is_some() {
+            let sheath = Stroke::world(
+                (self.style.wire.width * 5.0).max(1.2),
+                self.style.cable_color,
+            );
+            item = item.with(Primitive::stroked(
+                Shape::polyline(pts.clone(), false),
+                sheath,
+            ));
+        }
+        let mut item = item
+            .with(Primitive::stroked(
+                Shape::polyline(pts.clone(), false),
+                stroke,
+            ))
+            .with_snap(SnapPoint::connection(pts[0]))
+            .with_snap(SnapPoint::connection(pts[pts.len() - 1]));
+        // A dot where the wire lands on a pin marks the connection.
+        for (e, p) in w.ends().into_iter().zip([pts[0], pts[pts.len() - 1]]) {
+            if matches!(e, Endpoint::Pin { .. }) {
+                item = item.with(Primitive::filled(
+                    Shape::circle(p, self.style.pin_joint_radius),
+                    self.style.pin_joint_color,
+                ));
+            }
+        }
+        // Where two wires from one pin part, a dot marks the branch like a junction does.
+        for at in self.divergence_points(project, id, &pts) {
+            item = item.with(Primitive::filled(
+                Shape::circle(at, self.style.junction_radius),
+                self.style.joint_color,
+            ));
+        }
+        item.click_select = self.style.wires_pick_whole;
+        // Every corner shows as a small square, so it can be told from the
+        // straight runs and picked on its own.
+        if self.style.corner_half > 0.0 {
+            for c in &pts[1..pts.len() - 1] {
+                item.handles.push(Handle::square(
+                    *c,
+                    self.style.corner_half,
+                    self.style.corner_color,
+                ));
+            }
+        }
+        // The part under the pointer or selected: that run drawn heavier,
+        // with its corners filled in the focus colour.
+        if let Some(part) = self.focus.filter(|p| p.wire == id) {
+            let focus = self.style.focus_color;
+            let big = self.style.corner_half * 1.8;
+            let mut corners = Vec::new();
+            match part.kind {
+                WirePartKind::Segment(k) if k + 1 < pts.len() => {
+                    item.primitives.push(Primitive::stroked(
+                        Shape::line(pts[k], pts[k + 1]),
+                        Stroke::world(self.style.wire.width * 2.5, focus),
+                    ));
+                    corners.extend(
+                        [k, k + 1]
+                            .into_iter()
+                            .filter(|&i| i > 0 && i + 1 < pts.len()),
+                    );
+                }
+                WirePartKind::Corner(c) if c + 2 < pts.len() => corners.push(c + 1),
+                _ => {}
+            }
+            for i in corners {
+                item.handles.push(Handle::square(pts[i], big, focus));
+            }
+        }
+        // An open end (a wire ended unconnected) shows a ring and a flag.
+        let n = pts.len();
+        for (e, end, inner) in [(w.from, pts[0], pts[1]), (w.to, pts[n - 1], pts[n - 2])] {
+            if matches!(e, Endpoint::Free { .. }) {
+                item.primitives
+                    .extend(wire_end_glyph(end, end - inner, &self.style));
+                item.handles.push(Handle::ring(
+                    end,
+                    self.style.wire_end_cap_px,
+                    self.style.wire_end_color,
+                ));
+            }
+        }
+        if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {
+            // Along the longest segment, just above (or left of) the wire.
+            let (s0, s1) = pts
+                .windows(2)
+                .map(|s| (s[0], s[1]))
+                .max_by(|x, y| x.0.distance(x.1).total_cmp(&y.0.distance(y.1)))
+                .unwrap_or((pts[0], pts[0]));
+            let mid = (s0 + s1) * 0.5;
+            let vertical = (s1 - s0).y.abs() > (s1 - s0).x.abs();
+            let label = if vertical {
+                Label::new(mid + Vec2::new(-1.0, 0.0), n, self.style.wire_number_height)
+                    .anchored(Anchor::BottomCenter)
+                    .rotated(-FRAC_PI_2)
+            } else {
+                Label::new(mid + Vec2::new(0.0, -0.8), n, self.style.wire_number_height)
+                    .anchored(Anchor::BottomCenter)
+            };
+            item.labels
+                .push(label.secondary().colored(self.style.wire.color));
+        }
+        // One mark for the cable: the first of its cores drawn on this page
+        // carries the tag, the others show only the sheath.
+        let carries_tag = |c: &novo_core::Cable| {
+            c.cores
+                .iter()
+                .filter_map(|k| k.wire)
+                .find(|&w| project.wire(w).is_some_and(|w| w.page == self.page))
+                == Some(id)
+        };
+        if let Some(c) = cable.filter(|c| carries_tag(c)) {
+            // Under the wire number, along the longest segment.
+            let (s0, s1) = pts
+                .windows(2)
+                .map(|s| (s[0], s[1]))
+                .max_by(|x, y| x.0.distance(x.1).total_cmp(&y.0.distance(y.1)))
+                .unwrap_or((pts[0], pts[0]));
+            let mid = (s0 + s1) * 0.5;
+            let tag = c.tag.to_string();
+            let label = if (s1 - s0).y.abs() > (s1 - s0).x.abs() {
+                Label::new(
+                    mid + Vec2::new(1.2, 0.0),
+                    tag,
+                    self.style.wire_number_height,
+                )
+                .anchored(Anchor::TopCenter)
+                .rotated(-FRAC_PI_2)
+            } else {
+                Label::new(
+                    mid + Vec2::new(0.0, 1.2),
+                    tag,
+                    self.style.wire_number_height,
+                )
+                .anchored(Anchor::TopCenter)
+            };
+            item.labels
+                .push(label.secondary().colored(self.style.cable_color));
+        }
+        self.put(id.into(), item);
+    }
+}

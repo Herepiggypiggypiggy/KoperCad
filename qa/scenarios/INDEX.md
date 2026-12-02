@@ -18,7 +18,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 10-journey-export | Journey: example project to PDF, Excel, CSV and workshop pack | Journeys | both |  | 20 | - |
 | 100-cabinet-emc-left-out | Cabinet plate: EMC view says how many wires with no duct route are left out | Cabinet | 1920x1080 |  | 19 | - |
 | 10b-ask-claude-wire-number-1920 | (1920) Ask Claude suggests a wire number and Apply changes it | Assistant | 1920x1080 | env | 38 | - |
-| 11-journey-workshop-output | Journey: workshop and bench output from the example project | Journeys | both |  | 67 | - |
+| 11-journey-workshop-output | Journey: workshop and bench output from the example project | Journeys | both |  | 68 | - |
 | 110-3d-heat-vents-cooling | 3D Heat vents: the Cooling selection proposes a fan and the Vents panel adds it | 3D | both |  | 46 | - |
 | 1100-navigator-moves-and-resizes | Pages navigator flyout: drag by its title bar, resize from its corner, View > Reset panel layout | Windows | 1366x768 |  | 25 | - |
 | 1100b-navigator-column-1920 | Pinned navigator column at 1920x1080: its edge is dragged wider and View > Reset panel layout restores 248 pt | Windows | 1920x1080 |  | 13 | - |
@@ -483,6 +483,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2064-heat-balance-keeps-small-wire-heat | Heat: The balance does not round a small wire heat down to 0 W | Heat | both | slow | 27 | - |
 | 2065-heat-up-only-project-saves-its-estimate | Heat: a project with only a heat-up run keeps it, labelled as a 2D heat-up estimate | Heat | both |  | 39 | - |
 | 2066-heat-fan-inside-is-drawn-and-used-in-heat-up | Heat: a fan inside goes into the heat-up and is drawn on the heat map | Heat | both |  | 27 | - |
+| 2067-heat-paraview-export-says-not-converged | Heat: exporting a run that stopped before it settled says it is not converged | Heat | both |  | 25 | - |
 | 207-learn-cooling-advice | Lesson walk: cooling-advice (sweep, headline, options, add, check) | Learn | both |  | 42 | - |
 | 2074-crane-model-reading-stop | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1366x768) | Simulate | 1366x768 | env | 23 | - |
 | 2074b-crane-model-reading-stop-1920 | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1920x1080) | Simulate | 1920x1080 | env | 23 | - |
@@ -706,6 +707,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21592-page-number-dot-reason-in-the-form-1920 | Page properties shows why a page number with a dot is refused, as you type (1920) | Schematic | 1920x1080 |  | 16 | - |
 | 216-emc-preview-panel-width | Schematic: the EMC fix preview keeps the net-class panel narrow (1366) | Schematic | 1366x768 |  | 28 | - |
 | 2160-drill-plan-odd-data-not-drilled | Hand drilling plan: exports on a file whose rail is longer than the plate | Cabinet | both |  | 11 | - |
+| 21601-docked-panel-keeps-the-zoom | Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1366x768 |  | 21 | - |
+| 21602-docked-panel-keeps-the-zoom-1920 | (1920) Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1920x1080 |  | 21 | - |
 | 2161-plate-export-hostile-name | Plate drawing PDF: a project name with characters Windows cannot store still exports to a safe file name | Cabinet | both |  | 11 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
