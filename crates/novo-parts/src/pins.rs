@@ -128,6 +128,40 @@ pub fn connection_data(properties: &Properties, name: &str) -> ConnectionData {
     }
 }
 
+/// What is wrong with the wire range a part states for terminal `name`, in
+/// words: `Some` when a wire size is stated but cannot be used (minimum above
+/// maximum, zero, negative or not a number), `None` when the range is usable or
+/// the part states none. One figure alone, if it is a positive number, is
+/// incomplete but not self-contradicting, so it gives `None`.
+pub fn wire_range_problem(properties: &Properties, name: &str) -> Option<String> {
+    let show = |field: &str| -> Option<String> {
+        Some(match properties.get(&data_key(name, field))? {
+            Value::Float(v) => format!("{v}"),
+            Value::Int(v) => format!("{v}"),
+            Value::Text(t) => format!("\"{t}\""),
+            _ => "not a number".to_owned(),
+        })
+    };
+    let (lo, hi) = (show("wire_min_mm2"), show("wire_max_mm2"));
+    if lo.is_none() && hi.is_none() {
+        return None;
+    }
+    let usable = |field: &str| number(properties, &data_key(name, field)).is_some_and(|v| v > 0.0);
+    let (lo_ok, hi_ok) = (usable("wire_min_mm2"), usable("wire_max_mm2"));
+    let contradicts = lo_ok
+        && hi_ok
+        && number(properties, &data_key(name, "wire_min_mm2"))
+            > number(properties, &data_key(name, "wire_max_mm2"));
+    let bad = (lo.is_some() && !lo_ok) || (hi.is_some() && !hi_ok) || contradicts;
+    bad.then(|| {
+        format!(
+            "minimum {}, maximum {}",
+            lo.unwrap_or_else(|| "not stated".into()),
+            hi.unwrap_or_else(|| "not stated".into())
+        )
+    })
+}
+
 /// Where the connection data of a part came from: `maker`, `typed`,
 /// `estimated` or `unknown`; `None` when the part states none.
 pub fn connection_source(properties: &Properties) -> Option<&str> {
