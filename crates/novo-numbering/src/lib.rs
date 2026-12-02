@@ -22,6 +22,6 @@ mod scheme;
 
 pub use check::{Conflict, ConflictKind, Severity, check};
 pub use group::{Group, LOCKED, groups};
-pub use manual::{is_locked, set_number, unlock};
+pub use manual::{MAX_TYPED_LEN, is_locked, set_number, unlock};
 pub use plan::{Change, GroupPlan, Mode, Plan, Reason, Scope, number_new_wires, plan};
 pub use scheme::{Scheme, SchemeKind};

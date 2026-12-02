@@ -65,6 +65,7 @@ fn solve(scn: &Scenario, id: u64) -> Solution {
         enclosure: Some(scn.enclosure.clone()),
         duct_loss_w: 0.0,
         wire_notes: Vec::new(),
+        heat_up_frame: false,
     }
 }
 

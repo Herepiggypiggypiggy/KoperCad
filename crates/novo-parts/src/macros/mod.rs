@@ -39,7 +39,8 @@ pub use circuits::{
     circuit_sources,
 };
 pub use extras::{
-    MacroPart, MacroUpdate, SYMBOL_PAD, ThumbSymbol, Thumbnail, macro_updates, thumbnail,
+    MacroPart, MacroUpdate, SYMBOL_PAD, ThumbSymbol, Thumbnail, macro_missing, macro_updates,
+    thumbnail,
 };
 pub use params::{ParamDraft, ParamKind, param_drafts, validate_parameters};
 pub use starter::{STARTER_FOLDER, starter_macros};

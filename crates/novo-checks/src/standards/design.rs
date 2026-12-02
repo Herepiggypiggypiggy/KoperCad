@@ -235,6 +235,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::DeviceTooDeep,
             ProblemKind::DoorGapTight,
             ProblemKind::PlateTooBig,
+            ProblemKind::MachiningData,
             ProblemKind::DoorSwing,
             ProblemKind::EnclosureDataMissing,
             ProblemKind::WireWithoutDuct,

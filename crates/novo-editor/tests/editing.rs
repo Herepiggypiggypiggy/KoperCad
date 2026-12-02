@@ -1119,7 +1119,14 @@ fn loop_back_to_one_pin() -> (Document, PageId, Editor) {
     click_pin(&mut editor, &mut doc, page, k1, "A2");
     click_pin(&mut editor, &mut doc, page, k2, "A1");
     click_pin(&mut editor, &mut doc, page, k1, "A2");
-    let on_w = Point::new(pin_pos(&doc, k1, "A2").x, 100.0);
+    // A corner off the wire first: running straight down W's own line would
+    // be a second copy of its first stretch and is refused.
+    let a2 = pin_pos(&doc, k1, "A2");
+    assert_eq!(
+        editor.click(&mut doc, page, Point::new(a2.x + 20.0, a2.y + 20.0), TOL),
+        Clicked::Step
+    );
+    let on_w = Point::new(a2.x, 100.0);
     assert_eq!(editor.click(&mut doc, page, on_w, TOL), Clicked::Edited);
     editor.leave_tool();
     assert_eq!(doc.project().junctions().count(), 1);
@@ -3620,4 +3627,24 @@ fn r_turns_a_coil_selected_as_its_device() {
         "turned {turned}, notice {:?}",
         editor.notice()
     );
+
+fn an_earth_placed_with_the_tool_and_wired_by_clicks_gives_the_net_pe() {
+    let (mut doc, page, mut editor) = setup();
+    editor.begin_place("iec/coils/relay", None);
+    editor.click(&mut doc, page, p(40.0, 40.0), TOL);
+    editor.leave_tool();
+    editor.begin_place("iec/earth/earth", None);
+    editor.click(&mut doc, page, p(40.0, 120.0), TOL);
+    editor.leave_tool();
+    let coil = symbol_at(&doc, page, p(40.0, 40.0));
+    let earth = symbol_at(&doc, page, p(40.0, 120.0));
+    editor.begin_wire();
+    click_pin(&mut editor, &mut doc, page, earth, "1");
+    click_pin(&mut editor, &mut doc, page, coil, "A2");
+    editor.leave_tool();
+    let net = doc.project().netlist();
+    let potential = net
+        .potential_of(pin(&doc, coil, "A2"))
+        .expect("a potential");
+    assert_eq!(doc.project().potential(potential).unwrap().name, "PE");
 }

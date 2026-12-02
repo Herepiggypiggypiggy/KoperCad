@@ -1,0 +1,43 @@
+@title Company macro shows a read-only label, Rename, Move and Edit parameters are off, Copy to my macros is in view
+@sizes 1366x768 1920x1080
+@area Windows
+# Where: Preferences > Macros > Company macro folder, then Ctrl+K "macros", switch to Company and pick the macro.
+click_text "New project"
+wait 20
+key ctrl+k
+wait 4
+text preferences
+wait 6
+key Enter
+wait 20
+# The Preferences panel docks at the right: x 1200 in a 1366 window, x 1750 in a 1920 window.
+try scroll 1200 400 -3000
+try scroll 1750 400 -3000
+wait 5
+answer_dialog qa/fixtures/macros-company
+click_text "Choose..." #1
+wait 15
+expect "macros-company"
+click_text "Done"
+wait 10
+key ctrl+k
+wait 4
+text macros
+wait 6
+key Enter
+wait 30
+click_text "Company" Button
+wait 10
+click_text "Heater with thermostat"
+wait 10
+shot company-macro
+check_layout
+expect "Company macro: read-only"
+expect "Copy to my macros"
+expect_enabled "Copy to my macros"
+expect_disabled "Rename"
+expect_disabled "Edit parameters..."
+expect_disabled "Delete"
+click_text "Copy to my macros" Button
+wait 8
+expect "Copied to your macros"

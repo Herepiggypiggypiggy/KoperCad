@@ -1,0 +1,21 @@
+@title Ctrl+7 opens Commissioning from the Cabinet and from the 3D view
+@area Shell
+@sizes 1366x768 1920x1080
+# Where the user finds it: Ctrl+7 anywhere, or the Commissioning button in the top bar.
+open_starter_example
+wait 30
+key ctrl+2
+wait 30
+shot cabinet
+key ctrl+7
+wait 30
+expect "Redlines"
+shot commissioning-from-cabinet
+check_layout
+key ctrl+6
+wait 40
+key ctrl+7
+wait 30
+expect "Redlines"
+shot commissioning-from-3d
+check_layout

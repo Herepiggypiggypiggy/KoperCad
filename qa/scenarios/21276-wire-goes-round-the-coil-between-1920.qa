@@ -1,0 +1,35 @@
+@title A wire between two coils goes round a third coil between them (1920)
+@area Schematic
+@sizes 1920x1080
+# SCH-126: the wire ran straight through the coil in the same column.
+click_text "New project"
+wait 20
+key q
+text coil
+key Return
+click 650 228
+wait 10
+key Escape
+wait 6
+key q
+text coil
+key Return
+click 650 407
+wait 10
+key Escape
+wait 6
+key q
+text coil
+key Return
+click 650 586
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+drag 651 272 651 576
+wait 10
+shot wire-round
+expect_scene "wire bends:"
+expect_scene_not "wire bends: none"
+check_layout

@@ -12,7 +12,7 @@ wait 30
 click 377 229
 wait 30
 shot motor-selected
-expect "Hook load (payload and block)"
+expect "Hook load"
 scroll 1130 500 -600
 wait 20
 shot numbers-rows

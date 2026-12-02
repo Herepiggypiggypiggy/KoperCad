@@ -7,10 +7,13 @@ shot empty
 click_text Cabinet #1
 wait 20
 shot empty-cabinet
-expect_disabled "3D"
-try click_text "3D" #1
+# 3D opens in an empty project and says what it needs (the app opens it without a plate on purpose,
+# see the_3d_workspace_opens_without_a_plate_for_its_empty_state): it is not greyed out.
+expect_enabled "3D"
+click_text "3D" #1
 wait 25
 shot empty-3d
+expect "Set up the cabinet"
 click_text Reports #1
 wait 20
 shot empty-reports

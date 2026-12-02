@@ -1,0 +1,13 @@
+@title Issues: a hole pattern the drilling plan leaves out (unreadable entry, 9999 mm hole) is a row
+@area Cabinet
+# Where it is: the error and warning pills in the top bar open Issues; the drilling plan page says the same.
+open qa/fixtures/chk-hole-junk.novo
+wait 30
+click_text "8 errors"
+wait 10
+scroll 170 400 -500
+wait 10
+expect "hole dia 9999 mm"
+expect "left out of the drilling plan"
+shot hole-rows
+check_layout
