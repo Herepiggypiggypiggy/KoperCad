@@ -115,6 +115,8 @@ struct ContextMenu {
     /// Selected terminals: the PE rows.
     pe: Option<PeMenu>,
     device: Option<DeviceId>,
+    /// The pin under the pointer when the menu opened: Connect from here starts a wire there.
+    connect: Option<(novo_core::SymbolId, u16)>,
     /// Drawn terminals in the selection (terminal actions show for these).
     terminals: usize,
     /// Interruption points in the selection.
@@ -1769,6 +1771,7 @@ impl SchematicView {
                 feed: potential_menu::feed_menu(document.project(), &selection),
                 pe: potential_menu::pe_menu(document.project(), &selection),
                 device,
+                connect: self.editor.pin_under_pointer(),
                 terminals,
                 interruptions,
                 interruption,
@@ -2404,6 +2407,11 @@ impl SchematicView {
             .show(ctx, |ui| {
                 egui::Frame::menu(ui.style()).show(ui, |ui| {
                     ui.set_min_width(220.0);
+                    // A menu taller than the window scrolls instead of running off it.
+                    egui::ScrollArea::vertical()
+                        .max_height((screen.height() - 16.0).max(120.0))
+                        .auto_shrink([true, true])
+                        .show(ui, |ui| {
                     // DESIGN.md §4: on an object its own actions come first;
                     // on empty canvas, repeat-last-tool.
                     if menu.empty {
@@ -2478,6 +2486,11 @@ impl SchematicView {
                             }
                         });
                         return;
+                    }
+                    if let Some(pin) = menu.connect
+                        && ui.button("Connect from here").clicked()
+                    {
+                        chosen = Some(MenuChoice::ConnectFrom(pin.0, pin.1));
                     }
                     let p = &menu.potentials;
                     if let Some(carried) = &p.carried {
@@ -2790,6 +2803,7 @@ impl SchematicView {
                             chosen = Some(choice);
                         }
                     }
+                    });
                 });
             });
         let clicked_outside = !menu.opened
@@ -2891,6 +2905,9 @@ impl SchematicView {
             Some(MenuChoice::Key(k)) => {
                 self.editor.key(document, k, &selection);
             }
+            Some(MenuChoice::ConnectFrom(symbol, pin)) => {
+                self.editor.begin_wire_at_pin(document, symbol, pin);
+            }
             Some(MenuChoice::Command(id)) => self.commands.push(id),
             Some(MenuChoice::MakeCable) => self.editor.request_cable(menu_wires),
             Some(MenuChoice::NewPage) => {
@@ -2940,6 +2957,8 @@ enum MenuChoice {
     Rename,
     RenameLabel,
     Key(EditorKey),
+    /// Start a wire at this pin.
+    ConnectFrom(novo_core::SymbolId, u16),
     NewPage,
     MakeCable,
     Command(&'static str),
