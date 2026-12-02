@@ -2,9 +2,7 @@
 
 Platform linux, window sizes 1920x1080. 2 run(s): 0 passed, 2 failed; 4 finding(s) (4 blocking, S1 to S3).
 
-Program: `/tmp/s4/kopercad-main2`, built 1796207223 (unix time), source at git 697473b245.
-
-> **WARNING: the program is older than the newest source file by 1186 s, it was built before the latest change** The pictures may not show the current code.
+Program: `/tmp/s4/app-main`, built 1796209614 (unix time), source at git b65afc1a5f.
 
 App: 1366.0x768.0 points at scale 1.0.
 

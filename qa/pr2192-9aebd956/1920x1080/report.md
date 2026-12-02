@@ -2,9 +2,7 @@
 
 Platform linux, window sizes 1920x1080. 2 run(s): 2 passed, 0 failed; 0 finding(s) (0 blocking, S1 to S3).
 
-Program: `/tmp/s4/kopercad-pick`, built 1796207993 (unix time), source at git 697473b245.
-
-> **WARNING: the program is older than the newest source file by 416 s, it was built before the latest change** The pictures may not show the current code.
+Program: `/tmp/s4/app-pr`, built 1796209928 (unix time), source at git 9aebd956db.
 
 App: 1366.0x768.0 points at scale 1.0.
 
