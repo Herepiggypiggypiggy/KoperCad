@@ -1,0 +1,4 @@
+Scenario 725-menu-trim updated to the menu decision in the code. Code head 5f16757ad33b8106734295b390c04b944b160f6c.
+Clean main baseline: the OLD scenario 725 on main 262bff8e4683da9493139c8c40132cf8dc617dbf (main/report.md): FAIL at both sizes, "Section plane" is on screen in View > 3D. The row has been there on purpose since the tester feedback block in crates/novo-workflow/src/menus.rs (PLACEMENTS: "the View menus list what the rails carry too"), so the app is as designed and the scenario was stale; main/report.md prints the work-tree sha of that run (112212f6, main's crates swapped in).
+This head: the scenario now expects the section row and still expects no Align or Spread rows in the 3D list: PASS at 1366x768 and 1920x1080 (report.md, summary.md).
+Pictures: project mount qa/pr-shell-725-5f16757a/ (shots-head, main/shots). No app code changed.
