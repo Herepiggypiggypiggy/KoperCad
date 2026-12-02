@@ -88,10 +88,24 @@ impl NovoApp {
     /// narrower by that much (otherwise the Search button and Help run off the right edge). From
     /// 1500 points up the bar has room to spare at Touch density too, so it keeps the full fit
     /// there (the long Search field and the longer project name).
+    ///
+    /// At the 1700 edge the bar follows the layout's size class, which has a hysteresis band: the
+    /// long Search field and project name do not flip back and forth while the window edge is
+    /// dragged across 1700.
     pub(super) fn bar_width(&self) -> f32 {
-        match self.settings.density_choice() {
+        use super::layout_presets::{HYSTERESIS, SizeClass, WIDE_FROM};
+        let width = match self.settings.density_choice() {
             novo_theme::Density::Touch if self.window_width < 1500.0 => self.window_width / 1.25,
             _ => self.window_width,
+        };
+        match self.size_class {
+            Some(SizeClass::Wide) if (WIDE_FROM - HYSTERESIS..WIDE_FROM).contains(&width) => {
+                WIDE_FROM
+            }
+            Some(SizeClass::Regular) if (WIDE_FROM..WIDE_FROM + HYSTERESIS).contains(&width) => {
+                WIDE_FROM - 0.1
+            }
+            _ => width,
         }
     }
 

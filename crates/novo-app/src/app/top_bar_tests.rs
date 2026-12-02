@@ -60,3 +60,26 @@ fn an_enabled_tile_is_clearly_brighter_than_a_disabled_one_in_both_themes() {
         assert_eq!(off, pal.text_tertiary);
     }
 }
+
+#[test]
+fn the_top_bar_keeps_its_fit_inside_the_band_around_1700() {
+    use crate::app::gate1_tests::Drive;
+    use crate::app::layout_presets::SizeClass;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let search = |app: &mut super::NovoApp, class, width: f32| {
+        app.size_class = Some(class);
+        app.window_width = width;
+        TopBarFit::at(app.bar_width()).search
+    };
+    // Wide, the window dragged a little under 1700: still the long field.
+    assert_eq!(search(&mut d.app, SizeClass::Wide, 1690.0), "Search or run");
+    // Regular, dragged a little over 1700: still the short one.
+    assert_eq!(search(&mut d.app, SizeClass::Regular, 1710.0), "Search");
+    // Well past the band the class does not matter.
+    assert_eq!(
+        search(&mut d.app, SizeClass::Regular, 1730.0),
+        "Search or run"
+    );
+    assert_eq!(search(&mut d.app, SizeClass::Wide, 1670.0), "Search");
+}
