@@ -97,6 +97,22 @@ pub fn main_symbol(project: &Project, device: DeviceId) -> Option<SymbolId> {
         .map(|s| s.id)
 }
 
+/// A new device for a placed symbol: a plug or socket (function
+/// `connector.*`) is a connector, which gives it the Other half field and the
+/// plug checks, anything else an ordinary device.
+fn add_device_for(
+    tx: &mut Tx<'_>,
+    symbol: &Symbol,
+    tag: DeviceTag,
+    description: String,
+) -> Result<DeviceId> {
+    if symbol.function.starts_with("connector.") {
+        tx.add_device_of_kind(tag, description, DeviceKind::Connector)
+    } else {
+        tx.add_device(tag, description)
+    }
+}
+
 /// Places a library symbol as a tagged device (or terminal, potential feed,
 /// interruption point) with no questions asked, and connects its pins to
 /// what they land on. Returns the new symbol.
@@ -127,12 +143,12 @@ pub fn place(
                             }
                             d
                         }
-                        None => tx.add_device(tag, symbol.name.clone())?,
+                        None => add_device_for(tx, symbol, tag, symbol.name.clone())?,
                     }
                 }
                 None => {
                     let tag = new_device_tag(tx.project(), page, letter, options.numbering);
-                    tx.add_device(tag, symbol.name.clone())?
+                    add_device_for(tx, symbol, tag, symbol.name.clone())?
                 }
             };
             SymbolRole::Device { device, main: true }
@@ -148,7 +164,7 @@ pub fn place(
                 }
                 None => {
                     let tag = new_device_tag(tx.project(), page, letter, options.numbering);
-                    tx.add_device(tag, symbol.name.clone())?
+                    add_device_for(tx, symbol, tag, symbol.name.clone())?
                 }
             };
             let defaults: Vec<&str> = pins.iter().map(|p| p.name.as_str()).collect();
@@ -239,6 +255,11 @@ pub fn place(
     })?;
     if let Some(strip) = renumber_after {
         novo_terminals::renumber(tx, strip)?;
+    }
+    // An earth symbol is the protective earth potential on its net.
+    if matches!(symbol.function.as_str(), "earth" | "earth.pe") {
+        let pe = find_or_add_potential(tx, "PE", PotentialKind::ProtectiveEarth, None)?;
+        tx.set_pin_feed(id, 0, Some(pe))?;
     }
     if options.auto_connect {
         auto_connect(tx, id)?;

@@ -1,0 +1,32 @@
+@title Parts database import records the file it came from
+@area Parts
+@sizes 1366x768 1920x1080
+# Guard for H-18: the Review queue grouped a parts-database import under "unknown file" and said the source file
+# is not named. The file name and import date are now kept with each part.
+@env KOPERCAD_QA_SLOW_READ_MS=1000
+open_starter_example
+wait 20
+answer_dialog qa/fixtures/parts/invented-articles.eod
+click_text File
+wait 4
+click_text "Import..."
+wait 4
+text "cad parts"
+wait 4
+click_text "Import CAD parts export"
+wait 2
+click_text "Import" Button #1
+wait 40
+click_text "Add to catalog"
+wait 20
+key ctrl+k
+text parts
+wait 10
+key Return
+wait 20
+click_text "Review"
+wait 15
+shot review-queue
+expect "invented-articles.eod"
+expect_not "unknown file"
+check_layout
