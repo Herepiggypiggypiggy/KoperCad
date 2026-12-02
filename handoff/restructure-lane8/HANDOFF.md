@@ -1,10 +1,12 @@
 # Lane 8 handoff
 
-## State
-- Merged: 2250 (14 unused functions), 2251 (`Dependencies::wire_list_inputs`), 2272 (novo-machine `num`/`tag`).
-- Open: 2269 (hoist run shares circuit reader with novo-sim), 2277 (interop `model_pins`/`model_groups`).
-- Prepared, branch `lane8-complex` (head 0a2ab02), PR opens when a slot frees (max 2 open): one `novo_util::complex::Complex`
-  for sim, drive and emc. Test counts equal main (449 across the three crates). Coordinator approved; lane 3 told.
+## State (2026-12-02 21:15Z)
+- Merged: 2250 (14 unused functions), 2251 (`Dependencies::wire_list_inputs`), 2272 (novo-machine `num`/`tag`),
+  2277 (interop `model_pins`/`model_groups`), 2281 (one `novo_util::complex::Complex` for sim, drive, emc),
+  2289 (heat `stored_text`, lesson `collect_text`, novo-tests builders).
+- Open: 2269 (hoist run shares circuit reader with novo-sim), green, waiting on its reviewer.
+- Left on purpose: `contact_limit_property` (xref and checks use different `ContactKind` types), novo-machine loop `new` and
+  `step_after_settle`, `direction` repeats in novo-terminals/novo-parts, two unused novo-cfd functions (cfd owner).
 - Verification recipe: remove, then `cargo clippy --workspace --all-targets --all-features -- -D warnings`
   (unused imports show up one crate at a time), fmt, tests of touched crates. In cloud sessions use
   `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0` or the disk allowance runs out.
@@ -23,8 +25,5 @@ advance_temperature). Merging them is a numerics change, not tidy-up. Safe step:
 (films, openings, temperature) in lane 5e.
 
 ## Complex numbers
-Checked operator by operator: add, sub, mul, mul by f64, div and neg are bit-identical in the three types (emc's div goes via
-conj, same bits). Only API differed (emc polar/deg use degrees) and recip (sim computed ONE/self, drive direct; sim never calls
-it, so drive's form is used). Kept as `polar_deg`/`deg`. Not done: loop `new` and `step_after_settle` in novo-machine (they step
-different module types; would need a trait), `direction` repeats in novo-terminals/novo-parts, small copies listed in
-GRAPH-FINDINGS section 3 item 6 (`stored_text` x3 heat, `collect_text` x2, `three_pole` x3 novo-tests, `contact_limit_property`).
+Done in 2281: checked operator by operator, add/sub/mul/mul-f64/div/neg bit-identical in all three; `polar_deg`/`deg` kept for
+emc; `recip` uses drive's direct form (sim never called it). Test counts unchanged (449).
