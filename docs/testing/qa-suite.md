@@ -170,6 +170,16 @@ so `~/Documents/KoperCAD/*ferrules.pdf` finds exports that need no file dialog (
 the file name and in the folder name). `answer_dialog ~/...` and `open ~/...` work the same way; an
 `open` of a `~/` project keeps the profile, so a project saved by the run can be reopened.
 
+## Where evidence lives
+
+Evidence (reports, pictures, run folders such as `qa/pr<N>-<sha8>/`) is never committed. Run with
+`--out /mnt/project-files/qa/pr<N>-<sha8>/` and name that folder in the PR. `qa/` holds only
+`scenarios/`, `fixtures/`, `replay/`, `gates/` and `README.md` (`qa/.gitignore` enforces it, and the
+`QA evidence guard` workflow fails a PR created on or after 2026-12-03 that adds anything else;
+older PRs only get a warning). The 232 evidence folders that used to be committed were copied
+unchanged to `/mnt/project-files/qa-archive/` (screenshots re-encoded by the mount, same pixels) and removed from the tree;
+git history still has them, so an old `qa/pr<N>-<sha8>/` path in a handoff or note is found there.
+
 ## The restructure safety net, outputs and public surface (lane 7)
 
 Besides the QA gate (`scripts/qa-gate.sh`, lane 7 PR 2), a restructure PR shows:

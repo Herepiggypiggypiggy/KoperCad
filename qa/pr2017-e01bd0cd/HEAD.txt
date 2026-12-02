@@ -1,3 +1,0 @@
-e01bd0cdf7542c8c6256d8b0320e2551fdaaa33d
-source at git e01bd0cdf7542c8c6256d8b0320e2551fdaaa33d
-1366x768 and 1920x1080, check_layout: 0 findings (scenario 186790)

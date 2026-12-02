@@ -1,6 +1,6 @@
 [package]
 name = "novo-util"
-description = "Small shared helpers used by several crates: slugs and CSV fields (pure, no dependencies)"
+description = "Small shared helpers used by several crates: slugs, complex numbers and CSV fields (pure, no dependencies)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

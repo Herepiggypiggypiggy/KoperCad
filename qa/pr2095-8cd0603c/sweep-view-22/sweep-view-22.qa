@@ -1,7 +1,0 @@
-@title view sweep probe
-@area Windows
-@sizes 1366x768
-@slow
-open_starter_example
-wait 30
-sweep_commands View max=22

@@ -1,3 +1,0 @@
-# PR 2156 evidence, source at git 455b7fdc54
-
-Code head 455b7fdc54f83b9382fa7ae7f362c5dbb9cbbda6 (HEAD.txt). Binary rebuilt. Refactor plus unit tests, no behaviour change. Scenarios 9941 (docked windows incl. Size the enclosure and Enclosures list) and 2006a (Size, use enclosure) at 1366x768 and 1920x1080 with check_layout: all steps pass. The S4 possible-overlap notices come from check_layout on stacked docks; the same notices appear on main (seen earlier in the same scenario). Unit tests: sizes_have_a_floor_of_1_mm_and_margin_and_wall_may_be_0, the_plate_warning_fires_for_a_wider_or_taller_plate_only; clippy -D warnings clean.

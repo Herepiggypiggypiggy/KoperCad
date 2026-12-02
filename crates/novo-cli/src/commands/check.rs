@@ -2,19 +2,11 @@
 use std::io::Write;
 use std::path::PathBuf;
 
-use novo_checks::{Problem, Severity, Summary};
+use novo_checks::{Problem, Summary};
 use novo_core::Project;
 
 use crate::commands::{print, read};
 use crate::{Failure, exit};
-
-pub(crate) fn severity_name(severity: Severity) -> &'static str {
-    match severity {
-        Severity::Error => "error",
-        Severity::Warning => "warning",
-        Severity::Info => "info",
-    }
-}
 
 pub(crate) fn page_name(project: &Project, problem: &Problem) -> Option<String> {
     problem
@@ -29,7 +21,7 @@ pub(crate) fn problem_text(project: &Project, problem: &Problem) -> String {
         .unwrap_or_default();
     format!(
         "{:<8}{}: {}{at}",
-        severity_name(problem.severity),
+        problem.severity.name(),
         problem.kind.label(),
         problem.message
     )
