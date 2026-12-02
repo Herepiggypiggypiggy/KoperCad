@@ -3,10 +3,11 @@
 //! bundles for the interface.
 //!
 //! A line that fits WinAnsi stays in Helvetica, which every reader has, so
-//! most exports embed nothing. Any other line is set in Inter as a whole,
-//! so one line never mixes two faces. Only the glyphs used are embedded,
-//! as a CID font with a ToUnicode map, so the text can be searched and
-//! copied. Characters Inter lacks print as its empty `.notdef` box.
+//! most exports embed nothing. Any other line is set in Inter, and a
+//! character Inter lacks comes from the first font pack font that has it, so
+//! a line may be drawn in several runs on one baseline. Only the glyphs used
+//! are embedded, as a CID font with a ToUnicode map, so the text can be
+//! searched and copied. Characters no face has print as the empty `.notdef` box.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -142,14 +143,6 @@ impl Slot {
     fn per_mille(&self, units: f32) -> f32 {
         units * 1000.0 / f32::from(self.face.units_per_em())
     }
-
-    /// How many of the line's visible characters this face has.
-    fn covers(&self, line: &str) -> usize {
-        line.chars()
-            .filter(|c| !is_sequence_mark(*c))
-            .filter(|c| !c.is_whitespace() && self.face.glyph_index(*c).is_some())
-            .count()
-    }
 }
 
 /// The glyphs an export uses, numbered in order of first use: Inter first,
@@ -170,58 +163,66 @@ impl Inter {
         Self { slots }
     }
 
-    /// The face that sets `line`: Inter when it has every visible
-    /// character, else the first pack font that does, else the one that has
-    /// most of them. A line is never split over two faces.
-    fn face_for(&self, line: &str) -> usize {
-        let visible = line
-            .chars()
-            .filter(|c| !c.is_whitespace() && !is_sequence_mark(*c))
-            .count();
-        if self.slots[0].covers(line) == visible {
-            return 0;
-        }
-        let mut best = (0, self.slots[0].covers(line));
-        for (i, slot) in self.slots.iter().enumerate().skip(1) {
-            let n = slot.covers(line);
-            if n == visible {
-                return i;
-            }
-            if n > best.1 {
-                best = (i, n);
-            }
-        }
-        best.0
+    /// The first face that has a glyph for `c`: Inter, else the first pack font.
+    fn face_of(&self, c: char) -> Option<usize> {
+        self.slots
+            .iter()
+            .position(|s| s.face.glyph_index(c).is_some())
     }
 
     /// One line as two-byte subset glyph ids, and its width in units of
     /// the font size.
     #[cfg(test)]
     pub fn encode(&mut self, line: &str) -> (Vec<u8>, f32) {
-        let (_, bytes, width) = self.encode_line(line);
-        (bytes, width)
+        let (runs, width) = self.encode_runs(line);
+        (runs.into_iter().flat_map(|(_, b)| b).collect(), width)
     }
 
-    /// Like [`Self::encode`], and the face the line is set in.
-    pub fn encode_line(&mut self, line: &str) -> (usize, Vec<u8>, f32) {
-        let at = self.face_for(line);
-        let slot = &mut self.slots[at];
-        let mut bytes = Vec::with_capacity(line.len() * 2);
+    /// The line as runs, each set in one face (a character takes the first face that has it,
+    /// spaces and other characters no face has stay with the run before), with the whole
+    /// line's width in units of the font size. A line one face carries is a single run.
+    pub fn encode_runs(&mut self, line: &str) -> (Vec<(usize, Vec<u8>)>, f32) {
+        let shown = display_order(line, |c| self.face_of(c).is_some());
+        let chars: Vec<char> = shown
+            .chars()
+            .filter(|c| !is_sequence_mark(*c))
+            .map(|c| if c == '\t' { ' ' } else { c })
+            .collect();
+        // The face of each character; blanks and unknown characters inherit.
+        let own: Vec<Option<usize>> = chars
+            .iter()
+            .map(|c| {
+                if c.is_whitespace() {
+                    None
+                } else {
+                    self.face_of(*c)
+                }
+            })
+            .collect();
+        let first = own.iter().flatten().next().copied().unwrap_or(0);
+        let mut at = first;
+        let mut runs: Vec<(usize, Vec<u8>)> = Vec::new();
         let mut width = 0.0;
-        let shown = display_order(line, |c| slot.face.glyph_index(c).is_some());
-        for c in shown.chars().filter(|c| !is_sequence_mark(*c)) {
-            let c = if c == '\t' { ' ' } else { c };
-            let gid = slot.face.glyph_index(c).unwrap_or(GlyphId(0));
+        for (c, own) in chars.iter().zip(&own) {
+            at = own.unwrap_or(at);
+            let slot = &mut self.slots[at];
+            let gid = slot.face.glyph_index(*c).unwrap_or(GlyphId(0));
             let advance = slot.face.glyph_hor_advance(gid).unwrap_or(0);
             let w = slot.per_mille(f32::from(advance));
             let new = slot.remapper.remap(gid.0);
             slot.glyphs
                 .entry(new)
-                .or_insert((w, (gid.0 != 0).then_some(c)));
-            bytes.extend(new.to_be_bytes());
+                .or_insert((w, (gid.0 != 0).then_some(*c)));
+            if runs.last().is_none_or(|(f, _)| *f != at) {
+                runs.push((at, Vec::with_capacity(line.len() * 2)));
+            }
+            runs.last_mut()
+                .expect("a run was just pushed")
+                .1
+                .extend(new.to_be_bytes());
             width += w;
         }
-        (at, bytes, width / 1000.0)
+        (runs, width / 1000.0)
     }
 
     /// Writes face `face` (Type 0 at `font`, with its CID font, descriptor,
@@ -330,6 +331,19 @@ mod pack_tests {
     }
 
     #[test]
+    fn a_mixed_line_is_split_into_runs_by_face() {
+        set_fallback_fonts(vec![cjk_font().unwrap()]);
+        let mut inter = Inter::new();
+        let (runs, width) = inter.encode_runs("Ω 电机 5 kW");
+        let faces: Vec<usize> = runs.iter().map(|r| r.0).collect();
+        assert_eq!(faces, [0, 1, 0], "Inter, the pack font, Inter again");
+        for (_, bytes) in &runs {
+            assert!(bytes.chunks(2).all(|g| g != [0, 0]), "no .notdef box");
+        }
+        assert!(width > 0.0);
+    }
+
+    #[test]
     fn a_font_that_forbids_embedding_is_refused() {
         let mut font = include_bytes!("../tests/fixtures/cjk-test-subset.ttf").to_vec();
         assert!(embeddable(&font));
@@ -350,11 +364,13 @@ mod pack_tests {
         };
         set_fallback_fonts(vec![bytes]);
         let mut inter = Inter::new();
-        let (latin, _, _) = inter.encode_line("Motor Ω");
-        let (cjk, bytes, width) = inter.encode_line("电机");
-        assert_eq!(latin, 0);
-        assert_eq!(cjk, 1, "CJK goes to the first pack font");
-        assert_ne!(&bytes[..2], [0, 0], "the CJK glyph is not .notdef");
+        let (latin, _) = inter.encode_runs("Motor Ω");
+        let (cjk, width) = inter.encode_runs("电机");
+        assert_eq!(latin.len(), 1);
+        assert_eq!(latin[0].0, 0);
+        assert_eq!(cjk.len(), 1);
+        assert_eq!(cjk[0].0, 1, "CJK goes to the first pack font");
+        assert_ne!(&cjk[0].1[..2], [0, 0], "the CJK glyph is not .notdef");
         assert!(width > 0.0);
         let mut pdf = Pdf::new();
         let mut next = 10;
