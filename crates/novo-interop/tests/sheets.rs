@@ -650,3 +650,61 @@ fn supply_leads_name_their_potential_in_from_and_to() {
         "no lead is just the bare pin \"1\": {ends:?}"
     );
 }
+
+#[test]
+fn a_wire_number_and_colour_that_cannot_be_real_are_rejected_in_the_preview() {
+    let (doc, _) = starter();
+    let mut book = export_project(doc.project());
+    let wire = {
+        let t = book.table(TableKind::Wires).unwrap();
+        match t.rows[0].cells[0] {
+            Cell::Number(n) => n as u64,
+            _ => panic!(),
+        }
+    };
+    // A number beyond what can be typed, and a colour no standard knows.
+    set(
+        &mut book,
+        TableKind::Wires,
+        wire,
+        "Number",
+        Cell::text("123456789012345678901234567890"),
+    );
+    set(
+        &mut book,
+        TableKind::Wires,
+        wire,
+        "Color",
+        Cell::text("sparkly"),
+    );
+    let plan = plan_import(doc.project(), &book);
+    let report = plan.rejected_report();
+    assert!(report.contains("longer than 24 characters"), "{report}");
+    assert!(report.contains("is not a wire colour"), "{report}");
+    assert_eq!(plan.selected(), 0, "neither is offered as a change");
+
+    // A real number and colour names (a code, a name, a bi-colour) pass.
+    for colour in ["BK", "blue", "green/yellow"] {
+        let mut book = export_project(doc.project());
+        set(
+            &mut book,
+            TableKind::Wires,
+            wire,
+            "Number",
+            Cell::text("L1-3"),
+        );
+        set(
+            &mut book,
+            TableKind::Wires,
+            wire,
+            "Color",
+            Cell::text(colour),
+        );
+        let plan = plan_import(doc.project(), &book);
+        assert!(
+            plan.rejected.is_empty(),
+            "{colour}: {}",
+            plan.rejected_report()
+        );
+    }
+}
