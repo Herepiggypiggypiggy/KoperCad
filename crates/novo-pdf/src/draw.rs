@@ -292,24 +292,33 @@ impl<'a> PageWriter<'a> {
                     let bytes = font::encode(line);
                     let w = font::bold_text_width(&bytes) * size;
                     self.uses_bold = true;
-                    (vec![(font::BOLD_NAME, bytes)], w)
+                    (
+                        vec![(font::BOLD_NAME, vec![inter::Piece::Glyphs(bytes)])],
+                        w,
+                    )
                 } else if font::is_winansi(line) {
                     let bytes = font::encode(line);
                     let w = font::text_width(&bytes) * size;
-                    (vec![(font::FONT_NAME, bytes)], w)
+                    (
+                        vec![(font::FONT_NAME, vec![inter::Piece::Glyphs(bytes)])],
+                        w,
+                    )
                 } else {
                     let (runs, w) = self.inter.encode_runs(line);
                     let runs = runs
                         .into_iter()
-                        .map(|(face, bytes)| {
+                        .map(|(face, pieces)| {
                             self.inter_faces.insert(face);
-                            (inter::font_name(face), bytes)
+                            (inter::font_name(face), pieces)
                         })
                         .collect();
                     (runs, w * size)
                 }
             })
             .collect();
+        // A right-to-left line in a left-anchored label sits against the right edge of the
+        // text box; centred and right-anchored labels already place it as asked.
+        let rtl: Vec<bool> = label.text.lines().map(inter::is_rtl).collect();
         let widths: Vec<f32> = lines.iter().map(|l| l.1).collect();
         let box_w = widths.iter().copied().fold(0.0, f32::max);
         let box_h = lines.len() as f32 * size;
@@ -322,8 +331,11 @@ impl<'a> PageWriter<'a> {
         let c = &mut self.content;
         c.begin_text();
         let mut current: Option<&[u8]> = None;
-        for (i, ((runs, _), w)) in lines.iter().zip(&widths).enumerate() {
-            if runs.iter().all(|(_, b)| b.is_empty()) {
+        for (i, (((runs, _), w), rtl)) in lines.iter().zip(&widths).zip(&rtl).enumerate() {
+            if runs.iter().all(|(_, p)| {
+                p.iter()
+                    .all(|x| matches!(x, inter::Piece::Glyphs(b) if b.is_empty()))
+            }) {
                 continue;
             }
             let first = runs[0].0;
@@ -331,8 +343,8 @@ impl<'a> PageWriter<'a> {
                 c.set_font(Name(first), 1.0);
                 current = Some(first);
             }
-            let local =
-                origin + Vec2::new(frac.x * (box_w - w), (i as f32 + font::BASELINE) * size);
+            let align = if *rtl && frac.x == 0.0 { 1.0 } else { frac.x };
+            let local = origin + Vec2::new(align * (box_w - w), (i as f32 + font::BASELINE) * size);
             let at = label.pos + u * local.x + v * local.y;
             // Glyph space is y up; on this y-down page "up" is -v.
             let matrix = [size * u.x, size * u.y, -size * v.x, -size * v.y, at.x, at.y];
@@ -347,12 +359,31 @@ impl<'a> PageWriter<'a> {
             }
             c.set_text_matrix(matrix);
             // The runs of a line follow each other on one baseline.
-            for (name, bytes) in runs {
+            for (name, pieces) in runs {
                 if current != Some(*name) {
                     c.set_font(Name(name), 1.0);
                     current = Some(*name);
                 }
-                c.show(Str(bytes));
+                match pieces.as_slice() {
+                    [inter::Piece::Glyphs(bytes)] => {
+                        c.show(Str(bytes));
+                    }
+                    _ => {
+                        // Marks placed over their letters: moves between the glyph strings.
+                        let mut text = c.show_positioned();
+                        let mut items = text.items();
+                        for piece in pieces {
+                            match piece {
+                                inter::Piece::Glyphs(bytes) => {
+                                    items.show(Str(bytes));
+                                }
+                                inter::Piece::Move(m) => {
+                                    items.adjust(-m);
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
         c.end_text();
@@ -360,7 +391,7 @@ impl<'a> PageWriter<'a> {
 }
 
 /// One line's text as runs of (font resource name, encoded bytes).
-type Runs = Vec<(&'static [u8], Vec<u8>)>;
+type Runs = Vec<(&'static [u8], Vec<inter::Piece>)>;
 
 fn rgb(c: Color) -> [f32; 3] {
     let [r, g, b, _] = c.0;
@@ -458,6 +489,27 @@ mod tests {
         let x: f32 = tm.split(' ').nth(4).unwrap().parse().unwrap();
         let width = font::text_width(b"-K1") * 2.5;
         assert!((x - (50.0 - width)).abs() < 1e-3, "{tm}");
+    }
+
+    #[test]
+    fn a_right_to_left_line_sits_against_the_right_edge_of_a_left_anchored_label() {
+        let mut inter = Inter::new();
+        let mut w = PageWriter::new(100.0, &mut inter);
+        w.label(&Label::new(
+            Vec2::ZERO,
+            "Motor starter wide\nאב\nMotor",
+            2.5,
+        ));
+        let s = text(w);
+        let xs: Vec<f32> = s
+            .lines()
+            .filter(|l| l.ends_with(" Tm"))
+            .map(|l| l.split(' ').nth(4).unwrap().parse().unwrap())
+            .collect();
+        assert_eq!(xs.len(), 3, "{s}");
+        assert_eq!(xs[0], 0.0);
+        assert_eq!(xs[2], 0.0, "a Latin line stays on the left");
+        assert!(xs[1] > 10.0, "the Hebrew line is pushed right: {xs:?}");
     }
 
     #[test]
