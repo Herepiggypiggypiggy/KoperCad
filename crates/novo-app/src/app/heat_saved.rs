@@ -41,6 +41,10 @@ pub(super) struct SavedHeat {
     pub verdict: String,
     pub devices: Vec<SavedDevice>,
     pub hot_spots: Vec<String>,
+    /// Made from the last frame of a heat-up (a 2D estimate over time), because
+    /// the project has no solver run of this cabinet. Older files have none.
+    #[serde(default)]
+    pub heat_up: bool,
 }
 
 fn status_word(s: Status) -> &'static str {
@@ -87,6 +91,7 @@ impl SavedHeat {
             verdict: verdict.text(),
             devices,
             hot_spots: heat_spots::air_pockets(snap),
+            heat_up: sol.heat_up_frame,
         })
     }
 
@@ -125,10 +130,11 @@ impl SavedHeat {
 pub(super) fn show(ui: &mut egui::Ui, saved: &SavedHeat, stale: bool) {
     let pal = crate::theme::ui_palette();
     ui.label(
-        egui::RichText::new(if stale {
-            "Saved result · out of date"
-        } else {
-            "Saved result"
+        egui::RichText::new(match (saved.heat_up, stale) {
+            (true, true) => "Saved result · 2D heat-up estimate · out of date",
+            (true, false) => "Saved result · 2D heat-up estimate",
+            (false, true) => "Saved result · out of date",
+            (false, false) => "Saved result",
         })
         .small()
         .strong()
@@ -168,12 +174,29 @@ impl super::NovoApp {
         if heat.running() || heat.machine != 0 {
             return;
         }
-        let Some(sol) = heat.solution() else {
+        let Some(shown) = heat.solution() else {
             return;
         };
-        // A heat-up frame is a 2D estimate over time: the summary kept in the
-        // project stays the one of the last solver run.
-        if sol.heat_up_frame || sol.id == heat.saved_id {
+        // A heat-up frame is a 2D estimate over time. The project keeps the
+        // solver run's summary; only when it has none of this cabinet is the
+        // heat-up's last frame kept, labelled as such.
+        let sol = if shown.heat_up_frame {
+            let Some(last) = heat.time.frames.last().map(|f| f.solution.clone()) else {
+                return;
+            };
+            let solver_kept = self
+                .backend
+                .heat_summary_json()
+                .and_then(|j| SavedHeat::from_json(&j))
+                .is_some_and(|k| !k.heat_up && k.scenario_key == last.scenario_key);
+            if solver_kept {
+                return;
+            }
+            last
+        } else {
+            shown
+        };
+        if sol.id == heat.saved_id {
             return;
         }
         let Some(doc) = self.backend.document() else {
@@ -345,7 +368,9 @@ mod tests {
         let mut frame = solution();
         frame.id = 8;
         frame.heat_up_frame = true;
-        d.app.cabinet.heat.solution = Some(Arc::new(frame));
+        let frame = Arc::new(frame);
+        d.app.cabinet.heat.time.push(3600.0, 1.0, frame.clone());
+        d.app.cabinet.heat.solution = Some(frame);
         d.app.keep_heat_summary();
         assert_eq!(
             d.app.backend.heat_summary_json().as_deref(),
@@ -353,6 +378,47 @@ mod tests {
             "the solver run stays the saved result"
         );
         assert_eq!(d.app.cabinet.heat.saved_id, 7);
+    }
+
+    #[test]
+    fn a_project_with_only_a_heat_up_keeps_its_last_frame_labelled_as_a_heat_up() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        // Two frames; the slider is on the first, the saved one is the last.
+        let mut first = solution();
+        first.id = 10;
+        first.heat_up_frame = true;
+        let mut last = solution();
+        last.id = 11;
+        last.heat_up_frame = true;
+        let (first, last) = (Arc::new(first), Arc::new(last));
+        d.app.cabinet.heat.time.push(60.0, 1.0, first.clone());
+        d.app.cabinet.heat.time.push(3600.0, 1.0, last);
+        d.app.cabinet.heat.solution = Some(first);
+        d.app.keep_heat_summary();
+        assert_eq!(d.app.cabinet.heat.saved_id, 11, "the last frame is kept");
+        let kept = d
+            .app
+            .backend
+            .heat_summary_json()
+            .and_then(|j| SavedHeat::from_json(&j))
+            .expect("kept");
+        assert!(kept.heat_up, "labelled as a heat-up estimate");
+        // A later solver run of the same cabinet replaces it.
+        let mut run = solution();
+        run.id = 12;
+        d.app.cabinet.heat.solution = Some(Arc::new(run));
+        d.app.keep_heat_summary();
+        let kept = d
+            .app
+            .backend
+            .heat_summary_json()
+            .and_then(|j| SavedHeat::from_json(&j))
+            .expect("kept");
+        assert!(!kept.heat_up);
     }
 
     #[test]

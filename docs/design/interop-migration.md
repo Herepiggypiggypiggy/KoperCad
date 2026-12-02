@@ -1,7 +1,7 @@
 # Migration and interop (WS-24, gap #10)
 
 Status: first slice built (STEP, AutomationML, DWG); the rest is planned below.
-Extends `docs/design/interop.md`. Brief: `docs/AMBITION-REVIEW.md` section 4, gap 10.
+Extends `docs/design/interop.md`. Brief: `docs/audit/AMBITION-REVIEW.md` section 4, gap 10.
 
 ## 1. What the designer thinks
 

@@ -91,7 +91,7 @@ case ${1:-run} in list|report) ;; *)
     esac
   fi ;;
 esac
-# The @slow scale scenarios (1905-big-lists, 40-scale-frames) open big generated projects under target/
+# The @slow scale scenarios (1905-big-lists, 21077-scale-frames) open big generated projects under target/
 # that are not committed. Make them when the run would include those scenarios and they are missing.
 case ${1:-run} in list|report) ;; *)
   want=0; only=""; prev=""

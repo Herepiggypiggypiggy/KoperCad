@@ -1,0 +1,19 @@
+@title Custom device creator can add the device to the parts catalog
+@area Parts
+@sizes 1366x768 1920x1080
+# Guard for G-21: the catalog part of a custom device had no entry in the program.
+# Where the user finds it: the custom device window (Ctrl+K "custom device"), tick "Parts catalog", type maker and order number.
+open_starter_example
+wait 20
+key ctrl+k
+text custom device
+wait 8
+key Enter
+wait 15
+expect "Parts catalog"
+click_text "Parts catalog"
+wait 8
+shot creator-catalog
+expect "Order number"
+expect "Maker"
+check_layout
