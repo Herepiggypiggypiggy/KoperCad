@@ -1694,3 +1694,72 @@ fn exports_list_the_machine_the_options_choose_like_the_app() {
         assert!(!run.out.contains(&tag), "{tag} is not part of this machine");
     }
 }
+
+/// The machine the file's options choose, and the project the commands must read for it.
+fn machine_fixture() -> (std::path::PathBuf, novo_core::Project, novo_core::Project) {
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/machine-options.novo");
+    let project = novo_storage::ProjectFile::read(&fixture).unwrap();
+    let choice = novo_workflow::options::current(&project);
+    let variant = novo_workflow::options::variant_project(&project, &choice).unwrap();
+    (fixture, project, variant)
+}
+
+#[test]
+fn wire_cut_and_labels_list_the_machine_the_options_choose() {
+    let (fixture, all, kept) = machine_fixture();
+
+    let cut = |p: &novo_core::Project| {
+        novo_reports::wire_cut_csv(
+            &novo_reports::wire_cut_jobs(p),
+            &novo_reports::CsvOptions::default(),
+        )
+    };
+    let run = novo(&["export", "wirecut", s(&fixture)]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    // Standard output carries no byte order mark; the same rows otherwise.
+    let kept_cut = cut(&kept);
+    let kept_cut = kept_cut.strip_prefix('\u{feff}').unwrap_or(&kept_cut);
+    assert_eq!(run.out, kept_cut, "wire cut lists the chosen machine");
+    assert_ne!(
+        kept_cut,
+        cut(&all).trim_start_matches('\u{feff}'),
+        "the fixture's choice changes the wire cut"
+    );
+
+    let labels = |p: &novo_core::Project| {
+        let l = novo_reports::Report::generate(&novo_reports::Labels, p);
+        novo_reports::labels_csv(&l, &[], novo_reports::LabelLayout::Generic)
+    };
+    let run = novo(&["export", "labels", s(&fixture)]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    let expected = labels(&kept);
+    assert_eq!(
+        run.out,
+        expected.strip_prefix('\u{feff}').unwrap_or(&expected)
+    );
+    assert_ne!(
+        expected,
+        labels(&all),
+        "the fixture's choice changes the labels"
+    );
+}
+
+#[test]
+fn pdf_export_prints_the_pages_of_the_machine_the_options_choose() {
+    let (fixture, all, kept) = machine_fixture();
+    assert!(kept.pages().count() < all.pages().count());
+    let dir = tempfile::tempdir().unwrap();
+    let out = dir.path().join("machine.pdf");
+    let run = novo(&["export", "pdf", s(&fixture), "-o", s(&out)]);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    let pdf = lopdf::Document::load(&out).unwrap();
+    let full = novo_pdf::export_pdf(&all, &novo_pdf::PdfOptions::default()).unwrap();
+    let full = lopdf::Document::load_mem(&full).unwrap();
+    assert!(
+        pdf.get_pages().len() < full.get_pages().len(),
+        "the PDF leaves out the pages of the machines not chosen ({} vs {})",
+        pdf.get_pages().len(),
+        full.get_pages().len()
+    );
+}
