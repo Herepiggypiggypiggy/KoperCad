@@ -373,16 +373,48 @@ pub fn layout_page(report: &ReportOutput, page: &ReportPage, setup: &PageSetup) 
     if page.continued {
         heading.push_str(" (continued)");
     }
-    layout.texts.push(TextBox {
-        x: x0,
-        y: heading_y,
-        width: table_w * 0.75,
-        height: setup.heading_mm,
-        text: heading,
-        text_mm: heading_text,
-        align: Align::Left,
-        bold: true,
-    });
+    let heading_w = table_w * 0.75;
+    let heading_em = |text: &str| text.chars().count() as f64 * heading_text * HEADER_EM;
+    if heading_em(&heading) <= heading_w || !heading.contains(' ') {
+        layout.texts.push(TextBox {
+            x: x0,
+            y: heading_y,
+            width: heading_w,
+            height: setup.heading_mm,
+            text: heading,
+            text_mm: heading_text,
+            align: Align::Left,
+            bold: true,
+        });
+    } else {
+        // A heading too long for its box (A4 portrait) is set on two lines, split at the space
+        // nearest the middle, and made smaller if a line is still too wide, never cut off.
+        let mid = heading.chars().count() / 2;
+        let split = heading
+            .char_indices()
+            .filter(|(_, c)| *c == ' ')
+            .min_by_key(|(at, _)| heading[..*at].chars().count().abs_diff(mid))
+            .map_or(0, |(at, _)| at);
+        let halves = [heading[..split].trim(), heading[split..].trim()];
+        let size = halves
+            .iter()
+            .map(|h| heading_em(h))
+            .fold(0.0, f64::max)
+            .max(1e-9);
+        let size = (heading_text * (heading_w / size).min(1.0)).max(heading_text * 0.5);
+        for (k, line) in halves.into_iter().enumerate() {
+            layout.texts.push(TextBox {
+                x: x0,
+                y: heading_y + setup.heading_mm / 2.0 * k as f64,
+                width: heading_w,
+                height: setup.heading_mm / 2.0,
+                text: line.to_owned(),
+                text_mm: size,
+                align: Align::Left,
+                bold: true,
+            });
+        }
+    }
     if setup.page_number {
         layout.texts.push(TextBox {
             x: x0 + table_w * 0.75,

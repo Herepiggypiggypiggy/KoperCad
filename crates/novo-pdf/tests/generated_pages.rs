@@ -262,4 +262,11 @@ fn a_wire_list_on_a_narrow_page_does_not_cut_its_headers() {
     ] {
         assert!(text.contains(header), "{header} is cut or missing:\n{text}");
     }
+    // The heading is wrapped onto two lines, not cut with an ellipsis.
+    assert!(!text.contains("..."), "an ellipsis cuts some text:\n{text}");
+    assert!(!text.contains('…'), "an ellipsis cuts some text:\n{text}");
+    assert!(
+        text.contains("(supply and PE leads"),
+        "heading's second line:\n{text}"
+    );
 }
