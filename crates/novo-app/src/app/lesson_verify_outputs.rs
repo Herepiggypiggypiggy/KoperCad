@@ -37,7 +37,8 @@ struct Ox {
     labels: Vec<(String, egui::Rect)>,
 }
 
-fn collect_text(shape: &egui::epaint::Shape, out: &mut Vec<(String, egui::Rect)>) {
+/// Every text painted by `shape` with its rectangle, in paint order.
+pub(super) fn collect_text(shape: &egui::epaint::Shape, out: &mut Vec<(String, egui::Rect)>) {
     use egui::epaint::Shape;
     match shape {
         Shape::Text(t) => {

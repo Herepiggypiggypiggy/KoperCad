@@ -194,13 +194,20 @@ fn row_tile(ui: &mut egui::Ui, spec: &TileSpec) -> egui::Response {
     let title = ui
         .painter()
         .layout_no_wrap(spec.title.to_owned(), title_font, title_color);
+    // With a key chip the caption is one line, cut with an ellipsis: a longer key must not wrap it
+    // onto a second line and make this tile taller than its neighbours. Without a chip it wraps.
     let caption = (!spec.caption.is_empty()).then(|| {
-        ui.painter().layout(
+        let mut job = egui::text::LayoutJob::simple(
             spec.caption.to_owned(),
             FontId::proportional(12.0),
             p.text_secondary,
             wrap,
-        )
+        );
+        if spec.key.is_some() {
+            job.wrap.max_rows = 1;
+            job.wrap.break_anywhere = true;
+        }
+        ui.painter().layout_job(job)
     });
     let text_height = title.size().y + caption.as_ref().map_or(0.0, |c| c.size().y + 1.0);
     let height = (text_height.max(icon_box) + 2.0 * pad).max(if spec.primary { 66.0 } else { 0.0 });
@@ -459,18 +466,30 @@ impl NovoApp {
         }
     }
 
+    /// The keys beside the four tiles (New project, Open project, Open example, Try the fast keys):
+    /// the user's keymap as the menus show it, so a remapped New project does not keep saying Ctrl+N.
+    pub(super) fn start_tile_keys(&self, ctx: &egui::Context) -> [Option<String>; 4] {
+        [
+            Action::NewProject,
+            Action::OpenProject,
+            Action::OpenExample,
+            Action::TryFastKeys,
+        ]
+        .map(|a| self.command_shortcut_text(ctx, a.id()))
+    }
+
     /// The mark and the four tiles, then the quiet extras.
     fn start_ways_in(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         let p = ui_palette();
         lockup_left(ui);
         ui.add_space(24.0);
         let first_run = self.first_run();
-        let key_of = |ui: &egui::Ui, a: Action| a.shortcut().map(|s| ui.ctx().format_shortcut(&s));
+        let keys = self.start_tile_keys(ui.ctx());
         let tiles = [
             (
                 Action::NewProject,
                 icons::FILE_PLUS,
-                "Name it when you save",
+                "Name it on save",
                 !first_run,
             ),
             (Action::OpenProject, icons::FOLDER_OPEN, "", false),
@@ -487,12 +506,12 @@ impl NovoApp {
                 first_run,
             ),
         ];
-        for (action, icon, caption, primary) in tiles {
+        for ((action, icon, caption, primary), key) in tiles.into_iter().zip(keys) {
             let spec = TileSpec {
                 icon,
                 title: action.label(),
                 caption,
-                key: key_of(ui, action),
+                key,
                 primary,
                 enabled: self.is_enabled(action),
             };

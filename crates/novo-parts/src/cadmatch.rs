@@ -757,6 +757,91 @@ pub fn assess_part(
     assess_with(id, &prep, part, hit, index.as_ref())
 }
 
+/// How a file name holds an order number.
+enum Held {
+    /// The code ends where the file's own word ends (or at a separator).
+    Standalone,
+    /// Letters or digits follow the code with no separator: the file says a
+    /// longer word, shown here, that merely starts with the code.
+    Glued(String),
+}
+
+/// How `text` holds `code` (a normalized order number), or `None` when it
+/// does not hold it at all. A standalone hold wins over a glued one.
+fn held_in(text: &str, code: &str) -> Option<Held> {
+    // The letters and digits of the text, each with whether a separator came before it.
+    let mut hay: Vec<char> = Vec::new();
+    let mut sep: Vec<bool> = Vec::new();
+    // Where each of those characters sits in the text, to show the word as written.
+    let mut span: Vec<(usize, usize)> = Vec::new();
+    let mut pending = true;
+    for (i, c) in text.char_indices() {
+        if c.is_alphanumeric() {
+            for l in c.to_lowercase() {
+                hay.push(l);
+                sep.push(std::mem::take(&mut pending));
+                span.push((i, i + c.len_utf8()));
+            }
+            pending = false;
+        } else {
+            pending = true;
+        }
+    }
+    let code: Vec<char> = code.chars().collect();
+    if code.is_empty() || code.len() > hay.len() {
+        return None;
+    }
+    let first_digit = code[0].is_ascii_digit();
+    let last_digit = code[code.len() - 1].is_ascii_digit();
+    let mut glued = None;
+    for at in 0..=(hay.len() - code.len()) {
+        if hay[at..at + code.len()] != code[..] {
+            continue;
+        }
+        let end = at + code.len();
+        let before_ok = at == 0 || hay[at - 1].is_ascii_digit() != first_digit;
+        let after_ok = end == hay.len() || hay[end].is_ascii_digit() != last_digit;
+        if !(before_ok && after_ok) {
+            continue;
+        }
+        if end == hay.len() || sep[end] {
+            return Some(Held::Standalone);
+        }
+        let start = (0..=at).rev().find(|i| sep[*i]).unwrap_or(0);
+        let stop = (end..hay.len()).find(|i| sep[*i]).unwrap_or(hay.len());
+        glued = Some(Held::Glued(
+            text[span[start].0..span[stop - 1].1].to_uppercase(),
+        ));
+    }
+    glued
+}
+
+/// A longer word of the file's names that starts with this part's order
+/// number, when no name holds the order number on its own: `LC1D09BDX`
+/// says an article that is not `LC1D09`, even if the catalog does not know it.
+fn glued_longer(id: &CadIdentity, part: &CatalogPart) -> Option<String> {
+    let codes = recipe_for(&part.manufacturer).map_or_else(
+        || vec![normalize_code(&part.order_number)],
+        |r| r.file_codes(&part.order_number),
+    );
+    let mut found = None;
+    for name in &id.names {
+        // Articles of digits only (WAGO 2002-1201) are followed by letters in the
+        // makers' own file names (`..._20021201HI.zip`), so only mixed ones count.
+        let mixed = |c: &&String| {
+            c.chars().any(|ch| ch.is_ascii_digit()) && c.chars().any(char::is_alphabetic)
+        };
+        for code in codes.iter().filter(|c| c.len() >= 5).filter(mixed) {
+            match held_in(&name.text, code) {
+                Some(Held::Standalone) => return None,
+                Some(Held::Glued(word)) => found = Some(word),
+                None => {}
+            }
+        }
+    }
+    found
+}
+
 fn assess_with(
     id: &CadIdentity,
     prep: &Prepared,
@@ -810,9 +895,18 @@ fn assess_with(
             ));
         }
     }
+    let longer = (hit.score == ORDER)
+        .then(|| glued_longer(id, part))
+        .flatten();
+    if let Some(word) = &longer {
+        c.warnings.push(format!(
+            "The file says {word}, which starts with {} but goes on: it may be another article, so check it.",
+            part.order_number
+        ));
+    }
     c.verdict = if against {
         Verdict::Check
-    } else if hit.score >= ORDER {
+    } else if hit.score >= ORDER && longer.is_none() {
         Verdict::Verified
     } else {
         Verdict::Likely
@@ -1349,6 +1443,28 @@ mod tests {
 
     fn schneider() -> CadIdentity {
         CadIdentity::read("MCADPP0003371_3D-simplified.stp", SCHNEIDER_STEP.as_bytes())
+    }
+
+    #[test]
+    fn a_longer_word_that_starts_with_the_order_number_is_not_verified() {
+        let p = part("Schneider Electric", "LC1D09", None);
+        let verdict = |file: &str| {
+            let id = CadIdentity::read(file, b"");
+            assess_part(&id, &p, None, &CadLinks::default())
+        };
+        for glued in ["LC1D09BDX.stp", "LC1D09BD_rev2.stp"] {
+            let c = verdict(glued);
+            assert_eq!(c.verdict, Verdict::Likely, "{glued}");
+            assert!(
+                c.warnings.iter().any(|w| w.contains("goes on")),
+                "{glued}: {:?}",
+                c.warnings
+            );
+        }
+        // Words after a separator are not part of the article number.
+        for plain in ["LC1D09.stp", "LC1D09_rev2.stp", "LC1D09_step.stp"] {
+            assert_eq!(verdict(plain).verdict, Verdict::Verified, "{plain}");
+        }
     }
 
     fn catalog() -> Catalog {
