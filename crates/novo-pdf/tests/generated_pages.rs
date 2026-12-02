@@ -339,3 +339,65 @@ fn the_contents_page_rows_are_links_to_their_pages() {
     }
     assert!(checked, "the contents page has one link per listed page");
 }
+
+/// A wire list on an A4 portrait page keeps its column headers whole: no header is cut
+/// with an ellipsis (WIR B25).
+#[test]
+fn a_wire_list_on_a_narrow_page_does_not_cut_its_headers() {
+    let (mut doc, ..) = project();
+    let page = doc
+        .transact("Wire list page", |tx| {
+            let page = tx.add_page("30")?;
+            tx.update::<Page>(page, |p| {
+                p.title = "Wires".into();
+                p.kind = PageKind::Generated {
+                    generator: "wires".into(),
+                };
+                p.format.size = novo_core::PaperSize::A4;
+                p.format.landscape = false;
+            })?;
+            Ok(page)
+        })
+        .expect("wire list page")
+        .0;
+    let bytes = export_pdf(
+        doc.project(),
+        &PdfOptions {
+            pages: PageSet::Pages(vec![page]),
+            ..PdfOptions::default()
+        },
+    )
+    .unwrap();
+    if let Some(dir) = std::env::var_os("KOPERCAD_PDF_OUT") {
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            std::path::Path::new(&dir).join("wires-a4-portrait.pdf"),
+            &bytes,
+        )
+        .unwrap();
+    }
+    let pdf = parse(&bytes);
+    let text = content(&pdf, 1);
+    // Every header is on the page in full: whole words, or the two halves of a long one.
+    for header in [
+        "(Wire)",
+        "(no.)",
+        "(Potential)",
+        "(Colour)",
+        "(Location)",
+        "(Torque)",
+        "(Route)",
+        "(length mm)",
+        "(Length)",
+        "(basis)",
+    ] {
+        assert!(text.contains(header), "{header} is cut or missing:\n{text}");
+    }
+    // The heading is wrapped onto two lines, not cut with an ellipsis.
+    assert!(!text.contains("..."), "an ellipsis cuts some text:\n{text}");
+    assert!(!text.contains('…'), "an ellipsis cuts some text:\n{text}");
+    assert!(
+        text.contains("(supply and PE leads"),
+        "heading's second line:\n{text}"
+    );
+}

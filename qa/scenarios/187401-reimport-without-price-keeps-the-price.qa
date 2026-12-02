@@ -1,0 +1,36 @@
+@title Importing a catalog file without a price keeps the price already there
+@area Parts
+@sizes 1366x768 1920x1080
+# Guard for IMP-104: file 1 gives RP-100 a price (42.00 EUR per 100); the newer file 2 for the same article has no
+# price line. The price must stay.
+open_starter_example
+wait 20
+key ctrl+k
+text "parts"
+wait 10
+key Return
+wait 20
+answer_dialog qa/fixtures/parts/bmecat-reprice/1-with-price.xml
+click_text "More"
+wait 6
+click_text "Import catalog files"
+wait 40
+click_text "Close"
+wait 10
+answer_dialog qa/fixtures/parts/bmecat-reprice/2-without-price.xml
+click_text "More"
+wait 6
+click_text "Import catalog files"
+wait 40
+shot second-import
+click_text "Close"
+wait 10
+click 180 168
+text "RP-100"
+wait 20
+click_text "Example Maker"
+wait 20
+expect "List price"
+expect "newer file"
+shot part-detail
+check_layout
