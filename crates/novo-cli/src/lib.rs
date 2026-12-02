@@ -862,11 +862,23 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                 .ok_or_else(|| {
                     Failure::new(exit::USAGE, format!("{} has no mounting plate", chosen.1))
                 })?;
-            let bytes = novo_pdf::template::export_template_pdf(&sheets, &name, paper);
-            write_output(&file, &output, &bytes, out)?;
             let pages = sheets.iter().fold(0usize, |n, sh| {
                 n.saturating_add(novo_pdf::template::page_count(sh, paper))
             });
+            if pages > novo_layout::template::MAX_TEMPLATE_PAGES {
+                // Refuse before drawing anything: a plate this large is a data entry slip
+                // (metres typed as millimetres) and the file would be hundreds of megabytes.
+                return Err(Failure::new(
+                    exit::USAGE,
+                    format!(
+                        "the drilling template of {} would take {pages} pages (the limit is {}): check the plate size, or use `export plate` for the one-sheet drawing",
+                        chosen.1,
+                        novo_layout::template::MAX_TEMPLATE_PAGES
+                    ),
+                ));
+            }
+            let bytes = novo_pdf::template::export_template_pdf(&sheets, &name, paper);
+            write_output(&file, &output, &bytes, out)?;
             if let Some(first) = sheets.first()
                 && let Some(note) =
                     novo_layout::template::large_template_note(pages, first.width, first.height)
