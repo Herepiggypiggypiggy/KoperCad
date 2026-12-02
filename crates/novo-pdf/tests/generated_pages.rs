@@ -219,6 +219,10 @@ fn numbers(line: &str) -> Vec<f32> {
 /// Each row of the contents page is a link to the PDF page it lists, and the link's rectangle
 /// sits on that row: it holds the baseline of the row's page-name text, lies inside the page,
 /// and rows and links run in the same order from the top.
+///
+/// Note: this test reads the page's content stream directly (the `cm`, `Tm` and `Tj`
+/// operators). A change to how the PDF writer emits text or transforms must update the
+/// parsing here (the `numbers` helper and the baseline lookup), not the assertions.
 #[test]
 fn the_contents_page_rows_are_links_to_their_pages() {
     let mut doc = Document::default();
