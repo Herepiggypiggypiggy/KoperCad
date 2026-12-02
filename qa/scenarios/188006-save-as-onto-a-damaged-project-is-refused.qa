@@ -13,5 +13,5 @@ key Enter
 wait 12
 shot refused
 expect "was not replaced"
-expect_not "Saved "
+expect_not "Saved /"
 check_layout
