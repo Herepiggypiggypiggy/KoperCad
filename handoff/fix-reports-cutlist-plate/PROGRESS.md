@@ -8,3 +8,4 @@
 2026-12-02 04:30 UTC #2170 merged. PR: right-to-left lines in a left-anchored label sit against the right edge of the text box; combining marks (Hebrew points, Arabic vowel signs) stay after their letter when a run is reversed and are centred over it (moves out and back in a TJ array); width unchanged
 2026-12-02 12:00 UTC Second pass: narrow-page table headers set on two lines or smaller, not cut (WIR B25)
 - #2190: heading on narrow pages now wraps/shrinks too; evidence qa/pr2190-cab91049
+2026-12-02 10:20 UTC Second pass: CLI export template refuses above MAX_TEMPLATE_PAGES (300), shared with the app (REP-264)

@@ -78,6 +78,10 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `library DIR` | restart with this parts library (a folder holding `records.json` and the files it names) copied into the profile, so maker models and other library files are there from the start; every later launch of the scenario has it too |
 | `click_text "Label" [Role] [#n]` | click the enabled widget with this label (exact match first); `#2` = second match (a label can be a menu and a workspace button) |
 | `click X Y [right\|middle\|double] [ctrl] [shift]`, `move X Y`, `drag X1 Y1 X2 Y2`, `scroll X Y DY` | pointer, window points (`double` presses twice quickly, like `double_click X Y`) |
+| `drag X1 Y1 X2 Y2 [STEPS] [right\|middle] [ctrl\|shift\|alt]` | drag with that button and held keys (default: left, no keys); `STEPS` is the number of pointer moves |
+| `scroll X Y DY [line\|page] [ctrl\|shift\|alt]` | wheel at a point; `line` is a real wheel, the default is a trackpad (points) |
+| `mouse_down X Y [right\|middle] [ctrl\|shift\|alt]`, `mouse_up ...` | same words as `drag` |
+| `key_down KEY`, `key_up KEY` | hold or release a key across `wait`/`wait_s` steps (Q hold, Space hold); `key` stays a tap |
 | `double_click X Y` | two quick clicks at a window point |
 | `mouse_down X Y`, `mouse_up X Y` | press or release and leave it, so `move` and `shot` can capture the middle of a drag or hold a Live view pushbutton (the Operate rows' "Hold to press") for as long as the scenario needs |
 | `key ctrl+k Escape`, `text some words` | keyboard |

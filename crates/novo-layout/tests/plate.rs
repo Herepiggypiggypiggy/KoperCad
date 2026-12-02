@@ -74,6 +74,52 @@ fn rail_holes_sit_at_both_ends_and_at_most_200_apart() {
 }
 
 #[test]
+fn a_hostile_rail_length_has_no_holes_and_never_sizes_the_list() {
+    let r = Rail {
+        id: 1,
+        x: 10.0,
+        y: 100.0,
+        length: 580.0,
+        vertical: false,
+    };
+    for length in [1.0e17, f64::MAX, f64::INFINITY, f64::NAN, -5.0, 0.0] {
+        assert!(rail_holes(&Rail { length, ..r }).is_empty(), "{length}");
+    }
+    // A long but real rail still gets its holes.
+    assert_eq!(
+        rail_holes(&Rail {
+            length: 6000.0,
+            ..r
+        })
+        .len(),
+        31
+    );
+}
+
+#[test]
+fn a_rail_of_absurd_length_is_a_drilling_problem_not_a_crash() {
+    let mut layout = CabinetLayout::new(Plate {
+        width: 600.0,
+        height: 800.0,
+        margin: 10.0,
+    });
+    layout.rails.push(Rail {
+        id: 1,
+        x: 10.0,
+        y: 100.0,
+        length: 1.0e17,
+        vertical: false,
+    });
+    let table = drill_table(&layout, &[]);
+    assert!(table.holes.is_empty());
+    assert!(
+        table.problems.iter().any(|p| p.starts_with("Rail 1:")),
+        "{:?}",
+        table.problems
+    );
+}
+
+#[test]
 fn holes_follow_the_device_and_its_rotation() {
     let mut l = layout();
     let f = features_from_text(7, "-K1", None, Some("5,5,4.2;35,75,4.2"), None);

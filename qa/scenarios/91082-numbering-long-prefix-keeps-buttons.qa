@@ -1,0 +1,31 @@
+@title Wire numbering: a long prefix keeps the sample on one line and the Number buttons inside the window
+@area Schematic
+@sizes 1366x768
+# Where it is: Ctrl+K "wire numbering", Scheme and mode, Prefix. A prefix long enough to wrap the sample line used to push the button row below the window.
+click_text "New project"
+wait 20
+key ctrl+k
+text "motor starter dol"
+wait 5
+key Enter
+wait 10
+click_text Options
+wait 10
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 20
+key ctrl+k
+text "wire numbering"
+wait 5
+key Enter
+wait 10
+click_text "Scheme and mode"
+wait 5
+click 1135 176
+text PLANT-NORTH-HALL-LINE-3-WIRE-
+wait 5
+expect "Save scheme only"
+expect_not "LINE-3-WIRE-2"
+shot long-prefix
+check_layout
