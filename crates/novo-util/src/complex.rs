@@ -1,5 +1,6 @@
-//! A minimal complex number: the solver needs nothing more than field
-//! arithmetic, so there is no dependency for it.
+//! A minimal complex number: field arithmetic and the few functions the circuit solver, the
+//! induction motor model and the busbar model need, with no dependency. One home for what
+//! `novo-sim`, `novo-drive` and `novo-emc` each used to carry.
 
 use std::fmt;
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub};
@@ -28,6 +29,11 @@ impl Complex {
         Complex::new(magnitude * angle.cos(), magnitude * angle.sin())
     }
 
+    /// `magnitude ∠ angle` with the angle in degrees.
+    pub fn polar_deg(magnitude: f64, degrees: f64) -> Self {
+        Complex::polar(magnitude, degrees.to_radians())
+    }
+
     pub fn abs(self) -> f64 {
         self.re.hypot(self.im)
     }
@@ -37,12 +43,24 @@ impl Complex {
         self.im.atan2(self.re)
     }
 
+    /// Angle in degrees, -180 to 180.
+    pub fn deg(self) -> f64 {
+        self.arg().to_degrees()
+    }
+
     pub fn conj(self) -> Self {
         Complex::new(self.re, -self.im)
     }
 
+    /// Squared magnitude.
+    pub fn norm_sq(self) -> f64 {
+        self.re * self.re + self.im * self.im
+    }
+
+    /// `1 / self`, computed directly.
     pub fn recip(self) -> Self {
-        Complex::ONE / self
+        let d = self.norm_sq();
+        Complex::new(self.re / d, -self.im / d)
     }
 }
 
