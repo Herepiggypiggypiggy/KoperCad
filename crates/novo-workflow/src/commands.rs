@@ -1253,6 +1253,23 @@ pub const COMMANDS: &[CommandInfo] = &[
         &["unused", "clean up", "purge", "article"],
         Needs::Project,
     ),
+    verb(
+        cmd(
+            "parts.table",
+            "Device table",
+            "Edit",
+            &[
+                "spreadsheet",
+                "excel",
+                "bulk edit",
+                "paste",
+                "copy table",
+                "devices",
+            ],
+            Needs::Project,
+        ),
+        &["device table", "edit devices as table"],
+    ),
     cmd(
         "edit.parts_centre",
         "Part tools...",

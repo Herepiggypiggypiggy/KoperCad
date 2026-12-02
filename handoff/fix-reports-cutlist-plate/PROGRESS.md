@@ -14,3 +14,4 @@
 - Test-only PR: the unedited-export fixture loop also reads qa/fixtures/*.kopercad
 - Test-only PR: CLI wire cut, labels and PDF follow the chosen machine (lead follow-up to #2185)
 - Test-only PR: Ctrl+Z/Ctrl+S wait behind the I/O import review (same as every dialog) and work after Esc
+- Test-only PR: the fixture round-trip test names every skipped fixture and fails on an unlisted one
