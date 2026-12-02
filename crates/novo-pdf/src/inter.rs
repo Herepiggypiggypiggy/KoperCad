@@ -77,11 +77,19 @@ fn mirrored(c: char) -> char {
 /// algorithm, so right-to-left text reads right to left on the page and numbers and Latin
 /// words inside it keep their order; the characters are drawn left to right, as the PDF
 /// writer places them. Any other line is returned as it is, so Latin and CJK output does not
-/// change. (Arabic needs joining forms as well and is not reordered.)
-fn display_order(line: &str) -> std::borrow::Cow<'_, str> {
-    if !line.chars().any(is_hebrew) {
+/// change. Arabic letters are joined first (see `arabic`).
+fn display_order(line: &str, has: impl Fn(char) -> bool) -> std::borrow::Cow<'_, str> {
+    let arabic = line.chars().any(crate::arabic::is_arabic);
+    if !arabic && !line.chars().any(is_hebrew) {
         return std::borrow::Cow::Borrowed(line);
     }
+    // Arabic letters take their joined forms first, then the line is put in display order.
+    let shaped = if arabic {
+        std::borrow::Cow::Owned(crate::arabic::shape(line, has))
+    } else {
+        std::borrow::Cow::Borrowed(line)
+    };
+    let line: &str = &shaped;
     let info = unicode_bidi::BidiInfo::new(line, None);
     let mut out = String::with_capacity(line.len());
     for para in &info.paragraphs {
@@ -189,7 +197,8 @@ impl Inter {
         let slot = &mut self.slots[at];
         let mut bytes = Vec::with_capacity(line.len() * 2);
         let mut width = 0.0;
-        for c in display_order(line).chars() {
+        let shown = display_order(line, |c| slot.face.glyph_index(c).is_some());
+        for c in shown.chars() {
             let c = if c == '\t' { ' ' } else { c };
             let gid = slot.face.glyph_index(c).unwrap_or(GlyphId(0));
             let advance = slot.face.glyph_hor_advance(gid).unwrap_or(0);
@@ -355,20 +364,42 @@ mod bidi_tests {
     fn hebrew_is_reordered_and_numbers_keep_their_order() {
         // Logical "אבג 123": right-to-left text with a number, displayed with the
         // number on the left and the letters reversed.
-        assert_eq!(display_order("אבג 123"), "123 גבא");
-        assert_eq!(display_order("אבג"), "גבא");
+        assert_eq!(display_order("אבג 123", |_| true), "123 גבא");
+        assert_eq!(display_order("אבג", |_| true), "גבא");
     }
 
     #[test]
     fn brackets_are_mirrored_in_right_to_left_text() {
-        assert_eq!(display_order("(אב)"), "(בא)");
+        assert_eq!(display_order("(אב)", |_| true), "(בא)");
     }
 
     #[test]
     fn a_line_without_hebrew_is_left_alone() {
         assert!(matches!(
-            display_order("Motor Ω 电机"),
+            display_order("Motor Ω 电机", |_| true),
             std::borrow::Cow::Borrowed(_)
         ));
+    }
+}
+
+#[cfg(test)]
+mod arabic_order_tests {
+    use super::*;
+
+    #[test]
+    fn an_arabic_word_is_joined_and_reads_right_to_left() {
+        // beh beh beh (logical, initial to final): joined forms, then reversed for display.
+        assert_eq!(
+            display_order("\u{0628}\u{0628}\u{0628}", |_| true),
+            "\u{FE90}\u{FE92}\u{FE91}"
+        );
+    }
+
+    #[test]
+    fn arabic_with_a_number_keeps_the_number_in_order() {
+        assert_eq!(
+            display_order("\u{0628}\u{0628} 12", |_| true),
+            "12 \u{FE90}\u{FE91}"
+        );
     }
 }

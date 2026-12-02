@@ -1,6 +1,7 @@
 # Installs the optional KoperCAD font pack, SIL Open Font License 1.1, from the Noto projects:
 #   SC      Noto Sans SC (Chinese; other CJK fonts you put in the same folder work too). Default.
 #   Hebrew  Noto Sans Hebrew (the letters in the program and in PDFs).
+#   Arabic  Noto Sans Arabic (joined letters in PDFs; the font needs the presentation forms).
 #   All     every pack above.
 # Any other .ttf, .otf or .ttc file in the folder is used too.
 #
@@ -13,7 +14,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\install-font-pack.ps1 -Pack Hebrew
 #
 # Restart KoperCAD afterwards. To remove the pack, delete the folder.
-param([ValidateSet("SC", "Hebrew", "All")][string]$Pack = "SC")
+param([ValidateSet("SC", "Hebrew", "Arabic", "All")][string]$Pack = "SC")
 $ErrorActionPreference = "Stop"
 $cjk = "https://github.com/notofonts/noto-cjk/raw/main/Sans"
 $noto = "https://github.com/notofonts/notofonts.github.io/raw/main/fonts"
@@ -22,6 +23,11 @@ $files = @()
 if ($Pack -eq "SC" -or $Pack -eq "All") {
     $files += @{ Url = "$cjk/LICENSE"; Name = "NotoSansSC-LICENSE.txt"; MinBytes = 1000 }
     $files += @{ Url = "$cjk/SubsetOTF/SC/NotoSansSC-Regular.otf"; Name = "NotoSansSC-Regular.otf"; MinBytes = 1000000 }
+}
+if ($Pack -eq "Arabic" -or $Pack -eq "All") {
+    # Not yet tried against the live site from a Windows machine.
+    $files += @{ Url = "$noto/NotoSansArabic/LICENSE"; Name = "NotoSansArabic-LICENSE.txt"; MinBytes = 1000 }
+    $files += @{ Url = "$noto/NotoSansArabic/hinted/ttf/NotoSansArabic-Regular.ttf"; Name = "NotoSansArabic-Regular.ttf"; MinBytes = 20000 }
 }
 if ($Pack -eq "Hebrew" -or $Pack -eq "All") {
     # Not yet tried against the live site from a Windows machine: a wrong address stops here with a clear message.

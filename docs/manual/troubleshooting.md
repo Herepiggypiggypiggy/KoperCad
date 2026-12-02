@@ -30,6 +30,7 @@
 | Heat shows `stalled` | The solver stopped early; the result is marked. Run again or refine. |
 | Chinese, Japanese or Korean text shows as boxes | The program ships only Latin fonts. Put a CJK font (`.ttf`, `.otf`, `.ttc`) in `%APPDATA%\KoperCAD\fonts`, or run `scripts\install-font-pack.ps1` once (it downloads Noto Sans SC, SIL Open Font License), then restart. PDFs from the app and from `kopercad-cli` use the same folder. |
 | Hebrew text shows as boxes, in the program or in a PDF | The same folder: Noto Sans SC has no Hebrew. Run `scripts\install-font-pack.ps1 -Pack Hebrew` (Noto Sans Hebrew, SIL Open Font License; `-Pack All` installs both), or put any Hebrew `.ttf` in the folder, then restart. The Hebrew download address has not yet been tried from a Windows machine. |
+| Arabic text shows as boxes, or as separate letters, in a PDF | The program ships only Latin fonts. Run `scripts\install-font-pack.ps1 -Pack Arabic` (Noto Sans Arabic, SIL Open Font License) or put an Arabic `.ttf` in the folder, then restart. PDFs join the letters and read right to left; the font needs the Arabic presentation forms (Noto Sans Arabic has them), otherwise the letters stay separate. The program window itself does not join Arabic letters yet. The download address has not yet been tried from a Windows machine. |
 | Text is cut at a small window | Maximise the window; 1366 x 768 is the smallest tested size. |
 
 ## Report a problem
