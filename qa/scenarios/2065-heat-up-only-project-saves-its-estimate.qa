@@ -1,0 +1,43 @@
+@title Heat: a project with only a heat-up run keeps it, labelled as a 2D heat-up estimate
+@area Heat
+@sizes 1366x768 1920x1080
+# No solver run (the automatic run is cancelled while it meshes): the heat-up's last frame is what the project keeps, and the reopened panel says so.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 30
+click_text 3D #1
+wait 30
+key ctrl+k
+wait 4
+text switch heat on
+wait 6
+key Enter
+wait 2
+try click_text Cancel
+wait 10
+click_text Auto #1
+wait 10
+try click_text Cancel
+wait 30
+click_text Heat-up
+wait_s 60
+shot heat-up-only
+answer_dialog ~/Documents/KoperCAD/heat-up-only.kopercad
+key ctrl+shift+s
+wait 20
+expect_file ~/Documents/KoperCAD/heat-up-only.kopercad 4000
+open ~/Documents/KoperCAD/heat-up-only.kopercad
+wait 20
+click_text 3D #1
+wait 30
+key ctrl+k
+wait 4
+text show or hide heat
+wait 6
+key Enter
+wait 5
+try click_text Cancel
+wait 10
+expect "Saved result"
+expect "2D heat-up estimate"
+shot reopened
+check_layout

@@ -103,6 +103,12 @@ pub(crate) struct CustomDeviceUi {
     quick_side: Side,
     to_project: bool,
     to_library: bool,
+    /// Also add the device to the parts catalog under this maker and order number.
+    to_catalog: bool,
+    maker: String,
+    order: String,
+    /// Where the catalog part is written; the user's catalog file when `None`.
+    catalog_path: Option<std::path::PathBuf>,
     status: String,
     mine: Vec<Mine>,
     /// A device waiting for its second click on Remove.
@@ -122,6 +128,10 @@ impl Default for CustomDeviceUi {
             quick_side: Side::Top,
             to_project: true,
             to_library: true,
+            to_catalog: false,
+            maker: "Own design".into(),
+            order: String::new(),
+            catalog_path: None,
             status: String::new(),
             mine: Vec::new(),
             confirm_remove: None,
@@ -385,6 +395,18 @@ impl NovoApp {
         if !to_project && !to_library {
             return Err("Choose where to save it".into());
         }
+        let catalog_part = if self.wb.custom_device.to_catalog {
+            let (maker, order) = (
+                self.wb.custom_device.maker.trim().to_owned(),
+                self.wb.custom_device.order.trim().to_owned(),
+            );
+            if maker.is_empty() || order.is_empty() {
+                return Err("The parts catalog needs a maker and an order number".into());
+            }
+            Some(spec.catalog_part(&maker, &order))
+        } else {
+            None
+        };
         let taken_name =
             |m: &Mine| m.spec.name.trim().to_lowercase() == spec.name.trim().to_lowercase();
         let editing = self.wb.custom_device.slug.clone();
@@ -430,6 +452,18 @@ impl NovoApp {
                 .ok_or("No folder for your library on this computer")?;
             cd::save_to_folder(&folder, &slug, &spec)?;
             where_.push("your library");
+        }
+        if let Some(part) = catalog_part {
+            let path = self
+                .wb
+                .custom_device
+                .catalog_path
+                .clone()
+                .or_else(novo_parts::user_catalog_path)
+                .ok_or("No folder for your parts catalog on this computer")?;
+            super::parts_import::save_parts_to_user_catalog(&path, &[part])
+                .map_err(|e| format!("The parts catalog was not written: {e}"))?;
+            where_.push("your parts catalog");
         }
         let ui = &mut self.wb.custom_device;
         ui.slug = Some(slug.clone());
@@ -559,7 +593,17 @@ impl NovoApp {
                     .on_hover_text("Stored in the project file: it opens anywhere.");
                     ui.checkbox(&mut ui_state.to_library, "My library")
                         .on_hover_text("Stored in your symbol folder: usable in every project.");
+                    ui.checkbox(&mut ui_state.to_catalog, "Parts catalog")
+                        .on_hover_text("Also a part in your catalog, for the bill of materials.");
                 });
+                if ui_state.to_catalog {
+                    ui.horizontal(|ui| {
+                        ui.label("Maker");
+                        ui.add(egui::TextEdit::singleline(&mut ui_state.maker).desired_width(120.0));
+                        ui.label("Order number");
+                        ui.add(egui::TextEdit::singleline(&mut ui_state.order).desired_width(120.0));
+                    });
+                }
                 ui.horizontal(|ui| {
                     let can = valid && (ui_state.to_project || ui_state.to_library);
                     if ui.add_enabled(can, egui::Button::new("Save")).clicked() {
@@ -854,6 +898,18 @@ impl CustomDeviceUi {
             ..Fields::default()
         };
         self.slug = None;
+    }
+
+    pub(super) fn set_catalog_for_test(
+        &mut self,
+        path: std::path::PathBuf,
+        maker: &str,
+        order: &str,
+    ) {
+        self.to_catalog = true;
+        self.catalog_path = Some(path);
+        self.maker = maker.into();
+        self.order = order.into();
     }
 
     pub(super) fn set_targets_for_test(&mut self, project: bool, library: bool) {

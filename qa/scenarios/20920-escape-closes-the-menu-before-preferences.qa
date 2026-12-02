@@ -1,0 +1,28 @@
+@title Escape with the F10 menu open closes only the menu, the next Escape closes Preferences
+@area Shell
+@sizes 1366x768 1920x1080
+# Shell: Escape closed the docked Preferences pane together with the open menu. Where the user finds it: F10, Enter (menu opens), Escape.
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text preferences
+wait 6
+key Enter
+wait 40
+expect "Appearance"
+key F10
+wait 6
+key Enter
+wait 20
+shot menu-open
+expect "Preferences"
+key Escape
+wait 20
+expect "Appearance"
+shot menu-closed-preferences-stays
+key Escape
+wait 20
+expect_not "Appearance"
+shot preferences-closed
+check_layout

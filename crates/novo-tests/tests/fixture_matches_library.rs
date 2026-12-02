@@ -33,7 +33,7 @@ fn every_placed_symbol_exists_with_the_same_connection_points() {
 #[test]
 fn bridges_match_the_library() {
     // Includes the overload relay, whose heaters are permanent bridges
-    // since #12 (finding Q1 in docs/TEST_REPORT.md).
+    // since #12 (finding Q1 in docs/audit/TEST_REPORT.md).
     let library = Library::builtin().unwrap();
     let mut doc = Document::default();
     motor_starter(&mut doc).unwrap();

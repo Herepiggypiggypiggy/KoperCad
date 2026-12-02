@@ -1115,6 +1115,9 @@ impl NovoApp {
     /// the canvas first. Taken before the canvas runs, which would read it
     /// as its own Escape ladder while the pointer is over the drawing.
     pub(super) fn escape_popups(&mut self, ctx: &egui::Context) {
+        // A menu that was open when this frame began owns this Escape: egui closes it while the
+        // frame is drawn, and a window drawn after it would otherwise see the same key.
+        super::panel::note_popup_at_frame_start(ctx);
         let open = self.wb.field.is_open()
             || self.wb.occurrences.is_some()
             || self.wb.flags.open.is_some()
