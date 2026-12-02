@@ -88,7 +88,7 @@ pub(super) fn note_row(
 ) -> egui::Response {
     let row = ui.horizontal(|ui| {
         let tri = triangle(ui, severity, unchecked, title);
-        let text = ui.add(egui::Label::new(title).sense(egui::Sense::click()));
+        let text = ui.add(egui::Label::new(title).wrap().sense(egui::Sense::click()));
         detail_popup(&tri, detail);
         // The popup is tied to the triangle; the text opens the same one.
         if text.clicked() {
