@@ -1,0 +1,1188 @@
+//! The steps a scenario can take: one method per verb on [`Ctx`], and the sweeps.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{Value, json};
+
+use crate::testuser::Server;
+
+use super::checks::*;
+use super::scenario::*;
+
+pub(crate) enum Palette {
+    Ran,
+    Disabled,
+    Missing,
+    /// The command field never took the typed text: windows left open by earlier commands kept
+    /// the keyboard, so nothing can be said about this command yet.
+    Desync,
+}
+
+/// (id, title) of each shipped lesson that is not a draft.
+pub(crate) fn lesson_titles(root: &Path) -> Vec<(String, String)> {
+    let dir = root.join("assets/lessons");
+    let mut out = Vec::new();
+    let Ok(rd) = std::fs::read_dir(&dir) else {
+        return out;
+    };
+    for e in rd.flatten() {
+        let Ok(text) = std::fs::read_to_string(e.path().join("lesson.toml")) else {
+            continue;
+        };
+        let field = |key: &str| {
+            text.lines().find_map(|l| {
+                let rest = l.strip_prefix(key)?.trim_start().strip_prefix('=')?;
+                Some(rest.trim().trim_matches('"').to_owned())
+            })
+        };
+        if field("status").as_deref() == Some("draft") {
+            continue;
+        }
+        if let (Some(id), Some(title)) = (field("id"), field("title")) {
+            out.push((id, title));
+        }
+    }
+    out.sort();
+    out
+}
+
+pub(crate) struct StepResult {
+    pub(crate) n: usize,
+    pub(crate) text: String,
+    pub(crate) status: &'static str,
+    pub(crate) ms: u128,
+    pub(crate) error: Option<String>,
+    /// A measurement the step made (`frame_stats`), shown in the report.
+    pub(crate) note: Option<String>,
+}
+
+pub(crate) struct ScenarioRun {
+    pub(crate) name: String,
+    pub(crate) title: String,
+    pub(crate) area: String,
+    pub(crate) size: String,
+    pub(crate) status: &'static str,
+    pub(crate) steps: Vec<StepResult>,
+    pub(crate) shots: Vec<String>,
+    /// Files an export wrote that the run kept (`keep_file`), relative to the output folder.
+    pub(crate) files: Vec<String>,
+    pub(crate) findings: Vec<usize>,
+    pub(crate) seconds: f64,
+}
+
+pub(crate) struct Ctx<'a> {
+    pub(crate) srv: Server,
+    pub(crate) out: &'a Path,
+    pub(crate) root: &'a Path,
+    pub(crate) scenario: &'a Scenario,
+    pub(crate) size: String,
+    pub(crate) shot_n: usize,
+    pub(crate) tree_n: usize,
+    pub(crate) notes: Vec<String>,
+    pub(crate) sweeps: &'a mut Vec<Value>,
+    pub(crate) shots: Vec<String>,
+    pub(crate) files: Vec<String>,
+    pub(crate) done: Vec<String>,
+    pub(crate) findings: &'a mut Vec<Finding>,
+    pub(crate) mine: Vec<usize>,
+    pub(crate) last_shot: Option<String>,
+}
+
+impl Ctx<'_> {
+    pub(crate) fn add(
+        &mut self,
+        severity: &'static str,
+        kind: &'static str,
+        title: String,
+        expected: &str,
+        saw: String,
+    ) {
+        // One screenshot of the moment, so the finding always has a picture.
+        let shot = self
+            .take_shot(&format!("finding-{}", self.findings.len() + 1))
+            .ok();
+        self.findings.push(Finding {
+            severity,
+            kind,
+            area: self.scenario.area.clone(),
+            title,
+            scenario: self.scenario.file.clone(),
+            size: self.size.clone(),
+            steps: self.done.clone(),
+            expected: expected.to_owned(),
+            saw,
+            screenshot: shot,
+        });
+        self.mine.push(self.findings.len() - 1);
+    }
+
+    pub(crate) fn take_shot(&mut self, label: &str) -> Result<String, String> {
+        self.shot_n += 1;
+        let label: String = label
+            .chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() || c == '-' {
+                    c
+                } else {
+                    '-'
+                }
+            })
+            .collect();
+        let name = format!(
+            "{}-{}-{:02}-{}.png",
+            self.scenario.file, self.size, self.shot_n, label
+        );
+        let path = self.srv.shot_file(&name)?;
+        // The app writes where `--shots` points; keep the file there.
+        let rel = path
+            .strip_prefix(self.out)
+            .map_or_else(|_| name.clone(), |p| p.to_string_lossy().replace('\\', "/"));
+        self.shots.push(rel.clone());
+        self.last_shot = Some(rel.clone());
+        Ok(rel)
+    }
+
+    /// Runs each (id, label) through the command field and records what
+    /// happened: found, unavailable, ran, new layout problems, a crash.
+    pub(crate) fn sweep(
+        &mut self,
+        kind: &'static str,
+        todo: Vec<(String, String)>,
+    ) -> Result<(), String> {
+        let mut rows: Vec<Value> = Vec::new();
+        let total = todo.len();
+        let mut before = self.layout_titles();
+        for (i, (id, label)) in todo.into_iter().enumerate() {
+            let log_before = std::fs::metadata(self.srv.app_log()).map_or(0, |m| m.len());
+            self.done.push(format!("{kind}: {label} ({id})"));
+            let mut outcome = self.run_in_palette(&label, kind == "lessons");
+            if matches!(outcome, Ok(Palette::Desync)) {
+                // Earlier commands left windows that keep the keyboard. Start the app afresh and
+                // ask again, so the lost keyboard is not reported as a missing command.
+                self.reset_sweep_app()?;
+                before = self.layout_titles();
+                outcome = self.run_in_palette(&label, kind == "lessons");
+            }
+            let mut status = "ran";
+            match outcome {
+                Ok(Palette::Desync) => {
+                    status = "not-found";
+                    self.add(
+                        "S3",
+                        "palette",
+                        format!("The command field takes no typing before {label}"),
+                        "typing in the command field works on a freshly started app",
+                        format!(
+                            "the text `{label}` never appeared in the field after a restart ({id})"
+                        ),
+                    );
+                }
+                Ok(Palette::Ran) => {}
+                Ok(Palette::Disabled) => status = "unavailable",
+                Ok(Palette::Missing) => {
+                    status = "not-found";
+                    self.add(
+                        "S3",
+                        "palette",
+                        format!("{label} is not found by its own name in the command field"),
+                        "typing the label lists the command",
+                        format!("no row starting with `{label}` after typing it ({id})"),
+                    );
+                }
+                Err(e) => {
+                    status = "crashed";
+                    self.add(
+                        "S1",
+                        "crash",
+                        format!("{label} stopped the app"),
+                        "the command runs or reports why not",
+                        e,
+                    );
+                    // Carry on with a fresh app.
+                    self.reset_sweep_app()?;
+                }
+            }
+            if status == "ran" {
+                if let (Ok(nodes), Ok(win)) = (self.tree(), self.window()) {
+                    let hits = layout_hits(&nodes, win);
+                    for (sev, k, title, detail) in &hits {
+                        if !before.contains(title) {
+                            self.add(
+                                sev,
+                                k,
+                                format!("after {label}: {title}"),
+                                "no new layout problem",
+                                detail.clone(),
+                            );
+                        }
+                    }
+                    // The next command is judged against this state.
+                    before = hits.into_iter().map(|h| h.2).collect();
+                }
+                let grown = std::fs::read_to_string(self.srv.app_log())
+                    .map(|t| t.get(log_before as usize..).unwrap_or("").to_owned())
+                    .unwrap_or_default();
+                let trouble = log_trouble(&grown);
+                if !trouble.is_empty() {
+                    self.add(
+                        "S1",
+                        "log",
+                        format!("{label} made the app log a panic or GPU error"),
+                        "a clean log",
+                        trouble.join(" | "),
+                    );
+                }
+            }
+            self.done.pop();
+            rows.push(json!({"id": id, "label": label, "status": status}));
+            // Whatever it opened, close it again.
+            let _ = self.srv.tool("key", &json!({"keys": "Escape Escape"}));
+            if (i + 1) % 25 == 0 {
+                eprintln!("  ... {}/{total} {kind}", i + 1);
+            }
+        }
+        let count = |s: &str| rows.iter().filter(|r| r["status"] == s).count();
+        self.sweeps.push(json!({
+            "scenario": self.scenario.file, "size": self.size, "kind": kind,
+            "total": rows.len(), "ran": count("ran"), "unavailable": count("unavailable"),
+            "not_found": count("not-found"), "crashed": count("crashed"), "rows": rows,
+        }));
+        Ok(())
+    }
+
+    /// A fresh app on the starter example, the state a sweep starts from.
+    pub(crate) fn reset_sweep_app(&mut self) -> Result<(), String> {
+        self.srv.stop();
+        self.srv.set_project(None);
+        self.srv.ensure()?;
+        let _ = self.step(&["open_starter_example".into()]);
+        let _ = self.srv.tool("wait", &json!({"frames": 20}));
+        Ok(())
+    }
+
+    pub(crate) fn layout_titles(&mut self) -> Vec<String> {
+        match (self.tree(), self.window()) {
+            (Ok(nodes), Ok(win)) => layout_hits(&nodes, win).into_iter().map(|h| h.2).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Opens the command field, types `label`, clicks the row that starts
+    /// with it (a lesson row ends in "Lesson").
+    pub(crate) fn run_in_palette(&mut self, label: &str, lesson: bool) -> Result<Palette, String> {
+        // A window left open by an earlier command can keep the keyboard: the field then stays
+        // empty. Try again, a little slower, before calling the command missing.
+        let mut nodes = Vec::new();
+        let mut typed_ok = false;
+        for attempt in 0..3u32 {
+            self.srv.tool("key", &json!({"keys": "Escape"}))?;
+            if attempt > 0 {
+                self.srv.tool("key", &json!({"keys": "Escape"}))?;
+            }
+            self.srv.tool("key", &json!({"keys": "ctrl+k"}))?;
+            self.srv.tool("wait", &json!({"frames": 2 + 6 * attempt}))?;
+            self.srv.tool("text", &json!({"text": label}))?;
+            self.srv.tool("wait", &json!({"frames": 2 + 6 * attempt}))?;
+            nodes = self.tree()?;
+            let typed = nodes.iter().any(|n| {
+                n["role"]
+                    .as_str()
+                    .is_some_and(|r| r.eq_ignore_ascii_case("textinput"))
+                    && (n["label"].as_str() == Some(label) || n["value"].as_str() == Some(label))
+            });
+            if typed {
+                typed_ok = true;
+                break;
+            }
+        }
+        let row = nodes.iter().find(|n| {
+            let l = n["label"].as_str().unwrap_or("").trim_start();
+            n["role"]
+                .as_str()
+                .is_some_and(|r| r.eq_ignore_ascii_case("button"))
+                && l.strip_prefix(label)
+                    .is_some_and(|rest| rest.starts_with("  ") || rest.starts_with(':'))
+                && (!lesson || l.len() > label.len() + 3)
+        });
+        let Some(row) = row else {
+            return Ok(if typed_ok {
+                Palette::Missing
+            } else {
+                Palette::Desync
+            });
+        };
+        if row["disabled"] == json!(true) {
+            return Ok(Palette::Disabled);
+        }
+        let r = rect(row).ok_or("row has no rect")?;
+        // A row below the window edge is scrolled out: Enter takes the first.
+        if r[3] > 760.0 {
+            self.srv.tool("key", &json!({"keys": "Enter"}))?;
+        } else {
+            let args = json!({"x": (r[0] + r[2]) / 2.0, "y": (r[1] + r[3]) / 2.0});
+            self.srv.tool("click", &args)?;
+        }
+        self.srv.tool("wait", &json!({"frames": 6}))?;
+        // Still answering?
+        self.tree()?;
+        Ok(Palette::Ran)
+    }
+
+    pub(crate) fn tree(&mut self) -> Result<Vec<Value>, String> {
+        let r = self.srv.send(json!({"cmd": "ui_tree"}))?;
+        Ok(r["nodes"].as_array().cloned().unwrap_or_default())
+    }
+
+    /// With `KOPERCAD_QA_TEXT_AUDIT=<file>` every screenshot also appends the
+    /// labels of more than [`TEXT_WORDS`] words on screen to that file (tab
+    /// separated: scenario, size, shot label, words, text): the program-wide
+    /// inventory of explanation text. Best effort; never a finding.
+    pub(crate) fn audit_text(&mut self, shot: &str) {
+        let Some(path) = std::env::var_os("KOPERCAD_QA_TEXT_AUDIT") else {
+            return;
+        };
+        let Ok(nodes) = self.tree() else { return };
+        let mut lines = String::new();
+        let mut seen: Vec<&str> = Vec::new();
+        for n in &nodes {
+            let role = n["role"].as_str().unwrap_or("");
+            let label = n["label"].as_str().unwrap_or("");
+            let words = label.split_whitespace().count();
+            if role.eq_ignore_ascii_case("label") && words > TEXT_WORDS && !seen.contains(&label) {
+                seen.push(label);
+                lines.push_str(&format!(
+                    "{}\t{}\t{shot}\t{words}\t{}\n",
+                    self.scenario.file,
+                    self.size,
+                    label.replace(['\t', '\n'], " ")
+                ));
+            }
+        }
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+        {
+            use std::io::Write as _;
+            let _ = f.write_all(lines.as_bytes());
+        }
+    }
+
+    pub(crate) fn window(&mut self) -> Result<(f64, f64), String> {
+        let r = self.srv.send(json!({"cmd": "info"}))?;
+        Ok((
+            r["size"][0].as_f64().unwrap_or(0.0),
+            r["size"][1].as_f64().unwrap_or(0.0),
+        ))
+    }
+
+    /// `~/` is the app's own home folder (where exports without a file dialog
+    /// land, e.g. `~/Documents/KoperCAD/*.pdf`); other relative paths start at the repository.
+    pub(crate) fn resolve(&self, p: &str) -> Result<PathBuf, String> {
+        if let Some(rest) = p.strip_prefix("~/") {
+            return app_home_path(rest);
+        }
+        let p = PathBuf::from(p);
+        Ok(if p.is_absolute() {
+            p
+        } else {
+            self.root.join(p)
+        })
+    }
+
+    /// Runs one step. `Err` stops the scenario (the app is gone or the step
+    /// cannot go on); findings are recorded and the run continues.
+    pub(crate) fn step(&mut self, words: &[String]) -> Result<(), String> {
+        let a = |i: usize| words.get(i).map(String::as_str);
+        let need = |i: usize, what: &str| a(i).ok_or_else(|| format!("{} needs {what}", words[0]));
+        let num = |i: usize, what: &str| -> Result<f64, String> {
+            need(i, what)?
+                .parse::<f64>()
+                .map_err(|_| format!("{} needs a number for {what}", words[0]))
+        };
+        match words[0].as_str() {
+            "open" => {
+                let mut p = self.resolve(need(1, "a project file")?)?;
+                if !p.exists() {
+                    return Err(format!("project file {} not found", p.display()));
+                }
+                // A project in the repository is opened as a copy: the app autosaves edits,
+                // and a run must not change a committed fixture.
+                if p.starts_with(self.root) {
+                    let dir = std::env::temp_dir()
+                        .join(format!("kopercad-qa-open-{}", std::process::id()));
+                    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+                    let copy = dir.join(p.file_name().unwrap_or_default());
+                    std::fs::copy(&p, &copy)
+                        .map_err(|e| format!("copying {}: {e}", p.display()))?;
+                    p = copy;
+                }
+                self.srv.stop();
+                // A project under `~/` was saved by this run: keep the profile folder it lives in.
+                self.srv.keep_profile(words[1].starts_with("~/"));
+                self.srv.set_project(Some(p));
+                self.srv.ensure()?;
+                Ok(())
+            }
+            "library" => {
+                let dir = self.resolve(need(1, "a library folder")?)?;
+                if !dir.join("records.json").exists() {
+                    return Err(format!(
+                        "library folder {} has no records.json",
+                        dir.display()
+                    ));
+                }
+                // Restart with the library in the profile; every later launch
+                // of the scenario has it too.
+                self.srv.stop();
+                self.srv.keep_profile(false);
+                self.srv.set_library_seed(Some(dir));
+                self.srv.ensure()
+            }
+            "user_catalog" => {
+                let file = self.resolve(need(1, "a parts catalog file")?)?;
+                if !file.exists() {
+                    return Err(format!("catalog file {} not found", file.display()));
+                }
+                // Restart with the catalog in the profile; every later launch
+                // of the scenario has it too.
+                self.srv.stop();
+                self.srv.keep_profile(false);
+                self.srv.set_catalog_seed(Some(file));
+                self.srv.ensure()
+            }
+            "macro_library" => {
+                let dir = self.resolve(need(1, "a folder of macros")?)?;
+                if !dir.is_dir() {
+                    return Err(format!("macro folder {} not found", dir.display()));
+                }
+                // Restart with the macros in the profile; every later launch
+                // of the scenario has them too.
+                self.srv.stop();
+                self.srv.keep_profile(false);
+                self.srv.set_macro_seed(Some(dir));
+                self.srv.ensure()
+            }
+            "supplier_list" => {
+                let file = self.resolve(need(1, "a suppliers.json file")?)?;
+                if !file.exists() {
+                    return Err(format!("supplier list {} not found", file.display()));
+                }
+                // Restart with the list in the profile; every later launch of
+                // the scenario has it too.
+                self.srv.stop();
+                self.srv.keep_profile(false);
+                self.srv.set_supplier_seed(Some(file));
+                self.srv.ensure()
+            }
+            "fresh" => {
+                self.srv.stop();
+                self.srv.keep_profile(false);
+                self.srv.set_project(None);
+                self.srv.ensure()
+            }
+            "shot" => {
+                let label = need(1, "a label")?;
+                self.take_shot(label)?;
+                self.audit_text(label);
+                Ok(())
+            }
+            "wait" => {
+                let frames = a(1).map_or(Ok(4.0), |_| num(1, "frames"))?;
+                if !(1.0..=600.0).contains(&frames) {
+                    eprintln!(
+                        "qa: warning: {}: `wait {frames}` is outside 1..600 frames and is clamped (use wait_s for long waits)",
+                        self.scenario.file
+                    );
+                }
+                self.srv
+                    .tool("wait", &json!({"frames": frames}))
+                    .map(|_| ())
+            }
+            "wait_s" => {
+                // Real seconds, for work that runs on the wall clock (a
+                // solver on its own thread); `wait` counts frames, which
+                // pass faster in a small window.
+                let secs = num(1, "seconds")?;
+                if !secs.is_finite() {
+                    return Err("wait_s needs a finite number of seconds".into());
+                }
+                if !(0.0..=300.0).contains(&secs) {
+                    eprintln!(
+                        "qa: warning: {}: `wait_s {secs}` is outside 0..300 seconds and is clamped",
+                        self.scenario.file
+                    );
+                }
+                let secs = secs.clamp(0.0, 300.0);
+                std::thread::sleep(std::time::Duration::from_secs_f64(secs));
+                self.srv.tool("wait", &json!({"frames": 4})).map(|_| ())
+            }
+            "frame_stats" => {
+                // `frame_stats [pan|zoom|none] [frames]`: how long frames take
+                // with the page moving; the numbers go into the step list.
+                let motion = a(1).unwrap_or("pan").to_owned();
+                let frames = a(2).map_or(Ok(120.0), |_| num(2, "frames"))?;
+                let r = self
+                    .srv
+                    .send(json!({"cmd": "frame_stats", "motion": motion, "frames": frames}))?;
+                let s = &r["frame_stats"];
+                let f = |k: &str, q: &str| s[k][q].as_f64().unwrap_or(f64::NAN);
+                self.notes.push(format!(
+                    "frame_stats {motion}, {} frames: UI pass {:.1} ms mean, {:.1} median, {:.1} p95, {:.1} worst; whole frame {:.1} mean, {:.1} median, {:.1} p95, {:.1} worst (ms)",
+                    s["frames"],
+                    f("pass_ms", "mean"),
+                    f("pass_ms", "median"),
+                    f("pass_ms", "p95"),
+                    f("pass_ms", "max"),
+                    f("period_ms", "mean"),
+                    f("period_ms", "median"),
+                    f("period_ms", "p95"),
+                    f("period_ms", "max"),
+                ));
+                Ok(())
+            }
+            "expect_popups_stable" => {
+                // `expect_popups_stable [frames]`: with a menu or popup open, run
+                // frames and fail if it closed, reopened or jumped (the flashing
+                // and twitching of a menu that is rebuilt every frame).
+                let frames = a(1).map_or(Ok(60.0), |_| num(1, "frames"))?;
+                let r = self
+                    .srv
+                    .send(json!({"cmd": "watch_popups", "frames": frames}))?;
+                let w = &r["watch_popups"];
+                let n = |k: &str| w[k].as_u64().unwrap_or(0);
+                let line = format!(
+                    "popups over {} frames: {} open at the start, {} at the end, closed in {}, opened in {}, moved in {}, restacked in {}",
+                    w["frames"],
+                    n("open_first"),
+                    n("open_last"),
+                    n("closed"),
+                    n("opened"),
+                    n("moved"),
+                    n("reordered")
+                );
+                self.notes.push(line.clone());
+                if n("open_first") == 0 {
+                    return Err(format!("no popup or menu was open to watch ({line})"));
+                }
+                if n("closed") + n("opened") + n("moved") + n("reordered") > 0 {
+                    return Err(format!("a menu is not steady: {line}"));
+                }
+                Ok(())
+            }
+            "resize" => {
+                let args = json!({"w": num(1, "w")?, "h": num(2, "h")?});
+                self.srv.tool("resize", &args)?;
+                self.srv.tool("wait", &json!({"frames": 10}))?;
+                let w = self.window()?;
+                self.notes
+                    .push(format!("window after resize: {}x{}", w.0, w.1));
+                Ok(())
+            }
+            "click_text" => {
+                // `click_text "Reports" #2` picks the second match: the same
+                // label can be a menu and a workspace button.
+                let want = need(1, "the label")?.to_lowercase();
+                let mut role = None;
+                let mut nth = 1usize;
+                for w in &words[2..] {
+                    if let Some(n) = w.strip_prefix('#') {
+                        nth = n.parse().map_err(|_| format!("bad index {w}"))?;
+                    } else {
+                        role = Some(w.to_lowercase());
+                    }
+                }
+                let nodes = self.tree()?;
+                let ok = |n: &&Value, exact: bool| {
+                    let label = norm(n["label"].as_str().unwrap_or(""));
+                    (if exact {
+                        label == want
+                    } else {
+                        label.contains(&want)
+                    }) && n["disabled"] != json!(true)
+                        && role.as_ref().is_none_or(|r| {
+                            n["role"]
+                                .as_str()
+                                .is_some_and(|x| x.eq_ignore_ascii_case(r))
+                        })
+                        && rect(n).is_some_and(|r| r[2] > r[0] && r[3] > r[1])
+                };
+                let mut hits: Vec<&Value> = nodes.iter().filter(|n| ok(n, true)).collect();
+                if hits.is_empty() {
+                    hits = nodes.iter().filter(|n| ok(n, false)).collect();
+                }
+                let n = hits.get(nth - 1).ok_or_else(|| {
+                    format!("no enabled widget labelled `{}` (match {nth})", words[1])
+                })?;
+                let r = rect(n).ok_or("widget has no rect")?;
+                let args = json!({"x": (r[0] + r[2]) / 2.0, "y": (r[1] + r[3]) / 2.0});
+                self.srv.tool("click", &args).map(|_| ())
+            }
+            "double_click" => {
+                let args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "count": 2});
+                self.srv.tool("click", &args).map(|_| ())
+            }
+            "click" | "move" => {
+                let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?});
+                // `click X Y right` (or `middle`) presses that button; `double`
+                // presses twice fast enough to count as a double click; `ctrl`
+                // and `shift` hold those keys, in any order.
+                if words[0] == "click" {
+                    let mut held = Vec::new();
+                    for word in &words[3.min(words.len())..] {
+                        match word.as_str() {
+                            "ctrl" | "shift" => held.push(json!(word)),
+                            "right" | "middle" => args["button"] = json!(word),
+                            "double" => args["count"] = json!(2),
+                            other => {
+                                return Err(format!(
+                                    "click: `{other}` is not right, middle, double, ctrl or shift"
+                                ));
+                            }
+                        }
+                    }
+                    if !held.is_empty() {
+                        args["modifiers"] = json!(held);
+                    }
+                }
+                self.srv.tool(&words[0], &args).map(|_| ())
+            }
+            // Press or release at a point and leave it, to take a picture mid-drag (`move` between).
+            "mouse_down" | "mouse_up" => {
+                let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?});
+                pointer_words(&words[3.min(words.len())..], &mut args)?;
+                self.srv.tool(&words[0], &args).map(|_| ())
+            }
+            // Hold a key down or let it go, for rows that need a held key (Q for the place wheel,
+            // Space for pan): `key_down q`, `wait 20`, `key_up q`.
+            "key_down" | "key_up" => {
+                let keys = words[1..].join(" ");
+                if keys.is_empty() {
+                    return Err(format!("{} needs a key", words[0]));
+                }
+                let phase = if words[0] == "key_down" { "down" } else { "up" };
+                self.srv
+                    .tool("key", &json!({"keys": keys, "phase": phase}))
+                    .map(|_| ())
+            }
+            // The fake gamepad of the control mode: `pad axis left_y 0.8`, `pad button south down`,
+            // `pad disconnect`, `pad connect`, `pad centre`.
+            "pad" => {
+                let req = match need(1, "axis, button, connect, disconnect or centre")? {
+                    "axis" => {
+                        json!({"cmd": "pad", "axis": need(2, "an axis name")?, "value": num(3, "value")?})
+                    }
+                    "button" => {
+                        let down = match need(3, "down or up")? {
+                            "down" => true,
+                            "up" => false,
+                            other => {
+                                return Err(format!("pad button: `{other}` is not down or up"));
+                            }
+                        };
+                        json!({"cmd": "pad", "button": need(2, "a button name")?, "down": down})
+                    }
+                    "connect" => json!({"cmd": "pad", "connect": true}),
+                    "disconnect" => json!({"cmd": "pad", "connect": false}),
+                    "centre" | "center" => json!({"cmd": "pad", "centre": true}),
+                    other => {
+                        return Err(format!(
+                            "pad: `{other}` is not axis, button, connect, disconnect or centre"
+                        ));
+                    }
+                };
+                self.srv.send(req).map(|_| ())
+            }
+            // `drag X1 Y1 X2 Y2 [STEPS] [right|middle] [ctrl] [shift] [alt]`
+            "drag" => {
+                let mut args = json!({"from": [num(1, "x1")?, num(2, "y1")?],
+                                  "to": [num(3, "x2")?, num(4, "y2")?]});
+                let mut rest = &words[5.min(words.len())..];
+                if let Some(n) = rest.first().and_then(|w| w.parse::<f64>().ok()) {
+                    args["steps"] = json!(n);
+                    rest = &rest[1..];
+                }
+                pointer_words(rest, &mut args)?;
+                self.srv.tool("drag", &args).map(|_| ())
+            }
+            // `scroll X Y DY [line|page] [ctrl] [shift] [alt]`: `line` is a real wheel (zooms the
+            // canvas); the default is a trackpad (points, pans).
+            "scroll" => {
+                let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "dy": num(3, "dy")?});
+                pointer_words(&words[4.min(words.len())..], &mut args)?;
+                self.srv.tool("scroll", &args).map(|_| ())
+            }
+            "key" => {
+                let keys = words[1..].join(" ");
+                if keys.is_empty() {
+                    return Err("key needs keys".into());
+                }
+                self.srv.tool("key", &json!({"keys": keys})).map(|_| ())
+            }
+            "text" => self
+                .srv
+                .tool("text", &json!({"text": words[1..].join(" ")}))
+                .map(|_| ()),
+            "answer_dialog" => {
+                let p = self.resolve(need(1, "a path")?)?;
+                // Only the app's home folder is created on demand; a typo elsewhere must not leave folders behind.
+                if words[1].starts_with("~/")
+                    && let Some(dir) = p.parent()
+                {
+                    let _ = std::fs::create_dir_all(dir);
+                }
+                self.srv
+                    .tool("answer_dialog", &json!({"path": p.to_string_lossy()}))
+                    .map(|_| ())
+            }
+            "open_starter_example" => {
+                // `open_starter_example`: the setup step of most scenarios. "Open
+                // example" opens the Templates and examples window; the
+                // motor starter is its first example tile.
+                let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
+                self.step(&w(&["click_text", "Open example"]))?;
+                self.step(&w(&["wait", "10"]))?;
+                self.step(&w(&["text", "starter"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["click_text", "Open motor starter example"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["click_text", "Open", "Button"]))?;
+                self.step(&w(&["wait", "20"]))
+            }
+            "import_table" => {
+                // `import_table FILE`: File > Import... > Import parts table,
+                // with the file dialog answered, so a scenario can
+                // screenshot the mapping, rows and refusal screens.
+                let file = need(1, "a table file")?.to_owned();
+                let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
+                self.step(&w(&["answer_dialog", &file]))?;
+                self.step(&w(&["click_text", "File"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["click_text", "Import..."]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["text", "table"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["click_text", "Import parts table"]))?;
+                self.step(&w(&["wait", "2"]))?;
+                self.step(&w(&["click_text", "Import", "Button", "#1"]))?;
+                self.step(&w(&["wait", "20"]))
+            }
+            "expect" | "expect_not" => {
+                let want = need(1, "text")?.to_lowercase();
+                let nodes = self.tree()?;
+                let present = nodes.iter().any(|n| {
+                    n["label"]
+                        .as_str()
+                        .is_some_and(|l| l.to_lowercase().contains(&want))
+                        || n["value"]
+                            .as_str()
+                            .is_some_and(|l| l.to_lowercase().contains(&want))
+                });
+                if words[0] == "expect" && !present {
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("`{}` not on screen", words[1]),
+                        &format!("a control or text containing `{}`", words[1]),
+                        "not found in the widget tree".into(),
+                    );
+                } else if words[0] == "expect_not" && present {
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("`{}` is on screen", words[1]),
+                        &format!("nothing containing `{}`", words[1]),
+                        "found in the widget tree".into(),
+                    );
+                }
+                Ok(())
+            }
+            "expect_enabled" | "expect_disabled" => {
+                // The control with this label (exact first) is enabled or disabled.
+                let want = need(1, "a label")?.trim().to_lowercase();
+                let nodes = self.tree()?;
+                let label = |n: &Value| norm(n["label"].as_str().unwrap_or(""));
+                let node = nodes
+                    .iter()
+                    .find(|n| label(n) == want && interactive(n["role"].as_str().unwrap_or("")))
+                    .or_else(|| {
+                        nodes.iter().find(|n| {
+                            label(n).starts_with(&want)
+                                && interactive(n["role"].as_str().unwrap_or(""))
+                        })
+                    });
+                let Some(n) = node else {
+                    let near: Vec<String> = nodes
+                        .iter()
+                        .filter(|n| label(n).contains(&want))
+                        .map(|n| format!("{} {:?}", n["role"], n["label"]))
+                        .collect();
+                    return Err(format!(
+                        "no control labelled `{}` (near: {})",
+                        words[1],
+                        near.join(", ")
+                    ));
+                };
+                let disabled = n["disabled"] == json!(true);
+                if (words[0] == "expect_disabled") != disabled {
+                    let (exp, saw) = if disabled {
+                        ("enabled", "disabled")
+                    } else {
+                        ("disabled", "enabled")
+                    };
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("`{}` is {saw}", words[1]),
+                        &format!("`{}` is {exp}", words[1]),
+                        format!("the widget tree says {saw}"),
+                    );
+                }
+                Ok(())
+            }
+            "expect_scene" => {
+                let want = need(1, "text")?;
+                let r = self.srv.send(json!({"cmd": "scene"}))?;
+                if !r["scene"].to_string().contains(want) {
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("`{want}` not in the project data"),
+                        &format!("the scene dump contains `{want}`"),
+                        "not found".into(),
+                    );
+                }
+                Ok(())
+            }
+            "expect_scene_not" => {
+                let want = need(1, "text")?;
+                let r = self.srv.send(json!({"cmd": "scene"}))?;
+                if r["scene"].to_string().contains(want) {
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("`{want}` is in the project data"),
+                        &format!("the scene dump does not contain `{want}`"),
+                        "found".into(),
+                    );
+                }
+                Ok(())
+            }
+            "expect_dialog" => {
+                // The native dialog cannot be screenshotted; its request line (title, filter,
+                // suggested name) is what the app showed. Drains the dialog log.
+                let want = need(1, "text")?;
+                let r = self.srv.send(json!({"cmd": "dialogs"}))?;
+                let lines: Vec<String> = r["requests"]
+                    .as_array()
+                    .map(|a| {
+                        a.iter()
+                            .filter_map(|l| l.as_str().map(str::to_owned))
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                for line in &lines {
+                    eprintln!("  dialog  {line}");
+                }
+                if !lines.iter().any(|l| l.contains(want)) {
+                    self.add(
+                        "S3",
+                        "expect",
+                        format!("no dialog request containing `{want}`"),
+                        &format!("a file dialog request contains `{want}`"),
+                        lines.join(" | "),
+                    );
+                }
+                Ok(())
+            }
+            "expect_file" => {
+                let path = self.resolve(need(1, "path")?)?;
+                let min: u64 = a(2).and_then(|w| w.parse().ok()).unwrap_or(1);
+                let len = biggest_match(&path);
+                if len < min {
+                    self.add(
+                        "S2",
+                        "expect",
+                        format!("file `{}` missing or too small", path.display()),
+                        &format!("the file exists and has at least {min} bytes"),
+                        format!("{len} bytes"),
+                    );
+                }
+                Ok(())
+            }
+            "keep_file" => {
+                // Copies what an export wrote into `files/` of the output
+                // folder, so a reader of the report can open the real PDF.
+                let path = self.resolve(need(1, "path")?)?;
+                let found = match_paths(&path);
+                if found.is_empty() {
+                    self.add(
+                        "S2",
+                        "expect",
+                        format!("file `{}` missing, nothing to keep", path.display()),
+                        "the export wrote the file",
+                        "not found".into(),
+                    );
+                    return Ok(());
+                }
+                let dir = self.out.join("files");
+                std::fs::create_dir_all(&dir)
+                    .map_err(|e| format!("creating {}: {e}", dir.display()))?;
+                for f in found {
+                    let base = f
+                        .file_name()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .into_owned();
+                    let name = format!("{}-{}-{}", self.scenario.file, self.size, base)
+                        .replace([' ', '(', ')'], "_");
+                    std::fs::copy(&f, dir.join(&name))
+                        .map_err(|e| format!("keeping {}: {e}", f.display()))?;
+                    self.files.push(format!("files/{name}"));
+                }
+                Ok(())
+            }
+            "check_layout" => {
+                let nodes = self.tree()?;
+                let win = self.window()?;
+                for (sev, kind, title, detail) in layout_hits(&nodes, win) {
+                    self.add(
+                        sev,
+                        kind,
+                        title,
+                        "every control fully visible and not overlapped",
+                        detail,
+                    );
+                }
+                Ok(())
+            }
+            "check_text" => {
+                let max = a(1)
+                    .map(|v| {
+                        v.parse::<usize>()
+                            .map_err(|_| format!("bad word count {v}"))
+                    })
+                    .transpose()?
+                    .unwrap_or(TEXT_WORDS);
+                let skip_cells = match a(2) {
+                    None => false,
+                    Some("cells") => true,
+                    Some(o) => return Err(format!("check_text option must be cells, not {o}")),
+                };
+                let nodes = self.tree()?;
+                for (sev, kind, title, detail) in text_hits(&nodes, max, skip_cells) {
+                    self.add(
+                        sev,
+                        kind,
+                        title,
+                        "no label longer than a few words; explanations behind the ? icon",
+                        detail,
+                    );
+                }
+                Ok(())
+            }
+            "expect_shots_differ" => {
+                // Two earlier `shot`s of the same window must differ in at least this share of
+                // pixels (default 1 %): a switch that only a picture can show has an effect.
+                let (first, second) = (
+                    need(1, "a first shot label")?,
+                    need(2, "a second shot label")?,
+                );
+                let min = a(3)
+                    .map(|v| v.parse::<f64>().map_err(|_| format!("bad percent {v}")))
+                    .transpose()?
+                    .unwrap_or(1.0);
+                let find = |label: &str| -> Result<PathBuf, String> {
+                    let tail = format!("-{label}.png");
+                    self.shots
+                        .iter()
+                        .rev()
+                        .find(|r| r.ends_with(&tail))
+                        .map(|r| self.out.join(r))
+                        .ok_or_else(|| format!("no shot named {label}"))
+                };
+                let (pa, pb) = (find(first)?, find(second)?);
+                let share = differing_fraction(&pa, &pb)?;
+                if share * 100.0 < min {
+                    self.add(
+                        "S3",
+                        "no-change",
+                        format!("{first} and {second} look the same"),
+                        "at least the asked share of the pixels differ",
+                        format!("{:.2} % of the pixels differ", share * 100.0),
+                    );
+                }
+                Ok(())
+            }
+            "check_blank" => {
+                let label = a(1).unwrap_or("blank-check");
+                let rel = self.take_shot(label)?;
+                let path = self.out.join(&rel);
+                let busy = busy_fraction(&path)?;
+                if busy < 0.02 {
+                    self.add(
+                        "S2",
+                        "blank",
+                        "the window is (almost) one flat colour".into(),
+                        "a drawn workspace",
+                        format!(
+                            "only {:.2}% of pixels differ from the background",
+                            busy * 100.0
+                        ),
+                    );
+                }
+                Ok(())
+            }
+            "sweep_commands" => {
+                // Every command of the command field, by its own label.
+                let mut group = None;
+                let mut max = usize::MAX;
+                for w in &words[1..] {
+                    if let Some(n) = w.strip_prefix("max=") {
+                        max = n.parse().map_err(|_| format!("bad {w}"))?;
+                    } else {
+                        group = Some(w.to_lowercase());
+                    }
+                }
+                let skip = [
+                    "file.new",
+                    "file.open",
+                    "file.open_read_only",
+                    "file.recover",
+                    "file.close",
+                    "file.quit",
+                ];
+                let todo: Vec<(String, String)> = novo_workflow::commands::COMMANDS
+                    .iter()
+                    .filter(|c| !skip.contains(&c.id))
+                    .filter(|c| group.as_ref().is_none_or(|g| c.group.to_lowercase() == *g))
+                    .map(|c| (c.id.to_owned(), c.label.to_owned()))
+                    .take(max)
+                    .collect();
+                self.sweep("commands", todo)
+            }
+            "sweep_lessons" => {
+                let todo = lesson_titles(self.root);
+                if todo.is_empty() {
+                    return Err("no lessons found under assets/lessons".into());
+                }
+                self.sweep("lessons", todo)
+            }
+            "tree" => {
+                // For scenario authors: every labelled widget, saved beside the logs.
+                let nodes = self.tree()?;
+                let filter = a(1).map(str::to_lowercase);
+                let mut text = String::new();
+                for n in &nodes {
+                    let line = format!(
+                        "{} '{}' {} {}",
+                        n["role"].as_str().unwrap_or("?"),
+                        n["label"].as_str().unwrap_or(""),
+                        n["value"].as_str().unwrap_or(""),
+                        n["rect"]
+                    );
+                    if filter
+                        .as_ref()
+                        .is_none_or(|f| line.to_lowercase().contains(f))
+                    {
+                        text.push_str(&line);
+                        text.push('\n');
+                    }
+                }
+                self.tree_n += 1;
+                let name = format!(
+                    "logs/{}-{}-tree-{}.txt",
+                    self.scenario.file, self.size, self.tree_n
+                );
+                std::fs::write(self.out.join(name), text).map_err(|e| e.to_string())
+            }
+            "note" => Ok(()),
+            "try" => {
+                // A step whose failure should not end the scenario.
+                if words.len() > 1 {
+                    let _ = self.step(&words[1..]);
+                }
+                Ok(())
+            }
+            other => Err(format!("unknown step {other}")),
+        }
+    }
+}
+
+/// A path under the app's own home folder. Only plain names are allowed: no
+/// `..` and no root, so a scenario cannot leave that folder.
+pub(crate) fn app_home_path(rest: &str) -> Result<PathBuf, String> {
+    let plain = Path::new(rest)
+        .components()
+        .all(|c| matches!(c, std::path::Component::Normal(_)));
+    if !plain {
+        return Err(format!("`~/{rest}` leaves the app's home folder"));
+    }
+    Ok(std::env::temp_dir()
+        .join(format!("kopercad-test-user-{}", std::process::id()))
+        .join("home")
+        .join(rest))
+}
+
+/// The files a path names: the file itself, or every file matching it when a
+/// component has one `*` (`Motor*.pdf`, `*DXF/*.dxf`, `/tmp/run-*/out/*.pdf`).
+/// Empty when nothing matches.
+pub(crate) fn match_paths(path: &Path) -> Vec<PathBuf> {
+    let mut found = vec![PathBuf::new()];
+    for part in path.components() {
+        let text = part.as_os_str().to_string_lossy().into_owned();
+        let mut next = Vec::new();
+        for base in &found {
+            match text.split_once('*') {
+                None => next.push(base.join(part.as_os_str())),
+                Some((pre, post)) => {
+                    for e in std::fs::read_dir(base).into_iter().flatten().flatten() {
+                        let n = e.file_name().to_string_lossy().into_owned();
+                        if n.len() >= pre.len() + post.len()
+                            && n.starts_with(pre)
+                            && n.ends_with(post)
+                        {
+                            next.push(e.path());
+                        }
+                    }
+                }
+            }
+        }
+        found = next;
+    }
+    found.retain(|p| p.is_file());
+    found
+}
+
+/// Size of the file, or the biggest file when the last component has one `*`
+/// (`Motor*.pdf`); 0 when nothing matches.
+pub(crate) fn biggest_match(path: &Path) -> u64 {
+    match_paths(path)
+        .iter()
+        .filter_map(|p| std::fs::metadata(p).ok())
+        .map(|m| m.len())
+        .max()
+        .unwrap_or(0)
+}
+
+/// Words after the coordinates of a pointer step: `right`, `middle`, `line`, `page` and the held
+/// keys `ctrl`, `shift`, `alt`, in any order.
+pub(crate) fn pointer_words(words: &[String], args: &mut Value) -> Result<(), String> {
+    let mut held = Vec::new();
+    for word in words {
+        match word.as_str() {
+            "ctrl" | "shift" | "alt" => held.push(json!(word)),
+            "right" | "middle" => args["button"] = json!(word),
+            "line" | "page" => args["unit"] = json!(word),
+            other => {
+                return Err(format!(
+                    "`{other}` is not right, middle, line, page, ctrl, shift or alt"
+                ));
+            }
+        }
+    }
+    if !held.is_empty() {
+        args["modifiers"] = json!(held);
+    }
+    Ok(())
+}
