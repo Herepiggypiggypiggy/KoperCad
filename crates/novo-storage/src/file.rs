@@ -683,6 +683,9 @@ fn lock_existing(path: &Path, guard_project: bool) -> Result<Option<Connection>>
     if !path.exists() {
         return Ok(None);
     }
+    // Asked before SQLite touches the file: on Windows opening an empty file
+    // already writes a header into it.
+    let had_content = file_has_content(path);
     let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
     let conn = Connection::open_with_flags(path, flags)?;
     let locked = conn.execute_batch(
@@ -715,7 +718,7 @@ fn lock_existing(path: &Path, guard_project: bool) -> Result<Option<Connection>>
                             why: "a damaged project file is already there, so it was not replaced. Open it to salvage what is in it, or pick another name",
                         });
                     }
-                    Err(StorageError::NotAProject(_)) if file_has_content(path) => {
+                    Err(StorageError::NotAProject(_)) if had_content => {
                         return Err(StorageError::CannotSave {
                             path: path.to_owned(),
                             why: "a database that is not a KoperCAD project is already there, so it was not replaced. Pick another name",
