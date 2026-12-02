@@ -1731,12 +1731,14 @@ impl NovoApp {
                         .placements
                         .retain(|p| !left_out.contains(&AnyId::Device(DeviceId::from(p.id))));
                     let items = super::heat::items_of(heat_project, &in_machine, &tag_of);
+                    let air_rise_k = self.cabinet.heat.preview_air_rise(ui.ctx());
                     super::heat::Input {
                         plate: (shown.plate.width, shown.plate.height),
                         ambient: self.sizing.request().ambient_max,
                         items,
                         solution: self.cabinet.heat.solution(),
                         kept: self.cabinet.heat.kept(),
+                        air_rise_k,
                     }
                 });
                 if let (Some(s), true) = (structure, heat_input.is_some()) {

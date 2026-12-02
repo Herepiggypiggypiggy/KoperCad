@@ -27,9 +27,7 @@ use super::NovoApp;
 use super::bench_packet::PACKET_FILE;
 use super::flags_wiring::{JobRetry, job};
 
-/// Most pages one template PDF may take. A plate this large is a data entry
-/// slip (metres typed as millimetres); printing it would not be.
-const MAX_TEMPLATE_PAGES: usize = 300;
+use novo_layout::template::MAX_TEMPLATE_PAGES;
 
 /// The kitting and shopping list the pack carries.
 const KITTING_FILE: &str = "3 Kitting list.pdf";
@@ -257,7 +255,10 @@ impl NovoApp {
                     "Texts from the drawing; sheet pitch from published data, never printed here",
                 ));
             }
-            None => skipped.push("labels".to_owned()),
+            None => skipped.push(
+                "labels (no wire ends to label, or the label stock does not fit its sheet)"
+                    .to_owned(),
+            ),
         }
         match self.kitting_pdf(true) {
             Some((bytes, _)) => {
@@ -292,7 +293,7 @@ impl NovoApp {
         }
         match self.export_bench_packet_to(&folder.join(PACKET_FILE), &separate) {
             Some(_) => done.push("bench packet".to_owned()),
-            None => skipped.push("bench packet".to_owned()),
+            None => skipped.push("bench packet (no wires with an end in the cabinet)".to_owned()),
         }
         if done.is_empty() {
             self.wiring_job_flag(

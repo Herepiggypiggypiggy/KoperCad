@@ -22,7 +22,8 @@ use novo_core::{Project, SymbolRole};
 use novo_symbols::{Symbol, validate};
 use serde_json::{Value, json};
 
-use crate::{Failure, exit, print, read};
+use crate::commands::{print, read};
+use crate::{Failure, exit};
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum Audit {

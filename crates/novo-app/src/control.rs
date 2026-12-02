@@ -810,6 +810,9 @@ impl Control {
                 let n = num("steps").map_or(12, |s| s.clamp(2.0, 200.0) as u32);
                 steps.push_back(Step::Events(vec![Event::PointerMoved(from)]));
                 steps.push_back(Step::Idle(1));
+                if mods != Modifiers::NONE {
+                    steps.push_back(Step::Events(vec![Event::ModifiersChanged(mods)]));
+                }
                 steps.push_back(Step::Events(vec![Event::PointerButton {
                     pos: from,
                     button,
@@ -827,6 +830,9 @@ impl Control {
                     modifiers: mods,
                 }]));
                 self.pointer = to;
+                if mods != Modifiers::NONE {
+                    steps.push_back(Step::Events(vec![Event::ModifiersChanged(Modifiers::NONE)]));
+                }
                 steps.push_back(Step::Idle(SETTLE_FRAMES));
             }
             "frame_stats" => {
@@ -897,7 +903,13 @@ impl Control {
                 for chord in spec.split_whitespace() {
                     match parse_chord(chord) {
                         Some((key, m)) => {
-                            for pressed in [true, false] {
+                            // `phase` down or up holds or releases the key instead of a tap.
+                            let phases: &[bool] = match req.get("phase").and_then(Value::as_str) {
+                                Some("down") => &[true],
+                                Some("up") => &[false],
+                                _ => &[true, false],
+                            };
+                            for &pressed in phases {
                                 steps.push_back(Step::Events(vec![Event::Key {
                                     key,
                                     physical_key: Some(key),

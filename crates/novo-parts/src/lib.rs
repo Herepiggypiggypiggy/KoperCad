@@ -96,7 +96,7 @@ pub use cadmatch::{
 };
 pub use catalog::{
     CATALOG_FORMAT_VERSION, Catalog, CatalogError, CatalogPart, Dimensions, MergePreview, PartKey,
-    keys, user_catalog_path,
+    catalog_saves, keys, user_catalog_path,
 };
 pub use csv::{
     Column, DelimitedRow, ImportError, ImportReport, ParseError, column_for, import_catalog,
@@ -130,8 +130,8 @@ pub use macros::{
     MACRO_PACK_FORMAT, MacroEntry, MacroError, MacroFile, MacroLibrary, MacroPack, MacroPart,
     MacroUpdate, MountItem, MountKind, MountPlate, MountRail, MountingView, OnConflict, PackEntry,
     ParamDraft, ParamKind, STARTER_FOLDER, SYMBOL_PAD, ThumbSymbol, Thumbnail, build_circuit,
-    circuit_library, circuit_sources, macro_updates, param_drafts, starter_macros, thumbnail,
-    user_macros_dir, validate_parameters,
+    circuit_library, circuit_sources, macro_missing, macro_updates, param_drafts, starter_macros,
+    thumbnail, user_macros_dir, validate_parameters,
 };
 pub use makers::{ALIAS_FILE_NAME, MakerAliases};
 pub use panel::{
@@ -141,7 +141,8 @@ pub use panel::{
 pub use pins::{
     CONNECTION_SOURCE_KEY, CONNECTION_SOURCE_PROPERTY, ConnectionData, POSITIONS_SOURCE_KEY,
     POSITIONS_SOURCE_PROPERTY, connection_data, connection_source, placed_terminals,
-    positions_estimated, terminal_position, write_properties as write_terminal_positions,
+    positions_estimated, terminal_position, wire_range_problem,
+    write_properties as write_terminal_positions,
 };
 pub use plain::plain_io_error;
 pub use quality::{

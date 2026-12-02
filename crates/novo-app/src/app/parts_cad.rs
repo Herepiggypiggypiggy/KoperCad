@@ -218,6 +218,14 @@ pub(crate) enum CadAction {
     Close,
 }
 
+/// What a row says about a file the library does not take (an executable, a script, a PDF).
+const NOT_STORED: &str = "Not a model or drawing: this kind of file is not stored. The library takes STEP, DXF, ZIP, EDZ and catalog files.";
+
+/// Whether the library refuses the file by its kind.
+fn refused(path: &Path) -> bool {
+    classify(path) == Dropped::Other
+}
+
 /// Which candidates start ticked: the ones that name the order number, and a
 /// sole probable part. Several probable parts (a family) are left for the
 /// user to tick.
@@ -244,10 +252,18 @@ impl CadPanel {
             .zip(matched)
             .map(|(path, m)| Row {
                 path: path.clone(),
-                ticked: default_ticks(&m.candidates),
+                ticked: if refused(path) {
+                    vec![false; m.candidates.len()]
+                } else {
+                    default_ticks(&m.candidates)
+                },
                 identity: m.identity,
                 candidates: m.candidates,
-                notes: Vec::new(),
+                notes: if refused(path) {
+                    vec![NOT_STORED.into()]
+                } else {
+                    Vec::new()
+                },
                 pick: String::new(),
                 flow,
                 health: health_of(path),
@@ -323,6 +339,9 @@ impl CadPanel {
         let Some(r) = self.rows.get_mut(row) else {
             return;
         };
+        if refused(&r.path) {
+            return;
+        }
         if r.candidates.iter().any(|c| c.key == part.key()) {
             for (c, t) in r.candidates.iter().zip(&mut r.ticked) {
                 if c.key == part.key() {
@@ -355,6 +374,9 @@ impl CadPanel {
         }
         let mut work = Vec::new();
         for r in &self.rows {
+            if refused(&r.path) {
+                continue;
+            }
             for (c, ticked) in r.candidates.iter().zip(&r.ticked) {
                 let Some(part) = ticked.then(|| catalog.get(&c.key)).flatten() else {
                     continue;
@@ -525,7 +547,9 @@ Nothing is stored until you press Import.",
                         ui.strong(row.path.file_name().map_or_else(String::new, |n| {
                             n.to_string_lossy().into_owned()
                         }));
-                        if let Some(best) = row.candidates.first() {
+                        if let Some(best) = row.candidates.first()
+                            && !refused(&row.path)
+                        {
                             chip(ui, best.verdict);
                         }
                     });
@@ -552,6 +576,10 @@ Nothing is stored until you press Import.",
                     }
                     for n in &row.notes {
                         ui.colored_label(warn, n);
+                    }
+                    // A file the library refuses by its kind gets no parts to tick and no search.
+                    if refused(&row.path) {
+                        continue;
                     }
                     if row.candidates.is_empty() {
                         ui.colored_label(
@@ -810,6 +838,49 @@ mod tests {
                 .any(|(l, v, _)| l.ends_with("LC1D09BD") && *v == Verdict::Likely),
             "{c:?}"
         );
+    }
+
+    #[test]
+    fn an_executable_named_like_an_article_is_neither_ticked_nor_stored() {
+        let dir = tempfile::tempdir().unwrap();
+        let exe = dir.path().join("LC1D32BD.exe");
+        let step = dir.path().join("LC1D12BD.stp");
+        fs::write(&exe, b"MZ").unwrap();
+        fs::write(&step, STEP).unwrap();
+        let mut cat = catalog();
+        let mut panel = CadPanel::new(
+            &[exe.clone(), step],
+            &cat,
+            Some(dir.path()),
+            ImportFlow::Manual,
+        );
+        // The executable: nothing ticked, said in words; the STEP file next to it is as before.
+        assert!(panel.candidates_for_test(0).iter().all(|(_, _, t)| !*t));
+        assert!(panel.rows[0].notes.iter().any(|n| n.contains("not stored")));
+        assert!(panel.candidates_for_test(1).iter().any(|(_, _, t)| *t));
+        // Picking a part by hand does not tick it either.
+        let before = panel.candidates_for_test(0).len();
+        panel.add_part(0, &part("LC1D32BD"), &cat);
+        assert_eq!(panel.candidates_for_test(0).len(), before);
+        assert!(panel.candidates_for_test(0).iter().all(|(_, _, t)| !*t));
+        cat.upsert(part("LC1D32BD"));
+        // Import stores the STEP file only.
+        let lib = novo_parts::LocalLibrary::at(dir.path().join("lib"));
+        panel.start(
+            &cat,
+            lib.clone(),
+            novo_parts::SourceTable::default(),
+            None,
+            "d".into(),
+            || {},
+        );
+        run_to_end(&mut panel);
+        let all = lib.records().unwrap();
+        assert!(
+            all.iter().all(|r| !r.file_name.ends_with(".exe")),
+            "{all:?}"
+        );
+        assert!(all.iter().any(|r| r.file_name == "LC1D12BD.stp"), "{all:?}");
     }
 
     #[test]

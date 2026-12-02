@@ -1,0 +1,23 @@
+== pdftotext report-pack.pdf
+⚡😀
+⚡😀
+⚡😀
+⚡😀
+== pdftotext emoji-pack.pdf
+56:⚡😀
+== pdfinfo report-pack
+Pages:           1
+PDF version:     1.7
+== pdffonts report-pack
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+Helvetica                            Type 1            WinAnsi          no  no  no       3  0
+BYEQQB+PackFont1                     CID TrueType      Identity-H       yes yes yes      8  0
+== pdfinfo emoji-pack
+Pages:           2
+PDF version:     1.7
+== pdffonts emoji-pack
+name                                 type              encoding         emb sub uni object ID
+------------------------------------ ----------------- ---------------- --- --- --- ---------
+Helvetica                            Type 1            WinAnsi          no  no  no       3  0
+VUHHKF+PackFont1                     CID TrueType      Identity-H       yes yes yes     14  0

@@ -1,0 +1,45 @@
+@title Parts imported from a table are found by Place from a list without a restart
+@sizes 1366x768 1920x1080
+@area Parts
+# N-14: the pickers read the catalog once and never again, so a part added by File > Import was
+# "not a part number or symbol" until the program was restarted. Made-up German price list.
+open_starter_example
+wait 20
+# Look once first: this is what loads the catalog the pickers keep.
+key ctrl+k
+wait 6
+text "place list"
+wait 6
+key Return
+wait 10
+text "EX-100"
+wait 6
+expect "not a part number or symbol"
+key Escape
+wait 6
+answer_dialog qa/fixtures/parts/price-list-de.csv
+click_text File
+wait 4
+click_text "Import..."
+wait 4
+text "table"
+wait 4
+click_text "Import parts table"
+wait 2
+click_text "Import" Button #1
+wait 20
+click_text "Add 4 parts to the catalog"
+wait 20
+key ctrl+k
+wait 6
+text "place list"
+wait 6
+key Return
+wait 10
+text "EX-100"
+wait 10
+shot place-list
+# The part is known now; the example price list has no symbol for it.
+expect_not "not a part number or symbol"
+expect "no symbol for this part"
+check_layout

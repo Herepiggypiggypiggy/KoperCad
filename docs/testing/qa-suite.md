@@ -54,6 +54,14 @@ double quotes group words. Header lines: `@title`, `@area` (Schematic, Cabinet,
 3D, Heat, Commissioning, Reports, Learn, Parts, Fixtures...), `@sizes 1366x768`
 (override the run's sizes), `@slow` (only with `--slow`).
 
+Every scenario number (the part before the first `-`, with an optional letter such as `1135b`
+for the 1920 twin) is used once; a test fails on a repeat, so take an unused number. The old
+shared numbers were renamed in December 2026: `qa/scenarios/numbers-alias.txt` maps every old
+file name to its new one, and `scripts/qa-alias.sh <old name or number>` looks one up. Old
+numbers in earlier PR notes and handoffs mean the renamed file. `qa/scenarios/INDEX.md` lists
+every scenario (title, area, sizes, steps); `scripts/qa-index.sh` regenerates it and
+`scripts/qa-index.sh --check` fails when it is stale.
+
 ```
 @title Every workspace of the example
 @area Workspaces
@@ -78,6 +86,10 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `library DIR` | restart with this parts library (a folder holding `records.json` and the files it names) copied into the profile, so maker models and other library files are there from the start; every later launch of the scenario has it too |
 | `click_text "Label" [Role] [#n]` | click the enabled widget with this label (exact match first); `#2` = second match (a label can be a menu and a workspace button) |
 | `click X Y [right\|middle\|double] [ctrl] [shift]`, `move X Y`, `drag X1 Y1 X2 Y2`, `scroll X Y DY` | pointer, window points (`double` presses twice quickly, like `double_click X Y`) |
+| `drag X1 Y1 X2 Y2 [STEPS] [right\|middle] [ctrl\|shift\|alt]` | drag with that button and held keys (default: left, no keys); `STEPS` is the number of pointer moves |
+| `scroll X Y DY [line\|page] [ctrl\|shift\|alt]` | wheel at a point; `line` is a real wheel, the default is a trackpad (points) |
+| `mouse_down X Y [right\|middle] [ctrl\|shift\|alt]`, `mouse_up ...` | same words as `drag` |
+| `key_down KEY`, `key_up KEY` | hold or release a key across `wait`/`wait_s` steps (Q hold, Space hold); `key` stays a tap |
 | `double_click X Y` | two quick clicks at a window point |
 | `mouse_down X Y`, `mouse_up X Y` | press or release and leave it, so `move` and `shot` can capture the middle of a drag or hold a Live view pushbutton (the Operate rows' "Hold to press") for as long as the scenario needs |
 | `key ctrl+k Escape`, `text some words` | keyboard |
@@ -91,7 +103,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `shot label` | labelled screenshot |
 | `expect "text"`, `expect_not "text"` | a label or value containing the text is (not) in the widget tree; a miss is a finding (S3) |
 | `expect_enabled "Label"`, `expect_disabled "Label"` | the control with this label (icon glyphs ignored) is enabled / disabled; a miss is a finding |
-| `expect_scene "text"`, `expect_scene_not "text"` | the project data dump (`scene`) contains / does not contain the text: checks the canvas without reading pixels. The dump has `"tool"` (the schematic tool in hand: `select`, `wire`, `wire_in_progress`, `place`, `move`, `cable`, `paste`, `text`), e.g. `expect_scene wire_in_progress` |
+| `expect_scene "text"`, `expect_scene_not "text"` | the project data dump (`scene`) contains / does not contain the text: checks the canvas without reading pixels. The dump has `"tool"` (the schematic tool in hand: `select`, `wire`, `wire_in_progress`, `place`, `move`, `cable`, `paste`, `text`), e.g. `expect_scene wire_in_progress`. With Heat on in the Cabinet view the dump also has a `heat` entry whose `summary` reads `heat preview: hottest <tag> first card <tag> total <N> W peak <N> C` (`solver` instead of `preview` after a run); `peak` is the hottest device's drawn temperature in whole degrees, e.g. `expect_scene "peak 12"` (120 to 129 C). The preview's air rise comes from a background solve, so wait a few seconds after switching Heat on. |
 | `expect_dialog "text"` | a native file dialog request since the last `expect_dialog` contains the text (title, `filter .ext`, suggested name); the lines are printed so the run log keeps them |
 | `expect_file "path" [bytes]` | a file exists with at least that many bytes; `~/` is the app home, one `*` allowed |
 | `keep_file "path"` | copy the file an export wrote (same path rules as `expect_file`, every `*` match) into `files/` beside the report and list it under "Files kept" in `report.md` and `files` in `results.json`, so auditors can open the real PDF, DXF or CSV |
@@ -126,17 +138,17 @@ anyway" button), so the folder is of a project that still has an open problem.
 
 | Scenario | Files kept |
 |---|---|
-| `38-bench-packet`, `39-print-scale-check`, `40-workshop-pack-files`, `41-workshop-cutout-cards`, `42-plate-drawing-files` | bench packet, print scale check, workshop pack, door cut-out cards, plate drawing PDF and DXF |
-| `43-standards-report-files` | standards report PDF and Excel |
-| `44-plc-files` | PLC I/O list, address plan, PLCopen XML, TIA Excel, Studio 5000 CSV (the demo I/O list is imported first, so the files carry tags) |
-| `45-punch-list-step-files` | punch list PDF, STEP cabinet model |
-| `46-export-files-example` | page PDF, report PDF, page DXF, wire production workbook, AutomationML |
-| `47-export-files-wiring-dxf-change-report` | wiring plan DXF, change report PDF |
-| `48-spec-sheet-file` | spec sheet workbook |
-| `49-handover-safety-files` | handover folder (contents, drawing set, revisions, parts, wires, terminals, cables, safety, Excel lists) and the safety function sheets |
-| `50-variant-bulk-edit-files` | variant PDF, bulk edit workbook |
-| `51-pdf-options-eplan-files` | PDF with options (in colour), EPLAN project file |
-| `52-wire-production-page-file` | all-pages PDF with the wire production page added |
+| `38-bench-packet`, `21075-print-scale-check`, `21078-workshop-pack-files`, `21080-workshop-cutout-cards`, `21081-plate-drawing-files` | bench packet, print scale check, workshop pack, door cut-out cards, plate drawing PDF and DXF |
+| `21085-standards-report-files` | standards report PDF and Excel |
+| `21087-plc-files` | PLC I/O list, address plan, PLCopen XML, TIA Excel, Studio 5000 CSV (the demo I/O list is imported first, so the files carry tags) |
+| `21088-punch-list-step-files` | punch list PDF, STEP cabinet model |
+| `21089-export-files-example` | page PDF, report PDF, page DXF, wire production workbook, AutomationML |
+| `21090-export-files-wiring-dxf-change-report` | wiring plan DXF, change report PDF |
+| `21091-spec-sheet-file` | spec sheet workbook |
+| `21092-handover-safety-files` | handover folder (contents, drawing set, revisions, parts, wires, terminals, cables, safety, Excel lists) and the safety function sheets |
+| `21093-variant-bulk-edit-files` | variant PDF, bulk edit workbook |
+| `21094-pdf-options-eplan-files` | PDF with options (in colour), EPLAN project file |
+| `21096-wire-production-page-file` | all-pages PDF with the wire production page added |
 | `183-workpack-from-build-order`, `184-workpack-command-and-menu`, `185-workpack-bench-output-light`, `187-workpack-hot-cabinet`, `189-workpack-vent-cards`, `196-workpack-wiring-opening-cards`, `500-workpack-cut-strips` | work cards PDF (the example project, the hot cabinet fixture, four grilles as cut-out cards); 185 runs in the light look |
 
 Not covered yet, and no export has a content check by a program: the plate DXF of a cabinet other than
@@ -262,7 +274,7 @@ stops at the "I trust this file" step although the trust flow is fine.
 
 ## Scale scenarios need generated projects
 
-`1905-big-lists` opens `target/dense5000.novo` and `target/p1000.novo`; `40-scale-frames` opens
+`1905-big-lists` opens `target/dense5000.novo` and `target/p1000.novo`; `21077-scale-frames` opens
 `target/scale600.novo`. They are not committed. `scripts/qa.sh --slow` (or `--only` naming those scenarios) runs
 `scripts/qa-generate.sh` first, which writes the missing ones with release builds (a few minutes the first time;
 `--force` rewrites them). The commands it runs are in the headers of the two scenarios.

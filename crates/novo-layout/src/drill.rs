@@ -2,7 +2,7 @@
 //! plate (and the door) for a layout, as a numbered table.
 //!
 //! The data comes from three part property keys (R0 of
-//! `docs/PRO-PANEL-GAP-ANALYSIS.md`): [`MOUNTING_KEY`], [`HOLE_PATTERN_KEY`]
+//! `docs/audit/PRO-PANEL-GAP-ANALYSIS.md`): [`MOUNTING_KEY`], [`HOLE_PATTERN_KEY`]
 //! and [`CUTOUT_KEY`]. Maker data fills them, or the user types them; nothing
 //! is guessed. DIN rails get their own screw holes from fixed defaults.
 //!
@@ -274,10 +274,25 @@ impl DrillTable {
     }
 }
 
+/// The longest rail the drilling plan will lay holes along, mm. Past it the
+/// length is a typing slip or hostile file data.
+pub const MAX_RAIL_MM: f64 = 100_000.0;
+
+/// Whether a stored rail length can be a rail's.
+pub fn rail_length_is_sane(length: f64) -> bool {
+    length.is_finite() && length > 0.0 && length <= MAX_RAIL_MM
+}
+
 /// Screw holes of one rail: both ends and at most
 /// [`RAIL_HOLE_PITCH_MM`] apart, on its centre line. A rail shorter than
 /// twice the inset gets one hole at its middle.
+///
+/// A length that is not a rail (not a number, or longer than
+/// [`MAX_RAIL_MM`]) has no holes: a stored length must never size the list.
 pub fn rail_holes(rail: &Rail) -> Vec<(f64, f64)> {
+    if !rail_length_is_sane(rail.length) {
+        return Vec::new();
+    }
     let along = |d: f64| {
         if rail.vertical {
             (rail.x, rail.y + d)
@@ -368,6 +383,13 @@ pub fn drill_table(layout: &CabinetLayout, features: &[DeviceFeatures]) -> Drill
             .then(a.id.cmp(&b.id))
     });
     for (i, rail) in rails.iter().enumerate() {
+        if !rail_length_is_sane(rail.length) {
+            problems.push(format!(
+                "Rail {}: a length of {} mm is not a rail's, so it has no holes",
+                i + 1,
+                rail.length
+            ));
+        }
         for (x, y) in rail_holes(rail) {
             holes.push(HoleRow {
                 no: 0,

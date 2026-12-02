@@ -21,36 +21,71 @@ use novo_parts::{
 /// How many rows the list shows; the search narrows it.
 const LIMIT: usize = 30;
 
-/// The catalog the pickers search, loaded the first time one opens.
+/// The catalog the pickers search: loaded the first time one opens, and again whenever the
+/// person's catalog file has changed on disk (an import in the Parts window adds parts the
+/// pickers must find without a restart).
 #[derive(Default)]
-pub(super) struct PickerCatalog(Option<Catalog>);
+pub(super) struct PickerCatalog {
+    catalog: Option<Catalog>,
+    /// Size, modification time and the count of catalog writes in this process when `catalog`
+    /// was read. The count catches a write that left size and time as they were.
+    stamp: Option<Stamp>,
+}
+
+type Stamp = (u64, std::time::SystemTime, u64);
+
+/// What identifies the catalog file at `path` as it is now, `None` when there is none.
+fn catalog_stamp(path: Option<&std::path::Path>) -> Option<Stamp> {
+    let meta = std::fs::metadata(path?).ok()?;
+    Some((
+        meta.len(),
+        meta.modified().ok()?,
+        novo_parts::catalog_saves(path?),
+    ))
+}
 
 impl PickerCatalog {
-    /// The catalog, loaded on first use. A catalog file that cannot be read
-    /// falls back to the starter set; the reason is returned once.
+    /// The catalog, loaded on first use and read again when the catalog file changed since.
+    /// A catalog file that cannot be read falls back to the starter set; the reason is returned
+    /// once (the file is not read again until it changes).
     pub(super) fn ensure(&mut self) -> Option<String> {
-        if self.0.is_some() {
+        self.ensure_at(novo_parts::user_catalog_path().as_deref())
+    }
+
+    /// [`PickerCatalog::ensure`] for the user's catalog file at `path`.
+    fn ensure_at(&mut self, path: Option<&std::path::Path>) -> Option<String> {
+        let stamp = catalog_stamp(path);
+        if self.catalog.is_some() && self.stamp == stamp {
             return None;
         }
-        match Catalog::load_default() {
+        self.stamp = stamp;
+        let loaded = (|| {
+            let mut catalog = Catalog::starter();
+            if let Some(path) = path.filter(|p| p.exists()) {
+                catalog.merge(Catalog::load(path)?);
+            }
+            Ok::<_, novo_parts::CatalogError>(catalog)
+        })();
+        match loaded {
             Ok(catalog) => {
-                self.0 = Some(catalog);
+                self.catalog = Some(catalog);
                 None
             }
             Err(e) => {
-                self.0 = Some(Catalog::starter());
+                self.catalog = Some(Catalog::starter());
                 Some(format!("Parts catalog: {e}"))
             }
         }
     }
 
     pub(super) fn get(&self) -> Option<&Catalog> {
-        self.0.as_ref()
+        self.catalog.as_ref()
     }
 
     #[cfg(test)]
     pub(super) fn set_for_test(&mut self, catalog: Catalog) {
-        self.0 = Some(catalog);
+        self.catalog = Some(catalog);
+        self.stamp = catalog_stamp(novo_parts::user_catalog_path().as_deref());
     }
 }
 
@@ -526,6 +561,98 @@ mod tests {
         picker.toggle();
         frame(&mut picker);
         assert_eq!(searches.get(), 3, "reopening searches afresh");
+    }
+
+    #[test]
+    fn parts_imported_after_the_first_look_are_found_without_a_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("parts.json");
+        let mut picker = PickerCatalog::default();
+        // First look: no user catalog yet, only the starter parts.
+        assert!(picker.ensure_at(Some(&file)).is_none());
+        let starter = picker.get().unwrap().parts().len();
+        assert!(
+            picker
+                .get()
+                .unwrap()
+                .find("Example Maker", "EX-100")
+                .is_none()
+        );
+        // An import adds a part to the user's catalog file.
+        let mut user = Catalog::new();
+        user.upsert(CatalogPart {
+            manufacturer: "Example Maker".into(),
+            order_number: "EX-100".into(),
+            ..Default::default()
+        });
+        user.save(&file).unwrap();
+        assert!(picker.ensure_at(Some(&file)).is_none());
+        assert_eq!(picker.get().unwrap().parts().len(), starter + 1);
+        assert!(
+            picker
+                .get()
+                .unwrap()
+                .find("Example Maker", "EX-100")
+                .is_some()
+        );
+        // Nothing changed: the catalog is not read again (the same value stays).
+        let revision = picker.get().unwrap().revision();
+        assert!(picker.ensure_at(Some(&file)).is_none());
+        assert_eq!(picker.get().unwrap().revision(), revision);
+        // A damaged file falls back to the starter parts, says so once, and a repair is picked up.
+        std::fs::write(&file, "{ not json").unwrap();
+        assert!(picker.ensure_at(Some(&file)).is_some());
+        assert_eq!(picker.get().unwrap().parts().len(), starter);
+        assert!(picker.ensure_at(Some(&file)).is_none());
+        user.save(&file).unwrap();
+        assert!(picker.ensure_at(Some(&file)).is_none());
+        assert_eq!(picker.get().unwrap().parts().len(), starter + 1);
+    }
+
+    #[test]
+    fn a_write_that_keeps_size_and_time_is_still_picked_up() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("parts.json");
+        let part = |order: &str| CatalogPart {
+            manufacturer: "Example Maker".into(),
+            order_number: order.into(),
+            ..Default::default()
+        };
+        let mut first = Catalog::new();
+        first.upsert(part("AAAA-1"));
+        first.save(&file).unwrap();
+        let time = std::fs::metadata(&file).unwrap().modified().unwrap();
+        let mut picker = PickerCatalog::default();
+        assert!(picker.ensure_at(Some(&file)).is_none());
+        assert!(
+            picker
+                .get()
+                .unwrap()
+                .find("Example Maker", "AAAA-1")
+                .is_some()
+        );
+        // The next import writes a file of the same size and the clock has not moved on.
+        let mut second = Catalog::new();
+        second.upsert(part("BBBB-1"));
+        second.save(&file).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(&file)
+            .unwrap()
+            .set_modified(time)
+            .unwrap();
+        assert_eq!(
+            std::fs::metadata(&file).unwrap().len(),
+            first.to_json().len() as u64
+        );
+        assert!(picker.ensure_at(Some(&file)).is_none());
+        assert!(
+            picker
+                .get()
+                .unwrap()
+                .find("Example Maker", "BBBB-1")
+                .is_some()
+        );
     }
 
     #[test]

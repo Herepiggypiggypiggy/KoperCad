@@ -3164,6 +3164,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "novo-examples"
+version = "0.1.0"
+dependencies = [
+ "novo-core",
+]
+
+[[package]]
 name = "novo-flags"
 version = "0.1.0"
 dependencies = [
@@ -3175,7 +3182,7 @@ dependencies = [
 name = "novo-heatview"
 version = "0.1.0"
 dependencies = [
- "novo-cfd",
+ "novo-thermal",
 ]
 
 [[package]]
@@ -3189,8 +3196,10 @@ dependencies = [
  "glam",
  "novo-cables",
  "novo-canvas",
+ "novo-checks",
  "novo-core",
  "novo-layout",
+ "novo-numbering",
  "novo-parts",
  "novo-routing",
  "novo-storage",
@@ -3280,6 +3289,7 @@ dependencies = [
  "subsetter",
  "thiserror 2.0.21",
  "ttf-parser",
+ "unicode-bidi",
 ]
 
 [[package]]

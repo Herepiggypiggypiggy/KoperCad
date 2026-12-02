@@ -74,65 +74,96 @@ pub fn xlsx_bytes(reports: &[&ReportOutput]) -> Result<Vec<u8>, ExportError> {
     let bold = Format::new().set_bold();
     let mut taken: Vec<String> = Vec::new();
     for report in reports {
+        // The production workbook: each table is a sheet of its own, so it
+        // can be sorted and filtered, instead of tables stacked on one sheet.
+        if report.report == crate::WireCut::ID && report.sections.len() > 1 {
+            for section in &report.sections {
+                let short = section_sheet_title(section);
+                let name = sheet_name(&short, &taken);
+                let sheet = workbook.add_worksheet();
+                sheet.set_name(&name)?;
+                taken.push(name);
+                write_sheet(sheet, report, &[section], &bold)?;
+            }
+            continue;
+        }
         let name = sheet_name(&report.title, &taken);
         let sheet = workbook.add_worksheet();
         sheet.set_name(&name)?;
         taken.push(name);
-
-        let titled = report.sections.len() > 1;
-        let mut widths: Vec<usize> = Vec::new();
-        let mut row: u32 = 0;
-        for section in &report.sections {
-            if titled {
-                let title = if section.title.is_empty() {
-                    &report.title
-                } else {
-                    &section.title
-                };
-                sheet.write_string_with_format(row, 0, excel_text(title), &bold)?;
-                row += 1;
-            }
-            for (c, column) in section.columns.iter().enumerate() {
-                let c16 = col(c)?;
-                sheet.write_string_with_format(row, c16, excel_text(&column.header), &bold)?;
-                widen(&mut widths, c, column.header.chars().count());
-            }
-            if !titled {
-                sheet.set_freeze_panes(row + 1, 0)?;
-            }
-            row += 1;
-            for data in &section.rows {
-                for (c, cell) in data.cells.iter().enumerate() {
-                    let c16 = col(c)?;
-                    match cell {
-                        Cell::Empty => continue,
-                        Cell::Text(text) => {
-                            sheet.write_string(row, c16, excel_text(text))?;
-                        }
-                        Cell::Int(value) => {
-                            sheet.write_number(row, c16, *value as f64)?;
-                        }
-                        Cell::Number(value) => {
-                            sheet.write_number(row, c16, *value)?;
-                        }
-                    }
-                    widen(&mut widths, c, cell.to_string().chars().count());
-                }
-                row += 1;
-            }
-            row += 1;
-        }
-        if let Some(note) = trailing_note(report) {
-            sheet.write_string(row, 0, excel_text(note))?;
-        }
-        for (c, chars) in widths.into_iter().enumerate() {
-            sheet.set_column_width(col(c)?, (chars + 2).clamp(6, 60) as f64)?;
-        }
+        let all: Vec<&crate::Section> = report.sections.iter().collect();
+        write_sheet(sheet, report, &all, &bold)?;
     }
     if reports.is_empty() {
         workbook.add_worksheet();
     }
     Ok(workbook.save_to_buffer()?)
+}
+
+/// The first part of a section title, for a sheet name.
+fn section_sheet_title(section: &crate::Section) -> String {
+    let t = section.title.split(" · ").next().unwrap_or(&section.title);
+    let t = if t.is_empty() { &section.key } else { t };
+    t.to_owned()
+}
+
+/// Writes `sections` one below the other on `sheet`.
+fn write_sheet(
+    sheet: &mut rust_xlsxwriter::Worksheet,
+    report: &ReportOutput,
+    sections: &[&crate::Section],
+    bold: &Format,
+) -> Result<(), ExportError> {
+    let titled = sections.len() > 1;
+    let mut widths: Vec<usize> = Vec::new();
+    let mut row: u32 = 0;
+    for section in sections {
+        if titled {
+            let title = if section.title.is_empty() {
+                &report.title
+            } else {
+                &section.title
+            };
+            sheet.write_string_with_format(row, 0, excel_text(title), bold)?;
+            row += 1;
+        }
+        for (c, column) in section.columns.iter().enumerate() {
+            let c16 = col(c)?;
+            sheet.write_string_with_format(row, c16, excel_text(&column.header), bold)?;
+            widen(&mut widths, c, column.header.chars().count());
+        }
+        if !titled {
+            sheet.set_freeze_panes(row + 1, 0)?;
+        }
+        row += 1;
+        for data in &section.rows {
+            for (c, cell) in data.cells.iter().enumerate() {
+                let c16 = col(c)?;
+                match cell {
+                    Cell::Empty => continue,
+                    Cell::Text(text) => {
+                        sheet.write_string(row, c16, excel_text(text))?;
+                    }
+                    Cell::Int(value) => {
+                        sheet.write_number(row, c16, *value as f64)?;
+                    }
+                    Cell::Number(value) => {
+                        sheet.write_number(row, c16, *value)?;
+                    }
+                }
+                widen(&mut widths, c, cell.to_string().chars().count());
+            }
+            row += 1;
+        }
+        row += 1;
+    }
+    if let Some(note) = trailing_note(report) {
+        sheet.write_string(row, 0, excel_text(note))?;
+    }
+    for (c, chars) in widths.into_iter().enumerate() {
+        sheet.set_column_width(col(c)?, (chars + 2).clamp(6, 60) as f64)?;
+    }
+    Ok(())
 }
 
 /// [`xlsx_bytes`] written to a file. The workbook is written next to the

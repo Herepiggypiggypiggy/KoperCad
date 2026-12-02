@@ -646,3 +646,32 @@ fn the_place_list_shows_unreadable_and_newer_macros_as_rows() {
     win.query = "star".into();
     assert!(win.problem_rows().is_empty(), "a search shows only matches");
 }
+
+#[test]
+fn a_selection_with_a_terminal_says_what_to_deselect_not_a_symbol_id() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.wb.macro_place =
+        PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let breaker = d.place("mcb3", 80.0, 48.0);
+    d.frame();
+    let terminal = d.place("terminal", 200.0, 100.0);
+    d.frame();
+    d.app
+        .canvas
+        .schematic()
+        .unwrap()
+        .select_ids(&[AnyId::Symbol(breaker), AnyId::Symbol(terminal)]);
+    d.app.run_command(&ctx, "macro.save", Some("All"));
+    let draft = d.app.wb.macro_save.take().unwrap();
+    d.app.submit_macro_save(draft);
+    let shown = d.app.wb.macro_save.take().expect("the window stays");
+    let error = shown.error.expect("says why");
+    assert!(error.contains("1 terminal"), "{error}");
+    assert!(error.contains("Deselect"), "{error}");
+    assert!(!error.contains("Symbol#"), "{error}");
+    assert!(!dir.path().join("Macros").join("All.kcmacro").exists());
+}

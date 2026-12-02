@@ -1,0 +1,13 @@
+@title Preferences in a window 683 points wide (1366x768 at 200 % interface size): title and values whole
+@area Layout
+@sizes 683x384
+# Shell: at 200 % the Preferences title read "...ferences" and the Autosave value "5 min" was clipped. Where the user finds it: File > Preferences.
+key ctrl+k
+wait 6
+text preferences
+wait 8
+key Enter
+wait 20
+shot preferences-683
+expect "Takes its wires along"
+check_layout

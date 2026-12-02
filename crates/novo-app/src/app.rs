@@ -108,6 +108,7 @@ mod defects_card_tests;
 mod describe_recipes;
 mod designer;
 mod device_renumber;
+mod device_table;
 mod diagnostics;
 mod dialog_ui;
 mod dock;
@@ -187,6 +188,7 @@ mod heat_modes_tests;
 mod heat_numbers;
 mod heat_openings;
 mod heat_openings_store;
+mod heat_preview_air;
 #[cfg(test)]
 mod heat_preview_tests;
 mod heat_probe;
@@ -896,11 +898,14 @@ impl NovoApp {
             .storage
             .and_then(|s| eframe::get_value(s, Settings::STORAGE_KEY))
             .unwrap_or_default();
+        let pack = crate::font_pack::load();
+        // PDFs set a line Inter lacks (CJK) in the same pack fonts.
+        novo_pdf::set_fallback_fonts(pack.iter().map(|f| f.bytes.clone()).collect());
         novo_theme::apply_with_fonts(
             &cc.egui_ctx,
             settings.theme_choice(),
             settings.density_choice(),
-            &crate::font_pack::load(),
+            &pack,
         );
         let mut app = Self::with_settings(backend, canvas, settings);
         app.load_user_keymap();
@@ -2144,6 +2149,7 @@ impl NovoApp {
                     || *id == "view.command_field_here"
                     || matches!(*id, "help.manual" | "help.context")
                     || *id == "view.3d"
+                    || *id == "view.commissioning"
                     || id.starts_with("layout.")
                     || *id == "view.3d_door"
                     || id.starts_with("view.3d_align")
@@ -2444,6 +2450,7 @@ impl NovoApp {
         self.macro_place_window(&ctx);
         self.macro_editor_window(&ctx);
         self.custom_device_window(&ctx);
+        self.device_table_window(&ctx);
         self.options_window(&ctx);
         self.generate_window(&ctx);
         self.place_list_window(&ctx);
@@ -2603,6 +2610,7 @@ impl NovoApp {
             || self.wb.renumber.is_some()
             || self.wb.page_form.is_some()
             || self.wb.sheet_import.is_some()
+            || self.wb.plc_list.is_some()
             || self.ol.dialog_open()
             || self.backend.recovery_offer().is_some()
             || self.leaving.is_some()

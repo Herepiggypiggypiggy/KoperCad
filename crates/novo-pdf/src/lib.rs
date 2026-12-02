@@ -27,10 +27,12 @@
 //! bytes (no dates, no random file id), so exports can be compared and
 //! cached.
 
+mod arabic;
 mod draw;
 pub mod drill_plan;
 mod font;
 mod inter;
+pub use inter::set_fallback_fonts;
 mod picture;
 pub mod plate;
 pub mod print;
@@ -447,12 +449,32 @@ pub fn draw_sheets(
         if let Some(revisions) = options.title_revisions.get(&page.id) {
             scene.set_revisions(project, Some(revisions.clone()));
         }
+        // The rows of a generated page that describe a page (the contents page) lead to it.
+        let mut row_links: Vec<DrawnLink> = Vec::new();
         if let Some(number) = sheet.number {
             let layout = sheet
                 .generated
                 .as_ref()
                 .and_then(|g| reports.layout_sheet(project, g))
                 .unwrap_or_default();
+            if options.links {
+                for row in &layout.rows {
+                    let Some(target) = row.sources.iter().find_map(|s| match s {
+                        AnyId::Page(p) => index_of.get(p).copied(),
+                        _ => None,
+                    }) else {
+                        continue;
+                    };
+                    let (x, y) = (row.x as f32, row.y as f32);
+                    row_links.push(DrawnLink {
+                        bounds: Aabb {
+                            min: Vec2::new(x, y),
+                            max: Vec2::new(x + row.width as f32, y + row.height as f32),
+                        },
+                        target: (target, (0.0, 0.0)),
+                    });
+                }
+            }
             scene.set_sheet(project, Some(sheet_content(&sheet.name, number, &layout)));
         }
         let s = scene.scene();
@@ -499,6 +521,7 @@ pub fn draw_sheets(
                 links.push(DrawnLink { bounds, target });
             }
         }
+        links.extend(row_links);
         let (w, h) = page.format.size_mm();
         out.push(DrawnSheet {
             name: sheet.name.clone(),
@@ -686,7 +709,7 @@ pub fn export_pdf_with_reports(
 
     // Embedded only when some line needs it (see `inter`).
     let mut inter = inter::Inter::new();
-    let mut inter_id: Option<Ref> = None;
+    let mut inter_ids: std::collections::BTreeMap<usize, Ref> = std::collections::BTreeMap::new();
     // Helvetica-Bold, written only when a page uses it.
     let mut bold_id: Option<Ref> = None;
     let mut picture_ids: Vec<Option<Ref>> = vec![None; options.cabinet_pictures.len()];
@@ -763,9 +786,9 @@ pub fn export_pdf_with_reports(
         let mut resources = page.resources();
         let mut fonts = resources.fonts();
         fonts.pair(Name(font::FONT_NAME), font_id);
-        if writer.uses_inter() {
-            let id = *inter_id.get_or_insert_with(&mut alloc);
-            fonts.pair(Name(inter::FONT_NAME), id);
+        for face in writer.inter_faces() {
+            let id = *inter_ids.entry(face).or_insert_with(&mut alloc);
+            fonts.pair(Name(inter::font_name(face)), id);
         }
         if writer.uses_bold() {
             let id = *bold_id.get_or_insert_with(&mut alloc);
@@ -787,8 +810,8 @@ pub fn export_pdf_with_reports(
         pdf.stream(o.content, &data);
     }
 
-    if let Some(id) = inter_id {
-        inter.write(&mut pdf, id, &mut alloc);
+    for (face, id) in inter_ids {
+        inter.write(&mut pdf, face, id, &mut alloc);
     }
     for (id, picture) in picture_ids.iter().zip(&options.cabinet_pictures) {
         let Some(id) = *id else { continue };

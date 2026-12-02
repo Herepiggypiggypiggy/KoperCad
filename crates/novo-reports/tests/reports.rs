@@ -646,7 +646,14 @@ fn xlsx_round_trips() {
             "Device list",
             "Wire list",
             "Cut list",
-            "Wire production",
+            // The production workbook: one sheet per table.
+            "Wires to cut",
+            "Production data",
+            "Wire stock",
+            "Ferrules",
+            "Crimp list",
+            "Duct fill",
+            "Cables",
             "Terminal diagram",
             "Cable diagram",
             "IO list",
@@ -1696,4 +1703,70 @@ fn write_spec_duct_fixtures() {
         let _ = std::fs::remove_file(&path);
         novo_storage::ProjectFile::create(&path, doc.project()).expect("save");
     }
+}
+
+/// Writes the QA fixture for scenario 91083 (an Issues list of hundreds of rows):
+/// `cargo test -p novo-reports --test reports write_many_issues_fixture -- --ignored`.
+#[test]
+#[ignore = "writes qa/fixtures/chk-many-issues.kopercad"]
+fn write_many_issues_fixture() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../qa/fixtures");
+    let mut doc = Document::default();
+    doc.transact("Many issues", |tx| {
+        let page = tx.add_page("1")?;
+        for i in 0..600 {
+            // Three devices of every tag: a duplicate-tag row each.
+            let tag = DeviceTag::parse(&format!("-K{}", i % 200))?;
+            let d = tx.add_device(tag, "Contactor")?;
+            tx.place_symbol(
+                page,
+                "iec/contacts/no",
+                Placement::at(Point::new((i % 40) as f64 * 20.0, (i / 40) as f64 * 30.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+        }
+        Ok(())
+    })
+    .expect("build");
+    let path = dir.join("chk-many-issues.kopercad");
+    let _ = std::fs::remove_file(&path);
+    novo_storage::ProjectFile::create(&path, doc.project()).expect("save");
+}
+
+#[test]
+fn my_reports_is_named_in_dutch_in_a_dutch_workbook() {
+    use novo_reports::i18n::{ProjectTable, Translator, translate_output};
+    use novo_reports::query::SavedQueries;
+    use novo_reports::{Column, Report, Section};
+    let (doc, _) = starter();
+    let english = SavedQueries.generate(doc.project());
+    let dutch = translate_output(&english, &Translator::new("nl", &ProjectTable::default()));
+    assert_eq!(english.title, "My reports");
+    assert_eq!(dutch.title, "Mijn rapporten");
+
+    // The "problem" section of an unreadable preset list is named in Dutch too.
+    let mut problem = Section::new(
+        "problem",
+        "My reports",
+        vec![Column::new("problem", "Problem", 80.0)],
+    );
+    problem.push(vec![Cell::text("x")], Vec::new());
+    let broken = ReportOutput {
+        report: SavedQueries::ID.into(),
+        title: "My reports".into(),
+        revision: 0,
+        sections: vec![problem],
+    };
+    let tr = Translator::new("nl", &ProjectTable::default());
+    let translated = translate_output(&broken, &tr);
+    assert_eq!(translated.sections[0].title, "Mijn rapporten");
+
+    // And the sheet of a real workbook carries the Dutch name.
+    let bytes = xlsx_bytes(&[&translated]).expect("xlsx");
+    let book: Xlsx<_> = open_workbook_from_rs(Cursor::new(bytes)).expect("opens");
+    assert_eq!(book.sheet_names(), ["Mijn rapporten"]);
 }

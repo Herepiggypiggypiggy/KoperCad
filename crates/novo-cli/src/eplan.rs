@@ -9,7 +9,8 @@ use std::path::{Path, PathBuf};
 use clap::Subcommand;
 use novo_interop::eplan::export_script::{self as es, Lang};
 
-use crate::{Failure, exit, print};
+use crate::commands::print;
+use crate::{Failure, exit};
 
 #[derive(Debug, Subcommand)]
 pub(crate) enum Eplan {

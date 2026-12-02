@@ -44,6 +44,10 @@ pub struct SynthScene {
     pub height: f64,
     pub ambient: f64,
     pub devices: Vec<SynthDevice>,
+    /// Mean air rise over ambient, K, taken from a quick lumped model of the
+    /// actual enclosure (an estimate). `None` uses the fitted per-watt figure,
+    /// which suits only the lesson cabinet's size.
+    pub air_rise_k: Option<f64>,
 }
 
 /// A wall-mounted plate with a drive, a supply and a few small devices.
@@ -68,6 +72,7 @@ pub fn demo_scene() -> SynthScene {
             d(5, 630.0, 30.0, 90.0, 110.0, 18.0),
             d(6, 440.0, 160.0, 160.0, 110.0, 14.0),
         ],
+        air_rise_k: None,
     }
 }
 
@@ -116,7 +121,7 @@ impl SynthScene {
         // A neighbour warms the air around a device, not the device as much as its own loss
         // does: the strongest rise counts in full, the others a fifth.
         self.ambient
-            + AIR_K_PER_W * total * (0.8 + 0.4 * up)
+            + self.air_rise_k.unwrap_or(AIR_K_PER_W * total) * (0.8 + 0.4 * up)
             + hottest
             + NEIGHBOUR_SHARE * (sum - hottest)
     }
@@ -273,6 +278,7 @@ mod tests {
             height: 800.0,
             ambient: 35.0,
             devices,
+            air_rise_k: None,
         };
         f64::from(s.temperature_field(10.0).extent().unwrap().1)
     }
@@ -323,6 +329,7 @@ mod tests {
             height: 800.0,
             ambient: 35.0,
             devices: vec![one(0.0, 90.0, 110.0, 50.0, 50.0)],
+            air_rise_k: None,
         };
         let (lo, hi) = s.temperature_field(10.0).extent().unwrap();
         assert!(

@@ -1,4 +1,4 @@
-//! Plate drawing PDF (R5 of `docs/PRO-PANEL-GAP-ANALYSIS.md`): per surface
+//! Plate drawing PDF (R5 of `docs/audit/PRO-PANEL-GAP-ANALYSIS.md`): per surface
 //! a dimensioned drawing on an A3 landscape sheet at a standard scale, the
 //! drill and cut-out tables beside it, and continuation sheets when the
 //! tables are long. The marks come from `novo_layout::plate_drawing`; the
@@ -231,7 +231,7 @@ pub fn export_plate_pdf(docs: &[PlateDocument], project_name: &str) -> Vec<u8> {
     info.finish();
 
     let mut inter = inter::Inter::new();
-    let mut inter_id: Option<Ref> = None;
+    let mut inter_ids: std::collections::BTreeMap<usize, Ref> = std::collections::BTreeMap::new();
     let mut bold_id: Option<Ref> = None;
     let (pw, ph) = (PAGE_MM.0 as f32, PAGE_MM.1 as f32);
     for (i, sheet) in sheets.iter().enumerate() {
@@ -265,9 +265,9 @@ pub fn export_plate_pdf(docs: &[PlateDocument], project_name: &str) -> Vec<u8> {
         let mut resources = page.resources();
         let mut fonts = resources.fonts();
         fonts.pair(Name(font::FONT_NAME), font_id);
-        if w.uses_inter() {
-            let id = *inter_id.get_or_insert_with(&mut alloc);
-            fonts.pair(Name(inter::FONT_NAME), id);
+        for face in w.inter_faces() {
+            let id = *inter_ids.entry(face).or_insert_with(&mut alloc);
+            fonts.pair(Name(inter::font_name(face)), id);
         }
         if w.uses_bold() {
             let id = *bold_id.get_or_insert_with(&mut alloc);
@@ -278,8 +278,8 @@ pub fn export_plate_pdf(docs: &[PlateDocument], project_name: &str) -> Vec<u8> {
         page.finish();
         pdf.stream(content_id, &w.finish());
     }
-    if let Some(id) = inter_id {
-        inter.write(&mut pdf, id, &mut alloc);
+    for (face, id) in inter_ids {
+        inter.write(&mut pdf, face, id, &mut alloc);
     }
     if let Some(id) = bold_id {
         pdf.type1_font(id)

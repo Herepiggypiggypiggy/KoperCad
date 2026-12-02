@@ -984,6 +984,13 @@ fn plan_table(
             let mut parsed = match parse(field, &cell, like.as_ref()) {
                 Ok(p) => p,
                 Err(e) => {
+                    // A value the project already holds is not a change, however odd it is
+                    // (a long generated wire number, a house colour): an export read back
+                    // unedited must show no rejects.
+                    let held = read(project, id, core, field).as_text();
+                    if !held.is_empty() && held == cell.as_text() {
+                        continue;
+                    }
                     errors.push(e);
                     continue;
                 }

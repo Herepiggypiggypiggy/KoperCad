@@ -23,6 +23,7 @@ novo-cli = { path = "crates/novo-cli" }
 novo-commissioning = { path = "crates/novo-commissioning" }
 novo-controller = { path = "crates/novo-controller" }
 novo-core = { path = "crates/novo-core" }
+novo-examples = { path = "crates/novo-examples" }
 novo-drive = { path = "crates/novo-drive" }
 novo-editor = { path = "crates/novo-editor" }
 novo-emc = { path = "crates/novo-emc" }
@@ -101,6 +102,7 @@ lopdf = { version = "0.45", default-features = false }
 # PDF text outside WinAnsi: an embedded subset of the bundled Inter font.
 ttf-parser = { version = "0.25", default-features = false, features = ["std"] }
 subsetter = "0.2"
+unicode-bidi = "0.3"
 # Compresses revision snapshots in project files (novo-storage).
 flate2 = "1"
 # Data-parallel kernels of the flow solver (novo-cfd).

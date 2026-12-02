@@ -1,0 +1,33 @@
+@title Heat: The balance does not round a small wire heat down to 0 W
+@area Heat
+@sizes 1366x768 1920x1080
+@slow
+# Slow: a full Quick run of the wire-heat cabinet takes minutes in a debug build.
+# The wire heat of the ducts is small here (a fraction of a watt): the balance line names it with its fraction, as the wire fold does.
+open qa/fixtures/cabinet-wire-heat.novo
+wait 20
+click_text 3D #1
+wait 30
+wait_s 10
+click_text Heat #1
+wait 20
+try click_text Cancel
+wait 10
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 200
+shot result
+click_text "Cooling selection"
+wait 10
+scroll 870 550 -120
+wait 10
+click_text "The balance"
+wait 10
+scroll 870 550 -120
+wait 10
+shot balance
+expect "ducts 0.4 W"
+check_layout

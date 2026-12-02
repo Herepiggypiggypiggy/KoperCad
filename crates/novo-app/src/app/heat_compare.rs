@@ -25,6 +25,28 @@ pub(super) struct Diff {
     /// Devices in both results, biggest change first.
     pub rows: Vec<DeviceRow>,
     pub verdict: String,
+    /// Set when A and B were not solved at the same level or one of them did
+    /// not converge: part of the change is then the solver, not the change.
+    pub level_note: Option<String>,
+}
+
+/// The sentence for two results that are not like for like, `None` when both
+/// ran at one level and both converged (or both did not).
+pub(super) fn level_note(a: &novo_cfd::Progress, b: &novo_cfd::Progress) -> Option<String> {
+    if a.fidelity != b.fidelity {
+        return Some(format!(
+            "A ran at {}, B at {}: part of the change is the level, not your edit (estimate)",
+            a.fidelity.label(),
+            b.fidelity.label()
+        ));
+    }
+    if a.converged != b.converged {
+        let (which, other) = if a.converged { ("B", "A") } else { ("A", "B") };
+        return Some(format!(
+            "{which} did not converge and {other} did: part of the change is the solver, not your edit (estimate)"
+        ));
+    }
+    None
 }
 
 /// The difference map of `b` against `a`; `b_plate` is B's temperature on
@@ -81,6 +103,7 @@ pub(super) fn diff(a: &Solution, b: &Solution, b_plate: &Scalar, cell_mm: f64) -
         extent,
         rows,
         verdict,
+        level_note: level_note(&a.snapshot.progress, &b.snapshot.progress),
     })
 }
 
@@ -142,6 +165,13 @@ pub(super) fn legend(ctx: &egui::Context, rect: Rect, d: &Diff, tag_of: &dyn Fn(
             }
             ui.add_space(4.0);
             ui.label(egui::RichText::new(&d.verdict).small().color(t::TEXT));
+            if let Some(note) = &d.level_note {
+                ui.label(
+                    egui::RichText::new(note)
+                        .small()
+                        .color(crate::theme::ui_palette().warning),
+                );
+            }
             for r in d.rows.iter().take(5) {
                 ui.label(
                     egui::RichText::new(format!(

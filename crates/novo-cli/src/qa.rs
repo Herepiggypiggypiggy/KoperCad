@@ -279,6 +279,8 @@ const KNOWN_VERBS: &[&str] = &[
     "move",
     "mouse_down",
     "mouse_up",
+    "key_down",
+    "key_up",
     "pad",
     "drag",
     "scroll",
@@ -1355,8 +1357,21 @@ impl Ctx<'_> {
             }
             // Press or release at a point and leave it, to take a picture mid-drag (`move` between).
             "mouse_down" | "mouse_up" => {
-                let args = json!({"x": num(1, "x")?, "y": num(2, "y")?});
+                let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?});
+                pointer_words(&words[3.min(words.len())..], &mut args)?;
                 self.srv.tool(&words[0], &args).map(|_| ())
+            }
+            // Hold a key down or let it go, for rows that need a held key (Q for the place wheel,
+            // Space for pan): `key_down q`, `wait 20`, `key_up q`.
+            "key_down" | "key_up" => {
+                let keys = words[1..].join(" ");
+                if keys.is_empty() {
+                    return Err(format!("{} needs a key", words[0]));
+                }
+                let phase = if words[0] == "key_down" { "down" } else { "up" };
+                self.srv
+                    .tool("key", &json!({"keys": keys, "phase": phase}))
+                    .map(|_| ())
             }
             // The fake gamepad of the control mode: `pad axis left_y 0.8`, `pad button south down`,
             // `pad disconnect`, `pad connect`, `pad centre`.
@@ -1386,13 +1401,23 @@ impl Ctx<'_> {
                 };
                 self.srv.send(req).map(|_| ())
             }
+            // `drag X1 Y1 X2 Y2 [STEPS] [right|middle] [ctrl] [shift] [alt]`
             "drag" => {
-                let args = json!({"from": [num(1, "x1")?, num(2, "y1")?],
+                let mut args = json!({"from": [num(1, "x1")?, num(2, "y1")?],
                                   "to": [num(3, "x2")?, num(4, "y2")?]});
+                let mut rest = &words[5.min(words.len())..];
+                if let Some(n) = rest.first().and_then(|w| w.parse::<f64>().ok()) {
+                    args["steps"] = json!(n);
+                    rest = &rest[1..];
+                }
+                pointer_words(rest, &mut args)?;
                 self.srv.tool("drag", &args).map(|_| ())
             }
+            // `scroll X Y DY [line|page] [ctrl] [shift] [alt]`: `line` is a real wheel (zooms the
+            // canvas); the default is a trackpad (points, pans).
             "scroll" => {
-                let args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "dy": num(3, "dy")?});
+                let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "dy": num(3, "dy")?});
+                pointer_words(&words[4.min(words.len())..], &mut args)?;
                 self.srv.tool("scroll", &args).map(|_| ())
             }
             "key" => {
@@ -2544,8 +2569,45 @@ pub(crate) fn render_report(v: &Value) -> String {
     s
 }
 
+/// Words after the coordinates of a pointer step: `right`, `middle`, `line`, `page` and the held
+/// keys `ctrl`, `shift`, `alt`, in any order.
+fn pointer_words(words: &[String], args: &mut Value) -> Result<(), String> {
+    let mut held = Vec::new();
+    for word in words {
+        match word.as_str() {
+            "ctrl" | "shift" | "alt" => held.push(json!(word)),
+            "right" | "middle" => args["button"] = json!(word),
+            "line" | "page" => args["unit"] = json!(word),
+            other => {
+                return Err(format!(
+                    "`{other}` is not right, middle, line, page, ctrl, shift or alt"
+                ));
+            }
+        }
+    }
+    if !held.is_empty() {
+        args["modifiers"] = json!(held);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn pointer_words_set_button_unit_and_held_keys() {
+        let words = |w: &[&str]| w.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let mut args = serde_json::json!({});
+        super::pointer_words(&words(&["middle", "shift", "line", "alt"]), &mut args).unwrap();
+        assert_eq!(args["button"], "middle");
+        assert_eq!(args["unit"], "line");
+        assert_eq!(args["modifiers"], serde_json::json!(["shift", "alt"]));
+        let mut none = serde_json::json!({});
+        super::pointer_words(&[], &mut none).unwrap();
+        assert!(none.get("button").is_none() && none.get("modifiers").is_none());
+        let err = super::pointer_words(&words(&["left"]), &mut none).unwrap_err();
+        assert!(err.contains("`left`"));
+    }
+
     #[test]
     fn text_check_skips_table_cells_but_not_sentences() {
         let long = "TeSys D contactor, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO";
@@ -2625,22 +2687,11 @@ mod tests {
     }
 
     /// A scenario number (the digits and an optional letter before the first `-`) names one
-    /// scenario for evidence, reports and PR notes. Older families share a number on purpose or by
-    /// accident; those are listed here and must not grow. Any other number used twice fails.
+    /// scenario for evidence, reports and PR notes, so every number is used once. The old shared
+    /// numbers were renamed in the restructure lane 7; `qa/scenarios/numbers-alias.txt` maps each
+    /// old file name to its new one and every new name in it must exist.
     #[test]
-    fn scenario_numbers_are_unique_apart_from_the_old_shared_ones() {
-        const SHARED: &[&str] = &[
-            "06", "07", "08", "09", "10", "11", "12", "13", "14", "17", "18", "21", "22", "24",
-            "25", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46",
-            "47", "48", "49", "50", "51", "52", "55", "56", "57", "58", "59", "60", "61", "62",
-            "66", "69", "70", "71", "77", "79", "85", "87", "150", "200", "201", "202", "210",
-            "211", "212", "230", "250", "280", "300", "301", "341", "420", "600", "610", "611",
-            "640", "1135", "1136", "1581", "1582", "1583", "1584", "1590", "1600", "1602", "1610",
-            "1611", "1612", "1700", "1710", "1720", "1722", "1735", "1750", "1760", "1791", "1830",
-            "1850", "1860", "1862", "1866", "1869", "1895", "1923", "7390", "7391", "7392", "7395",
-            "7432", "7440", "9410", "9420", "9450", "9580", "9581", "16190", "1760b", "18760",
-            "19041a", "19041b", "19041c",
-        ];
+    fn scenario_numbers_are_unique() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut seen: std::collections::BTreeMap<String, Vec<String>> = Default::default();
         for e in std::fs::read_dir(root.join("qa/scenarios")).unwrap() {
@@ -2653,8 +2704,19 @@ mod tests {
         }
         for (key, files) in &seen {
             assert!(
-                files.len() < 2 || SHARED.contains(&key.as_str()),
+                files.len() < 2,
                 "scenario number {key} is used by {files:?}: give the newer one an unused number"
+            );
+        }
+        let alias = std::fs::read_to_string(root.join("qa/scenarios/numbers-alias.txt")).unwrap();
+        for line in alias
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+        {
+            let (old, new) = line.split_once(' ').expect("old name, space, new name");
+            assert!(
+                root.join("qa/scenarios").join(new.trim()).exists(),
+                "numbers-alias.txt: {new} (was {old}) does not exist"
             );
         }
     }

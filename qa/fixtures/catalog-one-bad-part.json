@@ -1,0 +1,4 @@
+{"format":1,"parts":[
+ {"manufacturer":"Acme","order_number":"GOOD-1","description":"Good part one"},
+ {"manufacturer":"Acme","order_number":"WEIRD-2","data":{"weird":null}},
+ {"manufacturer":"Acme","order_number":"GOOD-3","description":"Good part three"}]}

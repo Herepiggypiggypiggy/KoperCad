@@ -12,7 +12,8 @@ use novo_addons::report::{inspection_json, set_json};
 use novo_addons::trust::from_hex;
 use novo_addons::{AppInfo, InstallOptions, Store, Version, default_root};
 
-use crate::{Failure, exit, print};
+use crate::commands::print;
+use crate::{Failure, exit};
 
 #[derive(Debug, Args)]
 pub(crate) struct RootArg {

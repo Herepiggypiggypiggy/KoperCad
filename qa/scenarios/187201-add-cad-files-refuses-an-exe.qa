@@ -1,0 +1,21 @@
+@title Parts: Add CAD files does not take an executable, even one named like an article
+@area Parts
+@sizes 1366x768 1920x1080
+# The file picker filters by extension, a drop does not: the library must refuse an .exe, a script or
+# any other file kind itself. The fixture is 40 bytes of text named like an article number.
+open_starter_example
+wait 20
+key ctrl+k
+text "parts"
+wait 10
+key Return
+wait 20
+answer_dialog qa/fixtures/parts/cad/3RT2016-1AP01.exe
+click_text "Add CAD files"
+wait 30
+expect "Add CAD files"
+expect "3RT2016-1AP01.exe"
+expect "this kind of file is not stored"
+expect_not "Checked"
+shot exe-refused
+check_layout

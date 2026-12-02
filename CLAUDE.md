@@ -67,6 +67,8 @@ coordinator in its own small PR first.
 | `novo-learn` | Learning | Learning modules engine: lessons, steps, checks, progress (design `docs/design/learning-modules.md`) |
 | `novo-heatview` | Thermal visuals | Heat field engine: contours, hot spots, streamlines, compare, synthetic field (pure, no UI deps) |
 | `novo-thermal` | Thermal simulation | Physical heat and airflow simulation engine (pure, depends on novo-layout) |
+| `novo-cfd` | Thermal CFD | Three-dimensional finite-volume flow and heat solver for enclosures: result contract, solver trait, flow core (pure, depends on novo-layout and novo-thermal; design `docs/design/thermal-cfd.md`) |
+| `novo-safety` | Functional safety | ISO 13849-1 performance level, PFHd and subsystem combination, a calculation aid and not a certification (pure, no internal dependencies; `docs/functional-safety.md`) |
 | `novo-numbering` | Wire numbering | Wire and potential numbering: schemes, stable fill, renumber, locks, conflicts (design `docs/design/wire-numbering.md`) |
 | `novo-emc` | EMC rule engine | EMC classification, geometric indices, analytic estimates and the EMC-01..20 rules (eleven built, the rest listed as not built); findings go to `novo-checks` (plan `docs/EMC.md`, pure, depends on novo-core, novo-routing, novo-layout) |
 | `novo-flags` | Problem triangles | Problem triangles: flags with severity and location (pure, empty crate; design `docs/design/problem-triangles.md`) |
@@ -75,6 +77,7 @@ coordinator in its own small PR first.
 | `novo-controller` | Controller | Virtual operator controller for the live view: controls, signals, interlocks from plain-data profiles (pure) |
 | `novo-addons` | Add-ons | Add-on manager core: `.kcaddon` packages, per-user install registry, compatibility, permissions, sandboxed add-on host (pure; plan `plans/controller-live-view.md` section 5b) |
 | `novo-tests` | Tester | Cross-crate tests and the Gate 1 fixture |
+| `novo-examples` | Restructure lane 2 | Shipped example projects; novo-core only (internal, not user-visible) |
 | `novo-app` | WS-01 | Application shell, wiring crates together |
 
 Rules:

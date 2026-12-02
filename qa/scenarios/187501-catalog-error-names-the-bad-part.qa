@@ -1,0 +1,17 @@
+@title A user catalog with one unreadable part says which part
+@area Parts
+@sizes 1366x768 1920x1080
+# Where the user finds it: Parts window, when the user parts file has a value that cannot be read.
+# The message used to say only "data did not match any variant of untagged enum Value".
+user_catalog qa/fixtures/catalog-one-bad-part.json
+open_starter_example
+wait 20
+key ctrl+k
+text parts
+wait 10
+key Return
+wait 20
+shot parts-window
+expect "WEIRD-2"
+expect "part 2 of 3"
+check_layout

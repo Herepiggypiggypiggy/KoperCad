@@ -65,6 +65,7 @@ fn solve(scn: &Scenario, id: u64) -> Solution {
         enclosure: Some(scn.enclosure.clone()),
         duct_loss_w: 0.0,
         wire_notes: Vec::new(),
+        heat_up_frame: false,
     }
 }
 
@@ -150,4 +151,35 @@ fn colours_are_symmetric_around_no_change() {
         colour(4.0, 4.0),
         "clamped to the extent"
     );
+}
+
+#[test]
+fn results_at_another_level_or_convergence_say_so() {
+    use super::heat_compare::level_note;
+    let scn = scenario(500.0, 700.0, 30.0);
+    let a = solve(&scn, 1);
+    let mut b = solve(&scn, 2);
+    // Same level, same state: nothing to say.
+    assert!(level_note(&a.snapshot.progress, &b.snapshot.progress).is_none());
+    let mut progress = b.snapshot.progress.clone();
+    progress.fidelity = Fidelity::Medium;
+    let note = level_note(&a.snapshot.progress, &progress).expect("different levels");
+    assert!(
+        note.contains("A ran at Coarse") && note.contains("B at Medium"),
+        "{note}"
+    );
+    assert!(note.contains("(estimate)"));
+    // Same level but only one converged.
+    progress.fidelity = a.snapshot.progress.fidelity;
+    progress.converged = !a.snapshot.progress.converged;
+    let note = level_note(&a.snapshot.progress, &progress).expect("different convergence");
+    assert!(note.contains("converge"), "{note}");
+    // And the diff carries it.
+    let mut snap = (*b.snapshot).clone();
+    snap.progress.fidelity = Fidelity::Medium;
+    b.snapshot = Arc::new(snap);
+    let d = diff(&a, &b, &b_plate(&b), 10.0).unwrap();
+    assert!(d.level_note.is_some());
+    let same = diff(&a, &solve(&scn, 3), &b_plate(&a), 10.0).unwrap();
+    assert!(same.level_note.is_none());
 }
