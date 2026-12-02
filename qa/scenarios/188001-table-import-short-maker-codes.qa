@@ -1,7 +1,7 @@
 @title Parts table import: SE and SCHNEI are read as Schneider Electric
 @sizes 1366x768 1920x1080
 @area Parts
-# Two rows name the maker by a short code; the Rows tab must show the full name (no row writes it out, so main fails).
+# Two rows name the maker by a short code (real-looking order numbers, so no order-number warning); the Rows tab must show the full name and no warning.
 open_starter_example
 wait 20
 answer_dialog qa/fixtures/parts/short-maker-codes.csv
@@ -20,3 +20,4 @@ wait 10
 shot rows
 check_layout
 expect "Schneider Electric"
+expect_not "with warnings"
