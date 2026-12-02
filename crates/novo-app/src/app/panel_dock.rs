@@ -1226,6 +1226,8 @@ mod tests {
         fit: bool,
         /// A body of this size instead of one label.
         body: Option<egui::Vec2>,
+        /// The window size, 1366 x 768 unless a test sets another.
+        screen: egui::Vec2,
     }
 
     struct Out {
@@ -1241,13 +1243,14 @@ mod tests {
                 t: 100.0,
                 fit: false,
                 body: None,
+                screen: SCREEN,
             }
         }
 
         fn frame(&mut self, names: &[&'static str], events: Vec<egui::Event>) -> Out {
             self.t += 0.05;
             let input = egui::RawInput {
-                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, SCREEN)),
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, self.screen)),
                 time: Some(self.t),
                 events,
                 ..Default::default()
@@ -1331,6 +1334,20 @@ mod tests {
         assert_eq!(out.canvas.left(), 0.0);
         assert!(out.canvas.right() > SCREEN.x - 1.0);
         assert!(out.panels[0].is_some());
+    }
+
+    #[test]
+    fn a_docked_pane_keeps_its_default_width_in_a_683_point_window() {
+        // 1366 x 768 at 200 % interface size: a canvas of 560 points left the pane its minimum
+        // (220), which cut the title of Preferences and its values.
+        let mut h = Harness::new();
+        h.screen = egui::vec2(683.0, 384.0);
+        h.settle(ONE);
+        set(&h.ctx, "dock_test_a", Some(Slot::Right));
+        let out = h.settle(ONE);
+        let pane = out.panels[0].expect("the docked panel is shown");
+        assert!(pane.width() >= SIDE_DEFAULT - 2.0, "{pane:?}");
+        assert!(out.canvas.width() >= 683.0 * 0.45 - 2.0, "{:?}", out.canvas);
     }
 
     #[test]
