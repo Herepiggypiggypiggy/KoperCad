@@ -171,17 +171,24 @@ impl super::NovoApp {
         let Some(sol) = heat.solution() else {
             return;
         };
-        if sol.id == heat.saved_id {
+        // A heat-up frame is a 2D estimate over time: the summary kept in the
+        // project stays the one of the last solver run.
+        if sol.heat_up_frame || sol.id == heat.saved_id {
             return;
         }
         let Some(doc) = self.backend.document() else {
             return;
         };
         let project = doc.project();
+        // The short tag, as the live Heat view names devices ("T1", not "=A1+CAB1-T1").
         let tag_of = |id: u64| {
             project
                 .get::<Device>(DeviceId::from(id))
-                .map(|d| d.tag.to_string())
+                .map(|d| {
+                    d.tag
+                        .device_code()
+                        .map_or_else(|| d.tag.to_string(), str::to_owned)
+                })
                 .unwrap_or_default()
         };
         // A finished result with nothing to judge replaces the old summary
@@ -261,6 +268,7 @@ mod tests {
             enclosure: None,
             duct_loss_w: 0.0,
             wire_notes: Vec::new(),
+            heat_up_frame: false,
         }
     }
 
@@ -320,6 +328,31 @@ mod tests {
         let saved = heat.saved.as_ref().expect("the summary came back");
         assert_eq!(saved.to_json(), kept);
         assert_eq!(saved.scenario_key, 99);
+    }
+
+    #[test]
+    fn a_heat_up_frame_never_replaces_the_summary_of_the_solver_run() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.cabinet.heat.solution = Some(Arc::new(solution()));
+        d.app.keep_heat_summary();
+        let kept = d.app.backend.heat_summary_json().expect("kept");
+        // The heat-up shows its last frame as the result, with another id and
+        // another verdict (the 2D estimate runs hotter than the solver).
+        let mut frame = solution();
+        frame.id = 8;
+        frame.heat_up_frame = true;
+        d.app.cabinet.heat.solution = Some(Arc::new(frame));
+        d.app.keep_heat_summary();
+        assert_eq!(
+            d.app.backend.heat_summary_json().as_deref(),
+            Some(kept.as_str()),
+            "the solver run stays the saved result"
+        );
+        assert_eq!(d.app.cabinet.heat.saved_id, 7);
     }
 
     #[test]

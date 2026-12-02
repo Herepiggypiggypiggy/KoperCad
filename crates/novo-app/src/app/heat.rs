@@ -532,6 +532,7 @@ impl HeatState {
                             enclosure: m.enclosure.clone(),
                             duct_loss_w: m.duct_loss_w,
                             wire_notes: m.wire_notes.clone(),
+                            heat_up_frame: false,
                         }));
                     }
                 }
@@ -598,6 +599,7 @@ impl HeatState {
                         enclosure: m.enclosure,
                         duct_loss_w: m.duct_loss_w,
                         wire_notes: m.wire_notes,
+                        heat_up_frame: true,
                     });
                     self.time.push(f.time_s, f.load_factor, solution);
                 }
@@ -2534,6 +2536,7 @@ mod tests {
             enclosure: None,
             duct_loss_w: 0.0,
             wire_notes: Vec::new(),
+            heat_up_frame: false,
         })
     }
 
