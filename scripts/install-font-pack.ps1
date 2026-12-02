@@ -1,6 +1,6 @@
 # Installs the optional KoperCAD font pack, SIL Open Font License 1.1, from the Noto projects:
 #   SC      Noto Sans SC (Chinese; other CJK fonts you put in the same folder work too). Default.
-#   Hebrew  Noto Sans Hebrew (PDFs set Hebrew right to left with it).
+#   Hebrew  Noto Sans Hebrew (the letters in the program and in PDFs).
 #   All     every pack above.
 # Any other .ttf, .otf or .ttc file in the folder is used too.
 #
