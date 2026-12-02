@@ -2996,6 +2996,7 @@ dependencies = [
  "novo-tests",
  "novo-theme",
  "novo-thermal",
+ "novo-util",
  "novo-view3d",
  "novo-workflow",
  "novo-xref",
@@ -3123,6 +3124,7 @@ dependencies = [
 name = "novo-controller"
 version = "0.1.0"
 dependencies = [
+ "novo-util",
  "serde",
  "serde_json",
  "toml 1.1.8+spec-1.1.0",
@@ -3255,6 +3257,7 @@ dependencies = [
  "novo-symbols",
  "novo-terminals",
  "novo-tests",
+ "novo-util",
  "quick-xml",
  "rust_xlsxwriter",
  "serde",
@@ -3479,6 +3482,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "novo-util"
+version = "0.1.0"
+
+[[package]]
 name = "novo-view3d"
 version = "0.1.0"
 dependencies = [
@@ -3508,6 +3515,7 @@ dependencies = [
  "novo-symbols",
  "novo-tests",
  "novo-theme",
+ "novo-util",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
