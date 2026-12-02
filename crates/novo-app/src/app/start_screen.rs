@@ -459,13 +459,25 @@ impl NovoApp {
         }
     }
 
+    /// The keys beside the four tiles (New project, Open project, Open example, Try the fast keys):
+    /// the user's keymap as the menus show it, so a remapped New project does not keep saying Ctrl+N.
+    pub(super) fn start_tile_keys(&self, ctx: &egui::Context) -> [Option<String>; 4] {
+        [
+            Action::NewProject,
+            Action::OpenProject,
+            Action::OpenExample,
+            Action::TryFastKeys,
+        ]
+        .map(|a| self.command_shortcut_text(ctx, a.id()))
+    }
+
     /// The mark and the four tiles, then the quiet extras.
     fn start_ways_in(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         let p = ui_palette();
         lockup_left(ui);
         ui.add_space(24.0);
         let first_run = self.first_run();
-        let key_of = |ui: &egui::Ui, a: Action| a.shortcut().map(|s| ui.ctx().format_shortcut(&s));
+        let keys = self.start_tile_keys(ui.ctx());
         let tiles = [
             (
                 Action::NewProject,
@@ -487,12 +499,12 @@ impl NovoApp {
                 first_run,
             ),
         ];
-        for (action, icon, caption, primary) in tiles {
+        for ((action, icon, caption, primary), key) in tiles.into_iter().zip(keys) {
             let spec = TileSpec {
                 icon,
                 title: action.label(),
                 caption,
-                key: key_of(ui, action),
+                key,
                 primary,
                 enabled: self.is_enabled(action),
             };
