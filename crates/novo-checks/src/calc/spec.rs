@@ -441,6 +441,24 @@ pub fn evaluate_all(
         .map(|c| evaluate(&plant.network, c.at, &c.design, tables))
         .collect();
     accumulate_voltage_drop(plant, &mut reports);
+    if let Some(table) = pairs {
+        let ids: Vec<&str> = plant
+            .circuits
+            .iter()
+            .filter_map(|c| c.design.device.id.as_deref())
+            .collect();
+        let unmatched = table.unmatched_names(&ids);
+        if !unmatched.is_empty() {
+            let note = format!(
+                "maker table {}: {} not a device id of this plant, so those records were not used (the table names devices by their id)",
+                table.source,
+                unmatched.join(", ")
+            );
+            for r in &mut reports {
+                r.assumptions.push(note.clone());
+            }
+        }
+    }
     for (i, c) in plant.circuits.iter().enumerate() {
         let Some(parent) = c.parent else { continue };
         let up = &plant.circuits[parent].design.device;
@@ -543,6 +561,23 @@ mod tests {
                   "cable": { "section_mm2": 2.5, "length_m": 20, "pe_mm2": 2.5 } }
             ]
         })
+    }
+
+    #[test]
+    fn a_pair_table_naming_no_device_id_is_said_not_ignored() {
+        let plant = parse(&sample()).unwrap();
+        let table = PairTable::from_csv("pairs.csv", "backup,Q1,M1,25\n").unwrap();
+        let reports = evaluate_all(&plant, &TableSet::builtin(), Some(&table));
+        assert!(
+            reports[0]
+                .assumptions
+                .iter()
+                .any(|a| a.contains("pairs.csv")
+                    && a.contains("M1, Q1")
+                    && a.contains("device id")),
+            "{:?}",
+            reports[0].assumptions
+        );
     }
 
     #[test]

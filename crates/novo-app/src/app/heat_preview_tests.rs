@@ -55,6 +55,7 @@ fn lesson_heat() -> (Input, Vec<novo_thermal::DeviceResult>) {
         items: items_of(&project, &layout, &tag),
         solution: None,
         kept: None,
+        air_rise_k: None,
     };
     let bridge = scenario_from_project(&project, cab, &BridgeOptions::default()).unwrap();
     let result = novo_thermal::simulate_steady(&bridge.scenario).unwrap();
@@ -114,4 +115,97 @@ fn the_hot_spot_card_names_the_transformer() {
     let (input, _) = lesson_heat();
     let tags = drawn_peak_tags(&input);
     assert!(tags.first().is_some_and(|t| t.ends_with("-T1")), "{tags:?}");
+}
+
+/// The hot cooling fixture (a 1 m x 1.4 m sealed cabinet) as the Heat view
+/// reads it, with the quick lumped model's air rise, and the 2D solver.
+fn cooling_heat(with_air: bool) -> (Input, Vec<novo_thermal::DeviceResult>) {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../qa/fixtures/cabinet-cooling-advice.novo");
+    let project = novo_storage::ProjectFile::open(path)
+        .and_then(|f| f.load())
+        .unwrap();
+    let cab = project
+        .structures()
+        .find(|s: &&Structure| s.enclosure)
+        .unwrap()
+        .id;
+    let layout = novo_layout::model::load(&project, cab).unwrap();
+    let tag = |id: u64| {
+        project
+            .get::<Device>(DeviceId::from(id))
+            .map(|d| d.tag.to_string())
+            .unwrap_or_default()
+    };
+    let bridge = scenario_from_project(&project, cab, &BridgeOptions::default()).unwrap();
+    let result = novo_thermal::simulate_steady(&bridge.scenario).unwrap();
+    let input = Input {
+        plate: (layout.plate.width, layout.plate.height),
+        ambient: 35.0,
+        items: items_of(&project, &layout, &tag),
+        solution: None,
+        kept: None,
+        air_rise_k: with_air.then_some(result.balance.mean_air_c - bridge.scenario.ambient_c),
+    };
+    (input, result.devices)
+}
+
+#[test]
+fn the_preview_follows_the_enclosure_size_on_a_big_cabinet() {
+    let (input, solved) = cooling_heat(true);
+    let preview = drawn_temps(&input);
+    for (item, temp) in input.items.iter().zip(&preview) {
+        let d = solved.iter().find(|d| d.id == item.id).unwrap();
+        assert!(
+            (temp - d.surface_c).abs() < 14.0,
+            "{}: preview {temp:.1}, 2D surface {:.1}",
+            item.tag,
+            d.surface_c
+        );
+    }
+}
+
+#[test]
+fn without_the_enclosure_the_preview_overshoots_a_big_cabinet() {
+    // The fitted per-watt figure belongs to the lesson cabinet: on this one
+    // the transformer reads far over the 2D model, which is why the preview
+    // takes the air rise from the enclosure when it can.
+    let (input, solved) = cooling_heat(false);
+    let preview = drawn_temps(&input);
+    let t1 = input
+        .items
+        .iter()
+        .position(|i| i.tag.ends_with("-T1"))
+        .unwrap();
+    let d = solved.iter().find(|d| d.id == input.items[t1].id).unwrap();
+    assert!(preview[t1] - d.surface_c > 15.0);
+}
+
+#[test]
+fn the_preview_air_rise_is_solved_off_the_ui_thread_and_older_answers_stand_in() {
+    use super::heat_preview_air::PreviewAir;
+    let (project, _layout, cab) = lesson_cabinet();
+    let bridge = scenario_from_project(&project, cab, &BridgeOptions::default()).unwrap();
+    let scenario = std::sync::Arc::new(bridge.scenario);
+    let ctx = eframe::egui::Context::default();
+    let mut air = PreviewAir::default();
+    // The first call returns at once with nothing: the worker has only started.
+    assert_eq!(air.get(1, &scenario, &ctx), None);
+    assert!(air.busy());
+    // The answer arrives later and is kept for that scenario.
+    let t0 = std::time::Instant::now();
+    let first = loop {
+        if let Some(v) = air.get(1, &scenario, &ctx) {
+            break v;
+        }
+        assert!(t0.elapsed().as_secs() < 120, "the worker never answered");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    };
+    assert!(first > 0.0 && first < 60.0, "{first}");
+    assert!(!air.busy());
+    assert_eq!(air.get(1, &scenario, &ctx), Some(first));
+    // An edit (another key) keeps showing the older answer while a new solve runs.
+    assert_eq!(air.get(2, &scenario, &ctx), Some(first));
+    assert!(air.busy());
+    assert_eq!(air.latest(), Some(first));
 }

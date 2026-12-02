@@ -1,0 +1,12 @@
+@title Safety functions: with 26 functions the chips wrap and the last one can be reached
+@area Check
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+shot chips
+check_layout

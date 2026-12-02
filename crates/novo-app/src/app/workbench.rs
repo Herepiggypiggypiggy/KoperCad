@@ -204,6 +204,9 @@ pub(crate) struct Workbench {
     pub(super) devices_checked: std::collections::BTreeSet<u64>,
     /// The terminal proposal Enter accepts, an index into this page's.
     pub(super) proposal: usize,
+    /// The proposal the last accept only brought into view: the next accept
+    /// takes it even if the view has not settled on it yet.
+    pub(super) proposal_revealed: Option<usize>,
     /// Where the pointer was when Space went down, until it comes up.
     pub(super) space_down: Option<egui::Pos2>,
     /// The pointer on the drawing (mm), when it is over the canvas.
@@ -449,6 +452,7 @@ impl Default for Workbench {
             part_catalog: Default::default(),
             cable_edit: Default::default(),
             proposal: 0,
+            proposal_revealed: None,
             space_down: None,
             pointer_world: None,
             last_pointer: None,
@@ -852,6 +856,7 @@ pub(super) const APP_COMMANDS: &[&str] = &[
     "view.fit_sheet",
     "cabinet.place-all",
     "heat.toggle",
+    "heat.show",
     "heat.airflow",
     "heat.contours",
     "heat.simulate",
@@ -1291,6 +1296,15 @@ impl NovoApp {
                     }
                     self.cabinet.heat.command(id);
                 }
+            }
+            "heat.show" if self.is_open() => {
+                // Unlike the toggle this only ever switches Heat on, so a
+                // script or a lesson gets the same view whatever it was.
+                if self.workspace() != Workspace::View3d {
+                    self.switch_workspace(Workspace::Cabinet);
+                    self.cabinet.table = false;
+                }
+                self.cabinet.heat.on = true;
             }
             "heat.cooling_whatif" if self.is_open() => {
                 // The preview is drawn in the 3D view, so the wizard lives there.

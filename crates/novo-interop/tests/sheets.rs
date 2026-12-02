@@ -440,7 +440,10 @@ fn csv_round_trips_with_a_decimal_comma_and_no_baseline() {
     let text = to_csv(wires, &options);
     // Tags and numbers survive Excel: apostrophes only on text that starts like a formula.
     let devices_csv = to_csv(book.table(TableKind::Devices).unwrap(), &options);
-    assert!(devices_csv.contains("'=A1+CAB-K1"), "{devices_csv}");
+    assert!(
+        devices_csv.contains("\"=\"\"=A1+CAB-K1\"\"\""),
+        "{devices_csv}"
+    );
 
     // A wire edited in the CSV.
     let wire_id = match wires.rows[0].cells[0] {

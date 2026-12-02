@@ -1,0 +1,17 @@
+@title Assembly print pack: the wire table with its Cable column fits the page
+@area Reports
+@sizes 1366x768 1920x1080
+# The Cable column (cable core wires are run with their cable, not cut) was added to the Wire table of the assembly pack; the kept PDF is rendered in the evidence to show nothing is cut off.
+open qa/fixtures/cabinet-lesson.novo
+wait 20
+key ctrl+k
+wait 4
+text export assembly checklist
+wait 6
+key Enter
+wait 20
+expect "assembly.pdf"
+shot exported
+expect_file "/tmp/kopercad-qa-open-*/cabinet-lesson assembly.pdf" 1000
+keep_file "/tmp/kopercad-qa-open-*/cabinet-lesson assembly.pdf"
+check_layout

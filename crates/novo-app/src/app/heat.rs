@@ -70,6 +70,9 @@ pub(super) struct Input {
     pub solution: Option<Arc<Solution>>,
     /// The result kept as A for comparison.
     pub kept: Option<Arc<Solution>>,
+    /// Mean air rise over ambient from a quick lumped model of the actual
+    /// enclosure, K (an estimate): scales the preview to the cabinet's size.
+    pub air_rise_k: Option<f64>,
 }
 
 /// What a run needs to remember about the moment it started.
@@ -138,8 +141,15 @@ pub(super) struct HeatState {
     pub(super) progress: Option<Progress>,
     history: Vec<f64>,
     pub(super) solution: Option<Arc<Solution>>,
+    /// The summary of the last result the project file kept, shown where a
+    /// result would be until a new run brings one (see `heat_saved`).
+    pub(super) saved: Option<super::heat_saved::SavedHeat>,
+    /// The id of the result whose summary was last handed to the project file.
+    pub(super) saved_id: u64,
     /// Result kept as A for comparison.
     pub(super) kept: Option<Arc<Solution>>,
+    /// The quick lumped model's air rise for the preview, by scenario key.
+    pub(super) preview_air: super::heat_preview_air::PreviewAir,
     pub(super) pending: Option<Meta>,
     runs: u64,
     /// The last run's outcome in words: failed, cancelled or the bridge's
@@ -229,6 +239,7 @@ impl HeatState {
             fit_wanted: false,
             split: 0.5,
             kept: None,
+            preview_air: Default::default(),
             map: true,
             contours: true,
             airflow: false,
@@ -242,6 +253,8 @@ impl HeatState {
             progress: None,
             history: Vec::new(),
             solution: None,
+            saved: None,
+            saved_id: 0,
             pending: None,
             runs: 0,
             live: super::heat_live::Live::default(),
@@ -700,6 +713,7 @@ fn key(input: &Input) -> u64 {
         layout_key(input),
         input.solution.as_ref().map(|s| s.id),
         input.kept.as_ref().map(|s| s.id),
+        input.air_rise_k.map(f64::to_bits),
     )
         .hash(&mut h);
     h.finish()
@@ -715,6 +729,7 @@ fn build(input: &Input) -> Cache {
         width: input.plate.0,
         height: input.plate.1,
         ambient: input.ambient,
+        air_rise_k: input.air_rise_k,
         devices: input
             .items
             .iter()
@@ -966,6 +981,19 @@ fn compare_controls(ui: &mut egui::Ui, state: &mut HeatState) {
             }
         }
     }
+}
+
+/// "Heat balance 0.8 % off" for a converged result: how far heat in and heat
+/// out are apart. Empty when there is no balance to report.
+pub(super) fn balance_line(snap: &novo_cfd::CfdSnapshot) -> Option<String> {
+    let p = &snap.progress;
+    if !p.converged || !p.energy_balance_rel.is_finite() {
+        return None;
+    }
+    Some(format!(
+        "Heat balance {:.1} % off",
+        100.0 * p.energy_balance_rel.abs()
+    ))
 }
 
 /// Fidelity as the header and legend say it: a result that has not been
@@ -2419,6 +2447,11 @@ fn legend(
                 {
                     ui.label(small(&conv.headline, crate::theme::ui_palette().warning))
                         .on_hover_text(conv.lines.join("\n"));
+                } else if let Some(line) = balance_line(&sol.snapshot) {
+                    // A trusted result still shows how closely heat in and
+                    // heat out match, so the number is never hidden.
+                    ui.label(small(&line, crate::theme::ui_palette().text_secondary))
+                        .on_hover_text(conv.lines.join("\n"));
                 }
                 let a = &sol.snapshot.accuracy;
                 // The status line above already names the level.
@@ -2489,6 +2522,58 @@ mod tests {
         assert_eq!(thin_ticks(all.clone(), r, 180.0, TICK_GAP), all);
     }
 
+    fn solution_with_id(id: u64) -> Arc<Solution> {
+        Arc::new(Solution {
+            snapshot: Arc::new(super::super::heat_3d_tests::snapshot()),
+            id,
+            scenario_key: 0,
+            layout_key: 0,
+            ambient: 35.0,
+            plate: [0.0, 0.0, 600.0, 800.0],
+            messages: Vec::new(),
+            enclosure: None,
+            duct_loss_w: 0.0,
+            wire_notes: Vec::new(),
+        })
+    }
+
+    #[test]
+    fn each_snapshot_of_a_run_has_its_own_id_so_the_picture_refreshes() {
+        // Coarse, then Medium, then Fine publish one snapshot each with the next id;
+        // the drawn picture is cached by that id, so a new level is never drawn from
+        // the cache of the one before it.
+        let mut input = input();
+        input.solution = Some(solution_with_id(1));
+        let coarse = key(&input);
+        assert_eq!(key(&input), coarse, "the same snapshot keeps its cache");
+        input.solution = Some(solution_with_id(2));
+        let medium = key(&input);
+        assert_ne!(coarse, medium);
+        input.solution = Some(solution_with_id(3));
+        assert_ne!(medium, key(&input));
+        // The kept result A is part of the key too.
+        input.kept = Some(solution_with_id(1));
+        let with_a = key(&input);
+        input.kept = Some(solution_with_id(4));
+        assert_ne!(with_a, key(&input));
+    }
+
+    #[test]
+    fn a_converged_result_shows_its_heat_balance_and_others_do_not() {
+        let mut snap = super::super::heat_3d_tests::snapshot();
+        snap.progress.converged = true;
+        snap.progress.energy_balance_rel = -0.0123;
+        assert_eq!(
+            balance_line(&snap).as_deref(),
+            Some("Heat balance 1.2 % off")
+        );
+        snap.progress.converged = false;
+        assert_eq!(balance_line(&snap), None);
+        snap.progress.converged = true;
+        snap.progress.energy_balance_rel = f64::NAN;
+        assert_eq!(balance_line(&snap), None);
+    }
+
     fn input() -> Input {
         Input {
             plate: (600.0, 800.0),
@@ -2519,6 +2604,7 @@ mod tests {
             ],
             solution: None,
             kept: None,
+            air_rise_k: None,
         }
     }
 

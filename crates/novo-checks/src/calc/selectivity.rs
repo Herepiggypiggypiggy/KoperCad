@@ -200,11 +200,14 @@ impl PairTable {
             let f: Vec<&str> = line.split(',').map(str::trim).collect();
             match f.as_slice() {
                 ["selective", up, down, limit] if !up.is_empty() && !down.is_empty() => {
-                    let limit = if limit.eq_ignore_ascii_case("total") {
-                        Limit::Total
-                    } else {
-                        Limit::UpTo(positive(limit).ok_or_else(|| err("limit is kA or 'total'"))?)
-                    };
+                    let limit =
+                        if limit.eq_ignore_ascii_case("total") {
+                            Limit::Total
+                        } else {
+                            Limit::UpTo(positive(limit).ok_or_else(|| {
+                                err("limit is kA (above 0, at most 1000) or 'total'")
+                            })?)
+                        };
                     table.add_selective(up, down, limit);
                 }
                 ["coordination", scpd, contactor, kind]
@@ -218,7 +221,11 @@ impl PairTable {
                     table.add_coordination(scpd, contactor, kind);
                 }
                 ["backup", up, down, ka] if !up.is_empty() && !down.is_empty() => {
-                    table.add_backup(up, down, positive(ka).ok_or_else(|| err("limit is kA"))?);
+                    table.add_backup(
+                        up,
+                        down,
+                        positive(ka).ok_or_else(|| err("limit is kA (above 0, at most 1000)"))?,
+                    );
                 }
                 _ => return Err(err("record not recognised")),
             }
@@ -240,6 +247,23 @@ impl PairTable {
             .copied()
     }
 
+    /// The names in the table that are none of `ids`: a record naming a
+    /// circuit instead of the device id matches nothing and would be
+    /// ignored without a word.
+    pub fn unmatched_names(&self, ids: &[&str]) -> Vec<String> {
+        let mut names: Vec<String> = self
+            .selective
+            .keys()
+            .chain(self.backup.keys())
+            .chain(self.coordination.keys())
+            .flat_map(|(a, b)| [a.clone(), b.clone()])
+            .filter(|n| !ids.contains(&n.as_str()))
+            .collect();
+        names.sort();
+        names.dedup();
+        names
+    }
+
     pub fn selective(&self, upstream: &str, downstream: &str) -> Option<Limit> {
         self.selective
             .get(&(upstream.to_owned(), downstream.to_owned()))
@@ -253,10 +277,14 @@ impl PairTable {
     }
 }
 
+/// Largest fault current a table may state, kA: a typing slip such as
+/// 1e12 is refused instead of being treated as a tested limit.
+pub const MAX_LIMIT_KA: f64 = 1000.0;
+
 fn positive(text: &str) -> Option<f64> {
     text.parse::<f64>()
         .ok()
-        .filter(|v| v.is_finite() && *v > 0.0)
+        .filter(|v| v.is_finite() && *v > 0.0 && *v <= MAX_LIMIT_KA)
 }
 
 /// Selectivity of a pair: the maker table if it has the pair, else the
@@ -477,5 +505,18 @@ mod tests {
         assert!(e.starts_with("line 2:"), "{e}");
         assert!(PairTable::from_csv("t", "backup,A,B\n").is_err());
         assert!(PairTable::from_csv("t", "").is_ok());
+    }
+
+    #[test]
+    fn a_limit_above_the_cap_is_refused_and_unmatched_names_are_listed() {
+        let e = PairTable::from_csv("t", "backup,A,B,1e12\n").unwrap_err();
+        assert!(
+            e.starts_with("line 1:") && e.contains("at most 1000"),
+            "{e}"
+        );
+        assert!(PairTable::from_csv("t", "backup,A,B,1000\n").is_ok());
+        let t = PairTable::from_csv("t", "selective,Q1,Q2,total\nbackup,Q1,Q9,25\n").unwrap();
+        assert_eq!(t.unmatched_names(&["Q1", "Q2"]), vec!["Q9".to_owned()]);
+        assert!(t.unmatched_names(&["Q1", "Q2", "Q9"]).is_empty());
     }
 }

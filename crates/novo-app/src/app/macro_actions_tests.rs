@@ -370,7 +370,7 @@ fn a_circuit_lands_where_the_pointer_last_was_and_says_what_is_left_to_connect()
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
-    let breaker = d.place("mcb3", 20.0, 20.0);
+    let breaker = d.place("mcb3", 60.0, 60.0);
     d.frame();
     d.app
         .canvas
@@ -421,7 +421,7 @@ fn a_pointer_beside_the_sheet_still_puts_the_circuit_on_the_sheet() {
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
-    let breaker = d.place("mcb3", 20.0, 20.0);
+    let breaker = d.place("mcb3", 60.0, 60.0);
     d.frame();
     d.app
         .canvas
@@ -619,4 +619,30 @@ fn a_second_placement_replaces_the_parts_card_and_undo_takes_it_away() {
     assert_eq!(cards(&d), 1, "one card, not two");
     d.app.run(&ctx, crate::actions::Action::Undo);
     assert_eq!(cards(&d), 0, "undo takes the stale card away");
+}
+
+#[test]
+fn the_place_list_shows_unreadable_and_newer_macros_as_rows() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("Macros");
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("Broken.kcmacro"), "{bad").unwrap();
+    std::fs::write(
+        root.join("Future.kcmacro"),
+        r#"{"format":"kopercad-macro","version":99}"#,
+    )
+    .unwrap();
+    let mut win = PlaceWindow::new(Some(MacroLibrary::new(root, "user")));
+    let rows = win.problem_rows();
+    assert_eq!(rows.len(), 2, "{rows:?}");
+    assert!(
+        rows.iter()
+            .any(|r| r.starts_with("Broken.kcmacro: not a macro file"))
+    );
+    assert!(
+        rows.iter()
+            .any(|r| r.starts_with("Future.kcmacro: made by a newer KoperCAD"))
+    );
+    win.query = "star".into();
+    assert!(win.problem_rows().is_empty(), "a search shows only matches");
 }

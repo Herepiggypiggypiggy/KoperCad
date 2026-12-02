@@ -1,0 +1,23 @@
+@title Symbols are refused off the sheet and on the title block, with the reason, 1920
+@area Schematic
+@sizes 1920x1080
+# SCH-068: a lamp could be placed left of the sheet, in the frame margin and on the title block.
+click_text "New project"
+wait 20
+key q
+text lamp
+key Return
+click 900 420
+wait 10
+click 1542 911
+wait 10
+expect "It would lie on the title block"
+shot title-block
+click 350 500
+wait 10
+expect "outside the sheet frame"
+shot off-sheet
+click 451 135
+wait 10
+expect "outside the sheet frame"
+check_layout

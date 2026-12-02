@@ -120,3 +120,43 @@ fn dragging_two_selected_devices_keeps_every_wire_attached() {
 fn a_view_drags_with_the_wires_unless_told_otherwise() {
     assert!(novo_editor::view::SchematicView::default().move_carries);
 }
+
+#[test]
+fn dragging_a_junction_dot_moves_it_and_keeps_its_wires_attached() {
+    let (mut doc, page, mut editor, _s, w) = column();
+    // A junction in the middle of the first wire (SCH-137).
+    let (junction, _) = doc
+        .transact("T", |tx| {
+            let from = tx
+                .project()
+                .endpoint_position(endpoints_of(tx.project(), w[0]).0);
+            let to = tx
+                .project()
+                .endpoint_position(endpoints_of(tx.project(), w[0]).1);
+            let (a, b) = (from.unwrap(), to.unwrap());
+            tx.split_wire(w[0], p(a.x, (a.y + b.y) / 2.0))
+                .map(|(j, _)| j)
+        })
+        .unwrap();
+    let at = doc.project().junction(junction).unwrap().position;
+    editor.hover(&doc, page, at, TOL);
+    assert!(editor.begin_move_with(&[AnyId::Junction(junction)], false));
+    let to = at + p(0.0, 8.0);
+    editor.hover(&doc, page, to, TOL);
+    let clicked = editor.click(&mut doc, page, to, TOL);
+    assert_eq!(clicked, Clicked::Edited, "{:?}", editor.notice());
+    assert_eq!(doc.project().junction(junction).unwrap().position, to);
+    assert_eq!(open_end_count(doc.project()), 0);
+    assert_eq!(
+        doc.project().wires().count(),
+        3,
+        "both halves and the second wire stay"
+    );
+    doc.undo().unwrap();
+    assert_eq!(doc.project().junction(junction).unwrap().position, at);
+}
+
+fn endpoints_of(project: &novo_core::Project, w: WireId) -> (Endpoint, Endpoint) {
+    let w = project.wire(w).unwrap();
+    (w.from, w.to)
+}

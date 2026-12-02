@@ -651,7 +651,7 @@ fn size_wire(
     let control = is_control(b);
     let class = if control { "control" } else { "power" };
     let neighbour_max = b.neighbours.iter().max_by(|a, c| a.amps.total_cmp(&c.amps));
-    let Some((current, source)) = b
+    let Some((mut current, mut source)) = b
         .protecting
         .as_ref()
         .map(|p| (p.rated_a, format!("{} ({} A) protects it", p.tag, fmt(p.rated_a))))
@@ -691,6 +691,21 @@ fn size_wire(
             basis: Basis::Assumed,
         });
     };
+    // A load stated on the wire above what the rating or the neighbours give
+    // sets both the section and the voltage drop: one current for both.
+    if let Some(load) = b.load_a.filter(|l| *l > current + 1e-9) {
+        source = format!(
+            "its stated load is {} A, above the {} A that {}",
+            fmt(load),
+            fmt(current),
+            if b.protecting.is_some() {
+                "the protecting device does"
+            } else {
+                "the rated devices on its circuit do"
+            }
+        );
+        current = load;
+    }
     let ambient = tables
         .ambient_factor(b.ambient_c, b.insulation)
         .ok_or_else(|| format!("ambient {} °C is outside the table", fmt(b.ambient_c)))?;
@@ -726,6 +741,8 @@ fn size_wire(
     } else {
         Supply::TwoWire
     };
+    // The drop is worked out at the stated load; when that load is the larger
+    // one it is also the current the section was chosen for.
     let drop_current = b.load_a.unwrap_or(current);
     let at_what = if b.load_a.is_some() {
         ""
@@ -1245,6 +1262,25 @@ mod tests {
 
     fn size(b: &WireBasis, length: Option<f64>) -> Sized {
         size_wire(b, length, false, &TableSet::builtin(), 400.0, 5.0).unwrap()
+    }
+
+    /// A load stated on the wire above the device rating sets the section as
+    /// well as the drop; a lower load leaves the section to the rating.
+    #[test]
+    fn a_stated_load_above_the_rating_sizes_the_section_too() {
+        let mut b = basis(6.0, PotentialKind::Line, 400.0);
+        assert_eq!(size(&b, None).section, 1.5);
+        b.load_a = Some(30.0);
+        let s = size(&b, None);
+        assert_eq!(s.section, 4.0, "{} mm²: {}", s.section, s.reason);
+        assert!(s.reason.contains("stated load is 30 A"), "{}", s.reason);
+        b.load_a = Some(3.0);
+        assert_eq!(size(&b, None).section, 1.5);
+        b.load_a = Some(100_000.0);
+        assert!(
+            size_wire(&b, None, false, &TableSet::builtin(), 400.0, 5.0).is_err(),
+            "more than any listed section carries: size by hand"
+        );
     }
 
     /// IEC 60364-5-52 Annex B, copper PVC, method C, three loaded

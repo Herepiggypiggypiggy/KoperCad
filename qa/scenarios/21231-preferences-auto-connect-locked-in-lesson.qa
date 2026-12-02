@@ -1,0 +1,19 @@
+@title Preferences says a running lesson draws the facing wires
+@area Schematic
+@sizes 1366x768
+# SCH-143: with a lesson running, "Ask me" had no effect and nothing said why.
+key ctrl+k
+wait 4
+text terminal strips
+wait 6
+key Enter
+wait 40
+key ctrl+k
+wait 4
+text preferences
+wait 6
+key Return
+wait 20
+expect "A lesson is running"
+shot locked
+check_layout

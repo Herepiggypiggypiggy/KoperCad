@@ -204,6 +204,10 @@ fn i2_factor(device: &Device) -> f64 {
     }
 }
 
+/// The clearing time the standards guarantee above the magnetic limit of a
+/// miniature breaker or for a stated instantaneous trip (IEC 60898-1).
+const GUARANTEED_FAST_S: f64 = 0.1;
+
 /// Time the device takes to clear `ik`, worst case, if it can be known.
 fn clearing_time(device: &Device, ik: f64) -> Option<f64> {
     if let Some(t) = device
@@ -216,7 +220,7 @@ fn clearing_time(device: &Device, ik: f64) -> Option<f64> {
     }
     // No curve: a stated instantaneous trip clears within 0.1 s.
     let trip = device.trip?;
-    (ik >= trip.factor() * device.rated_a).then_some(0.1)
+    (ik >= trip.factor() * device.rated_a).then_some(GUARANTEED_FAST_S)
 }
 
 /// Judges the circuit. `at` is the network node the device is connected to.
@@ -479,6 +483,24 @@ pub fn evaluate(
             Some(t) => {
                 let t_allowed = allowed / (ik_min * ik_min);
                 let ok = within(t, t_allowed);
+                // Above the magnetic limit the standard guarantees only
+                // 0.1 s; a real breaker clears in a few ms. A cable that
+                // survives less than that bound is not proven to fail.
+                let bound_only = !ok && t <= GUARANTEED_FAST_S + 1e-9;
+                if bound_only {
+                    rows.push(row(
+                        Rule::DisconnectionTime,
+                        "Short-circuit (minimum)",
+                        Status::Unknown,
+                        Some(t),
+                        Some(t_allowed),
+                        "s",
+                        format!(
+                            "at the cable end the smallest fault is {} A: the standard only guarantees {} s for the device there, the cable allows {} s; the real time is a few milliseconds, so add the device's let-through I²t or trip time from its datasheet to decide",
+                            num(ik_min.round()), num(t), num(t_allowed)
+                        ),
+                    ));
+                } else {
                 rows.push(row(
                     Rule::DisconnectionTime,
                     "Short-circuit (minimum)",
@@ -491,6 +513,7 @@ pub fn evaluate(
                         num(ik_min.round()), num(t), num(t_allowed)
                     ),
                 ));
+                }
             }
         }
 

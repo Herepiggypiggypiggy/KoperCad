@@ -88,7 +88,6 @@ fn the_commands_export_a_pdf_each() {
     for (id, part) in [
         ("export.bench_cut", "bench cut list"),
         ("export.ferrules", "ferrules"),
-        ("export.labels", "labels"),
     ] {
         d.app.wb.last_export = None;
         d.app.run_command(&ctx, id, None);
@@ -182,6 +181,24 @@ fn the_brother_csv_has_one_file_per_chosen_kind() {
     let text = std::fs::read_to_string(&files[0]).unwrap();
     assert_eq!(text.lines().count(), 2, "one row per wire end");
     assert!(files[0].starts_with(dir.path()));
+}
+
+#[test]
+fn the_brother_csv_goes_where_the_dialog_chose() {
+    let (dir, mut d) = app_with_wires();
+    let chosen = dir.path().join("chosen name.csv");
+    let files = d.app.export_labels_csv_to(&chosen);
+    assert_eq!(files, vec![chosen.clone()]);
+    assert!(chosen.exists());
+}
+
+#[test]
+fn a_cancelled_label_dialog_writes_nothing() {
+    let (dir, mut d) = app_with_wires();
+    let before = std::fs::read_dir(dir.path()).unwrap().count();
+    assert_eq!(d.app.export_labels(), None);
+    assert!(d.app.export_labels_csv().is_empty());
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), before);
 }
 
 #[test]

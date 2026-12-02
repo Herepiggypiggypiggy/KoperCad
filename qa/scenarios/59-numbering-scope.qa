@@ -11,6 +11,7 @@ key Enter
 wait 10
 expect "Numbers ("
 expect "wires"
-expect "share one number"
+# The sentence "N numbers for M wires ... share one number" now sits behind the window's "?"; the count of nets stays on screen.
+expect "of 19 nets"
 shot numbering-scope
 check_layout

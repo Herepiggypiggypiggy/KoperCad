@@ -1340,6 +1340,46 @@ fn show_in_3d_for_an_unplaced_device_says_it_has_nothing_to_show() {
 }
 
 #[test]
+fn show_in_cabinet_for_an_unplaced_device_stays_on_the_drawing() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    let ctx = d.ctx.clone();
+    let (device, _) = k1(&d);
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Unplace K1", |tx| {
+            novo_layout::model::unplace_device(tx, device.raw())
+        })
+        .expect("unplaced");
+    draw_selected(&mut d, device);
+    d.app.run_command(&ctx, "nav.show_cabinet", None);
+    d.frame();
+    assert_eq!(
+        d.app.workspace(),
+        Workspace::Schematic,
+        "no empty Cabinet for a device that is not on a plate"
+    );
+    let last = d.app.messages().last().expect("a message").text.clone();
+    assert!(last.contains("Not placed") && last.contains("K1"), "{last}");
+}
+
+#[test]
+fn show_in_cabinet_with_nothing_selected_asks_for_a_device() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "view.schematic", None);
+    d.frame();
+    d.app.run_command(&ctx, "nav.show_cabinet", None);
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Schematic);
+    let last = d.app.messages().last().expect("a message").text.clone();
+    assert_eq!(last, "Select a device first", "{last}");
+}
+
+#[test]
 fn show_in_3d_for_a_placed_device_asks_for_a_fit() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_cabinet(dir.path());

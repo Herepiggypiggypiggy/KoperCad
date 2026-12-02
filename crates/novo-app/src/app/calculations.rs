@@ -525,30 +525,39 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
             });
         }
         if let Some(f) = &report.at_device {
-            ui.label(format!(
-                "Short-circuit current at the device: {} kA (3-phase, max)",
-                amount(f.ik3_max_a / 1000.0)
-            ));
+            ui.horizontal(|ui| {
+                ui.label(format!(
+                    "Short-circuit current at the device: {} kA (3-phase, max)",
+                    amount(f.ik3_max_a / 1000.0)
+                ));
+                badge(ui, Model::Ampacity);
+            });
         }
         if let Some(f) = &report.at_load {
             let min = f
                 .ik1_min_a
                 .map_or("unknown".to_owned(), |a| format!("{} A", amount(a)));
-            ui.label(format!(
-                "At the cable end: {} kA max, earth fault min {min}",
-                amount(f.ik3_max_a / 1000.0)
-            ));
+            ui.horizontal(|ui| {
+                ui.label(format!(
+                    "At the cable end: {} kA max, earth fault min {min}",
+                    amount(f.ik3_max_a / 1000.0)
+                ));
+                badge(ui, Model::Ampacity);
+            });
         }
         match (entry.smallest_section_mm2, entry.section_mm2) {
             (Some(Some(s)), Some(now)) => {
-                ui.colored_label(
-                    crate::theme::ui_palette().warning,
-                    format!(
-                        "Smallest passing section: {} mm² (now {} mm²)",
-                        amount(s),
-                        amount(now)
-                    ),
-                );
+                ui.horizontal(|ui| {
+                    ui.colored_label(
+                        crate::theme::ui_palette().warning,
+                        format!(
+                            "Smallest passing section: {} mm² (now {} mm²)",
+                            amount(s),
+                            amount(now)
+                        ),
+                    );
+                    badge(ui, Model::Ampacity);
+                });
             }
             (Some(None), _) => {
                 ui.colored_label(

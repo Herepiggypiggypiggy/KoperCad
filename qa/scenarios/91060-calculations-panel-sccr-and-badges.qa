@@ -1,0 +1,17 @@
+@title Calculations: Panel SCCR names the components and the short-circuit lines say planning value
+@area Check
+open qa/fixtures/chk-sccr-three.novo
+wait 25
+key ctrl+k
+wait 3
+text Calculations
+wait 3
+key Enter
+wait 15
+shot circuits
+expect "planning value"
+click_text "Panel SCCR"
+wait 6
+shot panel
+expect "4 power components counted"
+check_layout

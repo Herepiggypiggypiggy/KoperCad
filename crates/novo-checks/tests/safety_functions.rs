@@ -227,3 +227,49 @@ fn unreadable_stored_text_is_reported_and_undo_restores_the_functions() {
     assert!(!novo_checks::safety::unreadable(doc.project()));
     assert_eq!(functions(doc.project()), vec![f]);
 }
+
+#[test]
+fn a_label_the_method_does_not_know_is_not_rated_and_is_a_problem() {
+    let mut doc = project_with_devices();
+    let mut f = SafetyFunction::new("Odd labels");
+    f.severity = "S9".into();
+    f.blocks[1].category = "9".into();
+    store(&mut doc, std::slice::from_ref(&f));
+    let rating = rate(doc.project(), &f);
+    assert!(rating.total.is_none(), "nothing is rated");
+    assert_eq!(rating.met(), None);
+    let messages: Vec<String> = check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == ProblemKind::SafetyBinding)
+        .map(|p| p.message)
+        .collect();
+    assert!(
+        messages
+            .iter()
+            .any(|m| m.contains("severity \"S9\"") && m.contains("not rated")),
+        "{messages:?}"
+    );
+    assert!(
+        messages
+            .iter()
+            .any(|m| m.contains("category") && m.contains("\"9\"")),
+        "{messages:?}"
+    );
+}
+
+#[test]
+fn a_function_with_no_blocks_says_so() {
+    let mut doc = project_with_devices();
+    let mut f = SafetyFunction::new("Empty");
+    f.blocks.clear();
+    store(&mut doc, std::slice::from_ref(&f));
+    let messages: Vec<String> = check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == ProblemKind::SafetyBinding)
+        .map(|p| p.message)
+        .collect();
+    assert!(
+        messages.iter().any(|m| m.contains("no blocks")),
+        "{messages:?}"
+    );
+}

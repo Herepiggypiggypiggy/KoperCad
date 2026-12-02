@@ -32,3 +32,33 @@ fn the_pack_opens_each_cabinet_with_its_build_order_and_ends_with_the_cut_list()
     assert_eq!(steps.rows[0].cells[1].to_string(), "Rails");
     assert_eq!(steps.rows.last().unwrap().cells[1].to_string(), "Labels");
 }
+
+/// A core of a cable comes with the cable: the build order says so instead of
+/// asking for a cut of the cable's length (the work cards say the same).
+#[test]
+fn a_cable_core_is_run_with_its_cable_and_never_cut() {
+    use super::gate1_tests::Drive;
+    use crate::actions::Action;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    let project = d.app.backend.document().unwrap().project();
+    let pack = print_pack(project, AssemblyChecklist.generate(project));
+    let steps: Vec<String> = pack
+        .sections
+        .iter()
+        .filter(|s| s.key.ends_with(":order"))
+        .flat_map(|s| s.rows.iter().map(|r| r.cells[4].to_string()))
+        .filter(|t| t.starts_with("Run "))
+        .collect();
+    assert!(
+        steps.iter().any(|t| t.contains("with cable")),
+        "the example has cable cores: {steps:?}"
+    );
+    for t in steps.iter().filter(|t| t.contains("with cable")) {
+        assert!(t.ends_with("not cut"), "{t}");
+        assert!(!t.contains(" mm"), "{t}");
+    }
+}

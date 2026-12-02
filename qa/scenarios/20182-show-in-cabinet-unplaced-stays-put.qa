@@ -1,0 +1,27 @@
+@title Show in Cabinet for a device that is not on a plate stays on the drawing
+@area Schematic
+@sizes 1366x768 1920x1080
+click_text "New project"
+wait 20
+key q
+wait 8
+text contactor coil
+wait 8
+key Enter
+wait 8
+click 500 300
+wait 10
+key Escape
+wait 6
+click 496 314
+wait 8
+key ctrl+k
+wait 6
+text show in cabinet
+wait 8
+key Enter
+wait 10
+shot after-show-in-cabinet
+expect_scene "Schematic"
+expect_scene_not "Cabinet"
+check_layout

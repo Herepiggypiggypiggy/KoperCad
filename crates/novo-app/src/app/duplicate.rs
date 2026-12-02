@@ -23,13 +23,29 @@ impl NovoApp {
             self.message(Level::Info, "Select something to duplicate");
             return;
         };
+        let catalog = &view.editor.catalog;
         let step = if grid > 0.0 { grid } else { 2.5 };
         let dx = ((width / step).ceil() + GAP_STEPS) * step;
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
         match doc.transact("Duplicate", |tx| {
-            duplicate(tx, &selection, page, Point::new(dx, 0.0), TagMode::NextFree)
+            let copy = duplicate(tx, &selection, page, Point::new(dx, 0.0), TagMode::NextFree)?;
+            // The copy keeps to the sheet like any placed symbol: not past the frame, not on
+            // the title block (the whole edit is rolled back with the reason).
+            let symbols: Vec<_> = copy
+                .new_ids()
+                .into_iter()
+                .filter_map(|id| match id {
+                    novo_core::AnyId::Symbol(s) => Some(s),
+                    _ => None,
+                })
+                .collect();
+            if let Some(why) = novo_editor::row::sheet_clash(tx.project(), catalog, page, &symbols)
+            {
+                return Err(novo_core::ModelError::Format(why));
+            }
+            Ok(copy)
         }) {
             Ok((copy, changes)) => {
                 self.changed_outside_canvas(&changes);
@@ -37,7 +53,12 @@ impl NovoApp {
                     view.select_ids(&copy.new_ids());
                 }
             }
-            Err(e) => self.refuse(Level::Error, format!("Could not duplicate: {e}")),
+            Err(e) => {
+                // The model's lead is for the log: the person reads the reason.
+                let said = e.to_string();
+                let why = said.strip_prefix("invalid project data: ").unwrap_or(&said);
+                self.refuse(Level::Error, format!("Could not duplicate: {why}"));
+            }
         }
     }
 }

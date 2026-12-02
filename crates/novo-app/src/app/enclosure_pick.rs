@@ -414,6 +414,7 @@ pub(super) fn read_step_bytes(
         return Err("This is a mounting plate, not an enclosure".into());
     }
     let ([w, h, d], order_known) = reading.outer_size(hint);
+    check_step_size([w, h, d])?;
     let identity = novo_parts::CadIdentity::read(&name, &data);
     let mut notes = reading.notes.clone();
     if !order_known {
@@ -429,6 +430,28 @@ pub(super) fn read_step_bytes(
         order_known,
         notes,
     })
+}
+
+/// An enclosure is at least this big (mm) on every side; a smaller solid is
+/// almost always a model in metres or inches.
+pub(super) const MIN_STEP_SIZE_MM: f64 = 20.0;
+
+/// Refuses a solid that cannot be an enclosure, with the size it has.
+pub(super) fn check_step_size(size: [f64; 3]) -> Result<(), String> {
+    let max = novo_layout::sizing::MAX_SIZE_MM;
+    let [w, h, d] = size;
+    let shown = format!("{w:.1} x {h:.1} x {d:.1} mm");
+    if size.iter().any(|v| !v.is_finite() || *v < MIN_STEP_SIZE_MM) {
+        return Err(format!(
+            "This solid is only {shown}: too small for an enclosure (is the model in metres or inches?)"
+        ));
+    }
+    if size.iter().any(|v| *v > max) {
+        return Err(format!(
+            "This solid is {shown}: over {max} mm, the largest size an enclosure takes"
+        ));
+    }
+    Ok(())
 }
 
 fn article_check(picked: &str, names: &[String]) -> ArticleCheck {
@@ -905,5 +928,26 @@ mod tests {
             .finish()
             .unwrap();
         zip
+    }
+
+    #[test]
+    fn a_solid_too_small_or_too_big_for_an_enclosure_is_refused_with_its_size() {
+        let e = check_step_size([0.6, 1.8, 0.5]).unwrap_err();
+        assert!(
+            e.contains("0.6 x 1.8 x 0.5 mm") && e.contains("too small"),
+            "{e}"
+        );
+        let e = check_step_size([600.0, 19.9, 500.0]).unwrap_err();
+        assert!(e.contains("too small"), "{e}");
+        let e = check_step_size([600.0, 5001.0, 500.0]).unwrap_err();
+        assert!(e.contains("over 5000"), "{e}");
+        assert!(check_step_size([f64::NAN, 1800.0, 500.0]).is_err());
+        assert!(check_step_size([600.0, 1800.0, 500.0]).is_ok());
+        assert!(check_step_size([20.0, 5000.0, 20.0]).is_ok());
+    }
+
+    #[test]
+    fn the_makers_real_solid_still_reads() {
+        assert!(read_step_bytes("TS-600x1800x500.stp", TS600, "").is_ok());
     }
 }

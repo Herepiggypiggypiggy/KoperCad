@@ -694,6 +694,9 @@ pub struct PageScene {
     art_cache: HashMap<ArtKey, LocalArt>,
     /// Junction ends of each drawn wire, to redraw them when it goes.
     wire_junctions: HashMap<WireId, [Option<JunctionId>; 2]>,
+    /// The ends of each wire as last drawn: wires that share an end redraw together, because a
+    /// dot marks the point where they part.
+    wire_ends: HashMap<WireId, [Endpoint; 2]>,
     /// What each drawn text is attached to, to redraw it when the text goes
     /// (a device tag text hides the symbol's own tag).
     text_hosts: HashMap<TextId, AnyId>,
@@ -843,6 +846,7 @@ impl PageScene {
             ids: HashMap::new(),
             art_cache: HashMap::new(),
             wire_junctions: HashMap::new(),
+            wire_ends: HashMap::new(),
             text_hosts: HashMap::new(),
             notes: HashMap::new(),
             note_slots: HashMap::new(),
@@ -1164,6 +1168,7 @@ impl PageScene {
         self.ids.clear();
         self.art_cache.clear();
         self.wire_junctions.clear();
+        self.wire_ends.clear();
         self.text_hosts.clear();
         self.note_slots.clear();
         self.tag_slots.clear();
@@ -1197,6 +1202,7 @@ impl PageScene {
             self.scene.clear();
             self.ids.clear();
             self.wire_junctions.clear();
+            self.wire_ends.clear();
             self.text_hosts.clear();
             return changed;
         }
@@ -1335,6 +1341,23 @@ impl PageScene {
         }
         // A junction's glyph follows the wires leaving it, before and after
         // the edit (a removed wire is gone from the project).
+        let wires: Vec<WireId> = dirty
+            .iter()
+            .filter_map(|id| match id {
+                AnyId::Wire(w) => Some(*w),
+                _ => None,
+            })
+            .collect();
+        // Wires that share an end with a changed wire: the dot where they part moves with it.
+        let mut neighbours: Vec<AnyId> = Vec::new();
+        for &w in &wires {
+            let old = self.wire_ends.get(&w).copied();
+            let new = project.wire(w).map(|w| w.ends());
+            for end in old.into_iter().chain(new).flatten() {
+                neighbours.extend(project.wires_at(end).map(AnyId::Wire));
+            }
+        }
+        dirty.extend(neighbours);
         let wires: Vec<WireId> = dirty
             .iter()
             .filter_map(|id| match id {
@@ -2265,6 +2288,29 @@ impl PageScene {
         self.put(id.into(), item);
     }
 
+    /// How many branch dots the page draws where wires part after a shared stretch (each point
+    /// once, however many wires draw it): counted from the scene's own primitives, so it is what
+    /// is on screen. For the scene dump and tests.
+    pub fn branch_dot_count(&self, project: &Project) -> usize {
+        let mut seen = BTreeSet::new();
+        for w in project.wires().filter(|w| w.page == self.page) {
+            let Some(item) = self.scene.get(item_id(w.id)) else {
+                continue;
+            };
+            for prim in &item.primitives {
+                if let Shape::Circle { center, .. } = prim.shape
+                    && prim.fill == Some(self.style.joint_color)
+                {
+                    seen.insert((
+                        (center.x * 100.0).round() as i64,
+                        (center.y * 100.0).round() as i64,
+                    ));
+                }
+            }
+        }
+        seen.len()
+    }
+
     /// A wire's polyline: start, route bends, end.
     fn wire_points(&self, project: &Project, id: WireId) -> Option<Vec<Vec2>> {
         let w = project.wire(id)?;
@@ -2276,14 +2322,86 @@ impl PageScene {
         Some(pts)
     }
 
+    /// The corners of this wire where it parts from another wire that starts at the same end:
+    /// the two share a stretch and go different ways from there, which is a branch of the net
+    /// that no stored junction marks. A touch of two unrelated wires is not one.
+    fn divergence_points(&self, project: &Project, id: WireId, pts: &[Vec2]) -> Vec<Vec2> {
+        const EPS: f32 = 1e-3;
+        let Some(w) = project.wire(id) else {
+            return Vec::new();
+        };
+        if pts.len() < 3 {
+            return Vec::new();
+        }
+        let mut others: Vec<Vec<Vec2>> = Vec::new();
+        let mut seen = BTreeSet::new();
+        for end in w.ends() {
+            for other in project.wires_at(end) {
+                if other != id
+                    && seen.insert(other)
+                    && project.wire(other).is_some_and(|o| o.page == self.page)
+                    && let Some(points) = self.wire_points(project, other)
+                {
+                    others.push(points);
+                }
+            }
+        }
+        let unit = |d: Vec2| {
+            let l = d.length();
+            if l < EPS { Vec2::ZERO } else { d / l }
+        };
+        let mut out = Vec::new();
+        for i in 1..pts.len() - 1 {
+            let p = pts[i];
+            // The ways the wires leave this point.
+            let mut dirs = vec![unit(pts[i - 1] - p), unit(pts[i + 1] - p)];
+            for o in &others {
+                for (k, q) in o.iter().enumerate() {
+                    if q.distance(p) < EPS {
+                        if k > 0 {
+                            dirs.push(unit(o[k - 1] - p));
+                        }
+                        if k + 1 < o.len() {
+                            dirs.push(unit(o[k + 1] - p));
+                        }
+                    }
+                }
+                for seg in o.windows(2) {
+                    let (a, b) = (seg[0], seg[1]);
+                    let ab = b - a;
+                    let t = (p - a).dot(ab) / ab.length_squared().max(EPS);
+                    if t > EPS && t < 1.0 - EPS && (a + ab * t).distance(p) < EPS {
+                        dirs.push(unit(a - p));
+                        dirs.push(unit(b - p));
+                    }
+                }
+            }
+            let mut distinct: Vec<Vec2> = Vec::new();
+            for d in dirs.into_iter().filter(|d| *d != Vec2::ZERO) {
+                if !distinct.iter().any(|e| (*e - d).length() < 0.01) {
+                    distinct.push(d);
+                }
+            }
+            let stored = project
+                .junctions()
+                .any(|j| j.page == self.page && vec(j.position).distance(p) < EPS);
+            if distinct.len() >= 3 && !stored {
+                out.push(p);
+            }
+        }
+        out
+    }
+
     fn sync_wire(&mut self, project: &Project, id: WireId) {
         let Some(w) = project.wire(id).filter(|w| w.page == self.page) else {
             self.wire_junctions.remove(&id);
+            self.wire_ends.remove(&id);
             self.wire_cables.remove(&id);
             self.remove(id.into());
             return;
         };
         self.wire_junctions.insert(id, junctions_of(w));
+        self.wire_ends.insert(id, w.ends());
         let Some(pts) = self.wire_points(project, id) else {
             self.remove(id.into());
             return;
@@ -2326,6 +2444,13 @@ impl PageScene {
                     self.style.pin_joint_color,
                 ));
             }
+        }
+        // Where two wires from one pin part, a dot marks the branch like a junction does.
+        for at in self.divergence_points(project, id, &pts) {
+            item = item.with(Primitive::filled(
+                Shape::circle(at, self.style.junction_radius),
+                self.style.joint_color,
+            ));
         }
         item.click_select = self.style.wires_pick_whole;
         // Every corner shows as a small square, so it can be told from the
@@ -3130,6 +3255,52 @@ mod tests {
         .unwrap()
     }
 
+    #[test]
+    fn wires_that_part_after_a_shared_stretch_get_a_dot_where_they_part() {
+        let mut doc = Document::default();
+        let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
+        let (ids, _) = doc
+            .transact("wires", |tx| {
+                let d = tx.add_device(DeviceTag::parse("-X9")?, "Terminal")?;
+                let mut place = |x: f64, y: f64| {
+                    tx.place_symbol(
+                        page,
+                        "iec/no",
+                        MPlacement::at(Point::new(x, y)),
+                        vec![Pin::new("1", 0.0, -5.0), Pin::new("2", 0.0, 5.0)],
+                        SymbolRole::Device {
+                            device: d,
+                            main: false,
+                        },
+                    )
+                };
+                let a = place(100.0, 100.0)?;
+                let b = place(100.0, 160.0)?;
+                let c = place(140.0, 160.0)?;
+                let straight = tx.connect(Endpoint::pin(a, 1), Endpoint::pin(b, 0))?;
+                let bent = tx.connect(Endpoint::pin(a, 1), Endpoint::pin(c, 0))?;
+                tx.update::<novo_core::Wire>(bent, |w| {
+                    w.route = vec![Point::new(100.0, 130.0), Point::new(140.0, 130.0)];
+                })?;
+                Ok((straight, bent))
+            })
+            .unwrap();
+        let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let discs = |w: WireId| {
+            ps.scene()
+                .get(item_id(w))
+                .unwrap()
+                .primitives
+                .iter()
+                .filter(|p| matches!(p.shape, Shape::Circle { .. }))
+                .count()
+        };
+        // Both wires start on the pin (a dot each at the pin); only the bent one has the extra
+        // dot, at its first corner where it leaves the shared stretch.
+        assert_eq!(discs(ids.1), discs(ids.0) + 1);
+        assert_eq!(ps.branch_dot_count(doc.project()), 1);
+    }
+
     fn right_note(symbol: SymbolId) -> SymbolNote {
         SymbolNote {
             symbol,
@@ -3759,6 +3930,38 @@ mod tests {
                 .collect();
             assert_eq!(named, expect, "{at:?}");
         }
+    }
+
+    #[test]
+    fn an_old_project_with_a_jumper_over_a_skipped_terminal_still_draws_its_bar() {
+        // Projects saved before the bridge refusal can hold terminals 1 and 3 in one group with
+        // terminal 2, which carries no jumper, between them. The bar still crosses all three.
+        let mut doc = Document::default();
+        let (page, _) = doc
+            .transact("old strip", |tx| {
+                let page = tx.add_page("1")?;
+                let x1 = tx.add_terminal_strip(DeviceTag::parse("-X1")?)?;
+                for (i, x) in [100.0, 108.0, 116.0].into_iter().enumerate() {
+                    let t = tx.add_terminal(x1, (i + 1).to_string())?;
+                    if i != 1 {
+                        tx.update::<novo_core::Terminal>(t, |t| t.jumper = Some(1))?;
+                    }
+                    tx.place_symbol(
+                        page,
+                        BRIDGED_SYMBOL,
+                        MPlacement::at(Point::new(x, 50.0)),
+                        vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+                        SymbolRole::Terminal { terminals: vec![t] },
+                    )?;
+                }
+                Ok(page)
+            })
+            .unwrap();
+        assert_eq!(
+            bridge_bars(doc.project(), page),
+            vec![(Vec2::new(100.0, 51.4), Vec2::new(116.0, 51.4))],
+            "one bar from the first to the last grouped terminal"
+        );
     }
 
     #[test]

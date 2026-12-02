@@ -1,0 +1,12 @@
+@title Issues lists a net with two wire numbers, a net with a missing number, and a duplicate number as an error
+@area Reports
+open qa/fixtures/chk-wire-number-conflicts.kopercad
+wait 20
+click_text "1 error"
+wait 10
+expect "One net on page"
+expect "carries 101 and 102"
+expect "Wire number 100 is on more than one net"
+expect "without the number on page"
+shot issues-wire-number-rows
+check_layout

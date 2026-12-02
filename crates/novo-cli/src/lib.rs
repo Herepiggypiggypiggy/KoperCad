@@ -27,6 +27,7 @@ mod addon_keys;
 mod addons;
 mod audit;
 mod eplan;
+mod font_pack;
 mod macros;
 mod parts;
 mod qa;
@@ -262,13 +263,16 @@ struct ReportArgs {
     /// writes `;` like File > Export wire cut in the app.
     #[arg(long)]
     delimiter: Option<char>,
-    /// CSV only: leave tags and other text exactly as they are. By default
-    /// a field starting with `=`, `+`, `-` or `@` (every device tag, as in
-    /// `=A1+CAB-K1`) gets a leading apostrophe so Excel does not read it as
-    /// a formula; use this for CSV that other programs read. `.xlsx` files
-    /// never need it.
+    /// CSV only: leave all text exactly as it is. By default text starting
+    /// with `=`, `+`, `-` or `@` (every device tag, as in `-K1`) is written
+    /// as `="-K1"`, so Excel shows it as text instead of reading a formula;
+    /// use this for CSV that other programs read. `.xlsx` files never need it.
     #[arg(long)]
     plain_text: bool,
+    /// CSV only: guard such text with a leading apostrophe instead of the
+    /// `="..."` form (Excel then shows the apostrophe).
+    #[arg(long, conflicts_with = "plain_text")]
+    apostrophe: bool,
     /// Language of titles and headers (`en`, `nl`); the project's report
     /// language when left out.
     #[arg(long, value_name = "CODE")]
@@ -569,6 +573,7 @@ where
     I: IntoIterator<Item = T>,
     T: Into<std::ffi::OsString> + Clone,
 {
+    font_pack::install();
     let cli = match Cli::try_parse_from(args) {
         Ok(cli) => cli,
         Err(e) => {
@@ -755,6 +760,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
                 output: Some(output),
                 delimiter: Some(','),
                 plain_text: false,
+                apostrophe: false,
                 language: None,
             };
             if !matches!(
@@ -1904,6 +1910,7 @@ fn export_reports(
     let csv = CsvOptions {
         delimiter: args.delimiter.unwrap_or(','),
         excel_safe: !args.plain_text,
+        text_formula: !args.apostrophe,
         ..CsvOptions::default()
     };
     match &args.output {
@@ -2073,6 +2080,18 @@ fn export_labels(args: &LabelArgs, out: &mut dyn Write) -> Result<i32, Failure> 
         Some(path) => {
             if novo_py::is_project_path(path) {
                 return write_output(&args.file, path, &[], out).map(|()| exit::OK);
+            }
+            // The file is a CSV job file; a workbook or PDF name would hold
+            // CSV bytes under the wrong type.
+            if path.extension().is_some_and(|e| {
+                ["xlsx", "xlsm", "xls", "pdf"]
+                    .iter()
+                    .any(|x| e.eq_ignore_ascii_case(x))
+            }) {
+                return Err(usage(format!(
+                    "labels are written as CSV: give an output ending in .csv, not {}",
+                    path.display()
+                )));
             }
             write_output(&args.file, path, text.as_bytes(), out)?;
         }

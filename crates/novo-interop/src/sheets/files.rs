@@ -245,9 +245,10 @@ pub struct CsvOptions {
     pub delimiter: char,
     /// Start with a UTF-8 byte order mark so Excel reads `mm²` correctly.
     pub bom: bool,
-    /// Put an apostrophe before text starting with `=`, `+`, `-` or `@`
-    /// (every tag does), so a spreadsheet does not read it as a formula.
-    /// The import removes it again.
+    /// Write text starting with `=`, `+`, `-` or `@` (every tag does) as the
+    /// text formula `="-K1"`, so a spreadsheet shows it as it is and does not
+    /// read it as a formula. The import removes the wrapper again, and the
+    /// older leading apostrophe too. Not yet verified in real Excel on Windows.
     pub excel_safe: bool,
 }
 
@@ -259,6 +260,12 @@ impl Default for CsvOptions {
             excel_safe: true,
         }
     }
+}
+
+/// Whether a spreadsheet could read `text` as a formula: it starts with `=`,
+/// `+`, `-`, `@`, tab or CR. Every tag does.
+fn needs_guard(text: &str) -> bool {
+    text.starts_with(['=', '+', '-', '@', '\t', '\r'])
 }
 
 fn csv_field(text: &str, delimiter: char) -> String {
@@ -278,8 +285,14 @@ pub fn to_csv(table: &Table, options: &CsvOptions) -> String {
     }
     let delimiter = options.delimiter.to_string();
     let safe = |t: &str| {
-        if options.excel_safe && t.starts_with(['=', '+', '-', '@', '\t', '\r']) {
-            format!("'{t}")
+        if options.excel_safe && needs_guard(t) {
+            // The text formula `="-K1"`: Excel shows plain text. Longer than
+            // a formula literal allows (255), the apostrophe form.
+            if t.chars().count() <= 250 {
+                format!("=\"{}\"", t.replace('"', "\"\""))
+            } else {
+                format!("'{t}")
+            }
         } else {
             t.to_owned()
         }
@@ -331,6 +344,25 @@ fn detect_kind(headers: &[String]) -> Option<TableKind> {
 /// order mark handled) as a one-table workbook. `kind` says which table it
 /// is; `None` works it out from the columns. The text must already be
 /// decoded: Excel's "CSV" is often Windows-1252, not UTF-8.
+/// Undoes what `to_csv` did to a tag: the `="-K1"` wrapper, or the older
+/// leading apostrophe.
+fn unguard(field: &str) -> std::borrow::Cow<'_, str> {
+    if let Some(inner) = field
+        .strip_prefix("=\"")
+        .and_then(|r| r.strip_suffix('"'))
+        .filter(|r| r.starts_with(['=', '+', '-', '@', '\t', '\r']))
+    {
+        return std::borrow::Cow::Owned(inner.replace("\"\"", "\""));
+    }
+    match field
+        .strip_prefix('\'')
+        .filter(|r| r.starts_with(['=', '+', '-', '@']))
+    {
+        Some(r) => std::borrow::Cow::Borrowed(r),
+        None => std::borrow::Cow::Borrowed(field),
+    }
+}
+
 pub fn read_csv(text: &str, kind: Option<TableKind>) -> Result<Workbook, SheetError> {
     let rows = novo_parts::parse_delimited(text).map_err(|e| match e {
         novo_parts::ParseError::UnterminatedQuote { line } => SheetError::UnclosedQuote(line),
@@ -346,13 +378,7 @@ pub fn read_csv(text: &str, kind: Option<TableKind>) -> Result<Workbook, SheetEr
         let cells = row
             .fields
             .iter()
-            .map(|f| {
-                // Undo the apostrophe `to_csv` put before a tag.
-                let t = f
-                    .strip_prefix('\'')
-                    .filter(|r| r.starts_with(['=', '+', '-', '@']));
-                Cell::text(t.unwrap_or(f).trim())
-            })
+            .map(|f| Cell::text(unguard(f).trim()))
             .collect();
         table.rows.push(Row {
             line: row.line,

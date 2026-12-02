@@ -131,12 +131,21 @@ pub fn order_sections(project: &Project, checklist: &ReportOutput) -> Vec<Sectio
                             Circuit::of(&at(row, "colour"), &at(row, "cross_section_mm2")),
                             WireJob {
                                 name: at(row, "number"),
-                                text: format!(
-                                    "Run {} to {}, cut {} mm",
-                                    at(row, "from"),
-                                    at(row, "to"),
-                                    at(row, "length_mm")
-                                ),
+                                // A core of a cable is not cut: it comes with
+                                // the cable (the work cards say the same).
+                                text: match at(row, "cable") {
+                                    cable if !cable.is_empty() => format!(
+                                        "Run {} to {} with cable {cable}, not cut",
+                                        at(row, "from"),
+                                        at(row, "to"),
+                                    ),
+                                    _ => format!(
+                                        "Run {} to {}, cut {} mm",
+                                        at(row, "from"),
+                                        at(row, "to"),
+                                        at(row, "length_mm")
+                                    ),
+                                },
                             },
                         )
                     })

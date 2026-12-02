@@ -1,0 +1,28 @@
+@title 1920 Inspector: a duplicate tag is refused with the reason under the field
+@area Schematic
+@sizes 1920x1080
+# SCH-329: a duplicate or empty tag reverted silently and left an unexplained triangle.
+click_text "New project"
+wait 20
+key q
+text lamp
+key Return
+click 799 332
+wait 10
+key q
+text lamp
+key Return
+click 799 555
+wait 10
+key Escape
+key Escape
+wait 4
+double_click 793 581
+wait 20
+key ctrl+a
+text -P1
+key Return
+wait 10
+expect "already used by another device"
+shot reason-under-field
+check_layout

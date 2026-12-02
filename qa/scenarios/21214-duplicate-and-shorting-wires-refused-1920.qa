@@ -1,0 +1,34 @@
+@title 1920: a second wire between two pins and a wire across one lamp are refused
+@area Schematic
+@sizes 1920x1080
+# SCH-103: the same pin pair could be wired again and again; a lamp pin to its own other pin shorted it.
+click_text "New project"
+wait 20
+key q
+text lamp
+key Return
+click 799 332
+wait 10
+key q
+text lamp
+key Return
+click 799 555
+wait 10
+key Escape
+key Escape
+wait 4
+shot two-lamps
+drag 793 387 793 557
+wait 10
+shot first-wire
+drag 793 387 793 557
+wait 10
+expect "already wired together"
+shot second-refused
+key Escape
+wait 4
+drag 793 339 793 387
+wait 10
+expect "would short it"
+shot short-refused
+check_layout

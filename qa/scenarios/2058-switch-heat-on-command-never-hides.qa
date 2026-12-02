@@ -1,0 +1,27 @@
+@title Heat: the Switch heat on command switches Heat on and a second run leaves it on
+@area Heat
+@sizes 1366x768 1920x1080
+# Switch heat on (command field) only shows; unlike Show or hide heat it never turns the view off.
+open_starter_example
+wait 20
+click_text 3D #1
+wait 30
+key ctrl+k
+wait 4
+text switch heat on
+wait 6
+key Enter
+wait 5
+try click_text Cancel
+wait 10
+expect "Settings for the next run"
+shot shown
+key ctrl+k
+wait 4
+text switch heat on
+wait 6
+key Enter
+wait 5
+expect "Settings for the next run"
+shot still-shown
+check_layout

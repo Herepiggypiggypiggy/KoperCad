@@ -1,0 +1,20 @@
+@title New cabinet: a STEP solid far too small for an enclosure is refused in words, not silently dropped
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Where the user finds it: Outline > New cabinet > Choose file... with a STEP in metres or inches.
+fresh
+key ctrl+n
+wait 20
+click_text Cabinet #1
+wait 20
+click_text "New cabinet..." Button
+wait 10
+answer_dialog qa/fixtures/enclosure-parts.json
+click_text "Choose file…" Button
+wait 10
+answer_dialog qa/fixtures/enclosure-step/tiny-0.6x1.8x0.5.stp
+click_text "Choose file…" Button
+wait 30
+expect "too small for an enclosure"
+shot tiny-refused
+check_layout

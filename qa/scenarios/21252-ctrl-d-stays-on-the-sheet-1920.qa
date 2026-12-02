@@ -1,0 +1,28 @@
+@title Ctrl+D refuses a copy that would leave the sheet, with the reason, 1920
+@area Schematic
+@sizes 1920x1080
+# A copy made past the right frame was accepted.
+click_text "New project"
+wait 20
+key q
+text lamp
+key Return
+click 1693 800
+wait 10
+key Escape
+wait 6
+key ctrl+a
+wait 6
+key ctrl+k
+wait 4
+text duplicate
+wait 6
+key Return
+wait 10
+expect_scene "symbols: 1"
+click 1703 797
+wait 10
+shot refused
+expect "It would lie outside the sheet frame"
+expect_not "invalid project data"
+check_layout

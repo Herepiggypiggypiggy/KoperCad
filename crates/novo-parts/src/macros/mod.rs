@@ -17,7 +17,7 @@
 //! and everything stays inside the library folder or the file the caller
 //! names, so no admin rights are involved.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
@@ -78,6 +78,8 @@ pub enum MacroError {
     TooNew { path: PathBuf, found: u32, max: u32 },
     #[error("'{0}' is not a usable macro or folder name")]
     BadName(String),
+    #[error("'{name}' cannot be a macro or folder name: {reason}")]
+    BadNameWhy { name: String, reason: &'static str },
     #[error("'{0}' already exists")]
     Exists(String),
     #[error("'{0}' was not found")]
@@ -247,6 +249,58 @@ pub fn user_macros_dir() -> Option<PathBuf> {
 pub struct MacroLibrary {
     root: PathBuf,
     label: String,
+    /// What each file last parsed to, keyed by path and checked against the
+    /// file's modified time and size, so a list that is drawn every frame
+    /// stats the files instead of parsing them. Shared by clones.
+    cache: std::sync::Arc<std::sync::Mutex<HashMap<PathBuf, CacheItem>>>,
+}
+
+/// One cached file: its stamp and the parse result.
+#[derive(Debug, Clone)]
+struct CacheItem {
+    stamp: (Option<std::time::SystemTime>, u64),
+    result: std::result::Result<MacroEntry, CachedError>,
+}
+
+/// A parse failure in a form that can be cloned.
+#[derive(Debug, Clone)]
+enum CachedError {
+    Format(String),
+    TooNew { found: u32, max: u32 },
+    Io(io::ErrorKind, String),
+}
+
+impl CachedError {
+    fn of(e: &MacroError) -> Self {
+        match e {
+            MacroError::Format { reason, .. } => CachedError::Format(reason.clone()),
+            MacroError::TooNew { found, max, .. } => CachedError::TooNew {
+                found: *found,
+                max: *max,
+            },
+            MacroError::Io { source, .. } => CachedError::Io(source.kind(), source.to_string()),
+            other => CachedError::Format(other.to_string()),
+        }
+    }
+
+    fn at(&self, path: &Path) -> MacroError {
+        let path = path.to_path_buf();
+        match self {
+            CachedError::Format(reason) => MacroError::Format {
+                path,
+                reason: reason.clone(),
+            },
+            CachedError::TooNew { found, max } => MacroError::TooNew {
+                path,
+                found: *found,
+                max: *max,
+            },
+            CachedError::Io(kind, text) => MacroError::Io {
+                path,
+                source: io::Error::new(*kind, text.clone()),
+            },
+        }
+    }
 }
 
 impl MacroLibrary {
@@ -256,6 +310,7 @@ impl MacroLibrary {
         MacroLibrary {
             root: root.into(),
             label: label.into(),
+            cache: Default::default(),
         }
     }
 
@@ -279,7 +334,11 @@ impl MacroLibrary {
     pub fn list(&self) -> (Vec<MacroEntry>, Vec<MacroError>) {
         let mut entries = Vec::new();
         let mut problems = Vec::new();
-        self.walk(&self.root, "", &mut entries, &mut problems);
+        let mut seen = HashSet::new();
+        self.walk(&self.root, "", &mut entries, &mut problems, &mut seen);
+        if let Ok(mut cache) = self.cache.lock() {
+            cache.retain(|p, _| seen.contains(p));
+        }
         entries.sort_by(|a, b| {
             (a.folder.to_lowercase(), a.name.to_lowercase())
                 .cmp(&(b.folder.to_lowercase(), b.name.to_lowercase()))
@@ -293,6 +352,7 @@ impl MacroLibrary {
         folder: &str,
         out: &mut Vec<MacroEntry>,
         problems: &mut Vec<MacroError>,
+        seen: &mut HashSet<PathBuf>,
     ) {
         let Ok(read) = fs::read_dir(dir) else {
             return;
@@ -305,34 +365,64 @@ impl MacroLibrary {
             }
             if path.is_dir() {
                 let sub = join(folder, &name);
-                self.walk(&path, &sub, out, problems);
+                self.walk(&path, &sub, out, problems, seen);
             } else if has_extension(&path, MACRO_EXTENSION) {
-                match read_macro(&path) {
-                    Ok(file) => {
-                        let parts = file.parts().len();
-                        out.push(MacroEntry {
-                            path: join(folder, &name),
-                            folder: folder.to_string(),
-                            name: file.name,
-                            description: file.description,
-                            author: file.author,
-                            tags: file.tags,
-                            revision: file.revision,
-                            parameters: file.definition.parameters.len(),
-                            members: file.definition.members.len(),
-                            parts,
-                            modified: item
-                                .metadata()
-                                .ok()
-                                .and_then(|m| m.modified().ok())
-                                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-                                .map(|d| d.as_secs()),
-                        });
+                seen.insert(path.clone());
+                let meta = item.metadata().ok();
+                let stamp = (
+                    meta.as_ref().and_then(|m| m.modified().ok()),
+                    meta.as_ref().map_or(0, |m| m.len()),
+                );
+                let hit = self
+                    .cache
+                    .lock()
+                    .ok()
+                    .and_then(|c| c.get(&path).filter(|i| i.stamp == stamp).cloned());
+                let result = hit.map(|i| i.result).unwrap_or_else(|| {
+                    let result = match read_macro(&path) {
+                        Ok(file) => {
+                            let parts = file.parts().len();
+                            Ok(MacroEntry {
+                                path: join(folder, &name),
+                                folder: folder.to_string(),
+                                name: file.name,
+                                description: file.description,
+                                author: file.author,
+                                tags: file.tags,
+                                revision: file.revision,
+                                parameters: file.definition.parameters.len(),
+                                members: file.definition.members.len(),
+                                parts,
+                                modified: stamp
+                                    .0
+                                    .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                                    .map(|d| d.as_secs()),
+                            })
+                        }
+                        Err(e) => Err(CachedError::of(&e)),
+                    };
+                    if let Ok(mut c) = self.cache.lock() {
+                        c.insert(
+                            path.clone(),
+                            CacheItem {
+                                stamp,
+                                result: result.clone(),
+                            },
+                        );
                     }
-                    Err(e) => problems.push(e),
+                    result
+                });
+                match result {
+                    Ok(entry) => out.push(entry),
+                    Err(e) => problems.push(e.at(&path)),
                 }
             }
         }
+    }
+
+    /// Files that could not be read as macros, with the reason.
+    pub fn problems(&self) -> Vec<MacroError> {
+        self.list().1
     }
 
     /// Folders, including empty ones, `/`-separated and sorted.
@@ -594,6 +684,23 @@ impl MacroLibrary {
                     max: MACRO_FORMAT_VERSION,
                 });
             }
+            // Members get the same checks as a single file.
+            for member in &pack.macros {
+                let at = || source.join(&member.file.name);
+                if member.file.format != MACRO_FORMAT {
+                    return Err(MacroError::Format {
+                        path: at(),
+                        reason: "format is not kopercad-macro".into(),
+                    });
+                }
+                if member.file.version > MACRO_FORMAT_VERSION {
+                    return Err(MacroError::TooNew {
+                        path: at(),
+                        found: member.file.version,
+                        max: MACRO_FORMAT_VERSION,
+                    });
+                }
+            }
             pack.macros
                 .into_iter()
                 .map(|e| (join(folder, &e.folder), e.file))
@@ -763,10 +870,24 @@ fn clean_name(name: &str) -> Result<String> {
         .collect();
     let stem = mapped.trim_end_matches(['.', ' ']).to_string();
     let upper = stem.split('.').next().unwrap_or("").to_uppercase();
-    if stem.is_empty() || stem.len() > 120 || RESERVED.contains(&upper.as_str()) {
-        return Err(MacroError::BadName(name.into()));
+    let why = if stem.is_empty() {
+        Some("it is empty")
+    } else if stem.starts_with('.') {
+        Some("it must not start with a dot (the library hides such files)")
+    } else if stem.len() > 120 {
+        Some("it is longer than 120 characters")
+    } else if RESERVED.contains(&upper.as_str()) {
+        Some("Windows reserves that name")
+    } else {
+        None
+    };
+    match why {
+        Some(reason) => Err(MacroError::BadNameWhy {
+            name: name.into(),
+            reason,
+        }),
+        None => Ok(stem),
     }
-    Ok(stem)
 }
 
 /// A relative `/`-separated folder path with every part checked; `..`, drive
@@ -780,7 +901,7 @@ fn clean_folder(folder: &str) -> Result<String> {
         {
             return Err(MacroError::BadName(folder.into()));
         }
-        parts.push(clean_name(part).map_err(|_| MacroError::BadName(folder.into()))?);
+        parts.push(clean_name(part)?);
     }
     Ok(parts.join("/"))
 }
