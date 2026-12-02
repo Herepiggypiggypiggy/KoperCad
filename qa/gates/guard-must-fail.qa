@@ -1,0 +1,6 @@
+@title Gate guard: this scenario must fail
+@area Gate
+# Not in any gate list. scripts/qa-gate.sh --prove adds it to a gate run and requires the run to
+# fail, which shows the gate notices a broken change. Never "fix" it.
+shot guard
+expect "This text is on no screen of KoperCAD (gate guard)"
