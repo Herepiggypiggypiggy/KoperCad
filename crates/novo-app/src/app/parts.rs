@@ -1944,24 +1944,25 @@ fn parts_ui(
     }
     if ui.available_width() < NARROW_WIDTH {
         // Docked at the side the table and a detail pane would not both fit: the detail goes
-        // below the table, and only once a part is picked.
+        // below the table, and only once a part is picked. Fixed heights: the docked pane
+        // has no height of its own to share out.
+        let width = ui.available_width();
+        let table_height = if win.selected.is_some() { 240.0 } else { 420.0 };
+        ui.allocate_ui(egui::vec2(width, table_height), |ui| {
+            list_ui(ui, win, &rows, actions);
+        });
         if win.selected.is_some() {
-            // A fixed start height: the docked pane can be taller than the screen.
-            let room = ui.available_height().min(900.0);
-            egui::Panel::bottom("parts_detail_below")
-                .default_size((room * 0.4).clamp(150.0, 260.0))
-                .size_range(120.0..=(room * 0.7).max(160.0))
-                .resizable(true)
-                .show(ui, |ui| detail_ui(ui, win, actions));
+            ui.separator();
+            ui.allocate_ui(egui::vec2(width, 300.0), |ui| detail_ui(ui, win, actions));
         }
-    } else {
-        let detail_width = (ui.available_width() * 0.38).clamp(DETAIL_MIN, DETAIL_MAX);
-        egui::Panel::right("parts_detail")
-            .default_size(detail_width)
-            .size_range(DETAIL_MIN..=ui.available_width() * 0.7)
-            .resizable(true)
-            .show(ui, |ui| detail_ui(ui, win, actions));
+        return;
     }
+    let detail_width = (ui.available_width() * 0.38).clamp(DETAIL_MIN, DETAIL_MAX);
+    egui::Panel::right("parts_detail")
+        .default_size(detail_width)
+        .size_range(DETAIL_MIN..=ui.available_width() * 0.7)
+        .resizable(true)
+        .show(ui, |ui| detail_ui(ui, win, actions));
     egui::CentralPanel::default().show(ui, |ui| list_ui(ui, win, &rows, actions));
 }
 
