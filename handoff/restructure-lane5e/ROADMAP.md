@@ -7,4 +7,4 @@ Done (merged): novo-pdf workpack (#2232), novo-view3d widget (#2236), novo-check
 Next, each only once no open PR touches the file:
 1. novo-cfd/src/flow/solver.rs (1,900): split the file only, no numerics change; `solver/steady/` is a deliberate second path. Waits for #2239.
 2. novo-parts/src/cadmatch.rs (1,833). Waits for #2238.
-Later candidates from the biggest-files list: novo-layout/workpack.rs (1,699), novo-core/project.rs (WS-02 owns), novo-workflow/language.rs (lane 5b area, ask first).
+In review: novo-layout/workpack.rs (#2290). Later candidates from the biggest-files list: novo-core/project.rs (WS-02 owns), novo-workflow/language.rs (lane 5b area, ask first).

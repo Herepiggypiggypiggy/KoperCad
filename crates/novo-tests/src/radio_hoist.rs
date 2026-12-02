@@ -17,9 +17,10 @@
 //! The controller itself (instance `radio-1`, profile `generic-radio-3x2`) and its bindings
 //! are stored in the project's `controllers` add-on data block by [`radio_hoist_with_controller`].
 
+use crate::build::tag;
 use novo_core::{
-    DeviceId, DeviceTag, Document, Endpoint, PageId, Placement, Point, PotentialId, PotentialKind,
-    Result, SymbolId, SymbolRole, Tx, Value, WireId,
+    DeviceId, Document, Endpoint, PageId, Placement, Point, PotentialId, PotentialKind, Result,
+    SymbolId, SymbolRole, Tx, Value, WireId,
 };
 use novo_editor::catalog::{model_groups, model_pins};
 use novo_symbols::Library;
@@ -126,10 +127,6 @@ impl Builder<'_, '_> {
         }
         Ok(wire)
     }
-}
-
-fn tag(text: &str) -> DeviceTag {
-    DeviceTag::parse(text).expect("fixture tags are valid")
 }
 
 fn device(tx: &mut Tx<'_>, text: &str, description: &str) -> Result<DeviceId> {

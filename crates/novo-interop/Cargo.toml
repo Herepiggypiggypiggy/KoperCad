@@ -6,7 +6,6 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-novo-util.workspace = true
 novo-core.workspace = true
 novo-checks.workspace = true
 novo-numbering.workspace = true
@@ -18,6 +17,7 @@ novo-routing.workspace = true
 novo-parts.workspace = true
 novo-cables.workspace = true
 novo-symbols.workspace = true
+novo-util.workspace = true
 # Scene builder only (`model`): headless users such as novo-cli and novo-py must not link wgpu.
 novo-view3d = { path = "../novo-view3d", default-features = false, features = ["model"] }
 glam.workspace = true
