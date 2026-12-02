@@ -187,6 +187,7 @@ mod heat_modes_tests;
 mod heat_numbers;
 mod heat_openings;
 mod heat_openings_store;
+mod heat_preview_air;
 #[cfg(test)]
 mod heat_preview_tests;
 mod heat_probe;
