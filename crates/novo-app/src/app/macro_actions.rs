@@ -294,6 +294,40 @@ pub(crate) fn describe(report: &Report) -> String {
     text
 }
 
+/// Why the selection cannot be a macro when it holds terminals, potential
+/// feeds or interruption points: they belong to the whole project, so two
+/// placements would be tied together. `None` when it holds none.
+fn project_wide_in(project: &novo_core::Project, selection: &[AnyId]) -> Option<String> {
+    use novo_core::SymbolRole;
+    let (mut terminals, mut feeds, mut jumps) = (0, 0, 0);
+    for id in selection {
+        let AnyId::Symbol(s) = id else { continue };
+        match project.symbol(*s).map(|s| &s.role) {
+            Some(SymbolRole::Terminal { .. }) => terminals += 1,
+            Some(SymbolRole::PotentialFeed { .. }) => feeds += 1,
+            Some(SymbolRole::Interruption { .. }) => jumps += 1,
+            _ => {}
+        }
+    }
+    let mut found = Vec::new();
+    for (n, one, many) in [
+        (terminals, "terminal", "terminals"),
+        (feeds, "potential feed", "potential feeds"),
+        (jumps, "interruption point", "interruption points"),
+    ] {
+        if n > 0 {
+            found.push(format!("{n} {}", if n == 1 { one } else { many }));
+        }
+    }
+    if found.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "The selection holds {}, which belong to the whole project and cannot be in a macro. Deselect them (Ctrl+click) and save again.",
+        found.join(", ")
+    ))
+}
+
 impl NovoApp {
     /// `macro.save`: asks for a name and stores the selection as a macro.
     pub(super) fn open_macro_save(&mut self, name: Option<&str>) {
@@ -447,6 +481,9 @@ impl NovoApp {
             .document()
             .map(|d| d.project())
             .ok_or_else(|| plain("No project is open".into()))?;
+        if let Some(reason) = project_wide_in(project, &selection) {
+            return Err(plain(reason));
+        }
         let definition = macro_place::capture(project, name, description, &selection)
             .map_err(|e| plain(e.to_string()))?;
         let library = self
