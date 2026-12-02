@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 novo-core.workspace = true
+novo-examples.workspace = true
 novo-layout.workspace = true
 novo-canvas.workspace = true
 novo-controller.workspace = true

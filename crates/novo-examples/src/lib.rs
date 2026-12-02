@@ -1,1 +1,10 @@
 //! Shipped example projects. Depends on `novo-core` only.
+//!
+//! The app's "Motor starter (example)" and the shared test fixtures in
+//! `novo-tests` use the same builders.
+
+pub mod motor_starter;
+
+pub use motor_starter::{
+    MotorStarter, motor_starter, motor_starter_in, motor_starter_with_changes,
+};
