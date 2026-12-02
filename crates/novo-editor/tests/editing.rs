@@ -3573,6 +3573,26 @@ fn a_device_moved_onto_another_goes_back_with_a_reason() {
 }
 
 #[test]
+fn r_still_flips_the_elbow_when_the_pointer_has_left_the_part_after_a_pin_click() {
+    let (mut doc, page, mut editor) = setup();
+    editor.begin_place("iec/coils/contactor", None);
+    editor.click(&mut doc, page, p(40.0, 40.0), TOL);
+    editor.leave_tool();
+    let coil = symbol_at(&doc, page, p(40.0, 40.0));
+    let before = doc.project().symbol(coil).unwrap().placement;
+    click_pin(&mut editor, &mut doc, page, coil, "A1");
+    editor.hover(&doc, page, p(120.0, 120.0), TOL);
+    let used = editor.key(&mut doc, EditorKey::Rotate, &[AnyId::Symbol(coil)]);
+    let after = doc.project().symbol(coil).unwrap().placement;
+    assert!(used);
+    assert_eq!(before.rotation, after.rotation, "the part must not turn");
+    match editor.tool() {
+        novo_editor::Tool::Wire(w) => assert!(w.flip, "the elbow flips"),
+        other => panic!("the wire must stay: {other:?}"),
+    }
+}
+
+#[test]
 fn r_turns_a_selected_coil_when_the_pick_landed_on_its_pin_and_started_a_wire() {
     let (mut doc, page, mut editor) = setup();
     editor.begin_place("iec/coils/contactor", None);
