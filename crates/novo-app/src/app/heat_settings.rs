@@ -709,6 +709,22 @@ impl HeatSettings {
     }
 }
 
+/// What the project holds for structure `id` under `key` as text; empty for none. The
+/// three heat setups (shell, openings, inside fans) store their JSON this way.
+pub(super) fn stored_structure_text(
+    project: &novo_core::Project,
+    id: novo_core::StructureId,
+    key: &str,
+) -> String {
+    match project
+        .get::<novo_core::Structure>(id)
+        .and_then(|s| s.properties.get(key))
+    {
+        Some(novo_core::Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
