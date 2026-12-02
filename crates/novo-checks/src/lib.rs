@@ -86,6 +86,7 @@
 //! | [`DoorGapTight`](ProblemKind::DoorGapTight) | warning | A device that leaves less than the minimum gap to the door |
 //! | [`DepthUnknown`](ProblemKind::DepthUnknown) | info | A placed device without a depth, so the door was not checked |
 //! | [`PlateTooBig`](ProblemKind::PlateTooBig) | error | A plate larger than the inside of its enclosure |
+//! | [`MachiningData`](ProblemKind::MachiningData) | warning (error off the plate) | A hole or cut-out of a part that lies off the plate, has an absurd size or cannot be read |
 //! | [`SafetyLevelNotMet`](ProblemKind::SafetyLevelNotMet) | error | A safety function whose achieved performance level is below the required one (ISO 13849-1 calculation aid) |
 //! | [`SafetyBinding`](ProblemKind::SafetyBinding) | warning | A safety function block bound to a device that is missing or states no reliability data |
 //! | [`EnclosureDataMissing`](ProblemKind::EnclosureDataMissing) | warning | A chosen enclosure whose record lacks a number the mechanical checks need (no silent default is used) |
@@ -377,6 +378,9 @@ pub enum ProblemKind {
     DepthUnknown,
     /// A mounting plate wider or higher than the inside of its enclosure.
     PlateTooBig,
+    /// A hole or cut-out that lies off its plate, has an absurd size or
+    /// whose pattern text cannot be read.
+    MachiningData,
     /// A safety function achieving a lower PL than it requires (SAFE-2).
     SafetyLevelNotMet,
     /// A safety function part bound to a missing device or without reliability data (SAFE-2).
@@ -395,7 +399,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 80] = [
+    pub const ALL: [ProblemKind; 81] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -438,6 +442,7 @@ impl ProblemKind {
         ProblemKind::DoorGapTight,
         ProblemKind::DepthUnknown,
         ProblemKind::PlateTooBig,
+        ProblemKind::MachiningData,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         ProblemKind::DoorSwing,
@@ -550,6 +555,7 @@ impl ProblemKind {
             | ProblemKind::SafetyBinding
             | ProblemKind::Emc
             | ProblemKind::PlantData
+            | ProblemKind::MachiningData
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -609,6 +615,7 @@ impl ProblemKind {
             ProblemKind::DoorGapTight => "Door gap tight",
             ProblemKind::DepthUnknown => "Depth unknown",
             ProblemKind::PlateTooBig => "Plate too big",
+            ProblemKind::MachiningData => "Hole or cut-out data",
             ProblemKind::SafetyLevelNotMet => "Safety level not met",
             ProblemKind::SafetyBinding => "Safety function binding",
             ProblemKind::DoorSwing => "Door swing",
@@ -695,6 +702,7 @@ impl ProblemKind {
             ProblemKind::DoorGapTight => "check.door_gap_tight",
             ProblemKind::DepthUnknown => "check.depth_unknown",
             ProblemKind::PlateTooBig => "check.plate_too_big",
+            ProblemKind::MachiningData => "check.machining_data",
             ProblemKind::SafetyLevelNotMet => "check.safety_level",
             ProblemKind::SafetyBinding => "check.safety_binding",
             ProblemKind::DoorSwing => "check.door_swing",

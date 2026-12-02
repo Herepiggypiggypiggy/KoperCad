@@ -35,6 +35,11 @@ pub(super) fn standards_note(n: usize, counted: usize) -> Option<String> {
 /// Symbols plus wires above which the design check runs on a worker thread.
 const BACKGROUND_FROM: usize = 1500;
 
+/// How far past the visible Issues list a row is still built, points.
+const ISSUE_ROW_MARGIN: f32 = 120.0;
+/// The height assumed for a row that has not been built yet, points.
+const ISSUE_ROW_GUESS: f32 = 40.0;
+
 /// A design check running for one project revision.
 pub(super) struct CheckJob {
     pub(super) revision: u64,
@@ -374,7 +379,47 @@ impl NovoApp {
             .max_height(list_height)
             .auto_shrink([false, true])
             .show(ui, |ui| {
-                for (i, p) in &problems {
+                // Thousands of rows: only the ones on screen are built. A row
+                // keeps the height it measured the last time it was built
+                // (rows of one text share it) and rows out of view are one
+                // blank allocation of that height, so the scroll bar still
+                // spans the whole list.
+                let width = ui.available_width();
+                if (self.wb.issue_row_width - width).abs() > 0.5 {
+                    self.wb.issue_row_width = width;
+                    self.wb.issue_row_heights.clear();
+                }
+                let clip = ui.clip_rect();
+                let gap = ui.spacing().item_spacing.y;
+                let flashed = self.wb.problem_flash.map(|f| f.0);
+                let flash_at = flashed.and_then(|f| problems.iter().position(|(i, _)| *i == f));
+                for (n, (i, p)) in problems.iter().enumerate() {
+                    let cached = self.wb.issue_row_heights.get(&p.message).copied();
+                    let y = ui.cursor().min.y;
+                    let below = y > clip.max.y + ISSUE_ROW_MARGIN;
+                    if below && flash_at.is_none_or(|f| f < n) {
+                        // Everything from here down is out of view: one block.
+                        let rest: f32 = problems[n..]
+                            .iter()
+                            .map(|(_, p)| {
+                                self.wb
+                                    .issue_row_heights
+                                    .get(&p.message)
+                                    .copied()
+                                    .unwrap_or(ISSUE_ROW_GUESS)
+                                    + gap
+                            })
+                            .sum();
+                        ui.allocate_space(egui::vec2(width, (rest - gap).max(0.0)));
+                        break;
+                    }
+                    if let Some(h) = cached
+                        && y + h < clip.min.y - ISSUE_ROW_MARGIN
+                        && flashed != Some(*i)
+                    {
+                        ui.allocate_space(egui::vec2(width, h));
+                        continue;
+                    }
                     let pal = crate::theme::ui_palette();
                     let triangle = p.severity != Severity::Info;
                     let (mark, color) = match p.severity {
@@ -434,6 +479,9 @@ impl NovoApp {
                             .inner
                         })
                         .inner;
+                    self.wb
+                        .issue_row_heights
+                        .insert(p.message.clone(), row.rect.height());
                     self.problem_flash(ui, *i, &row);
                     self.learn_row("issues.list", &p.message, row.rect);
                     if row.clicked() {

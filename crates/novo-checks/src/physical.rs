@@ -249,6 +249,7 @@ pub(crate) fn layout(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 ),
             ));
         }
+        machining(project, &layout, out);
         for (a, b, gap) in report.too_close {
             out.push(Problem::new(
                 ProblemKind::DevicesTooClose,
@@ -391,5 +392,40 @@ pub(crate) fn layout(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 ),
             ));
         }
+    }
+}
+
+/// Holes and cut-outs read from the parts of the devices on a plate that the
+/// drilling plan leaves out because they cannot be right: pattern text that
+/// cannot be read, a size no part has, or a position off the surface. The
+/// drilling plan says so on its own page; here each one is an Issues row.
+fn machining(
+    project: &novo_core::Project,
+    layout: &novo_layout::state::CabinetLayout,
+    out: &mut Vec<Problem>,
+) {
+    let features: Vec<_> = layout
+        .placements
+        .iter()
+        .filter_map(|p| project.get::<novo_core::Device>(DeviceId::from(p.id)))
+        .map(|d| novo_layout::model::features(project, d))
+        .collect();
+    let table = novo_layout::drill::drill_table(layout, &features);
+    for text in &table.problems {
+        let at = features
+            .iter()
+            .find(|f| text.starts_with(&format!("{}:", f.label)))
+            .map(|f| AnyId::Device(DeviceId::from(f.id)))
+            .into_iter()
+            .collect();
+        let mut problem = Problem::new(
+            ProblemKind::MachiningData,
+            at,
+            format!("{text}; it is left out of the drilling plan"),
+        );
+        if text.contains(" off the ") {
+            problem.severity = crate::Severity::Error;
+        }
+        out.push(problem);
     }
 }
