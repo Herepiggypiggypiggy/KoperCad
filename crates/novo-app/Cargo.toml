@@ -11,6 +11,7 @@ name = "kopercad"
 path = "src/main.rs"
 
 [dependencies]
+novo-util.workspace = true
 eframe = { workspace = true, features = ["persistence"] }
 novo-addons.workspace = true
 novo-controller.workspace = true

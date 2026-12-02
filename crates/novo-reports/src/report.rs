@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use novo_core::{ChangeSet, EntityKind, Page, PageKind, Project};
+use novo_core::{ChangeSet, EntityKind, PageKind, Project};
 
 use crate::table::ReportOutput;
 
@@ -68,6 +68,28 @@ impl Dependencies {
     pub fn with_kinds(mut self, kinds: &[EntityKind]) -> Self {
         self.kinds.extend(kinds.iter().copied());
         self
+    }
+
+    /// What the wire list reads: the netlist (potentials, junctions), terminals, cables,
+    /// the cabinet layout, parts and structure, and the project info. Shared by the wire
+    /// list, wire cutting, kitting, assembly and the query presets.
+    pub fn wire_list_inputs() -> Self {
+        use EntityKind::*;
+        Dependencies::on(&[
+            Page,
+            Device,
+            Symbol,
+            Junction,
+            Wire,
+            Potential,
+            Terminal,
+            Cable,
+            CabinetPlacement,
+            Rail,
+            Part,
+            Structure,
+        ])
+        .with_info()
     }
 
     /// Everything: for reports that cannot say what they read.
@@ -259,14 +281,6 @@ impl LiveReports {
             .iter()
             .find(|e| e.report.id() == id)
             .map(|e| e.report.as_ref())
-    }
-
-    /// The report a generated page shows, if it is registered.
-    pub fn report_of_page(&self, page: &Page) -> Option<&dyn Report> {
-        match &page.kind {
-            PageKind::Generated { generator } => self.report(generator),
-            _ => None,
-        }
     }
 
     /// Tells the cache about one transaction (an edit, undo or redo) after

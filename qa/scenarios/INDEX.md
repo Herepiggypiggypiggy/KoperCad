@@ -18,7 +18,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 10-journey-export | Journey: example project to PDF, Excel, CSV and workshop pack | Journeys | both |  | 20 | - |
 | 100-cabinet-emc-left-out | Cabinet plate: EMC view says how many wires with no duct route are left out | Cabinet | 1920x1080 |  | 19 | - |
 | 10b-ask-claude-wire-number-1920 | (1920) Ask Claude suggests a wire number and Apply changes it | Assistant | 1920x1080 | env | 38 | - |
-| 11-journey-workshop-output | Journey: workshop and bench output from the example project | Journeys | both |  | 67 | - |
+| 11-journey-workshop-output | Journey: workshop and bench output from the example project | Journeys | both |  | 68 | - |
 | 110-3d-heat-vents-cooling | 3D Heat vents: the Cooling selection proposes a fan and the Vents panel adds it | 3D | both |  | 46 | - |
 | 1100-navigator-moves-and-resizes | Pages navigator flyout: drag by its title bar, resize from its corner, View > Reset panel layout | Windows | 1366x768 |  | 25 | - |
 | 1100b-navigator-column-1920 | Pinned navigator column at 1920x1080: its edge is dragged wider and View > Reset panel layout restores 248 pt | Windows | 1920x1080 |  | 13 | - |
@@ -447,8 +447,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2031-devices-drawer-tick-location | Devices drawer: tick several devices and set their location in one step | Schematic | 1366x768 |  | 22 | - |
 | 2032-devices-drawer-tick-location-wide | (wide) Devices drawer: tick several devices and set their location in one step | Schematic | 1920x1080 |  | 22 | - |
 | 204-learn-work-cards | Lesson walk: work-cards (print one step, all cards, what is exact) | Learn | both |  | 64 | - |
-| 2041-heat-margin-words-hot-spots-and-heat-up | 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1366x768 |  | 38 | - |
-| 2042-heat-margin-words-hot-spots-and-heat-up-wide | (wide) 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1920x1080 |  | 38 | - |
+| 2041-heat-margin-words-hot-spots-and-heat-up | 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1366x768 |  | 40 | - |
+| 2042-heat-margin-words-hot-spots-and-heat-up-wide | (wide) 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1920x1080 |  | 40 | - |
 | 2043-size-inside-below-ambient-and-fan-card | Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1366x768 |  | 22 | - |
 | 2044-size-inside-below-ambient-and-fan-card-wide | (wide) Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1920x1080 |  | 22 | - |
 | 2045-vents-fan-card-and-insulation | Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1366x768 |  | 35 | - |
@@ -483,6 +483,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2064-heat-balance-keeps-small-wire-heat | Heat: The balance does not round a small wire heat down to 0 W | Heat | both | slow | 27 | - |
 | 2065-heat-up-only-project-saves-its-estimate | Heat: a project with only a heat-up run keeps it, labelled as a 2D heat-up estimate | Heat | both |  | 39 | - |
 | 2066-heat-fan-inside-is-drawn-and-used-in-heat-up | Heat: a fan inside goes into the heat-up and is drawn on the heat map | Heat | both |  | 27 | - |
+| 2067-heat-paraview-export-says-not-converged | Heat: exporting a run that stopped before it settled says it is not converged | Heat | both |  | 25 | - |
 | 207-learn-cooling-advice | Lesson walk: cooling-advice (sweep, headline, options, add, check) | Learn | both |  | 42 | - |
 | 2074-crane-model-reading-stop | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1366x768) | Simulate | 1366x768 | env | 23 | - |
 | 2074b-crane-model-reading-stop-1920 | Crane model reading shows a progress bar and a Stop button; Stop goes back to the generic crane (1920x1080) | Simulate | 1920x1080 | env | 23 | - |
@@ -508,6 +509,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20918-parts-docked-detail-below-the-table | Parts window docked at the side: the table keeps its width and the detail pane goes below it (1366x768) | Parts | 1366x768 |  | 19 | - |
 | 20919-parts-docked-detail-below-the-table-1920 | Parts window docked at the side: the table keeps its width and the detail pane goes below it (1920x1080) | Parts | 1920x1080 |  | 19 | - |
 | 20920-escape-closes-the-menu-before-preferences | Escape with the F10 menu open closes only the menu, the next Escape closes Preferences | Shell | both |  | 24 | - |
+| 20923-preferences-at-683-points | Preferences in a window 683 points wide (1366x768 at 200 % interface size): title and values whole | Layout | 683x384 |  | 9 | - |
 | 21-acceptance-macro-place | Place macro: a click on the macro's name picks it | Schematic | 1366x768 |  | 21 | - |
 | 210-about-update-check | About: Check for updates answers from a release list | Start | both | env | 19 | - |
 | 21000-fixture-crane-import | Crane configurator project import | Fixtures | both |  | 16 | - |
@@ -705,6 +707,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21592-page-number-dot-reason-in-the-form-1920 | Page properties shows why a page number with a dot is refused, as you type (1920) | Schematic | 1920x1080 |  | 16 | - |
 | 216-emc-preview-panel-width | Schematic: the EMC fix preview keeps the net-class panel narrow (1366) | Schematic | 1366x768 |  | 28 | - |
 | 2160-drill-plan-odd-data-not-drilled | Hand drilling plan: exports on a file whose rail is longer than the plate | Cabinet | both |  | 11 | - |
+| 21601-docked-panel-keeps-the-zoom | Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1366x768 |  | 21 | - |
+| 21602-docked-panel-keeps-the-zoom-1920 | (1920) Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1920x1080 |  | 21 | - |
 | 2161-plate-export-hostile-name | Plate drawing PDF: a project name with characters Windows cannot store still exports to a safe file name | Cabinet | both |  | 11 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
