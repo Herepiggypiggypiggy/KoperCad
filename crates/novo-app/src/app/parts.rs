@@ -1946,10 +1946,11 @@ fn parts_ui(
         // Docked at the side the table and a detail pane would not both fit: the detail goes
         // below the table, and only once a part is picked.
         if win.selected.is_some() {
-            let height = (ui.available_height() * 0.45).max(160.0);
+            // A fixed start height: the docked pane can be taller than the screen.
+            let room = ui.available_height().min(900.0);
             egui::Panel::bottom("parts_detail_below")
-                .default_size(height)
-                .size_range(120.0..=ui.available_height() * 0.8)
+                .default_size((room * 0.4).clamp(150.0, 260.0))
+                .size_range(120.0..=(room * 0.7).max(160.0))
                 .resizable(true)
                 .show(ui, |ui| detail_ui(ui, win, actions));
         }
