@@ -279,6 +279,8 @@ const KNOWN_VERBS: &[&str] = &[
     "move",
     "mouse_down",
     "mouse_up",
+    "key_down",
+    "key_up",
     "pad",
     "drag",
     "scroll",
@@ -1355,8 +1357,21 @@ impl Ctx<'_> {
             }
             // Press or release at a point and leave it, to take a picture mid-drag (`move` between).
             "mouse_down" | "mouse_up" => {
-                let args = json!({"x": num(1, "x")?, "y": num(2, "y")?});
+                let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?});
+                pointer_words(&words[3.min(words.len())..], &mut args)?;
                 self.srv.tool(&words[0], &args).map(|_| ())
+            }
+            // Hold a key down or let it go, for rows that need a held key (Q for the place wheel,
+            // Space for pan): `key_down q`, `wait 20`, `key_up q`.
+            "key_down" | "key_up" => {
+                let keys = words[1..].join(" ");
+                if keys.is_empty() {
+                    return Err(format!("{} needs a key", words[0]));
+                }
+                let phase = if words[0] == "key_down" { "down" } else { "up" };
+                self.srv
+                    .tool("key", &json!({"keys": keys, "phase": phase}))
+                    .map(|_| ())
             }
             // The fake gamepad of the control mode: `pad axis left_y 0.8`, `pad button south down`,
             // `pad disconnect`, `pad connect`, `pad centre`.
@@ -1386,13 +1401,23 @@ impl Ctx<'_> {
                 };
                 self.srv.send(req).map(|_| ())
             }
+            // `drag X1 Y1 X2 Y2 [STEPS] [right|middle] [ctrl] [shift] [alt]`
             "drag" => {
-                let args = json!({"from": [num(1, "x1")?, num(2, "y1")?],
+                let mut args = json!({"from": [num(1, "x1")?, num(2, "y1")?],
                                   "to": [num(3, "x2")?, num(4, "y2")?]});
+                let mut rest = &words[5.min(words.len())..];
+                if let Some(n) = rest.first().and_then(|w| w.parse::<f64>().ok()) {
+                    args["steps"] = json!(n);
+                    rest = &rest[1..];
+                }
+                pointer_words(rest, &mut args)?;
                 self.srv.tool("drag", &args).map(|_| ())
             }
+            // `scroll X Y DY [line|page] [ctrl] [shift] [alt]`: `line` is a real wheel (zooms the
+            // canvas); the default is a trackpad (points, pans).
             "scroll" => {
-                let args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "dy": num(3, "dy")?});
+                let mut args = json!({"x": num(1, "x")?, "y": num(2, "y")?, "dy": num(3, "dy")?});
+                pointer_words(&words[4.min(words.len())..], &mut args)?;
                 self.srv.tool("scroll", &args).map(|_| ())
             }
             "key" => {
@@ -2544,8 +2569,45 @@ pub(crate) fn render_report(v: &Value) -> String {
     s
 }
 
+/// Words after the coordinates of a pointer step: `right`, `middle`, `line`, `page` and the held
+/// keys `ctrl`, `shift`, `alt`, in any order.
+fn pointer_words(words: &[String], args: &mut Value) -> Result<(), String> {
+    let mut held = Vec::new();
+    for word in words {
+        match word.as_str() {
+            "ctrl" | "shift" | "alt" => held.push(json!(word)),
+            "right" | "middle" => args["button"] = json!(word),
+            "line" | "page" => args["unit"] = json!(word),
+            other => {
+                return Err(format!(
+                    "`{other}` is not right, middle, line, page, ctrl, shift or alt"
+                ));
+            }
+        }
+    }
+    if !held.is_empty() {
+        args["modifiers"] = json!(held);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn pointer_words_set_button_unit_and_held_keys() {
+        let words = |w: &[&str]| w.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let mut args = serde_json::json!({});
+        super::pointer_words(&words(&["middle", "shift", "line", "alt"]), &mut args).unwrap();
+        assert_eq!(args["button"], "middle");
+        assert_eq!(args["unit"], "line");
+        assert_eq!(args["modifiers"], serde_json::json!(["shift", "alt"]));
+        let mut none = serde_json::json!({});
+        super::pointer_words(&[], &mut none).unwrap();
+        assert!(none.get("button").is_none() && none.get("modifiers").is_none());
+        let err = super::pointer_words(&words(&["left"]), &mut none).unwrap_err();
+        assert!(err.contains("`left`"));
+    }
+
     #[test]
     fn text_check_skips_table_cells_but_not_sentences() {
         let long = "TeSys D contactor, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO";
