@@ -777,6 +777,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2360b-ask-claude-looks-at-the-page | (1920) Ask Claude looks at the page it built before it finishes | Assistant | 1920x1080 | env | 37 | - |
 | 2370-ask-claude-builds-from-connections | Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1366x768 | env | 38 | - |
 | 2370b-ask-claude-builds-from-connections | (1920) Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1920x1080 | env | 38 | - |
+| 2372-ask-claude-edits-an-existing-page | Ask Claude measures a drawn page, opens a gap and the change set names what moved | Assistant | 1366x768 | env | 44 | - |
+| 2372b-ask-claude-edits-an-existing-page-1920 | (1920) Ask Claude measures a drawn page, opens a gap and the change set names what moved | Assistant | 1920x1080 | env | 44 | - |
 | 2373-ask-claude-lays-out-the-cabinet | Ask Claude lays out the cabinet and looks at the plate | Assistant | 1366x768 | env | 40 | - |
 | 2373b-ask-claude-lays-out-the-cabinet | (1920) Ask Claude lays out the cabinet and looks at the plate | Assistant | 1920x1080 | env | 40 | - |
 | 2385-ask-claude-links-pages | Ask Claude builds two linked pages: interruption points on both, no layout warnings | Assistant | 1366x768 | env | 39 | - |

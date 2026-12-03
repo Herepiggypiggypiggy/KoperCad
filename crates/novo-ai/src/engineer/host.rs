@@ -309,6 +309,29 @@ impl EngineerHost {
         }
     }
 
+    fn page_map(&mut self, input: &Value) -> ToolReply {
+        if !self.scope.allows(DataScope::Project) {
+            return self.denied(DataScope::Project);
+        }
+        let found = super::resolve::page_arg(&self.draft, input).and_then(|id| {
+            self.draft
+                .page(id)
+                .ok_or_else(|| "no such page".to_string())
+        });
+        match found {
+            Ok(page) => ToolReply {
+                text: super::super::tools::clip_for_tools(
+                    &super::pagemap::page_map(&self.draft, library(), page).to_string(),
+                ),
+                is_error: false,
+            },
+            Err(e) => ToolReply {
+                text: e,
+                is_error: true,
+            },
+        }
+    }
+
     fn view_page(&mut self, input: &Value) -> ToolReply {
         if !self.scope.allows(DataScope::Project) {
             return self.denied(DataScope::Project);
@@ -737,6 +760,18 @@ impl ToolHost for EngineerHost {
             "input_schema": {"type": "object", "properties": {"enclosure": {"type": "string"}}},
         }));
         specs.push(json!({
+            "name": "page_map",
+            "description": "Maps what is ALREADY on a page of your draft, in numbers: the drawing \
+                            area, every part with its box and its pins (absolute x, y and whether \
+                            the pin is wired), the circuits (parts wired together, with the pins \
+                            still open), columns and rows the parts line up in, and the free \
+                            regions where something new fits. Read it before changing a page \
+                            somebody drew: add into a free region, or call make_room to open a \
+                            gap, and never place on top of what is there.",
+            "input_schema": {"type": "object", "properties": {"page": {"type": "string"}},
+                "required": ["page"]},
+        }));
+        specs.push(json!({
             "name": "set_plan",
             "description": "Shows the person your plan as a checklist and keeps it current. Call \
                             it first for any job of more than two edits, and again as steps \
@@ -808,6 +843,7 @@ impl EngineerHost {
             "ask_user" => self.ask(input),
             "view_page" => self.view_page(input),
             "view_cabinet" => self.view_cabinet(input),
+            "page_map" => self.page_map(input),
             other => self.reads.call(other, input),
         }
     }

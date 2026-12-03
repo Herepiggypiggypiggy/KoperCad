@@ -1535,6 +1535,7 @@ fn tool_phrase(name: &str) -> &'static str {
         "view_page" => "Looked at the page",
         "view_cabinet" => "Looked at the cabinet plate",
         "build_cabinet" => "Laid out the cabinet",
+        "page_map" => "Measured what is on the page",
         _ => "Used a tool",
     }
 }
