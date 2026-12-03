@@ -84,6 +84,35 @@ pub(crate) struct Ghost {
     pub(super) moved: bool,
 }
 
+/// Where a circuit held at the pointer `at` lands: its origin, with the top-left
+/// of what it draws kept on the sheet, and the origin (not the box corner, whose
+/// offset is rarely a multiple of the step) on the grid. Also whether the sheet
+/// moved it from the pointer. The ghost is drawn at this origin and the click
+/// places it there, so what is drawn is what lands.
+pub(super) fn ghost_landing(
+    at: novo_core::Point,
+    bounds: macro_place::Bounds,
+    size: Option<(f64, f64)>,
+    grid: f64,
+) -> (novo_core::Point, bool) {
+    let reach = macro_place::SYMBOL_REACH;
+    let want = novo_core::Point::new(at.x - reach, at.y - reach);
+    let top_left = macro_place::fit_on_sheet(want, bounds.size, size, 0.0);
+    let moved = (top_left.x - want.x).abs() > 0.5 || (top_left.y - want.y).abs() > 0.5;
+    let snap = |v: f64| {
+        if grid > 0.0 {
+            (v / grid).round() * grid
+        } else {
+            v
+        }
+    };
+    let origin = novo_core::Point::new(
+        snap(top_left.x - bounds.min.x),
+        snap(top_left.y - bounds.min.y),
+    );
+    (origin, moved)
+}
+
 /// The sentence of a circuit's notes that says what the person connects
 /// ("You connect: ..."), else the first sentence; one short line, no more.
 fn connect_note(notes: &str) -> String {
@@ -820,7 +849,7 @@ impl NovoApp {
             self.wb.macro_place.select(&path);
         }
         if place {
-            self.place_picked_macro();
+            self.pick_up_picked_macro();
         }
         if !open {
             self.wb.macro_place.open = false;
@@ -948,13 +977,66 @@ impl NovoApp {
             options.values.retain(|(n, _)| *n != param.name);
             options.values.push((param.name, value));
         }
+        if !self.start_macro_ghost(
+            page,
+            entry.path,
+            entry.name.clone(),
+            definition,
+            options,
+            copies,
+        ) {
+            self.open_macro_place(Some(name));
+        }
+    }
+
+    /// The Place button of the Place macro window: the picked circuit, with
+    /// the values of the form, follows the pointer like one from Ctrl+K, and a
+    /// click on the sheet places it (Esc drops it). When there is no drawing
+    /// to hold it, it is placed in the part of the page on screen as before.
+    pub(super) fn pick_up_picked_macro(&mut self) {
+        // The form was opened from a ghost with Options: the person already
+        // chose the spot, so Place puts it there.
+        if self.wb.macro_place.anchor.is_some() {
+            self.place_picked_macro();
+            return;
+        }
+        let win = &self.wb.macro_place;
+        let (Some(path), Some(shown)) = (win.selected.clone(), win.shown.as_ref()) else {
+            return;
+        };
+        let definition = shown.definition.clone();
+        let options = win.options();
+        let name = definition.name.clone();
+        let Some(page) = self.macro_target_page() else {
+            self.place_picked_macro();
+            return;
+        };
+        if self.start_macro_ghost(page, path, name, definition, options, 1) {
+            // The window steps aside so the sheet shows; Options on the
+            // ghost's strip brings it back.
+            self.wb.macro_place.open = false;
+        } else {
+            self.place_picked_macro();
+        }
+    }
+
+    /// Puts `definition` on the pointer as a ghost; `false` when nothing can
+    /// be drawn to follow it (no drawing on screen).
+    fn start_macro_ghost(
+        &mut self,
+        page: novo_core::PageId,
+        path: String,
+        name: String,
+        definition: BlockDefinition,
+        options: PlaceOptions,
+        copies: usize,
+    ) -> bool {
         let outline = self
             .backend
             .document()
             .and_then(|d| ghost_outline(d.project(), &definition, page, &options));
         let (Some((symbols, paths)), Some(view)) = (outline, self.canvas.schematic()) else {
-            self.open_macro_place(Some(name));
-            return;
+            return false;
         };
         // The pointer holds the top-left of what the circuit draws, so the
         // ghost sits under the cursor.
@@ -964,14 +1046,15 @@ impl NovoApp {
         view.editor.begin_paste(symbols, paths, anchor);
         self.wb.clip.pending = None;
         self.wb.macro_place.ghost = Some(Ghost {
-            path: entry.path,
-            name: entry.name,
+            path,
+            name,
             definition,
             options,
             copies: copies.max(1),
             screen: None,
             moved: false,
         });
+        true
     }
 
     /// Every frame: keeps the ghost on the sheet and clear of the title
@@ -988,22 +1071,18 @@ impl NovoApp {
         let Some(view) = self.canvas.schematic() else {
             return;
         };
-        let reach = macro_place::SYMBOL_REACH;
-        let hold = view.editor.cursor().map(|at| {
-            let top_left = macro_place::fit_on_sheet(
-                novo_core::Point::new(at.x - reach, at.y - reach),
-                bounds.size,
-                size,
-                0.0,
+        let grid = view.editor.grid;
+        let landing = view.editor.cursor().map(|at| {
+            let (origin, moved) = ghost_landing(at, bounds, size, grid);
+            let reach = macro_place::SYMBOL_REACH;
+            let hold = novo_core::Point::new(
+                origin.x + bounds.min.x + reach,
+                origin.y + bounds.min.y + reach,
             );
-            (
-                at,
-                novo_core::Point::new(top_left.x + reach, top_left.y + reach),
-            )
+            (hold, moved)
         });
-        view.editor.hold_paste_at(hold.map(|(_, h)| h));
-        let moved =
-            hold.is_some_and(|(at, h)| (at.x - h.x).abs() > 0.5 || (at.y - h.y).abs() > 0.5);
+        view.editor.hold_paste_at(landing.map(|(h, _)| h));
+        let moved = landing.is_some_and(|(_, moved)| moved);
         if let Some(ghost) = self.wb.macro_place.ghost.as_mut() {
             ghost.moved = moved;
         }
@@ -1024,14 +1103,6 @@ impl NovoApp {
         match at {
             Some(at) => {
                 if let Some(ghost) = self.wb.macro_place.ghost.take() {
-                    let snap = |v: f64| {
-                        if grid > 0.0 {
-                            (v / grid).round() * grid
-                        } else {
-                            v
-                        }
-                    };
-                    let at = novo_core::Point::new(snap(at.x), snap(at.y));
                     // A click outside the sheet drops the ghost and changes
                     // nothing.
                     let size = self
@@ -1042,13 +1113,10 @@ impl NovoApp {
                         return true;
                     }
                     // The click puts the top-left of what the circuit draws
-                    // there, kept on the sheet and clear of the title block.
+                    // there, kept on the sheet and clear of the title block,
+                    // with the origin on the grid: where the ghost was drawn.
                     let bounds = macro_place::definition_bounds(&ghost.definition);
-                    let reach = macro_place::SYMBOL_REACH;
-                    let at = novo_core::Point::new(at.x - reach, at.y - reach);
-                    let top_left = macro_place::fit_on_sheet(at, bounds.size, size, 0.0);
-                    let origin =
-                        novo_core::Point::new(top_left.x - bounds.min.x, top_left.y - bounds.min.y);
+                    let (origin, _) = ghost_landing(at, bounds, size, grid);
                     let step = bounds.size.0 + PLACE_GAP;
                     let more: Vec<novo_core::Point> = (1..ghost.copies)
                         .map(|n| novo_core::Point::new(origin.x + step * n as f64, origin.y))

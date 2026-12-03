@@ -24,6 +24,8 @@ expect_not "No macro picked"
 expect "Keep the macro's wire numbers"
 shot macro-picked
 click_text Place Button
+wait 5
+click 500 300
 wait 20
 expect_scene "-K1"
 shot macro-placed
