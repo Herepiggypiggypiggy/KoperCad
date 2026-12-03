@@ -9,12 +9,12 @@ use eframe::egui;
 use novo_interop::eplan::crane::{CraneSource, CraneSummary, crane_notes, read_crane};
 use novo_interop::eplan::pxf::{PxfFile, PxfOptions, PxfPlan, plan_pxf, read_pxf, survey_pxf};
 
-use super::{Level, NovoApp, projects_dir};
+use crate::app::{Level, NovoApp, projects_dir};
 
 /// An EPLAN import waiting for the person to confirm.
-pub(super) struct EplanImport {
+pub(in crate::app) struct EplanImport {
     file: String,
-    pub(super) plan: PxfPlan,
+    pub(in crate::app) plan: PxfPlan,
     /// What was read, kept so another language can be tried without
     /// reading the file again.
     data: PxfFile,
@@ -96,7 +96,7 @@ fn inspect(path: &Path) -> (Option<(bool, String)>, Option<String>) {
 
 impl NovoApp {
     /// Asks for a PXF file and previews it.
-    pub(super) fn import_eplan(&mut self) {
+    pub(in crate::app) fn import_eplan(&mut self) {
         let mut dialog = crate::dialogs::FileDialog::new()
             .set_title("Import EPLAN project (PXF)")
             .add_filter("EPLAN project or page macro", &["epj", "emp", "xml"]);
@@ -167,7 +167,7 @@ impl NovoApp {
     }
 
     /// Asks for a crane configurator project folder and previews it.
-    pub(super) fn import_crane(&mut self) {
+    pub(in crate::app) fn import_crane(&mut self) {
         let mut dialog = crate::dialogs::FileDialog::new()
             .set_title("Import crane configurator project (pick its output folder)");
         if let Some(dir) = projects_dir().filter(|dir| dir.is_dir()) {
@@ -271,7 +271,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn eplan_import_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn eplan_import_dialog(&mut self, ctx: &egui::Context) {
         let Some(import) = &mut self.wb.eplan_import else {
             return;
         };
@@ -279,13 +279,13 @@ impl NovoApp {
         let (mut go, mut cancel) = (false, false);
         let can_import = !import.plan.is_empty();
         let report = import.plan.report();
-        let modal = super::panel::modal(
+        let modal = crate::app::panel::modal(
             ctx,
             "eplan_import",
-            super::panel::file_title("Import", &import.file),
+            crate::app::panel::file_title("Import", &import.file),
             [500.0, 540.0],
             |ui| {
-                super::window_help::add(
+                crate::app::window_help::add(
                     ctx,
                     "Check the summary, pick the language of titles and texts, then Import. One Undo takes the whole import back.",
                 );
@@ -329,7 +329,7 @@ impl NovoApp {
                     };
                     ui.colored_label(colour, text);
                 }
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "An import only adds. Anything that exists keeps what the project says. Guessed items are marked as guesses; nothing is changed until you press Import, and Undo takes the whole import back.",
                 );

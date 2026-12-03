@@ -23,7 +23,7 @@ use novo_parts::{
     looks_like_portal, read_portal, user_catalog_path,
 };
 
-use super::{Level, NovoApp, projects_dir};
+use crate::app::{Level, NovoApp, projects_dir};
 
 /// Parts read from an EPLAN export, waiting for Add or Cancel.
 pub(crate) struct EplanPartsImport {
@@ -170,7 +170,7 @@ impl EplanPartsImport {
         self.portal = None;
         self.read = match &self.source {
             Source::Portal(files) => {
-                read_portal(files, self.maker.trim(), &super::revisions::today())
+                read_portal(files, self.maker.trim(), &crate::app::revisions::today())
                     .map(|read| {
                         let skipped = read
                             .skipped
@@ -201,7 +201,7 @@ impl EplanPartsImport {
         if let Ok(report) = &mut self.read
             && !matches!(self.source, Source::Portal(_))
         {
-            let today = super::revisions::today();
+            let today = crate::app::revisions::today();
             for part in &mut report.parts {
                 let provenance = part.provenance.get_or_insert_with(Default::default);
                 if provenance.file.is_empty() {
@@ -345,7 +345,7 @@ fn existing_catalog(path: Option<&Path>) -> Catalog {
 impl NovoApp {
     /// The command `parts.import_eplan`: asks for the person's own EPLAN
     /// parts export and previews it.
-    pub(super) fn import_eplan_parts(&mut self) {
+    pub(in crate::app) fn import_eplan_parts(&mut self) {
         let mut dialog = crate::dialogs::FileDialog::new()
             .set_title("Import parts from a CAD parts export or maker parts XML files")
             .add_filter(
@@ -523,11 +523,11 @@ impl NovoApp {
         true
     }
 
-    pub(super) fn eplan_parts_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn eplan_parts_dialog(&mut self, ctx: &egui::Context) {
         self.poll_eplan_parts_job();
         if let Some(job) = &self.wb.eplan_parts_job {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
-            let modal = super::panel::modal(
+            let modal = crate::app::panel::modal(
                 ctx,
                 "eplan_parts_reading",
                 format!("Reading {}", job.file),
@@ -537,7 +537,7 @@ impl NovoApp {
                     ui.horizontal(|ui| {
                         ui.spinner();
                         ui.label("Reading the parts");
-                        super::window_help::add(ui.ctx(), "You can keep this window open.");
+                        crate::app::window_help::add(ui.ctx(), "You can keep this window open.");
                     });
                 },
             );
@@ -551,7 +551,7 @@ impl NovoApp {
         let (mut go, mut cancel, mut maker_changed) = (false, false, false);
         let mut aliases_changed = false;
         let can_add = !import.parts().is_empty();
-        let modal = super::panel::modal(
+        let modal = crate::app::panel::modal(
             ctx,
             "eplan_parts_import",
             format!("Parts from {}", import.file),
@@ -563,7 +563,7 @@ impl NovoApp {
                     "{} read: {added} new, {changed} replace, {unchanged} same",
                     import.parts().len()
                 ));
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "\"Replace\" parts would replace a catalog entry; \"same\" parts are already there as they are.",
                 );
@@ -608,7 +608,7 @@ impl NovoApp {
                         });
                     if !report.skipped.is_empty() {
                         ui.add_space(6.0);
-                        super::parts_flags::labelled(
+                        crate::app::parts_flags::labelled(
                             ui,
                             novo_flags::Severity::Yellow,
                             &format!("{} row(s) left out or not joined", report.skipped.len()),
@@ -629,7 +629,7 @@ impl NovoApp {
                     }
                 }
                 ui.add_space(6.0);
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "Only your own files are read. Nothing is added until you choose Add.",
                 );
@@ -676,7 +676,7 @@ fn portal_summary(ui: &mut egui::Ui, portal: &PortalRead) {
         .default_open(true)
         .show(ui, |ui| {
             for a in &portal.assumed {
-                super::parts_flags::labelled(
+                crate::app::parts_flags::labelled(
                     ui,
                     novo_flags::Severity::Yellow,
                     "Assumed",
@@ -710,7 +710,7 @@ fn makers_ui(ui: &mut egui::Ui, import: &mut EplanPartsImport, changed: &mut boo
     let unknown = import.makers.iter().filter(|m| !m.known).count();
     ui.add_space(4.0);
     ui.strong("Makers in this file");
-    super::window_help::add(
+    crate::app::window_help::add(
         ui.ctx(),
         "One name per maker. Type a name next to a code to merge it with a maker.",
     );
@@ -737,7 +737,7 @@ fn makers_ui(ui: &mut egui::Ui, import: &mut EplanPartsImport, changed: &mut boo
                         if m.known {
                             ui.weak("known");
                         } else {
-                            let flag = super::parts_flags::RowFlag::new(
+                            let flag = crate::app::parts_flags::RowFlag::new(
                                 novo_flags::Severity::Yellow,
                                 "Code not known",
                                 [
@@ -746,7 +746,7 @@ fn makers_ui(ui: &mut egui::Ui, import: &mut EplanPartsImport, changed: &mut boo
                                 ],
                             )
                             .unchecked();
-                            super::parts_flags::inline(ui, &flag);
+                            crate::app::parts_flags::inline(ui, &flag);
                             ui.weak("not known");
                         }
                         ui.end_row();
@@ -758,7 +758,7 @@ fn makers_ui(ui: &mut egui::Ui, import: &mut EplanPartsImport, changed: &mut boo
             "{unknown} {} unknown",
             if unknown == 1 { "code" } else { "codes" }
         ));
-        super::window_help::add(ui.ctx(), "Unknown codes are added under the code itself.");
+        crate::app::window_help::add(ui.ctx(), "Unknown codes are added under the code itself.");
     }
 }
 
