@@ -5,10 +5,10 @@ use novo_cables::CableType;
 use novo_core::{AnyId, CableId, DeviceTag, WireId};
 use novo_workflow::palette::Target;
 
-use super::cable_controls::CableAction;
-use super::gate1_tests::Drive;
-use super::workbench::Drawer;
 use crate::actions::Action;
+use crate::app::cable::controls::CableAction;
+use crate::app::gate1_tests::Drive;
+use crate::app::workbench::Drawer;
 
 struct Fixture {
     d: Drive,
@@ -194,7 +194,7 @@ fn the_cables_drawer_draws_its_editing_controls() {
     f.d.frame();
     assert_eq!(f.d.app.wb.cable_edit.ui.name, "=A1-W1");
     assert_eq!(f.d.app.shown_cable(), Some(f.first_cable));
-    let candidates = super::cable_cores::candidate_wires(f.d.doc().project(), f.first_cable);
+    let candidates = crate::app::cable::cores::candidate_wires(f.d.doc().project(), f.first_cable);
     for wire in f.wires {
         assert!(candidates.iter().any(|(w, _)| *w == wire), "{wire:?}");
     }
