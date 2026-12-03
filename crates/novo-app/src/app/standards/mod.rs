@@ -9,7 +9,14 @@ use novo_checks::standards::{self, ComplianceReport, StandardSet, keys};
 use novo_core::Value;
 
 use super::NovoApp;
-use super::standards_report::StandardsFormat;
+use report::StandardsFormat;
+
+pub(in crate::app) mod report;
+
+#[cfg(test)]
+mod tests {
+    mod report;
+}
 
 impl NovoApp {
     pub(super) fn standards_window(&mut self, ctx: &egui::Context) {

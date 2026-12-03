@@ -9,12 +9,12 @@ use novo_checks::standards::design::{DesignInput, HeatFact, HeatTone};
 use novo_checks::standards::document::{self, ComplianceDocument, Verdict};
 use novo_reports::{Cell, Column, ReportOutput, Section};
 
-use super::pdf::{replaceable_path, write_replacing};
-use super::{Level, NovoApp, projects_dir};
+use crate::app::pdf::{replaceable_path, write_replacing};
+use crate::app::{Level, NovoApp, projects_dir};
 
 /// Which file the report is written as.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum StandardsFormat {
+pub(in crate::app) enum StandardsFormat {
     Pdf,
     Html,
     Excel,
@@ -22,7 +22,7 @@ pub(super) enum StandardsFormat {
 
 /// `text` broken at spaces into lines of at most `width` characters. A word
 /// longer than the line is cut.
-pub(super) fn wrap(text: &str, width: usize) -> Vec<String> {
+pub(in crate::app) fn wrap(text: &str, width: usize) -> Vec<String> {
     let mut lines = Vec::new();
     let mut line = String::new();
     for word in text.split_whitespace() {
@@ -208,7 +208,7 @@ fn design_sections(doc: &ComplianceDocument) -> Vec<Section> {
 
 /// The document as a report: a summary, one table per standard, the basis
 /// of the numbers, what is not covered, and a review block.
-pub(super) fn report_output(doc: &ComplianceDocument) -> ReportOutput {
+pub(in crate::app) fn report_output(doc: &ComplianceDocument) -> ReportOutput {
     let mut sections = Vec::new();
     let mut summary = Section::new(
         "summary",
@@ -427,7 +427,7 @@ fn report_path(file: Option<&Path>, dir: Option<&Path>, name: &str, ext: &str) -
             file.with_file_name(format!("{stem} standards.{ext}"))
         }
         None => {
-            let stem = Path::new(&super::project_file_name(name))
+            let stem = Path::new(&crate::app::project_file_name(name))
                 .with_extension("")
                 .to_string_lossy()
                 .into_owned();
@@ -445,7 +445,7 @@ fn report_path(file: Option<&Path>, dir: Option<&Path>, name: &str, ext: &str) -
 /// is only refreshed while the Cabinet or 3D view draws, so an edit made
 /// elsewhere (the schematic, a parts change) since that last frame also
 /// counts: conservative, never a pass for a layout that was not run.
-pub(super) fn heat_out_of_date(stale: bool, synced: Option<u64>, now: u64) -> bool {
+pub(in crate::app) fn heat_out_of_date(stale: bool, synced: Option<u64>, now: u64) -> bool {
     stale || synced != Some(now)
 }
 
@@ -453,7 +453,7 @@ impl NovoApp {
     /// The Heat result the 3D view holds, as the report states it. `None`
     /// when no run has finished in this session.
     fn heat_fact(&self) -> Option<HeatFact> {
-        use super::heat_verdict::{Tone, verdict};
+        use crate::app::heat_verdict::{Tone, verdict};
         let sol = self.cabinet.heat.solution()?;
         let project = self.backend.document()?.project();
         let tag = |raw: u64| {
@@ -481,7 +481,7 @@ impl NovoApp {
                 self.cabinet.heat.live.synced_revision(),
                 project.revision(),
             ),
-            cooling: super::heat_cooling::report_lines(
+            cooling: crate::app::heat_cooling::report_lines(
                 &sol,
                 &mut self.cabinet.heat.cooling.clone(),
             ),
@@ -490,7 +490,7 @@ impl NovoApp {
 
     /// Writes the compliance report next to the project and says where it
     /// went. A PDF KoperCAD wrote is replaced; an HTML page is always ours.
-    pub(super) fn export_standards_report(&mut self, format: StandardsFormat) -> Option<PathBuf> {
+    pub(in crate::app) fn export_standards_report(&mut self, format: StandardsFormat) -> Option<PathBuf> {
         let name = self.project_name()?;
         if self.refuse_empty_report("standards report") {
             return None;
@@ -509,7 +509,7 @@ impl NovoApp {
     }
 
     /// Writes the report to `path`.
-    pub(super) fn write_standards_report(
+    pub(in crate::app) fn write_standards_report(
         &mut self,
         format: StandardsFormat,
         path: &Path,
