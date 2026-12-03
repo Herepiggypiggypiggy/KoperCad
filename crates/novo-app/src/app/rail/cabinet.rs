@@ -9,27 +9,27 @@
 use eframe::egui;
 use novo_theme::presentation::Glyph;
 
-use super::NovoApp;
-use super::rail::Rail;
-use super::rail_schematic::{HISTORY, look};
+use crate::app::NovoApp;
+use crate::app::rail::Rail;
+use crate::app::rail::schematic::{HISTORY, look};
 
 /// The rows by zone. Select is left out: the Cabinet has no tool in hand
 /// that Esc does not already put down.
-pub(super) const TOOLS: &[&str] = &[
+pub(in crate::app) const TOOLS: &[&str] = &[
     "cabinet.place-all",
     "rail.arrange",
     "cabinet.rails",
     "cabinet.plate",
     "cabinet.surface",
 ];
-pub(super) const ASSISTS: &[&str] = &[
+pub(in crate::app) const ASSISTS: &[&str] = &[
     "cabinet.size-enclosure",
     "cabinet.routes",
     "cabinet.rules",
     "cabinet.emc",
     "cabinet.cutlist",
 ];
-pub(super) const PANELS: &[&str] = &[
+pub(in crate::app) const PANELS: &[&str] = &[
     "rail.pages",
     "heat.toggle",
     "heat.vents",
@@ -38,7 +38,7 @@ pub(super) const PANELS: &[&str] = &[
 
 /// A row that is not a command: Arrange opens the card of the arrange tools.
 /// Pages is shared with the Schematic rail.
-pub(super) fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
+pub(in crate::app) fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
     match id {
         "rail.arrange" => Some((
             Glyph::Phosphor(novo_theme::icons::MAGNET),
@@ -67,8 +67,8 @@ impl NovoApp {
     }
 
     /// The rows of the Arrange card.
-    fn arrange_flyout(&self) -> Vec<super::rail::FlyEntry> {
-        super::cabinet_arrange::TOOLS
+    fn arrange_flyout(&self) -> Vec<crate::app::rail::FlyEntry> {
+        crate::app::cabinet_arrange::TOOLS
             .iter()
             .filter_map(|&id| {
                 let (glyph, label, sentence) = look(id)?;
@@ -84,7 +84,7 @@ impl NovoApp {
                 if let Some(reason) = reason {
                     tip.push_str(&format!("\n{reason}"));
                 }
-                Some(super::rail::FlyEntry {
+                Some(crate::app::rail::FlyEntry {
                     id,
                     anchor: None,
                     glyph,
@@ -106,7 +106,7 @@ impl NovoApp {
     }
 
     /// The Cabinet rail as it stands now.
-    pub(super) fn cabinet_rail(&mut self) -> Rail {
+    pub(in crate::app) fn cabinet_rail(&mut self) -> Rail {
         let mut rail = Rail::default();
         let zones: [(&[&'static str], &mut Vec<_>); 4] = [
             (TOOLS, &mut rail.tools),
@@ -133,7 +133,7 @@ impl NovoApp {
     }
 
     /// Draws the rail as the leftmost panel and acts on what was clicked.
-    pub(super) fn cabinet_rail_show(&mut self, ui: &mut egui::Ui) {
+    pub(in crate::app) fn cabinet_rail_show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let rail = self.cabinet_rail();
         let shown = self.rail_draw(ui, &rail);
@@ -144,10 +144,10 @@ impl NovoApp {
 
     /// What a click on a row does: Pages opens the page list, every other
     /// row runs its command.
-    pub(super) fn rail_cabinet_click(&mut self, ctx: &egui::Context, id: &'static str) {
+    pub(in crate::app) fn rail_cabinet_click(&mut self, ctx: &egui::Context, id: &'static str) {
         match id {
             "rail.pages" => self.show_pages(true),
-            "rail.arrange" => super::rail::open(ctx, id),
+            "rail.arrange" => crate::app::rail::open(ctx, id),
             other => {
                 // The row is the button a lesson step "click X" waits for.
                 self.learn_rail_click(other);

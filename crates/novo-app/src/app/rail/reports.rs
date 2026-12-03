@@ -17,32 +17,34 @@ use eframe::egui;
 use novo_theme::icons;
 use novo_theme::presentation::Glyph;
 
-use super::NovoApp;
-use super::commissioning::Tab;
-use super::rail::{self, Entry, FlyEntry, Rail};
+use crate::app::NovoApp;
+use crate::app::commissioning::Tab;
+use crate::app::rail::{self, Entry, FlyEntry, Rail};
 
-pub(super) const REPORTS_TOOLS: &[&str] = &["report.add_page", "report.designer", "export.labels"];
-pub(super) const REPORTS_ASSISTS: &[&str] = &["view.bench", "view.build"];
-pub(super) const REPORTS_PANELS: &[&str] = &["rail.export", "export.print_preview"];
+pub(in crate::app) const REPORTS_TOOLS: &[&str] =
+    &["report.add_page", "report.designer", "export.labels"];
+pub(in crate::app) const REPORTS_ASSISTS: &[&str] = &["view.bench", "view.build"];
+pub(in crate::app) const REPORTS_PANELS: &[&str] = &["rail.export", "export.print_preview"];
 /// The flyout rows of Export.
-pub(super) const EXPORT_FLYOUT: &[&str] = &[
+pub(in crate::app) const EXPORT_FLYOUT: &[&str] = &[
     "export.reports",
     "export.report_pdf",
     "export.bom",
     "export.pdf",
 ];
 
-pub(super) const COMMISSIONING_TOOLS: &[&str] = &[
+pub(in crate::app) const COMMISSIONING_TOOLS: &[&str] = &[
     "rail.cm_checks",
     "rail.cm_punch",
     "rail.cm_redlines",
     "rail.cm_test",
 ];
-pub(super) const COMMISSIONING_ASSISTS: &[&str] = &["rail.cm_next"];
-pub(super) const COMMISSIONING_PANELS: &[&str] = &["export.commissioning", "export.punch_list"];
+pub(in crate::app) const COMMISSIONING_ASSISTS: &[&str] = &["rail.cm_next"];
+pub(in crate::app) const COMMISSIONING_PANELS: &[&str] =
+    &["export.commissioning", "export.punch_list"];
 
 /// A row that is not a command: its picture, short name and sentence.
-pub(super) fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
+pub(in crate::app) fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
     Some(match id {
         "rail.export" => (
             Glyph::Phosphor(icons::EXPORT),
@@ -90,13 +92,13 @@ fn tab_of(id: &str) -> Option<Tab> {
 
 impl NovoApp {
     /// The Reports rail, drawn as the leftmost panel.
-    pub(super) fn reports_rail_show(&mut self, ui: &mut egui::Ui) {
+    pub(in crate::app) fn reports_rail_show(&mut self, ui: &mut egui::Ui) {
         let rail = self.workspace_rail(REPORTS_TOOLS, REPORTS_ASSISTS, REPORTS_PANELS);
         self.workspace_rail_draw(ui, &rail);
     }
 
     /// The Commissioning rail, drawn as the leftmost panel.
-    pub(super) fn commissioning_rail_show(&mut self, ui: &mut egui::Ui) {
+    pub(in crate::app) fn commissioning_rail_show(&mut self, ui: &mut egui::Ui) {
         let rail = self.workspace_rail(
             COMMISSIONING_TOOLS,
             COMMISSIONING_ASSISTS,
@@ -115,7 +117,7 @@ impl NovoApp {
 
     /// One row of the Reports or Commissioning rail.
     fn workspace_entry(&self, id: &'static str) -> Option<Entry> {
-        let (glyph, label, sentence) = super::rail_schematic::look(id)?;
+        let (glyph, label, sentence) = crate::app::rail::schematic::look(id)?;
         let key = self.wb.keymap.shortcut_text(id);
         let reason = novo_workflow::commands::get(id).and_then(|c| self.command_unavailable(c));
         let mut tip = match &key {
@@ -141,7 +143,7 @@ impl NovoApp {
         };
         Some(Entry {
             id,
-            anchor: super::learn_labels::moved_anchor(id),
+            anchor: crate::app::learn_labels::moved_anchor(id),
             glyph,
             label,
             tip,
@@ -158,7 +160,7 @@ impl NovoApp {
         EXPORT_FLYOUT
             .iter()
             .filter_map(|&id| {
-                let (glyph, label, sentence) = super::rail_schematic::look(id)?;
+                let (glyph, label, sentence) = crate::app::rail::schematic::look(id)?;
                 let reason =
                     novo_workflow::commands::get(id).and_then(|c| self.command_unavailable(c));
                 let mut tip = sentence;
@@ -180,7 +182,7 @@ impl NovoApp {
             .collect()
     }
 
-    pub(super) fn workspace_rail(
+    pub(in crate::app) fn workspace_rail(
         &self,
         tools: &[&'static str],
         assists: &[&'static str],
@@ -200,7 +202,7 @@ impl NovoApp {
     }
 
     /// What a click on one of this file's `rail.*` rows does.
-    pub(super) fn workspace_rail_click(&mut self, ctx: &egui::Context, id: &'static str) {
+    pub(in crate::app) fn workspace_rail_click(&mut self, ctx: &egui::Context, id: &'static str) {
         if let Some(tab) = tab_of(id) {
             // The rail row is the Test (or Checks...) tab a lesson waits for.
             let anchor = match tab {

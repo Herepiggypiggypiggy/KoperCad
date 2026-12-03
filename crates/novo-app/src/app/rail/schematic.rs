@@ -13,28 +13,28 @@ use novo_theme::presentation::{self, Glyph};
 use novo_workflow::commands;
 use novo_workflow::palette::Mode;
 
-use super::NovoApp;
-use super::rail::{Badge, Entry, FlyEntry, Rail};
-use super::workbench::Drawer;
+use crate::app::NovoApp;
+use crate::app::rail::{Badge, Entry, FlyEntry, Rail};
+use crate::app::workbench::Drawer;
 
 /// The rail's rows, in order, by zone. Command ids, or ids starting with
 /// `rail.` for the few rows that are not a command. A new feature adds one
 /// row here; the tests keep every row real and every zone to six.
-pub(super) const TOOLS: &[&str] = &[
+pub(in crate::app) const TOOLS: &[&str] = &[
     "rail.select",
     "tool.place",
     "tool.connect",
     "tool.cable",
     "draw.text",
 ];
-pub(super) const ASSISTS: &[&str] = &[
+pub(in crate::app) const ASSISTS: &[&str] = &[
     "wires.autopilot",
     "proposal.accept_all",
     "draw.tidy",
     "xref.link",
     "macro.place",
 ];
-pub(super) const PANELS: &[&str] = &[
+pub(in crate::app) const PANELS: &[&str] = &[
     "rail.pages",
     "check.problems",
     "view.terminals_drawer",
@@ -42,10 +42,10 @@ pub(super) const PANELS: &[&str] = &[
     "view.devices_drawer",
 ];
 /// The foot cluster until V2a moves it to the top bar.
-pub(super) const HISTORY: &[&str] = &["edit.undo", "edit.redo"];
+pub(in crate::app) const HISTORY: &[&str] = &["edit.undo", "edit.redo"];
 
 /// The flyout rows of Connect.
-pub(super) const CONNECT_FLYOUT: &[&str] = &[
+pub(in crate::app) const CONNECT_FLYOUT: &[&str] = &[
     "rail.wire_corners",
     "rail.wire_lines",
     "rail.auto_draw",
@@ -54,7 +54,7 @@ pub(super) const CONNECT_FLYOUT: &[&str] = &[
 ];
 
 /// The lesson anchor each row keeps from the dock it replaces.
-pub(super) fn anchor_of(id: &str) -> Option<&'static str> {
+pub(in crate::app) fn anchor_of(id: &str) -> Option<&'static str> {
     Some(match id {
         "rail.select" => "dock.select",
         "tool.place" => "dock.place",
@@ -111,11 +111,11 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
 }
 
 /// The picture, short name and sentence of any rail row.
-pub(super) fn look(id: &str) -> Option<(Glyph, String, String)> {
+pub(in crate::app) fn look(id: &str) -> Option<(Glyph, String, String)> {
     if let Some((glyph, label, sentence)) = local(id)
-        .or_else(|| super::rail_3d::local(id))
-        .or_else(|| super::rail_cabinet::local(id))
-        .or_else(|| super::rail_reports::local(id))
+        .or_else(|| crate::app::rail::three_d::local(id))
+        .or_else(|| crate::app::rail::cabinet::local(id))
+        .or_else(|| crate::app::rail::reports::local(id))
     {
         return Some((glyph, label.to_owned(), sentence.to_owned()));
     }
@@ -126,22 +126,22 @@ pub(super) fn look(id: &str) -> Option<(Glyph, String, String)> {
 
 impl NovoApp {
     /// Opens the page list, or closes the flyout that shows it.
-    pub(super) fn show_pages(&mut self, toggle: bool) {
-        let showing = self.outline_mode == super::OutlineMode::Pages;
+    pub(in crate::app) fn show_pages(&mut self, toggle: bool) {
+        let showing = self.outline_mode == crate::app::OutlineMode::Pages;
         self.wb.outline_asked = true;
-        self.outline_mode = super::OutlineMode::Pages;
+        self.outline_mode = crate::app::OutlineMode::Pages;
         if !self.outline_pinned() {
             self.outline_open = !(toggle && showing && self.outline_open);
         }
     }
 
     /// Whether the panel behind a panels-zone row is open.
-    pub(super) fn rail_panel_open(&self, id: &str) -> bool {
+    pub(in crate::app) fn rail_panel_open(&self, id: &str) -> bool {
         let outline =
             |mode| self.outline_mode == mode && (self.outline_pinned() || self.outline_open);
         match id {
-            "rail.pages" => outline(super::OutlineMode::Pages),
-            "check.problems" => outline(super::OutlineMode::Issues),
+            "rail.pages" => outline(crate::app::OutlineMode::Pages),
+            "check.problems" => outline(crate::app::OutlineMode::Issues),
             "view.terminals_drawer" => self.wb.drawer == Some(Drawer::Terminals),
             "view.cables_drawer" => self.wb.drawer == Some(Drawer::Cables),
             "view.devices_drawer" => self.wb.drawer == Some(Drawer::Devices),
@@ -151,7 +151,7 @@ impl NovoApp {
 
     /// One row: its picture, name, key and tooltip, from the presentation
     /// table and the command it names.
-    pub(super) fn rail_entry(&self, id: &'static str) -> Option<Entry> {
+    pub(in crate::app) fn rail_entry(&self, id: &'static str) -> Option<Entry> {
         let (glyph, label, sentence) = look(id)?;
         let key_id = if id == "rail.select" {
             "edit.escape"
@@ -173,7 +173,7 @@ impl NovoApp {
         }
         Some(Entry {
             id,
-            anchor: anchor_of(id).or_else(|| super::learn_labels::moved_anchor(id)),
+            anchor: anchor_of(id).or_else(|| crate::app::learn_labels::moved_anchor(id)),
             glyph,
             label,
             tip,
@@ -221,7 +221,7 @@ impl NovoApp {
     }
 
     /// The Schematic rail as it stands now.
-    pub(super) fn schematic_rail(&mut self, proposals: usize) -> Rail {
+    pub(in crate::app) fn schematic_rail(&mut self, proposals: usize) -> Rail {
         let tool = self
             .canvas
             .schematic_ref()
@@ -286,9 +286,9 @@ impl NovoApp {
     }
 
     /// Draws the rail as the leftmost panel and acts on what was clicked.
-    pub(super) fn schematic_rail_show(&mut self, ui: &mut egui::Ui) {
+    pub(in crate::app) fn schematic_rail_show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        let super::dock::ToolHint { proposals, .. } = self.tool_hint();
+        let crate::app::dock::ToolHint { proposals, .. } = self.tool_hint();
         let rail = self.schematic_rail(proposals);
         let shown = self.rail_draw(ui, &rail);
         let mut spots = shown.spots;
@@ -328,11 +328,15 @@ impl NovoApp {
     /// Draws `rail` as the leftmost panel, keeps the expanded choice in the
     /// settings and records where it stands. Every workspace's rail goes
     /// through here.
-    pub(super) fn rail_draw(&mut self, ui: &mut egui::Ui, rail: &Rail) -> super::rail::Shown {
+    pub(in crate::app) fn rail_draw(
+        &mut self,
+        ui: &mut egui::Ui,
+        rail: &Rail,
+    ) -> crate::app::rail::Shown {
         let mut expanded = self.settings.rail_expanded
             || self.settings.dock_labels() == crate::settings::DockLabels::Always;
         let was = expanded;
-        let shown = super::rail::show(ui, rail, &mut expanded);
+        let shown = crate::app::rail::show(ui, rail, &mut expanded);
         if expanded != was {
             self.settings.rail_expanded = expanded;
         }
@@ -341,7 +345,7 @@ impl NovoApp {
         // A row whose menu row moved here keeps the anchor `cmd.<id>`.
         for &(id, rect, clicked) in &shown.spots {
             if id.starts_with("cmd.") || id == "view3d.heat" {
-                let label = super::learn_labels::any_anchor_label(id).unwrap_or_default();
+                let label = crate::app::learn_labels::any_anchor_label(id).unwrap_or_default();
                 self.anchor(id, rect, &label);
                 if clicked {
                     self.learn_event(novo_learn::Event::Clicked(id.to_owned()));
@@ -353,7 +357,7 @@ impl NovoApp {
 
     /// What a click on a row does. The editor tools start as the dock's
     /// buttons did; the rest run their command.
-    pub(super) fn rail_click(&mut self, ctx: &egui::Context, id: &'static str) {
+    pub(in crate::app) fn rail_click(&mut self, ctx: &egui::Context, id: &'static str) {
         match id {
             "rail.select" => {
                 if let Some(view) = self.canvas.schematic() {

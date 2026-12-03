@@ -17,6 +17,18 @@ use novo_theme::presentation::Glyph;
 
 use crate::theme::ui_palette;
 
+pub(in crate::app) mod cabinet;
+pub(in crate::app) mod reports;
+pub(in crate::app) mod schematic;
+pub(in crate::app) mod three_d;
+
+#[cfg(test)]
+mod tests {
+    mod reports;
+    mod tools;
+    mod workspaces;
+}
+
 /// The collapsed width of the rail.
 pub(super) const WIDTH: f32 = 48.0;
 /// The expanded width of the rail.

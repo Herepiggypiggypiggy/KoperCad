@@ -12,24 +12,25 @@ use eframe::egui;
 use novo_theme::icons;
 use novo_theme::presentation::Glyph;
 
-use super::NovoApp;
-use super::rail::{self, FlyEntry, Rail};
-use super::rail_schematic::{HISTORY, look};
-use super::view3d_options::{ALL, ViewOption};
+use crate::app::NovoApp;
+use crate::app::rail::schematic::{HISTORY, look};
+use crate::app::rail::{self, FlyEntry, Rail};
+use crate::app::view3d_options::{ALL, ViewOption};
 
 /// The rows by zone. A new 3D feature adds one row; the tests keep every row
 /// real and every zone to six. The side panel of `visual-redesign-3d.md`
 /// section 5 is not built yet, so its three entries wait: Heat and EMC switch
 /// their overlay here until the panel takes them over.
-pub(super) const TOOLS: &[&str] = &["rail.select", "view.3d_move", "view.3d_place", "rail.align"];
-pub(super) const ASSISTS: &[&str] = &[
+pub(in crate::app) const TOOLS: &[&str] =
+    &["rail.select", "view.3d_move", "view.3d_place", "rail.align"];
+pub(in crate::app) const ASSISTS: &[&str] = &[
     "view.3d_measure",
     "view.3d_section",
     "rail.hide",
     "view.3d_save_view",
     "rail.layers",
 ];
-pub(super) const PANELS: &[&str] = &[
+pub(in crate::app) const PANELS: &[&str] = &[
     "heat.toggle",
     "view.emc",
     "view.3d_position",
@@ -38,7 +39,7 @@ pub(super) const PANELS: &[&str] = &[
 ];
 
 /// The flyout rows of Align and spread, and of Hide and isolate.
-pub(super) const ALIGN_FLYOUT: &[&str] = &[
+pub(in crate::app) const ALIGN_FLYOUT: &[&str] = &[
     "view.3d_align_left",
     "view.3d_align_hcentre",
     "view.3d_align_right",
@@ -48,7 +49,7 @@ pub(super) const ALIGN_FLYOUT: &[&str] = &[
     "view.3d_spread_h",
     "view.3d_spread_v",
 ];
-pub(super) const HIDE_FLYOUT: &[&str] = &[
+pub(in crate::app) const HIDE_FLYOUT: &[&str] = &[
     "view.3d_select_devices",
     "view.3d_select_rails",
     "view.3d_select_ducts",
@@ -59,7 +60,7 @@ pub(super) const HIDE_FLYOUT: &[&str] = &[
 /// The flyout of Layers: what is drawn, the measuring aid, the two walks
 /// through the cabinet and how the view is handled. It replaces the Layers
 /// menu of the old 3D toolbar; each row is a switch of the option registry.
-pub(super) const LAYERS_FLYOUT: &[&str] = &[
+pub(in crate::app) const LAYERS_FLYOUT: &[&str] = &[
     "view.3d_shell",
     "view.3d_door_layer",
     "view.3d_wires",
@@ -81,7 +82,7 @@ pub(super) const LAYERS_FLYOUT: &[&str] = &[
 ];
 
 /// A row that is not a command: its picture, short name and sentence.
-pub(super) fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
+pub(in crate::app) fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
     Some(match id {
         "rail.align" => (
             Glyph::Phosphor(icons::ALIGN_LEFT),
@@ -159,7 +160,7 @@ impl NovoApp {
                 }
                 Some(FlyEntry {
                     id,
-                    anchor: super::learn_labels::moved_anchor(id),
+                    anchor: crate::app::learn_labels::moved_anchor(id),
                     glyph,
                     label,
                     tip,
@@ -174,7 +175,7 @@ impl NovoApp {
     }
 
     /// The 3D rail as it stands now.
-    pub(super) fn view3d_rail(&mut self) -> Rail {
+    pub(in crate::app) fn view3d_rail(&mut self) -> Rail {
         let mut rail = Rail::default();
         let zones: [(&[&'static str], &mut Vec<_>); 4] = [
             (TOOLS, &mut rail.tools),
@@ -236,7 +237,7 @@ impl NovoApp {
     }
 
     /// Draws the rail as the leftmost panel and acts on what was clicked.
-    pub(super) fn view3d_rail_show(&mut self, ui: &mut egui::Ui) {
+    pub(in crate::app) fn view3d_rail_show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let rail = self.view3d_rail();
         let shown = self.rail_draw(ui, &rail);
@@ -247,7 +248,7 @@ impl NovoApp {
 
     /// What a click on a row does: Select puts the pointer back, Align and
     /// Hide open their card, every other row runs its command.
-    pub(super) fn rail_3d_click(&mut self, ctx: &egui::Context, id: &'static str) {
+    pub(in crate::app) fn rail_3d_click(&mut self, ctx: &egui::Context, id: &'static str) {
         match id {
             "rail.select" => {
                 self.set_view3d_option(ViewOption::Move, false);
