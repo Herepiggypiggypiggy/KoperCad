@@ -62,43 +62,31 @@ fn rotation_for(step: Point) -> Option<Rotation> {
         })
 }
 
-/// Draws an interruption point called `name` next to `pin` and wires it.
-fn continuation(tx: &mut Tx<'_>, env: &Env<'_>, pin: PinRef, name: &str) -> Result<(), String> {
-    let sym = env
-        .library
-        .get(SYMBOL)
-        .ok_or("the library has no interruption point")?;
-    let (min, max) = sym.bounds();
-    let (page, taken, area, title, away, pin_name) = {
-        let p = tx.project();
-        let page = p.page(pin.page).ok_or("no such page")?;
-        let owner = p.symbol(pin.symbol).ok_or("no such symbol")?;
-        let own = layout::symbol_rect(env.library, owner);
-        let centre = Point::new((own.min_x + own.max_x) / 2.0, (own.min_y + own.max_y) / 2.0);
-        let taken: Vec<Rect> = p
-            .symbols()
-            .filter(|s| s.page == pin.page)
-            .map(|s| layout::symbol_rect(env.library, s))
-            .collect();
-        let pin_name = match pin.end {
-            Endpoint::Pin { pin: i, .. } => owner
-                .pins
-                .get(usize::from(i))
-                .map(|q| q.name.clone())
-                .ok_or("no such pin")?,
-            _ => return Err("a continuation needs a pin".into()),
-        };
-        (
-            pin.page,
-            taken,
-            layout::drawing_area(page),
-            layout::title_block(page),
-            Point::new(pin.at.x - centre.x, pin.at.y - centre.y),
-            pin_name,
-        )
-    };
-    let mut chosen = None;
-    'search: for gap in GAPS {
+/// Where a symbol with its first pin at its origin and its body running away from it
+/// (`bounds` in symbol coordinates) can go next to `pin`: in the direction the pin leaves its
+/// symbol if there is room, else another, inside the frame and clear of what is there.
+pub(super) fn find_spot(
+    tx: &Tx<'_>,
+    env: &Env<'_>,
+    pin: PinRef,
+    bounds: ([f64; 2], [f64; 2]),
+    what: &str,
+) -> Result<Placement, String> {
+    let (min, max) = bounds;
+    let p = tx.project();
+    let page = p.page(pin.page).ok_or("no such page")?;
+    let owner = p.symbol(pin.symbol).ok_or("no such symbol")?;
+    let own = layout::symbol_rect(env.library, owner);
+    let centre = Point::new((own.min_x + own.max_x) / 2.0, (own.min_y + own.max_y) / 2.0);
+    let taken: Vec<Rect> = p
+        .symbols()
+        .filter(|s| s.page == pin.page)
+        .map(|s| layout::symbol_rect(env.library, s))
+        .collect();
+    let area = layout::drawing_area(page);
+    let title = layout::title_block(page);
+    let away = Point::new(pin.at.x - centre.x, pin.at.y - centre.y);
+    for gap in GAPS {
         for step in directions(away) {
             let Some(rotation) = rotation_for(step) else {
                 continue;
@@ -118,23 +106,48 @@ fn continuation(tx: &mut Tx<'_>, env: &Env<'_>, pin: PinRef, name: &str) -> Resu
             let clear =
                 |t: &Rect| !(t.overlaps_rect(&r) || (gap > 8.0 && wire_hits(t, &wire, pin.at)));
             if r.inside_rect(&area) && !title.overlaps_rect(&r) && taken.iter().all(clear) {
-                chosen = Some(placement);
-                break 'search;
+                return Ok(placement);
             }
         }
     }
-    let placement = chosen.ok_or_else(|| {
-        format!(
-            "no room beside {pin_name} on this page for the continuation {name}; move a device or \
-             connect to a pin that has free space around it"
-        )
-    })?;
+    Err(format!(
+        "no room beside that pin for {what}; move a device or use a pin that has free space around it"
+    ))
+}
+
+/// The pin's name on its symbol.
+pub(super) fn pin_name_of(tx: &Tx<'_>, pin: PinRef) -> Result<String, String> {
+    let owner = tx.project().symbol(pin.symbol).ok_or("no such symbol")?;
+    match pin.end {
+        Endpoint::Pin { pin: i, .. } => owner
+            .pins
+            .get(usize::from(i))
+            .map(|q| q.name.clone())
+            .ok_or_else(|| "no such pin".to_string()),
+        _ => Err("that needs a pin".into()),
+    }
+}
+
+/// Draws an interruption point called `name` next to `pin` and wires it.
+fn continuation(tx: &mut Tx<'_>, env: &Env<'_>, pin: PinRef, name: &str) -> Result<(), String> {
+    let sym = env
+        .library
+        .get(SYMBOL)
+        .ok_or("the library has no interruption point")?;
+    let pin_name = pin_name_of(tx, pin)?;
+    let placement = find_spot(
+        tx,
+        env,
+        pin,
+        sym.bounds(),
+        &format!("the continuation {name}"),
+    )?;
     let options = PlaceOptions {
         interruption: Some(name.to_string()),
         auto_connect: false,
         ..PlaceOptions::new()
     };
-    let ip = edit::place(tx, page, sym, placement, &options).map_err(|e| e.to_string())?;
+    let ip = edit::place(tx, pin.page, sym, placement, &options).map_err(|e| e.to_string())?;
     run(
         tx,
         env,
