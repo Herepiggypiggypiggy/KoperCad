@@ -13,20 +13,20 @@ use eframe::egui;
 use novo_cables::{CableProposal, CableType};
 use novo_core::{AnyId, Cable, CableId, DeviceTag, PageId, Project, WireId};
 
-use super::cable_controls::{CableAction, CableEdit};
-use super::drawers::DrawerAction;
-use super::workbench::Drawer;
-use super::{Level, NovoApp};
+use super::controls::{CableAction, CableEdit};
+use crate::app::drawers::DrawerAction;
+use crate::app::workbench::Drawer;
+use crate::app::{Level, NovoApp};
 
 /// What the drawer remembers between frames about cable editing.
 #[derive(Debug, Default)]
-pub(super) struct CableUi {
+pub(in crate::app) struct CableUi {
     /// The name being typed.
-    pub(super) name: String,
+    pub(in crate::app) name: String,
     /// The cable the name field belongs to.
     name_for: Option<CableId>,
     /// Put the cursor in the name field on the next frame (`cable.rename`).
-    pub(super) focus_name: bool,
+    pub(in crate::app) focus_name: bool,
     /// The type picked for a proposal, by its first wire, as an index into
     /// [`novo_cables::default_types`].
     proposal_types: BTreeMap<u64, usize>,
@@ -36,7 +36,7 @@ pub(super) struct CableUi {
 /// free ones. When the cable already has wires, the free ones are narrowed
 /// to those that touch a device the cable's wires touch, which is what a
 /// replacement for a core looks like; the whole free list when none does.
-pub(super) fn candidate_wires(project: &Project, cable: CableId) -> Vec<(WireId, String)> {
+pub(in crate::app) fn candidate_wires(project: &Project, cable: CableId) -> Vec<(WireId, String)> {
     let Some(record) = project.cable(cable) else {
         return Vec::new();
     };
@@ -79,7 +79,7 @@ pub(super) fn candidate_wires(project: &Project, cable: CableId) -> Vec<(WireId,
 }
 
 /// A wire as the pickers name it: its number (or `#id`) and both ends.
-pub(super) fn wire_label(project: &Project, wire: WireId) -> String {
+pub(in crate::app) fn wire_label(project: &Project, wire: WireId) -> String {
     let Some(w) = project.wire(wire) else {
         return format!("#{}", wire.raw());
     };
@@ -92,7 +92,7 @@ pub(super) fn wire_label(project: &Project, wire: WireId) -> String {
 }
 
 /// The name, type and delete rows above the cable's other controls.
-pub(super) fn header_controls(
+pub(in crate::app) fn header_controls(
     ui: &mut egui::Ui,
     project: &Project,
     cable: CableId,
@@ -131,7 +131,7 @@ pub(super) fn header_controls(
             .small_button("Delete cable")
             .on_hover_text(format!(
                 "Removes the cable; its wires stay and are proposed again. {} brings it back",
-                super::tips::key_or(ui.ctx(), "edit.undo", "Undo")
+                crate::app::tips::key_or(ui.ctx(), "edit.undo", "Undo")
             ))
             .clicked()
         {
@@ -191,7 +191,7 @@ fn fitting_types(project: &Project, cable: &Cable) -> Vec<(CableType, bool)> {
 
 /// The three extra cells of a core row: the wire on it, swap with another
 /// core, and the spare mark.
-pub(super) fn core_cells(
+pub(in crate::app) fn core_cells(
     ui: &mut egui::Ui,
     record: &Cable,
     core: usize,
@@ -246,7 +246,7 @@ pub(super) fn core_cells(
 
 /// The proposed cables, each with the type to use, Accept and Decline, and
 /// the button that brings the declined ones back.
-pub(super) fn proposals_section(
+pub(in crate::app) fn proposals_section(
     ui: &mut egui::Ui,
     project: &Project,
     proposals: &[CableProposal],
@@ -313,7 +313,7 @@ pub(super) fn proposals_section(
 
 impl NovoApp {
     /// The cable the Cables drawer shows: the one picked, else the first.
-    pub(super) fn shown_cable(&self) -> Option<CableId> {
+    pub(in crate::app) fn shown_cable(&self) -> Option<CableId> {
         let project = self.backend.document()?.project();
         self.wb
             .drawer_cable
@@ -322,13 +322,18 @@ impl NovoApp {
     }
 
     /// Opens the Cables drawer on a cable.
-    pub(super) fn show_cable(&mut self, cable: CableId) {
+    pub(in crate::app) fn show_cable(&mut self, cable: CableId) {
         self.wb.drawer = Some(Drawer::Cables);
         self.wb.drawer_cable = Some(cable);
     }
 
     /// Runs one cable edit as an undo step of its own.
-    pub(super) fn cable_edit_action(&mut self, cable: CableId, tag: &str, action: CableAction) {
+    pub(in crate::app) fn cable_edit_action(
+        &mut self,
+        cable: CableId,
+        tag: &str,
+        action: CableAction,
+    ) {
         match action {
             CableAction::SetCoreWire {
                 core,
@@ -446,7 +451,7 @@ impl NovoApp {
 
     /// Accepts one proposed cable, on the type picked for it when there is
     /// one. `key` is the raw id of its first wire.
-    pub(super) fn accept_one_cable(&mut self, key: u64, cable_type: Option<CableType>) {
+    pub(in crate::app) fn accept_one_cable(&mut self, key: u64, cable_type: Option<CableType>) {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -483,7 +488,7 @@ impl NovoApp {
 
     /// Declines one proposed cable for good; "Restore declined" or undo
     /// brings it back.
-    pub(super) fn decline_one_cable(&mut self, key: u64) {
+    pub(in crate::app) fn decline_one_cable(&mut self, key: u64) {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -507,7 +512,7 @@ impl NovoApp {
     }
 
     /// `cable.restore_proposals`: every declined cable proposal comes back.
-    pub(super) fn restore_declined_cables(&mut self) {
+    pub(in crate::app) fn restore_declined_cables(&mut self) {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -531,7 +536,7 @@ impl NovoApp {
 
     /// `cable.rename [name]`: renames the cable the drawer shows; with no
     /// name it opens the drawer with the cursor in the name field.
-    pub(super) fn rename_cable_command(&mut self, argument: Option<&str>) {
+    pub(in crate::app) fn rename_cable_command(&mut self, argument: Option<&str>) {
         let Some(cable) = self.shown_cable() else {
             self.message(Level::Info, "No cable yet");
             return;
@@ -546,7 +551,7 @@ impl NovoApp {
     }
 
     /// `cable.delete`: deletes the cable the drawer shows.
-    pub(super) fn delete_cable_command(&mut self) {
+    pub(in crate::app) fn delete_cable_command(&mut self) {
         match self.shown_cable() {
             Some(cable) => self.delete_cable(cable),
             None => self.message(Level::Info, "No cable yet"),
@@ -555,7 +560,7 @@ impl NovoApp {
 
     /// `cable.retype [4G1.5]`: gives the shown cable another type; with no
     /// type it opens the drawer, which lists the types that fit.
-    pub(super) fn retype_cable_command(&mut self, argument: Option<&str>) {
+    pub(in crate::app) fn retype_cable_command(&mut self, argument: Option<&str>) {
         let Some(cable) = self.shown_cable() else {
             self.message(Level::Info, "No cable yet");
             return;
@@ -584,7 +589,7 @@ impl NovoApp {
     /// Opens the page of a cable's first wired core and selects the cores'
     /// wires on it together. Cores on other pages are counted in a message:
     /// a selection belongs to one page.
-    pub(super) fn go_to_cable_wires(&mut self, wires: &[WireId]) {
+    pub(in crate::app) fn go_to_cable_wires(&mut self, wires: &[WireId]) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
@@ -613,7 +618,7 @@ impl NovoApp {
     }
 
     /// Selects a wire on its page (the command field's "wire 105").
-    pub(super) fn go_to_wire(&mut self, wire: WireId) {
+    pub(in crate::app) fn go_to_wire(&mut self, wire: WireId) {
         let page = self
             .backend
             .document()

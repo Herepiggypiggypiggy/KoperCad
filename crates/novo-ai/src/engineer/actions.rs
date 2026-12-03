@@ -43,6 +43,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "place_symbol" => place_symbol(tx, env, args),
         "connect" => connect(tx, env, args),
         "terminate_pin" => terminate_pin(tx, env, args),
+        "plc_io" => super::plcio::plc_io(tx, env, args),
         "add_cables" => super::field::add_cables(tx, env, args),
         "build_machine" => super::machine::build_machine(tx, env, args),
         "supply_pins" => super::supply::supply_pins(tx, env, args),
@@ -69,6 +70,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "place_in_cabinet" => super::cabinet::place_in_cabinet(tx, args),
         "turn_in_cabinet" => super::cabinet::turn_in_cabinet(tx, args),
         "unplace_from_cabinet" => super::cabinet::unplace_from_cabinet(tx, args),
+        "build_cabinet" => super::cabinet_build::build_cabinet(tx, env, args),
         "place_all_in_cabinet" => super::cabinet::place_all_in_cabinet(tx, args),
         "assign_catalog_part" => super::cabinet::assign_catalog_part(tx, env.catalog, args),
         other => Err(format!("unknown action {other:?}")),
@@ -226,6 +228,30 @@ pub fn catalogue() -> Vec<EditAction> {
                 "required": ["pin"]}),
         },
         EditAction {
+            name: "plc_io",
+            description: "Builds the PLC I/O pages of a machine from its signals, as the I/O list \
+                          import does: the cards the signals need, a page and a terminal strip \
+                          per card, the channels with their field terminals and wires, every \
+                          signal on its own channel and address, spares left free. A signal is \
+                          {tag, description, type} with type DI, DQ, RO, AI or AQ, optional \
+                          address (kept when it fits) and station. Answers with the address of \
+                          every signal: use it for the signal list and say it to the person. \
+                          All or nothing.",
+            schema: json!({"type": "object", "properties": {
+                "signals": {"type": "array", "items": {"type": "object", "properties": {
+                    "tag": {"type": "string", "description": "the sensor or actuator, e.g. S1 or Y3"},
+                    "description": {"type": "string"},
+                    "type": {"type": "string", "enum": ["DI", "DQ", "RO", "AI", "AQ"]},
+                    "address": {"type": "string", "description": "e.g. %I0.3 when the PLC program already fixes it"},
+                    "station": {"type": "string"}},
+                    "required": ["tag", "type"]}},
+                "card_letter": {"type": "string", "description": "device letter of new cards, default A"},
+                "digital_per_card": {"type": "integer", "enum": [8, 16, 32]},
+                "analog_per_card": {"type": "integer", "enum": [2, 4, 8]},
+                "keep_addresses": {"type": "boolean"}},
+                "required": ["signals"]}),
+        },
+        EditAction {
             name: "add_cables",
             description: "Turns the wires that leave the cabinet into cables, as the Cables \
                           window proposes them: wires between devices of different locations \
@@ -256,7 +282,8 @@ pub fn catalogue() -> Vec<EditAction> {
                     "connections": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
                     "supply": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}},
                     "required": ["name", "columns"]}},
-                "links": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 3}}},
+                "links": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 3}},
+                "plc": {"type": "object", "description": "the arguments of plc_io (signals ...): the PLC I/O pages are built after the pages and links"}},
                 "required": ["pages"]}),
         },
         EditAction {
@@ -487,6 +514,29 @@ pub fn catalogue() -> Vec<EditAction> {
             name: "unplace_from_cabinet",
             description: "Takes a device off the plate (the device itself stays in the project).",
             schema: json!({"type": "object", "properties": {"device": device}, "required": ["device"]}),
+        },
+        EditAction {
+            name: "build_cabinet",
+            description: "Lays out the cabinet for you: say which enclosure and KoperCAD does the \
+                          geometry with the same engines as the Cabinet workspace. It makes the \
+                          enclosure if there is none, picks the smallest standard plate that holds \
+                          every device with spare room (or uses width and height if you give \
+                          them), places every device of the schematic on DIN rails by the rules \
+                          (power on top, heavy and hot parts at the bottom, hot parts away from \
+                          heat-sensitive ones), adds wiring ducts between the rows, sends pilot \
+                          devices to the door when it has one, and routes the wires. Use this \
+                          instead of place_in_cabinet with coordinates. Assign parts first \
+                          (search_catalog, assign_catalog_part): a device without a part has a \
+                          guessed size (find parts, then build_cabinet again with rebuild true). Then call view_cabinet and fix what it lists.",
+            schema: json!({"type": "object", "properties": {
+                "enclosure": enclosure,
+                "width": {"type": "number", "description": "plate width in mm; leave out to let KoperCAD pick"},
+                "height": {"type": "number", "description": "plate height in mm; leave out to let KoperCAD pick"},
+                "margin": {"type": "number"},
+                "keep_plate": {"type": "boolean", "description": "do not change an existing plate"},
+                "rebuild": {"type": "boolean", "description": "take every device off the plate first and place them all again (untangles a heap)"},
+                "assign_parts": {"type": "boolean", "description": "default true: give devices without a part the catalog part when the match is clear, so sizes are real"},
+                "reserve": {"type": "boolean", "description": "default true: leave about a quarter of the plate free"}}}),
         },
         EditAction {
             name: "place_all_in_cabinet",

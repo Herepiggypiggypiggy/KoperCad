@@ -43,12 +43,7 @@ mod cabinet_rules_panel;
 mod cabinet_surface_move;
 mod cabinet_surface_size;
 mod cabinet_surfaces;
-mod cable_controls;
-mod cable_cores;
-#[cfg(test)]
-mod cable_cores_tests;
-#[cfg(test)]
-mod cable_proposals_fixture_tests;
+mod cable;
 mod calc_busbar;
 mod calculations;
 mod centre;
@@ -587,6 +582,7 @@ mod scale_tests;
 mod shortcuts_sheet_tests;
 #[cfg(test)]
 mod small_window_tests;
+mod state;
 #[cfg(test)]
 mod tips_tests;
 #[cfg(test)]

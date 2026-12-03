@@ -20,10 +20,12 @@ novo-reports.workspace = true
 novo-numbering.workspace = true
 novo-cables.workspace = true
 novo-layout.workspace = true
+novo-routing.workspace = true
 novo-thermal.workspace = true
 novo-sim.workspace = true
 novo-storage.workspace = true
 novo-wiring.workspace = true
+novo-plc.workspace = true
 image.workspace = true
 
 [dev-dependencies]

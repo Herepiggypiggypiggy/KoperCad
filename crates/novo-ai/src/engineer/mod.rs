@@ -15,6 +15,8 @@
 pub mod actions;
 pub mod build;
 pub mod cabinet;
+pub mod cabinet_build;
+pub mod cabinet_picture;
 pub mod edit_ops;
 pub mod edit_wire;
 pub mod field;
@@ -23,6 +25,7 @@ pub mod layout;
 pub mod link;
 pub mod machine;
 pub mod pagemap;
+pub mod plcio;
 pub mod render;
 pub mod resolve;
 pub mod score;

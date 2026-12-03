@@ -8,8 +8,8 @@ use novo_core::{AnyId, CableId, Project, natural_cmp};
 use novo_terminals::Grouping;
 use novo_xref::Place;
 
-use super::cable_controls::{CableAction, CableEdit, cable_controls};
-use super::cable_cores::{candidate_wires, core_cells, header_controls, proposals_section};
+use super::cable::controls::{CableAction, CableEdit, cable_controls};
+use super::cable::cores::{candidate_wires, core_cells, header_controls, proposals_section};
 use super::learn_ui::chip_button;
 use super::part_picker::{Candidate, cable_candidates};
 use super::terminal_edit::{ToolbarAction, strip_toolbar};

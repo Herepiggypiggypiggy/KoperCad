@@ -779,10 +779,14 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2370b-ask-claude-builds-from-connections | (1920) Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1920x1080 | env | 38 | - |
 | 2372-ask-claude-edits-an-existing-page | Ask Claude measures a drawn page, opens a gap and the change set names what moved | Assistant | 1366x768 | env | 44 | - |
 | 2372b-ask-claude-edits-an-existing-page-1920 | (1920) Ask Claude measures a drawn page, opens a gap and the change set names what moved | Assistant | 1920x1080 | env | 44 | - |
+| 2373-ask-claude-lays-out-the-cabinet | Ask Claude lays out the cabinet and looks at the plate | Assistant | 1366x768 | env | 40 | - |
+| 2373b-ask-claude-lays-out-the-cabinet | (1920) Ask Claude lays out the cabinet and looks at the plate | Assistant | 1920x1080 | env | 40 | - |
 | 2385-ask-claude-links-pages | Ask Claude builds two linked pages: interruption points on both, no layout warnings | Assistant | 1366x768 | env | 39 | - |
 | 2385b-ask-claude-links-pages | (1920) Ask Claude builds two linked pages: interruption points on both, no layout warnings | Assistant | 1920x1080 | env | 39 | - |
 | 2386-ask-claude-field-wiring | Ask Claude wires a field device through a terminal strip and plans the cable | Assistant | 1366x768 | env | 39 | - |
 | 2386b-ask-claude-field-wiring | (1920) Ask Claude wires a field device through a terminal strip and plans the cable | Assistant | 1920x1080 | env | 39 | - |
+| 2387-ask-claude-plc-io | Ask Claude builds the PLC I/O pages from a signal list | Assistant | 1366x768 | env | 39 | - |
+| 2387b-ask-claude-plc-io | (1920) Ask Claude builds the PLC I/O pages from a signal list | Assistant | 1920x1080 | env | 39 | - |
 | 2390-ask-claude-edits-inside-a-circuit | Ask Claude puts a fuse into a drawn wire and takes a button out, change set names what moved | Assistant | 1366x768 | env | 46 | - |
 | 2390b-ask-claude-edits-inside-a-circuit-1920 | (1920) Ask Claude puts a fuse into a drawn wire and takes a button out, change set names what moved | Assistant | 1920x1080 | env | 46 | - |
 | 24-learn-challenge-stop | Challenge lesson: the motor will not stop (jumper across the stop button) | Learn | both |  | 24 | - |
