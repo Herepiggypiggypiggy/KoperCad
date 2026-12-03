@@ -12,7 +12,7 @@ use novo_ai::usage::month_of;
 use novo_core::{Command, Value};
 
 use super::{Entry, NovoApp};
-use crate::theme::ui_palette;
+use novo_theme::ui_palette;
 
 /// One line of the review table.
 pub(super) struct Row {
