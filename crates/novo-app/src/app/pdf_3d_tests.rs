@@ -1,7 +1,7 @@
 //! The 3D picture page of the PDF: the option in the dialog, the page it
 //! adds, what it holds, and the export that goes on without a picture.
 
-use super::view3d_tests::drive_with_cabinet;
+use super::test_support::drive_with_cabinet;
 use crate::settings::PdfChoice;
 
 /// Machines without any graphics adapter cannot render: those tests pass

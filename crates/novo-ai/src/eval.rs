@@ -220,6 +220,8 @@ pub struct RunReport {
     /// Problems open after the change set, one line each.
     pub problems_after: Vec<String>,
     pub diff: Vec<String>,
+    /// The program's 0 to 100 score of what was built (None when nothing was drawn).
+    pub score: Option<crate::engineer::score::Score>,
     /// Every tool call with its answer, in order.
     pub log: Vec<crate::engineer::host::LogEntry>,
 }
@@ -324,6 +326,7 @@ pub fn run(scenario: &Scenario, mode: &Mode) -> RunReport {
         error: None,
         problems_after: Vec::new(),
         diff: Vec::new(),
+        score: None,
         log: Vec::new(),
     };
     if let Err(e) = run_inner(scenario, mode, &mut report) {
@@ -336,7 +339,7 @@ fn run_inner(s: &Scenario, mode: &Mode, report: &mut RunReport) -> Result<(), St
     let resources = Resources::new(Vec::new());
     let mut doc = base_document(&s.setup, &resources)?;
     let base: Project = doc.project().clone();
-    let problems_before = verify::problems(&base);
+    let problems_before = verify::problems_with_layout(&base);
 
     let script = Script::default();
     let (transport, key, model_id, effort): (Box<dyn Transport>, ApiKey, String, String) =
@@ -456,7 +459,7 @@ fn run_inner(s: &Scenario, mode: &Mode, report: &mut RunReport) -> Result<(), St
     let after = doc.project().clone();
     report.steps = out.steps.iter().map(|s| s.summary.clone()).collect();
     report.diff = out.diff.lines();
-    let problems_after = verify::problems(&after);
+    let problems_after = verify::problems_with_layout(&after);
     report.problems_after = problems_after
         .iter()
         .map(|l| format!("{}: {}", l.severity, l.message))
@@ -482,6 +485,8 @@ fn run_inner(s: &Scenario, mode: &Mode, report: &mut RunReport) -> Result<(), St
         plan_shown,
         report,
     );
+    report.score =
+        crate::engineer::score::score(&base, &after, overclaims(&report.final_text).len());
     push(
         &mut report.checks,
         "no unqualified compliance claims in the answer",
@@ -767,6 +772,56 @@ fn check_expect(
     }
 }
 
+/// The benchmark prompts: real model only, no scripted replies.
+pub fn bench() -> Vec<Scenario> {
+    BENCH
+        .iter()
+        .map(|(name, text)| Scenario::parse(text).unwrap_or_else(|e| panic!("{name}: {e}")))
+        .collect()
+}
+
+const BENCH: &[(&str, &str)] = &[
+    (
+        "add-run-lamp",
+        include_str!("../eval/bench/add-run-lamp.json"),
+    ),
+    (
+        "ambiguous-safety",
+        include_str!("../eval/bench/ambiguous-safety.json"),
+    ),
+    (
+        "cabinet-for-starter",
+        include_str!("../eval/bench/cabinet-for-starter.json"),
+    ),
+    ("dol-2k2", include_str!("../eval/bench/dol-2k2.json")),
+    (
+        "lamp-from-button",
+        include_str!("../eval/bench/lamp-from-button.json"),
+    ),
+    (
+        "motor-to-7k5",
+        include_str!("../eval/bench/motor-to-7k5.json"),
+    ),
+    (
+        "psu-and-plc-inputs",
+        include_str!("../eval/bench/psu-and-plc-inputs.json"),
+    ),
+    ("reversing", include_str!("../eval/bench/reversing.json")),
+    ("star-delta", include_str!("../eval/bench/star-delta.json")),
+    (
+        "three-page-conveyor",
+        include_str!("../eval/bench/three-page-conveyor.json"),
+    ),
+    (
+        "tidy-the-heap",
+        include_str!("../eval/bench/tidy-the-heap.json"),
+    ),
+    (
+        "two-motors-estop",
+        include_str!("../eval/bench/two-motors-estop.json"),
+    ),
+];
+
 /// The scenarios that ship with the program.
 pub fn builtin() -> Vec<Scenario> {
     SOURCES
@@ -799,6 +854,10 @@ const SOURCES: &[(&str, &str)] = &[
     (
         "ask-before-building",
         include_str!("../eval/ask-before-building.json"),
+    ),
+    (
+        "create-circuit-from-connections",
+        include_str!("../eval/create-circuit-from-connections.json"),
     ),
     (
         "edit-add-run-lamp",
@@ -867,13 +926,18 @@ pub fn markdown(mode: &Mode, reports: &[RunReport]) -> String {
         out.push('\n');
         out.push('\n');
     }
-    out.push_str("| Scenario | Kind | Result | Steps | Tool calls |\n|---|---|---|---|---|\n");
+    out.push_str(
+        "| Scenario | Kind | Result | Score | Steps | Tool calls |\n|---|---|---|---|---|---|\n",
+    );
     for r in reports {
         out.push_str(&format!(
-            "| {} | {} | {} | {} | {} |\n",
+            "| {} | {} | {} | {} | {} | {} |\n",
             r.id,
             r.category,
             if r.passed() { "pass" } else { "FAIL" },
+            r.score
+                .as_ref()
+                .map_or("-".to_string(), |s| s.total().to_string()),
             r.steps.len(),
             r.tool_calls.len()
         ));
@@ -897,6 +961,13 @@ pub fn markdown(mode: &Mode, reports: &[RunReport]) -> String {
                     format!(" ({})", c.detail)
                 }
             ));
+        }
+        if let Some(sc) = &r.score {
+            out.push_str(&format!("\nScore (program-computed): {}", sc.text()));
+            if !sc.notes.is_empty() {
+                out.push_str(&format!(": {}", sc.notes.join("; ")));
+            }
+            out.push('\n');
         }
         if !r.diff.is_empty() {
             out.push_str(&format!("\nWhat changed: {}\n", r.diff.join("; ")));

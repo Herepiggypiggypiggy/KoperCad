@@ -1,0 +1,60 @@
+{
+ "id": "bench-tidy-the-heap",
+ "category": "bench-edit",
+ "title": "This page is a heap of parts at the corner. Arrange them tidily inside the frame and wire a fuse, a button, a relay coil and a lamp into a working lamp circuit.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  },
+  {
+   "action": "place_symbol",
+   "args": {
+    "symbol": "iec/protection/fuse",
+    "page": "1",
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "action": "place_symbol",
+   "args": {
+    "symbol": "iec/operators/pushbutton_mushroom_no",
+    "page": "1",
+    "x": 0,
+    "y": 1
+   }
+  },
+  {
+   "action": "place_symbol",
+   "args": {
+    "symbol": "iec/coils/relay",
+    "page": "1",
+    "x": 0,
+    "y": 2
+   }
+  },
+  {
+   "action": "place_symbol",
+   "args": {
+    "symbol": "iec/signalling/lamp",
+    "page": "1",
+    "x": 0,
+    "y": 3
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "This page is a heap of parts at the corner. Arrange them tidily inside the frame and wire a fuse, a button, a relay coil and a lamp into a working lamp circuit."
+  }
+ ],
+ "expect": {
+  "keep_existing": true,
+  "errors_max": 0,
+  "verified": true
+ }
+}

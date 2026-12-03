@@ -1,0 +1,24 @@
+{
+ "id": "bench-three-page-conveyor",
+ "category": "bench-create",
+ "title": "A conveyor: page 1 motor power circuit, page 2 control circuit with start, stop and run lamp, page 3 PLC inputs for the same buttons. Link the contacts so the cross references work.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "A conveyor: page 1 motor power circuit, page 2 control circuit with start, stop and run lamp, page 3 PLC inputs for the same buttons. Link the contacts so the cross references work."
+  }
+ ],
+ "expect": {
+  "min_pages": 3,
+  "errors_max": 0,
+  "verified": true
+ }
+}

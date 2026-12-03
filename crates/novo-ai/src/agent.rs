@@ -35,11 +35,20 @@ FOR ANY JOB OF MORE THAN TWO EDITS: (1) read what is there (project_outline, rea
 the request leaves out something that changes the design (power, voltage, which page, which \
 standard) and the project cannot tell you, ask once with ask_user and stop; otherwise choose a \
 sensible default and say so; (3) show your plan with set_plan and keep it current; (4) prefer a \
-ready-made circuit (list_macros, place_macro) to drawing a standard circuit symbol by symbol, \
-then complete it: terminate open pins, number wires; (5) run_checks, read what is new, fix it, \
+ready-made circuit (list_macros, place_macro); for anything else describe what is connected with \
+build_circuit (columns of devices and pin-to-pin connections, no coordinates: the program places \
+them and draws the wires) rather than placing symbols and wires one by one; then complete it: \
+terminate open pins, number wires, and look at the result with view_page; (5) run_checks, read what is new, fix it, \
 and run_checks again; never finish with a check you have not run after your last edit; (6) \
 finish with a short plain summary: what is in the draft, what the checks found, what you did \
 not decide or could not do, and what the person must verify.
+
+WHERE THINGS GO. Pages have a drawing area (project_outline: drawing_area_mm, y points down, keep \
+clear of the title block). Leave x and y out of place_symbol and place_macro and the program puts \
+the part inside the frame, clear of what is there; its answer gives the box it covers and where each pin \
+is, so read it before you connect. Give coordinates only when you have them from those answers. \
+run_checks also reports layout findings (outside the frame, parts on top of each other, wires through \
+a part): fix every new one before you finish.
 
 HONESTY. The design checks and the standards report are the program's own short rules. They \
 find problems; zero problems does not mean the design is correct, safe or compliant, and you \
@@ -283,10 +292,18 @@ impl Conversation {
                     input: input.clone(),
                 });
                 let r = host.call(&name, &input);
+                let pictures = host.take_images();
+                let content = if pictures.is_empty() {
+                    json!(r.text)
+                } else {
+                    let mut blocks = vec![json!({"type": "text", "text": r.text})];
+                    blocks.extend(pictures.iter().map(|i| i.block()));
+                    Value::Array(blocks)
+                };
                 results.push(json!({
                     "type": "tool_result",
                     "tool_use_id": id,
-                    "content": r.text,
+                    "content": content,
                     "is_error": r.is_error,
                 }));
             }

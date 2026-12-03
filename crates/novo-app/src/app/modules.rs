@@ -348,9 +348,6 @@ mod single_line_view;
 mod single_line_view_tests;
 mod sizing;
 mod standards;
-mod standards_report;
-#[cfg(test)]
-mod standards_report_tests;
 mod start_screen;
 mod status_bar;
 #[cfg(test)]
@@ -358,10 +355,7 @@ mod strip_grouping_tests;
 mod supply_feeds;
 mod symbol_folder;
 mod symbol_preview;
-mod template_crane;
-mod template_crane_window;
-mod template_plants;
-mod template_plants_window;
+mod template;
 mod terminal_edit;
 mod terminals;
 #[cfg(test)]
@@ -414,6 +408,8 @@ mod view3d_surface_devices_tests;
 mod view3d_surfaces;
 #[cfg(test)]
 mod view3d_tests;
+#[cfg(test)]
+mod test_support;
 mod view3d_tip;
 mod view3d_vents;
 #[cfg(test)]
@@ -442,10 +438,6 @@ mod xref;
 mod addons_tests;
 #[cfg(test)]
 mod addons_trust_tests;
-#[cfg(test)]
-mod assembly_pack_tests;
-#[cfg(test)]
-mod assembly_tests;
 #[cfg(test)]
 mod bench_tests;
 #[cfg(test)]
@@ -602,10 +594,6 @@ mod scale_tests;
 mod shortcuts_sheet_tests;
 #[cfg(test)]
 mod small_window_tests;
-#[cfg(test)]
-mod template_crane_tests;
-#[cfg(test)]
-mod template_plants_tests;
 #[cfg(test)]
 mod tips_tests;
 #[cfg(test)]

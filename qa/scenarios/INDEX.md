@@ -769,6 +769,14 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 230-3d-vents-grilles-add-up | 3D vents: several small grilles count together as the way out for the proposed fan | 3D | both |  | 21 | - |
 | 231-3d-vents-at-its-limit-wording | 3D vents: a device within half a kelvin of its limit says so on the label and in the panel line | 3D | both |  | 22 | - |
 | 232-3d-vents-just-over | 3D vents: a device a hair over its limit reads just over on the label and in the panel line | 3D | both |  | 27 | - |
+| 2359-ask-claude-heap-is-flagged | Ask Claude parts piled at the page corner are flagged as outside the frame | Assistant | 1366x768 | env | 29 | - |
+| 23591-ask-claude-default-placement-stays-in-frame | Ask Claude parts placed without coordinates land inside the frame and are not flagged | Assistant | 1366x768 | env | 36 | - |
+| 23591b-ask-claude-default-placement-stays-in-frame | (1920) Ask Claude parts placed without coordinates land inside the frame and are not flagged | Assistant | 1920x1080 | env | 36 | - |
+| 2359b-ask-claude-heap-is-flagged | (1920) Ask Claude parts piled at the page corner are flagged as outside the frame | Assistant | 1920x1080 | env | 29 | - |
+| 2360-ask-claude-looks-at-the-page | Ask Claude looks at the page it built before it finishes | Assistant | 1366x768 | env | 37 | - |
+| 2360b-ask-claude-looks-at-the-page | (1920) Ask Claude looks at the page it built before it finishes | Assistant | 1920x1080 | env | 37 | - |
+| 2370-ask-claude-builds-from-connections | Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1366x768 | env | 38 | - |
+| 2370b-ask-claude-builds-from-connections | (1920) Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1920x1080 | env | 38 | - |
 | 24-learn-challenge-stop | Challenge lesson: the motor will not stop (jumper across the stop button) | Learn | both |  | 24 | - |
 | 240-3d-vents-big-flow-wide-grille | 3D vents: a big flow gets a wide grille that runs along the wall | 3D | both |  | 25 | - |
 | 2410-pin-names-rename | Pin names: the Issues list offers to rename unusual pins to the class names (1366x768) | Schematic | 1366x768 |  | 20 | - |

@@ -203,7 +203,7 @@ fn a_gain_under_a_kelvin_is_called_noise() {
 #[test]
 fn a_pair_added_from_the_cabinet_reaches_the_3d_list_and_the_project() {
     use super::cabinet::Ask;
-    use super::view3d_tests::drive_with_cabinet;
+    use super::test_support::drive_with_cabinet;
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_cabinet(dir.path());
     let id = {

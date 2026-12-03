@@ -4,7 +4,7 @@
 //! 24 V DC control and a laid-out cabinet, over four pages. Illustrative:
 //! sizes and ratings are planning values, not a verified design.
 
-use novo_core::{Document, PotentialKind, Result as ModelResult, Tx};
+use novo_core::{DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, Tx};
 
 use super::example_kit::{Article, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
@@ -169,6 +169,31 @@ pub(crate) fn build_pump_example(doc: &mut Document) -> ModelResult<novo_core::C
     Ok(changes)
 }
 
+/// Terminal block keys.
+const TERM: &str = "iec/terminals/terminal";
+const TERM_PE: &str = "iec/terminals/terminal_pe";
+const TERM_N: &str = "iec/terminals/terminal_n";
+
+/// What the pages of the example share.
+#[derive(Clone, Copy)]
+struct Shared {
+    l1: PotentialId,
+    l2: PotentialId,
+    l3: PotentialId,
+    n: PotentialId,
+    pe: PotentialId,
+    p24: PotentialId,
+    p0: PotentialId,
+    p24l: PotentialId,
+    drives_page: PageId,
+    sensors: PageId,
+    control: PageId,
+    faults: PageId,
+    x0: DeviceId,
+    x1: DeviceId,
+    x2: DeviceId,
+}
+
 fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
     let mut parts = Parts::default();
     let l1 = tx.add_potential("L1", PotentialKind::Line)?;
@@ -190,21 +215,56 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
     let x0 = tx.add_terminal_strip(tag(&format!("{CAB}-X0")))?;
     let x1 = tx.add_terminal_strip(tag(&format!("{CAB}-X1")))?;
     let x2 = tx.add_terminal_strip(tag(&format!("{CAB}-X2")))?;
-    let term = "iec/terminals/terminal";
-    let term_pe = "iec/terminals/terminal_pe";
-    let term_n = "iec/terminals/terminal_n";
 
+    let shared = Shared {
+        l1,
+        l2,
+        l3,
+        n,
+        pe,
+        p24,
+        p0,
+        p24l,
+        drives_page,
+        sensors,
+        control,
+        faults,
+        x0,
+        x1,
+        x2,
+    };
     let mut kit = Kit::new(tx, incoming);
 
-    // ----- page 1: incoming switch and 24 V supply ------------------------
+    supply_page(&mut kit, &shared)?;
+    pump_drives_page(&mut kit, &shared)?;
+    sensors_page(&mut kit, &shared)?;
+    control_page(&mut kit, &shared)?;
+    faults_page(&mut kit, &shared)?;
+    parts_and_cables(&mut kit, &shared, &mut parts)?;
+    Ok(())
+}
+
+/// Page 1: incoming switch and 24 V supply.
+fn supply_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        l1,
+        l2,
+        l3,
+        n,
+        pe,
+        p24,
+        p0,
+        x0,
+        ..
+    } = *s;
     let mut supply_wires = Vec::new();
     let mut tb = Vec::new();
     for (i, (name, key)) in [
-        ("L1", term),
-        ("L2", term),
-        ("L3", term),
-        ("N", term_n),
-        ("PE", term_pe),
+        ("L1", TERM),
+        ("L2", TERM),
+        ("L3", TERM),
+        ("N", TERM_N),
+        ("PE", TERM_PE),
     ]
     .into_iter()
     .enumerate()
@@ -281,7 +341,20 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         "Incoming supply cable 5G10",
     )?;
 
-    // ----- page 2: two pump drives ------------------------------------------
+    Ok(())
+}
+
+/// Page 2: two pump drives.
+fn pump_drives_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        l1,
+        l2,
+        l3,
+        pe,
+        drives_page,
+        x1,
+        ..
+    } = *s;
     kit.on(drives_page);
     for (n_, what, x) in [("1", "Pump 1", 40.0), ("2", "Pump 2", 190.0)] {
         let ft: Vec<_> = [l1, l2, l3]
@@ -314,7 +387,7 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         let fpe = kit.feed_pe(pe, (x + 24.0, 100.0));
         kit.wire_mm2((fpe, "1"), (u, "PE"), 2.5);
         let mut ts = Vec::new();
-        for (i, (nm, key)) in [("U", term), ("V", term), ("W", term), ("PE", term_pe)]
+        for (i, (nm, key)) in [("U", TERM), ("V", TERM), ("W", TERM), ("PE", TERM_PE)]
             .into_iter()
             .enumerate()
         {
@@ -353,7 +426,7 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
             mw.push(w);
         }
         // The screen is bonded to PE at the cabinet and at the motor.
-        let t_sh = kit.term(x1, &format!("{n_}SH"), term_pe, (x + 64.0, 168.0));
+        let t_sh = kit.term(x1, &format!("{n_}SH"), TERM_PE, (x + 64.0, 168.0));
         let f_sh = kit.feed_pe(pe, (x + 64.0, 148.0));
         kit.wire_mm2((f_sh, "1"), (t_sh, "1"), 1.5);
         mw.push(kit.wire_via(
@@ -376,15 +449,26 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         })?;
     }
 
-    // ----- page 3: pressure transmitter and float switch ---------------------
+    Ok(())
+}
+
+/// Page 3: pressure transmitter and float switch.
+fn sensors_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        p24,
+        p24l,
+        sensors,
+        x2,
+        ..
+    } = *s;
     kit.on(sensors);
     // Pressure transmitter: 24 V loop through the terminals, the loop
     // return is the analogue input of drive 1 (the duty pump follows it).
     let ai = kit.tx.add_potential("U1:AI1", PotentialKind::Signal)?;
     let fa = kit.feed(p24, (40.0, 24.0));
     let fb = kit.feed(ai, (56.0, 24.0));
-    let ta = kit.term(x2, "B1+", term, (40.0, 56.0));
-    let tb_ = kit.term(x2, "B1-", term, (56.0, 56.0));
+    let ta = kit.term(x2, "B1+", TERM, (40.0, 56.0));
+    let tb_ = kit.term(x2, "B1-", TERM, (56.0, 56.0));
     kit.wire_mm2((fa, "1"), (ta, "1"), 0.75);
     kit.wire_mm2((fb, "1"), (tb_, "1"), 0.75);
     let b1 = kit.put(
@@ -407,11 +491,11 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
     // Float switch: closed while the level is sufficient, so its output is
     // the 24 V that releases the pumps.
     let fc = kit.feed(p24, (140.0, 24.0));
-    let tc = kit.term(x2, "B2.1", term, (140.0, 56.0));
+    let tc = kit.term(x2, "B2.1", TERM, (140.0, 56.0));
     kit.wire_mm2((fc, "1"), (tc, "1"), 0.75);
     let b2 = kit.put("iec/sensors/float_nc", (140.0, 92.0), &format!("{FLD}-B2"));
     kit.describe(&format!("{FLD}-B2"), "Dry-run protection float switch");
-    let td = kit.term(x2, "B2.2", term, (140.0, 130.0));
+    let td = kit.term(x2, "B2.2", TERM, (140.0, 130.0));
     let w1 = kit.wire_mm2((tc, "2"), (b2, "21"), 0.75);
     let w2 = kit.wire_mm2((b2, "22"), (td, "1"), 0.75);
     let flv = kit.feed_down(p24l, (140.0, 166.0));
@@ -425,7 +509,18 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         "Float switch cable 2x0.75",
     )?;
 
-    // ----- page 4: pump control and drive commands ---------------------------
+    Ok(())
+}
+
+/// Page 4: pump control and drive commands.
+fn control_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        p24,
+        p24l,
+        p0,
+        control,
+        ..
+    } = *s;
     kit.on(control);
     for (idx, n_) in ["1", "2"].into_iter().enumerate() {
         let x0c = 30.0 + 190.0 * idx as f64;
@@ -467,7 +562,12 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
     }
     kit.describe(&format!("{CAB}-S0"), "Emergency stop");
 
-    // ----- page 5: drive fault signals ---------------------------------------
+    Ok(())
+}
+
+/// Page 5: drive fault signals.
+fn faults_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared { p24, p0, faults, .. } = *s;
     kit.on(faults);
     for (idx, n_) in ["1", "2"].into_iter().enumerate() {
         let x = 40.0 + 120.0 * idx as f64;
@@ -486,7 +586,12 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         kit.describe(&format!("{CAB}-H{n_}1"), &format!("Pump {n_} drive fault"));
     }
 
-    // ----- parts -------------------------------------------------------------
+    Ok(())
+}
+
+/// Parts, terminal strip styles and cable parts.
+fn parts_and_cables(kit: &mut Kit<'_, '_>, s: &Shared, parts: &mut Parts) -> ModelResult<()> {
+    let Shared { x0, x1, x2, .. } = *s;
     let dev = |kit: &Kit<'_, '_>, t: &str| kit.device(t);
     let generic: [(&str, &Article); 17] = [
         ("=PMP+CAB-Q0", &SWITCH),
@@ -508,22 +613,22 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         ("=PMP+FLD-B2", &FLOAT),
     ];
     for (t, a) in generic {
-        let d = dev(&kit, t);
+        let d = dev(kit, t);
         parts.generic(kit.tx, d, a)?;
     }
     for n_ in ["1", "2"] {
-        let q = dev(&kit, &format!("{CAB}-Q{n_}"));
+        let q = dev(kit, &format!("{CAB}-Q{n_}"));
         parts.generic(kit.tx, q, &MPCB)?;
-        let k = dev(&kit, &format!("{CAB}-K{n_}"));
+        let k = dev(kit, &format!("{CAB}-K{n_}"));
         parts.generic(kit.tx, k, &CONTACTOR)?;
-        let m = dev(&kit, &format!("{FLD}-M{n_}"));
+        let m = dev(kit, &format!("{FLD}-M{n_}"));
         parts.generic(kit.tx, m, &MOTOR)?;
     }
-    let g1 = dev(&kit, &format!("{CAB}-G1"));
+    let g1 = dev(kit, &format!("{CAB}-G1"));
     parts.generic(kit.tx, g1, &PSU)?;
     // Terminal strips: blocks, footprints.
     for (strip, count) in [(x0, 5usize), (x1, 10), (x2, 4)] {
-        style_strip(kit.tx, &mut parts, strip, count)?;
+        style_strip(kit.tx, parts, strip, count)?;
     }
     // Cables: parts for the supply, the motor and the sensor cables.
     let cables: Vec<_> = kit

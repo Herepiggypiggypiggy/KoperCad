@@ -66,4 +66,4 @@ new tags.
 3. `cargo run -p novo-parts --example circuit_preview -- <file.toml>` draws it
    as SVG.
 4. `cargo test -p novo-parts --test circuit_library` and
-   `cargo test -p novo-tests --test circuit_library_clean`.
+   `cargo test -p novo-tests --test suite circuit_library_clean`.

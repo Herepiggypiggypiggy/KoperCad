@@ -852,14 +852,7 @@ fn preview_area(
     let setup = setup_of(&state.choice);
     let total = state.sheets.len();
     if total == 0 {
-        ui.add_space(40.0);
-        ui.vertical_centered(|ui| {
-            ui.weak(if state.pick.is_empty() {
-                "Tick the pages to print on the left."
-            } else {
-                "Nothing to show for these pages."
-            });
-        });
+        empty_notice(ui, state);
         return;
     }
     let places: Vec<Placement> = state
@@ -874,6 +867,42 @@ fn preview_area(
         .map(|(i, _)| i)
         .collect();
 
+    let index = turn_sheets(ui, state, total);
+    sheet_nav(ui, state, &places, index, total);
+    cut_off_warning(ui, state, &cut, palette);
+    load_picture_textures(ui, state);
+    let strip_h = 78.0;
+    let area = vec2(ui.available_width(), (height - 60.0 - strip_h).max(240.0));
+    let (rect, _) = ui.allocate_exact_size(area, egui::Sense::hover());
+    paint_paper(
+        ui,
+        rect,
+        &state.sheets[index],
+        &places[index],
+        &setup,
+        index,
+        total,
+        state.colour,
+        &state.picture_tex,
+    );
+
+    paper_strip(ui, state, &places, index, strip_h, palette);
+}
+
+/// What the preview says when there is nothing to show.
+fn empty_notice(ui: &mut egui::Ui, state: &PrintPreview) {
+    ui.add_space(40.0);
+    ui.vertical_centered(|ui| {
+        ui.weak(if state.pick.is_empty() {
+            "Tick the pages to print on the left."
+        } else {
+            "Nothing to show for these pages."
+        });
+    });
+}
+
+/// Arrow keys and Page Up/Down turn the sheets; returns the sheet on screen.
+fn turn_sheets(ui: &mut egui::Ui, state: &mut PrintPreview, total: usize) -> usize {
     // Keys: left and right (or Page Up and Down) turn the sheets.
     let typing = ui.ctx().memory(|m| m.focused().is_some());
     let step = ui.input(|i| {
@@ -888,8 +917,17 @@ fn preview_area(
         state.current = (state.current as i32 + step).clamp(0, total as i32 - 1) as usize;
     }
     state.current = state.current.min(total - 1);
-    let index = state.current;
+    state.current
+}
 
+/// The row with the paper arrows, the count and the sheet summary.
+fn sheet_nav(
+    ui: &mut egui::Ui,
+    state: &mut PrintPreview,
+    places: &[Placement],
+    index: usize,
+    total: usize,
+) {
     ui.horizontal(|ui| {
         if ui.add_enabled(index > 0, egui::Button::new("<")).clicked() {
             state.current -= 1;
@@ -904,6 +942,15 @@ fn preview_area(
         ui.separator();
         ui.weak(sheet_summary(&state.sheets[index], &places[index]));
     });
+}
+
+/// The warning about sheets cut off at the margins.
+fn cut_off_warning(
+    ui: &mut egui::Ui,
+    state: &PrintPreview,
+    cut: &[usize],
+    palette: &novo_theme::Palette,
+) {
     if !cut.is_empty() {
         let names: Vec<&str> = cut
             .iter()
@@ -921,7 +968,10 @@ fn preview_area(
             ),
         );
     }
+}
 
+/// Loads a texture for each cabinet picture that has none yet.
+fn load_picture_textures(ui: &mut egui::Ui, state: &mut PrintPreview) {
     if state.picture_tex.len() != state.picture_image.len() {
         state.picture_tex = state
             .picture_image
@@ -936,113 +986,119 @@ fn preview_area(
             })
             .collect();
     }
-    let strip_h = 78.0;
-    let area = vec2(ui.available_width(), (height - 60.0 - strip_h).max(240.0));
-    let (rect, _) = ui.allocate_exact_size(area, egui::Sense::hover());
-    paint_paper(
-        ui,
-        rect,
-        &state.sheets[index],
-        &places[index],
-        &setup,
-        index,
-        total,
-        state.colour,
-        &state.picture_tex,
-    );
+}
 
-    // The strip of all papers: a click shows one.
+/// The strip of all papers: a click shows one.
+fn paper_strip(
+    ui: &mut egui::Ui,
+    state: &mut PrintPreview,
+    places: &[Placement],
+    index: usize,
+    strip_h: f32,
+    palette: &novo_theme::Palette,
+) {
     egui::ScrollArea::horizontal()
         .id_salt("print_strip")
         .max_height(strip_h)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
-                #[allow(clippy::needless_range_loop)]
-                for i in 0..total {
-                    let (r, resp) = ui.allocate_exact_size(vec2(60.0, 66.0), egui::Sense::click());
-                    let p = &places[i];
-                    let scale =
-                        ((r.width() - 8.0) / p.paper.0).min((r.height() - 16.0) / p.paper.1);
-                    let size = vec2(p.paper.0 * scale, p.paper.1 * scale);
-                    let paper = Rect::from_min_size(
-                        Pos2::new(r.center().x - size.x / 2.0, r.min.y + 2.0),
-                        size,
-                    );
-                    let painter = ui.painter_at(r);
-                    painter.rect_filled(paper, 1.0, Color32::WHITE);
-                    // The sheet itself, small: lines and rectangles only,
-                    // drawn when the thumbnail is in view.
-                    let sheet_origin = paper.min + vec2(p.offset.0, p.offset.1) * scale;
-                    let sheet_rect = Rect::from_min_size(
-                        sheet_origin,
-                        vec2(state.sheets[i].size_mm.0, state.sheets[i].size_mm.1)
-                            * p.scale
-                            * scale,
-                    )
-                    .intersect(paper);
-                    if p.cut_off {
-                        painter.rect_filled(sheet_rect, 0.0, palette.warning.gamma_multiply(0.3));
-                    }
-                    if ui.is_rect_visible(r) {
-                        let thumb = painter.with_clip_rect(sheet_rect);
-                        let k = p.scale * scale;
-                        let map = |q: Vec2| sheet_origin + vec2(q.x, q.y) * k;
-                        let ink = |c: novo_canvas::Color| {
-                            let [r, g, b, a] = c.0;
-                            Color32::from_rgba_unmultiplied(r, g, b, a)
-                        };
-                        paint_picture(&thumb, &state.sheets[i], &state.picture_tex, &map);
-                        let drawn = state.sheets[i]
-                            .ops
-                            .iter()
-                            .any(|op| matches!(op, DrawOp::Primitive(_)));
-                        for op in &state.sheets[i].ops {
-                            match op {
-                                DrawOp::Primitive(prim) => {
-                                    paint_primitive(&thumb, prim, &map, k, &ink);
-                                }
-                                // A text-only page (the checks) shows its
-                                // lines as grey strokes.
-                                DrawOp::Label(l) if !drawn => {
-                                    let from = map(l.pos);
-                                    let len = l.text.chars().count() as f32 * l.height * 0.55 * k;
-                                    thumb.line_segment(
-                                        [from, from + vec2(len, 0.0)],
-                                        Stroke::new(1.0, Color32::from_gray(150)),
-                                    );
-                                }
-                                DrawOp::Label(_) => {}
-                            }
-                        }
-                    }
-                    let selected = i == index;
-                    painter.rect_stroke(
-                        paper,
-                        1.0,
-                        Stroke::new(
-                            if selected { 2.0 } else { 1.0 },
-                            if selected {
-                                palette.accent
-                            } else {
-                                Color32::GRAY
-                            },
-                        ),
-                        egui::StrokeKind::Outside,
-                    );
-                    painter.text(
-                        Pos2::new(r.center().x, r.max.y - 2.0),
-                        egui::Align2::CENTER_BOTTOM,
-                        short_name(&state.sheets[i].name),
-                        egui::FontId::proportional(10.0),
-                        ui.visuals().text_color(),
-                    );
-                    if resp.clicked() {
-                        state.current = i;
-                    }
-                    resp.on_hover_text(sheet_summary(&state.sheets[i], p));
+                for i in 0..places.len() {
+                    strip_thumb(ui, state, places, i, index, palette);
                 }
             });
         });
+}
+
+/// One paper in the strip: its outline, the sheet drawn small and its name.
+fn strip_thumb(
+    ui: &mut egui::Ui,
+    state: &mut PrintPreview,
+    places: &[Placement],
+    i: usize,
+    index: usize,
+    palette: &novo_theme::Palette,
+) {
+    let (r, resp) = ui.allocate_exact_size(vec2(60.0, 66.0), egui::Sense::click());
+    let p = &places[i];
+    let scale =
+        ((r.width() - 8.0) / p.paper.0).min((r.height() - 16.0) / p.paper.1);
+    let size = vec2(p.paper.0 * scale, p.paper.1 * scale);
+    let paper = Rect::from_min_size(
+        Pos2::new(r.center().x - size.x / 2.0, r.min.y + 2.0),
+        size,
+    );
+    let painter = ui.painter_at(r);
+    painter.rect_filled(paper, 1.0, Color32::WHITE);
+    // The sheet itself, small: lines and rectangles only,
+    // drawn when the thumbnail is in view.
+    let sheet_origin = paper.min + vec2(p.offset.0, p.offset.1) * scale;
+    let sheet_rect = Rect::from_min_size(
+        sheet_origin,
+        vec2(state.sheets[i].size_mm.0, state.sheets[i].size_mm.1)
+            * p.scale
+            * scale,
+    )
+    .intersect(paper);
+    if p.cut_off {
+        painter.rect_filled(sheet_rect, 0.0, palette.warning.gamma_multiply(0.3));
+    }
+    if ui.is_rect_visible(r) {
+        let thumb = painter.with_clip_rect(sheet_rect);
+        let k = p.scale * scale;
+        let map = |q: Vec2| sheet_origin + vec2(q.x, q.y) * k;
+        let ink = |c: novo_canvas::Color| {
+            let [r, g, b, a] = c.0;
+            Color32::from_rgba_unmultiplied(r, g, b, a)
+        };
+        paint_picture(&thumb, &state.sheets[i], &state.picture_tex, &map);
+        let drawn = state.sheets[i]
+            .ops
+            .iter()
+            .any(|op| matches!(op, DrawOp::Primitive(_)));
+        for op in &state.sheets[i].ops {
+            match op {
+                DrawOp::Primitive(prim) => {
+                    paint_primitive(&thumb, prim, &map, k, &ink);
+                }
+                // A text-only page (the checks) shows its
+                // lines as grey strokes.
+                DrawOp::Label(l) if !drawn => {
+                    let from = map(l.pos);
+                    let len = l.text.chars().count() as f32 * l.height * 0.55 * k;
+                    thumb.line_segment(
+                        [from, from + vec2(len, 0.0)],
+                        Stroke::new(1.0, Color32::from_gray(150)),
+                    );
+                }
+                DrawOp::Label(_) => {}
+            }
+        }
+    }
+    let selected = i == index;
+    painter.rect_stroke(
+        paper,
+        1.0,
+        Stroke::new(
+            if selected { 2.0 } else { 1.0 },
+            if selected {
+                palette.accent
+            } else {
+                Color32::GRAY
+            },
+        ),
+        egui::StrokeKind::Outside,
+    );
+    painter.text(
+        Pos2::new(r.center().x, r.max.y - 2.0),
+        egui::Align2::CENTER_BOTTOM,
+        short_name(&state.sheets[i].name),
+        egui::FontId::proportional(10.0),
+        ui.visuals().text_color(),
+    );
+    if resp.clicked() {
+        state.current = i;
+    }
+    resp.on_hover_text(sheet_summary(&state.sheets[i], p));
 }
 
 /// The cabinet picture on its page, in the box the PDF puts it in.

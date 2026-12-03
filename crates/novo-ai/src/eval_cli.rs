@@ -9,6 +9,7 @@
 //!
 //!   --only ID        run one scenario (repeatable)
 //!   --list           list the scenarios
+//!   --bench          the 12 benchmark prompts (needs --real)
 //!   --model ID       model for --real (default: the app's default)
 //!   --effort LEVEL   low, medium or high
 //!   --budget USD     stop a scenario past this estimated cost (default 0.60)
@@ -32,6 +33,7 @@ a run costs a few cents per scenario. The key is never printed or written.
 Options:
   --only ID        run one scenario (repeatable)
   --list           list the scenarios
+  --bench          the 12 benchmark prompts (needs --real; scored 0 to 100 by the program)
   --real           use your own API key instead of the scripted model
   --model ID       model for --real (default: the app's default)
   --effort LEVEL   low, medium or high
@@ -48,7 +50,8 @@ pub fn run(args: &[String], out_w: &mut dyn Write) -> i32 {
         return 0;
     }
     let mut args = args.iter().cloned();
-    let (mut real, mut verbose, mut list, mut replay) = (false, false, false, false);
+    let (mut real, mut verbose, mut list, mut replay, mut bench) =
+        (false, false, false, false, false);
     let mut only: Vec<String> = Vec::new();
     let (mut model, mut effort, mut budget, mut out) = (
         None::<String>,
@@ -61,6 +64,7 @@ pub fn run(args: &[String], out_w: &mut dyn Write) -> i32 {
             "--real" => real = true,
             "--verbose" => verbose = true,
             "--list" => list = true,
+            "--bench" => bench = true,
             "--replay" => replay = true,
             "--only" => only.extend(args.next()),
             "--model" => model = args.next(),
@@ -73,10 +77,18 @@ pub fn run(args: &[String], out_w: &mut dyn Write) -> i32 {
             }
         }
     }
-    let scenarios: Vec<_> = eval::builtin()
-        .into_iter()
-        .filter(|s| only.is_empty() || only.contains(&s.id))
-        .collect();
+    if bench && !real && !list {
+        eprintln!("The benchmark prompts need a real model: add --real.");
+        return 2;
+    }
+    let scenarios: Vec<_> = if bench {
+        eval::bench()
+    } else {
+        eval::builtin()
+    }
+    .into_iter()
+    .filter(|s| only.is_empty() || only.contains(&s.id))
+    .collect();
     if list {
         for s in &scenarios {
             let _ = writeln!(out_w, "{:28} {:9} {}", s.id, s.category, s.title);

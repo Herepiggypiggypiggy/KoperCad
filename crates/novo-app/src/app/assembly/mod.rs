@@ -374,3 +374,9 @@ mod circuit_tests {
         assert_eq!(number_ranges(&[1, 2, 4, 6, 7]), "1-2, 4, 6-7");
     }
 }
+
+#[cfg(test)]
+mod tests {
+    mod checklist;
+    mod pack;
+}

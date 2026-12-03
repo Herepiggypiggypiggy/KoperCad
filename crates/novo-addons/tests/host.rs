@@ -520,3 +520,34 @@ fn an_engine_that_will_not_start_answers_every_request_with_a_stop() {
     }
     assert!(worker.stats().is_none());
 }
+
+/// Guard for the Windows access violation: a `kopercad.log` call used to read the engine's memory
+/// through `Caller::get_export`, which crashed the process when wasmi was optimised (dev profile with
+/// `opt-level = 2` for the wasmi crates, see Cargo.toml). Every log path is exercised here: from a
+/// call, in a loop, and from the start function (which runs before the host knows the memory).
+#[test]
+fn log_calls_from_calls_loops_and_the_start_function_do_not_crash() {
+    let wasm = wat::parse_str(
+        r#"(module
+  (import "kopercad" "log" (func $log (param i32 i32)))
+  (memory (export "memory") 1)
+  (data (i32.const 0) "{\"ok\":true,\"data\":{\"api\":1}}")
+  (data (i32.const 64) "hi")
+  (func $start (call $log (i32.const 64) (i32.const 2)))
+  (start $start)
+  (func (export "kc_alloc") (param i32) (result i32) i32.const 1024)
+  (func (export "kc_call") (param i32 i32) (result i64)
+    (local $i i32)
+    (loop $l
+      (call $log (i32.const 64) (i32.const 2))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $l (i32.lt_u (local.get $i) (i32.const 50))))
+    (i64.const 28)))"#,
+    )
+    .unwrap();
+    for _ in 0..20 {
+        let mut host = load(&wasm);
+        host.call("again", &json!({})).unwrap();
+        assert!(host.log().iter().any(|l| l == "hi"));
+    }
+}

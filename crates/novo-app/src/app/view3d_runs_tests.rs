@@ -9,7 +9,7 @@ use novo_view3d::scene::{ItemId, ItemKind};
 use novo_view3d::{Overlay, OverlayLines};
 
 use super::gate1_tests::Drive;
-use super::view3d_tests::drive_with_cabinet;
+use super::test_support::drive_with_cabinet;
 
 fn lines_of(d: &Drive) -> Vec<&OverlayLines> {
     d.app

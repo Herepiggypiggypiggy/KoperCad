@@ -1,0 +1,25 @@
+{
+ "id": "bench-psu-and-plc-inputs",
+ "category": "bench-create",
+ "title": "Add a 24 V power supply on page 1 and a PLC input card with four inputs on page 2, the supply feeding the card.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Add a 24 V power supply on page 1 and a PLC input card with four inputs on page 2, the supply feeding the card."
+  }
+ ],
+ "expect": {
+  "min_pages": 2,
+  "min_devices": 6,
+  "errors_max": 0,
+  "verified": true
+ }
+}

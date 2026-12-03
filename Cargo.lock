@@ -2928,6 +2928,7 @@ dependencies = [
 name = "novo-ai"
 version = "0.1.0"
 dependencies = [
+ "image",
  "novo-cables",
  "novo-checks",
  "novo-core",
@@ -2935,11 +2936,13 @@ dependencies = [
  "novo-layout",
  "novo-numbering",
  "novo-parts",
+ "novo-pdf",
  "novo-reports",
  "novo-sim",
  "novo-storage",
  "novo-symbols",
  "novo-thermal",
+ "novo-wiring",
  "novo-workflow",
  "serde",
  "serde_json",

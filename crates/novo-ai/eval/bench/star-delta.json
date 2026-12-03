@@ -1,0 +1,27 @@
+{
+ "id": "bench-star-delta",
+ "category": "bench-create",
+ "title": "Build a star-delta starter for an 11 kW motor on page 1, supply on terminals.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Build a star-delta starter for an 11 kW motor on page 1, supply on terminals."
+  }
+ ],
+ "expect": {
+  "devices_include": [
+   "-M1"
+  ],
+  "min_devices": 8,
+  "errors_max": 0,
+  "verified": true
+ }
+}

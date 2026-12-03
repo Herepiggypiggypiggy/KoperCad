@@ -8,7 +8,10 @@
 //! thing. Illustrative: sizes and ratings are planning values, not a
 //! verified design.
 
-use novo_core::{Document, Endpoint, PotentialKind, Result as ModelResult, Rotation, Tx, WireId};
+use novo_core::{
+    DeviceId, Document, Endpoint, PageId, PotentialId, PotentialKind, Result as ModelResult,
+    Rotation, Tx, WireId,
+};
 use novo_plc::ChannelType;
 use novo_plc::commands::{NewCardLayout, add_card};
 
@@ -59,6 +62,34 @@ pub(crate) fn build_filling_example(doc: &mut Document) -> ModelResult<novo_core
 
 fn names_of(count: usize) -> Vec<String> {
     (1..=count).map(|i| i.to_string()).collect()
+}
+
+/// What the pages of the example share.
+#[derive(Clone, Copy)]
+struct Shared {
+    p: Pots,
+    p24p: PotentialId,
+    p24i: PotentialId,
+    p24o: PotentialId,
+    belts: PageId,
+    filler: PageId,
+    safety: PageId,
+    plc: PageId,
+    di_a: PageId,
+    di_b: PageId,
+    di_c: PageId,
+    dq: PageId,
+    ai: PageId,
+    x0: DeviceId,
+    x1: DeviceId,
+    x2: DeviceId,
+    x3: DeviceId,
+    x4: DeviceId,
+    x5: DeviceId,
+    card_di1: DeviceId,
+    card_dq: DeviceId,
+    card_ai: DeviceId,
+    card_di2: DeviceId,
 }
 
 fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
@@ -141,10 +172,56 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         Some(4),
     )?;
 
+    let shared = Shared {
+        p,
+        p24p,
+        p24i,
+        p24o,
+        belts,
+        filler,
+        safety,
+        plc,
+        di_a,
+        di_b,
+        di_c,
+        dq,
+        ai,
+        x0,
+        x1,
+        x2,
+        x3,
+        x4,
+        x5,
+        card_di1,
+        card_dq,
+        card_ai,
+        card_di2,
+    };
     let mut kit = Kit::new(tx, supply);
 
-    // ----- page 1: incoming supply, 24 V and its three branches --------------------
-    b::supply_page(&mut kit, &p, CAB, "=FIL", x0, 6.0)?;
+    supply_page(&mut kit, &shared)?;
+    belts_page(&mut kit, &shared)?;
+    filler_page(&mut kit, &shared)?;
+    safety_page(&mut kit, &shared)?;
+    plc_page(&mut kit, &shared)?;
+    input_pages(&mut kit, &shared)?;
+    output_page(&mut kit, &shared)?;
+    analog_page(&mut kit, &shared)?;
+    parts_and_cables(&mut kit, &shared, &mut parts)?;
+    Ok(())
+}
+
+/// Page 1: incoming supply, 24 V and its three branches.
+fn supply_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        p,
+        p24p,
+        p24i,
+        p24o,
+        x0,
+        ..
+    } = *s;
+    b::supply_page(kit, &p, CAB, "=FIL", x0, 6.0)?;
     for (i, (pot, what)) in [(p24p, "PLC"), (p24i, "inputs"), (p24o, "outputs")]
         .into_iter()
         .enumerate()
@@ -165,7 +242,12 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         kit.wire_mm2((q, "2"), (out, "1"), 1.5);
     }
 
-    // ----- page 2: four direct-on-line feeders -----------------------------------------
+    Ok(())
+}
+
+/// Page 2: four direct-on-line feeders.
+fn belts_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared { p, belts, x1, .. } = *s;
     kit.on(belts);
     for (n, x, what, kw, cable_m) in [
         (1, 40.0, "Infeed belt", 1.1, 8.0),
@@ -174,7 +256,7 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         (4, 250.0, "Labeller", 0.75, 14.0),
     ] {
         b::dol_feeder(
-            &mut kit,
+            kit,
             &p,
             CAB,
             FLD,
@@ -190,7 +272,12 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         )?;
     }
 
-    // ----- page 3: the filler pump on a drive ----------------------------------------------
+    Ok(())
+}
+
+/// Page 3: the filler pump on a drive.
+fn filler_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared { p, filler, x1, .. } = *s;
     kit.on(filler);
     let x = 40.0;
     let ft: Vec<_> = [p.l1, p.l2, p.l3]
@@ -277,7 +364,14 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         }
     })?;
 
-    // ----- page 4: emergency stop relay and the drive's run command ------------------------
+    Ok(())
+}
+
+/// Page 4: emergency stop relay and the drive run command.
+fn safety_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        p, p24i, safety, ..
+    } = *s;
     kit.on(safety);
     let mut c = kit.rung(p24i, 40.0);
     kit.series(&mut c, "iec/operators/emergency_stop", &format!("{OP}-S0"));
@@ -294,7 +388,20 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
     kit.close(&c, run);
     kit.describe(&format!("{CAB}-K10"), "Filler pump run relay");
 
-    // ----- page 5: CPU, card supplies and fieldbus ---------------------------------------
+    Ok(())
+}
+
+/// Page 5: CPU, card supplies and fieldbus.
+fn plc_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        p,
+        p24p,
+        p24i,
+        p24o,
+        plc,
+        x4,
+        ..
+    } = *s;
     kit.on(plc);
     let fa = kit.feed(p24p, (40.0, 24.0));
     let fb = kit.feed(p.p0, (48.0, 24.0));
@@ -344,7 +451,22 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         kit.wire_mm2((f2, "1"), (s, "M"), 1.0);
     }
 
-    // ----- pages 6 to 8: digital inputs -----------------------------------------------------------
+    Ok(())
+}
+
+/// Pages 6 to 8: digital inputs.
+fn input_pages(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        p24i,
+        di_a,
+        di_b,
+        di_c,
+        x2,
+        x5,
+        card_di1,
+        card_di2,
+        ..
+    } = *s;
     type Input = (&'static str, &'static str, &'static str, &'static str);
     let panel: [Input; 6] = [
         ("iec/operators/pushbutton_no", "S1", "Start", OP),
@@ -393,9 +515,9 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
                 let f = kit.feed(p24i, (x, 24.0));
                 let d = kit.put(symbol, (x, 44.0), &device);
                 kit.link(End::Pin((f, "1")), End::Idx(d, 0), &[]);
-                let y = pin_at(&kit, d, 1).1;
+                let y = pin_at(kit, d, 1).1;
                 to_channel(
-                    &mut kit,
+                    kit,
                     card,
                     (d, 1),
                     ChannelType::DigitalInput,
@@ -406,7 +528,7 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
                 kit.describe(&device, what);
                 continue;
             }
-            let w = input_column(&mut kit, card, strip, p24i, x, symbol, &device, name)?;
+            let w = input_column(kit, card, strip, p24i, x, symbol, &device, name)?;
             kit.describe(&device, what);
             if *loc == FLD {
                 wires.extend(w);
@@ -419,7 +541,14 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         }
     }
 
-    // ----- page 9: digital outputs ---------------------------------------------------------------
+    Ok(())
+}
+
+/// Page 9: digital outputs.
+fn output_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        p, dq, x2, card_dq, ..
+    } = *s;
     kit.on(dq);
     type Output = (&'static str, &'static str, &'static str, &'static str);
     let outputs: [Output; 8] = [
@@ -443,26 +572,26 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         let device = format!("{loc}-{name}");
         let first = if *loc == FLD {
             let t1 = kit.term(x2, &format!("{name}.1"), TERM, (x, 64.0));
-            let y = pin_at(&kit, t1, 1).1 + 20.0;
+            let y = pin_at(kit, t1, 1).1 + 20.0;
             let d = kit.put(symbol, (x, y), &device);
             wires.push(kit.link(End::Pin((t1, "2")), End::Idx(d, 0), &[]));
-            let y = pin_at(&kit, d, 1).1 + 20.0;
+            let y = pin_at(kit, d, 1).1 + 20.0;
             let t2 = kit.term(x2, &format!("{name}.2"), TERM, (x, y));
             wires.push(kit.link(End::Idx(d, 1), End::Pin((t2, "1")), &[]));
-            let y = pin_at(&kit, t2, 1).1;
+            let y = pin_at(kit, t2, 1).1;
             let f = kit.feed_down(p.p0, (x, y + 20.0));
             kit.link(End::Pin((t2, "2")), End::Pin((f, "1")), &[]);
             t1
         } else {
             let d = kit.put(symbol, (x, 64.0), &device);
-            let y = pin_at(&kit, d, 1).1;
+            let y = pin_at(kit, d, 1).1;
             let f = kit.feed_down(p.p0, (x, y + 20.0));
             kit.link(End::Idx(d, 1), End::Pin((f, "1")), &[]);
             d
         };
-        let (_, y) = pin_at(&kit, first, 0);
+        let (_, y) = pin_at(kit, first, 0);
         to_channel(
-            &mut kit,
+            kit,
             card_dq,
             (first, 0),
             ChannelType::DigitalOutput,
@@ -481,7 +610,18 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         "Filler valve cable 2x0.75",
     )?;
 
-    // ----- page 10: analog inputs -------------------------------------------------------------------
+    Ok(())
+}
+
+/// Page 10: analog inputs.
+fn analog_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
+    let Shared {
+        p24i,
+        ai,
+        x3,
+        card_ai,
+        ..
+    } = *s;
     kit.on(ai);
     let mut wires = Vec::new();
     for (i, (name, what)) in [("B6", "Product tank level"), ("B7", "Filler pressure")]
@@ -493,20 +633,20 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         let f = kit.feed(p24i, (x, 24.0));
         let t1 = kit.term(x3, &format!("{name}+"), TERM, (x, 44.0));
         kit.link(End::Pin((f, "1")), End::Pin((t1, "1")), &[]);
-        let y = pin_at(&kit, t1, 1).1 + 24.0;
+        let y = pin_at(kit, t1, 1).1 + 24.0;
         let tr = kit.put("iec/sensors/transmitter", (x, y), &device);
         kit.describe(&device, what);
         wires.push(kit.link(End::Pin((t1, "2")), End::Pin((tr, "+")), &[]));
-        let (px, py) = pin_at(&kit, tr, 1);
+        let (px, py) = pin_at(kit, tr, 1);
         let t2 = kit.term(x3, &format!("{name}-"), TERM, (x + 24.0, py + 24.0));
         wires.push(kit.link(
             End::Pin((tr, "-")),
             End::Pin((t2, "1")),
             &[(px, py - 8.0), (x + 24.0, py - 8.0)],
         ));
-        let (_, ty) = pin_at(&kit, t2, 1);
+        let (_, ty) = pin_at(kit, t2, 1);
         to_channel(
-            &mut kit,
+            kit,
             card_ai,
             (t2, 1),
             ChannelType::AnalogInput,
@@ -524,8 +664,20 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         "Transmitter cable 4x0.75",
     )?;
     let _ = Endpoint::pin;
+    Ok(())
+}
 
-    // ----- parts -----------------------------------------------------------------------------------------
+/// Parts for every device and the cable articles.
+fn parts_and_cables(kit: &mut Kit<'_, '_>, s: &Shared, parts: &mut Parts) -> ModelResult<()> {
+    let Shared {
+        x0,
+        x1,
+        x2,
+        x3,
+        x4,
+        x5,
+        ..
+    } = *s;
     let generic: Vec<(String, &Article)> = vec![
         (format!("{CAB}-Q0"), &b::SWITCH_63),
         (format!("{CAB}-Q10"), &b::MCB2),
@@ -573,7 +725,7 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
         parts.generic(kit.tx, d, a)?;
     }
     for (strip, count) in [(x0, 5usize), (x1, 21), (x2, 14), (x3, 4), (x4, 3), (x5, 12)] {
-        style_strip(kit.tx, &mut parts, strip, count)?;
+        style_strip(kit.tx, parts, strip, count)?;
     }
     let cables: Vec<_> = kit
         .tx
