@@ -555,7 +555,25 @@ fn place_symbol(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, 
         .or_else(|| env.library.by_alias(&wanted))
         .ok_or_else(|| format!("there is no symbol {wanted:?}; use list_symbols to search"))?;
     let page = resolve::page_arg(tx.project(), args)?;
-    let at = origin(tx.project(), page, args)?;
+    let rotation_arg = args["rotation"].as_u64().unwrap_or(0);
+    let at = match (num(args, "x")?, num(args, "y")?) {
+        (None, None) => {
+            let rot = match rotation_arg {
+                90 => Rotation::R90,
+                180 => Rotation::R180,
+                270 => Rotation::R270,
+                _ => Rotation::R0,
+            };
+            tx.project()
+                .page(page)
+                .and_then(|p| {
+                    super::layout::free_slot(tx.project(), env.library, p, &symbol.id, rot)
+                })
+                .map(Ok)
+                .unwrap_or_else(|| origin(tx.project(), page, args))?
+        }
+        _ => origin(tx.project(), page, args)?,
+    };
     let rotation = match args["rotation"].as_u64().unwrap_or(0) {
         0 => Rotation::R0,
         90 => Rotation::R90,
@@ -591,16 +609,31 @@ fn place_symbol(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, 
         .and_then(|d| project.device(d))
         .map(|d| d.tag.to_string())
         .unwrap_or_else(|| "no device".into());
-    let pins: Vec<&str> = s.pins.iter().map(|p| p.name.as_str()).collect();
+    let pins: Vec<String> = (0..s.pins.len() as u16)
+        .filter_map(|i| {
+            let p = s.pin_position(i)?;
+            Some(format!(
+                "{} at ({:.0}, {:.0})",
+                s.pins[usize::from(i)].name,
+                p.x,
+                p.y
+            ))
+        })
+        .collect();
+    let r = super::layout::symbol_rect(env.library, s);
     let pname = project
         .page(page)
         .map(|p| p.name.clone())
         .unwrap_or_default();
     Ok(format!(
-        "Place {} as {who} on page {pname} at ({:.0}, {:.0}) mm; pins {}",
+        "Place {} as {who} on page {pname} at ({:.0}, {:.0}) mm; covers x {:.0} to {:.0}, y {:.0} to {:.0} mm; pins {}",
         symbol.name,
         at.x,
         at.y,
+        r.min_x,
+        r.max_x,
+        r.min_y,
+        r.max_y,
         pins.join(", ")
     ))
 }

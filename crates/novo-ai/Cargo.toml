@@ -23,9 +23,11 @@ novo-layout.workspace = true
 novo-thermal.workspace = true
 novo-sim.workspace = true
 novo-storage.workspace = true
+novo-wiring.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+novo-pdf.workspace = true
 
 [lints]
 workspace = true

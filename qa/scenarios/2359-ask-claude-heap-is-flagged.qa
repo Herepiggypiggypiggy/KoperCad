@@ -1,0 +1,35 @@
+@title Ask Claude parts piled at the page corner are flagged as outside the frame
+@area Assistant
+@sizes 1366x768
+@env KOPERCAD_AI_REPLAY=qa/replay/layout-heap.json
+@env ANTHROPIC_API_KEY=sk-ant-api03-qa-replay-key-0000000000
+# Answers come from qa/replay/layout-heap.json, nothing is sent. Consent is given the way a person does.
+click_text "New project"
+wait 20
+key ctrl+k
+wait 6
+text ask claude
+wait 8
+key Enter
+wait 10
+expect "Test replay"
+scroll 1200 300 -300
+wait 4
+click_text "Whole project"
+wait 4
+scroll 1200 300 -3000
+wait 4
+click_text "I have read this and agree"
+wait 4
+click_text "Turn Claude on" Button
+wait 8
+expect "Claude is on"
+click_text "" MultilineTextInput
+wait 3
+text Place four parts on page 1
+click_text Send Button
+wait 60
+expect "outside the page frame"
+expect "overlap"
+shot ask-claude-heap-card
+check_layout

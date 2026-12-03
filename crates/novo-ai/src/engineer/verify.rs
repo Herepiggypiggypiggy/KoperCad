@@ -16,6 +16,16 @@ pub struct Line {
     pub page: Option<String>,
 }
 
+/// The Issues list plus what looks wrong on the page itself (outside the frame,
+/// symbols on top of each other, wires through symbols): what the person and
+/// Claude both have to see before a build counts as done.
+pub fn problems_with_layout(project: &Project) -> Vec<Line> {
+    let mut out = problems(project);
+    out.extend(super::layout::audit(project, super::host::library()));
+    out.sort();
+    out
+}
+
 /// The open problems of the Issues list (waived ones excluded).
 pub fn problems(project: &Project) -> Vec<Line> {
     let mut out: Vec<Line> = novo_reports::issues::open(project)

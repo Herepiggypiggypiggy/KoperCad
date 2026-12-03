@@ -336,7 +336,7 @@ fn run_inner(s: &Scenario, mode: &Mode, report: &mut RunReport) -> Result<(), St
     let resources = Resources::new(Vec::new());
     let mut doc = base_document(&s.setup, &resources)?;
     let base: Project = doc.project().clone();
-    let problems_before = verify::problems(&base);
+    let problems_before = verify::problems_with_layout(&base);
 
     let script = Script::default();
     let (transport, key, model_id, effort): (Box<dyn Transport>, ApiKey, String, String) =
@@ -456,7 +456,7 @@ fn run_inner(s: &Scenario, mode: &Mode, report: &mut RunReport) -> Result<(), St
     let after = doc.project().clone();
     report.steps = out.steps.iter().map(|s| s.summary.clone()).collect();
     report.diff = out.diff.lines();
-    let problems_after = verify::problems(&after);
+    let problems_after = verify::problems_with_layout(&after);
     report.problems_after = problems_after
         .iter()
         .map(|l| format!("{}: {}", l.severity, l.message))

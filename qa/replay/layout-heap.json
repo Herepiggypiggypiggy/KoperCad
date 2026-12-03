@@ -1,0 +1,128 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will place four parts in the draft and check them."
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_0",
+    "name": "set_plan",
+    "input": {
+     "steps": [
+      {
+       "title": "Place the parts",
+       "status": "doing"
+      },
+      {
+       "title": "Run the design checks",
+       "status": "todo"
+      }
+     ]
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_1",
+    "name": "propose_edit",
+    "input": {
+     "action": "place_symbol",
+     "args": {
+      "symbol": "iec/protection/fuse",
+      "page": "1",
+      "x": 0,
+      "y": 0
+     }
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_2",
+    "name": "propose_edit",
+    "input": {
+     "action": "place_symbol",
+     "args": {
+      "symbol": "iec/operators/pushbutton_mushroom_no",
+      "page": "1",
+      "x": 0,
+      "y": 1
+     }
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_3",
+    "name": "propose_edit",
+    "input": {
+     "action": "place_symbol",
+     "args": {
+      "symbol": "iec/coils/relay",
+      "page": "1",
+      "x": 0,
+      "y": 2
+     }
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_4",
+    "name": "propose_edit",
+    "input": {
+     "action": "place_symbol",
+     "args": {
+      "symbol": "iec/signalling/lamp",
+      "page": "1",
+      "x": 0,
+      "y": 3
+     }
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "t2_0",
+    "name": "run_checks",
+    "input": {}
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_3",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "The four parts are in the draft. The checks name where they sit; review the change set before Apply."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ }
+]
