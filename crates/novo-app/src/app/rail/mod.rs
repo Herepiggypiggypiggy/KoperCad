@@ -22,13 +22,6 @@ pub(in crate::app) mod reports;
 pub(in crate::app) mod schematic;
 pub(in crate::app) mod three_d;
 
-#[cfg(test)]
-mod tests {
-    mod reports;
-    mod tools;
-    mod workspaces;
-}
-
 /// The collapsed width of the rail.
 pub(super) const WIDTH: f32 = 48.0;
 /// The expanded width of the rail.
@@ -752,4 +745,11 @@ fn fly_row(ui: &mut egui::Ui, row: &FlyEntry, order: &mut Vec<egui::Id>) -> (Rec
         response.surrender_focus();
     }
     (rect, clicked)
+}
+
+#[cfg(test)]
+mod tests {
+    mod reports;
+    mod tools;
+    mod workspaces;
 }
