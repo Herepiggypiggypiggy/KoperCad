@@ -775,6 +775,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2359b-ask-claude-heap-is-flagged | (1920) Ask Claude parts piled at the page corner are flagged as outside the frame | Assistant | 1920x1080 | env | 29 | - |
 | 2360-ask-claude-looks-at-the-page | Ask Claude looks at the page it built before it finishes | Assistant | 1366x768 | env | 37 | - |
 | 2360b-ask-claude-looks-at-the-page | (1920) Ask Claude looks at the page it built before it finishes | Assistant | 1920x1080 | env | 37 | - |
+| 2370-ask-claude-builds-from-connections | Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1366x768 | env | 38 | - |
+| 2370b-ask-claude-builds-from-connections | (1920) Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1920x1080 | env | 38 | - |
 | 2373-ask-claude-lays-out-the-cabinet | Ask Claude lays out the cabinet and looks at the plate | Assistant | 1366x768 | env | 40 | - |
 | 2373b-ask-claude-lays-out-the-cabinet | (1920) Ask Claude lays out the cabinet and looks at the plate | Assistant | 1920x1080 | env | 40 | - |
 | 24-learn-challenge-stop | Challenge lesson: the motor will not stop (jumper across the stop button) | Learn | both |  | 24 | - |

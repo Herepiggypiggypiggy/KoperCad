@@ -13,6 +13,7 @@
 //! - [`host`]: the tool host for a turn, and committing a change set.
 
 pub mod actions;
+pub mod build;
 pub mod cabinet;
 pub mod cabinet_build;
 pub mod cabinet_picture;

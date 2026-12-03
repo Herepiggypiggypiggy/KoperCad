@@ -490,7 +490,10 @@ impl NovoApp {
 
     /// Writes the compliance report next to the project and says where it
     /// went. A PDF KoperCAD wrote is replaced; an HTML page is always ours.
-    pub(in crate::app) fn export_standards_report(&mut self, format: StandardsFormat) -> Option<PathBuf> {
+    pub(in crate::app) fn export_standards_report(
+        &mut self,
+        format: StandardsFormat,
+    ) -> Option<PathBuf> {
         let name = self.project_name()?;
         if self.refuse_empty_report("standards report") {
             return None;
