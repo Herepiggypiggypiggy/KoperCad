@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// `F1 = -F1, S1 = -S1` from the answer of `build_circuit`.
-fn tags_of(said: &str) -> Vec<(String, String)> {
+pub(super) fn tags_of(said: &str) -> Vec<(String, String)> {
     let Some((_, list)) = said.split_once("Tags: ") else {
         return Vec::new();
     };
