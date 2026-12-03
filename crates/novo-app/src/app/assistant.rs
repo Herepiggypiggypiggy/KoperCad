@@ -1532,6 +1532,7 @@ fn tool_phrase(name: &str) -> &'static str {
         "list_macros" => "Looked at the ready-made circuits",
         "list_symbols" => "Searched the symbol library",
         "ask_user" => "Asked you a question",
+        "view_page" => "Looked at the page",
         _ => "Used a tool",
     }
 }

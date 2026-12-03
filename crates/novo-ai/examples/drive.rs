@@ -31,6 +31,12 @@ fn main() {
             t
         );
     }
+    if let Some(page) = host.draft().pages().next() {
+        let lib = novo_ai::engineer::host::library();
+        if let Some((png, _)) = novo_ai::engineer::render::page_png(host.draft(), lib, page) {
+            std::fs::write(a[1].replace(".pdf", ".png"), png).unwrap();
+        }
+    }
     let pdf = novo_pdf::export_pdf(host.draft(), &novo_pdf::PdfOptions::default()).unwrap();
     std::fs::write(&a[1], pdf).unwrap();
 }
