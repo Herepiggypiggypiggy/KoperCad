@@ -3,7 +3,7 @@
 use novo_core::Project;
 use novo_reports::{AssemblyChecklist, Report};
 
-use super::assembly::print_pack;
+use crate::app::assembly::print_pack;
 
 fn lesson(path: &str) -> Project {
     let file = format!("{}/../../assets/lessons/{path}", env!("CARGO_MANIFEST_DIR"));
@@ -37,7 +37,7 @@ fn the_pack_opens_each_cabinet_with_its_build_order_and_ends_with_the_cut_list()
 /// asking for a cut of the cable's length (the work cards say the same).
 #[test]
 fn a_cable_core_is_run_with_its_cable_and_never_cut() {
-    use super::gate1_tests::Drive;
+    use crate::app::gate1_tests::Drive;
     use crate::actions::Action;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
