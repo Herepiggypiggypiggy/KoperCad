@@ -102,7 +102,6 @@ pub enum Profile {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-#[non_exhaustive]
 pub enum Shape {
     /// Fills `Item::size`.
     Box,
@@ -276,10 +275,11 @@ pub struct PeStrip {
     pub runs: Vec<(f32, f32)>,
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "bounds-counter"))]
 thread_local! {
-    /// How often `Scene::bounds` ran on this thread (tests only).
-    pub(crate) static BOUNDS_CALLS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// How often `Scene::bounds` ran on this thread (tests only; the
+    /// `bounds-counter` feature lets novo-view3d's tests read it).
+    pub static BOUNDS_CALLS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 impl Scene {
@@ -348,7 +348,7 @@ impl Scene {
     /// Bounds of everything. Walks every item and wire point: take it once
     /// per frame, never once per item.
     pub fn bounds(&self) -> Aabb {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "bounds-counter"))]
         BOUNDS_CALLS.with(|c| c.set(c.get() + 1));
         let mut b = Aabb::EMPTY;
         for i in &self.items {

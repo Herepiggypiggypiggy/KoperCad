@@ -3391,6 +3391,17 @@ name = "novo-safety"
 version = "0.1.0"
 
 [[package]]
+name = "novo-scene3d"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "novo-checks",
+ "novo-core",
+ "novo-layout",
+ "novo-routing",
+]
+
+[[package]]
 name = "novo-sim"
 version = "0.1.0"
 dependencies = [
@@ -3516,10 +3527,8 @@ dependencies = [
  "glam",
  "log",
  "naga",
- "novo-checks",
- "novo-core",
  "novo-layout",
- "novo-routing",
+ "novo-scene3d",
  "novo-theme",
  "pollster 1.0.1",
  "wgpu",
