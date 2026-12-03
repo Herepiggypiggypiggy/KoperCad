@@ -360,20 +360,90 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
         }
         return nets;
     }
-    let mut issues = Vec::new();
-    let mut runs: Vec<(PinKey, PinKey)> = Vec::new();
-    let n = graph.points.len();
-    let mut index: HashMap<&PinKey, usize> = HashMap::with_capacity(n);
-    for (i, p) in graph.points.iter().enumerate() {
-        if index.entry(&p.key).or_insert(i) != &i {
-            issues.push(NetIssue::DuplicateKey { key: p.key.clone() });
+    let mut st = Rebuild::new(graph);
+    join_by_position(&mut st);
+    join_t_joints(&mut st);
+    facing_runs(&mut st);
+    back_node_legs(&mut st);
+    join_conductors(&mut st);
+    let interruption_points = pair_interruptions(&mut st);
+    join_bridges(&mut st);
+    let found = collect_nets(&mut st);
+    report_findings(&mut st, &found, &interruption_points);
+    ReconNets {
+        nets: found.nets,
+        issues: st.issues,
+        runs: st.runs,
+        by_pin: found.by_pin,
+    }
+}
+
+/// What the rebuild has joined and found so far.
+struct Rebuild<'a> {
+    graph: &'a ConnGraph,
+    n: usize,
+    issues: Vec<NetIssue>,
+    runs: Vec<(PinKey, PinKey)>,
+    index: HashMap<&'a PinKey, usize>,
+    /// Elements: points first, then both ends of each line.
+    dsu: Dsu,
+    lone_line_ends: Vec<(u32, i64, i64)>,
+    backed: Vec<Vec<bool>>,
+}
+
+impl<'a> Rebuild<'a> {
+    fn new(graph: &'a ConnGraph) -> Self {
+        let mut issues = Vec::new();
+        let runs: Vec<(PinKey, PinKey)> = Vec::new();
+        let n = graph.points.len();
+        let mut index: HashMap<&PinKey, usize> = HashMap::with_capacity(n);
+        for (i, p) in graph.points.iter().enumerate() {
+            if index.entry(&p.key).or_insert(i) != &i {
+                issues.push(NetIssue::DuplicateKey { key: p.key.clone() });
+            }
+        }
+        let dsu = Dsu::new(n + 2 * graph.lines.len());
+        Rebuild {
+            graph,
+            n,
+            issues,
+            runs,
+            index,
+            dsu,
+            lone_line_ends: Vec::new(),
+            backed: vec![vec![false; 4]; n],
         }
     }
-    // Elements: points first, then both ends of each line.
-    let line_end = |l: usize, end: usize| n + 2 * l + end;
-    let mut dsu = Dsu::new(n + 2 * graph.lines.len());
+}
 
-    // Rule 2 and coincident points: group by position.
+/// The slot of a direction in the `backed` flags.
+fn slot(d: Dir) -> usize {
+    match d {
+        Dir::Left => 0,
+        Dir::Right => 1,
+        Dir::Up => 2,
+        Dir::Down => 3,
+    }
+}
+
+/// What the nets of real points came to.
+struct Collected {
+    nets: Vec<ReconNet>,
+    by_pin: HashMap<PinKey, usize>,
+    net_of_root: HashMap<usize, usize>,
+    root_of_point: Vec<usize>,
+}
+
+/// Rule 2 and coincident points: group by position.
+fn join_by_position(st: &mut Rebuild<'_>) {
+    let (graph, n) = (st.graph, st.n);
+    let Rebuild {
+        dsu,
+        runs,
+        lone_line_ends,
+        ..
+    } = st;
+    let line_end = |l: usize, end: usize| n + 2 * l + end;
     let mut at: BTreeMap<Cell, Vec<usize>> = BTreeMap::new();
     for (i, p) in graph.points.iter().enumerate() {
         at.entry(cell(p.page, p.at)).or_default().push(i);
@@ -386,7 +456,6 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
             .or_default()
             .push(line_end(l, 1));
     }
-    let mut lone_line_ends = Vec::new();
     for (&(page, x, y), members) in &at {
         let touches = |i: &usize| *i >= n || graph.points[*i].node;
         if members.iter().any(touches) {
@@ -421,7 +490,13 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
             lone_line_ends.push((page, x, y));
         }
     }
-    // A node on a line's interior is a T joint.
+}
+
+/// A node on a line's interior is a T joint.
+fn join_t_joints(st: &mut Rebuild<'_>) {
+    let (graph, n) = (st.graph, st.n);
+    let Rebuild { dsu, .. } = st;
+    let line_end = |l: usize, end: usize| n + 2 * l + end;
     for (i, p) in graph.points.iter().enumerate().filter(|(_, p)| p.node) {
         for (l, line) in graph.lines.iter().enumerate() {
             if line.page == p.page && on_interior(p.at, line.from, line.to) {
@@ -429,7 +504,19 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
             }
         }
     }
+}
 
+/// Rules 1 and 3: facing runs.
+fn facing_runs(st: &mut Rebuild<'_>) {
+    let (graph, n) = (st.graph, st.n);
+    let Rebuild {
+        index,
+        dsu,
+        issues,
+        runs,
+        backed,
+        ..
+    } = st;
     // Rules 1 and 3: facing runs. Points are binned by the coordinate a run
     // keeps (rows for horizontal runs, columns for vertical ones); a run
     // looks into the neighbouring bins for the 0.2 mm line tolerance.
@@ -448,13 +535,6 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
             }
         }
         v
-    };
-    let mut backed = vec![vec![false; 4]; n];
-    let slot = |d: Dir| match d {
-        Dir::Left => 0,
-        Dir::Right => 1,
-        Dir::Up => 2,
-        Dir::Down => 3,
     };
     for (i, p) in graph.points.iter().enumerate() {
         for &d in &p.facing {
@@ -522,7 +602,12 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
             }
         }
     }
-    // A leg is also backed by a drawn line leaving the node that way.
+}
+
+/// A leg is also backed by a drawn line leaving the node that way.
+fn back_node_legs(st: &mut Rebuild<'_>) {
+    let graph = st.graph;
+    let backed = &mut st.backed;
     for (i, p) in graph.points.iter().enumerate().filter(|(_, p)| p.node) {
         for &d in &p.facing {
             let (sx, sy) = d.step();
@@ -550,8 +635,12 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
             }
         }
     }
+}
 
-    // Rule 4: terminals.
+/// Rule 4: terminals.
+fn join_conductors(st: &mut Rebuild<'_>) {
+    let graph = st.graph;
+    let dsu = &mut st.dsu;
     let mut conductors: HashMap<&str, usize> = HashMap::new();
     for (i, p) in graph.points.iter().enumerate() {
         if let Some(c) = &p.conductor {
@@ -563,8 +652,14 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
             }
         }
     }
+}
 
-    // Rule 5: interruption points pair in `seq` order.
+/// Rule 5: interruption points pair in `seq` order.
+fn pair_interruptions(st: &mut Rebuild<'_>) -> BTreeSet<usize> {
+    let graph = st.graph;
+    let Rebuild {
+        index, dsu, issues, ..
+    } = st;
     let mut by_name: BTreeMap<&str, Vec<(u32, usize)>> = BTreeMap::new();
     let mut interruption_points = BTreeSet::new();
     for it in &graph.interruptions {
@@ -597,8 +692,15 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
             });
         }
     }
+    interruption_points
+}
 
-    // Rule 6.
+/// Rule 6.
+fn join_bridges(st: &mut Rebuild<'_>) {
+    let graph = st.graph;
+    let Rebuild {
+        index, dsu, issues, ..
+    } = st;
     for (a, b) in &graph.bridges {
         match (index.get(a), index.get(b)) {
             (Some(&i), Some(&j)) => dsu.union(i, j),
@@ -611,8 +713,12 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
             }
         }
     }
+}
 
-    // Collect nets of real points, in input order.
+/// Collect nets of real points, in input order.
+fn collect_nets(st: &mut Rebuild<'_>) -> Collected {
+    let (graph, n) = (st.graph, st.n);
+    let dsu = &mut st.dsu;
     let mut net_of_root: HashMap<usize, usize> = HashMap::new();
     let mut nets: Vec<ReconNet> = Vec::new();
     let mut by_pin = HashMap::new();
@@ -639,8 +745,24 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
     for net in &mut nets {
         net.pages.sort_unstable();
     }
+    Collected {
+        nets,
+        by_pin,
+        net_of_root,
+        root_of_point,
+    }
+}
 
-    // Findings.
+fn report_findings(st: &mut Rebuild<'_>, found: &Collected, interruption_points: &BTreeSet<usize>) {
+    let graph = st.graph;
+    let Rebuild { issues, backed, .. } = st;
+    let lone_line_ends = std::mem::take(&mut st.lone_line_ends);
+    let Collected {
+        nets,
+        net_of_root,
+        root_of_point,
+        ..
+    } = found;
     for (i, p) in graph.points.iter().enumerate() {
         if p.node {
             for &d in &p.facing {
@@ -661,12 +783,6 @@ pub fn rebuild_nets(graph: &ConnGraph) -> ReconNets {
     }
     for (page, x_um, y_um) in lone_line_ends {
         issues.push(NetIssue::DanglingLineEnd { page, x_um, y_um });
-    }
-    ReconNets {
-        nets,
-        issues,
-        runs,
-        by_pin,
     }
 }
 
