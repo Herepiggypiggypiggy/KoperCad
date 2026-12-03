@@ -1377,7 +1377,13 @@ impl NovoApp {
     }
 
     /// Place, edit, page, navigation and proposal commands.
-    fn command_edit_nav(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>, pointer: Option<egui::Pos2>) -> bool {
+    fn command_edit_nav(
+        &mut self,
+        ctx: &egui::Context,
+        id: &str,
+        argument: Option<&str>,
+        pointer: Option<egui::Pos2>,
+    ) -> bool {
         match id {
             "tool.place" => match argument.filter(|a| !a.trim().is_empty()) {
                 Some(text) => self.wb.field.open_with(Mode::Place, text, pointer),
@@ -2024,7 +2030,6 @@ impl NovoApp {
         }
         true
     }
-
 
     /// Selects everything drawn on the current page (Ctrl+A). Selection is
     /// not a model edit, so there is nothing to undo.
