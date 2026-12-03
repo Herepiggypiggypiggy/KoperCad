@@ -355,6 +355,54 @@ impl EngineerHost {
         }
     }
 
+    fn view_cabinet(&mut self, input: &Value) -> ToolReply {
+        if !self.scope.allows(DataScope::Project) {
+            return self.denied(DataScope::Project);
+        }
+        let id = match super::cabinet::enclosure_arg(&self.draft, input) {
+            Ok(id) => id,
+            Err(e) => {
+                return ToolReply {
+                    text: e,
+                    is_error: true,
+                };
+            }
+        };
+        let Some((png, scale)) = super::cabinet_picture::cabinet_png(&self.draft, id) else {
+            return ToolReply {
+                text: "the enclosure has no mounting plate yet; call build_cabinet".into(),
+                is_error: true,
+            };
+        };
+        self.images.push(crate::image::Image::png(&png));
+        let section = super::cabinet::section(&self.draft);
+        let mine = section
+            .as_array()
+            .and_then(|l| {
+                let tag = self
+                    .draft
+                    .get::<novo_core::Structure>(id)
+                    .map(|s| s.tag.to_string())?;
+                l.iter().find(|e| e["enclosure"] == tag.as_str())
+            })
+            .cloned()
+            .unwrap_or(Value::Null);
+        ToolReply {
+            text: super::super::tools::clip_for_tools(
+                &json!({
+                    "picture": format!("the plate drawn at {scale:.2} pixels per mm, millimetres from the top left, x right, y down; grey rails, tan ducts, devices shaded white to red by power loss (planning value) with their tags, orange outline = size is a guess, red outline = overlap or off the plate, blue = routed wires"),
+                    "layout_problems": mine["layout_problems"],
+                    "not_placed_yet": mine["not_placed_yet"],
+                    "door_problems": mine["door_problems"],
+                    "wire_runs": super::cabinet_build::runs_text(&self.draft, id),
+                    "next": "fix what is listed with move/turn/unplace actions or build_cabinet again; heat_estimate gives the temperatures",
+                })
+                .to_string(),
+            ),
+            is_error: false,
+        }
+    }
+
     fn standards(&self) -> ToolReply {
         if !self.scope.allows(DataScope::Project) {
             return self.denied(DataScope::Project);
@@ -680,6 +728,15 @@ impl ToolHost for EngineerHost {
                 "required": ["page"]},
         }));
         specs.push(json!({
+            "name": "view_cabinet",
+            "description": "Shows you a picture of an enclosure's mounting plate in your draft: \
+                            rails, ducts, every device with its tag shaded by its power loss, \
+                            guessed sizes and overlaps outlined, and the routed wires; plus the \
+                            layout problems, devices not placed and the wire run summary. Look at \
+                            it after build_cabinet and before you say the cabinet is done.",
+            "input_schema": {"type": "object", "properties": {"enclosure": {"type": "string"}}},
+        }));
+        specs.push(json!({
             "name": "set_plan",
             "description": "Shows the person your plan as a checklist and keeps it current. Call \
                             it first for any job of more than two edits, and again as steps \
@@ -750,6 +807,7 @@ impl EngineerHost {
             "set_plan" => self.set_plan(input),
             "ask_user" => self.ask(input),
             "view_page" => self.view_page(input),
+            "view_cabinet" => self.view_cabinet(input),
             other => self.reads.call(other, input),
         }
     }

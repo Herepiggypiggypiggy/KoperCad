@@ -60,6 +60,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "place_in_cabinet" => super::cabinet::place_in_cabinet(tx, args),
         "turn_in_cabinet" => super::cabinet::turn_in_cabinet(tx, args),
         "unplace_from_cabinet" => super::cabinet::unplace_from_cabinet(tx, args),
+        "build_cabinet" => super::cabinet_build::build_cabinet(tx, env, args),
         "place_all_in_cabinet" => super::cabinet::place_all_in_cabinet(tx, args),
         "assign_catalog_part" => super::cabinet::assign_catalog_part(tx, env.catalog, args),
         other => Err(format!("unknown action {other:?}")),
@@ -341,6 +342,29 @@ pub fn catalogue() -> Vec<EditAction> {
             name: "unplace_from_cabinet",
             description: "Takes a device off the plate (the device itself stays in the project).",
             schema: json!({"type": "object", "properties": {"device": device}, "required": ["device"]}),
+        },
+        EditAction {
+            name: "build_cabinet",
+            description: "Lays out the cabinet for you: say which enclosure and KoperCAD does the \
+                          geometry with the same engines as the Cabinet workspace. It makes the \
+                          enclosure if there is none, picks the smallest standard plate that holds \
+                          every device with spare room (or uses width and height if you give \
+                          them), places every device of the schematic on DIN rails by the rules \
+                          (power on top, heavy and hot parts at the bottom, hot parts away from \
+                          heat-sensitive ones), adds wiring ducts between the rows, sends pilot \
+                          devices to the door when it has one, and routes the wires. Use this \
+                          instead of place_in_cabinet with coordinates. Assign parts first \
+                          (search_catalog, assign_catalog_part): a device without a part has a \
+                          guessed size. Then call view_cabinet and fix what it lists.",
+            schema: json!({"type": "object", "properties": {
+                "enclosure": enclosure,
+                "width": {"type": "number", "description": "plate width in mm; leave out to let KoperCAD pick"},
+                "height": {"type": "number", "description": "plate height in mm; leave out to let KoperCAD pick"},
+                "margin": {"type": "number"},
+                "keep_plate": {"type": "boolean", "description": "do not change an existing plate"},
+                "rebuild": {"type": "boolean", "description": "take every device off the plate first and place them all again (untangles a heap)"},
+                "assign_parts": {"type": "boolean", "description": "default true: give devices without a part the catalog part when the match is clear, so sizes are real"},
+                "reserve": {"type": "boolean", "description": "default true: leave about a quarter of the plate free"}}}),
         },
         EditAction {
             name: "place_all_in_cabinet",

@@ -9,7 +9,7 @@
 //!
 //!   --only ID        run one scenario (repeatable)
 //!   --list           list the scenarios
-//!   --bench          the 12 benchmark prompts (needs --real)
+//!   --bench          the 15 benchmark prompts (needs --real)
 //!   --model ID       model for --real (default: the app's default)
 //!   --effort LEVEL   low, medium or high
 //!   --budget USD     stop a scenario past this estimated cost (default 0.60)
@@ -33,7 +33,7 @@ a run costs a few cents per scenario. The key is never printed or written.
 Options:
   --only ID        run one scenario (repeatable)
   --list           list the scenarios
-  --bench          the 12 benchmark prompts (needs --real; scored 0 to 100 by the program)
+  --bench          the 15 benchmark prompts (needs --real; scored 0 to 100 by the program)
   --real           use your own API key instead of the scripted model
   --model ID       model for --real (default: the app's default)
   --effort LEVEL   low, medium or high

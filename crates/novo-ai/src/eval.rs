@@ -790,8 +790,20 @@ const BENCH: &[(&str, &str)] = &[
         include_str!("../eval/bench/ambiguous-safety.json"),
     ),
     (
+        "cabinet-door-pilots",
+        include_str!("../eval/bench/cabinet-door-pilots.json"),
+    ),
+    (
+        "cabinet-fix-the-heap",
+        include_str!("../eval/bench/cabinet-fix-the-heap.json"),
+    ),
+    (
         "cabinet-for-starter",
         include_str!("../eval/bench/cabinet-for-starter.json"),
+    ),
+    (
+        "cabinet-hot-and-cold",
+        include_str!("../eval/bench/cabinet-hot-and-cold.json"),
     ),
     ("dol-2k2", include_str!("../eval/bench/dol-2k2.json")),
     (
