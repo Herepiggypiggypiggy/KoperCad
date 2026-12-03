@@ -23,3 +23,5 @@
 - 2026-12-03: `rebuild_nets` (novo-interop eplan/nets.rs, 326 lines) cut into a `Rebuild` state struct and one function per rule (`join_by_position`, `join_t_joints`, `facing_runs`, `back_node_legs`, `join_conductors`, `pair_interruptions`, `join_bridges`, `collect_nets`, `report_findings`). G1-G3 pass; strings identical; G4 N/A.
 
 - 2026-12-03: `plate_drawing` (novo-layout plate_drawing.rs, 330 lines) cut into `Cx`, `plate_outlines`, `taken_texts`, `rail_duct_marks`, `device_tags`, `hole_marks`, `ordinate_dimensions`, `overall_dimensions`. G1-G3 pass; strings identical; G4 N/A (pure engine; drawing data only).
+
+- 2026-12-03: `Setup::new` (novo-thermal setup.rs, 397 lines) cut into a `Mesh` struct (with `cells_of`) and `blockage`, `plate_cells`, `walls`, `device_cells`, `obstacle_sources`, `opening_ports`, `circulation`, `heatsinks`, `capacities`, `jets`. Same order of the two error checks (device outside, vent without area). G1-G3 pass; strings identical; G4 N/A.
