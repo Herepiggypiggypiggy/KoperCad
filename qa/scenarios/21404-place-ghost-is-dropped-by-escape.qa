@@ -9,16 +9,22 @@ text "place macro"
 wait 5
 key Enter
 wait 10
+text motor starter dol
+wait 8
 click_text "Motor starter DOL" Label
 wait 10
+expect_not "No macro picked"
 click_text Place Button
 wait 5
 move 500 300
 wait 8
+expect "Click to drop it"
 expect "Motor starter DOL"
 shot ghost-before-escape
 key Escape
 wait 8
+expect_not "Click to drop it"
 expect_not "Motor starter DOL"
+expect_scene "symbols: 0"
 shot ghost-dropped
 check_layout
