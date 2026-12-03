@@ -348,9 +348,6 @@ mod single_line_view;
 mod single_line_view_tests;
 mod sizing;
 mod standards;
-mod standards_report;
-#[cfg(test)]
-mod standards_report_tests;
 mod start_screen;
 mod status_bar;
 #[cfg(test)]

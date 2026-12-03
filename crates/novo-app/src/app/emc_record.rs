@@ -9,7 +9,7 @@ use novo_emc::{Report, Severity, Status, Subject};
 use novo_reports::{Cell, Column, ReportOutput, Section};
 
 use super::pdf::{replaceable_path, write_replacing};
-use super::standards_report::wrap;
+use super::standards::report::wrap;
 use super::{Level, NovoApp, projects_dir};
 
 /// Which file the record is written as.

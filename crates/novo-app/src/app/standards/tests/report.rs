@@ -1,7 +1,7 @@
 //! The standards report command: no standard selected says so, a selected
 //! set writes a PDF and a web page beside the project.
 
-use super::gate1_tests::Drive;
+use crate::app::gate1_tests::Drive;
 use crate::actions::Action;
 use novo_checks::standards::{self, StandardSet};
 
@@ -20,7 +20,7 @@ fn the_command_is_known_and_writes_the_design_checks_without_a_standard() {
     assert!(novo_workflow::commands::get("export.standards_report").is_some());
     let html = dir.path().join("Plant standards.html");
     d.app
-        .write_standards_report(super::standards_report::StandardsFormat::Html, &html)
+        .write_standards_report(crate::app::standards::report::StandardsFormat::Html, &html)
         .expect("written with no standard selected");
     let text = std::fs::read_to_string(html).unwrap();
     assert!(text.contains("Design checks"));
@@ -36,7 +36,7 @@ fn the_report_lists_every_check_family_with_its_basis_and_never_claims_complianc
     }));
     let html = dir.path().join("Plant standards.html");
     d.app
-        .write_standards_report(super::standards_report::StandardsFormat::Html, &html)
+        .write_standards_report(crate::app::standards::report::StandardsFormat::Html, &html)
         .unwrap();
     let text = std::fs::read_to_string(&html).unwrap();
     for f in novo_checks::standards::design::FAMILIES {
@@ -56,7 +56,7 @@ fn the_report_lists_every_check_family_with_its_basis_and_never_claims_complianc
     assert!(!text.contains("can be trusted"));
     let project = d.app.backend.document().unwrap().project();
     let doc = standards::document::build(project, &standards::compliance(project));
-    let out = super::standards_report::report_output(&doc);
+    let out = crate::app::standards::report::report_output(&doc);
     for id in ["limits", "design_summary", "design_detail"] {
         assert!(out.section(id).is_some(), "{id}");
     }
@@ -64,7 +64,7 @@ fn the_report_lists_every_check_family_with_its_basis_and_never_claims_complianc
     assert_ne!(heat.verdict, standards::document::Verdict::Pass);
     let pdf = dir.path().join("Plant standards.pdf");
     d.app
-        .write_standards_report(super::standards_report::StandardsFormat::Pdf, &pdf)
+        .write_standards_report(crate::app::standards::report::StandardsFormat::Pdf, &pdf)
         .expect("pdf");
 }
 
@@ -76,12 +76,12 @@ fn a_selected_standard_gives_a_pdf_and_a_web_page() {
     }));
     let pdf = dir.path().join("Plant standards.pdf");
     d.app
-        .write_standards_report(super::standards_report::StandardsFormat::Pdf, &pdf)
+        .write_standards_report(crate::app::standards::report::StandardsFormat::Pdf, &pdf)
         .expect("pdf written");
     assert!(std::fs::read(&pdf).unwrap().starts_with(b"%PDF"));
     let html = dir.path().join("Plant standards.html");
     d.app
-        .write_standards_report(super::standards_report::StandardsFormat::Html, &html)
+        .write_standards_report(crate::app::standards::report::StandardsFormat::Html, &html)
         .expect("html written");
     let text = std::fs::read_to_string(html).unwrap();
     assert!(text.contains("IEC 60204-1"));
@@ -89,7 +89,7 @@ fn a_selected_standard_gives_a_pdf_and_a_web_page() {
     assert!(text.contains("does not certify"));
     let xlsx = dir.path().join("Plant standards.xlsx");
     d.app
-        .write_standards_report(super::standards_report::StandardsFormat::Excel, &xlsx)
+        .write_standards_report(crate::app::standards::report::StandardsFormat::Excel, &xlsx)
         .expect("xlsx written");
     assert!(std::fs::read(&xlsx).unwrap().starts_with(b"PK"));
 }
@@ -102,7 +102,7 @@ fn the_notice_has_its_own_section_and_no_cell_is_cut() {
     }));
     let project = d.app.backend.document().unwrap().project();
     let doc = standards::document::build(project, &standards::compliance(project));
-    let report = super::standards_report::report_output(&doc);
+    let report = crate::app::standards::report::report_output(&doc);
     let notice = report.section("notice").expect("notice section");
     assert_eq!(notice.columns.len(), 1);
     assert!(notice.rows.len() >= 2);
@@ -175,26 +175,26 @@ fn colours_are_not_checkable_when_no_wire_states_one() {
 fn selecting_a_standard_adds_findings_and_the_pill_and_list_say_so() {
     let (_dir, mut d) = example();
     let none = d.app.problems().to_vec();
-    assert_eq!(super::checks::standards_findings(&none), 0);
-    assert!(super::checks::standards_note(0, 4).is_none());
+    assert_eq!(crate::app::checks::standards_findings(&none), 0);
+    assert!(crate::app::checks::standards_note(0, 4).is_none());
     assert!(d.app.edit_project("Select standards", |tx| {
         standards::select(tx, &StandardSet::ALL)
     }));
     d.frame();
     let all = d.app.problems().to_vec();
-    let n = super::checks::standards_findings(&all);
+    let n = crate::app::checks::standards_findings(&all);
     assert!(
         n > 0,
         "the example has standards findings with every set on"
     );
-    let note = super::checks::standards_note(n, n + 1).unwrap();
+    let note = crate::app::checks::standards_note(n, n + 1).unwrap();
     assert!(note.contains("standards you selected"), "{note}");
     assert!(
         note.starts_with(&format!("{n} of the {} errors", n + 1)),
         "{note}"
     );
     assert!(
-        super::checks::standards_note(1, 6)
+        crate::app::checks::standards_note(1, 6)
             .unwrap()
             .contains("comes")
     );
@@ -205,7 +205,7 @@ fn wire_counts_name_what_they_count_and_agree_with_the_bench_packet() {
     let (dir, mut d) = example();
     let html = dir.path().join("Plant standards.html");
     d.app
-        .write_standards_report(super::standards_report::StandardsFormat::Html, &html)
+        .write_standards_report(crate::app::standards::report::StandardsFormat::Html, &html)
         .unwrap();
     let text = std::fs::read_to_string(&html).unwrap();
     let project = d.app.backend.document().unwrap().project();
@@ -239,13 +239,13 @@ fn no_standard_selected_opens_with_the_design_checks_not_an_empty_table() {
     let project = d.app.backend.document().unwrap().project();
     let doc = standards::document::build(project, &standards::compliance(project));
     assert!(doc.sections.is_empty());
-    let out = super::standards_report::report_output(&doc);
+    let out = crate::app::standards::report::report_output(&doc);
     assert!(out.section("summary").is_none(), "no empty standards table");
     assert_eq!(out.sections[0].key, "notice");
     assert!(out.section("design_summary").is_some());
     let html = dir.path().join("Plant standards.html");
     d.app
-        .write_standards_report(super::standards_report::StandardsFormat::Html, &html)
+        .write_standards_report(crate::app::standards::report::StandardsFormat::Html, &html)
         .unwrap();
     let text = std::fs::read_to_string(&html).unwrap();
     assert!(!text.contains("<th>Standard</th>"));
