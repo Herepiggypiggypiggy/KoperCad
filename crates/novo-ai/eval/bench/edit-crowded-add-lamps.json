@@ -1,0 +1,88 @@
+{
+ "id": "bench-edit-crowded-add-lamps",
+ "category": "bench-edit",
+ "title": "Add lamps to a page that is already crowded.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Motor"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Motor starter DOL",
+    "page": "1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:1",
+    "potential": "L1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:3",
+    "potential": "L2"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:5",
+    "potential": "L3"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": {
+     "symbol_id": 14,
+     "pin": "1"
+    },
+    "potential": "PE"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F3:1",
+    "potential": "L1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-K1:A2",
+    "potential": "N"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Motor starter DOL",
+    "page": "1"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Page 1 has two motor starters side by side. Add a green run lamp for each motor that lights while its contactor is energised. Nothing already drawn may end up overlapped or disconnected."
+  }
+ ],
+ "expect": {
+  "keep_existing": true,
+  "errors_max": 0,
+  "verified": true,
+  "devices_include": [
+   "-P1",
+   "-P2"
+  ],
+  "edit_score_min": 80
+ }
+}

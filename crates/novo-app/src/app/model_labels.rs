@@ -286,7 +286,7 @@ mod tests {
             ),
             (
                 "calculations.rs",
-                include_str!("calculations.rs"),
+                include_str!("calculations/mod.rs"),
                 &["rating"],
                 &["PLANNING_NOTE", "model_labels::"],
             ),

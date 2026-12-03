@@ -15,11 +15,13 @@
 pub mod actions;
 pub mod build;
 pub mod cabinet;
+pub mod edit_ops;
 pub mod field;
 pub mod host;
 pub mod layout;
 pub mod link;
 pub mod machine;
+pub mod pagemap;
 pub mod plcio;
 pub mod render;
 pub mod resolve;
