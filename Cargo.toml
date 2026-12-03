@@ -42,6 +42,7 @@ novo-routing = { path = "crates/novo-routing" }
 novo-safety = { path = "crates/novo-safety" }
 novo-sim = { path = "crates/novo-sim" }
 novo-storage = { path = "crates/novo-storage" }
+novo-scene3d = { path = "crates/novo-scene3d" }
 novo-symbols = { path = "crates/novo-symbols" }
 novo-terminals = { path = "crates/novo-terminals" }
 novo-tests = { path = "crates/novo-tests" }
