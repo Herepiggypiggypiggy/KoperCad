@@ -25,23 +25,37 @@ wait_s 90
 click_text 3D #1
 wait 40
 wait_s 30
+click_text Faces
+wait 4
 expect "Peel"
 expect "Section"
+key Escape
+wait 4
 click_text Door
 wait 6
 drag 600 700 470 700
 wait 20
 shot orbited-peel-on
+click_text Faces
+wait 4
 click_text Peel
 wait 12
+key Escape
+wait 4
 shot orbited-peel-off
 expect_shots_differ orbited-peel-on orbited-peel-off 1
+click_text Faces
+wait 4
 click_text Peel
 wait 6
+click_text Faces
+wait 4
 click_text Section
 wait 12
 shot section-on
 expect_shots_differ orbited-peel-on section-on 1
+click_text Faces
+wait 4
 click_text Section
 wait 6
 check_layout

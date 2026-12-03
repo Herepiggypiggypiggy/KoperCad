@@ -2579,15 +2579,6 @@ fn heat_controls(
             )
             .on_hover_text("Opacity of the plate, wall and door maps; the cloud is drawn over them");
         }
-        ui.checkbox(&mut h.peel, "Peel").on_hover_text(
-            "Leaves out the wall and door maps between you and the inside, so the far walls and the plate show from any side",
-        );
-        ui.checkbox(&mut h.section_on, "Section").on_hover_text(
-            "Cuts the whole picture with a plane (settings in the 3D toolbar), to see into the cabinet",
-        );
-        // The slice group starts its own row: with Peel and Section the first row held no room
-        // for the Flow control at 1366 px and the dock covered it.
-        ui.end_row();
         ui.checkbox(&mut h.slice, "Slice").on_hover_text(
             "A plane through the cabinet coloured by temperature (X across, Y up, Z out of the plate)",
         );

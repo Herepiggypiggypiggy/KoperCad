@@ -98,6 +98,12 @@ pub(crate) fn menu(ui: &mut egui::Ui, h: &mut Heat3d) {
             ui.selectable_value(&mut h.outside, false, "Inside");
             ui.selectable_value(&mut h.outside, true, "Outside");
         });
+        ui.checkbox(&mut h.peel, "Peel").on_hover_text(
+            "Leaves out the wall and door maps between you and the inside, so the far walls and the plate show from any side",
+        );
+        ui.checkbox(&mut h.section_on, "Section").on_hover_text(
+            "Cuts the whole picture with a plane (settings in the 3D toolbar), to see into the cabinet",
+        );
         ui.checkbox(&mut h.wall_scale_fit, "Own wall scale")
             .on_hover_text(
                 "Walls and door use a scale fitted to their own temperatures (estimate)",
