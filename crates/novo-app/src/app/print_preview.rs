@@ -1020,13 +1020,9 @@ fn strip_thumb(
 ) {
     let (r, resp) = ui.allocate_exact_size(vec2(60.0, 66.0), egui::Sense::click());
     let p = &places[i];
-    let scale =
-        ((r.width() - 8.0) / p.paper.0).min((r.height() - 16.0) / p.paper.1);
+    let scale = ((r.width() - 8.0) / p.paper.0).min((r.height() - 16.0) / p.paper.1);
     let size = vec2(p.paper.0 * scale, p.paper.1 * scale);
-    let paper = Rect::from_min_size(
-        Pos2::new(r.center().x - size.x / 2.0, r.min.y + 2.0),
-        size,
-    );
+    let paper = Rect::from_min_size(Pos2::new(r.center().x - size.x / 2.0, r.min.y + 2.0), size);
     let painter = ui.painter_at(r);
     painter.rect_filled(paper, 1.0, Color32::WHITE);
     // The sheet itself, small: lines and rectangles only,
@@ -1034,9 +1030,7 @@ fn strip_thumb(
     let sheet_origin = paper.min + vec2(p.offset.0, p.offset.1) * scale;
     let sheet_rect = Rect::from_min_size(
         sheet_origin,
-        vec2(state.sheets[i].size_mm.0, state.sheets[i].size_mm.1)
-            * p.scale
-            * scale,
+        vec2(state.sheets[i].size_mm.0, state.sheets[i].size_mm.1) * p.scale * scale,
     )
     .intersect(paper);
     if p.cut_off {

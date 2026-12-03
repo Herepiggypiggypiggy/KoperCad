@@ -17,6 +17,7 @@ Roadmap: https://claude.ai/code/artifact/8ff48512-c76a-4566-8937-166b4b128d2e
 cargo build                      # debug build
 cargo run -p novo-app            # launch the app
 cargo fmt --all
+scripts/fmt.sh                   # rustfmt on every .rs file (cargo fmt misses the files in app/modules.rs)
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
