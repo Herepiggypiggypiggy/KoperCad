@@ -12,7 +12,7 @@ use novo_core::{
 };
 use novo_reports::{GeneratedPageSpec, add_generated_pages, front_keys};
 
-use super::template_crane::Circuits;
+use super::crane::Circuits;
 
 /// Which plant the template builds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

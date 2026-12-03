@@ -112,9 +112,9 @@ pub(crate) struct Workbench {
     /// The Export or Import centre, while it is open.
     pub(super) centre: Option<super::centre::CentreWindow>,
     /// The New crane project window, with the choices so far.
-    pub(super) crane_new: Option<super::template_crane::CraneOptions>,
+    pub(super) crane_new: Option<super::template::crane::CraneOptions>,
     /// The New pump station / motor control centre window.
-    pub(super) plant_new: Option<super::template_plants::PlantOptions>,
+    pub(super) plant_new: Option<super::template::plants::PlantOptions>,
     /// The Issue revision window, while it is open.
     pub(super) issue: Option<super::revisions::IssueDraft>,
     pub(super) restore_ask: Option<super::revisions::RestoreAsk>,
