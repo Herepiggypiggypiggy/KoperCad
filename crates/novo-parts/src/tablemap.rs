@@ -752,16 +752,32 @@ pub fn guess_header_row(sheet: &Sheet) -> usize {
     0
 }
 
-fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
-    let (name, unit) = split_header(header);
-    let squashed = squash(&name);
-    let make = |target: Target, why: String, unit: String| ColumnMap {
-        header: header.to_owned(),
-        target,
-        unit,
-        why,
-    };
-    let unit_for = |t: &Target| -> (String, String) {
+/// What every guess about one column reads.
+struct Cx<'a> {
+    header: &'a str,
+    name: String,
+    unit: String,
+    squashed: String,
+    samples: &'a [&'a str],
+}
+
+impl Cx<'_> {
+    fn make(&self, target: Target, why: String, unit: String) -> ColumnMap {
+        ColumnMap {
+            header: self.header.to_owned(),
+            target,
+            unit,
+            why,
+        }
+    }
+
+    /// The same, as a finished guess.
+    fn hit(&self, target: Target, why: String, unit: String) -> Option<ColumnMap> {
+        Some(self.make(target, why, unit))
+    }
+
+    fn unit_for(&self, t: &Target) -> (String, String) {
+        let unit = &self.unit;
         match (t.dim(), unit.as_str()) {
             // `Conductor range [AWG]`: converted to mm² on import.
             (_, u)
@@ -771,8 +787,8 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
                 (u.to_owned(), format!(", {} to mm²", u.to_uppercase()))
             }
             (Some(dim), u) if !u.is_empty() && dim.factor(u).is_some() => (
-                display_unit(&unit),
-                format!(", unit {} from the header", display_unit(&unit)),
+                display_unit(unit),
+                format!(", unit {} from the header", display_unit(unit)),
             ),
             (Some(dim), u) if !u.is_empty() => (
                 String::new(),
@@ -796,13 +812,36 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
             }
             _ => (String::new(), String::new()),
         }
-    };
+    }
+}
 
+fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
+    let (name, unit) = split_header(header);
+    let squashed = squash(&name);
+    let cx = Cx {
+        header,
+        name,
+        unit,
+        squashed,
+        samples,
+    };
+    skip_column(&cx)
+        .or_else(|| measure_column(&cx))
+        .or_else(|| word_column(&cx))
+        .or_else(|| base_column(&cx))
+        .or_else(|| content_column(&cx))
+        .unwrap_or_else(|| custom_column(&cx))
+}
+
+/// An empty column, or one that only numbers the rows.
+fn skip_column(cx: &Cx<'_>) -> Option<ColumnMap> {
+    let squashed = &cx.squashed;
+    let samples = cx.samples;
     if squashed.is_empty() {
         if samples.is_empty() {
-            return make(Target::Ignore, "empty column".into(), String::new());
+            return cx.hit(Target::Ignore, "empty column".into(), String::new());
         }
-        return make(Target::Ignore, "no header".into(), String::new());
+        return cx.hit(Target::Ignore, "no header".into(), String::new());
     }
     if matches!(
         squashed.as_str(),
@@ -817,18 +856,24 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
             | "rownumber"
             | "nummer"
     ) {
-        return make(
+        return cx.hit(
             Target::Ignore,
             "looks like a row number".into(),
             String::new(),
         );
     }
+    None
+}
+
+fn measure_column(cx: &Cx<'_>) -> Option<ColumnMap> {
+    let name = &cx.name;
+    let squashed = &cx.squashed;
     // Exact measure words first: `Power loss` must not become `Power`.
     for m in MEASURES {
         if m.words.contains(&squashed.as_str()) {
             let t = Target::Measure(m.key);
-            let (u, note) = unit_for(&t);
-            return make(
+            let (u, note) = cx.unit_for(&t);
+            return cx.hit(
                 t,
                 format!(
                     "header \"{}\" names {}{note}",
@@ -839,7 +884,12 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
             );
         }
     }
-    let by_words: &[(&[&str], Target)] = &[
+    None
+}
+
+/// The header words of every kind of column the table mapper knows.
+fn header_words() -> Vec<(&'static [&'static str], Target)> {
+    vec![
         (
             &[
                 "etim",
@@ -1079,7 +1129,14 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
             ],
             Target::Function,
         ),
-    ];
+    ]
+}
+
+/// A header word of a known kind of column.
+fn word_column(cx: &Cx<'_>) -> Option<ColumnMap> {
+    let name = &cx.name;
+    let squashed = &cx.squashed;
+    let samples = cx.samples;
     // `Price EUR`, `Preis USD`: a price word with the currency after it.
     let price_stem = [
         "euro", "eur", "usd", "gbp", "chf", "sek", "dkk", "nok", "pln",
@@ -1099,15 +1156,15 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
                     || s.starts_with("pro ")
             })
     };
-    for (words, target) in by_words {
+    for (words, target) in &header_words() {
         if *target == Target::PricePer && !basis_like {
             continue;
         }
         if words.contains(&squashed.as_str())
             || (*target == Target::Price && price_stem.is_some_and(|stem| words.contains(&stem)))
         {
-            let (u, note) = unit_for(target);
-            return make(
+            let (u, note) = cx.unit_for(target);
+            return cx.hit(
                 target.clone(),
                 format!(
                     "header \"{}\" names {}{note}",
@@ -1118,8 +1175,13 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
             );
         }
     }
+    None
+}
+
+fn base_column(cx: &Cx<'_>) -> Option<ColumnMap> {
+    let name = &cx.name;
     // The shared header words of the catalog CSV importer.
-    let base = match column_for(&name) {
+    let base = match column_for(name) {
         Column::Manufacturer => Some(Target::Manufacturer),
         Column::OrderNumber => Some(Target::OrderNumber),
         Column::TypeNumber => Some(Target::TypeNumber),
@@ -1132,8 +1194,8 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
         _ => None,
     };
     if let Some(target) = base {
-        let (u, note) = unit_for(&target);
-        return make(
+        let (u, note) = cx.unit_for(&target);
+        return cx.hit(
             target.clone(),
             format!(
                 "header \"{}\" names {}{note}",
@@ -1143,27 +1205,37 @@ fn suggest_column(header: &str, samples: &[&str]) -> ColumnMap {
             u,
         );
     }
+    None
+}
+
+fn content_column(cx: &Cx<'_>) -> Option<ColumnMap> {
+    let samples = cx.samples;
     // Content: ETIM and ECLASS codes are recognisable by their shape.
     if !samples.is_empty() {
         let share =
             |f: fn(&str) -> bool| samples.iter().filter(|s| f(s)).count() * 5 >= samples.len() * 4;
         if share(is_etim_class) {
-            return make(
+            return cx.hit(
                 Target::Etim,
                 "the values look like ETIM classes (EC000000)".into(),
                 String::new(),
             );
         }
         if share(is_eclass_code) {
-            return make(
+            return cx.hit(
                 Target::Eclass,
                 "the values look like ECLASS codes".into(),
                 String::new(),
             );
         }
     }
+    None
+}
+
+fn custom_column(cx: &Cx<'_>) -> ColumnMap {
+    let header = cx.header;
     let key = property_key(header).unwrap_or_else(|| "column".into());
-    make(
+    cx.make(
         Target::Custom(key.clone()),
         format!("not recognised, kept as data under \"{key}\""),
         String::new(),

@@ -274,3 +274,37 @@ fn the_creator_can_also_add_the_device_to_the_parts_catalog() {
     assert_eq!(part.description, "EV charger");
     assert!(part.data.contains_key("power_loss_w"));
 }
+
+/// Save and place: the device stays in hand after the next frames (the library was rebuilt and the page
+/// redrawn; that used to be taken for a page change and dropped the tool).
+#[test]
+fn save_and_place_puts_the_new_device_in_hand() {
+    let (_dir, mut d) = drive();
+    fill(&mut d, "Hand device");
+    let id = d.app.save_custom_device_for_test().unwrap();
+    d.app.sync_catalog();
+    d.app.begin_place(&id, None);
+    let t = |d: &Drive| {
+        d.app.canvas.schematic_ref().map(|v| {
+            format!("{:?}", v.editor.tool())
+                .chars()
+                .take(12)
+                .collect::<String>()
+        })
+    };
+    let mut seen = vec![t(&d)];
+    d.frame();
+    seen.push(t(&d));
+    d.frame();
+    seen.push(t(&d));
+    let notice = d
+        .app
+        .canvas
+        .schematic_ref()
+        .and_then(|v| v.editor.notice().map(str::to_owned));
+    assert!(
+        seen.iter()
+            .all(|x| x.as_deref().is_some_and(|t| t.starts_with("Place"))),
+        "id {id}, tools {seen:?} notice {notice:?}"
+    );
+}

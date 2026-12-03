@@ -9,3 +9,17 @@
 - 2026-12-02: #2295 cabinet merged. `plan_table` (novo-interop sheets/plan.rs) 425 -> 63 lines, PR below.
 
 - 2026-12-02: #2297 plan_table merged. `draw` (novo-interop eplan/pxf/draw.rs) 422 -> 32 lines, PR below.
+
+- 2026-12-02: #2300 draw merged. `cabinet` (novo-commissioning build.rs) 414 -> 59 lines, PR below.
+
+- 2026-12-02: #2303 commissioning cabinet merged. `apply_one` (novo-parts recipes/apply.rs) 414 -> 22 lines, PR below. view3d_show still waits for #2239.
+
+- 2026-12-03: #2309 apply_one merged. `propose` (novo-controller import/propose.rs) 765 -> 34 lines, PR below. Remaining >300 list: see HANDOFF (pure engines first: view3d crane build, tablemap suggest_column, thermal setup new, layout rules plan_once, core command execute / project check, checks circuit evaluate / starter size_starter, emc field evaluate, tablepreview read_row, plate_drawing, eplan nets rebuild_nets, routing route_connections, learn lint_lesson; UI ones need G4).
+
+- 2026-12-03: #2311 propose merged (with the string fix and a skip-reason test). `suggest_column` (novo-parts tablemap.rs) 417 -> 17 lines, PR below.
+
+- 2026-12-03: `lint_lesson` (novo-learn lint.rs, 305 lines) cut into `lint_links`, `lint_step` (`lint_texts`, `lint_targets`, `lint_expect`, `lint_predict`, `lint_solve`) with a `Cx` struct. G1-G3 pass; strings and comments identical; G4 N/A (no UI).
+
+- 2026-12-03: `rebuild_nets` (novo-interop eplan/nets.rs, 326 lines) cut into a `Rebuild` state struct and one function per rule (`join_by_position`, `join_t_joints`, `facing_runs`, `back_node_legs`, `join_conductors`, `pair_interruptions`, `join_bridges`, `collect_nets`, `report_findings`). G1-G3 pass; strings identical; G4 N/A.
+
+- 2026-12-03: `plate_drawing` (novo-layout plate_drawing.rs, 330 lines) cut into `Cx`, `plate_outlines`, `taken_texts`, `rail_duct_marks`, `device_tags`, `hole_marks`, `ordinate_dimensions`, `overall_dimensions`. G1-G3 pass; strings identical; G4 N/A (pure engine; drawing data only).

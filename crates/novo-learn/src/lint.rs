@@ -195,6 +195,21 @@ impl Sink<'_> {
     }
 }
 
+/// What every step of one lesson reads.
+struct Cx<'a> {
+    catalog: &'a Catalog,
+    registry: &'a Registry,
+    project: Option<&'a Project>,
+    netlist: Option<std::sync::Arc<novo_core::Netlist>>,
+    facts: Facts,
+}
+
+impl Cx<'_> {
+    fn pages_ok(&self, name: &str) -> bool {
+        self.project.is_none_or(|p| has_page(p, name))
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn lint_lesson(
     entry: &Entry,
@@ -208,6 +223,44 @@ fn lint_lesson(
 ) {
     let lesson = &*entry.lesson;
     let mut sink = Sink { lesson, out };
+    let project = lint_links(entry, (catalog, files), example, lesson_ids, &mut sink);
+    let project = project.as_ref();
+    if let (Some(page), Some(project)) = (&lesson.page, project)
+        && !has_page(project, page)
+    {
+        sink.warn(None, format!("page `{page}` is not in the sample project"));
+    }
+
+    let facts = Facts {
+        tool: "select".into(),
+        zoom: 1.0,
+        ..Facts::default()
+    };
+    let netlist = project.map(Project::netlist);
+    let cx = Cx {
+        catalog,
+        registry,
+        project,
+        netlist,
+        facts,
+    };
+    for (i, step) in lesson.steps.iter().enumerate() {
+        if step.text_nl.is_none() || step.title_nl.is_none() {
+            *missing_nl += 1;
+        }
+        lint_step(&cx, &mut sink, i, step);
+    }
+}
+
+/// The lesson's track, links and projects; gives back the sample project.
+fn lint_links(
+    entry: &Entry,
+    (catalog, files): (&Catalog, &Files),
+    example: Option<&Project>,
+    lesson_ids: &BTreeSet<&str>,
+    sink: &mut Sink<'_>,
+) -> Option<Project> {
+    let lesson = &*entry.lesson;
     if !catalog.tracks.iter().any(|t| t.id == lesson.track) {
         sink.error(
             None,
@@ -252,251 +305,262 @@ fn lint_lesson(
             }
         }
     }
-    let project = project.as_ref();
-    if let (Some(page), Some(project)) = (&lesson.page, project)
-        && !has_page(project, page)
-    {
-        sink.warn(None, format!("page `{page}` is not in the sample project"));
-    }
-    let pages_ok = |name: &str| project.is_none_or(|p| has_page(p, name));
+    project
+}
 
-    let facts = Facts {
-        tool: "select".into(),
-        zoom: 1.0,
-        ..Facts::default()
-    };
-    let netlist = project.map(Project::netlist);
-    for (i, step) in lesson.steps.iter().enumerate() {
-        if step.text_nl.is_none() || step.title_nl.is_none() {
-            *missing_nl += 1;
-        }
-        let mut texts = vec![step.title.as_str(), step.text.as_str()];
-        texts.extend(step.note.iter().map(|n| n.text.as_str()));
-        texts.extend(step.how.iter().map(String::as_str));
-        texts.extend(step.how_nl.iter().map(String::as_str));
-        for text in texts {
-            let Ok(spans) = markup::parse_markup(text) else {
-                continue;
-            };
-            lint_spans(&spans, catalog, registry, &mut sink, step);
-        }
-        let mut targets: Vec<&Target> = step.point.iter().collect();
-        targets.extend(step.note.iter().map(|n| &n.target));
-        for op in &step.demo {
-            match op {
-                DemoOp::Move(m) => targets.push(&m.to),
-                DemoOp::Drag(d) => {
-                    targets.push(&d.drag.from);
-                    targets.push(&d.drag.to);
-                }
-                DemoOp::Press(PressOp { press: id }) | DemoOp::Hold(HoldOp { hold: id, .. })
-                    if !registry.commands.contains(id) =>
-                {
-                    sink.ahead(Some(step), format!("command `{id}` is not in this build"));
-                }
-                _ => {}
+/// One step: its texts, targets, check, prediction and replay script.
+fn lint_step(cx: &Cx<'_>, sink: &mut Sink<'_>, i: usize, step: &Step) {
+    lint_texts(cx, sink, step);
+    lint_targets(cx, sink, step);
+    lint_expect(cx, sink, i, step);
+    lint_predict(sink, step);
+    lint_solve(cx, sink, step);
+}
+
+fn lint_texts(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
+    let (catalog, registry) = (cx.catalog, cx.registry);
+    let mut texts = vec![step.title.as_str(), step.text.as_str()];
+    texts.extend(step.note.iter().map(|n| n.text.as_str()));
+    texts.extend(step.how.iter().map(String::as_str));
+    texts.extend(step.how_nl.iter().map(String::as_str));
+    for text in texts {
+        let Ok(spans) = markup::parse_markup(text) else {
+            continue;
+        };
+        lint_spans(&spans, catalog, registry, sink, step);
+    }
+}
+
+fn lint_targets(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
+    let (registry, project) = (cx.registry, cx.project);
+    let pages_ok = |name: &str| cx.pages_ok(name);
+    let mut targets: Vec<&Target> = step.point.iter().collect();
+    targets.extend(step.note.iter().map(|n| &n.target));
+    for op in &step.demo {
+        match op {
+            DemoOp::Move(m) => targets.push(&m.to),
+            DemoOp::Drag(d) => {
+                targets.push(&d.drag.from);
+                targets.push(&d.drag.to);
             }
-        }
-        for target in targets {
-            if let Some(ui) = &target.ui {
-                for id in ui.ids() {
-                    if !registry.anchors.contains(id) {
-                        sink.ahead(Some(step), format!("anchor `{id}` is not in this build"));
-                    }
-                }
-            }
-            if let (Some(at), Some(project)) = (&target.at, project) {
-                lint_at(at, project, &pages_ok, &mut sink, step);
-            }
-            if let Some(area) = &target.area
-                && !pages_ok(&area.page)
+            DemoOp::Press(PressOp { press: id }) | DemoOp::Hold(HoldOp { hold: id, .. })
+                if !registry.commands.contains(id) =>
             {
-                sink.warn(
-                    Some(step),
-                    format!("page `{}` is not in the sample project", area.page),
-                );
+                sink.ahead(Some(step), format!("command `{id}` is not in this build"));
             }
+            _ => {}
         }
-        if let Some(check) = &step.expect {
-            let mut commands = Vec::new();
-            check.commands(&mut commands);
-            for id in commands {
-                if !registry.commands.contains(id) {
-                    sink.ahead(Some(step), format!("command `{id}` is not in this build"));
-                }
-            }
-            let mut signals = Vec::new();
-            check.signals(&mut signals);
-            for id in signals {
-                if !registry.signals.contains(id) {
-                    sink.ahead(Some(step), format!("signal `{id}` is not in this build"));
-                }
-            }
-            let mut anchors = Vec::new();
-            check.anchors(&mut anchors);
-            for id in anchors {
+    }
+    for target in targets {
+        if let Some(ui) = &target.ui {
+            for id in ui.ids() {
                 if !registry.anchors.contains(id) {
                     sink.ahead(Some(step), format!("anchor `{id}` is not in this build"));
                 }
             }
-            if let (Some(project), Some(netlist)) = (project, &netlist) {
-                lint_check_targets(check, project, &pages_ok, &mut sink, step);
-                let events = BTreeSet::<Event>::new();
-                if !check.reads_events()
-                    && check.eval(&Context {
-                        project,
-                        netlist,
-                        facts: &facts,
-                        events: &events,
-                    })
-                {
-                    let message = "the check already holds when the lesson opens, so the step would tick at once".to_owned();
-                    if i == 0 {
-                        sink.error(Some(step), message);
-                    } else {
-                        sink.warn(Some(step), message);
-                    }
-                }
-            }
-        } else if step.pause {
-            sink.warn(Some(step), "`pause` on a reading step does nothing".into());
         }
-        if let Some(predict) = &step.predict {
-            if predict.options.len() < 2 || predict.answer >= predict.options.len() {
-                sink.error(
-                    Some(step),
-                    "`predict` needs two or more options and an `answer` that is one of them"
-                        .into(),
-                );
-            }
-            if !predict.options_nl.is_empty() && predict.options_nl.len() != predict.options.len() {
-                sink.warn(
-                    Some(step),
-                    "`options_nl` has a different count from `options`".into(),
-                );
-            }
-            if !matches!(step.expect, Some(Check::Predicted(true))) {
-                sink.error(
-                    Some(step),
-                    "a `predict` step is ticked by `expect = { predicted = true }`".into(),
-                );
-            }
+        if let (Some(at), Some(project)) = (&target.at, project) {
+            lint_at(at, project, &pages_ok, sink, step);
         }
-        for op in &step.solve {
-            if let SolveOp::Choose(c) = op
-                && step
-                    .predict
-                    .as_ref()
-                    .is_none_or(|p| c.choose >= p.options.len())
-            {
-                sink.error(
-                    Some(step),
-                    "`choose` needs a `predict` step and one of its options".into(),
-                );
-            }
-        }
-        if step.manual.is_some() && !step.solve.is_empty() {
-            sink.error(
-                Some(step),
-                "`manual` and `solve` together: a step is scripted or marked manual, not both"
-                    .into(),
-            );
-        } else if step.expect.is_some() && step.solve.is_empty() && step.manual.is_none() {
+        if let Some(area) = &target.area
+            && !pages_ok(&area.page)
+        {
             sink.warn(
                 Some(step),
-                "no `solve` and no `manual = \"why\"`: the replay cannot check this step".into(),
+                format!("page `{}` is not in the sample project", area.page),
             );
         }
-        for op in &step.solve {
-            match op {
-                SolveOp::Command(c) if !registry.commands.contains(&c.command) => {
-                    sink.ahead(
-                        Some(step),
-                        format!("command `{}` is not in this build", c.command),
-                    );
-                }
-                SolveOp::UiClick(u) if !registry.anchors.contains(&u.ui_click) => {
-                    sink.ahead(
-                        Some(step),
-                        format!("anchor `{}` is not in this build", u.ui_click),
-                    );
-                }
-                SolveOp::ListRow(l) if !registry.anchors.contains(&l.list_row.list) => {
-                    sink.ahead(
-                        Some(step),
-                        format!("anchor `{}` is not in this build", l.list_row.list),
-                    );
-                }
-                SolveOp::Tee(t) => {
-                    for pin in [&t.tee.from, &t.tee.onto] {
-                        if project.is_some_and(|p| pins_named(p, pin).is_empty()) {
-                            sink.warn(
-                                Some(step),
-                                format!("pin `{pin}` is not in the sample project"),
-                            );
-                        }
-                    }
-                }
-                SolveOp::Place(pl) => {
-                    if let Some(parent) = &pl.place.parent
-                        && project
-                            .is_some_and(|p| !p.devices().any(|d| tag_matches(&d.tag, parent)))
-                    {
-                        sink.warn(
-                            Some(step),
-                            format!("device `{parent}` is not in the sample project at the start"),
-                        );
-                    }
-                    if !pages_ok(&pl.place.page) {
-                        sink.warn(
-                            Some(step),
-                            format!("page `{}` is not in the sample project", pl.place.page),
-                        );
-                    }
-                }
-                SolveOp::FeedRow(f) if !pages_ok(&f.feed_row.page) => {
-                    sink.warn(
-                        Some(step),
-                        format!("page `{}` is not in the sample project", f.feed_row.page),
-                    );
-                }
-                SolveOp::Wire(w) => {
-                    for pin in &w.wire {
-                        if project.is_some_and(|p| pins_named(p, pin).is_empty()) {
-                            sink.warn(
-                                Some(step),
-                                format!("pin `{pin}` is not in the sample project"),
-                            );
-                        }
-                    }
-                }
-                SolveOp::Select(s) if s.select.contains('~') => {
-                    for pin in s.select.split('~') {
-                        if project.is_some_and(|p| pins_named(p, pin.trim()).is_empty()) {
-                            sink.warn(
-                                Some(step),
-                                format!("pin `{}` is not in the sample project", pin.trim()),
-                            );
-                        }
-                    }
-                }
-                SolveOp::Select(s) => {
-                    if project.is_some_and(|p| !p.devices().any(|d| tag_matches(&d.tag, &s.select)))
-                    {
-                        sink.warn(
-                            Some(step),
-                            format!("device `{}` is not in the sample project", s.select),
-                        );
-                    }
-                }
-                SolveOp::Page(p) if !pages_ok(&p.page) => {
-                    sink.warn(
-                        Some(step),
-                        format!("page `{}` is not in the sample project", p.page),
-                    );
-                }
-                _ => {}
+    }
+}
+
+fn lint_expect(cx: &Cx<'_>, sink: &mut Sink<'_>, i: usize, step: &Step) {
+    let (registry, project, netlist, facts) = (cx.registry, cx.project, &cx.netlist, &cx.facts);
+    let pages_ok = |name: &str| cx.pages_ok(name);
+    if let Some(check) = &step.expect {
+        let mut commands = Vec::new();
+        check.commands(&mut commands);
+        for id in commands {
+            if !registry.commands.contains(id) {
+                sink.ahead(Some(step), format!("command `{id}` is not in this build"));
             }
+        }
+        let mut signals = Vec::new();
+        check.signals(&mut signals);
+        for id in signals {
+            if !registry.signals.contains(id) {
+                sink.ahead(Some(step), format!("signal `{id}` is not in this build"));
+            }
+        }
+        let mut anchors = Vec::new();
+        check.anchors(&mut anchors);
+        for id in anchors {
+            if !registry.anchors.contains(id) {
+                sink.ahead(Some(step), format!("anchor `{id}` is not in this build"));
+            }
+        }
+        if let (Some(project), Some(netlist)) = (project, &netlist) {
+            lint_check_targets(check, project, &pages_ok, sink, step);
+            let events = BTreeSet::<Event>::new();
+            if !check.reads_events()
+                && check.eval(&Context {
+                    project,
+                    netlist,
+                    facts,
+                    events: &events,
+                })
+            {
+                let message =
+                    "the check already holds when the lesson opens, so the step would tick at once"
+                        .to_owned();
+                if i == 0 {
+                    sink.error(Some(step), message);
+                } else {
+                    sink.warn(Some(step), message);
+                }
+            }
+        }
+    } else if step.pause {
+        sink.warn(Some(step), "`pause` on a reading step does nothing".into());
+    }
+}
+
+fn lint_predict(sink: &mut Sink<'_>, step: &Step) {
+    if let Some(predict) = &step.predict {
+        if predict.options.len() < 2 || predict.answer >= predict.options.len() {
+            sink.error(
+                Some(step),
+                "`predict` needs two or more options and an `answer` that is one of them".into(),
+            );
+        }
+        if !predict.options_nl.is_empty() && predict.options_nl.len() != predict.options.len() {
+            sink.warn(
+                Some(step),
+                "`options_nl` has a different count from `options`".into(),
+            );
+        }
+        if !matches!(step.expect, Some(Check::Predicted(true))) {
+            sink.error(
+                Some(step),
+                "a `predict` step is ticked by `expect = { predicted = true }`".into(),
+            );
+        }
+    }
+    for op in &step.solve {
+        if let SolveOp::Choose(c) = op
+            && step
+                .predict
+                .as_ref()
+                .is_none_or(|p| c.choose >= p.options.len())
+        {
+            sink.error(
+                Some(step),
+                "`choose` needs a `predict` step and one of its options".into(),
+            );
+        }
+    }
+    if step.manual.is_some() && !step.solve.is_empty() {
+        sink.error(
+            Some(step),
+            "`manual` and `solve` together: a step is scripted or marked manual, not both".into(),
+        );
+    } else if step.expect.is_some() && step.solve.is_empty() && step.manual.is_none() {
+        sink.warn(
+            Some(step),
+            "no `solve` and no `manual = \"why\"`: the replay cannot check this step".into(),
+        );
+    }
+}
+
+fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
+    let (registry, project) = (cx.registry, cx.project);
+    let pages_ok = |name: &str| cx.pages_ok(name);
+    for op in &step.solve {
+        match op {
+            SolveOp::Command(c) if !registry.commands.contains(&c.command) => {
+                sink.ahead(
+                    Some(step),
+                    format!("command `{}` is not in this build", c.command),
+                );
+            }
+            SolveOp::UiClick(u) if !registry.anchors.contains(&u.ui_click) => {
+                sink.ahead(
+                    Some(step),
+                    format!("anchor `{}` is not in this build", u.ui_click),
+                );
+            }
+            SolveOp::ListRow(l) if !registry.anchors.contains(&l.list_row.list) => {
+                sink.ahead(
+                    Some(step),
+                    format!("anchor `{}` is not in this build", l.list_row.list),
+                );
+            }
+            SolveOp::Tee(t) => {
+                for pin in [&t.tee.from, &t.tee.onto] {
+                    if project.is_some_and(|p| pins_named(p, pin).is_empty()) {
+                        sink.warn(
+                            Some(step),
+                            format!("pin `{pin}` is not in the sample project"),
+                        );
+                    }
+                }
+            }
+            SolveOp::Place(pl) => {
+                if let Some(parent) = &pl.place.parent
+                    && project.is_some_and(|p| !p.devices().any(|d| tag_matches(&d.tag, parent)))
+                {
+                    sink.warn(
+                        Some(step),
+                        format!("device `{parent}` is not in the sample project at the start"),
+                    );
+                }
+                if !pages_ok(&pl.place.page) {
+                    sink.warn(
+                        Some(step),
+                        format!("page `{}` is not in the sample project", pl.place.page),
+                    );
+                }
+            }
+            SolveOp::FeedRow(f) if !pages_ok(&f.feed_row.page) => {
+                sink.warn(
+                    Some(step),
+                    format!("page `{}` is not in the sample project", f.feed_row.page),
+                );
+            }
+            SolveOp::Wire(w) => {
+                for pin in &w.wire {
+                    if project.is_some_and(|p| pins_named(p, pin).is_empty()) {
+                        sink.warn(
+                            Some(step),
+                            format!("pin `{pin}` is not in the sample project"),
+                        );
+                    }
+                }
+            }
+            SolveOp::Select(s) if s.select.contains('~') => {
+                for pin in s.select.split('~') {
+                    if project.is_some_and(|p| pins_named(p, pin.trim()).is_empty()) {
+                        sink.warn(
+                            Some(step),
+                            format!("pin `{}` is not in the sample project", pin.trim()),
+                        );
+                    }
+                }
+            }
+            SolveOp::Select(s) => {
+                if project.is_some_and(|p| !p.devices().any(|d| tag_matches(&d.tag, &s.select))) {
+                    sink.warn(
+                        Some(step),
+                        format!("device `{}` is not in the sample project", s.select),
+                    );
+                }
+            }
+            SolveOp::Page(p) if !pages_ok(&p.page) => {
+                sink.warn(
+                    Some(step),
+                    format!("page `{}` is not in the sample project", p.page),
+                );
+            }
+            _ => {}
         }
     }
 }

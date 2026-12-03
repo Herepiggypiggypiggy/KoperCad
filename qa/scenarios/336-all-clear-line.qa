@@ -1,6 +1,6 @@
 @title Fixing the last warning says so once, quietly
 @area Schematic
-# Polish: when a finished check finds no error or warning where the one before found some, one plain info line says "No errors or warnings left". No glow, no animation. Here a placed coil raises a warning and Undo removes it. The text is in the toast and the status bar.
+# Polish: when a finished check finds no error or warning where the one before found some, one plain info line says "No errors or warnings left". No glow, no animation. Here a placed coil raises a warning and Delete removes it. (Undo does not say it on purpose: the "Undone" line stays, #1964.) The text is in the toast and the status bar.
 click_text "New project"
 wait 20
 key q
@@ -11,7 +11,7 @@ wait 10
 key Escape
 wait_s 2
 shot warning-present
-key ctrl+z
+key Delete
 wait_s 2
 expect "No errors or warnings left"
 shot all-clear

@@ -71,17 +71,45 @@ impl Family {
 }
 
 /// Whether `hay` (normalized) holds `code` as a whole code, not inside a
-/// longer run of the same kind (`120021201` does not hold `20021201`).
-pub(super) fn holds_code(hay: &str, code: &str) -> bool {
+/// longer run of the same kind (`120021201` does not hold `20021201`). A
+/// separator the file wrote (underscore, dash, space, dot) ends a run:
+/// `abc_LC1D09BD` holds `LC1D09BD`. `breaks` has one flag per byte of `hay`,
+/// set where a separator stood before that byte; it may be empty.
+pub(super) fn holds_code_at(hay: &str, breaks: &[bool], code: &str) -> bool {
     if code.is_empty() {
         return false;
     }
     let first_digit = code.as_bytes()[0].is_ascii_digit();
     let last_digit = code.as_bytes()[code.len() - 1].is_ascii_digit();
+    let broke = |i: usize| breaks.get(i).copied().unwrap_or(false);
     hay.match_indices(code).any(|(at, _)| {
         let before = hay[..at].chars().next_back();
-        let after = hay[at + code.len()..].chars().next();
-        before.is_none_or(|c| c.is_ascii_digit() != first_digit || !c.is_alphanumeric())
-            && after.is_none_or(|c| c.is_ascii_digit() != last_digit || !c.is_alphanumeric())
+        let end = at + code.len();
+        let after = hay[end..].chars().next();
+        (broke(at)
+            || before.is_none_or(|c| c.is_ascii_digit() != first_digit || !c.is_alphanumeric()))
+            && (broke(end)
+                || after.is_none_or(|c| c.is_ascii_digit() != last_digit || !c.is_alphanumeric()))
     })
+}
+
+/// The normalized text of a file name and where the file separated it.
+pub(super) fn normalize_with_breaks(text: &str) -> (String, Vec<bool>) {
+    let mut out = String::new();
+    let mut breaks = Vec::new();
+    let mut sep = false;
+    for c in text.chars() {
+        if !c.is_alphanumeric() {
+            sep = true;
+            continue;
+        }
+        for l in c.to_lowercase() {
+            out.push(l);
+            breaks.extend(std::iter::repeat_n(sep, l.len_utf8()));
+            sep = false;
+        }
+    }
+    // A flag for the position just after the end.
+    breaks.push(true);
+    (out, breaks)
 }

@@ -3,8 +3,10 @@
 @sizes 1366x768
 # The hint wording moved behind the ? in the status bar and the step strip is painted text, so the scene dump's "tool" says whether a wire is under way (hint wording: stale expectation, not an app bug).
 # Test report 13: Backspace was the only cancel and it was shown only in the status line. Esc and right click cancel now and the hint says it.
+# The circuit lands where the pointer last was, so the pointer is parked first: the coordinates below do not depend on where the start screen's New project button sits.
 click_text "New project"
 wait 20
+move 300 200
 key ctrl+k
 text "motor starter dol"
 wait 5
@@ -18,7 +20,7 @@ click_text Place Button
 wait 20
 key w
 wait 3
-click 390 312
+click 336 239
 wait 5
 shot wire-started
 expect_scene wire_in_progress
@@ -28,7 +30,7 @@ shot wire-cancelled
 expect_scene_not wire_in_progress
 key w
 wait 3
-click 390 312
+click 336 239
 wait 5
 shot wire-started-again
 expect_scene wire_in_progress

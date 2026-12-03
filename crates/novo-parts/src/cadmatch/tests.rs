@@ -24,6 +24,26 @@ fn schneider() -> CadIdentity {
 }
 
 #[test]
+fn an_order_number_after_other_words_in_the_file_name_is_found() {
+    let p = part("Schneider Electric", "LC1D09BD", None);
+    for named in [
+        "abc_LC1D09BD.stp",
+        "MCADPP0003371_3D_LC1D09BD.stp",
+        "contactor-LC1D09BD v2.stp",
+    ] {
+        let id = CadIdentity::read(named, b"");
+        let c = assess_part(&id, &p, None, &CadLinks::default());
+        assert_eq!(c.verdict, Verdict::Verified, "{named}");
+    }
+    // Glued to other letters or digits it is another word, not the number.
+    for other in ["XLC1D09BD.stp", "abcLC1D09BD.stp", "LC1D09BDX.stp"] {
+        let id = CadIdentity::read(other, b"");
+        let c = assess_part(&id, &p, None, &CadLinks::default());
+        assert_ne!(c.verdict, Verdict::Verified, "{other}");
+    }
+}
+
+#[test]
 fn a_longer_word_that_starts_with_the_order_number_is_not_verified() {
     let p = part("Schneider Electric", "LC1D09", None);
     let verdict = |file: &str| {

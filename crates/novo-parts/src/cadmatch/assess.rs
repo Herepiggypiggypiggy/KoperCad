@@ -64,13 +64,21 @@ pub(super) struct NameHit {
 /// file's names again for each part.
 pub(super) struct Prepared {
     pub(super) hays: Vec<String>,
+    /// Per name, where the file wrote a separator (see [`holds_code_at`]).
+    pub(super) breaks: Vec<Vec<bool>>,
     /// Per name, the words that are family ranges.
     pub(super) families: Vec<Vec<(String, Family)>>,
 }
 
 pub(super) fn prepare(id: &CadIdentity) -> Prepared {
+    let (hays, breaks): (Vec<String>, Vec<Vec<bool>>) = id
+        .names
+        .iter()
+        .map(|n| normalize_with_breaks(&n.text))
+        .unzip();
     Prepared {
-        hays: id.names.iter().map(|n| normalize_code(&n.text)).collect(),
+        hays,
+        breaks,
         families: id
             .names
             .iter()
@@ -111,7 +119,11 @@ pub(super) fn name_hit(
     };
     for (n, name) in id.names.iter().enumerate() {
         let hay = &prep.hays[n];
-        if codes.iter().any(|c| c.len() >= 5 && holds_code(hay, c)) {
+        let breaks = &prep.breaks[n];
+        if codes
+            .iter()
+            .any(|c| c.len() >= 5 && holds_code_at(hay, breaks, c))
+        {
             consider(
                 ORDER,
                 format!(
@@ -121,7 +133,7 @@ pub(super) fn name_hit(
                     part.order_number
                 ),
             );
-        } else if type_code.len() >= 4 && holds_code(hay, &type_code) {
+        } else if type_code.len() >= 4 && holds_code_at(hay, breaks, &type_code) {
             consider(
                 TYPE_NUMBER,
                 format!(
@@ -426,7 +438,7 @@ pub(super) fn assess_with(
         return c;
     }
     if let Some(idx) = index
-        && let Some(longer) = idx.named_by_longer(&prep.hays, part)
+        && let Some(longer) = idx.named_by_longer(&prep.hays, &prep.breaks, part)
     {
         c.score = 0;
         c.evidence.clear();
@@ -514,7 +526,12 @@ impl LongerIndex {
     /// An order number of the same maker, longer than this part's and
     /// starting with it, that the file's names hold: `LC1D09BD` is not
     /// `LC1D09`.
-    pub(super) fn named_by_longer(&self, hays: &[String], part: &CatalogPart) -> Option<String> {
+    pub(super) fn named_by_longer(
+        &self,
+        hays: &[String],
+        breaks: &[Vec<bool>],
+        part: &CatalogPart,
+    ) -> Option<String> {
         let code = normalize_code(&part.order_number);
         let list = self.by_maker.get(&normalize_code(&part.manufacturer))?;
         let start = list.partition_point(|(n, _)| n.as_str() < code.as_str());
@@ -522,7 +539,7 @@ impl LongerIndex {
             .iter()
             .take_while(|(n, _)| n.starts_with(&code))
             .filter(|(n, _)| n.len() > code.len())
-            .find(|(n, _)| hays.iter().any(|h| holds_code(h, n)))
+            .find(|(n, _)| hays.iter().zip(breaks).any(|(h, b)| holds_code_at(h, b, n)))
             .map(|(_, shown)| shown.clone())
     }
 }

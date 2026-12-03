@@ -173,7 +173,7 @@ impl ProjectFile {
         }
         // Hold the target's lock while preparing, so a file open in another
         // window is never replaced and its recovery file never touched.
-        let lock = lock_existing(path)?;
+        let lock = lock_existing(path, role == Role::Project)?;
         remove_if_exists(&temp).map_err(|_| cannot(UNWRITABLE))?;
         let written = (|| {
             // The temporary file is an internal detail: whatever stops it
@@ -670,13 +670,22 @@ fn check_existing(conn: &Connection, path: &Path, supported: u32) -> Result<u32>
     Ok(version)
 }
 
+/// Whether the file at `path` holds anything (an empty file, as a program
+/// that reserved the name leaves, may be replaced).
+fn file_has_content(path: &Path) -> bool {
+    std::fs::metadata(path).is_ok_and(|m| m.len() > 0)
+}
+
 /// Takes the exclusive lock on an existing file before it is replaced.
 /// `Locked` if another connection holds it; `None` if there is no file or
 /// it is not a SQLite database (so nothing can hold a SQLite lock on it).
-fn lock_existing(path: &Path) -> Result<Option<Connection>> {
+fn lock_existing(path: &Path, guard_project: bool) -> Result<Option<Connection>> {
     if !path.exists() {
         return Ok(None);
     }
+    // Asked before SQLite touches the file: on Windows opening an empty file
+    // already writes a header into it.
+    let had_content = file_has_content(path);
     let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
     let conn = Connection::open_with_flags(path, flags)?;
     let locked = conn.execute_batch(
@@ -696,6 +705,27 @@ fn lock_existing(path: &Path) -> Result<Option<Connection>> {
                     found: version,
                     supported: schema::SCHEMA_VERSION,
                 });
+            }
+            // A damaged project (or another program's database) under the
+            // chosen name may be the only copy of someone's work, or may be
+            // recoverable: Save as does not silently replace it. A plain
+            // file that is not a database at all is replaced as before.
+            if guard_project {
+                match check_existing(&conn, path, schema::SCHEMA_VERSION) {
+                    Err(StorageError::Corrupt { .. }) => {
+                        return Err(StorageError::CannotSave {
+                            path: path.to_owned(),
+                            why: "a damaged project file is already there, so it was not replaced. Open it to salvage what is in it, or pick another name",
+                        });
+                    }
+                    Err(StorageError::NotAProject(_)) if had_content => {
+                        return Err(StorageError::CannotSave {
+                            path: path.to_owned(),
+                            why: "a database that is not a KoperCAD project is already there, so it was not replaced. Pick another name",
+                        });
+                    }
+                    _ => {}
+                }
             }
             Ok(Some(conn))
         }

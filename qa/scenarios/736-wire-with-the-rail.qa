@@ -3,8 +3,10 @@
 @sizes 1366x768
 # The wire hint is a painted step strip (not text a scenario can read), so the scene dump's tool value says whether a wire is under way: `wire_in_progress` after the first click, and not any more after Select.
 # Replaces the moved-dock scenario (796): the rail is a side panel with no moved or parked state.
+# The circuit lands where the pointer last was, so the pointer is parked first: the coordinates below do not depend on where the start screen's New project button sits.
 click_text "New project"
 wait 20
+move 300 200
 key ctrl+k
 text "motor starter dol"
 wait 5
@@ -23,7 +25,7 @@ wait 10
 shot rail-still
 key w
 wait 3
-click 390 312
+click 336 239
 wait 5
 shot wire-started-rail-stays
 expect_scene wire_in_progress

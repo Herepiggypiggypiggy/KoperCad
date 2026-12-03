@@ -3,8 +3,11 @@
 @sizes 1920x1080
 # The strip at the bottom of the drawing ends in a framed switch that names the current wire shape and the other one;
 # clicking it switches without starting or ending a wire (nothing is drawn).
+# The pointer goes onto the sheet first: at this size W is ignored while the pointer still sits where New project was clicked.
 click_text "New project"
 wait 20
+move 800 450
+wait 3
 key w
 wait 3
 move 800 450
