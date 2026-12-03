@@ -1,0 +1,114 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will describe the circuit by its connections."
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_0",
+    "name": "propose_edit",
+    "input": {
+     "action": "build_circuit",
+     "args": {
+      "page": "1",
+      "columns": [
+       [
+        {
+         "ref": "F1",
+         "symbol": "fuse"
+        },
+        {
+         "ref": "S1",
+         "symbol": "iec/operators/pushbutton_mushroom_no"
+        },
+        {
+         "ref": "H1",
+         "symbol": "lamp"
+        }
+       ],
+       [
+        {
+         "ref": "K1",
+         "symbol": "iec/coils/relay"
+        }
+       ]
+      ],
+      "connections": [
+       [
+        "F1:2",
+        "S1:13"
+       ],
+       [
+        "S1:14",
+        "H1:X1"
+       ],
+       [
+        "K1:A1",
+        "S1:14"
+       ],
+       [
+        "K1:A2",
+        "H1:X2"
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "t2_0",
+    "name": "view_page",
+    "input": {
+     "page": "1"
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "t2_1",
+    "name": "run_checks",
+    "input": {}
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_3",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "The circuit is in the draft inside the page frame. Review the change set and press Apply."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ }
+]

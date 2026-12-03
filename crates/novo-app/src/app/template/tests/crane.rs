@@ -5,9 +5,11 @@
 use novo_core::{DeviceTag, Document, PageKind, Value};
 use novo_reports::{FrontMatter, Report, front_keys};
 
-use crate::app::gate1_tests::Drive as Harness;
-use crate::app::template::crane::{CRANE_TEMPLATE_NAME, CraneOptions, Drive, build_crane_template_on};
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive as Harness;
+use crate::app::template::crane::{
+    CRANE_TEMPLATE_NAME, CraneOptions, Drive, build_crane_template_on,
+};
 
 fn built_with(options: CraneOptions) -> Document {
     let mut doc = Document::default();

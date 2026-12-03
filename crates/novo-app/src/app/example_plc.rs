@@ -6,9 +6,8 @@
 //! Illustrative: sizes and ratings are planning values, not a verified design.
 
 use novo_core::{
-    DeviceId, Document, Endpoint, PageId, Placement, PotentialId, PotentialKind, Result as ModelResult,
-    Rotation,
-    SymbolId, Tx, Value, WireId,
+    DeviceId, Document, Endpoint, PageId, Placement, PotentialId, PotentialKind,
+    Result as ModelResult, Rotation, SymbolId, Tx, Value, WireId,
 };
 use novo_plc::ChannelType;
 use novo_plc::commands::{NewCardLayout, add_card, to_plc};
@@ -800,7 +799,9 @@ fn analog_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
 
 /// Parts, terminal strip styles and cable parts.
 fn parts_and_cables(kit: &mut Kit<'_, '_>, s: &Shared, parts: &mut Parts) -> ModelResult<()> {
-    let Shared { x0, x1, x2, x3, x4, .. } = *s;
+    let Shared {
+        x0, x1, x2, x3, x4, ..
+    } = *s;
     let dev = |kit: &Kit<'_, '_>, t: &str| kit.device(t);
     let generic: Vec<(String, &Article)> = vec![
         (format!("{CAB}-Q1"), &MCB2),

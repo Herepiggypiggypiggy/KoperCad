@@ -4,7 +4,9 @@
 //! 24 V DC control and a laid-out cabinet, over four pages. Illustrative:
 //! sizes and ratings are planning values, not a verified design.
 
-use novo_core::{DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, Tx};
+use novo_core::{
+    DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, Tx,
+};
 
 use super::example_kit::{Article, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
@@ -567,7 +569,9 @@ fn control_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
 
 /// Page 5: drive fault signals.
 fn faults_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
-    let Shared { p24, p0, faults, .. } = *s;
+    let Shared {
+        p24, p0, faults, ..
+    } = *s;
     kit.on(faults);
     for (idx, n_) in ["1", "2"].into_iter().enumerate() {
         let x = 40.0 + 120.0 * idx as f64;
