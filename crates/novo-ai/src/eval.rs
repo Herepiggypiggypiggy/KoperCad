@@ -913,6 +913,10 @@ const SOURCES: &[(&str, &str)] = &[
     ),
     ("create-plc-io", include_str!("../eval/create-plc-io.json")),
     (
+        "create-safety-circuit",
+        include_str!("../eval/create-safety-circuit.json"),
+    ),
+    (
         "create-field-wiring",
         include_str!("../eval/create-field-wiring.json"),
     ),
