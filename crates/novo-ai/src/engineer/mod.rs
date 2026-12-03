@@ -18,6 +18,7 @@ pub mod cabinet;
 pub mod cabinet_build;
 pub mod cabinet_picture;
 pub mod edit_ops;
+pub mod edit_wire;
 pub mod field;
 pub mod host;
 pub mod layout;

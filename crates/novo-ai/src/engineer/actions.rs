@@ -59,6 +59,9 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "move_device" => move_device(tx, args),
         "make_room" => super::edit_ops::make_room(tx, env.library, args),
         "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
+        "insert_in_wire" => super::edit_wire::insert_in_wire(tx, env, args),
+        "replace_device" => super::edit_wire::replace_device(tx, env, args),
+        "remove_and_heal" => super::edit_wire::remove_and_heal(tx, args),
         "add_cabinet" => super::cabinet::add_cabinet(tx, args),
         "set_cabinet_plate" => super::cabinet::set_cabinet_plate(tx, args),
         "add_cabinet_rail" => super::cabinet::add_cabinet_rail(tx, args),
@@ -413,6 +416,44 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {
                 "devices": {"type": "array", "items": {"type": "string"}},
                 "page": page.clone(), "include_hand_drawn": {"type": "boolean"}}}),
+        },
+        EditAction {
+            name: "insert_in_wire",
+            description: "Puts a two-pin part (fuse, lamp, contact, switch, resistor) into an \
+                          existing wire, in series: the part is turned to lie along the wire, \
+                          both halves keep the wire's route and everything else stays. Name the \
+                          wire with between [pinA, pinB], pin or wire_id; at is mm from the \
+                          start of its longest straight piece (default the middle). Refuses, \
+                          changing nothing, when the piece is too short or something stands \
+                          there, and says how much to open with make_room. Run number_wires \
+                          afterwards for the new half.",
+            schema: json!({"type": "object", "properties": {
+                "symbol": {"type": "string"},
+                "between": {"type": "array", "items": pin.clone()},
+                "pin": pin.clone(), "wire_id": {"type": "integer"},
+                "at": {"type": "number"},
+                "parent": {"type": "string", "description":
+                    "add the part as a contact or coil function of an existing device"}},
+                "required": ["symbol"]}),
+        },
+        EditAction {
+            name: "replace_device",
+            description: "Swaps the symbol of a device for another with the same number of pins, \
+                          keeping its tag, place, properties and wires (re-routed). Use it to \
+                          change a fuse for a breaker or a lamp for a beacon; to change ratings \
+                          use set_property instead.",
+            schema: json!({"type": "object", "properties": {
+                "device": device.clone(), "symbol": {"type": "string"}},
+                "required": ["device", "symbol"]}),
+        },
+        EditAction {
+            name: "remove_and_heal",
+            description: "Deletes an in-line two-pin device and joins the wire across the gap \
+                          (the upstream wire number is kept). Use it instead of remove_device \
+                          when the circuit must stay connected; remove_device leaves the open \
+                          ends.",
+            schema: json!({"type": "object", "properties": {"device": device.clone()},
+                "required": ["device"]}),
         },
         EditAction {
             name: "add_cabinet",

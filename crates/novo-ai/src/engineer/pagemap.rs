@@ -117,6 +117,23 @@ fn obstacles(project: &Project, library: &Library, page: &Page) -> Vec<Rect> {
             max_y: j.position.y,
         });
     }
+    // free notes take room too (estimated from their length; anchored at the bottom left)
+    for t in project
+        .texts()
+        .filter(|t| t.page == page.id && t.attached_to.is_none())
+    {
+        let chars = match &t.content {
+            novo_core::TextContent::Literal { text } => text.chars().count().max(1),
+            _ => 8,
+        };
+        let w = (chars as f64 * t.height_mm * 0.65).max(5.0);
+        out.push(Rect {
+            min_x: t.placement.offset.x,
+            min_y: t.placement.offset.y - t.height_mm,
+            max_x: t.placement.offset.x + w,
+            max_y: t.placement.offset.y,
+        });
+    }
     out.push(title_block(page));
     out
 }
@@ -486,5 +503,36 @@ mod tests {
         let cols = alignments(&items);
         assert_eq!(cols.len(), 1);
         assert_eq!(cols[0]["tags"].as_array().unwrap().len(), 3);
+    }
+
+    #[test]
+    fn a_free_note_is_not_reported_as_free_space() {
+        let h = host();
+        let mut p = h.draft().clone();
+        let page_id = page_of(&h).id;
+        p.transact("note", |tx| {
+            tx.add_text(
+                page_id,
+                novo_core::TextContent::Literal {
+                    text: "NOTE: keep this clear".to_string(),
+                },
+                novo_core::TextPlacement {
+                    offset: novo_core::Point::new(100.0, 60.0),
+                    ..Default::default()
+                },
+                None,
+            )
+        })
+        .unwrap();
+        let lib = crate::engineer::host::library();
+        let page = p.page(page_id).unwrap();
+        let used = obstacles(&p, lib, page);
+        assert!(used.iter().any(|r| r.min_x == 100.0 && r.max_y == 60.0));
+        for f in free_regions(&p, lib, page, MIN_FREE, 5) {
+            assert!(
+                !(f.min_x < 110.0 && f.max_x > 101.0 && f.min_y < 60.0 && f.max_y > 57.0),
+                "{f:?}"
+            );
+        }
     }
 }

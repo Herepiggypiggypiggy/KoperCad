@@ -243,10 +243,12 @@ pub fn safety_circuit(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<St
                 )
             })
             .collect::<Result<_, _>>()?;
-        sensor.channel2 = Vec::new();
+        // both channels pass through the same devices: each stop and door has two contacts
+        sensor.channel2 = sensor.channel1.clone();
         let mut logic = Block::new(Role::Logic, "Safety relay");
         logic.category = category.clone();
         logic.channel1 = vec![bound(&"SR".to_string(), "Safety relay")?];
+        logic.channel2 = logic.channel1.clone();
         let mut actuator = Block::new(Role::Actuator, "Contactors");
         actuator.category = category;
         actuator.channel1 = f["actuators"]
@@ -263,6 +265,7 @@ pub fn safety_circuit(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<St
         if actuator.channel1.is_empty() {
             actuator.channel1 = vec![PartRef::new("Contactor")];
         }
+        actuator.channel2 = actuator.channel1.clone();
         sf.blocks = vec![sensor, logic, actuator];
         let mut list = functions(tx.project());
         list.retain(|x| x.name != name);
@@ -361,6 +364,29 @@ mod tests {
         assert_eq!(list[0].blocks.len(), 3);
         let rating = novo_checks::safety::rate(h.draft(), &list[0]);
         assert_eq!(rating.met(), None, "{rating:?}");
+    }
+
+    #[test]
+    fn a_category_3_function_is_registered_as_two_channel() {
+        let mut h = host();
+        h.apply(
+            "safety_circuit",
+            &json!({"page": "1", "estops": 2, "doors": 1,
+                    "function": {"name": "Emergency stop", "category": "3",
+                                 "actuators": ["-K1", "-K2"]}}),
+        )
+        .unwrap();
+        let list = novo_checks::safety::functions(h.draft());
+        assert_eq!(list.len(), 1);
+        for b in &list[0].blocks {
+            assert_eq!(b.category, "3");
+            assert!(!b.channel1.is_empty(), "{b:?}");
+            assert_eq!(b.channel1.len(), b.channel2.len(), "{b:?}");
+            let d1: Vec<_> = b.channel1.iter().map(|p| p.device.clone()).collect();
+            let d2: Vec<_> = b.channel2.iter().map(|p| p.device.clone()).collect();
+            assert_eq!(d1, d2, "{b:?}");
+        }
+        assert_eq!(list[0].blocks[0].channel1.len(), 3);
     }
 
     #[test]

@@ -1,0 +1,80 @@
+{
+ "id": "bench-edit-remove-stop-keep-rung",
+ "category": "bench-edit",
+ "title": "Take a part out and keep the circuit connected.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Motor"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Motor starter DOL",
+    "page": "1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:1",
+    "potential": "L1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:3",
+    "potential": "L2"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:5",
+    "potential": "L3"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": {
+     "symbol_id": 14,
+     "pin": "1"
+    },
+    "potential": "PE"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F3:1",
+    "potential": "L1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-K1:A2",
+    "potential": "N"
+   }
+  },
+  {
+   "action": "number_wires",
+   "args": {}
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Remove the stop button -S1 from page 1 but keep the control circuit connected: the rung must still work and no pin may be left open because of it."
+  }
+ ],
+ "expect": {
+  "errors_max": 0,
+  "verified": true,
+  "edit_score_min": 75
+ }
+}

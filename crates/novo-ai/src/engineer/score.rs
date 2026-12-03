@@ -255,6 +255,30 @@ pub fn edit_score(before: &Project, after: &Project, build: Option<&Score>) -> E
         .enumerate()
         .flat_map(|(i, n)| n.iter().map(move |p| (*p, i)))
         .collect();
+    // a part added in series carries the connection through itself: for "was it
+    // broken" the nets on its pins count as one (for "were two joined" they do not)
+    let mut through: Vec<usize> = (0..after_nets.len()).collect();
+    fn root(v: &mut [usize], i: usize) -> usize {
+        let mut r = i;
+        while v[r] != r {
+            r = v[r];
+        }
+        v[i] = r;
+        r
+    }
+    let old_symbols: BTreeSet<u64> = before.symbols().map(|s| s.id.raw()).collect();
+    for s in after
+        .symbols()
+        .filter(|s| !old_symbols.contains(&s.id.raw()))
+    {
+        let nets: Vec<usize> = (0..s.pins.len() as u16)
+            .filter_map(|p| net_of_after.get(&(s.id.raw(), p)).copied())
+            .collect();
+        for w in nets.windows(2) {
+            let (a, b) = (root(&mut through, w[0]), root(&mut through, w[1]));
+            through[a] = b;
+        }
+    }
     let mut split = 0usize;
     let mut joined_after: std::collections::BTreeMap<usize, usize> = Default::default();
     for net in pin_nets(before) {
@@ -269,7 +293,11 @@ pub fn edit_score(before: &Project, after: &Project, build: Option<&Score>) -> E
             .iter()
             .map(|p| net_of_after.get(*p).copied())
             .collect();
-        if homes.len() > 1 || homes.contains(&None) {
+        let through_homes: BTreeSet<Option<usize>> = homes
+            .iter()
+            .map(|h| h.map(|i| root(&mut through, i)))
+            .collect();
+        if through_homes.len() > 1 || through_homes.contains(&None) {
             split += 1;
         } else if let Some(Some(h)) = homes.iter().next() {
             *joined_after.entry(*h).or_default() += 1;
