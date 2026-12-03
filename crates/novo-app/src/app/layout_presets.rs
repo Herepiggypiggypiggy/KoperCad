@@ -40,7 +40,7 @@ pub(super) const SHORT_BELOW: f32 = 800.0;
 /// A window must pass a boundary by this much before the class changes, so
 /// dragging the window edge across it does not flip the panels back and
 /// forth.
-const HYSTERESIS: f32 = 24.0;
+pub(super) const HYSTERESIS: f32 = 24.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum SizeClass {
