@@ -127,3 +127,21 @@ opt-level = 3
 # The flow solver is numeric code too (see novo-thermal above).
 [profile.dev.package.novo-cfd]
 opt-level = 3
+
+# Third-party crates (egui, epaint, image, rusqlite...) are compiled once and
+# cached, but unoptimised they dominate the time of every test that renders a
+# frame or loads a project. Workspace crates stay unoptimised for fast rebuilds.
+[profile.dev.package."*"]
+opt-level = 2
+
+# The add-on sandbox host test (novo-addons `host`) crashes on Windows with
+# STATUS_ACCESS_VIOLATION when wasmi is optimised in a dev build, so the
+# interpreter keeps the plain dev profile.
+[profile.dev.package.wasmi]
+opt-level = 0
+[profile.dev.package.wasmi_core]
+opt-level = 0
+[profile.dev.package.wasmi_ir]
+opt-level = 0
+[profile.dev.package.wasmi_collections]
+opt-level = 0
