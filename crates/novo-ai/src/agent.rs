@@ -56,7 +56,10 @@ columns and rows the parts line up in, and the free regions. Match the neighbour
 spacing, signal flow and tag letters, and the same wire numbering series. Put new parts in a free \
 region; when there is none where the circuit belongs, call make_room with a cut in an empty gap \
 (it moves everything beyond the cut as one block and re-routes the wires across it) instead of \
-moving parts one by one. After move_device use tidy_wires on those devices. Never delete or re-tag \
+moving parts one by one. To put a two-pin part into a wire use insert_in_wire (it lays the part along \
+the wire and keeps both halves; if the wire is too short it says how much to open), to change a part for \
+another use replace_device, and to take a part out of a circuit that must stay connected use \
+remove_and_heal instead of remove_device. After move_device use tidy_wires on those devices. Never delete or re-tag \
 what you were not asked to change, never place on top of what is there, and say in your summary \
 which existing parts you moved and why; the change set lists them. Finish with page_map or \
 view_page again and run_checks.
