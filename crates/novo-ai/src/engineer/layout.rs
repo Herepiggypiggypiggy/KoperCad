@@ -26,7 +26,7 @@ pub struct Rect {
 }
 
 impl Rect {
-    fn grow(self, d: f64) -> Rect {
+    pub(crate) fn grow(self, d: f64) -> Rect {
         Rect {
             min_x: self.min_x - d,
             min_y: self.min_y - d,
@@ -35,11 +35,11 @@ impl Rect {
         }
     }
 
-    fn overlaps(&self, o: &Rect) -> bool {
+    pub(crate) fn overlaps(&self, o: &Rect) -> bool {
         self.min_x < o.max_x && o.min_x < self.max_x && self.min_y < o.max_y && o.min_y < self.max_y
     }
 
-    fn inside(&self, outer: &Rect, tolerance: f64) -> bool {
+    pub(crate) fn inside(&self, outer: &Rect, tolerance: f64) -> bool {
         self.min_x >= outer.min_x - tolerance
             && self.min_y >= outer.min_y - tolerance
             && self.max_x <= outer.max_x + tolerance
@@ -133,7 +133,7 @@ pub fn symbol_rect(library: &Library, s: &SymbolInstance) -> Rect {
     }
 }
 
-fn local_rect(min: [f64; 2], max: [f64; 2], placement: Placement) -> Rect {
+pub(crate) fn local_rect(min: [f64; 2], max: [f64; 2], placement: Placement) -> Rect {
     let corners = [
         Point::new(min[0], min[1]),
         Point::new(max[0], min[1]),
@@ -222,7 +222,7 @@ pub fn macro_origin(
     at(left, bottom + TOP_ROOM)
 }
 
-fn name_of(project: &Project, s: &SymbolInstance) -> String {
+pub(crate) fn name_of(project: &Project, s: &SymbolInstance) -> String {
     s.device()
         .and_then(|d| project.device(d))
         .map(|d| d.tag.to_string())

@@ -48,6 +48,17 @@ is, so read it before you connect. Give coordinates only when you have them from
 run_checks also reports layout findings (outside the frame, parts on top of each other, wires through \
 a part): fix every new one before you finish.
 
+EDITING A PAGE THAT IS ALREADY DRAWN. Somebody arranged it: leave it as it is unless asked. First \
+call page_map for the page (and view_page): it gives each part's box and pins, the circuits, the \
+columns and rows the parts line up in, and the free regions. Match the neighbours: same column \
+spacing, signal flow and tag letters, and the same wire numbering series. Put new parts in a free \
+region; when there is none where the circuit belongs, call make_room with a cut in an empty gap \
+(it moves everything beyond the cut as one block and re-routes the wires across it) instead of \
+moving parts one by one. After move_device use tidy_wires on those devices. Never delete or re-tag \
+what you were not asked to change, never place on top of what is there, and say in your summary \
+which existing parts you moved and why; the change set lists them. Finish with page_map or \
+view_page again and run_checks.
+
 HONESTY. The design checks and the standards report are the program's own short rules. They \
 find problems; zero problems does not mean the design is correct, safe or compliant, and you \
 never say the project complies with, meets or is certified to a standard: say which rules the \

@@ -51,6 +51,8 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "number_wires" => number_wires(tx),
         "remove_device" => remove_device(tx, args),
         "move_device" => move_device(tx, args),
+        "make_room" => super::edit_ops::make_room(tx, env.library, args),
+        "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
         "add_cabinet" => super::cabinet::add_cabinet(tx, args),
         "set_cabinet_plate" => super::cabinet::set_cabinet_plate(tx, args),
         "add_cabinet_rail" => super::cabinet::add_cabinet_rail(tx, args),
@@ -251,6 +253,28 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {
                 "device": device, "dx": {"type": "number"}, "dy": {"type": "number"}},
                 "required": ["device", "dx", "dy"]}),
+        },
+        EditAction {
+            name: "make_room",
+            description: "Opens a gap in an already drawn page for a new circuit: pushes every part \
+                          right of right_of_x (or below below_y) away by `by` mm. Wires between \
+                          moved parts keep their shape, wires across the gap are re-routed, tags \
+                          and cross-references stay. Pick the cut in an empty gap between parts \
+                          (page_map: columns_x, rows_y). Fails, changing nothing, if something \
+                          would leave the frame or reach the title block.",
+            schema: json!({"type": "object", "properties": {
+                "page": page.clone(), "right_of_x": {"type": "number"},
+                "below_y": {"type": "number"}, "by": {"type": "number"}},
+                "required": ["page", "by"]}),
+        },
+        EditAction {
+            name: "tidy_wires",
+            description: "Re-routes wires with the program's router: those on the given devices, \
+                          or every wire of a page. Use it after move_device or make_room when \
+                          a wire looks bent. Hand-drawn wires are kept unless include_hand_drawn.",
+            schema: json!({"type": "object", "properties": {
+                "devices": {"type": "array", "items": {"type": "string"}},
+                "page": page.clone(), "include_hand_drawn": {"type": "boolean"}}}),
         },
         EditAction {
             name: "add_cabinet",

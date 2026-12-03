@@ -14,8 +14,10 @@
 
 pub mod actions;
 pub mod cabinet;
+pub mod edit_ops;
 pub mod host;
 pub mod layout;
+pub mod pagemap;
 pub mod render;
 pub mod resolve;
 pub mod score;

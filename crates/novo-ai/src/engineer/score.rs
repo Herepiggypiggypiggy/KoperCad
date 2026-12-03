@@ -132,6 +132,164 @@ pub fn score(before: &Project, after: &Project, overclaims: usize) -> Option<Sco
     })
 }
 
+/// How cleanly a change touched what was already drawn, 0 to 100, worked out
+/// by the program: intact 40 (nothing deleted or re-tagged, every old
+/// connection still there, no two old nets joined), calm 20 (parts that
+/// moved did so together; nothing was scattered), new work 30 (the build
+/// score of what was added, scaled; full marks when nothing had to be drawn)
+/// and tidy 10 (no new layout or check warnings).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EditScore {
+    pub intact: u32,
+    pub calm: u32,
+    pub new_work: u32,
+    pub tidy: u32,
+    pub notes: Vec<String>,
+}
+
+impl EditScore {
+    pub fn total(&self) -> u32 {
+        self.intact + self.calm + self.new_work + self.tidy
+    }
+
+    pub fn text(&self) -> String {
+        format!(
+            "{}/100 (intact {}/40, calm {}/20, new work {}/30, tidy {}/10)",
+            self.total(),
+            self.intact,
+            self.calm,
+            self.new_work,
+            self.tidy
+        )
+    }
+}
+
+/// The pins of one net as sorted `(symbol, pin)` pairs, for every net with
+/// two or more pins.
+fn pin_nets(project: &Project) -> Vec<Vec<(u64, u16)>> {
+    let netlist = novo_core::Netlist::build(project);
+    netlist
+        .nets()
+        .iter()
+        .filter_map(|n| {
+            let mut pins: Vec<(u64, u16)> = n
+                .endpoints
+                .iter()
+                .filter_map(|e| match e {
+                    novo_core::Endpoint::Pin { symbol, pin } => Some((symbol.raw(), *pin)),
+                    _ => None,
+                })
+                .collect();
+            pins.sort_unstable();
+            (pins.len() >= 2).then_some(pins)
+        })
+        .collect()
+}
+
+/// Scores an edit of an existing drawing. `build` is the ordinary build
+/// score of what was added, when something was.
+pub fn edit_score(before: &Project, after: &Project, build: Option<&Score>) -> EditScore {
+    let mut notes = Vec::new();
+    let cut = |full: u32, lose: usize| full.saturating_sub(u32::try_from(lose).unwrap_or(u32::MAX));
+    let removed = before
+        .devices()
+        .filter(|d| after.device(d.id).is_none())
+        .count();
+    let retagged = before
+        .devices()
+        .filter(|d| after.device(d.id).is_some_and(|a| a.tag != d.tag))
+        .count();
+    // nets of the old drawing: whole afterwards, unless a member was removed on purpose
+    let after_nets = pin_nets(after);
+    let net_of_after: std::collections::BTreeMap<(u64, u16), usize> = after_nets
+        .iter()
+        .enumerate()
+        .flat_map(|(i, n)| n.iter().map(move |p| (*p, i)))
+        .collect();
+    let mut split = 0usize;
+    let mut joined_after: std::collections::BTreeMap<usize, usize> = Default::default();
+    for net in pin_nets(before) {
+        let alive: Vec<&(u64, u16)> = net
+            .iter()
+            .filter(|(sym, _)| after.symbol(novo_core::SymbolId(*sym)).is_some())
+            .collect();
+        if alive.len() < 2 {
+            continue;
+        }
+        let homes: BTreeSet<Option<usize>> = alive
+            .iter()
+            .map(|p| net_of_after.get(*p).copied())
+            .collect();
+        if homes.len() > 1 || homes.contains(&None) {
+            split += 1;
+        } else if let Some(Some(h)) = homes.iter().next() {
+            *joined_after.entry(*h).or_default() += 1;
+        }
+    }
+    let merged = joined_after.values().filter(|n| **n > 1).count();
+    let intact = cut(40, removed * 10 + retagged * 10 + split * 8 + merged * 15);
+    if removed > 0 {
+        notes.push(format!("{removed} existing devices deleted"));
+    }
+    if retagged > 0 {
+        notes.push(format!("{retagged} existing devices re-tagged"));
+    }
+    if split > 0 {
+        notes.push(format!("{split} existing connections broken"));
+    }
+    if merged > 0 {
+        notes.push(format!("{merged} existing nets joined together"));
+    }
+    // calm: parts that moved should have moved by the same step (a shifted block)
+    let mut steps: Vec<(i64, i64)> = Vec::new();
+    for s in before.symbols() {
+        if let Some(a) = after.symbol(s.id) {
+            let (dx, dy) = (
+                a.placement.origin.x - s.placement.origin.x,
+                a.placement.origin.y - s.placement.origin.y,
+            );
+            if dx.abs() > 0.5 || dy.abs() > 0.5 {
+                steps.push(((dx * 2.0).round() as i64, (dy * 2.0).round() as i64));
+            }
+        }
+    }
+    let mut counts: std::collections::BTreeMap<(i64, i64), usize> = Default::default();
+    for s in &steps {
+        *counts.entry(*s).or_default() += 1;
+    }
+    let common = counts.values().copied().max().unwrap_or(0);
+    let scattered = steps.len() - common;
+    let calm = cut(20, scattered * 5);
+    if scattered > 0 {
+        notes.push(format!(
+            "{scattered} existing parts moved differently from the rest"
+        ));
+    }
+    let new_work = build.map_or(30, |b| b.total() * 30 / 100);
+    if let Some(b) = build {
+        notes.extend(b.notes.iter().cloned());
+    }
+    let found = new_lines(
+        &verify::problems_with_layout(before),
+        &verify::problems_with_layout(after),
+    );
+    let bad = found
+        .iter()
+        .filter(|l| l.severity == "warning" || l.severity == "error")
+        .count();
+    let tidy = cut(10, bad * 3);
+    if bad > 0 {
+        notes.push(format!("{bad} new warnings"));
+    }
+    EditScore {
+        intact,
+        calm,
+        new_work,
+        tidy,
+        notes,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
