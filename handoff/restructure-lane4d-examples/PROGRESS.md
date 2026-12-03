@@ -1,0 +1,1 @@
+- 2026-12-03 15:30 UTC: lane started. Baseline hashes recorded on main 0e252c9. Pump example draw (about 440 lines) cut into supply_page, pump_drives_page, sensors_page, control_page, faults_page, parts_and_cables with a Shared struct. G4: hash identical (151777 bytes 10f0eb0d830dd84a); string literals identical; no pub changes.
