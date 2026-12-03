@@ -59,7 +59,7 @@ printed page can be ticked and the CSV opens as a work list.
   one section per page with 8 mm rows to tick or write in. Like the page PDF
   it replaces only a file it wrote itself and unchanged since; anything else
   takes the next free name (`... assembly 2.pdf`). With no cabinet that has a
-  plate it writes nothing and says so. Code: `crates/novo-app/src/app/assembly.rs`.
+  plate it writes nothing and says so. Code: `crates/novo-app/src/app/assembly/mod.rs`.
 - **Print pack (WORK-1).** Reports > Assembly (same command, `export.assembly`)
   writes the pack: per cabinet a **Build order** table first, then the six
   checklist tables, and last the wire cutting list (`novo_reports::CutList`).
@@ -69,7 +69,7 @@ printed page can be ticked and the CSV opens as a work list.
   follow; `order_problems` checks numbering, dependencies and phase order.
   Tests: `crates/novo-layout/tests/assembly.rs` (hand-built layouts and the
   `cabinet-layout` and `rails-and-ducts` lesson projects) and
-  `crates/novo-app/src/app/assembly_pack_tests.rs`.
+  `crates/novo-app/src/app/assembly/tests/pack.rs`.
 - **Work cards.** The build order as half-page cards for the hand workshop, see
   `docs/design/work-cards.md` (Reports > Export > Export work cards, the Build order strip).
 - **Machine files.** Skipped until a machine is named.

@@ -358,10 +358,7 @@ mod strip_grouping_tests;
 mod supply_feeds;
 mod symbol_folder;
 mod symbol_preview;
-mod template_crane;
-mod template_crane_window;
-mod template_plants;
-mod template_plants_window;
+mod template;
 mod terminal_edit;
 mod terminals;
 #[cfg(test)]
@@ -598,10 +595,6 @@ mod scale_tests;
 mod shortcuts_sheet_tests;
 #[cfg(test)]
 mod small_window_tests;
-#[cfg(test)]
-mod template_crane_tests;
-#[cfg(test)]
-mod template_plants_tests;
 #[cfg(test)]
 mod tips_tests;
 #[cfg(test)]

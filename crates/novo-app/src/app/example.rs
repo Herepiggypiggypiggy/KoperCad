@@ -346,22 +346,22 @@ impl NovoApp {
 
     /// File > Templates and examples > Overhead crane: a structure tree, a few
     /// empty pages and the cover pages, in a new unsaved project.
-    pub(super) fn new_crane_project(&mut self, options: super::template_crane::CraneOptions) {
+    pub(super) fn new_crane_project(&mut self, options: super::template::crane::CraneOptions) {
         let today = super::revisions::today();
         self.open_built(
-            super::template_crane::CRANE_TEMPLATE_NAME,
-            |doc| super::template_crane::build_crane_template_on(doc, &today, options),
+            super::template::crane::CRANE_TEMPLATE_NAME,
+            |doc| super::template::crane::build_crane_template_on(doc, &today, options),
             "New crane project. Each page carries a circuit; the open points in Issues are where you connect the supply. Cover pages: Project settings > Project information.",
             false,
         );
     }
 
     /// File > Templates and examples > Pump station / Motor control centre.
-    pub(super) fn new_plant_project(&mut self, options: super::template_plants::PlantOptions) {
+    pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();
         self.open_built(
             options.plant.project_name(),
-            |doc| super::template_plants::build_plant_template_on(doc, &today, options),
+            |doc| super::template::plants::build_plant_template_on(doc, &today, options),
             "New project. Each page carries a circuit; the open points in Issues are where you connect the supply and the control. Cover pages: Project settings > Project information.",
             false,
         );

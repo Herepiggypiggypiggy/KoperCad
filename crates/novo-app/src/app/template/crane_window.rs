@@ -5,8 +5,8 @@
 use eframe::egui;
 use novo_theme::widgets;
 
-use super::NovoApp;
-use super::template_crane::{CraneOptions, Drive, MAX_HOIST_UNITS};
+use crate::app::NovoApp;
+use super::crane::{CraneOptions, Drive, MAX_HOIST_UNITS};
 
 const DRIVES: [&str; 2] = ["Two-speed, contactors", "Frequency drive"];
 
@@ -24,40 +24,40 @@ fn drive_of(i: usize) -> Drive {
 
 impl NovoApp {
     /// Opens the window with the usual choices.
-    pub(super) fn open_crane_options(&mut self) {
+    pub(in crate::app) fn open_crane_options(&mut self) {
         self.wb.crane_new = Some(CraneOptions::default());
     }
 
-    pub(super) fn crane_options_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn crane_options_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut options) = self.wb.crane_new else {
             return;
         };
         let mut create = false;
-        let modal = super::panel::modal(
+        let modal = crate::app::panel::modal(
             ctx,
             "crane_new",
             "New crane project",
             [novo_theme::dialog_width::MEDIUM, 0.0],
             |ui| {
-                super::window_help::add(
+                crate::app::window_help::add(
                     ctx,
                     "Starts a project with the crane structure, the cover pages and a circuit \
 from the library on each page. You can change all of it afterwards.",
                 );
-                super::dialog_ui::section(ui, "Hoist units", true);
+                crate::app::dialog_ui::section(ui, "Hoist units", true);
                 let mut units = usize::from(options.hoist_units) - 1;
                 let labels: Vec<String> = (1..=MAX_HOIST_UNITS).map(|n| n.to_string()).collect();
                 let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
                 if widgets::segmented(ui, &mut units, &labels) {
                     options.hoist_units = units as u8 + 1;
                 }
-                super::window_help::add(ctx, "Each hoist unit gets its own cabinets and a page.");
-                super::dialog_ui::section(ui, "Hoist drive", false);
+                crate::app::window_help::add(ctx, "Each hoist unit gets its own cabinets and a page.");
+                crate::app::dialog_ui::section(ui, "Hoist drive", false);
                 let mut hoist = drive_index(options.hoist_drive);
                 if widgets::segmented(ui, &mut hoist, &DRIVES) {
                     options.hoist_drive = drive_of(hoist);
                 }
-                super::dialog_ui::section(ui, "Travel drive (bridge and crab)", false);
+                crate::app::dialog_ui::section(ui, "Travel drive (bridge and crab)", false);
                 let mut travel = drive_index(options.travel_drive);
                 if widgets::segmented(ui, &mut travel, &DRIVES) {
                     options.travel_drive = drive_of(travel);

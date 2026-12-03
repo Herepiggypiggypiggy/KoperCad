@@ -5,8 +5,8 @@
 use novo_core::{DeviceTag, Document, PageKind};
 use novo_reports::{FrontMatter, Report};
 
-use super::gate1_tests::Drive as Harness;
-use super::template_plants::{Plant, PlantOptions, build_plant_template_on};
+use crate::app::gate1_tests::Drive as Harness;
+use crate::app::template::plants::{Plant, PlantOptions, build_plant_template_on};
 use crate::actions::Action;
 
 fn built(plant: Plant, count: u8, extra: bool) -> Document {
@@ -149,7 +149,7 @@ fn the_new_commands_open_their_window_and_an_unsaved_project() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Harness::new(&dir.path().join("untitled"));
         let ctx = d.ctx.clone();
-        assert!(super::workbench::app_runs(id));
+        assert!(crate::app::workbench::app_runs(id));
         assert!(d.app.is_enabled(action));
         d.app.run_command(&ctx, id, None);
         d.frame();
