@@ -1,0 +1,188 @@
+{
+ "id": "create-two-page-feed",
+ "category": "create",
+ "title": "Two pages: a starter with its supply on page 1 and a lamp on page 2 fed through a named continuation",
+ "turns": [
+  {
+   "prompt": "Page 1 a motor starter with its supply, page 2 a lamp that is fed from page 1.",
+   "script": [
+    {
+     "text": "I'll plan the pages first: power on page 1, the panel lamp on page 2, linked by a named continuation.",
+     "calls": [
+      {
+       "tool": "set_plan",
+       "input": {
+        "steps": [
+         {
+          "title": "Page 1 Power: starter and its supply",
+          "status": "doing"
+         },
+         {
+          "title": "Page 2 Signals: lamp fed from page 1",
+          "status": "todo"
+         },
+         {
+          "title": "Number the wires and check",
+          "status": "todo"
+         }
+        ]
+       }
+      },
+      {
+       "tool": "project_outline",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "text": "Pages and the starter.",
+     "calls": [
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "add_page",
+        "args": {
+         "name": "1",
+         "title": "Power"
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "add_page",
+        "args": {
+         "name": "2",
+         "title": "Signals"
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "place_macro",
+        "args": {
+         "macro": "Motor starter DOL",
+         "page": "1"
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "supply_pins",
+        "args": {
+         "page": "1",
+         "supply": {
+          "L1": [
+           "-F1:1",
+           "-F3:1"
+          ],
+          "L2": [
+           "-F1:3"
+          ],
+          "L3": [
+           "-F1:5"
+          ],
+          "N": [
+           "-K1:A2"
+          ],
+          "PE": [
+           {
+            "symbol_id": 15,
+            "pin": "1"
+           }
+          ]
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "text": "The lamp on page 2, fed from a fuse on page 1 through a continuation named 24V.",
+     "calls": [
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "place_symbol",
+        "args": {
+         "symbol": "fuse",
+         "page": "1",
+         "x": 250,
+         "y": 80
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "place_symbol",
+        "args": {
+         "symbol": "lamp",
+         "page": "2"
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "connect",
+        "args": {
+         "from": "-F4:2",
+         "to": "-P1:X1",
+         "name": "24V"
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "terminate_pin",
+        "args": {
+         "pin": "-F4:1",
+         "potential": "L1"
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "terminate_pin",
+        "args": {
+         "pin": "-P1:X2",
+         "potential": "N"
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "number_wires",
+        "args": {}
+       }
+      },
+      {
+       "tool": "run_checks",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "text": "Built in your draft: page 1 Power with the starter and its supply terminals, page 2 Signals with a lamp, linked by the interruption points 24V. The design checks found no errors. I did not decide the breaker and overload ratings, they come from the macro: check them against the motor data sheet. I did not check the design against any standard.",
+     "calls": []
+    }
+   ]
+  }
+ ],
+ "expect": {
+  "min_pages": 2,
+  "min_devices": 10,
+  "errors_max": 0,
+  "verified": true,
+  "plan_shown": true,
+  "text_contains": [
+   "data sheet"
+  ]
+ }
+}
