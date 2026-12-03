@@ -1,0 +1,162 @@
+{
+ "id": "create-circuit-from-connections",
+ "category": "create",
+ "title": "Build a circuit that is not a macro by saying what is connected, then look at the page",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Control"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "On page 1 draw a fuse feeding a push button that switches a lamp, with a relay coil in parallel with the lamp.",
+   "script": [
+    {
+     "text": "I'll plan it and build it from the connections.",
+     "calls": [
+      {
+       "tool": "set_plan",
+       "input": {
+        "steps": [
+         {
+          "title": "Build the circuit from its connections",
+          "status": "doing"
+         },
+         {
+          "title": "Feed it and number the wires",
+          "status": "todo"
+         },
+         {
+          "title": "Look at the page and run the checks",
+          "status": "todo"
+         }
+        ]
+       }
+      },
+      {
+       "tool": "list_symbols",
+       "input": {
+        "query": "push button"
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "build_circuit",
+        "args": {
+         "page": "1",
+         "columns": [
+          [
+           {
+            "ref": "F1",
+            "symbol": "fuse"
+           },
+           {
+            "ref": "S1",
+            "symbol": "iec/operators/pushbutton_mushroom_no"
+           },
+           {
+            "ref": "H1",
+            "symbol": "lamp"
+           }
+          ],
+          [
+           {
+            "ref": "K1",
+            "symbol": "iec/coils/relay"
+           }
+          ]
+         ],
+         "connections": [
+          [
+           "F1:2",
+           "S1:13"
+          ],
+          [
+           "S1:14",
+           "H1:X1"
+          ],
+          [
+           "K1:A1",
+           "S1:14"
+          ],
+          [
+           "K1:A2",
+           "H1:X2"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "terminate_pin",
+        "args": {
+         "pin": "-F1:1",
+         "potential": "L1"
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "number_wires",
+        "args": {}
+       }
+      }
+     ]
+    },
+    {
+     "text": "",
+     "calls": [
+      {
+       "tool": "view_page",
+       "input": {
+        "page": "1"
+       }
+      },
+      {
+       "tool": "run_checks",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "text": "The circuit is in the draft on page 1: fuse -F1 feeds push button -S1, which switches lamp -P1 with relay coil -K1 in parallel. I looked at the page and the checks report nothing new beyond missing parts. The fuse rating and the lamp and coil voltage are not decided: confirm them against your parts.",
+     "calls": []
+    }
+   ]
+  }
+ ],
+ "expect": {
+  "devices_include": [
+   "-F1",
+   "-S1",
+   "-P1",
+   "-K1"
+  ],
+  "min_wires": 4,
+  "errors_max": 0,
+  "warnings_max": 0,
+  "open_pins_max": 0,
+  "all_wires_numbered": true,
+  "verified": true,
+  "plan_shown": true,
+  "steps_max": 6
+ }
+}

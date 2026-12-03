@@ -856,6 +856,10 @@ const SOURCES: &[(&str, &str)] = &[
         include_str!("../eval/ask-before-building.json"),
     ),
     (
+        "create-circuit-from-connections",
+        include_str!("../eval/create-circuit-from-connections.json"),
+    ),
+    (
         "edit-add-run-lamp",
         include_str!("../eval/edit-add-run-lamp.json"),
     ),

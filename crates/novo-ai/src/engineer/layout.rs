@@ -133,7 +133,7 @@ pub fn symbol_rect(library: &Library, s: &SymbolInstance) -> Rect {
     }
 }
 
-fn local_rect(min: [f64; 2], max: [f64; 2], placement: Placement) -> Rect {
+pub(crate) fn local_rect(min: [f64; 2], max: [f64; 2], placement: Placement) -> Rect {
     let corners = [
         Point::new(min[0], min[1]),
         Point::new(max[0], min[1]),
