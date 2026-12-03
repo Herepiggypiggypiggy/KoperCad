@@ -40,6 +40,8 @@ click_text Send Button
 wait 60
 expect "Measured what is on the page"
 expect "Moved (already on the page)"
+expect "New devices: -F4"
+expect "Removed devices: -S2"
 expect "Apply"
 shot ask-claude-edit-card
 check_layout
