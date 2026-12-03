@@ -32,7 +32,8 @@ wait 60
 expect "Apply"
 expect_not "outside the page frame"
 expect_not "overlap"
-expect "New pages: 4"
+expect "New pages: 2, 3, 4"
+expect "6 signals on 3 new cards"
 expect "%IX0.0"
 shot ask-claude-default-card
 check_layout
