@@ -127,3 +127,9 @@ opt-level = 3
 # The flow solver is numeric code too (see novo-thermal above).
 [profile.dev.package.novo-cfd]
 opt-level = 3
+
+# Third-party crates (egui, epaint, image, rusqlite...) are compiled once and
+# cached, but unoptimised they dominate the time of every test that renders a
+# frame or loads a project. Workspace crates stay unoptimised for fast rebuilds.
+[profile.dev.package."*"]
+opt-level = 2
