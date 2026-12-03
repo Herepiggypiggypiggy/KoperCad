@@ -5,8 +5,8 @@
 use eframe::egui;
 use novo_theme::widgets;
 
-use crate::app::NovoApp;
 use super::crane::{CraneOptions, Drive, MAX_HOIST_UNITS};
+use crate::app::NovoApp;
 
 const DRIVES: [&str; 2] = ["Two-speed, contactors", "Frequency drive"];
 
@@ -51,7 +51,10 @@ from the library on each page. You can change all of it afterwards.",
                 if widgets::segmented(ui, &mut units, &labels) {
                     options.hoist_units = units as u8 + 1;
                 }
-                crate::app::window_help::add(ctx, "Each hoist unit gets its own cabinets and a page.");
+                crate::app::window_help::add(
+                    ctx,
+                    "Each hoist unit gets its own cabinets and a page.",
+                );
                 crate::app::dialog_ui::section(ui, "Hoist drive", false);
                 let mut hoist = drive_index(options.hoist_drive);
                 if widgets::segmented(ui, &mut hoist, &DRIVES) {

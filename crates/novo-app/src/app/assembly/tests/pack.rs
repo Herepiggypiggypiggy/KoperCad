@@ -37,8 +37,8 @@ fn the_pack_opens_each_cabinet_with_its_build_order_and_ends_with_the_cut_list()
 /// asking for a cut of the cable's length (the work cards say the same).
 #[test]
 fn a_cable_core_is_run_with_its_cable_and_never_cut() {
-    use crate::app::gate1_tests::Drive;
     use crate::actions::Action;
+    use crate::app::gate1_tests::Drive;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();

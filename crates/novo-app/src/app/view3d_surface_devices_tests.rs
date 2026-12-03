@@ -14,10 +14,10 @@ use novo_view3d::widget::ItemDrag;
 use novo_view3d::{Overlay, Ray, ViewState};
 
 use super::cabinet_surfaces::{SurfaceRow, SurfaceSummary};
+use super::test_support::drive_with_cabinet;
 use super::view3d_move::Edit;
 use super::view3d_nudge::Step;
 use super::view3d_surface_devices::{ghost, landing, merge, nudge, push};
-use super::test_support::drive_with_cabinet;
 
 fn row(name: &str, origin: [f64; 3], v: [f64; 3], normal: [f64; 3]) -> SurfaceRow {
     SurfaceRow {
