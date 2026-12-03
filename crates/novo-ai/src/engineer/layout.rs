@@ -221,14 +221,10 @@ pub fn audit(project: &Project, library: &Library) -> Vec<Line> {
                 out.push(line(
                     "warning",
                     format!(
-                        "{} is outside the page frame (at {:.0}, {:.0} mm; the drawing area is {:.0} to {:.0} across, {:.0} to {:.0} down)",
+                        "{} is outside the page frame (at {:.0}, {:.0} mm)",
                         name_of(project, s),
                         s.placement.origin.x,
-                        s.placement.origin.y,
-                        area.min_x,
-                        area.max_x,
-                        area.min_y,
-                        area.max_y
+                        s.placement.origin.y
                     ),
                 ));
             } else if r.overlaps(&title) {
