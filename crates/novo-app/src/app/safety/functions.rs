@@ -108,7 +108,7 @@ pub(in crate::app) fn section(
     );
     if novo_checks::safety::unreadable(project) && !state.dirty {
         ui.colored_label(
-            crate::theme::ui_palette().error,
+            novo_theme::ui_palette().error,
             "The stored safety functions cannot be read. Editing here replaces them.",
         );
     }
@@ -198,7 +198,7 @@ pub(in crate::app) fn section(
                 changed |= block_ui(ui, i, block, &devices);
                 if let Some(b) = shown {
                     for text in &b.binding {
-                        ui.colored_label(crate::theme::ui_palette().warning, text);
+                        ui.colored_label(novo_theme::ui_palette().warning, text);
                     }
                 }
             });
@@ -220,9 +220,9 @@ pub(in crate::app) fn section(
             crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
             ui.colored_label(
                 if ok {
-                    crate::theme::ui_palette().success
+                    novo_theme::ui_palette().success
                 } else {
-                    crate::theme::ui_palette().error
+                    novo_theme::ui_palette().error
                 },
                 format!(
                     "Achieved {} (PFHd {:.2e} /h) against required {}: {}",
@@ -235,7 +235,7 @@ pub(in crate::app) fn section(
         }
         None => {
             ui.colored_label(
-                crate::theme::ui_palette().warning,
+                novo_theme::ui_palette().warning,
                 format!(
                     "Required {}. Not rated until every part has a device and data.",
                     rating.required

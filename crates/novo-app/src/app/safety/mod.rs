@@ -212,7 +212,7 @@ impl NovoApp {
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.colored_label(crate::theme::ui_palette().warning, DISCLAIMER);
+                ui.colored_label(novo_theme::ui_palette().warning, DISCLAIMER);
                 super::dialog_ui::hint(
                     ui,
                     "ISO 13849-1. Project safety functions are kept in the project; the free calculator below is kept in the project too.",
@@ -317,9 +317,9 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
         if let Some(t) = total {
             let ok = win.meets().unwrap_or(false);
             let color = if ok {
-                crate::theme::ui_palette().success
+                novo_theme::ui_palette().success
             } else {
-                crate::theme::ui_palette().error
+                novo_theme::ui_palette().error
             };
             ui.colored_label(
                 color,
@@ -426,7 +426,7 @@ fn subsystem(
                 pl_text(result.pl)
             ));
             for p in &result.problems {
-                ui.colored_label(crate::theme::ui_palette().error, &p.message);
+                ui.colored_label(novo_theme::ui_palette().error, &p.message);
             }
         });
 }
