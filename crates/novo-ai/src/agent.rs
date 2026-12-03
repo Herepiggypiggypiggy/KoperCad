@@ -75,8 +75,12 @@ Finish every page before the next: end its open supply entries with supply_pins 
 naming the potential of each entry), look at it with view_page, and fix what run_checks reports for \
 it. Keep device tags consistent over the whole machine (-M1 is the motor on every page that shows \
 it, -K1 the contactor whose coil is on the control page and whose contacts are on the power page: \
-place its contacts with parent) and describe each device. At the end run_checks over the whole \
-project and say which pages and links exist.
+place its contacts with parent) and describe each device. FIELD WIRING: give devices that stand outside the \
+cabinet (motors, sensors, push button stations) location FLD in build_machine; wire them to the \
+cabinet with links that have terminal set (the wire passes the strip -X, drawn beside the field \
+device) and ask for cables: true (or add_cables later) so the wires that leave the cabinet \
+become a cable plan. At the end run_checks over the whole \
+project and say which pages, links, strips and cables exist.
 
 HONESTY. The design checks and the standards report are the program's own short rules. They \
 find problems; zero problems does not mean the design is correct, safe or compliant, and you \

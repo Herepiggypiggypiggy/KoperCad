@@ -23,6 +23,12 @@ use novo_xref::Place;
 use super::model_labels::{Model, badge};
 use super::{Level, NovoApp};
 
+pub(in crate::app) mod busbar;
+pub(in crate::app) mod mechanical;
+
+#[cfg(test)]
+mod window_tests;
+
 /// What the window remembers between frames.
 #[derive(Debug, Default)]
 pub(super) struct CalcWindow {
@@ -30,15 +36,12 @@ pub(super) struct CalcWindow {
     choice: StarterChoice,
     only_issues: bool,
     /// Inputs of the Mechanical tab.
-    mech: super::calculations_mechanical::MechState,
+    mech: mechanical::MechState,
     /// The sheet for a project revision and starter choice.
     cache: Option<(u64, StarterChoice, CalcSheet)>,
     impedance: super::calc_busbar::BusbarState,
-    busbar: super::calculations_busbar::BusbarForm,
-    busbar_cache: Option<(
-        super::calculations_busbar::BusbarForm,
-        super::calculations_busbar::BusbarReport,
-    )>,
+    busbar: busbar::BusbarForm,
+    busbar_cache: Option<(busbar::BusbarForm, busbar::BusbarReport)>,
     /// The licensed cable tables loaded into this window (none: built-in
     /// planning values), and why the last file was refused.
     tables: Option<TableSet>,
@@ -300,13 +303,13 @@ impl NovoApp {
                         1 => starters(ui, &sheet, &mut win.choice),
                         2 => panel(ui, &sheet),
                         3 => super::calc_busbar::busbar_tab(ui, &mut win.impedance),
-                        4 => super::calculations_mechanical::mechanical(
+                        4 => mechanical::mechanical(
                             ui,
                             &mut win.mech,
                             sheet.panel.available_ka,
                             &mut copy,
                         ),
-                        _ => super::calculations_busbar::tab(
+                        _ => busbar::tab(
                             ui,
                             &mut win.busbar,
                             &mut win.busbar_cache,

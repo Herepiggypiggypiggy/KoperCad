@@ -9,10 +9,11 @@
 //! nothing is built.
 
 use super::actions::{Env, run};
+use super::field;
 use super::resolve::text_of;
 use novo_core::Tx;
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// `F1 = -F1, S1 = -S1` from the answer of `build_circuit`.
 fn tags_of(said: &str) -> Vec<(String, String)> {
@@ -45,6 +46,8 @@ pub fn build_machine(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
         .ok_or("pages is missing: a list of pages, each {name, title, columns, connections}")?;
     let mut tags: BTreeMap<String, String> = BTreeMap::new();
     let mut said = Vec::new();
+    let before: BTreeSet<u64> = tx.project().devices().map(|d| d.id.raw()).collect();
+    let mut in_field = false;
     for page in pages {
         let name = text_of(&page["name"]).ok_or("every page needs a name")?;
         if !tx.project().pages().any(|p| p.name == name) {
@@ -73,6 +76,34 @@ pub fn build_machine(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
                     "ref {r:?} is used on two pages; refs are one set over the machine so tags stay unique"
                 ));
             }
+        }
+        // devices in the field get their location in the tag (+FLD-M1)
+        for d in page["columns"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .flat_map(|c| c.as_array())
+            .flatten()
+        {
+            let (Some(r), Some(loc)) = (text_of(&d["ref"]), text_of(&d["location"])) else {
+                continue;
+            };
+            let Some(tag) = tags.get(&r).cloned() else {
+                continue;
+            };
+            let loc = loc.trim_start_matches('+');
+            let mut parsed = novo_core::DeviceTag::parse(&tag).map_err(|e| e.to_string())?;
+            parsed.location = vec![loc.to_string()];
+            let new = parsed.to_string();
+            run(
+                tx,
+                env,
+                "rename_device",
+                &json!({"device": tag, "tag": new}),
+            )
+            .map_err(|e| format!("device {r}: {e}"))?;
+            tags.insert(r, new);
+            in_field = true;
         }
         if let Some(supply) = page.get("supply").filter(|s| s.is_object()) {
             let mapped: serde_json::Map<String, Value> = supply
@@ -103,20 +134,54 @@ pub fn build_machine(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
     }
     let mut links = 0;
     for l in args["links"].as_array().map(Vec::as_slice).unwrap_or(&[]) {
-        let (Some(a), Some(b)) = (l[0].as_str(), l[1].as_str()) else {
+        // [from, to, name?] or {"from", "to", "name"?, "terminal"?}
+        let (a, b, name, terminal) = if l.is_object() {
+            (
+                l["from"].as_str(),
+                l["to"].as_str(),
+                text_of(&l["name"]),
+                l.get("terminal").filter(|t| !t.is_null()).cloned(),
+            )
+        } else {
+            (l[0].as_str(), l[1].as_str(), text_of(&l[2]), None)
+        };
+        let (Some(a), Some(b)) = (a, b) else {
             return Err(format!(
-                "{l}: a link is [\"F1:2\", \"K1:A1\", \"24V\"] (name optional)"
+                "{l}: a link is [\"F1:2\", \"K1:A1\", \"24V\"] (name optional) or \
+                 {{\"from\": \"F1:2\", \"to\": \"K1:A1\", \"terminal\": \"X1\"}}"
             ));
         };
         let mut c = json!({"from": pin_name(a, &tags)?, "to": pin_name(b, &tags)?});
-        if let Some(n) = text_of(&l[2]) {
+        if let Some(n) = name {
             c["name"] = json!(n);
+        }
+        if let Some(t) = terminal {
+            c["terminal"] = t;
         }
         run(tx, env, "connect", &c).map_err(|e| format!("link {a} to {b}: {e}"))?;
         links += 1;
     }
+    let mut extra = String::new();
+    if in_field {
+        let cabinet = text_of(&args["cabinet"]).unwrap_or_else(|| "CAB".into());
+        let cabinet = cabinet.trim_start_matches('+');
+        let renamed = field::put_in_cabinet(tx, cabinet, &|id| !before.contains(&id))?;
+        for (old, new) in &renamed {
+            for t in tags.values_mut().filter(|t| *t == old) {
+                *t = new.clone();
+            }
+        }
+        extra.push_str(&format!(
+            " Devices without a location are in +{cabinet} ({} renamed).",
+            renamed.len()
+        ));
+    }
+    if args["cables"].as_bool().unwrap_or(false) {
+        let said = run(tx, env, "add_cables", &json!({})).map_err(|e| format!("cables: {e}"))?;
+        extra.push_str(&format!(" {said}."));
+    }
     Ok(format!(
-        "Build machine: pages {}, {} devices, {links} links. Tags: {}",
+        "Build machine: pages {}, {} devices, {links} links.{extra} Tags: {}",
         said.join(", "),
         tags.len(),
         tags.iter()
@@ -194,5 +259,60 @@ mod tests {
         a["pages"][1]["connections"] = json!([]);
         let e = h.apply("build_machine", &a).unwrap_err();
         assert!(e.contains("two pages"), "{e}");
+    }
+}
+
+#[cfg(test)]
+mod field_tests {
+    use crate::consent::DataScope;
+    use crate::engineer::snapshot::snapshot_of;
+    use crate::engineer::{EngineerHost, Resources, layout};
+    use serde_json::json;
+
+    fn host() -> EngineerHost {
+        EngineerHost::new(
+            novo_core::Project::new("T"),
+            Vec::new(),
+            DataScope::Project,
+            Resources::new(Vec::new()),
+            Box::new(|p| snapshot_of(p, &[], DataScope::Project)),
+        )
+    }
+
+    fn field() -> serde_json::Value {
+        json!({"pages": [
+          {"name": "1", "title": "Cabinet",
+           "columns": [[{"ref": "F1", "symbol": "fuse"}, {"ref": "K1", "symbol": "iec/coils/relay"}]],
+           "connections": []},
+          {"name": "2", "title": "Field",
+           "columns": [[{"ref": "P1", "symbol": "lamp", "location": "FLD"}]],
+           "connections": []}],
+         "links": [{"from": "F1:2", "to": "P1:X1", "terminal": true, "name": "L1F"},
+                   {"from": "K1:A1", "to": "P1:X2", "terminal": true, "name": "L2F"}],
+         "cables": true})
+    }
+
+    #[test]
+    fn field_wiring_goes_through_a_strip_and_becomes_a_cable() {
+        let mut h = host();
+        let said = h.apply("build_machine", &field()).unwrap();
+        assert!(said.contains("1 cable"), "one strip, one cable: {said}");
+        assert!(said.contains("+CAB") && said.contains("cable"), "{said}");
+        let p = h.draft();
+        assert!(p.devices().any(|d| d.tag.to_string() == "+FLD-P1"));
+        assert!(p.devices().any(|d| d.tag.to_string() == "+CAB-F1"));
+        assert!(p.terminals().count() >= 2, "terminals");
+        assert!(p.cables().count() >= 1, "cables");
+        let found = layout::audit(p, crate::engineer::host::library());
+        assert!(found.iter().all(|l| l.severity != "warning"), "{found:?}");
+    }
+
+    #[test]
+    fn no_cable_when_nothing_leaves_the_cabinet() {
+        let mut h = host();
+        let mut a = field();
+        a["pages"][1]["columns"][0][0]["location"] = json!(null);
+        let e = h.apply("build_machine", &a).unwrap_err();
+        assert!(e.contains("no wire needs a cable"), "{e}");
     }
 }

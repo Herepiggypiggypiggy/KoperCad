@@ -1,7 +1,7 @@
 {
  "id": "bench-machine-packaging-line",
  "category": "bench-create",
- "title": "A packaging line: infeed belt M1 and outfeed belt M2 (0.75 kW each), a 24 V power supply, a PLC input card with start, stop, light barrier and e-stop, and a terminal strip for the field devices. Page 1 supply, page 2 motors, page 3 PLC inputs, page 4 terminal strip -X1 for the field wiring.",
+ "title": "A packaging line: infeed belt M1 and outfeed belt M2 (0.75 kW each), a 24 V power supply, a PLC input card with start, stop, light barrier and e-stop, and a terminal strip for the field devices. Page 1 supply, page 2 motors, page 3 PLC inputs, page 4 terminal strip -X1 for the field wiring. The motors and the light barrier stand in the field: wire them through the terminal strip and give a cable plan.",
  "setup": [
   {
    "action": "add_page",
@@ -13,7 +13,7 @@
  ],
  "turns": [
   {
-   "prompt": "A packaging line: infeed belt M1 and outfeed belt M2 (0.75 kW each), a 24 V power supply, a PLC input card with start, stop, light barrier and e-stop, and a terminal strip for the field devices. Page 1 supply, page 2 motors, page 3 PLC inputs, page 4 terminal strip -X1 for the field wiring."
+   "prompt": "A packaging line: infeed belt M1 and outfeed belt M2 (0.75 kW each), a 24 V power supply, a PLC input card with start, stop, light barrier and e-stop, and a terminal strip for the field devices. Page 1 supply, page 2 motors, page 3 PLC inputs, page 4 terminal strip -X1 for the field wiring. The motors and the light barrier stand in the field: wire them through the terminal strip and give a cable plan."
   }
  ],
  "expect": {
