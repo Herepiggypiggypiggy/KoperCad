@@ -1,0 +1,97 @@
+name: Restructure gate
+
+# G3, G4 and G5 of the restructure safety net (docs/testing/restructure-gates.md) for pull requests
+# that say "Restructure, no behaviour change". G1 and G2 are ci.yml. Opt-in, never per push: the QA
+# part drives the real app at two window sizes and takes about 40 minutes.
+#
+#   - on a pull request: add the label `restructure-gate` (it runs again on every push while labelled)
+#   - by hand: Actions > Restructure gate > Run workflow, on any branch
+#
+# Results: the job summary, and the artifact `restructure-gate-qa` (gate.md with the commit sha,
+# timings.tsv, summary.md, report.md, results.json; kept 14 days). Nothing is written into the
+# repository: evidence belongs on the project mount, never in qa/.
+on:
+  pull_request:
+    types: [labeled, opened, reopened, synchronize]
+  workflow_dispatch:
+
+concurrency:
+  group: restructure-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+
+jobs:
+  # G3 (public items against the base) and G5 (golden outputs), plus the tests that prove both can fail.
+  fast:
+    name: G3 and G5
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # G3 diffs against the merge base with origin/main.
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-restructure-gate
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: scripts/gate.sh g3
+      - run: scripts/gate.sh g5
+      - run: scripts/gates/test-gates.sh
+
+  # G4: the restructure QA subset at 1366x768 and 1920x1080 (qa/gates/restructure.list).
+  qa:
+    name: G4 QA gate
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          # The controller add-on scenarios build their package for WebAssembly (scripts/qa.sh).
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux-restructure-gate
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # A virtual screen and a software Vulkan driver (the list scripts/qa.sh checks for). The
+      # runner is GitHub's, so apt with sudo is fine here; nobody's PC is touched.
+      - name: Packages for the virtual screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0
+      - name: Run the gate
+        run: scripts/gates/g4-qa-gate.sh --out "$RUNNER_TEMP/qa-gate"
+      - name: Gate result in the job summary
+        if: always()
+        run: |
+          d="$RUNNER_TEMP/qa-gate"
+          [ -d "$d" ] || exit 0
+          {
+            echo "### Restructure QA gate"
+            [ -f "$d/gate.md" ] && cat "$d/gate.md"
+            echo
+            [ -f "$d/summary.md" ] && cat "$d/summary.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Gate evidence (artifact, not committed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: restructure-gate-qa
+          path: |
+            ${{ runner.temp }}/qa-gate/gate.md
+            ${{ runner.temp }}/qa-gate/timings.tsv
+            ${{ runner.temp }}/qa-gate/summary.md
+            ${{ runner.temp }}/qa-gate/report.md
+            ${{ runner.temp }}/qa-gate/results.json
+          if-no-files-found: warn
+          retention-days: 14

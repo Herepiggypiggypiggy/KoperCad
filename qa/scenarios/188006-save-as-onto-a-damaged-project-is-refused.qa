@@ -1,0 +1,17 @@
+@title Save as onto a damaged project file refuses and says why
+@sizes 1366x768 1920x1080
+@area Project
+# The chosen file is a KoperCAD project that lost its meta table. It is not replaced; the status bar says what is there and what to do.
+open_starter_example
+wait 20
+answer_dialog qa/fixtures/damaged-project-no-meta.novo
+key ctrl+k
+wait 4
+text "save as"
+wait 6
+key Enter
+wait 12
+shot refused
+expect "was not replaced"
+expect_not "Saved /"
+check_layout

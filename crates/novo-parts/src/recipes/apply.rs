@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use novo_core::Value;
 
-use super::quantity::{Dim, value_quantity};
+use super::quantity::{Dim, Quantity, value_quantity};
 use super::{FunctionHint, MakerRecipe};
 use crate::bmecat::{ECLASS_CLASS_KEY, ETIM_CLASS_KEY};
 use crate::catalog::{CatalogPart, Dimensions, keys};
@@ -990,391 +990,17 @@ impl MakerRecipe {
         let is_cable =
             self.cable_maker || matches!(part.function.as_str(), "cable" | "cable_assembly");
 
-        // Classification codes move out of the data bag into the structure.
-        for (key, is_etim) in [(ETIM_CLASS_KEY, true), (ECLASS_CLASS_KEY, false)] {
-            let Some(v) = part.data.get(key) else {
-                continue;
-            };
-            let raw = text_of(v);
-            let code = if is_etim {
-                etim_code(&raw)
-            } else {
-                eclass_code(&raw)
-            };
-            match code {
-                Some(c) => {
-                    if is_etim {
-                        part.class.etim = Some(c);
-                    } else {
-                        part.class.eclass = Some(c);
-                    }
-                    part.data.remove(key);
-                }
-                None => report.skipped.push(Skipped {
-                    order_number: order.clone(),
-                    feature: key.to_owned(),
-                    reason: "classification code that is not in the usual form".into(),
-                }),
-            }
-        }
-
+        move_class_codes(part, report, &order);
         let mut draft = Draft::default();
-        let features: Vec<(String, Value)> = part
-            .data
-            .iter()
-            .map(|(k, v)| (k.clone(), v.clone()))
-            .collect();
-        for (feature, value) in features {
-            let (words, name_unit) = sentence(&feature);
-            let Some(rule) = find_rule(&words) else {
-                if !is_known_key(&feature) {
-                    *report.unmapped.entry(feature).or_default() += 1;
-                }
-                continue;
-            };
-            if matches!(
-                rule.target,
-                Target::CableSection
-                    | Target::CableCores
-                    | Target::CableOuterDiameter
-                    | Target::CableMaxTemp
-                    | Target::CableResistance
-            ) && !is_cable
-            {
-                *report.unmapped.entry(feature).or_default() += 1;
-                continue;
-            }
-            let mut q = value_quantity(&value);
-            if let Some(q) = q.as_mut()
-                && q.unit.is_empty()
-                && let Some(u) = name_unit
-            {
-                q.unit = u.to_owned();
-            }
-            macro_rules! note {
-                ($became:expr) => {
-                    report.mapped.push(Mapped {
-                        order_number: order.clone(),
-                        feature: feature.clone(),
-                        became: $became,
-                    })
-                };
-            }
-            macro_rules! skip {
-                ($reason:expr) => {
-                    report.skipped.push(Skipped {
-                        order_number: order.clone(),
-                        feature: feature.clone(),
-                        reason: $reason.to_owned(),
-                    })
-                };
-            }
-            match rule.target {
-                Target::Num(key, dim) => {
-                    let Some(q) = q else {
-                        skip!("value that is not a number");
-                        continue;
-                    };
-                    let Some(f) = dim.factor(&q.unit) else {
-                        skip!("value with a unit that does not fit");
-                        continue;
-                    };
-                    if q.range {
-                        skip!("range where one value was expected");
-                        continue;
-                    }
-                    let v = num_value(q.low * f, dim);
-                    part.data.entry(key.to_owned()).or_insert_with(|| v.clone());
-                    part.sources
-                        .insert(key.to_owned(), DataSource::MakerDatasheet);
-                    note!(format!("{key} = {}", text_of(&v)));
-                }
-                Target::Range(lo_key, hi_key, dim) => {
-                    let Some(q) = q else {
-                        skip!("value that is not a number");
-                        continue;
-                    };
-                    let Some(f) = dim.factor(&q.unit) else {
-                        skip!("value with a unit that does not fit");
-                        continue;
-                    };
-                    for (key, v) in [(lo_key, q.low * f), (hi_key, q.high * f)] {
-                        part.data
-                            .entry(key.to_owned())
-                            .or_insert_with(|| num_value(v, dim));
-                        part.sources
-                            .insert(key.to_owned(), DataSource::MakerDatasheet);
-                    }
-                    note!(format!("{lo_key} and {hi_key}"));
-                }
-                Target::Text(key) => {
-                    let t = text_of(&value);
-                    if t.is_empty() {
-                        continue;
-                    }
-                    part.data
-                        .entry(key.to_owned())
-                        .or_insert_with(|| Value::Text(t.clone()));
-                    part.sources
-                        .insert(key.to_owned(), DataSource::MakerDatasheet);
-                    note!(format!("{key} = {t}"));
-                }
-                Target::WireRange | Target::WireMin | Target::WireMax | Target::CableSection => {
-                    let Some(q) = q else {
-                        skip!("value that is not a number");
-                        continue;
-                    };
-                    let Some(f) = Dim::Area.factor(&q.unit) else {
-                        skip!("value with a unit that does not fit");
-                        continue;
-                    };
-                    let (lo, hi) = (q.low * f, q.high * f);
-                    if is_cable {
-                        for key in [eng::SECTION_MM2, keys::CORE_CROSS_SECTION_MM2] {
-                            part.data
-                                .entry(key.to_owned())
-                                .or_insert_with(|| Value::Float(round(hi)));
-                            part.sources
-                                .insert(key.to_owned(), DataSource::MakerDatasheet);
-                        }
-                        note!(format!("{} = {}", eng::SECTION_MM2, round(hi)));
-                        continue;
-                    }
-                    let lo_hi = match rule.target {
-                        Target::WireMin => (Some(lo), None),
-                        Target::WireMax => (None, Some(hi)),
-                        _ => (Some(lo), Some(hi)),
-                    };
-                    if let Some(lo) = lo_hi.0 {
-                        draft.wire_min = Some(draft.wire_min.map_or(lo, |m| m.min(lo)));
-                    }
-                    if let Some(hi) = lo_hi.1 {
-                        draft.wire_max = Some(draft.wire_max.map_or(hi, |m| m.max(hi)));
-                    }
-                    note!("conductor range".into());
-                }
-                Target::Size(axis) => {
-                    let Some(q) = q else {
-                        skip!("value that is not a number");
-                        continue;
-                    };
-                    let Some(f) = Dim::Length.factor(&q.unit) else {
-                        skip!("value with a unit that does not fit");
-                        continue;
-                    };
-                    draft.size[axis] = Some(round(q.high * f));
-                    note!(format!(
-                        "size {} = {} mm",
-                        ["width", "height", "depth"][axis],
-                        round(q.high * f)
-                    ));
-                }
-                Target::Skip(reason) => skip!(reason),
-                Target::Connection => {
-                    let k = connection_kind(&text_of(&value));
-                    if k == ConnectionKind::Unknown {
-                        skip!("connection wording that is not recognised");
-                    } else {
-                        draft.connection = Some(k);
-                        note!(format!("connection {k:?}"));
-                    }
-                }
-                Target::ConnectionCount => match q {
-                    Some(q) if !q.range && q.low >= 1.0 && q.low.fract() == 0.0 => {
-                        draft.connection_count = Some(q.low as usize);
-                        part.data
-                            .entry(lk::CONNECTION_COUNT.into())
-                            .or_insert(Value::Int(q.low as i64));
-                        part.sources
-                            .insert(lk::CONNECTION_COUNT.into(), DataSource::MakerDatasheet);
-                        note!(format!("{} = {}", lk::CONNECTION_COUNT, q.low));
-                    }
-                    _ => skip!("value that is not a count"),
-                },
-                Target::Lifecycle => {
-                    let l = lifecycle_of(&text_of(&value));
-                    if l == Lifecycle::Unknown {
-                        skip!("status wording that is not recognised");
-                    } else {
-                        part.lifecycle = l;
-                        note!(format!("lifecycle {l:?}"));
-                    }
-                }
-                Target::Successor => {
-                    let t = text_of(&value);
-                    if !t.is_empty() && t != order {
-                        part.replaced_by = Some(PartRef {
-                            manufacturer: part.manufacturer.clone(),
-                            order_number: t.clone(),
-                        });
-                        note!(format!("replaced by {t}"));
-                    }
-                }
-                Target::Price => {
-                    let text = text_of(&value);
-                    match read_price(&value) {
-                        Ok(read) => {
-                            draft.price = Some(read.amount);
-                            draft.per_in_text = read.per;
-                            if draft.currency.is_none() {
-                                draft.currency = currency_of(&text);
-                            }
-                            if let Some(note) = read.note {
-                                let w = format!("{order}: {note}");
-                                if !report.warnings.contains(&w) {
-                                    report.warnings.push(w);
-                                }
-                            }
-                        }
-                        Err(reason) => skip!(reason),
-                    }
-                }
-                Target::Currency => draft.currency = currency_of(&text_of(&value)),
-                Target::PriceUnit => {
-                    if let Some(q) = q
-                        && q.low >= 1.0
-                        && q.low.fract() == 0.0
-                    {
-                        draft.per = Some(q.low as u32);
-                    }
-                }
-                Target::PriceDate => draft.price_date = Some(text_of(&value)),
-                Target::CableCores => match q {
-                    Some(q) if !q.range && q.low >= 1.0 => {
-                        let v = Value::Int(q.low as i64);
-                        part.data.entry(eng::CORE_COUNT.into()).or_insert(v);
-                        part.sources
-                            .insert(eng::CORE_COUNT.into(), DataSource::MakerDatasheet);
-                        note!(format!("{} = {}", eng::CORE_COUNT, q.low));
-                    }
-                    _ => skip!("value that is not a count"),
-                },
-                Target::CableOuterDiameter => {
-                    match q.and_then(|q| Some((Dim::Length.factor(&q.unit)?, q))) {
-                        Some((f, q)) => {
-                            let v = Value::Float(round(q.high * f));
-                            part.data.entry(eng::OUTER_DIAMETER_MM.into()).or_insert(v);
-                            part.sources
-                                .insert(eng::OUTER_DIAMETER_MM.into(), DataSource::MakerDatasheet);
-                            note!(format!(
-                                "{} = {}",
-                                eng::OUTER_DIAMETER_MM,
-                                round(q.high * f)
-                            ));
-                        }
-                        None => skip!("value with a unit that does not fit"),
-                    }
-                }
-                Target::CableMaxTemp => {
-                    match q.and_then(|q| Some((Dim::Temperature.factor(&q.unit)?, q))) {
-                        Some((f, q)) => {
-                            let v = Value::Float(round(q.high * f));
-                            part.data.entry(eng::MAX_TEMP_C.into()).or_insert(v);
-                            part.sources
-                                .insert(eng::MAX_TEMP_C.into(), DataSource::MakerDatasheet);
-                            note!(format!("{} = {}", eng::MAX_TEMP_C, round(q.high * f)));
-                        }
-                        None => skip!("value with a unit that does not fit"),
-                    }
-                }
-                Target::CableResistance => {
-                    match q.and_then(|q| Some((Dim::ResistancePerKm.factor(&q.unit)?, q))) {
-                        Some((f, q)) if !q.range => {
-                            let v = Value::Float(round(q.low * f));
-                            part.data.entry(eng::R20_OHM_PER_KM.into()).or_insert(v);
-                            part.sources
-                                .insert(eng::R20_OHM_PER_KM.into(), DataSource::MakerDatasheet);
-                            note!(format!("{} = {}", eng::R20_OHM_PER_KM, round(q.low * f)));
-                        }
-                        _ => skip!("resistance whose unit is not ohm per km"),
-                    }
-                }
-            }
-        }
+        read_features(part, report, &order, is_cable, &mut draft);
+        finish_dimensions(part, &draft);
+        finish_wire_range(part, &draft);
+        finish_terminals(part, report, &draft);
+        finish_price(part, report, &order, draft);
+        self.set_provenance(part, ctx);
+    }
 
-        // Dimensions: all three, or the known ones as data.
-        match draft.size {
-            [Some(width_mm), Some(height_mm), Some(depth_mm)] => {
-                if part.dimensions.is_none() {
-                    part.dimensions = Some(Dimensions {
-                        width_mm,
-                        height_mm,
-                        depth_mm,
-                    });
-                }
-            }
-            sizes => {
-                for (key, v) in [keys::WIDTH_MM, keys::HEIGHT_MM, keys::DEPTH_MM]
-                    .into_iter()
-                    .zip(sizes)
-                {
-                    if let Some(v) = v {
-                        part.data.entry(key.into()).or_insert(Value::Float(v));
-                    }
-                }
-            }
-        }
-
-        if let (Some(lo), Some(hi)) = (draft.wire_min, draft.wire_max) {
-            for (key, v) in [(lk::WIRE_MIN_MM2, lo), (lk::WIRE_MAX_MM2, hi)] {
-                part.data
-                    .entry(key.into())
-                    .or_insert(Value::Float(round(v)));
-                part.sources.insert(key.into(), DataSource::MakerDatasheet);
-            }
-        }
-
-        // Terminals only for a terminal block whose file states how many
-        // connections it has; the names are the usual 1 to N numbering.
-        if part.terminals.is_empty()
-            && part.function == "terminal"
-            && let Some(n) = draft.connection_count.filter(|n| (1..=8).contains(n))
-        {
-            let wire = draft
-                .wire_min
-                .zip(draft.wire_max)
-                .map(|(a, b)| (round(a), round(b)));
-            part.terminals = (1..=n)
-                .map(|i| PartTerminal {
-                    name: i.to_string(),
-                    kind: draft.connection.unwrap_or_default(),
-                    wire_mm2: wire,
-                    side: Side::Unknown,
-                    position_mm: None,
-                    ..Default::default()
-                })
-                .collect();
-            let w = "Terminal names are numbered 1 to N where the file gives only the count; check them against the part.";
-            if !report.warnings.iter().any(|x| x == w) {
-                report.warnings.push(w.into());
-            }
-        }
-
-        // A price needs a currency; without one it is left out.
-        if let Some(amount) = draft.price {
-            match draft.currency {
-                Some(currency) => {
-                    report.mapped.push(Mapped {
-                        order_number: order.clone(),
-                        feature: "price".into(),
-                        became: format!("price {amount} {currency}"),
-                    });
-                    part.price = Some(Price {
-                        amount,
-                        currency,
-                        per: draft.per.or(draft.per_in_text).unwrap_or(1).max(1),
-                        date: draft.price_date.unwrap_or_default(),
-                        unit: String::new(),
-                    });
-                }
-                None => report.skipped.push(Skipped {
-                    order_number: order.clone(),
-                    feature: "price".into(),
-                    reason: "price without a currency".into(),
-                }),
-            }
-        }
-
+    fn set_provenance(&self, part: &mut CatalogPart, ctx: &ApplyContext) {
         part.provenance = Some(Provenance {
             source: ctx.source.to_owned(),
             file: ctx.file.to_owned(),
@@ -1388,6 +1014,446 @@ impl MakerRecipe {
                 }
             ),
         });
+    }
+}
+
+/// One feature of a part, with what the rules need to know about its part.
+struct Feature {
+    order: String,
+    is_cable: bool,
+    name: String,
+    value: Value,
+}
+
+/// Classification codes move out of the data bag into the structure.
+fn move_class_codes(part: &mut CatalogPart, report: &mut RecipeReport, order: &str) {
+    for (key, is_etim) in [(ETIM_CLASS_KEY, true), (ECLASS_CLASS_KEY, false)] {
+        let Some(v) = part.data.get(key) else {
+            continue;
+        };
+        let raw = text_of(v);
+        let code = if is_etim {
+            etim_code(&raw)
+        } else {
+            eclass_code(&raw)
+        };
+        match code {
+            Some(c) => {
+                if is_etim {
+                    part.class.etim = Some(c);
+                } else {
+                    part.class.eclass = Some(c);
+                }
+                part.data.remove(key);
+            }
+            None => report.skipped.push(Skipped {
+                order_number: order.to_owned(),
+                feature: key.to_owned(),
+                reason: "classification code that is not in the usual form".into(),
+            }),
+        }
+    }
+}
+
+/// Reads every raw feature of the part through the rules.
+fn read_features(
+    part: &mut CatalogPart,
+    report: &mut RecipeReport,
+    order: &str,
+    is_cable: bool,
+    draft: &mut Draft,
+) {
+    let features: Vec<(String, Value)> = part
+        .data
+        .iter()
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    for (name, value) in features {
+        let f = Feature {
+            order: order.to_owned(),
+            is_cable,
+            name,
+            value,
+        };
+        read_feature(part, report, draft, f);
+    }
+}
+
+/// One feature: its rule, whether the part may take it, and its quantity.
+fn read_feature(part: &mut CatalogPart, report: &mut RecipeReport, draft: &mut Draft, f: Feature) {
+    let (words, name_unit) = sentence(&f.name);
+    let Some(rule) = find_rule(&words) else {
+        if !is_known_key(&f.name) {
+            *report.unmapped.entry(f.name).or_default() += 1;
+        }
+        return;
+    };
+    if matches!(
+        rule.target,
+        Target::CableSection
+            | Target::CableCores
+            | Target::CableOuterDiameter
+            | Target::CableMaxTemp
+            | Target::CableResistance
+    ) && !f.is_cable
+    {
+        *report.unmapped.entry(f.name).or_default() += 1;
+        return;
+    }
+    let mut q = value_quantity(&f.value);
+    if let Some(q) = q.as_mut()
+        && q.unit.is_empty()
+        && let Some(u) = name_unit
+    {
+        q.unit = u.to_owned();
+    }
+    map_target(part, report, draft, rule, f, q);
+}
+
+/// Puts the value where the rule says, or says why it was left as written.
+fn map_target(
+    part: &mut CatalogPart,
+    report: &mut RecipeReport,
+    draft: &mut Draft,
+    rule: &Rule,
+    f: Feature,
+    q: Option<Quantity>,
+) {
+    let Feature {
+        order,
+        is_cable,
+        name: feature,
+        value,
+    } = f;
+    macro_rules! note {
+        ($became:expr) => {
+            report.mapped.push(Mapped {
+                order_number: order.clone(),
+                feature: feature.clone(),
+                became: $became,
+            })
+        };
+    }
+    macro_rules! skip {
+        ($reason:expr) => {
+            report.skipped.push(Skipped {
+                order_number: order.clone(),
+                feature: feature.clone(),
+                reason: $reason.to_owned(),
+            })
+        };
+    }
+    match rule.target {
+        Target::Num(key, dim) => {
+            let Some(q) = q else {
+                skip!("value that is not a number");
+                return;
+            };
+            let Some(f) = dim.factor(&q.unit) else {
+                skip!("value with a unit that does not fit");
+                return;
+            };
+            if q.range {
+                skip!("range where one value was expected");
+                return;
+            }
+            let v = num_value(q.low * f, dim);
+            part.data.entry(key.to_owned()).or_insert_with(|| v.clone());
+            part.sources
+                .insert(key.to_owned(), DataSource::MakerDatasheet);
+            note!(format!("{key} = {}", text_of(&v)));
+        }
+        Target::Range(lo_key, hi_key, dim) => {
+            let Some(q) = q else {
+                skip!("value that is not a number");
+                return;
+            };
+            let Some(f) = dim.factor(&q.unit) else {
+                skip!("value with a unit that does not fit");
+                return;
+            };
+            for (key, v) in [(lo_key, q.low * f), (hi_key, q.high * f)] {
+                part.data
+                    .entry(key.to_owned())
+                    .or_insert_with(|| num_value(v, dim));
+                part.sources
+                    .insert(key.to_owned(), DataSource::MakerDatasheet);
+            }
+            note!(format!("{lo_key} and {hi_key}"));
+        }
+        Target::Text(key) => {
+            let t = text_of(&value);
+            if t.is_empty() {
+                return;
+            }
+            part.data
+                .entry(key.to_owned())
+                .or_insert_with(|| Value::Text(t.clone()));
+            part.sources
+                .insert(key.to_owned(), DataSource::MakerDatasheet);
+            note!(format!("{key} = {t}"));
+        }
+        Target::WireRange | Target::WireMin | Target::WireMax | Target::CableSection => {
+            let Some(q) = q else {
+                skip!("value that is not a number");
+                return;
+            };
+            let Some(f) = Dim::Area.factor(&q.unit) else {
+                skip!("value with a unit that does not fit");
+                return;
+            };
+            let (lo, hi) = (q.low * f, q.high * f);
+            if is_cable {
+                for key in [eng::SECTION_MM2, keys::CORE_CROSS_SECTION_MM2] {
+                    part.data
+                        .entry(key.to_owned())
+                        .or_insert_with(|| Value::Float(round(hi)));
+                    part.sources
+                        .insert(key.to_owned(), DataSource::MakerDatasheet);
+                }
+                note!(format!("{} = {}", eng::SECTION_MM2, round(hi)));
+                return;
+            }
+            let lo_hi = match rule.target {
+                Target::WireMin => (Some(lo), None),
+                Target::WireMax => (None, Some(hi)),
+                _ => (Some(lo), Some(hi)),
+            };
+            if let Some(lo) = lo_hi.0 {
+                draft.wire_min = Some(draft.wire_min.map_or(lo, |m| m.min(lo)));
+            }
+            if let Some(hi) = lo_hi.1 {
+                draft.wire_max = Some(draft.wire_max.map_or(hi, |m| m.max(hi)));
+            }
+            note!("conductor range".into());
+        }
+        Target::Size(axis) => {
+            let Some(q) = q else {
+                skip!("value that is not a number");
+                return;
+            };
+            let Some(f) = Dim::Length.factor(&q.unit) else {
+                skip!("value with a unit that does not fit");
+                return;
+            };
+            draft.size[axis] = Some(round(q.high * f));
+            note!(format!(
+                "size {} = {} mm",
+                ["width", "height", "depth"][axis],
+                round(q.high * f)
+            ));
+        }
+        Target::Skip(reason) => skip!(reason),
+        Target::Connection => {
+            let k = connection_kind(&text_of(&value));
+            if k == ConnectionKind::Unknown {
+                skip!("connection wording that is not recognised");
+            } else {
+                draft.connection = Some(k);
+                note!(format!("connection {k:?}"));
+            }
+        }
+        Target::ConnectionCount => match q {
+            Some(q) if !q.range && q.low >= 1.0 && q.low.fract() == 0.0 => {
+                draft.connection_count = Some(q.low as usize);
+                part.data
+                    .entry(lk::CONNECTION_COUNT.into())
+                    .or_insert(Value::Int(q.low as i64));
+                part.sources
+                    .insert(lk::CONNECTION_COUNT.into(), DataSource::MakerDatasheet);
+                note!(format!("{} = {}", lk::CONNECTION_COUNT, q.low));
+            }
+            _ => skip!("value that is not a count"),
+        },
+        Target::Lifecycle => {
+            let l = lifecycle_of(&text_of(&value));
+            if l == Lifecycle::Unknown {
+                skip!("status wording that is not recognised");
+            } else {
+                part.lifecycle = l;
+                note!(format!("lifecycle {l:?}"));
+            }
+        }
+        Target::Successor => {
+            let t = text_of(&value);
+            if !t.is_empty() && t != order {
+                part.replaced_by = Some(PartRef {
+                    manufacturer: part.manufacturer.clone(),
+                    order_number: t.clone(),
+                });
+                note!(format!("replaced by {t}"));
+            }
+        }
+        Target::Price => {
+            let text = text_of(&value);
+            match read_price(&value) {
+                Ok(read) => {
+                    draft.price = Some(read.amount);
+                    draft.per_in_text = read.per;
+                    if draft.currency.is_none() {
+                        draft.currency = currency_of(&text);
+                    }
+                    if let Some(note) = read.note {
+                        let w = format!("{order}: {note}");
+                        if !report.warnings.contains(&w) {
+                            report.warnings.push(w);
+                        }
+                    }
+                }
+                Err(reason) => skip!(reason),
+            }
+        }
+        Target::Currency => draft.currency = currency_of(&text_of(&value)),
+        Target::PriceUnit => {
+            if let Some(q) = q
+                && q.low >= 1.0
+                && q.low.fract() == 0.0
+            {
+                draft.per = Some(q.low as u32);
+            }
+        }
+        Target::PriceDate => draft.price_date = Some(text_of(&value)),
+        Target::CableCores => match q {
+            Some(q) if !q.range && q.low >= 1.0 => {
+                let v = Value::Int(q.low as i64);
+                part.data.entry(eng::CORE_COUNT.into()).or_insert(v);
+                part.sources
+                    .insert(eng::CORE_COUNT.into(), DataSource::MakerDatasheet);
+                note!(format!("{} = {}", eng::CORE_COUNT, q.low));
+            }
+            _ => skip!("value that is not a count"),
+        },
+        Target::CableOuterDiameter => {
+            match q.and_then(|q| Some((Dim::Length.factor(&q.unit)?, q))) {
+                Some((f, q)) => {
+                    let v = Value::Float(round(q.high * f));
+                    part.data.entry(eng::OUTER_DIAMETER_MM.into()).or_insert(v);
+                    part.sources
+                        .insert(eng::OUTER_DIAMETER_MM.into(), DataSource::MakerDatasheet);
+                    note!(format!(
+                        "{} = {}",
+                        eng::OUTER_DIAMETER_MM,
+                        round(q.high * f)
+                    ));
+                }
+                None => skip!("value with a unit that does not fit"),
+            }
+        }
+        Target::CableMaxTemp => {
+            match q.and_then(|q| Some((Dim::Temperature.factor(&q.unit)?, q))) {
+                Some((f, q)) => {
+                    let v = Value::Float(round(q.high * f));
+                    part.data.entry(eng::MAX_TEMP_C.into()).or_insert(v);
+                    part.sources
+                        .insert(eng::MAX_TEMP_C.into(), DataSource::MakerDatasheet);
+                    note!(format!("{} = {}", eng::MAX_TEMP_C, round(q.high * f)));
+                }
+                None => skip!("value with a unit that does not fit"),
+            }
+        }
+        Target::CableResistance => {
+            match q.and_then(|q| Some((Dim::ResistancePerKm.factor(&q.unit)?, q))) {
+                Some((f, q)) if !q.range => {
+                    let v = Value::Float(round(q.low * f));
+                    part.data.entry(eng::R20_OHM_PER_KM.into()).or_insert(v);
+                    part.sources
+                        .insert(eng::R20_OHM_PER_KM.into(), DataSource::MakerDatasheet);
+                    note!(format!("{} = {}", eng::R20_OHM_PER_KM, round(q.low * f)));
+                }
+                _ => skip!("resistance whose unit is not ohm per km"),
+            }
+        }
+    }
+}
+
+/// Dimensions: all three, or the known ones as data.
+fn finish_dimensions(part: &mut CatalogPart, draft: &Draft) {
+    match draft.size {
+        [Some(width_mm), Some(height_mm), Some(depth_mm)] => {
+            if part.dimensions.is_none() {
+                part.dimensions = Some(Dimensions {
+                    width_mm,
+                    height_mm,
+                    depth_mm,
+                });
+            }
+        }
+        sizes => {
+            for (key, v) in [keys::WIDTH_MM, keys::HEIGHT_MM, keys::DEPTH_MM]
+                .into_iter()
+                .zip(sizes)
+            {
+                if let Some(v) = v {
+                    part.data.entry(key.into()).or_insert(Value::Float(v));
+                }
+            }
+        }
+    }
+}
+
+fn finish_wire_range(part: &mut CatalogPart, draft: &Draft) {
+    if let (Some(lo), Some(hi)) = (draft.wire_min, draft.wire_max) {
+        for (key, v) in [(lk::WIRE_MIN_MM2, lo), (lk::WIRE_MAX_MM2, hi)] {
+            part.data
+                .entry(key.into())
+                .or_insert(Value::Float(round(v)));
+            part.sources.insert(key.into(), DataSource::MakerDatasheet);
+        }
+    }
+}
+
+/// Terminals only for a terminal block whose file states how many
+/// connections it has; the names are the usual 1 to N numbering.
+fn finish_terminals(part: &mut CatalogPart, report: &mut RecipeReport, draft: &Draft) {
+    if part.terminals.is_empty()
+        && part.function == "terminal"
+        && let Some(n) = draft.connection_count.filter(|n| (1..=8).contains(n))
+    {
+        let wire = draft
+            .wire_min
+            .zip(draft.wire_max)
+            .map(|(a, b)| (round(a), round(b)));
+        part.terminals = (1..=n)
+            .map(|i| PartTerminal {
+                name: i.to_string(),
+                kind: draft.connection.unwrap_or_default(),
+                wire_mm2: wire,
+                side: Side::Unknown,
+                position_mm: None,
+                ..Default::default()
+            })
+            .collect();
+        let w = "Terminal names are numbered 1 to N where the file gives only the count; check them against the part.";
+        if !report.warnings.iter().any(|x| x == w) {
+            report.warnings.push(w.into());
+        }
+    }
+}
+
+/// A price needs a currency; without one it is left out.
+fn finish_price(part: &mut CatalogPart, report: &mut RecipeReport, order: &str, draft: Draft) {
+    if let Some(amount) = draft.price {
+        match draft.currency {
+            Some(currency) => {
+                report.mapped.push(Mapped {
+                    order_number: order.to_owned(),
+                    feature: "price".into(),
+                    became: format!("price {amount} {currency}"),
+                });
+                part.price = Some(Price {
+                    amount,
+                    currency,
+                    per: draft.per.or(draft.per_in_text).unwrap_or(1).max(1),
+                    date: draft.price_date.unwrap_or_default(),
+                    unit: String::new(),
+                });
+            }
+            None => report.skipped.push(Skipped {
+                order_number: order.to_owned(),
+                feature: "price".into(),
+                reason: "price without a currency".into(),
+            }),
+        }
     }
 }
 

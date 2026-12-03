@@ -7,3 +7,9 @@
 - 2026-12-02: `export_project` (novo-interop aml/write.rs) 430 -> 46 lines, PR #2286 (even: even lead + Main A). #2278 kit_plan merged.
 
 - 2026-12-02: #2295 cabinet merged. `plan_table` (novo-interop sheets/plan.rs) 425 -> 63 lines, PR below.
+
+- 2026-12-02: #2297 plan_table merged. `draw` (novo-interop eplan/pxf/draw.rs) 422 -> 32 lines, PR below.
+
+- 2026-12-02: #2300 draw merged. `cabinet` (novo-commissioning build.rs) 414 -> 59 lines, PR below.
+
+- 2026-12-02: #2303 commissioning cabinet merged. `apply_one` (novo-parts recipes/apply.rs) 414 -> 22 lines, PR below. view3d_show still waits for #2239.
