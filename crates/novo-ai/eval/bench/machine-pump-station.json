@@ -1,0 +1,30 @@
+{
+ "id": "bench-machine-pump-station",
+ "category": "bench-create",
+ "title": "A pump station with two pumps P1 and P2 (duty and standby, 2.2 kW, 400 V), a level switch for low and high water, a PLC that alternates the pumps and a fault lamp. Page 1 supply, page 2 the two pump starters, page 3 control and level inputs, page 4 PLC and lamp. Keep tags the same on every page.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "A pump station with two pumps P1 and P2 (duty and standby, 2.2 kW, 400 V), a level switch for low and high water, a PLC that alternates the pumps and a fault lamp. Page 1 supply, page 2 the two pump starters, page 3 control and level inputs, page 4 PLC and lamp. Keep tags the same on every page."
+  }
+ ],
+ "expect": {
+  "devices_include": [
+   "-M1",
+   "-M2"
+  ],
+  "min_pages": 4,
+  "min_devices": 14,
+  "errors_max": 0,
+  "warnings_max": 4,
+  "verified": true
+ }
+}

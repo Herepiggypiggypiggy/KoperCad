@@ -40,8 +40,9 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "set_page" => set_page(tx, args),
         "place_macro" => place_macro(tx, env, args),
         "place_symbol" => place_symbol(tx, env, args),
-        "connect" => connect(tx, args),
+        "connect" => connect(tx, env, args),
         "terminate_pin" => terminate_pin(tx, env, args),
+        "supply_pins" => super::supply::supply_pins(tx, env, args),
         "set_property" => set_property(tx, args),
         "describe_device" => describe_device(tx, args),
         "select_standards" => select_standards(tx, args),
@@ -167,8 +168,12 @@ pub fn catalogue() -> Vec<EditAction> {
         },
         EditAction {
             name: "connect",
-            description: "Draws a wire between two pins on the same page, routed at right angles.",
+            description: "Draws a wire between two pins, routed at right angles. When the pins are on \
+                          different pages it draws an interruption point next to each pin with \
+                          the same name (give name, e.g. L1 or 24V, to choose it), which is how \
+                          a wire continues on another page; the cross references follow.",
             schema: json!({"type": "object", "properties": {"from": pin, "to": pin,
+                "name": {"type": "string", "description": "for pins on different pages: the name of the continuation (all interruption points with one name are one node)"},
                 "via": {"type": "array", "description": "optional corner points [[x, y], ...] in mm; \
                          without them the program tries the direct route and then a route around the drawing"}},
                 "required": ["from", "to"]}),
@@ -185,6 +190,19 @@ pub fn catalogue() -> Vec<EditAction> {
                 "potential": {"type": "string"},
                 "distance": {"type": "number", "description": "mm from the pin, default 25"}},
                 "required": ["pin"]}),
+        },
+        EditAction {
+            name: "supply_pins",
+            description: "Ends the open supply entries of a circuit in one step: for each \
+                          potential (L1, L2, L3, N, PE, 24V, 0V ...) the pins it feeds; each \
+                          pin gets a feed terminal drawn where the wire leaves it. Use it after \
+                          place_macro or build_circuit, once per page, so no circuit stays half \
+                          supplied. Without supply it lists the open entries. All or nothing.",
+            schema: json!({"type": "object", "properties": {
+                "page": page,
+                "supply": {"type": "object", "description": "potential to a list of pins, e.g. {\"L1\": [\"-F1:1\"], \"N\": [\"-K1:A2\"]}",
+                    "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+                "distance": {"type": "number", "description": "mm from the pin to the terminal, default 25"}}}),
         },
         EditAction {
             name: "set_property",
@@ -664,15 +682,11 @@ fn via_points(args: &Value) -> Result<Option<Vec<Point>>, String> {
         .map(Some)
 }
 
-fn connect(tx: &mut Tx<'_>, args: &Value) -> Result<String, String> {
+fn connect(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, String> {
     let from = resolve::pin(tx.project(), &args["from"])?;
     let to = resolve::pin(tx.project(), &args["to"])?;
     if from.page != to.page {
-        return Err(
-            "the two pins are on different pages; wires stay on one page. Use an \
-                    interruption point or a terminal, or place both on the same page"
-                .into(),
-        );
+        return super::link::connect_across(tx, env, from, to, args);
     }
     if from.end == to.end {
         return Err("a wire needs two different pins".into());

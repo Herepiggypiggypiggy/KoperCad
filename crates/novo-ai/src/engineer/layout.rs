@@ -35,6 +35,14 @@ impl Rect {
         }
     }
 
+    pub(crate) fn overlaps_rect(&self, o: &Rect) -> bool {
+        self.overlaps(o)
+    }
+
+    pub(crate) fn inside_rect(&self, outer: &Rect) -> bool {
+        self.inside(outer, 0.0)
+    }
+
     fn overlaps(&self, o: &Rect) -> bool {
         self.min_x < o.max_x && o.min_x < self.max_x && self.min_y < o.max_y && o.min_y < self.max_y
     }
@@ -133,7 +141,7 @@ pub fn symbol_rect(library: &Library, s: &SymbolInstance) -> Rect {
     }
 }
 
-fn local_rect(min: [f64; 2], max: [f64; 2], placement: Placement) -> Rect {
+pub(crate) fn local_rect(min: [f64; 2], max: [f64; 2], placement: Placement) -> Rect {
     let corners = [
         Point::new(min[0], min[1]),
         Point::new(max[0], min[1]),
