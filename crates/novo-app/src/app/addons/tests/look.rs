@@ -7,7 +7,7 @@ use novo_addons::{ExtCommand, Extensions, Home};
 use novo_theme::drawn::{self, Icon, Prim};
 use novo_theme::presentation::{self, ADDON_ICON, Glyph};
 
-use super::addons_look::{TABLES, icon_spec, sync};
+use crate::app::addons::look::{TABLES, icon_spec, sync};
 
 fn command(name: &str, icon: &str, label: &str) -> ExtCommand {
     ExtCommand {
