@@ -318,6 +318,8 @@ pub(super) fn show(ui: &mut egui::Ui, rail: &Rail, expanded: &mut bool) -> Shown
             }
         });
     shown.rect = panel.response.rect;
+    ui.ctx()
+        .data_mut(|d| d.insert_temp(egui::Id::new("panel_rail_right"), shown.rect.max.x));
     // A click on a flyout entry opens or closes it; any other pick closes
     // the open one.
     let ctx = ui.ctx().clone();

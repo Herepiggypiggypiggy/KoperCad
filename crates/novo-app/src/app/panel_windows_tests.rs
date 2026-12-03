@@ -245,10 +245,15 @@ fn a_double_click_on_a_dialog_title_maximises_it_and_again_restores_it() {
     let t = double_click(&mut d, home.center_top() + egui::vec2(0.0, 10.0), 100.0);
     let big = rect_of(&d, win).unwrap();
     assert!(
-        big.width() > SIZE.x - 40.0 && big.height() > SIZE.y - 80.0,
+        big.width() > SIZE.x - 100.0 && big.height() > SIZE.y - 80.0,
         "fills the window: {home:?} -> {big:?}"
     );
     assert!(screen().contains_rect(big), "{big:?}");
+    // It stays beside the tool rail, whose buttons it must not cover.
+    assert!(
+        big.left() >= d.app.wb.rail_rect.map_or(0.0, |r| r.right()),
+        "{big:?}"
+    );
     double_click(&mut d, big.center_top() + egui::vec2(0.0, 10.0), t);
     let back = rect_of(&d, win).unwrap();
     assert!(near(back, home), "{home:?} -> {back:?}");
