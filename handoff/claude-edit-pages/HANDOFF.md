@@ -1,0 +1,5 @@
+# Handoff: Claude edits existing pages
+Branch claude/project-thread-fxzel9, PR #2372 (even: even lead, Main A). Code is all in crates/novo-ai/src/engineer: pagemap.rs (page_map), edit_ops.rs (make_room, tidy_wires), score.rs (edit_score), verify.rs (Diff.devices_moved, wires_rerouted). Prompt: agent.rs "EDITING A PAGE THAT IS ALREADY DRAWN". Benchmark: eval/bench/edit-*.json (+README), reference tests tests/edit_bench.rs, QA scenario qa/scenarios/2372-*.qa with qa/replay/edit-existing-page.json.
+Resume: CARGO_TARGET_DIR shared; cargo test -p novo-ai; scripts/qa.sh --only 2372 --out /mnt/project-files/qa/pr2372-<sha8> (needs apt openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 in the cloud box).
+Decisions: make_room moves everything beyond a cut as ONE block through novo-wiring transform (wires follow, crossing wires re-routed); refuses cuts through a part, frame/title overflow. Edit score weights intact 40, calm 20, new work 30, tidy 10. Real-model edit scores not yet measured.
+Traps: Rect helpers in layout.rs became pub(crate). Starter macro = two circuits (power, control) that share -K1; tests expect that. Do not stack on #2371.
