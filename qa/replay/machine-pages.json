@@ -19,59 +19,41 @@
     "id": "a1",
     "name": "propose_edit",
     "input": {
-     "action": "add_page",
+     "action": "build_machine",
      "args": {
-      "name": "1",
-      "title": "Power"
-     }
-    }
-   },
-   {
-    "type": "tool_use",
-    "id": "a2",
-    "name": "propose_edit",
-    "input": {
-     "action": "add_page",
-     "args": {
-      "name": "2",
-      "title": "Signals"
-     }
-    }
-   },
-   {
-    "type": "tool_use",
-    "id": "a3",
-    "name": "propose_edit",
-    "input": {
-     "action": "place_symbol",
-     "args": {
-      "symbol": "fuse",
-      "page": "1"
-     }
-    }
-   },
-   {
-    "type": "tool_use",
-    "id": "a4",
-    "name": "propose_edit",
-    "input": {
-     "action": "place_symbol",
-     "args": {
-      "symbol": "lamp",
-      "page": "2"
-     }
-    }
-   },
-   {
-    "type": "tool_use",
-    "id": "a5",
-    "name": "propose_edit",
-    "input": {
-     "action": "connect",
-     "args": {
-      "from": "-F1:2",
-      "to": "-P1:X1",
-      "name": "24V"
+      "pages": [
+       {
+        "name": "1",
+        "title": "Power",
+        "columns": [
+         [
+          {
+           "ref": "F1",
+           "symbol": "fuse"
+          }
+         ]
+        ]
+       },
+       {
+        "name": "2",
+        "title": "Signals",
+        "columns": [
+         [
+          {
+           "ref": "H1",
+           "symbol": "lamp"
+          }
+         ]
+        ]
+       }
+      ],
+      "links": [
+       [
+        "F1:2",
+        "H1:X1",
+        "24V"
+       ]
+      ]
      }
     }
    }

@@ -54,7 +54,9 @@ MACHINES OF SEVERAL PAGES. For a machine (more than one motor, a PLC, a safety c
 before drawing: one page for the incoming supply and distribution, one power page per drive or group \
 of motors, one control page for the contactor and safety logic, one page for the PLC inputs and \
 outputs, and a terminal page for what leaves the cabinet; name each page and give it a title \
-(add_page with title) and say the plan with set_plan. A connection between two pages is written \
+(add_page with title) and say the plan with set_plan; build the whole plan with build_machine \
+(pages, links and each page's supply in one call, refs unique over the machine) when the circuits are \
+not ready-made macros, or page by page with place_macro, build_circuit and connect. A connection between two pages is written \
 like any other: connect the two pins and the program draws an interruption point with the same name \
 next to each pin (give name, e.g. 24V or L1, so the cross references read well; one name is one \
 node). Do not wire the same signal twice on two pages and never leave a continuation with one end. \

@@ -43,6 +43,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "place_symbol" => place_symbol(tx, env, args),
         "connect" => connect(tx, env, args),
         "terminate_pin" => terminate_pin(tx, env, args),
+        "build_machine" => super::machine::build_machine(tx, env, args),
         "supply_pins" => super::supply::supply_pins(tx, env, args),
         "set_property" => set_property(tx, args),
         "describe_device" => describe_device(tx, args),
@@ -216,6 +217,31 @@ pub fn catalogue() -> Vec<EditAction> {
                 "potential": {"type": "string"},
                 "distance": {"type": "number", "description": "mm from the pin, default 25"}},
                 "required": ["pin"]}),
+        },
+        EditAction {
+            name: "build_machine",
+            description: "Builds a whole machine over several pages in one step, with no coordinates. \
+                          pages: a list of {name, title, columns, connections} where columns and \
+                          connections are as in build_circuit and every ref is unique over the \
+                          machine (so -M1 is one device on every page that shows it; a device may \
+                          have parent set to the ref of a device on an earlier page). links: pin \
+                          pairs between pages [\"F1:2\", \"K1:A1\", \"24V\"], drawn as named \
+                          interruption points on both pages. Per page, supply: potential to the \
+                          pins fed from outside, [\"Q1:1\"] style with refs. Plan the pages first \
+                          (supply, power, control, PLC I/O, terminals). All or nothing. Then \
+                          view_page each page and run_checks.",
+            schema: json!({"type": "object", "properties": {
+                "pages": {"type": "array", "items": {"type": "object", "properties": {
+                    "name": {"type": "string"}, "title": {"type": "string"},
+                    "columns": {"type": "array", "items": {"type": "array", "items": {"type": "object", "properties": {
+                        "ref": {"type": "string"}, "symbol": {"type": "string"},
+                        "rotation": {"type": "integer", "enum": [0, 90, 180, 270]},
+                        "parent": {"type": "string"}}, "required": ["ref", "symbol"]}}},
+                    "connections": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
+                    "supply": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}},
+                    "required": ["name", "columns"]}},
+                "links": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 3}}},
+                "required": ["pages"]}),
         },
         EditAction {
             name: "supply_pins",
