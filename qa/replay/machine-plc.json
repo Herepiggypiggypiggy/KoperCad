@@ -1,0 +1,113 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "I will build the cabinet page and the PLC pages from the signals."
+   },
+   {
+    "type": "tool_use",
+    "id": "a1",
+    "name": "propose_edit",
+    "input": {
+     "action": "build_machine",
+     "args": {
+      "pages": [
+       {
+        "name": "1",
+        "title": "Cabinet",
+        "columns": [
+         [
+          {
+           "ref": "F1",
+           "symbol": "fuse"
+          }
+         ]
+        ]
+       }
+      ],
+      "plc": {
+       "signals": [
+        {
+         "tag": "S1",
+         "description": "Start",
+         "type": "DI"
+        },
+        {
+         "tag": "S2",
+         "description": "Stop",
+         "type": "DI"
+        },
+        {
+         "tag": "S3",
+         "description": "Emergency stop",
+         "type": "DI"
+        },
+        {
+         "tag": "K1",
+         "description": "Motor contactor",
+         "type": "DQ"
+        },
+        {
+         "tag": "H1",
+         "description": "Run lamp",
+         "type": "DQ"
+        },
+        {
+         "tag": "B1",
+         "description": "Level",
+         "type": "AI"
+        }
+       ]
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  },
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "b1",
+    "name": "run_checks",
+    "input": {}
+   }
+  ]
+ },
+ {
+  "id": "msg_3",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "The cabinet page and the PLC pages with their address table are in the draft. Please review and apply."
+   }
+  ]
+ }
+]

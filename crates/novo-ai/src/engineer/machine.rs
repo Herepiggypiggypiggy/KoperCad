@@ -162,6 +162,10 @@ pub fn build_machine(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
         links += 1;
     }
     let mut extra = String::new();
+    if let Some(plc) = args.get("plc").filter(|p| p.is_object()) {
+        let said = run(tx, env, "plc_io", plc).map_err(|e| format!("plc: {e}"))?;
+        extra.push_str(&format!(" {said}."));
+    }
     if in_field {
         let cabinet = text_of(&args["cabinet"]).unwrap_or_else(|| "CAB".into());
         let cabinet = cabinet.trim_start_matches('+');
