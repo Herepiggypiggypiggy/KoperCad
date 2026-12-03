@@ -9,9 +9,7 @@ license.workspace = true
 novo-core.workspace = true
 novo-symbols.workspace = true
 novo-terminals.workspace = true
-# Not the workspace entry: that one keeps novo-editor's default features
-# (the egui view), which a headless engine must not pull in.
-novo-editor = { path = "../novo-editor", default-features = false }
+novo-wiring.workspace = true
 thiserror.workspace = true
 # Tag files for the PLC engineering tools: Excel (TIA), XML (PLCopen).
 rust_xlsxwriter.workspace = true

@@ -12,13 +12,13 @@ use novo_core::{
     DeviceId, DeviceTag, Direction, Endpoint, ModelError, Page, PageId, Placement, Point, Result,
     Rotation, SymbolId, SymbolRole, Terminal, TextAnchor, TextContent, TextPlacement, Tx, Value,
 };
-use novo_editor::catalog::model_pins;
-use novo_editor::edit::draw_wire;
-use novo_editor::geometry::Target;
-use novo_editor::pages::{add_page, last_schematic_page};
-use novo_editor::pinkind::{Verdict, judge};
 use novo_symbols::{Library, Symbol};
 use novo_terminals::{next_free_number, next_order, strip_style, symbol_pins};
+use novo_wiring::catalog::model_pins;
+use novo_wiring::edit::draw_wire;
+use novo_wiring::geometry::Target;
+use novo_wiring::pages::{add_page, last_schematic_page};
+use novo_wiring::pinkind::{Verdict, judge};
 
 use crate::card::{ADDRESS_TEXT, CHANNEL, SIGNAL, SPARE, start_key};
 use crate::commands::{NewCardLayout, add_card};
