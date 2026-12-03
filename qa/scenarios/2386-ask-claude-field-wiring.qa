@@ -33,7 +33,8 @@ expect "Apply"
 expect_not "outside the page frame"
 expect_not "overlap"
 expect "New pages: 2"
-expect "New pages: 2"
+expect "1 cable"
+expect "+CAB-X1"
 shot ask-claude-default-card
 check_layout
 click_text Apply Button
