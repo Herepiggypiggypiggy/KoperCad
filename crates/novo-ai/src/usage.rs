@@ -50,7 +50,7 @@ impl Usage {
         let per = 1.0 / 1_000_000.0;
         self.input_tokens as f64 * input * per
             + self.output_tokens as f64 * output * per
-            + self.cache_read_input_tokens as f64 * m.cache_read * per
+            + self.cache_read_input_tokens as f64 * m.cache_read.unwrap_or(input) * per
             + self.cache_creation_input_tokens as f64 * input * CACHE_WRITE_FACTOR * per
     }
 }
