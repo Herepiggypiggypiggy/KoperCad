@@ -897,6 +897,34 @@ fn inspector_body(
     description_id: egui::Id,
     actions: &mut Vec<InspectorAction>,
 ) {
+    inspector_header(ui, info, state, tag_id, description_id, actions);
+    // Behaviour fields that only some devices have come first: they are what
+    // the person usually came to change.
+    behaviour_fields(ui, info, state, actions);
+    // Part: one line, name left, the action right.
+    part_row(ui, info, candidates, state, actions);
+    relations_section(ui, info, actions);
+    calc_inputs_section(ui, info, actions);
+    mech_load_section(ui, info, actions);
+    travel_drive_section(ui, info, actions);
+    drive_hoist_section(ui, info, actions);
+    closed_winch_section(ui, info, actions);
+    closed_pair_section(ui, info, actions);
+    // The rest of the device's properties are the advanced part: closed
+    // until opened, and absent when there are none.
+    properties_section(ui, info, state, actions);
+}
+
+/// The tag as the title with the pin at its right, the reason a rename was
+/// refused and the description.
+fn inspector_header(
+    ui: &mut egui::Ui,
+    info: &DeviceInfo,
+    state: &mut InspectorState,
+    tag_id: egui::Id,
+    description_id: egui::Id,
+    actions: &mut Vec<InspectorAction>,
+) {
     // Header: the tag is the title, the pin an icon at the right.
     let tag_height = 24.0;
     // `Sides` gives the pin what it needs and the tag the rest, so the row is
@@ -945,9 +973,15 @@ fn inspector_body(
     if committed(ui, &description) && state.description != info.description {
         actions.push(InspectorAction::Describe(state.description.clone()));
     }
+}
 
-    // Behaviour fields that only some devices have come first: they are what
-    // the person usually came to change.
+/// Behaviour fields that only some devices have: the time and the other half.
+fn behaviour_fields(
+    ui: &mut egui::Ui,
+    info: &DeviceInfo,
+    state: &mut InspectorState,
+    actions: &mut Vec<InspectorAction>,
+) {
     if info.delay.is_some() {
         ui.add_space(6.0);
         let delay = labelled_edit(ui, "Time", "s", |ui| {
@@ -981,8 +1015,16 @@ fn inspector_body(
             actions.push(InspectorAction::SetMate(state.mate.clone()));
         }
     }
+}
 
-    // Part: one line, name left, the action right.
+/// The part: one line, name left, the action right, and the picker under it.
+fn part_row(
+    ui: &mut egui::Ui,
+    info: &DeviceInfo,
+    candidates: &[Candidate],
+    state: &mut InspectorState,
+    actions: &mut Vec<InspectorAction>,
+) {
     ui.add_space(6.0);
     widgets::section_label(ui, "Part");
     ui.horizontal(|ui| {
@@ -1022,7 +1064,10 @@ fn inspector_body(
         actions.push(InspectorAction::AssignPart(key));
         state.picker.close();
     }
+}
 
+/// The cards of the other places this device is drawn.
+fn relations_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
     widgets::collapsing_section(
         ui,
         "inspector_relations",
@@ -1044,16 +1089,16 @@ fn inspector_body(
             }
         },
     );
+}
 
-    calc_inputs_section(ui, info, actions);
-    mech_load_section(ui, info, actions);
-    travel_drive_section(ui, info, actions);
-    drive_hoist_section(ui, info, actions);
-    closed_winch_section(ui, info, actions);
-    closed_pair_section(ui, info, actions);
-
-    // The rest of the device's properties are the advanced part: closed
-    // until opened, and absent when there are none.
+/// The rest of the device's properties are the advanced part: closed until
+/// opened, and absent when there are none.
+fn properties_section(
+    ui: &mut egui::Ui,
+    info: &DeviceInfo,
+    state: &mut InspectorState,
+    actions: &mut Vec<InspectorAction>,
+) {
     if info.properties.is_empty() {
         return;
     }
