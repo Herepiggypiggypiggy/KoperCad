@@ -112,7 +112,7 @@
   "content": [
    {
     "type": "text",
-    "text": "I looked at the page: the four parts sit inside the frame and the checks report no layout problems. Review the change set and press Apply."
+    "text": "The four parts sit inside the frame and the checks report no layout problems. Review the change set and press Apply."
    }
   ],
   "stop_reason": "end_turn",
