@@ -29,3 +29,5 @@
 - 2026-12-03: `read_row` (novo-parts tablepreview.rs, 339 lines) cut into `Field`, `read_cell`, `read_measure`, `read_class`, `read_price`, `read_kind`, `read_wire` and `check_draft` (the row-level checks). G1-G3 pass; strings identical; G4 N/A.
 
 - 2026-12-03: `crane::build` (novo-view3d crane.rs, 553 lines) cut into a `Cx` of frame sizes, a `Hook` and one function per part of the crane (`runway_beams`, `end_trucks`, `control_box`, `girder`, `trolley`, `drum`, `hook_block`, `load`, `slack_rope`, `limit_flags`, `travel_limits`). G1-G3 pass; strings identical; G4 N/A (scene data only, no drawing code). Note: `cargo clippy -D warnings` on novo-view3d alone stops at a dead-code warning in novo-editor (`Editor::refuse`), already on main.
+
+- 2026-12-03: `evaluate` (novo-emc field.rs, 342 lines, EMC-19 and EMC-20) cut into a `Cx`, `device_field` (EMC-19 per device), `induced_in_run` (EMC-20 per signal run) and `rule_status`. G1-G3 pass; strings identical; G4 N/A.
