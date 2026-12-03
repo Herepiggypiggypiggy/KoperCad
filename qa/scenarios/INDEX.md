@@ -775,7 +775,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2359b-ask-claude-heap-is-flagged | (1920) Ask Claude parts piled at the page corner are flagged as outside the frame | Assistant | 1920x1080 | env | 29 | - |
 | 2360-ask-claude-looks-at-the-page | Ask Claude looks at the page it built before it finishes | Assistant | 1366x768 | env | 37 | - |
 | 2360b-ask-claude-looks-at-the-page | (1920) Ask Claude looks at the page it built before it finishes | Assistant | 1920x1080 | env | 37 | - |
-| 2372-ask-claude-edits-an-existing-page | Ask Claude measures a drawn page, opens a gap and the change set names what moved | Assistant | both | env | 44 | - |
+| 2372-ask-claude-edits-an-existing-page | Ask Claude measures a drawn page, opens a gap and the change set names what moved | Assistant | 1366x768 | env | 44 | - |
+| 2372b-ask-claude-edits-an-existing-page-1920 | (1920) Ask Claude measures a drawn page, opens a gap and the change set names what moved | Assistant | 1920x1080 | env | 44 | - |
 | 24-learn-challenge-stop | Challenge lesson: the motor will not stop (jumper across the stop button) | Learn | both |  | 24 | - |
 | 240-3d-vents-big-flow-wide-grille | 3D vents: a big flow gets a wide grille that runs along the wall | 3D | both |  | 25 | - |
 | 2410-pin-names-rename | Pin names: the Issues list offers to rename unusual pins to the class names (1366x768) | Schematic | 1366x768 |  | 20 | - |
