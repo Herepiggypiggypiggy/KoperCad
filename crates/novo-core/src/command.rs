@@ -521,7 +521,10 @@ impl Tx<'_> {
             Routed::Done(created) => return Ok(created),
             Routed::Elsewhere(command) => command,
         };
-        self.exec_rest(command)
+        match self.exec_rest(command)? {
+            Routed::Done(created) => Ok(created),
+            Routed::Elsewhere(_) => unreachable!("every command belongs to a group"),
+        }
     }
 
     /// Pages, levels, revisions and page states.
@@ -901,11 +904,11 @@ impl Tx<'_> {
 
     /// The commands of the other groups: standards, proposals, parts,
     /// properties, raw records and batches.
-    fn exec_rest(&mut self, command: Command) -> Result<Vec<AnyId>> {
+    fn exec_rest(&mut self, command: Command) -> Result<Routed> {
         let created: AnyId = match command {
             Command::SwitchStandard { standard, symbols } => {
                 self.switch_standard(&standard, &symbols)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Dismiss { proposal, subjects } => self.dismiss(proposal, subjects)?.into(),
             Command::AddPart {
@@ -923,15 +926,15 @@ impl Tx<'_> {
             }
             Command::AssignPart { device, part } => {
                 self.assign_part(device, part)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetProperty { target, key, value } => {
                 self.set_property(target, key, value)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Replace { record } => {
                 self.replace(record)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Insert { record } => self.insert_record(record)?,
             Command::Remove { id } => {
@@ -941,17 +944,180 @@ impl Tx<'_> {
                     return Err(ModelError::IssuedRevision(revision));
                 }
                 self.remove(id)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Batch { commands, .. } => {
                 let mut created = Vec::new();
                 for command in commands {
                     created.extend(self.execute(command)?);
                 }
-                return Ok(created);
+                return Ok(Routed::Done(created));
             }
-            _ => unreachable!("every other command is handled by an earlier group"),
+            other => return Ok(Routed::Elsewhere(other)),
         };
-        Ok(vec![created])
+        Ok(Routed::Done(vec![created]))
+    }
+}
+
+/// Every command reaches exactly one of the groups `execute` offers it to, so
+/// a new variant that no group handles fails here and not at run time.
+#[cfg(test)]
+mod routing {
+    use serde_json::json;
+
+    use super::*;
+    use crate::Document;
+
+    /// Offers a command to one group; `true` when the group took it.
+    fn taken_by(group: &str, command: Command) -> bool {
+        let mut doc = Document::default();
+        let (taken, _) = doc
+            .transact("route", |tx| {
+                let routed = match group {
+                    "pages" => tx.exec_pages(command),
+                    "drawing" => tx.exec_drawing(command),
+                    "potentials" => tx.exec_potentials(command),
+                    "blocks" => tx.exec_blocks(command),
+                    "cabinet" => tx.exec_cabinet(command),
+                    "rest" => tx.exec_rest(command),
+                    other => panic!("no group {other}"),
+                };
+                Ok(!matches!(routed, Ok(Routed::Elsewhere(_))))
+            })
+            .unwrap();
+        taken
+    }
+
+    const GROUPS: [&str; 6] = [
+        "pages",
+        "drawing",
+        "potentials",
+        "blocks",
+        "cabinet",
+        "rest",
+    ];
+
+    /// One small command of every kind, as JSON. The ids point at nothing, so
+    /// running one is refused; the test only asks who takes it.
+    fn samples() -> Vec<serde_json::Value> {
+        let at = json!({"x": 0.0, "y": 0.0});
+        let placement = json!({"origin": at});
+        let page = json!({"kind": "page", "id": 1});
+        vec![
+            json!({"command": "set_project_info", "info": {"name": "x"}}),
+            json!({"command": "delete_page", "page": 1}),
+            json!({"command": "rename_page", "page": 1, "name": "a"}),
+            json!({"command": "rename_level", "aspect": "function", "from": ["A"], "to": ["B"]}),
+            json!({"command": "reorder_pages", "pages": [1]}),
+            json!({"command": "add_page", "name": "1"}),
+            json!({"command": "set_page_structure", "page": 1, "structure": ""}),
+            json!({"command": "add_device", "tag": "-K1"}),
+            json!({"command": "set_tag", "device": 1, "tag": "-K1"}),
+            json!({"command": "place_symbol", "page": 1, "symbol": "s", "placement": placement}),
+            json!({"command": "move_symbol", "symbol": 1, "placement": placement}),
+            json!({"command": "set_role", "symbol": 1, "role": {"type": "unassigned"}}),
+            json!({"command": "move_to_page", "items": [], "page": 1}),
+            json!({"command": "issue_revision", "index": "A", "date": "2026-12-03"}),
+            json!({"command": "freeze_page", "page": 1, "revision": "A"}),
+            json!({"command": "unfreeze_page", "page": 1}),
+            json!({"command": "lock_page", "page": 1, "revision": "A"}),
+            json!({"command": "unlock_page", "page": 1}),
+            json!({"command": "add_junction", "page": 1, "position": at}),
+            json!({"command": "add_text", "page": 1, "content": {"type": "literal", "text": "t"}}),
+            json!({"command": "move_text", "text": 1, "placement": {"offset": at}}),
+            json!({"command": "set_text", "text": 1}),
+            json!({"command": "connect", "from": {"type": "junction", "junction": 1},
+                   "to": {"type": "junction", "junction": 2}}),
+            json!({"command": "split_wire", "wire": 1, "at": at}),
+            json!({"command": "set_wire_number", "wire": 1, "number": null}),
+            json!({"command": "set_wire_potential", "wire": 1, "potential": null}),
+            json!({"command": "assign_potentials", "wires": [], "potentials": []}),
+            json!({"command": "add_potential_system", "name": "L",
+                   "set": {"type": "three_phase", "voltage": 400.0}}),
+            json!({"command": "feed_system", "symbol": 1, "pins": [], "system": 1}),
+            json!({"command": "set_pin_feed", "symbol": 1, "pin": 1, "potential": null}),
+            json!({"command": "set_terminal_feed", "terminal": 1, "potential": null}),
+            json!({"command": "set_terminal_pe", "terminals": [], "mode": "auto"}),
+            json!({"command": "add_potential", "name": "24V"}),
+            json!({"command": "define_block", "name": "b", "items": []}),
+            json!({"command": "adopt_block_definition", "definition": {"id": 1, "name": "b", "members": []}}),
+            json!({"command": "place_block", "definition": 1, "page": 1, "origin": at}),
+            json!({"command": "set_block_values", "instance": 1, "values": []}),
+            json!({"command": "set_block_override", "instance": 1, "member": page,
+                   "which": "position", "on": true}),
+            json!({"command": "detach_block", "instance": 1, "reason": "r"}),
+            json!({"command": "add_structure", "tag": "+A"}),
+            json!({"command": "set_plate_size", "structure": 1, "plate": null}),
+            json!({"command": "add_rail", "structure": 1, "x": 0.0, "y": 0.0, "length": 100.0}),
+            json!({"command": "move_rail", "rail": 1, "x": 0.0, "y": 0.0}),
+            json!({"command": "set_rail_size", "rail": 1, "length": 100.0}),
+            json!({"command": "delete_rail", "rail": 1}),
+            json!({"command": "place_device", "device": 1, "structure": 1, "x": 0.0, "y": 0.0}),
+            json!({"command": "rotate_placement", "placement": 1, "rotated": true}),
+            json!({"command": "remove_placement", "placement": 1}),
+            json!({"command": "switch_standard", "standard": "iec", "symbols": []}),
+            json!({"command": "dismiss", "proposal": "p", "subjects": []}),
+            json!({"command": "add_terminal", "strip": 1, "name": "1"}),
+            json!({"command": "add_cable", "tag": "-W1"}),
+            json!({"command": "assign_core", "cable": 1, "core": 0, "wire": null}),
+            json!({"command": "add_part", "manufacturer": "m", "order_number": "o"}),
+            json!({"command": "assign_part", "device": 1, "part": 1}),
+            json!({"command": "set_property", "target": page, "key": "k", "value": null}),
+            json!({"command": "replace", "record": {"record": "potential", "id": 9000,
+                   "name": "24V", "kind": "dc_positive", "voltage": 24.0, "properties": {}}}),
+            json!({"command": "insert", "record": {"record": "potential", "id": 9000,
+                   "name": "24V", "kind": "dc_positive", "voltage": 24.0, "properties": {}}}),
+            json!({"command": "remove", "id": page}),
+            json!({"command": "batch", "label": "b", "commands": []}),
+        ]
+    }
+
+    /// The command names the type itself lists, from the error serde gives for
+    /// an unknown one.
+    fn variants() -> Vec<String> {
+        let error = serde_json::from_str::<Command>(r#"{"command": "?"}"#)
+            .unwrap_err()
+            .to_string();
+        error
+            .split('`')
+            .enumerate()
+            .filter(|(i, _)| i % 2 == 1 && *i >= 3)
+            .map(|(_, name)| name.to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn every_command_has_a_sample() {
+        let mut named: Vec<String> = samples()
+            .iter()
+            .map(|s| s["command"].as_str().unwrap().to_owned())
+            .collect();
+        named.sort();
+        let mut all = variants();
+        all.sort();
+        assert!(all.len() > 50, "the variant list was not read: {all:?}");
+        assert_eq!(named, all);
+    }
+
+    #[test]
+    fn every_command_reaches_exactly_one_group() {
+        let mut bad = Vec::new();
+        for sample in samples() {
+            let name = sample["command"].as_str().unwrap().to_owned();
+            let command: Command = match serde_json::from_value(sample) {
+                Ok(command) => command,
+                Err(e) => {
+                    bad.push(format!("{name}: {e}"));
+                    continue;
+                }
+            };
+            let takers: Vec<&str> = GROUPS
+                .iter()
+                .copied()
+                .filter(|group| taken_by(group, command.clone()))
+                .collect();
+            assert_eq!(takers.len(), 1, "{name} is taken by {takers:?}");
+        }
+        assert!(bad.is_empty(), "samples that do not parse: {bad:#?}");
     }
 }
