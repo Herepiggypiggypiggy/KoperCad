@@ -427,8 +427,8 @@ fn read_rows(
             );
             skip(i, &mut pass.outcomes, "no direction");
         } else if r.voltage.is_some() {
-            // A pass.supply pin of the receiver (48 Vac): the voltage is read, no signal.
-            skip(i, &mut pass.outcomes, "pass.supply voltage");
+            // A supply pin of the receiver (48 Vac): the voltage is read, no signal.
+            skip(i, &mut pass.outcomes, "supply voltage");
         } else if r.step.is_some() {
             warn(
                 &mut pass.warnings,
