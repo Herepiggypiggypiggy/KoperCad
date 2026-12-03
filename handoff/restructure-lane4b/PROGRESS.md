@@ -1,1 +1,2 @@
 2026-12-03 10:15 UTC thread started; baseline build of clean main 5543059 started; handoff folder created
+2026-12-03 10:25 UTC lane 4 layout read (mods go to app/modules.rs, NovoApp to app/state.rs; app.rs frozen until 4A-1 merges). Coupling probe: assembly (376 lines, 9 self fields, no own state) is the first leaf; then template, standards. Plan for assembly PR: assembly.rs -> assembly/mod.rs, assembly_tests.rs and assembly_pack_tests.rs -> assembly/tests/, mod lines in app/modules.rs. Waiting for 4A-1 to merge.
