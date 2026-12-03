@@ -841,241 +841,337 @@ fn surfaces_of(project: &Project, structure: StructureId) -> Surfaces {
 /// the ducts to the opening and the rest is added to its length (see
 /// [`SurfaceLeg`]).
 pub fn route_connections(project: &Project, connections: &[Connection], rules: &Rules) -> Routed {
-    let placements: HashMap<DeviceId, &CabinetPlacement> = project
-        .all::<CabinetPlacement>()
-        .map(|p| (p.device, p))
-        .collect();
-    let mut jobs: BTreeMap<StructureId, Vec<Job>> = BTreeMap::new();
-    let mut surfaces: HashMap<StructureId, Surfaces> = HashMap::new();
-    let mut out = Routed::default();
+    let cx = Cx {
+        project,
+        rules,
+        placements: project
+            .all::<CabinetPlacement>()
+            .map(|p| (p.device, p))
+            .collect(),
+    };
+    let mut st = Pending {
+        jobs: BTreeMap::new(),
+        surfaces: HashMap::new(),
+        out: Routed::default(),
+        extra: Vec::new(),
+    };
     // A repeated id could not be told apart in the result: none of them is routed.
     let mut count: HashMap<u64, usize> = HashMap::new();
     for c in connections {
         *count.entry(c.id).or_default() += 1;
     }
-    // Extra length added to a route after the plan: (connection id, mm).
-    let mut extra: Vec<(u64, f64)> = Vec::new();
+
     for c in connections {
         if count[&c.id] > 1 {
-            out.unrouted.push(c.id);
+            st.out.unrouted.push(c.id);
             continue;
         }
-        let (a, b) = (
-            anchor_of(project, &placements, c.from),
-            anchor_of(project, &placements, c.to),
-        );
-        // One end on a plate with an entry point, the other outside the
-        // enclosure: route to the entry point.
-        let entry_leg = match (&a, &b) {
-            (Some((plate, inside)), None) => Some((*plate, *inside, c.to, true)),
-            (None, Some((plate, inside))) => Some((*plate, *inside, c.from, false)),
-            _ => None,
+        route_connection(&cx, &mut st, c);
+    }
+    let (avoid, keep) = route_constraints(project);
+    let Pending {
+        jobs,
+        mut out,
+        extra,
+        ..
+    } = st;
+    plan_structures(project, rules, jobs, (&avoid, &keep), &mut out);
+    settle(&mut out, extra);
+    out
+}
+
+/// A connection end on a plate: the structure and where it sits.
+type End = Option<(StructureId, Anchor)>;
+/// Per wire: the ducts to stay out of, and the clearances to keep.
+type Avoid = BTreeMap<u64, Vec<u64>>;
+type Keep = BTreeMap<u64, Vec<Clearance>>;
+
+/// What the routing of every connection reads.
+struct Cx<'a> {
+    project: &'a Project,
+    rules: &'a Rules,
+    placements: HashMap<DeviceId, &'a CabinetPlacement>,
+}
+
+/// What the connections have asked for so far.
+struct Pending {
+    jobs: BTreeMap<StructureId, Vec<Job>>,
+    surfaces: HashMap<StructureId, Surfaces>,
+    out: Routed,
+    /// Extra length added to a route after the plan: (connection id, mm).
+    extra: Vec<(u64, f64)>,
+}
+
+/// One connection: a job for the plan, a straight run, a leg through an opening, or unrouted.
+fn route_connection(cx: &Cx<'_>, st: &mut Pending, c: &Connection) {
+    let (project, placements) = (cx.project, &cx.placements);
+    let (a, b) = (
+        anchor_of(project, placements, c.from),
+        anchor_of(project, placements, c.to),
+    );
+    if entry_leg(cx, st, c, (&a, &b)) {
+        return;
+    }
+    let out = &mut st.out;
+    let est = |anchor: &Option<(StructureId, Anchor)>, pin: PinRef| {
+        anchor.is_some() && is_estimated(project, pin)
+    };
+    if est(&a, c.from) || est(&b, c.to) {
+        out.estimated.push(c.id);
+    }
+    let ends = a.zip(b);
+    let Some(((s1, from), (s2, to))) = ends else {
+        out.unrouted.push(c.id);
+        return;
+    };
+    if s1 != s2 {
+        cross_structure(cx, st, c, ((s1, from), (s2, to)));
+        return;
+    }
+    same_structure(cx, st, c, (s1, from, to));
+}
+
+/// One end on a plate with an entry point, the other outside the enclosure:
+/// route to the entry point. True when the connection is handled.
+fn entry_leg(cx: &Cx<'_>, st: &mut Pending, c: &Connection, (a, b): (&End, &End)) -> bool {
+    let project = cx.project;
+    let Pending { jobs, out, .. } = st;
+    // One end on a plate with an entry point, the other outside the
+    // enclosure: route to the entry point.
+    let entry_leg = match (a, b) {
+        (Some((plate, inside)), None) => Some((*plate, *inside, c.to, true)),
+        (None, Some((plate, inside))) => Some((*plate, *inside, c.from, false)),
+        _ => None,
+    };
+    if let Some((plate, inside, far, inside_is_from)) = entry_leg
+        && is_outside(project, plate, far)
+        && let Some(point) = crate::entry::entry_point(project, plate)
+    {
+        if inside.z_mm.is_none() {
+            out.unknown_height.push(c.id);
+        }
+        let at_entry = Anchor {
+            pos: point,
+            facing: Facing::Any,
+            z_mm: Some(0.0),
         };
-        if let Some((plate, inside, far, inside_is_from)) = entry_leg
-            && is_outside(project, plate, far)
-            && let Some(point) = crate::entry::entry_point(project, plate)
-        {
-            if inside.z_mm.is_none() {
+        let (job_from, job_to) = if inside_is_from {
+            (inside, at_entry)
+        } else {
+            (at_entry, inside)
+        };
+        jobs.entry(plate).or_default().push(Job {
+            id: c.id,
+            from: job_from,
+            to: job_to,
+            diameter_mm: c.diameter_mm,
+        });
+        out.entry_legs.insert(c.id, plate);
+        return true;
+    }
+    false
+}
+
+/// The two ends are on plates of different enclosures: each leg goes to its entry point.
+fn cross_structure(
+    cx: &Cx<'_>,
+    st: &mut Pending,
+    c: &Connection,
+    ((s1, from), (s2, to)): ((StructureId, Anchor), (StructureId, Anchor)),
+) {
+    let project = cx.project;
+    let Pending {
+        jobs,
+        surfaces,
+        out,
+        ..
+    } = st;
+    out.unrouted.push(c.id);
+    let (e1, e2) = (
+        crate::entry::entry_point(project, s1),
+        crate::entry::entry_point(project, s2),
+    );
+    let mut off_plate = |plate: StructureId, pin: PinRef| {
+        surfaces
+            .entry(plate)
+            .or_insert_with(|| surfaces_of(project, plate))
+            .off_plate
+            .contains_key(&device_of_pin(project, pin).map_or(0, |d| d.raw()))
+    };
+    if let (Some(e1), Some(e2)) = (e1, e2)
+        && !off_plate(s1, c.from)
+        && !off_plate(s2, c.to)
+    {
+        let at = |pos: Point| Anchor {
+            pos,
+            facing: Facing::Any,
+            z_mm: Some(0.0),
+        };
+        if from.z_mm.is_none() || to.z_mm.is_none() {
+            out.unknown_height.push(c.id);
+        }
+        jobs.entry(s1).or_default().push(Job {
+            id: c.id,
+            from,
+            to: at(e1),
+            diameter_mm: c.diameter_mm,
+        });
+        jobs.entry(s2).or_default().push(Job {
+            id: c.id,
+            from: at(e2),
+            to,
+            diameter_mm: c.diameter_mm,
+        });
+        out.cross_legs.insert(c.id, [s1, s2]);
+    }
+}
+
+/// Both ends in one enclosure: a job, a straight run on a surface, or a leg through an opening.
+fn same_structure(
+    cx: &Cx<'_>,
+    st: &mut Pending,
+    c: &Connection,
+    (s1, from, to): (StructureId, Anchor, Anchor),
+) {
+    let project = cx.project;
+    let rules = cx.rules;
+    let Pending {
+        jobs,
+        surfaces,
+        out,
+        extra,
+        ..
+    } = st;
+    let known = surfaces
+        .entry(s1)
+        .or_insert_with(|| surfaces_of(project, s1));
+    let surface_of = |pin: PinRef| {
+        device_of_pin(project, pin)
+            .and_then(|d| known.off_plate.get(&d.raw()))
+            .cloned()
+    };
+    let (sa, sb) = (surface_of(c.from), surface_of(c.to));
+    match (sa, sb) {
+        (None, None) => {
+            if from.z_mm.is_none() || to.z_mm.is_none() {
                 out.unknown_height.push(c.id);
             }
-            let at_entry = Anchor {
-                pos: point,
+            jobs.entry(s1).or_default().push(Job {
+                id: c.id,
+                from,
+                to,
+                diameter_mm: c.diameter_mm,
+            });
+        }
+        (Some(a), Some(b)) if a == b => {
+            let length = from.pos.manhattan(&to.pos) + 2.0 * rules.slack_mm;
+            out.routes.insert(
+                c.id,
+                Route {
+                    job: c.id,
+                    kind: Kind::FreeAir,
+                    points: vec![from.pos, to.pos],
+                    points3: vec![
+                        Point3::new(from.pos.x, from.pos.y, 0.0),
+                        Point3::new(to.pos.x, to.pos.y, 0.0),
+                    ],
+                    ducts: Vec::new(),
+                    rails: Vec::new(),
+                    blocked: false,
+                    detour_mm: 0.0,
+                    rise_mm: 0.0,
+                    bends: 0,
+                    length_mm: length.max(1.0),
+                },
+            );
+            out.surface_legs.insert(
+                c.id,
+                SurfaceLeg {
+                    surface: a,
+                    opening: None,
+                    length_mm: length,
+                    depth_mm: 0.0,
+                    spec_gap: None,
+                    estimate: false,
+                },
+            );
+        }
+        (Some(_), Some(_)) => out.unrouted.push(c.id),
+        (on_a, on_b) => {
+            // One end on the plate, the other on a surface.
+            let from_is_plate = on_a.is_none();
+            let surface = on_a.or(on_b).unwrap_or_default();
+            let (plate_end, off_end) = if from_is_plate {
+                (from, to)
+            } else {
+                (to, from)
+            };
+            let Some(passage) = novo_layout::openings::best_passage(
+                &known.openings,
+                novo_layout::surfaces::MAIN_PLATE,
+                &surface,
+                (plate_end.pos.x, plate_end.pos.y),
+                (off_end.pos.x, off_end.pos.y),
+            ) else {
+                out.unrouted.push(c.id);
+                return;
+            };
+            let at_opening = Anchor {
+                pos: Point::new(passage.enter.0, passage.enter.1),
                 facing: Facing::Any,
                 z_mm: Some(0.0),
             };
-            let (job_from, job_to) = if inside_is_from {
-                (inside, at_entry)
+            if plate_end.z_mm.is_none() {
+                out.unknown_height.push(c.id);
+            }
+            let (job_from, job_to) = if from_is_plate {
+                (plate_end, at_opening)
             } else {
-                (at_entry, inside)
+                (at_opening, plate_end)
             };
-            jobs.entry(plate).or_default().push(Job {
+            jobs.entry(s1).or_default().push(Job {
                 id: c.id,
                 from: job_from,
                 to: job_to,
                 diameter_mm: c.diameter_mm,
             });
-            out.entry_legs.insert(c.id, plate);
-            continue;
-        }
-        let est = |anchor: &Option<(StructureId, Anchor)>, pin: PinRef| {
-            anchor.is_some() && is_estimated(project, pin)
-        };
-        if est(&a, c.from) || est(&b, c.to) {
-            out.estimated.push(c.id);
-        }
-        let ends = a.zip(b);
-        let Some(((s1, from), (s2, to))) = ends else {
-            out.unrouted.push(c.id);
-            continue;
-        };
-        if s1 != s2 {
-            out.unrouted.push(c.id);
-            let (e1, e2) = (
-                crate::entry::entry_point(project, s1),
-                crate::entry::entry_point(project, s2),
-            );
-            let mut off_plate = |plate: StructureId, pin: PinRef| {
-                surfaces
-                    .entry(plate)
-                    .or_insert_with(|| surfaces_of(project, plate))
-                    .off_plate
-                    .contains_key(&device_of_pin(project, pin).map_or(0, |d| d.raw()))
-            };
-            if let (Some(e1), Some(e2)) = (e1, e2)
-                && !off_plate(s1, c.from)
-                && !off_plate(s2, c.to)
-            {
-                let at = |pos: Point| Anchor {
-                    pos,
-                    facing: Facing::Any,
-                    z_mm: Some(0.0),
-                };
-                if from.z_mm.is_none() || to.z_mm.is_none() {
-                    out.unknown_height.push(c.id);
-                }
-                jobs.entry(s1).or_default().push(Job {
-                    id: c.id,
-                    from,
-                    to: at(e1),
-                    diameter_mm: c.diameter_mm,
-                });
-                jobs.entry(s2).or_default().push(Job {
-                    id: c.id,
-                    from: at(e2),
-                    to,
-                    diameter_mm: c.diameter_mm,
-                });
-                out.cross_legs.insert(c.id, [s1, s2]);
-            }
-            continue;
-        }
-        let known = surfaces
-            .entry(s1)
-            .or_insert_with(|| surfaces_of(project, s1));
-        let surface_of = |pin: PinRef| {
-            device_of_pin(project, pin)
-                .and_then(|d| known.off_plate.get(&d.raw()))
-                .cloned()
-        };
-        let (sa, sb) = (surface_of(c.from), surface_of(c.to));
-        match (sa, sb) {
-            (None, None) => {
-                if from.z_mm.is_none() || to.z_mm.is_none() {
-                    out.unknown_height.push(c.id);
-                }
-                jobs.entry(s1).or_default().push(Job {
-                    id: c.id,
-                    from,
-                    to,
-                    diameter_mm: c.diameter_mm,
-                });
-            }
-            (Some(a), Some(b)) if a == b => {
-                let length = from.pos.manhattan(&to.pos) + 2.0 * rules.slack_mm;
-                out.routes.insert(
-                    c.id,
-                    Route {
-                        job: c.id,
-                        kind: Kind::FreeAir,
-                        points: vec![from.pos, to.pos],
-                        points3: vec![
-                            Point3::new(from.pos.x, from.pos.y, 0.0),
-                            Point3::new(to.pos.x, to.pos.y, 0.0),
-                        ],
-                        ducts: Vec::new(),
-                        rails: Vec::new(),
-                        blocked: false,
-                        detour_mm: 0.0,
-                        rise_mm: 0.0,
-                        bends: 0,
-                        length_mm: length.max(1.0),
-                    },
-                );
-                out.surface_legs.insert(
-                    c.id,
-                    SurfaceLeg {
-                        surface: a,
-                        opening: None,
-                        length_mm: length,
-                        depth_mm: 0.0,
-                        spec_gap: None,
-                        estimate: false,
-                    },
-                );
-            }
-            (Some(_), Some(_)) => out.unrouted.push(c.id),
-            (on_a, on_b) => {
-                // One end on the plate, the other on a surface.
-                let from_is_plate = on_a.is_none();
-                let surface = on_a.or(on_b).unwrap_or_default();
-                let (plate_end, off_end) = if from_is_plate {
-                    (from, to)
-                } else {
-                    (to, from)
-                };
-                let Some(passage) = novo_layout::openings::best_passage(
-                    &known.openings,
-                    novo_layout::surfaces::MAIN_PLATE,
-                    &surface,
-                    (plate_end.pos.x, plate_end.pos.y),
-                    (off_end.pos.x, off_end.pos.y),
-                ) else {
-                    out.unrouted.push(c.id);
-                    continue;
-                };
-                let at_opening = Anchor {
-                    pos: Point::new(passage.enter.0, passage.enter.1),
-                    facing: Facing::Any,
-                    z_mm: Some(0.0),
-                };
-                if plate_end.z_mm.is_none() {
-                    out.unknown_height.push(c.id);
-                }
-                let (job_from, job_to) = if from_is_plate {
-                    (plate_end, at_opening)
-                } else {
-                    (at_opening, plate_end)
-                };
-                jobs.entry(s1).or_default().push(Job {
-                    id: c.id,
-                    from: job_from,
-                    to: job_to,
-                    diameter_mm: c.diameter_mm,
-                });
-                let mut spec_gap = None;
-                let estimate = project.get::<novo_core::Structure>(s1).is_some_and(|st| {
-                    novo_layout::spec::EnclosureSpec::read(&st.properties)
-                        .notice()
-                        .is_some()
-                });
-                let depth = match door_gap(project, s1) {
-                    Ok(d) => d.unwrap_or(0.0),
-                    Err(field) => {
-                        spec_gap = Some(field);
-                        if !out.spec_gaps.iter().any(|(s, _)| *s == s1) {
-                            out.spec_gaps.push((s1, field));
-                        }
-                        0.0
+            let mut spec_gap = None;
+            let estimate = project.get::<novo_core::Structure>(s1).is_some_and(|st| {
+                novo_layout::spec::EnclosureSpec::read(&st.properties)
+                    .notice()
+                    .is_some()
+            });
+            let depth = match door_gap(project, s1) {
+                Ok(d) => d.unwrap_or(0.0),
+                Err(field) => {
+                    spec_gap = Some(field);
+                    if !out.spec_gaps.iter().any(|(s, _)| *s == s1) {
+                        out.spec_gaps.push((s1, field));
                     }
-                };
-                let leg = Point::new(passage.leave.0, passage.leave.1).manhattan(&off_end.pos)
-                    + rules.slack_mm
-                    + depth;
-                extra.push((c.id, leg));
-                out.surface_legs.insert(
-                    c.id,
-                    SurfaceLeg {
-                        surface,
-                        opening: Some(passage.opening.name.clone()),
-                        length_mm: leg,
-                        depth_mm: depth,
-                        spec_gap,
-                        estimate,
-                    },
-                );
-            }
+                    0.0
+                }
+            };
+            let leg = Point::new(passage.leave.0, passage.leave.1).manhattan(&off_end.pos)
+                + rules.slack_mm
+                + depth;
+            extra.push((c.id, leg));
+            out.surface_legs.insert(
+                c.id,
+                SurfaceLeg {
+                    surface,
+                    opening: Some(passage.opening.name.clone()),
+                    length_mm: leg,
+                    depth_mm: depth,
+                    spec_gap,
+                    estimate,
+                },
+            );
         }
     }
+}
+
+/// Wires asked to stay out of some ducts, and hard clearances between wires.
+fn route_constraints(project: &Project) -> (Avoid, Keep) {
     // Wires asked to stay out of some ducts (`route.avoid_ducts`).
     // Plus the ducts whose stated category leaves the wire's kind out
     // (`duct.carries`): the same soft preference, and only for ducts that
@@ -1110,8 +1206,19 @@ pub fn route_connections(project: &Project, connections: &[Connection], rules: &
             (!list.is_empty()).then_some((w.id.raw(), list))
         })
         .collect();
+    (avoid, keep)
+}
+
+/// One plan per enclosure, and what each route says about its spec.
+fn plan_structures(
+    project: &Project,
+    rules: &Rules,
+    jobs: BTreeMap<StructureId, Vec<Job>>,
+    (avoid, keep): (&Avoid, &Keep),
+    out: &mut Routed,
+) {
     for (structure, jobs) in jobs {
-        let p = plan_constrained(&network(project, structure), &jobs, rules, &avoid, &keep);
+        let p = plan_constrained(&network(project, structure), &jobs, rules, avoid, keep);
         let weak_spec = project
             .get::<novo_core::Structure>(structure)
             .is_some_and(|s| {
@@ -1134,6 +1241,10 @@ pub fn route_connections(project: &Project, connections: &[Connection], rules: &
         }
         out.plans.push((structure, p));
     }
+}
+
+/// The estimated ends that got a route, and the surface legs added to their routes.
+fn settle(out: &mut Routed, extra: Vec<(u64, f64)>) {
     // Only a wire that got a route can have an estimated end.
     let routed_ids: std::collections::HashSet<u64> = out
         .routes
@@ -1153,7 +1264,6 @@ pub fn route_connections(project: &Project, connections: &[Connection], rules: &
             }
         }
     }
-    out
 }
 
 #[cfg(test)]
