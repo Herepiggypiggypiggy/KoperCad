@@ -1,0 +1,25 @@
+{
+ "id": "bench-lamp-from-button",
+ "category": "bench-create",
+ "title": "Draw a push button that switches a signal lamp, fed from L1 and N, on page 1.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Draw a push button that switches a signal lamp, fed from L1 and N, on page 1."
+  }
+ ],
+ "expect": {
+  "min_devices": 3,
+  "min_wires": 3,
+  "errors_max": 0,
+  "verified": true
+ }
+}

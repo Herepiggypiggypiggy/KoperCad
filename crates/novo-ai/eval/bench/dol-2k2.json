@@ -1,0 +1,28 @@
+{
+ "id": "bench-dol-2k2",
+ "category": "bench-create",
+ "title": "Build a direct-on-line starter for a 2.2 kW three-phase motor with start and stop buttons on page 1 and terminate the supply.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Build a direct-on-line starter for a 2.2 kW three-phase motor with start and stop buttons on page 1 and terminate the supply."
+  }
+ ],
+ "expect": {
+  "devices_include": [
+   "-K1",
+   "-M1"
+  ],
+  "min_devices": 7,
+  "errors_max": 0,
+  "verified": true
+ }
+}

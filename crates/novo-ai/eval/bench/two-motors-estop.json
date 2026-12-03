@@ -1,0 +1,28 @@
+{
+ "id": "bench-two-motors-estop",
+ "category": "bench-create",
+ "title": "Two motors M1 and M2, each with its own direct-on-line starter, one shared supply and one emergency stop that drops both. Page 1 power, page 2 control.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Two motors M1 and M2, each with its own direct-on-line starter, one shared supply and one emergency stop that drops both. Page 1 power, page 2 control."
+  }
+ ],
+ "expect": {
+  "devices_include": [
+   "-M1",
+   "-M2"
+  ],
+  "min_pages": 2,
+  "errors_max": 0,
+  "verified": true
+ }
+}

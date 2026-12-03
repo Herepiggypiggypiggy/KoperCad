@@ -1,0 +1,28 @@
+{
+ "id": "bench-reversing",
+ "category": "bench-create",
+ "title": "Build a reversing starter with interlock for a 4 kW motor on page 1, supply on terminals.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Build a reversing starter with interlock for a 4 kW motor on page 1, supply on terminals."
+  }
+ ],
+ "expect": {
+  "devices_include": [
+   "-K1",
+   "-K2",
+   "-M1"
+  ],
+  "errors_max": 0,
+  "verified": true
+ }
+}

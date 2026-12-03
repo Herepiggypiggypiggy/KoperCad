@@ -2928,6 +2928,7 @@ dependencies = [
 name = "novo-ai"
 version = "0.1.0"
 dependencies = [
+ "image",
  "novo-cables",
  "novo-checks",
  "novo-core",

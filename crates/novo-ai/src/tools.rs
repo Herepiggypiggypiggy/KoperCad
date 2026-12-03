@@ -71,6 +71,10 @@ pub trait ToolHost {
     fn call(&mut self, name: &str, input: &Value) -> ToolReply;
     /// Proposals recorded so far (taken by the caller after the turn).
     fn take_proposals(&mut self) -> Vec<Proposal>;
+    /// Pictures the last call produced, sent back to the model with its result.
+    fn take_images(&mut self) -> Vec<crate::image::Image> {
+        Vec::new()
+    }
 }
 
 /// Checks a proposal against the live project and returns its one-line

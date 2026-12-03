@@ -290,10 +290,18 @@ impl Conversation {
                     input: input.clone(),
                 });
                 let r = host.call(&name, &input);
+                let pictures = host.take_images();
+                let content = if pictures.is_empty() {
+                    json!(r.text)
+                } else {
+                    let mut blocks = vec![json!({"type": "text", "text": r.text})];
+                    blocks.extend(pictures.iter().map(|i| i.block()));
+                    Value::Array(blocks)
+                };
                 results.push(json!({
                     "type": "tool_result",
                     "tool_use_id": id,
-                    "content": r.text,
+                    "content": content,
                     "is_error": r.is_error,
                 }));
             }
