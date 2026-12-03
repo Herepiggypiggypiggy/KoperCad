@@ -5,7 +5,7 @@
 
 use eframe::egui;
 use novo_workflow::commands::{COMMANDS, GROUPS};
-use novo_workflow::keymap::{Keymap, Scope};
+use novo_workflow::keymap::{FAVOURITE_COMMANDS, Keymap, Scope};
 use novo_workflow::language;
 
 use super::NovoApp;
@@ -107,6 +107,40 @@ pub(crate) fn sections(keymap: &Keymap, filter: &str) -> Vec<Section> {
             out.push(Section {
                 heading: group,
                 rows,
+            });
+        }
+    }
+    // The favourite slots are keymap-only (they are not commands of the
+    // registry), so they have no row above: one row lists their keys as the
+    // keymap has them.
+    let favourite_keys: Vec<String> = FAVOURITE_COMMANDS
+        .iter()
+        .flat_map(|id| {
+            keymap
+                .bindings()
+                .iter()
+                .filter(move |b| b.command == *id)
+                .map(|b| b.chord.to_string())
+        })
+        .collect();
+    if !favourite_keys.is_empty() {
+        let mut hay = vec![
+            "Place favourite".to_owned(),
+            "favorite".to_owned(),
+            "favourites".to_owned(),
+        ];
+        hay.extend(favourite_keys.iter().cloned());
+        if filter.trim().is_empty() || matches(filter, &hay) {
+            out.push(Section {
+                heading: "Favourites",
+                rows: vec![Row {
+                    command: None,
+                    label: "Place favourite 1 to 9",
+                    keys: favourite_keys,
+                    scope: Some("in the empty place field"),
+                    unavailable: None,
+                    note: Some("Places the favourite in that slot of the Favourites row"),
+                }],
             });
         }
     }
