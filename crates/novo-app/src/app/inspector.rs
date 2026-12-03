@@ -422,32 +422,10 @@ impl NovoApp {
             }
         }
         let Some(device) = device else {
-            let pinned = self.wb.inspector.pinned;
-            let leaving = self.wb.inspector.leaving.take();
-            self.wb.inspector = InspectorState {
-                pinned,
-                ..InspectorState::default()
-            };
-            if pinned {
-                self.page_inspector(ctx, canvas);
-            } else if slide > 0.0
-                && let Some((info, left)) = leaving
-            {
-                // The panel slides away with what it last showed.
-                let mut state = InspectorState::default();
-                let mut actions = Vec::new();
-                self.inspector_area(ctx, canvas, left, (&info, &[]), &mut state, &mut actions);
-                self.wb.inspector.leaving = Some((info, left));
-            }
+            self.inspector_without_device(ctx, canvas, slide);
             return;
         };
-        if self.wb.preview_art.is_none()
-            && let Some(library) = self.library()
-        {
-            let art =
-                novo_editor::art::LibraryArt::new(library, crate::theme::model_style().symbol);
-            self.wb.preview_art = Some(art);
-        }
+        self.preview_art_ready();
         let info = {
             let index = xref_of(&*self.backend, &*self.canvas, &mut self.wb.xref);
             let Some(doc) = self.backend.document() else {
@@ -460,12 +438,68 @@ impl NovoApp {
             return;
         };
         let left = self.selection_under_inspector(canvas, &selection);
+        let candidates = self.inspector_candidates(device);
+
+        self.sync_inspector_fields(ctx, device, &info);
+
+        let mut actions = Vec::new();
+        let state = &mut self.wb.inspector;
+        state.leaving = Some((info.clone(), left));
+        let mut shown = std::mem::take(state);
+        self.inspector_area(
+            ctx,
+            canvas,
+            left,
+            (&info, &candidates),
+            &mut shown,
+            &mut actions,
+        );
+        self.wb.inspector = shown;
+
+        self.run_inspector_actions(device, actions);
+    }
+
+    /// Nothing is selected: forget the edit state, show the pinned page card, or
+    /// slide the panel away with what it last showed.
+    fn inspector_without_device(&mut self, ctx: &egui::Context, canvas: egui::Rect, slide: f32) {
+        let pinned = self.wb.inspector.pinned;
+        let leaving = self.wb.inspector.leaving.take();
+        self.wb.inspector = InspectorState {
+            pinned,
+            ..InspectorState::default()
+        };
+        if pinned {
+            self.page_inspector(ctx, canvas);
+        } else if slide > 0.0
+            && let Some((info, left)) = leaving
+        {
+            // The panel slides away with what it last showed.
+            let mut state = InspectorState::default();
+            let mut actions = Vec::new();
+            self.inspector_area(ctx, canvas, left, (&info, &[]), &mut state, &mut actions);
+            self.wb.inspector.leaving = Some((info, left));
+        }
+    }
+
+    /// Makes sure the symbol art for the preview in the card exists.
+    fn preview_art_ready(&mut self) {
+        if self.wb.preview_art.is_none()
+            && let Some(library) = self.library()
+        {
+            let art =
+                novo_editor::art::LibraryArt::new(library, crate::theme::model_style().symbol);
+            self.wb.preview_art = Some(art);
+        }
+    }
+
+    /// The part rows for the picker, when it is open.
+    fn inspector_candidates(&mut self, device: DeviceId) -> Vec<Candidate> {
         if self.wb.inspector.picker.open
             && let Some(problem) = self.wb.part_catalog.ensure()
         {
             self.refuse(Level::Error, problem);
         }
-        let candidates = match (
+        match (
             self.wb.part_catalog.get(),
             self.backend.document(),
             self.wb.inspector.picker.open,
@@ -487,9 +521,11 @@ impl NovoApp {
                 })
             }
             _ => Vec::new(),
-        };
+        }
+    }
 
-        // The fields follow the model unless they are being edited.
+    /// The fields follow the model unless they are being edited.
+    fn sync_inspector_fields(&mut self, ctx: &egui::Context, device: DeviceId, info: &DeviceInfo) {
         let tag_id = egui::Id::new("inspector_tag");
         let description_id = egui::Id::new("inspector_description");
         let state = &mut self.wb.inspector;
@@ -514,21 +550,10 @@ impl NovoApp {
         if focused != Some(egui::Id::new("inspector_mate")) {
             state.mate = info.mate.clone().unwrap_or_default();
         }
+    }
 
-        let mut actions = Vec::new();
-        let state = &mut self.wb.inspector;
-        state.leaving = Some((info.clone(), left));
-        let mut shown = std::mem::take(state);
-        self.inspector_area(
-            ctx,
-            canvas,
-            left,
-            (&info, &candidates),
-            &mut shown,
-            &mut actions,
-        );
-        self.wb.inspector = shown;
-
+    /// Carries out what the card asked for this frame.
+    fn run_inspector_actions(&mut self, device: DeviceId, actions: Vec<InspectorAction>) {
         for action in actions {
             match action {
                 InspectorAction::Go(place) => self.jump(place, true),
