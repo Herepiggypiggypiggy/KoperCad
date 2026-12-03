@@ -10,8 +10,8 @@ use novo_addons::pack::{Signer32, pack_parts};
 use novo_addons::trust::{Trust, TrustedKey, to_hex};
 use novo_theme::widgets::Level as Tone;
 
-use super::addons::{tick_warning, trust_look};
-use super::gate1_tests::Drive;
+use crate::app::addons::{tick_warning, trust_look};
+use crate::app::gate1_tests::Drive;
 
 const SEED: [u8; 32] = [7u8; 32];
 const SCREEN: egui::Vec2 = egui::vec2(1366.0, 768.0);

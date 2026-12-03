@@ -108,9 +108,9 @@ fn every_fix_command_a_shell_flag_names_exists() {
 #[test]
 fn shell_census_ceiling() {
     const FILES: &[&str] = &[
-        "addons.rs",
-        "addons_look.rs",
-        "addons_widgets.rs",
+        "addons/mod.rs",
+        "addons/look.rs",
+        "addons/panel_widgets.rs",
         "learn.rs",
         "learn_ui.rs",
         "onboarding.rs",
