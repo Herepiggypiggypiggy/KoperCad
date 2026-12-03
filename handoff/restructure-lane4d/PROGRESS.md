@@ -13,3 +13,5 @@
 - 2026-12-02: #2300 draw merged. `cabinet` (novo-commissioning build.rs) 414 -> 59 lines, PR below.
 
 - 2026-12-02: #2303 commissioning cabinet merged. `apply_one` (novo-parts recipes/apply.rs) 414 -> 22 lines, PR below. view3d_show still waits for #2239.
+
+- 2026-12-03: #2309 apply_one merged. `propose` (novo-controller import/propose.rs) 765 -> 34 lines, PR below. Remaining >300 list: see HANDOFF (pure engines first: view3d crane build, tablemap suggest_column, thermal setup new, layout rules plan_once, core command execute / project check, checks circuit evaluate / starter size_starter, emc field evaluate, tablepreview read_row, plate_drawing, eplan nets rebuild_nets, routing route_connections, learn lint_lesson; UI ones need G4).

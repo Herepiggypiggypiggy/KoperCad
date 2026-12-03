@@ -222,19 +222,69 @@ struct MotionRow {
 }
 
 /// Reads `table` with `words` and proposes a profile, bindings and warnings.
+/// What the rows have said so far about the table.
+struct Pass {
+    warnings: Vec<Warning>,
+    outcomes: Vec<Option<Outcome>>,
+    motion_rows: BTreeMap<(String, Dir), Vec<MotionRow>>,
+    motion_order: Vec<String>,
+    role_rows: Vec<(usize, Role)>,
+    common: Option<String>,
+    /// 0 V / 0 Vac rows: the supply neutral. They only stand in as the common when no other row is.
+    neutral_rows: Vec<usize>,
+    supply: Option<Voltage>,
+    kind: Option<String>,
+}
+
+/// The profile parts made so far.
+#[derive(Default)]
+struct Built {
+    controls: Vec<Control>,
+    signals: Vec<Signal>,
+    bindings: Vec<Binding>,
+}
+
+fn warn(warnings: &mut Vec<Warning>, line: usize, severity: Severity, message: String) {
+    warnings.push(Warning {
+        line,
+        severity,
+        message,
+    });
+}
+
+fn skip(i: usize, outcomes: &mut [Option<Outcome>], why: &str) {
+    outcomes[i] = Some(Outcome::Skipped(why.to_owned()));
+}
+
+fn add_binding(bindings: &mut Vec<Binding>, row: &Row, signal: &str, warnings: &mut Vec<Warning>) {
+    if row.terminal.trim().is_empty() {
+        warnings.push(Warning {
+            line: row.line,
+            severity: Severity::Warning,
+            message: format!("Signal {signal} has no terminal label, so it cannot be bound"),
+        });
+    }
+    bindings.push(Binding {
+        signal: signal.to_owned(),
+        pin: row.terminal.trim().to_owned(),
+        target: row.target.clone(),
+        line: row.line,
+    });
+}
+
+/// Reads `table` with `words` and proposes a profile, bindings and warnings.
 pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
     let readings: Vec<Reading> = table.rows.iter().map(|r| read_row(r, words)).collect();
-    let mut warnings: Vec<Warning> = Vec::new();
-    let warn = |warnings: &mut Vec<Warning>, line, severity, message: String| {
-        warnings.push(Warning {
-            line,
-            severity,
-            message,
-        });
-    };
-    let mut outcomes: Vec<Option<Outcome>> = vec![None; table.rows.len()];
-    let skip = |i: usize, outcomes: &mut Vec<Option<Outcome>>, why: &str| {
-        outcomes[i] = Some(Outcome::Skipped(why.to_owned()));
+    let mut pass = Pass {
+        warnings: Vec::new(),
+        outcomes: vec![None; table.rows.len()],
+        motion_rows: BTreeMap::new(),
+        motion_order: Vec::new(),
+        role_rows: Vec::new(),
+        common: None,
+        neutral_rows: Vec::new(),
+        supply: None,
+        kind: None,
     };
 
     // Motions named anywhere in the table: a row without one can borrow the only one.
@@ -248,22 +298,30 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
     }
     let sole_motion = (named.len() == 1).then(|| named[0].clone());
 
-    let mut motion_rows: BTreeMap<(String, Dir), Vec<MotionRow>> = BTreeMap::new();
-    let mut motion_order: Vec<String> = Vec::new();
-    let mut role_rows: Vec<(usize, Role)> = Vec::new();
-    let mut common: Option<String> = None;
-    // 0 V / 0 Vac rows: the supply neutral. They only stand in as the common when no other row is.
-    let mut neutral_rows: Vec<usize> = Vec::new();
-    let mut supply: Option<Voltage> = None;
-    let mut kind: Option<String> = None;
+    read_rows(&mut pass, table, &readings, (&named, &sole_motion));
+    settle_neutral(&mut pass, table);
+    let mut built = Built::default();
+    motion_controls(&mut pass, table, &mut built);
+    role_controls(&mut pass, table, &mut built);
+    fast_release(&mut built);
+    table_checks(&mut pass, &built, table);
+    finish(pass, built, table, options)
+}
 
-    for (i, (row, r)) in table.rows.iter().zip(&readings).enumerate() {
+/// Reads each row into a motion step, a role, or a reason it was left out.
+fn read_rows(
+    pass: &mut Pass,
+    table: &Table,
+    readings: &[Reading],
+    (named, sole_motion): (&[String], &Option<String>),
+) {
+    for (i, (row, r)) in table.rows.iter().zip(readings).enumerate() {
         let line = row.line;
         if let Some(v) = r.voltage {
-            match supply {
-                None => supply = Some(v),
+            match pass.supply {
+                None => pass.supply = Some(v),
                 Some(s) if (s.volts - v.volts).abs() > f64::EPSILON => warn(
-                    &mut warnings,
+                    &mut pass.warnings,
                     line,
                     Severity::Warning,
                     format!(
@@ -271,20 +329,20 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                         v.volts, s.volts
                     ),
                 ),
-                Some(s) if s.ac.is_none() && v.ac.is_some() => supply = Some(v),
+                Some(s) if s.ac.is_none() && v.ac.is_some() => pass.supply = Some(v),
                 _ => {}
             }
         }
-        if kind.is_none() {
-            kind.clone_from(&r.kind);
+        if pass.kind.is_none() {
+            pass.kind.clone_from(&r.kind);
         }
         if row.terminal.trim().is_empty() && row.function.trim().is_empty() {
-            skip(i, &mut outcomes, "empty row");
+            skip(i, &mut pass.outcomes, "empty row");
             continue;
         }
         if r.bad_step_cell {
             warn(
-                &mut warnings,
+                &mut pass.warnings,
                 line,
                 Severity::Warning,
                 format!(
@@ -295,7 +353,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
         }
         if r.step_conflict {
             warn(
-                &mut warnings,
+                &mut pass.warnings,
                 line,
                 Severity::Warning,
                 "The step column and the function text name different steps: the column was used"
@@ -305,66 +363,13 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
         // One abbreviation for both directions of a motion (H/Z SNEL): the shared contact of
         // that step, wired to one pin and closing for either direction.
         if let Some(motion) = &r.pair {
-            let dirs = match motion.as_str() {
-                "hoist" | "aux" => Some((Dir::Up, Dir::Down)),
-                "bridge" => Some((Dir::Forward, Dir::Back)),
-                "trolley" | "slew" => Some((Dir::Left, Dir::Right)),
-                _ => None,
-            };
-            let (Some((a, b)), Some(step)) = (dirs, r.step) else {
-                warn(
-                    &mut warnings,
-                    line,
-                    Severity::Warning,
-                    format!(
-                        "“{}” names both directions: skipped. Put one direction per row",
-                        row.function.trim()
-                    ),
-                );
-                skip(i, &mut outcomes, "names both directions");
-                continue;
-            };
-            if step > 3 {
-                warn(
-                    &mut warnings,
-                    line,
-                    Severity::Warning,
-                    format!(
-                        "Step {step}: the profile format has rockers with up to 3 steps, so “{}” is left out",
-                        row.function.trim()
-                    ),
-                );
-                skip(i, &mut outcomes, "more than 3 steps");
-                continue;
-            }
-            warn(
-                &mut warnings,
-                line,
-                Severity::Info,
-                format!(
-                    "“{}” is one pin for step {step} of both {motion} directions: it feeds both signals. Confirm against the page",
-                    row.function.trim()
-                ),
-            );
-            if !motion_order.contains(motion) {
-                motion_order.push(motion.clone());
-            }
-            for dir in [a, b] {
-                motion_rows
-                    .entry((motion.clone(), dir))
-                    .or_default()
-                    .push(MotionRow {
-                        row_index: i,
-                        dir,
-                        step,
-                    });
-            }
+            pair_row(pass, (i, row, r), motion);
             continue;
         }
         // A row naming both directions of a pair is a combined label (hoist/lower), not a pin.
         if r.dirs.len() > 1 && r.dirs.iter().any(|d| r.dirs.contains(&d.opposite())) {
             warn(
-                &mut warnings,
+                &mut pass.warnings,
                 line,
                 Severity::Warning,
                 format!(
@@ -372,12 +377,12 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                     row.function.trim()
                 ),
             );
-            skip(i, &mut outcomes, "names both directions");
+            skip(i, &mut pass.outcomes, "names both directions");
             continue;
         }
         if r.dirs.len() > 1 {
             warn(
-                &mut warnings,
+                &mut pass.warnings,
                 line,
                 Severity::Warning,
                 format!(
@@ -385,12 +390,12 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                     row.function.trim()
                 ),
             );
-            skip(i, &mut outcomes, "names several directions");
+            skip(i, &mut pass.outcomes, "names several directions");
             continue;
         }
         if r.motions.len() > 1 {
             warn(
-                &mut warnings,
+                &mut pass.warnings,
                 line,
                 Severity::Warning,
                 format!(
@@ -399,160 +404,20 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                     r.motions.join(", ")
                 ),
             );
-            skip(i, &mut outcomes, "names several motions");
+            skip(i, &mut pass.outcomes, "names several motions");
             continue;
         }
         if let Some(dir) = r.dirs.first().copied() {
-            let by_convention = convention_motion(dir);
-            let motion = match r.motions.first() {
-                Some(m) => Some(m.clone()),
-                // Bare direction words (RIGHT, FORWARD): the usual crane motion of that
-                // direction when the table does not contradict it.
-                None if named.is_empty()
-                    || named.iter().any(|n| n == by_convention)
-                    // Auxiliary hoist and slew rows (east/west, north/south) sit beside the
-                    // ordinary crane motions, so bare up/down/left/right keep their usual meaning.
-                    || (named.len() > 1 && named.iter().all(|n| matches!(n.as_str(), "aux" | "slew")))
-                    || sole_motion
-                        .as_ref()
-                        .is_some_and(|m| matches!(m.as_str(), "hoist" | "trolley" | "bridge")) =>
-                {
-                    warn(
-                        &mut warnings,
-                        line,
-                        Severity::Info,
-                        format!(
-                            "No motion word: “{}” read as the {by_convention} by the usual crane convention. Confirm against the page",
-                            row.function.trim()
-                        ),
-                    );
-                    Some(by_convention.to_owned())
-                }
-                None if named.is_empty() => {
-                    warn(
-                        &mut warnings,
-                        line,
-                        Severity::Info,
-                        "No motion word in the table: filed under “motion”".to_owned(),
-                    );
-                    Some("motion".to_owned())
-                }
-                None => sole_motion.clone().inspect(|m| {
-                    warn(
-                        &mut warnings,
-                        line,
-                        Severity::Info,
-                        format!("No motion word: assumed “{m}”, the only motion in the table"),
-                    );
-                }),
-            };
-            let Some(motion) = motion else {
-                warn(
-                    &mut warnings,
-                    line,
-                    Severity::Warning,
-                    format!(
-                        "“{}” has a direction but no motion and the table names several: skipped",
-                        row.function.trim()
-                    ),
-                );
-                skip(i, &mut outcomes, "motion unclear");
-                continue;
-            };
-            let step = r.step.unwrap_or_else(|| {
-                warn(
-                    &mut warnings,
-                    line,
-                    Severity::Info,
-                    "No step given: read as step 1".to_owned(),
-                );
-                1
-            });
-            if step > 3 {
-                warn(
-                    &mut warnings,
-                    line,
-                    Severity::Warning,
-                    format!(
-                        "Step {step}: the profile format has rockers with up to 3 steps, so “{}” is left out",
-                        row.function.trim()
-                    ),
-                );
-                skip(i, &mut outcomes, "more than 3 steps");
-                continue;
-            }
-            if let Some(n) = &r.loose_number {
-                warn(
-                    &mut warnings,
-                    line,
-                    Severity::Warning,
-                    format!(
-                        "The number {n} in “{}” could be a step or a unit number: not used as a step",
-                        row.function.trim()
-                    ),
-                );
-            }
-            if !motion_order.contains(&motion) {
-                motion_order.push(motion.clone());
-            }
-            motion_rows
-                .entry((motion, dir))
-                .or_default()
-                .push(MotionRow {
-                    row_index: i,
-                    dir,
-                    step,
-                });
+            direction_row(pass, (i, row, r), dir, (named, sole_motion));
             continue;
         }
         if let Some(role) = r.role {
-            if role == Role::Common {
-                let neutral = tokenize(&row.function)
-                    .iter()
-                    .all(|t| matches!(t.as_str(), "0v" | "0vac" | "0vdc" | "0" | "v"));
-                if neutral && !row.function.trim().is_empty() {
-                    neutral_rows.push(i);
-                    continue;
-                }
-                match &common {
-                    None => {
-                        let label = if row.terminal.trim().is_empty() {
-                            row.function.trim()
-                        } else {
-                            row.terminal.trim()
-                        };
-                        common = Some(label.to_owned());
-                        outcomes[i] = Some(Outcome::Common);
-                    }
-                    Some(c) => {
-                        warn(
-                            &mut warnings,
-                            line,
-                            Severity::Warning,
-                            format!("A second common pin; “{c}” was kept"),
-                        );
-                        skip(i, &mut outcomes, "second common");
-                    }
-                }
-            } else if role == Role::Selector {
-                warn(
-                    &mut warnings,
-                    line,
-                    Severity::Warning,
-                    format!(
-                        "“{}” looks like a selector switch. Selectors are not guessed: add it in the profile editor",
-                        row.function.trim()
-                    ),
-                );
-                skip(i, &mut outcomes, "selector");
-            } else {
-                role_rows.push((i, role));
-            }
+            role_row(pass, (i, row), role);
             continue;
         }
         if !r.motions.is_empty() {
             warn(
-                &mut warnings,
+                &mut pass.warnings,
                 line,
                 Severity::Warning,
                 format!(
@@ -560,13 +425,13 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                     row.function.trim()
                 ),
             );
-            skip(i, &mut outcomes, "no direction");
+            skip(i, &mut pass.outcomes, "no direction");
         } else if r.voltage.is_some() {
-            // A supply pin of the receiver (48 Vac): the voltage is read, no signal.
-            skip(i, &mut outcomes, "supply voltage");
+            // A pass.supply pin of the receiver (48 Vac): the voltage is read, no signal.
+            skip(i, &mut pass.outcomes, "pass.supply voltage");
         } else if r.step.is_some() {
             warn(
-                &mut warnings,
+                &mut pass.warnings,
                 line,
                 Severity::Warning,
                 format!(
@@ -574,10 +439,10 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                     row.function.trim()
                 ),
             );
-            skip(i, &mut outcomes, "step without motion");
+            skip(i, &mut pass.outcomes, "step without motion");
         } else {
             warn(
-                &mut warnings,
+                &mut pass.warnings,
                 line,
                 Severity::Warning,
                 format!(
@@ -585,10 +450,258 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                     row.function.trim()
                 ),
             );
-            skip(i, &mut outcomes, "not recognised");
+            skip(i, &mut pass.outcomes, "not recognised");
         }
     }
+}
 
+/// One abbreviation for both directions of a motion (H/Z SNEL): the shared contact of
+/// that step, wired to one pin and closing for either direction.
+fn pair_row(pass: &mut Pass, (i, row, r): (usize, &Row, &Reading), motion: &String) {
+    let line = row.line;
+    let Pass {
+        warnings,
+        outcomes,
+        motion_order,
+        motion_rows,
+        ..
+    } = pass;
+    let dirs = match motion.as_str() {
+        "hoist" | "aux" => Some((Dir::Up, Dir::Down)),
+        "bridge" => Some((Dir::Forward, Dir::Back)),
+        "trolley" | "slew" => Some((Dir::Left, Dir::Right)),
+        _ => None,
+    };
+    let (Some((a, b)), Some(step)) = (dirs, r.step) else {
+        warn(
+            warnings,
+            line,
+            Severity::Warning,
+            format!(
+                "“{}” names both directions: skipped. Put one direction per row",
+                row.function.trim()
+            ),
+        );
+        skip(i, outcomes, "names both directions");
+        return;
+    };
+    if step > 3 {
+        warn(
+            warnings,
+            line,
+            Severity::Warning,
+            format!(
+                "Step {step}: the profile format has rockers with up to 3 steps, so “{}” is left out",
+                row.function.trim()
+            ),
+        );
+        skip(i, outcomes, "more than 3 steps");
+        return;
+    }
+    warn(
+        warnings,
+        line,
+        Severity::Info,
+        format!(
+            "“{}” is one pin for step {step} of both {motion} directions: it feeds both signals. Confirm against the page",
+            row.function.trim()
+        ),
+    );
+    if !motion_order.contains(motion) {
+        motion_order.push(motion.clone());
+    }
+    for dir in [a, b] {
+        motion_rows
+            .entry((motion.clone(), dir))
+            .or_default()
+            .push(MotionRow {
+                row_index: i,
+                dir,
+                step,
+            });
+    }
+}
+
+/// A row with a direction: the motion (named, by convention or the only one), the step.
+fn direction_row(
+    pass: &mut Pass,
+    (i, row, r): (usize, &Row, &Reading),
+    dir: Dir,
+    (named, sole_motion): (&[String], &Option<String>),
+) {
+    let line = row.line;
+    let Pass {
+        warnings,
+        outcomes,
+        motion_order,
+        motion_rows,
+        ..
+    } = pass;
+    let by_convention = convention_motion(dir);
+    let motion = match r.motions.first() {
+        Some(m) => Some(m.clone()),
+        // Bare direction words (RIGHT, FORWARD): the usual crane motion of that
+        // direction when the table does not contradict it.
+        None if named.is_empty()
+                    || named.iter().any(|n| n == by_convention)
+                    // Auxiliary hoist and slew rows (east/west, north/south) sit beside the
+                    // ordinary crane motions, so bare up/down/left/right keep their usual meaning.
+                    || (named.len() > 1 && named.iter().all(|n| matches!(n.as_str(), "aux" | "slew")))
+                    || sole_motion
+                        .as_ref()
+                        .is_some_and(|m| matches!(m.as_str(), "hoist" | "trolley" | "bridge")) =>
+        {
+            warn(
+                warnings,
+                line,
+                Severity::Info,
+                format!(
+                    "No motion word: “{}” read as the {by_convention} by the usual crane convention. Confirm against the page",
+                    row.function.trim()
+                ),
+            );
+            Some(by_convention.to_owned())
+        }
+        None if named.is_empty() => {
+            warn(
+                warnings,
+                line,
+                Severity::Info,
+                "No motion word in the table: filed under “motion”".to_owned(),
+            );
+            Some("motion".to_owned())
+        }
+        None => sole_motion.clone().inspect(|m| {
+            warn(
+                warnings,
+                line,
+                Severity::Info,
+                format!("No motion word: assumed “{m}”, the only motion in the table"),
+            );
+        }),
+    };
+    let Some(motion) = motion else {
+        warn(
+            warnings,
+            line,
+            Severity::Warning,
+            format!(
+                "“{}” has a direction but no motion and the table names several: skipped",
+                row.function.trim()
+            ),
+        );
+        skip(i, outcomes, "motion unclear");
+        return;
+    };
+    let step = r.step.unwrap_or_else(|| {
+        warn(
+            warnings,
+            line,
+            Severity::Info,
+            "No step given: read as step 1".to_owned(),
+        );
+        1
+    });
+    if step > 3 {
+        warn(
+            warnings,
+            line,
+            Severity::Warning,
+            format!(
+                "Step {step}: the profile format has rockers with up to 3 steps, so “{}” is left out",
+                row.function.trim()
+            ),
+        );
+        skip(i, outcomes, "more than 3 steps");
+        return;
+    }
+    if let Some(n) = &r.loose_number {
+        warn(
+            warnings,
+            line,
+            Severity::Warning,
+            format!(
+                "The number {n} in “{}” could be a step or a unit number: not used as a step",
+                row.function.trim()
+            ),
+        );
+    }
+    if !motion_order.contains(&motion) {
+        motion_order.push(motion.clone());
+    }
+    motion_rows
+        .entry((motion, dir))
+        .or_default()
+        .push(MotionRow {
+            row_index: i,
+            dir,
+            step,
+        });
+}
+
+/// A row with a role: the common pin, a selector (left alone) or a role to build later.
+fn role_row(pass: &mut Pass, (i, row): (usize, &Row), role: Role) {
+    let line = row.line;
+    let Pass {
+        warnings,
+        outcomes,
+        common,
+        neutral_rows,
+        role_rows,
+        ..
+    } = pass;
+    if role == Role::Common {
+        let neutral = tokenize(&row.function)
+            .iter()
+            .all(|t| matches!(t.as_str(), "0v" | "0vac" | "0vdc" | "0" | "v"));
+        if neutral && !row.function.trim().is_empty() {
+            neutral_rows.push(i);
+            return;
+        }
+        match &common {
+            None => {
+                let label = if row.terminal.trim().is_empty() {
+                    row.function.trim()
+                } else {
+                    row.terminal.trim()
+                };
+                *common = Some(label.to_owned());
+                outcomes[i] = Some(Outcome::Common);
+            }
+            Some(c) => {
+                warn(
+                    warnings,
+                    line,
+                    Severity::Warning,
+                    format!("A second common pin; “{c}” was kept"),
+                );
+                skip(i, outcomes, "second common");
+            }
+        }
+    } else if role == Role::Selector {
+        warn(
+            warnings,
+            line,
+            Severity::Warning,
+            format!(
+                "“{}” looks like a selector switch. Selectors are not guessed: add it in the profile editor",
+                row.function.trim()
+            ),
+        );
+        skip(i, outcomes, "selector");
+    } else {
+        role_rows.push((i, role));
+    }
+}
+
+/// Supply-neutral rows stand in as the common only when no other row is.
+fn settle_neutral(pass: &mut Pass, table: &Table) {
+    let Pass {
+        outcomes,
+        common,
+        neutral_rows,
+        ..
+    } = pass;
     for (n, i) in neutral_rows.iter().enumerate() {
         let row = &table.rows[*i];
         if n == 0 && common.is_none() {
@@ -597,34 +710,30 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
             } else {
                 row.terminal.trim()
             };
-            common = Some(label.to_owned());
+            *common = Some(label.to_owned());
             outcomes[*i] = Some(Outcome::Common);
         } else {
-            skip(*i, &mut outcomes, "supply neutral (0 V)");
+            skip(*i, outcomes, "supply neutral (0 V)");
         }
     }
+}
 
-    let mut controls: Vec<Control> = Vec::new();
-    let mut signals: Vec<Signal> = Vec::new();
-    let mut bindings: Vec<Binding> = Vec::new();
-    let mut add_binding = |row: &Row, signal: &str, warnings: &mut Vec<Warning>| {
-        if row.terminal.trim().is_empty() {
-            warnings.push(Warning {
-                line: row.line,
-                severity: Severity::Warning,
-                message: format!("Signal {signal} has no terminal label, so it cannot be bound"),
-            });
-        }
-        bindings.push(Binding {
-            signal: signal.to_owned(),
-            pin: row.terminal.trim().to_owned(),
-            target: row.target.clone(),
-            line: row.line,
-        });
-    };
-
+fn motion_controls(pass: &mut Pass, table: &Table, built: &mut Built) {
+    let Pass {
+        warnings,
+        outcomes,
+        motion_rows,
+        motion_order,
+        ..
+    } = pass;
+    let Built {
+        controls,
+        signals,
+        bindings,
+        ..
+    } = built;
     // Motions: one control per motion and direction pair.
-    for motion in &motion_order {
+    for motion in motion_order.iter() {
         let pairs: Vec<Dir> = {
             let mut p: Vec<Dir> = motion_rows
                 .keys()
@@ -656,7 +765,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                 let (d, _) = dir_steps[0];
                 let first = table.rows[motion_rows[&(motion.clone(), d)][0].row_index].line;
                 warn(
-                    &mut warnings,
+                    warnings,
                     first,
                     Severity::Warning,
                     format!(
@@ -671,7 +780,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                 let first =
                     table.rows[motion_rows[&(motion.clone(), dir_steps[0].0)][0].row_index].line;
                 warn(
-                    &mut warnings,
+                    warnings,
                     first,
                     Severity::Warning,
                     format!(
@@ -710,7 +819,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                     if dup > 0 {
                         name = format!("{name}_{}", dup + 1);
                         warn(
-                            &mut warnings,
+                            warnings,
                             row.line,
                             Severity::Warning,
                             format!(
@@ -726,7 +835,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                             Some(Outcome::Signal(prev)) => format!("{prev} + {name}"),
                             _ => name.clone(),
                         }));
-                    add_binding(row, &name, &mut warnings);
+                    add_binding(bindings, row, &name, warnings);
                     signals.push(Signal {
                         name,
                         control: id.clone(),
@@ -745,7 +854,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                 for s in 1..*n {
                     if !rows.iter().any(|m| m.step == s) {
                         warn(
-                            &mut warnings,
+                            warnings,
                             0,
                             Severity::Warning,
                             format!(
@@ -772,8 +881,22 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
             });
         }
     }
+}
 
-    let kind_guess = kind.clone();
+fn role_controls(pass: &mut Pass, table: &Table, built: &mut Built) {
+    let kind_guess = pass.kind.clone();
+    let Pass {
+        warnings,
+        outcomes,
+        role_rows,
+        ..
+    } = pass;
+    let Built {
+        controls,
+        signals,
+        bindings,
+        ..
+    } = built;
     // Roles: E-stop, main, stop, horn, light. Several rows of one role are parallel contacts.
     for role in [
         Role::Estop,
@@ -845,7 +968,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
                 format!("{base}_{}", n + 1)
             };
             outcomes[*i] = Some(Outcome::Signal(name.clone()));
-            add_binding(&table.rows[*i], &name, &mut warnings);
+            add_binding(bindings, &table.rows[*i], &name, warnings);
             signals.push(Signal {
                 name,
                 control: id.to_owned(),
@@ -858,12 +981,17 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
             });
         }
         match role {
-            Role::Estop => warn(&mut warnings, table.rows[rows[0]].line, Severity::Info, "E-stop modelled as a normally closed chain: the signal is high while the mushroom is out. Confirm against the page".to_owned()),
-            Role::Main if has(Role::Stop) => warn(&mut warnings, table.rows[rows[0]].line, Severity::Info, "Main/start is a latch that the stop button drops. Confirm against the page".to_owned()),
+            Role::Estop => warn(warnings, table.rows[rows[0]].line, Severity::Info, "E-stop modelled as a normally closed chain: the signal is high while the mushroom is out. Confirm against the page".to_owned()),
+            Role::Main if has(Role::Stop) => warn(warnings, table.rows[rows[0]].line, Severity::Info, "Main/start is a latch that the stop button drops. Confirm against the page".to_owned()),
             _ => {}
         }
     }
+}
 
+fn fast_release(built: &mut Built) {
+    let Built {
+        controls, signals, ..
+    } = built;
     // A fast-step release relay (a row for it in the table) lets the second step act only
     // while it is on, for every motion.
     if controls.iter().any(|c| c.id == "fast_release") {
@@ -874,11 +1002,19 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
             signal.requires.push("fast_release=on".to_owned());
         }
     }
+}
 
-    // Whole-table checks.
+/// Whole-table checks.
+fn table_checks(pass: &mut Pass, built: &Built, table: &Table) {
+    let Pass {
+        warnings, common, ..
+    } = pass;
+    let Built {
+        controls, bindings, ..
+    } = built;
     if common.is_none() {
         warn(
-            &mut warnings,
+            warnings,
             0,
             Severity::Info,
             "No common (COM) row found: the common pin of the dry contacts is unknown".to_owned(),
@@ -886,7 +1022,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
     }
     let mut pins: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     let mut pin_lines: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
-    for b in &bindings {
+    for b in bindings {
         if !b.pin.is_empty() {
             pins.entry(b.pin.as_str())
                 .or_default()
@@ -901,7 +1037,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
         lines.dedup();
         if sigs.len() > 1 && lines.len() > 1 {
             warn(
-                &mut warnings,
+                warnings,
                 0,
                 Severity::Warning,
                 format!("Terminal {pin} is used for {}", sigs.join(" and ")),
@@ -914,7 +1050,7 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
             .any(|t| matches!(t.as_str(), "east" | "west" | "north" | "south"))
     }) {
         warn(
-            &mut warnings,
+            warnings,
             row.line,
             Severity::Info,
             "Compass words: east/west read as the auxiliary (second) hoist up/down and north/south as slew right/left. Confirm against the page".to_owned(),
@@ -922,12 +1058,28 @@ pub fn propose(table: &Table, words: &WordList, options: &Options) -> Proposal {
     }
     if controls.is_empty() {
         warn(
-            &mut warnings,
+            warnings,
             0,
             Severity::Warning,
             "No control could be made from this table".to_owned(),
         );
     }
+}
+
+fn finish(pass: Pass, built: Built, table: &Table, options: &Options) -> Proposal {
+    let Pass {
+        mut warnings,
+        outcomes,
+        common,
+        supply,
+        kind,
+        ..
+    } = pass;
+    let Built {
+        controls,
+        signals,
+        bindings,
+    } = built;
     let supply_out = supply.and_then(|v| match v.ac {
         Some(ac) => Some(Supply { ac, volts: v.volts }),
         None => {
