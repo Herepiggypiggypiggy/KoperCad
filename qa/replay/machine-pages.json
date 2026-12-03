@@ -1,0 +1,98 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "I will build two pages and link them."
+   },
+   {
+    "type": "tool_use",
+    "id": "a1",
+    "name": "propose_edit",
+    "input": {
+     "action": "build_machine",
+     "args": {
+      "pages": [
+       {
+        "name": "1",
+        "title": "Power",
+        "columns": [
+         [
+          {
+           "ref": "F1",
+           "symbol": "fuse"
+          }
+         ]
+        ]
+       },
+       {
+        "name": "2",
+        "title": "Signals",
+        "columns": [
+         [
+          {
+           "ref": "H1",
+           "symbol": "lamp"
+          }
+         ]
+        ]
+       }
+      ],
+      "links": [
+       [
+        "F1:2",
+        "H1:X1",
+        "24V"
+       ]
+      ]
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  },
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "b1",
+    "name": "run_checks",
+    "input": {}
+   }
+  ]
+ },
+ {
+  "id": "msg_3",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "Two pages are in the draft: a fuse on page 1 and a lamp on page 2, linked by the interruption points 24V. Please review and apply."
+   }
+  ]
+ }
+]

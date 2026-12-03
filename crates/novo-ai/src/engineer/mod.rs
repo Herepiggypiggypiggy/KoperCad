@@ -19,11 +19,14 @@ pub mod cabinet_build;
 pub mod cabinet_picture;
 pub mod host;
 pub mod layout;
+pub mod link;
+pub mod machine;
 pub mod render;
 pub mod resolve;
 pub mod score;
 pub mod snapshot;
 pub mod studies;
+pub mod supply;
 pub mod verify;
 
 pub use host::{
