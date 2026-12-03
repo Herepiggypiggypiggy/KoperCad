@@ -1,0 +1,111 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "I will build the cabinet and the field page and wire them through a strip."
+   },
+   {
+    "type": "tool_use",
+    "id": "a1",
+    "name": "propose_edit",
+    "input": {
+     "action": "build_machine",
+     "args": {
+      "pages": [
+       {
+        "name": "1",
+        "title": "Cabinet",
+        "columns": [
+         [
+          {
+           "ref": "F1",
+           "symbol": "fuse"
+          },
+          {
+           "ref": "K1",
+           "symbol": "iec/coils/relay"
+          }
+         ]
+        ]
+       },
+       {
+        "name": "2",
+        "title": "Field",
+        "columns": [
+         [
+          {
+           "ref": "P1",
+           "symbol": "lamp",
+           "location": "FLD"
+          }
+         ]
+        ]
+       }
+      ],
+      "links": [
+       {
+        "from": "F1:2",
+        "to": "P1:X1",
+        "terminal": true,
+        "name": "L1F"
+       },
+       {
+        "from": "K1:A1",
+        "to": "P1:X2",
+        "terminal": true,
+        "name": "L2F"
+       }
+      ],
+      "cables": true
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  },
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "b1",
+    "name": "run_checks",
+    "input": {}
+   }
+  ]
+ },
+ {
+  "id": "msg_3",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  },
+  "content": [
+   {
+    "type": "text",
+    "text": "The cabinet, the field page, the strip and one cable are in the draft. Please review and apply."
+   }
+  ]
+ }
+]

@@ -51,10 +51,6 @@ mod cable_cores_tests;
 mod cable_proposals_fixture_tests;
 mod calc_busbar;
 mod calculations;
-mod calculations_busbar;
-mod calculations_mechanical;
-#[cfg(test)]
-mod calculations_tests;
 mod centre;
 mod change_report;
 mod changes;

@@ -1,7 +1,5 @@
 # Handoff: Claude machines (multi-page)
-Branch claude/project-thread-cjvr94 of Herepiggypiggypiggy/KoperCad. No PR yet (waiting for #2371 build_circuit to merge, no stacking).
-State: link.rs, supply.rs, score.rs machine part, agent.rs prompt, eval bench and scripted scenario done and pushed; cargo test -p novo-ai passes, clippy clean.
-Resume: `export CARGO_TARGET_DIR=/tmp/kc-target; cargo test -p novo-ai`; scripted run report: ASK_CLAUDE_EVAL_REPORT=/tmp/rep cargo test -p novo-ai --test eval_scripted.
-Traps: place_macro answer names the symbol id of the PE terminal (15 in a fresh project, not 14); place_symbol without x/y fills from the top left, so terminate_pin above it leaves the frame (use x/y or distance).
-Conflicts to expect with #2371: actions.rs run() match and catalogue(), engineer/mod.rs, eval.rs. Rebase, do not merge stacked.
-Coordinator: session_015gECXUDnyA5t5UZZCZfdAx.
+State 2026-12-03: #2377 and #2386 merged. Nothing in flight. Code: crates/novo-ai/src/engineer/{link,supply,machine,field}.rs, score.rs (machine part), agent.rs prompt (MACHINES OF SEVERAL PAGES, FIELD WIRING), eval/bench/machine-*.json, eval/create-two-page-feed.json, create-field-wiring.json, qa/scenarios 2385*, 2386*, qa/replay/machine-*.json.
+Resume: new branch from main; `export CARGO_TARGET_DIR=/tmp/kc-target; cargo test -p novo-ai`; scripted report: ASK_CLAUDE_EVAL_REPORT=/tmp/rep cargo test -p novo-ai --test eval_scripted. QA in a cloud box needs `apt-get install -y openbox mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0`, then scripts/qa.sh --only ask-claude --out /mnt/project-files/qa/pr<N>-<sha8>/family and the same scenario files in a clean-main worktree for the failing run; delete logs, results.json and app.log from the evidence folder after merge.
+Traps: place_macro answer names the PE terminal symbol id (15 in a fresh project); place_symbol without x/y fills from the top left, so terminate_pin above it leaves the frame; cable proposals need wires pin to pin across locations, so field wiring puts the terminal beside the field device and uses +FLD / +CAB tags; `terminal: true` joins the project's only strip.
+Coordinator: session_015gECXTc4tgr2jTEQRx52gd (even PRs: even lead, Main A; odd: odd lead, Main B).

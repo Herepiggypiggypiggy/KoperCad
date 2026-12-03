@@ -43,6 +43,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "place_symbol" => place_symbol(tx, env, args),
         "connect" => connect(tx, env, args),
         "terminate_pin" => terminate_pin(tx, env, args),
+        "add_cables" => super::field::add_cables(tx, env, args),
         "build_machine" => super::machine::build_machine(tx, env, args),
         "supply_pins" => super::supply::supply_pins(tx, env, args),
         "set_property" => set_property(tx, args),
@@ -201,6 +202,7 @@ pub fn catalogue() -> Vec<EditAction> {
                           the same name (give name, e.g. L1 or 24V, to choose it), which is how \
                           a wire continues on another page; the cross references follow.",
             schema: json!({"type": "object", "properties": {"from": pin, "to": pin,
+                "terminal": {"type": ["string", "boolean"], "description": "true, or a strip such as -X1: the wire passes a feed-through terminal drawn beside the first pin (field wiring)"},
                 "name": {"type": "string", "description": "for pins on different pages: the name of the continuation (all interruption points with one name are one node)"},
                 "via": {"type": "array", "description": "optional corner points [[x, y], ...] in mm; \
                          without them the program tries the direct route and then a route around the drawing"}},
@@ -218,6 +220,15 @@ pub fn catalogue() -> Vec<EditAction> {
                 "potential": {"type": "string"},
                 "distance": {"type": "number", "description": "mm from the pin, default 25"}},
                 "required": ["pin"]}),
+        },
+        EditAction {
+            name: "add_cables",
+            description: "Turns the wires that leave the cabinet into cables, as the Cables \
+                          window proposes them: wires between devices of different locations \
+                          (+FLD-M1 in the field, +CAB-K1 in the cabinet) that run pin to pin, \
+                          grouped by device pair, with cores sized by the conductors. Run it \
+                          after the field wiring is drawn; answers with the cable tags and types.",
+            schema: json!({"type": "object", "properties": {}}),
         },
         EditAction {
             name: "build_machine",
@@ -761,6 +772,9 @@ fn via_points(args: &Value) -> Result<Option<Vec<Point>>, String> {
 fn connect(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, String> {
     let from = resolve::pin(tx.project(), &args["from"])?;
     let to = resolve::pin(tx.project(), &args["to"])?;
+    if !args["terminal"].is_null() && args["terminal"] != json!(false) {
+        return super::field::connect_via_terminal(tx, env, from, to, args);
+    }
     if from.page != to.page {
         return super::link::connect_across(tx, env, from, to, args);
     }

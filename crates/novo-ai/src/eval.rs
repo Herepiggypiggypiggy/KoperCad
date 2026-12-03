@@ -876,6 +876,10 @@ const SOURCES: &[(&str, &str)] = &[
         include_str!("../eval/create-reversing-starter.json"),
     ),
     (
+        "create-field-wiring",
+        include_str!("../eval/create-field-wiring.json"),
+    ),
+    (
         "create-two-page-feed",
         include_str!("../eval/create-two-page-feed.json"),
     ),

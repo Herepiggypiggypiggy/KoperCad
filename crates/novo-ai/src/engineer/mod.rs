@@ -17,6 +17,7 @@ pub mod build;
 pub mod cabinet;
 pub mod cabinet_build;
 pub mod cabinet_picture;
+pub mod field;
 pub mod host;
 pub mod layout;
 pub mod link;
