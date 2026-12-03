@@ -28,6 +28,8 @@ wait 20
 click_text Options
 wait 10
 click_text Place #1
+wait 5
+click 500 300
 wait 20
 key Escape
 key ctrl+k

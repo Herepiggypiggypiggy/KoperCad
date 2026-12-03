@@ -22,6 +22,8 @@ wait 10
 expect "Mounting view"
 shot circuit-mounting-view
 click_text Place Button
+wait 5
+click 500 300
 wait 30
 expect_scene "-K1"
 shot circuit-placed

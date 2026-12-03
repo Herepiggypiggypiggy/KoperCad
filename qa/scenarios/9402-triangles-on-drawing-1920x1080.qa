@@ -19,6 +19,8 @@ wait 5
 click_text "Motor starter DOL" Label
 wait 10
 click_text Place Button
+wait 5
+click 752 289
 wait 30
 expect_scene "-K1"
 shot triangles-on-drawing

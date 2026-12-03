@@ -820,7 +820,7 @@ impl NovoApp {
             self.wb.macro_place.select(&path);
         }
         if place {
-            self.place_picked_macro();
+            self.pick_up_picked_macro();
         }
         if !open {
             self.wb.macro_place.open = false;
@@ -948,13 +948,66 @@ impl NovoApp {
             options.values.retain(|(n, _)| *n != param.name);
             options.values.push((param.name, value));
         }
+        if !self.start_macro_ghost(
+            page,
+            entry.path,
+            entry.name.clone(),
+            definition,
+            options,
+            copies,
+        ) {
+            self.open_macro_place(Some(name));
+        }
+    }
+
+    /// The Place button of the Place macro window: the picked circuit, with
+    /// the values of the form, follows the pointer like one from Ctrl+K, and a
+    /// click on the sheet places it (Esc drops it). When there is no drawing
+    /// to hold it, it is placed in the part of the page on screen as before.
+    pub(super) fn pick_up_picked_macro(&mut self) {
+        // The form was opened from a ghost with Options: the person already
+        // chose the spot, so Place puts it there.
+        if self.wb.macro_place.anchor.is_some() {
+            self.place_picked_macro();
+            return;
+        }
+        let win = &self.wb.macro_place;
+        let (Some(path), Some(shown)) = (win.selected.clone(), win.shown.as_ref()) else {
+            return;
+        };
+        let definition = shown.definition.clone();
+        let options = win.options();
+        let name = definition.name.clone();
+        let Some(page) = self.macro_target_page() else {
+            self.place_picked_macro();
+            return;
+        };
+        if self.start_macro_ghost(page, path, name, definition, options, 1) {
+            // The window steps aside so the sheet shows; Options on the
+            // ghost's strip brings it back.
+            self.wb.macro_place.open = false;
+        } else {
+            self.place_picked_macro();
+        }
+    }
+
+    /// Puts `definition` on the pointer as a ghost; `false` when nothing can
+    /// be drawn to follow it (no drawing on screen).
+    fn start_macro_ghost(
+        &mut self,
+        page: novo_core::PageId,
+        path: String,
+        name: String,
+        definition: BlockDefinition,
+        options: PlaceOptions,
+        copies: usize,
+    ) -> bool {
         let outline = self
             .backend
             .document()
             .and_then(|d| ghost_outline(d.project(), &definition, page, &options));
         let (Some((symbols, paths)), Some(view)) = (outline, self.canvas.schematic()) else {
-            self.open_macro_place(Some(name));
-            return;
+            return false;
         };
         // The pointer holds the top-left of what the circuit draws, so the
         // ghost sits under the cursor.
@@ -964,14 +1017,15 @@ impl NovoApp {
         view.editor.begin_paste(symbols, paths, anchor);
         self.wb.clip.pending = None;
         self.wb.macro_place.ghost = Some(Ghost {
-            path: entry.path,
-            name: entry.name,
+            path,
+            name,
             definition,
             options,
             copies: copies.max(1),
             screen: None,
             moved: false,
         });
+        true
     }
 
     /// Every frame: keeps the ghost on the sheet and clear of the title
@@ -1047,8 +1101,12 @@ impl NovoApp {
                     let reach = macro_place::SYMBOL_REACH;
                     let at = novo_core::Point::new(at.x - reach, at.y - reach);
                     let top_left = macro_place::fit_on_sheet(at, bounds.size, size, 0.0);
-                    let origin =
-                        novo_core::Point::new(top_left.x - bounds.min.x, top_left.y - bounds.min.y);
+                    // The origin, not the box corner, sits on the grid: the box's
+                    // own offset is rarely a multiple of the step.
+                    let origin = novo_core::Point::new(
+                        snap(top_left.x - bounds.min.x),
+                        snap(top_left.y - bounds.min.y),
+                    );
                     let step = bounds.size.0 + PLACE_GAP;
                     let more: Vec<novo_core::Point> = (1..ghost.copies)
                         .map(|n| novo_core::Point::new(origin.x + step * n as f64, origin.y))

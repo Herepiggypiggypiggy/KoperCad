@@ -71,6 +71,42 @@ fn a_saved_selection_is_previewed_and_placed_with_the_next_free_tag() {
 }
 
 #[test]
+fn the_place_button_puts_the_circuit_on_the_pointer_like_ctrl_k() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.wb.macro_place =
+        PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    let breaker = d.place("mcb3", 80.0, 48.0);
+    d.frame();
+    d.app
+        .canvas
+        .schematic()
+        .unwrap()
+        .select_ids(&[AnyId::Symbol(breaker)]);
+    d.app.run_command(&ctx, "macro.save", Some("Breaker"));
+    let draft = d.app.wb.macro_save.take().expect("the window opens");
+    d.app.submit_macro_save(draft);
+    d.app.run_command(&ctx, "macro.place", Some("Breaker"));
+    d.app.wb.macro_place.select("Breaker.kcmacro");
+    d.frame();
+    let devices = d.doc().project().devices().count();
+    d.app.pick_up_picked_macro();
+    assert!(
+        d.app.wb.macro_place.ghost.is_some(),
+        "the circuit is on the pointer"
+    );
+    assert_eq!(
+        d.doc().project().devices().count(),
+        devices,
+        "nothing placed yet"
+    );
+    assert!(!d.app.wb.macro_place.open, "the window steps aside");
+}
+
+#[test]
 fn replace_overwrites_the_macro_save_refused_even_with_a_slash_in_the_name() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));

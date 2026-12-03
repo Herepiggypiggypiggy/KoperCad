@@ -19,6 +19,8 @@ wait 5
 click_text "Motor starter DOL" Label
 wait 10
 click_text Place Button
+wait 5
+click 335 235
 wait 30
 # Select the stop button (no problem of its own), then give it a tag a tag cannot have.
 click 700 200
