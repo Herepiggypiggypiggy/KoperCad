@@ -85,3 +85,78 @@ fn a_careful_insert_beats_a_careless_one() {
         careless.text()
     );
 }
+
+fn run_all(h: &mut EngineerHost, steps: &[(&str, serde_json::Value)]) {
+    for (action, args) in steps {
+        h.apply(action, args)
+            .unwrap_or_else(|e| panic!("{action}: {e}"));
+    }
+}
+
+fn min_of(id: &str) -> u32 {
+    eval::bench()
+        .into_iter()
+        .find(|s| s.id == id)
+        .and_then(|s| s.expect.edit_score_min)
+        .unwrap_or(0)
+}
+
+#[test]
+fn reference_solutions_of_the_wire_edits_meet_their_edit_score() {
+    for (id, steps) in [
+        (
+            "bench-edit-fuse-in-control-wire",
+            vec![
+                ("make_room", json!({"page": "1", "below_y": 84, "by": 10})),
+                (
+                    "insert_in_wire",
+                    json!({"between": ["-F3:2", "-S1:11"], "symbol": "iec/protection/fuse"}),
+                ),
+                ("number_wires", json!({})),
+            ],
+        ),
+        (
+            "bench-edit-remove-stop-keep-rung",
+            vec![("remove_and_heal", json!({"device": "-S1"}))],
+        ),
+        (
+            "bench-edit-swap-start-button",
+            vec![(
+                "replace_device",
+                json!({"device": "-S2", "symbol": "iec/operators/pushbutton_mushroom_no"}),
+            )],
+        ),
+    ] {
+        let mut h = host_for(id);
+        let before = h.draft().clone();
+        run_all(&mut h, &steps);
+        let es = edit_score(&before, h.draft(), score(&before, h.draft(), 0).as_ref());
+        assert!(
+            es.total() >= min_of(id),
+            "{id}: {} (needs {})",
+            es.text(),
+            min_of(id)
+        );
+    }
+}
+
+#[test]
+fn removing_without_healing_scores_lower_than_healing() {
+    let id = "bench-edit-remove-stop-keep-rung";
+    let mut healed = host_for(id);
+    let before = healed.draft().clone();
+    run_all(
+        &mut healed,
+        &[("remove_and_heal", json!({"device": "-S1"}))],
+    );
+    let mut plain = host_for(id);
+    run_all(&mut plain, &[("remove_device", json!({"device": "-S1"}))]);
+    let a = edit_score(&before, healed.draft(), None);
+    let b = edit_score(&before, plain.draft(), None);
+    assert!(
+        a.total() > b.total() || a.tidy > b.tidy,
+        "{} vs {}",
+        a.text(),
+        b.text()
+    );
+}

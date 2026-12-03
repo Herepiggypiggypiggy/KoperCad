@@ -16,6 +16,7 @@ pub mod actions;
 pub mod build;
 pub mod cabinet;
 pub mod edit_ops;
+pub mod edit_wire;
 pub mod field;
 pub mod host;
 pub mod layout;
