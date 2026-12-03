@@ -433,7 +433,17 @@ fn place_macro(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, S
             format!("there is no macro {wanted:?}. Macros: {names:?}")
         })?;
     let page = resolve::page_arg(tx.project(), args)?;
-    let at = origin(tx.project(), page, args)?;
+    let at = match (num(args, "x")?, num(args, "y")?) {
+        (None, None) => {
+            let b = novo_workflow::macro_place::definition_bounds(&file.definition);
+            tx.project()
+                .page(page)
+                .map(|p| super::layout::macro_origin(tx.project(), env.library, p, b.min, b.size))
+                .map(Ok)
+                .unwrap_or_else(|| origin(tx.project(), page, args))?
+        }
+        _ => origin(tx.project(), page, args)?,
+    };
     let mut options = novo_workflow::macro_place::PlaceOptions {
         parts: file
             .extra
