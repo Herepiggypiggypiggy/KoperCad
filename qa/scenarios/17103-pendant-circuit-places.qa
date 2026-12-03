@@ -21,6 +21,11 @@ expect "Mounting view"
 shot pendant-picked
 click_text Place Button
 wait 5
+# Place puts the circuit on the pointer like Ctrl+K: the window steps aside and a click on the sheet lands it.
+move 500 300
+wait 8
+expect "Pendant station with two-step buttons"
+shot ghost-on-the-pointer
 click 500 300
 wait 30
 expect_scene "-S1"
