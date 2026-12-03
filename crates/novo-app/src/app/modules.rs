@@ -582,6 +582,7 @@ mod scale_tests;
 mod shortcuts_sheet_tests;
 #[cfg(test)]
 mod small_window_tests;
+mod state;
 #[cfg(test)]
 mod tips_tests;
 #[cfg(test)]
