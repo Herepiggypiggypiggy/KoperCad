@@ -223,6 +223,10 @@ pub struct CfdSnapshot {
     /// not closed air-side wall: an opening, a solid standing on it, or the plate on the rear.
     /// `None` for results that do not carry it.
     pub wall_field_c: Option<[Vec<f32>; 6]>,
+    /// Outer surface temperature of the six walls, same layout as `wall_field_c`: the outside air
+    /// plus the wall's flux over the outer film (an estimate; the sun offset is in the outside
+    /// air). On a wall without a shell stack it reads the inner value.
+    pub wall_outer_field_c: Option<[Vec<f32>; 6]>,
     pub devices: Vec<DeviceResult>,
     pub hot_spots: Vec<HotSpot>,
     pub progress: Progress,

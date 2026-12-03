@@ -1509,11 +1509,26 @@ impl FlowSolver {
         stack: Option<(f64, f64, f64)>,
         material: &[u16],
     ) -> Vec<f32> {
+        self.wall_surface_temps_both(face, stack.map(|(u, h, t)| (u, h, f64::NAN, t)), material)
+            .0
+    }
+
+    /// Inner and outer surface temperature of face `face`, see [`FlowSolver::wall_surface_temps`].
+    /// `stack` is `(u, h_in, h_out, t_out)`: the outer surface sits `u (t_air - t_out) / h_out`
+    /// above the outside air. Without a stack, or on a wall with another thermal condition, the
+    /// outer surface reads the same as the inner one.
+    pub fn wall_surface_temps_both(
+        &self,
+        face: usize,
+        stack: Option<(f64, f64, f64, f64)>,
+        material: &[u16],
+    ) -> (Vec<f32>, Vec<f32>) {
         let m = &self.mesh;
         let (a, upper) = (face / 2, face % 2 == 1);
         let (b, c) = super::mesh::other_axes(a);
         let bc = self.cfg.faces[face].thermal;
         let mut out = vec![f32::NAN; m.n[b] * m.n[c]];
+        let mut outer = out.clone();
         for kc in 0..m.n[c] {
             for jb in 0..m.n[b] {
                 let mut ix = [0; 3];
@@ -1533,6 +1548,7 @@ impl FlowSolver {
                 }
                 let (t, k) = (self.t[id], self.k_cell[id]);
                 let half = 0.5 * m.dx[a][ix[a]];
+                let mut outside = None;
                 let surface = match bc {
                     ThermalBc::Adiabatic => t,
                     ThermalBc::Fixed(tw) => tw,
@@ -1541,14 +1557,20 @@ impl FlowSolver {
                         t - q * half / k
                     }
                     ThermalBc::Overall { .. } => match stack {
-                        Some((u, h_in, t_out)) => t - u * (t - t_out) / h_in.max(u * 1.05),
+                        Some((u, h_in, h_out, t_out)) => {
+                            if h_out.is_finite() {
+                                outside = Some(t_out + u * (t - t_out) / h_out.max(u * 1.05));
+                            }
+                            t - u * (t - t_out) / h_in.max(u * 1.05)
+                        }
                         None => t,
                     },
                 };
                 out[jb + m.n[b] * kc] = surface as f32;
+                outer[jb + m.n[b] * kc] = outside.unwrap_or(surface) as f32;
             }
         }
-        out
+        (out, outer)
     }
 
     /// Heat carried out through the openings relative to `t_ref`, W.

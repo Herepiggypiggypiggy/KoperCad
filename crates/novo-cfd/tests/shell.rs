@@ -279,3 +279,56 @@ fn every_wall_carries_an_inner_surface_temperature_that_matches_the_shell_report
         }
     }
 }
+
+/// The outer surface of every wall lies between the outside air and the inner surface, and its
+/// mean agrees with the shell report's outer surface of the face (same stack, same films).
+#[test]
+fn every_wall_carries_an_outer_surface_temperature_that_matches_the_shell_report() {
+    use novo_cfd::shell_view::shell_report;
+    use novo_thermal::shell::{BOTTOM, FRONT, LEFT, REAR, RIGHT, TOP};
+    let scn = scenario(false);
+    let snap = solve(&scn);
+    let inner = snap.wall_field_c.as_ref().expect("inner");
+    let outer = snap.wall_outer_field_c.as_ref().expect("outer");
+    let report = shell_report(&scn, &snap);
+    let shell_face = [LEFT, RIGHT, TOP, BOTTOM, REAR, FRONT];
+    let g = &snap.grid;
+    let edges = [&g.x_edges_mm, &g.y_edges_mm, &g.z_edges_mm];
+    let mut compared = 0;
+    for f in 0..6 {
+        assert_eq!(inner[f].len(), outer[f].len(), "face {f}");
+        let (b, c) = match f / 2 {
+            0 => (1, 2),
+            1 => (0, 2),
+            _ => (0, 1),
+        };
+        let nb = edges[b].len() - 1;
+        let (mut sum, mut area) = (0.0, 0.0);
+        for (n, (ti, to)) in inner[f].iter().zip(&outer[f]).enumerate() {
+            assert_eq!(ti.is_finite(), to.is_finite(), "face {f} cell {n}");
+            if !ti.is_finite() {
+                continue;
+            }
+            assert!(
+                *to >= scn.ambient_c as f32 - 1e-3,
+                "face {f}: below outside air"
+            );
+            assert!(*to <= *ti + 1e-3, "face {f}: outer {to} above inner {ti}");
+            let (jb, kc) = (n % nb, n / nb);
+            let w = (edges[b][jb + 1] - edges[b][jb]) * (edges[c][kc + 1] - edges[c][kc]);
+            sum += w * f64::from(*to);
+            area += w;
+        }
+        let rep = &report.faces[shell_face[f]];
+        if area > 0.0 && rep.exposed_share > 0.0 && f != 4 {
+            let mean = sum / area;
+            assert!(
+                (mean - rep.outer_c).abs() < 1.5,
+                "face {f}: outer map mean {mean:.2} vs report {:.2}",
+                rep.outer_c
+            );
+            compared += 1;
+        }
+    }
+    assert!(compared >= 3, "compared only {compared} faces");
+}

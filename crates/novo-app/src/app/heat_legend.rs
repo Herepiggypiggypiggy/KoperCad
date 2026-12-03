@@ -72,11 +72,12 @@ pub(crate) fn strip(
     h: &Heat3d,
     range: Range,
     cloud_range: Range,
+    wall_range: Option<Range>,
     top_speed: f32,
     top_flux: f32,
 ) {
     let notes = notes(h, range, top_speed, top_flux);
-    if !wanted(h) && notes.is_empty() && h.flow.mode == FlowMode::Off {
+    if !wanted(h) && notes.is_empty() && h.flow.mode == FlowMode::Off && wall_range.is_none() {
         return;
     }
     // Own rows under the controls: a note that wrapped beside the bar broke
@@ -88,6 +89,15 @@ pub(crate) fn strip(
     if (h.slice && h.flow.mode != FlowMode::SpeedMap) || h.iso || h.devices {
         scale(ui, range, "°C  Temperature");
     }
+    if let Some(walls) = wall_range {
+        // The walls' own scale, fitted to the wall temperatures.
+        let side = if h.outside {
+            "Walls outside"
+        } else {
+            "Walls inside"
+        };
+        scale(ui, walls, &format!("°C  {side} (estimate)"));
+    }
     if h.cloud {
         // The cloud's own scale: ambient to the hot end of the air.
         scale(ui, cloud_range, "°C  Cloud (air)");
@@ -98,7 +108,7 @@ pub(crate) fn strip(
     if (h.heat_flow.draws_air() || h.heat_flow.draws_map()) && top_flux > 0.0 {
         super::heat_flow::flux_legend(ui, top_flux);
     }
-    if wanted(h) || h.flow.mode != FlowMode::Off || h.cloud || h.carry {
+    if wanted(h) || h.flow.mode != FlowMode::Off || h.cloud || h.carry || wall_range.is_some() {
         ui.end_row();
     }
 }

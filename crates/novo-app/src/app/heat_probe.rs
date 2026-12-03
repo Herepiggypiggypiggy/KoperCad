@@ -74,6 +74,8 @@ pub(crate) struct ProbeState {
     pub result: Option<u64>,
     /// The line the Heat strip shows for the probe.
     pub text: String,
+    /// The line for the surface map under the pointer while the probe is off.
+    pub surface_text: String,
     /// Points kept in the air, numbered in the order they were pinned.
     pub pins: Vec<[f64; 3]>,
     /// The plot-over-line tool: the next clicks set the two ends.
@@ -163,7 +165,7 @@ pub(crate) fn strip_text(reading: Option<Reading>, pointed: bool) -> String {
 }
 
 /// The scene ray in the solver frame (origin, direction).
-fn to_solver(place: Place, ray: &Ray) -> ([f64; 3], [f64; 3]) {
+pub(super) fn to_solver(place: Place, ray: &Ray) -> ([f64; 3], [f64; 3]) {
     let o = ray.origin;
     let d = ray.dir;
     (
