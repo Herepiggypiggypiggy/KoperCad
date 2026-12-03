@@ -36,31 +36,7 @@ impl View3d {
         let before = self.camera;
         let bounds = scene.bounds();
 
-        if self.needs_fit && !bounds.is_empty() {
-            self.camera
-                .fit_between(&bounds, aspect, self.top_inset, self.bottom_inset);
-            self.needs_fit = false;
-            self.transition = None;
-            self.last_activity = now;
-        }
-
-        // Camera transition and orbit momentum.
-        if let Some(tr) = &mut self.transition {
-            self.camera = tr.step(dt);
-            if tr.done() {
-                self.transition = None;
-            } else {
-                ctx.request_repaint();
-            }
-            self.last_activity = now;
-        }
-        if response.is_pointer_button_down_on() {
-            self.inertia.stop();
-        } else if self.inertia.active() {
-            self.inertia.step(&mut self.camera, dt);
-            ctx.request_repaint();
-            self.last_activity = now;
-        }
+        self.camera_step(&ctx, &response, &bounds, aspect, now, dt);
 
         let lines_pan = self.state.display.trackpad_pans;
         let (space, alt, (scroll, touch_pan), zoom, hover_pos) = ctx.input(|i| {
@@ -99,6 +75,83 @@ impl View3d {
             .interact_pointer_pos()
             .is_some_and(|p| self.cube_at(cube_rect, p).is_some());
 
+        let c = Input {
+            ctx: &ctx,
+            response: &response,
+            scene,
+            look,
+            rect,
+            aspect,
+            now,
+            dt,
+            reduced,
+            space,
+            alt,
+            hover_pos,
+            cube_rect,
+            cube_hover,
+            pointer_on_cube,
+            touch_pan,
+            zoom,
+        };
+        self.start_drag(&c);
+        self.orbit_and_pan(&c);
+        self.trackpad_pan(&c);
+        let scroll = self.wheel(&c, scroll);
+        self.zoom_at_pointer(&c, scroll);
+        self.marquee_and_grab(ui, &c, &mut out);
+        self.hover(&c, &mut out);
+        self.clicks(&c, &mut out);
+        self.keys(&c);
+        self.finish(ui, &c, library, (before, bounds, scroll), &mut out);
+        out
+    }
+
+    /// The first fit, the camera transition and the orbit momentum.
+    fn camera_step(
+        &mut self,
+        ctx: &egui::Context,
+        response: &egui::Response,
+        bounds: &crate::math::Aabb,
+        aspect: f32,
+        now: f64,
+        dt: f32,
+    ) {
+        if self.needs_fit && !bounds.is_empty() {
+            self.camera
+                .fit_between(bounds, aspect, self.top_inset, self.bottom_inset);
+            self.needs_fit = false;
+            self.transition = None;
+            self.last_activity = now;
+        }
+
+        // Camera transition and orbit momentum.
+        if let Some(tr) = &mut self.transition {
+            self.camera = tr.step(dt);
+            if tr.done() {
+                self.transition = None;
+            } else {
+                ctx.request_repaint();
+            }
+            self.last_activity = now;
+        }
+        if response.is_pointer_button_down_on() {
+            self.inertia.stop();
+        } else if self.inertia.active() {
+            self.inertia.step(&mut self.camera, dt);
+            ctx.request_repaint();
+            self.last_activity = now;
+        }
+    }
+
+    /// The drag a press starts: on the cube, or a new orbit.
+    fn start_drag(&mut self, c: &Input<'_>) {
+        let Input {
+            ctx,
+            response,
+            cube_rect,
+            ..
+        } = *c;
         if response.drag_started_by(PointerButton::Primary) {
             let origin = ctx.input(|i| i.pointer.press_origin());
             self.cube_drag = origin.is_some_and(|p| self.cube_at(cube_rect, p).is_some());
@@ -106,7 +159,19 @@ impl View3d {
         if response.drag_started_by(PointerButton::Secondary) {
             self.orbit_travel = 0.0;
         }
+    }
 
+    /// Orbit and pan from the drag of this frame.
+    fn orbit_and_pan(&mut self, c: &Input<'_>) {
+        let Input {
+            ctx,
+            response,
+            rect,
+            reduced,
+            space,
+            alt,
+            ..
+        } = *c;
         // Orbit and pan.
         let drag = response.drag_delta();
         if drag != Vec2::ZERO {
@@ -142,7 +207,17 @@ impl View3d {
             self.orbited = false;
             self.cube_drag = false;
         }
+    }
 
+    /// Two fingers on a trackpad pan.
+    fn trackpad_pan(&mut self, c: &Input<'_>) {
+        let Input {
+            response,
+            scene,
+            rect,
+            touch_pan,
+            ..
+        } = *c;
         // Two fingers on a trackpad pan (a pinch zooms, below); a mouse wheel
         // zooms.
         if response.hovered() && touch_pan != Vec2::ZERO {
@@ -155,7 +230,13 @@ impl View3d {
                 self.camera.target = self.camera.target.clamp(bounds.min, bounds.max);
             }
         }
+    }
 
+    /// A mouse wheel notch spread over a few frames; returns the scroll of this frame.
+    fn wheel(&mut self, c: &Input<'_>, scroll: f32) -> f32 {
+        let Input {
+            ctx, response, dt, ..
+        } = *c;
         // A notch is spread over a few frames, as egui does for scrolling.
         let scroll = if response.hovered() {
             smooth_wheel(&mut self.wheel_pending, scroll, dt)
@@ -166,7 +247,20 @@ impl View3d {
         if self.wheel_pending != 0.0 {
             ctx.request_repaint();
         }
+        scroll
+    }
 
+    /// Zoom towards the pointer.
+    fn zoom_at_pointer(&mut self, c: &Input<'_>, scroll: f32) {
+        let Input {
+            response,
+            scene,
+            rect,
+            aspect,
+            hover_pos,
+            zoom,
+            ..
+        } = *c;
         // Zoom towards the pointer.
         if response.hovered() && (scroll != 0.0 || zoom != 1.0) {
             let factor = feel::zoom_factor(scroll / POINTS_PER_NOTCH) / zoom;
@@ -188,7 +282,22 @@ impl View3d {
                 self.camera.target = self.camera.target.clamp(bounds.min, bounds.max);
             }
         }
+    }
 
+    /// The marquee, and an item grabbed to be dragged across the plate.
+    fn marquee_and_grab(&mut self, ui: &mut egui::Ui, c: &Input<'_>, out: &mut View3dOutput) {
+        let Input {
+            ctx,
+            response,
+            scene,
+            look,
+            rect,
+            aspect,
+            space,
+            alt,
+            hover_pos,
+            ..
+        } = *c;
         // Marquee: a plain left drag.
         let plain_left =
             response.dragged_by(PointerButton::Primary) && !alt && !space && !self.cube_drag;
@@ -265,7 +374,19 @@ impl View3d {
                 Self::ndc(rect, to),
             ));
         }
+    }
 
+    /// What is under the pointer: the hover and the plate point.
+    fn hover(&mut self, c: &Input<'_>, out: &mut View3dOutput) {
+        let Input {
+            response,
+            scene,
+            rect,
+            aspect,
+            hover_pos,
+            cube_hover,
+            ..
+        } = *c;
         // Hover, plate point.
         let hovering = response.hovered() && !response.dragged() && cube_hover.is_none();
         let hit = hover_pos
@@ -283,7 +404,23 @@ impl View3d {
                 .plane_hit(Vec3::ZERO, Vec3::Z)
                 .map(|t| scene.frame.plate(ray.at(t)));
         }
+    }
 
+    /// Clicks, double clicks and the context click.
+    fn clicks(&mut self, c: &Input<'_>, out: &mut View3dOutput) {
+        let Input {
+            ctx,
+            response,
+            scene,
+            rect,
+            aspect,
+            now,
+            reduced,
+            alt,
+            cube_rect,
+            pointer_on_cube,
+            ..
+        } = *c;
         // Clicks.
         let modifiers = ctx.input(|i| i.modifiers);
         if response.clicked_by(PointerButton::Primary)
@@ -338,7 +475,18 @@ impl View3d {
         {
             out.context = Some((p, self.pick_at(rect, scene, p).map(|h| h.id)));
         }
+    }
 
+    /// Keys: only while the pointer is over the view and no text field has the keyboard.
+    fn keys(&mut self, c: &Input<'_>) {
+        let Input {
+            ctx,
+            response,
+            scene,
+            now,
+            reduced,
+            ..
+        } = *c;
         // Keys: only while the pointer is over the view and no text field has the keyboard.
         if response.hovered() && !ctx.egui_wants_keyboard_input() {
             let (fit, esc) = ctx.input(|i| {
@@ -360,7 +508,31 @@ impl View3d {
                 }
             }
         }
+    }
 
+    /// Quality, the paint callback and what is drawn over it.
+    fn finish(
+        &mut self,
+        ui: &mut egui::Ui,
+        c: &Input<'_>,
+        library: &Arc<MeshLibrary>,
+        state: (Camera, crate::math::Aabb, f32),
+        out: &mut View3dOutput,
+    ) {
+        let (before, bounds, scroll) = state;
+        let Input {
+            ctx,
+            response,
+            scene,
+            look,
+            rect,
+            now,
+            dt,
+            reduced,
+            cube_rect,
+            cube_hover,
+            ..
+        } = *c;
         let moved = self.camera != before;
         out.camera_changed = moved;
         if moved || response.dragged() || scroll != 0.0 {
@@ -378,7 +550,7 @@ impl View3d {
 
         // Frame governor: only frames of a moving view count (an idle view
         // repaints rarely, which is not slowness).
-        let governed = self.govern(&ctx, idle <= f64::EPSILON);
+        let governed = self.govern(ctx, idle <= f64::EPSILON);
         let ssao = self.occlusion_now();
 
         let ppp = ctx.pixels_per_point();
@@ -418,6 +590,27 @@ impl View3d {
         if let Some(cr) = cube_rect {
             self.paint_cube(&ui.painter_at(rect), cr, cube_hover, look);
         }
-        out
     }
+}
+
+/// What one frame of input and layout gives every stage.
+#[derive(Clone, Copy)]
+struct Input<'a> {
+    ctx: &'a egui::Context,
+    response: &'a egui::Response,
+    scene: &'a Arc<Scene>,
+    look: &'a Look,
+    rect: Rect,
+    aspect: f32,
+    now: f64,
+    dt: f32,
+    reduced: bool,
+    space: bool,
+    alt: bool,
+    hover_pos: Option<Pos2>,
+    cube_rect: Option<Rect>,
+    cube_hover: Option<CubeHit>,
+    pointer_on_cube: bool,
+    touch_pan: Vec2,
+    zoom: f32,
 }
