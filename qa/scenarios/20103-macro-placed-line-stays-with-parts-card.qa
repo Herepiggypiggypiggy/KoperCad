@@ -14,6 +14,8 @@ wait 10
 try click_text "Motor starter DOL" Label
 wait 10
 click_text Place Button
+wait 5
+click 500 300
 wait 20
 shot placed
 expect "Placed Motor starter DOL"

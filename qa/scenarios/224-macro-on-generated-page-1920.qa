@@ -21,6 +21,8 @@ click_text "Heater with thermostat" Label
 wait 15
 shot 02-macro-picked
 click_text Place Button
+wait 5
+click 500 300
 wait 30
 expect "Placed Heater with thermostat"
 shot 03-placed-on-page-1

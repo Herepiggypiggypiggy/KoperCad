@@ -17,6 +17,8 @@ wait 10
 expect "Mounting view"
 shot socket-picked
 click_text Place Button
+wait 5
+click 500 300
 wait 30
 expect_scene "-F1"
 shot socket-placed

@@ -84,7 +84,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 156-emc-cable-card | Schematic: EMC cable card and the shield fix (1366x768) | Schematic | 1366x768 |  | 54 | - |
 | 157-emc-cable-card-1920 | Schematic: EMC cable card and the shield fix (1920x1080) | Schematic | 1920x1080 |  | 54 | - |
 | 1580-controller-import-wizard | Controller import wizard: library table, then a bad pasted table shows what is left out and what to check | Import | both |  | 80 | - |
-| 1581-assign-all-never-matches-wrong-kind | Assign parts to all devices never gives a drive a power supply | Parts | both |  | 32 | - |
+| 1581-assign-all-never-matches-wrong-kind | Assign parts to all devices never gives a drive a power supply | Parts | both |  | 34 | - |
 | 1581b-controller-live-radio-hoist-1920 | Controller panel: a virtual radio drives the receiver of a two-speed hoist (1920) | Live | 1920x1080 |  | 46 | - |
 | 1582-assign-all-long-list | Assign parts to all devices with a long device list scrolls and keeps its buttons | Parts | both |  | 56 | - |
 | 1583-assign-all-nothing-fits | Assign parts to all devices says plainly when no catalog part fits | Parts | both |  | 45 | - |
@@ -149,27 +149,27 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1709b-drive-hoist-run-1920 | Drive hoist run at 1920: the drive opens the brake through the drawn relay, the hook rises and the run reports the sensed load | Simulate | 1920x1080 |  | 27 | - |
 | 171-options-cabinet-commissioning | Machine options: Cabinet and Commissioning follow the choice | Options | both |  | 29 | - |
 | 1710-cabinet-table-no-plate | Cabinet: Table without a plate says why (plate follow) | Cabinet | both |  | 10 | - |
-| 17100-circuit-library-mounting-view | Circuit library: a hoist circuit shows its chapter and mounting view | Schematic | 1366x768 |  | 23 | - |
-| 17100b-circuit-library-mounting-view-1920 | Circuit library at 1920: a hoist circuit shows its chapter and mounting view | Schematic | 1920x1080 |  | 23 | - |
+| 17100-circuit-library-mounting-view | Circuit library: a hoist circuit shows its chapter and mounting view | Schematic | 1366x768 |  | 25 | - |
+| 17100b-circuit-library-mounting-view-1920 | Circuit library at 1920: a hoist circuit shows its chapter and mounting view | Schematic | 1920x1080 |  | 25 | - |
 | 17102-circuit-chapters-in-place-palette | Place palette: the circuit chapters are lines of their own | Schematic | both |  | 13 | - |
-| 17103-pendant-circuit-places | Circuit library: the pendant station circuit is found and placed | Schematic | 1366x768 |  | 20 | - |
-| 17103b-pendant-circuit-places-1920 | Circuit library: the pendant station circuit is found and placed | Schematic | 1920x1080 |  | 20 | - |
-| 17104-bridge-two-motors-circuit-places | Circuit library: the bridge travel two-motor circuit is found and placed | Schematic | 1366x768 |  | 20 | - |
-| 17104b-bridge-two-motors-circuit-places-1920 | Circuit library: the bridge travel two-motor circuit is found and placed | Schematic | 1920x1080 |  | 20 | - |
-| 17105-hoist-load-limit-circuit-places | Circuit library: the hoist load limit circuit is found and placed | Schematic | 1366x768 |  | 20 | - |
-| 17105b-hoist-load-limit-circuit-places-1920 | Circuit library: the hoist load limit circuit is found and placed | Schematic | 1920x1080 |  | 20 | - |
-| 17106-hoist-encoder-circuit-places | Circuit library: the hoist encoder circuit is found and placed | Schematic | 1366x768 |  | 20 | - |
-| 17106b-hoist-encoder-circuit-places-1920 | Circuit library: the hoist encoder circuit is found and placed | Schematic | 1920x1080 |  | 20 | - |
-| 17107-pump-feeder-vfd-circuit-places | Circuit library: the pump VFD feeder circuit is found and placed | Schematic | 1366x768 |  | 20 | - |
-| 17107b-pump-feeder-vfd-circuit-places-1920 | Circuit library: the pump VFD feeder circuit is found and placed | Schematic | 1920x1080 |  | 20 | - |
-| 17108-pump-level-control-circuit-places | Circuit library: the pump level control circuit is found and placed | Schematic | 1366x768 |  | 20 | - |
-| 17108b-pump-level-control-circuit-places-1920 | Circuit library: the pump level control circuit is found and placed | Schematic | 1920x1080 |  | 20 | - |
-| 17109-crane-supply-surge-circuit-places | Circuit library: the crane supply surge circuit is found and placed | Schematic | 1366x768 |  | 20 | - |
-| 17109b-crane-supply-surge-circuit-places-1920 | Circuit library: the crane supply surge circuit is found and placed | Schematic | 1920x1080 |  | 20 | - |
+| 17103-pendant-circuit-places | Circuit library: the pendant station circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
+| 17103b-pendant-circuit-places-1920 | Circuit library: the pendant station circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
+| 17104-bridge-two-motors-circuit-places | Circuit library: the bridge travel two-motor circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
+| 17104b-bridge-two-motors-circuit-places-1920 | Circuit library: the bridge travel two-motor circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
+| 17105-hoist-load-limit-circuit-places | Circuit library: the hoist load limit circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
+| 17105b-hoist-load-limit-circuit-places-1920 | Circuit library: the hoist load limit circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
+| 17106-hoist-encoder-circuit-places | Circuit library: the hoist encoder circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
+| 17106b-hoist-encoder-circuit-places-1920 | Circuit library: the hoist encoder circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
+| 17107-pump-feeder-vfd-circuit-places | Circuit library: the pump VFD feeder circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
+| 17107b-pump-feeder-vfd-circuit-places-1920 | Circuit library: the pump VFD feeder circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
+| 17108-pump-level-control-circuit-places | Circuit library: the pump level control circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
+| 17108b-pump-level-control-circuit-places-1920 | Circuit library: the pump level control circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
+| 17109-crane-supply-surge-circuit-places | Circuit library: the crane supply surge circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
+| 17109b-crane-supply-surge-circuit-places-1920 | Circuit library: the crane supply surge circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
 | 1711-cabinet-plate-resize-follows | Cabinet: a new plate size resizes the rails and ducts (plate follow) | Cabinet | both |  | 35 | - |
-| 17110-pump-alternation-circuit-places | Circuit library: the pump alternation circuit is found and placed | Schematic | 1366x768 |  | 20 | - |
-| 17110b-pump-alternation-circuit-places-1920 | Circuit library: the pump alternation circuit is found and placed | Schematic | 1920x1080 |  | 20 | - |
-| 17111-maintenance-socket-circuit-places | Circuit library: the maintenance socket circuit is found and placed | Schematic | both |  | 19 | - |
+| 17110-pump-alternation-circuit-places | Circuit library: the pump alternation circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
+| 17110b-pump-alternation-circuit-places-1920 | Circuit library: the pump alternation circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
+| 17111-maintenance-socket-circuit-places | Circuit library: the maintenance socket circuit is found and placed | Schematic | both |  | 21 | - |
 | 1712-winch-scenarios | Winch scenarios: closed-loop hoist cycle, encoder loss and two synchronous winches | Simulate | both |  | 26 | - |
 | 1716-hoist-heat | Hoist run heat: current, winding rise and the overload relay buttons are shown | Simulate | both |  | 18 | - |
 | 1716b-hoist-stall-1920 | Hoist run stall at 1920: supply at 70 percent, the brake stays shut and the motor heats | Simulate | 1920x1080 |  | 28 | - |
@@ -300,7 +300,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 186720-folder-symbol-drawn-after-reopen | Symbol folder: a symbol from My symbol folder is drawn the same after save and reopen | Parts | 1366x768 |  | 31 | - |
 | 186721-place-palette-small-window | Place palette: the palette fits a small window and drops the detail pane first | Parts | 800x600 680x400 |  | 6 | - |
 | 186722-folder-symbol-drawn-after-reopen-1920 | Symbol folder at 1920: a symbol from My symbol folder is drawn the same after save and reopen | Parts | 1920x1080 |  | 31 | - |
-| 186723-child-query-card-shows-its-symbol | Place palette: "no K1" cards and the detail pane draw the contact symbol | Parts | both |  | 20 | 16 |
+| 186723-child-query-card-shows-its-symbol | Place palette: "no K1" cards and the detail pane draw the contact symbol | Parts | both |  | 22 | 16 |
 | 186724-parts-window-opens-under-the-top-bar | Parts window and Quality tab: the window opens under the menu bar and Quality has its question mark | Parts | both |  | 13 | - |
 | 186725-step-health-line-1920 | Parts: Add CAD files shows the STEP model health line (1920 wide) | Parts | 1920x1080 |  | 36 | - |
 | 186726-spec-cp1252-and-help | Generate pages reads a Windows-1252 CSV and keeps its explanation behind the "?" | Schematic | both |  | 14 | - |
@@ -392,7 +392,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 19b-contactor-ac3-input-1920 | Inspector on the contactor at 1920x1080: AC-3 current shows the part's 9 A | Schematic | 1920x1080 |  | 6 | - |
 | 20-regressions-critic | Critic audit regressions (defects.md round 1 and 2) | Regressions | both |  | 33 | 25 |
 | 200-3d-vents-card-with-grille | 3D vents: the proposal card with a grille already in the cabinet adds only the fan | 3D | both |  | 29 | - |
-| 20040-layout-1366 | Layout fixes: palette names, Problems list, enclosure windows, Assign parts | Layout | both |  | 55 | - |
+| 20040-layout-1366 | Layout fixes: palette names, Problems list, enclosure windows, Assign parts | Layout | both |  | 57 | - |
 | 20041-layout-autopilot-toc | Layout fixes: Autopilot dock, Reports contents list | Layout | both |  | 17 | 19 |
 | 20042-layout-place-macro | Layout fixes: Place macro window | Layout | both |  | 10 | - |
 | 2006-heat-no-inside-stored | Heat runs when no inside size is stored; Inside and door, Use enclosure and Power loss missing | Heat | both |  | 27 | - |
@@ -409,11 +409,11 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20100-place-all-zones-after-clearing | Place all after clearing the plate keeps breakers above relays above terminals | Cabinet | both |  | 15 | - |
 | 20101-add-rail-and-duct-free-spot | Add DIN rail and Add duct never land on devices and say when there is no room | Cabinet | both |  | 18 | - |
 | 20102-place-all-result-without-stale-not-placed | All panels result does not stand next to an old "Not placed" line | Cabinet | both |  | 17 | - |
-| 20103-macro-placed-line-stays-with-parts-card | The "Placed ..." line stays on the bar when the parts card appears | Schematic | both |  | 17 | - |
+| 20103-macro-placed-line-stays-with-parts-card | The "Placed ..." line stays on the bar when the parts card appears | Schematic | both |  | 19 | - |
 | 20104-plate-setup-opens-without-editing | Opening Plate setup does not edit the project | Cabinet | both |  | 11 | - |
 | 20105-macro-guards-and-short-macros-window | Macro editor refuses a duplicate name on screen; Macros window fits; Save as macro name has focus | Macros | both |  | 53 | - |
 | 20106-place-macro-shows-what-to-connect | Place macro shows what to connect, in the open | Macros | both |  | 15 | - |
-| 20107-undo-takes-the-parts-card-away | Undo takes the "devices without a part" card away | Macros | both |  | 20 | - |
+| 20107-undo-takes-the-parts-card-away | Undo takes the "devices without a part" card away | Macros | both |  | 22 | - |
 | 20108-rails-cell-takes-decimal-comma | Cabinet: a length typed with a decimal comma works in the Rails and ducts cells | Cabinet | 1366x768 |  | 18 | - |
 | 20109-cut-list-scrap-reads-zero | Cabinet: the cut list never reads "-0 mm" scrap | Cabinet | 1366x768 |  | 10 | - |
 | 2011-cable-all-cores | Cable over one wire of a feed takes every core | Schematic | both |  | 27 | - |
@@ -434,8 +434,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20165-coil-centre-click-1366x768 | Coil: a click at the symbol's centre picks it | Schematic | 1366x768 |  | 21 | - |
 | 20166-coil-centre-click-1920x1080 | Coil: a click at the symbol's centre picks it | Schematic | 1920x1080 |  | 21 | - |
 | 20167-place-list-3p-on-grid | Place list: 3p from a list gives a 3-pole device on the grid | Schematic | both |  | 19 | - |
-| 20168-macro-on-grid-1366x768 | Place macro: every symbol of the placed macro sits on the grid, inside the frame | Schematic | 1366x768 |  | 19 | - |
-| 20169-macro-on-grid-1920x1080 | Place macro: every symbol of the placed macro sits on the grid, inside the frame | Schematic | 1920x1080 |  | 19 | - |
+| 20168-macro-on-grid-1366x768 | Place macro: every symbol of the placed macro sits on the grid, inside the frame | Schematic | 1366x768 |  | 21 | - |
+| 20169-macro-on-grid-1920x1080 | Place macro: every symbol of the placed macro sits on the grid, inside the frame | Schematic | 1920x1080 |  | 21 | - |
 | 20170-contents-count-1366x768 | Pages: the Contents row counts the generated pages | Schematic | 1366x768 |  | 8 | - |
 | 20171-contents-count-1920x1080 | Pages: the Contents row counts the generated pages | Schematic | 1920x1080 |  | 8 | - |
 | 20174-place-list-inside-frame | Place list on an empty page lands inside the frame, three poles, on the grid | Schematic | both |  | 19 | - |
@@ -517,7 +517,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20921-touch-density-top-bar-keeps-help | Touch density at 1366x768: the menu words give way so the search field and Help fit | Shell | 1366x768 |  | 15 | - |
 | 20922-touch-density-top-bar-keeps-help-1920 | Touch density at 1920x1080: the full search field and Help stay on the top bar | Shell | 1920x1080 |  | 14 | - |
 | 20923-preferences-at-683-points | Preferences in a window 683 points wide (1366x768 at 200 % interface size): title and values whole | Layout | 683x384 |  | 9 | - |
-| 21-acceptance-macro-place | Place macro: a click on the macro's name picks it | Schematic | 1366x768 |  | 21 | - |
+| 21-acceptance-macro-place | Place macro: a click on the macro's name picks it | Schematic | 1366x768 |  | 23 | - |
 | 210-about-update-check | About: Check for updates answers from a release list | Start | both | env | 19 | - |
 | 21000-fixture-crane-import | Crane configurator project import | Fixtures | both |  | 16 | - |
 | 21001-fixture-eplan-import | EPLAN project (PXF) import | Fixtures | both |  | 17 | - |
@@ -590,14 +590,14 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21063-project-extension | Project files: old .novo opens, Save As writes .kopercad | Files | both |  | 15 | - |
 | 21064-workpack-out-of-date-after-cooler-layout | Work cards: printed, then a cooler layout is applied, the strip says the cards are out of date | 3D | 1366x768 |  | 60 | - |
 | 21065-starter-macros | Place each starter macro from the command field | Macros | both |  | 252 | - |
-| 21066-wire-numbering-table | Wire numbering: the Numbers tab lists every net, type, fix, unlock | Schematic | both |  | 54 | - |
+| 21066-wire-numbering-table | Wire numbering: the Numbers tab lists every net, type, fix, unlock | Schematic | both |  | 56 | - |
 | 21067-wire-numbering-locked-page | Wire numbering: nets on a revision-locked page are left alone | Schematic | both |  | 33 | - |
 | 21068-heat-scale-hot-cabinet | Heat: the temperature scale of a 285 degree cabinet keeps its labels apart | 3D | both |  | 18 | - |
 | 21069-plc-address-style-choice | PLC: the address style is chosen in the Add PLC card dialog and in the I/O list | Schematic | both |  | 39 | - |
 | 2107-plate-drawing-tags-ducts | Plate drawing PDF: short device tags above the outlines and the ducts drawn | Cabinet | both |  | 19 | - |
 | 21070-heat-airflow-lines-light | Heat: the airflow lines keep a light edge in the Light theme | Cabinet | both |  | 25 | - |
 | 21071-workpack-cutouts-first | Work cards: cut-out cards come first and the template axes carry mm (C-74, C-75) | 3D | both |  | 19 | - |
-| 21072-reopen-fit | Reopen fit: a saved project reopened, and Home, show the whole page | Schematic | both |  | 31 | - |
+| 21072-reopen-fit | Reopen fit: a saved project reopened, and Home, show the whole page | Schematic | both |  | 33 | - |
 | 21073-run-card-checks-fixture | Run card checks on a sized wire: tight corner, hot neighbour (1366x768) | 3D | both |  | 23 | - |
 | 21074-run-card-checks-1366x600 | Run card checks on a sized wire: tight corner, hot neighbour (1366x600, the foot of the card) | 3D | both |  | 23 | - |
 | 21075-print-scale-check | Print scale check: window row, advice for a measured square, command and file | Reports | both |  | 30 | - |
@@ -618,7 +618,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21089-export-files-example | Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML | Reports | both |  | 47 | - |
 | 2109-wire-list-torque-visible | Wire list: the Torque column is in view or its header shows at 1366 | Reports | both |  | 10 | - |
 | 21090-export-files-wiring-dxf-change-report | Wiring plan DXF and change report written and kept for inspection | Reports | both |  | 40 | - |
-| 21091-spec-sheet-file | Spec sheet workbook written and kept for inspection | Reports | both |  | 22 | - |
+| 21091-spec-sheet-file | Spec sheet workbook written and kept for inspection | Reports | both |  | 24 | - |
 | 21092-handover-safety-files | Handover package and safety function sheets written and kept for inspection | Reports | both |  | 25 | - |
 | 21093-variant-bulk-edit-files | Variant PDF and bulk edit workbook written and kept for inspection | Reports | both |  | 26 | - |
 | 21094-pdf-options-eplan-files | PDF with options (in colour) and EPLAN project written and kept for inspection | Reports | both |  | 27 | - |
@@ -665,7 +665,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21132-cabinet-plate-triangle-1920x1080 | Cabinet plate: a problem is a triangle on the plate, the pill counts it, Locate and Waive work (1920x1080) | Cabinet | 1920x1080 |  | 23 | - |
 | 21133-cabinet-rule-flags-in-issues-1920x1080 | Cabinet: plate triangles and Issues rows after the follow-up, no duplicate ids (1920x1080) | Cabinet | 1920x1080 |  | 13 | - |
 | 21134-wire-end-triangle | Wiring: a wire too large for its terminal is a red triangle on the wire end | Check | both |  | 21 | - |
-| 21135-issues-long-rows-wrap-1920x1080 | Long Issues rows wrap beside their triangle (1920x1080) | Schematic | 1920x1080 |  | 20 | - |
+| 21135-issues-long-rows-wrap-1920x1080 | Long Issues rows wrap beside their triangle (1920x1080) | Schematic | 1920x1080 |  | 22 | - |
 | 21136-issues-very-long-row-wrap-1920x1080 | A 220 character tag wraps over several lines beside its triangle in the Issues list (1920x1080) | Schematic | 1920x1080 |  | 6 | - |
 | 21160-macros-window-shows-broken-and-newer-macros | Macros window shows an unreadable and a newer-version macro as rows, and refuses a hidden-file name with its reason | Windows | both |  | 29 | - |
 | 21161-place-list-shows-broken-and-newer-macros | Place macro window shows an unreadable and a newer-version macro as rows | Windows | both |  | 13 | - |
@@ -704,7 +704,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21281-r-flips-the-elbow-out-of-a-pin | R makes the wire turn the other way out of a pin | Schematic | 1366x768 |  | 33 | - |
 | 21282-r-flips-the-elbow-out-of-a-pin-1920 | R makes the wire turn the other way out of a pin (1920) | Schematic | 1920x1080 |  | 33 | - |
 | 21290-company-macro-is-read-only | Company macro shows a read-only label, Rename, Move and Edit parameters are off, Copy to my macros is in view | Windows | both |  | 38 | - |
-| 21291-macros-window-says-placed-macro-source-is-gone | Macros window says a placed macro is not in your library after its file is deleted | Windows | both |  | 25 | - |
+| 21291-macros-window-says-placed-macro-source-is-gone | Macros window says a placed macro is not in your library after its file is deleted | Windows | both |  | 27 | - |
 | 21293-r-turns-a-coil-picked-by-clicking-it | R turns a contactor coil that was picked by clicking its body | Schematic | 1366x768 |  | 19 | - |
 | 21294-r-turns-a-coil-picked-by-clicking-it-1920 | R turns a contactor coil that was picked by clicking its body (1920) | Schematic | 1920x1080 |  | 19 | - |
 | 213-workpack-asks-where | Work cards: the PDF asks where to save, then says the folder | 3D | both |  | 25 | - |
@@ -744,12 +744,12 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2188-plate-export-twice-replaces | Plate drawing and DXF exported twice: the second says Replaced, no numbered copy | Cabinet | both |  | 18 | - |
 | 2189-cutlist-duct-marks | Cabinet cut list names ducts D1.. like the plate drawing, wire report name in brackets when it differs | Cabinet | both |  | 19 | - |
 | 2190-issue-revision-field-takes-typing | Issue revision: the What changed field takes typing and shows it | Reports | both |  | 17 | - |
-| 21b-acceptance-macro-place-1920 | Place macro: a click on the macro's name picks it (1920x1080) | Schematic | 1920x1080 |  | 21 | - |
+| 21b-acceptance-macro-place-1920 | Place macro: a click on the macro's name picks it (1920x1080) | Schematic | 1920x1080 |  | 23 | - |
 | 22-learn-challenge-solved | Challenge lesson repaired by hand ends on Solved (1366x768) | Learn | 1366x768 |  | 28 | - |
 | 220-emc-fixit-preview-bonding | EMC fix-it: preview a painted-plate fix, see what it clears, apply it | Cabinet | both |  | 28 | - |
 | 221-emc-fixit-preview-light | EMC fix-it: the preview card in the Light theme, and Cancel leaves the project alone | Cabinet | both |  | 32 | - |
 | 222-emc-fixit-preview-pigtail | EMC fix-it: preview shortening shield pigtails | Cabinet | both |  | 26 | - |
-| 223-macro-on-generated-page-goes-to-drawing | Place macro from a generated page: it lands on the first drawing page, not on the contents table | Schematic | 1366x768 |  | 26 | - |
+| 223-macro-on-generated-page-goes-to-drawing | Place macro from a generated page: it lands on the first drawing page, not on the contents table | Schematic | 1366x768 |  | 28 | - |
 | 2231-export-report-pdf-asks-which-report | Export report (PDF) with no report picked opens Reports and asks | Reports | both |  | 13 | - |
 | 2232-print-preview-from-report-ticks-its-pages | Print preview from a report ticks only that report's pages | Reports | both |  | 17 | - |
 | 2233-languages-window-one-question-mark | Languages window: one question mark, the translation column fits | Reports | both |  | 14 | - |
@@ -759,7 +759,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2237-empty-project-report-export-refuses | Empty project: a report export says nothing to write and makes no file | Reports | both |  | 16 | - |
 | 2238-assembly-pack-wire-table-with-cable-column | Assembly print pack: the wire table with its Cable column fits the page | Reports | both |  | 13 | - |
 | 2239-label-exports-use-the-save-dialog | Bench output: label sheets and P-touch CSV are saved where the file dialog says | Reports | both |  | 18 | - |
-| 224-macro-on-generated-page-1920 | Place macro from a generated page, wide window: it lands on the first drawing page | Schematic | 1920x1080 |  | 23 | - |
+| 224-macro-on-generated-page-1920 | Place macro from a generated page, wide window: it lands on the first drawing page | Schematic | 1920x1080 |  | 25 | - |
 | 225-wire-test-list-whole-rows | Commissioning: Wire test list shows whole rows and a visible scroll bar, the button stays reachable | Commissioning | both |  | 22 | 23 |
 | 226-kitting-pick-list-wording | Kitting: bought bars say to buy, rows read cleanly, and the pick list numbers are explained | Reports | both |  | 13 | - |
 | 23-learn-challenge-solved-1920 | Challenge lesson repaired by hand ends on Solved (1920x1080) | Learn | 1920x1080 |  | 26 | - |
@@ -814,13 +814,13 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2835-rename-terminals-both-fields | Rename terminals: both fields are on screen and the form is not clipped | Windows | both |  | 30 | - |
 | 2836-numbering-window-fits | Wire numbering: scheme, scope and order controls wrap inside the docked window | Schematic | both |  | 25 | - |
 | 2837-numbering-conflict-text | Wire numbering: Conflicts rows name the problem, not only its kind | Schematic | 1366x768 |  | 30 | - |
-| 2839-numbering-conflict-text-1920 | Wire numbering: Conflicts rows name the problem at 1920x1080 | Schematic | 1920x1080 |  | 30 | - |
+| 2839-numbering-conflict-text-1920 | Wire numbering: Conflicts rows name the problem at 1920x1080 | Schematic | 1920x1080 |  | 32 | - |
 | 284-learn-door-real-clicks | Lesson walk by real clicks: Will the door close? (Apply, already applied, ring inside the Inspector) | Learn | both |  | 37 | - |
 | 2840-preferences-panel-height | Preferences: the docked panel is tall enough to reach every row, and the rest scrolls | Windows | both |  | 11 | - |
 | 2841-open-ends-flag-each-cap | A wire open at both ends shows one triangle at each cap | Schematic | both |  | 12 | - |
 | 2842-autopilot-list-has-room | Autopilot: the group list gets the dock's height and its first row can be opened | Reports | both |  | 14 | - |
 | 2843-numbering-number-action-1366 | Wire numbering: the Number button renames off-scheme wires at 1366x768 | Schematic | 1366x768 |  | 36 | - |
-| 2844-numbering-number-action-1920 | Wire numbering: the Number button renames off-scheme wires at 1920x1080 | Schematic | 1920x1080 |  | 36 | - |
+| 2844-numbering-number-action-1920 | Wire numbering: the Number button renames off-scheme wires at 1920x1080 | Schematic | 1920x1080 |  | 38 | - |
 | 2846-terminal-strip-moves-say-what-happened | Terminal strip: Move down and Renumber say what happened | Terminals | both |  | 46 | - |
 | 2847-dropped-proposals-recent-hover | Dropped wire proposals say so on the status bar (and in its Recent hover) | Schematic | both |  | 28 | - |
 | 2848-right-click-free-pin-part-menu | Right-click on a free pin opens the part's own menu | Schematic | both |  | 24 | - |
@@ -843,7 +843,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 307-drill-cue-3d | 3D: the drill cue marks new plate holes (run with KOPERCAD_MOTION=hold; still under the harness) | 3D | both |  | 21 | - |
 | 308-problem-highlight | Issues: the row of a chosen problem has a soft highlight, in dark, Light and Reduce motion (run with KOPERCAD_MOTION=hold; still under the harness) | Reports | 1366x768 |  | 41 | - |
 | 31-cable-runs-3d | Cable runs in 3D: Wire runs list, Run card, lit path | 3D | both |  | 36 | - |
-| 310-supply-macro-feeds-live | Three-phase supply is fed when placed after the starter | Live | both |  | 44 | - |
+| 310-supply-macro-feeds-live | Three-phase supply is fed when placed after the starter | Live | both |  | 50 | - |
 | 32-wire-runs-panel | Wire runs panel keeps clear of the Inspector and the other 3D panels | 3D | both |  | 23 | - |
 | 320-kitting-tab-cabinet | Kitting tab: pick list, saw plan and shopping list of a full cabinet | Reports | both |  | 22 | - |
 | 321-kitting-command-and-palette | Kitting: the Reports menu and the command search find the kitting list | Reports | both |  | 16 | - |
@@ -865,7 +865,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 341b-3d-metal-finish-1920 | 3D view: metal finish on the plate and rails, and the switch back to flat colours (1920x1080) | 3D | 1920x1080 |  | 53 | - |
 | 342-3d-build-order | 3D view: Build order steps from the plate to the wires | 3D | both |  | 74 | - |
 | 343-3d-fly-to-selection | 3D view: a part picked in the Cabinet is framed when the 3D view opens | 3D | 1366x768 |  | 12 | 14 |
-| 35-handover-gate | Handover gate: open problems listed with Show links, Fix these first, Hand over anyway | Reports | both |  | 30 | - |
+| 35-handover-gate | Handover gate: open problems listed with Show links, Fix these first, Hand over anyway | Reports | both |  | 32 | - |
 | 355-cooling-advice-fan-parts | Cooling advice sizes its fans from the project's fan parts and names the article | Heat | both |  | 24 | - |
 | 35b-duct-runs-1920 | Duct runs: pick a duct in 3D, read the runs in it (1920x1080) | 3D | 1920x1080 |  | 19 | - |
 | 36-damaged-file-recovery | Damaged project opens as a recovered copy | Fixtures | both |  | 23 | - |
@@ -1153,8 +1153,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 93-lesson-narrow-window | Longest lesson step in a narrow window | Learn | 1024x600 |  | 26 | - |
 | 94-lesson-after-build-mode | A lesson started after one that left Build mode open | Learn | both |  | 32 | - |
 | 9400-triangles-red-pill-and-list | Errors: red triangle in the pill and the list, both sizes | Schematic | both |  | 9 | - |
-| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 35 | - |
-| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 35 | - |
+| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 37 | - |
+| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 37 | - |
 | 9410-cabinet-plate-triangle-1366x768 | Cabinet plate: a problem is a triangle on the plate, the pill counts it, Locate and Waive work (1366x768) | Cabinet | 1366x768 |  | 23 | - |
 | 9420-cabinet-rule-flags-in-issues-1366x768 | Cabinet: plate triangles and Issues rows after the follow-up, no duplicate ids (1366x768) | Cabinet | 1366x768 |  | 13 | - |
 | 9430-3d-flag-on-device-1366x768 | 3D view: device problem and refused copy are triangles (1366x768) | 3D | 1366x768 |  | 22 | - |
@@ -1162,8 +1162,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9450-bench-size-wires-button | Bench output: one primary pack button and a Size N wires fix on the blocking line | Reports | both |  | 27 | - |
 | 9451-wire-it-export-failure | Wiring: a Wire-it export that cannot be written is a triangle on the job, with Retry | Reports | both |  | 31 | - |
 | 9452-wire-it-nothing-to-run | Wiring: an export with nothing to do is a yellow triangle on the job | Reports | both |  | 17 | 13 |
-| 9470-triangles-refusal-1366x768 | A refused rename says why under the Inspector field, not in a toast (1366x768) | Schematic | 1366x768 |  | 39 | - |
-| 9471-triangles-refusal-1920x1080 | A refused rename says why under the Inspector field, not in a toast (1920x1080) | Schematic | 1920x1080 |  | 39 | - |
+| 9470-triangles-refusal-1366x768 | A refused rename says why under the Inspector field, not in a toast (1366x768) | Schematic | 1366x768 |  | 41 | - |
+| 9471-triangles-refusal-1920x1080 | A refused rename says why under the Inspector field, not in a toast (1920x1080) | Schematic | 1920x1080 |  | 41 | - |
 | 9480-plc-card-triangle-rows-1366 | PLC card dialog and overview: a bad layout is a triangle row with its reason in a popup | Schematic | 1366x768 |  | 23 | - |
 | 9481-refused-edit-triangle-1366 | A refused terminal edit is a transient triangle in the canvas corner, not a toast | Schematic | 1366x768 |  | 20 | - |
 | 9482-plc-card-triangle-rows-1920 | PLC card dialog and overview: a bad layout is a triangle row with its reason in a popup | Schematic | 1920x1080 |  | 23 | - |
@@ -1174,8 +1174,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9493-parts-supplier-list-triangle | Problem triangles T9: an unreadable suppliers.json leaves a triangle in the supplier strip | Parts | both |  | 17 | - |
 | 9494-parts-eplan-failed-job-flag | Problem triangles T9: a failed EPLAN parts import leaves a job flag, not a toast | Parts | both |  | 16 | - |
 | 95-new-project-closes-build-mode | New project closes Build mode instead of leaving it over the empty screen | Editor | both |  | 15 | - |
-| 9500-parts-pass-after-macro | Parts pass: after a macro, the toast opens the Devices drawer on devices without a part | Schematic | 1366x768 |  | 31 | - |
-| 9501-parts-pass-after-macro-1920 | Parts pass: after a macro, the toast opens the Devices drawer on devices without a part (1920) | Schematic | 1920x1080 |  | 31 | - |
+| 9500-parts-pass-after-macro | Parts pass: after a macro, the toast opens the Devices drawer on devices without a part | Schematic | 1366x768 |  | 33 | - |
+| 9501-parts-pass-after-macro-1920 | Parts pass: after a macro, the toast opens the Devices drawer on devices without a part (1920) | Schematic | 1920x1080 |  | 33 | - |
 | 9505-sim-flags-winch-1366x768 | Winch scenario warning is a triangle with a popover (1366x768) | Simulate | 1366x768 |  | 20 | - |
 | 9506-sim-flags-winch-1920x1080 | Winch scenario warning is a triangle with a popover (1920x1080) | Simulate | 1920x1080 |  | 20 | - |
 | 9507-sim-flags-live-1366x768 | Live card: no supply is a triangle with a popover (1366x768) | Simulate | 1366x768 |  | 14 | - |
@@ -1206,7 +1206,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9533-commissioning-failed-check-and-redline | Commissioning: a failed check is a red triangle on its row and wire, and an open redline a yellow one | Commissioning | both |  | 26 | 20 |
 | 9540-shell-job-flag-1366x768 | A job that did not work is a triangle on the top bar with Dismiss (1366x768) | Shell | 1366x768 | env | 23 | - |
 | 9541-shell-job-flag-1920x1080 | A job that did not work is a triangle on the top bar with Dismiss (1920x1080) | Shell | 1920x1080 | env | 23 | - |
-| 9580-issues-long-rows-wrap-1366x768 | Long Issues rows wrap beside their triangle (1366x768) | Schematic | 1366x768 |  | 20 | - |
+| 9580-issues-long-rows-wrap-1366x768 | Long Issues rows wrap beside their triangle (1366x768) | Schematic | 1366x768 |  | 22 | - |
 | 9581-issues-very-long-row-wrap-1366x768 | A 220 character tag wraps over several lines beside its triangle in the Issues list (1366x768) | Schematic | 1366x768 |  | 6 | - |
 | 96-3d-emc | 3D view: EMC view of the drive example (classes, keep-clear bands, hot spots, card, legend, light look) | 3D | both |  | 32 | - |
 | 9600-crane-parts-shapes | Crane in 3D is drawn with real shapes: box girder, walkway, wheels, drum, hook block and hook | Simulate | both |  | 24 | - |
@@ -1234,8 +1234,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9810-place-from-list | Place devices from a pasted list (Ctrl+K, place list) | Schematic | both |  | 23 | - |
 | 9820-custom-device | Make a custom device from an empty search (busbar), place it | Schematic | both |  | 23 | - |
 | 9830-generate-96-rows | Generate from a 96-row spec sheet keeps the Generate button in view (PR 2003) | Schematic | both |  | 13 | - |
-| 9831-io-list-symbols-without-card | I/O list lists PLC channel symbols that have no card (PR 2003) | Reports | 1366x768 |  | 24 | 15 |
-| 9831b-io-list-symbols-without-card-1920 | I/O list lists PLC channel symbols that have no card, 1920 (PR 2003) | Reports | 1920x1080 |  | 24 | - |
+| 9831-io-list-symbols-without-card | I/O list lists PLC channel symbols that have no card (PR 2003) | Reports | 1366x768 |  | 26 | 15 |
+| 9831b-io-list-symbols-without-card-1920 | I/O list lists PLC channel symbols that have no card, 1920 (PR 2003) | Reports | 1920x1080 |  | 26 | - |
 | 9832-routes-header-count | Cabinet Routes header: routed count with "more in the project" (PR 2003) | Cabinet | both |  | 19 | - |
 | 9860-command-search-greyed-says-why | Ctrl+K: a greyed command says why when Enter is pressed | Search | both |  | 13 | - |
 | 9861-command-search-catalog-words | Ctrl+K finds the grid, cabinet words and a typed circuit with values | Search | both |  | 24 | - |
@@ -1247,11 +1247,11 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9881-ctrl-k-recent-command-tile | Ctrl+K: a command just run is a tile at the top of the empty field | Search | both |  | 14 | - |
 | 9882-q-recent-part-leads | Q: the part placed last leads the empty field | Search | 1366x768 |  | 12 | - |
 | 9883-no-project-status-bar-has-no-grid | No project open: the status bar shows no grid or zoom | Search | both |  | 5 | - |
-| 99-plc-macro-points-to-card | Place macro: the PLC input card says it is symbols only and where to get a card | Schematic | 1366x768 |  | 21 | - |
+| 99-plc-macro-points-to-card | Place macro: the PLC input card says it is symbols only and where to get a card | Schematic | 1366x768 |  | 23 | - |
 | 9941-docked-windows-reach-their-buttons | Docked windows: macros, wire numbering, enclosure size and enclosure list reach their buttons | Windows | both |  | 50 | - |
 | 9942-docked-windows-import-rails-3d-strip | Docked windows: EPLAN import, rails and ducts, terminal rename, 3D align strip and calculations stay on screen | Windows | both |  | 51 | - |
 | 9943-wire-it-strip-shows-its-last-line | Wire it: the strip shows all its lines at 1366x768 and 1920x1080 | 3D | both |  | 14 | - |
 | 9944-docked-macro-panes-reach-their-buttons | Docked Macros, Place from a list and Edit macro parameters reach their buttons | Windows | both |  | 65 | - |
 | 9945-cables-drawer-part-row-assigns | Cables drawer: a part row clicked in the picker assigns the part at 1366x768 | Cables | both |  | 14 | - |
 | 9946-save-as-macro-command-before-lesson | Ctrl+K "save as macro" lists the command before the lesson | Palette | both |  | 9 | 14 |
-| 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 21 | - |
+| 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |
