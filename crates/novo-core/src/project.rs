@@ -521,6 +521,420 @@ impl Project {
         }
     }
 
+    /// A symbol: its levels, pins and feeds, and the wires already on it.
+    fn check_symbol(&self, symbol: &SymbolInstance, changed: bool) -> Result<()> {
+        if let SymbolRole::Terminal { terminals } = &symbol.role
+            && (terminals.is_empty()
+                || ((terminals.len() > 1 || symbol.bridges.len() > 1)
+                    && terminals.len() != symbol.bridges.len())
+                || terminals
+                    .iter()
+                    .enumerate()
+                    .any(|(i, t)| terminals[..i].contains(t)))
+        {
+            return Err(ModelError::TerminalLevels {
+                symbol: symbol.id,
+                terminals: terminals.len(),
+                bridges: symbol.bridges.len(),
+            });
+        }
+        let feed_pins = symbol.feeds.iter().map(|f| f.pin);
+        for pin in symbol
+            .bridges
+            .iter()
+            .chain(&symbol.pass_through)
+            .flatten()
+            .copied()
+            .chain(feed_pins)
+        {
+            if usize::from(pin) >= symbol.pins.len() {
+                return Err(ModelError::InvalidPin {
+                    symbol: symbol.id,
+                    pin,
+                });
+            }
+        }
+        if symbol.feeds.windows(2).any(|w| w[0].pin >= w[1].pin) {
+            // One potential per pin, kept sorted for stable files.
+            return Err(ModelError::InvalidValue {
+                id: symbol.id.into(),
+                field: "feeds",
+            });
+        }
+        if changed {
+            // Wires already on this symbol must stay valid.
+            for wire in self
+                .indexed_referrers(AnyId::Symbol(symbol.id))
+                .filter_map(|r| match r {
+                    AnyId::Wire(w) => self.wires.get(&w),
+                    _ => None,
+                })
+            {
+                if wire.page != symbol.page {
+                    return Err(ModelError::WrongPage {
+                        id: symbol.id.into(),
+                        expected: wire.page,
+                        found: symbol.page,
+                    });
+                }
+                for end in wire.ends() {
+                    if let Endpoint::Pin { symbol: s, pin } = end
+                        && s == symbol.id
+                        && usize::from(pin) >= symbol.pins.len()
+                    {
+                        return Err(ModelError::InvalidPin { symbol: s, pin });
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// A junction stays on the page of its wires.
+    fn check_junction(&self, junction: &Junction) -> Result<()> {
+        if let Some(wire) = self
+            .indexed_referrers(AnyId::Junction(junction.id))
+            .find_map(|r| match r {
+                AnyId::Wire(w) => self.wires.get(&w).filter(|w| w.page != junction.page),
+                _ => None,
+            })
+        {
+            return Err(ModelError::WrongPage {
+                id: junction.id.into(),
+                expected: wire.page,
+                found: junction.page,
+            });
+        }
+        Ok(())
+    }
+
+    /// A wire joins two different ends on its own page.
+    fn check_wire(&self, wire: &Wire) -> Result<()> {
+        if wire.from == wire.to {
+            return Err(ModelError::SelfConnection(wire.id));
+        }
+        for end in wire.ends() {
+            let (id, page): (AnyId, PageId) = match end {
+                Endpoint::Pin { symbol, pin } => {
+                    let s = &self.symbols[&symbol];
+                    if usize::from(pin) >= s.pins.len() {
+                        return Err(ModelError::InvalidPin { symbol, pin });
+                    }
+                    (symbol.into(), s.page)
+                }
+                Endpoint::Junction { junction } => {
+                    (junction.into(), self.junctions[&junction].page)
+                }
+                Endpoint::Free { .. } => continue,
+            };
+            if page != wire.page {
+                return Err(ModelError::WrongPage {
+                    id,
+                    expected: wire.page,
+                    found: page,
+                });
+            }
+        }
+        Ok(())
+    }
+
+    /// A terminal sits on a terminal strip and may need a unique name.
+    fn check_terminal(&self, terminal: &Terminal) -> Result<()> {
+        if self.devices[&terminal.strip].kind != DeviceKind::TerminalStrip {
+            return Err(ModelError::NotATerminalStrip(terminal.strip));
+        }
+        if self.info.rules.terminals.same_name == SameName::Refuse
+            && self.referrers(terminal.strip).any(|id| match id {
+                AnyId::Terminal(t) => self.terminals.get(&t).is_some_and(|other| {
+                    other.id != terminal.id
+                        && other.name == terminal.name
+                        && other.level == terminal.level
+                }),
+                _ => false,
+            })
+        {
+            return Err(ModelError::DuplicateTerminal(terminal.id));
+        }
+        Ok(())
+    }
+
+    /// A device with terminals is a terminal strip.
+    fn check_device(&self, device: &Device) -> Result<()> {
+        if device.kind != DeviceKind::TerminalStrip
+            && self
+                .indexed_referrers(AnyId::Device(device.id))
+                .any(|r| r.kind() == EntityKind::Terminal)
+        {
+            return Err(ModelError::NotATerminalStrip(device.id));
+        }
+        Ok(())
+    }
+
+    /// A cable carries each wire on one core only.
+    fn check_cable(&self, cable: &Cable) -> Result<()> {
+        let mut seen = BTreeSet::new();
+        for wire in cable.cores.iter().filter_map(|c| c.wire) {
+            if !seen.insert(wire) {
+                return Err(ModelError::WireAlreadyOnCore {
+                    wire,
+                    cable: cable.id,
+                });
+            }
+            if let Some(other) = self.cable_of_wire(wire)
+                && other != cable.id
+            {
+                return Err(ModelError::WireAlreadyOnCore { wire, cable: other });
+            }
+        }
+        Ok(())
+    }
+
+    /// A text has a height and may be attached to an object on its page.
+    fn check_text(&self, text: &Text) -> Result<()> {
+        if text.height_mm <= 0.0 {
+            return Err(ModelError::InvalidValue {
+                id: text.id.into(),
+                field: "height_mm",
+            });
+        }
+        if let Some(target) = text.attached_to {
+            if !matches!(
+                target,
+                AnyId::Symbol(_) | AnyId::Junction(_) | AnyId::Wire(_)
+            ) {
+                return Err(ModelError::InvalidAttachment {
+                    text: text.id,
+                    target,
+                });
+            }
+            let page = self.record(target).and_then(|r| r.page());
+            if let Some(page) = page
+                && page != text.page
+            {
+                return Err(ModelError::WrongPage {
+                    id: text.id.into(),
+                    expected: page,
+                    found: text.page,
+                });
+            }
+        }
+        Ok(())
+    }
+
+    /// A page: its structure and frozen state.
+    fn check_page(&self, page: &Page) -> Result<()> {
+        page.structure.validate()?;
+        if !page.structure.product.is_empty() {
+            return Err(ModelError::InvalidValue {
+                id: page.id.into(),
+                field: "structure",
+            });
+        }
+        if let Some(freeze) = &page.frozen
+            && (freeze.revision.trim().is_empty()
+                || freeze.columns.windows(2).any(|w| w[0].0 >= w[1].0))
+        {
+            return Err(ModelError::InvalidValue {
+                id: page.id.into(),
+                field: "frozen",
+            });
+        }
+        Ok(())
+    }
+
+    /// A supply system lists each member once.
+    fn check_system(&self, system: &PotentialSystem) -> Result<()> {
+        let members = &system.members;
+        if members
+            .iter()
+            .enumerate()
+            .any(|(i, m)| members[..i].contains(m))
+        {
+            return Err(ModelError::InvalidValue {
+                id: system.id.into(),
+                field: "members",
+            });
+        }
+        Ok(())
+    }
+
+    /// A structure: its tag and mounting plate.
+    fn check_structure(&self, structure: &Structure) -> Result<()> {
+        structure.tag.validate()?;
+        if !structure.tag.product.is_empty() || structure.tag.is_empty() {
+            return Err(ModelError::InvalidValue {
+                id: structure.id.into(),
+                field: "tag",
+            });
+        }
+        if self
+            .structures
+            .values()
+            .any(|s| s.id != structure.id && s.tag == structure.tag)
+        {
+            return Err(ModelError::DuplicateStructure(structure.tag.to_string()));
+        }
+        if let Some(plate) = structure.plate
+            && (plate.width <= 0.0
+                || plate.height <= 0.0
+                || plate.margin < 0.0
+                || plate.margin * 2.0 >= plate.width.min(plate.height)
+                || !structure.enclosure)
+        {
+            return Err(ModelError::InvalidValue {
+                id: structure.id.into(),
+                field: "plate",
+            });
+        }
+        Ok(())
+    }
+
+    /// A rail on the plate of its structure.
+    fn check_rail(&self, rail: &Rail) -> Result<()> {
+        let bad = |field| ModelError::InvalidValue {
+            id: rail.id.into(),
+            field,
+        };
+        if rail.length <= 0.0 {
+            return Err(bad("length"));
+        }
+        if rail.width < 0.0 || rail.height < 0.0 {
+            return Err(bad("cross_section"));
+        }
+        let on_plate = self
+            .structures
+            .get(&rail.structure)
+            .ok_or(ModelError::NotFound(rail.structure.into()))?;
+        if on_plate.plate.is_none() {
+            return Err(bad("structure"));
+        }
+        Ok(())
+    }
+
+    /// A device placed on a plate, once, and maybe on a rail.
+    fn check_placement(&self, placement: &CabinetPlacement) -> Result<()> {
+        let bad = |field| ModelError::InvalidValue {
+            id: placement.id.into(),
+            field,
+        };
+        if !self.devices.contains_key(&placement.device) {
+            return Err(ModelError::NotFound(placement.device.into()));
+        }
+        let on_plate = self
+            .structures
+            .get(&placement.structure)
+            .ok_or(ModelError::NotFound(placement.structure.into()))?;
+        if on_plate.plate.is_none() {
+            return Err(bad("structure"));
+        }
+        if self
+            .cabinet_placements
+            .values()
+            .any(|p| p.id != placement.id && p.device == placement.device)
+        {
+            return Err(bad("device"));
+        }
+        if let Some(rail) = placement.rail {
+            let rail = self
+                .rails
+                .get(&rail)
+                .ok_or(ModelError::NotFound(rail.into()))?;
+            if rail.structure != placement.structure {
+                return Err(bad("rail"));
+            }
+        } else if placement.rail_offset.is_some() {
+            return Err(bad("rail_offset"));
+        }
+        Ok(())
+    }
+
+    /// A dismissed proposal names sorted subjects.
+    fn check_dismissal(&self, dismissal: &Dismissal) -> Result<()> {
+        if dismissal.proposal.is_empty()
+            || dismissal.subjects.is_empty()
+            || dismissal.subjects.windows(2).any(|w| w[0] >= w[1])
+        {
+            return Err(ModelError::InvalidValue {
+                id: dismissal.id.into(),
+                field: "subjects",
+            });
+        }
+        Ok(())
+    }
+
+    /// A block instance: its values and member overrides.
+    fn check_instance(&self, instance: &BlockInstance) -> Result<()> {
+        let bad = |field| ModelError::InvalidValue {
+            id: instance.id.into(),
+            field,
+        };
+        let definition = self
+            .block_definitions
+            .get(&instance.definition)
+            .ok_or(ModelError::NotFound(instance.definition.into()))?;
+        if instance.values.windows(2).any(|w| w[0].0 >= w[1].0)
+            || instance
+                .values
+                .iter()
+                .any(|(name, _)| !definition.parameters.iter().any(|p| &p.name == name))
+        {
+            return Err(bad("values"));
+        }
+        if instance.members.iter().any(|m| {
+            m.overrides.windows(2).any(|w| w[0] >= w[1])
+                || !definition.members.iter().any(|t| t.id() == m.template)
+        }) {
+            return Err(bad("members"));
+        }
+        Ok(())
+    }
+
+    /// A revision: its index, date and uniqueness.
+    fn check_revision(&self, revision: &Revision) -> Result<()> {
+        let bad = |field| ModelError::InvalidValue {
+            id: revision.id.into(),
+            field,
+        };
+        if revision.index.trim().is_empty() || revision.index.trim() != revision.index {
+            return Err(bad("index"));
+        }
+        if !is_iso_date(&revision.date) {
+            return Err(bad("date"));
+        }
+        if self
+            .revisions
+            .values()
+            .any(|r| r.id != revision.id && r.index == revision.index)
+        {
+            return Err(ModelError::DuplicateRevision(revision.index.clone()));
+        }
+        Ok(())
+    }
+
+    /// Objects that refer to `id`, from the index.
+    fn indexed_referrers(&self, id: AnyId) -> impl Iterator<Item = AnyId> + '_ {
+        self.index.referrers.get(&id).into_iter().flatten().copied()
+    }
+
+    /// Texts attached to this object must stay on its page.
+    fn check_attached_texts(&self, record: &Record, current: Option<&Record>) -> Result<()> {
+        if current.is_some()
+            && let Some(page) = record.page()
+            && !matches!(record, Record::Page(_))
+            && let Some(text) = self.indexed_referrers(record.id()).find_map(|r| match r {
+                AnyId::Text(t) => self.texts.get(&t).filter(|t| t.page != page),
+                _ => None,
+            })
+        {
+            return Err(ModelError::WrongPage {
+                id: record.id(),
+                expected: text.page,
+                found: page,
+            });
+        }
+        Ok(())
+    }
+
     /// Checks that `record` may be stored, replacing `current` if given.
     fn check(&self, record: &Record, current: Option<&Record>) -> Result<()> {
         for target in record.refs() {
@@ -528,14 +942,6 @@ impl Project {
                 return Err(ModelError::NotFound(target));
             }
         }
-        let referrers = || {
-            self.index
-                .referrers
-                .get(&record.id())
-                .into_iter()
-                .flatten()
-                .copied()
-        };
         if let Some(field) = record.non_finite_field() {
             return Err(ModelError::NonFinite {
                 id: record.id(),
@@ -548,362 +954,25 @@ impl Project {
             _ => {}
         }
         match record {
-            Record::Symbol(symbol) => {
-                if let SymbolRole::Terminal { terminals } = &symbol.role
-                    && (terminals.is_empty()
-                        || ((terminals.len() > 1 || symbol.bridges.len() > 1)
-                            && terminals.len() != symbol.bridges.len())
-                        || terminals
-                            .iter()
-                            .enumerate()
-                            .any(|(i, t)| terminals[..i].contains(t)))
-                {
-                    return Err(ModelError::TerminalLevels {
-                        symbol: symbol.id,
-                        terminals: terminals.len(),
-                        bridges: symbol.bridges.len(),
-                    });
-                }
-                let feed_pins = symbol.feeds.iter().map(|f| f.pin);
-                for pin in symbol
-                    .bridges
-                    .iter()
-                    .chain(&symbol.pass_through)
-                    .flatten()
-                    .copied()
-                    .chain(feed_pins)
-                {
-                    if usize::from(pin) >= symbol.pins.len() {
-                        return Err(ModelError::InvalidPin {
-                            symbol: symbol.id,
-                            pin,
-                        });
-                    }
-                }
-                if symbol.feeds.windows(2).any(|w| w[0].pin >= w[1].pin) {
-                    // One potential per pin, kept sorted for stable files.
-                    return Err(ModelError::InvalidValue {
-                        id: symbol.id.into(),
-                        field: "feeds",
-                    });
-                }
-                if current.is_some() {
-                    // Wires already on this symbol must stay valid.
-                    for wire in referrers().filter_map(|r| match r {
-                        AnyId::Wire(w) => self.wires.get(&w),
-                        _ => None,
-                    }) {
-                        if wire.page != symbol.page {
-                            return Err(ModelError::WrongPage {
-                                id: symbol.id.into(),
-                                expected: wire.page,
-                                found: symbol.page,
-                            });
-                        }
-                        for end in wire.ends() {
-                            if let Endpoint::Pin { symbol: s, pin } = end
-                                && s == symbol.id
-                                && usize::from(pin) >= symbol.pins.len()
-                            {
-                                return Err(ModelError::InvalidPin { symbol: s, pin });
-                            }
-                        }
-                    }
-                }
-            }
-            Record::Junction(junction) => {
-                if let Some(wire) = referrers().find_map(|r| match r {
-                    AnyId::Wire(w) => self.wires.get(&w).filter(|w| w.page != junction.page),
-                    _ => None,
-                }) {
-                    return Err(ModelError::WrongPage {
-                        id: junction.id.into(),
-                        expected: wire.page,
-                        found: junction.page,
-                    });
-                }
-            }
-            Record::Wire(wire) => {
-                if wire.from == wire.to {
-                    return Err(ModelError::SelfConnection(wire.id));
-                }
-                for end in wire.ends() {
-                    let (id, page): (AnyId, PageId) = match end {
-                        Endpoint::Pin { symbol, pin } => {
-                            let s = &self.symbols[&symbol];
-                            if usize::from(pin) >= s.pins.len() {
-                                return Err(ModelError::InvalidPin { symbol, pin });
-                            }
-                            (symbol.into(), s.page)
-                        }
-                        Endpoint::Junction { junction } => {
-                            (junction.into(), self.junctions[&junction].page)
-                        }
-                        Endpoint::Free { .. } => continue,
-                    };
-                    if page != wire.page {
-                        return Err(ModelError::WrongPage {
-                            id,
-                            expected: wire.page,
-                            found: page,
-                        });
-                    }
-                }
-            }
-            Record::Terminal(terminal) => {
-                if self.devices[&terminal.strip].kind != DeviceKind::TerminalStrip {
-                    return Err(ModelError::NotATerminalStrip(terminal.strip));
-                }
-                if self.info.rules.terminals.same_name == SameName::Refuse
-                    && self.referrers(terminal.strip).any(|id| match id {
-                        AnyId::Terminal(t) => self.terminals.get(&t).is_some_and(|other| {
-                            other.id != terminal.id
-                                && other.name == terminal.name
-                                && other.level == terminal.level
-                        }),
-                        _ => false,
-                    })
-                {
-                    return Err(ModelError::DuplicateTerminal(terminal.id));
-                }
-            }
-            Record::Device(device) => {
-                if device.kind != DeviceKind::TerminalStrip
-                    && referrers().any(|r| r.kind() == EntityKind::Terminal)
-                {
-                    return Err(ModelError::NotATerminalStrip(device.id));
-                }
-            }
-            Record::Cable(cable) => {
-                let mut seen = BTreeSet::new();
-                for wire in cable.cores.iter().filter_map(|c| c.wire) {
-                    if !seen.insert(wire) {
-                        return Err(ModelError::WireAlreadyOnCore {
-                            wire,
-                            cable: cable.id,
-                        });
-                    }
-                    if let Some(other) = self.cable_of_wire(wire)
-                        && other != cable.id
-                    {
-                        return Err(ModelError::WireAlreadyOnCore { wire, cable: other });
-                    }
-                }
-            }
-            Record::Text(text) => {
-                if text.height_mm <= 0.0 {
-                    return Err(ModelError::InvalidValue {
-                        id: text.id.into(),
-                        field: "height_mm",
-                    });
-                }
-                if let Some(target) = text.attached_to {
-                    if !matches!(
-                        target,
-                        AnyId::Symbol(_) | AnyId::Junction(_) | AnyId::Wire(_)
-                    ) {
-                        return Err(ModelError::InvalidAttachment {
-                            text: text.id,
-                            target,
-                        });
-                    }
-                    let page = self.record(target).and_then(|r| r.page());
-                    if let Some(page) = page
-                        && page != text.page
-                    {
-                        return Err(ModelError::WrongPage {
-                            id: text.id.into(),
-                            expected: page,
-                            found: text.page,
-                        });
-                    }
-                }
-            }
-            Record::Page(page) => {
-                page.structure.validate()?;
-                if !page.structure.product.is_empty() {
-                    return Err(ModelError::InvalidValue {
-                        id: page.id.into(),
-                        field: "structure",
-                    });
-                }
-                if let Some(freeze) = &page.frozen
-                    && (freeze.revision.trim().is_empty()
-                        || freeze.columns.windows(2).any(|w| w[0].0 >= w[1].0))
-                {
-                    return Err(ModelError::InvalidValue {
-                        id: page.id.into(),
-                        field: "frozen",
-                    });
-                }
-            }
-            Record::PotentialSystem(system) => {
-                let members = &system.members;
-                if members
-                    .iter()
-                    .enumerate()
-                    .any(|(i, m)| members[..i].contains(m))
-                {
-                    return Err(ModelError::InvalidValue {
-                        id: system.id.into(),
-                        field: "members",
-                    });
-                }
-            }
-            Record::Structure(structure) => {
-                structure.tag.validate()?;
-                if !structure.tag.product.is_empty() || structure.tag.is_empty() {
-                    return Err(ModelError::InvalidValue {
-                        id: structure.id.into(),
-                        field: "tag",
-                    });
-                }
-                if self
-                    .structures
-                    .values()
-                    .any(|s| s.id != structure.id && s.tag == structure.tag)
-                {
-                    return Err(ModelError::DuplicateStructure(structure.tag.to_string()));
-                }
-                if let Some(plate) = structure.plate
-                    && (plate.width <= 0.0
-                        || plate.height <= 0.0
-                        || plate.margin < 0.0
-                        || plate.margin * 2.0 >= plate.width.min(plate.height)
-                        || !structure.enclosure)
-                {
-                    return Err(ModelError::InvalidValue {
-                        id: structure.id.into(),
-                        field: "plate",
-                    });
-                }
-            }
-            Record::Rail(rail) => {
-                let bad = |field| ModelError::InvalidValue {
-                    id: rail.id.into(),
-                    field,
-                };
-                if rail.length <= 0.0 {
-                    return Err(bad("length"));
-                }
-                if rail.width < 0.0 || rail.height < 0.0 {
-                    return Err(bad("cross_section"));
-                }
-                let on_plate = self
-                    .structures
-                    .get(&rail.structure)
-                    .ok_or(ModelError::NotFound(rail.structure.into()))?;
-                if on_plate.plate.is_none() {
-                    return Err(bad("structure"));
-                }
-            }
-            Record::CabinetPlacement(placement) => {
-                let bad = |field| ModelError::InvalidValue {
-                    id: placement.id.into(),
-                    field,
-                };
-                if !self.devices.contains_key(&placement.device) {
-                    return Err(ModelError::NotFound(placement.device.into()));
-                }
-                let on_plate = self
-                    .structures
-                    .get(&placement.structure)
-                    .ok_or(ModelError::NotFound(placement.structure.into()))?;
-                if on_plate.plate.is_none() {
-                    return Err(bad("structure"));
-                }
-                if self
-                    .cabinet_placements
-                    .values()
-                    .any(|p| p.id != placement.id && p.device == placement.device)
-                {
-                    return Err(bad("device"));
-                }
-                if let Some(rail) = placement.rail {
-                    let rail = self
-                        .rails
-                        .get(&rail)
-                        .ok_or(ModelError::NotFound(rail.into()))?;
-                    if rail.structure != placement.structure {
-                        return Err(bad("rail"));
-                    }
-                } else if placement.rail_offset.is_some() {
-                    return Err(bad("rail_offset"));
-                }
-            }
-            Record::Dismissal(dismissal) => {
-                if dismissal.proposal.is_empty()
-                    || dismissal.subjects.is_empty()
-                    || dismissal.subjects.windows(2).any(|w| w[0] >= w[1])
-                {
-                    return Err(ModelError::InvalidValue {
-                        id: dismissal.id.into(),
-                        field: "subjects",
-                    });
-                }
-            }
+            Record::Symbol(symbol) => self.check_symbol(symbol, current.is_some())?,
+            Record::Junction(junction) => self.check_junction(junction)?,
+            Record::Wire(wire) => self.check_wire(wire)?,
+            Record::Terminal(terminal) => self.check_terminal(terminal)?,
+            Record::Device(device) => self.check_device(device)?,
+            Record::Cable(cable) => self.check_cable(cable)?,
+            Record::Text(text) => self.check_text(text)?,
+            Record::Page(page) => self.check_page(page)?,
+            Record::PotentialSystem(system) => self.check_system(system)?,
+            Record::Structure(structure) => self.check_structure(structure)?,
+            Record::Rail(rail) => self.check_rail(rail)?,
+            Record::CabinetPlacement(placement) => self.check_placement(placement)?,
+            Record::Dismissal(dismissal) => self.check_dismissal(dismissal)?,
+            Record::BlockInstance(instance) => self.check_instance(instance)?,
+            Record::Revision(revision) => self.check_revision(revision)?,
             Record::BlockDefinition(definition) => self.check_block_definition(definition)?,
-            Record::BlockInstance(instance) => {
-                let bad = |field| ModelError::InvalidValue {
-                    id: instance.id.into(),
-                    field,
-                };
-                let definition = self
-                    .block_definitions
-                    .get(&instance.definition)
-                    .ok_or(ModelError::NotFound(instance.definition.into()))?;
-                if instance.values.windows(2).any(|w| w[0].0 >= w[1].0)
-                    || instance
-                        .values
-                        .iter()
-                        .any(|(name, _)| !definition.parameters.iter().any(|p| &p.name == name))
-                {
-                    return Err(bad("values"));
-                }
-                if instance.members.iter().any(|m| {
-                    m.overrides.windows(2).any(|w| w[0] >= w[1])
-                        || !definition.members.iter().any(|t| t.id() == m.template)
-                }) {
-                    return Err(bad("members"));
-                }
-            }
-            Record::Revision(revision) => {
-                let bad = |field| ModelError::InvalidValue {
-                    id: revision.id.into(),
-                    field,
-                };
-                if revision.index.trim().is_empty() || revision.index.trim() != revision.index {
-                    return Err(bad("index"));
-                }
-                if !is_iso_date(&revision.date) {
-                    return Err(bad("date"));
-                }
-                if self
-                    .revisions
-                    .values()
-                    .any(|r| r.id != revision.id && r.index == revision.index)
-                {
-                    return Err(ModelError::DuplicateRevision(revision.index.clone()));
-                }
-            }
             Record::Potential(_) | Record::Part(_) => {}
         }
-        // Texts attached to this object must stay on its page.
-        if current.is_some()
-            && let Some(page) = record.page()
-            && !matches!(record, Record::Page(_))
-            && let Some(text) = referrers().find_map(|r| match r {
-                AnyId::Text(t) => self.texts.get(&t).filter(|t| t.page != page),
-                _ => None,
-            })
-        {
-            return Err(ModelError::WrongPage {
-                id: record.id(),
-                expected: text.page,
-                found: page,
-            });
-        }
-        Ok(())
+        self.check_attached_texts(record, current)
     }
 
     // ----- generic reads ---------------------------------------------------
