@@ -16,7 +16,7 @@ use novo_canvas::tessellate::{ItemMeshCache, Tessellator};
 use novo_checks::calc::tables::TableSet;
 use novo_core::{Document, Placement, Point, Project};
 use novo_numbering::{Mode, Scheme, SchemeKind, Scope, plan};
-use novo_tests::{BigSpec, big_project};
+use novo_tests::{Big, BigSpec, big_project};
 
 /// Step name prefix and its budget in milliseconds on the reference
 /// container (release build). A step over budget fails `--budget`. The first
@@ -131,19 +131,35 @@ fn main() {
     let project = doc.project();
     let pages = project.pages().count();
     let wires = project.wires().count();
+    save_project_option(&args, project);
+    file_steps(&mut b, project, &path);
+    model_queries(&mut b, project, &big);
+    redraw(&mut b, project, &big, pages);
+    edits(&mut b, &mut doc, &big, &path);
+    options_steps(&mut b, doc.project());
+    number_wires(&mut b, &mut doc, wires);
+    engines(&mut b, doc.project(), pages);
+    cabinet_steps(&mut b, doc.project(), &big);
+    finish(&b, &args, spec);
+}
 
+/// `--save-project FILE`: keep the generated project to open in the app.
+fn save_project_option(args: &[String], project: &Project) {
     // `--save-project FILE`: keep the generated project to open in the app (the
     // QA scenario `qa/scenarios/21077-scale-frames.qa` opens it).
-    if let Some(out) = arg(&args, "--save-project") {
+    if let Some(out) = arg(args, "--save-project") {
         let _ = std::fs::remove_file(&out);
         novo_storage::ProjectFile::create(std::path::Path::new(&out), project).expect("save");
         eprintln!("saved the generated project to {out}");
     }
+}
 
+/// Save, JSON and open timings.
+fn file_steps(b: &mut Bench, project: &Project, path: &std::path::Path) {
     // ---- file ---------------------------------------------------------
     b.time("save full", || {
-        novo_storage::ProjectFile::create(&path, project).expect("create");
-        let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+        novo_storage::ProjectFile::create(path, project).expect("create");
+        let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
         ((), format!("{:.1} MB on disk", size as f64 / 1e6))
     });
     b.time("to_json", || {
@@ -157,12 +173,15 @@ fn main() {
     if path.exists() {
         b.time("open file", || {
             (
-                novo_storage::ProjectFile::read(&path).expect("read"),
+                novo_storage::ProjectFile::read(path).expect("read"),
                 String::new(),
             )
         });
     }
+}
 
+/// Model queries: netlist, search, cross references.
+fn model_queries(b: &mut Bench, project: &Project, big: &Big) {
     // ---- model queries -------------------------------------------------
     b.time("netlist (cold)", || {
         let n = project.netlist();
@@ -186,8 +205,10 @@ fn main() {
         let d = big.devices[big.devices.len() / 2];
         (project.cross_references(d), String::new())
     });
+}
 
-    // ---- redraw ---------------------------------------------------------
+/// Page scene and tessellation timings.
+fn redraw(b: &mut Bench, project: &Project, big: &Big, pages: usize) {
     let mid = big.pages[big.pages.len() / 2];
     // What "redraw" measures here: building the page scene from the model and
     // turning it into triangles on the CPU. It is NOT a frame: no GPU, no egui
@@ -237,8 +258,10 @@ fn main() {
             )
         });
     }
+}
 
-    // ---- edits ----------------------------------------------------------
+/// One edit, its undo and an autosave.
+fn edits(b: &mut Bench, doc: &mut Document, big: &Big, path: &std::path::Path) {
     let probe = big.probe;
     b.time("edit one symbol", || {
         doc.transact("Move", |tx| {
@@ -252,7 +275,7 @@ fn main() {
         ((), String::new())
     });
     b.time("autosave one edit", || {
-        let mut file = novo_storage::ProjectFile::open(&path).expect("open");
+        let mut file = novo_storage::ProjectFile::open(path).expect("open");
         let (_, changes) = doc
             .transact("Move", |tx| {
                 tx.move_symbol(probe, Placement::at(Point::new(-40.0, -40.0)))
@@ -261,9 +284,10 @@ fn main() {
         file.save_changes(doc.project(), &changes).expect("save");
         ((), String::new())
     });
-    let project = doc.project();
+}
 
-    // ---- machine options (a copy of the project, so later steps are untouched)
+/// Machine options on a copy of the project.
+fn options_steps(b: &mut Bench, project: &Project) {
     if b.wanted("options") {
         use novo_core::AnyId;
         use novo_workflow::options::{self, OptionDef};
@@ -312,8 +336,11 @@ fn main() {
             ((), note)
         });
     }
+}
 
-    // ---- engines --------------------------------------------------------
+/// Wire numbering: plan, plan again, apply.
+fn number_wires(b: &mut Bench, doc: &mut Document, wires: usize) {
+    let project = doc.project();
     b.time("number wires (plan, fill)", || {
         let p = plan(
             project,
@@ -341,7 +368,10 @@ fn main() {
             ((), String::new())
         });
     }
-    let project = doc.project();
+}
+
+/// Checks, reports, autopilot, xref index and PDF export.
+fn engines(b: &mut Bench, project: &Project, pages: usize) {
     b.time("design checks", || {
         let problems = novo_checks::check(project);
         let note = format!("{} problems", problems.len());
@@ -379,8 +409,10 @@ fn main() {
             )
         });
     }
+}
 
-    // ---- 3D and heat (first cabinet; one cabinet is what a view shows) ---
+/// 3D and heat for the first cabinet.
+fn cabinet_steps(b: &mut Bench, project: &Project, big: &Big) {
     let cab = big.cabinets[0];
     let routed = b
         .time("route all wires (whole project)", || {
@@ -445,8 +477,10 @@ fn main() {
             });
         }
     }
+}
 
-    // ---- report ---------------------------------------------------------
+/// Print the table, write `--out`, apply `--budget`.
+fn finish(b: &Bench, args: &[String], spec: BigSpec) {
     let mut md = "| Step | Time (ms) | Notes |\n| --- | ---: | --- |\n".to_string();
     for r in &b.rows {
         md.push_str(&format!("| {} | {:.1} | {} |\n", r.name, r.ms, r.note));
@@ -457,7 +491,7 @@ fn main() {
         spec.pages(),
         !cfg!(debug_assertions)
     );
-    if let Some(out) = arg(&args, "--out") {
+    if let Some(out) = arg(args, "--out") {
         std::fs::write(&out, &md).expect("write --out");
     }
     if args.iter().any(|a| a == "--budget") {
