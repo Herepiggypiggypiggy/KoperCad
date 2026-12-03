@@ -13,11 +13,6 @@ use report::StandardsFormat;
 
 pub(in crate::app) mod report;
 
-#[cfg(test)]
-mod tests {
-    mod report;
-}
-
 impl NovoApp {
     pub(super) fn standards_window(&mut self, ctx: &egui::Context) {
         if !self.standards_open {
@@ -197,4 +192,9 @@ ui.weak(
         }
         self.standards_open = open;
     }
+}
+
+#[cfg(test)]
+mod tests {
+    mod report;
 }
