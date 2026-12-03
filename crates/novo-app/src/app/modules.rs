@@ -414,6 +414,8 @@ mod view3d_surface_devices_tests;
 mod view3d_surfaces;
 #[cfg(test)]
 mod view3d_tests;
+#[cfg(test)]
+mod test_support;
 mod view3d_tip;
 mod view3d_vents;
 #[cfg(test)]

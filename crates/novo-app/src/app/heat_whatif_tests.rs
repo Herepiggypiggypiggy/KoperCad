@@ -467,7 +467,7 @@ fn the_command_from_the_cabinet_opens_the_wizard_in_3d() {
     use super::Action;
     use super::workspace::Workspace;
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::ShowCabinet);
     d.frame();
@@ -488,7 +488,7 @@ fn the_command_from_the_cabinet_opens_the_wizard_in_3d() {
 fn the_wizard_registers_its_try_button_for_the_lessons() {
     use super::Action;
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::ShowCabinet);
     d.frame();
@@ -508,7 +508,7 @@ fn the_heat_strip_button_in_the_cabinet_also_leads_to_the_3d_view() {
     use super::Action;
     use super::workspace::Workspace;
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::ShowCabinet);
     d.frame();
@@ -524,7 +524,7 @@ fn applying_openings_puts_them_in_the_project_list_as_one_undo_step() {
     use novo_thermal::model::{Opening, Placement};
     use novo_thermal::sweep::{Candidate, Pairing, Piece};
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     let piece = |p, fan| Piece {
         opening: Opening {
             placement: p,
@@ -560,7 +560,7 @@ fn applying_openings_puts_them_in_the_project_list_as_one_undo_step() {
 #[test]
 fn a_move_to_a_gone_rail_changes_nothing_and_says_so() {
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     let cab = {
         let project = d.app.backend.document().unwrap().project();
         project
@@ -630,7 +630,7 @@ fn heat_state_command_requests_the_wizard() {
 #[test]
 fn opening_another_project_closes_the_window_and_drops_the_answer() {
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     let (answer, _, _) = answered();
     d.app
         .cabinet
@@ -650,7 +650,7 @@ fn opening_another_project_closes_the_window_and_drops_the_answer() {
 #[test]
 fn opening_another_project_closes_the_cooling_advice_too() {
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     d.app.cabinet.heat.advice.request();
     assert!(d.app.cabinet.heat.advice.is_open());
     d.app.document_replaced();
@@ -663,7 +663,7 @@ fn opening_another_project_closes_the_cooling_advice_too() {
 #[test]
 fn a_combined_apply_with_a_missing_rail_says_only_the_openings_were_added() {
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     let (answer, _, _) = answered();
     let found = answer.found.unwrap();
     let candidate = found
@@ -733,7 +733,7 @@ fn a_run_in_flight_is_dropped_when_another_project_opens() {
 #[test]
 fn undoing_applied_moves_puts_the_devices_back() {
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     let ctx = d.ctx.clone();
     let (cab, rail, placement) = {
         let project = d.app.backend.document().unwrap().project();

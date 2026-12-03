@@ -6,7 +6,7 @@ use eframe::egui;
 use super::gate1_tests::Drive;
 use super::heat_status::SimStatus;
 use super::sim_chip::{Ask, Tone, describe};
-use super::view3d_tests::drive_with_cabinet;
+use super::test_support::drive_with_cabinet;
 use crate::actions::Action;
 
 fn running(stopping: bool) -> SimStatus {

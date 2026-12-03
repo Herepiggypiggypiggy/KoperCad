@@ -1,6 +1,6 @@
 //! Wire-it in the 3D view: the strip, the lit wire, the ticks in the project.
 
-use super::view3d_tests::drive_with_cabinet;
+use super::test_support::drive_with_cabinet;
 use super::view3d_wire_it::scene_id;
 use crate::actions::Action;
 
