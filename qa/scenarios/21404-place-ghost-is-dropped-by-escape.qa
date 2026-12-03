@@ -1,0 +1,24 @@
+@title Place macro: the circuit on the pointer is dropped by Esc and nothing is placed
+@area Schematic
+@sizes 1366x768 1920x1080
+# Place in the Place macro window puts the circuit on the pointer like Ctrl+K; Esc drops it. Where the user finds it: Ctrl+K "place macro", pick a circuit, Place.
+click_text "New project"
+wait 20
+key ctrl+k
+text "place macro"
+wait 5
+key Enter
+wait 10
+click_text "Motor starter DOL" Label
+wait 10
+click_text Place Button
+wait 5
+move 500 300
+wait 8
+expect "Motor starter DOL"
+shot ghost-before-escape
+key Escape
+wait 8
+expect_not "Motor starter DOL"
+shot ghost-dropped
+check_layout
