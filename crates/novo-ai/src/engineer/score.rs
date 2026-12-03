@@ -304,7 +304,39 @@ pub fn edit_score(before: &Project, after: &Project, build: Option<&Score>) -> E
         }
     }
     let merged = joined_after.values().filter(|n| **n > 1).count();
-    let intact = cut(40, removed * 10 + retagged * 10 + split * 8 + merged * 15);
+    // cross references that were fine before and are not now
+    let was_broken = super::xrefs::broken(before);
+    let xrefs_broken: Vec<String> = super::xrefs::broken(after)
+        .into_iter()
+        .filter(|l| !was_broken.contains(l))
+        .collect();
+    // symbols drawn elsewhere for a device that was deleted: its contacts and coils go too
+    let lost_links: usize = before
+        .devices()
+        .filter(|d| after.device(d.id).is_none())
+        .map(|d| super::xrefs::drawn(before, d.id).len().saturating_sub(1))
+        .sum();
+    let intact = cut(
+        40,
+        removed * 10
+            + retagged * 10
+            + split * 8
+            + merged * 15
+            + xrefs_broken.len() * 8
+            + lost_links * 5,
+    );
+    if lost_links > 0 {
+        notes.push(format!(
+            "{lost_links} cross-referenced symbols deleted with their device"
+        ));
+    }
+    if !xrefs_broken.is_empty() {
+        notes.push(format!(
+            "{} cross references broken ({})",
+            xrefs_broken.len(),
+            xrefs_broken.join("; ")
+        ));
+    }
     if removed > 0 {
         notes.push(format!("{removed} existing devices deleted"));
     }
