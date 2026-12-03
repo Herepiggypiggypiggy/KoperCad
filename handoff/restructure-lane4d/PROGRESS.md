@@ -11,3 +11,5 @@
 - 2026-12-02: #2297 plan_table merged. `draw` (novo-interop eplan/pxf/draw.rs) 422 -> 32 lines, PR below.
 
 - 2026-12-02: #2300 draw merged. `cabinet` (novo-commissioning build.rs) 414 -> 59 lines, PR below.
+
+- 2026-12-02: #2303 commissioning cabinet merged. `apply_one` (novo-parts recipes/apply.rs) 414 -> 22 lines, PR below. view3d_show still waits for #2239.
