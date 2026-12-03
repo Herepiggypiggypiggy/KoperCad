@@ -97,7 +97,7 @@ pub(crate) struct Workbench {
     /// The catalog the part pickers search (inspector, Cables drawer).
     pub(super) part_catalog: super::part_picker::PickerCatalog,
     /// The cable controls of the Cables drawer.
-    pub(super) cable_edit: super::cable_controls::CableEdit,
+    pub(super) cable_edit: super::cable::controls::CableEdit,
     /// The Save as macro window, while it is open.
     pub(super) macro_save: Option<super::macro_actions::SaveDraft>,
     /// The Place macro window.

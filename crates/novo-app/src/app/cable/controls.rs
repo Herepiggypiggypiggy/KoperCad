@@ -13,22 +13,22 @@ use novo_cables::ShieldConnection;
 use novo_core::{Cable, CableId, Project, TerminalId};
 use novo_parts::PartKey;
 
-use super::part_picker::{Candidate, PartPicker, picker_ui};
-use super::{Level, NovoApp};
+use crate::app::part_picker::{Candidate, PartPicker, picker_ui};
+use crate::app::{Level, NovoApp};
 
 /// The cable controls' fields while they are edited.
 #[derive(Debug, Default)]
-pub(super) struct CableEdit {
+pub(in crate::app) struct CableEdit {
     cable: Option<CableId>,
     length: String,
-    pub(super) picker: PartPicker,
+    pub(in crate::app) picker: PartPicker,
     /// Name, type and proposal choices (cable_cores.rs).
-    pub(super) ui: super::cable_cores::CableUi,
+    pub(in crate::app) ui: super::cores::CableUi,
 }
 
 /// What a click or edit in the cable controls asks for.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) enum CableAction {
+pub(in crate::app) enum CableAction {
     AssignPart(PartKey),
     SetLength(Option<f64>),
     /// A typed value that was refused: the reason goes to the status line.
@@ -60,8 +60,8 @@ const MAX_LENGTH_M: f64 = 5000.0;
 
 /// A length typed as `12`, `12.5` or `12,5` metres. Empty clears it. "1,000"
 /// is refused as ambiguous, and so is anything over 5 km.
-pub(super) fn parse_length(text: &str) -> Result<Option<f64>, String> {
-    match super::wire_panel::decimal(text)? {
+pub(in crate::app) fn parse_length(text: &str) -> Result<Option<f64>, String> {
+    match crate::app::wire_panel::decimal(text)? {
         None => Ok(None),
         Some(v) if (0.05..=MAX_LENGTH_M).contains(&v) => Ok(Some(v)),
         Some(_) => Err(format!(
@@ -73,7 +73,7 @@ pub(super) fn parse_length(text: &str) -> Result<Option<f64>, String> {
 /// The longest routed wire among the cable's cores, in metres rounded up to
 /// 0.1: the part of the cable that runs inside the cabinet. `None` when no
 /// core wire is routed yet.
-pub(super) fn routed_length_m(project: &Project, cable: CableId) -> Option<f64> {
+pub(in crate::app) fn routed_length_m(project: &Project, cable: CableId) -> Option<f64> {
     let wires: Vec<u64> = project
         .cable(cable)?
         .cores
@@ -107,7 +107,7 @@ fn connection_text(project: &Project, connection: Option<ShieldConnection>) -> S
 }
 
 /// Draws the Part, Length and Shield rows for `cable`.
-pub(super) fn cable_controls(
+pub(in crate::app) fn cable_controls(
     ui: &mut egui::Ui,
     project: &Project,
     cable: CableId,
@@ -227,7 +227,7 @@ pub(super) fn cable_controls(
     // The cable's findings are flags of the one store (Check > Issues lists
     // the same ones): a triangle row each, the sentence in its detail.
     for flag in flags.at(&novo_flags::Anchor::Cable(cable.raw().to_string()), false) {
-        super::flags_inline::flag_row(ui, flag);
+        crate::app::flags_inline::flag_row(ui, flag);
         // The title alone ("Cable core") names the rule, not the problem: the
         // first line of the detail says what is wrong with this cable.
         if let Some(first) = flag.detail.0.first().filter(|l| **l != flag.title) {
@@ -288,7 +288,7 @@ fn shield_row(
 
 impl NovoApp {
     /// Runs one change to a cable as an undo step of its own.
-    pub(super) fn change_cable<R>(
+    pub(in crate::app) fn change_cable<R>(
         &mut self,
         label: String,
         edit: impl FnOnce(&mut novo_core::Tx<'_>) -> novo_core::Result<R>,
@@ -306,7 +306,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn cable_action(&mut self, cable: CableId, action: CableAction) {
+    pub(in crate::app) fn cable_action(&mut self, cable: CableId, action: CableAction) {
         let Some(tag) = self
             .backend
             .document()
