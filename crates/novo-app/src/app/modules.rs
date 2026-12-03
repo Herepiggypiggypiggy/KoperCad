@@ -443,10 +443,6 @@ mod addons_tests;
 #[cfg(test)]
 mod addons_trust_tests;
 #[cfg(test)]
-mod assembly_pack_tests;
-#[cfg(test)]
-mod assembly_tests;
-#[cfg(test)]
 mod bench_tests;
 #[cfg(test)]
 mod cabinet_arrange_tests;

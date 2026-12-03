@@ -3,9 +3,9 @@
 
 use novo_core::{DeviceTag, Value};
 
-use super::Level;
-use super::cabinet::Ask;
-use super::gate1_tests::Drive;
+use crate::app::Level;
+use crate::app::cabinet::Ask;
+use crate::app::gate1_tests::Drive;
 use crate::actions::Action;
 
 fn cabinet_with_devices(d: &mut Drive) {
