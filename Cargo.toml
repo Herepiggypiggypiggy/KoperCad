@@ -128,14 +128,11 @@ opt-level = 3
 [profile.dev.package.novo-cfd]
 opt-level = 3
 
-# The add-on engine (wasmi) is optimised in dev builds so its tests and the app's add-on engines run at a
-# sensible speed. On Windows the host test crashed (STATUS_ACCESS_VIOLATION) with this until the host stopped
-# calling `Caller::get_export`; the `host` test in novo-addons guards it (handoff/addon-crash/).
-[profile.dev.package.wasmi]
-opt-level = 2
-[profile.dev.package.wasmi_core]
-opt-level = 2
-[profile.dev.package.wasmi_ir]
-opt-level = 2
-[profile.dev.package.wasmi_collections]
+# Third-party crates (egui, epaint, image, rusqlite...) are compiled once and
+# cached, but unoptimised they dominate the time of every test that renders a
+# frame or loads a project. Workspace crates stay unoptimised for fast rebuilds.
+# This includes wasmi (the add-on engine): its host test used to crash on Windows when wasmi was
+# optimised (STATUS_ACCESS_VIOLATION from `Caller::get_export`); the host no longer calls it and
+# novo-addons `host` guards it (handoff/addon-crash/).
+[profile.dev.package."*"]
 opt-level = 2

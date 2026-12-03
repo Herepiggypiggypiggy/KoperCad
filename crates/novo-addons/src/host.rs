@@ -29,7 +29,7 @@
 
 use serde_json::{Value, json};
 use wasmi::{
-    Caller, Config, Engine, Extern, Linker, Memory, Module, Store, StoreLimits, StoreLimitsBuilder,
+    Caller, Config, Engine, Linker, Memory, Module, Store, StoreLimits, StoreLimitsBuilder,
     TypedFunc,
 };
 
@@ -96,6 +96,10 @@ impl std::error::Error for CallError {}
 
 struct State {
     limits: StoreLimits,
+    /// The engine's linear memory, known once it is instantiated. The log call reads it from here:
+    /// `Caller::get_export` goes through a raw instance pointer that was invalid under optimisation
+    /// (access violation on Windows), so the host never uses it.
+    memory: Option<Memory>,
     log: std::collections::VecDeque<String>,
     log_bytes: usize,
     log_cap: usize,
@@ -176,6 +180,7 @@ impl EngineHost {
                 .memories(1)
                 .tables(4)
                 .build(),
+            memory: None,
             log: std::collections::VecDeque::new(),
             log_bytes: 0,
             log_cap: limits.log_bytes,
@@ -200,8 +205,8 @@ impl EngineHost {
                         return Err(wasmi::Error::from(wasmi::TrapCode::OutOfFuel));
                     }
                     let _ = caller.set_fuel(left - LOG_FUEL);
-                    let Some(memory) = caller.get_export("memory").and_then(Extern::into_memory)
-                    else {
+                    // not known yet while the start function runs: that log line is dropped
+                    let Some(memory) = caller.data().memory else {
                         return Ok(());
                     };
                     let len = (len.max(0) as usize).min(512);
@@ -234,6 +239,7 @@ impl EngineHost {
         let memory = instance
             .get_memory(&store, "memory")
             .ok_or_else(|| engine_error("the engine does not export `memory`"))?;
+        store.data_mut().memory = Some(memory);
         let alloc = instance
             .get_typed_func::<i32, i32>(&store, "kc_alloc")
             .map_err(|_| engine_error("the engine does not export `kc_alloc(i32) -> i32`"))?;

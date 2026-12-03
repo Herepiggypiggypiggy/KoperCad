@@ -393,14 +393,24 @@ impl Ctx<'_> {
     /// Runs one step. `Err` stops the scenario (the app is gone or the step
     /// cannot go on); findings are recorded and the run continues.
     pub(crate) fn step(&mut self, words: &[String]) -> Result<(), String> {
+        for step in [
+            Self::steps_setup,
+            Self::steps_capture,
+            Self::steps_input,
+            Self::steps_expect,
+        ] {
+            if step(self, words)? {
+                return Ok(());
+            }
+        }
+        self.steps_rest(words)
+    }
+
+    /// Steps that start the app with a project, a library or a seed Returns whether the step was one of these.
+    fn steps_setup(&mut self, words: &[String]) -> Result<bool, String> {
         let a = |i: usize| words.get(i).map(String::as_str);
         let need = |i: usize, what: &str| a(i).ok_or_else(|| format!("{} needs {what}", words[0]));
-        let num = |i: usize, what: &str| -> Result<f64, String> {
-            need(i, what)?
-                .parse::<f64>()
-                .map_err(|_| format!("{} needs a number for {what}", words[0]))
-        };
-        match words[0].as_str() {
+        let done: Result<(), String> = match words[0].as_str() {
             "open" => {
                 let mut p = self.resolve(need(1, "a project file")?)?;
                 if !p.exists() {
@@ -481,6 +491,53 @@ impl Ctx<'_> {
                 self.srv.set_project(None);
                 self.srv.ensure()
             }
+            "open_starter_example" => {
+                // `open_starter_example`: the setup step of most scenarios. "Open
+                // example" opens the Templates and examples window; the
+                // motor starter is its first example tile.
+                let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
+                self.step(&w(&["click_text", "Open example"]))?;
+                self.step(&w(&["wait", "10"]))?;
+                self.step(&w(&["text", "starter"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["click_text", "Open motor starter example"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["click_text", "Open", "Button"]))?;
+                self.step(&w(&["wait", "20"]))
+            }
+            "import_table" => {
+                // `import_table FILE`: File > Import... > Import parts table,
+                // with the file dialog answered, so a scenario can
+                // screenshot the mapping, rows and refusal screens.
+                let file = need(1, "a table file")?.to_owned();
+                let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
+                self.step(&w(&["answer_dialog", &file]))?;
+                self.step(&w(&["click_text", "File"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["click_text", "Import..."]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["text", "table"]))?;
+                self.step(&w(&["wait", "4"]))?;
+                self.step(&w(&["click_text", "Import parts table"]))?;
+                self.step(&w(&["wait", "2"]))?;
+                self.step(&w(&["click_text", "Import", "Button", "#1"]))?;
+                self.step(&w(&["wait", "20"]))
+            }
+            _ => return Ok(false),
+        };
+        done.map(|()| true)
+    }
+
+    /// Steps that wait, measure and capture Returns whether the step was one of these.
+    fn steps_capture(&mut self, words: &[String]) -> Result<bool, String> {
+        let a = |i: usize| words.get(i).map(String::as_str);
+        let need = |i: usize, what: &str| a(i).ok_or_else(|| format!("{} needs {what}", words[0]));
+        let num = |i: usize, what: &str| -> Result<f64, String> {
+            need(i, what)?
+                .parse::<f64>()
+                .map_err(|_| format!("{} needs a number for {what}", words[0]))
+        };
+        let done: Result<(), String> = match words[0].as_str() {
             "shot" => {
                 let label = need(1, "a label")?;
                 self.take_shot(label)?;
@@ -579,6 +636,49 @@ impl Ctx<'_> {
                     .push(format!("window after resize: {}x{}", w.0, w.1));
                 Ok(())
             }
+            "tree" => {
+                // For scenario authors: every labelled widget, saved beside the logs.
+                let nodes = self.tree()?;
+                let filter = a(1).map(str::to_lowercase);
+                let mut text = String::new();
+                for n in &nodes {
+                    let line = format!(
+                        "{} '{}' {} {}",
+                        n["role"].as_str().unwrap_or("?"),
+                        n["label"].as_str().unwrap_or(""),
+                        n["value"].as_str().unwrap_or(""),
+                        n["rect"]
+                    );
+                    if filter
+                        .as_ref()
+                        .is_none_or(|f| line.to_lowercase().contains(f))
+                    {
+                        text.push_str(&line);
+                        text.push('\n');
+                    }
+                }
+                self.tree_n += 1;
+                let name = format!(
+                    "logs/{}-{}-tree-{}.txt",
+                    self.scenario.file, self.size, self.tree_n
+                );
+                std::fs::write(self.out.join(name), text).map_err(|e| e.to_string())
+            }
+            _ => return Ok(false),
+        };
+        done.map(|()| true)
+    }
+
+    /// Steps that drive the mouse, the keyboard and dialogs Returns whether the step was one of these.
+    fn steps_input(&mut self, words: &[String]) -> Result<bool, String> {
+        let a = |i: usize| words.get(i).map(String::as_str);
+        let need = |i: usize, what: &str| a(i).ok_or_else(|| format!("{} needs {what}", words[0]));
+        let num = |i: usize, what: &str| -> Result<f64, String> {
+            need(i, what)?
+                .parse::<f64>()
+                .map_err(|_| format!("{} needs a number for {what}", words[0]))
+        };
+        let done: Result<(), String> = match words[0].as_str() {
             "click_text" => {
                 // `click_text "Reports" #2` picks the second match: the same
                 // label can be a menu and a workspace button.
@@ -735,38 +835,16 @@ impl Ctx<'_> {
                     .tool("answer_dialog", &json!({"path": p.to_string_lossy()}))
                     .map(|_| ())
             }
-            "open_starter_example" => {
-                // `open_starter_example`: the setup step of most scenarios. "Open
-                // example" opens the Templates and examples window; the
-                // motor starter is its first example tile.
-                let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
-                self.step(&w(&["click_text", "Open example"]))?;
-                self.step(&w(&["wait", "10"]))?;
-                self.step(&w(&["text", "starter"]))?;
-                self.step(&w(&["wait", "4"]))?;
-                self.step(&w(&["click_text", "Open motor starter example"]))?;
-                self.step(&w(&["wait", "4"]))?;
-                self.step(&w(&["click_text", "Open", "Button"]))?;
-                self.step(&w(&["wait", "20"]))
-            }
-            "import_table" => {
-                // `import_table FILE`: File > Import... > Import parts table,
-                // with the file dialog answered, so a scenario can
-                // screenshot the mapping, rows and refusal screens.
-                let file = need(1, "a table file")?.to_owned();
-                let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
-                self.step(&w(&["answer_dialog", &file]))?;
-                self.step(&w(&["click_text", "File"]))?;
-                self.step(&w(&["wait", "4"]))?;
-                self.step(&w(&["click_text", "Import..."]))?;
-                self.step(&w(&["wait", "4"]))?;
-                self.step(&w(&["text", "table"]))?;
-                self.step(&w(&["wait", "4"]))?;
-                self.step(&w(&["click_text", "Import parts table"]))?;
-                self.step(&w(&["wait", "2"]))?;
-                self.step(&w(&["click_text", "Import", "Button", "#1"]))?;
-                self.step(&w(&["wait", "20"]))
-            }
+            _ => return Ok(false),
+        };
+        done.map(|()| true)
+    }
+
+    /// Steps that expect or check something and record findings Returns whether the step was one of these.
+    fn steps_expect(&mut self, words: &[String]) -> Result<bool, String> {
+        let a = |i: usize| words.get(i).map(String::as_str);
+        let need = |i: usize, what: &str| a(i).ok_or_else(|| format!("{} needs {what}", words[0]));
+        let done: Result<(), String> = match words[0].as_str() {
             "expect" | "expect_not" => {
                 let want = need(1, "text")?.to_lowercase();
                 let nodes = self.tree()?;
@@ -923,7 +1001,7 @@ impl Ctx<'_> {
                         "the export wrote the file",
                         "not found".into(),
                     );
-                    return Ok(());
+                    return Ok(true);
                 }
                 let dir = self.out.join("files");
                 std::fs::create_dir_all(&dir)
@@ -1033,6 +1111,14 @@ impl Ctx<'_> {
                 }
                 Ok(())
             }
+            _ => return Ok(false),
+        };
+        done.map(|()| true)
+    }
+
+    /// The sweeps, `note`, `try` and the unknown step.
+    fn steps_rest(&mut self, words: &[String]) -> Result<(), String> {
+        match words[0].as_str() {
             "sweep_commands" => {
                 // Every command of the command field, by its own label.
                 let mut group = None;
@@ -1067,34 +1153,6 @@ impl Ctx<'_> {
                     return Err("no lessons found under assets/lessons".into());
                 }
                 self.sweep("lessons", todo)
-            }
-            "tree" => {
-                // For scenario authors: every labelled widget, saved beside the logs.
-                let nodes = self.tree()?;
-                let filter = a(1).map(str::to_lowercase);
-                let mut text = String::new();
-                for n in &nodes {
-                    let line = format!(
-                        "{} '{}' {} {}",
-                        n["role"].as_str().unwrap_or("?"),
-                        n["label"].as_str().unwrap_or(""),
-                        n["value"].as_str().unwrap_or(""),
-                        n["rect"]
-                    );
-                    if filter
-                        .as_ref()
-                        .is_none_or(|f| line.to_lowercase().contains(f))
-                    {
-                        text.push_str(&line);
-                        text.push('\n');
-                    }
-                }
-                self.tree_n += 1;
-                let name = format!(
-                    "logs/{}-{}-tree-{}.txt",
-                    self.scenario.file, self.size, self.tree_n
-                );
-                std::fs::write(self.out.join(name), text).map_err(|e| e.to_string())
             }
             "note" => Ok(()),
             "try" => {
