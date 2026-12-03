@@ -272,7 +272,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1852-wire-shape-switch | Wiring guide: click the Shape switch to change between Corners and Lines | Schematic | 1366x768 |  | 22 | - |
 | 1853-place-rules-surfaces | Place rules: door and other surfaces as cards | Cabinet | 1366x768 |  | 23 | - |
 | 1854-place-rules-surfaces-1920 | Place rules: door and other surfaces as cards (1920x1080) | Cabinet | 1920x1080 |  | 23 | - |
-| 1855-wire-shape-switch-1920 | Wiring guide: click the Shape switch to change between Corners and Lines (1920x1080) | Schematic | 1920x1080 |  | 22 | - |
+| 1855-wire-shape-switch-1920 | Wiring guide: click the Shape switch to change between Corners and Lines (1920x1080) | Schematic | 1920x1080 |  | 24 | - |
 | 18590-heat-up-wall-and-plate-mass-line-1366 | Heat-up: the wall and plate mass line fits the Heat strip | Cabinet | 1366x768 |  | 15 | - |
 | 18591-heat-up-wall-and-plate-mass-line-1920 | Heat-up: the wall and plate mass line fits the Heat strip | Cabinet | 1920x1080 |  | 15 | - |
 | 186-workpack-needs-a-plate | Work cards: a project without a cabinet plate says so and writes nothing | Reports | both |  | 12 | - |
@@ -1021,8 +1021,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 733-learn-potentials-rail | Lesson walk after the rail: potentials (every step, Do it for me or Next) | Learn | both |  | 45 | - |
 | 734-learn-generated-pages-rail | Lesson walk after the rail: generated-pages (every step, Do it for me or Next) | Learn | both |  | 63 | - |
 | 735-learn-cross-references-rail | Lesson walk after the rail: cross-references (every step, Do it for me or Next) | Learn | both |  | 45 | - |
-| 736-wire-with-the-rail | A wire under way: the tool rail stays put and Select still works | Schematic | 1366x768 |  | 30 | - |
-| 736b-wire-with-the-rail-1920 | A wire under way: the tool rail stays put and Select still works (1920x1080) | Schematic | 1920x1080 |  | 30 | - |
+| 736-wire-with-the-rail | A wire under way: the tool rail stays put and Select still works | Schematic | 1366x768 |  | 31 | - |
+| 736b-wire-with-the-rail-1920 | A wire under way: the tool rail stays put and Select still works (1920x1080) | Schematic | 1920x1080 |  | 31 | - |
 | 7370-start-centre | Start centre: templates and examples as tiles, search, detail pane, Create button | Layout | both |  | 28 | - |
 | 7371-project-centre | Project settings centre: standard, rules, languages, options and generate as tiles | Layout | both |  | 23 | - |
 | 7372-numbering-centre | Numbering centre: wire, device and I/O numbering as tiles | Layout | both |  | 26 | - |
@@ -1099,13 +1099,13 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 771-3d-rail | 3D rail: rows, expand, Align flyout, chip stays clear | Layout | both |  | 23 | - |
 | 78-build-claim | Build mode: take a step so a second person does not reach for the same one | Cabinet | both |  | 19 | - |
 | 79-cabinet-rail-snap | Cabinet: a device dragged near its rail clips onto it by its centre, one dragged away leaves it | Cabinet | 1366x768 |  | 25 | - |
-| 790-wire-cancel-by-esc-and-right-click | A wire in progress is cancelled by Esc or right click | Schematic | 1366x768 |  | 33 | - |
-| 790b-wire-cancel-by-esc-and-right-click-1920 | A wire in progress is cancelled by Esc or right click (1920x1080) | Schematic | 1920x1080 |  | 33 | - |
+| 790-wire-cancel-by-esc-and-right-click | A wire in progress is cancelled by Esc or right click | Schematic | 1366x768 |  | 34 | - |
+| 790b-wire-cancel-by-esc-and-right-click-1920 | A wire in progress is cancelled by Esc or right click (1920x1080) | Schematic | 1920x1080 |  | 34 | - |
 | 791-go-to-page-in-palette | Ctrl+K "go to page 1a" finds the page | Schematic | both |  | 7 | - |
 | 792-circuit-lands-in-view | A placed circuit lands in the visible part of a drawn page | Schematic | both |  | 23 | - |
 | 793-empty-page-hint-stays-behind | The empty-page hint does not draw over a symbol being placed | Schematic | both |  | 15 | - |
-| 794-double-click-tag-renames | Double-clicking a tag label next to a pin renames, not wires | Schematic | 1366x768 |  | 24 | - |
-| 794b-double-click-tag-renames-1920 | Double-clicking a tag label next to a pin renames, not wires (1920x1080) | Schematic | 1920x1080 |  | 24 | - |
+| 794-double-click-tag-renames | Double-clicking a tag label next to a pin renames, not wires | Schematic | 1366x768 |  | 25 | - |
+| 794b-double-click-tag-renames-1920 | Double-clicking a tag label next to a pin renames, not wires (1920x1080) | Schematic | 1920x1080 |  | 25 | - |
 | 795-interruption-tip-connects | Clicking the tip of an interruption arrow wires its pin | Schematic | 1366x768 |  | 16 | - |
 | 795b-interruption-tip-connects-1920 | Clicking the tip of an interruption arrow wires its pin (1920x1080) | Schematic | 1920x1080 |  | 16 | - |
 | 797-circuit-lands-at-the-pointer | A placed circuit lands where the pointer was on the drawing | Schematic | 1366x768 |  | 36 | - |
@@ -1150,8 +1150,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 93-lesson-narrow-window | Longest lesson step in a narrow window | Learn | 1024x600 |  | 26 | - |
 | 94-lesson-after-build-mode | A lesson started after one that left Build mode open | Learn | both |  | 32 | - |
 | 9400-triangles-red-pill-and-list | Errors: red triangle in the pill and the list, both sizes | Schematic | both |  | 9 | - |
-| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 34 | - |
-| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 34 | - |
+| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 35 | - |
+| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 35 | - |
 | 9410-cabinet-plate-triangle-1366x768 | Cabinet plate: a problem is a triangle on the plate, the pill counts it, Locate and Waive work (1366x768) | Cabinet | 1366x768 |  | 23 | - |
 | 9420-cabinet-rule-flags-in-issues-1366x768 | Cabinet: plate triangles and Issues rows after the follow-up, no duplicate ids (1366x768) | Cabinet | 1366x768 |  | 13 | - |
 | 9430-3d-flag-on-device-1366x768 | 3D view: device problem and refused copy are triangles (1366x768) | 3D | 1366x768 |  | 22 | - |
@@ -1159,8 +1159,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9450-bench-size-wires-button | Bench output: one primary pack button and a Size N wires fix on the blocking line | Reports | both |  | 27 | - |
 | 9451-wire-it-export-failure | Wiring: a Wire-it export that cannot be written is a triangle on the job, with Retry | Reports | both |  | 31 | - |
 | 9452-wire-it-nothing-to-run | Wiring: an export with nothing to do is a yellow triangle on the job | Reports | both |  | 17 | 14 |
-| 9470-triangles-refusal-1366x768 | A refused edit is a triangle with the reason in a popover, not a toast (1366x768) | Schematic | 1366x768 |  | 42 | - |
-| 9471-triangles-refusal-1920x1080 | A refused edit is a triangle with the reason in a popover, not a toast (1920x1080) | Schematic | 1920x1080 |  | 42 | - |
+| 9470-triangles-refusal-1366x768 | A refused rename says why under the Inspector field, not in a toast (1366x768) | Schematic | 1366x768 |  | 39 | - |
+| 9471-triangles-refusal-1920x1080 | A refused rename says why under the Inspector field, not in a toast (1920x1080) | Schematic | 1920x1080 |  | 39 | - |
 | 9480-plc-card-triangle-rows-1366 | PLC card dialog and overview: a bad layout is a triangle row with its reason in a popup | Schematic | 1366x768 |  | 23 | - |
 | 9481-refused-edit-triangle-1366 | A refused terminal edit is a transient triangle in the canvas corner, not a toast | Schematic | 1366x768 |  | 20 | - |
 | 9482-plc-card-triangle-rows-1920 | PLC card dialog and overview: a bad layout is a triangle row with its reason in a popup | Schematic | 1920x1080 |  | 23 | - |

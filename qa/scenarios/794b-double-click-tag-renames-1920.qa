@@ -2,8 +2,10 @@
 @area Schematic
 @sizes 1920x1080
 # Test report 30 and 35: a double click on a tag label beside a pin started a wire, and a rename field that failed to open left Ctrl+A selecting the whole page.
+# The circuit lands where the pointer last was, so the pointer is parked first: the coordinates below do not depend on where the start screen's New project button sits.
 click_text "New project"
 wait 20
+move 300 200
 key ctrl+k
 text "motor starter dol"
 wait 5
@@ -18,7 +20,7 @@ wait 20
 # egui counts a third click when the click before the pair is under 0.6 s old, so wait real time first.
 click 1100 600
 wait_s 1
-click 457 258 double
+click 547 366 double
 wait 8
 shot double
 expect "Enter renames"
