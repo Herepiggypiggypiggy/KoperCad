@@ -955,7 +955,6 @@ impl NovoApp {
 
     /// Escape leaves the live view when nothing else is using the key.
     fn live_escape(&mut self, ctx: &egui::Context) {
-
         // Escape, when nothing else is using it (the command field, the
         // pages flyout, a menu, a text box or a dialog such as the PLC window).
         if ctx.input(|i| i.key_pressed(egui::Key::Escape))
@@ -1109,50 +1108,50 @@ impl NovoApp {
             .iter()
             .map(|b| (b.symbol, symbol_name(project, b.symbol)))
             .collect();
-    Some(Snap {
-        page,
-        viewport,
-        dt,
-        timing,
-        wires,
-        legend,
-        badges,
-        driven,
-        energized,
-        coils,
-        inputs,
-        colors,
-        states,
-        poles,
-        story,
-        supply,
-        live_flags,
-        answer,
-        path_nets,
-        break_symbols,
-        answer_dead,
-        analysis,
-        glows,
-        flow,
-        timers,
-        names,
-    })
+        Some(Snap {
+            page,
+            viewport,
+            dt,
+            timing,
+            wires,
+            legend,
+            badges,
+            driven,
+            energized,
+            coils,
+            inputs,
+            colors,
+            states,
+            poles,
+            story,
+            supply,
+            live_flags,
+            answer,
+            path_nets,
+            break_symbols,
+            answer_dead,
+            analysis,
+            glows,
+            flow,
+            timers,
+            names,
+        })
     }
 
     /// Devices: lamps glow, motors turn, coils pull in; hoist and drive badges.
     fn live_paint_devices(&mut self, ctx: &egui::Context, canvas: egui::Rect, snap: &Snap) -> bool {
-    let Some(doc) = self.backend.document() else {
-        return false;
-    };
-    let project = doc.project();
-    let page = snap.page;
-    let viewport = snap.viewport;
-    let dt = snap.dt;
-    let energized = &snap.energized;
-    let states = &snap.states;
-    let poles = &snap.poles;
-    let timers = &snap.timers;
-    let to_screen = to_screen_fn(viewport, canvas);
+        let Some(doc) = self.backend.document() else {
+            return false;
+        };
+        let project = doc.project();
+        let page = snap.page;
+        let viewport = snap.viewport;
+        let dt = snap.dt;
+        let energized = &snap.energized;
+        let states = &snap.states;
+        let poles = &snap.poles;
+        let timers = &snap.timers;
+        let to_screen = to_screen_fn(viewport, canvas);
         // Devices: lamps glow, motors turn, coils pull in.
         let animating = self.wb.live.anim.paint(&Frame {
             ctx,
@@ -1195,19 +1194,19 @@ impl NovoApp {
             page,
             &self.wb.drive_run,
         );
-    animating
+        animating
     }
 
     /// Wires: lit in their colour, dimmed when nothing reaches them.
     fn live_wire_looks(&mut self, snap: &Snap) {
-    let Some(doc) = self.backend.document() else {
-        return;
-    };
-    let project = doc.project();
-    let wires = &snap.wires;
-    let colors = &snap.colors;
-    let path_nets = &snap.path_nets;
-    let answer_dead = snap.answer_dead;
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let project = doc.project();
+        let wires = &snap.wires;
+        let colors = &snap.colors;
+        let path_nets = &snap.path_nets;
+        let answer_dead = snap.answer_dead;
         // Wires: lit in their colour, dimmed when nothing reaches them. The
         // canvas draws them in its wire layer, under the symbols and text.
         let dead_wire = crate::theme::potentials().dead;
@@ -1249,10 +1248,10 @@ impl NovoApp {
 
     /// Current paths: thin dashes on the wires that lie on a route to a device drawing current.
     fn live_flow_marks(&mut self, ctx: &egui::Context, canvas: egui::Rect, snap: &Snap) {
-    let viewport = snap.viewport;
-    let wires = &snap.wires;
-    let flow = &snap.flow;
-    let to_screen = to_screen_fn(viewport, canvas);
+        let viewport = snap.viewport;
+        let wires = &snap.wires;
+        let flow = &snap.flow;
+        let to_screen = to_screen_fn(viewport, canvas);
         // Current paths: thin dashes on the wires that lie on a route to a
         // device drawing current. A model of where, not how much or which way.
         if !flow.is_empty() {
@@ -1284,12 +1283,12 @@ impl NovoApp {
 
     /// Hovering a wire says what it carries right now.
     fn live_wire_hover(&mut self, ctx: &egui::Context, canvas: egui::Rect, snap: &Snap) {
-    let viewport = snap.viewport;
-    let wires = &snap.wires;
-    let colors = &snap.colors;
-    let analysis = &snap.analysis;
-    let flow = &snap.flow;
-    let to_screen = to_screen_fn(viewport, canvas);
+        let viewport = snap.viewport;
+        let wires = &snap.wires;
+        let colors = &snap.colors;
+        let analysis = &snap.analysis;
+        let flow = &snap.flow;
+        let to_screen = to_screen_fn(viewport, canvas);
         // Hovering a wire says what it carries right now.
         if let Some(pointer) = ctx.pointer_hover_pos()
             && canvas.contains(pointer)
@@ -1344,17 +1343,22 @@ impl NovoApp {
     }
 
     /// "Why?": a click in Why mode, or an Alt+click, asks about the device under the pointer, else the wire.
-    fn live_ask_why(&mut self, ctx: &egui::Context, canvas: egui::Rect, snap: &Snap) -> (Option<Target>, bool) {
-    let viewport = snap.viewport;
-    let Some(doc) = self.backend.document() else {
-        return (None, false);
-    };
-    let project = doc.project();
-    let page = snap.page;
-    let wires = &snap.wires;
-    let badges = &snap.badges;
-    let coils = &snap.coils;
-    let to_screen = to_screen_fn(viewport, canvas);
+    fn live_ask_why(
+        &mut self,
+        ctx: &egui::Context,
+        canvas: egui::Rect,
+        snap: &Snap,
+    ) -> (Option<Target>, bool) {
+        let viewport = snap.viewport;
+        let Some(doc) = self.backend.document() else {
+            return (None, false);
+        };
+        let project = doc.project();
+        let page = snap.page;
+        let wires = &snap.wires;
+        let badges = &snap.badges;
+        let coils = &snap.coils;
+        let to_screen = to_screen_fn(viewport, canvas);
         let mut asked: Option<Target> = None;
         let alt = ctx.input(|i| i.modifiers.alt);
         if (self.wb.live.why_mode || alt)
@@ -1400,24 +1404,31 @@ impl NovoApp {
             };
             asked = device.or_else(wire);
         }
-    (asked, alt)
+        (asked, alt)
     }
 
     /// Pole, coil and PLC input badges, and the glow behind lit loads.
-    fn live_badges(&mut self, ctx: &egui::Context, canvas: egui::Rect, snap: &Snap, explaining: bool, hands: &mut Hands) {
-    let viewport = snap.viewport;
-    let Some(doc) = self.backend.document() else {
-        return;
-    };
-    let project = doc.project();
-    let badges = &snap.badges;
-    let driven = &snap.driven;
-    let coils = &snap.coils;
-    let inputs = &snap.inputs;
-    let break_symbols = &snap.break_symbols;
-    let glows = &snap.glows;
-    let names = &snap.names;
-    let to_screen = to_screen_fn(viewport, canvas);
+    fn live_badges(
+        &mut self,
+        ctx: &egui::Context,
+        canvas: egui::Rect,
+        snap: &Snap,
+        explaining: bool,
+        hands: &mut Hands,
+    ) {
+        let viewport = snap.viewport;
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let project = doc.project();
+        let badges = &snap.badges;
+        let driven = &snap.driven;
+        let coils = &snap.coils;
+        let inputs = &snap.inputs;
+        let break_symbols = &snap.break_symbols;
+        let glows = &snap.glows;
+        let names = &snap.names;
+        let to_screen = to_screen_fn(viewport, canvas);
         // Pole badges: a click closes or opens the pole.
         let reduced = self.settings.reduce_motion;
         let time = ctx.input(|i| i.time);
@@ -1605,23 +1616,29 @@ impl NovoApp {
     }
 
     /// The "Live potentials" card: story, operate buttons, legend, Why? and the values block.
-    fn live_card(&mut self, ctx: &egui::Context, canvas: egui::Rect, snap: &Snap, hands: &mut Hands) -> CardOut {
-    let Some(doc) = self.backend.document() else {
-        return CardOut::default();
-    };
-    let project = doc.project();
-    let page = snap.page;
-    let timing = snap.timing;
-    let legend = &snap.legend;
-    let badges = &snap.badges;
-    let colors = &snap.colors;
-    let poles = &snap.poles;
-    let story = &snap.story;
-    let supply = snap.supply;
-    let live_flags = &snap.live_flags;
-    let answer = &snap.answer;
-    let analysis = &snap.analysis;
-    let flow = &snap.flow;
+    fn live_card(
+        &mut self,
+        ctx: &egui::Context,
+        canvas: egui::Rect,
+        snap: &Snap,
+        hands: &mut Hands,
+    ) -> CardOut {
+        let Some(doc) = self.backend.document() else {
+            return CardOut::default();
+        };
+        let project = doc.project();
+        let page = snap.page;
+        let timing = snap.timing;
+        let legend = &snap.legend;
+        let badges = &snap.badges;
+        let colors = &snap.colors;
+        let poles = &snap.poles;
+        let story = &snap.story;
+        let supply = snap.supply;
+        let live_flags = &snap.live_flags;
+        let answer = &snap.answer;
+        let analysis = &snap.analysis;
+        let flow = &snap.flow;
         let closed = badges.iter().filter(|b| b.closed).count();
         let mut open_all = false;
         let mut leave = false;
@@ -1894,49 +1911,76 @@ impl NovoApp {
                 ui.weak("Nothing is energized");
             }
         });
-    CardOut {
-        leave,
-        open_all,
-        open_plc,
-        open_controller,
-        open_motor,
-        toggle_why,
-        toggle_flow,
-        flow_rect,
-        clear_why,
-        follow,
-        go_to,
-        place_feed,
-        add_supply,
-        held_now,
-        head_seen,
-        card_rect: card.map(|c| c.response.rect),
-        flag_click,
-        plc_running,
-    }
+        CardOut {
+            leave,
+            open_all,
+            open_plc,
+            open_controller,
+            open_motor,
+            toggle_why,
+            toggle_flow,
+            flow_rect,
+            clear_why,
+            follow,
+            go_to,
+            place_feed,
+            add_supply,
+            held_now,
+            head_seen,
+            card_rect: card.map(|c| c.response.rect),
+            flag_click,
+            plc_running,
+        }
     }
 
     /// Hands what the frame found back to the app: anchors, repaints and the clicks.
-    fn live_apply(&mut self, ctx: &egui::Context, canvas: egui::Rect, snap: &Snap, out: CardOut, hands: Hands) {
-    let timing = snap.timing;
-    let driven = &snap.driven;
-    let break_symbols = &snap.break_symbols;
-    let CardOut {
-        leave, open_all, open_plc, open_controller, open_motor, toggle_why, toggle_flow, flow_rect,
-        clear_why, follow, go_to, place_feed, add_supply, held_now, head_seen, card_rect, flag_click,
-        plc_running,
-    } = out;
-    let Hands { clicked, pressed, coil_clicked, pole_rect, coil_rect, output_rect, asked, animating } = hands;
+    fn live_apply(
+        &mut self,
+        ctx: &egui::Context,
+        canvas: egui::Rect,
+        snap: &Snap,
+        out: CardOut,
+        hands: Hands,
+    ) {
+        let timing = snap.timing;
+        let driven = &snap.driven;
+        let break_symbols = &snap.break_symbols;
+        let CardOut {
+            leave,
+            open_all,
+            open_plc,
+            open_controller,
+            open_motor,
+            toggle_why,
+            toggle_flow,
+            flow_rect,
+            clear_why,
+            follow,
+            go_to,
+            place_feed,
+            add_supply,
+            held_now,
+            head_seen,
+            card_rect,
+            flag_click,
+            plc_running,
+        } = out;
+        let Hands {
+            clicked,
+            pressed,
+            coil_clicked,
+            pole_rect,
+            coil_rect,
+            output_rect,
+            asked,
+            animating,
+        } = hands;
         self.wb.live.head_last = head_seen;
         if held_now {
             self.wb.live.head_height = self.wb.live.head_height.max(head_seen);
         }
         for (id, rect, label) in [
-            (
-                "live.card",
-                card_rect,
-                "Live potentials",
-            ),
+            ("live.card", card_rect, "Live potentials"),
             ("live.pole", pole_rect, "Pole badge"),
             ("live.coil", coil_rect, "Coil badge"),
             ("live.output", output_rect, "Output badge"),
@@ -2042,7 +2086,6 @@ impl NovoApp {
         self.controller_card(ctx, canvas);
         self.defects_card(ctx, canvas);
     }
-
 
     /// A click on a coil or output badge: the coil is switched by hand.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
