@@ -1,13 +1,11 @@
 # Roadmap: Claude builds multi-page machines
 Goal: Ask Claude builds whole machines (conveyor with three motors, PLC and safety) over many pages that hang together.
-Done (branch claude/project-thread-cjvr94, novo-ai only):
-- connect across pages: a named interruption point on each page (engineer/link.rs); cross references follow from the name.
-- supply_pins: end all open supply entries of a circuit in one all-or-nothing step (engineer/supply.rs).
-- Machine score (links, supply, titles, spread) in engineer/score.rs, shown for builds that add 2+ pages.
-- MACHINES OF SEVERAL PAGES paragraph in the system prompt; 4 machine benchmark prompts (bench/machine-*.json); scripted create-two-page-feed scenario.
+Done (all merged, novo-ai only):
+- #2377: connect across pages (named interruption points), supply_pins, build_machine, machine score, MACHINES prompt, 4 machine benchmark prompts, create-two-page-feed scenario, QA 2385/2385b.
+- #2386: connect with terminal (field wiring through a strip), add_cables, build_machine location/cabinet/cables, FIELD WIRING prompt, create-field-wiring scenario, QA 2386/2386b.
 Next, in order:
-1. After #2371 (build_circuit) merges: build_machine (pages with columns and connections plus cross-page links in one validated call).
-2. Terminal strips for field devices and cable plan in the machine flow (novo-terminals, novo-cables); contacts placed with parent on the power page.
-3. Self-correction loop: after each page view_page + run_checks, machine score in the final answer; real-model runs of the 4 machine prompts (needs a key).
-4. QA scenario with replay (qa/replay) and evidence from the exact head on the mount.
-Open: macros leave entries open on purpose (supply_pins is the answer); real-model benchmark numbers not measured yet.
+1. Real-model runs of the 4 machine prompts (needs Tadjiro's key): `--bench --real`, read the machine score, tune prompt and tools from what fails.
+2. PLC I/O: an I/O page generated from the PLC input/output card pins with addresses and a signal list, linked to the control page.
+3. Safety page pattern (e-stop chain, safety relay) as a build_machine recipe with the standards report caveats.
+4. Terminal numbering for several strips and a cable schedule line in the final answer.
+Open: macros leave entries open on purpose (supply_pins is the answer); real-model numbers not measured.
