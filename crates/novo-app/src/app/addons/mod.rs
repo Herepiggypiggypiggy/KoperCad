@@ -30,6 +30,9 @@ use serde_json::{Value, json};
 
 use super::{Level, NovoApp};
 
+pub(in crate::app) mod look;
+mod panel_widgets;
+
 /// Everything the program keeps about add-ons while it runs.
 #[derive(Default)]
 pub(super) struct AddonsState {
@@ -145,7 +148,7 @@ impl NovoApp {
         let stopped = &self.wb.addons.stopped;
         let ext = Extensions::build_excluding(&set, &in_use, &|id| stopped.contains_key(id));
         // Their icons and short labels join the tables the rail, menus and Ctrl K read.
-        super::addons_look::sync(&ext);
+        look::sync(&ext);
         for warning in &set.warnings {
             log::warn!("add-ons: {warning}");
         }
@@ -1532,6 +1535,13 @@ pub(super) fn widget_ui(ui: &mut egui::Ui, w: &Widget, env: &PanelEnv, clicked: 
             });
         }
         // Add-on API 2: drawn in `addons_widgets.rs` with the Controller card's own painters.
-        other => super::addons_widgets::new_widget_ui(ui, other, env, clicked),
+        other => panel_widgets::new_widget_ui(ui, other, env, clicked),
     }
+}
+
+#[cfg(test)]
+mod tests {
+    mod look;
+    mod manager;
+    mod trust;
 }

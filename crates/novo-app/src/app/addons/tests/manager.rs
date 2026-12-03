@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use eframe::egui;
 use novo_workflow::palette::{Mode, Target};
 
-use super::gate1_tests::Drive;
+use crate::app::gate1_tests::Drive;
 
 fn fixture(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -57,7 +57,7 @@ fn the_manager_fits_the_screen_at_both_sizes() {
         d.frame_sized(egui::vec2(w, h), Vec::new());
         let rect = d
             .ctx
-            .memory(|m| m.area_rect(super::panel::id("addons")))
+            .memory(|m| m.area_rect(crate::app::panel::id("addons")))
             .expect("the manager is on screen");
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h));
         assert!(screen.contains_rect(rect), "{rect:?} inside {screen:?}");
@@ -126,7 +126,7 @@ fn installing_adds_rows_and_turning_off_takes_them_away() {
     d.frame();
     assert!(
         d.ctx
-            .memory(|m| m.area_rect(super::panel::id("addon.demo-tools.status")))
+            .memory(|m| m.area_rect(crate::app::panel::id("addon.demo-tools.status")))
             .is_some(),
         "the panel is drawn"
     );
@@ -393,7 +393,7 @@ fn the_controller_import_wizard_needs_the_controllers_add_on() {
 
 #[test]
 fn a_button_press_returns_at_once_and_the_answer_is_applied_on_a_later_frame() {
-    use super::addons::Origin;
+    use crate::app::addons::Origin;
     let (mut d, _dir) = drive();
     install_engine_fixture(&mut d);
     let sent = d
@@ -471,7 +471,7 @@ fn data_of_an_add_on_that_is_not_installed_is_listed_kept_and_can_be_removed_and
     d.app.open_addons();
     d.frame();
     let set = d.app.wb.addons.set.clone();
-    let kept = super::addons::kept_in(d.app.backend.document().unwrap().project(), &set);
+    let kept = crate::app::addons::kept_in(d.app.backend.document().unwrap().project(), &set);
     assert_eq!(kept.len(), 1);
     assert_eq!(kept[0].id, "gone-addon");
     assert!(kept[0].installed.is_none(), "not installed, still listed");
@@ -483,7 +483,7 @@ fn data_of_an_add_on_that_is_not_installed_is_listed_kept_and_can_be_removed_and
         d.frame_sized(egui::vec2(w, h), Vec::new());
         let rect = d
             .ctx
-            .memory(|m| m.area_rect(super::panel::id("addons")))
+            .memory(|m| m.area_rect(crate::app::panel::id("addons")))
             .expect("the manager is on screen");
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h));
         assert!(screen.contains_rect(rect), "{rect:?} inside {screen:?}");
@@ -522,14 +522,14 @@ fn controller_data_stays_in_the_project_without_the_add_on_and_old_projects_move
         .transact("Old", |tx| {
             tx.set_info(|i| {
                 i.properties.insert(
-                    super::controller_live::LEGACY_PROPERTY.into(),
+                    crate::app::controller_live::LEGACY_PROPERTY.into(),
                     novo_core::Value::Text(text.clone()),
                 );
             })
         })
         .unwrap();
     let project = d.app.backend.document().unwrap().project();
-    assert_eq!(super::controller_live::stored(project), "legacy text");
+    assert_eq!(crate::app::controller_live::stored(project), "legacy text");
 
     // the first write moves it into the block and drops the property
     d.app
@@ -538,13 +538,14 @@ fn controller_data_stays_in_the_project_without_the_add_on_and_old_projects_move
         .unwrap()
         .transact("Controllers", |tx| {
             tx.set_info(|i| {
-                i.properties.remove(super::controller_live::LEGACY_PROPERTY);
+                i.properties
+                    .remove(crate::app::controller_live::LEGACY_PROPERTY);
             })?;
             tx.set_addon_block(
-                super::controller_live::ADDON,
-                super::controller_live::BLOCK,
+                crate::app::controller_live::ADDON,
+                crate::app::controller_live::BLOCK,
                 novo_core::AddonBlock {
-                    format: super::controller_live::BLOCK_FORMAT,
+                    format: crate::app::controller_live::BLOCK_FORMAT,
                     text: "new text".into(),
                 },
             )
@@ -554,10 +555,10 @@ fn controller_data_stays_in_the_project_without_the_add_on_and_old_projects_move
     assert!(
         !info
             .properties
-            .contains_key(super::controller_live::LEGACY_PROPERTY)
+            .contains_key(crate::app::controller_live::LEGACY_PROPERTY)
     );
     assert_eq!(
-        super::controller_live::stored(d.app.backend.document().unwrap().project()),
+        crate::app::controller_live::stored(d.app.backend.document().unwrap().project()),
         "new text"
     );
     d.frame();
