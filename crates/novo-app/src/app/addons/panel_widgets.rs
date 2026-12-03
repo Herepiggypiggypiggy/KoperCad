@@ -13,8 +13,8 @@ use novo_addons::layout::{
 };
 use novo_controller::panel::zone_at;
 
-use super::addons::{PanelEnv, widget_ui};
-use super::controller_widgets::{
+use super::{PanelEnv, widget_ui};
+use crate::app::controller_widgets::{
     PAD, PadAxis, STACK_W, ZONE_H, key_grid, pad_travel, paint_knob, paint_pad, paint_zone,
     zone_cell,
 };

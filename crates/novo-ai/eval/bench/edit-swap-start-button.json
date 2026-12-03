@@ -1,0 +1,81 @@
+{
+ "id": "bench-edit-swap-start-button",
+ "category": "bench-edit",
+ "title": "Swap a part for another in place.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Motor"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Motor starter DOL",
+    "page": "1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:1",
+    "potential": "L1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:3",
+    "potential": "L2"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:5",
+    "potential": "L3"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": {
+     "symbol_id": 14,
+     "pin": "1"
+    },
+    "potential": "PE"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F3:1",
+    "potential": "L1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-K1:A2",
+    "potential": "N"
+   }
+  },
+  {
+   "action": "number_wires",
+   "args": {}
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Swap the start button -S2 for a pushbutton with a mushroom head. Same tag, same wiring, same place."
+  }
+ ],
+ "expect": {
+  "errors_max": 0,
+  "verified": true,
+  "keep_existing": true,
+  "edit_score_min": 90
+ }
+}

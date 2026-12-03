@@ -1,8 +1,4 @@
 mod addons;
-mod addons_look;
-#[cfg(test)]
-mod addons_look_tests;
-mod addons_widgets;
 mod app_menu;
 #[cfg(test)]
 mod app_menu_tests;
@@ -422,10 +418,6 @@ mod workshop;
 mod workspace;
 mod xref;
 
-#[cfg(test)]
-mod addons_tests;
-#[cfg(test)]
-mod addons_trust_tests;
 #[cfg(test)]
 mod bench_tests;
 #[cfg(test)]

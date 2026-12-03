@@ -802,6 +802,18 @@ pub fn bench() -> Vec<Scenario> {
 
 const BENCH: &[(&str, &str)] = &[
     (
+        "edit-fuse-in-control-wire",
+        include_str!("../eval/bench/edit-fuse-in-control-wire.json"),
+    ),
+    (
+        "edit-remove-stop-keep-rung",
+        include_str!("../eval/bench/edit-remove-stop-keep-rung.json"),
+    ),
+    (
+        "edit-swap-start-button",
+        include_str!("../eval/bench/edit-swap-start-button.json"),
+    ),
+    (
         "edit-second-starter",
         include_str!("../eval/bench/edit-second-starter.json"),
     ),
@@ -912,6 +924,10 @@ const SOURCES: &[(&str, &str)] = &[
         include_str!("../eval/create-reversing-starter.json"),
     ),
     ("create-plc-io", include_str!("../eval/create-plc-io.json")),
+    (
+        "create-safety-circuit",
+        include_str!("../eval/create-safety-circuit.json"),
+    ),
     (
         "create-field-wiring",
         include_str!("../eval/create-field-wiring.json"),

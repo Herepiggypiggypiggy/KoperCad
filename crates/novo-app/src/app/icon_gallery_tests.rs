@@ -77,7 +77,7 @@ fn every_command_shows_a_home_in_the_table() {
 #[test]
 fn add_on_icons_and_commands_show_in_the_gallery_and_leave_when_unloaded() {
     use novo_theme::{drawn, presentation};
-    let _tables = super::addons_look::TABLES
+    let _tables = super::addons::look::TABLES
         .lock()
         .unwrap_or_else(|e| e.into_inner());
     let icon = drawn::register(drawn::IconSpec {

@@ -43,6 +43,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "place_symbol" => place_symbol(tx, env, args),
         "connect" => connect(tx, env, args),
         "terminate_pin" => terminate_pin(tx, env, args),
+        "safety_circuit" => super::safety::safety_circuit(tx, env, args),
         "plc_io" => super::plcio::plc_io(tx, env, args),
         "add_cables" => super::field::add_cables(tx, env, args),
         "build_machine" => super::machine::build_machine(tx, env, args),
@@ -58,6 +59,9 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "move_device" => move_device(tx, args),
         "make_room" => super::edit_ops::make_room(tx, env.library, args),
         "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
+        "insert_in_wire" => super::edit_wire::insert_in_wire(tx, env, args),
+        "replace_device" => super::edit_wire::replace_device(tx, env, args),
+        "remove_and_heal" => super::edit_wire::remove_and_heal(tx, args),
         "add_cabinet" => super::cabinet::add_cabinet(tx, args),
         "set_cabinet_plate" => super::cabinet::set_cabinet_plate(tx, args),
         "add_cabinet_rail" => super::cabinet::add_cabinet_rail(tx, args),
@@ -225,6 +229,35 @@ pub fn catalogue() -> Vec<EditAction> {
                 "required": ["pin"]}),
         },
         EditAction {
+            name: "safety_circuit",
+            description: "Draws the emergency stop and guard door circuit of a machine as one \
+                          recipe: estops two-channel emergency stops and doors guard door \
+                          switches in series on both channels of a two-channel safety relay \
+                          (channel 1 S11 to S12, channel 2 S21 to S22), a reset button on S34, \
+                          the relay supplied and its output contacts fed. outputs: relay pin to \
+                          target pairs such as [\"14\", \"-K1:A1\"] (the contactor may be on \
+                          another page). function (name, severity S1 or S2, frequency F1 or F2, \
+                          avoidance P1 or P2, category B to 4, actuators: tags) registers the \
+                          safety function bound to these devices; it stays NOT RATED until the \
+                          devices carry B10d or MTTFd from their data sheets: never invent \
+                          those. A calculation aid, not a certification.",
+            schema: json!({"type": "object", "properties": {
+                "page": page, "title": {"type": "string"},
+                "estops": {"type": "integer", "description": "two-channel emergency stops, default 1"},
+                "doors": {"type": "integer", "description": "guard door switches, default 0"},
+                "reset": {"type": "boolean", "description": "reset button on S34, default true"},
+                "supply": {"type": "string", "description": "relay and reset supply potential, default 24V"},
+                "output_supply": {"type": "string", "description": "feed of the output contacts, default the supply"},
+                "outputs": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
+                "function": {"type": "object", "properties": {
+                    "name": {"type": "string"}, "severity": {"type": "string", "enum": ["S1", "S2"]},
+                    "frequency": {"type": "string", "enum": ["F1", "F2"]},
+                    "avoidance": {"type": "string", "enum": ["P1", "P2"]},
+                    "category": {"type": "string", "enum": ["B", "1", "2", "3", "4"]},
+                    "actuators": {"type": "array", "items": {"type": "string"}}}}},
+                "required": ["page"]}),
+        },
+        EditAction {
             name: "plc_io",
             description: "Builds the PLC I/O pages of a machine from its signals, as the I/O list \
                           import does: the cards the signals need, a page and a terminal strip \
@@ -383,6 +416,44 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {
                 "devices": {"type": "array", "items": {"type": "string"}},
                 "page": page.clone(), "include_hand_drawn": {"type": "boolean"}}}),
+        },
+        EditAction {
+            name: "insert_in_wire",
+            description: "Puts a two-pin part (fuse, lamp, contact, switch, resistor) into an \
+                          existing wire, in series: the part is turned to lie along the wire, \
+                          both halves keep the wire's route and everything else stays. Name the \
+                          wire with between [pinA, pinB], pin or wire_id; at is mm from the \
+                          start of its longest straight piece (default the middle). Refuses, \
+                          changing nothing, when the piece is too short or something stands \
+                          there, and says how much to open with make_room. Run number_wires \
+                          afterwards for the new half.",
+            schema: json!({"type": "object", "properties": {
+                "symbol": {"type": "string"},
+                "between": {"type": "array", "items": pin.clone()},
+                "pin": pin.clone(), "wire_id": {"type": "integer"},
+                "at": {"type": "number"},
+                "parent": {"type": "string", "description":
+                    "add the part as a contact or coil function of an existing device"}},
+                "required": ["symbol"]}),
+        },
+        EditAction {
+            name: "replace_device",
+            description: "Swaps the symbol of a device for another with the same number of pins, \
+                          keeping its tag, place, properties and wires (re-routed). Use it to \
+                          change a fuse for a breaker or a lamp for a beacon; to change ratings \
+                          use set_property instead.",
+            schema: json!({"type": "object", "properties": {
+                "device": device.clone(), "symbol": {"type": "string"}},
+                "required": ["device", "symbol"]}),
+        },
+        EditAction {
+            name: "remove_and_heal",
+            description: "Deletes an in-line two-pin device and joins the wire across the gap \
+                          (the upstream wire number is kept). Use it instead of remove_device \
+                          when the circuit must stay connected; remove_device leaves the open \
+                          ends.",
+            schema: json!({"type": "object", "properties": {"device": device.clone()},
+                "required": ["device"]}),
         },
         EditAction {
             name: "add_cabinet",
