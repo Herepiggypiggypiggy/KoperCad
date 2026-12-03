@@ -6,7 +6,9 @@
 //! project. Illustrative: ratings and articles without a maker are planning
 //! values, not a verified design.
 
-use novo_core::{Document, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx};
+use novo_core::{
+    DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx,
+};
 
 use super::example_kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
@@ -252,6 +254,39 @@ fn bus_feed_down(
     kit.feed_down(pot, pin_at)
 }
 
+/// The potentials the crane pages share.
+#[derive(Clone, Copy)]
+struct Nets {
+    l1: PotentialId,
+    l2: PotentialId,
+    l3: PotentialId,
+    s1: PotentialId,
+    s2: PotentialId,
+    s3: PotentialId,
+    pe: PotentialId,
+    p48: PotentialId,
+    p0: PotentialId,
+    p48e: Option<PotentialId>,
+    hu: PotentialId,
+    hv: PotentialId,
+    hw: PotentialId,
+    mu: PotentialId,
+    mv: PotentialId,
+    mw: PotentialId,
+    d1: PotentialId,
+    d2: PotentialId,
+    buses: [PotentialId; 9],
+}
+
+/// The terminal strips the crane pages share.
+#[derive(Clone, Copy)]
+struct Strips {
+    x0: DeviceId,
+    x11: DeviceId,
+    x2: DeviceId,
+    x3: DeviceId,
+}
+
 /// The pages of the crane. With `sim` the control pages are drawn with receiver blocks that a
 /// radio can drive (`example_crane_sim`), and the end limits of the travel axes are added.
 pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
@@ -281,6 +316,28 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
     // project these are nodes that closed contacts feed, not sources.
     let buses = [s1, s2, s3, hu, hv, hw, mu, mv, mw];
 
+    let nets = Nets {
+        l1,
+        l2,
+        l3,
+        s1,
+        s2,
+        s3,
+        pe,
+        p48,
+        p0,
+        p48e,
+        hu,
+        hv,
+        hw,
+        mu,
+        mv,
+        mw,
+        d1,
+        d2,
+        buses,
+    };
+
     let p_supply = add_page(tx, "1", "Supply, main contactor and 48 V", CAB)?;
     let p_hoist = add_page(tx, "2", "Hoist: two-speed motor and brake", CAB)?;
     let p_travel = add_page(tx, "3", "Travel: bridge and crab drives", CAB)?;
@@ -292,11 +349,43 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
     let x11 = tx.add_terminal_strip(tag(&format!("{CAB}-X11")))?;
     let x2 = tx.add_terminal_strip(tag(&format!("{CAB}-X2")))?;
     let x3 = tx.add_terminal_strip(tag(&format!("{CAB}-X3")))?;
-    let term = "iec/terminals/terminal";
-    let term_pe = "iec/terminals/terminal_pe";
+    let strips = Strips { x0, x11, x2, x3 };
 
     let mut kit = Kit::new(tx, p_supply);
 
+    supply_page(&mut kit, &nets, &strips, sim)?;
+    hoist_page(&mut kit, &nets, &strips, p_hoist, sim)?;
+    travel_page(&mut kit, &nets, &strips, p_travel, sim)?;
+
+    if sim {
+        let rails = super::example_crane_sim::Rails { p48, p0 };
+        super::example_crane_sim::control_pages(&mut kit, p_c_hoist, p_c_travel, &rails)?;
+    } else {
+        plain_control_pages(&mut kit, &nets, p_c_hoist, p_c_travel)?;
+    }
+    drive_command_page(&mut kit, &nets, &strips, p_c_drive)?;
+    parts_and_cables(&mut kit, &mut parts, &strips, sim)?;
+    Ok(())
+}
+
+/// Page 1: supply, main contactor, control transformer.
+fn supply_page(kit: &mut Kit<'_, '_>, n: &Nets, x: &Strips, sim: bool) -> ModelResult<()> {
+    let Nets {
+        l1,
+        l2,
+        l3,
+        s1,
+        s2,
+        s3,
+        pe,
+        p48,
+        p0,
+        buses,
+        ..
+    } = *n;
+    let Strips { x0, .. } = *x;
+    let term_pe = "iec/terminals/terminal_pe";
+    let term = "iec/terminals/terminal";
     // ----- page 1: supply, main contactor, control transformer -------------
     let mut supply_wires = Vec::new();
     let mut tb = Vec::new();
@@ -339,7 +428,7 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
     kit.describe(&format!("{CAB}-K0"), "Main contactor");
     kit.wire3((q0, ["2", "4", "6"]), (k0, ["1", "3", "5"]), 6.0);
     for (i, pot) in [s1, s2, s3].into_iter().enumerate() {
-        let f = bus_feed_down(&mut kit, sim, &buses, pot, (40.0 + 8.0 * i as f64, 134.0));
+        let f = bus_feed_down(kit, sim, &buses, pot, (40.0 + 8.0 * i as f64, 134.0));
         kit.wire_mm2((k0, ["2", "4", "6"][i]), (f, "1"), 6.0);
     }
     // Control transformer from L1 and L2 ahead of the main contactor.
@@ -378,13 +467,41 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
         "Supply cable 4G6",
     )?;
 
+    Ok(())
+}
+
+/// Page 2: the hoist, two-speed motor and brake.
+fn hoist_page(
+    kit: &mut Kit<'_, '_>,
+    n: &Nets,
+    x: &Strips,
+    p_hoist: PageId,
+    sim: bool,
+) -> ModelResult<()> {
+    let Nets {
+        s1,
+        s2,
+        s3,
+        pe,
+        hu,
+        hv,
+        hw,
+        mu,
+        mv,
+        mw,
+        buses,
+        ..
+    } = *n;
+    let Strips { x11, .. } = *x;
+    let term_pe = "iec/terminals/terminal_pe";
+    let term = "iec/terminals/terminal";
     // ----- page 2: hoist ---------------------------------------------------
     kit.on(p_hoist);
     let hx = 40.0;
     let feeds: Vec<_> = [s1, s2, s3]
         .into_iter()
         .enumerate()
-        .map(|(i, p)| bus_feed(&mut kit, sim, &buses, p, (hx + 8.0 * i as f64, 24.0)))
+        .map(|(i, p)| bus_feed(kit, sim, &buses, p, (hx + 8.0 * i as f64, 24.0)))
         .collect();
     let q11 = kit.put(
         "iec/protection/motor_protection_breaker",
@@ -414,11 +531,11 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
             .update::<novo_core::Wire>(w, |w| w.cross_section_mm2 = Some(2.5))?;
     }
     for (i, pot) in [hu, hv, hw].into_iter().enumerate() {
-        let up = bus_feed_down(&mut kit, sim, &buses, pot, (hx + 8.0 * i as f64, 108.0));
+        let up = bus_feed_down(kit, sim, &buses, pot, (hx + 8.0 * i as f64, 108.0));
         kit.wire_mm2((k11, ["2", "4", "6"][i]), (up, "1"), 2.5);
     }
     for (i, (pot, pin)) in [(hu, "2"), (hv, "4"), (hw, "6")].into_iter().enumerate() {
-        let down = bus_feed_down(&mut kit, sim, &buses, pot, (100.0 + 8.0 * i as f64, 108.0));
+        let down = bus_feed_down(kit, sim, &buses, pot, (100.0 + 8.0 * i as f64, 108.0));
         kit.wire_mm2((k12, pin), (down, "1"), 2.5);
     }
     // Speed contactors: slow (K13) and fast (K14, two phases swapped).
@@ -431,11 +548,11 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
     kit.describe(&format!("{CAB}-K13"), "Hoist slow speed (many poles)");
     kit.describe(&format!("{CAB}-K14"), "Hoist fast speed (few poles)");
     for (i, pot) in [hu, hv, hw].into_iter().enumerate() {
-        let f = bus_feed(&mut kit, sim, &buses, pot, (hx + 8.0 * i as f64, 124.0));
+        let f = bus_feed(kit, sim, &buses, pot, (hx + 8.0 * i as f64, 124.0));
         kit.wire_mm2((f, "1"), (k13, ["1", "3", "5"][i]), 2.5);
     }
     for (i, pot) in [hw, hv, hu].into_iter().enumerate() {
-        let f = bus_feed(&mut kit, sim, &buses, pot, (110.0 + 8.0 * i as f64, 124.0));
+        let f = bus_feed(kit, sim, &buses, pot, (110.0 + 8.0 * i as f64, 124.0));
         kit.wire_mm2((f, "1"), (k14, ["1", "3", "5"][i]), 2.5);
     }
     // Terminals of the hoist motor on X11.
@@ -461,9 +578,9 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
         let j = kit.junction((jx, 164.0));
         kit.link(End::Pin((k13, ["2", "4", "6"][i])), End::Junction(j), &[]);
         kit.link(End::Junction(j), End::Pin((t1x[i], "1")), &[]);
-        let f = bus_feed_down(&mut kit, sim, &buses, pot, (jx + 4.0, 164.0));
+        let f = bus_feed_down(kit, sim, &buses, pot, (jx + 4.0, 164.0));
         kit.link(End::Junction(j), End::Pin((f, "1")), &[]);
-        let up = bus_feed(&mut kit, sim, &buses, pot, (170.0 + 8.0 * i as f64, 124.0));
+        let up = bus_feed(kit, sim, &buses, pot, (170.0 + 8.0 * i as f64, 124.0));
         kit.wire_mm2((up, "1"), (k15, ["1", "3", "5"][i]), 2.5);
     }
     for (i, pin) in ["2", "4", "6"].into_iter().enumerate() {
@@ -511,8 +628,8 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
         "Hoist motor cable 7G2.5",
     )?;
     // Brake: breaker, brake contactor, rectifier, terminals, coil.
-    let fa = bus_feed(&mut kit, sim, &buses, s1, (210.0, 24.0));
-    let fb = bus_feed(&mut kit, sim, &buses, s2, (218.0, 24.0));
+    let fa = bus_feed(kit, sim, &buses, s1, (210.0, 24.0));
+    let fb = bus_feed(kit, sim, &buses, s2, (218.0, 24.0));
     let q12 = kit.put(
         "iec/protection/mcb_2p",
         (210.0, 48.0),
@@ -554,6 +671,28 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
         "Hoist brake cable 2x1.5",
     )?;
 
+    Ok(())
+}
+
+/// Page 3: the bridge and crab drives.
+fn travel_page(
+    kit: &mut Kit<'_, '_>,
+    n: &Nets,
+    x: &Strips,
+    p_travel: PageId,
+    sim: bool,
+) -> ModelResult<()> {
+    let Nets {
+        s1,
+        s2,
+        s3,
+        pe,
+        buses,
+        ..
+    } = *n;
+    let Strips { x2, .. } = *x;
+    let term_pe = "iec/terminals/terminal_pe";
+    let term = "iec/terminals/terminal";
     // ----- page 3: travel drives -------------------------------------------
     kit.on(p_travel);
     let drives = [("21", "Bridge", 40.0, 3), ("22", "Crab", 190.0, 3)];
@@ -561,7 +700,7 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
         let ft: Vec<_> = [s1, s2, s3]
             .into_iter()
             .enumerate()
-            .map(|(i, p)| bus_feed(&mut kit, sim, &buses, p, (x + 8.0 * i as f64, 24.0)))
+            .map(|(i, p)| bus_feed(kit, sim, &buses, p, (x + 8.0 * i as f64, 24.0)))
             .collect();
         let q = kit.put(
             "iec/protection/motor_protection_breaker",
@@ -655,114 +794,130 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
             }
         })?;
     }
+    Ok(())
+}
 
-    if sim {
-        let rails = super::example_crane_sim::Rails { p48, p0 };
-        super::example_crane_sim::control_pages(&mut kit, p_c_hoist, p_c_travel, &rails)?;
-    } else {
-        let p48e = p48e.expect("the plain example has the enabled rail");
-        // ----- page 4: hoist control, 48 V AC ----------------------------------
-        kit.on(p_c_hoist);
-        let a1 = format!("{CAB}-A1");
-        let a2 = format!("{CAB}-A2");
-        let a3 = format!("{CAB}-A3");
-        let no = "iec/contacts/no";
-        let nc = "iec/contacts/nc";
-        let coil = "iec/coils/contactor";
-        let k = |n_: &str| format!("{CAB}-K{n_}");
-        // Receiver supply.
-        let mut c = kit.rung(p48, 30.0);
-        kit.series(&mut c, "iec/coils/relay", &a1);
-        kit.close(&c, p0);
-        kit.describe(&a1, "Radio receiver: enable and hoist outputs");
-        // Main contactor: the stop chain and the receiver's enable output.
-        let mut c = kit.rung(p48, 70.0);
-        kit.series(&mut c, "iec/operators/emergency_stop", &format!("{CAB}-S0"));
-        kit.series(&mut c, no, &a1);
-        kit.series(&mut c, coil, &k("0"));
-        kit.close(&c, p0);
-        kit.describe(&format!("{CAB}-S0"), "Emergency stop (cabinet)");
-        // The enabled 48 V rail: everything below runs only with K0 closed.
-        let mut c = kit.rung(p48, 110.0);
-        kit.series(&mut c, no, &k("0"));
-        let fe = kit.feed_down(p48e, (c.x, c.y));
-        kit.link(c.last, End::Pin((fe, "1")), &[]);
-        // K11 up: receiver step 1, trip contact, upper limit, K12 locked out.
-        let mut c = kit.rung(p48e, 150.0);
-        kit.series(&mut c, no, &a1);
-        kit.series(&mut c, nc, &format!("{CAB}-Q11"));
-        kit.series(&mut c, "iec/sensors/proximity_nc", &format!("{CAB}-S11"));
-        kit.series(&mut c, nc, &k("12"));
-        kit.series(&mut c, coil, &k("11"));
-        kit.close(&c, p0);
-        kit.describe(&format!("{CAB}-S11"), "Hoist upper limit");
-        // K12 down.
-        let mut c = kit.rung(p48e, 190.0);
-        kit.series(&mut c, no, &a1);
-        kit.series(&mut c, nc, &format!("{CAB}-Q11"));
-        kit.series(&mut c, "iec/sensors/proximity_nc", &format!("{CAB}-S12"));
-        kit.series(&mut c, nc, &k("11"));
-        kit.series(&mut c, coil, &k("12"));
-        kit.close(&c, p0);
-        kit.describe(&format!("{CAB}-S12"), "Hoist lower limit");
-        // K13 slow: while moving and not fast.
-        let mut c = kit.rung(p48e, 230.0);
-        kit.either(&mut c, no, &k("11"), no, &k("12"));
-        kit.series(&mut c, nc, &k("14"));
-        kit.series(&mut c, coil, &k("13"));
-        kit.close(&c, p0);
-        // K14 fast: step 2 up or down, while moving.
-        let mut c = kit.rung(p48e, 270.0);
-        kit.either(&mut c, no, &a1, no, &a1);
-        kit.either(&mut c, no, &k("11"), no, &k("12"));
-        kit.series(&mut c, nc, &k("13"));
-        kit.series(&mut c, coil, &k("14"));
-        kit.close(&c, p0);
-        // K15 star point with K14.
-        let mut c = kit.rung(p48e, 310.0);
-        kit.series(&mut c, no, &k("14"));
-        kit.series(&mut c, coil, &k("15"));
-        kit.close(&c, p0);
-        // K16 brake: while either speed runs.
-        let mut c = kit.rung(p48e, 350.0);
-        kit.either(&mut c, no, &k("13"), no, &k("14"));
-        kit.series(&mut c, coil, &k("16"));
-        kit.close(&c, p0);
+/// Pages 4 and 5 of the plain example: hoist and travel control at 48 V AC.
+fn plain_control_pages(
+    kit: &mut Kit<'_, '_>,
+    n: &Nets,
+    p_c_hoist: PageId,
+    p_c_travel: PageId,
+) -> ModelResult<()> {
+    let Nets { p48, p0, p48e, .. } = *n;
+    let p48e = p48e.expect("the plain example has the enabled rail");
+    // ----- page 4: hoist control, 48 V AC ----------------------------------
+    kit.on(p_c_hoist);
+    let a1 = format!("{CAB}-A1");
+    let a2 = format!("{CAB}-A2");
+    let a3 = format!("{CAB}-A3");
+    let no = "iec/contacts/no";
+    let nc = "iec/contacts/nc";
+    let coil = "iec/coils/contactor";
+    let k = |n_: &str| format!("{CAB}-K{n_}");
+    // Receiver supply.
+    let mut c = kit.rung(p48, 30.0);
+    kit.series(&mut c, "iec/coils/relay", &a1);
+    kit.close(&c, p0);
+    kit.describe(&a1, "Radio receiver: enable and hoist outputs");
+    // Main contactor: the stop chain and the receiver's enable output.
+    let mut c = kit.rung(p48, 70.0);
+    kit.series(&mut c, "iec/operators/emergency_stop", &format!("{CAB}-S0"));
+    kit.series(&mut c, no, &a1);
+    kit.series(&mut c, coil, &k("0"));
+    kit.close(&c, p0);
+    kit.describe(&format!("{CAB}-S0"), "Emergency stop (cabinet)");
+    // The enabled 48 V rail: everything below runs only with K0 closed.
+    let mut c = kit.rung(p48, 110.0);
+    kit.series(&mut c, no, &k("0"));
+    let fe = kit.feed_down(p48e, (c.x, c.y));
+    kit.link(c.last, End::Pin((fe, "1")), &[]);
+    // K11 up: receiver step 1, trip contact, upper limit, K12 locked out.
+    let mut c = kit.rung(p48e, 150.0);
+    kit.series(&mut c, no, &a1);
+    kit.series(&mut c, nc, &format!("{CAB}-Q11"));
+    kit.series(&mut c, "iec/sensors/proximity_nc", &format!("{CAB}-S11"));
+    kit.series(&mut c, nc, &k("12"));
+    kit.series(&mut c, coil, &k("11"));
+    kit.close(&c, p0);
+    kit.describe(&format!("{CAB}-S11"), "Hoist upper limit");
+    // K12 down.
+    let mut c = kit.rung(p48e, 190.0);
+    kit.series(&mut c, no, &a1);
+    kit.series(&mut c, nc, &format!("{CAB}-Q11"));
+    kit.series(&mut c, "iec/sensors/proximity_nc", &format!("{CAB}-S12"));
+    kit.series(&mut c, nc, &k("11"));
+    kit.series(&mut c, coil, &k("12"));
+    kit.close(&c, p0);
+    kit.describe(&format!("{CAB}-S12"), "Hoist lower limit");
+    // K13 slow: while moving and not fast.
+    let mut c = kit.rung(p48e, 230.0);
+    kit.either(&mut c, no, &k("11"), no, &k("12"));
+    kit.series(&mut c, nc, &k("14"));
+    kit.series(&mut c, coil, &k("13"));
+    kit.close(&c, p0);
+    // K14 fast: step 2 up or down, while moving.
+    let mut c = kit.rung(p48e, 270.0);
+    kit.either(&mut c, no, &a1, no, &a1);
+    kit.either(&mut c, no, &k("11"), no, &k("12"));
+    kit.series(&mut c, nc, &k("13"));
+    kit.series(&mut c, coil, &k("14"));
+    kit.close(&c, p0);
+    // K15 star point with K14.
+    let mut c = kit.rung(p48e, 310.0);
+    kit.series(&mut c, no, &k("14"));
+    kit.series(&mut c, coil, &k("15"));
+    kit.close(&c, p0);
+    // K16 brake: while either speed runs.
+    let mut c = kit.rung(p48e, 350.0);
+    kit.either(&mut c, no, &k("13"), no, &k("14"));
+    kit.series(&mut c, coil, &k("16"));
+    kit.close(&c, p0);
 
-        // ----- page 5: travel relays and line contactors -----------------------
-        kit.on(p_c_travel);
-        for (i, (dev, what)) in [(&a2, "bridge"), (&a3, "crab")].into_iter().enumerate() {
-            let mut c = kit.rung(p48, 20.0 + 38.0 * i as f64);
-            kit.series(&mut c, "iec/coils/relay", dev);
-            kit.close(&c, p0);
-            kit.describe(dev, &format!("Radio receiver output module: {what} travel"));
-        }
-        let relays = [
-            ("23", "Bridge forward", &a2),
-            ("24", "Bridge back", &a2),
-            ("25", "Bridge fast", &a2),
-            ("26", "Crab forward", &a3),
-            ("27", "Crab back", &a3),
-            ("28", "Crab fast", &a3),
-        ];
-        for (i, (n_, what, module)) in relays.into_iter().enumerate() {
-            let mut c = kit.rung(p48e, 96.0 + 38.0 * i as f64);
-            kit.either(&mut c, no, module, no, module);
-            kit.series(&mut c, "iec/coils/relay", &k(n_));
-            kit.close(&c, p0);
-            kit.describe(&k(n_), what);
-        }
-        for (i, (n_, a, b)) in [("21", "23", "24"), ("22", "26", "27")]
-            .into_iter()
-            .enumerate()
-        {
-            let mut c = kit.rung(p48e, 332.0 + 38.0 * i as f64);
-            kit.either(&mut c, no, &k(a), no, &k(b));
-            kit.series(&mut c, coil, &k(n_));
-            kit.close(&c, p0);
-        }
+    // ----- page 5: travel relays and line contactors -----------------------
+    kit.on(p_c_travel);
+    for (i, (dev, what)) in [(&a2, "bridge"), (&a3, "crab")].into_iter().enumerate() {
+        let mut c = kit.rung(p48, 20.0 + 38.0 * i as f64);
+        kit.series(&mut c, "iec/coils/relay", dev);
+        kit.close(&c, p0);
+        kit.describe(dev, &format!("Radio receiver output module: {what} travel"));
     }
+    let relays = [
+        ("23", "Bridge forward", &a2),
+        ("24", "Bridge back", &a2),
+        ("25", "Bridge fast", &a2),
+        ("26", "Crab forward", &a3),
+        ("27", "Crab back", &a3),
+        ("28", "Crab fast", &a3),
+    ];
+    for (i, (n_, what, module)) in relays.into_iter().enumerate() {
+        let mut c = kit.rung(p48e, 96.0 + 38.0 * i as f64);
+        kit.either(&mut c, no, module, no, module);
+        kit.series(&mut c, "iec/coils/relay", &k(n_));
+        kit.close(&c, p0);
+        kit.describe(&k(n_), what);
+    }
+    for (i, (n_, a, b)) in [("21", "23", "24"), ("22", "26", "27")]
+        .into_iter()
+        .enumerate()
+    {
+        let mut c = kit.rung(p48e, 332.0 + 38.0 * i as f64);
+        kit.either(&mut c, no, &k(a), no, &k(b));
+        kit.series(&mut c, coil, &k(n_));
+        kit.close(&c, p0);
+    }
+    Ok(())
+}
 
+/// Page 6: drive commands to X3.
+fn drive_command_page(
+    kit: &mut Kit<'_, '_>,
+    n: &Nets,
+    x: &Strips,
+    p_c_drive: PageId,
+) -> ModelResult<()> {
+    let Nets { d1, d2, .. } = *n;
+    let Strips { x3, .. } = *x;
     // ----- page 6: drive commands to X3 ------------------------------------
     let no = "iec/contacts/no";
     let k = |n_: &str| format!("{CAB}-K{n_}");
@@ -786,7 +941,19 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
             kit.link(c.last, End::Pin((f, "1")), &[]);
         }
     }
+    Ok(())
+}
 
+/// Parts for every device and the cable articles.
+fn parts_and_cables(
+    kit: &mut Kit<'_, '_>,
+    parts: &mut Parts,
+    x: &Strips,
+    sim: bool,
+) -> ModelResult<()> {
+    let Strips {
+        x0, x11, x2, x3, ..
+    } = *x;
     // ----- parts -----------------------------------------------------------
     let dev = |kit: &Kit<'_, '_>, t: &str| kit.device(t);
     let mut generic: Vec<(String, &Article)> = vec![
@@ -829,11 +996,11 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
         }
     }
     for (t, a) in generic {
-        let d = dev(&kit, &t);
+        let d = dev(kit, &t);
         parts.generic(kit.tx, d, a)?;
     }
     for (strip, count) in [(x0, 4usize), (x11, 14), (x2, 8), (x3, 6)] {
-        style_strip(kit.tx, &mut parts, strip, count)?;
+        style_strip(kit.tx, parts, strip, count)?;
     }
     let cables: Vec<_> = kit
         .tx
