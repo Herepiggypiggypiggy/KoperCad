@@ -489,14 +489,47 @@ impl Command {
     }
 }
 
+/// Where a command went: it ran in this group, or belongs to another.
+/// Only passed on the stack between the groups, never stored.
+#[allow(clippy::large_enum_variant)]
+enum Routed {
+    Done(Vec<AnyId>),
+    Elsewhere(Command),
+}
+
 impl Tx<'_> {
     /// Runs a command inside this edit. Returns the ids of objects it created,
     /// in creation order.
     pub fn execute(&mut self, command: Command) -> Result<Vec<AnyId>> {
+        let command = match self.exec_pages(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        let command = match self.exec_drawing(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        let command = match self.exec_potentials(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        let command = match self.exec_blocks(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        let command = match self.exec_cabinet(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        self.exec_rest(command)
+    }
+
+    /// Pages, levels, revisions and page states.
+    fn exec_pages(&mut self, command: Command) -> Result<Routed> {
         let created: AnyId = match command {
             Command::SetProjectInfo { info } => {
                 self.set_info(|i| *i = info)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::RenamePage { page, name } => {
                 let name = name.trim().to_owned();
@@ -507,19 +540,19 @@ impl Tx<'_> {
                     });
                 }
                 self.update::<crate::Page>(page, |p| p.name = name)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::RenameLevel { aspect, from, to } => {
                 self.rename_level(aspect, &from, &to)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::ReorderPages { pages } => {
                 self.reorder_pages(&pages)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::DeletePage { page } => {
                 self.delete_page(page)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddPage {
                 name,
@@ -539,8 +572,45 @@ impl Tx<'_> {
             }
             Command::SetPageStructure { page, structure } => {
                 self.update::<crate::Page>(page, |p| p.structure = structure)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
+            Command::IssueRevision {
+                index,
+                date,
+                author,
+                description,
+                note,
+            } => {
+                let revision = self.issue_revision(index, date, author, description)?;
+                if !note.trim().is_empty() {
+                    self.set_property(revision, "note", Some(Value::Text(note)))?;
+                }
+                revision.into()
+            }
+            Command::FreezePage { page, revision } => {
+                self.freeze_page(page, revision)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            Command::UnfreezePage { page } => {
+                self.unfreeze_page(page)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            Command::LockPage { page, revision } => {
+                self.lock_page(page, revision)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            Command::UnlockPage { page } => {
+                self.unlock_page(page)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// Devices, symbols, text and wires on the pages.
+    fn exec_drawing(&mut self, command: Command) -> Result<Routed> {
+        let created: AnyId = match command {
             Command::AddDevice {
                 tag,
                 description,
@@ -548,7 +618,7 @@ impl Tx<'_> {
             } => self.add_device_of_kind(tag, description, kind)?.into(),
             Command::SetTag { device, tag } => {
                 self.set_tag(device, tag)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::PlaceSymbol {
                 page,
@@ -577,11 +647,11 @@ impl Tx<'_> {
             }
             Command::MoveSymbol { symbol, placement } => {
                 self.move_symbol(symbol, placement)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetRole { symbol, role } => {
                 self.set_role(symbol, role)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddJunction { page, position } => self.add_junction(page, position)?.into(),
             Command::AddText {
@@ -592,7 +662,7 @@ impl Tx<'_> {
             } => self.add_text(page, content, placement, attached_to)?.into(),
             Command::MoveText { text, placement } => {
                 self.move_text(text, placement)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetText {
                 text,
@@ -600,7 +670,7 @@ impl Tx<'_> {
                 height_mm,
             } => {
                 self.set_text(text, content, height_mm)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Connect {
                 from,
@@ -619,19 +689,35 @@ impl Tx<'_> {
             }
             Command::SplitWire { wire, at } => {
                 let (junction, second) = self.split_wire(wire, at)?;
-                return Ok(vec![junction.into(), second.into()]);
+                return Ok(Routed::Done(vec![junction.into(), second.into()]));
             }
             Command::SetWireNumber { wire, number } => {
                 self.update::<crate::Wire>(wire, |w| w.number = number)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
+            Command::MoveToPage {
+                items,
+                page,
+                offset,
+            } => {
+                self.move_to_page(&items, page, offset)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// Potentials, terminals and cables.
+    fn exec_potentials(&mut self, command: Command) -> Result<Routed> {
+        let created: AnyId = match command {
             Command::SetWirePotential { wire, potential } => {
                 self.set_wire_potential(wire, potential)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AssignPotentials { wires, potentials } => {
                 let created = self.assign_potentials(&wires, potentials)?;
-                return Ok(created.into_iter().map(AnyId::from).collect());
+                return Ok(Routed::Done(created.into_iter().map(AnyId::from).collect()));
             }
             Command::AddPotentialSystem {
                 name,
@@ -641,9 +727,11 @@ impl Tx<'_> {
             } => {
                 let (system, created) =
                     self.add_potential_system(name, set, frequency_hz, &prefix)?;
-                return Ok(std::iter::once(system.into())
-                    .chain(created.into_iter().map(AnyId::from))
-                    .collect());
+                return Ok(Routed::Done(
+                    std::iter::once(system.into())
+                        .chain(created.into_iter().map(AnyId::from))
+                        .collect(),
+                ));
             }
             Command::FeedSystem {
                 symbol,
@@ -651,7 +739,7 @@ impl Tx<'_> {
                 system,
             } => {
                 self.feed_system(symbol, &pins, system)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetPinFeed {
                 symbol,
@@ -659,14 +747,14 @@ impl Tx<'_> {
                 potential,
             } => {
                 self.set_pin_feed(symbol, pin, potential)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetTerminalFeed {
                 terminal,
                 potential,
             } => {
                 self.set_terminal_feed(terminal, potential)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddPotential {
                 name,
@@ -681,51 +769,22 @@ impl Tx<'_> {
             }
             Command::SetTerminalPe { terminals, mode } => {
                 self.set_terminal_pe(&terminals, mode)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddTerminal { strip, name } => self.add_terminal(strip, name)?.into(),
             Command::AddCable { tag, cores } => self.add_cable(tag, cores)?.into(),
             Command::AssignCore { cable, core, wire } => {
                 self.assign_core(cable, core, wire)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
-            Command::MoveToPage {
-                items,
-                page,
-                offset,
-            } => {
-                self.move_to_page(&items, page, offset)?;
-                return Ok(Vec::new());
-            }
-            Command::IssueRevision {
-                index,
-                date,
-                author,
-                description,
-                note,
-            } => {
-                let revision = self.issue_revision(index, date, author, description)?;
-                if !note.trim().is_empty() {
-                    self.set_property(revision, "note", Some(Value::Text(note)))?;
-                }
-                revision.into()
-            }
-            Command::FreezePage { page, revision } => {
-                self.freeze_page(page, revision)?;
-                return Ok(Vec::new());
-            }
-            Command::UnfreezePage { page } => {
-                self.unfreeze_page(page)?;
-                return Ok(Vec::new());
-            }
-            Command::LockPage { page, revision } => {
-                self.lock_page(page, revision)?;
-                return Ok(Vec::new());
-            }
-            Command::UnlockPage { page } => {
-                self.unlock_page(page)?;
-                return Ok(Vec::new());
-            }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// Block definitions and their instances.
+    fn exec_blocks(&mut self, command: Command) -> Result<Routed> {
+        let created: AnyId = match command {
             Command::DefineBlock {
                 name,
                 items,
@@ -743,7 +802,7 @@ impl Tx<'_> {
             } => self.place_block(definition, page, origin, values)?.into(),
             Command::SetBlockValues { instance, values } => {
                 self.set_block_values(instance, values)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetBlockOverride {
                 instance,
@@ -752,12 +811,20 @@ impl Tx<'_> {
                 on,
             } => {
                 self.set_block_override(instance, member, which, on)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::DetachBlock { instance, reason } => {
                 self.detach_block(instance, reason)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// Structures, rails and the devices placed on them.
+    fn exec_cabinet(&mut self, command: Command) -> Result<Routed> {
+        let created: AnyId = match command {
             Command::AddStructure {
                 tag,
                 description,
@@ -765,7 +832,7 @@ impl Tx<'_> {
             } => self.add_structure(tag, description, enclosure)?.into(),
             Command::SetPlateSize { structure, plate } => {
                 self.set_plate(structure, plate)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddRail {
                 structure,
@@ -789,7 +856,7 @@ impl Tx<'_> {
             }
             Command::MoveRail { rail, x, y } => {
                 self.move_rail(rail, x, y)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetRailSize {
                 rail,
@@ -798,11 +865,11 @@ impl Tx<'_> {
                 height,
             } => {
                 self.set_rail_size(rail, length, width, height)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::DeleteRail { rail } => {
                 self.remove(rail)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::PlaceDevice {
                 device,
@@ -815,18 +882,27 @@ impl Tx<'_> {
                 let (placement, new) =
                     self.place_device(device, structure, Point::new(x, y), rotated, rail)?;
                 if !new {
-                    return Ok(Vec::new());
+                    return Ok(Routed::Done(Vec::new()));
                 }
                 placement.into()
             }
             Command::RotatePlacement { placement, rotated } => {
                 self.update::<crate::CabinetPlacement>(placement, |p| p.rotated = rotated)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::RemovePlacement { placement } => {
                 self.remove(placement)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// The commands of the other groups: standards, proposals, parts,
+    /// properties, raw records and batches.
+    fn exec_rest(&mut self, command: Command) -> Result<Vec<AnyId>> {
+        let created: AnyId = match command {
             Command::SwitchStandard { standard, symbols } => {
                 self.switch_standard(&standard, &symbols)?;
                 return Ok(Vec::new());
@@ -874,6 +950,7 @@ impl Tx<'_> {
                 }
                 return Ok(created);
             }
+            _ => unreachable!("every other command is handled by an earlier group"),
         };
         Ok(vec![created])
     }
