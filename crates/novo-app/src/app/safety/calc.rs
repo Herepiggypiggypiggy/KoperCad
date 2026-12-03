@@ -10,11 +10,11 @@ use novo_core::{Project, Value};
 use novo_safety::{Category, Frequency, Probability, Severity};
 use serde::{Deserialize, Serialize};
 
-use super::NovoApp;
-use super::safety::{PartBasis, PartInput, SafetyWindow, SubsystemInput};
+use crate::app::NovoApp;
+use super::{PartBasis, PartInput, SafetyWindow, SubsystemInput};
 
 /// Project property holding the calculator inputs (JSON text).
-pub(super) const CALCULATOR_KEY: &str = "safety.calculator";
+pub(in crate::app) const CALCULATOR_KEY: &str = "safety.calculator";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct Stored {
@@ -168,7 +168,7 @@ fn stored(project: &Project) -> Option<Stored> {
 }
 
 /// Loads the stored calculator into a fresh window.
-pub(super) fn load(win: &mut SafetyWindow, project: &Project) {
+pub(in crate::app) fn load(win: &mut SafetyWindow, project: &Project) {
     if let Some(s) = stored(project) {
         apply(win, &s);
     }
@@ -183,7 +183,7 @@ fn differs(win: &SafetyWindow, project: &Project) -> bool {
 impl NovoApp {
     /// Writes the calculator into the project when it was edited, but not
     /// while a drag or text edit is going on.
-    pub(super) fn commit_safety_calculator(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn commit_safety_calculator(&mut self, ctx: &egui::Context) {
         if ctx.input(|i| i.pointer.any_down()) || ctx.memory(|m| m.focused()).is_some() {
             return;
         }
@@ -191,7 +191,7 @@ impl NovoApp {
     }
 
     /// Writes the calculator now if it differs from the stored one.
-    pub(super) fn store_safety_calculator(&mut self) {
+    pub(in crate::app) fn store_safety_calculator(&mut self) {
         let Some(win) = self.wb.safety.as_ref() else {
             return;
         };
