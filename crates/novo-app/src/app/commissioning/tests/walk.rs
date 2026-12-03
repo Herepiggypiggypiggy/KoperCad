@@ -4,9 +4,9 @@
 use eframe::egui;
 use novo_commissioning::{CheckState, Target, WireKind, WirePlan, targets};
 
-use super::gate1_tests::Drive;
-use super::workspace::Workspace;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+use crate::app::workspace::Workspace;
 
 fn walking() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();

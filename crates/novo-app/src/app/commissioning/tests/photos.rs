@@ -3,8 +3,8 @@
 
 use novo_commissioning::{CommissioningStore, FieldPackage, PunchItem, PunchState, Severity};
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 fn example() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();

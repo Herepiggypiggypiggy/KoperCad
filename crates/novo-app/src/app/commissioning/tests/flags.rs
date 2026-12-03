@@ -7,9 +7,9 @@ use novo_commissioning::{
 use novo_core::WireId;
 use novo_flags::{Anchor, Source};
 
-use super::commissioning_flags::{check_anchor, drafts, item_anchor, job};
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::commissioning::flags::{check_anchor, drafts, item_anchor, job};
+use crate::app::gate1_tests::Drive;
 
 fn item(id: u64, severity: Severity, state: PunchState, target: Option<Target>) -> PunchItem {
     PunchItem {
@@ -162,13 +162,13 @@ fn the_flags_follow_the_data_and_a_failed_job_keeps_its_triangle_until_it_works(
     };
     assert_eq!(jobs(&d), 2);
     assert_eq!(d.app.job_flags().len(), 2, "one pill lists both");
-    let mine = super::flags_jobs::job_flag_id(job::PUNCH_PDF);
+    let mine = crate::app::flags_jobs::job_flag_id(job::PUNCH_PDF);
     let flag = d.app.wb.flags.store.get(mine).unwrap();
     assert!(flag.actions.contains(&novo_flags::Action::Retry));
     // Dismiss goes through the job path for ours too; the file job stays.
     assert!(d.app.run_job_action(
         mine,
-        &novo_flags::Action::Open(super::flags_jobs::DISMISS.into())
+        &novo_flags::Action::Open(crate::app::flags_jobs::DISMISS.into())
     ));
     assert_eq!(jobs(&d), 1);
     d.app.job_ok("export.pdf");
@@ -221,14 +221,14 @@ fn a_new_project_takes_the_commissioning_flags_and_jobs_away() {
 fn problem_census_commissioning() {
     const CEILING: usize = 0;
     let files = [
-        include_str!("commissioning.rs"),
-        include_str!("commissioning_photos.rs"),
-        include_str!("commissioning_redlines.rs"),
-        include_str!("commissioning_signature.rs"),
-        include_str!("commissioning_viewer.rs"),
-        include_str!("commissioning_test.rs"),
-        include_str!("commissioning_cabinet.rs"),
-        include_str!("defects_card.rs"),
+        include_str!("../mod.rs"),
+        include_str!("../photos.rs"),
+        include_str!("../redlines.rs"),
+        include_str!("../signature.rs"),
+        include_str!("../viewer.rs"),
+        include_str!("../test.rs"),
+        include_str!("../cabinet.rs"),
+        include_str!("../../defects_card.rs"),
     ];
     let mut found = Vec::new();
     for (i, text) in files.iter().enumerate() {
@@ -263,7 +263,7 @@ fn a_punch_flag_keeps_its_open_button_label() {
         .next()
         .expect("one punch flag");
     assert!(flag.actions.iter().any(
-        |a| matches!(a, novo_flags::Action::Open(k) if k == super::commissioning_flags::OPEN_PUNCH)
+        |a| matches!(a, novo_flags::Action::Open(k) if k == crate::app::commissioning::flags::OPEN_PUNCH)
     ));
-    assert_eq!(super::flags::open_label(flag), "Open");
+    assert_eq!(crate::app::flags::open_label(flag), "Open");
 }

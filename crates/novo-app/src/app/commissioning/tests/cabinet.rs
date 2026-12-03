@@ -5,9 +5,9 @@ use novo_commissioning::{Change, CommissioningStore, Redline, RedlineState, Targ
 use novo_layout::state::CabinetLayout;
 use novo_layout::{Margins, Placement, Plate, Size};
 
-use super::commissioning_cabinet::{draw, marks};
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::commissioning::cabinet::{draw, marks};
+use crate::app::gate1_tests::Drive;
 
 fn redline(target: Target, change: Change, note: &str) -> Redline {
     Redline {
@@ -158,8 +158,8 @@ fn the_outline_reports_its_text_only_while_the_pointer_is_over_it() {
 
 #[test]
 fn the_plate_draws_with_an_open_redline_on_a_placed_device() {
-    use super::cabinet::Ask;
-    use super::cabinet_tests::add_cabinet;
+    use crate::app::cabinet::Ask;
+    use crate::app::cabinet_tests::add_cabinet;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();

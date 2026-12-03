@@ -3,13 +3,13 @@
 use eframe::egui;
 use novo_commissioning::{PunchItem, PunchState, Severity};
 
-use super::commissioning_signature::SignDraft;
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::commissioning::signature::SignDraft;
+use crate::app::gate1_tests::Drive;
 
 fn fixed_item(d: &mut Drive) -> u64 {
     let mode = d.app.wb.commissioning.as_mut().unwrap();
-    mode.tab = super::commissioning::Tab::Punch;
+    mode.tab = crate::app::commissioning::Tab::Punch;
     mode.store.add_punch(PunchItem {
         id: 0,
         title: "loose ferrule".into(),

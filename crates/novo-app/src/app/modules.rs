@@ -61,21 +61,6 @@ mod changes;
 mod checks;
 mod clipboard;
 mod commissioning;
-mod commissioning_cabinet;
-#[cfg(test)]
-mod commissioning_cabinet_tests;
-mod commissioning_flags;
-#[cfg(test)]
-mod commissioning_flags_tests;
-mod commissioning_photos;
-mod commissioning_redlines;
-mod commissioning_signature;
-#[cfg(test)]
-mod commissioning_signature_tests;
-mod commissioning_test;
-mod commissioning_viewer;
-#[cfg(test)]
-mod commissioning_viewer_tests;
 mod compare;
 mod controller_card;
 mod controller_import;
@@ -480,12 +465,6 @@ mod changes_tests;
 mod checks_background_tests;
 #[cfg(test)]
 mod clipboard_tests;
-#[cfg(test)]
-mod commissioning_photos_tests;
-#[cfg(test)]
-mod commissioning_tests;
-#[cfg(test)]
-mod commissioning_walk_tests;
 #[cfg(test)]
 mod compare_tests;
 #[cfg(test)]
