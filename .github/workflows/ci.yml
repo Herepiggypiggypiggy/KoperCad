@@ -251,7 +251,10 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: windows-latest
-    timeout-minutes: 40
+    # The tests alone took 30 to 36 minutes in runs 47072168378 and 47095428167; at 40
+    # the job was cancelled in the doc tests (main run 47095428167) and the cache was
+    # never saved. Same limit as the Linux workspace job.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
