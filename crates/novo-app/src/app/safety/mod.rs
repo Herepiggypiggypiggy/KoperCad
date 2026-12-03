@@ -19,6 +19,10 @@ use novo_theme::widgets;
 
 use super::{Level, NovoApp};
 
+pub(in crate::app) mod calc;
+mod functions;
+pub(in crate::app) mod report;
+
 /// How a part's reliability is given.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum PartBasis {
@@ -98,7 +102,7 @@ pub(super) struct SafetyWindow {
     pub cycle_s: f64,
     pub subsystems: Vec<SubsystemInput>,
     /// The functions bound to project devices, kept in the project.
-    pub bound: super::safety_functions::BoundFunctions,
+    pub bound: functions::BoundFunctions,
 }
 
 impl Default for SafetyWindow {
@@ -186,7 +190,7 @@ impl NovoApp {
             None if self.is_open() => {
                 let mut win = SafetyWindow::default();
                 if let Some(d) = self.backend.document() {
-                    super::safety_calc::load(&mut win, d.project());
+                    calc::load(&mut win, d.project());
                 }
                 self.wb.safety = Some(win);
             }
@@ -214,7 +218,7 @@ impl NovoApp {
                     "ISO 13849-1. Project safety functions are kept in the project; the free calculator below is kept in the project too.",
                 );
                 ui.separator();
-                super::safety_functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
+                functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
                 ui.separator();
                 widgets::section_label(ui, "Calculator (not bound to devices)");
                 body(ui, &mut win, &mut copy);
