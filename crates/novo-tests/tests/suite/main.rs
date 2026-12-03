@@ -1,0 +1,49 @@
+//! The small cross-crate integration tests of novo-tests, built as one test binary instead of one per file:
+//! every extra binary links the whole workspace again (about 250 MB each in a debug build).
+//! The bigger or specially named files stay in `tests/` (see docs/testing/test-speed.md).
+
+mod addons_signing_cli;
+mod aml_import_checks;
+mod bench_numbers;
+mod branch_dots;
+mod circuit_library_clean;
+mod closed_winch_fixture;
+mod compat_edge;
+mod compat_releases;
+mod connection_points_fixture;
+mod custom_device;
+mod duct_overlap;
+mod e2e_motor_starter;
+mod emc_field_fixture;
+mod emc_fixture;
+mod eplan_verify;
+mod fixture_matches_library;
+mod gate0_storage;
+mod gate0_stress;
+mod gate1_motor_starter;
+mod gate2_live_pages;
+mod hand_calc_outputs;
+mod heat_place_all;
+mod hoist;
+mod hoist_drive_fixture;
+mod hostile_cabinets;
+mod hostile_files;
+mod hostile_inputs;
+mod issue_list_routes;
+mod plc_io_list_clean;
+mod radio_hoist_fixture;
+mod radio_machine_fixture;
+mod robustness;
+mod route_through_ducts;
+mod scale_budget;
+mod short_checks;
+mod starter_macros_clean;
+mod text_baseline;
+mod text_conflicts;
+mod travel_fixture;
+mod undo_across_save;
+mod walkthrough_fault_injection;
+mod walkthrough_machine_defects;
+mod walkthrough_winch;
+mod wire_overlap;
+mod xlsx_bounds;
