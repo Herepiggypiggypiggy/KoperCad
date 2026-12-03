@@ -133,7 +133,7 @@ pub fn symbol_rect(library: &Library, s: &SymbolInstance) -> Rect {
     }
 }
 
-fn local_rect(min: [f64; 2], max: [f64; 2], placement: Placement) -> Rect {
+pub(crate) fn local_rect(min: [f64; 2], max: [f64; 2], placement: Placement) -> Rect {
     let corners = [
         Point::new(min[0], min[1]),
         Point::new(max[0], min[1]),
@@ -183,6 +183,43 @@ pub fn free_slot(
         y += step;
     }
     None
+}
+
+/// Room kept above a placed circuit for its feed terminals, in mm below the frame.
+const TOP_ROOM: f64 = 35.0;
+
+/// The origin for a ready-made circuit whose drawn box (relative to its origin)
+/// is `min` and `size`: top left of the drawing area on an empty page, else
+/// right of what is there at the same height, else below it when the row is
+/// full. Always leaves room above for feed terminals.
+pub fn macro_origin(
+    project: &Project,
+    library: &Library,
+    page: &Page,
+    min: Point,
+    size: (f64, f64),
+) -> Point {
+    let area = drawing_area(page);
+    let top = area.min_y + TOP_ROOM;
+    let left = area.min_x + 15.0;
+    let boxes: Vec<Rect> = project
+        .symbols()
+        .filter(|s| s.page == page.id)
+        .map(|s| symbol_rect(library, s))
+        .collect();
+    let at = |x: f64, y: f64| Point::new(x - min.x, y - min.y);
+    let Some(right) = boxes.iter().map(|r| r.max_x).reduce(f64::max) else {
+        return at(left, top);
+    };
+    let x = right + 30.0;
+    if x + size.0 <= area.max_x - 10.0 {
+        return at(x, top);
+    }
+    let bottom = boxes
+        .iter()
+        .map(|r| r.max_y)
+        .fold(f64::NEG_INFINITY, f64::max);
+    at(left, bottom + TOP_ROOM)
 }
 
 fn name_of(project: &Project, s: &SymbolInstance) -> String {
@@ -371,6 +408,38 @@ mod tests {
             "{}",
             reply.text
         );
+    }
+
+    #[test]
+    fn a_starter_with_its_feed_terminals_fits_the_frame() {
+        let mut h = host();
+        h.apply(
+            "place_macro",
+            &json!({"macro": "Motor starter DOL", "page": "1"}),
+        )
+        .unwrap();
+        for (pin, potential) in [
+            ("-F1:1", "L1"),
+            ("-F1:3", "L2"),
+            ("-F1:5", "L3"),
+            ("-K1:A2", "N"),
+        ] {
+            h.apply(
+                "terminate_pin",
+                &json!({"pin": pin, "potential": potential}),
+            )
+            .unwrap();
+        }
+        let found = audit(h.draft(), crate::engineer::host::library());
+        assert!(found.iter().all(|l| l.severity != "warning"), "{found:?}");
+        // a second circuit lands beside the first, still inside the frame
+        h.apply(
+            "place_macro",
+            &json!({"macro": "Motor starter DOL", "page": "1"}),
+        )
+        .unwrap();
+        let found = audit(h.draft(), crate::engineer::host::library());
+        assert!(found.iter().all(|l| l.severity != "warning"), "{found:?}");
     }
 
     #[test]

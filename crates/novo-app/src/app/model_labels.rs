@@ -292,7 +292,7 @@ mod tests {
             ),
             (
                 "standards.rs",
-                include_str!("standards.rs"),
+                include_str!("standards/mod.rs"),
                 &["Verdicts"],
                 &["subset"],
             ),

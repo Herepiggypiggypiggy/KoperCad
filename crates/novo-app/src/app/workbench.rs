@@ -27,7 +27,7 @@ use novo_xref::{LiveXref, Navigator, Place, Reference};
 use novo_view3d::camera::ViewPreset;
 use novo_view3d::scene::ItemKind;
 
-use super::standards_report::StandardsFormat;
+use super::standards::report::StandardsFormat;
 use super::view3d::Pending;
 use super::view3d_options::ViewOption;
 use super::workspace::Workspace;

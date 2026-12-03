@@ -16,7 +16,7 @@ use novo_tests::{BigSpec, big_project};
 use novo_workflow::palette::Mode;
 
 use super::gate1_tests::Drive;
-use super::standards_report::StandardsFormat;
+use super::standards::report::StandardsFormat;
 use super::workspace::Workspace;
 use crate::actions::Action;
 

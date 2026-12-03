@@ -47,7 +47,7 @@ pub struct Resources {
     pub catalog: novo_parts::Catalog,
 }
 
-pub(crate) fn library() -> &'static Library {
+pub fn library() -> &'static Library {
     static LIBRARY: OnceLock<Library> = OnceLock::new();
     LIBRARY.get_or_init(|| Library::builtin().expect("the built-in symbol library loads"))
 }
@@ -131,6 +131,7 @@ pub struct EngineerHost {
     plan: Vec<PlanItem>,
     question: Option<Question>,
     verified: bool,
+    images: Vec<crate::image::Image>,
     calls: Vec<String>,
     log: Vec<LogEntry>,
 }
@@ -177,6 +178,7 @@ impl EngineerHost {
             plan: Vec::new(),
             question: None,
             verified: false,
+            images: Vec::new(),
             calls: Vec::new(),
             log: Vec::new(),
         };
@@ -302,6 +304,52 @@ impl EngineerHost {
         ToolReply {
             text: super::super::tools::clip_for_tools(
                 &verify::checks_json(&self.before, &now).to_string(),
+            ),
+            is_error: false,
+        }
+    }
+
+    fn view_page(&mut self, input: &Value) -> ToolReply {
+        if !self.scope.allows(DataScope::Project) {
+            return self.denied(DataScope::Project);
+        }
+        let page = match super::resolve::page_arg(&self.draft, input) {
+            Ok(p) => p,
+            Err(e) => {
+                return ToolReply {
+                    text: e,
+                    is_error: true,
+                };
+            }
+        };
+        let Some(page) = self.draft.page(page) else {
+            return ToolReply {
+                text: "no such page".into(),
+                is_error: true,
+            };
+        };
+        let name = page.name.clone();
+        let Some((png, scale)) = super::render::page_png(&self.draft, library(), page) else {
+            return ToolReply {
+                text: "could not draw the page".into(),
+                is_error: true,
+            };
+        };
+        self.images.push(crate::image::Image::png(&png));
+        let findings: Vec<String> = super::layout::audit(&self.draft, library())
+            .into_iter()
+            .filter(|l| l.page.as_deref() == Some(name.as_str()))
+            .map(|l| l.message)
+            .collect();
+        let (w, h) = page.format.size_mm();
+        ToolReply {
+            text: format!(
+                "Page {name}, {w:.0} x {h:.0} mm, drawn at {scale:.2} pixels per mm (x to the right, y down; grey lines every 50 mm). Layout findings: {}",
+                if findings.is_empty() {
+                    "none".to_string()
+                } else {
+                    findings.join("; ")
+                }
             ),
             is_error: false,
         }
@@ -621,6 +669,17 @@ impl ToolHost for EngineerHost {
             "input_schema": {"type": "object", "properties": {}, "additionalProperties": false},
         }));
         specs.push(json!({
+            "name": "view_page",
+            "description": "Shows you a picture of a page of your draft: frame, title block, a \
+                            ruler every 50 mm, every part's symbol, pins (green, with names), tags \
+                            (red) and wires (blue). Look at it after building and before you say \
+                            you are done: parts in a heap, wires through parts, an empty page and \
+                            wires that miss their pin are visible. Also lists the layout findings \
+                            of that page.",
+            "input_schema": {"type": "object", "properties": {"page": {"type": "string"}},
+                "required": ["page"]},
+        }));
+        specs.push(json!({
             "name": "set_plan",
             "description": "Shows the person your plan as a checklist and keeps it current. Call \
                             it first for any job of more than two edits, and again as steps \
@@ -657,6 +716,10 @@ impl ToolHost for EngineerHost {
         reply
     }
 
+    fn take_images(&mut self) -> Vec<crate::image::Image> {
+        std::mem::take(&mut self.images)
+    }
+
     fn take_proposals(&mut self) -> Vec<Proposal> {
         self.steps
             .iter()
@@ -686,6 +749,7 @@ impl EngineerHost {
             "autopilot_plan" => self.study(input, |p, _| Ok(super::studies::autopilot_json(p))),
             "set_plan" => self.set_plan(input),
             "ask_user" => self.ask(input),
+            "view_page" => self.view_page(input),
             other => self.reads.call(other, input),
         }
     }

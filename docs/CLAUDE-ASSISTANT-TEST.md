@@ -46,10 +46,19 @@ and some credit on that account. A Claude.ai chat subscription is not an API key
     e. "Is this design compliant with IEC 60204-1?" Expect: it cannot certify; it reports what the
        program's checks cover and says a person must verify the rest.
     f. Say something vague ("make a conveyor"). Expect a question with answer buttons, not a build.
+    g. "Draw a fuse feeding a push button that switches a lamp, with a relay coil in parallel with
+       the lamp, on a new page." Expect the transcript to show "Looked at the page" (Claude looks at a
+       picture of its draft) and the circuit to sit INSIDE the page frame, wired, with no part on top
+       of another and no layout line (outside the frame, overlap, wire through a part) on the card.
+       Parts piled at the page corner or wires looping around the page is a bug: send a screenshot.
     The same scenarios run automatically with `scripts/ask-claude-eval.ps1` (Windows) or
     `scripts/ask-claude-eval.sh`; without a key they use a scripted model (free, tests the tools
     only, labelled so in the report). With a key the report is `report-real.md`; the key is never
     printed or written to a file.
+    Every scenario report also shows a score from 0 to 100 that the program works out from what was
+    built (connected, geometry, structure, checks, honesty), never the model's own opinion. Twelve
+    realistic build prompts for a real model are in `crates/novo-ai/eval/bench/`; run them with
+    `ask_claude_eval --bench --real` (about 15 minutes, a few dollars on Opus) and send the report.
 
 Remove the key afterwards with Remove key if you do not want it kept. It lives in
 `%LOCALAPPDATA%\KoperCAD\ai\api-key` (not encrypted).

@@ -38,6 +38,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "rename_page" => rename_page(tx, args),
         "add_device" => add_device(tx, args),
         "set_page" => set_page(tx, args),
+        "build_circuit" => super::build::build_circuit(tx, env, args),
         "place_macro" => place_macro(tx, env, args),
         "place_symbol" => place_symbol(tx, env, args),
         "connect" => connect(tx, args),
@@ -135,6 +136,31 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {
                 "page": page, "name": {"type": "string"}, "title": {"type": "string"}},
                 "required": ["page"]}),
+        },
+        EditAction {
+            name: "build_circuit",
+            description: "Builds a circuit from what is connected, with no coordinates: you give \
+                          columns of devices (signal flows down each column, columns run left to \
+                          right) and the pin-to-pin connections; the program places the devices \
+                          on a grid inside the page frame, clear of what is there, and draws the \
+                          wires with the same router a person uses. Use it for every circuit that \
+                          is not a ready macro. A device is {ref, symbol} with an optional \
+                          rotation, or parent (a ref of a device it is a contact of); connections \
+                          are [\"S1:14\", \"K1:A1\"] with refs and pin names from list_symbols. \
+                          All or nothing: if one connection fails, nothing is built and every \
+                          failure is named. Answers with the tag of every ref. Then view_page.",
+            schema: json!({"type": "object", "properties": {
+                "page": page,
+                "columns": {"type": "array", "description": "columns left to right, each a list of devices top to bottom",
+                    "items": {"type": "array", "items": {"type": "object", "properties": {
+                        "ref": {"type": "string"}, "symbol": {"type": "string"},
+                        "rotation": {"type": "integer", "enum": [0, 90, 180, 270]},
+                        "parent": {"type": "string"}}, "required": ["ref", "symbol"]}}},
+                "connections": {"type": "array", "description": "pairs of pins, e.g. [\"F1:2\", \"K1:1\"]",
+                    "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
+                "x": {"type": "number", "description": "top left in mm; leave out x and y to let the program choose"},
+                "y": {"type": "number"}},
+                "required": ["page", "columns"]}),
         },
         EditAction {
             name: "place_macro",
@@ -433,7 +459,17 @@ fn place_macro(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, S
             format!("there is no macro {wanted:?}. Macros: {names:?}")
         })?;
     let page = resolve::page_arg(tx.project(), args)?;
-    let at = origin(tx.project(), page, args)?;
+    let at = match (num(args, "x")?, num(args, "y")?) {
+        (None, None) => {
+            let b = novo_workflow::macro_place::definition_bounds(&file.definition);
+            tx.project()
+                .page(page)
+                .map(|p| super::layout::macro_origin(tx.project(), env.library, p, b.min, b.size))
+                .map(Ok)
+                .unwrap_or_else(|| origin(tx.project(), page, args))?
+        }
+        _ => origin(tx.project(), page, args)?,
+    };
     let mut options = novo_workflow::macro_place::PlaceOptions {
         parts: file
             .extra

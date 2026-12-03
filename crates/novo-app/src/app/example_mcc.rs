@@ -4,7 +4,9 @@
 //! circuit, over six pages and a laid-out cabinet. Illustrative: sizes and
 //! ratings are planning values, not a verified design.
 
-use novo_core::{DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, Tx};
+use novo_core::{
+    DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, Tx,
+};
 
 use super::example_kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
@@ -141,34 +143,34 @@ struct Dol {
 /// The three direct-on-line feeders: page 2 draws them, page 4 controls them.
 fn dol_feeders() -> [Dol; 3] {
     [
-    Dol {
-        n: 1,
-        x: 40.0,
-        mpcb: "3RV2011-1JA10",
-        motor: "",
-        motor_article: Some(&MOTOR_4KW),
-        what: "Feed pump",
-        kw: 4.0,
-    },
-    Dol {
-        n: 2,
-        x: 150.0,
-        mpcb: "3RV2011-1FA10",
-        motor: "1LE1003-0EB42-2AA4",
-        motor_article: None,
-        what: "Cooling fan",
-        kw: 2.2,
-    },
-    Dol {
-        n: 3,
-        x: 260.0,
-        mpcb: "3RV2011-1JA10",
-        motor: "",
-        motor_article: Some(&MOTOR_4KW),
-        what: "Compressor",
-        kw: 4.0,
-    },
-]
+        Dol {
+            n: 1,
+            x: 40.0,
+            mpcb: "3RV2011-1JA10",
+            motor: "",
+            motor_article: Some(&MOTOR_4KW),
+            what: "Feed pump",
+            kw: 4.0,
+        },
+        Dol {
+            n: 2,
+            x: 150.0,
+            mpcb: "3RV2011-1FA10",
+            motor: "1LE1003-0EB42-2AA4",
+            motor_article: None,
+            what: "Cooling fan",
+            kw: 2.2,
+        },
+        Dol {
+            n: 3,
+            x: 260.0,
+            mpcb: "3RV2011-1JA10",
+            motor: "",
+            motor_article: Some(&MOTOR_4KW),
+            what: "Compressor",
+            kw: 4.0,
+        },
+    ]
 }
 
 /// Motor protection breaker, motor and article of each feeder, for the parts pass.
@@ -219,7 +221,25 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
     let term_pe = "iec/terminals/terminal_pe";
     let term_n = "iec/terminals/terminal_n";
 
-    let shared = Shared { l1, l2, l3, n, pe, p24, p0, feeders, stardelta, control_dol, control_sd, x0, x1, x2, term, term_pe, term_n };
+    let shared = Shared {
+        l1,
+        l2,
+        l3,
+        n,
+        pe,
+        p24,
+        p0,
+        feeders,
+        stardelta,
+        control_dol,
+        control_sd,
+        x0,
+        x1,
+        x2,
+        term,
+        term_pe,
+        term_n,
+    };
     let mut kit = Kit::new(tx, incoming);
 
     supply_page(&mut kit, &shared)?;
@@ -233,7 +253,20 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
 
 /// Page 1: incoming switch and 24 V supply.
 fn supply_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
-    let Shared { l1, l2, l3, n, pe, p24, p0, x0, term, term_pe, term_n, .. } = *s;
+    let Shared {
+        l1,
+        l2,
+        l3,
+        n,
+        pe,
+        p24,
+        p0,
+        x0,
+        term,
+        term_pe,
+        term_n,
+        ..
+    } = *s;
     let mut supply_wires = Vec::new();
     let mut tb = Vec::new();
     for (i, (name, key)) in [
@@ -323,7 +356,17 @@ fn supply_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
 
 /// Page 2: three direct-on-line feeders.
 fn feeders_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<MotorTies> {
-    let Shared { l1, l2, l3, pe, feeders, x1, term, term_pe, .. } = *s;
+    let Shared {
+        l1,
+        l2,
+        l3,
+        pe,
+        feeders,
+        x1,
+        term,
+        term_pe,
+        ..
+    } = *s;
     kit.on(feeders);
     let dols = dol_feeders();
     let mut motor_ties = Vec::new();
@@ -387,7 +430,17 @@ fn feeders_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<MotorTies> {
 
 /// Page 3: the star-delta feeder.
 fn stardelta_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
-    let Shared { l1, l2, l3, pe, stardelta, x2, term, term_pe, .. } = *s;
+    let Shared {
+        l1,
+        l2,
+        l3,
+        pe,
+        stardelta,
+        x2,
+        term,
+        term_pe,
+        ..
+    } = *s;
     kit.on(stardelta);
     let x = 40.0;
     let mut ft = Vec::new();
@@ -505,7 +558,12 @@ fn stardelta_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
 
 /// Page 4: control of the direct-on-line feeders.
 fn control_dol_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
-    let Shared { p24, p0, control_dol, .. } = *s;
+    let Shared {
+        p24,
+        p0,
+        control_dol,
+        ..
+    } = *s;
     let dols = dol_feeders();
     kit.on(control_dol);
     let estop_x = 40.0;
@@ -556,7 +614,12 @@ fn control_dol_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
 
 /// Page 5: control of the star-delta feeder.
 fn control_sd_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
-    let Shared { p24, p0, control_sd, .. } = *s;
+    let Shared {
+        p24,
+        p0,
+        control_sd,
+        ..
+    } = *s;
     kit.on(control_sd);
     let mut c = kit.rung(p24, 40.0);
     kit.series(&mut c, "iec/contacts/nc", &format!("{CAB}-S0"));
@@ -677,4 +740,3 @@ fn parts_and_cables(
     }
     Ok(())
 }
-

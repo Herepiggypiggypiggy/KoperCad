@@ -1,0 +1,296 @@
+//! `build_circuit`: Claude says WHAT is connected, the program decides where.
+//!
+//! Claude gives columns of devices (signal flows down each column) and a list
+//! of pin-to-pin connections in names (`S1:14` to `K1:A1`). The program places
+//! the devices on a grid inside the frame, clear of what is there, with room
+//! between them, and draws every wire with the same router the person uses.
+//! No coordinates are involved, so nothing lands on the frame or in a heap,
+//! and one call is one validated step: if a connection cannot be made, nothing
+//! is built and the answer names every one that failed.
+
+use super::actions::{Env, run};
+use super::layout;
+use super::resolve::{self, text_of};
+use novo_core::{Placement, Point, Rotation, Tx};
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Space between columns and between devices of a column, in mm.
+const COLUMN_GAP: f64 = 30.0;
+const ROW_GAP: f64 = 16.0;
+
+struct Spec {
+    reference: String,
+    symbol: String,
+    rotation: u64,
+    parent: Option<String>,
+}
+
+fn rotation_of(deg: u64) -> Result<Rotation, String> {
+    match deg {
+        0 => Ok(Rotation::R0),
+        90 => Ok(Rotation::R90),
+        180 => Ok(Rotation::R180),
+        270 => Ok(Rotation::R270),
+        other => Err(format!("rotation must be 0, 90, 180 or 270, not {other}")),
+    }
+}
+
+fn parse_columns(args: &Value) -> Result<Vec<Vec<Spec>>, String> {
+    let columns = args["columns"].as_array().filter(|c| !c.is_empty()).ok_or(
+        "columns is missing: a list of columns, each a list of devices from top to bottom",
+    )?;
+    let mut seen = BTreeSet::new();
+    let mut out = Vec::new();
+    for (i, col) in columns.iter().enumerate() {
+        let list = col
+            .as_array()
+            .filter(|c| !c.is_empty())
+            .ok_or_else(|| format!("column {} must be a non-empty list of devices", i + 1))?;
+        let mut specs = Vec::new();
+        for d in list {
+            let reference = text_of(&d["ref"]).ok_or(
+                "every device needs a ref, a short name such as S1 or K1coil, used in connections",
+            )?;
+            if !seen.insert(reference.clone()) {
+                return Err(format!("ref {reference:?} is used twice"));
+            }
+            specs.push(Spec {
+                symbol: text_of(&d["symbol"]).ok_or_else(|| {
+                    format!("device {reference} needs a symbol (see list_symbols)")
+                })?,
+                rotation: d["rotation"].as_u64().unwrap_or(0),
+                parent: text_of(&d["parent"]),
+                reference,
+            });
+        }
+        out.push(specs);
+    }
+    Ok(out)
+}
+
+/// The tag of the device of the newest symbol after `before`.
+fn new_tag(tx: &Tx<'_>, before: &BTreeSet<u64>) -> Option<String> {
+    let p = tx.project();
+    p.symbols()
+        .filter(|s| !before.contains(&s.id.raw()))
+        .find_map(|s| {
+            s.device()
+                .and_then(|d| p.device(d))
+                .map(|d| d.tag.to_string())
+        })
+}
+
+pub fn build_circuit(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, String> {
+    let page = resolve::page_arg(tx.project(), args)?;
+    let page_name = tx
+        .project()
+        .page(page)
+        .map(|p| p.name.clone())
+        .ok_or("no such page")?;
+    let columns = parse_columns(args)?;
+    // Sizes of every device at its rotation, from the library.
+    let mut sizes: Vec<Vec<(f64, f64, f64)>> = Vec::new(); // width, height, min_y
+    for col in &columns {
+        let mut s = Vec::new();
+        for d in col {
+            let sym = env
+                .library
+                .get(&d.symbol)
+                .or_else(|| env.library.by_alias(&d.symbol))
+                .ok_or_else(|| {
+                    format!(
+                        "device {}: there is no symbol {:?}; use list_symbols",
+                        d.reference, d.symbol
+                    )
+                })?;
+            let (min, max) = sym.bounds();
+            let r = layout::local_rect(
+                min,
+                max,
+                Placement {
+                    origin: Point::new(0.0, 0.0),
+                    rotation: rotation_of(d.rotation)?,
+                    mirrored: false,
+                },
+            );
+            s.push((r.max_x - r.min_x, r.max_y - r.min_y, r.min_y));
+        }
+        sizes.push(s);
+    }
+    let widths: Vec<f64> = sizes
+        .iter()
+        .map(|c| c.iter().map(|s| s.0).fold(0.0, f64::max))
+        .collect();
+    let heights: Vec<f64> = sizes
+        .iter()
+        .map(|c| c.iter().map(|s| s.1).sum::<f64>() + ROW_GAP * (c.len() as f64 - 1.0))
+        .collect();
+    let width = widths.iter().sum::<f64>() + COLUMN_GAP * (columns.len() as f64 - 1.0);
+    let height = heights.iter().cloned().fold(0.0, f64::max);
+    let (area, top_left) = {
+        let p = tx.project();
+        let pg = p.page(page).ok_or("no such page")?;
+        let a = layout::drawing_area(pg);
+        let t = match (args["x"].as_f64(), args["y"].as_f64()) {
+            (Some(x), Some(y)) => Point::new(x, y),
+            (None, None) => {
+                layout::macro_origin(p, env.library, pg, Point::new(0.0, 0.0), (width, height))
+            }
+            _ => return Err("give both x and y, or neither".into()),
+        };
+        (a, t)
+    };
+    if top_left.x + width > area.max_x || top_left.y + height > area.max_y {
+        return Err(format!(
+            "the circuit is {width:.0} x {height:.0} mm and does not fit the page from ({:.0}, {:.0}); \
+             use fewer columns or split it over two pages",
+            top_left.x, top_left.y
+        ));
+    }
+    // Place the devices.
+    let mut tags: BTreeMap<String, String> = BTreeMap::new();
+    let mut summary = Vec::new();
+    let mut x = top_left.x;
+    for (ci, col) in columns.iter().enumerate() {
+        let centre = x + widths[ci] / 2.0;
+        let mut y = top_left.y;
+        for (di, d) in col.iter().enumerate() {
+            let (_, h, min_y) = sizes[ci][di];
+            let before: BTreeSet<u64> = tx.project().symbols().map(|s| s.id.raw()).collect();
+            let mut a = json!({"symbol": d.symbol, "page": page_name, "x": centre,
+                               "y": y - min_y, "rotation": d.rotation});
+            if let Some(parent) = &d.parent {
+                let tag = tags.get(parent).cloned().unwrap_or_else(|| parent.clone());
+                a["parent"] = json!(tag);
+            }
+            run(tx, env, "place_symbol", &a).map_err(|e| format!("device {}: {e}", d.reference))?;
+            let tag = new_tag(tx, &before)
+                .or_else(|| d.parent.as_ref().and_then(|p| tags.get(p).cloned()))
+                .ok_or_else(|| format!("device {} was placed but has no tag", d.reference))?;
+            summary.push(format!("{} = {tag}", d.reference));
+            tags.insert(d.reference.clone(), tag);
+            y += h + ROW_GAP;
+        }
+        x += widths[ci] + COLUMN_GAP;
+    }
+    // Wire them.
+    let name = |s: &str| -> String {
+        match s.rsplit_once(':') {
+            Some((r, pin)) => match tags.get(r.trim()) {
+                Some(tag) => format!("{tag}:{pin}"),
+                None => s.to_string(),
+            },
+            None => s.to_string(),
+        }
+    };
+    let mut failed = Vec::new();
+    let mut wires = 0;
+    for c in args["connections"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or(&[])
+    {
+        let (Some(a), Some(b)) = (c[0].as_str(), c[1].as_str()) else {
+            failed.push(format!("{c}: a connection is [\"S1:14\", \"K1:A1\"]"));
+            continue;
+        };
+        match run(tx, env, "connect", &json!({"from": name(a), "to": name(b)})) {
+            Ok(_) => wires += 1,
+            Err(e) => failed.push(format!("{a} to {b}: {e}")),
+        }
+    }
+    if !failed.is_empty() {
+        return Err(format!(
+            "nothing was built because {} connection(s) failed: {}",
+            failed.len(),
+            failed.join(" | ")
+        ));
+    }
+    Ok(format!(
+        "Build circuit on page {page_name}: {} devices in {} columns, {wires} wires, covering x {:.0} to {:.0}, y {:.0} to {:.0} mm. Tags: {}",
+        tags.len(),
+        columns.len(),
+        top_left.x,
+        top_left.x + width,
+        top_left.y,
+        top_left.y + height,
+        summary.join(", ")
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::consent::DataScope;
+    use crate::engineer::snapshot::snapshot_of;
+    use crate::engineer::{EngineerHost, Resources, layout};
+    use serde_json::json;
+
+    fn host() -> EngineerHost {
+        let mut h = EngineerHost::new(
+            novo_core::Project::new("T"),
+            Vec::new(),
+            DataScope::Project,
+            Resources::new(Vec::new()),
+            Box::new(|p| snapshot_of(p, &[], DataScope::Project)),
+        );
+        h.apply("add_page", &json!({"name": "1"})).unwrap();
+        h
+    }
+
+    fn lamp() -> serde_json::Value {
+        json!({"page": "1",
+          "columns": [
+            [{"ref": "F1", "symbol": "fuse"}, {"ref": "S1", "symbol": "iec/operators/pushbutton_mushroom_no"},
+             {"ref": "H1", "symbol": "lamp"}],
+            [{"ref": "K1", "symbol": "iec/coils/relay"}]],
+          "connections": [["F1:2", "S1:13"], ["S1:14", "H1:X1"], ["K1:A1", "S1:14"], ["K1:A2", "H1:X2"]]})
+    }
+
+    #[test]
+    fn a_circuit_from_connections_lands_in_the_frame_wired_and_clean() {
+        let mut h = host();
+        let said = h.apply("build_circuit", &lamp()).unwrap();
+        assert!(
+            said.contains("4 wires") && said.contains("F1 = -F1"),
+            "{said}"
+        );
+        let found = layout::audit(h.draft(), crate::engineer::host::library());
+        assert!(found.iter().all(|l| l.severity != "warning"), "{found:?}");
+        let open: Vec<_> = crate::engineer::verify::problems(h.draft())
+            .into_iter()
+            .filter(|l| l.kind == "UnconnectedPin" && l.message.contains("-S1"))
+            .collect();
+        assert!(open.is_empty(), "{open:?}");
+        // a second circuit goes beside, not on top
+        h.apply("build_circuit", &lamp()).unwrap();
+        let found = layout::audit(h.draft(), crate::engineer::host::library());
+        assert!(found.iter().all(|l| l.severity != "warning"), "{found:?}");
+    }
+
+    #[test]
+    fn a_failing_connection_builds_nothing_and_names_it() {
+        let mut h = host();
+        let mut a = lamp();
+        a["connections"] = json!([["F1:2", "S1:13"], ["S1:99", "H1:X1"]]);
+        let e = h.apply("build_circuit", &a).unwrap_err();
+        assert!(
+            e.contains("nothing was built") && e.contains("S1:99"),
+            "{e}"
+        );
+        assert_eq!(h.draft().symbols().count(), 0);
+        assert_eq!(h.steps().len(), 1); // only add_page
+    }
+
+    #[test]
+    fn too_big_for_the_page_is_refused_with_advice() {
+        let mut h = host();
+        let col: Vec<_> = (0..40)
+            .map(|i| json!({"ref": format!("F{i}"), "symbol": "fuse"}))
+            .collect();
+        let e = h
+            .apply("build_circuit", &json!({"page": "1", "columns": [col]}))
+            .unwrap_err();
+        assert!(e.contains("does not fit"), "{e}");
+    }
+}

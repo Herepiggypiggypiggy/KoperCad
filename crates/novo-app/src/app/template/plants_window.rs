@@ -5,8 +5,8 @@
 use eframe::egui;
 use novo_theme::widgets;
 
-use crate::app::NovoApp;
 use super::plants::{Plant, PlantOptions};
+use crate::app::NovoApp;
 
 impl NovoApp {
     /// Opens the window with the usual choices.
