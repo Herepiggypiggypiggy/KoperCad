@@ -1,8 +1,8 @@
 //! The standards report command: no standard selected says so, a selected
 //! set writes a PDF and a web page beside the project.
 
-use crate::app::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 use novo_checks::standards::{self, StandardSet};
 
 fn example() -> (tempfile::TempDir, Drive) {

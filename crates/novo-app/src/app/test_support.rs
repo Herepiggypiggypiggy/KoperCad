@@ -1,9 +1,7 @@
 //! Helpers shared by the app tests of several areas, so a test never has to
 //! import another area's test file (lane 6 of the restructure).
 
-use novo_core::{
-    DeviceTag, MountingPlate, Point, RailKind,
-};
+use novo_core::{DeviceTag, MountingPlate, Point, RailKind};
 use novo_layout::enclosure::{Door, Enclosure, Hinge};
 use novo_layout::model::set_enclosure;
 use novo_tests::motor_starter;
