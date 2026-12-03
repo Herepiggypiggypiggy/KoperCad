@@ -271,6 +271,10 @@ fn the_monthly_limit_blocks_a_message_without_sending_it() {
             .transcript_text()
             .contains("monthly budget")
     );
+    // The window has a Settings button; there is no Settings > Claude menu.
+    let shown = s.d.app.wb.assistant.transcript_text();
+    assert!(shown.contains("Settings button in this window"), "{shown}");
+    assert!(!shown.contains("Settings > Claude"), "{shown}");
 }
 
 #[test]
@@ -1020,7 +1024,8 @@ fn a_bad_key_says_what_to_do_costs_nothing_and_the_chat_keeps_working() {
     ask(&mut s, "first");
     let shown = s.d.app.wb.assistant.transcript_text();
     assert!(shown.contains("did not accept the API key"), "{shown}");
-    assert!(shown.contains("Settings"), "it says where to fix it");
+    assert!(shown.contains("Settings button in this window"), "{shown}");
+    assert!(!shown.contains("Settings > Claude"), "{shown}");
     assert!(!shown.contains("sk-ant-"), "the key is never shown");
     assert!(!s.d.app.wb.assistant.is_running());
     assert_eq!(
