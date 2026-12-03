@@ -194,21 +194,27 @@ impl EngineHost {
                  -> std::result::Result<(), wasmi::Error> {
                     // A host call is not free: it costs fuel like the steps around it, so a loop
                     // of log calls ends as fast as any other loop.
+                    let probe: u32 = std::env::var("KC_PROBE").ok().and_then(|v| v.parse().ok()).unwrap_or(9);
+                    if probe == 0 { return Ok(()); }
                     let left = caller.get_fuel().unwrap_or(0);
+                    if probe == 1 { return Ok(()); }
                     if left < LOG_FUEL {
                         let _ = caller.set_fuel(0);
                         return Err(wasmi::Error::from(wasmi::TrapCode::OutOfFuel));
                     }
                     let _ = caller.set_fuel(left - LOG_FUEL);
+                    if probe == 2 { return Ok(()); }
                     let Some(memory) = caller.get_export("memory").and_then(Extern::into_memory)
                     else {
                         return Ok(());
                     };
+                    if probe == 3 { return Ok(()); }
                     let len = (len.max(0) as usize).min(512);
                     let mut buf = vec![0u8; len];
                     if memory.read(&caller, ptr.max(0) as usize, &mut buf).is_err() {
                         return Ok(());
                     }
+                    if probe == 4 { return Ok(()); }
                     let line = String::from_utf8_lossy(&buf).into_owned();
                     let state = caller.data_mut();
                     state.log_bytes += line.len();

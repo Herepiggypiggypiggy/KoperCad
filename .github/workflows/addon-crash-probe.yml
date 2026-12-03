@@ -10,13 +10,14 @@ env:
   CARGO_TERM_COLOR: never
 jobs:
   probe:
-    name: probe ${{ matrix.mode }}
+    name: probe ${{ matrix.probe }}
     runs-on: windows-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        mode: [dev-opt2, release, dev-opt0]
+        mode: [dev-opt2]
+        probe: [0, 1, 2, 3, 4, 9]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -34,26 +35,11 @@ jobs:
         run: |
           $rel = if ('${{ matrix.mode }}' -eq 'release') { '--release' } else { '' }
           cargo test -p novo-addons --test host $rel --no-run
-      - name: whole binary, 1 thread
+      - name: log test
         continue-on-error: true
         shell: pwsh
+        env:
+          KC_PROBE: ${{ matrix.probe }}
         run: |
-          $rel = if ('${{ matrix.mode }}' -eq 'release') { '--release' } else { '' }
-          cargo test -p novo-addons --test host $rel -- --test-threads=1 --nocapture
-          Write-Host "EXIT whole-1thread: $LASTEXITCODE"
-      - name: each test alone
-        shell: pwsh
-        run: |
-          $rel = if ('${{ matrix.mode }}' -eq 'release') { '--release' } else { '' }
-          $names = cargo test -p novo-addons --test host $rel -- --list 2>$null | Where-Object { $_ -match ': test$' } | ForEach-Object { $_ -replace ': test$','' }
-          foreach ($n in $names) {
-            cargo test -p novo-addons --test host $rel -- --exact $n --test-threads=1 2>&1 | Out-Null
-            Write-Host ("EXIT {0}: {1}" -f $n, $LASTEXITCODE)
-          }
-      - name: parallel default
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          $rel = if ('${{ matrix.mode }}' -eq 'release') { '--release' } else { '' }
-          cargo test -p novo-addons --test host $rel
-          Write-Host "EXIT parallel: $LASTEXITCODE"
+          cargo test -p novo-addons --test host -- --exact log_text_is_kept_and_bounded --test-threads=1
+          Write-Host "EXIT probe ${{ matrix.probe }}: $LASTEXITCODE"
