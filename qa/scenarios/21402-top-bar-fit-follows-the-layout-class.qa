@@ -1,0 +1,8 @@
+@title Top bar at 1366 and 1920: the Search field and project name keep their fit
+@area Shell
+@sizes 1366x768 1920x1080
+# Shell: the top bar flipped its Search field and project name at exactly 1700 points while the layout class had a 24 point band. Where the user finds it: the top bar; drag the window edge across 1700. The band itself is guarded by the unit test the_top_bar_keeps_its_fit_inside_the_band_around_1700.
+open_starter_example
+wait 30
+shot top-bar
+check_layout
