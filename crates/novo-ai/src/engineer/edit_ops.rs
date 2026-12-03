@@ -111,12 +111,46 @@ pub fn make_room(
             matches!((a, b), (Some(a), Some(b)) if beyond(a) != beyond(b))
         })
         .count();
+    // free texts (notes, headings) beyond the cut go with the block; texts attached to a
+    // part or wire already move with their object
+    let texts: Vec<novo_core::TextId> = project
+        .texts()
+        .filter(|t| t.page == page_id && t.attached_to.is_none() && beyond(t.placement.offset))
+        .map(|t| t.id)
+        .collect();
+    for t in project.texts().filter(|t| texts.contains(&t.id)) {
+        let to = Point::new(
+            t.placement.offset.x + shift.x,
+            t.placement.offset.y + shift.y,
+        );
+        if to.x > area.max_x || to.y > area.max_y {
+            return Err(format!(
+                "moving everything past {:.0} mm by {by:.0} mm would push a note out of the page frame; \
+                 use a smaller gap or move the note first",
+                right_of.or(below).unwrap_or(0.0)
+            ));
+        }
+    }
     edit::transform(tx, &ids, Transform::Move(shift)).map_err(|e| e.to_string())?;
+    for id in &texts {
+        let mut placement = tx
+            .project()
+            .text(*id)
+            .ok_or("a note disappeared")?
+            .placement;
+        placement.offset = Point::new(placement.offset.x + shift.x, placement.offset.y + shift.y);
+        tx.move_text(*id, placement).map_err(|e| e.to_string())?;
+    }
     tags.sort();
     tags.dedup();
     Ok(format!(
-        "Moved {} part(s) {} by {by:.0} mm to open a gap ({}); {crossing} wire(s) across the gap were re-routed",
+        "Moved {} part(s){} {} by {by:.0} mm to open a gap ({}); {crossing} wire(s) across the gap were re-routed",
         tags.len(),
+        if texts.is_empty() {
+            String::new()
+        } else {
+            format!(" and {} note(s)", texts.len())
+        },
         if right_of.is_some() { "right" } else { "down" },
         tags.join(", ")
     ))
@@ -282,5 +316,62 @@ mod tests {
         .unwrap();
         let lines = verify::diff(&before, h.draft()).lines().join("; ");
         assert!(lines.contains("Moved (already on the page)"), "{lines}");
+    }
+
+    fn text_at(p: &novo_core::Project, content: &str) -> novo_core::Point {
+        p.texts()
+            .find(|t| matches!(&t.content, novo_core::TextContent::Literal { text } if text == content))
+            .map(|t| t.placement.offset)
+            .expect("text")
+    }
+
+    fn with_notes(notes: &[(&str, f64, f64)]) -> novo_core::Project {
+        let mut p = starter().draft().clone();
+        let page = p.pages().next().unwrap().id;
+        for (content, x, y) in notes {
+            p.transact("note", |tx| {
+                tx.add_text(
+                    page,
+                    novo_core::TextContent::Literal {
+                        text: content.to_string(),
+                    },
+                    novo_core::TextPlacement {
+                        offset: novo_core::Point::new(*x, *y),
+                        ..Default::default()
+                    },
+                    None,
+                )
+            })
+            .unwrap();
+        }
+        p
+    }
+
+    fn room(p: &mut novo_core::Project) -> Result<String, String> {
+        let resources = Resources::new(Vec::new());
+        crate::engineer::actions::run_on(
+            p,
+            &resources.env(),
+            "make_room",
+            &json!({"page": "1", "right_of_x": 75, "by": 40}),
+        )
+    }
+
+    #[test]
+    fn free_notes_beyond_the_cut_move_with_the_block_and_others_stay() {
+        let mut p = with_notes(&[("control", 100.0, 40.0), ("power", 45.0, 40.0)]);
+        let out = room(&mut p).unwrap();
+        assert!(out.contains("1 note(s)"), "{out}");
+        assert_eq!(text_at(&p, "control").x, 140.0);
+        assert_eq!(text_at(&p, "power").x, 45.0);
+    }
+
+    #[test]
+    fn a_note_that_would_leave_the_frame_stops_the_move() {
+        let mut p = with_notes(&[("edge", 395.0, 40.0)]);
+        let before = text_at(&p, "edge");
+        let e = room(&mut p).unwrap_err();
+        assert!(e.contains("note"), "{e}");
+        assert_eq!(text_at(&p, "edge"), before);
     }
 }
