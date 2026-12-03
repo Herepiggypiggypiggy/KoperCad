@@ -155,6 +155,16 @@ fn blade(library: Option<&Library>, symbol: &SymbolInstance) -> Option<Blade> {
     })
 }
 
+/// What one frame of painting shares: the painter, the two time steps and the
+/// sheet and symbol colours.
+struct Pen {
+    painter: egui::Painter,
+    dt: f32,
+    ease_dt: f32,
+    sheet: egui::Color32,
+    ink: egui::Color32,
+}
+
 impl Anim {
     fn ease(&mut self, id: SymbolId, target: f32, dt: f32) -> f32 {
         let v = self.level.entry(id).or_insert(0.0);
@@ -172,7 +182,6 @@ impl Anim {
         self.time += dt;
         // Reduced motion: levels jump to their target at once.
         let ease_dt = if f.reduced { 10.0 } else { dt };
-        let to_screen = f.to_screen;
         let painter = f
             .ctx
             .layer_painter(egui::LayerId::new(
@@ -181,202 +190,239 @@ impl Anim {
             ))
             .with_clip_rect(f.canvas);
         let palette = *crate::theme::palette();
-        let sheet = novo_theme::canvas::to_color32(palette.sheet);
-        let ink = novo_theme::canvas::to_color32(palette.symbol);
+        let pen = Pen {
+            painter,
+            dt,
+            ease_dt,
+            sheet: novo_theme::canvas::to_color32(palette.sheet),
+            ink: novo_theme::canvas::to_color32(palette.symbol),
+        };
         let mut moving = false;
         for symbol in f.project.symbols().filter(|s| s.page == f.page) {
             if is_lamp(symbol) {
-                let lit = f.states.lamps.get(&symbol.id).copied().unwrap_or(false);
-                let target = f32::from(u8::from(lit));
-                let glow = self.ease(symbol.id, target, ease_dt);
-                moving |= glow != target;
-                let (Some((at, r)), true) = (body(f.library, symbol), glow > 0.0) else {
-                    continue;
-                };
-                let tint = lamp_tint(lamp_color(f.project, symbol).as_deref());
-                let (c, r) = (to_screen(at), r * f.zoom);
-                for (scale, alpha) in [(2.6, 0.10), (1.9, 0.16), (1.3, 0.28)] {
-                    painter.circle_filled(c, r * scale, tint.gamma_multiply(alpha * glow));
-                }
-                painter.circle_filled(c, r * 0.85, tint.gamma_multiply(0.9 * glow));
+                moving |= self.paint_lamp(f, &pen, symbol);
             } else if is_motor(symbol) {
-                let run = f
-                    .states
-                    .motors
-                    .get(&symbol.id)
-                    .copied()
-                    .unwrap_or(MotorRun::Stopped);
-                let (target, tint) = match run {
-                    MotorRun::Running { direction, speed } => {
-                        let sign = if direction == Direction::Forward {
-                            1.0
-                        } else {
-                            -1.0
-                        };
-                        (
-                            sign * (1.0 + f32::from(speed)),
-                            crate::theme::ui_palette().success,
-                        )
-                    }
-                    MotorRun::PhaseLoss => (0.0, crate::theme::ui_palette().warning),
-                    MotorRun::Fault => (0.0, crate::theme::ui_palette().error),
-                    MotorRun::Stopped => (0.0, crate::theme::ui_palette().text_secondary),
-                };
-                let (angle, spin) = self.motors.entry(symbol.id).or_insert((0.0, 0.0));
-                if f.reduced {
-                    // No spinning: the arrow below says which way it runs.
-                    *spin = target;
-                    *angle = 0.0;
-                } else {
-                    *spin += (target - *spin) * (1.0 - (-3.0 * dt).exp());
-                    if (*spin - target).abs() < 0.01 {
-                        *spin = target;
-                    }
-                    *angle += *spin * TURNS * std::f32::consts::TAU * dt;
-                }
-                let angle = *angle;
-                let spin = *spin;
-                let turning = spin != 0.0;
-                moving |= !f.reduced && (turning || spin != target);
-                let humming = matches!(run, MotorRun::PhaseLoss);
-                let faulty = matches!(run, MotorRun::Fault);
-                if !turning && !humming && !faulty {
-                    continue;
-                }
-                moving |= humming && !f.reduced;
-                let Some((at, r)) = body(f.library, symbol) else {
-                    continue;
-                };
-                let mut c = to_screen(at);
-                let r = r * f.zoom;
-                if humming && !f.reduced {
-                    c.x += (self.time * 60.0).sin() * r * 0.04;
-                }
-                painter.circle_filled(
-                    c,
-                    r * 0.92,
-                    crate::theme::ui_palette().sunken.gamma_multiply(0.85),
-                );
-                painter.circle_stroke(c, r, egui::Stroke::new(2.0, tint));
-                if turning || humming {
-                    for k in 0..3 {
-                        let t = angle + k as f32 * std::f32::consts::TAU / 3.0;
-                        let tip = c + egui::vec2(t.cos(), t.sin()) * r * 0.75;
-                        painter.line_segment([c, tip], egui::Stroke::new(2.0, tint));
-                    }
-                    painter.circle_filled(c, r * 0.12, tint);
-                    if f.reduced && turning {
-                        // A chevron above the hub: right for forward, left for reverse.
-                        let side = spin.signum();
-                        let tip = c + egui::vec2(side * r * 0.45, -r * 0.5);
-                        painter.add(egui::Shape::convex_polygon(
-                            vec![
-                                tip,
-                                tip + egui::vec2(-side * r * 0.3, -r * 0.2),
-                                tip + egui::vec2(-side * r * 0.3, r * 0.2),
-                            ],
-                            tint,
-                            egui::Stroke::NONE,
-                        ));
-                    }
-                } else {
-                    painter.text(
-                        c,
-                        egui::Align2::CENTER_CENTER,
-                        "!",
-                        egui::FontId::proportional(r),
-                        tint,
-                    );
-                }
+                moving |= self.paint_motor(f, &pen, symbol);
             } else if is_coil(symbol) {
-                let on = f.energized.contains(&symbol.id);
-                let target = f32::from(u8::from(on));
-                let pull = self.ease(symbol.id, target, ease_dt);
-                moving |= pull != target;
-                let (Some(a), Some(b)) = (symbol.pin_position(0), symbol.pin_position(1)) else {
-                    continue;
-                };
-                let mid = egui::vec2(((a.x + b.x) / 2.0) as f32, ((a.y + b.y) / 2.0) as f32);
-                let c = to_screen(mid);
-                let r = ((b.x - a.x).hypot(b.y - a.y) as f32 * 0.5 * f.zoom).max(10.0);
-                if pull > 0.0 {
-                    painter.circle_stroke(
-                        c,
-                        r * (1.6 - 0.3 * pull),
-                        egui::Stroke::new(
-                            2.0,
-                            crate::theme::ui_palette()
-                                .success
-                                .gamma_multiply(0.6 * pull),
-                        ),
-                    );
-                }
-                // A timer counting: a ring that fills (on-delay) or drains
-                // (off-delay) with the time left.
-                if let Some(t) = f.timers.get(&symbol.id) {
-                    let share = match t.kind {
-                        TimerKind::OnDelay => t.elapsed,
-                        TimerKind::OffDelay => 1.0 - t.elapsed,
-                    } as f32;
-                    let ring = r * 1.9;
-                    painter.circle_stroke(
-                        c,
-                        ring,
-                        egui::Stroke::new(1.5, crate::theme::ui_palette().border_strong),
-                    );
-                    let steps = 48;
-                    let used = ((share * steps as f32).ceil() as usize).min(steps);
-                    let points: Vec<egui::Pos2> = (0..=used)
-                        .map(|i| {
-                            let t = -std::f32::consts::FRAC_PI_2
-                                + (i as f32 / steps as f32) * std::f32::consts::TAU;
-                            c + egui::vec2(t.cos(), t.sin()) * ring
-                        })
-                        .collect();
-                    if points.len() > 1 {
-                        painter.add(egui::Shape::line(
-                            points,
-                            egui::Stroke::new(3.0, crate::theme::ui_palette().warning),
-                        ));
-                    }
-                    painter.text(
-                        c + egui::vec2(0.0, -ring - 8.0),
-                        egui::Align2::CENTER_CENTER,
-                        format!("{:.1} s", t.remaining),
-                        egui::FontId::proportional(tokens::FONT_SMALL),
-                        crate::theme::ui_palette().warning,
-                    );
-                    moving = true;
-                }
+                moving |= self.paint_coil(f, &pen, symbol);
             } else if let Some(blade) = blade(f.library, symbol) {
-                // Operated when the pole differs from its drawn rest state.
-                let closed = f.poles.is_closed(symbol.id, 0);
-                let target = f32::from(u8::from(closed != blade.closed_at_rest));
-                let k = self.blade_ease(symbol.id, target, ease_dt);
-                moving |= k != target;
-                if k == 0.0 {
-                    continue;
-                }
-                let place = |p: [f64; 2]| {
-                    let at = symbol.placement.apply(novo_core::Point::new(p[0], p[1]));
-                    to_screen(egui::vec2(at.x as f32, at.y as f32))
-                };
-                let pivot = place(blade.pivot);
-                // The blade has the width of the artwork's own lines.
-                let width = (SYMBOL_STROKE_MM * f.zoom).max(1.0);
-                // Wipe the drawn blade, then draw it where it is now.
-                painter.line_segment(
-                    [pivot, place(blade.rest)],
-                    egui::Stroke::new((width * 1.5).max(width + 2.0), sheet),
-                );
-                let mix = |a: f64, b: f64| a + (b - a) * f64::from(k);
-                let tip = place([
-                    mix(blade.rest[0], blade.operated[0]),
-                    mix(blade.rest[1], blade.operated[1]),
-                ]);
-                painter.line_segment([pivot, tip], egui::Stroke::new(width, ink));
+                moving |= self.paint_blade(f, &pen, symbol, &blade);
             }
         }
+        moving
+    }
+
+    /// A lamp: the glow that fades in and out.
+    fn paint_lamp(&mut self, f: &Frame<'_>, pen: &Pen, symbol: &SymbolInstance) -> bool {
+        let to_screen = f.to_screen;
+        let mut moving = false;
+        let lit = f.states.lamps.get(&symbol.id).copied().unwrap_or(false);
+        let target = f32::from(u8::from(lit));
+        let glow = self.ease(symbol.id, target, pen.ease_dt);
+        moving |= glow != target;
+        let (Some((at, r)), true) = (body(f.library, symbol), glow > 0.0) else {
+            return moving;
+        };
+        let tint = lamp_tint(lamp_color(f.project, symbol).as_deref());
+        let (c, r) = (to_screen(at), r * f.zoom);
+        for (scale, alpha) in [(2.6, 0.10), (1.9, 0.16), (1.3, 0.28)] {
+            pen.painter.circle_filled(c, r * scale, tint.gamma_multiply(alpha * glow));
+        }
+        pen.painter.circle_filled(c, r * 0.85, tint.gamma_multiply(0.9 * glow));
+        moving
+    }
+
+    /// A motor: the spinning rotor, the hum on a lost phase, the mark of a fault.
+    fn paint_motor(&mut self, f: &Frame<'_>, pen: &Pen, symbol: &SymbolInstance) -> bool {
+        let to_screen = f.to_screen;
+        let mut moving = false;
+        let run = f
+            .states
+            .motors
+            .get(&symbol.id)
+            .copied()
+            .unwrap_or(MotorRun::Stopped);
+        let (target, tint) = match run {
+            MotorRun::Running { direction, speed } => {
+                let sign = if direction == Direction::Forward {
+                    1.0
+                } else {
+                    -1.0
+                };
+                (
+                    sign * (1.0 + f32::from(speed)),
+                    crate::theme::ui_palette().success,
+                )
+            }
+            MotorRun::PhaseLoss => (0.0, crate::theme::ui_palette().warning),
+            MotorRun::Fault => (0.0, crate::theme::ui_palette().error),
+            MotorRun::Stopped => (0.0, crate::theme::ui_palette().text_secondary),
+        };
+        let (angle, spin) = self.motors.entry(symbol.id).or_insert((0.0, 0.0));
+        if f.reduced {
+            // No spinning: the arrow below says which way it runs.
+            *spin = target;
+            *angle = 0.0;
+        } else {
+            *spin += (target - *spin) * (1.0 - (-3.0 * pen.dt).exp());
+            if (*spin - target).abs() < 0.01 {
+                *spin = target;
+            }
+            *angle += *spin * TURNS * std::f32::consts::TAU * pen.dt;
+        }
+        let angle = *angle;
+        let spin = *spin;
+        let turning = spin != 0.0;
+        moving |= !f.reduced && (turning || spin != target);
+        let humming = matches!(run, MotorRun::PhaseLoss);
+        let faulty = matches!(run, MotorRun::Fault);
+        if !turning && !humming && !faulty {
+            return moving;
+        }
+        moving |= humming && !f.reduced;
+        let Some((at, r)) = body(f.library, symbol) else {
+            return moving;
+        };
+        let mut c = to_screen(at);
+        let r = r * f.zoom;
+        if humming && !f.reduced {
+            c.x += (self.time * 60.0).sin() * r * 0.04;
+        }
+        pen.painter.circle_filled(
+            c,
+            r * 0.92,
+            crate::theme::ui_palette().sunken.gamma_multiply(0.85),
+        );
+        pen.painter.circle_stroke(c, r, egui::Stroke::new(2.0, tint));
+        if turning || humming {
+            for k in 0..3 {
+                let t = angle + k as f32 * std::f32::consts::TAU / 3.0;
+                let tip = c + egui::vec2(t.cos(), t.sin()) * r * 0.75;
+                pen.painter.line_segment([c, tip], egui::Stroke::new(2.0, tint));
+            }
+            pen.painter.circle_filled(c, r * 0.12, tint);
+            if f.reduced && turning {
+                // A chevron above the hub: right for forward, left for reverse.
+                let side = spin.signum();
+                let tip = c + egui::vec2(side * r * 0.45, -r * 0.5);
+                pen.painter.add(egui::Shape::convex_polygon(
+                    vec![
+                        tip,
+                        tip + egui::vec2(-side * r * 0.3, -r * 0.2),
+                        tip + egui::vec2(-side * r * 0.3, r * 0.2),
+                    ],
+                    tint,
+                    egui::Stroke::NONE,
+                ));
+            }
+        } else {
+            pen.painter.text(
+                c,
+                egui::Align2::CENTER_CENTER,
+                "!",
+                egui::FontId::proportional(r),
+                tint,
+            );
+        }
+        moving
+    }
+
+    /// A coil: the pull-in ring and the ring of a timer counting.
+    fn paint_coil(&mut self, f: &Frame<'_>, pen: &Pen, symbol: &SymbolInstance) -> bool {
+        let to_screen = f.to_screen;
+        let mut moving = false;
+        let on = f.energized.contains(&symbol.id);
+        let target = f32::from(u8::from(on));
+        let pull = self.ease(symbol.id, target, pen.ease_dt);
+        moving |= pull != target;
+        let (Some(a), Some(b)) = (symbol.pin_position(0), symbol.pin_position(1)) else {
+            return moving;
+        };
+        let mid = egui::vec2(((a.x + b.x) / 2.0) as f32, ((a.y + b.y) / 2.0) as f32);
+        let c = to_screen(mid);
+        let r = ((b.x - a.x).hypot(b.y - a.y) as f32 * 0.5 * f.zoom).max(10.0);
+        if pull > 0.0 {
+            pen.painter.circle_stroke(
+                c,
+                r * (1.6 - 0.3 * pull),
+                egui::Stroke::new(
+                    2.0,
+                    crate::theme::ui_palette()
+                        .success
+                        .gamma_multiply(0.6 * pull),
+                ),
+            );
+        }
+        // A timer counting: a ring that fills (on-delay) or drains
+        // (off-delay) with the time left.
+        if let Some(t) = f.timers.get(&symbol.id) {
+            let share = match t.kind {
+                TimerKind::OnDelay => t.elapsed,
+                TimerKind::OffDelay => 1.0 - t.elapsed,
+            } as f32;
+            let ring = r * 1.9;
+            pen.painter.circle_stroke(
+                c,
+                ring,
+                egui::Stroke::new(1.5, crate::theme::ui_palette().border_strong),
+            );
+            let steps = 48;
+            let used = ((share * steps as f32).ceil() as usize).min(steps);
+            let points: Vec<egui::Pos2> = (0..=used)
+                .map(|i| {
+                    let t = -std::f32::consts::FRAC_PI_2
+                        + (i as f32 / steps as f32) * std::f32::consts::TAU;
+                    c + egui::vec2(t.cos(), t.sin()) * ring
+                })
+                .collect();
+            if points.len() > 1 {
+                pen.painter.add(egui::Shape::line(
+                    points,
+                    egui::Stroke::new(3.0, crate::theme::ui_palette().warning),
+                ));
+            }
+            pen.painter.text(
+                c + egui::vec2(0.0, -ring - 8.0),
+                egui::Align2::CENTER_CENTER,
+                format!("{:.1} s", t.remaining),
+                egui::FontId::proportional(tokens::FONT_SMALL),
+                crate::theme::ui_palette().warning,
+            );
+            moving = true;
+        }
+        moving
+    }
+
+    /// A contact: the blade drawn where it is now, over the one on the drawing.
+    fn paint_blade(&mut self, f: &Frame<'_>, pen: &Pen, symbol: &SymbolInstance, blade: &Blade) -> bool {
+        let to_screen = f.to_screen;
+        let mut moving = false;
+        // Operated when the pole differs from its drawn rest state.
+        let closed = f.poles.is_closed(symbol.id, 0);
+        let target = f32::from(u8::from(closed != blade.closed_at_rest));
+        let k = self.blade_ease(symbol.id, target, pen.ease_dt);
+        moving |= k != target;
+        if k == 0.0 {
+            return moving;
+        }
+        let place = |p: [f64; 2]| {
+            let at = symbol.placement.apply(novo_core::Point::new(p[0], p[1]));
+            to_screen(egui::vec2(at.x as f32, at.y as f32))
+        };
+        let pivot = place(blade.pivot);
+        // The blade has the width of the artwork's own lines.
+        let width = (SYMBOL_STROKE_MM * f.zoom).max(1.0);
+        // Wipe the drawn blade, then draw it where it is now.
+        pen.painter.line_segment(
+            [pivot, place(blade.rest)],
+            egui::Stroke::new((width * 1.5).max(width + 2.0), pen.sheet),
+        );
+        let mix = |a: f64, b: f64| a + (b - a) * f64::from(k);
+        let tip = place([
+            mix(blade.rest[0], blade.operated[0]),
+            mix(blade.rest[1], blade.operated[1]),
+        ]);
+        pen.painter.line_segment([pivot, tip], egui::Stroke::new(width, pen.ink));
         moving
     }
 
