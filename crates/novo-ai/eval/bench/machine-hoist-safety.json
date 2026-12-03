@@ -1,0 +1,29 @@
+{
+ "id": "bench-machine-hoist-safety",
+ "category": "bench-create",
+ "title": "A small hoist: one motor M1 with a reversing starter for up and down, end limit switches, an emergency stop and a safety relay that drops the starter, controlled from a push button station. Page 1 power, page 2 safety relay and e-stop, page 3 control with limit switches and push buttons. Link the pages.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "A small hoist: one motor M1 with a reversing starter for up and down, end limit switches, an emergency stop and a safety relay that drops the starter, controlled from a push button station. Page 1 power, page 2 safety relay and e-stop, page 3 control with limit switches and push buttons. Link the pages."
+  }
+ ],
+ "expect": {
+  "devices_include": [
+   "-M1"
+  ],
+  "min_pages": 3,
+  "min_devices": 12,
+  "errors_max": 0,
+  "warnings_max": 4,
+  "verified": true
+ }
+}

@@ -799,6 +799,22 @@ const BENCH: &[(&str, &str)] = &[
         include_str!("../eval/bench/lamp-from-button.json"),
     ),
     (
+        "machine-conveyor-3-motors",
+        include_str!("../eval/bench/machine-conveyor-3-motors.json"),
+    ),
+    (
+        "machine-hoist-safety",
+        include_str!("../eval/bench/machine-hoist-safety.json"),
+    ),
+    (
+        "machine-packaging-line",
+        include_str!("../eval/bench/machine-packaging-line.json"),
+    ),
+    (
+        "machine-pump-station",
+        include_str!("../eval/bench/machine-pump-station.json"),
+    ),
+    (
         "motor-to-7k5",
         include_str!("../eval/bench/motor-to-7k5.json"),
     ),
@@ -846,6 +862,14 @@ const SOURCES: &[(&str, &str)] = &[
     (
         "create-reversing-starter",
         include_str!("../eval/create-reversing-starter.json"),
+    ),
+    (
+        "create-field-wiring",
+        include_str!("../eval/create-field-wiring.json"),
+    ),
+    (
+        "create-two-page-feed",
+        include_str!("../eval/create-two-page-feed.json"),
     ),
     (
         "create-plc-conveyor",

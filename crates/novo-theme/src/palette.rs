@@ -26,6 +26,26 @@ pub fn high_contrast() -> bool {
     HIGH_CONTRAST.load(Ordering::Relaxed)
 }
 
+/// Whether the dark theme is in use. Set once per frame from the resolved
+/// egui theme; every "current" palette lookup follows it, so panels and
+/// canvases that have no `Ui` at hand need no context passed in.
+static DARK: AtomicBool = AtomicBool::new(true);
+
+/// Whether the dark theme is in use.
+pub fn is_dark() -> bool {
+    DARK.load(Ordering::Relaxed)
+}
+
+/// Records the resolved theme; true when it changed.
+pub fn set_dark(dark: bool) -> bool {
+    DARK.swap(dark, Ordering::Relaxed) != dark
+}
+
+/// The interface colour roles of the theme and contrast in use.
+pub fn ui_palette() -> &'static Palette {
+    Palette::for_mode(is_dark())
+}
+
 /// Every colour role the interface uses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Palette {

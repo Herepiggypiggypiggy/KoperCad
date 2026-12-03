@@ -15,13 +15,17 @@
 pub mod actions;
 pub mod build;
 pub mod cabinet;
+pub mod field;
 pub mod host;
 pub mod layout;
+pub mod link;
+pub mod machine;
 pub mod render;
 pub mod resolve;
 pub mod score;
 pub mod snapshot;
 pub mod studies;
+pub mod supply;
 pub mod verify;
 
 pub use host::{

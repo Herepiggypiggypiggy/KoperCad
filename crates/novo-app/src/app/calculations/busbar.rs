@@ -13,11 +13,11 @@ use novo_thermal::busbar::{
     time_to_reach,
 };
 
-use super::model_labels::{Model, badge};
+use crate::app::model_labels::{Model, badge};
 
 /// What the user types, in the units a workshop uses (mm, °C, µΩ).
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct BusbarForm {
+pub(in crate::app) struct BusbarForm {
     pub aluminium: bool,
     pub current_a: f64,
     pub width_mm: f64,
@@ -59,7 +59,7 @@ impl Default for BusbarForm {
 }
 
 impl BusbarForm {
-    pub(super) fn input(&self) -> Input {
+    pub(in crate::app) fn input(&self) -> Input {
         let bar = Bar {
             material: if self.aluminium {
                 Material::ALUMINIUM
@@ -97,7 +97,7 @@ impl BusbarForm {
 
 /// Everything shown for one form.
 #[derive(Debug, Clone)]
-pub(super) struct BusbarReport {
+pub(in crate::app) struct BusbarReport {
     pub steady: Result<Output, busbar::Error>,
     /// Largest current that keeps the hottest point at the limit.
     pub max_current_a: Option<f64>,
@@ -105,7 +105,7 @@ pub(super) struct BusbarReport {
     pub seconds_to_limit: Option<f64>,
 }
 
-pub(super) fn report(form: &BusbarForm) -> BusbarReport {
+pub(in crate::app) fn report(form: &BusbarForm) -> BusbarReport {
     let input = form.input();
     let steady = solve_steady(&input);
     let max_current_a = max_current_for_limit(&input, form.limit_c);
@@ -127,7 +127,7 @@ const HELP: &str = "Model, not a measurement: a planning estimate for the number
 /// What to say about the heat-up from cold. Nothing when the bar has no
 /// steady state: the heat-up curve is then not the answer to "does it stay
 /// under the limit".
-pub(super) fn time_line(r: &BusbarReport, limit_c: f64) -> Option<String> {
+pub(in crate::app) fn time_line(r: &BusbarReport, limit_c: f64) -> Option<String> {
     r.steady.as_ref().ok()?;
     Some(match r.seconds_to_limit {
         Some(s) => format!("From cold it reaches {limit_c} °C after {}", duration(s)),
@@ -135,7 +135,7 @@ pub(super) fn time_line(r: &BusbarReport, limit_c: f64) -> Option<String> {
     })
 }
 
-pub(super) fn duration(seconds: f64) -> String {
+pub(in crate::app) fn duration(seconds: f64) -> String {
     if seconds < 90.0 {
         format!("{seconds:.0} s")
     } else if seconds < 5400.0 {
@@ -146,7 +146,7 @@ pub(super) fn duration(seconds: f64) -> String {
 }
 
 /// The report as plain text, for pasting.
-pub(super) fn report_text(form: &BusbarForm, r: &BusbarReport) -> String {
+pub(in crate::app) fn report_text(form: &BusbarForm, r: &BusbarReport) -> String {
     let mut out = format!(
         "Busbar heat (model, not validated)\n{} {} x {} mm, {} mm long, {} A, {} Hz, air {} C\n",
         if form.aluminium {
@@ -193,7 +193,7 @@ fn drag(
     ui.add(egui::DragValue::new(v).range(range).suffix(unit).speed(1.0));
 }
 
-pub(super) fn tab(
+pub(in crate::app) fn tab(
     ui: &mut egui::Ui,
     form: &mut BusbarForm,
     cache: &mut Option<(BusbarForm, BusbarReport)>,
@@ -202,7 +202,7 @@ pub(super) fn tab(
     ui.horizontal(|ui| {
         ui.label("Bar");
         badge(ui, Model::Heat);
-        super::dialog_ui::help(ui, HELP);
+        crate::app::dialog_ui::help(ui, HELP);
         // The button sits in the header so it never scrolls out of a small
         // window; it copies the report of the numbers last calculated.
         if let Some((f, r)) = cache.as_ref()

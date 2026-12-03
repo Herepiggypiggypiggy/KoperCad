@@ -268,13 +268,13 @@ mod tests {
         let files: [(&str, &str, &[&str], &[&str]); 5] = [
             (
                 "safety.rs",
-                include_str!("safety.rs"),
+                include_str!("safety/mod.rs"),
                 &["PFHd {"],
                 &["DISCLAIMER", "model_labels::"],
             ),
             (
                 "safety_functions.rs",
-                include_str!("safety_functions.rs"),
+                include_str!("safety/functions.rs"),
                 &["PFHd {"],
                 &["DISCLAIMER", "model_labels::"],
             ),
@@ -286,7 +286,7 @@ mod tests {
             ),
             (
                 "calculations.rs",
-                include_str!("calculations.rs"),
+                include_str!("calculations/mod.rs"),
                 &["rating"],
                 &["PLANNING_NOTE", "model_labels::"],
             ),

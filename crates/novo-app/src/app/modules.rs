@@ -47,10 +47,6 @@ mod cable_cores_tests;
 mod cable_proposals_fixture_tests;
 mod calc_busbar;
 mod calculations;
-mod calculations_busbar;
-mod calculations_mechanical;
-#[cfg(test)]
-mod calculations_tests;
 mod centre;
 mod change_report;
 mod changes;
@@ -322,9 +318,6 @@ mod reports_view;
 mod review_notes;
 mod revisions;
 mod safety;
-mod safety_calc;
-mod safety_functions;
-mod safety_report;
 mod scene_dump;
 mod selection_sheet;
 #[cfg(test)]
@@ -354,6 +347,8 @@ mod symbol_preview;
 mod template;
 mod terminal_edit;
 mod terminals;
+#[cfg(test)]
+mod test_support;
 #[cfg(test)]
 mod test_wait;
 mod tidy;
@@ -404,8 +399,6 @@ mod view3d_surface_devices_tests;
 mod view3d_surfaces;
 #[cfg(test)]
 mod view3d_tests;
-#[cfg(test)]
-mod test_support;
 mod view3d_tip;
 mod view3d_vents;
 #[cfg(test)]

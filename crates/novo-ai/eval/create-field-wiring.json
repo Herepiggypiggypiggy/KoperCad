@@ -1,0 +1,123 @@
+{
+ "id": "create-field-wiring",
+ "category": "create",
+ "title": "A field device wired to the cabinet through a terminal strip, with the cable plan",
+ "turns": [
+  {
+   "prompt": "A cabinet with a fuse and a relay on page 1, a lamp in the field on page 2, wired through a terminal strip, with a cable plan.",
+   "script": [
+    {
+     "text": "Plan: cabinet page 1, field page 2, strip -X1 between them, then the cable plan.",
+     "calls": [
+      {
+       "tool": "set_plan",
+       "input": {
+        "steps": [
+         {
+          "title": "Cabinet page",
+          "status": "doing"
+         },
+         {
+          "title": "Field page with the lamp",
+          "status": "todo"
+         },
+         {
+          "title": "Field wiring through the strip",
+          "status": "todo"
+         },
+         {
+          "title": "Cable plan and checks",
+          "status": "todo"
+         }
+        ]
+       }
+      },
+      {
+       "tool": "project_outline",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "text": "Building the machine in one step.",
+     "calls": [
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "build_machine",
+        "args": {
+         "pages": [
+          {
+           "name": "1",
+           "title": "Cabinet",
+           "columns": [
+            [
+             {
+              "ref": "F1",
+              "symbol": "fuse"
+             },
+             {
+              "ref": "K1",
+              "symbol": "iec/coils/relay"
+             }
+            ]
+           ],
+           "connections": []
+          },
+          {
+           "name": "2",
+           "title": "Field",
+           "columns": [
+            [
+             {
+              "ref": "P1",
+              "symbol": "lamp",
+              "location": "FLD"
+             }
+            ]
+           ],
+           "connections": []
+          }
+         ],
+         "links": [
+          {
+           "from": "F1:2",
+           "to": "P1:X1",
+           "terminal": true,
+           "name": "L1F"
+          },
+          {
+           "from": "K1:A1",
+           "to": "P1:X2",
+           "terminal": true,
+           "name": "L2F"
+          }
+         ],
+         "cables": true
+        }
+       }
+      },
+      {
+       "tool": "run_checks",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "text": "Built in your draft: the cabinet on page 1, the lamp in the field on page 2, wired through terminal strip -X1 with one cable for the field wires. The design checks found no errors. No parts are assigned and the cable size is a default: check it against the load and the data sheet. I did not check the design against any standard.",
+     "calls": []
+    }
+   ]
+  }
+ ],
+ "expect": {
+  "min_pages": 2,
+  "min_devices": 4,
+  "errors_max": 0,
+  "verified": true,
+  "plan_shown": true,
+  "text_contains": [
+   "data sheet"
+  ]
+ }
+}

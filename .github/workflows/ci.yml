@@ -57,6 +57,8 @@ jobs:
           shared-key: linux-lint
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all --check
+      # cargo fmt does not follow the module list included from app/modules.rs: format every file.
+      - run: scripts/fmt.sh --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # THIRD_PARTY_NOTICES.txt ships in the installer, the zip and About: it must
       # list every crate in Cargo.lock (INS-294/295). Fix: python3 tools/third-party-notices.py

@@ -7,11 +7,11 @@ use novo_checks::calc_view::{StarterChoice, calc_sheet};
 use novo_checks::{ProblemKind, check};
 use novo_tests::{MotorStarter, motor_starter};
 
-use super::electrical::{LIMITS, MACHINE, SUPPLY, parse_input};
-use super::gate1_tests::Drive;
-use super::inspector::parse_device_input;
-use super::wire_panel::{WireEdit, apply, facts};
 use crate::actions::Action;
+use crate::app::electrical::{LIMITS, MACHINE, SUPPLY, parse_input};
+use crate::app::gate1_tests::Drive;
+use crate::app::inspector::parse_device_input;
+use crate::app::wire_panel::{WireEdit, apply, facts};
 
 fn open() -> (tempfile::TempDir, Drive, MotorStarter) {
     let dir = tempfile::tempdir().unwrap();
@@ -39,7 +39,7 @@ fn the_three_commands_exist_sit_in_the_check_menu_and_open_their_windows() {
         "check.safety",
     ] {
         assert!(novo_workflow::commands::is_known(id), "{id}");
-        assert!(super::workbench::app_runs(id), "{id} is greyed");
+        assert!(crate::app::workbench::app_runs(id), "{id} is greyed");
         assert!(
             novo_workflow::menus::entries("Check")
                 .iter()
@@ -184,7 +184,7 @@ fn the_calculations_window_draws_with_and_without_inputs() {
     d.frame();
     let win = d.app.wb.calculations.as_ref().expect("window stays open");
     let sheet = win.sheet().expect("sheet is built");
-    let text = super::calculations::sheet_text(sheet);
+    let text = crate::app::calculations::sheet_text(sheet);
     assert!(text.contains("planning values"), "{text}");
     assert!(text.contains("Supply:"), "{text}");
 }
@@ -240,7 +240,7 @@ fn rows_that_read_the_ampacity_tables_say_planning_value_in_the_copy_text() {
             .map(|c| &c.missing)
             .collect::<Vec<_>>()
     );
-    let text = super::calculations::sheet_text(&sheet);
+    let text = crate::app::calculations::sheet_text(&sheet);
     assert!(
         text.contains("Overload: IEC 60364-4-43 §433.1 (planning value)"),
         "{text}"
@@ -322,7 +322,7 @@ fn the_safety_report_is_written_and_says_not_met() {
     }
     assert!(d.app.store_safety_functions(&[f]));
     let report =
-        super::safety_report::report_input(d.app.backend.document().unwrap().project(), "T");
+        crate::app::safety::report::report_input(d.app.backend.document().unwrap().project(), "T");
     let r = novo_reports::safety::safety_report(&report);
     assert_eq!(r.section("summary").unwrap().text_rows()[0][4], "NOT met");
     let path = dir.path().join("guard safety.pdf");
@@ -345,7 +345,7 @@ fn the_safety_sheets_are_one_page_per_function_with_drawing_locations() {
             .store_safety_functions(&[SafetyFunction::new("Guard"), SafetyFunction::new("E-stop")])
     );
     let input =
-        super::safety_report::report_input(d.app.backend.document().unwrap().project(), "T");
+        crate::app::safety::report::report_input(d.app.backend.document().unwrap().project(), "T");
     let sheets = novo_reports::safety::safety_sheets(&input);
     assert_eq!(sheets.sections.len(), 2);
     assert_eq!(sheets.sections[1].title, "Safety function 2: E-stop");
@@ -398,7 +398,7 @@ fn the_safety_calculator_survives_save_close_and_reopen() {
         win.days = 120.0;
         win.subsystems[0].name = "Door switch".into();
         win.subsystems[0].category = Category::C4;
-        win.subsystems[0].channel1[0].basis = super::safety::PartBasis::B10d;
+        win.subsystems[0].channel1[0].basis = crate::app::safety::PartBasis::B10d;
         win.subsystems[0].channel1[0].value = 1_000_000.0;
     }
     d.frame();
@@ -411,7 +411,7 @@ fn the_safety_calculator_survives_save_close_and_reopen() {
             .project()
             .info()
             .properties
-            .contains_key(super::safety_calc::CALCULATOR_KEY)
+            .contains_key(crate::app::safety::calc::CALCULATOR_KEY)
     );
     let path = dir.path().join("plant.novo");
     assert!(d.app.save_to(&path));
@@ -445,13 +445,13 @@ fn an_untouched_safety_calculator_leaves_no_trace_in_the_project() {
             .project()
             .info()
             .properties
-            .contains_key(super::safety_calc::CALCULATOR_KEY)
+            .contains_key(crate::app::safety::calc::CALCULATOR_KEY)
     );
 }
 
 #[test]
 fn the_diversity_factor_is_entered_in_the_electrical_inputs_and_refused_above_one() {
-    use super::electrical::DISTRIBUTION;
+    use crate::app::electrical::DISTRIBUTION;
     use novo_core::Value;
     let field = &DISTRIBUTION[0];
     assert_eq!(parse_input(field, "0,8").unwrap(), Some(Value::Float(0.8)));
@@ -510,7 +510,7 @@ fn a_device_states_its_distance_and_network_in_the_calculation_inputs() {
         Some(Value::Text("Drive 1 kV".into()))
     );
     assert!(parse_device_input("network", "").unwrap().is_none());
-    let keys: Vec<&str> = super::inspector::DEVICE_INPUTS
+    let keys: Vec<&str> = crate::app::inspector::DEVICE_INPUTS
         .iter()
         .map(|i| i.0)
         .collect();
@@ -521,7 +521,7 @@ fn a_device_states_its_distance_and_network_in_the_calculation_inputs() {
 
 #[test]
 fn licensed_tables_load_from_a_file_and_a_refusal_names_the_line() {
-    use super::calculations::read_tables;
+    use crate::app::calculations::read_tables;
     let dir = std::env::temp_dir().join(format!("kopercad-tables-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let good = dir.join("good.csv");

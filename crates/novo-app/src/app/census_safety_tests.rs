@@ -11,15 +11,15 @@ const FILES: &[&str] = &[
     "emc_schematic",
     "emc_record",
     "emc_plate",
-    "safety",
-    "safety_calc",
-    "safety_functions",
-    "safety_report",
+    "safety/mod",
+    "safety/calc",
+    "safety/functions",
+    "safety/report",
     "protection",
-    "calculations",
-    "calculations_mechanical",
-    "standards",
-    "standards_report",
+    "calculations/mod",
+    "calculations/mechanical",
+    "standards/mod",
+    "standards/report",
     "electrical",
 ];
 
@@ -28,7 +28,8 @@ fn census() -> usize {
     FILES
         .iter()
         .map(|f| {
-            let text = std::fs::read_to_string(dir.join(format!("{f}.rs"))).unwrap_or_default();
+            let text = std::fs::read_to_string(dir.join(format!("{f}.rs")))
+                .unwrap_or_else(|e| panic!("census file {f}.rs: {e}"));
             text.lines()
                 .filter(|l| {
                     l.contains("Level::Error")

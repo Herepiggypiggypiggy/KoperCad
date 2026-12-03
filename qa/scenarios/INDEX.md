@@ -777,6 +777,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2360b-ask-claude-looks-at-the-page | (1920) Ask Claude looks at the page it built before it finishes | Assistant | 1920x1080 | env | 37 | - |
 | 2370-ask-claude-builds-from-connections | Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1366x768 | env | 38 | - |
 | 2370b-ask-claude-builds-from-connections | (1920) Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1920x1080 | env | 38 | - |
+| 2385-ask-claude-links-pages | Ask Claude builds two linked pages: interruption points on both, no layout warnings | Assistant | 1366x768 | env | 39 | - |
+| 2385b-ask-claude-links-pages | (1920) Ask Claude builds two linked pages: interruption points on both, no layout warnings | Assistant | 1920x1080 | env | 39 | - |
+| 2386-ask-claude-field-wiring | Ask Claude wires a field device through a terminal strip and plans the cable | Assistant | 1366x768 | env | 39 | - |
+| 2386b-ask-claude-field-wiring | (1920) Ask Claude wires a field device through a terminal strip and plans the cable | Assistant | 1920x1080 | env | 39 | - |
 | 24-learn-challenge-stop | Challenge lesson: the motor will not stop (jumper across the stop button) | Learn | both |  | 24 | - |
 | 240-3d-vents-big-flow-wide-grille | 3D vents: a big flow gets a wide grille that runs along the wall | 3D | both |  | 25 | - |
 | 2410-pin-names-rename | Pin names: the Issues list offers to rename unusual pins to the class names (1366x768) | Schematic | 1366x768 |  | 20 | - |
