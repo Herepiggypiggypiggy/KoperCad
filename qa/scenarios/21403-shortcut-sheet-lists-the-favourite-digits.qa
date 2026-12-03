@@ -1,0 +1,17 @@
+@title Shortcut sheet lists the favourite digits 1 to 9 and finds them by search
+@area Shell
+@sizes 1366x768 1920x1080
+# Shell: the favourite slots (digits 1 to 9 in the empty place field) were keymap-only and missing from the sheet. Where the user finds it: the ? key, Help menu, Keyboard shortcuts.
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text "keyboard shortcuts"
+wait 6
+key Enter
+wait 20
+text favourite
+wait 10
+expect "Place favourite 1 to 9"
+shot favourites-row
+check_layout

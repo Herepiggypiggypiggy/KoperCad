@@ -715,6 +715,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 214-workpack-cancel-writes-nothing | Work cards: cancelling the save dialog writes nothing | 3D | both |  | 22 | - |
 | 21401-parts-window-opens-beside-the-tool-rail | Parts window opens beside the tool rail, not over its buttons | Parts | both |  | 11 | - |
 | 21402-top-bar-fit-follows-the-layout-class | Top bar at 1366 and 1920: the Search field and project name keep their fit | Shell | both |  | 4 | - |
+| 21403-shortcut-sheet-lists-the-favourite-digits | Shortcut sheet lists the favourite digits 1 to 9 and finds them by search | Shell | both |  | 13 | - |
 | 21404-place-ghost-is-dropped-by-escape | Place macro: the circuit on the pointer is dropped by Esc and nothing is placed | Schematic | both |  | 26 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
 | 21591-page-number-dot-reason-in-the-form | Page properties shows why a page number with a dot is refused, as you type | Schematic | 1366x768 |  | 16 | - |
