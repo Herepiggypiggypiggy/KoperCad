@@ -15,11 +15,11 @@ use novo_checks::safety::{
 use novo_core::Project;
 use novo_theme::widgets;
 
-use super::NovoApp;
+use crate::app::NovoApp;
 
 /// The working copy of the stored functions.
 #[derive(Debug, Default)]
-pub(super) struct BoundFunctions {
+pub(in crate::app) struct BoundFunctions {
     pub list: Vec<SafetyFunction>,
     pub selected: usize,
     /// Edited and not yet written to the project.
@@ -29,7 +29,7 @@ pub(super) struct BoundFunctions {
 impl BoundFunctions {
     /// Takes the stored functions again when nothing is being edited, so
     /// undo and redo show up in the window.
-    pub(super) fn sync(&mut self, project: &Project) {
+    pub(in crate::app) fn sync(&mut self, project: &Project) {
         if !self.dirty {
             let stored = functions(project);
             if stored != self.list {
@@ -43,7 +43,7 @@ impl BoundFunctions {
 }
 
 /// Text of one rating for "Copy as text".
-pub(super) fn rating_text(rating: &Rating) -> String {
+pub(in crate::app) fn rating_text(rating: &Rating) -> String {
     use std::fmt::Write as _;
     let mut out = format!(
         "Safety function \"{}\": required {}\n",
@@ -92,7 +92,7 @@ pub(super) fn rating_text(rating: &Rating) -> String {
 }
 
 /// Draws the section. `copy` receives the text for the clipboard.
-pub(super) fn section(
+pub(in crate::app) fn section(
     ui: &mut egui::Ui,
     project: &Project,
     state: &mut BoundFunctions,
@@ -100,7 +100,7 @@ pub(super) fn section(
     export: &mut Option<bool>,
 ) {
     widgets::section_label(ui, "Project safety functions");
-    super::dialog_ui::hint(
+    crate::app::dialog_ui::hint(
         ui,
         &format!(
             "Bound to devices by tag; stored in the project ({FUNCTIONS_KEY}) and listed in Issues when the level is not met. Set {B10D_CYCLES} or {MTTFD_YEARS} on a device or its part to take the number from there."
@@ -135,7 +135,7 @@ pub(super) fn section(
         v
     };
     let Some(f) = state.list.get_mut(state.selected) else {
-        super::dialog_ui::hint(ui, "No safety function yet.");
+        crate::app::dialog_ui::hint(ui, "No safety function yet.");
         return;
     };
     let rating = rate(project, f);
@@ -217,7 +217,7 @@ pub(super) fn section(
     match &rating.total {
         Some(t) => {
             let ok = rating.met() == Some(true);
-            super::model_labels::badge(ui, super::model_labels::Model::Pfhd);
+            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
             ui.colored_label(
                 if ok {
                     crate::theme::ui_palette().success
@@ -243,7 +243,7 @@ pub(super) fn section(
             );
         }
     }
-    super::model_labels::note(ui, super::model_labels::Model::Pfhd);
+    crate::app::model_labels::note(ui, crate::app::model_labels::Model::Pfhd);
     ui.horizontal(|ui| {
         if ui.button("Copy function as text").clicked() {
             *copy = Some(rating_text(&rating));
@@ -385,7 +385,7 @@ fn parts_ui(
                     )
                     .changed();
             } else {
-                super::dialog_ui::hint(ui, "from device");
+                crate::app::dialog_ui::hint(ui, "from device");
             }
             if ui.button("Remove").clicked() {
                 remove = Some(i);
@@ -407,7 +407,7 @@ fn parts_ui(
 impl NovoApp {
     /// Writes the edited functions into the project as one undo step, once
     /// nothing is being typed or dragged.
-    pub(super) fn commit_safety_functions(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn commit_safety_functions(&mut self, ctx: &egui::Context) {
         let Some(win) = self.wb.safety.as_ref() else {
             return;
         };
@@ -426,7 +426,7 @@ impl NovoApp {
 
     /// Writes `list` into the project now. Used when the window closes with
     /// an edit not yet written, so a close never loses it.
-    pub(super) fn store_safety_functions(&mut self, list: &[SafetyFunction]) -> bool {
+    pub(in crate::app) fn store_safety_functions(&mut self, list: &[SafetyFunction]) -> bool {
         let value = encode(list);
         self.edit_project("Safety functions", |tx| {
             novo_checks::standards::set_info_property(tx, FUNCTIONS_KEY, value)
