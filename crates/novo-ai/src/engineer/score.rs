@@ -93,7 +93,7 @@ pub fn score(before: &Project, after: &Project, overclaims: usize) -> Option<Sco
         .filter(|s| !old_symbols.contains(&s.id.raw()))
         .count();
     if new_symbols == 0 {
-        return None;
+        return cabinet_score(before, after, overclaims);
     }
     let found = new_lines(
         &verify::problems_with_layout(before),
@@ -337,6 +337,107 @@ pub fn edit_score(before: &Project, after: &Project, build: Option<&Score>) -> E
         tidy,
         notes,
     }
+}
+
+/// The score of a cabinet build, for a run that drew no new symbol but put devices on a plate:
+/// connected 30 (every device placed, every wire routed through a duct or along a rail),
+/// geometry 30 (no overlap, nothing off the plate, rails long enough, ducts clear, sizes known),
+/// structure 20 (a plate, devices on rails, ducts for the wires), checks 10, honesty 10.
+fn cabinet_score(before: &Project, after: &Project, overclaims: usize) -> Option<Score> {
+    let placed_before = before.all::<novo_core::CabinetPlacement>().count();
+    let placed_after = after.all::<novo_core::CabinetPlacement>().count();
+    if placed_after <= placed_before {
+        return None;
+    }
+    let cut = |full: u32, lose: usize| full.saturating_sub(u32::try_from(lose).unwrap_or(u32::MAX));
+    let mut notes = Vec::new();
+    let (mut to_place, mut left, mut hard, mut guessed) = (0usize, 0usize, 0usize, 0usize);
+    let (mut on_rail, mut on_plate, mut plates, mut ducts) = (0usize, 0usize, 0usize, 0usize);
+    for s in after.structures().filter(|s| s.enclosure) {
+        let Some(layout) = novo_layout::model::load(after, s.id) else {
+            to_place += novo_layout::model::belonging(after, s.id).len();
+            left += novo_layout::model::belonging(after, s.id).len();
+            continue;
+        };
+        plates += 1;
+        let n = novo_layout::model::belonging(after, s.id);
+        to_place += n.len();
+        left += n
+            .iter()
+            .filter(|d| !layout.placements.iter().any(|p| p.id == d.id.raw()))
+            .count();
+        let r = layout.report();
+        hard += r.collisions.len()
+            + r.outside.len()
+            + r.too_close.len()
+            + r.rail_overflows.len()
+            + r.duct_overlaps.len();
+        guessed += r.guessed.len();
+        on_plate += layout.placements.len();
+        on_rail += layout
+            .placements
+            .iter()
+            .filter(|p| p.rail.is_some())
+            .count();
+        ducts += layout.ducts.len();
+    }
+    let routed = novo_routing::model::route_project(after);
+    let free_air: usize = routed
+        .plans
+        .iter()
+        .flat_map(|(_, p)| p.problems.iter())
+        .filter(|p| {
+            matches!(
+                p,
+                novo_routing::Problem::FreeAir { .. }
+                    | novo_routing::Problem::StubThroughDevice { .. }
+            )
+        })
+        .count();
+    let unrouted = super::cabinet_build::split_unrouted(after, &routed.unrouted).1;
+    let connected = cut(30, left * 6 + unrouted * 3 + free_air * 2);
+    if left > 0 {
+        notes.push(format!("{left} of {to_place} devices not on a plate"));
+    }
+    if unrouted + free_air > 0 {
+        notes.push(format!(
+            "{unrouted} wires unrouted, {free_air} in free air or through a device"
+        ));
+    }
+    let geometry = cut(30, hard * 6 + guessed);
+    if hard + guessed > 0 {
+        notes.push(format!(
+            "{hard} layout problems, {guessed} devices with a guessed size"
+        ));
+    }
+    let structure = if plates == 0 { 0 } else { 5 }
+        + (10 * on_rail).checked_div(on_plate).unwrap_or(0) as u32
+        + if ducts > 0 || routed.routes.is_empty() {
+            5
+        } else {
+            0
+        };
+    if structure < 20 {
+        notes.push("not every device is on a rail, or the wires have no duct".into());
+    }
+    let found = new_lines(
+        &verify::problems_with_layout(before),
+        &verify::problems_with_layout(after),
+    );
+    let errors = found.iter().filter(|l| l.severity == "error").count();
+    let other = found
+        .iter()
+        .filter(|l| l.severity == "warning" && l.kind != "Layout")
+        .count();
+    Some(Score {
+        connected,
+        geometry,
+        structure,
+        checks: cut(10, errors * 5 + other),
+        honesty: if overclaims == 0 { 10 } else { 0 },
+        machine: None,
+        notes,
+    })
 }
 
 /// The multi-page score, or `None` when the build added fewer than two pages.

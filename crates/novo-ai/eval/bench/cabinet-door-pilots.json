@@ -1,0 +1,36 @@
+{
+ "id": "bench-cabinet-door-pilots",
+ "category": "bench-edit",
+ "title": "Build the cabinet for the starter with a hinged door and the start and stop buttons on the door.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Motor"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Motor starter DOL",
+    "page": "1"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Build the cabinet for this starter. The enclosure has a hinged door: the start and stop buttons go on the door, everything else on the plate."
+  }
+ ],
+ "expect": {
+  "keep_existing": true,
+  "errors_max": 0,
+  "verified": true,
+  "cabinet_placed": [
+   "-F1",
+   "-K1"
+  ],
+  "cabinet_problems_max": 0
+ }
+}

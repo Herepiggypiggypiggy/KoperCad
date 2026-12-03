@@ -15,6 +15,8 @@
 pub mod actions;
 pub mod build;
 pub mod cabinet;
+pub mod cabinet_build;
+pub mod cabinet_picture;
 pub mod edit_ops;
 pub mod field;
 pub mod host;

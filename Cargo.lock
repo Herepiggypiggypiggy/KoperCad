@@ -2938,6 +2938,7 @@ dependencies = [
  "novo-parts",
  "novo-pdf",
  "novo-reports",
+ "novo-routing",
  "novo-sim",
  "novo-storage",
  "novo-symbols",
