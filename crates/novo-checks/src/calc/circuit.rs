@@ -231,10 +231,6 @@ pub fn evaluate(
     tables: &TableSet,
 ) -> CircuitReport {
     let cable = &design.cable;
-    let loaded = match design.supply {
-        Supply::ThreePhase => Loaded::Three,
-        Supply::TwoWire => Loaded::Two,
-    };
     let mut assumptions = network.source().assumptions.clone();
     assumptions.extend(design.notes.iter().cloned());
     if let Some(c) = &design.device.characteristic {
@@ -263,7 +259,46 @@ pub fn evaluate(
         net.fault(end)
     });
 
-    // 1. Overload.
+    let iz = overload(&mut rows, design, tables);
+    voltage_drop(&mut rows, design);
+    breaking_capacity(&mut rows, design, &at_device);
+
+    // 4. Short-circuit withstand, maximum.
+    let k = cable.insulation.k_copper();
+    let s_total = cable.section_mm2 * f64::from(cable.parallel.max(1));
+    let allowed = k * k * s_total * s_total;
+    withstand_maximum(&mut rows, design, &at_device, (s_total, allowed));
+
+    // 5. Short-circuit, minimum at the load end.
+    if let Some(end) = &at_load {
+        short_circuit_minimum(&mut rows, design, end, allowed);
+        earth_fault(&mut rows, design, end);
+    } else {
+        rows.push(unknown(
+            Rule::ProtectiveConductor,
+            "Disconnection",
+            "the cable's section or length is not a valid number",
+        ));
+    }
+
+    CircuitReport {
+        name: design.name.clone(),
+        rows,
+        at_device,
+        at_load,
+        assumptions,
+        tables: tables.disclosure(),
+        iz_a: iz,
+    }
+}
+
+/// 1. Overload.
+fn overload(rows: &mut Vec<Row>, design: &CircuitDesign, tables: &TableSet) -> Option<f64> {
+    let cable = &design.cable;
+    let loaded = match design.supply {
+        Supply::ThreePhase => Loaded::Three,
+        Supply::TwoWire => Loaded::Two,
+    };
     let circuit = Circuit {
         design_current: design.load_current_a,
         device_rating: design.device.rated_a,
@@ -327,8 +362,12 @@ pub fn evaluate(
             rows.push(row(Rule::CableRating, "Overload", status, Some(inn), Some(iz), "A", text));
         }
     }
+    iz
+}
 
-    // 2. Voltage drop.
+/// 2. Voltage drop.
+fn voltage_drop(rows: &mut Vec<Row>, design: &CircuitDesign) {
+    let cable = &design.cable;
     let run = Run {
         length_m: cable.length_m,
         section_mm2: cable.section_mm2 * f64::from(cable.parallel.max(1)),
@@ -364,9 +403,11 @@ pub fn evaluate(
             ));
         }
     }
+}
 
-    // 3. Breaking capacity.
-    match (&at_device, design.device.icu_ka) {
+/// 3. Breaking capacity.
+fn breaking_capacity(rows: &mut Vec<Row>, design: &CircuitDesign, at_device: &Option<FaultLevels>) {
+    match (at_device, design.device.icu_ka) {
         (Some(f), Some(icu)) => {
             let ik = f.ik3_max_a.max(f.ik1_max_a.unwrap_or(0.0));
             let ok = within(ik, icu * 1000.0);
@@ -394,12 +435,16 @@ pub fn evaluate(
             "the device's breaking capacity is not known; add it to the part",
         )),
     }
+}
 
-    // 4. Short-circuit withstand, maximum.
-    let k = cable.insulation.k_copper();
-    let s_total = cable.section_mm2 * f64::from(cable.parallel.max(1));
-    let allowed = k * k * s_total * s_total;
-    match &at_device {
+/// 4. Short-circuit withstand, maximum.
+fn withstand_maximum(
+    rows: &mut Vec<Row>,
+    design: &CircuitDesign,
+    at_device: &Option<FaultLevels>,
+    (s_total, allowed): (f64, f64),
+) {
+    match at_device {
         None => {}
         Some(f) => {
             let ik = f.ik3_max_a;
@@ -467,140 +512,132 @@ pub fn evaluate(
             }
         }
     }
+}
 
-    // 5. Short-circuit, minimum at the load end.
-    if let Some(end) = &at_load {
-        let ik_min = end.ik2_min_a.min(end.ik1_min_a.unwrap_or(f64::INFINITY));
-        match clearing_time(&design.device, ik_min) {
-            None => rows.push(unknown(
-                Rule::DisconnectionTime,
-                "Short-circuit (minimum)",
-                &format!(
-                    "the smallest fault current at the cable end is {} A, but the device's time-current curve is not known there",
-                    num(ik_min.round())
-                ),
-            )),
-            Some(t) => {
-                let t_allowed = allowed / (ik_min * ik_min);
-                let ok = within(t, t_allowed);
-                // Above the magnetic limit the standard guarantees only
-                // 0.1 s; a real breaker clears in a few ms. A cable that
-                // survives less than that bound is not proven to fail.
-                let bound_only = !ok && t <= GUARANTEED_FAST_S + 1e-9;
-                if bound_only {
-                    rows.push(row(
-                        Rule::DisconnectionTime,
-                        "Short-circuit (minimum)",
-                        Status::Unknown,
-                        Some(t),
-                        Some(t_allowed),
-                        "s",
-                        format!(
-                            "at the cable end the smallest fault is {} A: the standard only guarantees {} s for the device there, the cable allows {} s; the real time is a few milliseconds, so add the device's let-through I²t or trip time from its datasheet to decide",
-                            num(ik_min.round()), num(t), num(t_allowed)
-                        ),
-                    ));
-                } else {
+/// 5. Short-circuit, minimum at the load end.
+fn short_circuit_minimum(
+    rows: &mut Vec<Row>,
+    design: &CircuitDesign,
+    end: &FaultLevels,
+    allowed: f64,
+) {
+    let ik_min = end.ik2_min_a.min(end.ik1_min_a.unwrap_or(f64::INFINITY));
+    match clearing_time(&design.device, ik_min) {
+        None => rows.push(unknown(
+            Rule::DisconnectionTime,
+            "Short-circuit (minimum)",
+            &format!(
+                "the smallest fault current at the cable end is {} A, but the device's time-current curve is not known there",
+                num(ik_min.round())
+            ),
+        )),
+        Some(t) => {
+            let t_allowed = allowed / (ik_min * ik_min);
+            let ok = within(t, t_allowed);
+            // Above the magnetic limit the standard guarantees only
+            // 0.1 s; a real breaker clears in a few ms. A cable that
+            // survives less than that bound is not proven to fail.
+            let bound_only = !ok && t <= GUARANTEED_FAST_S + 1e-9;
+            if bound_only {
                 rows.push(row(
                     Rule::DisconnectionTime,
                     "Short-circuit (minimum)",
-                    if ok { Status::Pass } else { Status::Fail },
+                    Status::Unknown,
                     Some(t),
                     Some(t_allowed),
                     "s",
                     format!(
-                        "at the cable end the smallest fault is {} A: the device clears within {} s, the cable allows {} s",
+                        "at the cable end the smallest fault is {} A: the standard only guarantees {} s for the device there, the cable allows {} s; the real time is a few milliseconds, so add the device's let-through I²t or trip time from its datasheet to decide",
                         num(ik_min.round()), num(t), num(t_allowed)
                     ),
                 ));
-                }
+            } else {
+            rows.push(row(
+                Rule::DisconnectionTime,
+                "Short-circuit (minimum)",
+                if ok { Status::Pass } else { Status::Fail },
+                Some(t),
+                Some(t_allowed),
+                "s",
+                format!(
+                    "at the cable end the smallest fault is {} A: the device clears within {} s, the cable allows {} s",
+                    num(ik_min.round()), num(t), num(t_allowed)
+                ),
+            ));
             }
         }
+    }
+}
 
-        // 6. Disconnection on an earth fault (TN).
-        let u0 = design.voltage
-            / if matches!(design.supply, Supply::ThreePhase) {
-                3.0_f64.sqrt()
-            } else {
-                1.0
-            };
-        let final_circuit = design.device.rated_a <= 32.0;
-        // The table of IEC 60364-4-41 is by the nominal voltage to earth
-        // (230 V on a 400 V system), not the 230.94 V that √3 gives.
-        let u0 = (u0 / 5.0).round() * 5.0;
-        let t_req = if final_circuit {
-            max_disconnection_time(u0)
+/// 6. Disconnection on an earth fault (TN), and 7. the protective conductor.
+fn earth_fault(rows: &mut Vec<Row>, design: &CircuitDesign, end: &FaultLevels) {
+    let cable = &design.cable;
+    let u0 = design.voltage
+        / if matches!(design.supply, Supply::ThreePhase) {
+            3.0_f64.sqrt()
         } else {
-            5.0
+            1.0
         };
-        match end.ik1_min_a {
+    let final_circuit = design.device.rated_a <= 32.0;
+    // The table of IEC 60364-4-41 is by the nominal voltage to earth
+    // (230 V on a 400 V system), not the 230.94 V that √3 gives.
+    let u0 = (u0 / 5.0).round() * 5.0;
+    let t_req = if final_circuit {
+        max_disconnection_time(u0)
+    } else {
+        5.0
+    };
+    match end.ik1_min_a {
+        None => rows.push(unknown(
+            Rule::ProtectiveConductor,
+            "Disconnection",
+            "the protective conductor section is not given, so the earth-fault current is unknown",
+        )),
+        Some(ik1) => match clearing_time(&design.device, ik1) {
             None => rows.push(unknown(
                 Rule::ProtectiveConductor,
                 "Disconnection",
-                "the protective conductor section is not given, so the earth-fault current is unknown",
+                &format!(
+                    "earth-fault current at the end is {} A; the device's time-current curve is not known there",
+                    num(ik1.round())
+                ),
             )),
-            Some(ik1) => match clearing_time(&design.device, ik1) {
-                None => rows.push(unknown(
+            Some(t) => {
+                let ok = within(t, t_req);
+                rows.push(row(
                     Rule::ProtectiveConductor,
                     "Disconnection",
-                    &format!(
-                        "earth-fault current at the end is {} A; the device's time-current curve is not known there",
-                        num(ik1.round())
+                    if ok { Status::Pass } else { Status::Fail },
+                    Some(t),
+                    Some(t_req),
+                    "s",
+                    format!(
+                        "an earth fault at the end gives {} A and clears within {} s; {} s is allowed at {} V to earth{}",
+                        num(ik1.round()), num(t), num(t_req), num(u0.round()),
+                        if final_circuit { "" } else { " (distribution circuit)" }
                     ),
-                )),
-                Some(t) => {
-                    let ok = within(t, t_req);
-                    rows.push(row(
-                        Rule::ProtectiveConductor,
-                        "Disconnection",
-                        if ok { Status::Pass } else { Status::Fail },
-                        Some(t),
-                        Some(t_req),
-                        "s",
-                        format!(
-                            "an earth fault at the end gives {} A and clears within {} s; {} s is allowed at {} V to earth{}",
-                            num(ik1.round()), num(t), num(t_req), num(u0.round()),
-                            if final_circuit { "" } else { " (distribution circuit)" }
-                        ),
-                    ));
-                    // 7. PE section by the adiabatic equation.
-                    if let Some(pe) = cable.pe_mm2
-                        && let Some(needed) =
-                            min_pe_adiabatic(ik1, t.max(1e-3), cable.insulation)
-                    {
-                            let ok = within(needed, pe);
-                            rows.push(row(
-                                Rule::ProtectiveConductor,
-                                "Protective conductor",
-                                if ok { Status::Pass } else { Status::Fail },
-                                Some(pe),
-                                Some(needed),
-                                "mm²",
-                                format!(
-                                    "the {} mm² protective conductor against {} mm² needed for {} A over {} s",
-                                    num(pe), num(needed), num(ik1.round()), num(t)
-                                ),
-                            ));
-                    }
+                ));
+                // 7. PE section by the adiabatic equation.
+                if let Some(pe) = cable.pe_mm2
+                    && let Some(needed) =
+                        min_pe_adiabatic(ik1, t.max(1e-3), cable.insulation)
+                {
+                        let ok = within(needed, pe);
+                        rows.push(row(
+                            Rule::ProtectiveConductor,
+                            "Protective conductor",
+                            if ok { Status::Pass } else { Status::Fail },
+                            Some(pe),
+                            Some(needed),
+                            "mm²",
+                            format!(
+                                "the {} mm² protective conductor against {} mm² needed for {} A over {} s",
+                                num(pe), num(needed), num(ik1.round()), num(t)
+                            ),
+                        ));
                 }
-            },
-        }
-    } else {
-        rows.push(unknown(
-            Rule::ProtectiveConductor,
-            "Disconnection",
-            "the cable's section or length is not a valid number",
-        ));
-    }
-
-    CircuitReport {
-        name: design.name.clone(),
-        rows,
-        at_device,
-        at_load,
-        assumptions,
-        tables: tables.disclosure(),
-        iz_a: iz,
+            }
+        },
     }
 }
 
