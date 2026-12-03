@@ -915,6 +915,13 @@ fn dialog_window<'a>(
     screen.min.x = (screen.min.x + reserved_left(ctx) + reserved_dock(ctx))
         .max(reserved_bottom_left(ctx))
         .min(screen.max.x - DIALOG_MIN_WIDTH);
+    // The tool rail at the left edge is a panel of its own: a dialog opens
+    // beside it, not over its buttons (Parts at 1366 covered the rail).
+    screen.min.x = screen
+        .min
+        .x
+        .max(reserved_rail(ctx) + MARGIN)
+        .min(screen.max.x - DIALOG_MIN_WIDTH);
     let width = size[0].max(DIALOG_MIN_WIDTH).min(screen.width());
     let window_title = title.text().to_owned();
     // A dialog that asked for it (`keep_below_bar`) stays under the top bar
@@ -1622,6 +1629,12 @@ fn reserved_dock(ctx: &egui::Context) -> f32 {
         .unwrap_or(0.0)
 }
 
+/// Right edge of the tool rail, as it was drawn last frame (0 without one).
+fn reserved_rail(ctx: &egui::Context) -> f32 {
+    ctx.data(|d| d.get_temp::<f32>(egui::Id::new("panel_rail_right")))
+        .unwrap_or(0.0)
+}
+
 fn reserved_left(ctx: &egui::Context) -> f32 {
     ctx.data(|d| d.get_temp::<f32>(egui::Id::new("panel_flyout_left")))
         .unwrap_or(0.0)
@@ -2043,6 +2056,13 @@ mod tests {
         let ctx = egui::Context::default();
         assert!(dialog_left(&ctx, 0.0, 0.0) < 100.0, "starts at the left");
         assert!(dialog_left(&ctx, 256.0, 0.0) >= 255.5, "clears the flyout");
+    }
+
+    #[test]
+    fn a_dialog_opens_beside_the_tool_rail_not_over_it() {
+        let ctx = egui::Context::default();
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("panel_rail_right"), 48.0_f32));
+        assert!(dialog_left(&ctx, 0.0, 0.0) >= 48.0, "clears the rail");
     }
 
     #[test]

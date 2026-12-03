@@ -181,5 +181,5 @@ pub use tablemap::{
 };
 pub use tablepreview::{
     Counts, Coverage, ImportPreview, Issue, PreviewRow, RepeatedPart, RowStatus, Severity,
-    build_preview, rows_text,
+    build_preview, build_preview_with, rows_text,
 };
