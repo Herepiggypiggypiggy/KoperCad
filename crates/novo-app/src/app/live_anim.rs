@@ -226,9 +226,11 @@ impl Anim {
         let tint = lamp_tint(lamp_color(f.project, symbol).as_deref());
         let (c, r) = (to_screen(at), r * f.zoom);
         for (scale, alpha) in [(2.6, 0.10), (1.9, 0.16), (1.3, 0.28)] {
-            pen.painter.circle_filled(c, r * scale, tint.gamma_multiply(alpha * glow));
+            pen.painter
+                .circle_filled(c, r * scale, tint.gamma_multiply(alpha * glow));
         }
-        pen.painter.circle_filled(c, r * 0.85, tint.gamma_multiply(0.9 * glow));
+        pen.painter
+            .circle_filled(c, r * 0.85, tint.gamma_multiply(0.9 * glow));
         moving
     }
 
@@ -293,12 +295,14 @@ impl Anim {
             r * 0.92,
             crate::theme::ui_palette().sunken.gamma_multiply(0.85),
         );
-        pen.painter.circle_stroke(c, r, egui::Stroke::new(2.0, tint));
+        pen.painter
+            .circle_stroke(c, r, egui::Stroke::new(2.0, tint));
         if turning || humming {
             for k in 0..3 {
                 let t = angle + k as f32 * std::f32::consts::TAU / 3.0;
                 let tip = c + egui::vec2(t.cos(), t.sin()) * r * 0.75;
-                pen.painter.line_segment([c, tip], egui::Stroke::new(2.0, tint));
+                pen.painter
+                    .line_segment([c, tip], egui::Stroke::new(2.0, tint));
             }
             pen.painter.circle_filled(c, r * 0.12, tint);
             if f.reduced && turning {
@@ -394,7 +398,13 @@ impl Anim {
     }
 
     /// A contact: the blade drawn where it is now, over the one on the drawing.
-    fn paint_blade(&mut self, f: &Frame<'_>, pen: &Pen, symbol: &SymbolInstance, blade: &Blade) -> bool {
+    fn paint_blade(
+        &mut self,
+        f: &Frame<'_>,
+        pen: &Pen,
+        symbol: &SymbolInstance,
+        blade: &Blade,
+    ) -> bool {
         let to_screen = f.to_screen;
         let mut moving = false;
         // Operated when the pole differs from its drawn rest state.
@@ -422,7 +432,8 @@ impl Anim {
             mix(blade.rest[0], blade.operated[0]),
             mix(blade.rest[1], blade.operated[1]),
         ]);
-        pen.painter.line_segment([pivot, tip], egui::Stroke::new(width, pen.ink));
+        pen.painter
+            .line_segment([pivot, tip], egui::Stroke::new(width, pen.ink));
         moving
     }
 
