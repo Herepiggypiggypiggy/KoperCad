@@ -230,6 +230,50 @@ impl Renderer {
     ) -> FrameStats {
         let started = Instant::now();
         let mut stats = FrameStats::default();
+        let v = self.setup(device, target, frame, &mut stats);
+        let scene = frame.scene;
+
+        let mut visible = Vec::new();
+        cull::visible(scene, frame.state, &v.view_proj, &mut visible);
+        stats.visible_items = visible.len();
+
+        // Build instances grouped by mesh; translucent ones are sorted far to
+        // near and drawn one by one.
+        let mut opaque: BTreeMap<MeshKey, Vec<Instance>> = BTreeMap::new();
+        let mut blended: Vec<(f32, MeshKey, Instance)> = Vec::new();
+        self.item_instances(frame, &v, &visible, &mut opaque, &mut blended);
+        self.wire_instances(frame, &v, &mut opaque);
+        blended.sort_by(|a, b| b.0.total_cmp(&a.0));
+
+        let (mut data, draws, opaque_draws) = assemble(&opaque, &blended, visible.len());
+
+        // Shadow casters: every opaque item and wire on a visible layer, at a
+        // coarse level of detail, whatever the camera sees.
+        let shadow_draws = self.shadow_casters(frame, v.build_shadow, &mut data);
+
+        self.prune_meshes(device, frame, &draws, &shadow_draws);
+        upload_overlays(device, target, frame);
+        upload_instances(device, queue, target, &data);
+
+        let (ssao_on, ao_on) = self.prepare_occlusion(device, queue, target, frame, &v);
+        write_globals(queue, target, frame, &v, ssao_on, ao_on);
+        self.shadow_pass(device, encoder, target, &v, &shadow_draws, &mut stats);
+        self.ssao_passes(encoder, target, ssao_on, &draws[..opaque_draws], &mut stats);
+        stats.ssao = ssao_on;
+        self.main_pass(encoder, target, frame, &v, &draws, opaque_draws, &mut stats);
+
+        stats.cpu_ms = started.elapsed().as_secs_f32() * 1000.0;
+        stats
+    }
+
+    /// Frame size, camera and light for one frame, and what depends on them.
+    fn setup(
+        &mut self,
+        device: &wgpu::Device,
+        target: &mut ViewTarget,
+        frame: &Frame<'_>,
+        stats: &mut FrameStats,
+    ) -> View {
         let look = frame.look;
 
         if self.library_revision != frame.library.revision() {
@@ -269,15 +313,37 @@ impl Renderer {
         let (_, _, fwd) = frame.camera.basis();
         let ortho = frame.camera.projection == Projection::Orthographic;
 
-        let mut visible = Vec::new();
-        cull::visible(scene, frame.state, &view_proj, &mut visible);
-        stats.visible_items = visible.len();
+        View {
+            size,
+            samples,
+            aspect,
+            bounds,
+            l,
+            shadow_on,
+            light_vp,
+            skey,
+            build_shadow,
+            view_proj,
+            eye,
+            fwd,
+            ortho,
+        }
+    }
 
-        // Build instances grouped by mesh; translucent ones are sorted far to
-        // near and drawn one by one.
-        let mut opaque: BTreeMap<MeshKey, Vec<Instance>> = BTreeMap::new();
-        let mut blended: Vec<(f32, MeshKey, Instance)> = Vec::new();
-        for &i in &visible {
+    /// The instances of the visible items: opaque ones grouped by mesh,
+    /// translucent ones with their distance.
+    fn item_instances(
+        &self,
+        frame: &Frame<'_>,
+        v: &View,
+        visible: &[usize],
+        opaque: &mut BTreeMap<MeshKey, Vec<Instance>>,
+        blended: &mut Vec<(f32, MeshKey, Instance)>,
+    ) {
+        let scene = frame.scene;
+        let look = frame.look;
+        let (eye, size) = (v.eye, v.size);
+        for &i in visible {
             let item = &scene.items[i];
             let world = scene.world_matrix(item);
             let centre = world.transform_point3(item.local_bounds().center());
@@ -343,6 +409,18 @@ impl Renderer {
                 opaque.entry(key).or_default().push(inst);
             }
         }
+    }
+
+    /// The tubes of the wires in view, as opaque instances.
+    fn wire_instances(
+        &self,
+        frame: &Frame<'_>,
+        v: &View,
+        opaque: &mut BTreeMap<MeshKey, Vec<Instance>>,
+    ) {
+        let scene = frame.scene;
+        let look = frame.look;
+        let (view_proj, eye, size) = (v.view_proj, v.eye, v.size);
         if frame.state.is_visible(ItemKind::Wire) {
             let frustum = Frustum::from_view_proj(&view_proj);
             for wire in &scene.wires {
@@ -389,24 +467,16 @@ impl Renderer {
                 }
             }
         }
-        blended.sort_by(|a, b| b.0.total_cmp(&a.0));
+    }
 
-        let mut data: Vec<Instance> = Vec::with_capacity(visible.len());
-        let mut draws: Vec<(MeshKey, std::ops::Range<u32>)> = Vec::new();
-        for (key, list) in &opaque {
-            let start = data.len() as u32;
-            data.extend_from_slice(list);
-            draws.push((*key, start..data.len() as u32));
-        }
-        let opaque_draws = draws.len();
-        for (_, key, inst) in &blended {
-            let start = data.len() as u32;
-            data.push(*inst);
-            draws.push((*key, start..start + 1));
-        }
-
-        // Shadow casters: every opaque item and wire on a visible layer, at a
-        // coarse level of detail, whatever the camera sees.
+    /// Shadow casters: instances of the opaque items and wires on a visible layer.
+    fn shadow_casters(
+        &self,
+        frame: &Frame<'_>,
+        build_shadow: bool,
+        data: &mut Vec<Instance>,
+    ) -> Draws {
+        let scene = frame.scene;
         let mut shadow_draws: Vec<(MeshKey, std::ops::Range<u32>)> = Vec::new();
         if build_shadow {
             let mut casters: BTreeMap<MeshKey, Vec<Instance>> = BTreeMap::new();
@@ -458,9 +528,19 @@ impl Renderer {
                 shadow_draws.push((key, start..data.len() as u32));
             }
         }
+        shadow_draws
+    }
 
+    /// Makes sure every mesh to draw exists, and drops slotted ducts nobody draws.
+    fn prune_meshes(
+        &mut self,
+        device: &wgpu::Device,
+        frame: &Frame<'_>,
+        draws: &Draws,
+        shadow_draws: &Draws,
+    ) {
         // Make sure every mesh exists before recording (borrow rules).
-        for (key, _) in draws.iter().chain(&shadow_draws) {
+        for (key, _) in draws.iter().chain(shadow_draws) {
             self.mesh(device, *key, frame.library);
         }
         // A slotted duct has a mesh of its own length, so editing or dragging
@@ -474,39 +554,26 @@ impl Renderer {
             > SLOTTED_MESHES_KEPT
         {
             let used: std::collections::HashSet<MeshKey> =
-                draws.iter().chain(&shadow_draws).map(|(k, _)| *k).collect();
+                draws.iter().chain(shadow_draws).map(|(k, _)| *k).collect();
             self.meshes.retain(|k, _| {
                 !matches!(k, MeshKey::Slotted(..) | MeshKey::SlottedRail(..)) || used.contains(k)
             });
         }
+    }
 
-        if target.overlay_revision != Some(frame.overlay_revision) {
-            target.overlays = frame
-                .overlays
-                .iter()
-                .filter_map(|o| GpuOverlay::upload(device, o))
-                .collect();
-            target.overlays.sort_by_key(GpuOverlay::order);
-            target.overlay_revision = Some(frame.overlay_revision);
-        }
-
-        let need = (data.len().max(1) * size_of::<Instance>()) as u64;
-        if need > target.instance_capacity {
-            target.instance_capacity = need.next_power_of_two();
-            target.instances = instance_buffer(device, target.instance_capacity);
-        }
-        if !data.is_empty() {
-            queue.write_buffer(&target.instances, 0, bytemuck::cast_slice(&data));
-        }
-
-        let rgb = |c: Rgb| {
-            [
-                c[0] as f32 / 255.0,
-                c[1] as f32 / 255.0,
-                c[2] as f32 / 255.0,
-                1.0,
-            ]
-        };
+    /// Screen-space occlusion textures for this image size, and the plate
+    /// occlusion map; returns whether each is on.
+    fn prepare_occlusion(
+        &self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        target: &mut ViewTarget,
+        frame: &Frame<'_>,
+        v: &View,
+    ) -> (bool, bool) {
+        let scene = frame.scene;
+        let look = frame.look;
+        let size = v.size;
         // Screen-space occlusion needs textures for this image size.
         let ssao_on =
             frame.quality.ssao && frame.state.display.ssao && self.ssao_pipelines.is_some();
@@ -549,55 +616,25 @@ impl Renderer {
                 target.ao_key = Some(akey);
             }
         }
-        let globals = Globals {
-            view_proj: view_proj.to_cols_array_2d(),
-            eye: eye.extend(1.0).to_array(),
-            light: [l.x, l.y, l.z, look.ambient],
-            bg_top: rgb(look.background[0]),
-            bg_bottom: rgb(look.background[1]),
-            params: [look.contact_shade, 25.0, 0.0, f32::from(ortho)],
-            nudge: if ortho {
-                // 0.6 mm in depth units: the projection maps the depth range
-                // to 0..1, so one unit of depth is 1 / |m22| millimetres.
-                let m22 = frame
-                    .camera
-                    .projection_matrix(aspect, &bounds)
-                    .z_axis
-                    .z
-                    .abs();
-                [0.0, 0.6 * m22, 0.0, 0.0]
-            } else {
-                [0.0015, 0.0, 0.0, 0.0]
-            },
-            view_dir: fwd.extend(0.0).to_array(),
-            viewport: [size.0 as f32, size.1 as f32, 0.0, 0.0],
-            light_vp: light_vp.to_cols_array_2d(),
-            shadow: [
-                if shadow_on { SHADOW_STRENGTH } else { 0.0 },
-                SHADOW_BIAS,
-                1.0 / SHADOW_MAP_SIZE as f32,
-                0.0,
-            ],
-            ao: [
-                if ao_on { 1.0 } else { 0.0 },
-                1.0 / scene.frame.width.max(1.0),
-                1.0 / scene.frame.height.max(1.0),
-                0.0,
-            ],
-            inv_view_proj: view_proj.inverse().to_cols_array_2d(),
-            ssao: [
-                if ssao_on { 1.0 } else { 0.0 },
-                SSAO_RADIUS_MM,
-                SSAO_BIAS,
-                SSAO_STRENGTH,
-            ],
-            clip: frame.state.section.map_or([0.0, 0.0, 0.0, -1.0], |s| {
-                let (n, w) = s.plane(&bounds);
-                [n.x, n.y, n.z, w]
-            }),
-        };
-        queue.write_buffer(&target.globals, 0, bytemuck::bytes_of(&globals));
+        (ssao_on, ao_on)
+    }
 
+    /// The shadow map: its texture, and the pass that redraws it when the casters change.
+    fn shadow_pass(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        target: &mut ViewTarget,
+        v: &View,
+        shadow_draws: &Draws,
+        stats: &mut FrameStats,
+    ) {
+        let View {
+            shadow_on,
+            build_shadow,
+            skey,
+            ..
+        } = *v;
         if shadow_on {
             if target.shadow_size != SHADOW_MAP_SIZE {
                 target.shadow_view = shadow_texture(device, SHADOW_MAP_SIZE);
@@ -622,7 +659,7 @@ impl Renderer {
                 });
                 pass.set_pipeline(&self.shadow_pipeline);
                 pass.set_bind_group(0, &target.shadow_bind, &[]);
-                for (key, range) in &shadow_draws {
+                for (key, range) in shadow_draws {
                     let mesh = &self.meshes[key];
                     pass.set_vertex_buffer(0, mesh.vertices.slice(..));
                     pass.set_vertex_buffer(1, target.instances.slice(..));
@@ -632,7 +669,17 @@ impl Renderer {
                 }
             }
         }
+    }
 
+    /// The occlusion passes: the scene depth, the raw occlusion and the blur.
+    fn ssao_passes(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        target: &ViewTarget,
+        ssao_on: bool,
+        opaque: &[(MeshKey, std::ops::Range<u32>)],
+        stats: &mut FrameStats,
+    ) {
         if ssao_on {
             let ssao = target.ssao.as_ref().expect("made above");
             // The opaque scene's depth from the camera ...
@@ -652,7 +699,7 @@ impl Renderer {
                 });
                 pass.set_pipeline(&self.depth_pipeline);
                 pass.set_bind_group(0, &target.shadow_bind, &[]);
-                for (key, range) in &draws[..opaque_draws] {
+                for (key, range) in opaque {
                     let mesh = &self.meshes[key];
                     pass.set_vertex_buffer(0, mesh.vertices.slice(..));
                     pass.set_vertex_buffer(1, target.instances.slice(..));
@@ -695,8 +742,22 @@ impl Renderer {
                 &ssao.blur_bind,
             );
         }
-        stats.ssao = ssao_on;
+    }
 
+    /// The picture itself: background, scene, outlines and overlays.
+    #[allow(clippy::too_many_arguments)]
+    fn main_pass(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        target: &ViewTarget,
+        frame: &Frame<'_>,
+        v: &View,
+        draws: &Draws,
+        opaque_draws: usize,
+        stats: &mut FrameStats,
+    ) {
+        let look = frame.look;
+        let samples = v.samples;
         let pipes = &self.pipelines[&samples];
         let color_view = target.color_view.as_ref().expect("ensured");
         let depth_view = target.depth_view.as_ref().expect("ensured");
@@ -833,9 +894,6 @@ impl Renderer {
         drop(pass);
         stats.draw_calls += overlay_calls;
         stats.triangles += overlay_tris;
-
-        stats.cpu_ms = started.elapsed().as_secs_f32() * 1000.0;
-        stats
     }
 
     /// The mesh to draw an item with and the per-axis scale for it, or `None`
@@ -916,4 +974,160 @@ impl Renderer {
             },
         }
     }
+}
+
+type Draws = Vec<(MeshKey, std::ops::Range<u32>)>;
+
+/// What one frame derives from its size, camera and light.
+#[derive(Clone, Copy)]
+struct View {
+    size: (u32, u32),
+    samples: u32,
+    aspect: f32,
+    bounds: crate::math::Aabb,
+    l: Vec3,
+    shadow_on: bool,
+    light_vp: Mat4,
+    skey: u64,
+    build_shadow: bool,
+    view_proj: Mat4,
+    eye: Vec3,
+    fwd: Vec3,
+    ortho: bool,
+}
+
+/// The instances of one frame in one list, and the ranges that draw each mesh.
+fn assemble(
+    opaque: &BTreeMap<MeshKey, Vec<Instance>>,
+    blended: &[(f32, MeshKey, Instance)],
+    visible: usize,
+) -> (Vec<Instance>, Draws, usize) {
+    let mut data: Vec<Instance> = Vec::with_capacity(visible);
+    let mut draws: Vec<(MeshKey, std::ops::Range<u32>)> = Vec::new();
+    for (key, list) in opaque {
+        let start = data.len() as u32;
+        data.extend_from_slice(list);
+        draws.push((*key, start..data.len() as u32));
+    }
+    let opaque_draws = draws.len();
+    for (_, key, inst) in blended {
+        let start = data.len() as u32;
+        data.push(*inst);
+        draws.push((*key, start..start + 1));
+    }
+    (data, draws, opaque_draws)
+}
+
+/// Uploads the overlays again when their revision changed.
+fn upload_overlays(device: &wgpu::Device, target: &mut ViewTarget, frame: &Frame<'_>) {
+    if target.overlay_revision != Some(frame.overlay_revision) {
+        target.overlays = frame
+            .overlays
+            .iter()
+            .filter_map(|o| GpuOverlay::upload(device, o))
+            .collect();
+        target.overlays.sort_by_key(GpuOverlay::order);
+        target.overlay_revision = Some(frame.overlay_revision);
+    }
+}
+
+/// Writes the instances to the GPU, growing the buffer when needed.
+fn upload_instances(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    target: &mut ViewTarget,
+    data: &[Instance],
+) {
+    let need = (data.len().max(1) * size_of::<Instance>()) as u64;
+    if need > target.instance_capacity {
+        target.instance_capacity = need.next_power_of_two();
+        target.instances = instance_buffer(device, target.instance_capacity);
+    }
+    if !data.is_empty() {
+        queue.write_buffer(&target.instances, 0, bytemuck::cast_slice(data));
+    }
+}
+
+/// A colour as the shader reads it.
+fn rgb(c: Rgb) -> [f32; 4] {
+    [
+        c[0] as f32 / 255.0,
+        c[1] as f32 / 255.0,
+        c[2] as f32 / 255.0,
+        1.0,
+    ]
+}
+
+/// The uniform block of the frame.
+fn write_globals(
+    queue: &wgpu::Queue,
+    target: &ViewTarget,
+    frame: &Frame<'_>,
+    v: &View,
+    ssao_on: bool,
+    ao_on: bool,
+) {
+    let scene = frame.scene;
+    let look = frame.look;
+    let View {
+        size,
+        aspect,
+        bounds,
+        l,
+        shadow_on,
+        light_vp,
+        view_proj,
+        eye,
+        fwd,
+        ortho,
+        ..
+    } = *v;
+    let globals = Globals {
+        view_proj: view_proj.to_cols_array_2d(),
+        eye: eye.extend(1.0).to_array(),
+        light: [l.x, l.y, l.z, look.ambient],
+        bg_top: rgb(look.background[0]),
+        bg_bottom: rgb(look.background[1]),
+        params: [look.contact_shade, 25.0, 0.0, f32::from(ortho)],
+        nudge: if ortho {
+            // 0.6 mm in depth units: the projection maps the depth range
+            // to 0..1, so one unit of depth is 1 / |m22| millimetres.
+            let m22 = frame
+                .camera
+                .projection_matrix(aspect, &bounds)
+                .z_axis
+                .z
+                .abs();
+            [0.0, 0.6 * m22, 0.0, 0.0]
+        } else {
+            [0.0015, 0.0, 0.0, 0.0]
+        },
+        view_dir: fwd.extend(0.0).to_array(),
+        viewport: [size.0 as f32, size.1 as f32, 0.0, 0.0],
+        light_vp: light_vp.to_cols_array_2d(),
+        shadow: [
+            if shadow_on { SHADOW_STRENGTH } else { 0.0 },
+            SHADOW_BIAS,
+            1.0 / SHADOW_MAP_SIZE as f32,
+            0.0,
+        ],
+        ao: [
+            if ao_on { 1.0 } else { 0.0 },
+            1.0 / scene.frame.width.max(1.0),
+            1.0 / scene.frame.height.max(1.0),
+            0.0,
+        ],
+        inv_view_proj: view_proj.inverse().to_cols_array_2d(),
+        ssao: [
+            if ssao_on { 1.0 } else { 0.0 },
+            SSAO_RADIUS_MM,
+            SSAO_BIAS,
+            SSAO_STRENGTH,
+        ],
+        clip: frame.state.section.map_or([0.0, 0.0, 0.0, -1.0], |s| {
+            let (n, w) = s.plane(&bounds);
+            [n.x, n.y, n.z, w]
+        }),
+    };
+    queue.write_buffer(&target.globals, 0, bytemuck::bytes_of(&globals));
 }

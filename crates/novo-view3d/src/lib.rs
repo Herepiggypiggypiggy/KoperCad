@@ -5,11 +5,16 @@
 //! project model, so they are tested headless. The renderer is behind the
 //! `gpu` feature and the egui widget behind `egui`.
 
-pub mod ao;
-pub mod appearance;
-pub mod assembly;
+// The scene model lives in `novo-scene3d`; these re-exports keep every
+// `novo_view3d::<module>` path working.
 #[cfg(feature = "model")]
-pub mod build;
+pub use novo_scene3d::build;
+pub use novo_scene3d::{
+    appearance, device_shape, dimension, drag_plane, math, mesh, palette, scene,
+};
+
+pub mod ao;
+pub mod assembly;
 pub mod camera;
 pub mod crane;
 pub mod crane_model;
@@ -19,10 +24,7 @@ pub mod crane_user;
 pub mod cube;
 pub mod cull;
 pub mod demo;
-pub mod device_shape;
-pub mod dimension;
 pub mod door;
-pub mod drag_plane;
 pub mod emc;
 pub mod feel;
 pub mod governor;
@@ -30,13 +32,9 @@ pub mod hide;
 pub mod labels;
 pub mod layers;
 pub mod look;
-pub mod math;
-pub mod mesh;
 pub mod motion;
 pub mod overlay;
-pub mod palette;
 pub mod pick;
-pub mod scene;
 pub mod view_state;
 pub mod wire;
 

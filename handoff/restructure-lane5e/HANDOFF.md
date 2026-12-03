@@ -1,6 +1,6 @@
 # Handoff: restructure lane 5e
 
-State: nine PRs merged plus the novo-layout workpack split (see ROADMAP). No PR of this lane is open. cfd solver.rs and parts cadmatch.rs are blocked by open PRs #2239 and #2238; check `gh api repos/herepiggypiggypiggy/kopercad/pulls/<n>` before starting.
+State: lane 5e is complete (twelve file splits merged, no PR open). Remaining oversize files are other lanes' (canvas model.rs 5a, workflow commands 5b, editor 5c, cli 5d, novo-app lane 4) or WS-02's (novo-core/src/project.rs).
 
 Method (works for src and for test binaries): cut line ranges per topic with a script that backs each start up over doc comments and attributes; child files start `use super::*;`; private items become `pub(super)` (never on trait-impl methods); private struct fields used across siblings become `pub(super)`; items that were `pub(super)` in a file that becomes a folder need `pub(in crate::<parent>)`; mod.rs re-exports with `pub use` (public) or `use child::*` (private). Tests: keep module bodies in files, module paths change but counts stay. Then `cargo fmt --all` (run it on all, `-p` skipped files once), `cargo test -p <crate>`, `cargo clippy -p <crate> --all-targets -- -D warnings`, `cargo check --workspace --tests` for public crates.
 Test binaries: `tests/<name>/main.rs` keeps `cargo test --test <name>` working.

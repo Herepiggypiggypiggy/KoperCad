@@ -265,6 +265,13 @@ mod role_tests {
                 if p.is_dir() {
                     stack.push(p);
                 } else if p.extension().is_some_and(|x| x == "rs") {
+                    // A `#[cfg(test)] mod x;` file (`*_tests.rs`) is test code, like an
+                    // inline test module below.
+                    if p.file_name()
+                        .is_some_and(|n| n.to_string_lossy().ends_with("_tests.rs"))
+                    {
+                        continue;
+                    }
                     let s = std::fs::read_to_string(&p).unwrap();
                     // Whole file, except an inline `#[cfg(test)] mod x { .. }`
                     // (an early `#[cfg(test)]` on one item must not hide the rest).

@@ -1,0 +1,30 @@
+//! Wiring editor core: the headless editing logic of the schematic editor,
+//! split out of `novo-editor` so that crates which only draw wires or place
+//! devices (novo-plc, scripts, the AI assistant) do not depend on the tool
+//! state machine, the artwork or the egui view.
+//!
+//! - [`catalog`]: symbol search and classification.
+//! - [`naming`]: automatic tags and contact numbers.
+//! - [`geometry`]: orthogonal routes and hit testing.
+//! - [`overlap`], [`lines`]: overlap planning and refusals, line editing.
+//! - [`edit`]: the edits, each run inside a `novo_core::Tx`.
+//! - [`potential`], [`potential_menu`], [`feed_name`]: potential sources.
+//! - [`pages`], [`pinkind`], [`row`]: page helpers, pin kinds, device rows.
+//!
+//! `novo-editor` re-exports every module, so `novo_editor::edit::place` and
+//! `novo_wiring::edit::place` are the same function.
+
+pub mod catalog;
+pub mod edit;
+pub mod feed_name;
+pub mod geometry;
+pub mod lines;
+pub mod naming;
+pub mod overlap;
+pub mod pages;
+pub mod pinkind;
+pub mod potential;
+pub mod potential_menu;
+pub mod row;
+
+pub use catalog::Catalog;

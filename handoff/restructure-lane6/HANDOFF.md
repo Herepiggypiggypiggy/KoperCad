@@ -1,6 +1,5 @@
 # Lane 6 handoff
-Branch claude/project-thread-zm99yl in kopercad. Baseline PR: docs only (see PROGRESS.md for number and head).
-Resume: install nextest per user (`cargo install cargo-nextest --locked`; piping a download into ~/.cargo/bin was blocked by the classifier), then
-`CARGO_TARGET_DIR=... CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo nextest run --workspace --exclude novo-cfd --no-fail-fast --config-file <toml with [profile.default.junit] path>` for per-test times (about 10 min on 4 cores).
-Traps: full debug info overflows the cloud disk; run scripts/free-disk.sh. Do not touch QA scenarios or files lanes 5a-5d/2 split.
-Routing: even PR number to even lead and Main A, odd to odd lead and Main B; the coordinator relays.
+PR #2343, branch ws-lane6-opt-solvers (repo kopercad). Head 86bf074 pins wasmi at opt-level 0.
+Resume: `CARGO_TARGET_DIR=<shared> CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo nextest run --workspace --exclude novo-cfd --no-fail-fast` (install nextest per user with cargo install; about 10 min on 4 cores).
+OPEN ISSUE (possible real UB): with `[profile.dev.package."*"] opt-level = 2`, `cargo test -p novo-addons --test host` on Windows (CI job "windows clippy and tests of changed crates", run 47086790906) exited 0xc0000005 STATUS_ACCESS_VIOLATION about 50 ms in, after 8 of 21 tests passed (the next ones run in parallel; test names printed up to an_engine_that_will_not_start_answers_every_request_with_a_stop). Same test passes on main (unoptimised) on Windows and on Linux optimised (104 tests pass). Cause not found: candidates are the wasmi glue or sandbox host in crates/novo-addons (stack depth on a Windows test thread, or unsafe in wasmi). Not reproduced locally (no Windows here). Release builds are optimised, so a Windows check of the add-on test with --release is wanted; I cannot run Windows, the coordinator or a Windows run list must. wasmi is pinned to opt-level 0 in Cargo.toml as a workaround only.
+Traps: full debug info overflows the cloud disk; never push to a READY PR.

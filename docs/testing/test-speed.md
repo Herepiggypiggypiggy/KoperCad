@@ -109,3 +109,22 @@ runs the what-if solver, in about 15 tests of 15 to 20 s each).
    nextest already runs them in parallel with the rest, so they set the floor of the wall time.
 5. In `novo-app`, 2397 of 2618 tests take under a second (741 s together) and 40 tests over 5 s take 525 s.
    The slow 40 are the target; the median test is 0.09 s.
+
+## Result of PR 3: optimise third-party crates in the dev profile
+
+`[profile.dev.package."*"] opt-level = 2` in the root `Cargo.toml` (workspace crates stay unoptimised;
+`novo-thermal` and `novo-cfd` were already at 3). Same container and command as the baseline, on main `5543059`
+(main had moved: 8833 tests run against 8781, 48 ignored in both; the extra tests are other PRs').
+
+| | Baseline | With the change |
+| --- | ---: | ---: |
+| Test run wall time | 613 s | 468 s |
+| Sum of test times | 2450 s | 1866 s |
+| `novo-app` sum of test times | 1552 s | 929 s |
+| `learn_replay` (one test) | 108 s | 51 s |
+
+Cold build including the third-party crates took about 6 minutes in this container (the baseline's 4 min 18 s
+built fewer crates cold); CI restores the cache on main so only changed dependencies rebuild.
+
+Executable count note: 451 files in `crates/*/tests` includes novo-cfd (54). Without it 397 integration files plus
+40 unit-test binaries are 437 of the 439 executables built; two more come from targets declared outside `tests/`.
