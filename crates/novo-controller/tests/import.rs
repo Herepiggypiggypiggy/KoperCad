@@ -732,3 +732,56 @@ fn dutch_hijsen_with_a_direction_word_is_that_direction() {
     );
     assert!(p.profile.signals.iter().any(|s| s.name == "HOIST_UP_1"));
 }
+
+#[test]
+fn every_skip_reason_reads_as_written() {
+    // One row per reason: these texts are shown to the user in the import preview.
+    let p = run("COM;Common\n\
+                 1;Hoist up;1\n\
+                 2;Hoist down;1\n\
+                 3;Bridge forward;1\n\
+                 4;Bridge back;1\n\
+                 5;Hoist up;4\n\
+                 6;Hoist up left;1\n\
+                 7;Hoist bridge up;1\n\
+                 8;Left;1\n\
+                 9;Hoist\n\
+                 10;48Vac\n\
+                 11;0Vac\n\
+                 12;Common\n\
+                 13;Selector main or aux\n\
+                 14;Frobnicate\n\
+                 15;Step 2\n\
+                 16;Hoist up and down\n");
+    let reasons: Vec<Option<&str>> = p
+        .rows
+        .iter()
+        .map(|r| match &r.outcome {
+            Outcome::Skipped(why) => Some(why.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        reasons,
+        vec![
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some("more than 3 steps"),
+            Some("names several directions"),
+            Some("names several motions"),
+            Some("motion unclear"),
+            Some("no direction"),
+            Some("supply voltage"),
+            Some("supply neutral (0 V)"),
+            Some("second common"),
+            Some("selector"),
+            Some("not recognised"),
+            Some("step without motion"),
+            Some("names both directions"),
+        ],
+        "{reasons:?}"
+    );
+}
