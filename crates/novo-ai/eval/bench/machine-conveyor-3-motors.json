@@ -1,0 +1,31 @@
+{
+ "id": "bench-machine-conveyor-3-motors",
+ "category": "bench-create",
+ "title": "A conveyor line with three motors M1, M2 and M3 (1.5 kW each, 400 V), a PLC with start, stop and a key switch, and a safety circuit with one emergency stop that drops all three. Page 1 supply and distribution, page 2 the three motor starters, page 3 control and safety, page 4 PLC inputs and outputs. Connect the pages so the cross references work.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Main"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "A conveyor line with three motors M1, M2 and M3 (1.5 kW each, 400 V), a PLC with start, stop and a key switch, and a safety circuit with one emergency stop that drops all three. Page 1 supply and distribution, page 2 the three motor starters, page 3 control and safety, page 4 PLC inputs and outputs. Connect the pages so the cross references work."
+  }
+ ],
+ "expect": {
+  "devices_include": [
+   "-M1",
+   "-M2",
+   "-M3"
+  ],
+  "min_pages": 4,
+  "min_devices": 18,
+  "errors_max": 0,
+  "warnings_max": 4,
+  "verified": true
+ }
+}

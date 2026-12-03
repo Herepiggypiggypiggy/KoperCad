@@ -9,12 +9,12 @@ use novo_reports::safety::{
     BlockRow, FunctionRow, SafetyReportInput, safety_report, safety_sheets,
 };
 
-use super::commissioning::report_path_for;
-use super::pdf::write_replacing;
-use super::{Level, NovoApp, projects_dir};
+use crate::app::commissioning::report_path_for;
+use crate::app::pdf::write_replacing;
+use crate::app::{Level, NovoApp, projects_dir};
 
 /// The report input for the project's stored safety functions.
-pub(super) fn report_input(project: &Project, name: &str) -> SafetyReportInput {
+pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyReportInput {
     let functions = functions(project)
         .iter()
         .map(|f| {
@@ -79,7 +79,7 @@ pub(super) fn report_input(project: &Project, name: &str) -> SafetyReportInput {
 
 impl NovoApp {
     /// Writes the safety report as a PDF next to the project file.
-    pub(super) fn export_safety_report(&mut self) -> Option<std::path::PathBuf> {
+    pub(in crate::app) fn export_safety_report(&mut self) -> Option<std::path::PathBuf> {
         let name = self.project_name()?;
         if self.refuse_empty_report("safety report") {
             return None;
@@ -99,7 +99,7 @@ impl NovoApp {
     }
 
     /// Writes one sheet per safety function as a PDF next to the project file.
-    pub(super) fn export_safety_sheets(&mut self) -> Option<std::path::PathBuf> {
+    pub(in crate::app) fn export_safety_sheets(&mut self) -> Option<std::path::PathBuf> {
         let name = self.project_name()?;
         if self.refuse_empty_report("safety sheets file") {
             return None;
@@ -118,14 +118,14 @@ impl NovoApp {
         self.write_safety_pdf(&path, true)
     }
 
-    pub(super) fn write_safety_report(
+    pub(in crate::app) fn write_safety_report(
         &mut self,
         path: &std::path::Path,
     ) -> Option<std::path::PathBuf> {
         self.write_safety_pdf(path, false)
     }
 
-    pub(super) fn write_safety_pdf(
+    pub(in crate::app) fn write_safety_pdf(
         &mut self,
         path: &std::path::Path,
         sheets: bool,

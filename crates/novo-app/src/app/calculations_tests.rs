@@ -322,7 +322,7 @@ fn the_safety_report_is_written_and_says_not_met() {
     }
     assert!(d.app.store_safety_functions(&[f]));
     let report =
-        super::safety_report::report_input(d.app.backend.document().unwrap().project(), "T");
+        super::safety::report::report_input(d.app.backend.document().unwrap().project(), "T");
     let r = novo_reports::safety::safety_report(&report);
     assert_eq!(r.section("summary").unwrap().text_rows()[0][4], "NOT met");
     let path = dir.path().join("guard safety.pdf");
@@ -345,7 +345,7 @@ fn the_safety_sheets_are_one_page_per_function_with_drawing_locations() {
             .store_safety_functions(&[SafetyFunction::new("Guard"), SafetyFunction::new("E-stop")])
     );
     let input =
-        super::safety_report::report_input(d.app.backend.document().unwrap().project(), "T");
+        super::safety::report::report_input(d.app.backend.document().unwrap().project(), "T");
     let sheets = novo_reports::safety::safety_sheets(&input);
     assert_eq!(sheets.sections.len(), 2);
     assert_eq!(sheets.sections[1].title, "Safety function 2: E-stop");
@@ -411,7 +411,7 @@ fn the_safety_calculator_survives_save_close_and_reopen() {
             .project()
             .info()
             .properties
-            .contains_key(super::safety_calc::CALCULATOR_KEY)
+            .contains_key(super::safety::calc::CALCULATOR_KEY)
     );
     let path = dir.path().join("plant.novo");
     assert!(d.app.save_to(&path));
@@ -445,7 +445,7 @@ fn an_untouched_safety_calculator_leaves_no_trace_in_the_project() {
             .project()
             .info()
             .properties
-            .contains_key(super::safety_calc::CALCULATOR_KEY)
+            .contains_key(super::safety::calc::CALCULATOR_KEY)
     );
 }
 
