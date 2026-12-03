@@ -128,3 +128,27 @@ built fewer crates cold); CI restores the cache on main so only changed dependen
 
 Executable count note: 451 files in `crates/*/tests` includes novo-cfd (54). Without it 397 integration files plus
 40 unit-test binaries are 437 of the 439 executables built; two more come from targets declared outside `tests/`.
+
+## Lane 6 PR 5: one binary for the small novo-tests files
+
+Every integration test file is its own test binary and links the whole workspace again; the novo-tests ones are about
+250 MB each in a debug build (50 binaries, 12 GB). 44 of them now live in `crates/novo-tests/tests/suite/` and build as
+the one binary `suite` (same pattern as `tests/lessons/main.rs`). Run one file with
+`cargo test -p novo-tests --test suite <file>::` (nextest: `-E 'binary(suite) & test(/^<file>::/)'`).
+
+Kept as their own binaries, on purpose: `compat_v0_1` and `data_safety` (they start a child process of the test
+binary by test name), `controllers_addon` (CI runs it by name), `addons_fixtures` and `gate1_scenario` (named in docs).
+
+Proof: `cargo nextest list -p novo-tests` gives 260 tests before and after, and the mapping old `<file> <test>` to new
+`suite <file>::<test>` is exact (no test added, removed or renamed). The `suite` binary also passes under plain
+`cargo test` (all files as threads of one process, as the Windows job runs them): 173 passed, 4 ignored, as before.
+
+Moved files:
+   addons_signing_cli aml_import_checks bench_numbers branch_dots circuit_library_clean closed_winch_fixture 
+   compat_edge compat_releases connection_points_fixture custom_device duct_overlap e2e_motor_starter 
+   emc_field_fixture emc_fixture eplan_verify fixture_matches_library gate0_storage gate0_stress 
+   gate1_motor_starter gate2_live_pages hand_calc_outputs heat_place_all hoist hoist_drive_fixture 
+   hostile_cabinets hostile_files hostile_inputs issue_list_routes plc_io_list_clean radio_hoist_fixture 
+   radio_machine_fixture robustness route_through_ducts scale_budget short_checks starter_macros_clean 
+   text_baseline text_conflicts travel_fixture undo_across_save walkthrough_fault_injection 
+   walkthrough_machine_defects walkthrough_winch wire_overlap xlsx_bounds
