@@ -13,11 +13,11 @@ wait 8
 key Enter
 wait 10
 expect "Test replay"
-scroll 1200 300 -300
+scroll 1760 300 -300
 wait 4
 click_text "Whole project"
 wait 4
-scroll 1200 300 -3000
+scroll 1760 300 -3000
 wait 4
 click_text "I have read this and agree"
 wait 4
