@@ -13,3 +13,28 @@
 - 2026-12-02: #2300 draw merged. `cabinet` (novo-commissioning build.rs) 414 -> 59 lines, PR below.
 
 - 2026-12-02: #2303 commissioning cabinet merged. `apply_one` (novo-parts recipes/apply.rs) 414 -> 22 lines, PR below. view3d_show still waits for #2239.
+
+- 2026-12-03: #2309 apply_one merged. `propose` (novo-controller import/propose.rs) 765 -> 34 lines, PR below. Remaining >300 list: see HANDOFF (pure engines first: view3d crane build, tablemap suggest_column, thermal setup new, layout rules plan_once, core command execute / project check, checks circuit evaluate / starter size_starter, emc field evaluate, tablepreview read_row, plate_drawing, eplan nets rebuild_nets, routing route_connections, learn lint_lesson; UI ones need G4).
+
+- 2026-12-03: #2311 propose merged (with the string fix and a skip-reason test). `suggest_column` (novo-parts tablemap.rs) 417 -> 17 lines, PR below.
+
+- 2026-12-03: `lint_lesson` (novo-learn lint.rs, 305 lines) cut into `lint_links`, `lint_step` (`lint_texts`, `lint_targets`, `lint_expect`, `lint_predict`, `lint_solve`) with a `Cx` struct. G1-G3 pass; strings and comments identical; G4 N/A (no UI).
+
+- 2026-12-03: `rebuild_nets` (novo-interop eplan/nets.rs, 326 lines) cut into a `Rebuild` state struct and one function per rule (`join_by_position`, `join_t_joints`, `facing_runs`, `back_node_legs`, `join_conductors`, `pair_interruptions`, `join_bridges`, `collect_nets`, `report_findings`). G1-G3 pass; strings identical; G4 N/A.
+
+- 2026-12-03: `plate_drawing` (novo-layout plate_drawing.rs, 330 lines) cut into `Cx`, `plate_outlines`, `taken_texts`, `rail_duct_marks`, `device_tags`, `hole_marks`, `ordinate_dimensions`, `overall_dimensions`. G1-G3 pass; strings identical; G4 N/A (pure engine; drawing data only).
+
+- 2026-12-03: `Setup::new` (novo-thermal setup.rs, 397 lines) cut into a `Mesh` struct (with `cells_of`) and `blockage`, `plate_cells`, `walls`, `device_cells`, `obstacle_sources`, `opening_ports`, `circulation`, `heatsinks`, `capacities`, `jets`. Same order of the two error checks (device outside, vent without area). G1-G3 pass; strings identical; G4 N/A.
+
+- 2026-12-03: `read_row` (novo-parts tablepreview.rs, 339 lines) cut into `Field`, `read_cell`, `read_measure`, `read_class`, `read_price`, `read_kind`, `read_wire` and `check_draft` (the row-level checks). G1-G3 pass; strings identical; G4 N/A.
+
+- 2026-12-03: `crane::build` (novo-view3d crane.rs, 553 lines) cut into a `Cx` of frame sizes, a `Hook` and one function per part of the crane (`runway_beams`, `end_trucks`, `control_box`, `girder`, `trolley`, `drum`, `hook_block`, `load`, `slack_rope`, `limit_flags`, `travel_limits`). G1-G3 pass; strings identical; G4 N/A (scene data only, no drawing code). Note: `cargo clippy -D warnings` on novo-view3d alone stops at a dead-code warning in novo-editor (`Editor::refuse`), already on main.
+
+- 2026-12-03: `evaluate` (novo-emc field.rs, 342 lines, EMC-19 and EMC-20) cut into a `Cx`, `device_field` (EMC-19 per device), `induced_in_run` (EMC-20 per signal run) and `rule_status`. G1-G3 pass; strings identical; G4 N/A.
+
+- 2026-12-03: `evaluate` (novo-checks calc/circuit.rs, 379 lines, the circuit judgement) cut into one function per check: `overload`, `voltage_drop`, `breaking_capacity`, `withstand_maximum`, `short_circuit_minimum`, `earth_fault`. Rows are pushed in the same order. G1-G3 pass; strings identical; G4 N/A.
+
+- 2026-12-03: `size_starter` (novo-checks calc/starter.rs, 356 lines) cut into `Need`, `fail`, `contactors_for`, `fuse_scheme` and `breaker_scheme`. The two schemes keep their early returns through `Result` and `?`. G1-G3 pass; strings identical; G4 N/A.
+
+- 2026-12-03: `route_connections` (novo-routing model.rs, 315 lines) cut into `Cx`, `Pending` (what the connections asked for), `route_connection`, `entry_leg`, `cross_structure`, `same_structure`, `route_constraints`, `plan_structures` and `settle`. G1-G3 pass; strings identical; G4 N/A.
+- 2026-12-03: `plan_once` (novo-layout rules.rs, 394 lines) cut into `Cx`, `Resolved`, `resolve`, `build_rows`, `between_with`, `place_rows` and `emit`. G1-G3 pass; strings identical; G4 N/A.

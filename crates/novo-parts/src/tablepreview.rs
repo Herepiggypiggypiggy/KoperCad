@@ -531,6 +531,13 @@ struct Draft {
     custom: Vec<(String, Value)>,
 }
 
+/// One cell of a row: its text, its column and the column's place.
+struct Field<'a> {
+    raw: &'a str,
+    column: &'a crate::tablemap::ColumnMap,
+    index: usize,
+}
+
 fn read_row(
     cells: &[String],
     mapping: &Mapping,
@@ -553,251 +560,342 @@ fn read_row(
                 message,
             });
         };
-        match &column.target {
-            Target::Ignore => {}
-            Target::Manufacturer => d.manufacturer = raw.to_owned(),
-            Target::OrderNumber => {
-                d.order_number = raw.to_owned();
-                if raw.chars().count() > 40 {
-                    warn(
-                        Severity::Warning,
-                        "an order number this long is unusual; check the column".into(),
-                    );
-                }
-            }
-            Target::TypeNumber => d.type_number = raw.to_owned(),
-            Target::Description => d.description = raw.to_owned(),
-            Target::LetterCodes => {
-                d.letter_codes = split_list(&raw.replace([';', ' '], ","))
-                    .into_iter()
-                    .map(|c| c.trim_start_matches('-').to_uppercase())
-                    .collect();
-            }
-            Target::Keywords => d.keywords = split_list(&raw.replace(';', ",")),
-            Target::Function => d.function = raw.to_lowercase(),
-            Target::Width | Target::Height | Target::Depth => {
-                let slot = match column.target {
-                    Target::Width => 0,
-                    Target::Height => 1,
-                    _ => 2,
-                };
-                if let Some(v) = number(raw, column, &mut warn, assumed, index)
-                    && plausible(v, 3000.0, "size in mm", &mut warn, false, false)
-                {
-                    d.size[slot] = Some(v);
-                }
-            }
-            Target::Measure(key) => {
-                if let Some(v) = number(raw, column, &mut warn, assumed, index) {
-                    let bounds = match *key {
-                        eng::POWER_LOSS_W => Some((5000.0, "power loss in W")),
-                        eng::RATED_CURRENT_A | eng::AC3_CURRENT_A | eng::AC1_CURRENT_A => {
-                            Some((10_000.0, "current in A"))
-                        }
-                        "rated_voltage_v" | eng::COIL_VOLTAGE_V => Some((36_000.0, "voltage in V")),
-                        eng::POLES => Some((8.0, "pole count")),
-                        _ => None,
-                    };
-                    let ok = bounds.is_none_or(|(hi, what)| {
-                        // Too high is a warning and the value is kept;
-                        // zero (except a loss) or negative is dropped.
-                        plausible(v, hi, what, &mut warn, true, *key == eng::POWER_LOSS_W)
-                    });
-                    let poles_whole = *key != eng::POLES || (v.fract() == 0.0 && v >= 1.0);
-                    if !poles_whole {
-                        warn(
-                            Severity::Warning,
-                            format!("{raw} is not a pole count; the value is left unknown"),
-                        );
-                    } else if ok {
-                        d.measures.push((key, v));
-                    }
-                }
-            }
-            Target::Etim => {
-                let code = raw.trim().to_uppercase();
-                if is_etim_class(&code) {
-                    d.etim = Some(code);
-                } else {
-                    warn(
-                        Severity::Warning,
-                        format!(
-                            "\"{raw}\" is not an ETIM class (EC and six digits); the class is left unknown"
-                        ),
-                    );
-                }
-            }
-            Target::Eclass => {
-                if is_eclass_code(raw) {
-                    let digits: String = raw.chars().filter(char::is_ascii_digit).collect();
-                    d.eclass = Some(format!(
-                        "{}-{}-{}-{}",
-                        &digits[0..2],
-                        &digits[2..4],
-                        &digits[4..6],
-                        &digits[6..8]
-                    ));
-                } else {
-                    warn(
-                        Severity::Warning,
-                        format!(
-                            "\"{raw}\" is not an ECLASS code (eight digits); the code is left unknown"
-                        ),
-                    );
-                }
-            }
-            Target::Price => {
-                let currency = currency_of(raw).unwrap_or_else(|| mapping.currency.clone());
-                if let Some(v) = price(raw, &mut warn) {
-                    d.price = Some((v, currency));
-                }
-            }
-            Target::PriceDate => match parse_price_date(raw) {
-                Ok((date, note)) => {
-                    d.price_date = Some(date);
-                    if let Some(note) = note {
-                        warn(Severity::Note, note);
-                    }
-                }
-                Err(why) => warn(
+        let f = Field { raw, column, index };
+        read_cell(&mut d, &f, (mapping, assumed), &mut warn);
+    }
+
+    if !check_draft(&mut d, mapping, aliases, row) {
+        return None;
+    }
+    Some(make_part(d, mapping, file, today))
+}
+
+/// Puts what a cell says where its column says.
+fn read_cell(
+    d: &mut Draft,
+    f: &Field<'_>,
+    (mapping, assumed): (&Mapping, &mut BTreeSet<usize>),
+    warn: &mut impl FnMut(Severity, String),
+) {
+    let (raw, column, index) = (f.raw, f.column, f.index);
+    match &column.target {
+        Target::Ignore => {}
+        Target::Manufacturer => d.manufacturer = raw.to_owned(),
+        Target::OrderNumber => {
+            d.order_number = raw.to_owned();
+            if raw.chars().count() > 40 {
+                warn(
                     Severity::Warning,
-                    format!("{why}; the price is dated with the day of the import"),
-                ),
-            },
-            Target::PricePer => match price_basis(raw) {
-                Ok(n) => d.price_per = Some(n),
-                Err(PriceBasis::Other) => d.price_basis_other = Some(raw.to_owned()),
-                Err(PriceBasis::Unreadable) => warn(
-                    Severity::Warning,
-                    format!("\"{raw}\" is not a number of pieces; the price is taken as per piece"),
-                ),
-            },
-            Target::Lifecycle => {
-                d.lifecycle = lifecycle_of(raw);
-                if d.lifecycle == Lifecycle::Unknown {
-                    warn(
-                        Severity::Note,
-                        format!("status \"{raw}\" is not recognised; left unknown"),
-                    );
-                }
+                    "an order number this long is unusual; check the column".into(),
+                );
             }
-            Target::Connection => {
-                let kind = connection_kind(raw);
-                if kind == ConnectionKind::Unknown {
-                    warn(
-                        Severity::Note,
-                        format!("connection \"{raw}\" is not recognised; left unknown"),
-                    );
-                } else {
-                    d.connection = Some(kind);
-                }
-            }
-            Target::ConnectionCount => {
-                if let Some(v) = number(raw, column, &mut warn, assumed, index)
-                    && v.fract() == 0.0
-                    && v >= 1.0
-                {
-                    d.connection_count = Some(v as usize);
-                } else {
-                    warn(
-                        Severity::Warning,
-                        format!("\"{raw}\" is not a number of connections"),
-                    );
-                }
-            }
-            Target::WireMin | Target::WireMax
-                if crate::wiresize::parse(raw, &column.unit).is_some() =>
+        }
+        Target::TypeNumber => d.type_number = raw.to_owned(),
+        Target::Description => d.description = raw.to_owned(),
+        Target::LetterCodes => {
+            d.letter_codes = split_list(&raw.replace([';', ' '], ","))
+                .into_iter()
+                .map(|c| c.trim_start_matches('-').to_uppercase())
+                .collect();
+        }
+        Target::Keywords => d.keywords = split_list(&raw.replace(';', ",")),
+        Target::Function => d.function = raw.to_lowercase(),
+        Target::Width | Target::Height | Target::Depth => {
+            let slot = match column.target {
+                Target::Width => 0,
+                Target::Height => 1,
+                _ => 2,
+            };
+            if let Some(v) = number(raw, column, warn, assumed, index)
+                && plausible(v, 3000.0, "size in mm", warn, false, false)
             {
-                match crate::wiresize::parse(raw, &column.unit) {
-                    Some(Ok(w)) => {
-                        // A single size in a "smallest" or "largest" column is that size.
-                        let mm2 = w.min.unwrap_or(w.max);
-                        if column.target == Target::WireMin {
-                            d.wire_min = Some(mm2);
-                        } else {
-                            d.wire_max = Some(w.max);
-                        }
-                        warn(
-                            Severity::Note,
-                            format!("\"{raw}\" is {} mm² ({} converted)", fmt_mm2(mm2), w.unit),
-                        );
-                    }
-                    Some(Err(why)) => warn(Severity::Warning, why),
-                    None => {}
+                d.size[slot] = Some(v);
+            }
+        }
+        Target::Measure(key) => read_measure(d, f, assumed, key, warn),
+        Target::Etim | Target::Eclass => read_class(d, f, warn),
+        Target::Price | Target::PriceDate | Target::PricePer => {
+            read_price(d, f, mapping, warn);
+        }
+        Target::Lifecycle | Target::Connection | Target::ConnectionCount => {
+            read_kind(d, f, assumed, warn);
+        }
+        Target::WireMin | Target::WireMax | Target::WireRange => {
+            read_wire(d, f, assumed, warn);
+        }
+        Target::Custom(key) => d.custom.push((key.clone(), cell_value(raw))),
+    }
+}
+
+fn read_measure(
+    d: &mut Draft,
+    f: &Field<'_>,
+    assumed: &mut BTreeSet<usize>,
+    key: &'static str,
+    warn: &mut impl FnMut(Severity, String),
+) {
+    let (raw, column, index) = (f.raw, f.column, f.index);
+    if let Some(v) = number(raw, column, warn, assumed, index) {
+        let bounds = match key {
+            eng::POWER_LOSS_W => Some((5000.0, "power loss in W")),
+            eng::RATED_CURRENT_A | eng::AC3_CURRENT_A | eng::AC1_CURRENT_A => {
+                Some((10_000.0, "current in A"))
+            }
+            "rated_voltage_v" | eng::COIL_VOLTAGE_V => Some((36_000.0, "voltage in V")),
+            eng::POLES => Some((8.0, "pole count")),
+            _ => None,
+        };
+        let ok = bounds.is_none_or(|(hi, what)| {
+            // Too high is a warning and the value is kept;
+            // zero (except a loss) or negative is dropped.
+            plausible(v, hi, what, warn, true, key == eng::POWER_LOSS_W)
+        });
+        let poles_whole = key != eng::POLES || (v.fract() == 0.0 && v >= 1.0);
+        if !poles_whole {
+            warn(
+                Severity::Warning,
+                format!("{raw} is not a pole count; the value is left unknown"),
+            );
+        } else if ok {
+            d.measures.push((key, v));
+        }
+    }
+}
+
+/// An ETIM or ECLASS code.
+fn read_class(d: &mut Draft, f: &Field<'_>, warn: &mut impl FnMut(Severity, String)) {
+    let (raw, column) = (f.raw, f.column);
+    match &column.target {
+        Target::Etim => {
+            let code = raw.trim().to_uppercase();
+            if is_etim_class(&code) {
+                d.etim = Some(code);
+            } else {
+                warn(
+                    Severity::Warning,
+                    format!(
+                        "\"{raw}\" is not an ETIM class (EC and six digits); the class is left unknown"
+                    ),
+                );
+            }
+        }
+        Target::Eclass => {
+            if is_eclass_code(raw) {
+                let digits: String = raw.chars().filter(char::is_ascii_digit).collect();
+                d.eclass = Some(format!(
+                    "{}-{}-{}-{}",
+                    &digits[0..2],
+                    &digits[2..4],
+                    &digits[4..6],
+                    &digits[6..8]
+                ));
+            } else {
+                warn(
+                    Severity::Warning,
+                    format!(
+                        "\"{raw}\" is not an ECLASS code (eight digits); the code is left unknown"
+                    ),
+                );
+            }
+        }
+        _ => {}
+    }
+}
+
+/// A price, its date and the number of pieces it is for.
+fn read_price(
+    d: &mut Draft,
+    f: &Field<'_>,
+    mapping: &Mapping,
+    warn: &mut impl FnMut(Severity, String),
+) {
+    let (raw, column) = (f.raw, f.column);
+    match &column.target {
+        Target::Price => {
+            let currency = currency_of(raw).unwrap_or_else(|| mapping.currency.clone());
+            if let Some(v) = price(raw, warn) {
+                d.price = Some((v, currency));
+            }
+        }
+        Target::PriceDate => match parse_price_date(raw) {
+            Ok((date, note)) => {
+                d.price_date = Some(date);
+                if let Some(note) = note {
+                    warn(Severity::Note, note);
                 }
             }
-            Target::WireMin | Target::WireMax => {
-                if let Some(v) = number(raw, column, &mut warn, assumed, index)
-                    && plausible(v, 1000.0, "conductor size in mm²", &mut warn, false, false)
-                {
+            Err(why) => warn(
+                Severity::Warning,
+                format!("{why}; the price is dated with the day of the import"),
+            ),
+        },
+        Target::PricePer => match price_basis(raw) {
+            Ok(n) => d.price_per = Some(n),
+            Err(PriceBasis::Other) => d.price_basis_other = Some(raw.to_owned()),
+            Err(PriceBasis::Unreadable) => warn(
+                Severity::Warning,
+                format!("\"{raw}\" is not a number of pieces; the price is taken as per piece"),
+            ),
+        },
+        _ => {}
+    }
+}
+
+/// Lifecycle, connection kind and connection count.
+fn read_kind(
+    d: &mut Draft,
+    f: &Field<'_>,
+    assumed: &mut BTreeSet<usize>,
+    warn: &mut impl FnMut(Severity, String),
+) {
+    let (raw, column, index) = (f.raw, f.column, f.index);
+    match &column.target {
+        Target::Lifecycle => {
+            d.lifecycle = lifecycle_of(raw);
+            if d.lifecycle == Lifecycle::Unknown {
+                warn(
+                    Severity::Note,
+                    format!("status \"{raw}\" is not recognised; left unknown"),
+                );
+            }
+        }
+        Target::Connection => {
+            let kind = connection_kind(raw);
+            if kind == ConnectionKind::Unknown {
+                warn(
+                    Severity::Note,
+                    format!("connection \"{raw}\" is not recognised; left unknown"),
+                );
+            } else {
+                d.connection = Some(kind);
+            }
+        }
+        Target::ConnectionCount => {
+            if let Some(v) = number(raw, column, warn, assumed, index)
+                && v.fract() == 0.0
+                && v >= 1.0
+            {
+                d.connection_count = Some(v as usize);
+            } else {
+                warn(
+                    Severity::Warning,
+                    format!("\"{raw}\" is not a number of connections"),
+                );
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Conductor sizes: smallest, largest or a range.
+fn read_wire(
+    d: &mut Draft,
+    f: &Field<'_>,
+    assumed: &mut BTreeSet<usize>,
+    warn: &mut impl FnMut(Severity, String),
+) {
+    let (raw, column, index) = (f.raw, f.column, f.index);
+    match &column.target {
+        Target::WireMin | Target::WireMax
+            if crate::wiresize::parse(raw, &column.unit).is_some() =>
+        {
+            match crate::wiresize::parse(raw, &column.unit) {
+                Some(Ok(w)) => {
+                    // A single size in a "smallest" or "largest" column is that size.
+                    let mm2 = w.min.unwrap_or(w.max);
                     if column.target == Target::WireMin {
-                        d.wire_min = Some(v);
+                        d.wire_min = Some(mm2);
                     } else {
-                        d.wire_max = Some(v);
+                        d.wire_max = Some(w.max);
                     }
+                    warn(
+                        Severity::Note,
+                        format!("\"{raw}\" is {} mm² ({} converted)", fmt_mm2(mm2), w.unit),
+                    );
+                }
+                Some(Err(why)) => warn(Severity::Warning, why),
+                None => {}
+            }
+        }
+        Target::WireMin | Target::WireMax => {
+            if let Some(v) = number(raw, column, warn, assumed, index)
+                && plausible(v, 1000.0, "conductor size in mm²", warn, false, false)
+            {
+                if column.target == Target::WireMin {
+                    d.wire_min = Some(v);
+                } else {
+                    d.wire_max = Some(v);
                 }
             }
-            Target::WireRange if crate::wiresize::parse(raw, &column.unit).is_some() => {
-                match crate::wiresize::parse(raw, &column.unit) {
-                    Some(Ok(w)) => {
-                        d.wire_min = w.min;
-                        d.wire_max = Some(w.max);
-                        let converted = match w.min {
-                            Some(lo) => format!("{} ... {}", fmt_mm2(lo), fmt_mm2(w.max)),
-                            None => fmt_mm2(w.max),
-                        };
+        }
+        Target::WireRange if crate::wiresize::parse(raw, &column.unit).is_some() => {
+            match crate::wiresize::parse(raw, &column.unit) {
+                Some(Ok(w)) => {
+                    d.wire_min = w.min;
+                    d.wire_max = Some(w.max);
+                    let converted = match w.min {
+                        Some(lo) => format!("{} ... {}", fmt_mm2(lo), fmt_mm2(w.max)),
+                        None => fmt_mm2(w.max),
+                    };
+                    warn(
+                        Severity::Note,
+                        format!("\"{raw}\" is {converted} mm² ({} converted)", w.unit),
+                    );
+                    if w.min.is_none() {
                         warn(
                             Severity::Note,
-                            format!("\"{raw}\" is {converted} mm² ({} converted)", w.unit),
+                            "one value, taken as the largest conductor; the smallest is unknown"
+                                .into(),
                         );
-                        if w.min.is_none() {
-                            warn(
-                                Severity::Note,
-                                "one value, taken as the largest conductor; the smallest is unknown"
-                                    .into(),
-                            );
-                        }
                     }
-                    Some(Err(why)) => warn(Severity::Warning, why),
-                    None => {}
                 }
+                Some(Err(why)) => warn(Severity::Warning, why),
+                None => {}
             }
-            Target::WireRange => match parse_quantity(raw) {
-                Some(q) => {
-                    let unit = if q.unit.is_empty() {
-                        column.unit.to_lowercase().replace('²', "2")
-                    } else {
-                        q.unit.clone()
-                    };
-                    match crate::recipes::Dim::Area.factor(&unit) {
-                        Some(f) => {
-                            if q.unit.is_empty() && column.unit.is_empty() {
-                                assumed.insert(index);
-                            }
-                            d.wire_min = q.range.then_some(q.low * f);
-                            d.wire_max = Some(q.high * f);
-                            if !q.range {
-                                warn(
+        }
+        Target::WireRange => match parse_quantity(raw) {
+            Some(q) => {
+                let unit = if q.unit.is_empty() {
+                    column.unit.to_lowercase().replace('²', "2")
+                } else {
+                    q.unit.clone()
+                };
+                match crate::recipes::Dim::Area.factor(&unit) {
+                    Some(f) => {
+                        if q.unit.is_empty() && column.unit.is_empty() {
+                            assumed.insert(index);
+                        }
+                        d.wire_min = q.range.then_some(q.low * f);
+                        d.wire_max = Some(q.high * f);
+                        if !q.range {
+                            warn(
                                     Severity::Note,
                                     "one value, taken as the largest conductor; the smallest is unknown".into(),
                                 );
-                            }
                         }
-                        None => warn(
-                            Severity::Warning,
-                            format!("the unit {unit} is not a conductor size; left unknown"),
-                        ),
                     }
+                    None => warn(
+                        Severity::Warning,
+                        format!("the unit {unit} is not a conductor size; left unknown"),
+                    ),
                 }
-                None => warn(
-                    Severity::Warning,
-                    format!("\"{raw}\" holds no conductor size; left unknown"),
-                ),
-            },
-            Target::Custom(key) => d.custom.push((key.clone(), cell_value(raw))),
-        }
+            }
+            None => warn(
+                Severity::Warning,
+                format!("\"{raw}\" holds no conductor size; left unknown"),
+            ),
+        },
+        _ => {}
     }
+}
 
+/// Row-level checks; false when the row is not imported.
+fn check_draft(
+    d: &mut Draft,
+    mapping: &Mapping,
+    aliases: &crate::MakerAliases,
+    row: &mut PreviewRow,
+) -> bool {
     // Row-level checks.
     if d.manufacturer.is_empty() {
         d.manufacturer = mapping.default_manufacturer.trim().to_owned();
@@ -810,7 +908,7 @@ fn read_row(
             column: String::new(),
             message: "no order number; the row is not imported".into(),
         });
-        return None;
+        return false;
     }
     // The digits of a number Excel turned into a power of ten are gone: a part
     // under that order number could never be ordered, so the row stays out.
@@ -823,7 +921,7 @@ fn read_row(
                 d.order_number
             ),
         });
-        return None;
+        return false;
     }
     if d.manufacturer.is_empty() {
         row.issues.push(Issue {
@@ -832,7 +930,7 @@ fn read_row(
             message: "no manufacturer in the row and no default maker set; the row is not imported"
                 .into(),
         });
-        return None;
+        return false;
     }
     // The same check the folder import runs: an order number that does not
     // look like the maker's (a date Excel made out of 2002-12, a type name).
@@ -867,7 +965,7 @@ fn read_row(
         d.wire_min = None;
         d.wire_max = None;
     }
-    Some(make_part(d, mapping, file, today))
+    true
 }
 
 fn make_part(d: Draft, mapping: &Mapping, file: &str, today: &str) -> CatalogPart {

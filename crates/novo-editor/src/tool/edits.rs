@@ -1,0 +1,491 @@
+//! Edits on the selection: labels, wire parts, moving, deleting, renaming, linking and potentials.
+
+use super::*;
+
+impl Editor {
+    /// How far a label dragged from `from` to `to` moves: both ends snap to
+    /// the grid, as a moved symbol does.
+    pub fn label_delta(&self, from: Point, to: Point) -> Point {
+        snap(to, self.grid) - snap(from, self.grid)
+    }
+
+    /// Moves one label by `delta`, one undo step. The thing it names stays.
+    pub fn move_label(
+        &mut self,
+        doc: &mut Document,
+        page: PageId,
+        source: &LabelSource,
+        delta: Point,
+    ) -> bool {
+        if delta == Point::ZERO {
+            return false;
+        }
+        self.run(doc, "Move label", |tx| {
+            match source {
+                LabelSource::Record(id) => {
+                    let mut placement = tx
+                        .project()
+                        .text(*id)
+                        .map(|t| t.placement)
+                        .ok_or(novo_core::ModelError::NotFound(AnyId::Text(*id)))?;
+                    placement.offset = placement.offset + delta;
+                    tx.move_text(*id, placement)
+                }
+                // A note's offset is worked out from the scene it is drawn
+                // in: see `set_note_offset`.
+                LabelSource::Note(_) => Ok(()),
+                LabelSource::Drawn {
+                    owner,
+                    content,
+                    at,
+                    anchor,
+                } => {
+                    let id = tx.add_text(
+                        page,
+                        content.clone(),
+                        TextPlacement {
+                            anchor: *anchor,
+                            ..Default::default()
+                        },
+                        Some(*owner),
+                    )?;
+                    // The offset is from the host's own origin, whatever
+                    // the host is: read it back instead of knowing it.
+                    let origin = tx
+                        .project()
+                        .text_position(id)
+                        .ok_or(novo_core::ModelError::NotFound(AnyId::Text(id)))?;
+                    tx.move_text(
+                        id,
+                        TextPlacement {
+                            offset: *at + delta - origin,
+                            anchor: *anchor,
+                            ..Default::default()
+                        },
+                    )
+                }
+            }
+        })
+    }
+
+    /// Puts a symbol's note `offset` mm from its default place, or back
+    /// there for `None`, one undo step. The note then stays where it was put
+    /// whatever is drawn around it.
+    #[cfg(feature = "art")]
+    pub fn set_note_offset(
+        &mut self,
+        doc: &mut Document,
+        symbol: SymbolId,
+        offset: Option<Point>,
+    ) -> bool {
+        use novo_canvas::model::{NOTE_DX, NOTE_DY};
+        use novo_core::{SymbolInstance, Value};
+        self.run(doc, "Move note", |tx| {
+            tx.update::<SymbolInstance>(symbol, |s| match offset {
+                Some(o) => {
+                    s.properties.insert(NOTE_DX.into(), Value::Float(o.x));
+                    s.properties.insert(NOTE_DY.into(), Value::Float(o.y));
+                }
+                None => {
+                    s.properties.remove(NOTE_DX);
+                    s.properties.remove(NOTE_DY);
+                }
+            })
+        })
+    }
+
+    /// Puts the notes of the selected symbols back to their default
+    /// places, one undo step. False when none of them was moved.
+    #[cfg(feature = "art")]
+    pub fn reset_notes(&mut self, doc: &mut Document, selection: &[AnyId]) -> bool {
+        use novo_canvas::model::{NOTE_DX, NOTE_DY};
+        let moved: Vec<SymbolId> = selection
+            .iter()
+            .filter_map(|id| match id {
+                AnyId::Symbol(s) => Some(*s),
+                _ => None,
+            })
+            .filter(|s| {
+                doc.project().symbol(*s).is_some_and(|s| {
+                    s.properties.contains_key(NOTE_DX) || s.properties.contains_key(NOTE_DY)
+                })
+            })
+            .collect();
+        if moved.is_empty() {
+            self.notice = Some("No moved note on the selection".into());
+            return false;
+        }
+        self.run(doc, "Reset note position", |tx| {
+            for s in &moved {
+                tx.update::<novo_core::SymbolInstance>(*s, |s| {
+                    s.properties.remove(NOTE_DX);
+                    s.properties.remove(NOTE_DY);
+                })?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Drops a dragged wire part `delta` further on, one undo step.
+    pub fn move_wire_part(
+        &mut self,
+        doc: &mut Document,
+        wire: WireId,
+        kind: edit::PartKind,
+        delta: Point,
+    ) -> bool {
+        if delta == Point::ZERO {
+            return false;
+        }
+        let square = self.wire_mode == WiringMode::Corners;
+        self.run(doc, "Move wire", |tx| {
+            edit::move_wire_part(tx, wire, kind, delta, square)
+        })
+    }
+
+    /// The route a wire would have with a part dragged by `delta`: what the
+    /// drop will store, in the current wiring mode.
+    pub fn moved_route(
+        &self,
+        doc: &Document,
+        wire: WireId,
+        kind: edit::PartKind,
+        delta: Point,
+    ) -> Option<Vec<Point>> {
+        let project = doc.project();
+        let w = project.wire(wire)?;
+        let a = project.endpoint_position(w.from)?;
+        let b = project.endpoint_position(w.to)?;
+        let square = self.wire_mode == WiringMode::Corners;
+        Some(edit::moved_route(a, &w.route, b, kind, delta, square))
+    }
+
+    /// How far a wire part dragged from `from` to `to` moves.
+    pub fn part_delta(
+        &self,
+        doc: &Document,
+        wire: WireId,
+        kind: edit::PartKind,
+        from: Point,
+        to: Point,
+    ) -> Point {
+        edit::part_delta(doc.project(), wire, kind, self.grid, from, to)
+    }
+
+    /// Removes one corner of a wire's route, one undo step.
+    pub fn remove_corner(&mut self, doc: &mut Document, wire: WireId, index: usize) -> bool {
+        self.run(doc, "Delete corner", |tx| {
+            edit::remove_corner(tx, wire, index)
+        })
+    }
+
+    /// Moves the selection by a distance in one step (arrow keys, scripts).
+    pub fn move_selection(
+        &mut self,
+        doc: &mut Document,
+        selection: &[AnyId],
+        delta: Point,
+    ) -> bool {
+        let settle = self.auto_connect;
+        self.run(doc, "Move", |tx| {
+            edit::transform_interactive(tx, selection, Transform::Move(delta))?;
+            // No preview here, so only pins dropped inside wires connect.
+            if settle {
+                edit::settle(tx, &edit::symbols_in(selection))?;
+            }
+            Ok(())
+        })
+    }
+
+    /// [`Self::move_selection`] for a person's arrow key: `carry` takes the
+    /// wires on the moved pins along, otherwise they stay behind as open
+    /// ends, as when dragging (DESIGN.md §4).
+    pub fn nudge_selection(
+        &mut self,
+        doc: &mut Document,
+        selection: &[AnyId],
+        delta: Point,
+        carry: bool,
+    ) -> bool {
+        let settle = self.auto_connect;
+        self.run(doc, "Move", |tx| {
+            let how = Transform::Move(delta);
+            if carry {
+                edit::transform_interactive(tx, selection, how)?;
+            } else {
+                edit::transform_detached(tx, selection, how)?;
+            }
+            if settle {
+                edit::settle(tx, &edit::symbols_in(selection))?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Deletes the selection; wires on deleted pins go with it.
+    pub fn delete(&mut self, doc: &mut Document, selection: &[AnyId]) -> bool {
+        let ok = self.run(doc, "Delete", |tx| edit::delete(tx, selection));
+        if ok {
+            self.select = Some(Vec::new());
+        }
+        ok
+    }
+
+    /// Renames a device from what the user typed (F2). A tag in use or a
+    /// malformed one is refused with the reason, and nothing changes. An
+    /// emptied tag makes the device part of the device on its left (the
+    /// nearest on its row, see `join_left_plan`), as one undo step.
+    pub fn rename(
+        &mut self,
+        doc: &mut Document,
+        device: DeviceId,
+        input: &str,
+    ) -> Result<(), String> {
+        let old = doc
+            .project()
+            .device(device)
+            .map(|d| d.tag.clone())
+            .ok_or("The device no longer exists")?;
+        if input.trim().is_empty() {
+            // An emptied tag joins the device on the left.
+            let (mine, partner, other) = join_left_plan(doc.project(), device)?;
+            let tag = doc
+                .project()
+                .device(other)
+                .map(|d| d.tag.clone())
+                .ok_or("The device on its left no longer exists")?;
+            return self
+                .check_link(doc.project(), &mine, partner)
+                .and_then(|()| self.link_contacts(doc, &mine, partner, &tag));
+        }
+        let tag = parse_tag_input(input, &old)?;
+        if tag == old {
+            return Ok(());
+        }
+        if let Some(reason) = tag_conflict(doc.project(), device, &tag) {
+            // A contact given its coil's tag joins the coil's device.
+            return match link_plan(doc.project(), device, &tag) {
+                Some((mine, partner)) => self
+                    .check_link(doc.project(), &mine, partner)
+                    .map_err(|why| format!("{reason}: {why}"))
+                    .and_then(|()| self.link_contacts(doc, &mine, partner, &tag)),
+                None => Err(reason),
+            };
+        }
+        let result = doc.transact(format!("Rename {old} to {tag}"), |tx| {
+            edit::rename(tx, device, tag)
+        });
+        match result {
+            Ok((_, changes)) => {
+                self.changes.merge(&changes);
+                Ok(())
+            }
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    /// Links each of `mine` to `partner`'s device as one undo step ("Linked
+    /// to -K1"), or says in plain words why it cannot, changing nothing.
+    pub fn link_contacts(
+        &mut self,
+        doc: &mut Document,
+        mine: &[SymbolId],
+        partner: SymbolId,
+        tag: &DeviceTag,
+    ) -> Result<(), String> {
+        self.check_link(doc.project(), mine, partner)?;
+        let result = doc.transact(format!("Link to {tag}"), |tx| {
+            for &s in mine {
+                let old = tx.project().symbol(s).and_then(SymbolInstance::device);
+                let command =
+                    novo_xref::link_command(tx.project(), self.catalog.library(), s, partner)
+                        .map_err(|e| novo_core::ModelError::Refused {
+                            what: "link".into(),
+                            reason: e.to_string(),
+                        })?;
+                tx.execute(command)?;
+                // The contact's own device is left empty (placing gave it a
+                // description, which keeps the link from removing it).
+                if let Some(old) = old
+                    && tx.project().referrers(old).next().is_none()
+                    && tx
+                        .project()
+                        .device(old)
+                        .is_some_and(|d| d.parts.is_empty() && d.properties.is_empty())
+                {
+                    tx.execute(novo_core::Command::Remove {
+                        id: AnyId::Device(old),
+                    })?;
+                }
+            }
+            Ok(())
+        });
+        match result {
+            Ok((_, changes)) => {
+                self.changes.merge(&changes);
+                self.notice = Some(format!("Linked to {tag}"));
+                Ok(())
+            }
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    /// A contact dragged onto a coil (DESIGN.md §4, "row place and link"):
+    /// links it to the coil's device instead of dropping it there. `true`
+    /// when the drop was a link (done or refused with a notice), `false`
+    /// when it is an ordinary drop. Esc has already cancelled nothing here:
+    /// the caller ends the move.
+    pub fn drop_link(&mut self, doc: &mut Document, selection: &[AnyId], target: AnyId) -> bool {
+        let Some((mine, coil, tag)) = link_target(doc.project(), selection, target) else {
+            return false;
+        };
+        if let Err(reason) = self.link_contacts(doc, &[mine], coil, &tag) {
+            self.notice = Some(reason);
+        }
+        if matches!(self.tool, Tool::Move(_)) {
+            self.tool = Tool::Select;
+        }
+        self.link_hint = None;
+        true
+    }
+
+    /// While a contact is carried over a coil, the hint that dropping links
+    /// it ("Link to -K1"); `None` clears it.
+    pub fn hint_link(&mut self, project: &Project, selection: &[AnyId], over: Option<AnyId>) {
+        self.link_hint = over
+            .and_then(|t| link_target(project, selection, t))
+            .map(|(_, _, tag)| format!("Link to {tag} · Esc cancels"));
+    }
+
+    /// Whether `mine` can be linked to `partner`, as the reason if not.
+    fn check_link(
+        &self,
+        project: &Project,
+        mine: &[SymbolId],
+        partner: SymbolId,
+    ) -> Result<(), String> {
+        for &s in mine {
+            novo_xref::link_command(project, self.catalog.library(), s, partner)
+                .map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    }
+
+    /// Checks what the user is typing as a new tag, for live feedback in
+    /// the rename box.
+    pub fn check_rename(
+        &self,
+        doc: &Document,
+        device: DeviceId,
+        input: &str,
+    ) -> Result<DeviceTag, String> {
+        let old = doc
+            .project()
+            .device(device)
+            .map(|d| d.tag.clone())
+            .ok_or("The device no longer exists")?;
+        if input.trim().is_empty() {
+            let (mine, partner, other) = join_left_plan(doc.project(), device)?;
+            self.check_link(doc.project(), &mine, partner)?;
+            return doc
+                .project()
+                .device(other)
+                .map(|d| d.tag.clone())
+                .ok_or_else(|| "The device on its left no longer exists".into());
+        }
+        let tag = parse_tag_input(input, &old)?;
+        if tag != old
+            && let Some(reason) = tag_conflict(doc.project(), device, &tag)
+        {
+            return match link_plan(doc.project(), device, &tag) {
+                Some((mine, partner)) => {
+                    self.check_link(doc.project(), &mine, partner).map(|()| tag)
+                }
+                None => Err(reason),
+            };
+        }
+        Ok(tag)
+    }
+
+    /// Right-click potential choices for the selected wires.
+    pub fn potential_menu(&self, doc: &Document, selection: &[AnyId]) -> PotentialMenu {
+        let wires: Vec<WireId> = selection
+            .iter()
+            .filter_map(|id| match id {
+                AnyId::Wire(w) => Some(*w),
+                _ => None,
+            })
+            .collect();
+        potential::menu(doc.project(), &wires, self.supply_names)
+    }
+
+    /// Right-click a feed, Set potential: one undo step for all `feeds`.
+    pub fn set_feed_potential(
+        &mut self,
+        doc: &mut Document,
+        feeds: &[novo_core::SymbolId],
+        spec: &potential::PotentialSpec,
+    ) -> bool {
+        let label = format!("Set potential {}", spec.name);
+        let symbols = FeedSymbols {
+            line: self.catalog.in_pack(FEED_SYMBOL),
+            earth: self.catalog.in_pack(FEED_PE_SYMBOL),
+        };
+        self.run(doc, &label, |tx| {
+            potential::set_feed_potential(tx, feeds, spec, &symbols).map(|_| ())
+        })
+    }
+
+    /// Right-click wires, Override potential: each wire takes `spec` for
+    /// itself, or with `None` goes back to what its net carries. One step.
+    pub fn override_wire_potential(
+        &mut self,
+        doc: &mut Document,
+        wires: &[WireId],
+        spec: Option<&potential::PotentialSpec>,
+    ) -> bool {
+        let label = match spec {
+            Some(s) => format!("Override potential {}", s.name),
+            None => "Remove potential override".to_string(),
+        };
+        self.run(doc, &label, |tx| {
+            let id = match spec {
+                Some(s) => Some(edit::find_or_add_potential(tx, &s.name, s.kind, s.voltage)?),
+                None => None,
+            };
+            for &w in wires {
+                tx.set_wire_potential(w, id)?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Applies a potential suggestion to wires in page order, as one step.
+    pub fn assign_potentials(
+        &mut self,
+        doc: &mut Document,
+        wires: &[WireId],
+        suggestion: &Suggestion,
+    ) -> bool {
+        let Some(feed) = self
+            .catalog
+            .get(&self.catalog.in_pack(FEED_SYMBOL))
+            .cloned()
+        else {
+            self.notice = Some("The symbol library has no potential feed".into());
+            return false;
+        };
+        let Some(earth) = self
+            .catalog
+            .get(&self.catalog.in_pack(FEED_PE_SYMBOL))
+            .cloned()
+        else {
+            self.notice = Some("The symbol library has no earth feed".into());
+            return false;
+        };
+        let label = suggestion.label.clone();
+        self.run(doc, &label, |tx| {
+            potential::assign(tx, &feed, &earth, wires, &suggestion.specs)
+        })
+    }
+}

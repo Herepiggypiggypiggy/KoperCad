@@ -297,9 +297,22 @@ fn overlap(a: &Rect, b: &Rect) -> f64 {
     ox * oy
 }
 
-impl Setup {
-    pub fn new(s: &Scenario) -> Result<Setup, Error> {
-        validate(s)?;
+/// The grid of one scenario: how many cells, how big, how deep.
+struct Mesh {
+    nx: usize,
+    ny: usize,
+    hx_mm: f64,
+    hy_mm: f64,
+    hx: f64,
+    hy: f64,
+    depth: f64,
+    n: usize,
+    w_mm: f64,
+    h_mm: f64,
+}
+
+impl Mesh {
+    fn of(s: &Scenario) -> Mesh {
         let p = &s.params;
         let e = &s.enclosure;
         let (w_mm, h_mm) = (e.interior_width_mm(), e.interior_height_mm());
@@ -315,17 +328,25 @@ impl Setup {
         let ny = (h_mm / cell).round().max(4.0) as usize;
         let (hx_mm, hy_mm) = (w_mm / nx as f64, h_mm / ny as f64);
         let n = nx * ny;
-        let grid = GridInfo {
-            cols: nx,
-            rows: ny,
-            cell_w_mm: hx_mm,
-            cell_h_mm: hy_mm,
-            width_mm: w_mm,
-            height_mm: h_mm,
-        };
-        let air = Air::at(s.ambient_c);
         let depth = e.interior_depth_mm() / 1000.0;
         let (hx, hy) = (hx_mm / 1000.0, hy_mm / 1000.0);
+        Mesh {
+            nx,
+            ny,
+            hx_mm,
+            hy_mm,
+            hx,
+            hy,
+            depth,
+            n,
+            w_mm,
+            h_mm,
+        }
+    }
+
+    /// Cells a rectangle touches, with the share of the cell it covers.
+    fn cells_of(&self, rect: &Rect) -> Vec<(usize, f64)> {
+        let (nx, ny, hx_mm, hy_mm) = (self.nx, self.ny, self.hx_mm, self.hy_mm);
         let cell_rect = |c: usize, r: usize| Rect {
             x: c as f64 * hx_mm,
             y: r as f64 * hy_mm,
@@ -333,333 +354,75 @@ impl Setup {
             h: hy_mm,
         };
         let cell_area_mm2 = hx_mm * hy_mm;
-        // Cells a rectangle touches, with the share of the cell it covers.
-        let cells_of = |rect: &Rect| -> Vec<(usize, f64)> {
-            let c0 = (rect.x / hx_mm).floor().max(0.0) as usize;
-            let c1 = ((rect.right() / hx_mm).ceil() as usize).min(nx);
-            let r0 = (rect.y / hy_mm).floor().max(0.0) as usize;
-            let r1 = ((rect.bottom() / hy_mm).ceil() as usize).min(ny);
-            let mut out = Vec::new();
-            for r in r0..r1 {
-                for c in c0..c1 {
-                    let a = overlap(&cell_rect(c, r), rect);
-                    if a > 0.0 {
-                        out.push((r * nx + c, a / cell_area_mm2));
-                    }
+        let c0 = (rect.x / hx_mm).floor().max(0.0) as usize;
+        let c1 = ((rect.right() / hx_mm).ceil() as usize).min(nx);
+        let r0 = (rect.y / hy_mm).floor().max(0.0) as usize;
+        let r1 = ((rect.bottom() / hy_mm).ceil() as usize).min(ny);
+        let mut out = Vec::new();
+        for r in r0..r1 {
+            for c in c0..c1 {
+                let a = overlap(&cell_rect(c, r), rect);
+                if a > 0.0 {
+                    out.push((r * nx + c, a / cell_area_mm2));
                 }
             }
-            out
+        }
+        out
+    }
+}
+
+/// Where the plate is: cover share per cell, and the cells it covers.
+struct PlateCells {
+    frac: Vec<f64>,
+    idx: Vec<Option<usize>>,
+    cells: Vec<usize>,
+    on: Vec<bool>,
+}
+
+/// Wall conductances of every cell and the IEC 60890 reference.
+struct Walls {
+    g_wall: Vec<[f64; 6]>,
+    g_ap: Vec<f64>,
+    g_pa: Vec<f64>,
+    k_ae: f64,
+}
+
+impl Setup {
+    pub fn new(s: &Scenario) -> Result<Setup, Error> {
+        validate(s)?;
+        let p = &s.params;
+        let m = Mesh::of(s);
+        let (nx, ny, hx, hy, depth) = (m.nx, m.ny, m.hx, m.hy, m.depth);
+        let grid = GridInfo {
+            cols: nx,
+            rows: ny,
+            cell_w_mm: m.hx_mm,
+            cell_h_mm: m.hy_mm,
+            width_mm: m.w_mm,
+            height_mm: m.h_mm,
         };
-
-        // Blockage.
-        let mut block = vec![0.0; n];
-        for ob in &s.obstacles {
-            for (i, f) in cells_of(&ob.rect) {
-                block[i] += f * ob.blockage().clamp(0.0, 1.0);
-            }
-        }
-        for d in &s.devices {
-            let b = (d.height() / e.interior_depth_mm()).clamp(0.0, 1.0);
-            for (i, f) in cells_of(&d.footprint) {
-                block[i] += f * b;
-            }
-        }
-        for b in &mut block {
-            *b = b.min(1.0);
-        }
-
-        // Plate.
-        let mut plate_frac = vec![0.0; n];
-        for (i, f) in cells_of(&e.plate) {
-            plate_frac[i] = f.min(1.0);
-        }
-        let mut plate_idx = vec![None; n];
-        let mut plate_cells = Vec::new();
-        let mut on_plate = vec![false; n];
-        for i in 0..n {
-            if plate_frac[i] > 0.05 {
-                plate_idx[i] = Some(plate_cells.len());
-                plate_cells.push(i);
-                on_plate[i] = true;
-            } else {
-                plate_frac[i] = 0.0;
-            }
-        }
-
-        // Walls: conductance k b A of the outside faces, spread over the
-        // cells next to each face, so the sum is the IEC 60890 k times the
-        // effective surface.
-        let k = e.material.k() * p.wall_k_scale;
-        let b = surface_factors(e.installation);
-        let (wo, ho, do_) = (
-            e.width_mm / 1000.0,
-            e.height_mm / 1000.0,
-            e.depth_mm / 1000.0,
-        );
-        // IEC 60890 reference: material k times effective surface.
-        let k_ae = k
-            * (b[FRONT] * wo * ho
-                + b[REAR] * wo * ho
-                + b[LEFT] * do_ * ho
-                + b[RIGHT] * do_ * ho
-                + b[TOP] * wo * do_
-                + b[BOTTOM] * wo * do_);
-        // What the solver uses: the layered shell (equal to the IEC value for
-        // the default shell, see `crate::shell`).
+        let air = Air::at(s.ambient_c);
+        let block = blockage(s, &m);
+        let PlateCells {
+            frac: plate_frac,
+            idx: plate_idx,
+            cells: plate_cells,
+            on: on_plate,
+        } = plate_cells(s, &m);
         let shell = s.shell();
-        let gf = shell.conductances_w_per_k(e, p.wall_k_scale);
-        let mut g_wall = vec![[0.0; 6]; n];
-        let mut g_ap = vec![0.0; n];
-        let mut g_pa = vec![0.0; n];
-        let cell_share = 1.0 / n as f64;
-        let h_in = p.h_in;
-        for r in 0..ny {
-            for c in 0..nx {
-                let i = r * nx + c;
-                let g = &mut g_wall[i];
-                g[FRONT] = gf[FRONT] * cell_share;
-                let g_rear = gf[REAR] * cell_share;
-                if plate_frac[i] > 0.0 {
-                    let f = plate_frac[i];
-                    g[REAR] = g_rear * (1.0 - f);
-                    // Air to plate and plate to outside in series equal the
-                    // rear coefficient of the covered part, exactly. With a
-                    // setback the plate reaches the wall through the air gap
-                    // instead of the wall's inner film.
-                    let kb = g_rear / (hx * hy);
-                    let h_air = h_in.max(1.2 * kb);
-                    g_ap[i] = h_air * hx * hy * f;
-                    let g_plate_out = shell.plate_to_outside_or(kb, h_air);
-                    g_pa[i] = g_plate_out * hx * hy * f;
-                } else {
-                    g[REAR] = g_rear;
-                }
-                if c == 0 {
-                    g[LEFT] = gf[LEFT] / ny as f64;
-                }
-                if c == nx - 1 {
-                    g[RIGHT] = gf[RIGHT] / ny as f64;
-                }
-                if r == 0 {
-                    g[TOP] = gf[TOP] / nx as f64;
-                }
-                if r == ny - 1 {
-                    g[BOTTOM] = gf[BOTTOM] / nx as f64;
-                }
-            }
-        }
-
-        // Radiation of every device to the walls from the computed view
-        // factors (see `radiation::device_exchanges`).
-        let rad = crate::radiation::device_exchanges(s);
-
-        // Devices.
-        let mut devices = Vec::new();
-        for d in &s.devices {
-            let foot_mm2 = d.footprint.area();
-            let cells = cells_of(&d.footprint);
-            let total: f64 = cells.iter().map(|c| c.1).sum();
-            if total <= 0.0 {
-                return Err(Error::Invalid(format!(
-                    "device {} is outside the enclosure",
-                    d.id
-                )));
-            }
-            let air_w: Vec<(usize, f64)> = cells.iter().map(|&(i, f)| (i, f / total)).collect();
-            // Plate path: footprint share over plate cells.
-            let mut plate_w: Vec<(usize, f64)> = cells
-                .iter()
-                .filter(|&&(i, _)| plate_idx[i].is_some())
-                .map(|&(i, f)| (i, f * plate_frac[i]))
-                .collect();
-            let ptotal: f64 = plate_w.iter().map(|c| c.1).sum();
-            let plate_overlap = (ptotal / total).clamp(0.0, 1.0);
-            for c in &mut plate_w {
-                c.1 /= ptotal.max(1e-12);
-            }
-            let footprint_m2 = foot_mm2 / 1.0e6;
-            let perimeter_m = 2.0 * (d.footprint.w + d.footprint.h) / 1000.0;
-            let exposed_m2 = footprint_m2 + perimeter_m * d.height() / 1000.0;
-            let capacity = d
-                .heat_capacity_j_per_k
-                .unwrap_or(500.0 * footprint_m2 * 100.0)
-                .max(1.0);
-            devices.push(DeviceCells {
-                air: air_w,
-                plate: plate_w,
-                footprint_m2,
-                rect: d.footprint,
-                height_mm: d.height(),
-                exposed_m2,
-                rad_exchange: rad[devices.len()],
-                length_m: (d.footprint.h / 1000.0).max(0.02),
-                plate_overlap,
-                capacity,
-                loss_w: d.loss_w,
-            });
-        }
-
-        // Heat released inside obstacles (wires in a duct) goes into the air
-        // of the cells under them, by the share of the footprint in each.
-        let mut sources: Vec<(usize, f64)> = Vec::new();
-        for ob in s.obstacles.iter().filter(|o| o.loss_w > 0.0) {
-            let cells = cells_of(&ob.rect);
-            let total: f64 = cells.iter().map(|c| c.1).sum();
-            if total > 0.0 {
-                sources.extend(cells.iter().map(|&(i, f)| (i, ob.loss_w * f / total)));
-            }
-        }
-
-        // Openings.
-        let mut ports = Vec::new();
-        let mut add_opening =
-            |o: &Opening, index: usize, is_fan: bool, kind_of: &dyn Fn(f64) -> PortKind| {
-                let area_total = o.area_m2();
-                let cells: Vec<(usize, f64)> = match o.placement {
-                    Placement::Top { x_mm } => span_cells(x_mm, o.width_mm, hx_mm, nx),
-                    Placement::Bottom { x_mm } => span_cells(x_mm, o.width_mm, hx_mm, nx)
-                        .into_iter()
-                        .map(|(c, f)| ((ny - 1) * nx + c, f))
-                        .collect(),
-                    Placement::Left { y_mm } => span_cells(y_mm, o.width_mm, hy_mm, ny)
-                        .into_iter()
-                        .map(|(r, f)| (r * nx, f))
-                        .collect(),
-                    Placement::Right { y_mm } => span_cells(y_mm, o.width_mm, hy_mm, ny)
-                        .into_iter()
-                        .map(|(r, f)| (r * nx + nx - 1, f))
-                        .collect(),
-                    Placement::Front { x_mm, y_mm } => {
-                        let rect = Rect {
-                            x: x_mm - o.width_mm / 2.0,
-                            y: y_mm - o.height_mm / 2.0,
-                            w: o.width_mm,
-                            h: o.height_mm,
-                        };
-                        let cs = cells_of(&rect);
-                        let tot: f64 = cs.iter().map(|c| c.1).sum();
-                        cs.into_iter()
-                            .map(|(i, f)| (i, f / tot.max(1e-12)))
-                            .collect()
-                    }
-                };
-                for (cell, share) in cells {
-                    let a = area_total * share;
-                    ports.push(Port {
-                        cell,
-                        kind: kind_of(share),
-                        index,
-                        is_fan,
-                        area_m2: a,
-                    });
-                }
-            };
-        for (i, v) in s.vents.iter().enumerate() {
-            let cd = p.discharge_coefficient;
-            let fa = v.free_area_fraction;
-            let area = v.opening.area_m2();
-            add_opening(&v.opening, i, false, &|share| PortKind::Vent {
-                a_eff_m2: cd * fa * area * share,
-            });
-        }
-        for (i, f) in s.fans.iter().enumerate() {
-            let q = f.free_flow_m3h / 3600.0;
-            let intake = f.mode == FanMode::Intake;
-            add_opening(&f.opening, i, true, &|share| PortKind::Fan {
-                q_max: q * share,
-                p_max: f.max_pressure_pa,
-                intake,
-            });
-        }
-        if ports.iter().any(|pt| match pt.kind {
-            PortKind::Vent { a_eff_m2 } => a_eff_m2 <= 0.0,
-            PortKind::Fan { .. } => false,
-        }) {
-            return Err(Error::Invalid("a vent has no free area".into()));
-        }
-
-        // Circulation fans: a straight-line curve on the faces under the disc.
-        let mut circ: Vec<CircFace> = Vec::new();
-        let mut circ_of: Vec<Vec<usize>> = Vec::new();
-        let mut stir_flow_m3s = 0.0;
-        for f in &p.circulation_fans {
-            let (q, pm) = (f.q_max_m3s(), f.p_max_pa());
-            let mut idx = Vec::new();
-            use crate::model::BlowDirection as B;
-            let mut put = |i: usize, j: usize, share: f64, sign: f64, area: f64| {
-                idx.push(circ.len());
-                circ.push(CircFace {
-                    i,
-                    j,
-                    sigma: q * share / pm,
-                    force: sign * pm,
-                    area,
-                });
-            };
-            match f.direction {
-                B::Right | B::Left => {
-                    let col = ((f.x_mm / hx_mm).floor().max(0.0) as usize).min(nx - 2);
-                    let sign = if f.direction == B::Right { 1.0 } else { -1.0 };
-                    for (r, share) in span_cells(f.y_mm, f.diameter_mm, hy_mm, ny) {
-                        let i = r * nx + col;
-                        put(i, i + 1, share, sign, hy * depth);
-                    }
-                }
-                B::Down | B::Up => {
-                    let row = ((f.y_mm / hy_mm).floor().max(0.0) as usize).min(ny - 2);
-                    let sign = if f.direction == B::Down { 1.0 } else { -1.0 };
-                    for (c, share) in span_cells(f.x_mm, f.diameter_mm, hx_mm, nx) {
-                        let i = row * nx + c;
-                        put(i, i + nx, share, sign, hx * depth);
-                    }
-                }
-                B::ToDoor | B::ToPlate => stir_flow_m3s += q,
-            }
-            circ_of.push(idx);
-        }
-        let sinks: Vec<Option<crate::forced::Heatsink>> = s
-            .devices
-            .iter()
-            .map(|d| {
-                p.heatsinks
-                    .iter()
-                    .find(|(id, _)| *id == d.id)
-                    .map(|(_, h)| *h)
-            })
-            .collect();
-
-        // Heat capacities.
-        let rho_cp = air.rho_cp();
-        // The walls store heat too; their temperature is taken to follow the
-        // air next to them, so their capacity sits on the air cells. The
-        // layers of the shell give the capacity (lane H5 resolves it in time).
-        let wall_c = shell.capacity_j_per_k(e) / n as f64;
-        let c_air: Vec<f64> = (0..n)
-            .map(|i| rho_cp * hx * hy * depth * (1.0 - block[i]).max(0.02) + wall_c)
-            .collect();
-        let c_plate: Vec<f64> = (0..n)
-            .map(|i| 7850.0 * 490.0 * p.plate_thickness_mm / 1000.0 * hx * hy * plate_frac[i])
-            .collect();
-
-        // A fan jet stirs the box far beyond what the depth-averaged flow shows.
-        // Intake and exhaust fans pass the same air, so the larger side counts.
-        let fan_flow = |mode: FanMode| -> f64 {
-            s.fans
-                .iter()
-                .filter(|f| f.mode == mode)
-                .map(|f| f.free_flow_m3h / 3600.0)
-                .sum()
-        };
-        let fan_flow_m3s =
-            fan_flow(FanMode::Intake).max(fan_flow(FanMode::Exhaust)) + stir_flow_m3s;
-        let jet_mixing_m2s = (JET_MIXING_COEFFICIENT * fan_flow_m3s / depth).min(JET_MIXING_MAX);
-
-        let cross_m2 = depth * (e.width_mm.min(e.height_mm) / 1000.0);
-        let jet_speed_ms = if cross_m2 > 0.0 {
-            JET_SPEED_COEFFICIENT * fan_flow_m3s / cross_m2
-        } else {
-            0.0
-        };
+        let Walls {
+            g_wall,
+            g_ap,
+            g_pa,
+            k_ae,
+        } = walls(s, &m, &plate_frac, &shell);
+        let devices = device_cells(s, &m, &plate_frac, &plate_idx)?;
+        let sources = obstacle_sources(s, &m);
+        let ports = opening_ports(s, &m)?;
+        let (circ, circ_of, stir_flow_m3s) = circulation(s, &m);
+        let sinks = heatsinks(s);
+        let (c_air, c_plate) = capacities(s, &m, &air, &shell, &block, &plate_frac);
+        let (jet_mixing_m2s, jet_speed_ms) = jets(s, &m, stir_flow_m3s);
 
         Ok(Setup {
             air,
@@ -704,6 +467,400 @@ impl Setup {
         self.devices.iter().map(|d| d.loss_w).sum::<f64>()
             + self.sources.iter().map(|s| s.1).sum::<f64>()
     }
+}
+/// Blockage: how much of each cell the obstacles and devices fill.
+fn blockage(s: &Scenario, m: &Mesh) -> Vec<f64> {
+    let e = &s.enclosure;
+    let n = m.n;
+    let mut block = vec![0.0; n];
+    for ob in &s.obstacles {
+        for (i, f) in m.cells_of(&ob.rect) {
+            block[i] += f * ob.blockage().clamp(0.0, 1.0);
+        }
+    }
+    for d in &s.devices {
+        let b = (d.height() / e.interior_depth_mm()).clamp(0.0, 1.0);
+        for (i, f) in m.cells_of(&d.footprint) {
+            block[i] += f * b;
+        }
+    }
+    for b in &mut block {
+        *b = b.min(1.0);
+    }
+    block
+}
+
+/// The plate: its cover share per cell; cells under 5 % are left off it.
+fn plate_cells(s: &Scenario, m: &Mesh) -> PlateCells {
+    let e = &s.enclosure;
+    let n = m.n;
+    let mut plate_frac = vec![0.0; n];
+    for (i, f) in m.cells_of(&e.plate) {
+        plate_frac[i] = f.min(1.0);
+    }
+    let mut plate_idx = vec![None; n];
+    let mut plate_cells = Vec::new();
+    let mut on_plate = vec![false; n];
+    for i in 0..n {
+        if plate_frac[i] > 0.05 {
+            plate_idx[i] = Some(plate_cells.len());
+            plate_cells.push(i);
+            on_plate[i] = true;
+        } else {
+            plate_frac[i] = 0.0;
+        }
+    }
+    PlateCells {
+        frac: plate_frac,
+        idx: plate_idx,
+        cells: plate_cells,
+        on: on_plate,
+    }
+}
+
+/// Walls: conductance k b A of the outside faces, spread over the
+/// cells next to each face, so the sum is the IEC 60890 k times the
+/// effective surface.
+fn walls(s: &Scenario, m: &Mesh, plate_frac: &[f64], shell: &crate::shell::ShellModel) -> Walls {
+    let p = &s.params;
+    let e = &s.enclosure;
+    let nx = m.nx;
+    let ny = m.ny;
+    let hx = m.hx;
+    let hy = m.hy;
+    let n = m.n;
+    let k = e.material.k() * p.wall_k_scale;
+    let b = surface_factors(e.installation);
+    let (wo, ho, do_) = (
+        e.width_mm / 1000.0,
+        e.height_mm / 1000.0,
+        e.depth_mm / 1000.0,
+    );
+    // IEC 60890 reference: material k times effective surface.
+    let k_ae = k
+        * (b[FRONT] * wo * ho
+            + b[REAR] * wo * ho
+            + b[LEFT] * do_ * ho
+            + b[RIGHT] * do_ * ho
+            + b[TOP] * wo * do_
+            + b[BOTTOM] * wo * do_);
+    // What the solver uses: the layered shell (equal to the IEC value for
+    // the default shell, see `crate::shell`).
+    let gf = shell.conductances_w_per_k(e, p.wall_k_scale);
+    let mut g_wall = vec![[0.0; 6]; n];
+    let mut g_ap = vec![0.0; n];
+    let mut g_pa = vec![0.0; n];
+    let cell_share = 1.0 / n as f64;
+    let h_in = p.h_in;
+    for r in 0..ny {
+        for c in 0..nx {
+            let i = r * nx + c;
+            let g = &mut g_wall[i];
+            g[FRONT] = gf[FRONT] * cell_share;
+            let g_rear = gf[REAR] * cell_share;
+            if plate_frac[i] > 0.0 {
+                let f = plate_frac[i];
+                g[REAR] = g_rear * (1.0 - f);
+                // Air to plate and plate to outside in series equal the
+                // rear coefficient of the covered part, exactly. With a
+                // setback the plate reaches the wall through the air gap
+                // instead of the wall's inner film.
+                let kb = g_rear / (hx * hy);
+                let h_air = h_in.max(1.2 * kb);
+                g_ap[i] = h_air * hx * hy * f;
+                let g_plate_out = shell.plate_to_outside_or(kb, h_air);
+                g_pa[i] = g_plate_out * hx * hy * f;
+            } else {
+                g[REAR] = g_rear;
+            }
+            if c == 0 {
+                g[LEFT] = gf[LEFT] / ny as f64;
+            }
+            if c == nx - 1 {
+                g[RIGHT] = gf[RIGHT] / ny as f64;
+            }
+            if r == 0 {
+                g[TOP] = gf[TOP] / nx as f64;
+            }
+            if r == ny - 1 {
+                g[BOTTOM] = gf[BOTTOM] / nx as f64;
+            }
+        }
+    }
+    Walls {
+        g_wall,
+        g_ap,
+        g_pa,
+        k_ae,
+    }
+}
+
+/// Every device: its cells in the air and on the plate, and its heat capacity.
+fn device_cells(
+    s: &Scenario,
+    m: &Mesh,
+    plate_frac: &[f64],
+    plate_idx: &[Option<usize>],
+) -> Result<Vec<DeviceCells>, Error> {
+    // Radiation of every device to the walls from the computed view
+    // factors (see `radiation::device_exchanges`).
+    let rad = crate::radiation::device_exchanges(s);
+
+    // Devices.
+    let mut devices = Vec::new();
+    for d in &s.devices {
+        let foot_mm2 = d.footprint.area();
+        let cells = m.cells_of(&d.footprint);
+        let total: f64 = cells.iter().map(|c| c.1).sum();
+        if total <= 0.0 {
+            return Err(Error::Invalid(format!(
+                "device {} is outside the enclosure",
+                d.id
+            )));
+        }
+        let air_w: Vec<(usize, f64)> = cells.iter().map(|&(i, f)| (i, f / total)).collect();
+        // Plate path: footprint share over plate cells.
+        let mut plate_w: Vec<(usize, f64)> = cells
+            .iter()
+            .filter(|&&(i, _)| plate_idx[i].is_some())
+            .map(|&(i, f)| (i, f * plate_frac[i]))
+            .collect();
+        let ptotal: f64 = plate_w.iter().map(|c| c.1).sum();
+        let plate_overlap = (ptotal / total).clamp(0.0, 1.0);
+        for c in &mut plate_w {
+            c.1 /= ptotal.max(1e-12);
+        }
+        let footprint_m2 = foot_mm2 / 1.0e6;
+        let perimeter_m = 2.0 * (d.footprint.w + d.footprint.h) / 1000.0;
+        let exposed_m2 = footprint_m2 + perimeter_m * d.height() / 1000.0;
+        let capacity = d
+            .heat_capacity_j_per_k
+            .unwrap_or(500.0 * footprint_m2 * 100.0)
+            .max(1.0);
+        devices.push(DeviceCells {
+            air: air_w,
+            plate: plate_w,
+            footprint_m2,
+            rect: d.footprint,
+            height_mm: d.height(),
+            exposed_m2,
+            rad_exchange: rad[devices.len()],
+            length_m: (d.footprint.h / 1000.0).max(0.02),
+            plate_overlap,
+            capacity,
+            loss_w: d.loss_w,
+        });
+    }
+    Ok(devices)
+}
+
+fn obstacle_sources(s: &Scenario, m: &Mesh) -> Vec<(usize, f64)> {
+    // Heat released inside obstacles (wires in a duct) goes into the air
+    // of the cells under them, by the share of the footprint in each.
+    let mut sources: Vec<(usize, f64)> = Vec::new();
+    for ob in s.obstacles.iter().filter(|o| o.loss_w > 0.0) {
+        let cells = m.cells_of(&ob.rect);
+        let total: f64 = cells.iter().map(|c| c.1).sum();
+        if total > 0.0 {
+            sources.extend(cells.iter().map(|&(i, f)| (i, ob.loss_w * f / total)));
+        }
+    }
+    sources
+}
+
+/// Openings: the port cells of every vent and fan.
+fn opening_ports(s: &Scenario, m: &Mesh) -> Result<Vec<Port>, Error> {
+    let p = &s.params;
+    let nx = m.nx;
+    let ny = m.ny;
+    let hx_mm = m.hx_mm;
+    let hy_mm = m.hy_mm;
+    let mut ports = Vec::new();
+    let mut add_opening =
+        |o: &Opening, index: usize, is_fan: bool, kind_of: &dyn Fn(f64) -> PortKind| {
+            let area_total = o.area_m2();
+            let cells: Vec<(usize, f64)> = match o.placement {
+                Placement::Top { x_mm } => span_cells(x_mm, o.width_mm, hx_mm, nx),
+                Placement::Bottom { x_mm } => span_cells(x_mm, o.width_mm, hx_mm, nx)
+                    .into_iter()
+                    .map(|(c, f)| ((ny - 1) * nx + c, f))
+                    .collect(),
+                Placement::Left { y_mm } => span_cells(y_mm, o.width_mm, hy_mm, ny)
+                    .into_iter()
+                    .map(|(r, f)| (r * nx, f))
+                    .collect(),
+                Placement::Right { y_mm } => span_cells(y_mm, o.width_mm, hy_mm, ny)
+                    .into_iter()
+                    .map(|(r, f)| (r * nx + nx - 1, f))
+                    .collect(),
+                Placement::Front { x_mm, y_mm } => {
+                    let rect = Rect {
+                        x: x_mm - o.width_mm / 2.0,
+                        y: y_mm - o.height_mm / 2.0,
+                        w: o.width_mm,
+                        h: o.height_mm,
+                    };
+                    let cs = m.cells_of(&rect);
+                    let tot: f64 = cs.iter().map(|c| c.1).sum();
+                    cs.into_iter()
+                        .map(|(i, f)| (i, f / tot.max(1e-12)))
+                        .collect()
+                }
+            };
+            for (cell, share) in cells {
+                let a = area_total * share;
+                ports.push(Port {
+                    cell,
+                    kind: kind_of(share),
+                    index,
+                    is_fan,
+                    area_m2: a,
+                });
+            }
+        };
+    for (i, v) in s.vents.iter().enumerate() {
+        let cd = p.discharge_coefficient;
+        let fa = v.free_area_fraction;
+        let area = v.opening.area_m2();
+        add_opening(&v.opening, i, false, &|share| PortKind::Vent {
+            a_eff_m2: cd * fa * area * share,
+        });
+    }
+    for (i, f) in s.fans.iter().enumerate() {
+        let q = f.free_flow_m3h / 3600.0;
+        let intake = f.mode == FanMode::Intake;
+        add_opening(&f.opening, i, true, &|share| PortKind::Fan {
+            q_max: q * share,
+            p_max: f.max_pressure_pa,
+            intake,
+        });
+    }
+    if ports.iter().any(|pt| match pt.kind {
+        PortKind::Vent { a_eff_m2 } => a_eff_m2 <= 0.0,
+        PortKind::Fan { .. } => false,
+    }) {
+        return Err(Error::Invalid("a vent has no free area".into()));
+    }
+    Ok(ports)
+}
+
+fn circulation(s: &Scenario, m: &Mesh) -> (Vec<CircFace>, Vec<Vec<usize>>, f64) {
+    let p = &s.params;
+    let nx = m.nx;
+    let ny = m.ny;
+    let hx_mm = m.hx_mm;
+    let hy_mm = m.hy_mm;
+    let hx = m.hx;
+    let hy = m.hy;
+    let depth = m.depth;
+    // Circulation fans: a straight-line curve on the faces under the disc.
+    let mut circ: Vec<CircFace> = Vec::new();
+    let mut circ_of: Vec<Vec<usize>> = Vec::new();
+    let mut stir_flow_m3s = 0.0;
+    for f in &p.circulation_fans {
+        let (q, pm) = (f.q_max_m3s(), f.p_max_pa());
+        let mut idx = Vec::new();
+        use crate::model::BlowDirection as B;
+        let mut put = |i: usize, j: usize, share: f64, sign: f64, area: f64| {
+            idx.push(circ.len());
+            circ.push(CircFace {
+                i,
+                j,
+                sigma: q * share / pm,
+                force: sign * pm,
+                area,
+            });
+        };
+        match f.direction {
+            B::Right | B::Left => {
+                let col = ((f.x_mm / hx_mm).floor().max(0.0) as usize).min(nx - 2);
+                let sign = if f.direction == B::Right { 1.0 } else { -1.0 };
+                for (r, share) in span_cells(f.y_mm, f.diameter_mm, hy_mm, ny) {
+                    let i = r * nx + col;
+                    put(i, i + 1, share, sign, hy * depth);
+                }
+            }
+            B::Down | B::Up => {
+                let row = ((f.y_mm / hy_mm).floor().max(0.0) as usize).min(ny - 2);
+                let sign = if f.direction == B::Down { 1.0 } else { -1.0 };
+                for (c, share) in span_cells(f.x_mm, f.diameter_mm, hx_mm, nx) {
+                    let i = row * nx + c;
+                    put(i, i + nx, share, sign, hx * depth);
+                }
+            }
+            B::ToDoor | B::ToPlate => stir_flow_m3s += q,
+        }
+        circ_of.push(idx);
+    }
+    (circ, circ_of, stir_flow_m3s)
+}
+
+fn heatsinks(s: &Scenario) -> Vec<Option<crate::forced::Heatsink>> {
+    let p = &s.params;
+    let sinks: Vec<Option<crate::forced::Heatsink>> = s
+        .devices
+        .iter()
+        .map(|d| {
+            p.heatsinks
+                .iter()
+                .find(|(id, _)| *id == d.id)
+                .map(|(_, h)| *h)
+        })
+        .collect();
+    sinks
+}
+
+/// Heat capacities of the air cells and the plate cells.
+fn capacities(
+    s: &Scenario,
+    m: &Mesh,
+    air: &Air,
+    shell: &crate::shell::ShellModel,
+    block: &[f64],
+    plate_frac: &[f64],
+) -> (Vec<f64>, Vec<f64>) {
+    let p = &s.params;
+    let e = &s.enclosure;
+    let hx = m.hx;
+    let hy = m.hy;
+    let depth = m.depth;
+    let n = m.n;
+    let rho_cp = air.rho_cp();
+    // The walls store heat too; their temperature is taken to follow the
+    // air next to them, so their capacity sits on the air cells. The
+    // layers of the shell give the capacity (lane H5 resolves it in time).
+    let wall_c = shell.capacity_j_per_k(e) / n as f64;
+    let c_air: Vec<f64> = (0..n)
+        .map(|i| rho_cp * hx * hy * depth * (1.0 - block[i]).max(0.02) + wall_c)
+        .collect();
+    let c_plate: Vec<f64> = (0..n)
+        .map(|i| 7850.0 * 490.0 * p.plate_thickness_mm / 1000.0 * hx * hy * plate_frac[i])
+        .collect();
+    (c_air, c_plate)
+}
+
+fn jets(s: &Scenario, m: &Mesh, stir_flow_m3s: f64) -> (f64, f64) {
+    let e = &s.enclosure;
+    let depth = m.depth;
+    // A fan jet stirs the box far beyond what the depth-averaged flow shows.
+    // Intake and exhaust fans pass the same air, so the larger side counts.
+    let fan_flow = |mode: FanMode| -> f64 {
+        s.fans
+            .iter()
+            .filter(|f| f.mode == mode)
+            .map(|f| f.free_flow_m3h / 3600.0)
+            .sum()
+    };
+    let fan_flow_m3s = fan_flow(FanMode::Intake).max(fan_flow(FanMode::Exhaust)) + stir_flow_m3s;
+    let jet_mixing_m2s = (JET_MIXING_COEFFICIENT * fan_flow_m3s / depth).min(JET_MIXING_MAX);
+
+    let cross_m2 = depth * (e.width_mm.min(e.height_mm) / 1000.0);
+    let jet_speed_ms = if cross_m2 > 0.0 {
+        JET_SPEED_COEFFICIENT * fan_flow_m3s / cross_m2
+    } else {
+        0.0
+    };
+    (jet_mixing_m2s, jet_speed_ms)
 }
 
 /// Cells along a wall covered by a span, with the share of the span each

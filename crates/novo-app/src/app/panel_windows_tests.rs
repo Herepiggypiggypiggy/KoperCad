@@ -496,3 +496,14 @@ fn no_fixed_window_is_built_outside_the_panel_helpers() {
         found.join("\n")
     );
 }
+
+#[test]
+fn the_rail_edge_goes_back_to_zero_when_the_rail_is_hidden() {
+    let (_dir, mut d) = open_project();
+    let id = egui::Id::new("panel_rail_right");
+    let edge = |d: &Drive| d.ctx.data(|x| x.get_temp::<f32>(id)).unwrap_or(0.0);
+    assert!(edge(&d) > 20.0, "the rail is drawn");
+    d.app.focus_mode = true;
+    settle(&mut d);
+    assert_eq!(edge(&d), 0.0);
+}

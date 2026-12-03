@@ -211,7 +211,9 @@ impl Transport for UreqTransport {
 pub enum ApiError {
     #[error("No internet connection to Anthropic: {0}")]
     Network(String),
-    #[error("Anthropic did not accept the API key. Check it in Settings > Claude.")]
+    #[error(
+        "Anthropic did not accept the API key. Check it with the Settings button in this window."
+    )]
     Auth,
     #[error("The API key's account has no access to this model or feature: {0}")]
     Permission(String),
@@ -229,7 +231,9 @@ pub enum ApiError {
     Refused(String),
     #[error("Stopped.")]
     Cancelled(Usage),
-    #[error("The monthly budget you set is used up. Raise it in Settings > Claude to continue.")]
+    #[error(
+        "The monthly budget you set is used up. Raise the Monthly limit with the Settings button in this window to continue. The limit is checked before each request, so the last answer can pass it a little."
+    )]
     BudgetReached,
 }
 

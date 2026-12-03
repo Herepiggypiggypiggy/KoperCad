@@ -1109,6 +1109,33 @@ fn plan_with_trunk(
     }
 }
 
+/// What the stages of the planner share: the specs, rules, tweaks and the
+/// plate's areas, none of which a stage changes.
+#[derive(Clone, Copy)]
+struct Cx<'a> {
+    specs: &'a [Spec],
+    rules: &'a RuleSet,
+    tw: &'a Tweaks,
+    usable: Rect,
+    full: Rect,
+    strip: f64,
+    trunk: bool,
+    first_rail_id: u64,
+    top: f64,
+}
+
+/// The gap before each device and what set it, by device index.
+type GapBefore = Vec<(f64, GapSource)>;
+
+/// What the rules decided for each device, and the groups they fall into.
+struct Resolved {
+    groups: Vec<Group>,
+    resolved: Vec<(usize, KindRule)>,
+    hot_flags: Vec<bool>,
+    zones: Vec<Zone>,
+    rule_ids: Vec<Option<usize>>,
+}
+
 fn plan_once(
     area: Rect,
     specs: &[Spec],
@@ -1128,8 +1155,37 @@ fn plan_once(
     }
     let mut plan = Plan::default();
     let mut why = Explanation::default();
+    let cx = Cx {
+        specs,
+        rules,
+        tw,
+        usable,
+        full,
+        strip,
+        trunk,
+        first_rail_id,
+        top,
+    };
+    let mut res = resolve(&cx);
+    let (rows, gap_before_of) = build_rows(&cx, &mut res, &mut plan, &mut why);
+    let (placed, skipped) = place_rows(&cx, &rows);
+    emit(
+        &cx,
+        &res,
+        &gap_before_of,
+        placed,
+        skipped,
+        &mut plan,
+        &mut why,
+    );
+    (plan, why)
+}
 
-    // Which rule, and so which zone and group, each device falls under.
+/// Which rule, and so which zone and group, each device falls under.
+fn resolve(cx: &Cx) -> Resolved {
+    let Cx {
+        specs, rules, tw, ..
+    } = *cx;
     let mut groups: Vec<Group> = Vec::new();
     let mut resolved: Vec<(usize, KindRule)> = Vec::with_capacity(specs.len());
     let mut hot_flags: Vec<bool> = Vec::with_capacity(specs.len());
@@ -1193,7 +1249,32 @@ fn plan_once(
         (a.zone, heat_class(a), a.order, &a.name).cmp(&(b.zone, heat_class(b), b.order, &b.name))
     });
 
-    // Rows of each group, left to right inside the usable width.
+    Resolved {
+        groups,
+        resolved,
+        hot_flags,
+        zones,
+        rule_ids,
+    }
+}
+
+/// Rows of each group, left to right inside the usable width.
+fn build_rows(
+    cx: &Cx,
+    res: &mut Resolved,
+    plan: &mut Plan,
+    why: &mut Explanation,
+) -> (Vec<(Zone, Row)>, GapBefore) {
+    let Cx {
+        specs,
+        rules,
+        tw,
+        usable,
+        ..
+    } = *cx;
+    let hot_flags = &res.hot_flags;
+    let resolved = &res.resolved;
+    let groups = &mut res.groups;
     let need =
         |i: usize, side: fn(&Gaps) -> Option<f64>, rule_side: Option<f64>| -> (f64, GapSource) {
             let base = if let Some(v) = side(&specs[i].gaps) {
@@ -1212,7 +1293,7 @@ fn plan_once(
     let mut rows: Vec<(Zone, Row)> = Vec::new();
     // Gap before each device and what set it (device index to gap).
     let mut gap_before_of: Vec<(f64, GapSource)> = vec![(0.0, GapSource::Start); specs.len()];
-    for group in &mut groups {
+    for group in groups.iter_mut() {
         group.members.sort_by(|&a, &b| {
             let key = |i: usize| (resolved[i].0, &specs[i].sort_key, specs[i].id);
             let (ra, rb) = (key(a), key(b));
@@ -1295,46 +1376,54 @@ fn plan_once(
             rows.push((group.zone, row));
         }
     }
+    (rows, gap_before_of)
+}
 
-    // Vertical placement by zone. Between a power row and a signal row the
-    // space holds two ducts and the separation between them.
+/// The space between two neighbouring rows and what sets it.
+fn between_with(rules: &RuleSet, upper: &Row, lower: &Row) -> (f64, RowGapCause) {
     let separated = rules.separation > 0.0;
-    let between_with = |upper: &Row, lower: &Row| -> (f64, RowGapCause) {
-        // The rail runs through the middle of its row, so a row lower than the
-        // band has the band sticking out into the space between the rows. A
-        // duct has to fit between the devices above, the band below and the
-        // clearances of both.
-        let band = upper.band_out() + lower.band_out();
-        let mut best = (rules.row_gap, RowGapCause::RowGap);
-        let duct_room = rules.duct_width + DUCT_CLEAR_MM + RAIL_DUCT_CLEAR_MM + band;
-        if duct_room > best.0 {
-            best = (duct_room, RowGapCause::RailBand);
+    // The rail runs through the middle of its row, so a row lower than the
+    // band has the band sticking out into the space between the rows. A
+    // duct has to fit between the devices above, the band below and the
+    // clearances of both.
+    let band = upper.band_out() + lower.band_out();
+    let mut best = (rules.row_gap, RowGapCause::RowGap);
+    let duct_room = rules.duct_width + DUCT_CLEAR_MM + RAIL_DUCT_CLEAR_MM + band;
+    if duct_room > best.0 {
+        best = (duct_room, RowGapCause::RailBand);
+    }
+    if upper.below > best.0 {
+        best = (
+            upper.below,
+            upper
+                .below_from
+                .map_or(RowGapCause::RowGap, RowGapCause::Part),
+        );
+    }
+    if lower.above > best.0 {
+        best = (
+            lower.above,
+            lower
+                .above_from
+                .map_or(RowGapCause::RowGap, RowGapCause::Part),
+        );
+    }
+    if separated && upper.class.conflicts(lower.class) {
+        let both = 2.0 * rules.duct_width + rules.separation + 2.0 * DUCT_CLEAR_MM + band;
+        if both > best.0 {
+            best = (both, RowGapCause::Separation);
         }
-        if upper.below > best.0 {
-            best = (
-                upper.below,
-                upper
-                    .below_from
-                    .map_or(RowGapCause::RowGap, RowGapCause::Part),
-            );
-        }
-        if lower.above > best.0 {
-            best = (
-                lower.above,
-                lower
-                    .above_from
-                    .map_or(RowGapCause::RowGap, RowGapCause::Part),
-            );
-        }
-        if separated && upper.class.conflicts(lower.class) {
-            let both = 2.0 * rules.duct_width + rules.separation + 2.0 * DUCT_CLEAR_MM + band;
-            if both > best.0 {
-                best = (both, RowGapCause::Separation);
-            }
-        }
-        best
-    };
-    let between = |upper: &Row, lower: &Row| between_with(upper, lower).0;
+    }
+    best
+}
+
+/// Vertical placement by zone. Between a power row and a signal row the
+/// space holds two ducts and the separation between them.
+fn place_rows<'a>(cx: &Cx, rows: &'a [(Zone, Row)]) -> (Vec<(f64, &'a Row, Zone)>, Vec<&'a Row>) {
+    let Cx {
+        rules, usable, top, ..
+    } = *cx;
+    let between = |upper: &Row, lower: &Row| between_with(rules, upper, lower).0;
     let in_zone = |zone: Zone| -> Vec<&Row> {
         rows.iter()
             .filter(|(z, _)| *z == zone)
@@ -1423,7 +1512,36 @@ fn plan_once(
         cursor = y + row.height;
         last = Some(row);
     }
+    (placed, skipped)
+}
 
+/// The rails, placements, decisions and ducts of the rows that fit.
+fn emit(
+    cx: &Cx,
+    res: &Resolved,
+    gap_before_of: &[(f64, GapSource)],
+    mut placed: Vec<(f64, &Row, Zone)>,
+    skipped: Vec<&Row>,
+    plan: &mut Plan,
+    why: &mut Explanation,
+) {
+    let Cx {
+        specs,
+        rules,
+        tw,
+        usable,
+        full,
+        strip,
+        trunk,
+        first_rail_id,
+        ..
+    } = *cx;
+    let Resolved {
+        zones,
+        hot_flags,
+        rule_ids,
+        ..
+    } = res;
     for row in skipped {
         for (i, _) in &row.items {
             plan.unplaced.push(specs[*i].id);
@@ -1467,7 +1585,7 @@ fn plan_once(
             zone: *zone,
             class: row.class,
             space_above: previous.map(|(py, p)| y - (py + p.height)),
-            cause: previous.map(|(_, p)| between_with(p, row).1),
+            cause: previous.map(|(_, p)| between_with(rules, p, row).1),
         });
         if let Some((py, p)) = previous {
             // Ducts end against the trunk's side, a T junction: they never
@@ -1501,7 +1619,6 @@ fn plan_once(
         });
         why.trunk = true;
     }
-    (plan, why)
 }
 
 /// The duct class that serves a row next to a neighbour: a mixed row takes

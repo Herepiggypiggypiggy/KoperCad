@@ -647,94 +647,20 @@ pub fn evaluate(input: &Input, setup: &FieldSetup) -> Outcome {
     let r_min = 0.001;
     let laid = laid_paths(input);
 
+    let cx = Cx {
+        input,
+        setup,
+        fp,
+        by_run,
+        live,
+        height,
+        r_min,
+        laid,
+    };
+
     // EMC-19: the field where a sensitive device sits.
     for d in &sensitive {
-        let (plate, (x, y, w, h)) = (d.plate.expect("filtered"), d.rect.expect("filtered"));
-        let Some(probe) = FieldProbe::new(input, setup, plate) else {
-            continue;
-        };
-        let (best, at) = probe.at_rect((x, y, w, h));
-        summary.devices.push(DeviceField {
-            device: d.id,
-            tag: d.tag.clone(),
-            plate,
-            b_ut: best,
-            at,
-        });
-        let ratio = best / fp.limit_ut;
-        if ratio < 0.33 {
-            continue;
-        }
-        let over = ratio >= 1.0;
-        // The strongest wire alone, to name it and to say how far to move.
-        let top = live
-            .iter()
-            .filter(|c| by_run.get(&c.run).is_some_and(|r| r.plate == Some(plate)))
-            .map(|c| {
-                let one = sources(input, &[(*c).clone()], height, fp.image(), |_| true);
-                let v = b_rms(
-                    [mm_to_m(at.0), mm_to_m(at.1), mm_to_m(fp.slice_mm)],
-                    &one,
-                    r_min,
-                );
-                (c.run, v)
-            })
-            .max_by(|a, b| a.1.total_cmp(&b.1));
-        let subjects: Vec<Subject> = std::iter::once(Subject::Device(d.id))
-            .chain(top.map(|t| Subject::Run(t.0)))
-            .collect();
-        let mut fixes = Vec::new();
-        if over && let Some(run) = top.and_then(|t| by_run.get(&t.0)) {
-            // Straight wire: the field falls as 1/distance; ask for the
-            // distance at which the planning value is reached.
-            {
-                let centre = (x + w / 2.0, y + h / 2.0);
-                let now = run
-                    .path
-                    .windows(2)
-                    .map(|s| dist_pt_seg(centre, s[0], s[1]))
-                    .fold(f64::INFINITY, f64::min);
-                let to = (now.max(20.0) * ratio).min(1000.0);
-                if let Some(from) = run.from.or(run.to) {
-                    fixes.push(Fix::MoveDevice {
-                        device: d.id,
-                        from,
-                        to_mm: (to / 10.0).ceil() * 10.0,
-                    });
-                }
-            }
-        }
-        // After the hand fix, which names the distance to aim for.
-        if over {
-            fixes.push(Fix::MoveOutOfField {
-                device: d.id,
-                below_ut: fp.limit_ut,
-            });
-        }
-        findings.push(Finding {
-            rule: "EMC-19",
-            level: Level::Estimate,
-            severity: if over { Severity::Warning } else { Severity::Info },
-            points: vec![(Subject::Device(d.id), if over { points_for(ratio) } else { 5 })],
-            subjects,
-            message: format!(
-                "{} sits in a field of about {} from the currents drawn ({} at {} Hz); the planning value is {}. A model of the stated currents on the routed wires, not a measurement.",
-                d.tag,
-                fmt_ut(best),
-                top.map_or_else(String::new, |t| format!("mostly {}", name_of(input, t.0))),
-                fp.hz,
-                fmt_ut(fp.limit_ut),
-            ),
-            metrics: vec![
-                Metric { label: "Field at the device (largest over its footprint)", value: fmt_ut(best), level: Level::Estimate },
-                Metric { label: "Planning value", value: fmt_ut(fp.limit_ut), level: Level::Index },
-            ],
-            fixes,
-            at: Some((plate, at)),
-            ribbons: Vec::new(),
-            loop_polygon: Vec::new(),
-            band_hz: Some(BAND_HZ),
-        });
+        device_field(&cx, d, &mut summary, &mut findings);
     }
 
     // EMC-20: the voltage induced in a signal run.
@@ -759,113 +685,256 @@ pub fn evaluate(input: &Input, setup: &FieldSetup) -> Outcome {
             }
             done_pairs.push(key);
         }
-        let plate = v.plate.expect("filtered");
-        let not_self =
-            |r: &Run| r.id != v.id && Some(r.id) != partner.map(|p| p.id) && r.plate == Some(plate);
-        let owned = live_as_owned(&live);
-        let line_src = sources(input, &owned, height, fp.image(), not_self);
-        let edge_src = sources(input, &owned, height, true, |r| {
-            not_self(r) && r.class == EmcClass::Motor
-        });
-        if line_src.is_empty() {
-            continue;
-        }
-        let ring = ring(v, partner, &laid, height);
-        let twist = if v.twisted { fp.twist_factor } else { 1.0 };
-        let (fr, fi) = flux(&ring, &line_src, r_min);
-        let v_line = induced_v((fr * fr + fi * fi).sqrt() * twist, fp.hz) * 1000.0;
-        let i_max = live
-            .iter()
-            .filter(|c| {
-                by_run
-                    .get(&c.run)
-                    .is_some_and(|r| r.class == EmcClass::Motor && not_self(r))
-            })
-            .map(|c| c.amps)
-            .fold(0.0, f64::max);
-        let v_edge = if i_max > 0.0 && !edge_src.is_empty() {
-            let (er, ei) = flux(&ring, &edge_src, r_min);
-            // Flux per ampere of the largest conductor, times the step rate.
-            (er * er + ei * ei).sqrt() / i_max * twist * input.params.didt_a_per_us * 1.0e6 * 1000.0
-        } else {
-            0.0
-        };
-        // The biggest single contributor, for the name and the nearest approach.
-        let top = live
-            .iter()
-            .filter(|c| by_run.get(&c.run).is_some_and(|r| not_self(r)))
-            .map(|c| {
-                let one = sources(input, &[(*c).clone()], height, fp.image(), |_| true);
-                let (a, b) = flux(&ring, &one, r_min);
-                (c.run, (a * a + b * b).sqrt())
-            })
-            .max_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|t| t.0);
-        let limit = fp.induced_limit_mv / v.class.sensitivity().max(0.1);
-        summary.victims.push(VictimRow {
-            run: v.id,
-            name: name_of(input, v.id),
-            class: v.class,
-            v_line_mv: v_line,
-            v_edge_mv: v_edge,
-            limit_mv: limit,
-            from: top,
-            paired: partner.is_some(),
-        });
-        let worst = (v_line / limit).max(v_edge / limit);
-        if worst < 0.33 {
-            continue;
-        }
-        let over = worst >= 1.0;
-        let near = top
-            .and_then(|t| by_run.get(&t))
-            .and_then(|a| closest(&v.path, &a.path));
-        let mut fixes = Vec::new();
-        if over {
-            if !v.twisted {
-                fixes.push(Fix::SeparateRuns {
-                    a: v.id,
-                    b: v.id,
-                    to_mm: 0.0,
+        induced_in_run(&cx, v, partner, &mut summary, &mut findings);
+    }
+
+    let status = rule_status(
+        &findings,
+        (cx.live.is_empty(), sensitive.is_empty(), victims.is_empty()),
+    );
+    Outcome {
+        findings,
+        status,
+        summary,
+    }
+}
+
+/// What every rule reads: the input, the currents that count and the sizes of the model.
+struct Cx<'a> {
+    input: &'a Input,
+    setup: &'a FieldSetup,
+    fp: &'a FieldParams,
+    by_run: HashMap<u64, &'a Run>,
+    live: Vec<&'a Current>,
+    height: f64,
+    r_min: f64,
+    laid: HashMap<u64, Vec<P>>,
+}
+
+/// EMC-19 for one sensitive device.
+fn device_field(
+    cx: &Cx<'_>,
+    d: &crate::input::Device,
+    summary: &mut FieldSummary,
+    findings: &mut Vec<Finding>,
+) {
+    let input = cx.input;
+    let setup = cx.setup;
+    let fp = cx.fp;
+    let height = cx.height;
+    let r_min = cx.r_min;
+    let by_run = &cx.by_run;
+    let live = &cx.live;
+    let (plate, (x, y, w, h)) = (d.plate.expect("filtered"), d.rect.expect("filtered"));
+    let Some(probe) = FieldProbe::new(input, setup, plate) else {
+        return;
+    };
+    let (best, at) = probe.at_rect((x, y, w, h));
+    summary.devices.push(DeviceField {
+        device: d.id,
+        tag: d.tag.clone(),
+        plate,
+        b_ut: best,
+        at,
+    });
+    let ratio = best / fp.limit_ut;
+    if ratio < 0.33 {
+        return;
+    }
+    let over = ratio >= 1.0;
+    // The strongest wire alone, to name it and to say how far to move.
+    let top = live
+        .iter()
+        .filter(|c| by_run.get(&c.run).is_some_and(|r| r.plate == Some(plate)))
+        .map(|c| {
+            let one = sources(input, &[(*c).clone()], height, fp.image(), |_| true);
+            let v = b_rms(
+                [mm_to_m(at.0), mm_to_m(at.1), mm_to_m(fp.slice_mm)],
+                &one,
+                r_min,
+            );
+            (c.run, v)
+        })
+        .max_by(|a, b| a.1.total_cmp(&b.1));
+    let subjects: Vec<Subject> = std::iter::once(Subject::Device(d.id))
+        .chain(top.map(|t| Subject::Run(t.0)))
+        .collect();
+    let mut fixes = Vec::new();
+    if over && let Some(run) = top.and_then(|t| by_run.get(&t.0)) {
+        // Straight wire: the field falls as 1/distance; ask for the
+        // distance at which the planning value is reached.
+        {
+            let centre = (x + w / 2.0, y + h / 2.0);
+            let now = run
+                .path
+                .windows(2)
+                .map(|s| dist_pt_seg(centre, s[0], s[1]))
+                .fold(f64::INFINITY, f64::min);
+            let to = (now.max(20.0) * ratio).min(1000.0);
+            if let Some(from) = run.from.or(run.to) {
+                fixes.push(Fix::MoveDevice {
+                    device: d.id,
+                    from,
+                    to_mm: (to / 10.0).ceil() * 10.0,
                 });
             }
-            if let (Some(t), Some((d, _))) = (top, near) {
-                fixes.push(Fix::SeparateRuns {
-                    a: v.id,
-                    b: t,
-                    to_mm: ((d.max(15.0) * worst) / 10.0).ceil().min(100.0) * 10.0,
-                });
-            }
         }
-        let mut subjects = vec![Subject::Run(v.id)];
-        if let Some(p) = partner {
-            subjects.push(Subject::Run(p.id));
+    }
+    // After the hand fix, which names the distance to aim for.
+    if over {
+        fixes.push(Fix::MoveOutOfField {
+            device: d.id,
+            below_ut: fp.limit_ut,
+        });
+    }
+    findings.push(Finding {
+            rule: "EMC-19",
+            level: Level::Estimate,
+            severity: if over { Severity::Warning } else { Severity::Info },
+            points: vec![(Subject::Device(d.id), if over { points_for(ratio) } else { 5 })],
+            subjects,
+            message: format!(
+                "{} sits in a field of about {} from the currents drawn ({} at {} Hz); the planning value is {}. A model of the stated currents on the routed wires, not a measurement.",
+                d.tag,
+                fmt_ut(best),
+                top.map_or_else(String::new, |t| format!("mostly {}", name_of(input, t.0))),
+                fp.hz,
+                fmt_ut(fp.limit_ut),
+            ),
+            metrics: vec![
+                Metric { label: "Field at the device (largest over its footprint)", value: fmt_ut(best), level: Level::Estimate },
+                Metric { label: "Planning value", value: fmt_ut(fp.limit_ut), level: Level::Index },
+            ],
+            fixes,
+            at: Some((plate, at)),
+            ribbons: Vec::new(),
+            loop_polygon: Vec::new(),
+            band_hz: Some(BAND_HZ),
+        });
+}
+
+/// EMC-20 for one signal run (and its partner in the same cable).
+fn induced_in_run(
+    cx: &Cx<'_>,
+    v: &Run,
+    partner: Option<&Run>,
+    summary: &mut FieldSummary,
+    findings: &mut Vec<Finding>,
+) {
+    let input = cx.input;
+    let fp = cx.fp;
+    let height = cx.height;
+    let r_min = cx.r_min;
+    let by_run = &cx.by_run;
+    let live = &cx.live;
+    let laid = &cx.laid;
+    let plate = v.plate.expect("filtered");
+    let not_self =
+        |r: &Run| r.id != v.id && Some(r.id) != partner.map(|p| p.id) && r.plate == Some(plate);
+    let owned = live_as_owned(live);
+    let line_src = sources(input, &owned, height, fp.image(), not_self);
+    let edge_src = sources(input, &owned, height, true, |r| {
+        not_self(r) && r.class == EmcClass::Motor
+    });
+    if line_src.is_empty() {
+        return;
+    }
+    let ring = ring(v, partner, laid, height);
+    let twist = if v.twisted { fp.twist_factor } else { 1.0 };
+    let (fr, fi) = flux(&ring, &line_src, r_min);
+    let v_line = induced_v((fr * fr + fi * fi).sqrt() * twist, fp.hz) * 1000.0;
+    let i_max = live
+        .iter()
+        .filter(|c| {
+            by_run
+                .get(&c.run)
+                .is_some_and(|r| r.class == EmcClass::Motor && not_self(r))
+        })
+        .map(|c| c.amps)
+        .fold(0.0, f64::max);
+    let v_edge = if i_max > 0.0 && !edge_src.is_empty() {
+        let (er, ei) = flux(&ring, &edge_src, r_min);
+        // Flux per ampere of the largest conductor, times the step rate.
+        (er * er + ei * ei).sqrt() / i_max * twist * input.params.didt_a_per_us * 1.0e6 * 1000.0
+    } else {
+        0.0
+    };
+    // The biggest single contributor, for the name and the nearest approach.
+    let top = live
+        .iter()
+        .filter(|c| by_run.get(&c.run).is_some_and(|r| not_self(r)))
+        .map(|c| {
+            let one = sources(input, &[(*c).clone()], height, fp.image(), |_| true);
+            let (a, b) = flux(&ring, &one, r_min);
+            (c.run, (a * a + b * b).sqrt())
+        })
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|t| t.0);
+    let limit = fp.induced_limit_mv / v.class.sensitivity().max(0.1);
+    summary.victims.push(VictimRow {
+        run: v.id,
+        name: name_of(input, v.id),
+        class: v.class,
+        v_line_mv: v_line,
+        v_edge_mv: v_edge,
+        limit_mv: limit,
+        from: top,
+        paired: partner.is_some(),
+    });
+    let worst = (v_line / limit).max(v_edge / limit);
+    if worst < 0.33 {
+        return;
+    }
+    let over = worst >= 1.0;
+    let near = top
+        .and_then(|t| by_run.get(&t))
+        .and_then(|a| closest(&v.path, &a.path));
+    let mut fixes = Vec::new();
+    if over {
+        if !v.twisted {
+            fixes.push(Fix::SeparateRuns {
+                a: v.id,
+                b: v.id,
+                to_mm: 0.0,
+            });
         }
-        if let Some(t) = top {
-            subjects.push(Subject::Run(t));
+        if let (Some(t), Some((d, _))) = (top, near) {
+            fixes.push(Fix::SeparateRuns {
+                a: v.id,
+                b: t,
+                to_mm: ((d.max(15.0) * worst) / 10.0).ceil().min(100.0) * 10.0,
+            });
         }
-        let ribbons = match (top.and_then(|t| by_run.get(&t)), near) {
-            (Some(a), Some((d, _))) if d < 300.0 => {
-                let pa = geometry::pieces(v, &input.ducts);
-                let pb = geometry::pieces(a, &input.ducts);
-                geometry::parallel(&pa, &pb, &input.ducts, 200.0)
-                    .into_iter()
-                    .map(|s| Ribbon {
-                        a: s.on_a,
-                        b: s.on_b,
-                        length_mm: s.length_mm,
-                        distance_mm: s.distance_mm,
-                    })
-                    .collect()
-            }
-            _ => Vec::new(),
-        };
-        let pts = points_for(worst);
-        let mut points = vec![(Subject::Run(v.id), if over { pts } else { 5 })];
-        if over && let Some(t) = top {
-            points.push((Subject::Run(t), pts / 2));
+    }
+    let mut subjects = vec![Subject::Run(v.id)];
+    if let Some(p) = partner {
+        subjects.push(Subject::Run(p.id));
+    }
+    if let Some(t) = top {
+        subjects.push(Subject::Run(t));
+    }
+    let ribbons = match (top.and_then(|t| by_run.get(&t)), near) {
+        (Some(a), Some((d, _))) if d < 300.0 => {
+            let pa = geometry::pieces(v, &input.ducts);
+            let pb = geometry::pieces(a, &input.ducts);
+            geometry::parallel(&pa, &pb, &input.ducts, 200.0)
+                .into_iter()
+                .map(|s| Ribbon {
+                    a: s.on_a,
+                    b: s.on_b,
+                    length_mm: s.length_mm,
+                    distance_mm: s.distance_mm,
+                })
+                .collect()
         }
-        findings.push(Finding {
+        _ => Vec::new(),
+    };
+    let pts = points_for(worst);
+    let mut points = vec![(Subject::Run(v.id), if over { pts } else { 5 })];
+    if over && let Some(t) = top {
+        points.push((Subject::Run(t), pts / 2));
+    }
+    findings.push(Finding {
             rule: "EMC-20",
             level: Level::Estimate,
             severity: if over { Severity::Warning } else { Severity::Info },
@@ -893,9 +962,13 @@ pub fn evaluate(input: &Input, setup: &FieldSetup) -> Outcome {
             loop_polygon: Vec::new(),
             band_hz: Some(BAND_HZ),
         });
-    }
+}
 
-    let no_currents = live.is_empty();
+/// What each of the two rules came to.
+fn rule_status(
+    findings: &[Finding],
+    (no_currents, no_sensitive, no_victims): (bool, bool, bool),
+) -> Vec<RuleStatus> {
     let missing = "No wire has both a current (emc.current_a, or a rated current on a device at an end) and a route on a plate";
     let mk = |rule: &'static str, applies: bool, found: usize, text: &str| RuleStatus {
         rule,
@@ -917,25 +990,20 @@ pub fn evaluate(input: &Input, setup: &FieldSetup) -> Outcome {
     };
     let n19 = findings.iter().filter(|f| f.rule == "EMC-19").count();
     let n20 = findings.iter().filter(|f| f.rule == "EMC-20").count();
-    let status = vec![
+    vec![
         mk(
             "EMC-19",
-            !sensitive.is_empty(),
+            !no_sensitive,
             n19,
             "Field at PLCs and analog modules",
         ),
         mk(
             "EMC-20",
-            !victims.is_empty(),
+            !no_victims,
             n20,
             "Voltage induced in analog, fieldbus and safety wires",
         ),
-    ];
-    Outcome {
-        findings,
-        status,
-        summary,
-    }
+    ]
 }
 
 fn limit_text(limit: f64) -> String {

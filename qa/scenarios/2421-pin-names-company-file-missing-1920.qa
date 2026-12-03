@@ -10,7 +10,7 @@ text rules
 wait 10
 key Return
 wait 20
-scroll 960 500 -600
+scroll 1740 500 -600
 wait 10
 click_text "Load company file"
 wait 10
