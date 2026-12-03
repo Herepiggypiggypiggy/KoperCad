@@ -138,11 +138,7 @@ impl Server {
 
     pub(crate) fn stop(&mut self) {
         self.session = None;
-        for c in &mut self.children {
-            let _ = c.kill();
-            let _ = c.wait();
-        }
-        self.children.clear();
+        kill_newest_first(&mut self.children, |_| {});
     }
 
     // ---- MCP over stdio -------------------------------------------------
@@ -837,6 +833,20 @@ impl Server {
     }
 }
 
+/// Ends the children newest first: the app was started after the virtual
+/// screen and its window manager, so it goes before them. Ended the other way
+/// round, the app lost its X server first and wrote "X connection broken" (and
+/// sometimes a panic) into its log, which hid the real findings in it.
+/// `on_kill` gets each process id as it is ended.
+fn kill_newest_first(children: &mut Vec<Child>, mut on_kill: impl FnMut(u32)) {
+    for c in children.iter_mut().rev() {
+        on_kill(c.id());
+        let _ = c.kill();
+        let _ = c.wait();
+    }
+    children.clear();
+}
+
 fn has_parent_dir(p: &Path) -> bool {
     p.components()
         .any(|c| matches!(c, std::path::Component::ParentDir))
@@ -1109,6 +1119,30 @@ fn wait_chunks(frames: u32) -> Vec<u32> {
 #[cfg(test)]
 mod tests {
     use super::{base64, wait_chunks};
+
+    #[cfg(unix)]
+    #[test]
+    fn the_app_is_ended_before_its_screen_and_window_manager() {
+        use std::process::{Command, Stdio};
+        // Started in the order the harness starts them: screen, window
+        // manager, app.
+        let mut children: Vec<_> = (0..3)
+            .map(|_| {
+                Command::new("sleep")
+                    .arg("30")
+                    .stdin(Stdio::null())
+                    .spawn()
+                    .unwrap()
+            })
+            .collect();
+        let started: Vec<u32> = children.iter().map(|c| c.id()).collect();
+        let mut ended = Vec::new();
+        super::kill_newest_first(&mut children, |pid| ended.push(pid));
+        let mut expected = started;
+        expected.reverse();
+        assert_eq!(ended, expected, "the last started is the first ended");
+        assert!(children.is_empty());
+    }
 
     #[test]
     fn tools_list_names_every_tool_the_dispatch_handles() {
