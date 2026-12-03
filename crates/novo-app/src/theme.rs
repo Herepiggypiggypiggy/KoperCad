@@ -6,27 +6,10 @@ use novo_canvas::model::ModelStyle;
 use novo_canvas::widget::CanvasStyle;
 use novo_canvas::{Color, Highlight, Stroke};
 use novo_theme::CanvasPalette;
-use std::sync::atomic::{AtomicBool, Ordering};
 
-/// Whether the canvases draw with the dark palette. Set once per frame from
-/// the resolved egui theme by [`set_dark`]; canvases built later pick it up.
-static DARK: AtomicBool = AtomicBool::new(true);
-
-pub fn is_dark() -> bool {
-    DARK.load(Ordering::Relaxed)
-}
-
-/// Records the resolved theme; true when it changed, so the canvases that
-/// exist must be restyled.
-pub fn set_dark(dark: bool) -> bool {
-    DARK.swap(dark, Ordering::Relaxed) != dark
-}
-
-/// The interface colour roles of the theme in use. Panels call this where
-/// no `Ui` is at hand; it follows the same flag as the canvases.
-pub fn ui_palette() -> &'static novo_theme::Palette {
-    novo_theme::Palette::for_mode(is_dark())
-}
+/// Whether the canvases draw with the dark palette: the flag now lives in
+/// `novo-theme`, so crates and areas that leave the app read it directly.
+pub use novo_theme::{is_dark, set_dark, ui_palette};
 
 /// The canvas colours of the theme and contrast in use.
 pub(crate) fn palette() -> &'static CanvasPalette {

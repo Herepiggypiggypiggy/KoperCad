@@ -31,7 +31,7 @@ pub use canvas::{
 };
 pub use density::{Density, Metrics, ThemeChoice};
 pub use metrics::{dialog_width, icon_size, radius, space};
-pub use palette::{Palette, high_contrast, set_high_contrast};
+pub use palette::{Palette, high_contrast, is_dark, set_dark, set_high_contrast, ui_palette};
 pub use style::{
     apply, apply_with, apply_with_fonts, set_density, set_density_for, set_theme, style, style_for,
     visuals, visuals_for,
