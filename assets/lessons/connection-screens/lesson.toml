@@ -21,7 +21,7 @@ page = "Pump and valve feeder"
 # (wires numbered 101.. inside, 201.. outside), terminals 5 and 6 bridged, the pump cable -W1 on
 # the four pump wires, the valve cables still proposals, and the generated pages (contents,
 # lists, "Terminal diagram", "Cable diagram"). Finished: `connection_screens_finished`.
-# Every step is replayed through the real window by crates/novo-app/src/app/lesson_verify_terminals.rs
+# Every step is replayed through the real window by crates/novo-app/src/app/lesson/verify_terminals_tests.rs
 # `connection_screens_steps_work_in_the_window`.
 
 [[step]]

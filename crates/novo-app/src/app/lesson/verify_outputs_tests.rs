@@ -24,7 +24,7 @@ use novo_core::Project;
 use novo_learn::Phase;
 use novo_workflow::palette::Mode;
 
-use super::gate1_tests::Drive;
+use crate::app::gate1_tests::Drive;
 
 /// A lesson run in a headless window.
 struct Ox {
@@ -208,7 +208,7 @@ impl Ox {
     }
 
     fn next(&mut self) {
-        self.d.app.learn_move(super::learn::Move::Next);
+        self.d.app.learn_move(crate::app::learn::Move::Next);
         self.frames(2);
     }
 
@@ -610,7 +610,10 @@ fn wire_list_and_bom_every_step_works_from_its_own_start() {
     l.open("open-wire-list");
     menu(&mut l, &["Reports", "Wire list"]);
     l.ticked("open-wire-list");
-    assert_eq!(l.d.app.workspace(), super::workspace::Workspace::Reports);
+    assert_eq!(
+        l.d.app.workspace(),
+        crate::app::workspace::Workspace::Reports
+    );
     assert!(texts(&l).iter().any(|t| t == "Wire list"));
 
     // find-wire: wire 4 is the row the text names; the filter keeps the U1 wires.

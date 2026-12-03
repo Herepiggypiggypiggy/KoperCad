@@ -19,8 +19,8 @@ use novo_core::{AnyId, PageId, Project};
 use novo_learn::Phase;
 use novo_workflow::palette::Mode;
 
-use super::gate1_tests::Drive;
-use super::lesson_verify_outputs::collect_text;
+use super::verify_outputs_tests::collect_text;
+use crate::app::gate1_tests::Drive;
 
 /// A lesson run in a headless window.
 pub(super) struct Lx {
@@ -194,7 +194,7 @@ impl Lx {
     }
 
     fn next(&mut self) {
-        self.d.app.learn_move(super::learn::Move::Next);
+        self.d.app.learn_move(crate::app::learn::Move::Next);
         self.frames(2);
     }
 
