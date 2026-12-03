@@ -911,6 +911,7 @@ const SOURCES: &[(&str, &str)] = &[
         "create-reversing-starter",
         include_str!("../eval/create-reversing-starter.json"),
     ),
+    ("create-plc-io", include_str!("../eval/create-plc-io.json")),
     (
         "create-field-wiring",
         include_str!("../eval/create-field-wiring.json"),

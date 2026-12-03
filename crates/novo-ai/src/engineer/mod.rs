@@ -24,6 +24,7 @@ pub mod layout;
 pub mod link;
 pub mod machine;
 pub mod pagemap;
+pub mod plcio;
 pub mod render;
 pub mod resolve;
 pub mod score;

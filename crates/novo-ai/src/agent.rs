@@ -75,7 +75,8 @@ Finish every page before the next: end its open supply entries with supply_pins 
 naming the potential of each entry), look at it with view_page, and fix what run_checks reports for \
 it. Keep device tags consistent over the whole machine (-M1 is the motor on every page that shows \
 it, -K1 the contactor whose coil is on the control page and whose contacts are on the power page: \
-place its contacts with parent) and describe each device. FIELD WIRING: give devices that stand outside the \
+place its contacts with parent) and describe each device. PLC: list the signals (sensor or actuator, text, DI, DQ, AI) in the plc argument of build_machine or \
+with plc_io, never draw the I/O pages by hand; its answer is the address table to give the person. FIELD WIRING: give devices that stand outside the \
 cabinet (motors, sensors, push button stations) location FLD in build_machine; wire them to the \
 cabinet with links that have terminal set (the wire passes the strip -X, drawn beside the field \
 device) and ask for cables: true (or add_cables later) so the wires that leave the cabinet \

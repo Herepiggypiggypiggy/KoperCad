@@ -43,6 +43,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "place_symbol" => place_symbol(tx, env, args),
         "connect" => connect(tx, env, args),
         "terminate_pin" => terminate_pin(tx, env, args),
+        "plc_io" => super::plcio::plc_io(tx, env, args),
         "add_cables" => super::field::add_cables(tx, env, args),
         "build_machine" => super::machine::build_machine(tx, env, args),
         "supply_pins" => super::supply::supply_pins(tx, env, args),
@@ -224,6 +225,30 @@ pub fn catalogue() -> Vec<EditAction> {
                 "required": ["pin"]}),
         },
         EditAction {
+            name: "plc_io",
+            description: "Builds the PLC I/O pages of a machine from its signals, as the I/O list \
+                          import does: the cards the signals need, a page and a terminal strip \
+                          per card, the channels with their field terminals and wires, every \
+                          signal on its own channel and address, spares left free. A signal is \
+                          {tag, description, type} with type DI, DQ, RO, AI or AQ, optional \
+                          address (kept when it fits) and station. Answers with the address of \
+                          every signal: use it for the signal list and say it to the person. \
+                          All or nothing.",
+            schema: json!({"type": "object", "properties": {
+                "signals": {"type": "array", "items": {"type": "object", "properties": {
+                    "tag": {"type": "string", "description": "the sensor or actuator, e.g. S1 or Y3"},
+                    "description": {"type": "string"},
+                    "type": {"type": "string", "enum": ["DI", "DQ", "RO", "AI", "AQ"]},
+                    "address": {"type": "string", "description": "e.g. %I0.3 when the PLC program already fixes it"},
+                    "station": {"type": "string"}},
+                    "required": ["tag", "type"]}},
+                "card_letter": {"type": "string", "description": "device letter of new cards, default A"},
+                "digital_per_card": {"type": "integer", "enum": [8, 16, 32]},
+                "analog_per_card": {"type": "integer", "enum": [2, 4, 8]},
+                "keep_addresses": {"type": "boolean"}},
+                "required": ["signals"]}),
+        },
+        EditAction {
             name: "add_cables",
             description: "Turns the wires that leave the cabinet into cables, as the Cables \
                           window proposes them: wires between devices of different locations \
@@ -254,7 +279,8 @@ pub fn catalogue() -> Vec<EditAction> {
                     "connections": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
                     "supply": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}},
                     "required": ["name", "columns"]}},
-                "links": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 3}}},
+                "links": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 3}},
+                "plc": {"type": "object", "description": "the arguments of plc_io (signals ...): the PLC I/O pages are built after the pages and links"}},
                 "required": ["pages"]}),
         },
         EditAction {

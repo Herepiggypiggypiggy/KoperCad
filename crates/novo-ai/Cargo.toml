@@ -25,6 +25,7 @@ novo-thermal.workspace = true
 novo-sim.workspace = true
 novo-storage.workspace = true
 novo-wiring.workspace = true
+novo-plc.workspace = true
 image.workspace = true
 
 [dev-dependencies]
