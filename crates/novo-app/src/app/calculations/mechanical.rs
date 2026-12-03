@@ -17,11 +17,11 @@ use novo_checks::calc::mechanical::{
     check_plate, top_hat_35,
 };
 
-use super::model_labels::{Model, badge};
+use crate::app::model_labels::{Model, badge};
 
 /// What the tab remembers between frames.
 #[derive(Debug, Clone)]
-pub(super) struct MechState {
+pub(in crate::app) struct MechState {
     bus: BusbarInput,
     /// Rail profile: 0 is TH35×7.5, 1 is TH35×15.
     rail_profile: usize,
@@ -140,7 +140,7 @@ fn ratio(ui: &mut egui::Ui, value: &mut f64, of: &str) {
 }
 
 fn row(ui: &mut egui::Ui, label: &str, help: &str, add: impl FnOnce(&mut egui::Ui)) {
-    super::dialog_ui::explained(ui, label, help);
+    crate::app::dialog_ui::explained(ui, label, help);
     add(ui);
     ui.end_row();
 }
@@ -244,7 +244,7 @@ fn plate_line(r: &PlateResult) -> (Verdict, String) {
 }
 
 /// The tab as plain text, for Copy.
-pub(super) fn mechanical_text(s: &MechState) -> String {
+pub(in crate::app) fn mechanical_text(s: &MechState) -> String {
     let mut out = String::from("Mechanical estimates (model, not a certificate)\n");
     let i = &s.bus;
     let _ = writeln!(
@@ -307,7 +307,7 @@ fn material_choice(ui: &mut egui::Ui, m: &mut BarMaterial) {
 
 /// Draws the tab. `available_ka` is the supply's short-circuit current when
 /// the project states one; `copy` is set when the user asks for text.
-pub(super) fn mechanical(
+pub(in crate::app) fn mechanical(
     ui: &mut egui::Ui,
     s: &mut MechState,
     available_ka: Option<f64>,
@@ -323,7 +323,7 @@ pub(super) fn mechanical(
         crate::theme::ui_palette().warning,
         "Estimate, not a verification of the busbar or support rating. Not a safety function.",
     );
-    super::window_help::add(
+    crate::app::window_help::add(
         ui.ctx(),
         "After the IEC 60865-1 method, not checked against the standard text or a test. Deflection assumes a simple beam and ignores stiffening by devices or ducts.",
     );
@@ -551,7 +551,7 @@ fn rail(ui: &mut egui::Ui, s: &mut MechState) {
         }
         Err(e) => result_line(ui, Verdict::Note, format!("Not calculated: {e}")),
     }
-    super::window_help::add(
+    crate::app::window_help::add(
         ui.ctx(),
         "The fixing screws and the device clips usually fail before the rail bends.",
     );
