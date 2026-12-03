@@ -33,6 +33,8 @@ expect "Apply"
 expect_not "outside the page frame"
 expect_not "overlap"
 expect "Looked at the cabinet plate"
+click_text "The 2 steps"
+wait 3
 expect "Build the cabinet"
 shot ask-claude-cabinet-card
 check_layout

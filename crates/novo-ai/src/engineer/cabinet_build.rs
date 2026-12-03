@@ -414,7 +414,7 @@ pub fn build_cabinet(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
     let runs = runs_text(tx.project(), id);
     let layout = load(tx.project(), id).ok_or("the plate could not be set")?;
     Ok(format!(
-        "Build the cabinet {tag}: {placed} devices placed ({} on {} new rails, {} ducts, {doors} on the door); plate {:.0} x {:.0} mm. {}. {runs}. Heat placement and wire lengths are planning models, not measurements. Call view_cabinet to look at it.",
+        "Build the cabinet {tag}: {placed} devices placed ({} on {} new rails, {} ducts, {doors} on the door); plate {:.0} x {:.0} mm. {}. {runs}. Heat placement and wire lengths are planning models (estimate).",
         plan.placements.len(),
         plan.rails.len(),
         plan.ducts.len(),
@@ -641,6 +641,32 @@ mod tests {
             let id = h.draft().structures().find(|s| s.enclosure).unwrap().id;
             let (png, _) = crate::engineer::cabinet_picture::cabinet_png(h.draft(), id).unwrap();
             std::fs::write(format!("{dir}/cabinet.png"), png).unwrap();
+        }
+    }
+
+    #[test]
+    fn replay_sequence_through_propose_edit() {
+        use crate::consent::DataScope;
+        use crate::engineer::snapshot::snapshot_of;
+        use crate::engineer::{EngineerHost, Resources};
+        use crate::tools::ToolHost;
+        let mut h = EngineerHost::new(
+            Project::new("T"),
+            Vec::new(),
+            DataScope::Project,
+            Resources::new(Vec::new()),
+            Box::new(|p| snapshot_of(p, &[], DataScope::Project)),
+        );
+        for (a, args) in [
+            ("add_page", json!({"name": "1", "title": "Motor"})),
+            (
+                "place_macro",
+                json!({"macro": "Motor starter DOL", "page": "1"}),
+            ),
+            ("build_cabinet", json!({})),
+        ] {
+            let r = h.call("propose_edit", &json!({"action": a, "args": args}));
+            assert!(!r.is_error, "{a}: {}", r.text);
         }
     }
 }

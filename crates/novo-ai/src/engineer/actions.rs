@@ -355,7 +355,7 @@ pub fn catalogue() -> Vec<EditAction> {
                           devices to the door when it has one, and routes the wires. Use this \
                           instead of place_in_cabinet with coordinates. Assign parts first \
                           (search_catalog, assign_catalog_part): a device without a part has a \
-                          guessed size. Then call view_cabinet and fix what it lists.",
+                          guessed size (find parts, then build_cabinet again with rebuild true). Then call view_cabinet and fix what it lists.",
             schema: json!({"type": "object", "properties": {
                 "enclosure": enclosure,
                 "width": {"type": "number", "description": "plate width in mm; leave out to let KoperCAD pick"},
