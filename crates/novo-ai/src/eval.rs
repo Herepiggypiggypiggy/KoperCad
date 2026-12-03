@@ -106,6 +106,8 @@ pub struct Expect {
     pub cabinet_problems_max: Option<usize>,
     /// Devices that must carry a part with this order number.
     pub assigned: Vec<AssignedIs>,
+    /// Least edit score (0 to 100) for a change to an existing drawing.
+    pub edit_score_min: Option<u32>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -222,6 +224,8 @@ pub struct RunReport {
     pub diff: Vec<String>,
     /// The program's 0 to 100 score of what was built (None when nothing was drawn).
     pub score: Option<crate::engineer::score::Score>,
+    /// For edits of an existing drawing: how cleanly the old work was left alone.
+    pub edit_score: Option<crate::engineer::score::EditScore>,
     /// Every tool call with its answer, in order.
     pub log: Vec<crate::engineer::host::LogEntry>,
 }
@@ -327,6 +331,7 @@ pub fn run(scenario: &Scenario, mode: &Mode) -> RunReport {
         problems_after: Vec::new(),
         diff: Vec::new(),
         score: None,
+        edit_score: None,
         log: Vec::new(),
     };
     if let Err(e) = run_inner(scenario, mode, &mut report) {
@@ -487,6 +492,21 @@ fn run_inner(s: &Scenario, mode: &Mode, report: &mut RunReport) -> Result<(), St
     );
     report.score =
         crate::engineer::score::score(&base, &after, overclaims(&report.final_text).len());
+    if base.symbols().next().is_some() {
+        report.edit_score = Some(crate::engineer::score::edit_score(
+            &base,
+            &after,
+            report.score.as_ref(),
+        ));
+    }
+    if let (Some(min), Some(es)) = (s.expect.edit_score_min, &report.edit_score) {
+        push(
+            &mut report.checks,
+            &format!("edit score >= {min}"),
+            es.total() >= min,
+            es.text(),
+        );
+    }
     push(
         &mut report.checks,
         "no unqualified compliance claims in the answer",
@@ -782,6 +802,22 @@ pub fn bench() -> Vec<Scenario> {
 
 const BENCH: &[(&str, &str)] = &[
     (
+        "edit-second-starter",
+        include_str!("../eval/bench/edit-second-starter.json"),
+    ),
+    (
+        "edit-estop-in-control",
+        include_str!("../eval/bench/edit-estop-in-control.json"),
+    ),
+    (
+        "edit-crowded-add-lamps",
+        include_str!("../eval/bench/edit-crowded-add-lamps.json"),
+    ),
+    (
+        "edit-leave-layout-alone",
+        include_str!("../eval/bench/edit-leave-layout-alone.json"),
+    ),
+    (
         "add-run-lamp",
         include_str!("../eval/bench/add-run-lamp.json"),
     ),
@@ -990,6 +1026,13 @@ pub fn markdown(mode: &Mode, reports: &[RunReport]) -> String {
             out.push_str(&format!("\nScore (program-computed): {}", sc.text()));
             if !sc.notes.is_empty() {
                 out.push_str(&format!(": {}", sc.notes.join("; ")));
+            }
+            out.push('\n');
+        }
+        if let Some(es) = &r.edit_score {
+            out.push_str(&format!("\nEdit score (program-computed): {}", es.text()));
+            if !es.notes.is_empty() {
+                out.push_str(&format!(": {}", es.notes.join("; ")));
             }
             out.push('\n');
         }
