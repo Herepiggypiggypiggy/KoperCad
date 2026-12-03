@@ -115,7 +115,9 @@ impl Editor {
             .is_some_and(|n| !SUCCESS_NOTICES.iter().any(|ok| n.starts_with(ok)))
     }
 
-    /// Says why a key did nothing; shown like any refused edit.
+    /// Says why a key did nothing; shown like any refused edit. Only the interactive view
+    /// (the `egui` feature) sends keys.
+    #[cfg(feature = "egui")]
     pub(crate) fn refuse(&mut self, why: impl Into<String>) {
         self.notice = Some(why.into());
     }

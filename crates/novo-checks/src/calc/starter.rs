@@ -336,7 +336,6 @@ pub fn fuse_factor(start_time_s: f64) -> f64 {
 /// Sizes the starter and its cable.
 pub fn size_starter(input: &SizingInput<'_>) -> Result<Proposal, NoProposal> {
     let m = input.motor;
-    let fail = |reasons: Vec<String>| Err(NoProposal { reasons });
     let Some((ie, mut assumptions)) = motor_current(m) else {
         return fail(vec!["the motor current cannot be found: give the nameplate current or power, voltage, efficiency and power factor".into()]);
     };
@@ -362,268 +361,22 @@ pub fn size_starter(input: &SizingInput<'_>) -> Result<Proposal, NoProposal> {
         Coordination::Type1 => 1,
         Coordination::Type2 => 2,
     };
-
     // Contactors by size, then the scheme's other parts.
-    let mut contactors: Vec<&ContactorOption> = input
-        .catalog
-        .contactors
-        .iter()
-        .filter(|c| {
-            let ok = c.ac3_a + 1e-9 >= ie;
-            if !ok {
-                rejected.push(format!(
-                    "{}: AC-3 {} A is below the motor's {:.1} A",
-                    c.id, c.ac3_a, ie
-                ));
-            }
-            ok
-        })
-        .collect();
-    contactors.sort_by(|a, b| a.ac3_a.total_cmp(&b.ac3_a));
+    let contactors = contactors_for(input, ie, &mut rejected);
 
     // The short-circuit device and (if separate) the relay.
-    let contactor_choice;
-    let chosen_parts: Picked = match input.scheme {
-        Scheme::FuseContactorRelay => {
-            let factor = fuse_factor(start);
-            // Relay: narrowest range containing Ie, class at least required.
-            let mut relays: Vec<&RelayOption> = Vec::new();
-            for r in &input.catalog.relays {
-                if class_rank(r.class) < class_rank(need_class) {
-                    rejected.push(format!(
-                        "{}: class {:?} is too fast for a {start} s start",
-                        r.id, r.class
-                    ));
-                } else if !(r.min_a - 1e-9 <= ie && ie <= r.max_a + 1e-9) {
-                    rejected.push(format!(
-                        "{}: range {}–{} A does not contain {:.1} A",
-                        r.id, r.min_a, r.max_a, ie
-                    ));
-                } else if ie < r.min_a + 0.1 * (r.max_a - r.min_a) {
-                    rejected.push(format!(
-                        "{}: {:.1} A is in the bottom tenth of its range",
-                        r.id, ie
-                    ));
-                } else {
-                    relays.push(r);
-                }
-            }
-            relays.sort_by(|a, b| (a.max_a - a.min_a).total_cmp(&(b.max_a - b.min_a)));
-            let relay = relays.first();
-            if relay.is_none() {
-                unresolved.push(format!(
-                    "overload relay: none in the catalog; look for class {} (or slower) with a range containing {:.1} A",
-                    class_name(need_class),
-                    ie
-                ));
-            }
-            // Fuse: smallest standard value ≥ factor · Ie that also fits the
-            // contactor and relay limits.
-            let min_fuse = factor * ie;
-            let mut fuses: Vec<&FuseOption> = input
-                .catalog
-                .fuses
-                .iter()
-                .filter(|f| f.rated_a + 1e-9 >= min_fuse)
-                .collect();
-            fuses.sort_by(|a, b| a.rated_a.total_cmp(&b.rated_a));
-            let mut picked = None;
-            'search: for f in &fuses {
-                for c in &contactors {
-                    let limit = match input.coordination {
-                        Coordination::Type1 => c.max_fuse_type1_a,
-                        Coordination::Type2 => c.max_fuse_type2_a,
-                    };
-                    let table = input.pairs.and_then(|p| p.coordination(&f.id, &c.id));
-                    let relay_limit = relay.and_then(|r| r.max_fuse_a);
-                    let table_ok = table.is_some_and(|t| t >= want_type);
-                    let limit_ok = limit.is_some_and(|l| f.rated_a <= l + 1e-9);
-                    let relay_ok = relay_limit.is_none_or(|l| f.rated_a <= l + 1e-9);
-                    if !relay_ok {
-                        rejected.push(format!(
-                            "{} with {}: above the relay's {} A fuse limit",
-                            f.id,
-                            c.id,
-                            relay_limit.unwrap_or(0.0)
-                        ));
-                        continue;
-                    }
-                    if table_ok || limit_ok {
-                        picked = Some((*f, *c, true));
-                        break 'search;
-                    }
-                    if limit.is_none() && table.is_none() && picked.is_none() {
-                        // No coordination data at all for this pair: usable but unresolved.
-                        picked = Some((*f, *c, false));
-                        break 'search;
-                    }
-                    rejected.push(format!(
-                        "{} with {}: not coordinated to type {}",
-                        f.id, c.id, want_type
-                    ));
-                }
-            }
-            let Some((f, c, coordinated)) = picked else {
-                return fail(vec![format!(
-                    "no fuse of at least {:.0} A coordinates with a contactor of the catalog",
-                    min_fuse.ceil()
-                )]);
-            };
-            if !coordinated {
-                unresolved.push(format!(
-                    "coordination type {want_type} of {} with {}: no maker table loaded (largest permitted fuse unknown)",
-                    f.id, c.id
-                ));
-            }
-            contactor_choice = Choice {
-                id: c.id.clone(),
-                why: format!("smallest contactor with AC-3 ≥ {:.1} A ({} A)", ie, c.ac3_a),
-            };
-            let scpd = Choice {
-                id: f.id.clone(),
-                why: format!(
-                    "smallest standard gG ≥ {factor} × {:.1} A = {:.0} A for a {start} s start (rule of thumb: confirm on the maker's gG curve)",
-                    ie, min_fuse
-                ),
-            };
-            let relay_choice = match relay {
-                Some(r) => Choice {
-                    id: r.id.clone(),
-                    why: format!(
-                        "range {}–{} A contains {:.1} A, class {}",
-                        r.min_a,
-                        r.max_a,
-                        ie,
-                        class_name(r.class)
-                    ),
-                },
-                None => Choice {
-                    id: format!(
-                        "overload relay class {} for {:.1} A",
-                        class_name(need_class),
-                        ie
-                    ),
-                    why: "no maker relay in the catalog: this is the requirement".into(),
-                },
-            };
-            Picked {
-                scpd,
-                relay: relay_choice,
-                characteristic: f.characteristic.clone(),
-                icu_ka: f.icu_ka,
-                let_through_i2t: f.let_through_i2t,
-                id: f.id.clone(),
-                rated_a: f.rated_a,
-            }
-        }
-        Scheme::MotorBreakerContactor => {
-            let mut breakers: Vec<&MotorBreakerOption> = Vec::new();
-            for b in &input.catalog.motor_breakers {
-                if class_rank(b.class) < class_rank(need_class) {
-                    rejected.push(format!(
-                        "{}: class {:?} is too fast for a {start} s start",
-                        b.id, b.class
-                    ));
-                } else if !(b.min_a - 1e-9 <= ie && ie <= b.max_a + 1e-9) {
-                    rejected.push(format!(
-                        "{}: range {}–{} A does not contain {:.1} A",
-                        b.id, b.min_a, b.max_a, ie
-                    ));
-                } else if b.ii_a + 1e-9 < 12.0 * ie {
-                    rejected.push(format!(
-                        "{}: magnetic trip {} A is below 12 × {:.1} A and may trip on starting",
-                        b.id, b.ii_a, ie
-                    ));
-                } else if b.icu_ka.is_some_and(|i| i + 1e-9 < ik_ka) && input.pairs.is_none() {
-                    rejected.push(format!(
-                        "{}: breaking capacity {} kA is below the prospective {:.1} kA",
-                        b.id,
-                        b.icu_ka.unwrap_or(0.0),
-                        ik_ka
-                    ));
-                } else {
-                    breakers.push(b);
-                }
-            }
-            breakers.sort_by(|a, b| (a.max_a - a.min_a).total_cmp(&(b.max_a - b.min_a)));
-            let Some(b) = breakers.first() else {
-                return fail({
-                    let mut r = vec![
-                        "no motor protection breaker in the catalog suits the motor".to_owned(),
-                    ];
-                    r.extend(rejected);
-                    r
-                });
-            };
-            // Contactor coordinated with the breaker.
-            let mut chosen = None;
-            for c in &contactors {
-                match input.pairs.and_then(|p| p.coordination(&b.id, &c.id)) {
-                    Some(t) if t >= want_type => {
-                        chosen = Some((*c, true));
-                        break;
-                    }
-                    Some(t) => {
-                        rejected.push(format!("{} with {}: tested to type {t} only", b.id, c.id))
-                    }
-                    None if chosen.is_none() => {
-                        chosen = Some((*c, false));
-                        break;
-                    }
-                    None => {}
-                }
-            }
-            let Some((c, coordinated)) = chosen else {
-                return fail(vec![format!(
-                    "no contactor of the catalog is coordinated with {} to type {want_type}",
-                    b.id
-                )]);
-            };
-            if !coordinated {
-                unresolved.push(format!(
-                    "coordination type {want_type} of {} with {}: no maker table loaded",
-                    b.id, c.id
-                ));
-            }
-            if b.icu_ka.is_none() {
-                unresolved.push(format!(
-                    "breaking capacity of {} is not in the catalog",
-                    b.id
-                ));
-            }
-            contactor_choice = Choice {
-                id: c.id.clone(),
-                why: format!("smallest contactor with AC-3 ≥ {:.1} A ({} A)", ie, c.ac3_a),
-            };
-            let scpd = Choice {
-                id: b.id.clone(),
-                why: format!(
-                    "setting range {}–{} A contains {:.1} A, magnetic trip {} A ≥ 12 × Ie, class {}",
-                    b.min_a,
-                    b.max_a,
-                    ie,
-                    b.ii_a,
-                    class_name(b.class)
-                ),
-            };
-            let relay_choice = Choice {
-                id: format!("{} (thermal release)", b.id),
-                why: format!("set to {:.1} A", ie),
-            };
-            Picked {
-                scpd,
-                relay: relay_choice,
-                characteristic: Some(Characteristic::ThermalMagnetic {
-                    class: b.class,
-                    ir_a: ie,
-                    ii_a: b.ii_a,
-                }),
-                icu_ka: b.icu_ka,
-                let_through_i2t: None,
-                id: b.id.clone(),
-                rated_a: b.max_a,
-            }
-        }
+    let cx = Need {
+        input,
+        ie,
+        start,
+        need_class,
+        ik_ka,
+        want_type,
+        contactors,
+    };
+    let (chosen_parts, contactor_choice) = match input.scheme {
+        Scheme::FuseContactorRelay => fuse_scheme(&cx, &mut rejected, &mut unresolved)?,
+        Scheme::MotorBreakerContactor => breaker_scheme(&cx, &mut rejected, &mut unresolved)?,
     };
 
     let cos = m.cos_phi.unwrap_or_else(|| typical_cos_phi(m.power_kw));
@@ -689,6 +442,316 @@ pub fn size_starter(input: &SizingInput<'_>) -> Result<Proposal, NoProposal> {
         unresolved,
         assumptions,
     })
+}
+
+/// What the choice of parts reads about the motor and the network.
+struct Need<'a, 'b> {
+    input: &'a SizingInput<'b>,
+    ie: f64,
+    start: f64,
+    need_class: RelayClass,
+    ik_ka: f64,
+    want_type: u8,
+    contactors: Vec<&'a ContactorOption>,
+}
+
+fn fail<T>(reasons: Vec<String>) -> Result<T, NoProposal> {
+    Err(NoProposal { reasons })
+}
+
+/// Contactors by size.
+fn contactors_for<'a>(
+    input: &'a SizingInput<'_>,
+    ie: f64,
+    rejected: &mut Vec<String>,
+) -> Vec<&'a ContactorOption> {
+    let mut contactors: Vec<&ContactorOption> = input
+        .catalog
+        .contactors
+        .iter()
+        .filter(|c| {
+            let ok = c.ac3_a + 1e-9 >= ie;
+            if !ok {
+                rejected.push(format!(
+                    "{}: AC-3 {} A is below the motor's {:.1} A",
+                    c.id, c.ac3_a, ie
+                ));
+            }
+            ok
+        })
+        .collect();
+    contactors.sort_by(|a, b| a.ac3_a.total_cmp(&b.ac3_a));
+    contactors
+}
+
+/// The scheme with a fuse, a contactor and a separate overload relay.
+fn fuse_scheme(
+    cx: &Need<'_, '_>,
+    rejected: &mut Vec<String>,
+    unresolved: &mut Vec<String>,
+) -> Result<(Picked, Choice), NoProposal> {
+    let Need {
+        input,
+        ie,
+        start,
+        need_class,
+        want_type,
+        ..
+    } = *cx;
+    let contactors = &cx.contactors;
+    let factor = fuse_factor(start);
+    // Relay: narrowest range containing Ie, class at least required.
+    let mut relays: Vec<&RelayOption> = Vec::new();
+    for r in &input.catalog.relays {
+        if class_rank(r.class) < class_rank(need_class) {
+            rejected.push(format!(
+                "{}: class {:?} is too fast for a {start} s start",
+                r.id, r.class
+            ));
+        } else if !(r.min_a - 1e-9 <= ie && ie <= r.max_a + 1e-9) {
+            rejected.push(format!(
+                "{}: range {}–{} A does not contain {:.1} A",
+                r.id, r.min_a, r.max_a, ie
+            ));
+        } else if ie < r.min_a + 0.1 * (r.max_a - r.min_a) {
+            rejected.push(format!(
+                "{}: {:.1} A is in the bottom tenth of its range",
+                r.id, ie
+            ));
+        } else {
+            relays.push(r);
+        }
+    }
+    relays.sort_by(|a, b| (a.max_a - a.min_a).total_cmp(&(b.max_a - b.min_a)));
+    let relay = relays.first();
+    if relay.is_none() {
+        unresolved.push(format!(
+            "overload relay: none in the catalog; look for class {} (or slower) with a range containing {:.1} A",
+            class_name(need_class),
+            ie
+        ));
+    }
+    // Fuse: smallest standard value ≥ factor · Ie that also fits the
+    // contactor and relay limits.
+    let min_fuse = factor * ie;
+    let mut fuses: Vec<&FuseOption> = input
+        .catalog
+        .fuses
+        .iter()
+        .filter(|f| f.rated_a + 1e-9 >= min_fuse)
+        .collect();
+    fuses.sort_by(|a, b| a.rated_a.total_cmp(&b.rated_a));
+    let mut picked = None;
+    'search: for f in &fuses {
+        for c in contactors {
+            let limit = match input.coordination {
+                Coordination::Type1 => c.max_fuse_type1_a,
+                Coordination::Type2 => c.max_fuse_type2_a,
+            };
+            let table = input.pairs.and_then(|p| p.coordination(&f.id, &c.id));
+            let relay_limit = relay.and_then(|r| r.max_fuse_a);
+            let table_ok = table.is_some_and(|t| t >= want_type);
+            let limit_ok = limit.is_some_and(|l| f.rated_a <= l + 1e-9);
+            let relay_ok = relay_limit.is_none_or(|l| f.rated_a <= l + 1e-9);
+            if !relay_ok {
+                rejected.push(format!(
+                    "{} with {}: above the relay's {} A fuse limit",
+                    f.id,
+                    c.id,
+                    relay_limit.unwrap_or(0.0)
+                ));
+                continue;
+            }
+            if table_ok || limit_ok {
+                picked = Some((*f, *c, true));
+                break 'search;
+            }
+            if limit.is_none() && table.is_none() && picked.is_none() {
+                // No coordination data at all for this pair: usable but unresolved.
+                picked = Some((*f, *c, false));
+                break 'search;
+            }
+            rejected.push(format!(
+                "{} with {}: not coordinated to type {}",
+                f.id, c.id, want_type
+            ));
+        }
+    }
+    let Some((f, c, coordinated)) = picked else {
+        return fail(vec![format!(
+            "no fuse of at least {:.0} A coordinates with a contactor of the catalog",
+            min_fuse.ceil()
+        )]);
+    };
+    if !coordinated {
+        unresolved.push(format!(
+            "coordination type {want_type} of {} with {}: no maker table loaded (largest permitted fuse unknown)",
+            f.id, c.id
+        ));
+    }
+    let contactor_choice = Choice {
+        id: c.id.clone(),
+        why: format!("smallest contactor with AC-3 ≥ {:.1} A ({} A)", ie, c.ac3_a),
+    };
+    let scpd = Choice {
+        id: f.id.clone(),
+        why: format!(
+            "smallest standard gG ≥ {factor} × {:.1} A = {:.0} A for a {start} s start (rule of thumb: confirm on the maker's gG curve)",
+            ie, min_fuse
+        ),
+    };
+    let relay_choice = match relay {
+        Some(r) => Choice {
+            id: r.id.clone(),
+            why: format!(
+                "range {}–{} A contains {:.1} A, class {}",
+                r.min_a,
+                r.max_a,
+                ie,
+                class_name(r.class)
+            ),
+        },
+        None => Choice {
+            id: format!(
+                "overload relay class {} for {:.1} A",
+                class_name(need_class),
+                ie
+            ),
+            why: "no maker relay in the catalog: this is the requirement".into(),
+        },
+    };
+    let picked = Picked {
+        scpd,
+        relay: relay_choice,
+        characteristic: f.characteristic.clone(),
+        icu_ka: f.icu_ka,
+        let_through_i2t: f.let_through_i2t,
+        id: f.id.clone(),
+        rated_a: f.rated_a,
+    };
+    Ok((picked, contactor_choice))
+}
+
+/// The scheme with a motor protection breaker and a contactor.
+fn breaker_scheme(
+    cx: &Need<'_, '_>,
+    rejected: &mut Vec<String>,
+    unresolved: &mut Vec<String>,
+) -> Result<(Picked, Choice), NoProposal> {
+    let Need {
+        input,
+        ie,
+        start,
+        need_class,
+        ik_ka,
+        want_type,
+        ..
+    } = *cx;
+    let contactors = &cx.contactors;
+    let mut breakers: Vec<&MotorBreakerOption> = Vec::new();
+    for b in &input.catalog.motor_breakers {
+        if class_rank(b.class) < class_rank(need_class) {
+            rejected.push(format!(
+                "{}: class {:?} is too fast for a {start} s start",
+                b.id, b.class
+            ));
+        } else if !(b.min_a - 1e-9 <= ie && ie <= b.max_a + 1e-9) {
+            rejected.push(format!(
+                "{}: range {}–{} A does not contain {:.1} A",
+                b.id, b.min_a, b.max_a, ie
+            ));
+        } else if b.ii_a + 1e-9 < 12.0 * ie {
+            rejected.push(format!(
+                "{}: magnetic trip {} A is below 12 × {:.1} A and may trip on starting",
+                b.id, b.ii_a, ie
+            ));
+        } else if b.icu_ka.is_some_and(|i| i + 1e-9 < ik_ka) && input.pairs.is_none() {
+            rejected.push(format!(
+                "{}: breaking capacity {} kA is below the prospective {:.1} kA",
+                b.id,
+                b.icu_ka.unwrap_or(0.0),
+                ik_ka
+            ));
+        } else {
+            breakers.push(b);
+        }
+    }
+    breakers.sort_by(|a, b| (a.max_a - a.min_a).total_cmp(&(b.max_a - b.min_a)));
+    let Some(b) = breakers.first() else {
+        return fail({
+            let mut r =
+                vec!["no motor protection breaker in the catalog suits the motor".to_owned()];
+            r.append(rejected);
+            r
+        });
+    };
+    // Contactor coordinated with the breaker.
+    let mut chosen = None;
+    for c in contactors {
+        match input.pairs.and_then(|p| p.coordination(&b.id, &c.id)) {
+            Some(t) if t >= want_type => {
+                chosen = Some((*c, true));
+                break;
+            }
+            Some(t) => rejected.push(format!("{} with {}: tested to type {t} only", b.id, c.id)),
+            None if chosen.is_none() => {
+                chosen = Some((*c, false));
+                break;
+            }
+            None => {}
+        }
+    }
+    let Some((c, coordinated)) = chosen else {
+        return fail(vec![format!(
+            "no contactor of the catalog is coordinated with {} to type {want_type}",
+            b.id
+        )]);
+    };
+    if !coordinated {
+        unresolved.push(format!(
+            "coordination type {want_type} of {} with {}: no maker table loaded",
+            b.id, c.id
+        ));
+    }
+    if b.icu_ka.is_none() {
+        unresolved.push(format!(
+            "breaking capacity of {} is not in the catalog",
+            b.id
+        ));
+    }
+    let contactor_choice = Choice {
+        id: c.id.clone(),
+        why: format!("smallest contactor with AC-3 ≥ {:.1} A ({} A)", ie, c.ac3_a),
+    };
+    let scpd = Choice {
+        id: b.id.clone(),
+        why: format!(
+            "setting range {}–{} A contains {:.1} A, magnetic trip {} A ≥ 12 × Ie, class {}",
+            b.min_a,
+            b.max_a,
+            ie,
+            b.ii_a,
+            class_name(b.class)
+        ),
+    };
+    let relay_choice = Choice {
+        id: format!("{} (thermal release)", b.id),
+        why: format!("set to {:.1} A", ie),
+    };
+    let picked = Picked {
+        scpd,
+        relay: relay_choice,
+        characteristic: Some(Characteristic::ThermalMagnetic {
+            class: b.class,
+            ir_a: ie,
+            ii_a: b.ii_a,
+        }),
+        icu_ka: b.icu_ka,
+        let_through_i2t: None,
+        id: b.id.clone(),
+        rated_a: b.max_a,
+    };
+    Ok((picked, contactor_choice))
 }
 
 fn class_name(c: RelayClass) -> &'static str {

@@ -458,25 +458,95 @@ pub(crate) fn push_travel_flag(
     scene.push(boxed(raw, ItemKind::Other, min, ext, flag_tint(kind)));
 }
 
+/// What the parts of one frame read: the layout, the state and the sizes taken from them.
+#[derive(Clone, Copy)]
+struct Cx<'a> {
+    l: &'a CraneLayout,
+    state: &'a CraneState,
+    runway: f32,
+    span: f32,
+    rail: f32,
+    bridge: f32,
+    trolley: f32,
+    girder_bottom: f32,
+    girder_top: f32,
+    t_wheel_y: f32,
+    rope_x: f32,
+    drum_bottom: f32,
+    drum_cy: f32,
+    half_len: f32,
+}
+
+impl<'a> Cx<'a> {
+    fn new(l: &'a CraneLayout, state: &'a CraneState) -> Self {
+        let runway = l.runway_m * 1000.0;
+        let span = l.span_m * 1000.0;
+        let rail = l.rail_m * 1000.0;
+        let bridge = state.bridge_m.clamp(0.0, l.runway_m) * 1000.0;
+        let trolley = state.trolley_m.clamp(0.0, l.span_m) * 1000.0;
+        let girder_bottom = girder_bottom_mm(l);
+        let girder_top = girder_bottom + size::GIRDER_DEPTH;
+        let t_wheel_y = girder_top + size::RAIL_H + size::TROLLEY_WHEEL * 0.5;
+        let rope_x = bridge + size::ROPE_OFFSET;
+        let drum_bottom = drum_underside_mm(l);
+        Cx {
+            l,
+            state,
+            runway,
+            span,
+            rail,
+            bridge,
+            trolley,
+            girder_bottom,
+            girder_top,
+            t_wheel_y,
+            rope_x,
+            drum_bottom,
+            drum_cy: drum_bottom + size::DRUM[1] * 0.5,
+            half_len: size::DRUM[2] * 0.5,
+        }
+    }
+}
+
+/// Where the hook block hangs.
+struct Hook {
+    x: f32,
+    z: f32,
+    bottom: f32,
+}
+
 /// The scene for one frame.
 pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
-    let l = layout;
-    let runway = l.runway_m * 1000.0;
-    let span = l.span_m * 1000.0;
-    let rail = l.rail_m * 1000.0;
-    let bridge = state.bridge_m.clamp(0.0, l.runway_m) * 1000.0;
-    let trolley = state.trolley_m.clamp(0.0, l.span_m) * 1000.0;
+    let cx = Cx::new(layout, state);
     let mut scene = Scene::new(PlateFrame {
-        width: runway,
-        height: rail,
+        width: cx.runway,
+        height: cx.rail,
     });
-    push_floor(&mut scene, runway, span);
+    push_floor(&mut scene, cx.runway, cx.span);
+    runway_beams(&mut scene, &cx);
+    end_trucks(&mut scene, &cx);
+    control_box(&mut scene, &cx);
+    girder(&mut scene, &cx);
+    trolley(&mut scene, &cx);
+    drum(&mut scene, &cx);
+    let hook = hook_block(&mut scene, &cx);
+    load(&mut scene, &cx, &hook);
+    slack_rope(&mut scene, &cx, &hook);
+    limit_flags(&mut scene, &cx);
+    travel_limits(&mut scene, &cx);
+    scene.revision = 1;
+    scene
+}
+
+fn runway_beams(scene: &mut Scene, cx: &Cx<'_>) {
     let mut push = |item: Item| scene.push(item);
     let other = ItemKind::Other;
     // Along +x, +y, and the quarter turns that lay a part's long z axis on them.
     let z_to_x = Quat::from_rotation_y(FRAC_PI_2);
     let z_to_y = Quat::from_rotation_x(-FRAC_PI_2);
-
+    let runway = cx.runway;
+    let span = cx.span;
+    let rail = cx.rail;
     // Runway beams along x at both ends of the span, with a crane rail on top and columns under
     // them. They run past the bridge's travel so an end truck at the end still has beam under it.
     let beam_len = runway + 2.0 * size::RUNWAY_OVERHANG;
@@ -522,8 +592,15 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
             }
         }
     }
+}
+
+fn end_trucks(scene: &mut Scene, cx: &Cx<'_>) {
+    let mut push = |item: Item| scene.push(item);
+    let other = ItemKind::Other;
+    let span = cx.span;
+    let rail = cx.rail;
+    let bridge = cx.bridge;
     // End trucks (frame, wheels, drive, buffers) and the girder across the span.
-    let girder_bottom = girder_bottom_mm(l);
     let contact = rail + size::RAIL_H;
     let wheel_r = size::TRUCK_WHEEL * 0.5;
     let half_base = size::TRUCK_WHEELBASE * 0.5;
@@ -598,6 +675,15 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
             ));
         }
     }
+}
+
+fn control_box(scene: &mut Scene, cx: &Cx<'_>) {
+    let mut push = |item: Item| scene.push(item);
+    let other = ItemKind::Other;
+    let state = cx.state;
+    let bridge = cx.bridge;
+    let contact = cx.rail + size::RAIL_H;
+    let wheel_r = size::TRUCK_WHEEL * 0.5;
     // A control box on the outside of the first end truck.
     push(part_item(
         RAW_PANEL,
@@ -625,6 +711,15 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
             lamp.tint(),
         ));
     }
+}
+
+fn girder(scene: &mut Scene, cx: &Cx<'_>) {
+    let mut push = |item: Item| scene.push(item);
+    let other = ItemKind::Other;
+    let span = cx.span;
+    let bridge = cx.bridge;
+    let girder_bottom = cx.girder_bottom;
+    let girder_top = cx.girder_top;
     push(part_item(
         RAW_GIRDER,
         other,
@@ -638,7 +733,6 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
         GIRDER,
     ));
     // A walkway along the girder on the side away from the drum, with its handrail.
-    let girder_top = girder_bottom + size::GIRDER_DEPTH;
     push(part_item(
         RAW_WALKWAY,
         other,
@@ -650,6 +744,18 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
         Quat::from_rotation_y(std::f32::consts::PI),
         YELLOW,
     ));
+}
+
+fn trolley(scene: &mut Scene, cx: &Cx<'_>) {
+    let mut push = |item: Item| scene.push(item);
+    let other = ItemKind::Other;
+    // Along +x, +y, and the quarter turns that lay a part's long z axis on them.
+    let z_to_x = Quat::from_rotation_y(FRAC_PI_2);
+    let span = cx.span;
+    let bridge = cx.bridge;
+    let trolley = cx.trolley;
+    let girder_top = cx.girder_top;
+    let t_wheel_y = cx.t_wheel_y;
     // Trolley rails on the girder top, the frame, its four wheels and a drive.
     for (k, s) in [-1.0f32, 1.0].into_iter().enumerate() {
         push(part_item(
@@ -664,7 +770,6 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
         ));
     }
     let t_wheel_r = size::TROLLEY_WHEEL * 0.5;
-    let t_wheel_y = girder_top + size::RAIL_H + t_wheel_r;
     push(part_item(
         RAW_TROLLEY,
         other,
@@ -728,12 +833,22 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
         Quat::from_rotation_y(-FRAC_PI_2),
         MOTOR,
     ));
+}
+
+fn drum(scene: &mut Scene, cx: &Cx<'_>) {
+    let mut push = |item: Item| scene.push(item);
+    let other = ItemKind::Other;
+    // Along +x, +y, and the quarter turns that lay a part's long z axis on them.
+    let z_to_x = Quat::from_rotation_y(FRAC_PI_2);
+    let state = cx.state;
+    let bridge = cx.bridge;
+    let trolley = cx.trolley;
+    let t_wheel_y = cx.t_wheel_y;
+    let rope_x = cx.rope_x;
+    let drum_cy = cx.drum_cy;
+    let half_len = cx.half_len;
     // The drum hangs beside the girder between two cheeks of the trolley, driven by a gearbox
     // and motor on the outside of one cheek.
-    let rope_x = bridge + size::ROPE_OFFSET;
-    let drum_bottom = drum_underside_mm(l);
-    let drum_cy = drum_bottom + size::DRUM[1] * 0.5;
-    let half_len = size::DRUM[2] * 0.5;
     for (k, s) in [-1.0f32, 1.0].into_iter().enumerate() {
         let (lo_x, hi_x) = (
             bridge + size::GIRDER_WIDTH * 0.5 + 20.0,
@@ -799,7 +914,19 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
             MOTOR,
         ));
     }
+}
 
+/// Hook block, hook and the two falls of rope.
+fn hook_block(scene: &mut Scene, cx: &Cx<'_>) -> Hook {
+    let mut push = |item: Item| scene.push(item);
+    let other = ItemKind::Other;
+    // Along +x, +y, and the quarter turns that lay a part's long z axis on them.
+    let z_to_x = Quat::from_rotation_y(FRAC_PI_2);
+    let l = cx.l;
+    let state = cx.state;
+    let trolley = cx.trolley;
+    let rope_x = cx.rope_x;
+    let drum_bottom = cx.drum_bottom;
     // Hook block, hook, load and the two falls of rope.
     let (still_top, clamped) = block_top_mm(l, state.hook_m);
     let warn = state.warning || clamped;
@@ -887,6 +1014,20 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
         ));
         hook_bottom
     };
+    Hook {
+        x: hook_x,
+        z: hook_z,
+        bottom: hook_bottom,
+    }
+}
+
+fn load(scene: &mut Scene, cx: &Cx<'_>, h: &Hook) {
+    let mut push = |item: Item| scene.push(item);
+    let other = ItemKind::Other;
+    let l = cx.l;
+    let hook_x = h.x;
+    let hook_z = h.z;
+    let hook_bottom = h.bottom;
     if let Some([w, h, d]) = l.load_m {
         let (w, h, d) = (w * 1000.0, h * 1000.0, d * 1000.0);
         let load_top = hook_bottom - size::SLING;
@@ -916,6 +1057,16 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
             LOAD,
         ));
     }
+}
+
+fn slack_rope(scene: &mut Scene, cx: &Cx<'_>, h: &Hook) {
+    let mut push = |item: Item| scene.push(item);
+    let other = ItemKind::Other;
+    // Along +x, +y, and the quarter turns that lay a part's long z axis on them.
+    let z_to_x = Quat::from_rotation_y(FRAC_PI_2);
+    let state = cx.state;
+    let hook_x = h.x;
+    let hook_z = h.z;
     // Slack rope: loose pieces lie in a zigzag on the floor beside the block, at most 600 mm of
     // rope each, the pieces together as long as the rope paid out. Drawn twice as thick as the
     // rope so the heap reads from a distance.
@@ -944,6 +1095,14 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
             ));
         }
     }
+}
+
+fn limit_flags(scene: &mut Scene, cx: &Cx<'_>) {
+    let mut push = |item: Item| scene.push(item);
+    let l = cx.l;
+    let state = cx.state;
+    let trolley = cx.trolley;
+    let rope_x = cx.rope_x;
     // A flag at the height of each bound limit switch, on the far side of the rope's path.
     for (k, mark) in state.limits.iter().enumerate() {
         let y = (l.hook_start_m + mark.height_m) * 1000.0;
@@ -963,6 +1122,15 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
             tint,
         ));
     }
+}
+
+fn travel_limits(scene: &mut Scene, cx: &Cx<'_>) {
+    let mut push = |item: Item| scene.push(item);
+    let l = cx.l;
+    let state = cx.state;
+    let rail = cx.rail;
+    let bridge = cx.bridge;
+    let girder_top = cx.girder_top;
     // Travel end limits stand on the runway beam (bridge) and on the girder (trolley), upright so
     // they are not taken for the horizontal hoist flags.
     let tint_of = |kind: LimitFlag| match kind {
@@ -1009,8 +1177,6 @@ pub fn build(layout: &CraneLayout, state: &CraneState) -> Scene {
             tint_of(mark.kind),
         ));
     }
-    scene.revision = 1;
-    scene
 }
 
 /// The box around the drum, the rope, the hook block and the load: what a camera frames to look at
