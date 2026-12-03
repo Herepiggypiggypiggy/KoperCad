@@ -715,7 +715,8 @@ impl NovoApp {
                         });
                     heat_flow::through(specs, flows, loss, carried)
                 });
-            if let Some(raw) = heat_controls(
+            let section_was = mode.heat.section_on;
+            let heat_jump = heat_controls(
                 ui,
                 &mut mode.heat,
                 &mut mode.probe,
@@ -724,7 +725,14 @@ impl NovoApp {
                 through.as_ref(),
                 &mut mode.move_controls,
                 &tag_of,
-            ) {
+            );
+            if mode.heat.section_on != section_was {
+                mode.view.state.section = mode
+                    .heat
+                    .section_on
+                    .then(novo_view3d::view_state::Section::default);
+            }
+            if let Some(raw) = heat_jump {
                 // Jump to the device: select it and bring it into view.
                 let item = ItemId::new(ItemKind::Device, raw);
                 if scene.get(item).is_some() {
@@ -740,6 +748,20 @@ impl NovoApp {
         } else {
             heat_cloud::CloudView::default()
         };
+        // Peel: the walls the camera stands outside of are left out of the maps.
+        mode.heat.peeled = match (&solution, mode.heat.peel) {
+            (Some(sol), true) => heat_3d::peeled_faces(
+                &sol.snapshot,
+                Place {
+                    plate_x: sol.plate[0],
+                    plate_y: sol.plate[1],
+                    frame: scene.frame,
+                },
+                mode.view.camera.eye(),
+            ),
+            _ => [false; 6],
+        };
+        mode.heat.section_on = mode.view.state.section.is_some();
         let wanted = solution.as_ref().map(|s| (s.id, mode.heat));
         // The fix picked in the Cooling what-if, drawn but not stored.
         let (whatif_moves, preview_candidate) = match self.cabinet.heat.whatif.preview() {
@@ -2557,6 +2579,15 @@ fn heat_controls(
             )
             .on_hover_text("Opacity of the plate, wall and door maps; the cloud is drawn over them");
         }
+        ui.checkbox(&mut h.peel, "Peel").on_hover_text(
+            "Leaves out the wall and door maps between you and the inside, so the far walls and the plate show from any side",
+        );
+        ui.checkbox(&mut h.section_on, "Section").on_hover_text(
+            "Cuts the whole picture with a plane (settings in the 3D toolbar), to see into the cabinet",
+        );
+        // The slice group starts its own row: with Peel and Section the first row held no room
+        // for the Flow control at 1366 px and the dock covered it.
+        ui.end_row();
         ui.checkbox(&mut h.slice, "Slice").on_hover_text(
             "A plane through the cabinet coloured by temperature (X across, Y up, Z out of the plate)",
         );

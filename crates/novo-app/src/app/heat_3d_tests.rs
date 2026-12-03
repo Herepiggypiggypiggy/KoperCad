@@ -694,3 +694,46 @@ fn the_pointer_reads_the_surface_it_is_over() {
     off.faces[4] = false;
     assert!(hit(&snap, pl, &ray, &off).is_none());
 }
+
+#[test]
+fn peel_leaves_out_the_walls_the_eye_is_outside_of() {
+    use super::heat_3d::peeled_faces;
+    let snap = with_walls(snapshot());
+    let g = snap.grid.clone();
+    let pl = place();
+    let world = |p: [f64; 3]| pl.world(p);
+    let (x0, x1) = (g.x_edges_mm[0], *g.x_edges_mm.last().unwrap());
+    let (y0, y1) = (g.y_edges_mm[0], *g.y_edges_mm.last().unwrap());
+    let (z0, z1) = (g.z_edges_mm[0], *g.z_edges_mm.last().unwrap());
+    let (xm, ym) = (0.5 * (x0 + x1), 0.5 * (y0 + y1));
+    // In front of the door, straight on: only the door stands between the eye and the inside.
+    let front = peeled_faces(&snap, pl, world([xm, ym, z1 + 500.0]));
+    assert_eq!(front, [false, false, false, false, false, true]);
+    // Behind the plate: the rear wall.
+    let behind = peeled_faces(&snap, pl, world([xm, ym, z0 - 500.0]));
+    assert_eq!(behind, [false, false, false, false, true, false]);
+    // Off to the right and above (solver y runs down: smaller y is the top).
+    let corner = peeled_faces(&snap, pl, world([x1 + 500.0, y0 - 500.0, z1 + 500.0]));
+    assert_eq!(corner, [false, true, true, false, false, true]);
+    // Inside the box nothing is peeled.
+    assert_eq!(
+        peeled_faces(&snap, pl, world([xm, ym, 0.5 * (z0 + z1)])),
+        [false; 6]
+    );
+}
+
+#[test]
+fn a_peeled_wall_is_not_drawn_and_peel_off_draws_it() {
+    let snap = with_walls(snapshot());
+    let mut h = Heat3d {
+        plate: false,
+        walls: true,
+        door: true,
+        ..Heat3d::default()
+    };
+    assert_eq!(surface_meshes(&snap, place(), RANGE, &h).len(), 6);
+    h.peeled = [false, true, false, false, false, true];
+    assert_eq!(surface_meshes(&snap, place(), RANGE, &h).len(), 4);
+    h.peel = false;
+    assert_eq!(surface_meshes(&snap, place(), RANGE, &h).len(), 6);
+}

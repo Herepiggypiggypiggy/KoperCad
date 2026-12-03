@@ -40,7 +40,7 @@ pub(crate) fn wall_fields(snap: &CfdSnapshot, outside: bool) -> Option<&[Vec<f32
 
 /// Whether wall `face` (index into [`FACE_NAMES`], 0 to 5) is drawn.
 pub(crate) fn wall_on(h: &Heat3d, face: usize) -> bool {
-    h.faces[face] && if face == 5 { h.door } else { h.walls }
+    h.faces[face] && if face == 5 { h.door } else { h.walls } && !(h.peel && h.peeled[face])
 }
 
 /// Whether any wall or door map is on screen.

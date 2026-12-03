@@ -42,6 +42,14 @@ pub(crate) struct Heat3d {
     /// Wall and door maps use their own scale, fitted to the wall temperatures, so a wall a few
     /// kelvin above the room is not lost on the scale of the hottest device.
     pub wall_scale_fit: bool,
+    /// Peel: the wall and door maps between the camera and the inside are left out, so the far
+    /// walls and the plate show from any side.
+    pub peel: bool,
+    /// The walls the camera stands outside of, set from the camera before each draw (not a user
+    /// choice): solver face order, left, right, top, bottom, rear, door.
+    pub peeled: [bool; 6],
+    /// The section plane of the 3D view is on (mirrors the view; the Section switch edits it).
+    pub section_on: bool,
     /// Colour the device bodies by the air temperature in front of them.
     pub devices: bool,
     /// Pinned labels (tag, temperature, margin) on the hottest devices.
@@ -111,6 +119,9 @@ impl Default for Heat3d {
             look: None,
             outside: false,
             wall_scale_fit: true,
+            peel: true,
+            peeled: [false; 6],
+            section_on: false,
             devices: false,
             labels: true,
             cloud: false,
@@ -216,6 +227,32 @@ pub(crate) fn range_for(snap: &CfdSnapshot, ambient: f64, scale: Option<(f64, f6
         _ => range(snap, ambient),
     }
 }
+
+/// The walls the eye stands outside of, solver face order (left, right, top, bottom, rear, door):
+/// their maps would sit between the eye and the inside. `eye` is the camera position in the scene
+/// frame. A wall counts only when the eye is clearly beyond it, so a view straight along a wall
+/// keeps it.
+pub(crate) fn peeled_faces(snap: &CfdSnapshot, place: Place, eye: Vec3) -> [bool; 6] {
+    let g = &snap.grid;
+    let at = [
+        f64::from(eye.x) + place.plate_x,
+        place.plate_y + f64::from(place.frame.height - eye.y),
+        f64::from(eye.z),
+    ];
+    let edges = [&g.x_edges_mm, &g.y_edges_mm, &g.z_edges_mm];
+    std::array::from_fn(|face| {
+        let a = face / 2;
+        let (lo, hi) = (edges[a][0], edges[a][edges[a].len() - 1]);
+        if face % 2 == 0 {
+            at[a] < lo - PEEL_MARGIN_MM
+        } else {
+            at[a] > hi + PEEL_MARGIN_MM
+        }
+    })
+}
+
+/// How far past a wall the eye must be before its map is peeled, mm.
+const PEEL_MARGIN_MM: f64 = 1.0;
 
 /// All overlays for `settings`; empty when the result cannot be sliced.
 pub(crate) fn overlays(
@@ -356,7 +393,7 @@ pub(crate) fn surface_meshes(
                 } else {
                     settings.walls
                 };
-            if wanted {
+            if wanted && !(settings.peel && settings.peeled[face]) {
                 out.extend(wall_mesh(
                     snap,
                     place,
