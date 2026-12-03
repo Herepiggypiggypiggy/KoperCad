@@ -10,8 +10,8 @@ use novo_core::{Project, Value};
 use novo_safety::{Category, Frequency, Probability, Severity};
 use serde::{Deserialize, Serialize};
 
-use crate::app::NovoApp;
 use super::{PartBasis, PartInput, SafetyWindow, SubsystemInput};
+use crate::app::NovoApp;
 
 /// Project property holding the calculator inputs (JSON text).
 pub(in crate::app) const CALCULATOR_KEY: &str = "safety.calculator";
