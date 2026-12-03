@@ -1,9 +1,11 @@
 @title Schematic warnings are hollow triangles on the symbol (1920x1080)
 @area Schematic
 @sizes 1920x1080
+# The circuit lands where the pointer last was, so the pointer is parked first.
 # T0b: a problem is a red solid or yellow hollow triangle on its symbol or wire; the pill counts them; the list leads with the same triangle.
 click_text "New project"
 wait 20
+move 700 250
 key ctrl+k
 text "place macro"
 wait 5
@@ -22,7 +24,7 @@ expect_scene "-K1"
 shot triangles-on-drawing
 check_layout
 # A click on a triangle opens its popover: title, source badge, the numbers, actions.
-click 540 129
+click 933 292
 wait 6
 expect "Locate"
 expect "Waive"

@@ -781,8 +781,9 @@ fn an_unedited_export_of_every_qa_fixture_reads_back_without_rejects() {
 
 /// Fixtures the test may skip, by file name: damaged files the loader refuses, and a project
 /// with nothing to list. A new skip fails the test until it is listed here on purpose.
-const EXPECTED_SKIPS: [&str; 3] = [
+const EXPECTED_SKIPS: [&str; 4] = [
     "cable-proposals-none.novo",
     "damaged-cut-short.novo",
     "damaged-bad-plate.novo",
+    "damaged-project-no-meta.novo",
 ];

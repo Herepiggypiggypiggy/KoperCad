@@ -2,6 +2,7 @@
 @area Schematic
 @sizes 1920x1080
 # Test report 14: the interruption point's only pin is at the arrow tail, so a click on the tip did nothing. The whole arrow picks the pin now.
+# The hint wording is a painted step strip (not text a scenario can read), so the scene dump's tool value says the wire is under way: stale expectation, not an app bug.
 click_text "New project"
 wait 20
 key q
@@ -17,4 +18,4 @@ wait 3
 click 1000 521
 wait 5
 shot wire-from-tip
-expect "click a pin or wire to finish"
+expect_scene wire_in_progress

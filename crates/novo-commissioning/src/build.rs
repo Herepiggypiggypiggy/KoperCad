@@ -440,6 +440,60 @@ fn location_of(designation: &str) -> Option<Vec<String>> {
     DeviceTag::parse(tag).ok().map(|t| t.location)
 }
 
+/// The build steps being collected for one cabinet.
+struct Steps {
+    cab: u64,
+    out: Vec<BuildStep>,
+}
+
+impl Steps {
+    /// Adds a step and returns its number.
+    #[allow(clippy::too_many_arguments)] // one call per kind of step; the arguments are the step's fields
+    fn push(
+        &mut self,
+        phase: BuildPhase,
+        subject: u64,
+        mark: String,
+        title: String,
+        details: Vec<String>,
+        caution: Option<String>,
+        after: Vec<usize>,
+        device: Option<u64>,
+        wires: Vec<WireId>,
+    ) -> usize {
+        let number = self.out.len() + 1;
+        let fingerprint = hash(&format!("{mark}|{title}|{}", details.join("|")));
+        self.out.push(BuildStep {
+            key: StepKey {
+                cabinet: self.cab,
+                phase,
+                subject,
+            },
+            number,
+            phase,
+            mark,
+            title,
+            details,
+            caution,
+            after,
+            device,
+            surface: None,
+            wires,
+            fingerprint,
+        });
+        number
+    }
+}
+
+/// What the steps of one cabinet read.
+struct Cx<'a> {
+    project: &'a Project,
+    enclosure: &'a Structure,
+    layout: &'a novo_layout::state::CabinetLayout,
+    report: &'a novo_layout::state::Report,
+    tag: &'a str,
+}
+
 fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Option<CabinetPlan> {
     let layout = novo_layout::model::load(project, enclosure.id)?;
     let cab = enclosure.id.raw();
@@ -479,41 +533,44 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
         .map(|c| c.id)
         .collect();
 
-    let mut out: Vec<BuildStep> = Vec::new();
-    let mut push = |phase: BuildPhase,
-                    subject: u64,
-                    mark: String,
-                    title: String,
-                    details: Vec<String>,
-                    caution: Option<String>,
-                    after: Vec<usize>,
-                    device: Option<u64>,
-                    wires: Vec<WireId>|
-     -> usize {
-        let number = out.len() + 1;
-        let fingerprint = hash(&format!("{mark}|{title}|{}", details.join("|")));
-        out.push(BuildStep {
-            key: StepKey {
-                cabinet: cab,
-                phase,
-                subject,
-            },
-            number,
-            phase,
-            mark,
-            title,
-            details,
-            caution,
-            after,
-            device,
-            surface: None,
-            wires,
-            fingerprint,
-        });
-        number
+    let mut st = Steps {
+        cab,
+        out: Vec::new(),
+    };
+    let cx = Cx {
+        project,
+        enclosure,
+        layout: &layout,
+        report: &report,
+        tag: &tag,
     };
 
-    // 1. Prepare: the plan itself, before anything is cut.
+    let prepare = prepare_step(&mut st, &cx, &drill, &unplaced);
+    let drill_steps = drill_steps_of(&mut st, &drill, prepare);
+    let mut after_prepare = vec![prepare];
+    after_prepare.extend(&drill_steps);
+    let map = layout_steps(&mut st, &cx, &base, &mine, &after_prepare);
+    check_steps(&mut st, &tag, &map, &drill_steps, prepare);
+    Some(finish_plan(st, &cx, tag.clone()))
+}
+
+/// 1. Prepare: the plan itself, before anything is cut.
+fn prepare_step(
+    st: &mut Steps,
+    cx: &Cx<'_>,
+    drill: &Option<novo_layout::drill::DrillTable>,
+    unplaced: &[u64],
+) -> usize {
+    let project = cx.project;
+    let layout = cx.layout;
+    let report = cx.report;
+    let name = |id: u64| {
+        project
+            .get::<novo_core::Device>(novo_core::DeviceId::from(id))
+            .map(|d| d.tag.to_string())
+            .unwrap_or_else(|| format!("device {id}"))
+    };
+    let tag = cx.tag.to_owned();
     let tags = |ids: &[u64]| {
         let mut t: Vec<String> = ids.iter().map(|&i| name(i)).collect();
         t.sort();
@@ -523,7 +580,7 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
     if !unplaced.is_empty() {
         warnings.push(format!(
             "Devices not placed on the plate: {}",
-            tags(&unplaced)
+            tags(unplaced)
         ));
     }
     if !report.collisions.is_empty() {
@@ -556,7 +613,7 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
             tags(&report.guessed)
         ));
     }
-    if let Some(t) = &drill
+    if let Some(t) = drill
         && !t.problems.is_empty()
     {
         warnings.push(format!(
@@ -564,7 +621,7 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
             t.problems.join("; ")
         ));
     }
-    let prepare = push(
+    st.push(
         BuildPhase::Prepare,
         0,
         tag.clone(),
@@ -584,11 +641,17 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
         vec![],
         None,
         vec![],
-    );
+    )
+}
 
-    // 2. Drill: one diameter at a time, smallest first, then cut-outs.
+/// 2. Drill: one diameter at a time, smallest first, then cut-outs.
+fn drill_steps_of(
+    st: &mut Steps,
+    drill: &Option<novo_layout::drill::DrillTable>,
+    prepare: usize,
+) -> Vec<usize> {
     let mut drill_steps: Vec<usize> = Vec::new();
-    if let Some(table) = &drill {
+    if let Some(table) = drill {
         for (surface, dia, count) in table.summary() {
             let rows: Vec<String> = table
                 .holes
@@ -597,7 +660,7 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
                 .map(|h| format!("({}, {})", mm1(h.x), mm1(h.y)))
                 .collect();
             let on = surface.name();
-            let n = push(
+            let n = st.push(
                 BuildPhase::Drill,
                 (surface_id(&surface) << 20) | (dia * 100.0).round() as u64,
                 format!("dia {} mm", mm(dia)),
@@ -622,7 +685,7 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
             drill_steps.push(n);
         }
         for c in &table.cutouts {
-            let n = push(
+            let n = st.push(
                 BuildPhase::Drill,
                 (1 << 62) | (surface_id(&c.surface) << 20) | c.no as u64,
                 format!("C{}", c.no),
@@ -642,22 +705,35 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
             drill_steps.push(n);
         }
     }
-    let mut after_prepare = vec![prepare];
-    after_prepare.extend(&drill_steps);
+    drill_steps
+}
 
-    // 3..: the layout engine's order. Its step numbers are mapped to ours.
+/// The layout engine's step that waits for the same steps as before, in our numbers.
+fn mapped_after(
+    s: &novo_layout::assembly::Step,
+    map: &BTreeMap<usize, usize>,
+    after_prepare: &[usize],
+) -> Vec<usize> {
+    let mut v: Vec<usize> = s.after.iter().filter_map(|a| map.get(a).copied()).collect();
+    if matches!(s.phase, Phase::Rails | Phase::Ducts) {
+        v = after_prepare.to_vec();
+    }
+    v
+}
+
+/// 3..: the layout engine's order. Its step numbers are mapped to ours.
+fn layout_steps(
+    st: &mut Steps,
+    cx: &Cx<'_>,
+    base: &[novo_layout::assembly::Step],
+    mine: &[&WireCutJob],
+    after_prepare: &[usize],
+) -> BTreeMap<usize, usize> {
     let mut map: BTreeMap<usize, usize> = BTreeMap::new();
     let mut wire_at = 0usize;
     let mut seen_wires: BTreeMap<u64, u64> = BTreeMap::new();
     let mut device_numbers: Vec<usize> = Vec::new();
-    for s in &base {
-        let mapped_after = |map: &BTreeMap<usize, usize>| -> Vec<usize> {
-            let mut v: Vec<usize> = s.after.iter().filter_map(|a| map.get(a).copied()).collect();
-            if matches!(s.phase, Phase::Rails | Phase::Ducts) {
-                v = after_prepare.clone();
-            }
-            v
-        };
+    for s in base {
         let n = match s.phase {
             Phase::Rails | Phase::Ducts => {
                 let phase = if s.phase == Phase::Rails {
@@ -665,39 +741,70 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
                 } else {
                     BuildPhase::Ducts
                 };
-                push(
+                st.push(
                     phase,
                     s.subject.unwrap_or(0),
                     s.mark.clone(),
                     s.text.clone(),
                     vec![],
                     None,
-                    mapped_after(&map),
+                    mapped_after(s, &map, after_prepare),
                     None,
                     vec![],
                 )
             }
             Phase::Devices => {
-                let id = s.subject.unwrap_or(0);
-                let mut details = Vec::new();
-                if let Some(d) = project.get::<novo_core::Device>(novo_core::DeviceId::from(id)) {
-                    details.push(part_text(project, d));
-                }
-                if let Some(surface) = layout.off_plate.get(&id) {
-                    details.extend(surface_position(
-                        project,
-                        enclosure.id,
-                        &layout,
-                        id,
-                        surface,
-                    ));
-                }
-                let guessed = report.guessed.contains(&id);
-                let title = match layout.off_plate.get(&id) {
-                    Some(surface) => format!("Fit {} on the {surface}", s.mark),
-                    None => s.text.clone(),
-                };
-                let n = push(
+                let mapped = mapped_after(s, &map, after_prepare);
+                device_step(st, cx, s, mapped, (after_prepare, &mut device_numbers))
+            }
+            Phase::Wires => {
+                let job = mine[wire_at];
+                wire_at += 1;
+                wire_step(st, cx.enclosure, job, &device_numbers, &mut seen_wires)
+            }
+            Phase::Labels => st.push(
+                BuildPhase::Labels,
+                s.subject.unwrap_or(0),
+                s.mark.clone(),
+                s.text.clone(),
+                vec![],
+                None,
+                mapped_after(s, &map, after_prepare),
+                s.subject,
+                vec![],
+            ),
+        };
+        map.insert(s.number, n);
+    }
+    map
+}
+
+/// A device: its part, where it goes off the plate, and what it waits for.
+fn device_step(
+    st: &mut Steps,
+    cx: &Cx<'_>,
+    s: &novo_layout::assembly::Step,
+    mapped: Vec<usize>,
+    (after_prepare, device_numbers): (&[usize], &mut Vec<usize>),
+) -> usize {
+    let project = cx.project;
+    let enclosure = cx.enclosure;
+    let layout = cx.layout;
+    let report = cx.report;
+    let id = s.subject.unwrap_or(0);
+    let mut details = Vec::new();
+    if let Some(d) = project.get::<novo_core::Device>(novo_core::DeviceId::from(id)) {
+        details.push(part_text(project, d));
+    }
+    if let Some(surface) = layout.off_plate.get(&id) {
+        details.extend(surface_position(project, enclosure.id, layout, id, surface));
+    }
+    let guessed = report.guessed.contains(&id);
+    let title = match layout.off_plate.get(&id) {
+        Some(surface) => format!("Fit {} on the {surface}", s.mark),
+        None => s.text.clone(),
+    };
+    let n = st.push(
                     BuildPhase::Devices,
                     id,
                     s.mark.clone(),
@@ -708,115 +815,118 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
                             .to_owned()
                     }),
                     {
-                        let mut a = mapped_after(&map);
+                        let mut a = mapped;
                         // A device on the bare plate is screwed on after the
                         // drilling, a clip-on device after its rail.
                         if a.is_empty() {
-                            a = after_prepare.clone();
+                            a = after_prepare.to_vec();
                         }
                         a
                     },
                     Some(id),
                     vec![],
                 );
-                device_numbers.push(n);
-                n
-            }
-            Phase::Wires => {
-                let job = mine[wire_at];
-                wire_at += 1;
-                let end = |label: &str, e: &novo_reports::WireEnd, here: bool| {
-                    format!(
-                        "{label} {}{}{}{}",
-                        e.designation,
-                        e.strip_mm
-                            .map(|s| format!(", strip {} mm", mm(s)))
-                            .unwrap_or_default(),
-                        e.ferrule
-                            .as_ref()
-                            .map(|f| format!(", ferrule {f}"))
-                            .unwrap_or_default(),
-                        if here { "" } else { " (in another cabinet)" }
-                    )
-                };
-                let mut details = vec![
-                    end("From", &job.end_a, here(&job.end_a.designation)),
-                    end("To", &job.end_b, here(&job.end_b.designation)),
-                ];
-                if !job.colour.is_empty() || job.cross_section_mm2.is_some() {
-                    details.push(format!(
-                        "{}{} mm²",
-                        if job.colour.is_empty() {
-                            String::new()
-                        } else {
-                            format!("{}, ", job.colour)
-                        },
-                        job.cross_section_mm2.map_or("?".to_owned(), mm)
-                    ));
-                }
-                let estimate = novo_reports::is_estimate(&job.basis);
-                let mut caution = Vec::new();
-                if estimate {
-                    caution.push(format!(
-                        "The length is an estimate (basis: {}). Cut long and trim at the terminal.",
-                        job.basis
-                    ));
-                }
-                if job.cross_section_mm2.is_none() {
-                    caution.push("No cross-section is set for this wire.".to_owned());
-                }
-                // A drawn wire can be part of two connections: the second
-                // one gets its own key.
-                let first = job.wires.first().map_or(0, |w| w.raw());
-                let again = seen_wires.entry(first).or_insert(0u64);
-                let key_wire = first | (*again << 40);
-                *again += 1;
-                push(
-                    BuildPhase::Wires,
-                    key_wire,
-                    if job.number.is_empty() {
-                        "(no number)".to_owned()
-                    } else {
-                        job.number.clone()
-                    },
-                    format!(
-                        "Cut {} mm and run the {} wire {}",
-                        mm(job.cut_mm),
-                        circuit_name(circuit_rank(job)),
-                        if job.number.is_empty() {
-                            String::new()
-                        } else {
-                            job.number.clone()
-                        }
-                    )
-                    .trim_end()
-                    .to_owned(),
-                    details,
-                    (!caution.is_empty()).then(|| caution.join(" ")),
-                    device_numbers.clone(),
-                    None,
-                    job.wires.clone(),
-                )
-            }
-            Phase::Labels => push(
-                BuildPhase::Labels,
-                s.subject.unwrap_or(0),
-                s.mark.clone(),
-                s.text.clone(),
-                vec![],
-                None,
-                mapped_after(&map),
-                s.subject,
-                vec![],
-            ),
-        };
-        map.insert(s.number, n);
-    }
+    device_numbers.push(n);
+    n
+}
 
+/// A wire: its two ends, colour and cross-section, and the cautions.
+fn wire_step(
+    st: &mut Steps,
+    enclosure: &Structure,
+    job: &WireCutJob,
+    device_numbers: &[usize],
+    seen_wires: &mut BTreeMap<u64, u64>,
+) -> usize {
+    let here = |designation: &str| {
+        !enclosure.tag.location.is_empty()
+            && location_of(designation).is_some_and(|l| l == enclosure.tag.location)
+    };
+    let end = |label: &str, e: &novo_reports::WireEnd, here: bool| {
+        format!(
+            "{label} {}{}{}{}",
+            e.designation,
+            e.strip_mm
+                .map(|s| format!(", strip {} mm", mm(s)))
+                .unwrap_or_default(),
+            e.ferrule
+                .as_ref()
+                .map(|f| format!(", ferrule {f}"))
+                .unwrap_or_default(),
+            if here { "" } else { " (in another cabinet)" }
+        )
+    };
+    let mut details = vec![
+        end("From", &job.end_a, here(&job.end_a.designation)),
+        end("To", &job.end_b, here(&job.end_b.designation)),
+    ];
+    if !job.colour.is_empty() || job.cross_section_mm2.is_some() {
+        details.push(format!(
+            "{}{} mm²",
+            if job.colour.is_empty() {
+                String::new()
+            } else {
+                format!("{}, ", job.colour)
+            },
+            job.cross_section_mm2.map_or("?".to_owned(), mm)
+        ));
+    }
+    let estimate = novo_reports::is_estimate(&job.basis);
+    let mut caution = Vec::new();
+    if estimate {
+        caution.push(format!(
+            "The length is an estimate (basis: {}). Cut long and trim at the terminal.",
+            job.basis
+        ));
+    }
+    if job.cross_section_mm2.is_none() {
+        caution.push("No cross-section is set for this wire.".to_owned());
+    }
+    // A drawn wire can be part of two connections: the second
+    // one gets its own key.
+    let first = job.wires.first().map_or(0, |w| w.raw());
+    let again = seen_wires.entry(first).or_insert(0u64);
+    let key_wire = first | (*again << 40);
+    *again += 1;
+    st.push(
+        BuildPhase::Wires,
+        key_wire,
+        if job.number.is_empty() {
+            "(no number)".to_owned()
+        } else {
+            job.number.clone()
+        },
+        format!(
+            "Cut {} mm and run the {} wire {}",
+            mm(job.cut_mm),
+            circuit_name(circuit_rank(job)),
+            if job.number.is_empty() {
+                String::new()
+            } else {
+                job.number.clone()
+            }
+        )
+        .trim_end()
+        .to_owned(),
+        details,
+        (!caution.is_empty()).then(|| caution.join(" ")),
+        device_numbers.to_vec(),
+        None,
+        job.wires.clone(),
+    )
+}
+
+fn check_steps(
+    st: &mut Steps,
+    tag: &str,
+    map: &BTreeMap<usize, usize>,
+    drill_steps: &[usize],
+    prepare: usize,
+) {
     // The last step: what a person confirms by eye.
     let everything: Vec<usize> = (1..=map
         .values()
-        .chain(&drill_steps)
+        .chain(drill_steps)
         .copied()
         .max()
         .unwrap_or(prepare)
@@ -830,10 +940,10 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
     .into_iter()
     .enumerate()
     {
-        push(
+        st.push(
             BuildPhase::Check,
             i as u64,
-            tag.clone(),
+            tag.to_owned(),
             text.to_owned(),
             vec![],
             None,
@@ -842,17 +952,22 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
             vec![],
         );
     }
+}
+
+fn finish_plan(st: Steps, cx: &Cx<'_>, tag: String) -> CabinetPlan {
+    let Steps { cab, mut out } = st;
+    let layout = cx.layout;
     for step in &mut out {
         step.surface = step
             .device
             .filter(|_| step.phase == BuildPhase::Devices)
             .and_then(|d| layout.off_plate.get(&d).cloned());
     }
-    Some(CabinetPlan {
+    CabinetPlan {
         cabinet: cab,
         tag,
         steps: out,
-    })
+    }
 }
 
 /// Where a device off the mounting plate goes, in words a person with a

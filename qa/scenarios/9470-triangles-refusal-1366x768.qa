@@ -1,9 +1,11 @@
-@title A refused edit is a triangle with the reason in a popover, not a toast (1366x768)
+@title A refused rename says why under the Inspector field, not in a toast (1366x768)
 @area Schematic
 @sizes 1366x768
-# T7: a refused edit (a tag with a character a tag cannot have) is a yellow triangle on the selected symbol; the reason is in its popover; it goes with the next input. No toast.
+# A refused rename (a tag with a character a tag cannot have) keeps the reason under the Inspector tag field and puts no triangle or toast on the drawing; it goes when the selection ends. (T7 first drew a triangle with a popover; #2121 moved the reason under the field on purpose, so this scenario follows it.)
+# The circuit lands where the pointer last was, so the pointer is parked first.
 click_text "New project"
 wait 20
+move 300 200
 key ctrl+k
 text "place macro"
 wait 5
@@ -21,7 +23,7 @@ wait 30
 # Select the stop button (no problem of its own), then give it a tag a tag cannot have.
 click 700 200
 wait 4
-click 520 399
+click 466 322
 wait 6
 double_click 1100 174
 wait 4
@@ -33,18 +35,14 @@ key Enter
 wait 8
 shot refused-edit
 check_layout
-# The triangle is on the symbol; its popover names the reason and offers Copy.
-click 535 384
-wait 6
-expect "Could not rename"
-expect "Copy"
-shot refused-popover
-check_layout
-key Escape
-wait 4
+# The reason sits under the field; nothing about it is toasted.
+expect "not allowed in a level"
 expect_not "Could not rename"
-# The next input takes the triangle away.
+shot refused-reason
+check_layout
+# Selecting nothing takes the reason away.
 click 700 200
 wait 6
+expect_not "not allowed in a level"
 shot refused-gone
 check_layout

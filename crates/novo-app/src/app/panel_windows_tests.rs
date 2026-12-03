@@ -245,10 +245,15 @@ fn a_double_click_on_a_dialog_title_maximises_it_and_again_restores_it() {
     let t = double_click(&mut d, home.center_top() + egui::vec2(0.0, 10.0), 100.0);
     let big = rect_of(&d, win).unwrap();
     assert!(
-        big.width() > SIZE.x - 40.0 && big.height() > SIZE.y - 80.0,
+        big.width() > SIZE.x - 100.0 && big.height() > SIZE.y - 80.0,
         "fills the window: {home:?} -> {big:?}"
     );
     assert!(screen().contains_rect(big), "{big:?}");
+    // It stays beside the tool rail, whose buttons it must not cover.
+    assert!(
+        big.left() >= d.app.wb.rail_rect.map_or(0.0, |r| r.right()),
+        "{big:?}"
+    );
     double_click(&mut d, big.center_top() + egui::vec2(0.0, 10.0), t);
     let back = rect_of(&d, win).unwrap();
     assert!(near(back, home), "{home:?} -> {back:?}");
@@ -490,4 +495,15 @@ fn no_fixed_window_is_built_outside_the_panel_helpers() {
         "use panel::Panel, panel::Float, panel::dialog or panel::modal, or list the area in this test with the reason it is not a window:\n{}",
         found.join("\n")
     );
+}
+
+#[test]
+fn the_rail_edge_goes_back_to_zero_when_the_rail_is_hidden() {
+    let (_dir, mut d) = open_project();
+    let id = egui::Id::new("panel_rail_right");
+    let edge = |d: &Drive| d.ctx.data(|x| x.get_temp::<f32>(id)).unwrap_or(0.0);
+    assert!(edge(&d) > 20.0, "the rail is drawn");
+    d.app.focus_mode = true;
+    settle(&mut d);
+    assert_eq!(edge(&d), 0.0);
 }

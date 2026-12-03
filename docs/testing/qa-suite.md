@@ -187,7 +187,7 @@ a run on clean main (name its sha). Evidence goes to the project mount, never in
 
 | Gate | Command | What it proves |
 | --- | --- | --- |
-| G4 QA | `scripts/qa-gate.sh --out /mnt/project-files/qa/pr<N>-<sha8>` | the 61 scenarios of `qa/gates/restructure.list` (acceptance 01 to 08, 20, 30, journeys 10 and 13, one to four per app area) pass at 1366x768 and 1920x1080, about 41 minutes on a 4-core cloud box. Journey 11 and 12 and scenario 795 are red on main and wait in `restructure-pending.list` (`--with-pending` runs them). `--list` prints them; `gate.md` in the output has the sha and wall time; `timings.tsv` the seconds per scenario |
+| G4 QA | `scripts/qa-gate.sh --out /mnt/project-files/qa/pr<N>-<sha8>` | the 64 scenarios of `qa/gates/restructure.list` (acceptance 01 to 08, 20, 30, journeys 10 to 13, one to four per app area) pass at 1366x768 and 1920x1080, about 44 minutes on a 4-core cloud box. A scenario that is red on main waits in `restructure-pending.list` (empty now; `--with-pending` runs it). `--list` prints them; `gate.md` in the output has the sha and wall time; `timings.tsv` the seconds per scenario |
 | G4 self-test | `scripts/qa-gate.sh smoke --prove --out DIR` | runs the 3 scenarios of `smoke.list` plus `qa/gates/guard-must-fail.qa` and requires the run to fail (about 3 minutes; leave out `smoke` to prove the full list), so a green gate is not a gate that cannot fail |
 
 All are bash scripts that run on Linux CI and in Git Bash on Windows without admin rights; the gate

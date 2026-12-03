@@ -235,6 +235,22 @@ pub fn build_preview(
     today: &str,
     catalog: &Catalog,
 ) -> ImportPreview {
+    let aliases = crate::MakerAliases::default_path()
+        .map(|p| crate::MakerAliases::load(&p))
+        .unwrap_or_default();
+    build_preview_with(sheet, mapping, file, today, catalog, &aliases)
+}
+
+/// [`build_preview`] with the maker aliases already loaded, so a caller
+/// that rebuilds the preview after every change reads the file once.
+pub fn build_preview_with(
+    sheet: &Sheet,
+    mapping: &Mapping,
+    file: &str,
+    today: &str,
+    catalog: &Catalog,
+    aliases: &crate::MakerAliases,
+) -> ImportPreview {
     let problems = mapping.problems();
     if !problems.is_empty() {
         return ImportPreview {
@@ -242,9 +258,6 @@ pub fn build_preview(
             ..Default::default()
         };
     }
-    let aliases = crate::MakerAliases::default_path()
-        .map(|p| crate::MakerAliases::load(&p))
-        .unwrap_or_default();
     let mut rows: Vec<PreviewRow> = Vec::new();
     let mut built: Vec<Option<CatalogPart>> = Vec::new();
     let mut by_key: HashMap<PartKey, usize> = HashMap::new();
@@ -266,15 +279,7 @@ pub fn build_preview(
             issues: Vec::new(),
             part: None,
         };
-        match read_row(
-            cells,
-            mapping,
-            file,
-            today,
-            &aliases,
-            &mut row,
-            &mut assumed,
-        ) {
+        match read_row(cells, mapping, file, today, aliases, &mut row, &mut assumed) {
             Some(part) => {
                 row.manufacturer = part.manufacturer.clone();
                 row.order_number = part.order_number.clone();

@@ -464,196 +464,284 @@ pub fn plate_drawing(
     let u = scale;
     let (w, h) = sheet_size(layout, surface);
     let t = TEXT_MM * u;
+    let cx = Cx {
+        layout,
+        features,
+        table,
+        surface,
+        u,
+        w,
+        h,
+        t,
+    };
     let mut m = Marks::default();
     m.rect(Layer::Plate, (0.0, 0.0), (w, h));
 
     if *surface == Surface::Plate {
-        let usable = layout.plate.usable();
-        if layout.plate.margin > 0.0 {
-            m.rect(
-                Layer::Margin,
-                (usable.x, usable.y),
-                (usable.right(), usable.bottom()),
-            );
-        }
-        for r in &layout.rails {
-            for d in [-17.5, 17.5] {
-                let (a, b) = if r.vertical {
-                    ((r.x + d, r.y), (r.x + d, r.y + r.length))
-                } else {
-                    ((r.x, r.y + d), (r.x + r.length, r.y + d))
-                };
-                m.line(Layer::Rails, a, b);
-            }
-        }
-        let label = |p: &Placement| {
-            features
-                .iter()
-                .find(|f| f.id == p.id)
-                .map_or_else(|| format!("#{}", p.id), |f| f.label.clone())
-        };
-        // Ducts are drawn as outlines, like the rails.
-        for d in &layout.ducts {
-            let f = d.footprint();
-            m.rect(Layer::Rails, (f.x, f.y), (f.right(), f.bottom()));
-        }
-        // Text already on the sheet: the hole and cut-out numbers. A tag is
-        // moved to a free spot instead of lying on them.
-        let glyph = 0.6 * t;
-        let mut taken: Vec<(f64, f64, f64, f64)> = Vec::new();
-        let (plate_holes, plate_cutouts) = table.on(surface);
-        for hr in &plate_holes {
-            let c = hr.dia / 2.0 + 1.5 * u;
-            let wd = glyph * hr.no.to_string().len() as f64;
-            taken.push((hr.x + c, hr.y - 0.5 * u - t, hr.x + c + wd, hr.y - 0.5 * u));
-        }
-        for c in &plate_cutouts {
-            let half_w = match c.shape {
-                crate::drill::CutoutShape::Rect { w, .. } => w / 2.0,
-                crate::drill::CutoutShape::Round { dia } => dia / 2.0,
-            };
-            let half_h = match c.shape {
-                crate::drill::CutoutShape::Rect { h, .. } => h / 2.0,
-                crate::drill::CutoutShape::Round { dia } => dia / 2.0,
-            };
-            let wd = glyph * (c.no.to_string().len() + 1) as f64;
-            let (x0, y0) = (c.x + half_w + u, c.y - half_h);
-            taken.push((x0, y0, x0 + wd, y0 + t));
-        }
-        // Texts closer than a fifth of a text height count as touching.
-        let pad = 0.2 * t;
-        let hits = |b: (f64, f64, f64, f64), taken: &[(f64, f64, f64, f64)]| {
-            taken
-                .iter()
-                .any(|o| b.0 < o.2 + pad && o.0 < b.2 + pad && b.1 < o.3 + pad && o.1 < b.3 + pad)
-        };
-        // The rail and duct marks (`R1`, `D1`) of the cut list, the drill plan and the assembly
-        // checklist: each sits at the start of its rail, on a free spot, before the device tags are placed around it.
-        let boxes: Vec<(f64, f64, f64, f64)> = layout
-            .placements
-            .iter()
-            .map(|p| {
-                let f = p.footprint();
-                (f.x, f.y, f.right(), f.bottom())
-            })
-            .collect();
-        let mut bar_marks: Vec<(String, (f64, f64, f64, f64))> = Vec::new();
-        let rail_marks = crate::marks::rail_marks(&layout.rails);
-        for r in &layout.rails {
-            let Some(text) = rail_marks.get(&r.id) else {
-                continue;
-            };
-            let band = crate::RAIL_BAND_MM / 2.0;
-            let (x0, y0) = (r.x, r.y);
-            let cands: [(f64, f64, HAlign, VAlign); 3] = if r.vertical {
-                [
-                    (x0 + band + u, y0 + t, HAlign::Left, VAlign::Top),
-                    (x0 - band - u, y0 + t, HAlign::Right, VAlign::Top),
-                    (x0, y0 - 0.8 * u, HAlign::Center, VAlign::Bottom),
-                ]
-            } else {
-                [
-                    (x0 - u, y0, HAlign::Right, VAlign::Middle),
-                    (x0, y0 - band - 0.8 * u, HAlign::Left, VAlign::Bottom),
-                    (x0, y0 + band + 0.8 * u, HAlign::Left, VAlign::Top),
-                ]
-            };
-            bar_marks.push(place_mark(text, &cands, glyph, t, (w, h), &taken, &boxes));
-            if let Some((_, b)) = bar_marks.last() {
-                taken.push(*b);
-            }
-        }
-        let duct_marks = crate::marks::duct_marks(&layout.ducts);
-        for d in &layout.ducts {
-            let Some(text) = duct_marks.get(&d.id) else {
-                continue;
-            };
-            let f = d.footprint();
-            let cands: [(f64, f64, HAlign, VAlign); 3] = [
-                (f.x + u, f.y + f.h / 2.0, HAlign::Left, VAlign::Middle),
-                (f.x, f.y - 0.8 * u, HAlign::Left, VAlign::Bottom),
-                (f.x, f.bottom() + 0.8 * u, HAlign::Left, VAlign::Top),
-            ];
-            bar_marks.push(place_mark(text, &cands, glyph, t, (w, h), &taken, &boxes));
-            if let Some((_, b)) = bar_marks.last() {
-                taken.push(*b);
-            }
-        }
-        for (text, b) in &bar_marks {
-            let (hx, vy) = ((b.0 + b.2) / 2.0, (b.1 + b.3) / 2.0);
-            m.text(
-                Layer::Text,
-                (hx, vy),
-                t,
-                0.0,
-                (HAlign::Center, VAlign::Middle),
-                text.clone(),
-                true,
-            );
-        }
-        for p in &layout.placements {
-            let f = p.footprint();
-            m.rect(Layer::Devices, (f.x, f.y), (f.right(), f.bottom()));
-            // The short tag (`-F1` of `=A1+CAB-F1`) sits above the outline, so
-            // it never lies on the hole numbers inside the device and
-            // neighbouring tags stay apart. The full tag is in the tables.
-            let full = label(p);
-            let short = full
-                .rfind('-')
-                .map_or(full.as_str(), |i| &full[i..])
-                .to_owned();
-            // A long tag is cut to what fits between the sheet edges and a
-            // sane length; the full tag is in the tables.
-            let cx = f.x + f.w / 2.0;
-            let room = cx.min(w - cx).max(0.0) * 2.0;
-            let fit = ((room / glyph).floor() as usize).clamp(3, 24);
-            let short: String = short.chars().take(fit).collect();
-            let wd = glyph * short.chars().count() as f64;
-            let (x0, x1) = (cx - wd / 2.0, cx + wd / 2.0);
-            // Above the outline, else below it; when tags of narrow neighbours
-            // meet, a second and third row each way. Never across the plate's
-            // top edge line or the sheet's bottom edge.
-            let row = t + 0.3 * u;
-            let mut spots: Vec<(f64, VAlign, TextBox)> = Vec::new();
-            for k in 0..3 {
-                let up = f.y - 0.8 * u - k as f64 * row;
-                if up - t >= u {
-                    spots.push((up, VAlign::Bottom, (x0, up - t, x1, up)));
-                }
-                let down = f.bottom() + 0.8 * u + k as f64 * row;
-                if down + t <= h - u {
-                    spots.push((down, VAlign::Top, (x0, down, x1, down + t)));
-                }
-            }
-            // All rows taken: the one that lies on the fewest other texts.
-            let crowd = |b: TextBox| {
-                taken
-                    .iter()
-                    .filter(|o| hits(b, std::slice::from_ref(*o)))
-                    .count()
-            };
-            let &(y, v, b) = spots
-                .iter()
-                .find(|(_, _, b)| !hits(*b, &taken))
-                .or_else(|| spots.iter().min_by_key(|(_, _, b)| crowd(*b)))
-                .unwrap_or(&(
-                    f.bottom() + 0.8 * u,
-                    VAlign::Top,
-                    (x0, f.bottom() + 0.8 * u, x1, f.bottom() + 0.8 * u + t),
-                ));
-            taken.push(b);
-            m.text(
-                Layer::Text,
-                (cx, y),
-                t,
-                0.0,
-                (HAlign::Center, v),
-                short,
-                false,
-            );
-        }
+        plate_outlines(&cx, &mut m);
+        let mut taken = taken_texts(&cx);
+        rail_duct_marks(&cx, &mut m, &mut taken);
+        device_tags(&cx, &mut m, &mut taken);
     }
 
+    let (xs, ys) = hole_marks(&cx, &mut m);
+    ordinate_dimensions(&cx, &mut m, xs, ys);
+    overall_dimensions(&cx, &mut m);
+
+    PlateDrawing {
+        surface: surface.clone(),
+        width: w,
+        height: h,
+        scale,
+        marks: m,
+    }
+}
+
+/// What every part of the drawing reads: the cabinet, the drill table and the sheet.
+#[derive(Clone, Copy)]
+struct Cx<'a> {
+    layout: &'a CabinetLayout,
+    features: &'a [DeviceFeatures],
+    table: &'a DrillTable,
+    surface: &'a Surface,
+    /// The scale denominator.
+    u: f64,
+    w: f64,
+    h: f64,
+    /// The text height on the sheet.
+    t: f64,
+}
+
+/// The plate edge margin, the rails and the ducts.
+fn plate_outlines(cx: &Cx<'_>, m: &mut Marks) {
+    let layout = cx.layout;
+    let usable = layout.plate.usable();
+    if layout.plate.margin > 0.0 {
+        m.rect(
+            Layer::Margin,
+            (usable.x, usable.y),
+            (usable.right(), usable.bottom()),
+        );
+    }
+    for r in &layout.rails {
+        for d in [-17.5, 17.5] {
+            let (a, b) = if r.vertical {
+                ((r.x + d, r.y), (r.x + d, r.y + r.length))
+            } else {
+                ((r.x, r.y + d), (r.x + r.length, r.y + d))
+            };
+            m.line(Layer::Rails, a, b);
+        }
+    }
+    // Ducts are drawn as outlines, like the rails.
+    for d in &layout.ducts {
+        let f = d.footprint();
+        m.rect(Layer::Rails, (f.x, f.y), (f.right(), f.bottom()));
+    }
+}
+
+/// Text already on the sheet: the hole and cut-out numbers. A tag is
+/// moved to a free spot instead of lying on them.
+fn taken_texts(cx: &Cx<'_>) -> Vec<(f64, f64, f64, f64)> {
+    let Cx {
+        table,
+        surface,
+        u,
+        t,
+        ..
+    } = *cx;
+    let glyph = 0.6 * t;
+    let mut taken: Vec<(f64, f64, f64, f64)> = Vec::new();
+    let (plate_holes, plate_cutouts) = table.on(surface);
+    for hr in &plate_holes {
+        let c = hr.dia / 2.0 + 1.5 * u;
+        let wd = glyph * hr.no.to_string().len() as f64;
+        taken.push((hr.x + c, hr.y - 0.5 * u - t, hr.x + c + wd, hr.y - 0.5 * u));
+    }
+    for c in &plate_cutouts {
+        let half_w = match c.shape {
+            crate::drill::CutoutShape::Rect { w, .. } => w / 2.0,
+            crate::drill::CutoutShape::Round { dia } => dia / 2.0,
+        };
+        let half_h = match c.shape {
+            crate::drill::CutoutShape::Rect { h, .. } => h / 2.0,
+            crate::drill::CutoutShape::Round { dia } => dia / 2.0,
+        };
+        let wd = glyph * (c.no.to_string().len() + 1) as f64;
+        let (x0, y0) = (c.x + half_w + u, c.y - half_h);
+        taken.push((x0, y0, x0 + wd, y0 + t));
+    }
+    taken
+}
+
+/// The rail and duct marks (`R1`, `D1`) of the cut list, the drill plan and the assembly
+/// checklist: each sits at the start of its rail, on a free spot, before the device tags are placed around it.
+fn rail_duct_marks(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f64)>) {
+    let Cx {
+        layout, u, w, h, t, ..
+    } = *cx;
+    let glyph = 0.6 * t;
+    let boxes: Vec<(f64, f64, f64, f64)> = layout
+        .placements
+        .iter()
+        .map(|p| {
+            let f = p.footprint();
+            (f.x, f.y, f.right(), f.bottom())
+        })
+        .collect();
+    let mut bar_marks: Vec<(String, (f64, f64, f64, f64))> = Vec::new();
+    let rail_marks = crate::marks::rail_marks(&layout.rails);
+    for r in &layout.rails {
+        let Some(text) = rail_marks.get(&r.id) else {
+            continue;
+        };
+        let band = crate::RAIL_BAND_MM / 2.0;
+        let (x0, y0) = (r.x, r.y);
+        let cands: [(f64, f64, HAlign, VAlign); 3] = if r.vertical {
+            [
+                (x0 + band + u, y0 + t, HAlign::Left, VAlign::Top),
+                (x0 - band - u, y0 + t, HAlign::Right, VAlign::Top),
+                (x0, y0 - 0.8 * u, HAlign::Center, VAlign::Bottom),
+            ]
+        } else {
+            [
+                (x0 - u, y0, HAlign::Right, VAlign::Middle),
+                (x0, y0 - band - 0.8 * u, HAlign::Left, VAlign::Bottom),
+                (x0, y0 + band + 0.8 * u, HAlign::Left, VAlign::Top),
+            ]
+        };
+        bar_marks.push(place_mark(text, &cands, glyph, t, (w, h), taken, &boxes));
+        if let Some((_, b)) = bar_marks.last() {
+            taken.push(*b);
+        }
+    }
+    let duct_marks = crate::marks::duct_marks(&layout.ducts);
+    for d in &layout.ducts {
+        let Some(text) = duct_marks.get(&d.id) else {
+            continue;
+        };
+        let f = d.footprint();
+        let cands: [(f64, f64, HAlign, VAlign); 3] = [
+            (f.x + u, f.y + f.h / 2.0, HAlign::Left, VAlign::Middle),
+            (f.x, f.y - 0.8 * u, HAlign::Left, VAlign::Bottom),
+            (f.x, f.bottom() + 0.8 * u, HAlign::Left, VAlign::Top),
+        ];
+        bar_marks.push(place_mark(text, &cands, glyph, t, (w, h), taken, &boxes));
+        if let Some((_, b)) = bar_marks.last() {
+            taken.push(*b);
+        }
+    }
+    for (text, b) in &bar_marks {
+        let (hx, vy) = ((b.0 + b.2) / 2.0, (b.1 + b.3) / 2.0);
+        m.text(
+            Layer::Text,
+            (hx, vy),
+            t,
+            0.0,
+            (HAlign::Center, VAlign::Middle),
+            text.clone(),
+            true,
+        );
+    }
+}
+
+/// Every device outline with its tag.
+fn device_tags(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f64)>) {
+    let Cx {
+        layout,
+        features,
+        u,
+        w,
+        h,
+        t,
+        ..
+    } = *cx;
+    let glyph = 0.6 * t;
+    let label = |p: &Placement| {
+        features
+            .iter()
+            .find(|f| f.id == p.id)
+            .map_or_else(|| format!("#{}", p.id), |f| f.label.clone())
+    };
+    // Texts closer than a fifth of a text height count as touching.
+    let pad = 0.2 * t;
+    let hits = |b: (f64, f64, f64, f64), taken: &[(f64, f64, f64, f64)]| {
+        taken
+            .iter()
+            .any(|o| b.0 < o.2 + pad && o.0 < b.2 + pad && b.1 < o.3 + pad && o.1 < b.3 + pad)
+    };
+    for p in &layout.placements {
+        let f = p.footprint();
+        m.rect(Layer::Devices, (f.x, f.y), (f.right(), f.bottom()));
+        // The short tag (`-F1` of `=A1+CAB-F1`) sits above the outline, so
+        // it never lies on the hole numbers inside the device and
+        // neighbouring tags stay apart. The full tag is in the tables.
+        let full = label(p);
+        let short = full
+            .rfind('-')
+            .map_or(full.as_str(), |i| &full[i..])
+            .to_owned();
+        // A long tag is cut to what fits between the sheet edges and a
+        // sane length; the full tag is in the tables.
+        let cx = f.x + f.w / 2.0;
+        let room = cx.min(w - cx).max(0.0) * 2.0;
+        let fit = ((room / glyph).floor() as usize).clamp(3, 24);
+        let short: String = short.chars().take(fit).collect();
+        let wd = glyph * short.chars().count() as f64;
+        let (x0, x1) = (cx - wd / 2.0, cx + wd / 2.0);
+        // Above the outline, else below it; when tags of narrow neighbours
+        // meet, a second and third row each way. Never across the plate's
+        // top edge line or the sheet's bottom edge.
+        let row = t + 0.3 * u;
+        let mut spots: Vec<(f64, VAlign, TextBox)> = Vec::new();
+        for k in 0..3 {
+            let up = f.y - 0.8 * u - k as f64 * row;
+            if up - t >= u {
+                spots.push((up, VAlign::Bottom, (x0, up - t, x1, up)));
+            }
+            let down = f.bottom() + 0.8 * u + k as f64 * row;
+            if down + t <= h - u {
+                spots.push((down, VAlign::Top, (x0, down, x1, down + t)));
+            }
+        }
+        // All rows taken: the one that lies on the fewest other texts.
+        let crowd = |b: TextBox| {
+            taken
+                .iter()
+                .filter(|o| hits(b, std::slice::from_ref(*o)))
+                .count()
+        };
+        let &(y, v, b) = spots
+            .iter()
+            .find(|(_, _, b)| !hits(*b, taken))
+            .or_else(|| spots.iter().min_by_key(|(_, _, b)| crowd(*b)))
+            .unwrap_or(&(
+                f.bottom() + 0.8 * u,
+                VAlign::Top,
+                (x0, f.bottom() + 0.8 * u, x1, f.bottom() + 0.8 * u + t),
+            ));
+        taken.push(b);
+        m.text(
+            Layer::Text,
+            (cx, y),
+            t,
+            0.0,
+            (HAlign::Center, v),
+            short,
+            false,
+        );
+    }
+}
+
+/// The drill holes and cut-outs with their numbers; gives back the X and Y of every feature.
+fn hole_marks(cx: &Cx<'_>, m: &mut Marks) -> (Vec<f64>, Vec<f64>) {
+    let Cx {
+        table,
+        surface,
+        u,
+        t,
+        ..
+    } = *cx;
     let (holes, cutouts) = table.on(surface);
     let mut xs = Vec::new();
     let mut ys = Vec::new();
@@ -701,8 +789,12 @@ pub fn plate_drawing(
         xs.push(c.x);
         ys.push(c.y);
     }
+    (xs, ys)
+}
 
-    // Ordinate dimensions: X along the top, Y along the left.
+/// Ordinate dimensions: X along the top, Y along the left.
+fn ordinate_dimensions(cx: &Cx<'_>, m: &mut Marks, xs: Vec<f64>, ys: Vec<f64>) {
+    let Cx { u, t, .. } = *cx;
     let xs = distinct(xs);
     let mut last = f64::NEG_INFINITY;
     for x in xs {
@@ -737,8 +829,11 @@ pub fn plate_drawing(
             last = y;
         }
     }
+}
 
-    // Overall dimensions: width below, height at the far left.
+/// Overall dimensions: width below, height at the far left.
+fn overall_dimensions(cx: &Cx<'_>, m: &mut Marks) {
+    let Cx { u, w, h, t, .. } = *cx;
     let by = h + 12.0 * u;
     m.line(Layer::Dimensions, (0.0, h + 2.0 * u), (0.0, by + 2.0 * u));
     m.line(Layer::Dimensions, (w, h + 2.0 * u), (w, by + 2.0 * u));
@@ -771,14 +866,6 @@ pub fn plate_drawing(
         mm(h),
         false,
     );
-
-    PlateDrawing {
-        surface: surface.clone(),
-        width: w,
-        height: h,
-        scale,
-        marks: m,
-    }
 }
 
 /// The surfaces that get a sheet: always the mounting plate, then every

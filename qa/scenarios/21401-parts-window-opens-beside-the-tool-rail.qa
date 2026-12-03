@@ -1,0 +1,15 @@
+@title Parts window opens beside the tool rail, not over its buttons
+@area Parts
+@sizes 1366x768 1920x1080
+# Shell: floating Parts opened at the left edge and covered the tool rail (select, wire, text). Where the user finds it: Ctrl+K, parts.
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text parts
+wait 6
+key Enter
+wait 30
+expect "More"
+shot parts
+check_layout

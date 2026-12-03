@@ -26,6 +26,8 @@ Reading the output:
 - G3 and G5 compare, never just print: G3 diffs the base's `pub` list with the head's, G5 runs `golden-outputs.sh --check` against `qa/gates/golden-outputs.sha256`; both exit 1 on a difference. `scripts/gates/test-gates.sh` checks that the gates fail when they should.
 - Evidence (pictures, reports) goes to the project mount, never into `qa/`.
 
+CI runs G3, G4 and G5 too, on demand: add the label `restructure-gate` to the pull request (it re-runs on every push while labelled), or start `.github/workflows/restructure-gate.yml` by hand. The QA part takes about 40 minutes and uploads `gate.md` (with the commit sha), timings and the summary as an artifact for 14 days, never into the repository.
+
 CI already runs the G1 commands (`lint` job in `.github/workflows/ci.yml`) and the full test run, so a green
 Linux CI is the same fact as G1 plus the workspace G2 on that head; the scripts are for running them before
 pushing and for the numbers a PR must quote.

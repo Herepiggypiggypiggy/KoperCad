@@ -126,6 +126,8 @@ struct ContextMenu {
     /// Selected terminals: the PE rows.
     pe: Option<PeMenu>,
     device: Option<DeviceId>,
+    /// The pin under the pointer when the menu opened: Connect from here starts a wire there.
+    connect: Option<(novo_core::SymbolId, u16)>,
     /// Drawn terminals in the selection (terminal actions show for these).
     terminals: usize,
     /// Interruption points in the selection.
@@ -155,6 +157,9 @@ pub struct SchematicView {
     /// How the page is drawn; the shell sets its theme's look.
     style: ModelStyle,
     scene: Option<PageScene>,
+    /// The page of a scene that was dropped only to be drawn again with new art or style: the
+    /// rebuilt scene is the same page, so the tool in hand, the selection and the zoom stay.
+    redraw_page: Option<PageId>,
     revision: Option<u64>,
     previews: Vec<ItemId>,
     insert: Option<InsertSearch>,
@@ -313,6 +318,7 @@ impl SchematicView {
             art,
             style,
             scene: None,
+            redraw_page: None,
             revision: None,
             previews: Vec::new(),
             insert: None,
@@ -434,6 +440,7 @@ impl SchematicView {
     /// A different project was opened, created or closed.
     pub fn document_replaced(&mut self) {
         self.scene = None;
+        self.redraw_page = None;
         self.revision = None;
         self.previews.clear();
         self.leave_page();
@@ -449,14 +456,22 @@ impl SchematicView {
         self.menu = None;
     }
 
+    /// Drops the drawn scene so the next frame builds it again, remembering its page so the rebuild
+    /// is not taken for a page change (which would end the tool in hand and refit the zoom).
+    fn drop_scene_for_redraw(&mut self) {
+        if let Some(scene) = self.scene.take() {
+            self.redraw_page = Some(scene.page());
+        }
+        self.revision = None;
+    }
+
     /// Draws symbols from the catalog's library again, after the catalog
     /// was replaced (a symbol folder was chosen).
     pub fn refresh_art(&mut self) {
         self.art = LibraryArt::new(self.editor.catalog.library(), self.style.symbol);
         // The scene already drawn used the old art (a placeholder for a symbol
         // the library did not have yet); draw it again on the next frame.
-        self.scene = None;
-        self.revision = None;
+        self.drop_scene_for_redraw();
     }
 
     /// Draws the page with `style` (the app's theme) instead of the
@@ -469,8 +484,7 @@ impl SchematicView {
             ..style
         };
         self.wire_focus = None;
-        self.scene = None;
-        self.revision = None;
+        self.drop_scene_for_redraw();
     }
 
     /// The page the user asked to open (Page Up / Page Down, "New page").
@@ -691,7 +705,10 @@ impl SchematicView {
             None => true,
         };
         if stale {
-            let fresh = self.scene.as_ref().is_none_or(|s| s.page() != page);
+            let fresh = match &self.scene {
+                Some(s) => s.page() != page,
+                None => self.redraw_page.take() != Some(page),
+            };
             match &mut self.scene {
                 Some(s) if s.page() == page => s.rebuild(project, &self.art),
                 _ => {
@@ -769,6 +786,7 @@ impl SchematicView {
     pub fn show(&mut self, ui: &mut egui::Ui, document: &mut Document, page: PageId) -> ChangeSet {
         if document.project().page(page).is_none() {
             self.scene = None;
+            self.redraw_page = None;
             return ChangeSet::default();
         }
         self.sync(document, page);
@@ -1364,6 +1382,7 @@ impl SchematicView {
                 feed: potential_menu::feed_menu(document.project(), &selection),
                 pe: potential_menu::pe_menu(document.project(), &selection),
                 device,
+                connect: self.editor.pin_under_pointer(),
                 terminals,
                 interruptions,
                 interruption,
