@@ -5,7 +5,7 @@ use eframe::egui;
 use novo_flags::{Action, Anchor, Detail, FlagDraft, Life, Severity, Source};
 use novo_view3d::ItemKind;
 
-use super::view3d_tests::drive_with_cabinet;
+use super::test_support::drive_with_cabinet;
 
 fn device_flag(raw: u64) -> FlagDraft {
     FlagDraft {

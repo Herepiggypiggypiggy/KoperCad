@@ -10,7 +10,7 @@ use super::rail_3d::{self, ALIGN_FLYOUT, HIDE_FLYOUT};
 use super::rail_cabinet;
 use super::rail_schematic::{HISTORY, look};
 use super::view3d_options::ViewOption;
-use super::view3d_tests::drive_with_cabinet;
+use super::test_support::drive_with_cabinet;
 use super::workspace::Workspace;
 
 const SIZES: [egui::Vec2; 2] = [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)];

@@ -3,7 +3,7 @@
 use eframe::egui;
 
 use super::heat_settings::{Kind, VentSpec};
-use super::view3d_tests::drive_with_cabinet;
+use super::test_support::drive_with_cabinet;
 
 fn enclosure(d: &super::gate1_tests::Drive) -> novo_thermal::model::Enclosure {
     let project = d.app.backend.document().unwrap().project();

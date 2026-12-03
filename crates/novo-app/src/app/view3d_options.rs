@@ -516,7 +516,7 @@ impl NovoApp {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::view3d_tests::drive_with_cabinet;
+    use crate::app::test_support::drive_with_cabinet;
     use crate::app::workspace::Workspace;
     use eframe::egui;
 

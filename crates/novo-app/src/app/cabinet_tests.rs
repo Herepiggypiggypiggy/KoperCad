@@ -1858,7 +1858,7 @@ fn the_landing_panel_prefers_left_out_devices_then_the_most_placed() {
 #[test]
 fn a_heat_run_reports_in_a_narrow_window_where_the_heat_toggle_is_in_more() {
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::view3d_tests::drive_with_cabinet(dir.path());
+    let mut d = super::test_support::drive_with_cabinet(dir.path());
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::ShowCabinet);
     let narrow = eframe::egui::vec2(1366.0, 768.0);
