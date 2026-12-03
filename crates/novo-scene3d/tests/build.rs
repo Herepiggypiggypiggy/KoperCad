@@ -1,8 +1,8 @@
 use novo_core::{DeviceTag, MountingPlate, Project, RailKind, StructureId, Value};
 use novo_layout::enclosure::{Door, Enclosure, Hinge};
 use novo_layout::model::{apply_plan, candidates, load, set_enclosure, set_plate};
-use novo_view3d::build::{Options, model, refresh};
-use novo_view3d::{ItemKind, Mark};
+use novo_scene3d::build::{Options, model, refresh};
+use novo_scene3d::scene::{ItemKind, Mark};
 
 fn project() -> (Project, StructureId, novo_core::PartId) {
     let mut p = Project::new("t");
@@ -116,7 +116,7 @@ fn no_plate_no_scene() {
 
 #[test]
 fn the_shell_and_the_door_follow_the_enclosure() {
-    use novo_view3d::build::HingeSide;
+    use novo_scene3d::build::HingeSide;
 
     let (mut p, cab, _) = project();
     // Without an interior the default shell is used.
@@ -146,7 +146,7 @@ fn the_shell_and_the_door_follow_the_enclosure() {
     assert_eq!(model::door_limit_deg(&p, cab), Some(120.0));
 
     let scene = model::scene(&p, cab, &model::options(&p, cab, true)).unwrap();
-    let door_group = scene.group(novo_view3d::build::DOOR_HINGE).unwrap();
+    let door_group = scene.group(novo_scene3d::build::DOOR_HINGE).unwrap();
     assert_eq!(door_group.pivot.x, 400.0, "hinged on the right edge");
     assert_eq!(door_group.pivot.z, 260.0);
 
@@ -259,7 +259,7 @@ fn the_body_and_door_follow_the_chosen_spec() {
     assert_eq!((b.0, b.1), (800.0, 1000.0));
     assert!(b.2 > a.2, "a deeper enclosure gives a deeper body");
     let scene = model::scene(&p, cab, &model::options(&p, cab, false)).unwrap();
-    let g = scene.group(novo_view3d::build::DOOR_HINGE).unwrap();
+    let g = scene.group(novo_scene3d::build::DOOR_HINGE).unwrap();
     // Left hinge on the left edge of the box (800 wide, plate 400 wide).
     assert_eq!(g.pivot.x, 200.0 - 400.0);
     assert_eq!(model::door_limit_deg(&p, cab), Some(100.0));
@@ -335,8 +335,10 @@ fn the_door_is_flush_on_the_front_of_the_body_and_swings_clear() {
         assert!((door.min.y - body.min.y).abs() < eps && (door.max.y - body.max.y).abs() < eps);
         assert!(door.min.z > body.max.z, "no shared plane, no flicker");
         // Opened 90 degrees it swings out in front, not into the body.
-        let open = scene
-            .bounds_with_group_angle(novo_view3d::build::DOOR_HINGE, -std::f32::consts::FRAC_PI_2);
+        let open = scene.bounds_with_group_angle(
+            novo_scene3d::build::DOOR_HINGE,
+            -std::f32::consts::FRAC_PI_2,
+        );
         assert!(
             open.max.z > inside + w as f32 - 1.0,
             "door opens out to its width"
@@ -374,7 +376,8 @@ fn strip_project(kinds: [novo_core::TerminalKind; 5]) -> (Project, StructureId) 
 #[test]
 fn a_strip_with_protective_earth_terminals_is_drawn_with_them_marked() {
     use novo_core::TerminalKind::{Feedthrough as F, ProtectiveEarth as PE};
-    use novo_view3d::{Shape, device_shape};
+    use novo_scene3d::device_shape;
+    use novo_scene3d::scene::Shape;
 
     let (p, cab) = strip_project([F, PE, PE, F, F]);
     let scene = model::scene(&p, cab, &Options::default()).unwrap();
@@ -390,7 +393,7 @@ fn a_strip_with_protective_earth_terminals_is_drawn_with_them_marked() {
     let pe = scene.pe_strips.get(&k).expect("registered by its key");
     assert_eq!(pe.runs.len(), 1);
     assert!((pe.runs[0].0 - 0.2).abs() < 1e-5 && (pe.runs[0].1 - 0.6).abs() < 1e-5);
-    let mut library = novo_view3d::MeshLibrary::new();
+    let mut library = novo_scene3d::mesh::MeshLibrary::new();
     assert!(device_shape::ensure(&mut library, &scene));
     let g = library.get(k).unwrap();
     assert!(
