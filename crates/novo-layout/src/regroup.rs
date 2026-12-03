@@ -466,41 +466,18 @@ fn built(ctx: &Ctx<'_>, pool: &[u64]) -> Option<Order> {
     Some(order)
 }
 
-/// Autogroup by wiring and/or heat across the rails. `ids` limits it to
-/// those devices (empty: every device on a horizontal rail). Returns the
-/// plan, whose notes carry the figures, and the figures themselves.
-pub fn regroup(
-    layout: &CabinetLayout,
+/// The devices to regroup: those on a horizontal rail that have part data.
+fn select_pool(
+    on_plate: &[Placement],
     ids: &[u64],
-    goal: Goal,
-    input: &Inputs<'_>,
-) -> (Plan, Report) {
-    let mut plan = titled(goal.title());
-    let asked = goal;
-    let mut goal = goal;
-    let mut report = Report::default();
-
-    let spec: HashMap<u64, &Spec> = input.specs.iter().map(|s| (s.id, s)).collect();
-    let heat = input.rules.heat.unwrap_or_default();
-    let on_plate = layout.on_plate();
-    let placed: HashMap<u64, &Placement> = layout
-        .placements
-        .iter()
-        .filter(|p| !layout.off_plate.contains_key(&p.id))
-        .map(|p| (p.id, p))
-        .collect();
-
-    // Rows: horizontal rails, top to bottom.
-    let mut rails: Vec<&Rail> = layout.rails.iter().filter(|r| !r.vertical).collect();
-    rails.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
-    let rail_index: HashMap<u64, usize> =
-        rails.iter().enumerate().map(|(i, r)| (r.id, i)).collect();
-
-    // The devices to regroup and the ones that stay.
+    rail_index: &HashMap<u64, usize>,
+    spec: &HashMap<u64, &Spec>,
+    plan: &mut Plan,
+) -> Vec<u64> {
     let mut pool: Vec<u64> = Vec::new();
     let mut off_rail = 0usize;
     let mut nameless = 0usize;
-    for p in &on_plate {
+    for p in on_plate {
         if !wanted(ids, p.id) {
             continue;
         }
@@ -521,13 +498,17 @@ pub fn regroup(
             "{nameless} device(s) have no part data and were left."
         ));
     }
-    if pool.len() < 2 || rails.is_empty() {
-        plan.notes
-            .push("Fewer than two devices on rails: nothing to regroup.".into());
-        return (plan, report);
-    }
-    let pool_set: HashSet<u64> = pool.iter().copied().collect();
+    pool
+}
 
+/// One row per rail, with the devices that stay and where the moving ones start.
+fn build_rows<'a>(
+    rails: &[&'a Rail],
+    on_plate: &[Placement],
+    pool_set: &HashSet<u64>,
+    rail_index: &HashMap<u64, usize>,
+    placed: &HashMap<u64, &'a Placement>,
+) -> Vec<Row<'a>> {
     let mut rows: Vec<Row<'_>> = rails
         .iter()
         .map(|&rail| Row {
@@ -537,7 +518,7 @@ pub fn regroup(
         })
         .collect();
     let mut start_of_row: Vec<f64> = vec![f64::INFINITY; rows.len()];
-    for p in &on_plate {
+    for p in on_plate {
         let Some(&i) = p.rail.and_then(|r| rail_index.get(&r)) else {
             continue;
         };
@@ -555,18 +536,24 @@ pub fn regroup(
         row.fixed
             .sort_by(|a, b| a.footprint().x.total_cmp(&b.footprint().x));
     }
+    rows
+}
 
-    // Wiring data.
+/// The weight of the wiring between every pair of devices on the plate.
+fn wiring_links(input: &Inputs<'_>, placed: &HashMap<u64, &Placement>) -> HashMap<(u64, u64), f64> {
     let mut link = HashMap::new();
     for l in input.links {
         if l.a != l.b && placed.contains_key(&l.a) && placed.contains_key(&l.b) && l.weight > 0.0 {
             *link.entry(pair(l.a, l.b)).or_insert(0.0) += l.weight;
         }
     }
-    let pool_linked = link
-        .keys()
-        .filter(|(a, b)| pool_set.contains(a) || pool_set.contains(b))
-        .count();
+    link
+}
+
+/// What to do when the pool has no wiring: the goal that is left, or `None`
+/// when wiring was the only goal.
+fn wiring_goal(goal: Goal, plan: &mut Plan, pool_linked: usize) -> Option<Goal> {
+    let mut goal = goal;
     if goal.wiring() && pool_linked == 0 {
         plan.notes.push(
             "No wiring between these devices is known (draw the wires in the schematic first), \
@@ -574,7 +561,7 @@ pub fn regroup(
                 .into(),
         );
         match goal {
-            Goal::Wiring => return (plan, report),
+            Goal::Wiring => return None,
             // Nothing to group by on the wiring side: only heat is left.
             Goal::Both => {
                 plan.notes.push("Grouping by heat only.".into());
@@ -583,8 +570,11 @@ pub fn regroup(
             Goal::Heat => {}
         }
     }
+    Some(goal)
+}
 
-    // Kinds of wiring and zones, from the rules.
+/// Kinds of wiring and zones, from the rules.
+fn kinds_and_zones(input: &Inputs<'_>) -> (HashMap<u64, Class>, HashMap<u64, Zone>) {
     let zone_override = heat::zone_override(input.rules, input.specs);
     let mut class = HashMap::new();
     let mut zone = HashMap::new();
@@ -593,21 +583,26 @@ pub fn regroup(
         class.insert(s.id, rule.class);
         zone.insert(s.id, zone_override.get(&s.id).copied().unwrap_or(rule.zone));
     }
+    (class, zone)
+}
 
-    // Heat data.
-    let sources: HashSet<u64> = input
-        .specs
-        .iter()
-        .filter(|s| s.loss_w.is_some_and(|w| w >= heat.min_source_w))
-        .map(|s| s.id)
-        .collect();
+/// What to do when no device is a heat source: the goal that is left, or
+/// `None` when heat was the only goal.
+fn heat_goal(
+    goal: Goal,
+    plan: &mut Plan,
+    input: &Inputs<'_>,
+    heat: &HeatPlace,
+    sources: &HashSet<u64>,
+) -> Option<Goal> {
+    let mut goal = goal;
     if goal.heat() && sources.is_empty() {
         plan.notes.push(format!(
             "No device states a power loss of {:.0} W or more, so there is no heat to arrange by.",
             heat.min_source_w
         ));
         match goal {
-            Goal::Heat => return (plan, report),
+            Goal::Heat => return None,
             // Nothing to group by on the heat side: only wiring is left.
             Goal::Both => {
                 plan.notes.push("Grouping by wiring only.".into());
@@ -621,37 +616,20 @@ pub fn regroup(
             "Heat is switched off in the rules; this run uses the default heat settings.".into(),
         );
     }
+    Some(goal)
+}
 
-    let ducts: Vec<Rect> = layout.ducts.iter().map(|d| d.footprint()).collect();
-    let plate_specs: Vec<Spec> = input
-        .specs
-        .iter()
-        .filter(|s| placed.contains_key(&s.id))
-        .cloned()
-        .collect();
-
-    let mut ctx = Ctx {
-        layout,
-        goal,
-        rows,
-        placed,
-        spec,
-        class,
-        zone,
-        link,
-        heat,
-        lambda: 1.0,
-        plate_specs,
-        ducts,
-        sources,
-    };
-
-    // Where things stand now.
-    let now: Rects = on_plate.iter().map(|p| (p.id, p.footprint())).collect();
-    let mut current: Order = vec![Vec::new(); ctx.rows.len()];
+/// The devices of each row as they stand now, left to right.
+fn current_order(
+    on_plate: &[Placement],
+    pool_set: &HashSet<u64>,
+    rail_index: &HashMap<u64, usize>,
+    rows: usize,
+) -> Order {
+    let mut current: Order = vec![Vec::new(); rows];
     {
-        let mut by_row: Vec<Vec<&Placement>> = vec![Vec::new(); ctx.rows.len()];
-        for p in &on_plate {
+        let mut by_row: Vec<Vec<&Placement>> = vec![Vec::new(); rows];
+        for p in on_plate {
             if pool_set.contains(&p.id) {
                 by_row[rail_index[&p.rail.unwrap()]].push(p);
             }
@@ -666,31 +644,32 @@ pub fn regroup(
             current[i] = list.iter().map(|p| p.id).collect();
         }
     }
-    let before = ctx.costs(&now, &current);
-    report.wire_before_mm = before.wire;
-    report.heat_before = before.heat;
-    report.mixed_before = before.mixed;
-    // Wire and heat count the same at the start.
-    ctx.lambda = if before.heat > 0.0 && before.wire > 0.0 {
-        before.wire / before.heat
-    } else {
-        1.0
-    };
-    let baseline = ctx.total(&before);
+    current
+}
 
-    // Start: the layout as it stands, packed, or the built grouping.
+/// The best result of the search so far.
+struct Best {
+    order: Order,
+    rects: Rects,
+    cost: f64,
+    tried: usize,
+}
+
+/// Start: the layout as it stands, packed, or the built grouping. `None` when
+/// neither fits on the rails.
+fn start_search(ctx: &Ctx<'_>, pool: &[u64], current: &Order, now: &Rects) -> Option<Best> {
     let mut best_order = current.clone();
     let mut best_rects: Option<Rects> = None;
     let mut best_cost = f64::INFINITY;
     let all_rows: Vec<usize> = (0..ctx.rows.len()).collect();
     let mut tried = 0usize;
     let mut candidates: Vec<Order> = vec![current.clone()];
-    if let Some(o) = built(&ctx, &pool) {
+    if let Some(o) = built(ctx, pool) {
         candidates.push(o);
     }
     for o in candidates {
         tried += 1;
-        if let Some(rects) = ctx.realize(&o, &all_rows, &now) {
+        if let Some(rects) = ctx.realize(&o, &all_rows, now) {
             let c = ctx.total(&ctx.costs(&rects, &o));
             if c < best_cost {
                 best_cost = c;
@@ -699,20 +678,28 @@ pub fn regroup(
             }
         }
     }
-    let Some(mut best_rects_v) = best_rects.take() else {
-        plan.notes.push(
-            "The devices do not fit on the rails in a regrouped order; nothing was moved.".into(),
-        );
-        return (plan, report);
-    };
+    let best_rects = best_rects?;
+    Some(Best {
+        order: best_order,
+        rects: best_rects,
+        cost: best_cost,
+        tried,
+    })
+}
 
-    // Local search: swap two devices, or move one to another place in a row.
-    let mut order = best_order;
+/// Local search: swap two devices, or move one to another place in a row.
+fn improve(ctx: &Ctx<'_>, pool: &[u64], start: Best) -> Best {
+    let Best {
+        mut order,
+        rects: mut best_rects_v,
+        cost: mut best_cost,
+        mut tried,
+    } = start;
     'passes: for _ in 0..8 {
         let mut improved = false;
-        for &d in &pool {
+        for &d in pool {
             // Swaps with every later device.
-            for &e in &pool {
+            for &e in pool {
                 if e <= d {
                     continue;
                 }
@@ -779,54 +766,42 @@ pub fn regroup(
             break;
         }
     }
-    report.tried = tried;
-
-    let after = ctx.costs(&best_rects_v, &order);
-    report.wire_after_mm = after.wire;
-    report.heat_after = after.heat;
-    report.mixed_after = after.mixed;
-
-    if best_cost >= baseline * (1.0 - MIN_GAIN) {
-        plan.notes.push(format!(
-            "The devices already stand about as well as this search finds for {} ({tried} layouts \
-             tried); nothing was moved.",
-            match asked {
-                Goal::Wiring => "wiring",
-                Goal::Heat => "heat",
-                Goal::Both => "wiring and heat",
-            }
-        ));
-        return (plan, report);
+    Best {
+        order,
+        rects: best_rects_v,
+        cost: best_cost,
+        tried,
     }
+}
 
-    // A goal may get worse only when the other one clearly gets better; a
-    // plan whose only effect is a worse score is not offered.
-    let gain = |before: f64, after: f64| {
-        if before > 0.0 {
-            1.0 - after / before
-        } else {
-            0.0
-        }
-    };
-    let wire_gain = gain(report.wire_before_mm, report.wire_after_mm);
-    let heat_gain = gain(report.heat_before, report.heat_after);
+/// How much better a score got, as a share of what it was.
+fn gain(before: f64, after: f64) -> f64 {
+    if before > 0.0 {
+        1.0 - after / before
+    } else {
+        0.0
+    }
+}
+
+/// Whether the plan makes one score worse without making the other better.
+fn traded_off(goal: Goal, wire_gain: f64, heat_gain: f64) -> bool {
     let heat_worse = goal.heat() && heat_gain < -0.01;
     let wire_worse = goal.wiring() && wire_gain < -0.01;
-    let traded = match goal {
+    match goal {
         Goal::Both => (heat_worse && wire_gain < 0.01) || (wire_worse && heat_gain < 0.01),
         Goal::Heat => heat_worse,
         Goal::Wiring => false,
-    };
-    if traded {
-        plan.notes.push(
-            "The only regrouping found would make one score worse without making the other \
-             better, so nothing was moved."
-                .into(),
-        );
-        return (plan, report);
     }
+}
 
-    // The result must not break more place rules than the layout does now.
+/// How many more place rules the regrouped layout breaks than the one now,
+/// or `None` when it breaks no more.
+fn extra_rule_breaks(
+    layout: &CabinetLayout,
+    on_plate: &[Placement],
+    rects: &Rects,
+    input: &Inputs<'_>,
+) -> Option<usize> {
     let ducts_planned: Vec<PlannedDuct> = layout
         .ducts
         .iter()
@@ -842,29 +817,25 @@ pub fn regroup(
         .collect();
     let moved_to = |p: &Placement| -> Placement {
         let mut q = p.clone();
-        if let Some(r) = best_rects_v.get(&p.id) {
+        if let Some(r) = rects.get(&p.id) {
             q.x = r.x;
             q.y = r.y;
         }
         q
     };
     let after_layout: Vec<Placement> = on_plate.iter().map(moved_to).collect();
-    let rules_before = crate::check::check(&on_plate, &ducts_planned, input.specs, input.rules);
+    let rules_before = crate::check::check(on_plate, &ducts_planned, input.specs, input.rules);
     let rules_after = crate::check::check(&after_layout, &ducts_planned, input.specs, input.rules);
-    if rules_after.len() > rules_before.len() {
-        plan.notes.push(format!(
-            "The regrouped layout would break {} more place rule(s) than now, so nothing was moved.",
-            rules_after.len() - rules_before.len()
-        ));
-        return (plan, report);
-    }
+    (rules_after.len() > rules_before.len()).then(|| rules_after.len() - rules_before.len())
+}
 
-    // The moves.
+/// The moves from the current layout to the regrouped one.
+fn moves_for(ctx: &Ctx<'_>, order: &Order, rects: &Rects) -> Vec<Move> {
     let mut moves: Vec<Move> = Vec::new();
     for (r, ids) in order.iter().enumerate() {
         for id in ids {
             let p = ctx.placed[id];
-            let rect = best_rects_v[id];
+            let rect = rects[id];
             let f = p.footprint();
             let rail = ctx.rows[r].rail;
             if (rect.x - f.x).abs() > 0.01 || (rect.y - f.y).abs() > 0.01 || p.rail != Some(rail.id)
@@ -873,9 +844,11 @@ pub fn regroup(
             }
         }
     }
-    report.moved = moves.len();
-    plan.moves = moves;
+    moves
+}
 
+/// The notes that tell the figures behind the plan.
+fn figures_notes(plan: &mut Plan, goal: Goal, report: &Report, pool_linked: usize, wire_gain: f64) {
     if goal.wiring() && pool_linked > 0 {
         plan.notes.push(format!(
             "Wiring: estimated wire between connected devices {} to {} (straight line, not routed); \
@@ -901,6 +874,184 @@ pub fn regroup(
             )
         });
     }
+}
+
+/// Autogroup by wiring and/or heat across the rails. `ids` limits it to
+/// those devices (empty: every device on a horizontal rail). Returns the
+/// plan, whose notes carry the figures, and the figures themselves.
+pub fn regroup(
+    layout: &CabinetLayout,
+    ids: &[u64],
+    goal: Goal,
+    input: &Inputs<'_>,
+) -> (Plan, Report) {
+    let mut plan = titled(goal.title());
+    let asked = goal;
+    let mut goal = goal;
+    let mut report = Report::default();
+
+    let spec: HashMap<u64, &Spec> = input.specs.iter().map(|s| (s.id, s)).collect();
+    let heat = input.rules.heat.unwrap_or_default();
+    let on_plate = layout.on_plate();
+    let placed: HashMap<u64, &Placement> = layout
+        .placements
+        .iter()
+        .filter(|p| !layout.off_plate.contains_key(&p.id))
+        .map(|p| (p.id, p))
+        .collect();
+
+    // Rows: horizontal rails, top to bottom.
+    let mut rails: Vec<&Rail> = layout.rails.iter().filter(|r| !r.vertical).collect();
+    rails.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+    let rail_index: HashMap<u64, usize> =
+        rails.iter().enumerate().map(|(i, r)| (r.id, i)).collect();
+
+    // The devices to regroup and the ones that stay.
+    let pool = select_pool(&on_plate, ids, &rail_index, &spec, &mut plan);
+    if pool.len() < 2 || rails.is_empty() {
+        plan.notes
+            .push("Fewer than two devices on rails: nothing to regroup.".into());
+        return (plan, report);
+    }
+    let pool_set: HashSet<u64> = pool.iter().copied().collect();
+
+    let rows = build_rows(&rails, &on_plate, &pool_set, &rail_index, &placed);
+
+    // Wiring data.
+    let link = wiring_links(input, &placed);
+
+    let pool_linked = link
+        .keys()
+        .filter(|(a, b)| pool_set.contains(a) || pool_set.contains(b))
+        .count();
+    if goal.wiring() {
+        match wiring_goal(goal, &mut plan, pool_linked) {
+            Some(g) => goal = g,
+            None => return (plan, report),
+        }
+    }
+
+    // Kinds of wiring and zones, from the rules.
+    let (class, zone) = kinds_and_zones(input);
+
+    // Heat data.
+
+    let sources: HashSet<u64> = input
+        .specs
+        .iter()
+        .filter(|s| s.loss_w.is_some_and(|w| w >= heat.min_source_w))
+        .map(|s| s.id)
+        .collect();
+    if goal.heat() {
+        match heat_goal(goal, &mut plan, input, &heat, &sources) {
+            Some(g) => goal = g,
+            None => return (plan, report),
+        }
+    }
+
+    let ducts: Vec<Rect> = layout.ducts.iter().map(|d| d.footprint()).collect();
+    let plate_specs: Vec<Spec> = input
+        .specs
+        .iter()
+        .filter(|s| placed.contains_key(&s.id))
+        .cloned()
+        .collect();
+
+    let mut ctx = Ctx {
+        layout,
+        goal,
+        rows,
+        placed,
+        spec,
+        class,
+        zone,
+        link,
+        heat,
+        lambda: 1.0,
+        plate_specs,
+        ducts,
+        sources,
+    };
+
+    // Where things stand now.
+    let now: Rects = on_plate.iter().map(|p| (p.id, p.footprint())).collect();
+    let current = current_order(&on_plate, &pool_set, &rail_index, ctx.rows.len());
+
+    let before = ctx.costs(&now, &current);
+    report.wire_before_mm = before.wire;
+    report.heat_before = before.heat;
+    report.mixed_before = before.mixed;
+    // Wire and heat count the same at the start.
+    ctx.lambda = if before.heat > 0.0 && before.wire > 0.0 {
+        before.wire / before.heat
+    } else {
+        1.0
+    };
+    let baseline = ctx.total(&before);
+
+    // Start: the layout as it stands, packed, or the built grouping.
+    let Some(start) = start_search(&ctx, &pool, &current, &now) else {
+        plan.notes.push(
+            "The devices do not fit on the rails in a regrouped order; nothing was moved.".into(),
+        );
+        return (plan, report);
+    };
+
+    // Local search: swap two devices, or move one to another place in a row.
+    let best = improve(&ctx, &pool, start);
+    let (best_rects_v, order, best_cost, tried) = (best.rects, best.order, best.cost, best.tried);
+
+    report.tried = tried;
+
+    let after = ctx.costs(&best_rects_v, &order);
+    report.wire_after_mm = after.wire;
+    report.heat_after = after.heat;
+    report.mixed_after = after.mixed;
+
+    if best_cost >= baseline * (1.0 - MIN_GAIN) {
+        plan.notes.push(format!(
+            "The devices already stand about as well as this search finds for {} ({tried} layouts \
+             tried); nothing was moved.",
+            match asked {
+                Goal::Wiring => "wiring",
+                Goal::Heat => "heat",
+                Goal::Both => "wiring and heat",
+            }
+        ));
+        return (plan, report);
+    }
+
+    // A goal may get worse only when the other one clearly gets better; a
+    // plan whose only effect is a worse score is not offered.
+    let wire_gain = gain(report.wire_before_mm, report.wire_after_mm);
+    let heat_gain = gain(report.heat_before, report.heat_after);
+    let traded = traded_off(goal, wire_gain, heat_gain);
+
+    if traded {
+        plan.notes.push(
+            "The only regrouping found would make one score worse without making the other \
+             better, so nothing was moved."
+                .into(),
+        );
+        return (plan, report);
+    }
+
+    // The result must not break more place rules than the layout does now.
+    if let Some(more) = extra_rule_breaks(layout, &on_plate, &best_rects_v, input) {
+        plan.notes.push(format!(
+            "The regrouped layout would break {} more place rule(s) than now, so nothing was moved.",
+            more
+        ));
+        return (plan, report);
+    }
+
+    // The moves.
+    let moves = moves_for(&ctx, &order, &best_rects_v);
+
+    report.moved = moves.len();
+    plan.moves = moves;
+
+    figures_notes(&mut plan, goal, &report, pool_linked, wire_gain);
     (plan, report)
 }
 

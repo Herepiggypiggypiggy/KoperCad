@@ -35,3 +35,7 @@
 - 2026-12-03: `evaluate` (novo-checks calc/circuit.rs, 379 lines, the circuit judgement) cut into one function per check: `overload`, `voltage_drop`, `breaking_capacity`, `withstand_maximum`, `short_circuit_minimum`, `earth_fault`. Rows are pushed in the same order. G1-G3 pass; strings identical; G4 N/A.
 
 - 2026-12-03: `size_starter` (novo-checks calc/starter.rs, 356 lines) cut into `Need`, `fail`, `contactors_for`, `fuse_scheme` and `breaker_scheme`. The two schemes keep their early returns through `Result` and `?`. G1-G3 pass; strings identical; G4 N/A.
+
+- 2026-12-03: `route_connections` (novo-routing model.rs, 315 lines) cut into `Cx`, `Pending` (what the connections asked for), `route_connection`, `entry_leg`, `cross_structure`, `same_structure`, `route_constraints`, `plan_structures` and `settle`. G1-G3 pass; strings identical; G4 N/A.
+- 2026-12-03: `plan_once` (novo-layout rules.rs, 394 lines) cut into `Cx`, `Resolved`, `resolve`, `build_rows`, `between_with`, `place_rows` and `emit`. G1-G3 pass; strings identical; G4 N/A.
+- 2026-12-03: `regroup` (novo-layout regroup.rs, 431 lines) cut into `select_pool`, `build_rows`, `wiring_links`, `wiring_goal`, `kinds_and_zones`, `heat_goal`, `current_order`, `start_search`, `improve`, `gain`, `traded_off`, `extra_rule_breaks`, `moves_for` and `figures_notes`. G1-G3 pass; strings identical; G4 N/A.

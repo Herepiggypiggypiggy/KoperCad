@@ -478,6 +478,7 @@ mod tests {
             plate_rear_c: None,
             plate_field_c: None,
             wall_field_c: None,
+            wall_outer_field_c: None,
         }
     }
 

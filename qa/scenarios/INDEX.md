@@ -152,8 +152,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 17100-circuit-library-mounting-view | Circuit library: a hoist circuit shows its chapter and mounting view | Schematic | 1366x768 |  | 25 | - |
 | 17100b-circuit-library-mounting-view-1920 | Circuit library at 1920: a hoist circuit shows its chapter and mounting view | Schematic | 1920x1080 |  | 25 | - |
 | 17102-circuit-chapters-in-place-palette | Place palette: the circuit chapters are lines of their own | Schematic | both |  | 13 | - |
-| 17103-pendant-circuit-places | Circuit library: the pendant station circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
-| 17103b-pendant-circuit-places-1920 | Circuit library: the pendant station circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
+| 17103-pendant-circuit-places | Circuit library: the pendant station circuit is found and placed | Schematic | 1366x768 |  | 26 | - |
+| 17103b-pendant-circuit-places-1920 | Circuit library: the pendant station circuit is found and placed | Schematic | 1920x1080 |  | 26 | - |
 | 17104-bridge-two-motors-circuit-places | Circuit library: the bridge travel two-motor circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
 | 17104b-bridge-two-motors-circuit-places-1920 | Circuit library: the bridge travel two-motor circuit is found and placed | Schematic | 1920x1080 |  | 22 | - |
 | 17105-hoist-load-limit-circuit-places | Circuit library: the hoist load limit circuit is found and placed | Schematic | 1366x768 |  | 22 | - |
@@ -715,6 +715,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 214-workpack-cancel-writes-nothing | Work cards: cancelling the save dialog writes nothing | 3D | both |  | 22 | - |
 | 21401-parts-window-opens-beside-the-tool-rail | Parts window opens beside the tool rail, not over its buttons | Parts | both |  | 11 | - |
 | 21402-top-bar-fit-follows-the-layout-class | Top bar at 1366 and 1920: the Search field and project name keep their fit | Shell | both |  | 4 | - |
+| 21404-place-ghost-is-dropped-by-escape | Place macro: the circuit on the pointer is dropped by Esc and nothing is placed | Schematic | both |  | 20 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
 | 21591-page-number-dot-reason-in-the-form | Page properties shows why a page number with a dot is refused, as you type | Schematic | 1366x768 |  | 16 | - |
 | 21592-page-number-dot-reason-in-the-form-1920 | Page properties shows why a page number with a dot is refused, as you type (1920) | Schematic | 1920x1080 |  | 16 | - |
@@ -750,6 +751,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 221-emc-fixit-preview-light | EMC fix-it: the preview card in the Light theme, and Cancel leaves the project alone | Cabinet | both |  | 32 | - |
 | 222-emc-fixit-preview-pigtail | EMC fix-it: preview shortening shield pigtails | Cabinet | both |  | 26 | - |
 | 223-macro-on-generated-page-goes-to-drawing | Place macro from a generated page: it lands on the first drawing page, not on the contents table | Schematic | 1366x768 |  | 28 | - |
+| 2230-3d-heat-faces-menu | 3D heat: Faces menu switches single surfaces and the inside or outside of the walls, walls get their own scale | Heat | both |  | 61 | - |
 | 2231-export-report-pdf-asks-which-report | Export report (PDF) with no report picked opens Reports and asks | Reports | both |  | 13 | - |
 | 2232-print-preview-from-report-ticks-its-pages | Print preview from a report ticks only that report's pages | Reports | both |  | 17 | - |
 | 2233-languages-window-one-question-mark | Languages window: one question mark, the translation column fits | Reports | both |  | 14 | - |

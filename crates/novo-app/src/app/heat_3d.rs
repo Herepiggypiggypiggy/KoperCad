@@ -31,6 +31,17 @@ pub(crate) struct Heat3d {
     pub door: bool,
     /// Opacity of the plate, wall and door maps, 0 to 1.
     pub surface_opacity: f32,
+    /// Which surface is drawn, one switch each (see `heat_surfaces::FACE_NAMES`): the six walls in
+    /// the solver's order (left, right, top, bottom, rear, door), the plate's front, the plate's
+    /// rear. Each also needs its group switch (`plate`, `walls`, `door`).
+    pub faces: [bool; 8],
+    /// A view the Faces menu asked the camera to go to (taken by the 3D view on the next frame).
+    pub look: Option<novo_view3d::ViewPreset>,
+    /// Wall and door maps show the outer surface instead of the inner one.
+    pub outside: bool,
+    /// Wall and door maps use their own scale, fitted to the wall temperatures, so a wall a few
+    /// kelvin above the room is not lost on the scale of the hottest device.
+    pub wall_scale_fit: bool,
     /// Colour the device bodies by the air temperature in front of them.
     pub devices: bool,
     /// Pinned labels (tag, temperature, margin) on the hottest devices.
@@ -96,6 +107,10 @@ impl Default for Heat3d {
             walls: true,
             door: false,
             surface_opacity: SURFACE_OPACITY,
+            faces: [true; 8],
+            look: None,
+            outside: false,
+            wall_scale_fit: true,
             devices: false,
             labels: true,
             cloud: false,
@@ -305,7 +320,7 @@ pub(crate) const SURFACE_OPACITY_RANGE: std::ops::RangeInclusive<f32> = 0.1..=1.
 /// and stays visible in front of a map.
 const SURFACE_ORDER: i32 = -2;
 /// Offset of a surface map from the surface it colours, mm, so the surface's own face does not hide it.
-const SURFACE_LIFT_MM: f64 = 0.5;
+pub(crate) const SURFACE_LIFT_MM: f64 = 0.5;
 
 fn surface_alpha(opacity: f32) -> u8 {
     (opacity.clamp(0.0, 1.0) * 255.0).round() as u8
@@ -323,18 +338,38 @@ pub(crate) fn surface_meshes(
 ) -> Vec<OverlayMesh> {
     let alpha = surface_alpha(settings.surface_opacity);
     let mut out = Vec::new();
-    if settings.plate {
-        out.extend(plate_mesh(snap, place, range, alpha));
+    if settings.plate && (settings.faces[6] || settings.faces[7]) {
+        out.extend(plate_mesh(
+            snap,
+            place,
+            range,
+            alpha,
+            [settings.faces[6], settings.faces[7]],
+        ));
     }
-    if let Some(walls) = &snap.wall_field_c {
+    let wall_range = super::heat_surfaces::wall_range(snap, settings).unwrap_or(range);
+    if let Some(walls) = super::heat_surfaces::wall_fields(snap, settings.outside) {
         for (face, field) in walls.iter().enumerate() {
-            let wanted = if face == 5 {
-                settings.door
-            } else {
-                settings.walls
-            };
+            let wanted = settings.faces[face]
+                && if face == 5 {
+                    settings.door
+                } else {
+                    settings.walls
+                };
             if wanted {
-                out.extend(wall_mesh(snap, place, range, face, field, alpha));
+                out.extend(wall_mesh(
+                    snap,
+                    place,
+                    if settings.wall_scale_fit {
+                        wall_range
+                    } else {
+                        range
+                    },
+                    face,
+                    field,
+                    alpha,
+                    settings.outside,
+                ));
             }
         }
     }
@@ -349,6 +384,7 @@ pub(crate) fn plate_mesh(
     place: Place,
     range: Range,
     alpha: u8,
+    sides: [bool; 2],
 ) -> Option<OverlayMesh> {
     let field = snap.plate_field_c.as_ref()?;
     let g = &snap.grid;
@@ -372,7 +408,11 @@ pub(crate) fn plate_mesh(
             let rgb = heat::ramp(range.t(f64::from(t)));
             let (x0, x1) = (g.x_edges_mm[i], g.x_edges_mm[i + 1]);
             let (y0, y1) = (g.y_edges_mm[j], g.y_edges_mm[j + 1]);
-            for z in [front, rear] {
+            for z in [front, rear]
+                .into_iter()
+                .zip(sides)
+                .filter_map(|(z, on)| on.then_some(z))
+            {
                 quad(
                     &mut m,
                     [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]].map(|p| place.world(p)),
@@ -393,10 +433,11 @@ pub(crate) fn wall_mesh(
     face: usize,
     field: &[f32],
     alpha: u8,
+    outside: bool,
 ) -> Option<OverlayMesh> {
     let g = &snap.grid;
     let edges = [&g.x_edges_mm, &g.y_edges_mm, &g.z_edges_mm];
-    let (a, upper) = (face / 2, face % 2 == 1);
+    let a = face / 2;
     let (b, c) = match a {
         0 => (1, 2),
         1 => (0, 2),
@@ -406,11 +447,7 @@ pub(crate) fn wall_mesh(
     if field.len() != nb * nc {
         return None;
     }
-    let at = if upper {
-        edges[a][edges[a].len() - 1] - SURFACE_LIFT_MM
-    } else {
-        edges[a][0] + SURFACE_LIFT_MM
-    };
+    let at = wall_plane(snap, face, outside);
     let mut m = OverlayMesh {
         translucent: true,
         order: SURFACE_ORDER,
@@ -446,6 +483,27 @@ pub(crate) fn wall_mesh(
     }
     (!m.indices.is_empty()).then_some(m)
 }
+
+/// Where the map of wall `face` lies along its axis, mm in the solver frame: a hair inside the
+/// cabinet for the inner surface, a hair outside the interior box for the outer one.
+pub(crate) fn wall_plane(snap: &CfdSnapshot, face: usize, outside: bool) -> f64 {
+    let g = &snap.grid;
+    let edges = [&g.x_edges_mm, &g.y_edges_mm, &g.z_edges_mm];
+    let (a, upper) = (face / 2, face % 2 == 1);
+    let lift = if outside {
+        -OUTSIDE_LIFT_MM
+    } else {
+        SURFACE_LIFT_MM
+    };
+    if upper {
+        edges[a][edges[a].len() - 1] - lift
+    } else {
+        edges[a][0] + lift
+    }
+}
+
+/// How far outside the interior box the outer surface maps are drawn, mm: about a wall thickness.
+const OUTSIDE_LIFT_MM: f64 = 2.0;
 
 fn quad(m: &mut OverlayMesh, corners: [Vec3; 4], color: [u8; 4]) {
     let base = m.positions.len() as u32;

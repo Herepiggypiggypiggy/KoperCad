@@ -28,6 +28,7 @@ use super::heat_numbers;
 use super::heat_openings;
 use super::heat_probe::{self, ProbeState};
 use super::heat_spots;
+use super::heat_surfaces;
 use super::view3d_align;
 use super::view3d_controls::{self, Controls};
 use super::view3d_flags;
@@ -635,6 +636,9 @@ impl NovoApp {
             if let Some(preset) = go.filter(|_| mode.pending.is_none()) {
                 mode.pending = Some(Pending::Preset(preset));
             }
+        }
+        if let Some(p) = mode.heat.look.take() {
+            mode.pending = Some(Pending::Preset(p));
         }
         match mode.pending.take() {
             Some(Pending::Fit) => mode.view.fit(scene, now, options.reduced_motion),
@@ -2040,6 +2044,24 @@ impl NovoApp {
         } else if !mode.probe.text.is_empty() {
             mode.probe.text.clear();
         }
+        // The surface under the pointer, while the probe does not read the air.
+        let surface_text = match (&solution, out.hover_ray) {
+            (Some(sol), Some(ray)) if !mode.probe.on => {
+                let place = Place {
+                    plate_x: sol.plate[0],
+                    plate_y: sol.plate[1],
+                    frame: scene.frame,
+                };
+                super::heat_surfaces::hit(&sol.snapshot, place, &ray, &mode.heat)
+                    .map(|h| h.text())
+                    .unwrap_or_default()
+            }
+            _ => String::new(),
+        };
+        if surface_text != mode.probe.surface_text {
+            mode.probe.surface_text = surface_text;
+            ui.ctx().request_repaint();
+        }
         let probing = mode.probe.on && solution.is_some();
         if let Some(click) = out
             .clicked
@@ -2524,6 +2546,10 @@ fn heat_controls(
         ui.checkbox(&mut h.door, "Door").on_hover_text(
             "Inner surface of the door, same method as the walls (estimate). It covers the view into the cabinet from the front, so lower its opacity or turn it off to look inside",
         );
+        super::heat_surfaces::menu(ui, h);
+        if !probe.surface_text.is_empty() {
+            ui.label(egui::RichText::new(probe.surface_text.as_str()).small());
+        }
         if h.plate || h.walls || h.door {
             ui.add(
                 egui::Slider::new(&mut h.surface_opacity, heat_3d::SURFACE_OPACITY_RANGE)
@@ -2692,7 +2718,8 @@ fn heat_controls(
             lo: range.lo,
             hi: heat_cloud::air_hot_end(&sol.snapshot, range.lo),
         };
-        heat_legend::strip(ui, h, range, cloud_range, top_speed, top_flux);
+        let wall_range = heat_surfaces::wall_range(&sol.snapshot, h);
+        heat_legend::strip(ui, h, range, cloud_range, wall_range, top_speed, top_flux);
             });
         });
     jump
