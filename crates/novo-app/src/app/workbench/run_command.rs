@@ -1,31 +1,34 @@
 //! `run_command`: runs a novo-workflow command by id.
 
-
 use eframe::egui;
-use novo_core::{AnyId};
+use novo_core::AnyId;
 use novo_editor::EditorKey;
 use novo_editor::tool::WiringMode;
 use novo_plc::link::LinkFormat;
 use novo_workflow::centres::Centre;
-use novo_workflow::keymap::{FAVOURITE_COMMANDS};
-use novo_workflow::palette::{Mode};
-
+use novo_workflow::keymap::FAVOURITE_COMMANDS;
+use novo_workflow::palette::Mode;
 
 use novo_view3d::camera::ViewPreset;
 use novo_view3d::scene::ItemKind;
 
+use super::Drawer;
+use crate::actions::Action;
 use crate::app::standards::report::StandardsFormat;
 use crate::app::view3d::Pending;
 use crate::app::view3d_options::ViewOption;
 use crate::app::workspace::Workspace;
 use crate::app::{Level, NovoApp};
-use crate::actions::Action;
-use super::{Drawer};
 
 impl NovoApp {
     /// Runs a command by its novo-workflow id, from a key or the command
     /// field. `argument` is what was typed after its verb.
-    pub(in crate::app) fn run_command(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>) {
+    pub(in crate::app) fn run_command(
+        &mut self,
+        ctx: &egui::Context,
+        id: &str,
+        argument: Option<&str>,
+    ) {
         crate::diag::note_command(id);
         self.learn_command(id);
         // The other Simulate commands open their own views: the live view
@@ -290,16 +293,18 @@ impl NovoApp {
             "interruption.renumber" => self.renumber_interruptions(),
             "wires.autopilot" => self.open_autopilot(),
             "wires.number" => self.number_wires(),
-            "wires.numbering" => {
-                self.open_numbering(novo_numbering::Mode::Fill, crate::app::numbering::Tab::Numbers)
-            }
+            "wires.numbering" => self.open_numbering(
+                novo_numbering::Mode::Fill,
+                crate::app::numbering::Tab::Numbers,
+            ),
             "wires.renumber" => self.open_numbering(
                 novo_numbering::Mode::Renumber,
                 crate::app::numbering::Tab::Preview,
             ),
-            "wires.check_numbers" => {
-                self.open_numbering(novo_numbering::Mode::Fill, crate::app::numbering::Tab::Conflicts)
-            }
+            "wires.check_numbers" => self.open_numbering(
+                novo_numbering::Mode::Fill,
+                crate::app::numbering::Tab::Conflicts,
+            ),
             "wires.set_number" => self.set_wire_number(argument),
             "wires.unlock_number" => self.unlock_wire_number(),
             "cable.rename" => self.rename_cable_command(argument),
@@ -351,8 +356,11 @@ impl NovoApp {
                         .wire_it
                         .pending
                         .push(crate::app::view3d_wire_it::Tick { step, on: true });
-                    self.view3d.controls.wire_it =
-                        Some(crate::app::view3d_wire_it::step_by(at.min(last), last, true));
+                    self.view3d.controls.wire_it = Some(crate::app::view3d_wire_it::step_by(
+                        at.min(last),
+                        last,
+                        true,
+                    ));
                 }
             }
             "export.wireit" => {

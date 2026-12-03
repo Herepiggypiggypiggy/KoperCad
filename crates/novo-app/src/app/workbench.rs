@@ -7,17 +7,14 @@
 //! the backend's document, one undo step per gesture, and tells the canvas
 //! and storage about every change ([`NovoApp::changed_outside_canvas`]).
 
-
 use std::path::PathBuf;
 
 use eframe::egui;
 use novo_checks::Problem;
 use novo_core::{AnyId, PageId};
-use novo_workflow::keymap::{Keymap};
+use novo_workflow::keymap::Keymap;
 
 use novo_xref::{LiveXref, Navigator, Place, Reference};
-
-
 
 use crate::command_field::CommandField;
 

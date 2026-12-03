@@ -1,18 +1,15 @@
 //! Frame hooks: changes outside the canvas, jumps, marks, Space pan.
 
-
 use eframe::egui;
 use novo_canvas::SelectOp;
 use novo_canvas::model::item_id;
 use novo_core::{AnyId, ChangeSet};
 
-use novo_workflow::palette::{Mode};
-use novo_xref::{Place};
+use novo_workflow::palette::Mode;
+use novo_xref::Place;
 
-
+use crate::app::NovoApp;
 use crate::app::workspace::Workspace;
-use crate::app::{NovoApp};
-
 
 impl NovoApp {
     /// Records a change made by the shell (not the canvas): the canvas and
@@ -88,7 +85,8 @@ impl NovoApp {
         let Some(page) = self.current_page else {
             return;
         };
-        let mut list = crate::app::terminals::proposal_marks(&self.page_proposals(), self.wb.proposal);
+        let mut list =
+            crate::app::terminals::proposal_marks(&self.page_proposals(), self.wb.proposal);
         list.extend(self.problem_marks(page));
         if self.wb.override_marks {
             list.extend(self.pe_override_marks(page));

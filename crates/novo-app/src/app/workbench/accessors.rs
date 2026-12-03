@@ -1,17 +1,13 @@
 //! Selection, place and command-context accessors of the app.
 
-
 use novo_core::{AnyId, DeviceId, Document, SymbolId};
 use novo_symbols::Library;
 use novo_workflow::commands::Context;
 
+use novo_xref::Place;
 
-use novo_xref::{Place};
-
-
+use crate::app::NovoApp;
 use crate::app::workspace::Workspace;
-use crate::app::{NovoApp};
-
 
 impl NovoApp {
     pub(in crate::app) fn library(&self) -> Option<&Library> {

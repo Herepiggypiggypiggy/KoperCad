@@ -1,16 +1,12 @@
 //! Who has the keyboard, key claims and key commands.
 
-
 use eframe::egui;
 
 use novo_workflow::keymap::{FAVOURITE_COMMANDS, Focus};
 
-
-
-
-use crate::app::workspace::Workspace;
-use crate::app::{NovoApp};
 use crate::actions::Action;
+use crate::app::NovoApp;
+use crate::app::workspace::Workspace;
 use crate::keys;
 
 use super::command_table::EDITOR_KEYS;
@@ -178,8 +174,8 @@ impl NovoApp {
         }
         // Escape belongs to a window floating on top, not the drawing, even
         // with the pointer over it (the drawing would take the key first).
-        let window_on_top =
-            crate::app::panel::dialog_on_top(ctx) || crate::app::panel::docked_form_takes_escape(ctx);
+        let window_on_top = crate::app::panel::dialog_on_top(ctx)
+            || crate::app::panel::docked_form_takes_escape(ctx);
         let modal = self.modal_open();
         // Live is left (or its Why? mode dropped) before the drawing sees the
         // key: the drawing consumes Escape while it has the keyboard.

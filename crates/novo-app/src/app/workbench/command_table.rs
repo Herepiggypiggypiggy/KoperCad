@@ -1,12 +1,6 @@
 //! The command ids the app runs itself, and `app_runs`.
 
-
-
-use novo_workflow::keymap::{FAVOURITE_COMMANDS};
-
-
-
-
+use novo_workflow::keymap::FAVOURITE_COMMANDS;
 
 use crate::actions::Action;
 

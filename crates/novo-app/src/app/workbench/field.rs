@@ -1,16 +1,12 @@
 //! The command field: showing it, typing into it, what it searches.
 
-
 use eframe::egui;
-use novo_core::{Document};
+use novo_core::Document;
 
 use novo_workflow::palette::{AddonEntry, LessonEntry, MacroEntry, Mode, Sources};
 
-
-
 use crate::app::{Level, NovoApp};
 use crate::command_field::CommandField;
-
 
 impl NovoApp {
     /// Shows the command field when open and runs its pick.

@@ -1,16 +1,13 @@
 //! Command field picks, select all, new page and editor access.
 
-
 use eframe::egui;
 use novo_core::{AnyId, Document};
 use novo_editor::EditorKey;
 
-use novo_workflow::palette::{Target};
-use novo_xref::{Place};
-
+use novo_workflow::palette::Target;
+use novo_xref::Place;
 
 use crate::app::{Level, NovoApp};
-
 
 impl NovoApp {
     /// Selects everything drawn on the current page (Ctrl+A). Selection is
