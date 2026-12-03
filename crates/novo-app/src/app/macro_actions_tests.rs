@@ -711,3 +711,19 @@ fn a_selection_with_a_terminal_says_what_to_deselect_not_a_symbol_id() {
     assert!(!error.contains("Symbol#"), "{error}");
     assert!(!dir.path().join("Macros").join("All.kcmacro").exists());
 }
+
+#[test]
+fn a_ghost_lands_with_its_origin_on_the_grid_and_says_when_the_sheet_moved_it() {
+    use super::macro_actions::ghost_landing;
+    let bounds = novo_workflow::macro_place::Bounds {
+        min: novo_core::Point::new(-15.0, -15.0),
+        size: (60.0, 100.0),
+    };
+    let sheet = Some((420.0, 297.0));
+    let (origin, moved) = ghost_landing(novo_core::Point::new(101.3, 77.7), bounds, sheet, 4.0);
+    assert!(!moved);
+    assert!((origin.x / 4.0).fract().abs() < 1e-9 && (origin.y / 4.0).fract().abs() < 1e-9);
+    // Held at the far corner, the sheet pulls it back and says so.
+    let (_, moved) = ghost_landing(novo_core::Point::new(415.0, 290.0), bounds, sheet, 4.0);
+    assert!(moved);
+}

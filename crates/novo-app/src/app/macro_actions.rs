@@ -84,6 +84,35 @@ pub(crate) struct Ghost {
     pub(super) moved: bool,
 }
 
+/// Where a circuit held at the pointer `at` lands: its origin, with the top-left
+/// of what it draws kept on the sheet, and the origin (not the box corner, whose
+/// offset is rarely a multiple of the step) on the grid. Also whether the sheet
+/// moved it from the pointer. The ghost is drawn at this origin and the click
+/// places it there, so what is drawn is what lands.
+pub(super) fn ghost_landing(
+    at: novo_core::Point,
+    bounds: macro_place::Bounds,
+    size: Option<(f64, f64)>,
+    grid: f64,
+) -> (novo_core::Point, bool) {
+    let reach = macro_place::SYMBOL_REACH;
+    let want = novo_core::Point::new(at.x - reach, at.y - reach);
+    let top_left = macro_place::fit_on_sheet(want, bounds.size, size, 0.0);
+    let moved = (top_left.x - want.x).abs() > 0.5 || (top_left.y - want.y).abs() > 0.5;
+    let snap = |v: f64| {
+        if grid > 0.0 {
+            (v / grid).round() * grid
+        } else {
+            v
+        }
+    };
+    let origin = novo_core::Point::new(
+        snap(top_left.x - bounds.min.x),
+        snap(top_left.y - bounds.min.y),
+    );
+    (origin, moved)
+}
+
 /// The sentence of a circuit's notes that says what the person connects
 /// ("You connect: ..."), else the first sentence; one short line, no more.
 fn connect_note(notes: &str) -> String {
@@ -1042,22 +1071,18 @@ impl NovoApp {
         let Some(view) = self.canvas.schematic() else {
             return;
         };
-        let reach = macro_place::SYMBOL_REACH;
-        let hold = view.editor.cursor().map(|at| {
-            let top_left = macro_place::fit_on_sheet(
-                novo_core::Point::new(at.x - reach, at.y - reach),
-                bounds.size,
-                size,
-                0.0,
+        let grid = view.editor.grid;
+        let landing = view.editor.cursor().map(|at| {
+            let (origin, moved) = ghost_landing(at, bounds, size, grid);
+            let reach = macro_place::SYMBOL_REACH;
+            let hold = novo_core::Point::new(
+                origin.x + bounds.min.x + reach,
+                origin.y + bounds.min.y + reach,
             );
-            (
-                at,
-                novo_core::Point::new(top_left.x + reach, top_left.y + reach),
-            )
+            (hold, moved)
         });
-        view.editor.hold_paste_at(hold.map(|(_, h)| h));
-        let moved =
-            hold.is_some_and(|(at, h)| (at.x - h.x).abs() > 0.5 || (at.y - h.y).abs() > 0.5);
+        view.editor.hold_paste_at(landing.map(|(h, _)| h));
+        let moved = landing.is_some_and(|(_, moved)| moved);
         if let Some(ghost) = self.wb.macro_place.ghost.as_mut() {
             ghost.moved = moved;
         }
@@ -1078,14 +1103,6 @@ impl NovoApp {
         match at {
             Some(at) => {
                 if let Some(ghost) = self.wb.macro_place.ghost.take() {
-                    let snap = |v: f64| {
-                        if grid > 0.0 {
-                            (v / grid).round() * grid
-                        } else {
-                            v
-                        }
-                    };
-                    let at = novo_core::Point::new(snap(at.x), snap(at.y));
                     // A click outside the sheet drops the ghost and changes
                     // nothing.
                     let size = self
@@ -1096,17 +1113,10 @@ impl NovoApp {
                         return true;
                     }
                     // The click puts the top-left of what the circuit draws
-                    // there, kept on the sheet and clear of the title block.
+                    // there, kept on the sheet and clear of the title block,
+                    // with the origin on the grid: where the ghost was drawn.
                     let bounds = macro_place::definition_bounds(&ghost.definition);
-                    let reach = macro_place::SYMBOL_REACH;
-                    let at = novo_core::Point::new(at.x - reach, at.y - reach);
-                    let top_left = macro_place::fit_on_sheet(at, bounds.size, size, 0.0);
-                    // The origin, not the box corner, sits on the grid: the box's
-                    // own offset is rarely a multiple of the step.
-                    let origin = novo_core::Point::new(
-                        snap(top_left.x - bounds.min.x),
-                        snap(top_left.y - bounds.min.y),
-                    );
+                    let (origin, _) = ghost_landing(at, bounds, size, grid);
                     let step = bounds.size.0 + PLACE_GAP;
                     let more: Vec<novo_core::Point> = (1..ghost.copies)
                         .map(|n| novo_core::Point::new(origin.x + step * n as f64, origin.y))
