@@ -1,6 +1,7 @@
 @title Safety, PLC and network symbols are found by Ctrl+K, place with their pins and stay inside the window
 @area Schematic
 # RM-04 / RM-20: safety relay, light curtain, PLC CPU, switch and fieldbus symbols, found by everyday words.
+# 1920x1080 opens the Pages list beside the sheet, so the sheet starts at x 467 there (277 at 1366x768): every click stays inside the sheet at both sizes.
 click_text "New project"
 wait 20
 key ctrl+k
@@ -9,7 +10,7 @@ wait 5
 key Enter
 wait 10
 expect "Click to place Safety relay"
-click 330 150
+click 500 520
 wait 10
 key Escape
 key ctrl+k
@@ -26,7 +27,7 @@ text "plc cpu"
 wait 5
 key Enter
 wait 10
-click 330 380
+click 500 300
 wait 10
 key Escape
 key ctrl+k

@@ -14,7 +14,7 @@ wait 20
 scroll 1740 500 -600
 wait 10
 shot rules
-click 1740 882
+click 1760 525
 key ctrl+a
 wait 5
 text class = [{ id = 'motor.brake', label = 'brake motor', functions = ['motor.ac3'], set = [{ name = 'with brake', required = ['U1', 'V1', 'W1', 'BD1', 'BD2'] }] }]
