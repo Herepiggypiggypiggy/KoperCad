@@ -21,6 +21,7 @@ novo-core.workspace = true
 novo-symbols.workspace = true
 novo-xref.workspace = true
 novo-terminals.workspace = true
+novo-wiring.workspace = true
 # Not the workspace entry: that one keeps novo-canvas's default features
 # (the egui widget), which the `art` feature must not pull in.
 novo-canvas = { path = "../novo-canvas", default-features = false, features = ["model"], optional = true }

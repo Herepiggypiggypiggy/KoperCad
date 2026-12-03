@@ -3157,6 +3157,7 @@ dependencies = [
  "novo-core",
  "novo-symbols",
  "novo-terminals",
+ "novo-wiring",
  "novo-xref",
 ]
 
@@ -3308,10 +3309,10 @@ version = "0.1.0"
 dependencies = [
  "calamine",
  "novo-core",
- "novo-editor",
  "novo-parts",
  "novo-symbols",
  "novo-terminals",
+ "novo-wiring",
  "quick-xml",
  "rust_xlsxwriter",
  "thiserror 2.0.21",
@@ -3522,6 +3523,15 @@ dependencies = [
  "novo-theme",
  "pollster 1.0.1",
  "wgpu",
+]
+
+[[package]]
+name = "novo-wiring"
+version = "0.1.0"
+dependencies = [
+ "novo-core",
+ "novo-symbols",
+ "novo-terminals",
 ]
 
 [[package]]

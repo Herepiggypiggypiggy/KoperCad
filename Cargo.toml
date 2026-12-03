@@ -48,6 +48,7 @@ novo-tests = { path = "crates/novo-tests" }
 novo-theme = { path = "crates/novo-theme" }
 novo-util = { path = "crates/novo-util" }
 novo-view3d = { path = "crates/novo-view3d" }
+novo-wiring = { path = "crates/novo-wiring" }
 novo-learn = { path = "crates/novo-learn" }
 novo-heatview = { path = "crates/novo-heatview" }
 novo-thermal = { path = "crates/novo-thermal" }

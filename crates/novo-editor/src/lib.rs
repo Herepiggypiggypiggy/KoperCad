@@ -6,13 +6,14 @@
 //!
 //! The crate has two layers:
 //!
-//! - Headless editing logic, always built: [`catalog`] (symbol search and
-//!   classification), [`naming`] (automatic tags and contact numbers),
-//!   [`geometry`] (orthogonal routes, hit testing), [`edit`] (the edits,
-//!   each run inside a `novo_core::Tx`), [`potential`] (sources),
-//!   [`pages`] and [`tool`]
-//!   (the tool state machine, [`Editor`]). Tests, scripts (WS-28) and the AI
-//!   assistant (WS-23) drive this layer without a window.
+//! - Headless editing logic, always built: the wiring core, which lives in
+//!   `novo-wiring` and is re-exported here under its old paths ([`catalog`]
+//!   symbol search and classification, [`naming`] automatic tags and contact
+//!   numbers, [`geometry`] orthogonal routes and hit testing, [`edit`] the
+//!   edits each run inside a `novo_core::Tx`, [`potential`] sources,
+//!   [`pages`]), and [`tool`] (the tool state machine, [`Editor`]). Tests,
+//!   scripts (WS-28) and the AI assistant (WS-23) drive this layer without a
+//!   window.
 //! - Library artwork (feature `art`): [`art::LibraryArt`] draws placed
 //!   symbols with their IEC graphics through `novo-canvas`'s page model,
 //!   without the widget or egui, for headless rendering (WS-28).
@@ -38,19 +39,13 @@
 //! assert_eq!(tags, ["-K1", "-K2"]);
 //! ```
 
-pub mod catalog;
-pub mod edit;
-pub mod feed_name;
-pub mod geometry;
-pub mod lines;
-pub mod naming;
-pub mod overlap;
-pub mod pages;
-pub mod pinkind;
-pub mod potential;
-pub mod potential_menu;
-pub mod row;
 pub mod tool;
+
+// The wiring core lives in `novo-wiring`; every module keeps its old path.
+pub use novo_wiring::{
+    catalog, edit, feed_name, geometry, lines, naming, overlap, pages, pinkind, potential,
+    potential_menu, row,
+};
 
 #[cfg(feature = "art")]
 pub mod art;
