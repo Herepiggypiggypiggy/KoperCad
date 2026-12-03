@@ -17,3 +17,5 @@
 - 2026-12-03: #2309 apply_one merged. `propose` (novo-controller import/propose.rs) 765 -> 34 lines, PR below. Remaining >300 list: see HANDOFF (pure engines first: view3d crane build, tablemap suggest_column, thermal setup new, layout rules plan_once, core command execute / project check, checks circuit evaluate / starter size_starter, emc field evaluate, tablepreview read_row, plate_drawing, eplan nets rebuild_nets, routing route_connections, learn lint_lesson; UI ones need G4).
 
 - 2026-12-03: #2311 propose merged (with the string fix and a skip-reason test). `suggest_column` (novo-parts tablemap.rs) 417 -> 17 lines, PR below.
+
+- 2026-12-03: `lint_lesson` (novo-learn lint.rs, 305 lines) cut into `lint_links`, `lint_step` (`lint_texts`, `lint_targets`, `lint_expect`, `lint_predict`, `lint_solve`) with a `Cx` struct. G1-G3 pass; strings and comments identical; G4 N/A (no UI).
