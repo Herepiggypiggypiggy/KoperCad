@@ -15,14 +15,15 @@ use novo_core::{PageId, Project, SymbolId, Value};
 use novo_drive::brake::BrakeState;
 use novo_drive::brake_system::RectifierFault;
 use novo_drive::hoist_unit::HoistFaults;
-use novo_drive::motor::{Direction, WindingSel};
+use novo_drive::motor::WindingSel;
 use novo_drive::supply::Phase;
 use novo_machine::commands::CommandedCircuit;
 use novo_machine::cosim::StepConfig;
 use novo_machine::hoist_loop::{HoistLoop, HoistModule};
 use novo_machine::port::{CircuitPort, MotorFeed};
 use novo_machine::spec;
-use novo_sim::{DeviceStates, MotorRun, is_motor};
+use novo_sim::machine::{is_energised_of, motor_feed_of, motor_humming_of};
+use novo_sim::{DeviceStates, is_motor};
 
 use super::live::LiveView;
 use super::{Level, NovoApp};
@@ -85,15 +86,7 @@ pub(super) struct LiveCircuit<'a> {
 
 impl<'a> LiveCircuit<'a> {
     pub(super) fn new(live: &'a mut LiveView, project: &'a Project) -> Self {
-        let mut by_tag: BTreeMap<String, Vec<SymbolId>> = BTreeMap::new();
-        for symbol in project.symbols() {
-            if let Some(device) = symbol.device().and_then(|d| project.device(d)) {
-                by_tag
-                    .entry(device.tag.to_string())
-                    .or_default()
-                    .push(symbol.id);
-            }
-        }
+        let by_tag = novo_sim::machine::symbols_by_tag(project);
         Self {
             live,
             project,
@@ -112,33 +105,11 @@ impl CircuitPort for LiveCircuit<'_> {
     }
 
     fn motor_feed(&self, motor: &str) -> MotorFeed {
-        let run = self
-            .by_tag
-            .get(motor)
-            .into_iter()
-            .flatten()
-            .find_map(|id| self.states.motors.get(id));
-        match run {
-            // The first winding set of a two-speed motor symbol is the slow (fine) one.
-            Some(MotorRun::Running { direction, speed }) => MotorFeed::Fed {
-                winding: if *speed == 0 {
-                    WindingSel::Fine
-                } else {
-                    WindingSel::Coarse
-                },
-                direction: match direction {
-                    novo_sim::Direction::Forward => Direction::Positive,
-                    novo_sim::Direction::Reverse => Direction::Negative,
-                },
-            },
-            _ => MotorFeed::Off,
-        }
+        motor_feed_of(&self.by_tag, &self.states, motor)
     }
 
     fn is_energised(&self, device: &str) -> bool {
-        self.by_tag.get(device).into_iter().flatten().any(|id| {
-            self.coils.contains(id) || self.states.lamps.get(id).copied().unwrap_or(false)
-        })
+        is_energised_of(&self.by_tag, &self.states, &self.coils, device)
     }
 
     fn set_contact(&mut self, device: &str, closed: bool) {
@@ -152,11 +123,7 @@ impl CircuitPort for LiveCircuit<'_> {
     }
 
     fn motor_humming(&self, motor: &str) -> bool {
-        self.by_tag
-            .get(motor)
-            .into_iter()
-            .flatten()
-            .any(|id| matches!(self.states.motors.get(id), Some(MotorRun::PhaseLoss)))
+        motor_humming_of(&self.by_tag, &self.states, motor)
     }
 }
 

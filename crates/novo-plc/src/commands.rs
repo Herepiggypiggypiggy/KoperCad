@@ -8,8 +8,8 @@ use novo_core::{
     Result, SymbolId, SymbolRole, Tx, Value,
 };
 
-use novo_editor::edit::draw_wire;
-use novo_editor::geometry::Target;
+use novo_wiring::edit::draw_wire;
+use novo_wiring::geometry::Target;
 
 use crate::card::{CHANNEL, CHANNELS, Card, SLOT, STATION, allocate, cards, start_key};
 use crate::index::{Functions, PlcIndex, channel_key};

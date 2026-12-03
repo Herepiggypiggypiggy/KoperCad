@@ -489,14 +489,50 @@ impl Command {
     }
 }
 
+/// Where a command went: it ran in this group, or belongs to another.
+/// Only passed on the stack between the groups, never stored.
+#[allow(clippy::large_enum_variant)]
+enum Routed {
+    Done(Vec<AnyId>),
+    Elsewhere(Command),
+}
+
 impl Tx<'_> {
     /// Runs a command inside this edit. Returns the ids of objects it created,
     /// in creation order.
     pub fn execute(&mut self, command: Command) -> Result<Vec<AnyId>> {
+        let command = match self.exec_pages(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        let command = match self.exec_drawing(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        let command = match self.exec_potentials(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        let command = match self.exec_blocks(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        let command = match self.exec_cabinet(command)? {
+            Routed::Done(created) => return Ok(created),
+            Routed::Elsewhere(command) => command,
+        };
+        match self.exec_rest(command)? {
+            Routed::Done(created) => Ok(created),
+            Routed::Elsewhere(_) => unreachable!("every command belongs to a group"),
+        }
+    }
+
+    /// Pages, levels, revisions and page states.
+    fn exec_pages(&mut self, command: Command) -> Result<Routed> {
         let created: AnyId = match command {
             Command::SetProjectInfo { info } => {
                 self.set_info(|i| *i = info)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::RenamePage { page, name } => {
                 let name = name.trim().to_owned();
@@ -507,19 +543,19 @@ impl Tx<'_> {
                     });
                 }
                 self.update::<crate::Page>(page, |p| p.name = name)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::RenameLevel { aspect, from, to } => {
                 self.rename_level(aspect, &from, &to)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::ReorderPages { pages } => {
                 self.reorder_pages(&pages)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::DeletePage { page } => {
                 self.delete_page(page)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddPage {
                 name,
@@ -539,8 +575,45 @@ impl Tx<'_> {
             }
             Command::SetPageStructure { page, structure } => {
                 self.update::<crate::Page>(page, |p| p.structure = structure)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
+            Command::IssueRevision {
+                index,
+                date,
+                author,
+                description,
+                note,
+            } => {
+                let revision = self.issue_revision(index, date, author, description)?;
+                if !note.trim().is_empty() {
+                    self.set_property(revision, "note", Some(Value::Text(note)))?;
+                }
+                revision.into()
+            }
+            Command::FreezePage { page, revision } => {
+                self.freeze_page(page, revision)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            Command::UnfreezePage { page } => {
+                self.unfreeze_page(page)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            Command::LockPage { page, revision } => {
+                self.lock_page(page, revision)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            Command::UnlockPage { page } => {
+                self.unlock_page(page)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// Devices, symbols, text and wires on the pages.
+    fn exec_drawing(&mut self, command: Command) -> Result<Routed> {
+        let created: AnyId = match command {
             Command::AddDevice {
                 tag,
                 description,
@@ -548,7 +621,7 @@ impl Tx<'_> {
             } => self.add_device_of_kind(tag, description, kind)?.into(),
             Command::SetTag { device, tag } => {
                 self.set_tag(device, tag)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::PlaceSymbol {
                 page,
@@ -577,11 +650,11 @@ impl Tx<'_> {
             }
             Command::MoveSymbol { symbol, placement } => {
                 self.move_symbol(symbol, placement)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetRole { symbol, role } => {
                 self.set_role(symbol, role)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddJunction { page, position } => self.add_junction(page, position)?.into(),
             Command::AddText {
@@ -592,7 +665,7 @@ impl Tx<'_> {
             } => self.add_text(page, content, placement, attached_to)?.into(),
             Command::MoveText { text, placement } => {
                 self.move_text(text, placement)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetText {
                 text,
@@ -600,7 +673,7 @@ impl Tx<'_> {
                 height_mm,
             } => {
                 self.set_text(text, content, height_mm)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Connect {
                 from,
@@ -619,19 +692,35 @@ impl Tx<'_> {
             }
             Command::SplitWire { wire, at } => {
                 let (junction, second) = self.split_wire(wire, at)?;
-                return Ok(vec![junction.into(), second.into()]);
+                return Ok(Routed::Done(vec![junction.into(), second.into()]));
             }
             Command::SetWireNumber { wire, number } => {
                 self.update::<crate::Wire>(wire, |w| w.number = number)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
+            Command::MoveToPage {
+                items,
+                page,
+                offset,
+            } => {
+                self.move_to_page(&items, page, offset)?;
+                return Ok(Routed::Done(Vec::new()));
+            }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// Potentials, terminals and cables.
+    fn exec_potentials(&mut self, command: Command) -> Result<Routed> {
+        let created: AnyId = match command {
             Command::SetWirePotential { wire, potential } => {
                 self.set_wire_potential(wire, potential)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AssignPotentials { wires, potentials } => {
                 let created = self.assign_potentials(&wires, potentials)?;
-                return Ok(created.into_iter().map(AnyId::from).collect());
+                return Ok(Routed::Done(created.into_iter().map(AnyId::from).collect()));
             }
             Command::AddPotentialSystem {
                 name,
@@ -641,9 +730,11 @@ impl Tx<'_> {
             } => {
                 let (system, created) =
                     self.add_potential_system(name, set, frequency_hz, &prefix)?;
-                return Ok(std::iter::once(system.into())
-                    .chain(created.into_iter().map(AnyId::from))
-                    .collect());
+                return Ok(Routed::Done(
+                    std::iter::once(system.into())
+                        .chain(created.into_iter().map(AnyId::from))
+                        .collect(),
+                ));
             }
             Command::FeedSystem {
                 symbol,
@@ -651,7 +742,7 @@ impl Tx<'_> {
                 system,
             } => {
                 self.feed_system(symbol, &pins, system)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetPinFeed {
                 symbol,
@@ -659,14 +750,14 @@ impl Tx<'_> {
                 potential,
             } => {
                 self.set_pin_feed(symbol, pin, potential)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetTerminalFeed {
                 terminal,
                 potential,
             } => {
                 self.set_terminal_feed(terminal, potential)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddPotential {
                 name,
@@ -681,51 +772,22 @@ impl Tx<'_> {
             }
             Command::SetTerminalPe { terminals, mode } => {
                 self.set_terminal_pe(&terminals, mode)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddTerminal { strip, name } => self.add_terminal(strip, name)?.into(),
             Command::AddCable { tag, cores } => self.add_cable(tag, cores)?.into(),
             Command::AssignCore { cable, core, wire } => {
                 self.assign_core(cable, core, wire)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
-            Command::MoveToPage {
-                items,
-                page,
-                offset,
-            } => {
-                self.move_to_page(&items, page, offset)?;
-                return Ok(Vec::new());
-            }
-            Command::IssueRevision {
-                index,
-                date,
-                author,
-                description,
-                note,
-            } => {
-                let revision = self.issue_revision(index, date, author, description)?;
-                if !note.trim().is_empty() {
-                    self.set_property(revision, "note", Some(Value::Text(note)))?;
-                }
-                revision.into()
-            }
-            Command::FreezePage { page, revision } => {
-                self.freeze_page(page, revision)?;
-                return Ok(Vec::new());
-            }
-            Command::UnfreezePage { page } => {
-                self.unfreeze_page(page)?;
-                return Ok(Vec::new());
-            }
-            Command::LockPage { page, revision } => {
-                self.lock_page(page, revision)?;
-                return Ok(Vec::new());
-            }
-            Command::UnlockPage { page } => {
-                self.unlock_page(page)?;
-                return Ok(Vec::new());
-            }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// Block definitions and their instances.
+    fn exec_blocks(&mut self, command: Command) -> Result<Routed> {
+        let created: AnyId = match command {
             Command::DefineBlock {
                 name,
                 items,
@@ -743,7 +805,7 @@ impl Tx<'_> {
             } => self.place_block(definition, page, origin, values)?.into(),
             Command::SetBlockValues { instance, values } => {
                 self.set_block_values(instance, values)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetBlockOverride {
                 instance,
@@ -752,12 +814,20 @@ impl Tx<'_> {
                 on,
             } => {
                 self.set_block_override(instance, member, which, on)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::DetachBlock { instance, reason } => {
                 self.detach_block(instance, reason)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// Structures, rails and the devices placed on them.
+    fn exec_cabinet(&mut self, command: Command) -> Result<Routed> {
+        let created: AnyId = match command {
             Command::AddStructure {
                 tag,
                 description,
@@ -765,7 +835,7 @@ impl Tx<'_> {
             } => self.add_structure(tag, description, enclosure)?.into(),
             Command::SetPlateSize { structure, plate } => {
                 self.set_plate(structure, plate)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::AddRail {
                 structure,
@@ -789,7 +859,7 @@ impl Tx<'_> {
             }
             Command::MoveRail { rail, x, y } => {
                 self.move_rail(rail, x, y)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetRailSize {
                 rail,
@@ -798,11 +868,11 @@ impl Tx<'_> {
                 height,
             } => {
                 self.set_rail_size(rail, length, width, height)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::DeleteRail { rail } => {
                 self.remove(rail)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::PlaceDevice {
                 device,
@@ -815,21 +885,30 @@ impl Tx<'_> {
                 let (placement, new) =
                     self.place_device(device, structure, Point::new(x, y), rotated, rail)?;
                 if !new {
-                    return Ok(Vec::new());
+                    return Ok(Routed::Done(Vec::new()));
                 }
                 placement.into()
             }
             Command::RotatePlacement { placement, rotated } => {
                 self.update::<crate::CabinetPlacement>(placement, |p| p.rotated = rotated)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::RemovePlacement { placement } => {
                 self.remove(placement)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
+            other => return Ok(Routed::Elsewhere(other)),
+        };
+        Ok(Routed::Done(vec![created]))
+    }
+
+    /// The commands of the other groups: standards, proposals, parts,
+    /// properties, raw records and batches.
+    fn exec_rest(&mut self, command: Command) -> Result<Routed> {
+        let created: AnyId = match command {
             Command::SwitchStandard { standard, symbols } => {
                 self.switch_standard(&standard, &symbols)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Dismiss { proposal, subjects } => self.dismiss(proposal, subjects)?.into(),
             Command::AddPart {
@@ -847,15 +926,15 @@ impl Tx<'_> {
             }
             Command::AssignPart { device, part } => {
                 self.assign_part(device, part)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::SetProperty { target, key, value } => {
                 self.set_property(target, key, value)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Replace { record } => {
                 self.replace(record)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Insert { record } => self.insert_record(record)?,
             Command::Remove { id } => {
@@ -865,16 +944,180 @@ impl Tx<'_> {
                     return Err(ModelError::IssuedRevision(revision));
                 }
                 self.remove(id)?;
-                return Ok(Vec::new());
+                return Ok(Routed::Done(Vec::new()));
             }
             Command::Batch { commands, .. } => {
                 let mut created = Vec::new();
                 for command in commands {
                     created.extend(self.execute(command)?);
                 }
-                return Ok(created);
+                return Ok(Routed::Done(created));
             }
+            other => return Ok(Routed::Elsewhere(other)),
         };
-        Ok(vec![created])
+        Ok(Routed::Done(vec![created]))
+    }
+}
+
+/// Every command reaches exactly one of the groups `execute` offers it to, so
+/// a new variant that no group handles fails here and not at run time.
+#[cfg(test)]
+mod routing {
+    use serde_json::json;
+
+    use super::*;
+    use crate::Document;
+
+    /// Offers a command to one group; `true` when the group took it.
+    fn taken_by(group: &str, command: Command) -> bool {
+        let mut doc = Document::default();
+        let (taken, _) = doc
+            .transact("route", |tx| {
+                let routed = match group {
+                    "pages" => tx.exec_pages(command),
+                    "drawing" => tx.exec_drawing(command),
+                    "potentials" => tx.exec_potentials(command),
+                    "blocks" => tx.exec_blocks(command),
+                    "cabinet" => tx.exec_cabinet(command),
+                    "rest" => tx.exec_rest(command),
+                    other => panic!("no group {other}"),
+                };
+                Ok(!matches!(routed, Ok(Routed::Elsewhere(_))))
+            })
+            .unwrap();
+        taken
+    }
+
+    const GROUPS: [&str; 6] = [
+        "pages",
+        "drawing",
+        "potentials",
+        "blocks",
+        "cabinet",
+        "rest",
+    ];
+
+    /// One small command of every kind, as JSON. The ids point at nothing, so
+    /// running one is refused; the test only asks who takes it.
+    fn samples() -> Vec<serde_json::Value> {
+        let at = json!({"x": 0.0, "y": 0.0});
+        let placement = json!({"origin": at});
+        let page = json!({"kind": "page", "id": 1});
+        vec![
+            json!({"command": "set_project_info", "info": {"name": "x"}}),
+            json!({"command": "delete_page", "page": 1}),
+            json!({"command": "rename_page", "page": 1, "name": "a"}),
+            json!({"command": "rename_level", "aspect": "function", "from": ["A"], "to": ["B"]}),
+            json!({"command": "reorder_pages", "pages": [1]}),
+            json!({"command": "add_page", "name": "1"}),
+            json!({"command": "set_page_structure", "page": 1, "structure": ""}),
+            json!({"command": "add_device", "tag": "-K1"}),
+            json!({"command": "set_tag", "device": 1, "tag": "-K1"}),
+            json!({"command": "place_symbol", "page": 1, "symbol": "s", "placement": placement}),
+            json!({"command": "move_symbol", "symbol": 1, "placement": placement}),
+            json!({"command": "set_role", "symbol": 1, "role": {"type": "unassigned"}}),
+            json!({"command": "move_to_page", "items": [], "page": 1}),
+            json!({"command": "issue_revision", "index": "A", "date": "2026-12-03"}),
+            json!({"command": "freeze_page", "page": 1, "revision": "A"}),
+            json!({"command": "unfreeze_page", "page": 1}),
+            json!({"command": "lock_page", "page": 1, "revision": "A"}),
+            json!({"command": "unlock_page", "page": 1}),
+            json!({"command": "add_junction", "page": 1, "position": at}),
+            json!({"command": "add_text", "page": 1, "content": {"type": "literal", "text": "t"}}),
+            json!({"command": "move_text", "text": 1, "placement": {"offset": at}}),
+            json!({"command": "set_text", "text": 1}),
+            json!({"command": "connect", "from": {"type": "junction", "junction": 1},
+                   "to": {"type": "junction", "junction": 2}}),
+            json!({"command": "split_wire", "wire": 1, "at": at}),
+            json!({"command": "set_wire_number", "wire": 1, "number": null}),
+            json!({"command": "set_wire_potential", "wire": 1, "potential": null}),
+            json!({"command": "assign_potentials", "wires": [], "potentials": []}),
+            json!({"command": "add_potential_system", "name": "L",
+                   "set": {"type": "three_phase", "voltage": 400.0}}),
+            json!({"command": "feed_system", "symbol": 1, "pins": [], "system": 1}),
+            json!({"command": "set_pin_feed", "symbol": 1, "pin": 1, "potential": null}),
+            json!({"command": "set_terminal_feed", "terminal": 1, "potential": null}),
+            json!({"command": "set_terminal_pe", "terminals": [], "mode": "auto"}),
+            json!({"command": "add_potential", "name": "24V"}),
+            json!({"command": "define_block", "name": "b", "items": []}),
+            json!({"command": "adopt_block_definition", "definition": {"id": 1, "name": "b", "members": []}}),
+            json!({"command": "place_block", "definition": 1, "page": 1, "origin": at}),
+            json!({"command": "set_block_values", "instance": 1, "values": []}),
+            json!({"command": "set_block_override", "instance": 1, "member": page,
+                   "which": "position", "on": true}),
+            json!({"command": "detach_block", "instance": 1, "reason": "r"}),
+            json!({"command": "add_structure", "tag": "+A"}),
+            json!({"command": "set_plate_size", "structure": 1, "plate": null}),
+            json!({"command": "add_rail", "structure": 1, "x": 0.0, "y": 0.0, "length": 100.0}),
+            json!({"command": "move_rail", "rail": 1, "x": 0.0, "y": 0.0}),
+            json!({"command": "set_rail_size", "rail": 1, "length": 100.0}),
+            json!({"command": "delete_rail", "rail": 1}),
+            json!({"command": "place_device", "device": 1, "structure": 1, "x": 0.0, "y": 0.0}),
+            json!({"command": "rotate_placement", "placement": 1, "rotated": true}),
+            json!({"command": "remove_placement", "placement": 1}),
+            json!({"command": "switch_standard", "standard": "iec", "symbols": []}),
+            json!({"command": "dismiss", "proposal": "p", "subjects": []}),
+            json!({"command": "add_terminal", "strip": 1, "name": "1"}),
+            json!({"command": "add_cable", "tag": "-W1"}),
+            json!({"command": "assign_core", "cable": 1, "core": 0, "wire": null}),
+            json!({"command": "add_part", "manufacturer": "m", "order_number": "o"}),
+            json!({"command": "assign_part", "device": 1, "part": 1}),
+            json!({"command": "set_property", "target": page, "key": "k", "value": null}),
+            json!({"command": "replace", "record": {"record": "potential", "id": 9000,
+                   "name": "24V", "kind": "dc_positive", "voltage": 24.0, "properties": {}}}),
+            json!({"command": "insert", "record": {"record": "potential", "id": 9000,
+                   "name": "24V", "kind": "dc_positive", "voltage": 24.0, "properties": {}}}),
+            json!({"command": "remove", "id": page}),
+            json!({"command": "batch", "label": "b", "commands": []}),
+        ]
+    }
+
+    /// The command names the type itself lists, from the error serde gives for
+    /// an unknown one.
+    fn variants() -> Vec<String> {
+        let error = serde_json::from_str::<Command>(r#"{"command": "?"}"#)
+            .unwrap_err()
+            .to_string();
+        error
+            .split('`')
+            .enumerate()
+            .filter(|(i, _)| i % 2 == 1 && *i >= 3)
+            .map(|(_, name)| name.to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn every_command_has_a_sample() {
+        let mut named: Vec<String> = samples()
+            .iter()
+            .map(|s| s["command"].as_str().unwrap().to_owned())
+            .collect();
+        named.sort();
+        let mut all = variants();
+        all.sort();
+        assert!(all.len() > 50, "the variant list was not read: {all:?}");
+        assert_eq!(named, all);
+    }
+
+    #[test]
+    fn every_command_reaches_exactly_one_group() {
+        let mut bad = Vec::new();
+        for sample in samples() {
+            let name = sample["command"].as_str().unwrap().to_owned();
+            let command: Command = match serde_json::from_value(sample) {
+                Ok(command) => command,
+                Err(e) => {
+                    bad.push(format!("{name}: {e}"));
+                    continue;
+                }
+            };
+            let takers: Vec<&str> = GROUPS
+                .iter()
+                .copied()
+                .filter(|group| taken_by(group, command.clone()))
+                .collect();
+            assert_eq!(takers.len(), 1, "{name} is taken by {takers:?}");
+        }
+        assert!(bad.is_empty(), "samples that do not parse: {bad:#?}");
     }
 }

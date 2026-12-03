@@ -7,9 +7,8 @@ license.workspace = true
 
 [features]
 default = ["model", "egui"]
-# Scene builder from the project (the only code that reads novo-core / novo-layout
-# / novo-routing, and novo-checks for the wire colour codes).
-model = ["dep:novo-checks", "dep:novo-core", "dep:novo-layout", "dep:novo-routing"]
+# Scene builder from the project (lives in novo-scene3d).
+model = ["novo-scene3d/model"]
 # The wgpu renderer (`render`). Headless users (novo-cli, novo-py) turn default
 # features off and never link wgpu.
 gpu = ["dep:wgpu", "dep:pollster"]
@@ -17,10 +16,7 @@ gpu = ["dep:wgpu", "dep:pollster"]
 egui = ["gpu", "dep:egui", "dep:egui-wgpu"]
 
 [dependencies]
-novo-checks = { workspace = true, optional = true }
-novo-core = { workspace = true, optional = true }
-novo-layout = { workspace = true, optional = true }
-novo-routing = { workspace = true, optional = true }
+novo-scene3d = { path = "../novo-scene3d", default-features = false }
 bytemuck = { workspace = true }
 egui = { workspace = true, optional = true }
 egui-wgpu = { workspace = true, optional = true }
@@ -30,10 +26,12 @@ log = "0.4"
 wgpu = { workspace = true, optional = true }
 
 [dev-dependencies]
+novo-scene3d = { path = "../novo-scene3d", default-features = false, features = ["bounds-counter"] }
 eframe = { workspace = true }
 flate2 = { workspace = true }
 naga = { version = "30", features = ["wgsl-in"] }
 egui = { workspace = true }
+novo-layout = { workspace = true }
 novo-theme = { workspace = true }
 
 [[example]]

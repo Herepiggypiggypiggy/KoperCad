@@ -115,3 +115,25 @@ fn ctrl_a_selects_everything_on_the_page() {
     d.frame();
     assert_eq!(d.app.selection().len(), 2);
 }
+
+#[test]
+fn the_favourite_digits_are_listed_with_their_keys_and_found_by_search() {
+    let keymap = Keymap::workflow();
+    let rows = all_rows(&keymap, "");
+    let row = rows
+        .iter()
+        .find(|r| r.label == "Place favourite 1 to 9")
+        .expect("the favourites row");
+    assert_eq!(row.keys, ["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+    assert_eq!(row.scope, Some("in the empty place field"));
+    assert!(
+        all_rows(&keymap, "favourite")
+            .iter()
+            .any(|r| r.label == "Place favourite 1 to 9")
+    );
+    assert!(
+        all_rows(&keymap, "zzzz")
+            .iter()
+            .all(|r| r.label != "Place favourite 1 to 9")
+    );
+}

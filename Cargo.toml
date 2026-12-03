@@ -42,12 +42,14 @@ novo-routing = { path = "crates/novo-routing" }
 novo-safety = { path = "crates/novo-safety" }
 novo-sim = { path = "crates/novo-sim" }
 novo-storage = { path = "crates/novo-storage" }
+novo-scene3d = { path = "crates/novo-scene3d" }
 novo-symbols = { path = "crates/novo-symbols" }
 novo-terminals = { path = "crates/novo-terminals" }
 novo-tests = { path = "crates/novo-tests" }
 novo-theme = { path = "crates/novo-theme" }
 novo-util = { path = "crates/novo-util" }
 novo-view3d = { path = "crates/novo-view3d" }
+novo-wiring = { path = "crates/novo-wiring" }
 novo-learn = { path = "crates/novo-learn" }
 novo-heatview = { path = "crates/novo-heatview" }
 novo-thermal = { path = "crates/novo-thermal" }
@@ -127,3 +129,12 @@ opt-level = 3
 # The flow solver is numeric code too (see novo-thermal above).
 [profile.dev.package.novo-cfd]
 opt-level = 3
+
+# Third-party crates (egui, epaint, image, rusqlite...) are compiled once and
+# cached, but unoptimised they dominate the time of every test that renders a
+# frame or loads a project. Workspace crates stay unoptimised for fast rebuilds.
+# This includes wasmi (the add-on engine): its host test used to crash on Windows when wasmi was
+# optimised (STATUS_ACCESS_VIOLATION from `Caller::get_export`); the host no longer calls it and
+# novo-addons `host` guards it (handoff/addon-crash/).
+[profile.dev.package."*"]
+opt-level = 2

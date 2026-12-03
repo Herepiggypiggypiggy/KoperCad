@@ -62,7 +62,8 @@ coordinator in its own small PR first.
 | `novo-cli` | WS-28 | `kopercad-cli` command-line tool |
 | `novo-py` | WS-28 | Python bindings (PyO3) |
 | `novo-theme` | Layout and branding | Dark theme, design tokens, icons, logo (`assets/branding`) |
-| `novo-view3d` | WS-29 | 3D cabinet view: renderer, scene from cabinet data, camera (design `docs/design/3d-view.md`) |
+| `novo-view3d` | WS-29 | 3D cabinet view: renderer, camera, picking, culling (design `docs/design/3d-view.md`) |
+| `novo-scene3d` | WS-29 | 3D scene model: scene, meshes, device shapes, palette and the project-to-scene builder; novo-view3d re-exports it (pure, no GPU) |
 | `novo-commissioning` | Commissioning | Commissioning mode: checks, progress and punch list (pure engine; design PR #399) |
 | `novo-learn` | Learning | Learning modules engine: lessons, steps, checks, progress (design `docs/design/learning-modules.md`) |
 | `novo-heatview` | Thermal visuals | Heat field engine: contours, hot spots, streamlines, compare, synthetic field (pure, no UI deps) |
@@ -77,6 +78,7 @@ coordinator in its own small PR first.
 | `novo-controller` | Controller | Virtual operator controller for the live view: controls, signals, interlocks from plain-data profiles (pure) |
 | `novo-addons` | Add-ons | Add-on manager core: `.kcaddon` packages, per-user install registry, compatibility, permissions, sandboxed add-on host (pure; plan `plans/controller-live-view.md` section 5b) |
 | `novo-util` | Shared helpers | Small helpers that several crates used to copy: slugs, CSV fields, trimmed number formatting and three-vector math (pure, no dependencies; restructure lane 3) |
+| `novo-wiring` | Restructure lane 2 follow-up | Wiring editor core: routes, overlap, naming, catalog, potentials and the edits, headless (pure move out of `novo-editor`, which re-exports it) |
 | `novo-tests` | Tester | Cross-crate tests and the Gate 1 fixture |
 | `novo-examples` | Restructure lane 2 | Shipped example projects; novo-core only (internal, not user-visible) |
 | `novo-app` | WS-01 | Application shell, wiring crates together |

@@ -1,0 +1,14 @@
+[package]
+name = "novo-wiring"
+description = "Wiring editor core: routes, overlap, naming, catalog, potentials and the edits, headless and without UI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+novo-core.workspace = true
+novo-symbols.workspace = true
+novo-terminals.workspace = true
+
+[lints]
+workspace = true
