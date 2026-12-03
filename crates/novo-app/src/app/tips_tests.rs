@@ -79,30 +79,43 @@ fn dead_command_audit() {
 /// source: the string patterns before each `=>`.
 fn handled_in_run_command() -> std::collections::BTreeSet<String> {
     let src = include_str!("workbench.rs");
-    let start = src
-        .find("match id {\n            \"view.cabinet_table\"")
-        .unwrap();
-    let end = src[start..].find("other => {").unwrap() + start;
+    // `run_command` hands the id to these group methods in turn; each one is
+    // a `match id` that ends in `_ => return false`.
+    let groups = [
+        "fn command_view_heat",
+        "fn command_edit_nav",
+        "fn command_terminals_wires",
+        "fn command_view3d",
+        "fn command_sim_check",
+        "fn command_export_a",
+        "fn command_export_b",
+        "fn command_parts_project",
+    ];
     let mut ids = std::collections::BTreeSet::new();
-    let mut group: Vec<String> = Vec::new();
-    for line in src[start..end].lines() {
-        let line = line.trim_start();
-        let arm_part = line.split("=>").next().unwrap_or("");
-        let looks_like_pattern = line.starts_with('"') || line.starts_with("| \"");
-        if looks_like_pattern || !group.is_empty() {
-            let mut rest = arm_part;
-            while let Some(i) = rest.find('"') {
-                let after = &rest[i + 1..];
-                let Some(j) = after.find('"') else { break };
-                group.push(after[..j].to_owned());
-                rest = &after[j + 1..];
+    for name in groups {
+        let from = src.find(name).unwrap();
+        let start = src[from..].find("match id {\n").unwrap() + from + "match id {\n".len();
+        let end = src[start..].find("_ => return false").unwrap() + start;
+        let mut group: Vec<String> = Vec::new();
+        for line in src[start..end].lines() {
+            let line = line.trim_start();
+            let arm_part = line.split("=>").next().unwrap_or("");
+            let looks_like_pattern = line.starts_with('"') || line.starts_with("| \"");
+            if looks_like_pattern || !group.is_empty() {
+                let mut rest = arm_part;
+                while let Some(i) = rest.find('"') {
+                    let after = &rest[i + 1..];
+                    let Some(j) = after.find('"') else { break };
+                    group.push(after[..j].to_owned());
+                    rest = &after[j + 1..];
+                }
             }
-        }
-        if line.contains("=>") {
-            if looks_like_pattern || group.len() > 1 {
-                ids.extend(group.drain(..));
+            if line.contains("=>") {
+                if looks_like_pattern || group.len() > 1 {
+                    ids.extend(group.drain(..));
+                }
+                group.clear();
             }
-            group.clear();
         }
     }
     ids.retain(|id| novo_workflow::commands::is_known(id));

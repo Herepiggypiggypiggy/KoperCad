@@ -1252,6 +1252,24 @@ impl NovoApp {
             return;
         }
         let pointer = ctx.pointer_latest_pos();
+        if self.command_view_heat(id)
+            || self.command_edit_nav(ctx, id, argument, pointer)
+            || self.command_terminals_wires(id, argument)
+            || self.command_view3d(id)
+            || self.command_sim_check(ctx, id, argument)
+            || self.command_export_a(ctx, id, argument)
+            || self.command_export_b(ctx, id, argument)
+            || self.command_parts_project(id, argument)
+        {
+            return;
+        }
+        let other = id;
+        let label = novo_workflow::commands::get(other).map_or(other, |c| c.label);
+        self.message(Level::Info, format!("{label} is not in the app yet"));
+    }
+
+    /// View, cabinet and heat commands.
+    fn command_view_heat(&mut self, id: &str) -> bool {
         match id {
             "view.cabinet_table" if self.is_open() => {
                 let showing = self.workspace() == Workspace::Cabinet && self.cabinet.table;
@@ -1353,6 +1371,20 @@ impl NovoApp {
                     self.cabinet.heat.settings.requested = preset;
                 }
             }
+            _ => return false,
+        }
+        true
+    }
+
+    /// Place, edit, page, navigation and proposal commands.
+    fn command_edit_nav(
+        &mut self,
+        ctx: &egui::Context,
+        id: &str,
+        argument: Option<&str>,
+        pointer: Option<egui::Pos2>,
+    ) -> bool {
+        match id {
             "tool.place" => match argument.filter(|a| !a.trim().is_empty()) {
                 Some(text) => self.wb.field.open_with(Mode::Place, text, pointer),
                 None => self.wb.field.open(Mode::Place, pointer),
@@ -1454,6 +1486,14 @@ impl NovoApp {
             }
             "proposal.accept_all" => self.accept_all_proposals(),
             "edit.select_all" => self.select_all_on_page(),
+            _ => return false,
+        }
+        true
+    }
+
+    /// Terminals, wires, cables, drawers and the 3D view switch.
+    fn command_terminals_wires(&mut self, id: &str, argument: Option<&str>) -> bool {
+        match id {
             "terminal.connect"
             | "terminal.toggle_pe"
             | "terminal.disconnect"
@@ -1501,6 +1541,14 @@ impl NovoApp {
             "view.hide_references_device" => self.toggle_device_references(),
             "view.reports" => self.switch_workspace(super::workspace::Workspace::Reports),
             "view.3d" => self.switch_workspace(Workspace::View3d),
+            _ => return false,
+        }
+        true
+    }
+
+    /// The 3D view commands and the first exports.
+    fn command_view3d(&mut self, id: &str) -> bool {
+        match id {
             "view.3d_assembly_next" | "view.3d_assembly_previous" => {
                 self.switch_workspace(Workspace::View3d);
                 let last = self.view3d.assembly_steps.len();
@@ -1624,6 +1672,14 @@ impl NovoApp {
             "export.reports" => {
                 self.export_all_reports();
             }
+            _ => return false,
+        }
+        true
+    }
+
+    /// Simulation, changes, notes, checks and the edit shortcuts.
+    fn command_sim_check(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>) -> bool {
+        match id {
             "sim.live" | "sim.why" | "sim.plc_program" | "sim.controller" | "sim.defects" => {
                 // The live view and the PLC window draw only over the
                 // schematic: go there first so the command is not silent.
@@ -1710,6 +1766,14 @@ impl NovoApp {
                     super::inspector::select_all_when_focused(ctx, number);
                 }
             }
+            _ => return false,
+        }
+        true
+    }
+
+    /// Place wheel, wiring mode and the PDF, plate, workpack and sheet exports.
+    fn command_export_a(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>) -> bool {
+        match id {
             "tool.place_wheel" => self.open_wheel(ctx, Vec::new()),
             "wire.mode" => {
                 let mode = match self.settings.wiring_mode() {
@@ -1830,6 +1894,14 @@ impl NovoApp {
             "view.background_place" => self.open_background_panel(),
             "ai.assistant" => self.open_assistant(),
             "file.remove_background" => self.remove_background(),
+            _ => return false,
+        }
+        true
+    }
+
+    /// Backgrounds, DXF, AML, centres, PLC and preferences commands.
+    fn command_export_b(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>) -> bool {
+        match id {
             "export.dxf_page" => {
                 self.export_dxf(super::dxf::DxfScope::CurrentPage);
             }
@@ -1909,6 +1981,14 @@ impl NovoApp {
             | "layout.reset" | "layout.reset_all" => {
                 self.run_layout_command(id);
             }
+            _ => return false,
+        }
+        true
+    }
+
+    /// Layouts, parts, project, macros, variants and revisions.
+    fn command_parts_project(&mut self, id: &str, argument: Option<&str>) -> bool {
+        match id {
             "parts.browser" => self.toggle_parts_browser(),
             "parts.import_step" => self.import_part_model(),
             "parts.import_eplan" => self.import_eplan_parts(),
@@ -1946,11 +2026,9 @@ impl NovoApp {
             "revision.lock_page" => self.set_page_lock(true),
             "revision.unlock_page" => self.set_page_lock(false),
             "revision.restore_page" => self.restore_page_command(argument),
-            other => {
-                let label = novo_workflow::commands::get(other).map_or(other, |c| c.label);
-                self.message(Level::Info, format!("{label} is not in the app yet"));
-            }
+            _ => return false,
         }
+        true
     }
 
     /// Selects everything drawn on the current page (Ctrl+A). Selection is
