@@ -32,7 +32,7 @@ wait 60
 expect "Apply"
 expect_not "outside the page frame"
 expect_not "overlap"
-expect "New pages: 1, 2"
+expect "New pages: 2"
 expect "4 symbols added"
 expect "2 wires added"
 shot ask-claude-default-card
