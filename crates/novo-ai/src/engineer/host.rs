@@ -47,7 +47,7 @@ pub struct Resources {
     pub catalog: novo_parts::Catalog,
 }
 
-fn library() -> &'static Library {
+pub(crate) fn library() -> &'static Library {
     static LIBRARY: OnceLock<Library> = OnceLock::new();
     LIBRARY.get_or_init(|| Library::builtin().expect("the built-in symbol library loads"))
 }
@@ -157,7 +157,7 @@ impl EngineerHost {
         resources: Resources,
         snapshot_of: SnapshotFn,
     ) -> Self {
-        let before = verify::problems(&base);
+        let before = verify::problems_with_layout(&base);
         let mut host = EngineerHost {
             reads: SnapshotHost::new(
                 snapshot_of(&base),
@@ -232,7 +232,7 @@ impl EngineerHost {
         ChangeSetOutcome {
             steps: self.steps.clone(),
             diff: verify::diff(&self.base, &self.draft),
-            checks: verify::delta(&self.before, &verify::problems(&self.draft)),
+            checks: verify::delta(&self.before, &verify::problems_with_layout(&self.draft)),
             dropped: self.dropped.clone(),
             plan: self.plan.clone(),
             question: self.question.clone(),
@@ -298,7 +298,7 @@ impl EngineerHost {
             return self.denied(DataScope::Project);
         }
         self.verified = true;
-        let now = verify::problems(&self.draft);
+        let now = verify::problems_with_layout(&self.draft);
         ToolReply {
             text: super::super::tools::clip_for_tools(
                 &verify::checks_json(&self.before, &now).to_string(),

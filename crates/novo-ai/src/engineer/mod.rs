@@ -15,6 +15,7 @@
 pub mod actions;
 pub mod cabinet;
 pub mod host;
+pub mod layout;
 pub mod resolve;
 pub mod snapshot;
 pub mod studies;

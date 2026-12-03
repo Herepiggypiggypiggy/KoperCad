@@ -30,7 +30,7 @@ pub fn snapshot_of(p: &Project, selected: &[u64], scope: DataScope) -> Snapshot 
             "cables": p.cables().count(),
             "parts": p.parts().count(),
         },
-        "pages": novo_reports::snapshot::pages_json(p),
+        "pages": pages_with_area(p),
         "devices": tags,
         "sections_for_read_project": ["pages", "devices", "symbols", "wires", "nets", "potentials", "terminals", "parts", "problems", "wire_numbers", "standards", "cabinet"],
     });
@@ -67,7 +67,7 @@ pub fn snapshot_of(p: &Project, selected: &[u64], scope: DataScope) -> Snapshot 
             })
             .collect();
         snap.project = json!({
-            "pages": novo_reports::snapshot::pages_json(p),
+            "pages": pages_with_area(p),
             "devices": devices,
             "symbols": symbols_json(p),
             // Enclosures with plate, rails, placed and unplaced devices and layout problems.
@@ -166,4 +166,24 @@ fn symbols_json(p: &Project) -> Value {
         }));
     }
     Value::Array(out)
+}
+
+/// The pages with the area inside the frame that symbols may use, in mm.
+fn pages_with_area(p: &Project) -> Value {
+    let mut pages = novo_reports::snapshot::pages_json(p);
+    if let Some(list) = pages.as_array_mut() {
+        for (item, page) in list.iter_mut().zip(p.pages_in_order()) {
+            let a = super::layout::drawing_area(page);
+            let t = super::layout::title_block(page);
+            if let Some(o) = item.as_object_mut() {
+                o.insert(
+                    "drawing_area_mm".into(),
+                    json!({"x": [a.min_x, a.max_x], "y": [a.min_y, a.max_y],
+                           "y_points_down": true,
+                           "keep_clear_title_block": {"x": [t.min_x, t.max_x], "y": [t.min_y, t.max_y]}}),
+                );
+            }
+        }
+    }
+    pages
 }
