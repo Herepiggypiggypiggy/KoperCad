@@ -127,3 +127,15 @@ opt-level = 3
 # The flow solver is numeric code too (see novo-thermal above).
 [profile.dev.package.novo-cfd]
 opt-level = 3
+
+# The add-on engine (wasmi) is optimised in dev builds so its tests and the app's add-on engines run at a
+# sensible speed. On Windows the host test crashed (STATUS_ACCESS_VIOLATION) with this until the host stopped
+# calling `Caller::get_export`; the `host` test in novo-addons guards it (handoff/addon-crash/).
+[profile.dev.package.wasmi]
+opt-level = 2
+[profile.dev.package.wasmi_core]
+opt-level = 2
+[profile.dev.package.wasmi_ir]
+opt-level = 2
+[profile.dev.package.wasmi_collections]
+opt-level = 2
