@@ -1,0 +1,59 @@
+name: add-on crash probe
+# Temporary: reproduces the novo-addons host crash on Windows (access violation with wasmi optimised).
+on:
+  push:
+    branches: [claude/project-thread-5l89ix]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  probe:
+    name: probe ${{ matrix.mode }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [dev-opt2, release, dev-opt0]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: probe-${{ matrix.mode }}
+      - name: set profile
+        shell: pwsh
+        run: |
+          if ('${{ matrix.mode }}' -eq 'dev-opt2') {
+            Add-Content Cargo.toml "`n[profile.dev.package.wasmi]`nopt-level = 2`n[profile.dev.package.wasmi_core]`nopt-level = 2`n[profile.dev.package.wasmi_ir]`nopt-level = 2`n[profile.dev.package.wasmi_collections]`nopt-level = 2`n"
+          }
+      - name: build
+        shell: pwsh
+        run: |
+          $rel = if ('${{ matrix.mode }}' -eq 'release') { '--release' } else { '' }
+          cargo test -p novo-addons --test host $rel --no-run
+      - name: whole binary, 1 thread
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $rel = if ('${{ matrix.mode }}' -eq 'release') { '--release' } else { '' }
+          cargo test -p novo-addons --test host $rel -- --test-threads=1 --nocapture
+          Write-Host "EXIT whole-1thread: $LASTEXITCODE"
+      - name: each test alone
+        shell: pwsh
+        run: |
+          $rel = if ('${{ matrix.mode }}' -eq 'release') { '--release' } else { '' }
+          $names = cargo test -p novo-addons --test host $rel -- --list 2>$null | Where-Object { $_ -match ': test$' } | ForEach-Object { $_ -replace ': test$','' }
+          foreach ($n in $names) {
+            cargo test -p novo-addons --test host $rel -- --exact $n --test-threads=1 2>&1 | Out-Null
+            Write-Host ("EXIT {0}: {1}" -f $n, $LASTEXITCODE)
+          }
+      - name: parallel default
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $rel = if ('${{ matrix.mode }}' -eq 'release') { '--release' } else { '' }
+          cargo test -p novo-addons --test host $rel
+          Write-Host "EXIT parallel: $LASTEXITCODE"
