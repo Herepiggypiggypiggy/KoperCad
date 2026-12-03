@@ -969,3 +969,14 @@ Example Maker;DS-3;Contactor, 24 V\n",
     // A number without its label states nothing.
     assert!(!p.parts[2].data.contains_key("coil_voltage_v"));
 }
+
+#[test]
+fn a_preview_built_with_loaded_aliases_gives_the_same_maker_names() {
+    let sheet = csv_sheet("Hersteller;Artikelnummer\nSE;LC1D09\n");
+    let mapping = Mapping::suggest(&sheet, 0);
+    let aliases = MakerAliases::default();
+    let with = build_preview_with(&sheet, &mapping, "p.csv", "d", &Catalog::new(), &aliases);
+    let plain = build_preview(&sheet, &mapping, "p.csv", "d", &Catalog::new());
+    assert_eq!(with.parts[0].manufacturer, aliases.display("SE"));
+    assert_eq!(with.parts[0].manufacturer, plain.parts[0].manufacturer);
+}
