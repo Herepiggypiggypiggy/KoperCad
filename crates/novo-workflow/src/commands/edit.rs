@@ -33,6 +33,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Clipboard,
     ),
     cmd(
+        "edit.snap_to_grid",
+        "Snap to grid",
+        "Edit",
+        &[
+            "align",
+            "off grid",
+            "repair",
+            "straighten",
+            "dog leg",
+            "misaligned",
+        ],
+        Needs::Page,
+    ),
+    cmd(
         "edit.duplicate",
         "Duplicate",
         "Edit",

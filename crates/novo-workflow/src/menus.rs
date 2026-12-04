@@ -492,6 +492,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
             &["edit.cut", "edit.copy", "edit.paste"],
             &["edit.duplicate", "edit.select_all", "edit.delete"],
             &["edit.rename", "edit.rotate", "edit.mirror"],
+            &["edit.snap_to_grid"],
         ],
     ),
     (

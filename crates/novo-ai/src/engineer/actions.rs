@@ -777,6 +777,7 @@ fn place_macro(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, S
             .map(|p| (p.name.clone(), p.default.clone()))
             .collect(),
         wire_numbers: novo_workflow::macro_place::WireNumbers::Auto,
+        grid: None,
     };
     if let Some(given) = args["parameters"].as_object() {
         for (k, v) in given {

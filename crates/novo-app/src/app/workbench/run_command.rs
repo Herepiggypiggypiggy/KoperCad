@@ -222,6 +222,7 @@ impl NovoApp {
                 self.with_editor(|editor, doc| editor.reset_notes(doc, &selection));
             }
             "edit.duplicate" => self.duplicate_selection(),
+            "edit.snap_to_grid" => self.snap_to_grid_command(),
             "edit.copy" => self.copy_selection(ctx, false),
             "edit.cut" => self.copy_selection(ctx, true),
             "edit.paste" | "edit.paste_keep_tags" | "edit.paste_in_place" => self.paste_command(id),

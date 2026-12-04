@@ -119,25 +119,36 @@ impl NovoApp {
                     "conflicts": a.describe(),
                 })
             });
-        // Whether the symbols of the page sit on the grid of the editor (the origin, which is
-        // what the Place tools snap), as one token for `expect_scene`.
+        // Whether what the page draws sits on the grid of the editor: the origin of each symbol
+        // and each of its pins (what auto-connect and a straight wire need), the junctions and
+        // the corners of the wires, as one token for `expect_scene`.
         let grid = self.canvas.schematic_ref().map_or(0.0, |v| v.editor.grid);
-        let off_grid: Vec<String> = p
-            .symbols()
-            .filter(|s| Some(s.page) == page)
-            .filter(|s| {
-                grid > 0.0
-                    && [s.placement.origin.x, s.placement.origin.y]
-                        .iter()
-                        .any(|c| ((c / grid).round() * grid - c).abs() > 1e-6)
-            })
-            .map(|s| {
-                format!(
+        let off = |at: novo_core::Point| {
+            grid > 0.0
+                && [at.x, at.y]
+                    .iter()
+                    .any(|c| ((c / grid).round() * grid - c).abs() > 1e-6)
+        };
+        let mut off_grid: Vec<String> = Vec::new();
+        for s in p.symbols().filter(|s| Some(s.page) == page) {
+            let pin_off = (0..s.pins.len()).any(|i| s.pin_position(i as u16).is_some_and(off));
+            if off(s.placement.origin) || pin_off {
+                off_grid.push(format!(
                     "{}@{:.1},{:.1}",
                     s.symbol.0, s.placement.origin.x, s.placement.origin.y
-                )
-            })
-            .collect();
+                ));
+            }
+        }
+        for j in p.junctions().filter(|j| Some(j.page) == page) {
+            if off(j.position) {
+                off_grid.push(format!("junction@{:.1},{:.1}", j.position.x, j.position.y));
+            }
+        }
+        for w in p.wires().filter(|w| Some(w.page) == page) {
+            if let Some(c) = w.route.iter().find(|c| off(**c)) {
+                off_grid.push(format!("wire corner@{:.1},{:.1}", c.x, c.y));
+            }
+        }
         // Symbols whose drawing starts on the ruler, outside the frame (the frame's inner edge is
         // 10 mm from the sheet's corner).
         let outside_frame = self.library().map_or(0, |library| {
