@@ -7,9 +7,9 @@
 use eframe::egui;
 
 use super::preferences::{choice, section};
-use super::view3d_controls::Controls;
-use super::view3d_options::{ALL, ViewOption, read_control};
-use super::view3d_prefs::STARTABLE;
+use crate::app::view3d::controls::Controls;
+use crate::app::view3d::options::{ALL, ViewOption, read_control};
+use crate::app::view3d::prefs::STARTABLE;
 use crate::settings::{LENSES, START_VIEWS, View3dPrefs};
 
 /// What the startable options are right now, for "Use what is on now".
@@ -41,7 +41,7 @@ fn default_of(option: ViewOption) -> bool {
 
 /// Whether the option is on at start under `prefs`.
 fn at_start(prefs: &View3dPrefs, option: ViewOption) -> bool {
-    super::view3d_prefs::on_at_start(prefs, option, default_of(option))
+    crate::app::view3d::prefs::on_at_start(prefs, option, default_of(option))
 }
 
 /// Records the choice for one option; a choice equal to the default is not
@@ -101,15 +101,24 @@ pub(super) fn page(
         .iter()
         .find(|(id, _, _)| *id == prefs.lens_id())
         .map_or("normal", |(id, _, _)| *id);
-    let lens_options: Vec<(&'static str, String)> = LENSES
-        .iter()
-        .map(|(id, name, deg)| (*id, format!("{name} {deg:.0}\u{b0}")))
-        .collect();
-    let lens_labels: Vec<(&'static str, &str)> = lens_options
-        .iter()
-        .map(|(id, l)| (*id, l.as_str()))
-        .collect();
-    choice(ui, "Lens", "", &mut lens, &lens_labels);
+    // Five lenses do not fit one segmented row in the docked panel: a list.
+    super::preferences::row_title(ui, "Lens", "");
+    let lens_text = |id: &str| {
+        LENSES
+            .iter()
+            .find(|(i, _, _)| *i == id)
+            .map_or(String::new(), |(_, name, deg)| {
+                format!("{name} {deg:.0}\u{b0}")
+            })
+    };
+    egui::ComboBox::from_id_salt("lens_pref")
+        .selected_text(lens_text(lens))
+        .show_ui(ui, |ui| {
+            for (id, _, _) in LENSES {
+                ui.selectable_value(&mut lens, id, lens_text(id));
+            }
+        });
+    ui.add_space(8.0);
     prefs.lens = if lens == "normal" { "" } else { lens }.into();
     let mut first: &'static str = START_VIEWS
         .iter()

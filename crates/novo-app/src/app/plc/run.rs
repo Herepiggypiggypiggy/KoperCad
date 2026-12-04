@@ -20,7 +20,7 @@ use novo_sim::program::{
 use novo_sim::{Clock, PoleState, Settled};
 use novo_theme::widgets;
 
-use crate::app::flags_inline::note_row;
+use crate::app::flags::inline::note_row;
 use crate::app::{Level, NovoApp};
 use novo_flags::Severity;
 

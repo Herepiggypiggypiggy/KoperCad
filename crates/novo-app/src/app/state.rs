@@ -174,6 +174,8 @@ pub struct NovoApp {
     pub(super) leaving: Option<Leaving>,
     /// The window may close: the question was answered or nothing is unsaved.
     pub(super) quitting: bool,
+    /// Frames seen by the fixed capture clock (`KOPERCAD_FIXED_CLOCK`).
+    pub(super) fixed_clock_frames: u64,
     /// Focus mode (Ctrl+Shift+F) hides everything that is not pinned.
     pub(super) focus_mode: bool,
     /// What the canvas area shows (docs/design/workspaces.md). The Cabinet

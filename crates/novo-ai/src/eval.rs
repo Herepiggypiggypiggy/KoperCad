@@ -62,7 +62,7 @@ pub struct Setup {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Expect {
-    /// Tags that must exist afterwards.
+    /// Tags that must exist afterwards ("-M1|-P1" accepts either).
     pub devices_include: Vec<String>,
     /// Tags that must not exist afterwards.
     pub devices_exclude: Vec<String>,
@@ -558,11 +558,21 @@ fn check_expect(
     r: &mut RunReport,
 ) {
     let tags: Vec<String> = after.devices().map(|d| d.tag.to_string()).collect();
+    // "-M1" in a scenario means that device wherever it stands: "+FLD-M1" counts.
+    let tag_exists = |t: &String| {
+        tags.contains(t)
+            || (!t.contains('+')
+                && tags.iter().any(|x| {
+                    x.rsplit_once('-')
+                        .is_some_and(|(_, n)| t.strip_prefix('-') == Some(n))
+                }))
+    };
     for t in &e.devices_include {
         push(
             &mut r.checks,
             &format!("device {t} exists"),
-            tags.contains(t),
+            // "-M1|-P1": either tag will do (a pump may be tagged by the pump or its motor).
+            t.split('|').any(|one| tag_exists(&one.trim().to_string())),
             format!("devices: {}", tags.join(" ")),
         );
     }

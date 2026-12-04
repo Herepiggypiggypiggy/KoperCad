@@ -7,12 +7,12 @@
 /// The files of the wiring area. `terminals.rs` is shared with the terminals
 /// lane (T8) and counted there; its Accepts column has no sentence left.
 const FILES: [(&str, &str); 6] = [
-    ("view3d_wire_it.rs", include_str!("view3d_wire_it.rs")),
+    ("view3d/wire_it.rs", include_str!("view3d/wire_it.rs")),
     ("wire_it_export.rs", include_str!("wire/it_export.rs")),
     ("wire_production.rs", include_str!("wire/production.rs")),
     ("wire_panel.rs", include_str!("wire/panel.rs")),
     ("workshop/mod.rs", include_str!("workshop/mod.rs")),
-    ("flags_wiring.rs", include_str!("flags_wiring.rs")),
+    ("flags_wiring.rs", include_str!("flags/wiring.rs")),
 ];
 
 /// Sites left. Was 15 on main 4ac0057 (sites/wiring.md): 8 toasts that were

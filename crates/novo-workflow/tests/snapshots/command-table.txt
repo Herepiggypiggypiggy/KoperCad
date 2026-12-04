@@ -209,6 +209,7 @@ CommandInfo { id: "view.3d_surfaces", label: "Show or hide the cabinet surfaces 
 CommandInfo { id: "view.3d_duct_fill", label: "Tint ducts by how full they are in 3D", group: "View", keywords: ["duct fill", "fill", "tint", "ducts"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_pins", label: "Show or hide connection points in 3D", group: "View", keywords: ["connection points", "pins", "terminals"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_ground_grid", label: "Show or hide the ground grid in 3D", group: "View", keywords: ["ground grid", "floor", "grid", "raster"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.3d_flag_markers", label: "Show or hide the warning triangles in 3D", group: "View", keywords: ["warning markers", "triangles", "flags", "problems", "hide warnings"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "app.preferences_3d", label: "3D view settings", group: "View", keywords: ["3d settings", "render quality", "units", "inches", "lens", "field of view", "start view"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.3d_missing_data", label: "Mark devices without part data in 3D", group: "View", keywords: ["missing data", "question mark", "no part"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_trackpad_pans", label: "Trackpad swipes pan instead of zoom in 3D", group: "View", keywords: ["trackpad", "touchpad", "pan", "swipe"], verbs: [], arguments: [], needs: Project }
@@ -772,6 +773,7 @@ Aliases { command: "view.3d_surfaces", verbs: ["kastvlakken tonen in 3d"], words
 Aliases { command: "view.3d_duct_fill", verbs: ["kanaalvulling tonen in 3d"], words: ["vulling", "kanaal vol", "vulgraad"] }
 Aliases { command: "view.3d_pins", verbs: ["aansluitpunten tonen in 3d"], words: ["aansluitpunt", "pennen", "klemmen"] }
 Aliases { command: "view.3d_ground_grid", verbs: ["bodemraster tonen in 3d"], words: ["raster", "grid", "vloer", "grond"] }
+Aliases { command: "view.3d_flag_markers", verbs: ["waarschuwingen tonen in 3d"], words: ["waarschuwing", "driehoek", "vlag", "probleem"] }
 Aliases { command: "app.preferences_3d", verbs: ["3d-weergave instellen"], words: ["3d", "weergave", "eenheid", "kwaliteit", "lens", "startbeeld"] }
 Aliases { command: "view.3d_missing_data", verbs: ["ontbrekende gegevens tonen in 3d"], words: ["ontbrekend", "vraagteken", "geen artikelgegevens"] }
 Aliases { command: "view.3d_trackpad_pans", verbs: ["touchpad laten pannen in 3d"], words: ["touchpad", "trackpad", "pannen"] }

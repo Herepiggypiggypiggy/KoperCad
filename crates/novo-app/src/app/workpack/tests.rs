@@ -395,9 +395,9 @@ fn vent_cabinet(dir: &std::path::Path) -> (Drive, novo_core::StructureId) {
 fn store_vents(
     d: &mut Drive,
     cab: novo_core::StructureId,
-    vents: &[crate::app::heat_settings::VentSpec],
+    vents: &[crate::app::heat::settings::VentSpec],
 ) {
-    let held = crate::app::heat_openings_store::text(vents, None);
+    let held = crate::app::heat::openings_store::text(vents, None);
     d.app
         .backend
         .document_mut()
@@ -405,7 +405,7 @@ fn store_vents(
         .transact("Vents", |tx| {
             tx.set_property(
                 cab,
-                crate::app::heat_openings_store::KEY,
+                crate::app::heat::openings_store::KEY,
                 Some(Value::Text(held)),
             )
         })
@@ -414,7 +414,7 @@ fn store_vents(
 
 #[test]
 fn an_opening_over_a_wall_edge_is_printed_where_the_heat_panel_and_solver_cut_it() {
-    use crate::app::heat_settings::{VentSpec, Wall};
+    use crate::app::heat::settings::{VentSpec, Wall};
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
     // 150 wide, centre 5 mm from the top of the left wall: the panel pulls it to 0..150.
@@ -445,7 +445,7 @@ fn an_opening_over_a_wall_edge_is_printed_where_the_heat_panel_and_solver_cut_it
 
 #[test]
 fn the_heat_panels_vents_and_fans_become_cut_out_cards_outside_the_build_order() {
-    use crate::app::heat_settings::{Kind, VentSpec, Wall};
+    use crate::app::heat::settings::{Kind, VentSpec, Wall};
 
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
@@ -962,7 +962,7 @@ fn all_text(path: &std::path::Path) -> String {
 
 #[test]
 fn a_changed_layout_marks_the_pack_out_of_date_and_the_changed_cards_on_the_next_print() {
-    use crate::app::heat_settings::{VentSpec, Wall};
+    use crate::app::heat::settings::{VentSpec, Wall};
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
     // Nothing printed yet: nothing to be out of date.
@@ -1011,7 +1011,7 @@ fn a_changed_layout_marks_the_pack_out_of_date_and_the_changed_cards_on_the_next
 
 #[test]
 fn a_card_printed_on_its_own_clears_its_part_of_the_warning() {
-    use crate::app::heat_settings::{VentSpec, Wall};
+    use crate::app::heat::settings::{VentSpec, Wall};
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
     d.app.export_workpack().expect("print");
@@ -1049,7 +1049,7 @@ fn the_cards_never_replace_the_open_project_file() {
 
 #[test]
 fn a_workshop_pack_print_counts_as_the_work_cards_print() {
-    use crate::app::heat_settings::{VentSpec, Wall};
+    use crate::app::heat::settings::{VentSpec, Wall};
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
     d.app.export_workshop().expect("folder");

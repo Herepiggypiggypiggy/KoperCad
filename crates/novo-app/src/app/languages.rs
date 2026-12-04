@@ -294,7 +294,7 @@ impl NovoApp {
                             table_rows.len()
                         ));
                     } else {
-                        super::flags_shell::inline_flag(
+                        super::flags::shell::inline_flag(
                             ui,
                             false,
                             false,
@@ -324,7 +324,7 @@ impl NovoApp {
                         }
                     });
                     if let Some(error) = &win.error {
-                        super::flags_shell::inline_flag(
+                        super::flags::shell::inline_flag(
                             ui,
                             true,
                             false,

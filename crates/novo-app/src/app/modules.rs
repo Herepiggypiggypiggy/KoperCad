@@ -16,26 +16,6 @@ mod build_mode;
 #[cfg(test)]
 mod build_mode_tests;
 mod cabinet;
-mod cabinet_arrange;
-mod cabinet_bar;
-mod cabinet_door;
-mod cabinet_flags;
-mod cabinet_group;
-mod cabinet_inspector;
-mod cabinet_maker_plate;
-mod cabinet_menu;
-mod cabinet_openings;
-mod cabinet_overflow;
-mod cabinet_panel;
-mod cabinet_rail_ends;
-mod cabinet_rails;
-#[allow(dead_code)] // called from cabinet_show once the duct drawing PR is in
-mod cabinet_routes;
-mod cabinet_rules;
-mod cabinet_rules_panel;
-mod cabinet_surface_move;
-mod cabinet_surface_size;
-mod cabinet_surfaces;
 mod cable;
 mod calc_busbar;
 mod calculations;
@@ -45,21 +25,6 @@ mod changes;
 mod checks;
 mod clipboard;
 mod commissioning;
-mod commissioning_cabinet;
-#[cfg(test)]
-mod commissioning_cabinet_tests;
-mod commissioning_flags;
-#[cfg(test)]
-mod commissioning_flags_tests;
-mod commissioning_photos;
-mod commissioning_redlines;
-mod commissioning_signature;
-#[cfg(test)]
-mod commissioning_signature_tests;
-mod commissioning_test;
-mod commissioning_viewer;
-#[cfg(test)]
-mod commissioning_viewer_tests;
 mod compare;
 mod controller_card;
 mod controller_import;
@@ -101,92 +66,10 @@ mod enclosure_pick;
 mod eplan;
 mod error_words;
 mod example;
-mod example_blocks;
-mod example_conveyor;
-mod example_crane;
-mod example_crane_sim;
-mod example_door;
-mod example_filling;
-#[cfg(test)]
-mod example_gallery;
-mod example_kit;
-mod example_mcc;
-mod example_plc;
-mod example_pump;
 mod faults;
-mod flag_rows;
 mod flags;
-mod flags_edit;
-mod flags_inline;
-mod flags_jobs;
-mod flags_shell;
-mod flags_wiring;
 mod handover;
 mod heat;
-mod heat_3d;
-#[cfg(test)]
-mod heat_3d_tests;
-mod heat_arrows;
-mod heat_carry;
-mod heat_cloud;
-mod heat_compare;
-#[cfg(test)]
-mod heat_compare_tests;
-mod heat_cooling;
-#[cfg(test)]
-mod heat_duct_slice_tests;
-mod heat_export;
-mod heat_flow;
-#[cfg(test)]
-mod heat_flow_tests;
-mod heat_inside_fans;
-mod heat_layout;
-#[cfg(test)]
-mod heat_layout_tests;
-mod heat_legend;
-mod heat_live;
-#[cfg(test)]
-mod heat_live_tests;
-mod heat_modes;
-#[cfg(test)]
-mod heat_modes_tests;
-mod heat_numbers;
-mod heat_openings;
-mod heat_openings_store;
-mod heat_preview_air;
-#[cfg(test)]
-mod heat_preview_tests;
-mod heat_probe;
-mod heat_progress;
-#[cfg(test)]
-mod heat_progress_tests;
-mod heat_run;
-#[cfg(test)]
-mod heat_run_tests;
-mod heat_saved;
-mod heat_scale_store;
-mod heat_settings;
-mod heat_shell;
-mod heat_spots;
-mod heat_status;
-#[cfg(test)]
-mod heat_status_tests;
-mod heat_surfaces;
-mod heat_sweep;
-#[cfg(test)]
-mod heat_sweep_tests;
-#[cfg(test)]
-mod heat_tests_enclosure_lines;
-mod heat_time;
-#[cfg(test)]
-mod heat_time_tests;
-mod heat_verdict;
-mod heat_whatif;
-#[cfg(test)]
-mod heat_whatif_tests;
-mod heat_wires;
-#[cfg(test)]
-mod heat_wires_tests;
 mod hoist_3d;
 mod hoist_run;
 mod icon_gallery;
@@ -282,54 +165,6 @@ mod top_bar_tests;
 mod userkeymap;
 mod variants;
 mod view3d;
-mod view3d_align;
-mod view3d_build_order;
-mod view3d_controls;
-mod view3d_drag_gaps;
-mod view3d_duct_fill;
-mod view3d_duplicate;
-mod view3d_flags;
-#[cfg(test)]
-mod view3d_flags_tests;
-mod view3d_ground;
-mod view3d_heat;
-mod view3d_heat_labels;
-mod view3d_hints;
-mod view3d_measure;
-mod view3d_models;
-mod view3d_move;
-#[cfg(test)]
-mod view3d_move_tests;
-mod view3d_nudge;
-mod view3d_options;
-mod view3d_pins;
-#[cfg(test)]
-mod view3d_pins_tests;
-mod view3d_place;
-mod view3d_prefs;
-mod view3d_rail;
-#[cfg(test)]
-mod view3d_rail_tests;
-mod view3d_run_checks;
-mod view3d_runs;
-#[cfg(test)]
-mod view3d_runs_tests;
-mod view3d_stats;
-mod view3d_surface_devices;
-#[cfg(test)]
-mod view3d_surface_devices_tests;
-mod view3d_surfaces;
-#[cfg(test)]
-mod view3d_tests;
-mod view3d_tip;
-mod view3d_vents;
-#[cfg(test)]
-mod view3d_vents_tests;
-mod view3d_views;
-mod view3d_wire_it;
-#[cfg(test)]
-mod view3d_wire_it_tests;
-mod view3d_wires;
 mod whats_new;
 mod wheel;
 mod winch_scenarios;
@@ -342,36 +177,6 @@ mod workspace;
 mod xref;
 
 #[cfg(test)]
-mod cabinet_arrange_tests;
-#[cfg(test)]
-mod cabinet_flags_tests;
-#[cfg(test)]
-mod cabinet_group_tests;
-#[cfg(test)]
-mod cabinet_overflow_tests;
-#[cfg(test)]
-mod cabinet_place_fix_tests;
-#[cfg(test)]
-mod cabinet_rails_tests;
-#[cfg(test)]
-mod cabinet_routes_tests;
-#[cfg(test)]
-mod cabinet_rules_tests;
-#[cfg(test)]
-mod cabinet_surface_edit_tests;
-#[cfg(test)]
-mod cabinet_surface_move_tests;
-#[cfg(test)]
-mod cabinet_surface_plan_tests;
-#[cfg(test)]
-mod cabinet_surface_size_tests;
-#[cfg(test)]
-mod cabinet_surfaces_tests;
-#[cfg(test)]
-mod cabinet_tests;
-#[cfg(test)]
-mod cabinet_undo_names_tests;
-#[cfg(test)]
 mod census_safety_tests;
 #[cfg(test)]
 mod centre_tests;
@@ -383,12 +188,6 @@ mod chrome;
 #[cfg(test)]
 mod clipboard_tests;
 #[cfg(test)]
-mod commissioning_photos_tests;
-#[cfg(test)]
-mod commissioning_tests;
-#[cfg(test)]
-mod commissioning_walk_tests;
-#[cfg(test)]
 mod compare_tests;
 mod construct;
 #[cfg(test)]
@@ -398,27 +197,9 @@ mod devices_drawer_tests;
 #[cfg(test)]
 mod error_words_tests;
 #[cfg(test)]
-mod example_crane_sim_tests;
-#[cfg(test)]
-mod example_gallery_tests;
-#[cfg(test)]
-mod example_new_tests;
-#[cfg(test)]
-mod example_tests;
-#[cfg(test)]
 mod faults_tests;
 #[cfg(test)]
 mod first_view_tests;
-#[cfg(test)]
-mod flags_edit_tests;
-#[cfg(test)]
-mod flags_jobs_tests;
-#[cfg(test)]
-mod flags_shell_tests;
-#[cfg(test)]
-mod flags_tests;
-#[cfg(test)]
-mod flags_wiring_tests;
 mod frame;
 #[cfg(test)]
 mod gate1_tests;

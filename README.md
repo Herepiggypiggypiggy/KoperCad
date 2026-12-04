@@ -20,10 +20,10 @@ carries the design from the first schematic to the workshop:
   places and routes them.
 
 <p align="center">
-  <img src="docs/images/kopercad-cfd-airflow.gif" alt="KoperCAD: airflow through a cabinet. Streamlines run from a filter fan at the bottom to a grille at the top right, over a heat cloud with a hot transformer on the left" width="760">
+  <img src="docs/images/kopercad-cfd-airflow.webp" alt="KoperCAD: airflow through a packed cabinet, seen from low down. Streamlines run from a filter fan at the bottom to a grille at the top right, over a heat cloud with the hot transformer and drives glowing" width="760">
   <br>
-  <sub>Airflow and heat in a cabinet with a filter fan and a grille: streamlines coloured by speed, the heat
-  cloud, the hot transformer on the left. Heat and airflow are models, marked "not validated" in the program.</sub>
+  <sub>Airflow and heat in a packed cabinet with a filter fan at the bottom and a grille at the top right:
+  streamlines coloured by speed over the heat cloud. Heat and airflow are models, marked "not validated" in the program.</sub>
 </p>
 
 ## Under the hood

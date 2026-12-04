@@ -590,7 +590,7 @@ impl NovoApp {
         let spans = match parse_markup(text) {
             Ok(spans) => spans,
             Err(e) => {
-                crate::app::flags_shell::inline_flag(
+                crate::app::flags::shell::inline_flag(
                     ui,
                     true,
                     false,
@@ -784,7 +784,7 @@ impl NovoApp {
 fn click_target_greyed(ctx: &egui::Context, check: &novo_learn::Check) -> bool {
     use novo_learn::Check;
     match check {
-        Check::Clicked(id) => crate::app::cabinet_bar::is_greyed(ctx, id),
+        Check::Clicked(id) => crate::app::cabinet::bar::is_greyed(ctx, id),
         Check::Any(list) | Check::All(list) => list.iter().any(|c| click_target_greyed(ctx, c)),
         _ => false,
     }

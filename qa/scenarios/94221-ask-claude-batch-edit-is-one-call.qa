@@ -31,6 +31,7 @@ click_text Send Button
 wait 60
 expect "Apply all (one undo step)"
 expect "Made several edits in the draft"
+expect_not "did not run the checks"
 shot ask-claude-batch-card
 check_layout
 click_text "Apply all (one undo step)" Button

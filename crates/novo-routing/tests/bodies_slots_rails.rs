@@ -321,3 +321,23 @@ fn a_rail_is_not_a_duct_to_the_counts() {
         .with_rails(&[rail]);
     assert_eq!(net.duct_count(), 1);
 }
+
+#[test]
+fn a_wire_leaves_its_terminal_across_the_edge_not_along_it() {
+    // The terminal is on the bottom edge and the duct runs level with that edge, off to the side:
+    // the wire first goes straight out of the bottom, then along.
+    let own = body(1, 50.0, 20.0, 150.0, 80.0);
+    let net = Network::new(&[duct(7, (0.0, 100.0), (400.0, 100.0))]).with_bodies(vec![own]);
+    let j = job(
+        anchor(180.0, 100.0, Facing::Down),
+        anchor(300.0, 100.0, Facing::Down),
+    );
+    let r = net.route(&j, &Rules::default());
+    assert!(!r.blocked, "{:?}", r.points);
+    let (a, b) = (r.points[0], r.points[1]);
+    assert!(
+        (a.x - b.x).abs() < 1e-6 && b.y > a.y + 1.0,
+        "first leg must go down, out of the edge: {:?}",
+        r.points
+    );
+}

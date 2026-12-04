@@ -10,7 +10,7 @@ use crate::app::rail::schematic::{HISTORY, look};
 use crate::app::rail::three_d::{self as rail_3d, ALIGN_FLYOUT, HIDE_FLYOUT};
 use crate::app::rail::{self, MAX_PER_ZONE};
 use crate::app::test_support::drive_with_cabinet;
-use crate::app::view3d_options::ViewOption;
+use crate::app::view3d::options::ViewOption;
 use crate::app::workspace::Workspace;
 
 const SIZES: [egui::Vec2; 2] = [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)];
@@ -234,7 +234,7 @@ fn the_relocated_table_matches_what_the_rails_draw() {
         rail_cabinet::TOOLS,
         rail_cabinet::ASSISTS,
         rail_cabinet::PANELS,
-        crate::app::cabinet_arrange::TOOLS,
+        crate::app::cabinet::arrange::TOOLS,
         rr::REPORTS_TOOLS,
         rr::REPORTS_ASSISTS,
         rr::REPORTS_PANELS,

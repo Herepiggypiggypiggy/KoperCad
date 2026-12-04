@@ -1215,6 +1215,11 @@ pub const TABLE: &[Presentation] = &[
         "Ground grid in 3D",
     ),
     row(
+        "view.3d_flag_markers",
+        p(icons::WARNING),
+        "Warning triangles in 3D",
+    ),
+    row(
         "view.3d_missing_data",
         p(icons::WARNING),
         "Missing part data in 3D",

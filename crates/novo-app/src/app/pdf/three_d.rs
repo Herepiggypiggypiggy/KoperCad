@@ -21,7 +21,7 @@ use novo_view3d::build::{DOOR_HINGE, Options, model};
 use novo_view3d::camera::ViewPreset;
 use novo_view3d::{Camera, Look, MeshLibrary, Scene};
 
-use crate::app::heat_3d::{self, Place};
+use crate::app::heat::three_d::Place;
 use crate::app::view3d::enclosure;
 use crate::app::{Level, NovoApp};
 
@@ -107,9 +107,15 @@ impl NovoApp {
                 plate_y: sol.plate[1],
                 frame: scene.frame,
             };
-            let tinted =
-                heat_3d::tint_devices(&scene, &sol.snapshot, sol.ambient, place, scale, sol.id);
-            let r = heat_3d::range_for(&sol.snapshot, sol.ambient, scale);
+            let tinted = crate::app::heat::three_d::tint_devices(
+                &scene,
+                &sol.snapshot,
+                sol.ambient,
+                place,
+                scale,
+                sol.id,
+            );
+            let r = crate::app::heat::three_d::range_for(&sol.snapshot, sol.ambient, scale);
             let key = novo_pdf::ColourKey {
                 colours: (0..=16)
                     .map(|i| novo_theme::heat::ramp(i as f32 / 16.0))
@@ -289,10 +295,10 @@ fn fresh_scene(project: &Project, id: novo_core::StructureId) -> Option<(Scene, 
     };
     let mut scene = model::scene(project, id, &options)?;
     if let (Some(sum), Some(lay)) = (
-        crate::app::cabinet_surfaces::summarize(project, id),
+        crate::app::cabinet::surfaces::summarize(project, id),
         load(project, id),
     ) {
-        crate::app::view3d_surface_devices::push(
+        crate::app::view3d::surface_devices::push(
             &mut scene,
             &sum,
             &lay,
