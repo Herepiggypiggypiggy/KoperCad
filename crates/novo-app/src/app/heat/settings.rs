@@ -732,7 +732,7 @@ pub(in crate::app) fn stored_structure_text(
 mod tests {
     #[test]
     fn a_cooling_suggestion_places_what_fits_side_by_side_and_says_so() {
-        use crate::app::view3d_vents::Suggestion;
+        use crate::app::view3d::vents::Suggestion;
         let e = enclosure();
         let sg = Suggestion::for_test(Kind::FilterFan, 3, 180.0);
         let specs = sg.specs_for_test(&e);
@@ -767,7 +767,7 @@ mod tests {
 
     #[test]
     fn a_proposed_fan_comes_with_the_grille_that_lets_the_air_through() {
-        use crate::app::view3d_vents::Suggestion;
+        use crate::app::view3d::vents::Suggestion;
         let e = enclosure();
         let mut set = HeatSettings::default();
         // A filter fan alone in a closed cabinet moves nothing: an exhaust
@@ -821,7 +821,7 @@ mod tests {
 
     #[test]
     fn a_big_flow_gets_a_wide_grille_not_a_square_cut_short_by_the_wall() {
-        use crate::app::view3d_vents::Suggestion;
+        use crate::app::view3d::vents::Suggestion;
         let e = enclosure();
         let set = HeatSettings::default();
         let need = |m3h: f64| m3h / 3600.0 / 1.5 * 1e6;
