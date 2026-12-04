@@ -133,14 +133,14 @@ fn the_snap_command_with_a_selection_leaves_the_other_parts_alone() {
 }
 
 #[test]
-fn the_snap_command_is_in_the_edit_menu_and_the_command_field() {
+fn the_snap_command_is_in_the_draw_menu_and_the_command_field() {
     let info = novo_workflow::commands::get("edit.snap_to_grid").expect("registered");
     let place = novo_workflow::menus::place(info).expect("has a menu row");
-    assert_eq!(place.menu, "Edit");
+    assert_eq!(place.menu, "Draw");
     assert!(
-        novo_workflow::menus::entries("Edit")
+        novo_workflow::menus::entries("Draw")
             .iter()
             .any(|(c, _)| c.id == "edit.snap_to_grid"),
-        "Edit > Snap to grid"
+        "Draw > Snap to grid"
     );
 }
