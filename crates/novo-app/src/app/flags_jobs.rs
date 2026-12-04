@@ -279,7 +279,7 @@ impl NovoApp {
             }
             Action::Open(key) if key == OPEN_FOLDER => {
                 if let Some(folder) = info.folder
-                    && let Err(e) = super::parts_bulk::open_folder(&folder)
+                    && let Err(e) = super::parts::bulk::open_folder(&folder)
                 {
                     self.message(Level::Error, format!("Could not open the folder: {e}"));
                 }

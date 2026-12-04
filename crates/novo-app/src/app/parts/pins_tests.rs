@@ -3,7 +3,7 @@
 use novo_interop::part3d::pins::{Fix, PinMapping, TerminalFix};
 use novo_parts::{Catalog, CatalogPart, PartTerminal, terminal_position};
 
-use super::parts_pins::{Detection, apply, apply_typed, rows, save_to_user_catalog, summary};
+use crate::app::parts::pins::{Detection, apply, apply_typed, rows, save_to_user_catalog, summary};
 
 fn part() -> CatalogPart {
     let mut p = CatalogPart::new("ACME", "C1");
@@ -126,7 +126,7 @@ fn a_part_with_a_bad_size_does_not_crash_typed_positions() {
 /// A 40 x 60 x 40 mm box with four 3.2 mm wire entries on top and four on
 /// the bottom, at x = 5, 15, 25, 35 mm and z = 20 mm (synthetic, written by
 /// the generator in `novo-interop/tests/pins.rs`).
-const BOX_STEP: &[u8] = include_bytes!("test_data/pins_box_8_holes.step");
+const BOX_STEP: &[u8] = include_bytes!("../test_data/pins_box_8_holes.step");
 
 fn box_part() -> CatalogPart {
     use novo_parts::{ConnectionKind, Side};
@@ -158,7 +158,8 @@ fn box_part() -> CatalogPart {
 fn detecting_the_synthetic_box_finds_every_terminal_where_it_was_drawn() {
     use std::sync::atomic::AtomicBool;
     let part = box_part();
-    let d = super::parts_pins::detect(BOX_STEP, &part, &AtomicBool::new(false), None).unwrap();
+    let d =
+        crate::app::parts::pins::detect(BOX_STEP, &part, &AtomicBool::new(false), None).unwrap();
     assert_eq!((d.openings, d.pins), (8, 0));
     assert_eq!(
         d.mapping.count(novo_interop::part3d::pins::Fix::Measured),
@@ -192,7 +193,8 @@ fn detecting_the_synthetic_box_finds_every_terminal_where_it_was_drawn() {
 fn detected_positions_reach_the_project_part_as_measured() {
     use std::sync::atomic::AtomicBool;
     let mut part = box_part();
-    let d = super::parts_pins::detect(BOX_STEP, &part, &AtomicBool::new(false), None).unwrap();
+    let d =
+        crate::app::parts::pins::detect(BOX_STEP, &part, &AtomicBool::new(false), None).unwrap();
     assert_eq!(apply(&mut part, &d, false), 8);
     let model = part.to_model(novo_core::PartId::from(1));
     assert_eq!(novo_parts::placed_terminals(&model.properties).len(), 8);
@@ -205,6 +207,7 @@ fn detected_positions_reach_the_project_part_as_measured() {
 #[test]
 fn a_file_that_is_not_a_step_model_is_an_error_not_a_crash() {
     use std::sync::atomic::AtomicBool;
-    let r = super::parts_pins::detect(b"not a model", &box_part(), &AtomicBool::new(false), None);
+    let r =
+        crate::app::parts::pins::detect(b"not a model", &box_part(), &AtomicBool::new(false), None);
     assert!(r.is_err());
 }

@@ -461,7 +461,7 @@ impl NovoApp {
                 .clone()
                 .or_else(novo_parts::user_catalog_path)
                 .ok_or("No folder for your parts catalog on this computer")?;
-            super::parts_import::save_parts_to_user_catalog(&path, &[part])
+            super::parts::import::save_parts_to_user_catalog(&path, &[part])
                 .map_err(|e| format!("The parts catalog was not written: {e}"))?;
             where_.push("your parts catalog");
         }

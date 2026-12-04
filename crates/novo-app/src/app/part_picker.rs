@@ -182,7 +182,7 @@ impl Candidate {
                 })
                 .collect(),
             fit: None,
-            trust: super::parts_quality::user_trust(part),
+            trust: super::parts::quality::user_trust(part),
             symbol: crate::place_palette::symbol_for_part(
                 novo_symbols::Library::shared(novo_symbols::Pack::Iec),
                 part,
@@ -323,7 +323,7 @@ pub(super) fn picker_ui(
                                     } else {
                                         "Match not certain"
                                     };
-                                    let flag = super::parts_flags::RowFlag::new(
+                                    let flag = super::parts::flags::RowFlag::new(
                                         severity,
                                         title,
                                         [format!(
@@ -333,7 +333,7 @@ pub(super) fn picker_ui(
                                             fit.reasons.join(", ")
                                         )],
                                     );
-                                    super::parts_flags::inline(ui, &flag);
+                                    super::parts::flags::inline(ui, &flag);
                                 }
                                 ui.small(
                                     egui::RichText::new(format!("Match {}%", fit.percent))
@@ -346,13 +346,13 @@ pub(super) fn picker_ui(
                                 ));
                             }
                             if c.grade != Grade::Good {
-                                let flag = super::parts_flags::RowFlag::new(
+                                let flag = super::parts::flags::RowFlag::new(
                                     novo_flags::Severity::Yellow,
                                     "Thin catalog data",
                                     [data_tooltip(c)],
                                 )
                                 .unchecked();
-                                super::parts_flags::inline(ui, &flag);
+                                super::parts::flags::inline(ui, &flag);
                             }
                             ui.small(
                                 egui::RichText::new(format!(
@@ -369,7 +369,7 @@ pub(super) fn picker_ui(
                                 ),
                             )
                             .on_hover_text(data_tooltip(c));
-                            super::parts_quality::trust_badge(ui, &c.trust);
+                            super::parts::quality::trust_badge(ui, &c.trust);
                             if !c.detail.is_empty() {
                                 ui.small(&c.detail);
                             }

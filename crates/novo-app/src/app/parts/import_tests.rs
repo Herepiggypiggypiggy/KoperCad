@@ -11,8 +11,8 @@ use std::time::{Duration, Instant};
 use eframe::egui;
 use novo_parts::{Catalog, ImportFlow, LocalLibrary, PartKey, RowAction, SourceTable};
 
-use super::super::parts_import::{Import, Phase, READ_LIMIT_SECONDS, WAIT_LIMIT_SECONDS};
 use super::{PartsWindow, Waiting, parts_ui};
+use crate::app::parts::import::{Import, Phase, READ_LIMIT_SECONDS, WAIT_LIMIT_SECONDS};
 
 /// A STEP file whose points span `w` x `h` x `d` millimetres.
 fn step(w: f64, h: f64, d: f64) -> String {
@@ -341,7 +341,7 @@ fn novo_core_part() -> novo_parts::CatalogPart {
 /// the catalog merge all go through the code the real window runs.
 #[test]
 fn the_lesson_flow_through_the_whole_app_imports_both_siemens_contactors() {
-    use super::super::gate1_tests::Drive;
+    use crate::app::gate1_tests::Drive;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
@@ -444,7 +444,7 @@ fn overlapping_reads_do_not_lose_each_others_catalog_changes() {
             fs::write(&f, step(10.0, 20.0, 30.0 + f64::from(i))).unwrap();
             std::thread::spawn(move || {
                 let part = novo_parts::CatalogPart::new("Acme", format!("A-{i}"));
-                super::super::parts_import::import_path(
+                crate::app::parts::import::import_path(
                     &part,
                     &f,
                     ImportFlow::Manual,

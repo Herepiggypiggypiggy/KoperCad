@@ -2439,7 +2439,7 @@ impl NovoApp {
             }
         }
         if let Some(dir) = open
-            && let Err(e) = parts_bulk::open_folder(&dir)
+            && let Err(e) = parts::bulk::open_folder(&dir)
         {
             self.message(Level::Error, format!("Could not open the folder: {e}"));
         }

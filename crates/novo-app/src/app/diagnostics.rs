@@ -4,7 +4,8 @@
 
 use eframe::egui;
 
-use super::{Level, NovoApp, parts_bulk, primary_button, userkeymap};
+use super::parts::bulk as parts_bulk;
+use super::{Level, NovoApp, primary_button, userkeymap};
 
 impl NovoApp {
     /// `help.open_log_folder`: the folder with the log and crash reports.
