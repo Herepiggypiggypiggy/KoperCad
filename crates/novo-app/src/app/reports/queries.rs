@@ -13,7 +13,7 @@ use novo_reports::query::{
 };
 use novo_theme::widgets::help_mark;
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// Rows the preview under the editor shows.
 const PREVIEW_ROWS: usize = 8;
@@ -28,7 +28,7 @@ project file and print with every export.";
 
 /// What the editor remembers while the app runs.
 #[derive(Default)]
-pub(super) struct QueriesEditor {
+pub(in crate::app) struct QueriesEditor {
     /// The saved report being edited; `None` is a new one.
     selected: Option<String>,
     name: String,
@@ -50,7 +50,7 @@ enum Act {
 
 impl NovoApp {
     /// The editor above the tables of the "My reports" report.
-    pub(super) fn queries_editor(&mut self, ui: &mut egui::Ui) {
+    pub(in crate::app) fn queries_editor(&mut self, ui: &mut egui::Ui) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };

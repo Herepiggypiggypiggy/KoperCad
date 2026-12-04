@@ -720,6 +720,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21403-shortcut-sheet-lists-the-favourite-digits | Shortcut sheet lists the favourite digits 1 to 9 and finds them by search | Shell | both |  | 13 | - |
 | 21404-place-ghost-is-dropped-by-escape | Place macro: the circuit on the pointer is dropped by Esc and nothing is placed | Schematic | both |  | 26 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
+| 21501-grid-dots-visible-at-scale-15 | Grid dots stay visible at display scale 1.5: minor dot 2 px, major 3 px wide | Schematic | both | env | 5 | - |
+| 21502-grid-dots-visible-at-scale-20 | Grid dots stay visible at display scale 2: minor dot 2 px, major 4 px wide | Schematic | both | env | 5 | - |
+| 21503-grid-dots-visible-at-scale-30 | Grid dots stay visible at display scale 3: minor dot 4 px, major 6 px wide | Schematic | both | env | 5 | - |
+| 21504-grid-dots-visible-at-scale-125 | Grid dots stay visible at display scale 1.25 (1920x1080 only: 1366 is not a whole number of points at 125%): minor dot 2 px, major 3 px wide | Schematic | 1920x1080 | env | 5 | - |
 | 21591-page-number-dot-reason-in-the-form | Page properties shows why a page number with a dot is refused, as you type | Schematic | 1366x768 |  | 16 | - |
 | 21592-page-number-dot-reason-in-the-form-1920 | Page properties shows why a page number with a dot is refused, as you type (1920) | Schematic | 1920x1080 |  | 16 | - |
 | 21595-r-turns-a-coil-picked-at-its-pin | R turns a contactor coil that was picked next to its pin, where the click also starts a wire | Schematic | 1366x768 |  | 19 | - |

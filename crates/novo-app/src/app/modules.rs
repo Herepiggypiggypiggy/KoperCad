@@ -240,8 +240,6 @@ mod project_settings;
 mod protection;
 mod rail;
 mod reports;
-mod reports_queries;
-mod reports_view;
 mod review_notes;
 mod revisions;
 mod safety;
@@ -451,6 +449,8 @@ mod open_clean_tests;
 mod page_commands_tests;
 #[cfg(test)]
 mod pages_scale_tests;
+#[cfg(test)]
+mod potential_audit_tests;
 #[cfg(test)]
 mod print_preview_tests;
 #[cfg(test)]

@@ -264,7 +264,7 @@ Two parameters name connections, and they mean different things:
 | `overload` | **`poles`** |
 | `motor` | **`ports`**, **`phases`** = 0 (DC) \| 1 \| 3, `speeds` (integer) |
 | `transformer` | **`ports`** |
-| `converter` | **`ports`**, **`input`**, **`output`** = `ac` \| `dc` |
+| `converter` | **`ports`**, **`input`**, **`output`** = `ac` \| `dc`, `carries` (bool: a soft starter that hands each input potential to the output pole beside it) |
 | `source` | `poles` or `ports`, `type`, `phases` |
 | `load`, `lamp`, `signal`, `meter` | `poles`; `load` also `type`, `meter` also `quantity` |
 | `passive` | `poles`, `type`, `wiper` (connection id of a potentiometer's wiper) |

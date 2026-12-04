@@ -18,7 +18,7 @@
       "supply.voltage_v": 400.0
     }
   },
-  "next_id": 157,
+  "next_id": 162,
   "parts": [
     {
       "id": 91,
@@ -244,6 +244,41 @@
       "kind": "neutral",
       "voltage": null,
       "properties": {}
+    },
+    {
+      "id": 109,
+      "name": "U",
+      "kind": "line",
+      "voltage": null,
+      "properties": {}
+    },
+    {
+      "id": 110,
+      "name": "V",
+      "kind": "line",
+      "voltage": null,
+      "properties": {}
+    },
+    {
+      "id": 111,
+      "name": "W",
+      "kind": "line",
+      "voltage": null,
+      "properties": {}
+    },
+    {
+      "id": 131,
+      "name": "+24V",
+      "kind": "dc_positive",
+      "voltage": null,
+      "properties": {}
+    },
+    {
+      "id": 132,
+      "name": "0V",
+      "kind": "dc_negative",
+      "voltage": null,
+      "properties": {}
     }
   ],
   "pages": [
@@ -411,7 +446,7 @@
       "properties": {}
     },
     {
-      "id": 112,
+      "id": 115,
       "tag": "=A1+CAB-X2",
       "description": "",
       "kind": "terminal_strip",
@@ -419,7 +454,7 @@
       "properties": {}
     },
     {
-      "id": 126,
+      "id": 129,
       "tag": "=A1+CAB-G1",
       "description": "Power supply, AC/DC",
       "kind": "general",
@@ -427,7 +462,7 @@
       "properties": {}
     },
     {
-      "id": 128,
+      "id": 133,
       "tag": "=A1+CAB-A1",
       "description": "PLC CPU",
       "kind": "general",
@@ -435,7 +470,7 @@
       "properties": {}
     },
     {
-      "id": 132,
+      "id": 137,
       "tag": "=A1+CAB-A2",
       "description": "PLC analog input",
       "kind": "general",
@@ -443,7 +478,7 @@
       "properties": {}
     },
     {
-      "id": 134,
+      "id": 139,
       "tag": "=A1+CAB-X3",
       "description": "",
       "kind": "terminal_strip",
@@ -553,8 +588,8 @@
       "properties": {}
     },
     {
-      "id": 113,
-      "strip": 112,
+      "id": 116,
+      "strip": 115,
       "name": "1",
       "kind": "feedthrough",
       "level": 1,
@@ -563,8 +598,8 @@
       "properties": {}
     },
     {
-      "id": 115,
-      "strip": 112,
+      "id": 118,
+      "strip": 115,
       "name": "2",
       "kind": "feedthrough",
       "level": 1,
@@ -573,8 +608,8 @@
       "properties": {}
     },
     {
-      "id": 117,
-      "strip": 112,
+      "id": 120,
+      "strip": 115,
       "name": "3",
       "kind": "feedthrough",
       "level": 1,
@@ -583,8 +618,8 @@
       "properties": {}
     },
     {
-      "id": 119,
-      "strip": 112,
+      "id": 122,
+      "strip": 115,
       "name": "PE",
       "kind": "protective_earth",
       "level": 1,
@@ -593,8 +628,8 @@
       "properties": {}
     },
     {
-      "id": 135,
-      "strip": 134,
+      "id": 140,
+      "strip": 139,
       "name": "1",
       "kind": "feedthrough",
       "level": 1,
@@ -1848,10 +1883,24 @@
           7
         ]
       ],
+      "feeds": [
+        {
+          "pin": 4,
+          "potential": 109
+        },
+        {
+          "pin": 5,
+          "potential": 110
+        },
+        {
+          "pin": 6,
+          "potential": 111
+        }
+      ],
       "properties": {}
     },
     {
-      "id": 114,
+      "id": 117,
       "page": 103,
       "symbol": "iec/terminals/terminal",
       "placement": {
@@ -1865,7 +1914,7 @@
       "role": {
         "type": "terminal",
         "terminals": [
-          113
+          116
         ]
       },
       "pins": [
@@ -1895,7 +1944,7 @@
       "properties": {}
     },
     {
-      "id": 116,
+      "id": 119,
       "page": 103,
       "symbol": "iec/terminals/terminal",
       "placement": {
@@ -1909,7 +1958,7 @@
       "role": {
         "type": "terminal",
         "terminals": [
-          115
+          118
         ]
       },
       "pins": [
@@ -1939,7 +1988,7 @@
       "properties": {}
     },
     {
-      "id": 118,
+      "id": 121,
       "page": 103,
       "symbol": "iec/terminals/terminal",
       "placement": {
@@ -1953,7 +2002,7 @@
       "role": {
         "type": "terminal",
         "terminals": [
-          117
+          120
         ]
       },
       "pins": [
@@ -1983,7 +2032,7 @@
       "properties": {}
     },
     {
-      "id": 120,
+      "id": 123,
       "page": 103,
       "symbol": "iec/terminals/terminal_pe",
       "placement": {
@@ -1997,7 +2046,7 @@
       "role": {
         "type": "terminal",
         "terminals": [
-          119
+          122
         ]
       },
       "pins": [
@@ -2027,7 +2076,7 @@
       "properties": {}
     },
     {
-      "id": 127,
+      "id": 130,
       "page": 103,
       "symbol": "iec/supplies/power_supply_dc",
       "placement": {
@@ -2040,7 +2089,7 @@
       },
       "role": {
         "type": "device",
-        "device": 126,
+        "device": 129,
         "main": true
       },
       "pins": [
@@ -2086,10 +2135,20 @@
         }
       ],
       "bridges": [],
+      "feeds": [
+        {
+          "pin": 3,
+          "potential": 131
+        },
+        {
+          "pin": 4,
+          "potential": 132
+        }
+      ],
       "properties": {}
     },
     {
-      "id": 129,
+      "id": 134,
       "page": 103,
       "symbol": "iec/plc/cpu",
       "placement": {
@@ -2102,7 +2161,7 @@
       },
       "role": {
         "type": "device",
-        "device": 128,
+        "device": 133,
         "main": true
       },
       "pins": [
@@ -2175,7 +2234,7 @@
       "properties": {}
     },
     {
-      "id": 133,
+      "id": 138,
       "page": 103,
       "symbol": "iec/plc/analog_input",
       "placement": {
@@ -2188,7 +2247,7 @@
       },
       "role": {
         "type": "device",
-        "device": 132,
+        "device": 137,
         "main": true
       },
       "pins": [
@@ -2205,7 +2264,7 @@
       "properties": {}
     },
     {
-      "id": 136,
+      "id": 141,
       "page": 103,
       "symbol": "iec/terminals/terminal",
       "placement": {
@@ -2219,7 +2278,7 @@
       "role": {
         "type": "terminal",
         "terminals": [
-          135
+          140
         ]
       },
       "pins": [
@@ -2890,7 +2949,7 @@
       "properties": {}
     },
     {
-      "id": 109,
+      "id": 112,
       "page": 103,
       "from": {
         "type": "pin",
@@ -2909,7 +2968,7 @@
       "properties": {}
     },
     {
-      "id": 110,
+      "id": 113,
       "page": 103,
       "from": {
         "type": "pin",
@@ -2928,7 +2987,7 @@
       "properties": {}
     },
     {
-      "id": 111,
+      "id": 114,
       "page": 103,
       "from": {
         "type": "pin",
@@ -2947,7 +3006,7 @@
       "properties": {}
     },
     {
-      "id": 121,
+      "id": 124,
       "page": 103,
       "from": {
         "type": "pin",
@@ -2956,7 +3015,7 @@
       },
       "to": {
         "type": "pin",
-        "symbol": 114,
+        "symbol": 117,
         "pin": 0
       },
       "route": [],
@@ -2966,7 +3025,7 @@
       "properties": {}
     },
     {
-      "id": 122,
+      "id": 125,
       "page": 103,
       "from": {
         "type": "pin",
@@ -2975,7 +3034,7 @@
       },
       "to": {
         "type": "pin",
-        "symbol": 116,
+        "symbol": 119,
         "pin": 0
       },
       "route": [],
@@ -2985,7 +3044,7 @@
       "properties": {}
     },
     {
-      "id": 123,
+      "id": 126,
       "page": 103,
       "from": {
         "type": "pin",
@@ -2994,7 +3053,7 @@
       },
       "to": {
         "type": "pin",
-        "symbol": 118,
+        "symbol": 121,
         "pin": 0
       },
       "route": [],
@@ -3004,7 +3063,7 @@
       "properties": {}
     },
     {
-      "id": 124,
+      "id": 127,
       "page": 103,
       "from": {
         "type": "pin",
@@ -3013,7 +3072,7 @@
       },
       "to": {
         "type": "pin",
-        "symbol": 120,
+        "symbol": 123,
         "pin": 0
       },
       "route": [],
@@ -3023,16 +3082,16 @@
       "properties": {}
     },
     {
-      "id": 130,
+      "id": 135,
       "page": 103,
       "from": {
         "type": "pin",
-        "symbol": 127,
+        "symbol": 130,
         "pin": 3
       },
       "to": {
         "type": "pin",
-        "symbol": 129,
+        "symbol": 134,
         "pin": 0
       },
       "route": [
@@ -3059,16 +3118,16 @@
       "properties": {}
     },
     {
-      "id": 131,
+      "id": 136,
       "page": 103,
       "from": {
         "type": "pin",
-        "symbol": 127,
+        "symbol": 130,
         "pin": 4
       },
       "to": {
         "type": "pin",
-        "symbol": 129,
+        "symbol": 134,
         "pin": 1
       },
       "route": [
@@ -3095,16 +3154,16 @@
       "properties": {}
     },
     {
-      "id": 137,
+      "id": 142,
       "page": 103,
       "from": {
         "type": "pin",
-        "symbol": 133,
+        "symbol": 138,
         "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 136,
+        "symbol": 141,
         "pin": 0
       },
       "route": [
@@ -3201,7 +3260,7 @@
       "properties": {}
     },
     {
-      "id": 125,
+      "id": 128,
       "tag": "=A1+CAB-W2",
       "description": "",
       "part": null,
@@ -3210,25 +3269,25 @@
           "name": "U",
           "cross_section_mm2": null,
           "shield": false,
-          "wire": 121
+          "wire": 124
         },
         {
           "name": "V",
           "cross_section_mm2": null,
           "shield": false,
-          "wire": 122
+          "wire": 125
         },
         {
           "name": "W",
           "cross_section_mm2": null,
           "shield": false,
-          "wire": 123
+          "wire": 126
         },
         {
           "name": "PE",
           "cross_section_mm2": null,
           "shield": false,
-          "wire": 124
+          "wire": 127
         }
       ],
       "length_m": null,
@@ -3266,7 +3325,7 @@
   ],
   "rails": [
     {
-      "id": 138,
+      "id": 143,
       "structure": 102,
       "x": 55.0,
       "y": 85.0,
@@ -3275,7 +3334,7 @@
       "properties": {}
     },
     {
-      "id": 139,
+      "id": 144,
       "structure": 102,
       "x": 55.0,
       "y": 217.5,
@@ -3284,7 +3343,7 @@
       "properties": {}
     },
     {
-      "id": 140,
+      "id": 145,
       "structure": 102,
       "x": 55.0,
       "y": 365.0,
@@ -3293,7 +3352,7 @@
       "properties": {}
     },
     {
-      "id": 141,
+      "id": 146,
       "structure": 102,
       "x": 55.0,
       "y": 495.0,
@@ -3302,7 +3361,7 @@
       "properties": {}
     },
     {
-      "id": 142,
+      "id": 147,
       "structure": 102,
       "x": 45.0,
       "y": 180.0,
@@ -3315,7 +3374,7 @@
       }
     },
     {
-      "id": 143,
+      "id": 148,
       "structure": 102,
       "x": 45.0,
       "y": 277.5,
@@ -3328,7 +3387,7 @@
       }
     },
     {
-      "id": 144,
+      "id": 149,
       "structure": 102,
       "x": 45.0,
       "y": 430.0,
@@ -3341,7 +3400,7 @@
       }
     },
     {
-      "id": 145,
+      "id": 150,
       "structure": 102,
       "x": 32.5,
       "y": 10.0,
@@ -3357,112 +3416,112 @@
   ],
   "cabinet_placements": [
     {
-      "id": 146,
+      "id": 151,
       "device": 9,
       "structure": 102,
       "x": 55.0,
       "y": 44.5,
-      "rail": 138,
+      "rail": 143,
       "rail_offset": 0.0,
-      "properties": {}
-    },
-    {
-      "id": 147,
-      "device": 11,
-      "structure": 102,
-      "x": 119.0,
-      "y": 47.0,
-      "rail": 138,
-      "rail_offset": 64.0,
-      "properties": {}
-    },
-    {
-      "id": 148,
-      "device": 14,
-      "structure": 102,
-      "x": 174.0,
-      "y": 40.0,
-      "rail": 138,
-      "rail_offset": 119.0,
-      "properties": {}
-    },
-    {
-      "id": 149,
-      "device": 126,
-      "structure": 102,
-      "x": 202.0,
-      "y": 10.0,
-      "rail": 138,
-      "rail_offset": 147.0,
-      "properties": {}
-    },
-    {
-      "id": 150,
-      "device": 15,
-      "structure": 102,
-      "x": 55.0,
-      "y": 202.5,
-      "rail": 139,
-      "rail_offset": 0.0,
-      "properties": {}
-    },
-    {
-      "id": 151,
-      "device": 16,
-      "structure": 102,
-      "x": 95.0,
-      "y": 202.5,
-      "rail": 139,
-      "rail_offset": 40.0,
       "properties": {}
     },
     {
       "id": 152,
-      "device": 107,
+      "device": 11,
       "structure": 102,
-      "x": 55.0,
-      "y": 320.0,
-      "rail": 140,
-      "rail_offset": 0.0,
+      "x": 119.0,
+      "y": 47.0,
+      "rail": 143,
+      "rail_offset": 64.0,
       "properties": {}
     },
     {
       "id": 153,
-      "device": 33,
+      "device": 14,
       "structure": 102,
-      "x": 55.0,
-      "y": 471.25,
-      "rail": 141,
-      "rail_offset": 0.0,
+      "x": 174.0,
+      "y": 40.0,
+      "rail": 143,
+      "rail_offset": 119.0,
       "properties": {}
     },
     {
       "id": 154,
-      "device": 12,
+      "device": 129,
       "structure": 102,
-      "x": 101.4,
-      "y": 471.25,
-      "rail": 141,
-      "rail_offset": 46.400000000000006,
+      "x": 202.0,
+      "y": 10.0,
+      "rail": 143,
+      "rail_offset": 147.0,
       "properties": {}
     },
     {
       "id": 155,
-      "device": 112,
+      "device": 15,
       "structure": 102,
-      "x": 137.4,
-      "y": 450.0,
-      "rail": 141,
-      "rail_offset": 82.4,
+      "x": 55.0,
+      "y": 202.5,
+      "rail": 144,
+      "rail_offset": 0.0,
       "properties": {}
     },
     {
       "id": 156,
-      "device": 134,
+      "device": 16,
+      "structure": 102,
+      "x": 95.0,
+      "y": 202.5,
+      "rail": 144,
+      "rail_offset": 40.0,
+      "properties": {}
+    },
+    {
+      "id": 157,
+      "device": 107,
+      "structure": 102,
+      "x": 55.0,
+      "y": 320.0,
+      "rail": 145,
+      "rail_offset": 0.0,
+      "properties": {}
+    },
+    {
+      "id": 158,
+      "device": 33,
+      "structure": 102,
+      "x": 55.0,
+      "y": 471.25,
+      "rail": 146,
+      "rail_offset": 0.0,
+      "properties": {}
+    },
+    {
+      "id": 159,
+      "device": 12,
+      "structure": 102,
+      "x": 101.4,
+      "y": 471.25,
+      "rail": 146,
+      "rail_offset": 46.400000000000006,
+      "properties": {}
+    },
+    {
+      "id": 160,
+      "device": 115,
+      "structure": 102,
+      "x": 137.4,
+      "y": 450.0,
+      "rail": 146,
+      "rail_offset": 82.4,
+      "properties": {}
+    },
+    {
+      "id": 161,
+      "device": 139,
       "structure": 102,
       "x": 192.4,
       "y": 450.0,
-      "rail": 141,
+      "rail": 146,
       "rail_offset": 137.4,
       "properties": {}
     }
