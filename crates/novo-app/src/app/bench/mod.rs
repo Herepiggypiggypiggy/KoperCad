@@ -37,6 +37,8 @@ use super::pdf::write_replacing;
 use super::sheets::{hash, ours_or_free};
 use super::{Level, NovoApp};
 
+pub(in crate::app) mod packet;
+
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub(super) enum Tab {
     #[default]
@@ -1639,4 +1641,10 @@ fn print_check(ui: &mut egui::Ui, check: &mut [String; 3], act: &mut Option<Act>
 fn explain(ui: &mut egui::Ui, label: &str, text: &str) {
     novo_theme::widgets::section_label(ui, label);
     super::window_help::note(ui, text);
+}
+
+#[cfg(test)]
+mod tests {
+    mod bench;
+    mod packet;
 }

@@ -2,10 +2,10 @@
 
 use novo_reports::{FerruleStandard, LabelSettings};
 
-use super::bench::Tab;
-use super::gate1_tests::Drive;
-use super::route_all_tests::wired_cabinet;
 use crate::actions::Action;
+use crate::app::bench::Tab;
+use crate::app::gate1_tests::Drive;
+use crate::app::route_all_tests::wired_cabinet;
 
 fn app_with_wires() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -228,7 +228,7 @@ fn the_cut_table_rows_carry_a_tilde_exactly_when_the_length_is_an_estimate() {
     let jobs = novo_reports::bench_jobs(d.doc().project());
     assert!(!jobs.is_empty());
     for job in &jobs {
-        let cells = super::bench::cut_row_texts(job);
+        let cells = crate::app::bench::cut_row_texts(job);
         assert_eq!(
             cells[5].starts_with('~'),
             novo_reports::is_estimate(&job.basis),
@@ -248,7 +248,7 @@ fn the_readiness_strip_names_what_is_missing_and_clears_when_fixed() {
         let p = d.doc().project();
         novo_reports::wire_cut_jobs_with(p, &FerruleStandard::of(p))
     };
-    let gaps = super::bench::readiness(&jobs(&d), false);
+    let gaps = crate::app::bench::readiness(&jobs(&d), false);
     assert!(gaps.iter().any(|g| g.text.starts_with("No mounting plate")));
     assert!(
         gaps.iter()
@@ -256,7 +256,7 @@ fn the_readiness_strip_names_what_is_missing_and_clears_when_fixed() {
     );
     d.app.run_command(&ctx, "wires.number", None);
     d.frame();
-    let gaps = super::bench::readiness(&jobs(&d), true);
+    let gaps = crate::app::bench::readiness(&jobs(&d), true);
     assert!(
         !gaps.iter().any(|g| g.text.contains("have no number")),
         "{gaps:?}"
@@ -316,7 +316,7 @@ fn the_blocking_line_carries_a_size_button_with_the_count() {
     d.frame();
     let p = d.doc().project();
     let jobs = novo_reports::wire_cut_jobs_with(p, &FerruleStandard::of(p));
-    let gaps = super::bench::readiness(&jobs, true);
+    let gaps = crate::app::bench::readiness(&jobs, true);
     let gap = gaps
         .iter()
         .find(|g| g.text.ends_with("no cross-section"))
@@ -363,7 +363,7 @@ fn filling_in_sizes_says_the_same_number_as_the_size_button() {
     d.frame();
     let p = d.doc().project();
     let jobs = novo_reports::wire_cut_jobs_with(p, &FerruleStandard::of(p));
-    let gaps = super::bench::readiness(&jobs, true);
+    let gaps = crate::app::bench::readiness(&jobs, true);
     let gap = gaps
         .iter()
         .find(|g| g.text.ends_with("no cross-section"))
