@@ -338,7 +338,7 @@ pub(crate) struct Workbench {
     /// written.
     pub(super) eplan_guide: Option<super::interop::EplanGuide>,
     /// The controller profile import wizard, while open.
-    pub(super) controller_wizard: Option<Box<super::controller_import::ControllerWizard>>,
+    pub(super) controller_wizard: Option<Box<super::controller::import::ControllerWizard>>,
     /// Installed add-ons, what they add to the tables, and the manager window.
     pub(super) addons: super::addons::AddonsState,
     /// A DWG being converted in the background.

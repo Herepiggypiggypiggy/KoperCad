@@ -15,14 +15,14 @@ use novo_controller::import::{
 use novo_core::{Endpoint, PinRef, Project};
 use novo_interop::eplan::pxf::{PxfFile, read_pxf};
 
-use super::inspector::selected_device;
-use super::{Level, NovoApp};
+use crate::app::inspector::selected_device;
+use crate::app::{Level, NovoApp};
 
 /// Header that tells a file the wizard wrote itself.
 const OURS: &str = "# Made by the KoperCAD controller import wizard";
 
 /// The wizard window's state.
-pub(super) struct ControllerWizard {
+pub(in crate::app) struct ControllerWizard {
     text: String,
     name: String,
     id: String,
@@ -114,7 +114,10 @@ impl ControllerWizard {
 
 /// The pins of `device` with what each is wired to: the label of the far end, and the far
 /// device's description as the function text when the pin has none of its own.
-pub(super) fn device_pins(project: &Project, device: novo_core::DeviceId) -> Vec<DevicePin> {
+pub(in crate::app) fn device_pins(
+    project: &Project,
+    device: novo_core::DeviceId,
+) -> Vec<DevicePin> {
     let mut out = Vec::new();
     for symbol in project.symbols_of_device(device) {
         for (i, pin) in symbol.pins.iter().enumerate() {
@@ -216,7 +219,7 @@ fn target_path(dir: &Path, id: &str) -> PathBuf {
 
 impl NovoApp {
     /// Opens the wizard, empty.
-    pub(super) fn open_controller_import(&mut self) {
+    pub(in crate::app) fn open_controller_import(&mut self) {
         self.dismiss_toasts();
         self.wb.controller_wizard = Some(Box::new(ControllerWizard::new()));
     }
@@ -268,7 +271,7 @@ impl NovoApp {
         Ok(path)
     }
 
-    pub(super) fn controller_import_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn controller_import_dialog(&mut self, ctx: &egui::Context) {
         if self.wb.controller_wizard.is_none() {
             return;
         }
@@ -284,25 +287,25 @@ impl NovoApp {
         let mut action = Action::None;
         let w = self.wb.controller_wizard.as_mut().expect("checked above");
         let mut changed = false;
-        let modal = super::panel::modal_fill(
+        let modal = crate::app::panel::modal_fill(
             ctx,
             "controller_import",
             "Controller profile from an I/O table",
             [820.0, 640.0],
             |ui| {
-                super::panel::fill_above(ui, 48.0, |ui| {
-                    super::window_help::add(
+                crate::app::panel::fill_above(ui, 48.0, |ui| {
+                    crate::app::window_help::add(
                         ui.ctx(),
                         "Paste the terminal table of a receiver or pendant page (terminal, function, \
                          step; Excel columns work). Dutch and English words are understood. Nothing \
                          is saved until you press Save.",
                     );
-                    super::window_help::add(
+                    crate::app::window_help::add(
                         ui.ctx(),
                         "Step 2 keeps step 1 closed: usual for two-step switches, where the second \
                          contact closes in addition to the first.",
                     );
-                    super::window_help::add(
+                    crate::app::window_help::add(
                         ui.ctx(),
                         "Motions need main/start: they only work after the main/start row is on \
                          (when the table has one).",
@@ -523,7 +526,7 @@ impl NovoApp {
 
     /// Reads a picked table or EPLAN export into the wizard; a failure is a
     /// `controller.table_read` flag, the next success clears it.
-    pub(super) fn controller_read_file(&mut self, path: PathBuf) {
+    pub(in crate::app) fn controller_read_file(&mut self, path: PathBuf) {
         let name = path
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
@@ -710,7 +713,7 @@ mod tests {
     use novo_interop::eplan::pxf::read_pxf_str;
 
     const SMALL: &str =
-        include_str!("../../../novo-interop/tests/fixtures/pxf/synthetic-small.epj");
+        include_str!("../../../../novo-interop/tests/fixtures/pxf/synthetic-small.epj");
 
     #[test]
     fn pxf_page_rows_pair_a_terminal_with_the_text_on_its_line() {

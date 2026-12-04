@@ -14,17 +14,17 @@ use novo_controller::{
 };
 use novo_core::Project;
 
-use super::controller_live::{
+use crate::app::controller::live::{
     ControllerLive, HoldBy, PRESET_COLOURS, Resolved, Source, hand_devices, receiver_outputs,
     receivers,
 };
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// What a press on the card asks the application to do.
 enum CardAction {
     OpenWizard,
     Close,
-    Pad(super::controller_pad::PadAction),
+    Pad(crate::app::controller::pad::PadAction),
     /// Where the Gamepad section is drawn, for the lesson anchor.
     PadAnchor(egui::Rect),
     /// The flags of the broken bindings, as drawn this frame.
@@ -35,14 +35,14 @@ enum CardAction {
 
 /// The keys of the keyboard map (see [`key_map`]).
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct KeyBinding {
-    pub(super) key: egui::Key,
-    pub(super) control: String,
-    pub(super) action: KeyAction,
+pub(in crate::app) struct KeyBinding {
+    pub(in crate::app) key: egui::Key,
+    pub(in crate::app) control: String,
+    pub(in crate::app) action: KeyAction,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub(super) enum KeyAction {
+pub(in crate::app) enum KeyAction {
     /// Hold the control at a position while the key is down: `(step, position)` for each step of
     /// one direction; Shift picks step 2, Alt step 3.
     Hold(Vec<(u8, String)>),
@@ -54,7 +54,7 @@ pub(super) enum KeyAction {
 /// The default keyboard map of a profile, in the order of its controls:
 /// rockers and axes take arrow and letter pairs (one key per direction, Shift for step 2),
 /// the first latch is Space, the first emergency stop is X (reset R), other buttons 1 to 9.
-pub(super) fn key_map(profile: &Profile) -> Vec<KeyBinding> {
+pub(in crate::app) fn key_map(profile: &Profile) -> Vec<KeyBinding> {
     use egui::Key::*;
     let pairs = [
         (ArrowUp, ArrowDown),
@@ -139,7 +139,7 @@ fn direction_groups(def: &ControlDef) -> Vec<Vec<(u8, String)>> {
 }
 
 /// A position as the card prints it: `up2` is "up 2".
-pub(super) fn position_label(position: &str) -> String {
+pub(in crate::app) fn position_label(position: &str) -> String {
     match split_group_step(position) {
         Some((g, n)) => format!("{g} {n}"),
         None => position.to_owned(),
@@ -147,7 +147,7 @@ pub(super) fn position_label(position: &str) -> String {
 }
 
 /// The key a hint shows: arrows as arrows.
-pub(super) fn key_name(key: egui::Key) -> String {
+pub(in crate::app) fn key_name(key: egui::Key) -> String {
     match key {
         egui::Key::ArrowUp => "↑".into(),
         egui::Key::ArrowDown => "↓".into(),
@@ -160,7 +160,7 @@ pub(super) fn key_name(key: egui::Key) -> String {
 
 impl NovoApp {
     /// Simulate > Controller panel: the live view on, the card open or closed.
-    pub(super) fn toggle_controller_panel(&mut self) {
+    pub(in crate::app) fn toggle_controller_panel(&mut self) {
         if !self.wb.live.on {
             self.toggle_live();
         }
@@ -170,7 +170,7 @@ impl NovoApp {
     /// The Keyboard switch is on and the selected controller has a control on
     /// Space: the key drives the controller, so it does not open the command
     /// field.
-    pub(super) fn controller_owns_space(&self) -> bool {
+    pub(in crate::app) fn controller_owns_space(&self) -> bool {
         let ctl = &self.wb.live.ctl;
         if !ctl.keys || !self.wb.live.on {
             return false;
@@ -255,12 +255,12 @@ impl NovoApp {
     }
 
     /// The Controller card, drawn over the live view while it is open.
-    pub(super) fn controller_card(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+    pub(in crate::app) fn controller_card(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         if !self.wb.live.on || !(self.wb.live.ctl.open || !self.wb.live.ctl.popped.is_empty()) {
             self.wb.live.ctl.pad_card_closed();
-            super::sim_flags::set_flags(
+            crate::app::sim_flags::set_flags(
                 &mut self.wb.flags,
-                super::sim_flags::CONTROLLER,
+                crate::app::sim_flags::CONTROLLER,
                 Vec::new(),
             );
             return;
@@ -270,7 +270,7 @@ impl NovoApp {
             return;
         };
         let project = doc.project();
-        let flags = self.sim_flags_of(super::sim_flags::CONTROLLER);
+        let flags = self.sim_flags_of(crate::app::sim_flags::CONTROLLER);
         let ctl = &mut self.wb.live.ctl;
         ctl.sync(project);
         // The pad has the focus rules of a hand: a window in the background lets go.
@@ -279,11 +279,11 @@ impl NovoApp {
         ctl.apply_holds();
         let mut actions = Vec::new();
         let card = if ctl.open {
-            super::panel::Panel::new(
+            crate::app::panel::Panel::new(
                 "controller_card",
                 "Controller",
                 canvas,
-                super::panel::Side::Right,
+                crate::app::panel::Side::Right,
                 300.0,
             )
             .top(10.0)
@@ -307,8 +307,8 @@ impl NovoApp {
         }
         {
             let ctl = &mut self.wb.live.ctl;
-            super::controller_pad::editor(ctx, ctl);
-            super::controller_pad::wizard(ctx, ctl);
+            crate::app::controller::pad::editor(ctx, ctl);
+            crate::app::controller::pad::wizard(ctx, ctl);
             ctl.pad_commit(ctx.input(|i| i.pointer.any_down()));
             if std::mem::take(&mut ctl.pad.seen) || ctl.pad.wants_frames() {
                 ctx.request_repaint_after(std::time::Duration::from_millis(33));
@@ -319,10 +319,10 @@ impl NovoApp {
             match action {
                 CardAction::OpenWizard => self.open_controller_import(),
                 CardAction::Close => self.wb.live.ctl.open = false,
-                CardAction::Pad(super::controller_pad::PadAction::OpenEditor) => {
+                CardAction::Pad(crate::app::controller::pad::PadAction::OpenEditor) => {
                     self.wb.live.ctl.pad.editor = true;
                 }
-                CardAction::Pad(super::controller_pad::PadAction::OpenWizard) => {
+                CardAction::Pad(crate::app::controller::pad::PadAction::OpenWizard) => {
                     self.wb.live.ctl.pad_open_wizard();
                 }
                 CardAction::Flags(more) => drafts.extend(more),
@@ -332,12 +332,16 @@ impl NovoApp {
                 }
             }
         }
-        super::sim_flags::set_flags(&mut self.wb.flags, super::sim_flags::CONTROLLER, drafts);
+        crate::app::sim_flags::set_flags(
+            &mut self.wb.flags,
+            crate::app::sim_flags::CONTROLLER,
+            drafts,
+        );
         self.controllers_save();
     }
 
     /// Writes the controllers to the project when their structure changed: one undo step.
-    pub(super) fn controllers_save(&mut self) {
+    pub(in crate::app) fn controllers_save(&mut self) {
         let Some(text) = self.wb.live.ctl.pending_write() else {
             return;
         };
@@ -354,13 +358,14 @@ impl NovoApp {
         };
         let result = doc.transact("Controllers", |tx| {
             tx.set_info(|i| {
-                i.properties.remove(super::controller_live::LEGACY_PROPERTY);
+                i.properties
+                    .remove(crate::app::controller::live::LEGACY_PROPERTY);
             })?;
             tx.set_addon_block(
-                super::controller_live::ADDON,
-                super::controller_live::BLOCK,
+                crate::app::controller::live::ADDON,
+                crate::app::controller::live::BLOCK,
                 novo_core::AddonBlock {
-                    format: super::controller_live::BLOCK_FORMAT,
+                    format: crate::app::controller::live::BLOCK_FORMAT,
                     text: text.clone(),
                 },
             )
@@ -395,7 +400,7 @@ fn draw_card_body(
     actions: &mut Vec<CardAction>,
     drafts: &mut Vec<novo_flags::FlagDraft>,
 ) {
-    use super::sim_flags::card_draft;
+    use crate::app::sim_flags::card_draft;
     let palette = crate::theme::ui_palette();
     ui.horizontal(|ui| {
         if ui.small_button("✕ Close").clicked() {
@@ -462,7 +467,7 @@ fn draw_card_body(
     let map = key_map(&profile);
     if popped {
         ui.weak("In its own panel");
-        super::window_help::note(
+        crate::app::window_help::note(
             ui,
             "This controller has a panel of its own. Dock it to operate it here.",
         );
@@ -493,14 +498,14 @@ fn draw_card_body(
     egui::CollapsingHeader::new("Key map")
         .id_salt(("controller_key_map", &id))
         .show(ui, |ui| {
-            super::controller_widgets::key_map_table(ui, &profile, &map);
+            crate::app::controller::widgets::key_map_table(ui, &profile, &map);
         });
     if !popped {
         let pad = egui::CollapsingHeader::new("Gamepad")
             .id_salt(("controller_pad", &id))
             .show(ui, |ui| {
                 let mut pad_actions = Vec::new();
-                super::controller_pad::section(ui, ctl, &id, &profile, &mut pad_actions);
+                crate::app::controller::pad::section(ui, ctl, &id, &profile, &mut pad_actions);
                 actions.extend(pad_actions.into_iter().map(CardAction::Pad));
             });
         actions.push(CardAction::PadAnchor(pad.header_response.rect));
@@ -524,7 +529,7 @@ fn draw_card_body(
         ));
     }
     // Where the lines of the checks were: the rows above keep their places.
-    if let Some(c) = super::sim_flags::strip(ui, &super::sim_flags::card_level(flags)) {
+    if let Some(c) = crate::app::sim_flags::strip(ui, &crate::app::sim_flags::card_level(flags)) {
         actions.push(CardAction::FlagOpen(c.0, c.1));
     }
     ui.separator();
@@ -701,7 +706,7 @@ fn instance_row(ui: &mut egui::Ui, ctl: &mut ControllerLive, _actions: &mut Vec<
 fn instance_controls(ui: &mut egui::Ui, ctl: &mut ControllerLive, id: &str, profile: &Profile) {
     let map = key_map(profile);
     let plan = novo_controller::panel::plan(profile);
-    super::controller_widgets::draw_panel(ui, ctl, id, profile, &plan, &map);
+    crate::app::controller::widgets::draw_panel(ui, ctl, id, profile, &plan, &map);
 }
 
 /// Who else drives the targets of this instance, and who has them right now.
@@ -749,7 +754,7 @@ fn ownership_lines(
             others.join(", ")
         );
         if o.contested || o.conflict {
-            drafts.push(super::sim_flags::card_draft(
+            drafts.push(crate::app::sim_flags::card_draft(
                 if o.contested { "contested" } else { "shared" },
                 o.contested,
                 if o.contested {
@@ -803,10 +808,10 @@ fn popped_panels(
         let mut open = true;
         let step = 28.0 * n as f32;
         let window_id = egui::Id::new(("controller_popout", id));
-        super::panel::dialog(ctx, title, [290.0, 0.0])
-            .id(super::panel::keep_id(ctx, window_id))
+        crate::app::panel::dialog(ctx, title, [290.0, 0.0])
+            .id(crate::app::panel::keep_id(ctx, window_id))
             .open(&mut open)
-            .default_pos(super::panel::right_of_left_card(
+            .default_pos(crate::app::panel::right_of_left_card(
                 ctx,
                 // Right of the Live potentials card, which sits at the top left of the canvas.
                 canvas.left_top() + egui::vec2(310.0 + step, 70.0 + step),
@@ -836,7 +841,7 @@ fn popped_panels(
                     .iter()
                     .filter(|f| f.key.as_ref().is_some_and(|k| k.controller == *id))
                 {
-                    drafts.push(super::sim_flags::card_draft(
+                    drafts.push(crate::app::sim_flags::card_draft(
                         "check",
                         f.severity == Severity::Error,
                         "Controller check",
@@ -844,9 +849,10 @@ fn popped_panels(
                         Some(id),
                     ));
                 }
-                if let Some(c) =
-                    super::sim_flags::strip(ui, &super::sim_flags::instance_level(flags, id))
-                {
+                if let Some(c) = crate::app::sim_flags::strip(
+                    ui,
+                    &crate::app::sim_flags::instance_level(flags, id),
+                ) {
                     actions.push(CardAction::FlagOpen(c.0, c.1));
                 }
             });
@@ -860,7 +866,7 @@ fn popped_panels(
 /// The most of a name a tab shows.
 const TAB_CHARS: usize = 16;
 
-pub(super) fn tab_text(label: &str) -> String {
+pub(in crate::app) fn tab_text(label: &str) -> String {
     if label.chars().count() <= TAB_CHARS {
         label.to_owned()
     } else {
@@ -885,7 +891,7 @@ fn instance_dot(ui: &mut egui::Ui, rgb: [u8; 3], active: bool) {
 }
 
 /// Press, toggle or set a position from a click, keeping what the engine refused.
-pub(super) fn press_outcome(
+pub(in crate::app) fn press_outcome(
     ctl: &mut ControllerLive,
     id: &str,
     control: &str,
@@ -1173,7 +1179,7 @@ fn bindings_block(
                             if let (Some(Resolved::Broken(why)), Some((target, _))) =
                                 (&state, &current)
                             {
-                                let draft = super::sim_flags::broken_binding_draft(
+                                let draft = crate::app::sim_flags::broken_binding_draft(
                                     project, id, name, target, why,
                                 );
                                 let flag_id = novo_flags::Flag::from_draft(draft.clone()).id;
@@ -1230,7 +1236,7 @@ fn machine_picker(ui: &mut egui::Ui, modules: &[ModuleEntry], chosen: &mut Optio
     }
     ui.separator();
     ui.weak("Machine ports");
-    super::window_help::note(ui, "Drive Simulate > Hoist run or Drive run.");
+    crate::app::window_help::note(ui, "Drive Simulate > Hoist run or Drive run.");
     for m in modules {
         ui.collapsing(&m.label, |ui| {
             for p in &m.ports {

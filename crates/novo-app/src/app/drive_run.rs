@@ -660,9 +660,9 @@ pub(super) fn advance(
     active.acc += frame_dt.clamp(0.0, 0.1);
     // Machine ports bound to controller signals command the modules (lane L5b).
     let commands = live.ctl.machine_commands().clone();
-    let wirings = super::controller_machine::wirings(
+    let wirings = super::controller::machine::wirings(
         &commands,
-        super::controller_machine::Loops {
+        super::controller::machine::Loops {
             hoists: &mut [],
             drive_hoists: &mut active.hl.modules,
             winches: &mut active.cw.modules,
@@ -1100,7 +1100,7 @@ impl NovoApp {
                                 if let Some(list) = drivers.get(tag) {
                                     ui.weak(format!(
                                         "Controller: {}",
-                                        super::controller_machine::driver_line(list)
+                                        super::controller::machine::driver_line(list)
                                     ));
                                 }
                             });

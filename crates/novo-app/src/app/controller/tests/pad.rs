@@ -15,9 +15,9 @@ use novo_core::{Document, SymbolId};
 use novo_sim::{MotorRun, device_states};
 use novo_tests::{RadioHoist, radio_hoist_with_controller};
 
-use super::controller_live::{ControllerLive, HoldBy};
-use super::input_devices::{FakeBackend, FakeHandle, InputService};
-use super::live::LiveView;
+use crate::app::controller::live::{ControllerLive, HoldBy};
+use crate::app::input_devices::{FakeBackend, FakeHandle, InputService};
+use crate::app::live::LiveView;
 
 const ID: &str = "radio-1";
 
@@ -310,10 +310,10 @@ fn a_project_with_a_map_gives_it_back_on_sync_and_one_without_clears_it() {
     let text = live.ctl.snapshot().unwrap();
     doc.transact("Controllers", |tx| {
         tx.set_addon_block(
-            super::controller_live::ADDON,
-            super::controller_live::BLOCK,
+            crate::app::controller::live::ADDON,
+            crate::app::controller::live::BLOCK,
             novo_core::AddonBlock {
-                format: super::controller_live::BLOCK_FORMAT,
+                format: crate::app::controller::live::BLOCK_FORMAT,
                 text: text.clone(),
             },
         )
@@ -331,7 +331,7 @@ fn listening_fills_the_input_from_the_first_thing_the_pad_does() {
     live.ctl.pad.ensure_service();
     frame(&mut live, &doc, true);
     live.ctl.pad.listen = Some((
-        super::controller_pad::Listen::Axis(0),
+        crate::app::controller::pad::Listen::Axis(0),
         live.ctl.pad.input.clone(),
     ));
     hand.set_axis("left_x", 0.3);
@@ -343,7 +343,7 @@ fn listening_fills_the_input_from_the_first_thing_the_pad_does() {
     assert_eq!(live.ctl.pad.maps[ID].axes[0].input, "right_y");
 
     live.ctl.pad.listen = Some((
-        super::controller_pad::Listen::Button(1),
+        crate::app::controller::pad::Listen::Button(1),
         live.ctl.pad.input.clone(),
     ));
     hand.set_button("west", true);
@@ -351,7 +351,7 @@ fn listening_fills_the_input_from_the_first_thing_the_pad_does() {
     assert_eq!(live.ctl.pad.maps[ID].buttons[1].input, "west");
 
     live.ctl.pad.listen = Some((
-        super::controller_pad::Listen::Deadman,
+        crate::app::controller::pad::Listen::Deadman,
         live.ctl.pad.input.clone(),
     ));
     hand.set_axis("left_trigger", 1.0);

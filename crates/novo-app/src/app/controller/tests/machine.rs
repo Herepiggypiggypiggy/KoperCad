@@ -7,10 +7,10 @@ use novo_core::{AddonBlock, DeviceTag, Document, Project};
 use novo_machine::cosim::StepConfig;
 use novo_machine::hoist_loop::HoistLoop;
 
-use super::controller_live::{generic_profile, profile_from_table};
-use super::drive_run::{self, DriveRun};
-use super::hoist_run::{self, HoistRun};
-use super::live::LiveView;
+use crate::app::controller::live::{generic_profile, profile_from_table};
+use crate::app::drive_run::{self, DriveRun};
+use crate::app::hoist_run::{self, HoistRun};
+use crate::app::live::LiveView;
 
 const RADIO: &str = "generic-radio-3x2";
 const DT: f64 = 0.016;
@@ -487,6 +487,6 @@ fn the_drivers_of_a_module_are_listed_for_the_run_windows() {
             .iter()
             .any(|(p, k, high)| p.name() == "up" && k.signal == "HOIST_UP_FAST" && *high)
     );
-    let line = super::controller_machine::driver_line(hoist);
+    let line = crate::app::controller::machine::driver_line(hoist);
     assert!(line.contains("HOIST_UP_FAST"), "{line}");
 }

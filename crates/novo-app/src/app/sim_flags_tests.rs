@@ -246,10 +246,10 @@ fn problem_census_sim() {
         ("motor_freq", include_str!("motor_freq.rs"), 1),
         ("winch_scenarios", include_str!("winch_scenarios.rs"), 2),
         ("sim_chip", include_str!("sim_chip.rs"), 2),
-        ("controller_card", include_str!("controller_card.rs"), 4),
+        ("controller_card", include_str!("controller/card.rs"), 4),
         (
             "controller_import",
-            include_str!("controller_import.rs"),
+            include_str!("controller/import.rs"),
             10,
         ),
     ];

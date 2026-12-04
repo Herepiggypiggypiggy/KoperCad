@@ -7,7 +7,7 @@ use novo_core::Document;
 use novo_machine::cosim::StepConfig;
 use novo_machine::hoist_loop::HoistLoop;
 
-use super::controller_live::{Resolved, resolve_target};
+use super::controller::live::{Resolved, resolve_target};
 use super::drive_run::{self, DriveRun};
 use super::example_crane_sim::{RADIO, build_crane_sim_example};
 use super::hoist_run::{self, HoistRun};

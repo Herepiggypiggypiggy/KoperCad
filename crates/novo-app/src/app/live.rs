@@ -78,7 +78,7 @@ pub(crate) struct LiveView {
     /// The PLC program window and the program running in it.
     pub(super) plc: super::plc_run::PlcRun,
     /// The virtual controllers (radio, pendant) that close the receiver's contacts.
-    pub(super) ctl: super::controller_live::ControllerLive,
+    pub(super) ctl: super::controller::live::ControllerLive,
     /// Injected defects, walk-throughs and the recorder (lane F1).
     pub(super) defects: super::defects_card::DefectsLive,
 }

@@ -522,14 +522,14 @@ fn controller_data_stays_in_the_project_without_the_add_on_and_old_projects_move
         .transact("Old", |tx| {
             tx.set_info(|i| {
                 i.properties.insert(
-                    crate::app::controller_live::LEGACY_PROPERTY.into(),
+                    crate::app::controller::live::LEGACY_PROPERTY.into(),
                     novo_core::Value::Text(text.clone()),
                 );
             })
         })
         .unwrap();
     let project = d.app.backend.document().unwrap().project();
-    assert_eq!(crate::app::controller_live::stored(project), "legacy text");
+    assert_eq!(crate::app::controller::live::stored(project), "legacy text");
 
     // the first write moves it into the block and drops the property
     d.app
@@ -539,13 +539,13 @@ fn controller_data_stays_in_the_project_without_the_add_on_and_old_projects_move
         .transact("Controllers", |tx| {
             tx.set_info(|i| {
                 i.properties
-                    .remove(crate::app::controller_live::LEGACY_PROPERTY);
+                    .remove(crate::app::controller::live::LEGACY_PROPERTY);
             })?;
             tx.set_addon_block(
-                crate::app::controller_live::ADDON,
-                crate::app::controller_live::BLOCK,
+                crate::app::controller::live::ADDON,
+                crate::app::controller::live::BLOCK,
                 novo_core::AddonBlock {
-                    format: crate::app::controller_live::BLOCK_FORMAT,
+                    format: crate::app::controller::live::BLOCK_FORMAT,
                     text: "new text".into(),
                 },
             )
@@ -555,10 +555,10 @@ fn controller_data_stays_in_the_project_without_the_add_on_and_old_projects_move
     assert!(
         !info
             .properties
-            .contains_key(crate::app::controller_live::LEGACY_PROPERTY)
+            .contains_key(crate::app::controller::live::LEGACY_PROPERTY)
     );
     assert_eq!(
-        crate::app::controller_live::stored(d.app.backend.document().unwrap().project()),
+        crate::app::controller::live::stored(d.app.backend.document().unwrap().project()),
         "new text"
     );
     d.frame();
