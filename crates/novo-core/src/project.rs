@@ -342,6 +342,10 @@ impl Project {
             .filter(|p| p.locked.is_some())
             .map(|p| p.id)
             .collect();
+        // A refused transaction is rolled back completely, ids included: a
+        // replay of the accepted steps (Ask Claude applies its draft to the
+        // real project that way) must hand out the same ids the first run did.
+        let first_free_id = self.next_id;
         let mut tx = Tx::new(self);
         let result = edit(&mut tx).and_then(|value| {
             tx.detach_enclosed_devices()?;
@@ -351,6 +355,9 @@ impl Project {
             Ok(value)
         });
         let ops = tx.finish(result.is_ok());
+        if result.is_err() {
+            self.next_id = first_free_id;
+        }
         let value = result?;
         if !ops.is_empty() {
             self.revision += 1;
