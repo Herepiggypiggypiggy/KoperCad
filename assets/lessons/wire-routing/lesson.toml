@@ -2,8 +2,8 @@
 # Place all adds the vertical trunk duct (left-hand edge, x 32.5) that joins the five row ducts. Routes are derived from
 # placements and ducts, nothing is stored, so there is no finished.json.
 #
-# Verified on main (e2fa0013) with the overlay code on this sample: 11 wires routed, none in free
-# air, fullest duct 10 %, the longest wires 966 to 1014 mm (-F2 to -X1), the note "11 wires have no size:
+# Verified on main (e2fa0013) with the overlay code on this sample: 15 wires routed, none in free
+# air, fullest duct 11 %, the longest wires 966 to 1014 mm (-F2 to -X1), the note "15 wires have no size:
 # duct fill assumes 3 mm", and every length +100 mm when the service loop goes from 50 to 100 mm.
 # Needs from the Cabinet owner: the anchors named below. The old "take a duct away" step is gone;
 # free air is explained in words.
@@ -65,12 +65,12 @@ id = "summary-line"
 title = "Read the summary"
 title_nl = "Lees de samenvatting"
 text = """
-Below the folded {ui:cabinet.wire_rules} header the panel says "11 wires routed, 10 more in the project, fullest duct 10%". If a wire had no duct to run in, it would say how many are "in free air".
-The amber line "11 wires have no size: duct fill assumes 3 mm" means the wires carry no cross-section yet, so KoperCAD counts each as a 3 mm wire.
+Below the folded {ui:cabinet.wire_rules} header the panel says "15 wires routed, 10 more in the project, fullest duct 11%". If a wire had no duct to run in, it would say how many are "in free air".
+The amber line "15 wires have no size: duct fill assumes 3 mm" means the wires carry no cross-section yet, so KoperCAD counts each as a 3 mm wire.
 """
 text_nl = """
-Onder de ingeklapte kop {ui:cabinet.wire_rules} staat "11 wires routed, 10 more in the project, fullest duct 10%". Had een draad geen kanaal om in te lopen, dan stond er hoeveel er "in free air" lopen.
-De oranje regel "11 wires have no size: duct fill assumes 3 mm" betekent dat de draden nog geen doorsnede hebben, dus KoperCAD rekent elke draad als 3 mm.
+Onder de ingeklapte kop {ui:cabinet.wire_rules} staat "15 wires routed, 10 more in the project, fullest duct 11%". Had een draad geen kanaal om in te lopen, dan stond er hoeveel er "in free air" lopen.
+De oranje regel "15 wires have no size: duct fill assumes 3 mm" betekent dat de draden nog geen doorsnede hebben, dus KoperCAD rekent elke draad als 3 mm.
 """
 point = { ui = "cabinet.routes_panel" }
 
