@@ -120,7 +120,7 @@ pub(crate) fn apply(part: &mut CatalogPart, d: &Detection, with_estimates: bool)
 
 /// Saves `part` into the user catalog file at `path` (created when absent).
 pub(crate) fn save_to_user_catalog(path: &Path, part: &CatalogPart) -> Result<(), String> {
-    super::parts_import::save_parts_to_user_catalog(path, std::slice::from_ref(part))
+    crate::app::parts::import::save_parts_to_user_catalog(path, std::slice::from_ref(part))
 }
 
 /// Writes hand-typed positions into `part`, kept inside the part's outline
@@ -260,7 +260,7 @@ fn editor(ui: &mut egui::Ui, state: &mut PinsState, part: &CatalogPart) -> Optio
     egui::CollapsingHeader::new("Edit positions by hand")
         .id_salt("parts_pins_edit")
         .show(ui, |ui| {
-            super::dialog_ui::explained(ui, "Pin coordinates", "x right, y up, z out from the mounting plate, in mm from the back-left-bottom corner.");
+            crate::app::dialog_ui::explained(ui, "Pin coordinates", "x right, y up, z out from the mounting plate, in mm from the back-left-bottom corner.");
             egui::Grid::new("parts_pins_edit_grid")
                 .num_columns(4)
                 .show(ui, |ui| {
@@ -334,13 +334,13 @@ pub(crate) fn block(
     }
     match &state.current {
         Some((k, Entry::Done(Err(why)))) if *k == key => {
-            let flag = super::parts_flags::RowFlag::new(
+            let flag = crate::app::parts::flags::RowFlag::new(
                 novo_flags::Severity::Yellow,
                 "Pins not read",
                 [why.clone()],
             );
             ui.horizontal(|ui| {
-                super::parts_flags::inline(ui, &flag);
+                crate::app::parts::flags::inline(ui, &flag);
                 ui.label("Pins not read");
             });
         }

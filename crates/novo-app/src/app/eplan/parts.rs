@@ -608,7 +608,7 @@ impl NovoApp {
                         });
                     if !report.skipped.is_empty() {
                         ui.add_space(6.0);
-                        crate::app::parts_flags::labelled(
+                        crate::app::parts::flags::labelled(
                             ui,
                             novo_flags::Severity::Yellow,
                             &format!("{} row(s) left out or not joined", report.skipped.len()),
@@ -676,7 +676,7 @@ fn portal_summary(ui: &mut egui::Ui, portal: &PortalRead) {
         .default_open(true)
         .show(ui, |ui| {
             for a in &portal.assumed {
-                crate::app::parts_flags::labelled(
+                crate::app::parts::flags::labelled(
                     ui,
                     novo_flags::Severity::Yellow,
                     "Assumed",
@@ -737,7 +737,7 @@ fn makers_ui(ui: &mut egui::Ui, import: &mut EplanPartsImport, changed: &mut boo
                         if m.known {
                             ui.weak("known");
                         } else {
-                            let flag = crate::app::parts_flags::RowFlag::new(
+                            let flag = crate::app::parts::flags::RowFlag::new(
                                 novo_flags::Severity::Yellow,
                                 "Code not known",
                                 [
@@ -746,7 +746,7 @@ fn makers_ui(ui: &mut egui::Ui, import: &mut EplanPartsImport, changed: &mut boo
                                 ],
                             )
                             .unchecked();
-                            crate::app::parts_flags::inline(ui, &flag);
+                            crate::app::parts::flags::inline(ui, &flag);
                             ui.weak("not known");
                         }
                         ui.end_row();

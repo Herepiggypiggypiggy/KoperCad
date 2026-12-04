@@ -7,6 +7,19 @@
 //! [`browser_rows`], the library and its source records from
 //! [`LocalLibrary`]. Design: `docs/PARTS-LIBRARY-DESIGN.md` (section 3a).
 
+pub(in crate::app) mod bulk;
+pub(in crate::app) mod bundle;
+pub(in crate::app) mod cad;
+pub(in crate::app) mod flags;
+pub(in crate::app) mod health;
+pub(in crate::app) mod identity;
+pub(in crate::app) mod import;
+pub(in crate::app) mod pass;
+pub(in crate::app) mod pins;
+pub(in crate::app) mod quality;
+pub(in crate::app) mod suppliers;
+pub(in crate::app) mod table;
+
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
@@ -27,10 +40,10 @@ use novo_theme::table::{
 };
 use novo_theme::{Palette, widgets};
 
-use super::parts_cad::{CadAction, CadPanel, Dropped, cad_ui, classify, identity_of};
-use super::parts_import::{Checked, Import, Phase};
-use super::revisions::today;
-use super::{Level, NovoApp};
+use crate::app::parts::cad::{CadAction, CadPanel, Dropped, cad_ui, classify, identity_of};
+use crate::app::parts::import::{Checked, Import, Phase};
+use crate::app::revisions::today;
+use crate::app::{Level, NovoApp};
 
 /// Below this width the detail pane goes under the table instead of beside it.
 const NARROW_WIDTH: f32 = 560.0;
@@ -80,7 +93,7 @@ pub(crate) struct PartsWindow {
     /// The folder the Downloads watch looks in.
     downloads: Option<PathBuf>,
     /// The in-app supplier browser: list, session and landing folder.
-    suppliers: super::parts_suppliers::Suppliers,
+    suppliers: crate::app::parts::suppliers::Suppliers,
     /// The user's catalog file, where read data is saved.
     catalog_path: Option<PathBuf>,
     /// The part whose Remove from library awaits a second click.
@@ -98,15 +111,15 @@ pub(crate) struct PartsWindow {
     job_dismissed: Vec<novo_flags::FlagId>,
     /// Whether a device is selected on the drawing, so "Use for selected
     /// device" has something to act on. Set every frame.
-    pub(super) device_selected: bool,
+    pub(in crate::app) device_selected: bool,
     /// Builds the 3D models of imported STEP files in the background;
     /// created on the first frame, when the repaint handle is known.
     geometry: Option<GeometryService>,
     /// The Quality tab (completeness of the catalog).
-    quality: super::parts_quality::QualityTab,
+    quality: crate::app::parts::quality::QualityTab,
     /// The Connection points block of the part detail.
-    pins: super::parts_pins::PinsState,
-    health: super::parts_health::HealthState,
+    pins: crate::app::parts::pins::PinsState,
+    health: crate::app::parts::health::HealthState,
     /// The New part form, while open.
     new_part: Option<NewPartForm>,
     /// The maker guide (what to download, where to save), while open.
@@ -120,7 +133,7 @@ pub(crate) struct PartsWindow {
     /// Add CAD files: matching of downloaded files to parts, while open.
     cad: Option<CadPanel>,
     /// Export and import of a library bundle.
-    bundles: super::parts_bundle::BundleUi,
+    bundles: crate::app::parts::bundle::BundleUi,
     /// Files dropped or picked that are still being read in the background.
     waiting: Vec<Waiting>,
     /// Repaints the window when a background read finishes; set on the first
@@ -243,7 +256,7 @@ impl PartsWindow {
             sources,
             import: None,
             downloads: default_downloads_dir(),
-            suppliers: super::parts_suppliers::Suppliers::load(),
+            suppliers: crate::app::parts::suppliers::Suppliers::load(),
             catalog_path: user_catalog_path(),
             confirm_remove: None,
             focus_search: true,
@@ -270,7 +283,7 @@ impl PartsWindow {
 
     /// Swaps in a catalog read again from disk, keeping the selection when
     /// the part is still there.
-    pub(super) fn set_catalog(&mut self, catalog: Catalog) {
+    pub(in crate::app) fn set_catalog(&mut self, catalog: Catalog) {
         self.catalog = catalog;
         if self
             .selected
@@ -282,12 +295,12 @@ impl PartsWindow {
     }
 
     #[cfg(test)]
-    pub(super) fn set_catalog_path_for_test(&mut self, path: PathBuf) {
+    pub(in crate::app) fn set_catalog_path_for_test(&mut self, path: PathBuf) {
         self.catalog_path = Some(path);
     }
 
     /// Saves a hand-made part into the user's catalog and the open list.
-    pub(super) fn add_user_part(&mut self, part: CatalogPart) -> Result<(), String> {
+    pub(in crate::app) fn add_user_part(&mut self, part: CatalogPart) -> Result<(), String> {
         let path = self
             .catalog_path
             .clone()
@@ -314,7 +327,7 @@ impl PartsWindow {
 
     /// The part a dropped or picked file belongs to: the one being
     /// imported, else the selected one.
-    pub(super) fn target(&self) -> Option<CatalogPart> {
+    pub(in crate::app) fn target(&self) -> Option<CatalogPart> {
         let key = self
             .import
             .as_ref()
@@ -347,7 +360,7 @@ impl PartsWindow {
     }
 
     fn open_supplier(&mut self, ctx: &egui::Context, id: &str, order: Option<&str>) {
-        use super::parts_suppliers::{Opened, Source};
+        use crate::app::parts::suppliers::{Opened, Source};
         let opened = self
             .suppliers
             .open(id, order, self.downloads.as_deref(), Source::Window);
@@ -471,7 +484,7 @@ impl PartsWindow {
             Some(i) if i.phase == Phase::Waiting => {
                 // Read in the background; a file not read yet is judged on a
                 // later frame.
-                super::parts_identity::prefetch(&i.unjudged(), self.wake.clone());
+                crate::app::parts::identity::prefetch(&i.unjudged(), self.wake.clone());
                 i.judge_passed_over(&part, &self.catalog, &links)
             }
             _ => None,
@@ -529,7 +542,7 @@ impl PartsWindow {
     /// Starts reading dropped or picked files in the background; the window
     /// goes on painting and handles them once they are read.
     fn wait_for(&mut self, files: Waiting) {
-        super::parts_identity::prefetch(files.paths(), self.wake.clone());
+        crate::app::parts::identity::prefetch(files.paths(), self.wake.clone());
         // A second drop while the first is read joins it (or follows it when it
         // is a different kind), so no file is lost.
         match (self.waiting.last_mut(), files) {
@@ -547,15 +560,15 @@ impl PartsWindow {
         // Asked again every frame so the files stay wanted, without a call to
         // the disk per file; the disk is looked at once the worker is idle.
         for files in &self.waiting {
-            super::parts_identity::keep_asking(files.paths(), self.wake.clone());
+            crate::app::parts::identity::keep_asking(files.paths(), self.wake.clone());
         }
-        if super::parts_identity::still_reading() {
+        if crate::app::parts::identity::still_reading() {
             return None;
         }
         let first = self.waiting.first()?.paths();
-        if !super::parts_identity::ready(first) {
+        if !crate::app::parts::identity::ready(first) {
             // A file that changed or was forgotten is read again.
-            super::parts_identity::prefetch(first, self.wake.clone());
+            crate::app::parts::identity::prefetch(first, self.wake.clone());
             return None;
         }
         Some(self.waiting.remove(0))
@@ -651,7 +664,7 @@ impl PartsWindow {
                 self.catalog.upsert(p.clone());
             }
             if let Some(path) = self.catalog_path.as_deref()
-                && let Err(e) = super::parts_import::save_parts_to_user_catalog(path, &added)
+                && let Err(e) = crate::app::parts::import::save_parts_to_user_catalog(path, &added)
             {
                 self.bundles
                     .note(format!("The parts could not be saved to your catalog: {e}"));
@@ -690,11 +703,12 @@ impl PartsWindow {
         let Some(detection) = self.pins.detection(key).cloned() else {
             return;
         };
-        let written = super::parts_pins::apply(&mut part, &detection, self.pins.with_estimates);
+        let written =
+            crate::app::parts::pins::apply(&mut part, &detection, self.pins.with_estimates);
         let saved = match (written, self.catalog_path.as_ref()) {
             (0, _) => Err("Nothing to save: no terminal was measured".to_owned()),
             (_, None) => Err("No profile folder is known, so there is nowhere to save".to_owned()),
-            (_, Some(path)) => super::parts_pins::save_to_user_catalog(path, &part),
+            (_, Some(path)) => crate::app::parts::pins::save_to_user_catalog(path, &part),
         };
         self.pins.note = Some(match saved {
             Ok(()) => {
@@ -711,11 +725,11 @@ impl PartsWindow {
         let Some(mut part) = self.catalog.get(key).cloned() else {
             return;
         };
-        let written = super::parts_pins::apply_typed(&mut part, edits);
+        let written = crate::app::parts::pins::apply_typed(&mut part, edits);
         let saved = match (written, self.catalog_path.as_ref()) {
             (0, _) => Err("Nothing to save: no valid position was typed".to_owned()),
             (_, None) => Err("No profile folder is known, so there is nowhere to save".to_owned()),
-            (_, Some(path)) => super::parts_pins::save_to_user_catalog(path, &part),
+            (_, Some(path)) => crate::app::parts::pins::save_to_user_catalog(path, &part),
         };
         self.pins.note = Some(match saved {
             Ok(()) => {
@@ -1113,7 +1127,7 @@ enum PartsAction {
 
 impl NovoApp {
     /// Opens the Parts window with the catalog and library as they are now.
-    pub(super) fn open_parts_browser(&mut self) {
+    pub(in crate::app) fn open_parts_browser(&mut self) {
         if self.wb.parts.is_some() {
             return;
         }
@@ -1142,7 +1156,7 @@ impl NovoApp {
     /// The command `parts.import_step`: with a part picked in the Parts
     /// window it asks for the file; otherwise it opens the window and says
     /// what to do.
-    pub(super) fn import_part_model(&mut self) {
+    pub(in crate::app) fn import_part_model(&mut self) {
         self.open_parts_browser();
         match self.wb.parts.as_mut() {
             Some(win) if win.selected.is_some() => win.choose_model(),
@@ -1155,18 +1169,18 @@ impl NovoApp {
 
     /// The command `parts.browser` (Edit > Part tools): opens the Parts
     /// window, or closes it when it is open.
-    pub(super) fn toggle_parts_browser(&mut self) {
+    pub(in crate::app) fn toggle_parts_browser(&mut self) {
         if self.wb.parts.take().is_none() {
             self.open_parts_browser();
         }
     }
 
-    pub(super) fn parts_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn parts_window(&mut self, ctx: &egui::Context) {
         if self.wb.parts.is_none() {
             return;
         }
         let device_selected = self.backend.document().is_some_and(|d| {
-            !super::part_picker::selected_devices(d.project(), &self.selection()).is_empty()
+            !crate::app::part_picker::selected_devices(d.project(), &self.selection()).is_empty()
         });
         let job_flags = self.parts_job_flags();
         let Some(win) = self.wb.parts.as_mut() else {
@@ -1195,9 +1209,9 @@ impl NovoApp {
             )
         });
         let dragging = ctx.input(|i| !i.raw.hovered_files.is_empty());
-        super::panel::keep_below_bar(ctx);
-        let shown = super::panel::dialog(ctx, "Parts", window_size(ctx))
-            .open(super::panel::esc(ctx, &mut open))
+        crate::app::panel::keep_below_bar(ctx);
+        let shown = crate::app::panel::dialog(ctx, "Parts", window_size(ctx))
+            .open(crate::app::panel::esc(ctx, &mut open))
             // The list and the detail pane scroll on their own; an outer
             // scroll area would give them no height to fill.
             .scroll([false, false])
@@ -1241,7 +1255,7 @@ impl NovoApp {
             .into_iter()
             .partition(|p| matches!(classify(p), Dropped::Bundle));
         if let Some(path) = bundle_files.into_iter().next() {
-            let env = super::parts_bundle::Env {
+            let env = crate::app::parts::bundle::Env {
                 catalog: &win.catalog,
                 library: win.library.as_ref(),
                 wake: win.wake.as_ref(),
@@ -1294,7 +1308,7 @@ impl NovoApp {
             || win.cad.as_ref().is_some_and(CadPanel::busy)
         {
             ctx.request_repaint_after(std::time::Duration::from_secs_f64(
-                super::parts_import::POLL_SECONDS,
+                crate::app::parts::import::POLL_SECONDS,
             ));
         }
         let mut close = !open;
@@ -1323,7 +1337,7 @@ impl NovoApp {
                 }
                 PartsAction::ExportLibrary => win.bundles.start_export(),
                 PartsAction::ImportLibrary => {
-                    let env = super::parts_bundle::Env {
+                    let env = crate::app::parts::bundle::Env {
                         catalog: &win.catalog,
                         library: win.library.as_ref(),
                         wake: win.wake.as_ref(),
@@ -1540,13 +1554,15 @@ impl NovoApp {
             );
         }
         match open_dir {
-            Some((dir, true)) => match super::parts_bulk::prepare_and_import_inbox(self, &dir) {
-                Ok(_) => self.parts_job_ok("inbox"),
-                Err(e) => {
-                    self.parts_job_failed("inbox", novo_flags::Severity::Red, "Parts inbox", e)
+            Some((dir, true)) => {
+                match crate::app::parts::bulk::prepare_and_import_inbox(self, &dir) {
+                    Ok(_) => self.parts_job_ok("inbox"),
+                    Err(e) => {
+                        self.parts_job_failed("inbox", novo_flags::Severity::Red, "Parts inbox", e)
+                    }
                 }
-            },
-            Some((dir, false)) => match super::parts_bulk::open_folder(&dir) {
+            }
+            Some((dir, false)) => match crate::app::parts::bulk::open_folder(&dir) {
                 Ok(_) => self.parts_job_ok("folder"),
                 Err(e) => self.parts_job_failed(
                     "folder",
@@ -1612,7 +1628,7 @@ fn guide_ui(ui: &mut egui::Ui, win: &mut PartsWindow) {
     ui.group(|ui| {
         ui.horizontal(|ui| {
             ui.strong("Maker guide");
-            super::window_help::add(
+            crate::app::window_help::add(
                 ui.ctx(),
                 "KoperCAD never contacts a maker site: you download, it reads.",
             );
@@ -1673,7 +1689,7 @@ fn new_part_ui(ui: &mut egui::Ui, win: &mut PartsWindow) {
             }
         });
         if let Some(e) = &form.error {
-            super::parts_flags::labelled(
+            crate::app::parts::flags::labelled(
                 ui,
                 novo_flags::Severity::Yellow,
                 "Check the form",
@@ -1708,7 +1724,7 @@ fn parts_ui(
     dragging: bool,
     actions: &mut Vec<PartsAction>,
 ) {
-    if let Some(jump) = super::parts_quality::tab(
+    if let Some(jump) = crate::app::parts::quality::tab(
         ui,
         &mut win.quality,
         &win.catalog,
@@ -1726,7 +1742,7 @@ fn parts_ui(
     // toolbar keeps its width in a narrow window.
     if !win.job_flags.is_empty() {
         ui.horizontal(|ui| {
-            let dismissed = super::parts_flags::job_strip(ui, &win.job_flags);
+            let dismissed = crate::app::parts::flags::job_strip(ui, &win.job_flags);
             win.job_dismissed.extend(dismissed);
         });
     }
@@ -1887,7 +1903,7 @@ fn parts_ui(
         new_part_ui(ui, win);
     }
     if win.bundles.visible() {
-        let env = super::parts_bundle::Env {
+        let env = crate::app::parts::bundle::Env {
             catalog: &win.catalog,
             library: win.library.as_ref(),
             wake: win.wake.as_ref(),
@@ -1899,13 +1915,15 @@ fn parts_ui(
         ui.horizontal(|ui| {
             ui.spinner();
             ui.weak("Installing the ETIM release\u{2026}");
-            super::window_help::add(
+            crate::app::window_help::add(
                 ui.ctx(),
                 "Import maker files when the ETIM release is installed.",
             );
         });
     }
-    if let Some(text) = super::parts_identity::reading_text().filter(|_| !win.waiting.is_empty()) {
+    if let Some(text) =
+        crate::app::parts::identity::reading_text().filter(|_| !win.waiting.is_empty())
+    {
         ui.horizontal(|ui| {
             ui.spinner();
             ui.weak(text);
@@ -2000,7 +2018,7 @@ fn list_ui(
         ui.add_space(12.0);
         if win.query.trim().is_empty() && win.maker.is_none() {
             ui.weak("The catalog is empty");
-            super::window_help::add(
+            crate::app::window_help::add(
                 ui.ctx(),
                 "Press Import catalog files above, or use File > Import... > Import parts folder to load a whole folder of maker files.",
             );
@@ -2042,8 +2060,8 @@ fn list_ui(
                 RowAction::InLibrary => "In library",
                 _ => "Not imported",
             };
-            let trust = super::parts_quality::trust_at(win.catalog_path.as_deref(), part);
-            let description = match super::parts_quality::trust_tag(&trust) {
+            let trust = crate::app::parts::quality::trust_at(win.catalog_path.as_deref(), part);
+            let description = match crate::app::parts::quality::trust_tag(&trust) {
                 Some(tag) => format!("[{tag}] {}", part.description),
                 None => part.description.clone(),
             };
@@ -2145,7 +2163,7 @@ fn suppliers_strip(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<P
         }
     });
     if let Some(note) = &win.suppliers.note {
-        super::parts_flags::labelled(
+        crate::app::parts::flags::labelled(
             ui,
             novo_flags::Severity::Yellow,
             "Supplier browser",
@@ -2153,7 +2171,7 @@ fn suppliers_strip(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<P
         );
     }
     if let Some(problem) = &win.suppliers.problem {
-        super::parts_flags::labelled(
+        crate::app::parts::flags::labelled(
             ui,
             novo_flags::Severity::Yellow,
             if problem.contains("entries skipped") {
@@ -2187,7 +2205,7 @@ fn status_ui(ui: &mut egui::Ui, win: &PartsWindow, dragging: bool, actions: &mut
             });
             match (&win.downloads, import.watching()) {
                 (Some(dir), true) => {
-                    super::window_help::add(
+                    crate::app::window_help::add(
                         ui.ctx(),
                         format!(
                             "Save the file from the maker's page. It is picked up from {} by itself; \
@@ -2198,19 +2216,19 @@ you can also drop it on this window.",
                     ui.label("Waiting for the download")
                 }
                 _ => {
-                    super::window_help::add(
+                    crate::app::window_help::add(
                         ui.ctx(),
                         "Drop the downloaded file on this window, or choose it.",
                     );
                     ui.label("Drop the file here")
                 }
             };
-            let minutes = (super::parts_import::WAIT_LIMIT_SECONDS / 60.0).round();
+            let minutes = (crate::app::parts::import::WAIT_LIMIT_SECONDS / 60.0).round();
             ui.weak(format!(
                 "Waiting for the download: {}",
                 import.waited_text()
             ));
-            super::window_help::add(
+            crate::app::window_help::add(
                 ui.ctx(),
                 format!(
                     "If nothing arrives within {minutes} minutes the wait stops by itself; Stop ends it now."
@@ -2220,7 +2238,7 @@ you can also drop it on this window.",
                 match note.split_once(". ") {
                     Some((head, rest)) => {
                         ui.label(format!("{head}."));
-                        super::window_help::add(ui.ctx(), rest);
+                        crate::app::window_help::add(ui.ctx(), rest);
                     }
                     None => {
                         ui.label(note);
@@ -2228,7 +2246,7 @@ you can also drop it on this window.",
                 }
             }
             for (name, why) in import.left_alone() {
-                super::parts_flags::labelled(
+                crate::app::parts::flags::labelled(
                     ui,
                     novo_flags::Severity::Yellow,
                     &format!("Not taken: {name}"),
@@ -2237,7 +2255,7 @@ you can also drop it on this window.",
             }
             let passed = import.passed_over();
             if !passed.is_empty() {
-                super::parts_flags::labelled(
+                crate::app::parts::flags::labelled(
                     ui,
                     novo_flags::Severity::Yellow,
                     &format!("Not taken: {}", passed.join(", ")),
@@ -2250,7 +2268,7 @@ you can also drop it on this window.",
                 );
             }
             if let Some(w) = &import.order_warning {
-                super::parts_flags::labelled(
+                crate::app::parts::flags::labelled(
                     ui,
                     novo_flags::Severity::Yellow,
                     "Check the order",
@@ -2258,11 +2276,11 @@ you can also drop it on this window.",
                 );
             }
             for (i, step) in import.steps.iter().enumerate() {
-                super::window_help::add(ui.ctx(), format!("{}. {step}", i + 1));
+                crate::app::window_help::add(ui.ctx(), format!("{}. {step}", i + 1));
             }
             if import.page_url.is_some() && !import.page_verified {
                 ui.weak("Page address not confirmed");
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "If the page does not show the part, find it on the maker's site and drop the file here.",
                 );
@@ -2289,7 +2307,7 @@ you can also drop it on this window.",
                 ui.spinner();
                 ui.strong(format!("Reading the file for {}", import.label));
             });
-            super::window_help::add(
+            crate::app::window_help::add(
                 ui.ctx(),
                 "This runs in the background; you can keep working.",
             );
@@ -2326,7 +2344,7 @@ you can also drop it on this window.",
             }
         }
         Phase::Failed(e) => {
-            super::parts_flags::labelled(
+            crate::app::parts::flags::labelled(
                 ui,
                 novo_flags::Severity::Red,
                 &format!("Could not import {}", import.label),
@@ -2353,7 +2371,7 @@ fn detail_ui(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<PartsAc
     else {
         ui.add_space(8.0);
         ui.weak("No part picked");
-        super::window_help::add(ui.ctx(), "Pick a part in the list to see its data.");
+        crate::app::window_help::add(ui.ctx(), "Pick a part in the list to see its data.");
         return;
     };
     let part = &part;
@@ -2372,9 +2390,9 @@ fn detail_ui(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<PartsAc
             if !part.description.is_empty() {
                 ui.label(egui::RichText::new(&part.description).color(p.text_secondary));
             }
-            super::parts_quality::trust_badge(
+            crate::app::parts::quality::trust_badge(
                 ui,
-                &super::parts_quality::trust_at(win.catalog_path.as_deref(), part),
+                &crate::app::parts::quality::trust_at(win.catalog_path.as_deref(), part),
             );
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
@@ -2425,7 +2443,7 @@ fn detail_ui(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<PartsAc
                         ui.weak("In the library");
                     } else {
                         ui.weak("Not imported yet");
-                        super::window_help::add(
+                        crate::app::window_help::add(
                             ui.ctx(),
                             "Import saves the maker's file on this computer.",
                         );
@@ -2451,7 +2469,7 @@ fn detail_ui(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<PartsAc
                 match status.split_once(". ") {
                     Some((head, rest)) => {
                         ui.label(head);
-                        super::window_help::add(ui.ctx(), rest);
+                        crate::app::window_help::add(ui.ctx(), rest);
                     }
                     None => {
                         ui.label(status);
@@ -2464,17 +2482,17 @@ fn detail_ui(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<PartsAc
             let has_step = records
                 .iter()
                 .any(|r| FileKind::of_file_name(&r.file_name) == FileKind::Step);
-            if super::parts_health::block(ui, &mut health, &key, has_step) {
+            if crate::app::parts::health::block(ui, &mut health, &key, has_step) {
                 actions.push(PartsAction::CheckModel(key.clone()));
             }
-            match super::parts_pins::block(ui, &mut pins, part, has_step) {
-                Some(super::parts_pins::PinsAction::Detect) => {
+            match crate::app::parts::pins::block(ui, &mut pins, part, has_step) {
+                Some(crate::app::parts::pins::PinsAction::Detect) => {
                     actions.push(PartsAction::DetectPins(key.clone()));
                 }
-                Some(super::parts_pins::PinsAction::Save) => {
+                Some(crate::app::parts::pins::PinsAction::Save) => {
                     actions.push(PartsAction::SavePins(key.clone()));
                 }
-                Some(super::parts_pins::PinsAction::SaveTyped(edits)) => {
+                Some(crate::app::parts::pins::PinsAction::SaveTyped(edits)) => {
                     actions.push(PartsAction::SaveTypedPins(key.clone(), edits));
                 }
                 None => {}
@@ -2483,7 +2501,7 @@ fn detail_ui(ui: &mut egui::Ui, win: &mut PartsWindow, actions: &mut Vec<PartsAc
                 ui.add_space(8.0);
                 if win.confirm_remove.as_ref() == Some(&key) {
                     ui.label("Delete the saved files?");
-                    super::window_help::add(ui.ctx(), "You can download them again from the maker.");
+                    crate::app::window_help::add(ui.ctx(), "You can download them again from the maker.");
                     ui.horizontal(|ui| {
                         if widgets::danger_button(ui, "Remove").clicked() {
                             actions.push(PartsAction::Remove(key.clone()));
@@ -2564,6 +2582,15 @@ fn fallback_text(why: &Fallback) -> &'static str {
         Fallback::Cancelled => "Building the model was cancelled.",
     }
 }
+
+#[cfg(test)]
+mod flags_tests;
+#[cfg(test)]
+mod import_tests;
+#[cfg(test)]
+mod pins_tests;
+#[cfg(test)]
+mod table_tests;
 
 #[cfg(test)]
 mod tests {
@@ -2997,7 +3024,3 @@ mod tests {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "parts_import_tests.rs"]
-mod import_tests;

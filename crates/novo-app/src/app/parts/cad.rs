@@ -20,7 +20,7 @@ use novo_parts::{
     Matcher, SizeMeasure, SourceTable, Verdict, assess_part, match_batch, step_box,
 };
 
-use super::parts_import::{Checked, import_checked};
+use crate::app::parts::import::{Checked, import_checked};
 
 /// Files larger than this are matched by their name only: reading them
 /// whole would freeze the window.
@@ -64,7 +64,7 @@ pub(crate) fn classify(path: &Path) -> Dropped {
     }
 }
 
-pub(crate) use super::parts_identity::identity_of;
+pub(crate) use crate::app::parts::identity::identity_of;
 
 /// Reads the file at `path` for what it says about itself. Never fails: an
 /// unreadable or very large file just says less. Slow for a large STEP file:
@@ -571,7 +571,7 @@ Nothing is stored until you press Import.",
                             if let Some(n) = h.style.part_name() {
                                 ui.weak(n);
                             }
-                            super::dialog_ui::help(ui, &health_help(&h));
+                            crate::app::dialog_ui::help(ui, &health_help(&h));
                         });
                     }
                     for n in &row.notes {
@@ -659,7 +659,7 @@ Nothing is stored until you press Import.",
                 });
         }
         if panel.rows.iter().any(|r| r.candidates.len() > 1) {
-            super::window_help::add(
+            crate::app::window_help::add(
                 ui.ctx(),
                 "A family model fits several parts: tick the ones you want, or press Tick all probable.",
             );
