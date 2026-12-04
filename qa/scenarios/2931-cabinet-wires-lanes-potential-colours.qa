@@ -1,0 +1,28 @@
+@title Cabinet plate: routed wires run in their own lanes, coloured by potential and sized by cross-section
+@area Cabinet
+# Example project, Cabinet > Place all > Route all wires. Wires that share a duct run side by side instead of on top of each other; L1 brown, L2 orange, L3 grey, N light blue, PE green, DC plus red, 0 V black.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Route all wires
+wait 6
+key Enter
+wait 40
+shot lanes
+# The plate's own record of what it drew: the conductor of each wire, read from its potential
+# or its pins (on main the plate keeps no such record, so these fail there).
+expect_scene wires_drawn
+expect_scene "L1"
+expect_scene "L2"
+expect_scene "L3"
+check_layout
+check_blank lanes

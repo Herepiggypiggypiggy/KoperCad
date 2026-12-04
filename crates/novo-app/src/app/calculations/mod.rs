@@ -421,7 +421,7 @@ fn tables_row(ui: &mut egui::Ui, loaded: bool, error: Option<&str>) -> TablesAct
     });
     if let Some(e) = error {
         // A triangle and the refusal (it names the line); no red sentence.
-        super::flags_shell::inline_flag(
+        super::flags::shell::inline_flag(
             ui,
             true,
             false,

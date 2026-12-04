@@ -301,7 +301,7 @@ pub fn base_document(setup: &[Setup], resources: &Resources) -> Result<Document,
             catalog: &resources.catalog,
         };
         doc.transact("Setup", |tx| {
-            actions::run(tx, &env, &s.action, &s.args).map_err(|why| {
+            actions::run_unnumbered(tx, &env, &s.action, &s.args).map_err(|why| {
                 novo_core::ModelError::Refused {
                     what: format!("setup step {}", i + 1),
                     reason: why,
@@ -558,11 +558,20 @@ fn check_expect(
     r: &mut RunReport,
 ) {
     let tags: Vec<String> = after.devices().map(|d| d.tag.to_string()).collect();
+    // "-M1" in a scenario means that device wherever it stands: "+FLD-M1" counts.
+    let tag_exists = |t: &String| {
+        tags.contains(t)
+            || (!t.contains('+')
+                && tags.iter().any(|x| {
+                    x.rsplit_once('-')
+                        .is_some_and(|(_, n)| t.strip_prefix('-') == Some(n))
+                }))
+    };
     for t in &e.devices_include {
         push(
             &mut r.checks,
             &format!("device {t} exists"),
-            tags.contains(t),
+            tag_exists(t),
             format!("devices: {}", tags.join(" ")),
         );
     }

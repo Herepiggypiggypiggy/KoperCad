@@ -114,8 +114,8 @@ pub const CANVAS_DARK: CanvasPalette = CanvasPalette {
     sheet: [0x13, 0x13, 0x15, 0xFF],
     sheet_frame: [0x46, 0x45, 0x48, 0xFF],
     sheet_text: [0xA8, 0xA6, 0xA1, 0xFF],
-    grid_minor: [0x2E, 0x2E, 0x33, 0xFF],
-    grid_major: [0x40, 0x40, 0x45, 0xFF],
+    grid_minor: [0x37, 0x37, 0x3C, 0xFF],
+    grid_major: [0x44, 0x44, 0x49, 0xFF],
     symbol: [0xEC, 0xEA, 0xE5, 0xFF],
     wire: [0x6F, 0x9B, 0xDB, 0xFF],
     text: [0xC4, 0xC2, 0xBD, 0xFF],
@@ -391,8 +391,8 @@ mod tests {
             let sheet = to_color32(p.sheet);
             let minor = crate::tokens::tests::contrast(to_color32(p.grid_minor), sheet);
             let major = crate::tokens::tests::contrast(to_color32(p.grid_major), sheet);
-            assert!(minor >= 1.3, "minor grid dots: {minor}");
-            assert!(major >= minor + 0.3, "major grid dots: {major}");
+            assert!(minor >= 1.5, "minor grid dots: {minor}");
+            assert!(major >= minor + 0.2, "major grid dots: {major}");
             let frame = crate::tokens::tests::contrast(to_color32(p.sheet_frame), sheet);
             assert!(major < frame, "grid stays quieter than the page frame");
         }

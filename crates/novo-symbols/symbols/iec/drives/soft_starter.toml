@@ -36,4 +36,5 @@ graphics = [
 kind = "converter"
 input = "ac"
 output = "ac"
+carries = true
 ports = [["1L1", "3L2", "5L3"], ["2T1", "4T2", "6T3"]]

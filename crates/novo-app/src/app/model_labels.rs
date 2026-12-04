@@ -279,8 +279,8 @@ mod tests {
                 &["DISCLAIMER", "model_labels::"],
             ),
             (
-                "simulate.rs",
-                include_str!("simulate.rs"),
+                "sim/mod.rs",
+                include_str!("sim/mod.rs"),
                 &["peak_line_current"],
                 &["model_labels::"],
             ),

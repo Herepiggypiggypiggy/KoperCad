@@ -132,7 +132,7 @@ pub struct Settings {
     /// The same for a new cabinet (`A` makes `+A1`). Empty: the default.
     pub cabinet_prefix: String,
     /// How often each one-time hint was followed, by hint id
-    /// (`app/tips.rs`, docs/design/discoverability.md layer 4). A hint
+    /// (`app/tips/mod.rs`, docs/design/discoverability.md layer 4). A hint
     /// stops showing once followed [`HINT_LIMIT`] times; Help > Show hints
     /// again clears the counters.
     pub hints_seen: BTreeMap<String, u32>,
