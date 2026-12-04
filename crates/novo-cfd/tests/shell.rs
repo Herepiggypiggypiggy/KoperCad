@@ -125,8 +125,25 @@ fn walls_follow_the_shell_and_report_surface_temperatures() {
             f64::from(hot) >= mean - 1e-3,
             "hottest column {hot} under mean {mean}"
         );
+        // the rear wall behind the plate: per column, the plate drives a flux through the rear
+        // stack, so the wall's inside surface lies between the plate and the outside air and the
+        // outside surface between the inside surface and the outside air.
+        let w = snap.plate_wall.as_ref().expect("a plate wall");
+        assert_eq!(w.inner_c.len(), f.len());
+        assert_eq!(w.outer_c.len(), f.len());
+        let mut checked = 0;
+        for ((tp, ti), to) in f.iter().zip(&w.inner_c).zip(&w.outer_c) {
+            if !tp.is_finite() {
+                assert!(!ti.is_finite() && !to.is_finite());
+                continue;
+            }
+            checked += 1;
+            assert!(*tp >= *ti - 1e-3 && *ti >= *to - 1e-3, "{tp} {ti} {to}");
+            assert!(f64::from(*to) >= plain.ambient_c - 1e-3, "outside {to}");
+        }
+        assert!(checked > 0 && w.setback_mm >= 0.0);
     } else {
-        assert!(snap.plate_field_c.is_none());
+        assert!(snap.plate_field_c.is_none() && snap.plate_wall.is_none());
     }
     // top of the box is warmer than the bottom
     assert!(r.faces[TOP].inner_air_c > r.faces[BOTTOM].inner_air_c);
