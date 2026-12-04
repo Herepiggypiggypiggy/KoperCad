@@ -300,7 +300,7 @@ impl NovoApp {
             [width, 640.0],
             |ui| {
                 super::panel::fill_above(ui, 44.0, |ui| {
-                    flag_asked = super::flags_shell::flag_row(ui, &mine);
+                    flag_asked = super::flags::shell::flag_row(ui, &mine);
                     super::dialog_ui::note(
                         ui,
                         "Saved in the project file. Every rule is explicit; undo takes one back.",
@@ -412,7 +412,7 @@ impl NovoApp {
                             );
                         }
                         Err(e) => {
-                            super::flags_shell::inline_flag(
+                            super::flags::shell::inline_flag(
                                 ui,
                                 true,
                                 false,

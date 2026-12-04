@@ -6,6 +6,13 @@
 //! The Issues list, the pill and F8 read the same problems, so the count is
 //! one number.
 
+pub(in crate::app) mod edit;
+pub(in crate::app) mod inline;
+pub(in crate::app) mod jobs;
+pub(in crate::app) mod rows;
+pub(in crate::app) mod shell;
+pub(in crate::app) mod wiring;
+
 use std::collections::HashMap;
 
 use eframe::egui;
@@ -38,11 +45,11 @@ pub(super) struct FlagUi {
     /// a warning on one spot), errors first; the popover steps through them.
     group: Vec<FlagId>,
     /// What Retry runs for each job flag (wiring lane).
-    pub(super) retry: HashMap<FlagId, super::flags_wiring::JobRetry>,
+    pub(super) retry: HashMap<FlagId, self::wiring::JobRetry>,
     /// The transient flags of refused edits (lane T7).
-    pub(super) edit: super::flags_edit::EditFlags,
+    pub(super) edit: self::edit::EditFlags,
     /// Failed jobs: what Retry and Open folder need (lane T12).
-    pub(super) jobs: HashMap<FlagId, super::flags_jobs::JobInfo>,
+    pub(super) jobs: HashMap<FlagId, self::jobs::JobInfo>,
     /// The failed jobs, oldest first.
     pub(super) job_order: Vec<FlagId>,
     /// The drafts each simulation window raised (lane T10), by window.
@@ -317,7 +324,7 @@ impl NovoApp {
         if let Some(doc) = self.backend.document() {
             // Wire-end checks sit on the pin the wire lands on.
             for (i, d) in &mut built {
-                let pins = super::flags_wiring::pin_anchors(doc.project(), &problems[*i]);
+                let pins = self::wiring::pin_anchors(doc.project(), &problems[*i]);
                 if !pins.is_empty() {
                     d.anchors = pins;
                 }
@@ -386,7 +393,7 @@ impl NovoApp {
         let mut marks = Vec::new();
         for flag in self.wb.flags.store.list(false) {
             // The reason shows in the popover only: no second line on the canvas.
-            for target in super::flags_edit::mark_targets(project, flag, page) {
+            for target in self::edit::mark_targets(project, flag, page) {
                 marks.push(Mark {
                     kind: mark_kind(flag),
                     target,
@@ -494,13 +501,11 @@ impl NovoApp {
                                     "Preview the fix"
                                 }
                                 Action::Fix(c) if c == FIX_EMC_PREVIEW => continue,
-                                a if super::flags_shell::shell_command(a).is_some() => {
-                                    super::flags_shell::shell_command(a).map_or("Fix", |c| c.1)
+                                a if self::shell::shell_command(a).is_some() => {
+                                    self::shell::shell_command(a).map_or("Fix", |c| c.1)
                                 }
-                                Action::Open(k) if k == super::flags_jobs::OPEN_FOLDER => {
-                                    "Open folder"
-                                }
-                                Action::Open(k) if k == super::flags_jobs::DISMISS => "Dismiss",
+                                Action::Open(k) if k == self::jobs::OPEN_FOLDER => "Open folder",
+                                Action::Open(k) if k == self::jobs::DISMISS => "Dismiss",
                                 Action::Open(_) => open_label(&flag),
                                 Action::Fix(_) => "Fix",
                                 Action::Waive => "Waive…",
@@ -624,7 +629,7 @@ impl NovoApp {
             }
             Action::Copy => ctx.copy_text(flag.detail.0.join("\n")),
             other => {
-                if let Some((command, _)) = super::flags_shell::shell_command(&other) {
+                if let Some((command, _)) = self::shell::shell_command(&other) {
                     self.wb.queued.push(command);
                 }
             }
@@ -692,4 +697,13 @@ impl NovoApp {
         }
         (red, yellow)
     }
+}
+
+#[cfg(test)]
+mod tests {
+    mod edit;
+    mod general;
+    mod jobs;
+    mod shell;
+    mod wiring;
 }

@@ -881,6 +881,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2912-3d-ground-grid-frame-cost | 3D: frame cost of the ground grid, on against off, standing and panning | 3D | 1366x768 |  | 16 | - |
 | 2925-live-operate-hold-stays-pressed | Live Operate hold stays pressed while the card text changes and the pointer drifts | Simulate | 1366x768 |  | 26 | - |
 | 2925b-live-operate-hold-stays-pressed-1920 | Live Operate hold stays pressed while the card text changes and the pointer drifts | Simulate | 1920x1080 |  | 26 | - |
+| 2931-cabinet-wires-lanes-potential-colours | Cabinet plate: routed wires run in their own lanes, coloured by potential and sized by cross-section | Cabinet | both |  | 23 | - |
+| 2932-cabinet-wire-hover-and-pick | Cabinet plate: hover a wire for its number, conductor and size; click keeps it picked | Cabinet | 1920x1080 |  | 28 | - |
 | 30-heat-cabinet | Cabinet heat: Simulate heat of the cabinet | Heat | both |  | 16 | 83 |
 | 300-emc-unplaced-findings-marked | Cabinet plate: EMC findings the engine gives no place (motor cable shield, pigtail) are marked at their drive and pigtail end | Cabinet | 1366x768 |  | 43 | - |
 | 301-drill-cue-still | Cabinet: Centre rails on devices shows no drill animation under the harness | Cabinet | both |  | 17 | - |
@@ -1211,8 +1213,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9420-cabinet-rule-flags-in-issues-1366x768 | Cabinet: plate triangles and Issues rows after the follow-up, no duplicate ids (1366x768) | Cabinet | 1366x768 |  | 13 | - |
 | 94201-ask-claude-edit-is-checked-by-the-program | Ask Claude: the program checks the draft after an edit even when Claude does not | Assistant | 1366x768 | env | 30 | - |
 | 94201b-ask-claude-edit-is-checked-by-the-program | (1920) Ask Claude: the program checks the draft after an edit even when Claude does not | Assistant | 1920x1080 | env | 30 | - |
-| 94221-ask-claude-batch-edit-is-one-call | Ask Claude: several edits in one propose_batch call become steps of one change set | Assistant | 1366x768 | env | 34 | - |
-| 94221b-ask-claude-batch-edit-is-one-call | (1920) Ask Claude: several edits in one propose_batch call become steps of one change set | Assistant | 1920x1080 | env | 34 | - |
+| 94221-ask-claude-batch-edit-is-one-call | Ask Claude: several edits in one propose_batch call become steps of one change set | Assistant | 1366x768 | env | 35 | - |
+| 94221b-ask-claude-batch-edit-is-one-call | (1920) Ask Claude: several edits in one propose_batch call become steps of one change set | Assistant | 1920x1080 | env | 35 | - |
 | 9430-3d-flag-on-device-1366x768 | 3D view: device problem and refused copy are triangles (1366x768) | 3D | 1366x768 |  | 22 | - |
 | 9431-3d-flag-on-device-1920x1080 | 3D view: device problem and refused copy are triangles (1920x1080) | 3D | 1920x1080 |  | 31 | - |
 | 9450-bench-size-wires-button | Bench output: one primary pack button and a Size N wires fix on the blocking line | Reports | both |  | 27 | - |
@@ -1311,5 +1313,3 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9945-cables-drawer-part-row-assigns | Cables drawer: a part row clicked in the picker assigns the part at 1366x768 | Cables | both |  | 14 | - |
 | 9946-save-as-macro-command-before-lesson | Ctrl+K "save as macro" lists the command before the lesson | Palette | both |  | 9 | 14 |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |
-| 2931-cabinet-wires-lanes-potential-colours | Cabinet plate: routed wires run in their own lanes, coloured by potential and sized by cross-section | Cabinet | both |  | 17 | - |
-| 2932-cabinet-wire-hover-and-pick | Cabinet plate: hover a wire for its number, conductor and size; click keeps it picked | Cabinet | 1920x1080 |  | 60 | - |

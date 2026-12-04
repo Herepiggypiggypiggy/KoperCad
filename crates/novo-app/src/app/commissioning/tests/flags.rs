@@ -162,13 +162,13 @@ fn the_flags_follow_the_data_and_a_failed_job_keeps_its_triangle_until_it_works(
     };
     assert_eq!(jobs(&d), 2);
     assert_eq!(d.app.job_flags().len(), 2, "one pill lists both");
-    let mine = crate::app::flags_jobs::job_flag_id(job::PUNCH_PDF);
+    let mine = crate::app::flags::jobs::job_flag_id(job::PUNCH_PDF);
     let flag = d.app.wb.flags.store.get(mine).unwrap();
     assert!(flag.actions.contains(&novo_flags::Action::Retry));
     // Dismiss goes through the job path for ours too; the file job stays.
     assert!(d.app.run_job_action(
         mine,
-        &novo_flags::Action::Open(crate::app::flags_jobs::DISMISS.into())
+        &novo_flags::Action::Open(crate::app::flags::jobs::DISMISS.into())
     ));
     assert_eq!(jobs(&d), 1);
     d.app.job_ok("export.pdf");

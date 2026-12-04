@@ -425,7 +425,7 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return false;
         };
-        if let Some(why) = super::flags_jobs::qa_forced_error("designer.save") {
+        if let Some(why) = super::flags::jobs::qa_forced_error("designer.save") {
             self.job_fail("designer.save", "Template not saved", Level::Error, why);
             return false;
         }
