@@ -168,11 +168,11 @@ impl NovoApp {
     }
 
     pub(super) fn project_settings_dialog(&mut self, ctx: &egui::Context) {
-        if !self.wb.project_settings {
+        if !self.wb.project.settings {
             return;
         }
         if self.backend.document().is_none() {
-            self.wb.project_settings = false;
+            self.wb.project.settings = false;
             return;
         }
         let mut pack = self.standard();
@@ -193,7 +193,8 @@ impl NovoApp {
         let mut neutral_rule = self.project_property_is("neutral.rule", "supply-and-external");
         let mut info = self
             .wb
-            .project_info
+            .project
+            .info
             .take()
             .unwrap_or_else(|| self.project_info_fields());
         let mut info_changed = false;
@@ -347,7 +348,7 @@ or its Supply or External property is set.",
         if info_changed || closing {
             self.set_project_info(&info);
         }
-        self.wb.project_info = (!closing).then_some(info);
+        self.wb.project.info = (!closing).then_some(info);
         self.set_standard(pack);
         self.set_project_property("tag.rule", "page-column", tag_rule);
         self.set_project_property("structure.list", "complete", structure_complete);
@@ -361,7 +362,7 @@ or its Supply or External property is set.",
             self.wb.flags.open = flag_asked;
         }
         if modal.inner || modal.should_close() {
-            self.wb.project_settings = false;
+            self.wb.project.settings = false;
             self.control_clear_all("project_settings");
         }
     }

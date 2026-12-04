@@ -111,7 +111,7 @@ impl Table {
         }
         let view = self.d.app.canvas.schematic().unwrap();
         let s = view.canvas.viewport.world_to_screen(world);
-        let rect = self.d.app.wb.canvas_area.unwrap().1;
+        let rect = self.d.app.wb.pointer.canvas_area.unwrap().1;
         let pos = rect.min + egui::vec2(s.x, s.y);
         let button = |pressed| egui::Event::PointerButton {
             pos,

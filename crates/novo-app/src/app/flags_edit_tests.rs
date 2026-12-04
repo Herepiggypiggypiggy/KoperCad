@@ -84,6 +84,7 @@ fn a_refused_edit_is_a_triangle_on_the_selection_and_not_a_toast() {
     assert!(
         d.app
             .wb
+            .issue_ui
             .problems
             .as_ref()
             .is_none_or(|(_, p)| p.iter().all(|p| !p.message.contains("tag is taken")))

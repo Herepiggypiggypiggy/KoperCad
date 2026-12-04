@@ -261,11 +261,11 @@ impl NovoApp {
     }
 
     pub(super) fn project_rules_dialog(&mut self, ctx: &egui::Context) {
-        if !self.wb.project_rules {
+        if !self.wb.project.rules {
             return;
         }
         if self.backend.document().is_none() {
-            self.wb.project_rules = false;
+            self.wb.project.rules = false;
             return;
         }
         let stored = self.project_rules();
@@ -273,6 +273,7 @@ impl NovoApp {
         let stored_templates = self.stored_pin_templates();
         let mut templates = self
             .wb
+            .project
             .pin_templates_text
             .take()
             .unwrap_or_else(|| stored_templates.clone());
@@ -492,7 +493,7 @@ impl NovoApp {
             }
         }
         if !(modal.inner || modal.should_close()) {
-            self.wb.pin_templates_text = Some(templates);
+            self.wb.project.pin_templates_text = Some(templates);
         }
         self.set_project_rules(rules);
         self.set_letter_rules(contactor == 1, breaker);
@@ -500,7 +501,7 @@ impl NovoApp {
             self.wb.flags.open = flag_asked;
         }
         if modal.inner || modal.should_close() {
-            self.wb.project_rules = false;
+            self.wb.project.rules = false;
             self.control_clear_all("project_rules");
         }
     }

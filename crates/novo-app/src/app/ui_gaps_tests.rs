@@ -161,7 +161,13 @@ fn select_net_takes_the_wire_and_trace_lists_devices_and_pages() {
 
     d.app.run_command(&ctx, "net.trace", None);
     d.frame();
-    let trace = d.app.wb.net_trace.clone().expect("the trace window opens");
+    let trace = d
+        .app
+        .wb
+        .engineering
+        .net_trace
+        .clone()
+        .expect("the trace window opens");
     assert_eq!(trace.nets.len(), 1);
     let net = &trace.nets[0];
     assert_eq!(net.wires, 1);
@@ -178,7 +184,7 @@ fn net_commands_without_a_selection_say_what_to_select() {
     for id in ["net.select", "net.trace"] {
         d.app.run_command(&ctx, id, None);
         d.frame();
-        assert!(d.app.wb.net_trace.is_none());
+        assert!(d.app.wb.engineering.net_trace.is_none());
         assert!(
             d.app
                 .messages()

@@ -370,7 +370,7 @@ impl NovoApp {
             .filter(|n| !n.is_empty())
             .map(str::to_owned)
             .unwrap_or_else(|| self.suggested_macro_name(&selection));
-        self.wb.macro_save = Some(SaveDraft {
+        self.wb.macro_windows.save = Some(SaveDraft {
             name: hint,
             description: String::new(),
             error: None,
@@ -400,7 +400,7 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn macro_save_dialog(&mut self, ctx: &egui::Context) {
-        let Some(mut draft) = self.wb.macro_save.take() else {
+        let Some(mut draft) = self.wb.macro_windows.save.take() else {
             return;
         };
         let mut save = false;
@@ -474,7 +474,7 @@ impl NovoApp {
         } else if save {
             self.submit_macro_save(draft);
         } else {
-            self.wb.macro_save = Some(draft);
+            self.wb.macro_windows.save = Some(draft);
         }
     }
 
@@ -498,7 +498,7 @@ impl NovoApp {
             Err((reason, exists)) => {
                 draft.error = Some(reason);
                 draft.exists = exists;
-                self.wb.macro_save = Some(draft);
+                self.wb.macro_windows.save = Some(draft);
             }
         }
     }
@@ -525,7 +525,8 @@ impl NovoApp {
             .map_err(|e| plain(e.to_string()))?;
         let library = self
             .wb
-            .macro_place
+            .macro_windows
+            .place
             .library
             .as_ref()
             .ok_or_else(|| plain("There is no macro folder on this computer".into()))?;
@@ -572,7 +573,7 @@ impl NovoApp {
 
     /// `macro.place`: opens the window that picks a macro and previews it.
     pub(in crate::app) fn open_macro_place(&mut self, query: Option<&str>) {
-        let win = &mut self.wb.macro_place;
+        let win = &mut self.wb.macro_windows.place;
         win.status.clear();
         if let Some(query) = query {
             win.query = query.trim().to_owned();
@@ -598,25 +599,25 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn macro_place_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.macro_place.open {
-            self.wb.macro_place.anchor = None;
+        if !self.wb.macro_windows.place.open {
+            self.wb.macro_windows.place.anchor = None;
             ctx.data_mut(|d| d.remove::<bool>(egui::Id::new("macro_place_search_focused")));
             return;
         }
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             // Esc clears the search first, then closes the window.
-            if self.wb.macro_place.query.is_empty() {
-                self.wb.macro_place.open = false;
+            if self.wb.macro_windows.place.query.is_empty() {
+                self.wb.macro_windows.place.open = false;
                 return;
             }
-            self.wb.macro_place.query.clear();
+            self.wb.macro_windows.place.query.clear();
         }
         let page = self.macro_target_page();
         let view = self.macro_view(page);
         // Recompute the preview when the pick, the options or the drawing
         // changed; the clone behind it is not paid for on every frame.
         if let (Some(project), Some(page)) = (self.backend.document().map(|d| d.project()), page) {
-            let win = &mut self.wb.macro_place;
+            let win = &mut self.wb.macro_windows.place;
             if let Some(path) = win.selected.clone() {
                 let key = (
                     path.clone(),
@@ -660,7 +661,7 @@ impl NovoApp {
         let mut pick: Option<String> = None;
         let mut place = false;
         let can_place = page.is_some();
-        let win = &mut self.wb.macro_place;
+        let win = &mut self.wb.macro_windows.place;
         let entries = win.entries();
         let problems = win.problem_rows();
         let window = crate::app::panel::dialog(ctx, "Place macro", [420.0, 580.0])
@@ -854,13 +855,13 @@ impl NovoApp {
             self.anchor("macro.place", window.response.rect, "Place macro");
         }
         if let Some(path) = pick {
-            self.wb.macro_place.select(&path);
+            self.wb.macro_windows.place.select(&path);
         }
         if place {
             self.pick_up_picked_macro();
         }
         if !open {
-            self.wb.macro_place.open = false;
+            self.wb.macro_windows.place.open = false;
         }
     }
 
@@ -891,12 +892,16 @@ impl NovoApp {
         // last was on this page's drawing is where the person was aiming.
         place.pointer = self
             .wb
-            .last_pointer
+            .pointer
+            .last
             .filter(|&(p, _)| p == page)
             .map(|(_, at)| at);
         // Options from a circuit ghost: where the ghost was on screen, which
         // is the same drawing point unless the docked form moved the view.
-        if let (Some(anchor), Some((_, rect))) = (self.wb.macro_place.anchor, self.wb.canvas_area) {
+        if let (Some(anchor), Some((_, rect))) = (
+            self.wb.macro_windows.place.anchor,
+            self.wb.pointer.canvas_area,
+        ) {
             let local = anchor - rect.min;
             let w = viewport.screen_to_world(novo_canvas::Vec2::new(local.x, local.y));
             place.pointer = Some(novo_core::Point::new(f64::from(w.x), f64::from(w.y)));
@@ -944,7 +949,7 @@ impl NovoApp {
             self.open_macro_place(Some(name));
             return;
         };
-        let win = &mut self.wb.macro_place;
+        let win = &mut self.wb.macro_windows.place;
         if !win.started {
             win.started = true;
             if let Some(Err(e)) = win.library.as_ref().map(|l| l.install_standard()) {
@@ -1012,11 +1017,11 @@ impl NovoApp {
     pub(in crate::app) fn pick_up_picked_macro(&mut self) {
         // The form was opened from a ghost with Options: the person already
         // chose the spot, so Place puts it there.
-        if self.wb.macro_place.anchor.is_some() {
+        if self.wb.macro_windows.place.anchor.is_some() {
             self.place_picked_macro();
             return;
         }
-        let win = &self.wb.macro_place;
+        let win = &self.wb.macro_windows.place;
         let (Some(path), Some(shown)) = (win.selected.clone(), win.shown.as_ref()) else {
             return;
         };
@@ -1030,7 +1035,7 @@ impl NovoApp {
         if self.start_macro_ghost(page, path, name, definition, options, 1) {
             // The window steps aside so the sheet shows; Options on the
             // ghost's strip brings it back.
-            self.wb.macro_place.open = false;
+            self.wb.macro_windows.place.open = false;
         } else {
             self.place_picked_macro();
         }
@@ -1061,7 +1066,7 @@ impl NovoApp {
         let anchor = novo_core::Point::new(bounds.min.x + reach, bounds.min.y + reach);
         view.editor.begin_paste(symbols, paths, anchor);
         self.wb.clip.pending = None;
-        self.wb.macro_place.ghost = Some(Ghost {
+        self.wb.macro_windows.place.ghost = Some(Ghost {
             path,
             name,
             definition,
@@ -1076,7 +1081,7 @@ impl NovoApp {
     /// Every frame: keeps the ghost on the sheet and clear of the title
     /// block, the way the click will place it, so what is drawn is what lands.
     pub(in crate::app) fn keep_macro_ghost_on_sheet(&mut self) {
-        let Some(ghost) = &self.wb.macro_place.ghost else {
+        let Some(ghost) = &self.wb.macro_windows.place.ghost else {
             return;
         };
         let bounds = macro_place::definition_bounds(&ghost.definition);
@@ -1099,7 +1104,7 @@ impl NovoApp {
         });
         view.editor.hold_paste_at(landing.map(|(h, _)| h));
         let moved = landing.is_some_and(|(_, moved)| moved);
-        if let Some(ghost) = self.wb.macro_place.ghost.as_mut() {
+        if let Some(ghost) = self.wb.macro_windows.place.ghost.as_mut() {
             ghost.moved = moved;
         }
     }
@@ -1107,7 +1112,7 @@ impl NovoApp {
     /// The click that places the ghost circuit, or the Esc that dropped it.
     /// `true` when the ghost took the click.
     pub(in crate::app) fn after_macro_ghost(&mut self) -> bool {
-        if self.wb.macro_place.ghost.is_none() {
+        if self.wb.macro_windows.place.ghost.is_none() {
             return false;
         }
         let Some(view) = self.canvas.schematic() else {
@@ -1118,7 +1123,7 @@ impl NovoApp {
         let grid = view.editor.grid;
         match at {
             Some(at) => {
-                if let Some(ghost) = self.wb.macro_place.ghost.take() {
+                if let Some(ghost) = self.wb.macro_windows.place.ghost.take() {
                     // A click outside the sheet drops the ghost and changes
                     // nothing.
                     let size = self
@@ -1140,7 +1145,7 @@ impl NovoApp {
                     self.place_definition(ghost.definition, ghost.options, Some(origin), &more);
                 }
             }
-            None if !pasting => self.wb.macro_place.ghost = None,
+            None if !pasting => self.wb.macro_windows.place.ghost = None,
             None => {}
         }
         true
@@ -1149,7 +1154,7 @@ impl NovoApp {
     /// `macro.place`: the form. While a circuit is on the pointer (the
     /// status bar chip runs this command) the form opens on that circuit.
     pub(in crate::app) fn macro_place_command(&mut self, argument: Option<&str>) {
-        let Some(ghost) = self.wb.macro_place.ghost.take() else {
+        let Some(ghost) = self.wb.macro_windows.place.ghost.take() else {
             self.open_macro_place(argument);
             return;
         };
@@ -1157,15 +1162,16 @@ impl NovoApp {
             view.editor.leave_tool();
         }
         self.open_macro_place(Some(&ghost.name));
-        self.wb.macro_place.anchor = ghost.screen;
-        self.wb.macro_place.select(&ghost.path);
+        self.wb.macro_windows.place.anchor = ghost.screen;
+        self.wb.macro_windows.place.select(&ghost.path);
     }
 
     /// The name of the circuit on the pointer, for the status bar chip, and
     /// whether it is drawn moved to fit the sheet.
     pub(in crate::app) fn macro_ghost_name(&self) -> Option<(&str, bool)> {
         self.wb
-            .macro_place
+            .macro_windows
+            .place
             .ghost
             .as_ref()
             .map(|g| (g.name.as_str(), g.moved))
@@ -1173,10 +1179,10 @@ impl NovoApp {
 
     /// Places what the window previewed, as one undo step, and selects it.
     pub(in crate::app) fn place_picked_macro(&mut self) {
-        let Some(shown) = self.wb.macro_place.shown.take() else {
+        let Some(shown) = self.wb.macro_windows.place.shown.take() else {
             return;
         };
-        let options = self.wb.macro_place.options();
+        let options = self.wb.macro_windows.place.options();
         self.place_definition(shown.definition, options, None, &[]);
     }
 
@@ -1199,7 +1205,7 @@ impl NovoApp {
         // first drawing page takes it, and the canvas goes there.
         let moved = self.current_page != Some(page);
         let view = self.macro_view(Some(page));
-        self.wb.macro_place.anchor = None;
+        self.wb.macro_windows.place.anchor = None;
         let name = definition.name.clone();
         let plc_note = draws_plc_channels(&definition);
         let Some(doc) = self.backend.document_mut() else {
@@ -1332,10 +1338,10 @@ impl NovoApp {
                     ),
                     None => self.message(Level::Info, text),
                 }
-                self.wb.macro_place.open = false;
+                self.wb.macro_windows.place.open = false;
             }
             Err(e) => {
-                self.wb.macro_place.status = format!("Could not place: {e}");
+                self.wb.macro_windows.place.status = format!("Could not place: {e}");
                 self.refuse_tool(Level::Error, format!("Could not place {name}: {e}"));
             }
         }

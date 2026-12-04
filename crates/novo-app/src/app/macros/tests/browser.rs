@@ -9,7 +9,7 @@ use crate::app::macros::browser::MacroBrowser;
 fn drive() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macros =
+    d.app.wb.macro_windows.browser =
         MacroBrowser::with_library(MacroLibrary::new(dir.path().join("Macros"), "user"));
     (dir, d)
 }
@@ -28,21 +28,21 @@ fn the_command_opens_the_browser_without_a_project_and_installs_the_starters() {
     assert!(novo_workflow::commands::get("macro.browser").is_some());
     assert!(d.app.document().is_none());
     d.app.run_command(&ctx, "macro.browser", None);
-    assert!(d.app.wb.macros.open);
+    assert!(d.app.wb.macro_windows.browser.open);
     d.frame();
-    assert_eq!(d.app.wb.macros.entries().len(), total());
+    assert_eq!(d.app.wb.macro_windows.browser.entries().len(), total());
     // Opening again does not bring back one the user deleted.
-    d.app.wb.macros.selected = Some("Starter/E-stop chain.kcmacro".into());
-    d.app.wb.macros.trash_selected();
+    d.app.wb.macro_windows.browser.selected = Some("Starter/E-stop chain.kcmacro".into());
+    d.app.wb.macro_windows.browser.trash_selected();
     d.app.run_command(&ctx, "macro.browser", None);
     d.frame();
-    assert_eq!(d.app.wb.macros.entries().len(), total() - 1);
+    assert_eq!(d.app.wb.macro_windows.browser.entries().len(), total() - 1);
 }
 
 #[test]
 fn search_rename_trash_restore_export_and_import() {
     let (dir, mut d) = drive();
-    let b = &mut d.app.wb.macros;
+    let b = &mut d.app.wb.macro_windows.browser;
     b.show();
     b.query = "star-delta".into();
     assert_eq!(b.entries().len(), 1);
@@ -73,8 +73,8 @@ fn search_rename_trash_restore_export_and_import() {
 #[test]
 fn the_window_draws_with_a_selection() {
     let (_dir, mut d) = drive();
-    d.app.wb.macros.show();
-    d.app.wb.macros.selected = Some("Starter/Star-delta starter.kcmacro".into());
+    d.app.wb.macro_windows.browser.show();
+    d.app.wb.macro_windows.browser.selected = Some("Starter/Star-delta starter.kcmacro".into());
     d.frame();
     d.frame();
 }
@@ -83,7 +83,7 @@ fn the_window_draws_with_a_selection() {
 fn the_place_button_opens_the_place_window_with_the_macro_name() {
     let (_dir, mut d) = drive();
     d.app.open_macro_place(Some("Motor starter DOL"));
-    assert!(d.app.wb.macro_place.open);
+    assert!(d.app.wb.macro_windows.place.open);
 }
 
 /// The Draw and File menus no longer list the macro rows: the Macros window
@@ -125,7 +125,7 @@ fn unreadable_and_newer_macros_get_an_error_row_not_silence() {
         r#"{"format":"kopercad-macro","version":99}"#,
     )
     .unwrap();
-    let b = &mut d.app.wb.macros;
+    let b = &mut d.app.wb.macro_windows.browser;
     let rows = b.problem_rows();
     assert_eq!(rows.len(), 2, "{rows:?}");
     assert!(
@@ -144,7 +144,7 @@ fn unreadable_and_newer_macros_get_an_error_row_not_silence() {
 #[test]
 fn a_hidden_file_name_is_refused_with_its_reason_when_renaming() {
     let (_dir, mut d) = drive();
-    let b = &mut d.app.wb.macros;
+    let b = &mut d.app.wb.macro_windows.browser;
     b.show();
     b.selected = Some("Starter/Power supply 24 V.kcmacro".into());
     b.rename_selected("../../evil");
@@ -161,7 +161,7 @@ fn a_company_macro_is_read_only_and_copying_makes_an_editable_one() {
     let company = dir.path().join("Company");
     let lib = MacroLibrary::new(&company, "company");
     lib.install_standard().unwrap();
-    let b = &mut d.app.wb.macros;
+    let b = &mut d.app.wb.macro_windows.browser;
     b.set_company_folder(Some(&company));
     b.show_company(true);
     assert!(b.company);

@@ -13,7 +13,7 @@ fn saved_example(dir: &std::path::Path) -> Drive {
     d.app.run(&ctx, Action::OpenStarterExample);
     d.frame();
     assert!(d.app.save_to(&dir.join("Plant.novo")));
-    d.app.wb.pdf_dir = Some(dir.to_owned());
+    d.app.wb.exports.pdf_dir = Some(dir.to_owned());
     d
 }
 
@@ -56,7 +56,10 @@ fn the_command_opens_the_preview_with_every_page_drawn() {
     d.frame();
     d.frame();
     let pages = d.doc().project().pages_in_order().len();
-    assert!(d.app.wb.print_preview.is_some(), "the window is open");
+    assert!(
+        d.app.wb.exports.print_preview.is_some(),
+        "the window is open"
+    );
     assert!(pages >= 2);
     let (picked, sheets) = d.app.print_preview_counts().unwrap();
     assert_eq!(picked, pages);
@@ -147,7 +150,7 @@ fn the_window_and_both_tabs_draw_without_trouble() {
     for _ in 0..3 {
         d.frame();
     }
-    assert!(d.app.wb.print_preview.is_some());
+    assert!(d.app.wb.exports.print_preview.is_some());
 }
 
 #[test]
@@ -198,7 +201,13 @@ fn a_report_opens_the_preview_with_only_its_own_pages_ticked() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = saved_example(dir.path());
     d.app.open_print_preview_for_report("bom");
-    let state = d.app.wb.print_preview.as_ref().expect("window open");
+    let state = d
+        .app
+        .wb
+        .exports
+        .print_preview
+        .as_ref()
+        .expect("window open");
     let doc = d.app.backend.document().unwrap();
     let own: Vec<_> = doc
         .project()
@@ -222,7 +231,13 @@ fn a_report_with_no_page_ticks_nothing_and_says_how_to_get_one() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = saved_example(dir.path());
     d.app.open_print_preview_for_report("no-such-report");
-    let state = d.app.wb.print_preview.as_ref().expect("window open");
+    let state = d
+        .app
+        .wb
+        .exports
+        .print_preview
+        .as_ref()
+        .expect("window open");
     assert!(state.pick.is_empty());
     assert!(
         state

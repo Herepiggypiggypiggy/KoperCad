@@ -272,12 +272,12 @@ fn many_failed_jobs_keep_the_top_bar_in_the_window() {
     }
     d.frame_sized(eframe::egui::vec2(1366.0, 768.0), Vec::new());
     d.frame_sized(eframe::egui::vec2(1366.0, 768.0), Vec::new());
-    let rect = d.app.wb.job_pill_rect;
+    let rect = d.app.wb.issue_ui.job_pill_rect;
     assert!(rect.width() > 0.0, "the pill is drawn");
     assert!(rect.right() <= 1366.0 && rect.left() >= 0.0, "{rect:?}");
-    assert!(d.app.wb.pill_rect.right() <= 1366.0);
+    assert!(d.app.wb.issue_ui.pill_rect.right() <= 1366.0);
     assert!(
-        rect.right() <= d.app.wb.pill_rect.left() + 1.0,
+        rect.right() <= d.app.wb.issue_ui.pill_rect.left() + 1.0,
         "left of Issues"
     );
 }

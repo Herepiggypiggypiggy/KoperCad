@@ -1,0 +1,22 @@
+//! The engineering windows: calculations, electrical, safety, numbering, device renumber, net trace, selection sheet.
+
+/// The engineering windows: calculations, electrical, safety, numbering, device renumber, net trace, selection sheet.
+#[derive(Default)]
+pub(crate) struct EngineeringWindows {
+    /// The Calculations window, while it is open.
+    pub(in crate::app) calculations: Option<crate::app::calculations::CalcWindow>,
+    /// The Electrical inputs window, while it is open.
+    pub(in crate::app) electrical: Option<crate::app::electrical::ElectricalWindow>,
+    /// The Safety functions window, while it is open.
+    pub(in crate::app) safety: Option<crate::app::safety::SafetyWindow>,
+    /// The Wire numbering window, while it is open.
+    pub(in crate::app) numbering: Option<crate::app::numbering::NumberingWindow>,
+    /// Text of the open "Set wire number" prompt.
+    pub(in crate::app) number_prompt: Option<String>,
+    /// The Renumber devices window, while it is open.
+    pub(in crate::app) device_renumber: Option<crate::app::device_renumber::DeviceRenumber>,
+    /// The net trace window (`net.trace`), while it is open.
+    pub(in crate::app) net_trace: Option<crate::app::net_trace::NetTrace>,
+    /// The shared property sheet of the selection (window and inspector).
+    pub(in crate::app) selection_sheet: crate::app::selection_sheet::SelectionSheet,
+}

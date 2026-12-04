@@ -77,9 +77,9 @@ fn a_big_project_is_checked_in_the_background_and_the_old_answer_stays() {
     // The first frame after the edit starts a worker; it does not wait.
     assert!(d.app.shown_problems().is_empty());
     assert!(d.app.checks_pending());
-    assert!(d.app.wb.check_job.is_some());
+    assert!(d.app.wb.issue_ui.check_job.is_some());
     wait_for_checks(&mut d);
-    let finished = d.app.wb.problems.as_ref().map(|(r, _)| *r);
+    let finished = d.app.wb.issue_ui.problems.as_ref().map(|(r, _)| *r);
     assert_eq!(
         finished,
         d.app.document().map(|doc| doc.project().revision())
@@ -114,7 +114,7 @@ fn a_small_project_is_checked_in_the_same_frame() {
     add_symbols(&mut d, 20);
     let _ = d.app.shown_problems();
     assert!(!d.app.checks_pending());
-    assert!(d.app.wb.check_job.is_none());
+    assert!(d.app.wb.issue_ui.check_job.is_none());
 }
 
 /// Not a test: times the frames of a big project file (set `KOPERCAD_SCALE_FILE`)
@@ -150,23 +150,23 @@ fn frame_cost_of_a_big_project() {
 fn a_burst_of_edits_runs_one_check_at_a_time() {
     let (_dir, mut d) = big_project();
     let _ = d.app.shown_problems();
-    assert_eq!(d.app.wb.check_started, 1);
+    assert_eq!(d.app.wb.issue_ui.check_started, 1);
     // Three quick edits while that run is in flight start nothing more.
     for _ in 0..3 {
         add_symbols(&mut d, 1);
         let _ = d.app.shown_problems();
     }
     assert!(
-        d.app.wb.check_started <= 2,
+        d.app.wb.issue_ui.check_started <= 2,
         "one worker in flight, then at most one for the latest revision, saw {}",
-        d.app.wb.check_started
+        d.app.wb.issue_ui.check_started
     );
     wait_for_checks(&mut d);
     // Whatever order they landed in, the shown answer is for the last revision
     // and no more than one run per landing was needed.
-    assert!(d.app.wb.check_started <= 3);
+    assert!(d.app.wb.issue_ui.check_started <= 3);
     assert!(!d.app.checks_pending());
-    assert!(d.app.wb.check_job.is_none());
+    assert!(d.app.wb.issue_ui.check_job.is_none());
 }
 
 #[test]
@@ -176,16 +176,16 @@ fn a_dead_worker_falls_back_to_the_foreground_check() {
     let revision = d.app.document().unwrap().project().revision();
     let (tx, rx) = std::sync::mpsc::channel();
     drop(tx);
-    d.app.wb.check_job = Some(super::checks::CheckJob { revision, rx });
-    let started = d.app.wb.check_started;
+    d.app.wb.issue_ui.check_job = Some(super::checks::CheckJob { revision, rx });
+    let started = d.app.wb.issue_ui.check_started;
     let _ = d.app.shown_problems();
-    assert_eq!(d.app.wb.check_failed, Some(revision));
+    assert_eq!(d.app.wb.issue_ui.check_failed, Some(revision));
     // The next frame checks in the foreground: nothing keeps pulsing.
     let _ = d.app.shown_problems();
     assert!(!d.app.checks_pending());
-    assert!(d.app.wb.check_job.is_none());
+    assert!(d.app.wb.issue_ui.check_job.is_none());
     assert_eq!(
-        d.app.wb.check_started, started,
+        d.app.wb.issue_ui.check_started, started,
         "no new worker for a failed revision"
     );
 }
@@ -220,7 +220,7 @@ fn a_saved_big_project_keeps_writing_while_a_check_runs() {
     // A check is in flight for the saved revision.
     add_symbols_recorded(&mut d, 3);
     let _ = d.app.shown_problems();
-    assert!(d.app.wb.check_job.is_some(), "a worker is running");
+    assert!(d.app.wb.issue_ui.check_job.is_some(), "a worker is running");
 
     // Edits and writes alternate while it runs, and after every write the
     // file is the drawing as it stands.
@@ -263,7 +263,7 @@ fn an_untitled_big_project_autosaves_while_a_check_runs() {
     d.frame();
     add_symbols_recorded(&mut d, 1600);
     let _ = d.app.shown_problems();
-    assert!(d.app.wb.check_job.is_some(), "a worker is running");
+    assert!(d.app.wb.issue_ui.check_job.is_some(), "a worker is running");
     add_symbols_recorded(&mut d, 2);
     let _ = d.app.shown_problems();
     let project_json = d.app.document().unwrap().project().to_json();

@@ -408,7 +408,7 @@ impl NovoApp {
     /// Writes the edited functions into the project as one undo step, once
     /// nothing is being typed or dragged.
     pub(in crate::app) fn commit_safety_functions(&mut self, ctx: &egui::Context) {
-        let Some(win) = self.wb.safety.as_ref() else {
+        let Some(win) = self.wb.engineering.safety.as_ref() else {
             return;
         };
         if !win.bound.dirty
@@ -419,7 +419,7 @@ impl NovoApp {
         }
         let list = win.bound.list.clone();
         let ok = self.store_safety_functions(&list);
-        if let Some(win) = self.wb.safety.as_mut() {
+        if let Some(win) = self.wb.engineering.safety.as_mut() {
             win.bound.dirty = !ok;
         }
     }

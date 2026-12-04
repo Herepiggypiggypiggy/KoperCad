@@ -178,28 +178,28 @@ fn pl_text(pl: PerformanceLevel) -> String {
 
 impl NovoApp {
     pub(super) fn toggle_safety(&mut self) {
-        match self.wb.safety.take() {
+        match self.wb.engineering.safety.take() {
             Some(win) => {
                 if win.bound.dirty {
                     self.store_safety_functions(&win.bound.list);
                 }
-                self.wb.safety = Some(win);
+                self.wb.engineering.safety = Some(win);
                 self.store_safety_calculator();
-                self.wb.safety = None;
+                self.wb.engineering.safety = None;
             }
             None if self.is_open() => {
                 let mut win = SafetyWindow::default();
                 if let Some(d) = self.backend.document() {
                     calc::load(&mut win, d.project());
                 }
-                self.wb.safety = Some(win);
+                self.wb.engineering.safety = Some(win);
             }
             None => {}
         }
     }
 
     pub(super) fn safety_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.safety.take() else {
+        let Some(mut win) = self.wb.engineering.safety.take() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
@@ -239,16 +239,16 @@ impl NovoApp {
             self.message(Level::Info, "Safety function copied as text");
         }
         if open {
-            self.wb.safety = Some(win);
+            self.wb.engineering.safety = Some(win);
             self.commit_safety_functions(ctx);
             self.commit_safety_calculator(ctx);
         } else {
             if win.bound.dirty {
                 self.store_safety_functions(&win.bound.list);
             }
-            self.wb.safety = Some(win);
+            self.wb.engineering.safety = Some(win);
             self.store_safety_calculator();
-            self.wb.safety = None;
+            self.wb.engineering.safety = None;
         }
     }
 }

@@ -1,1 +1,2 @@
 2026-12-03 19:50 UTC Split impl NovoApp and command tables out of workbench.rs into workbench/*.rs; clippy clean, public items identical, 2639 novo-app tests pass.
+2026-12-04 00:30 UTC #2384 merged. PR 2: scripts/restructure/wb_group.py groups 55 Workbench fields into 9 sub-structs (macro, revision, project, sim, engineering, pointer, issue, export, plc windows); 753 uses rewritten by script; clippy, fmt, public items and 2,639 tests identical to main.

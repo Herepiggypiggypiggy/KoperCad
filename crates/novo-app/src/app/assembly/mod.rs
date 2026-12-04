@@ -289,7 +289,7 @@ impl NovoApp {
             Ok(()) => {
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 self.message_file(format!("{verb} {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

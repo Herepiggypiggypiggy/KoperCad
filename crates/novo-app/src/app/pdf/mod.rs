@@ -37,7 +37,7 @@ impl NovoApp {
     pub(super) fn pdf_base(&mut self) -> Option<(PathBuf, String)> {
         let (_, stem) = self.export_base()?;
         #[cfg(test)]
-        if let Some(dir) = self.wb.pdf_dir.clone() {
+        if let Some(dir) = self.wb.exports.pdf_dir.clone() {
             return Some((dir, stem));
         }
         let Some(dir) = projects_dir() else {
@@ -235,7 +235,7 @@ impl NovoApp {
                     format!("{verb} {}{checks}{remaining}", path.display()),
                     path,
                 );
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

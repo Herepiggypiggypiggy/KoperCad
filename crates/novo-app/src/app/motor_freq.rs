@@ -189,11 +189,11 @@ impl MotorFreq {
 impl super::NovoApp {
     /// `sim.motor_curves`: opens or closes the window.
     pub(super) fn toggle_motor_curves(&mut self) {
-        self.wb.motor_freq.open ^= true;
+        self.wb.sim_windows.motor_freq.open ^= true;
     }
 
     pub(super) fn motor_freq_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.motor_freq.open {
+        if !self.wb.sim_windows.motor_freq.open {
             return;
         }
         let Some(doc) = self.backend.document() else {
@@ -209,7 +209,7 @@ impl super::NovoApp {
         let sim_flags = self.sim_flags_of(super::sim_flags::MOTOR_FREQ);
         let mut flag_click = None;
         let flags_ui = &mut self.wb.flags;
-        let state = &mut self.wb.motor_freq;
+        let state = &mut self.wb.sim_windows.motor_freq;
         if state.motor.is_none_or(|m| !motors.contains(&m)) {
             state.motor = motors.first().copied();
         }
@@ -268,7 +268,7 @@ impl super::NovoApp {
             self.wb.flags.open = flag_click;
         }
         if !open {
-            self.wb.motor_freq.open = false;
+            self.wb.sim_windows.motor_freq.open = false;
         }
     }
 }

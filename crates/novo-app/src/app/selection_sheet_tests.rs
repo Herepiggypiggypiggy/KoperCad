@@ -137,23 +137,23 @@ fn the_command_opens_the_window_for_one_device_and_defers_to_the_inspector_for_m
     select(&mut d, &[]);
     d.app.wb.queued.push("edit.shared_properties");
     d.frame();
-    assert!(!d.app.wb.selection_sheet.window);
+    assert!(!d.app.wb.engineering.selection_sheet.window);
 
     // One device: the window opens and edits that device.
     let first = d.doc().project().symbols().next().unwrap().id;
     select(&mut d, &[first]);
     d.app.wb.queued.push("edit.shared_properties");
     d.frame();
-    assert!(d.app.wb.selection_sheet.window);
+    assert!(d.app.wb.engineering.selection_sheet.window);
     d.app
         .set_selection_field(&RowKey::Field("description".into()), "Solo");
     assert_eq!(descriptions(&d).iter().filter(|t| *t == "Solo").count(), 1);
 
     // Several devices: the Inspector has the sheet, the window stays shut.
-    d.app.wb.selection_sheet.window = false;
+    d.app.wb.engineering.selection_sheet.window = false;
     let all: Vec<SymbolId> = d.doc().project().symbols().map(|s| s.id).collect();
     select(&mut d, &all);
     d.app.wb.queued.push("edit.shared_properties");
     d.frame();
-    assert!(!d.app.wb.selection_sheet.window);
+    assert!(!d.app.wb.engineering.selection_sheet.window);
 }

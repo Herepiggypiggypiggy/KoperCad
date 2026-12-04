@@ -153,7 +153,7 @@ impl Drive {
                 Ok(())
             }
             SolveOp::UiClick(u) => {
-                self.app.wb.wheel = None;
+                self.app.wb.pointer.wheel = None;
                 self.frame();
                 self.frame();
                 // A control folded away or inside a closed menu is reached the
@@ -184,7 +184,7 @@ impl Drive {
             }
             SolveOp::ListRow(l) => {
                 let l = &l.list_row;
-                self.app.wb.wheel = None;
+                self.app.wb.pointer.wheel = None;
                 self.frame();
                 self.frame();
                 let rect = self.app.learn_row_rect(&l.list, &l.row).ok_or_else(|| {
@@ -318,26 +318,26 @@ impl Drive {
     pub(super) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         // Windows an earlier lesson's solve left open would sit over the
         // controls this lesson clicks.
-        self.app.wb.macros.open = false;
-        self.app.wb.macro_save = None;
-        self.app.wb.project_settings = false;
+        self.app.wb.macro_windows.browser.open = false;
+        self.app.wb.macro_windows.save = None;
+        self.app.wb.project.settings = false;
         self.app.cabinet.plate_card = false;
         // The sizing window opens where the Cabinet's free area starts, which
         // is right of a card parked at the left: it would sit over the heat strip.
         self.app.sizing.panel_open = false;
-        self.app.wb.numbering = None;
-        self.app.wb.wheel = None;
+        self.app.wb.engineering.numbering = None;
+        self.app.wb.pointer.wheel = None;
         // The windows the outputs and checks lessons open (standards, calculations,
         // protection, safety, bench output, autopilot, Build mode, print preview).
         self.app.standards_open = false;
-        self.app.wb.calculations = None;
-        self.app.wb.electrical = None;
-        self.app.wb.safety = None;
+        self.app.wb.engineering.calculations = None;
+        self.app.wb.engineering.electrical = None;
+        self.app.wb.engineering.safety = None;
         self.app.wb.bench = None;
         self.app.wb.build = None;
         self.app.wb.autopilot = None;
-        self.app.wb.handover_ask = None;
-        self.app.wb.print_preview = None;
+        self.app.wb.revisions.handover = None;
+        self.app.wb.exports.print_preview = None;
         self.app.wb.centre = None;
         self.app.protection.open = false;
         // And so would a dialog (settings, shortcuts): Escape closes each.
@@ -450,7 +450,7 @@ impl Drive {
     fn pointer_misses(&mut self, lesson: &str, step: &Step) -> Vec<String> {
         self.frame();
         self.frame();
-        let Some((_, canvas)) = self.app.wb.canvas_area else {
+        let Some((_, canvas)) = self.app.wb.pointer.canvas_area else {
             return Vec::new();
         };
         let mut targets: Vec<&novo_learn::Target> = step.point.iter().collect();
@@ -490,7 +490,7 @@ impl Drive {
     /// A real pointer click on the middle of an anchored control.
     fn replay_click_anchor(&mut self, step_id: &str, id: &str) -> Result<(), String> {
         // A wheel left up by an earlier hold swallows every click.
-        self.app.wb.wheel = None;
+        self.app.wb.pointer.wheel = None;
         self.frame();
         self.frame();
         let rect = self

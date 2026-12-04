@@ -385,7 +385,7 @@ impl NovoApp {
         };
         let stored = CraneSetup::from_properties(&doc.project().info().properties)
             .without_missing_axes(axes);
-        let g = &mut self.wb.hoist.three_d;
+        let g = &mut self.wb.sim_windows.hoist.three_d;
         if stored != g.synced {
             g.apply(&stored);
             g.synced = stored;
@@ -408,11 +408,11 @@ impl NovoApp {
     }
 
     pub(super) fn toggle_hoist_3d(&mut self) {
-        self.wb.hoist.three_d.open ^= true;
+        self.wb.sim_windows.hoist.three_d.open ^= true;
     }
 
     pub(super) fn hoist_3d_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.hoist.three_d.open {
+        if !self.wb.sim_windows.hoist.three_d.open {
             return;
         }
         let dark = ctx.global_style().visuals.dark_mode;
@@ -420,22 +420,22 @@ impl NovoApp {
         let mut open = true;
         let mut start = false;
         let mut open_drive = false;
-        let running = self.wb.hoist.is_running();
+        let running = self.wb.sim_windows.hoist.is_running();
         // The hoists of Hoist run, then the closed-loop winches of Drive run.
-        let hoists = self.wb.hoist.hoist_ids();
+        let hoists = self.wb.sim_windows.hoist.hoist_ids();
         let hoist_count = hoists.len();
         let names: Vec<String> = hoists
             .into_iter()
-            .chain(self.wb.drive_run.winch_ids())
+            .chain(self.wb.sim_windows.drive_run.winch_ids())
             .collect();
-        if self.wb.hoist.three_d.follow >= names.len().max(1) {
-            self.wb.hoist.three_d.follow = 0;
+        if self.wb.sim_windows.hoist.three_d.follow >= names.len().max(1) {
+            self.wb.sim_windows.hoist.three_d.follow = 0;
         }
-        let follow = self.wb.hoist.three_d.follow;
+        let follow = self.wb.sim_windows.hoist.three_d.follow;
         // What the picture needs of the hoist, taken before the window borrows the state mutably.
         let line = match follow.checked_sub(hoist_count) {
-            None => self.wb.hoist.module_at(follow).map(hook_line),
-            Some(i) => self.wb.drive_run.winch_at(i).map(winch_line),
+            None => self.wb.sim_windows.hoist.module_at(follow).map(hook_line),
+            Some(i) => self.wb.sim_windows.drive_run.winch_at(i).map(winch_line),
         };
         // The travel axes of the project, and what the axes picked for the bridge and the trolley
         // did this frame.
@@ -447,7 +447,7 @@ impl NovoApp {
         self.sync_crane_setup(ctx, &axes);
         {
             let wake = ctx.clone();
-            let g = &mut self.wb.hoist.three_d;
+            let g = &mut self.wb.sim_windows.hoist.three_d;
             if g.model.update(move || wake.request_repaint()) {
                 g.needs_fit = true;
             }
@@ -459,39 +459,43 @@ impl NovoApp {
         let hook_m = match follow.checked_sub(hoist_count) {
             None => self
                 .wb
+                .sim_windows
                 .hoist
                 .module_at(follow)
                 .map_or(0.0, |m| m.height_m() as f32),
             Some(i) => self
                 .wb
+                .sim_windows
                 .drive_run
                 .winch_at(i)
                 .map_or(0.0, |m| m.height_m() as f32),
         };
         let driven = {
-            let g = &self.wb.hoist.three_d;
-            let drive = &self.wb.drive_run;
+            let g = &self.wb.sim_windows.hoist.three_d;
+            let drive = &self.wb.sim_windows.drive_run;
             [
                 g.bridge_axis.as_deref().and_then(|id| drive.travel_of(id)),
                 g.trolley_axis.as_deref().and_then(|id| drive.travel_of(id)),
             ]
         };
         let rope_m = {
-            let g = &self.wb.hoist.three_d;
+            let g = &self.wb.sim_windows.hoist.three_d;
             f64::from(match g.model.motion() {
                 Some(m) if m.unit.is_none() => m.rig.rope_length_mm(hook_m),
                 _ => rope_length_mm(&g.layout, hook_m),
             }) / 1000.0
         };
-        let travel = self.wb.hoist.three_d.travel(dt, driven, rope_m);
+        let travel = self.wb.sim_windows.hoist.three_d.travel(dt, driven, rope_m);
         let hoist_state = match follow.checked_sub(hoist_count) {
             None => self
                 .wb
+                .sim_windows
                 .hoist
                 .module_at(follow)
                 .map(|m| state_of(Some(m), travel.bridge_m, travel.trolley_m)),
             Some(i) => self
                 .wb
+                .sim_windows
                 .drive_run
                 .winch_at(i)
                 .map(|m| winch_state_of(m, travel.bridge_m, travel.trolley_m)),
@@ -499,14 +503,14 @@ impl NovoApp {
         // The end limits of the picked axes, as flags: where the axis starts plus the distance
         // set on the motor.
         let (bridge_marks, trolley_marks) = {
-            let g = &self.wb.hoist.three_d;
+            let g = &self.wb.sim_windows.hoist.three_d;
             let project = self.backend.document().map(|d| d.project());
             (
                 travel_marks(project, g.bridge_axis.as_deref(), g.bridge_m),
                 travel_marks(project, g.trolley_axis.as_deref(), g.trolley_m),
             )
         };
-        let (bridge_end, trolley_end) = self.wb.hoist.three_d.travel_ends();
+        let (bridge_end, trolley_end) = self.wb.sim_windows.hoist.three_d.travel_ends();
         let outside = [(&bridge_marks, bridge_end), (&trolley_marks, trolley_end)]
             .iter()
             .map(|(marks, end)| {
@@ -516,10 +520,10 @@ impl NovoApp {
                     .count()
             })
             .sum::<usize>();
-        let g = &mut self.wb.hoist.three_d;
+        let g = &mut self.wb.sim_windows.hoist.three_d;
         let swinging = g.swinging();
-        let drive_running = self.wb.drive_run.is_running();
-        let drive_run = &self.wb.drive_run;
+        let drive_running = self.wb.sim_windows.drive_run.is_running();
+        let drive_run = &self.wb.sim_windows.drive_run;
         let axis_status = |id: &str| drive_run.travel_status(id);
         // The window opens at the right edge: the Live card at the left keeps its buttons.
         super::panel::dialog(ctx, "Hoist in 3D", [760.0, 540.0])
@@ -790,15 +794,15 @@ impl NovoApp {
                 );
             });
         if !open {
-            self.wb.hoist.three_d.open = false;
+            self.wb.sim_windows.hoist.three_d.open = false;
         }
         if start {
-            self.wb.hoist.open = true;
+            self.wb.sim_windows.hoist.open = true;
         }
         if open_drive {
-            self.wb.drive_run.open = true;
+            self.wb.sim_windows.drive_run.open = true;
         }
-        if self.wb.hoist.three_d.open && (running || drive_running || swinging) {
+        if self.wb.sim_windows.hoist.three_d.open && (running || drive_running || swinging) {
             ctx.request_repaint();
         }
     }

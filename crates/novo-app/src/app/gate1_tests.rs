@@ -740,7 +740,7 @@ fn marks_keys_and_export_follow_the_design() {
         default_dir.ends_with("KoperCAD") || default_dir.ends_with("NovoElectric"),
         "{default_dir:?}"
     );
-    d.app.wb.pdf_dir = Some(dir.path().to_owned());
+    d.app.wb.exports.pdf_dir = Some(dir.path().to_owned());
     let pdf = d.app.export_pdf().expect("exported");
     assert_eq!(pdf, dir.path().join("Plant 2.pdf"));
     assert!(pdf.is_file());
@@ -760,7 +760,7 @@ fn keys_go_to_a_focused_panel_button_not_the_canvas() {
     assert_eq!(d.app.key_focus(&ctx), Focus::Canvas, "nothing focused");
 
     // A click on the drawing focuses the canvas widget: still the canvas.
-    let (_, rect) = d.app.wb.canvas_area.expect("the canvas was shown");
+    let (_, rect) = d.app.wb.pointer.canvas_area.expect("the canvas was shown");
     let at = rect.center();
     let button = |pressed| egui::Event::PointerButton {
         pos: at,
@@ -875,7 +875,7 @@ fn delete_declines_a_terminal_proposal_until_undone() {
     let symbols = d.doc().project().symbols().count();
 
     // Away from the proposal, Delete declines nothing.
-    let (_, rect) = d.app.wb.canvas_area.unwrap();
+    let (_, rect) = d.app.wb.pointer.canvas_area.unwrap();
     d.frame_with(vec![egui::Event::PointerMoved(
         rect.left_top() + egui::vec2(2.0, 2.0),
     )]);
@@ -1116,8 +1116,8 @@ fn plc_commands_add_a_card_send_a_signal_and_renumber() {
 
     // A bare `add card` opens the layout dialog; a layout adds one card.
     d.app.run_command(&ctx, "plc.add_card", None);
-    assert!(d.app.wb.plc_card.is_some());
-    d.app.wb.plc_card = None;
+    assert!(d.app.wb.plc.card.is_some());
+    d.app.wb.plc.card = None;
     d.app.run_command(&ctx, "plc.add_card", Some("DI16 DQ8"));
     assert!(last(&d).starts_with("Added card"), "{}", last(&d));
     // A PLC card is an automation device (-A), not a relay (-K): same letter as an imported I/O list.
@@ -1138,7 +1138,7 @@ fn plc_commands_add_a_card_send_a_signal_and_renumber() {
     let depth = d.doc().undo_depth();
     d.app.run_command(&ctx, "plc.renumber_io", None);
     assert!(last(&d).contains("already in order"), "{}", last(&d));
-    assert!(d.app.wb.renumber.is_none());
+    assert!(d.app.wb.plc.renumber.is_none());
     assert_eq!(d.doc().undo_depth(), depth);
 
     // A gap opens the preview; Esc leaves the project alone, Enter applies.
@@ -1152,10 +1152,10 @@ fn plc_commands_add_a_card_send_a_signal_and_renumber() {
     d.app.changed_outside_canvas(&changes);
     let depth = d.doc().undo_depth();
     d.app.run_command(&ctx, "plc.renumber_io", None);
-    assert!(d.app.wb.renumber.is_some(), "the preview is waiting");
+    assert!(d.app.wb.plc.renumber.is_some(), "the preview is waiting");
     d.frame();
     d.key(egui::Key::Escape, egui::Modifiers::NONE);
-    assert!(d.app.wb.renumber.is_none());
+    assert!(d.app.wb.plc.renumber.is_none());
     assert_eq!(d.doc().undo_depth(), depth, "Esc changed nothing");
     d.app.run_command(&ctx, "plc.renumber_io", None);
     d.frame();
@@ -1175,7 +1175,7 @@ fn the_rail_switches_tools_and_keeps_the_keys_with_the_drawing() {
     d.frame();
     d.frame();
     let rail = d.app.wb.rail_rect.expect("the rail is shown");
-    let (_, canvas) = d.app.wb.canvas_area.unwrap();
+    let (_, canvas) = d.app.wb.pointer.canvas_area.unwrap();
     assert!(
         rail.right() <= canvas.left() + 1.0,
         "{rail:?} beside {canvas:?}"
@@ -1334,7 +1334,7 @@ fn a_held_place_key_opens_the_wheel_and_keys_pick_from_it() {
         vec![egui::Event::PointerMoved(egui::pos2(800.0, 450.0))],
     );
     frame_at(&mut d, 10.1, vec![key_event(place, true)]);
-    assert!(d.app.wb.wheel.is_none() && !d.app.wb.field.is_open());
+    assert!(d.app.wb.pointer.wheel.is_none() && !d.app.wb.field.is_open());
     frame_at(&mut d, 10.15, vec![key_event(place, false)]);
     assert!(d.app.wb.field.is_open(), "a tap opens the command surface");
     d.app.wb.field.close();
@@ -1343,28 +1343,28 @@ fn a_held_place_key_opens_the_wheel_and_keys_pick_from_it() {
     // A hold opens the wheel at the pointer; Esc closes it.
     frame_at(&mut d, 20.0, vec![key_event(place, true)]);
     frame_at(&mut d, 20.1, vec![]);
-    assert!(d.app.wb.wheel.is_none(), "not yet");
+    assert!(d.app.wb.pointer.wheel.is_none(), "not yet");
     frame_at(&mut d, 20.3, vec![]);
-    assert!(d.app.wb.wheel.is_some(), "held past 250 ms");
+    assert!(d.app.wb.pointer.wheel.is_some(), "held past 250 ms");
     frame_at(&mut d, 20.4, vec![key_event(place, false)]);
     assert!(
-        d.app.wb.wheel.is_some(),
+        d.app.wb.pointer.wheel.is_some(),
         "letting go over no item leaves it up"
     );
     frame_at(&mut d, 20.5, vec![key_event(egui::Key::Escape, true)]);
-    assert!(d.app.wb.wheel.is_none());
+    assert!(d.app.wb.pointer.wheel.is_none());
     assert!(!placing(&mut d));
 
     // Keys 3 (Relay) then 1 (its first item) pick a coil, which follows
     // the pointer as in the place mode.
     d.app.run_command(&ctx, "tool.place_wheel", None);
     frame_at(&mut d, 30.0, vec![]);
-    assert!(d.app.wb.wheel.is_some());
+    assert!(d.app.wb.pointer.wheel.is_some());
     frame_at(&mut d, 30.1, vec![key_event(egui::Key::Num3, true)]);
     frame_at(&mut d, 30.2, vec![key_event(egui::Key::Backspace, true)]);
     frame_at(&mut d, 30.3, vec![key_event(egui::Key::Num3, true)]);
     frame_at(&mut d, 30.4, vec![key_event(egui::Key::Num1, true)]);
-    assert!(d.app.wb.wheel.is_none(), "picking closes the wheel");
+    assert!(d.app.wb.pointer.wheel.is_none(), "picking closes the wheel");
     let tool = d.app.canvas.schematic().unwrap().editor.tool().clone();
     match tool {
         Tool::Place(p) => assert_eq!(p.symbol, "iec/coils/relay"),
@@ -1377,7 +1377,7 @@ fn a_held_place_key_opens_the_wheel_and_keys_pick_from_it() {
     frame_at(&mut d, 40.0, vec![]);
     frame_at(&mut d, 40.1, vec![key_event(egui::Key::Num5, true)]);
     frame_at(&mut d, 40.2, vec![key_event(egui::Key::Num1, true)]);
-    assert!(d.app.wb.wheel.is_none());
+    assert!(d.app.wb.pointer.wheel.is_none());
     match d.app.canvas.schematic().unwrap().editor.tool().clone() {
         Tool::Place(p) => assert_eq!(p.symbol, "iec/connectivity/potential_feed"),
         other => panic!("expected the feed in hand, got {other:?}"),
@@ -1493,7 +1493,7 @@ fn a_double_click_on_a_device_puts_the_cursor_in_its_tag() {
         origin.x as f32 + 4.0,
         origin.y as f32 + 8.0,
     ));
-    let rect = d.app.wb.canvas_area.unwrap().1;
+    let rect = d.app.wb.pointer.canvas_area.unwrap().1;
     let pos = rect.min + egui::vec2(at.x, at.y);
 
     let button = |pressed| egui::Event::PointerButton {
@@ -1564,7 +1564,7 @@ fn dragging_a_selection_box_reports_how_many_it_would_take() {
     assert_eq!(band(&mut d), None);
 
     // Press on empty canvas and drag across the coil.
-    let (_, canvas) = d.app.wb.canvas_area.unwrap();
+    let (_, canvas) = d.app.wb.pointer.canvas_area.unwrap();
     let from = canvas.center() - egui::vec2(300.0, 200.0);
     let to = canvas.center() + egui::vec2(300.0, 200.0);
     let button = |pressed| egui::Event::PointerButton {
@@ -1689,7 +1689,7 @@ fn double_clicking_a_tag_opens_a_rename_box() {
     }
 
     // Find the tag on screen: the point whose pick is a device-tag label.
-    let rect = d.app.wb.canvas_area.unwrap().1;
+    let rect = d.app.wb.pointer.canvas_area.unwrap().1;
     let project = d.doc().project().clone();
     let view = d.app.canvas.schematic().unwrap();
     let origin = project.symbol(coil).unwrap().placement.origin;
@@ -1768,9 +1768,12 @@ fn a_held_place_key_with_repeats_opens_only_the_wheel() {
         vec![repeat.clone(), egui::Event::Text("i".into())],
     );
     frame_at(&mut d, 10.4, vec![repeat, egui::Event::Text("i".into())]);
-    assert!(d.app.wb.wheel.is_some(), "repeats do not delay the wheel");
+    assert!(
+        d.app.wb.pointer.wheel.is_some(),
+        "repeats do not delay the wheel"
+    );
     frame_at(&mut d, 10.5, vec![key_event(place, false)]);
-    assert!(d.app.wb.wheel.is_some());
+    assert!(d.app.wb.pointer.wheel.is_some());
     assert!(
         !d.app.wb.field.is_open(),
         "the part search does not open under the wheel"
@@ -1788,7 +1791,7 @@ fn q_tap_opens_only_the_search_and_q_hold_only_the_wheel_under_odd_repeats() {
     d.app.run(&ctx, Action::NewProject);
     d.frame();
     let q = egui::Key::Q;
-    let both = |d: &Drive| d.app.wb.wheel.is_some() && d.app.wb.field.is_open();
+    let both = |d: &Drive| d.app.wb.pointer.wheel.is_some() && d.app.wb.field.is_open();
     frame_at(
         &mut d,
         10.0,
@@ -1798,33 +1801,33 @@ fn q_tap_opens_only_the_search_and_q_hold_only_the_wheel_under_odd_repeats() {
     // Tap on a slow frame: press and release land in one frame.
     frame_at(&mut d, 11.0, vec![key_event(q, true), key_event(q, false)]);
     frame_at(&mut d, 11.6, vec![]);
-    assert!(d.app.wb.field.is_open() && d.app.wb.wheel.is_none());
+    assert!(d.app.wb.field.is_open() && d.app.wb.pointer.wheel.is_none());
     d.app.wb.field.close();
 
     // Hold with every repeat delivered as a fresh press, a stray release and
     // press pair after the wheel is up, and a slow frame in between.
     frame_at(&mut d, 20.0, vec![key_event(q, true)]);
     frame_at(&mut d, 20.5, vec![key_event(q, true)]);
-    assert!(d.app.wb.wheel.is_some(), "held past 250 ms");
+    assert!(d.app.wb.pointer.wheel.is_some(), "held past 250 ms");
     assert!(!d.app.wb.field.is_open());
     assert!(
-        d.app.wb.place_hold.is_none(),
+        d.app.wb.pointer.place_hold.is_none(),
         "a press in the frame that opens the wheel does not arm a second decision"
     );
     frame_at(&mut d, 20.55, vec![key_event(q, false), key_event(q, true)]);
     frame_at(&mut d, 20.6, vec![key_event(q, true)]);
     frame_at(&mut d, 20.65, vec![key_event(q, true)]);
-    assert!(!both(&d) && d.app.wb.wheel.is_some());
+    assert!(!both(&d) && d.app.wb.pointer.wheel.is_some());
     frame_at(&mut d, 21.0, vec![key_event(q, false)]);
     assert!(
         !d.app.wb.field.is_open(),
         "the part search does not open under the wheel"
     );
-    assert!(d.app.wb.place_hold.is_none());
+    assert!(d.app.wb.pointer.place_hold.is_none());
 
     // Fresh-press repeats while the hold is still undecided do not restart
     // it or turn it into a tap.
-    d.app.wb.wheel = None;
+    d.app.wb.pointer.wheel = None;
     frame_at(&mut d, 21.1, vec![key_event(egui::Key::Escape, true)]);
     frame_at(&mut d, 21.2, vec![]);
     frame_at(&mut d, 21.4, vec![]);
@@ -1832,18 +1835,18 @@ fn q_tap_opens_only_the_search_and_q_hold_only_the_wheel_under_odd_repeats() {
     frame_at(&mut d, 22.1, vec![key_event(q, true)]);
     frame_at(&mut d, 22.2, vec![key_event(q, true)]);
     frame_at(&mut d, 22.3, vec![]);
-    assert!(d.app.wb.wheel.is_some(), "not delayed by repeats");
+    assert!(d.app.wb.pointer.wheel.is_some(), "not delayed by repeats");
     frame_at(&mut d, 22.4, vec![key_event(q, false)]);
     assert!(!d.app.wb.field.is_open());
 
     // The key works again afterwards.
-    d.app.wb.wheel = None;
+    d.app.wb.pointer.wheel = None;
     frame_at(&mut d, 22.7, vec![key_event(egui::Key::Escape, true)]);
     frame_at(&mut d, 22.8, vec![]);
     frame_at(&mut d, 23.0, vec![]);
     frame_at(&mut d, 30.0, vec![key_event(q, true)]);
     frame_at(&mut d, 30.1, vec![key_event(q, false)]);
-    assert!(d.app.wb.field.is_open() && d.app.wb.wheel.is_none());
+    assert!(d.app.wb.field.is_open() && d.app.wb.pointer.wheel.is_none());
 }
 
 #[test]
@@ -1863,12 +1866,15 @@ fn a_q_tap_while_the_wheel_is_still_up_replaces_it_with_the_search() {
     frame_at(&mut d, 11.5, vec![]);
     frame_at(&mut d, 11.6, vec![key_event(q, false)]);
     frame_at(&mut d, 11.8, vec![]);
-    assert!(d.app.wb.wheel.is_some(), "the wheel stays up after a hold");
+    assert!(
+        d.app.wb.pointer.wheel.is_some(),
+        "the wheel stays up after a hold"
+    );
     frame_at(&mut d, 12.0, vec![key_event(q, true)]);
     frame_at(&mut d, 12.05, vec![key_event(q, false)]);
     frame_at(&mut d, 12.1, vec![]);
     assert!(d.app.wb.field.is_open(), "a tap opens the search");
-    assert!(d.app.wb.wheel.is_none(), "and the wheel is gone");
+    assert!(d.app.wb.pointer.wheel.is_none(), "and the wheel is gone");
 }
 
 #[test]
@@ -1924,7 +1930,7 @@ fn double_clicking_a_terminal_a_feed_or_an_interruption_name_renames_it() {
 
     let double_click_label = |d: &mut Drive, sym, t0: f64| -> bool {
         let project = d.doc().project().clone();
-        let rect = d.app.wb.canvas_area.unwrap().1;
+        let rect = d.app.wb.pointer.canvas_area.unwrap().1;
         let view = d.app.canvas.schematic().unwrap();
         let origin = project.symbol(sym).unwrap().placement.origin;
         let scene = view.scene().unwrap();
@@ -2044,7 +2050,7 @@ fn the_issue_revision_window_proposes_everything_and_issues_in_one_step() {
     d.app
         .run_command(&ctx, "revision.issue", Some("Motor M3 added"));
     d.frame();
-    let draft = d.app.wb.issue.take().expect("the window opens");
+    let draft = d.app.wb.revisions.issue.take().expect("the window opens");
     assert_eq!(draft.index, "A", "the first index of the rule");
     assert_eq!(draft.description, "Motor M3 added", "text after the verb");
     assert_eq!(draft.date.len(), 10);
@@ -2053,9 +2059,9 @@ fn the_issue_revision_window_proposes_everything_and_issues_in_one_step() {
     d.app.submit_issue(draft);
     d.frame();
     assert!(
-        d.app.wb.issue.is_none(),
+        d.app.wb.revisions.issue.is_none(),
         "the window closes: {:?}",
-        d.app.wb.issue
+        d.app.wb.revisions.issue
     );
     assert_eq!(d.app.settings.initials, "TV", "the initials are remembered");
     let project = d.app.backend.document().unwrap().project();
@@ -2075,10 +2081,16 @@ fn the_issue_revision_window_proposes_everything_and_issues_in_one_step() {
     );
     // Later: an empty description is refused unless "No description" is ticked.
     d.app.run_command(&ctx, "revision.issue", None);
-    let mut blank = d.app.wb.issue.take().unwrap();
+    let mut blank = d.app.wb.revisions.issue.take().unwrap();
     blank.description = "  ".into();
     d.app.submit_issue(blank);
-    let kept = d.app.wb.issue.take().expect("the window stays open");
+    let kept = d
+        .app
+        .wb
+        .revisions
+        .issue
+        .take()
+        .expect("the window stays open");
     assert!(kept.error.as_deref().unwrap().contains("what changed"));
     assert_eq!(
         d.app
@@ -2092,11 +2104,11 @@ fn the_issue_revision_window_proposes_everything_and_issues_in_one_step() {
     );
     // The next proposal follows, and a taken index is refused in place.
     d.app.run_command(&ctx, "revision.issue", None);
-    assert_eq!(d.app.wb.issue.as_ref().unwrap().index, "B");
-    let mut again = d.app.wb.issue.take().unwrap();
+    assert_eq!(d.app.wb.revisions.issue.as_ref().unwrap().index, "B");
+    let mut again = d.app.wb.revisions.issue.take().unwrap();
     again.index = "A".into();
     d.app.submit_issue(again);
-    assert!(d.app.wb.issue.as_ref().unwrap().error.is_some());
+    assert!(d.app.wb.revisions.issue.as_ref().unwrap().error.is_some());
     d.app.run(&ctx, Action::Undo);
     d.app.run(&ctx, Action::Undo);
     d.frame();
@@ -2274,7 +2286,7 @@ fn a_double_click_on_bare_grid_starts_a_wire_without_the_wire_tool() {
         d.app.canvas.schematic().unwrap().editor.tool(),
         Tool::Select
     ));
-    let rect = d.app.wb.canvas_area.unwrap().1;
+    let rect = d.app.wb.pointer.canvas_area.unwrap().1;
     let pos = rect.center() + egui::vec2(40.0, 30.0);
     let button = |pressed| egui::Event::PointerButton {
         pos,
@@ -2730,7 +2742,7 @@ fn the_project_standard_defaults_to_iec_and_shows_in_the_title() {
     // The command opens the Project settings window.
     assert!(super::workbench::app_runs("project.standard"));
     d.app.run_command(&ctx, "project.standard", None);
-    assert!(d.app.wb.project_settings);
+    assert!(d.app.wb.project.settings);
     d.frame();
 
     // Choosing NFPA is saved in the project, shown beside the name, and
@@ -2954,11 +2966,11 @@ fn plc_tags_leave_as_files_and_the_programmers_edits_come_back() {
     let edited = dir.path().join("edited.csv");
     std::fs::write(&edited, text.replace(&row, &fields.join(";"))).unwrap();
     assert!(d.app.plc_import_tags_from(&edited));
-    let plan = &d.app.wb.plc_import.as_ref().unwrap().1;
+    let plan = &d.app.wb.plc.import.as_ref().unwrap().1;
     assert_eq!(plan.updates.len(), 1, "{plan:?}");
     d.frame();
     d.key(egui::Key::Escape, egui::Modifiers::NONE);
-    assert!(d.app.wb.plc_import.is_none());
+    assert!(d.app.wb.plc.import.is_none());
     let depth = d.doc().undo_depth();
     assert!(d.app.plc_import_tags_from(&edited));
     d.frame();

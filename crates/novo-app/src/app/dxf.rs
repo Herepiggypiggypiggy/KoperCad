@@ -142,7 +142,7 @@ impl NovoApp {
             None => self.message(Level::Info, format!("{verb} {shown}")),
         }
         if let Some(last) = written.last() {
-            self.wb.last_export = Some(last.clone());
+            self.wb.exports.last = Some(last.clone());
         }
         written
     }

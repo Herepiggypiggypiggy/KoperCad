@@ -14,7 +14,7 @@ fn saved_example(dir: &std::path::Path) -> Drive {
     d.app.run(&ctx, Action::OpenStarterExample);
     d.frame();
     assert!(d.app.save_to(&dir.join("Plant.novo")));
-    d.app.wb.pdf_dir = Some(dir.to_owned());
+    d.app.wb.exports.pdf_dir = Some(dir.to_owned());
     d
 }
 
@@ -74,10 +74,16 @@ fn the_command_opens_the_dialog_and_export_follows_the_choice() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = saved_example(dir.path());
     assert!(crate::app::workbench::app_runs("export.pdf_options"));
-    assert!(d.app.wb.pdf_options.is_none());
+    assert!(d.app.wb.exports.pdf_options.is_none());
     d.app.wb.queued.push("export.pdf_options");
     d.frame();
-    let open = d.app.wb.pdf_options.as_ref().expect("the dialog is open");
+    let open = d
+        .app
+        .wb
+        .exports
+        .pdf_options
+        .as_ref()
+        .expect("the dialog is open");
     assert_eq!(open.choice, PdfChoice::default());
 
     let all = d.app.export_pdf().expect("all pages");
@@ -129,7 +135,10 @@ fn the_command_opens_the_dialog_and_export_follows_the_choice() {
     assert_eq!(d.app.settings.pdf_choice, choice);
     d.app.wb.queued.push("export.pdf_options");
     d.frame();
-    assert_eq!(d.app.wb.pdf_options.as_ref().unwrap().choice, choice);
+    assert_eq!(
+        d.app.wb.exports.pdf_options.as_ref().unwrap().choice,
+        choice
+    );
 
     // A range outside the project exports nothing and says why.
     let bad = PdfChoice {
@@ -265,7 +274,7 @@ fn the_export_dialog_is_tall_enough_for_its_button_row_at_1280_by_768() {
         let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
         out.textures_delta.clear();
     }
-    assert!(d.app.wb.pdf_options.is_some(), "the dialog is open");
+    assert!(d.app.wb.exports.pdf_options.is_some(), "the dialog is open");
     // Window ids are made from the title; find the layer by name.
     let layer = d
         .ctx

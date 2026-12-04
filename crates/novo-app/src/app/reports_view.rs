@@ -1047,7 +1047,7 @@ impl NovoApp {
             Ok(()) => {
                 self.job_ok("export.report");
                 self.message_file(format!("Exported {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {
@@ -1468,7 +1468,7 @@ mod tests {
         d.app.run(&ctx, Action::OpenStarterExample);
         d.frame();
         assert!(d.app.save_to(&dir.join("Plant.novo")));
-        d.app.wb.pdf_dir = Some(dir.to_owned());
+        d.app.wb.exports.pdf_dir = Some(dir.to_owned());
         d
     }
 
@@ -1772,7 +1772,7 @@ mod export_command_tests {
         d.app.run(&ctx, Action::OpenStarterExample);
         d.frame();
         assert!(d.app.save_to(&dir.path().join("Plant.novo")));
-        d.app.wb.pdf_dir = Some(dir.path().to_owned());
+        d.app.wb.exports.pdf_dir = Some(dir.path().to_owned());
         let output = d.app.report_output("io").expect("the I/O list exists");
         assert!(
             output.sections.iter().all(|s| s.rows.is_empty()),
@@ -1789,7 +1789,7 @@ mod export_command_tests {
         let ctx = d.ctx.clone();
         d.app.run(&ctx, Action::NewProject);
         d.frame();
-        d.app.wb.pdf_dir = Some(dir.path().to_owned());
+        d.app.wb.exports.pdf_dir = Some(dir.path().to_owned());
         for format in [ReportFormat::Pdf, ReportFormat::Excel, ReportFormat::Csv] {
             assert!(d.app.export_report("devices", format).is_none());
             let last = d.app.messages().last().unwrap().text.clone();
@@ -1815,7 +1815,7 @@ mod export_command_tests {
         d.app.run(&ctx, Action::OpenStarterExample);
         d.frame();
         assert!(d.app.save_to(&dir.path().join("Plant.novo")));
-        d.app.wb.pdf_dir = Some(dir.path().to_owned());
+        d.app.wb.exports.pdf_dir = Some(dir.path().to_owned());
         d.app.wb.queued.push("export.report_pdf");
         d.frame();
         d.frame();
