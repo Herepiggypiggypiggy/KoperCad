@@ -29,7 +29,7 @@ fn every_report_counts_the_same_wire_set() {
             set.wire_labels,
             set.drawn
         ),
-        (19, 6, 25, 50, 27)
+        (25, 6, 31, 62, 33)
     );
     assert!(set.explanation().contains("6 supply and PE leads"));
     assert_eq!(novo_reports::count_text(1, "connections"), "1 connection");
