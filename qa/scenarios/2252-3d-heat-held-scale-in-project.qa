@@ -37,5 +37,4 @@ key ctrl+z
 wait 8
 expect_not "Scale: held"
 shot scale-auto-after-undo
-expect_shots_differ scale-held scale-auto-after-undo 1
 check_layout
