@@ -198,7 +198,7 @@ impl NovoApp {
         };
         match picked {
             Ok((from, to)) => {
-                self.wb.compare = Some(CompareWindow {
+                self.wb.revisions.compare = Some(CompareWindow {
                     from,
                     to,
                     shown: None,
@@ -213,12 +213,17 @@ impl NovoApp {
     /// Opens the window on the revision Changes mode compares with, against
     /// now (the Changes card's "Compare…" button).
     pub(super) fn open_compare_from_changes(&mut self) {
-        let base = self.wb.changes.as_ref().map(|m| m.base_index().to_owned());
+        let base = self
+            .wb
+            .changes_ui
+            .mode
+            .as_ref()
+            .map(|m| m.base_index().to_owned());
         self.open_compare(base.as_deref());
     }
 
     pub(super) fn compare_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.compare.take() else {
+        let Some(mut win) = self.wb.revisions.compare.take() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project()) else {
@@ -382,7 +387,7 @@ impl NovoApp {
             self.ask_restore(revision, scope);
         }
         if open {
-            self.wb.compare = Some(win);
+            self.wb.revisions.compare = Some(win);
         }
     }
 }

@@ -75,6 +75,11 @@
  "expect": {
   "keep_existing": true,
   "errors_max": 0,
-  "verified": true
+  "verified": true,
+  "cabinet_placed": [
+   "-F1",
+   "-K1"
+  ],
+  "cabinet_problems_max": 0
  }
 }

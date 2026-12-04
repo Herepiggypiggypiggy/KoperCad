@@ -22,7 +22,7 @@ use novo_routing::Point;
 use novo_view3d::scene::{ItemId, ItemKind};
 use novo_view3d::{Overlay, OverlayLines, Scene};
 
-use super::cabinet_routes::Tone;
+use super::cabinet::routes::Tone;
 use super::view3d_wires::WireFacts;
 
 /// How the length of one wire was found, as the wire list states it.

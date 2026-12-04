@@ -609,8 +609,8 @@ fn heater_thermostat() -> Result<MacroFile> {
 /// Three-phase incomer: main switch, an outgoing three-pole breaker for the
 /// power circuits, a one-pole breaker for the control supply, and the N and
 /// PE terminals. Place it above the starters and wire its outputs to their
-/// L1 L2 L3, PE, control supply and N points. Open points: L1 L2 L3, N and
-/// PE above (the supply), the outputs below.
+/// L1 L2 L3, PE, control supply and N points. Open points: the incoming
+/// terminals L1 L2 L3, N and PE above (the supply), the outputs below.
 fn three_phase_supply() -> Result<MacroFile> {
     capture(
         "Three-phase supply",
@@ -638,6 +638,14 @@ fn three_phase_supply() -> Result<MacroFile> {
             s.wire((q1s, 3), (f1s, 2))?;
             s.wire((q1s, 5), (f1s, 4))?;
             s.bus(64.0, &[(q1s, 1), (f1s, 0), (f2s, 0)])?;
+            // The incoming supply ends at terminals, as a panel builder draws it
+            // (IEC 60204-1, 13.1.1): L1 L2 L3 enter on the top row and run on to
+            // the main switch, next to the N and PE terminals.
+            for pole in 0..3u16 {
+                let x = s.at(q1s, pole * 2).x;
+                let terminal = s.put_plain("iec/terminals/terminal", x, 16.0)?;
+                s.wire((terminal, 1), (q1s, pole * 2))?;
+            }
             // N and PE pass through their terminals; the outputs below the
             // terminals go to the loads.
             s.put_plain("iec/terminals/terminal_pe", 64.0, 40.0)?;

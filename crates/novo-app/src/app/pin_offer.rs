@@ -81,11 +81,11 @@ impl NovoApp {
             .device(device)
             .map(|d| d.tag.to_string())
             .unwrap_or_default();
-        self.wb.pin_offer = Some(PinOffer { device, tag, fix });
+        self.wb.parts_ui.pin_offer = Some(PinOffer { device, tag, fix });
     }
 
     pub(super) fn pin_offer_dialog(&mut self, ctx: &egui::Context) {
-        let Some(offer) = &self.wb.pin_offer else {
+        let Some(offer) = &self.wb.parts_ui.pin_offer else {
             return;
         };
         let alive = self
@@ -93,10 +93,10 @@ impl NovoApp {
             .document()
             .is_some_and(|d| d.project().device(offer.device).is_some());
         if !alive {
-            self.wb.pin_offer = None;
+            self.wb.parts_ui.pin_offer = None;
             return;
         }
-        let Some(offer) = &self.wb.pin_offer else {
+        let Some(offer) = &self.wb.parts_ui.pin_offer else {
             return;
         };
         let (mut rename, mut keep, mut never) = (false, false, false);
@@ -129,7 +129,7 @@ impl NovoApp {
             },
         );
         if rename {
-            if let Some(offer) = self.wb.pin_offer.take() {
+            if let Some(offer) = self.wb.parts_ui.pin_offer.take() {
                 match self.execute(offer.fix.command) {
                     Some(Ok(_)) => {
                         self.message(Level::Info, "Renamed the terminals to the usual names")
@@ -141,14 +141,14 @@ impl NovoApp {
                 }
             }
         } else if never {
-            self.wb.pin_offer = None;
+            self.wb.parts_ui.pin_offer = None;
             self.set_pin_offer_wanted(false);
             self.message(
                 Level::Info,
                 "Will not ask again in this project (Project > Rules, Usual pin names)",
             );
         } else if keep || modal.should_close() {
-            self.wb.pin_offer = None;
+            self.wb.parts_ui.pin_offer = None;
         }
     }
 }

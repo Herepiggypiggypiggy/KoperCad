@@ -58,7 +58,7 @@ fn exporting_the_pdf_leaves_the_project_as_it_was() {
     let (mut d, path) = project_with_a_strip(dir.path());
     d.app.open_path(&path);
     d.frame();
-    d.app.wb.pdf_dir = Some(dir.path().to_path_buf());
+    d.app.wb.exports.pdf_dir = Some(dir.path().to_path_buf());
     let pages = page_count(&d);
     assert!(d.app.export_pdf().is_some());
     d.frame();
@@ -93,7 +93,7 @@ fn a_cabinet_made_in_the_cabinet_workspace_stays_there_and_its_page_is_told_apar
     d.frame();
     d.app.switch_workspace(super::workspace::Workspace::Cabinet);
     d.app
-        .perform(super::outline_tree::Act::NewCabinet { in_group: None });
+        .perform(super::outline::tree::Act::NewCabinet { in_group: None });
     d.frame();
     d.frame();
     d.frame_with(vec![]);

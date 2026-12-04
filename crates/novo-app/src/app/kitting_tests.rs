@@ -29,10 +29,10 @@ fn the_kitting_tab_renders_and_works_out_a_plan() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "view.bench", None);
     d.frame();
-    d.app.wb.bench.as_mut().expect("open").tab = Tab::Kitting;
+    d.app.wb.modes.bench.as_mut().expect("open").tab = Tab::Kitting;
     d.frame();
     d.frame();
-    let state = d.app.wb.bench.as_ref().expect("open");
+    let state = d.app.wb.modes.bench.as_ref().expect("open");
     let draft = state.kit.current().expect("the defaults read");
     assert_eq!(draft, KitSettings::default());
 }
@@ -44,10 +44,10 @@ fn the_command_writes_a_pdf_next_to_the_project() {
     let file = dir.path().join("Plant 3.novo");
     assert!(d.app.save_to(&file));
     d.frame();
-    d.app.wb.last_export = None;
+    d.app.wb.exports.last = None;
     d.app.run_command(&ctx, "export.kitting", None);
     d.frame();
-    let path = d.app.wb.last_export.clone().expect("exported");
+    let path = d.app.wb.exports.last.clone().expect("exported");
     let name = path.file_name().unwrap().to_string_lossy().into_owned();
     assert!(
         name.contains("kitting list") && name.ends_with(".pdf"),
@@ -79,22 +79,31 @@ fn the_export_follows_the_draft_and_falls_back_when_it_does_not_read() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "view.bench", None);
     d.frame();
-    d.app.wb.bench.as_mut().unwrap().tab = Tab::Kitting;
+    d.app.wb.modes.bench.as_mut().unwrap().tab = Tab::Kitting;
     d.frame();
     // Short bars in the draft: the 200 mm duct is cut from a 1000 mm bar.
     {
-        let kit = &mut d.app.wb.bench.as_mut().unwrap().kit;
+        let kit = &mut d.app.wb.modes.bench.as_mut().unwrap().kit;
         kit.set_text_for_test("1000", "1000");
     }
     let a = dir.path().join("a.pdf");
     assert_eq!(d.app.export_kitting_to(&a), Some(a.clone()));
-    let draft = d.app.wb.bench.as_ref().unwrap().kit.current().unwrap();
+    let draft = d
+        .app
+        .wb
+        .modes
+        .bench
+        .as_ref()
+        .unwrap()
+        .kit
+        .current()
+        .unwrap();
     assert_eq!(draft.duct_stock_mm, vec![1000.0]);
     let plan = kit_plan(d.doc().project(), &draft);
     assert_eq!(plan.saw[0].plan.bought, vec![(1000.0, 1)]);
     // Text that is not a length: the draft does not read, the project's settings are used.
     {
-        let kit = &mut d.app.wb.bench.as_mut().unwrap().kit;
+        let kit = &mut d.app.wb.modes.bench.as_mut().unwrap().kit;
         kit.set_text_for_test("tall", "1000");
         assert!(kit.current().is_none());
     }
@@ -121,10 +130,21 @@ fn settings_saved_to_the_project_come_back_when_the_window_reopens() {
     );
     d.app.run_command(&ctx, "view.bench", None);
     d.frame();
-    d.app.wb.bench.as_mut().unwrap().tab = Tab::Kitting;
+    d.app.wb.modes.bench.as_mut().unwrap().tab = Tab::Kitting;
     d.frame();
     d.frame();
-    assert_eq!(d.app.wb.bench.as_ref().unwrap().kit.current().unwrap(), s);
+    assert_eq!(
+        d.app
+            .wb
+            .modes
+            .bench
+            .as_ref()
+            .unwrap()
+            .kit
+            .current()
+            .unwrap(),
+        s
+    );
     // The held 40 x 60 duct piece of 700 mm covers the 200 mm duct of the cabinet.
     let plan = kit_plan(d.doc().project(), &s);
     assert_eq!(plan.saw[0].plan.bars_bought(), 0);

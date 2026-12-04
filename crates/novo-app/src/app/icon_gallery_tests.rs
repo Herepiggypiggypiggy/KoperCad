@@ -10,14 +10,14 @@ use super::icon_gallery::{home_text, matching};
 fn the_command_opens_and_closes_the_gallery() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    assert!(!d.app.wb.icon_gallery.open);
+    assert!(!d.app.wb.shell.icon_gallery.open);
     d.app.wb.queued.push("view.icon_gallery");
     d.frame();
     d.frame();
-    assert!(d.app.wb.icon_gallery.open);
+    assert!(d.app.wb.shell.icon_gallery.open);
     d.app.wb.queued.push("view.icon_gallery");
     d.frame();
-    assert!(!d.app.wb.icon_gallery.open);
+    assert!(!d.app.wb.shell.icon_gallery.open);
 }
 
 #[test]
@@ -40,10 +40,10 @@ fn the_open_gallery_draws_in_both_themes_and_tabs() {
             },
         );
         for tab in 0..2 {
-            d.app.wb.icon_gallery.set_tab(tab);
+            d.app.wb.shell.icon_gallery.set_tab(tab);
             d.frame();
             d.frame();
-            assert!(d.app.wb.icon_gallery.open, "dark {dark}, tab {tab}");
+            assert!(d.app.wb.shell.icon_gallery.open, "dark {dark}, tab {tab}");
         }
     }
 }
@@ -77,7 +77,7 @@ fn every_command_shows_a_home_in_the_table() {
 #[test]
 fn add_on_icons_and_commands_show_in_the_gallery_and_leave_when_unloaded() {
     use novo_theme::{drawn, presentation};
-    let _tables = super::addons_look::TABLES
+    let _tables = super::addons::look::TABLES
         .lock()
         .unwrap_or_else(|e| e.into_inner());
     let icon = drawn::register(drawn::IconSpec {
@@ -107,7 +107,7 @@ fn add_on_icons_and_commands_show_in_the_gallery_and_leave_when_unloaded() {
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.wb.queued.push("view.icon_gallery");
     for tab in 0..2 {
-        d.app.wb.icon_gallery.set_tab(tab);
+        d.app.wb.shell.icon_gallery.set_tab(tab);
         d.frame();
         d.frame();
     }

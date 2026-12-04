@@ -86,11 +86,11 @@ pub(super) fn visible(
 impl NovoApp {
     /// Opens a centre with nothing picked.
     pub(super) fn open_centre(&mut self, kind: Centre) {
-        self.wb.centre = Some(CentreWindow::new(kind));
+        self.wb.shell.centre = Some(CentreWindow::new(kind));
     }
 
     pub(super) fn centre_window(&mut self, ctx: &egui::Context) {
-        let Some(mut state) = self.wb.centre.take() else {
+        let Some(mut state) = self.wb.shell.centre.take() else {
             return;
         };
         let mut run: Option<&'static str> = None;
@@ -115,7 +115,7 @@ impl NovoApp {
             self.settings.remember_action(id);
             self.wb.queued.push(id);
         } else if !close && !modal.should_close() {
-            self.wb.centre = Some(state);
+            self.wb.shell.centre = Some(state);
         }
     }
 
@@ -399,7 +399,7 @@ impl NovoApp {
         }
         if let Some(reason) = self.command_unavailable(info) {
             ui.add_space(10.0);
-            super::flags_shell::inline_flag(ui, false, false, "Not available now", reason);
+            super::flags::shell::inline_flag(ui, false, false, "Not available now", reason);
         }
         ui.add_space(10.0);
         ui.label(

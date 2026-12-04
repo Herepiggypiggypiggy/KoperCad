@@ -71,11 +71,11 @@ pub(crate) fn build_example_named(
         for page in empty {
             tx.delete_page(page)?;
         }
-        novo_examples::motor_starter_in(tx)?;
+        novo_examples::motor_starter_with_supply_in(tx)?;
         give_potentials_their_voltage(tx)?;
         // The pages are filed by their devices' tags (=A1, +CAB), so the
         // outline shows the example as a tree.
-        super::outline_tree::auto_file(tx)?;
+        super::outline::tree::auto_file(tx)?;
         // Numbered with the project's scheme, so the wire list, the labels and
         // the commissioning list name wires by number and not by id.
         novo_numbering::number_new_wires(tx)?;
@@ -176,6 +176,28 @@ fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
             );
         })?;
     }
+    // The incoming strip -X0 has six blocks (L1, L2, L3, PE, L, N).
+    let supply_strip = tx
+        .project()
+        .devices_by_tag(&DeviceTag::parse("=A1+CAB-X0")?)
+        .first()
+        .copied();
+    if let Some(strip) = supply_strip {
+        tx.update::<Device>(strip, |d| {
+            for (key, value) in [
+                ("width_mm", 36.4),
+                ("height_mm", 47.5),
+                ("depth_mm", 42.5),
+                ("power_loss_w", 1.8),
+            ] {
+                d.properties.insert(key.into(), Value::Float(value));
+            }
+            d.properties.insert(
+                novo_thermal::bridge::LOSS_SOURCE_PROPERTY.into(),
+                Value::Text("estimated".into()),
+            );
+        })?;
+    }
     // The stop and start buttons stay on the plate here: a button on the door
     // needs a wiring opening before its wires can be routed, and the example
     // routes every wire. In a real cabinet Place all puts them on the door.
@@ -259,7 +281,7 @@ pub(super) fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()>
         }
     }
     let layout = load(tx.project(), cab).expect("the plate was just set");
-    let (plan, _) = super::cabinet_rules::plan(tx.project(), cab, &layout, &RuleSet::standard());
+    let (plan, _) = super::cabinet::rules::plan(tx.project(), cab, &layout, &RuleSet::standard());
     apply_plan(tx, cab, &plan)
 }
 
@@ -275,8 +297,8 @@ impl NovoApp {
     /// The EMC example: the starter plus a drive, a motor cable and signals.
     pub(super) fn open_emc_example(&mut self) {
         self.open_built_example(
-            super::emc_demo::EMC_EXAMPLE_NAME,
-            super::emc_demo::build_emc_example,
+            super::emc::demo::EMC_EXAMPLE_NAME,
+            super::emc::demo::build_emc_example,
         );
     }
 

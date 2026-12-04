@@ -51,7 +51,7 @@ impl Lv {
             .unwrap_or_else(|| "<end>".into())
     }
     pub fn key(&mut self, key: egui::Key, modifiers: egui::Modifiers) {
-        let canvas = self.d.app.wb.canvas_area.unwrap().1;
+        let canvas = self.d.app.wb.pointer.canvas_area.unwrap().1;
         self.d
             .frame_with(vec![egui::Event::PointerMoved(canvas.center())]);
         for pressed in [true, false] {
@@ -245,7 +245,13 @@ impl Lv {
     /// Where a world point (mm) is on screen, bringing it into view first.
     pub fn screen(&mut self, x: f64, y: f64) -> egui::Pos2 {
         for _ in 0..3 {
-            let (_, rect) = self.d.app.wb.canvas_area.expect("the canvas was shown");
+            let (_, rect) = self
+                .d
+                .app
+                .wb
+                .pointer
+                .canvas_area
+                .expect("the canvas was shown");
             let view = self.d.app.canvas.schematic().expect("the editor canvas");
             let p = novo_canvas::Vec2::new(x as f32, y as f32);
             let at = view.canvas.viewport.world_to_screen(p);
@@ -561,7 +567,7 @@ fn numbers_by_wire(
 fn the_number_button_is_disabled_when_there_is_nothing_to_change() {
     let mut lv = Lv::start("wire-numbers");
     lv.palette("wire numbering");
-    assert!(lv.d.app.wb.numbering.is_some());
+    assert!(lv.d.app.wb.engineering.numbering.is_some());
     assert!(!lv.is_disabled("Number"), "seven nets still have no number");
     assert_eq!(
         crate::app::numbering::number_blocked(&novo_numbering::plan(
@@ -646,7 +652,7 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     // preview: the window and its plan
     lv.not_yet("preview");
     lv.palette("wire numbering");
-    assert!(lv.d.app.wb.numbering.is_some());
+    assert!(lv.d.app.wb.engineering.numbering.is_some());
     for label in ["Preview", "Number", "Close window"] {
         assert!(lv.has_label(label), "the window shows `{label}`");
     }
@@ -675,7 +681,7 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     let before = numbers_by_wire(lv.project());
     lv.ticked_then_next("preview");
     lv.click_label("Close window");
-    assert!(lv.d.app.wb.numbering.is_none());
+    assert!(lv.d.app.wb.engineering.numbering.is_none());
     assert_eq!(
         numbers_by_wire(lv.project()),
         before,
@@ -734,7 +740,7 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     // renumber: window opens on Selection; Project, then Renumber
     lv.not_yet("renumber");
     lv.palette("renumber wires");
-    assert!(lv.d.app.wb.numbering.is_some());
+    assert!(lv.d.app.wb.engineering.numbering.is_some());
     lv.ticked("renumber");
     for label in ["Project", "Renumber"] {
         assert!(lv.has_label(label), "the window shows `{label}`");
@@ -744,8 +750,8 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     assert_eq!(lv.last(), "Wire numbers: 5 renumbered, 4 unchanged");
     lv.d.app.learn_move(crate::app::learn::Move::Next);
     lv.frames(1);
-    assert!(lv.d.app.wb.numbering.is_none() || lv.has_label("Close window"));
-    if lv.d.app.wb.numbering.is_some() {
+    assert!(lv.d.app.wb.engineering.numbering.is_none() || lv.has_label("Close window"));
+    if lv.d.app.wb.engineering.numbering.is_some() {
         lv.click_label("Close window");
     }
 
@@ -920,9 +926,9 @@ fn plc_io_each_instruction_works_in_the_app() {
     // renumber: the preview, then Enter
     lv.not_yet("renumber");
     lv.palette("renumber io");
-    assert!(lv.d.app.wb.renumber.is_some(), "the preview is waiting");
+    assert!(lv.d.app.wb.plc.renumber.is_some(), "the preview is waiting");
     assert!(lv.has_label("Renumber (Enter)") && lv.has_label("Cancel (Esc)"));
-    let plans = lv.d.app.wb.renumber.as_ref().unwrap();
+    let plans = lv.d.app.wb.plc.renumber.as_ref().unwrap();
     let moves: Vec<(u32, u32)> = plans
         .iter()
         .flat_map(|p| p.moves.iter().map(|m| (m.from.unwrap(), m.to)))

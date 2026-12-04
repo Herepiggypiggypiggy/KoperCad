@@ -268,25 +268,25 @@ mod tests {
         let files: [(&str, &str, &[&str], &[&str]); 5] = [
             (
                 "safety.rs",
-                include_str!("safety.rs"),
+                include_str!("safety/mod.rs"),
                 &["PFHd {"],
                 &["DISCLAIMER", "model_labels::"],
             ),
             (
                 "safety_functions.rs",
-                include_str!("safety_functions.rs"),
+                include_str!("safety/functions.rs"),
                 &["PFHd {"],
                 &["DISCLAIMER", "model_labels::"],
             ),
             (
-                "simulate.rs",
-                include_str!("simulate.rs"),
+                "sim/mod.rs",
+                include_str!("sim/mod.rs"),
                 &["peak_line_current"],
                 &["model_labels::"],
             ),
             (
                 "calculations.rs",
-                include_str!("calculations.rs"),
+                include_str!("calculations/mod.rs"),
                 &["rating"],
                 &["PLANNING_NOTE", "model_labels::"],
             ),

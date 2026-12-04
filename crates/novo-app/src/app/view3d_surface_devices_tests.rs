@@ -13,7 +13,7 @@ use novo_view3d::scene::{Item, ItemId, ItemKind, PlateFrame, Scene};
 use novo_view3d::widget::ItemDrag;
 use novo_view3d::{Overlay, Ray, ViewState};
 
-use super::cabinet_surfaces::{SurfaceRow, SurfaceSummary};
+use super::cabinet::surfaces::{SurfaceRow, SurfaceSummary};
 use super::test_support::drive_with_cabinet;
 use super::view3d_move::Edit;
 use super::view3d_nudge::Step;
@@ -295,7 +295,7 @@ fn a_device_on_every_surface_stands_into_the_enclosure_from_its_pane() {
             })
             .unwrap();
         let project = d.app.backend.document().unwrap().project();
-        let summary = super::cabinet_surfaces::summarize(project, cab).unwrap();
+        let summary = super::cabinet::surfaces::summarize(project, cab).unwrap();
         let stored = novo_layout::model::load(project, cab).unwrap();
         let mut scene = Scene::new(FRAME);
         push(&mut scene, &summary, &stored, &Inputs::default());

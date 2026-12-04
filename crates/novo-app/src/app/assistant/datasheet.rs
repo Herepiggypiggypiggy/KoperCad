@@ -416,10 +416,10 @@ impl NovoApp {
                         ui.label(format!("Note: {}", review.notes));
                     }
                     for line in &review.refused {
-                        crate::app::flags_shell::inline_flag(ui, false, false, "Left out", line);
+                        crate::app::flags::shell::inline_flag(ui, false, false, "Left out", line);
                     }
                     if duplicate {
-                        crate::app::flags_shell::inline_flag(
+                        crate::app::flags::shell::inline_flag(
                             ui,
                             false,
                             false,
@@ -430,7 +430,7 @@ impl NovoApp {
                     }
                     let problem = review.problem();
                     if let Some(p) = &problem {
-                        crate::app::flags_shell::inline_flag(
+                        crate::app::flags::shell::inline_flag(
                             ui,
                             true,
                             false,

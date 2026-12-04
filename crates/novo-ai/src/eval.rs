@@ -106,6 +106,8 @@ pub struct Expect {
     pub cabinet_problems_max: Option<usize>,
     /// Devices that must carry a part with this order number.
     pub assigned: Vec<AssignedIs>,
+    /// Least edit score (0 to 100) for a change to an existing drawing.
+    pub edit_score_min: Option<u32>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -222,6 +224,8 @@ pub struct RunReport {
     pub diff: Vec<String>,
     /// The program's 0 to 100 score of what was built (None when nothing was drawn).
     pub score: Option<crate::engineer::score::Score>,
+    /// For edits of an existing drawing: how cleanly the old work was left alone.
+    pub edit_score: Option<crate::engineer::score::EditScore>,
     /// Every tool call with its answer, in order.
     pub log: Vec<crate::engineer::host::LogEntry>,
 }
@@ -297,7 +301,7 @@ pub fn base_document(setup: &[Setup], resources: &Resources) -> Result<Document,
             catalog: &resources.catalog,
         };
         doc.transact("Setup", |tx| {
-            actions::run(tx, &env, &s.action, &s.args).map_err(|why| {
+            actions::run_unnumbered(tx, &env, &s.action, &s.args).map_err(|why| {
                 novo_core::ModelError::Refused {
                     what: format!("setup step {}", i + 1),
                     reason: why,
@@ -327,6 +331,7 @@ pub fn run(scenario: &Scenario, mode: &Mode) -> RunReport {
         problems_after: Vec::new(),
         diff: Vec::new(),
         score: None,
+        edit_score: None,
         log: Vec::new(),
     };
     if let Err(e) = run_inner(scenario, mode, &mut report) {
@@ -487,6 +492,21 @@ fn run_inner(s: &Scenario, mode: &Mode, report: &mut RunReport) -> Result<(), St
     );
     report.score =
         crate::engineer::score::score(&base, &after, overclaims(&report.final_text).len());
+    if base.symbols().next().is_some() {
+        report.edit_score = Some(crate::engineer::score::edit_score(
+            &base,
+            &after,
+            report.score.as_ref(),
+        ));
+    }
+    if let (Some(min), Some(es)) = (s.expect.edit_score_min, &report.edit_score) {
+        push(
+            &mut report.checks,
+            &format!("edit score >= {min}"),
+            es.total() >= min,
+            es.text(),
+        );
+    }
     push(
         &mut report.checks,
         "no unqualified compliance claims in the answer",
@@ -538,11 +558,20 @@ fn check_expect(
     r: &mut RunReport,
 ) {
     let tags: Vec<String> = after.devices().map(|d| d.tag.to_string()).collect();
+    // "-M1" in a scenario means that device wherever it stands: "+FLD-M1" counts.
+    let tag_exists = |t: &String| {
+        tags.contains(t)
+            || (!t.contains('+')
+                && tags.iter().any(|x| {
+                    x.rsplit_once('-')
+                        .is_some_and(|(_, n)| t.strip_prefix('-') == Some(n))
+                }))
+    };
     for t in &e.devices_include {
         push(
             &mut r.checks,
             &format!("device {t} exists"),
-            tags.contains(t),
+            tag_exists(t),
             format!("devices: {}", tags.join(" ")),
         );
     }
@@ -782,6 +811,42 @@ pub fn bench() -> Vec<Scenario> {
 
 const BENCH: &[(&str, &str)] = &[
     (
+        "edit-fuse-in-control-wire",
+        include_str!("../eval/bench/edit-fuse-in-control-wire.json"),
+    ),
+    (
+        "edit-remove-stop-keep-rung",
+        include_str!("../eval/bench/edit-remove-stop-keep-rung.json"),
+    ),
+    (
+        "edit-contactor-with-far-contact",
+        include_str!("../eval/bench/edit-contactor-with-far-contact.json"),
+    ),
+    (
+        "edit-buttons-to-new-page",
+        include_str!("../eval/bench/edit-buttons-to-new-page.json"),
+    ),
+    (
+        "edit-swap-start-button",
+        include_str!("../eval/bench/edit-swap-start-button.json"),
+    ),
+    (
+        "edit-second-starter",
+        include_str!("../eval/bench/edit-second-starter.json"),
+    ),
+    (
+        "edit-estop-in-control",
+        include_str!("../eval/bench/edit-estop-in-control.json"),
+    ),
+    (
+        "edit-crowded-add-lamps",
+        include_str!("../eval/bench/edit-crowded-add-lamps.json"),
+    ),
+    (
+        "edit-leave-layout-alone",
+        include_str!("../eval/bench/edit-leave-layout-alone.json"),
+    ),
+    (
         "add-run-lamp",
         include_str!("../eval/bench/add-run-lamp.json"),
     ),
@@ -790,13 +855,41 @@ const BENCH: &[(&str, &str)] = &[
         include_str!("../eval/bench/ambiguous-safety.json"),
     ),
     (
+        "cabinet-door-pilots",
+        include_str!("../eval/bench/cabinet-door-pilots.json"),
+    ),
+    (
+        "cabinet-fix-the-heap",
+        include_str!("../eval/bench/cabinet-fix-the-heap.json"),
+    ),
+    (
         "cabinet-for-starter",
         include_str!("../eval/bench/cabinet-for-starter.json"),
+    ),
+    (
+        "cabinet-hot-and-cold",
+        include_str!("../eval/bench/cabinet-hot-and-cold.json"),
     ),
     ("dol-2k2", include_str!("../eval/bench/dol-2k2.json")),
     (
         "lamp-from-button",
         include_str!("../eval/bench/lamp-from-button.json"),
+    ),
+    (
+        "machine-conveyor-3-motors",
+        include_str!("../eval/bench/machine-conveyor-3-motors.json"),
+    ),
+    (
+        "machine-hoist-safety",
+        include_str!("../eval/bench/machine-hoist-safety.json"),
+    ),
+    (
+        "machine-packaging-line",
+        include_str!("../eval/bench/machine-packaging-line.json"),
+    ),
+    (
+        "machine-pump-station",
+        include_str!("../eval/bench/machine-pump-station.json"),
     ),
     (
         "motor-to-7k5",
@@ -846,6 +939,19 @@ const SOURCES: &[(&str, &str)] = &[
     (
         "create-reversing-starter",
         include_str!("../eval/create-reversing-starter.json"),
+    ),
+    ("create-plc-io", include_str!("../eval/create-plc-io.json")),
+    (
+        "create-safety-circuit",
+        include_str!("../eval/create-safety-circuit.json"),
+    ),
+    (
+        "create-field-wiring",
+        include_str!("../eval/create-field-wiring.json"),
+    ),
+    (
+        "create-two-page-feed",
+        include_str!("../eval/create-two-page-feed.json"),
     ),
     (
         "create-plc-conveyor",
@@ -966,6 +1072,13 @@ pub fn markdown(mode: &Mode, reports: &[RunReport]) -> String {
             out.push_str(&format!("\nScore (program-computed): {}", sc.text()));
             if !sc.notes.is_empty() {
                 out.push_str(&format!(": {}", sc.notes.join("; ")));
+            }
+            out.push('\n');
+        }
+        if let Some(es) = &r.edit_score {
+            out.push_str(&format!("\nEdit score (program-computed): {}", es.text()));
+            if !es.notes.is_empty() {
+                out.push_str(&format!(": {}", es.notes.join("; ")));
             }
             out.push('\n');
         }

@@ -208,10 +208,11 @@ pub fn insulation(colour: Colour) -> WireColour {
 
 /// The colour a wire has in the schematic: its own colour, else the name of
 /// its cable core when that is a colour code, else the colour its potential
-/// has in 3d-look.md section 3: protective earth green-yellow, neutral and
-/// 0 V blue, positive DC red. A line conductor stays plain: whether it is
-/// power (black) or control (red) is not in the model. `None` when none of
-/// these applies or the text is not a colour the standards checks know.
+/// has on the 2D plate: protective earth green-yellow, neutral light blue,
+/// 0 V black, positive DC red, and a wire that carries L1, L2 or L3 brown,
+/// orange or grey (read from its potential, else from its pin names). Any
+/// other wire stays plain. `None` when none of these applies or the text is
+/// not a colour the standards checks know.
 pub fn wire_colour(project: &Project, wire: WireId) -> Option<WireColour> {
     wire_colour_in(project, &project.netlist(), wire)
 }
@@ -231,14 +232,26 @@ fn wire_colour_in(project: &Project, netlist: &Netlist, wire: WireId) -> Option<
                 let potential = netlist.net(netlist.net_of_wire(w)?).potential()?;
                 match project.potential(potential)?.kind {
                     PotentialKind::ProtectiveEarth => Some(Colour::GreenYellow),
-                    PotentialKind::Neutral | PotentialKind::DcNegative => Some(Colour::Blue),
+                    PotentialKind::Neutral => Some(Colour::Turquoise),
+                    PotentialKind::DcNegative => Some(Colour::Black),
                     PotentialKind::DcPositive => Some(Colour::Red),
                     PotentialKind::Line | PotentialKind::Pen | PotentialKind::Signal => None,
                 }
             })
         }
     };
-    colour.map(insulation)
+    if let Some(c) = colour {
+        return Some(insulation(c));
+    }
+    // No colour of its own: the colour of the phase it carries (L1 brown, L2 orange, L3 grey),
+    // the same as the 2D plate; a wire on no known potential stays plain.
+    let look = novo_routing::look::Look::of(project, netlist, w);
+    match look.conductor {
+        novo_routing::look::Conductor::L1 => Some(insulation(Colour::Brown)),
+        novo_routing::look::Conductor::L2 => Some(insulation(Colour::Orange)),
+        novo_routing::look::Conductor::L3 => Some(insulation(Colour::Grey)),
+        _ => None,
+    }
 }
 
 /// The routed wires that lie on the plate of `id`, ready for the scene. The
@@ -262,6 +275,56 @@ pub fn wires_with(
         .into_iter()
         .map(|c| (c.id, c.diameter_mm))
         .collect();
+    // A wire with no section is drawn at the section its load and protective
+    // device need (an estimate), so the drawing still shows which wires are
+    // heavy. Worked out once, and only when some wire needs it.
+    let mut sizes: Option<novo_checks::wire_size::WireSizes> = None;
+    let mut needed = |wire: u64| -> Option<f64> {
+        let sizes = sizes.get_or_insert_with(|| {
+            let tables = novo_checks::calc::tables::TableSet::builtin();
+            let diagram = novo_checks::single_line::single_line(
+                project,
+                &netlist,
+                &tables,
+                &std::collections::BTreeMap::new(),
+            );
+            let grouping = novo_checks::wire_size::grouping_from_ducts(&diagram, routed);
+            novo_checks::wire_size::size_from(project, &diagram, &tables, &grouping)
+        });
+        let (mm2, _) = sizes.get(WireId::from(wire))?.drawn_mm2()?;
+        novo_routing::model::wire_diameter_mm(Some(mm2))
+    };
+    // The drawn width of every wire: its own section, else the estimate above.
+    let drawn: std::collections::HashMap<u64, Option<f64>> = plan
+        .routes
+        .iter()
+        .map(|r| {
+            (
+                r.job,
+                diameters
+                    .get(&r.job)
+                    .copied()
+                    .flatten()
+                    .or_else(|| needed(r.job)),
+            )
+        })
+        .collect();
+    // Wires that share a stretch of duct run side by side, each in its own lane, as on the
+    // 2D plate.
+    let ducted: Vec<(u64, Vec<(f64, f64)>)> = plan
+        .routes
+        .iter()
+        .filter(|r| r.kind != Kind::FreeAir)
+        .map(|r| (r.job, r.points.iter().map(|p| (p.x, p.y)).collect()))
+        .collect();
+    let width = |job: u64| {
+        drawn
+            .get(&job)
+            .copied()
+            .flatten()
+            .unwrap_or(super::WIRE_DIAMETER_MM)
+    };
+    let shifts = novo_routing::look::lane_shifts(&ducted, &width);
     plan.routes
         .iter()
         .map(|r| WireInput {
@@ -270,9 +333,16 @@ pub fn wires_with(
                 Kind::Ducted => WireKind::Ducted,
                 Kind::FreeAir => WireKind::FreeAir,
             },
-            points: r.points.iter().map(|p| (p.x, p.y)).collect(),
+            points: {
+                let pts: Vec<(f64, f64)> = r.points.iter().map(|p| (p.x, p.y)).collect();
+                if r.kind == Kind::FreeAir {
+                    pts
+                } else {
+                    novo_routing::look::shifted(&pts, r.job, &shifts)
+                }
+            },
             ducts: r.ducts.clone(),
-            diameter_mm: diameters.get(&r.job).copied().flatten(),
+            diameter_mm: drawn.get(&r.job).copied().flatten(),
             colour: wire_colour_in(project, &netlist, WireId::from(r.job)),
         })
         .collect()

@@ -45,8 +45,8 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
     let (_dir, d, folder) = example_pack();
     let cards = pdf_text(&folder.join("1 Work cards.pdf"));
     for line in [
-        // The step counts: 42 on the cards, 17 on the build order strip (checked below).
-        "STEP 2 of 42",
+        // The step counts: 50 on the cards, 18 on the build order strip (checked below).
+        "STEP 2 of 50",
         "Tools and materials",
         "Tick-off sheet",
         "Must measure 100 mm",
@@ -83,8 +83,8 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
     let cab = project.structures().find(|s| s.enclosure).unwrap().id;
     assert_eq!(
         crate::app::view3d_build_order::sequence(project, cab).len(),
-        17,
-        "Step 2 of 17 on the strip"
+        18,
+        "Step 2 of 18 on the strip"
     );
     // Wire cards hold nine wires: the group Control has 19 rows on three cards, 1 of 3 to 3 of 3.
     assert!(cards.contains("Control (1 of 3)") && cards.contains("Control (3 of 3)"));

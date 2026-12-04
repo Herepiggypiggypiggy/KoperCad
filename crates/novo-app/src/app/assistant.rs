@@ -1526,6 +1526,7 @@ fn tool_phrase(name: &str) -> &'static str {
         "selection" => "Looked at your selection",
         "read_project" => "Read part of the project",
         "propose_edit" => "Made an edit in the draft",
+        "propose_batch" => "Made several edits in the draft",
         "run_checks" => "Ran the design checks on the draft",
         "standards_report" => "Looked at the standards report",
         "read_report" => "Read a report",
@@ -1533,6 +1534,9 @@ fn tool_phrase(name: &str) -> &'static str {
         "list_symbols" => "Searched the symbol library",
         "ask_user" => "Asked you a question",
         "view_page" => "Looked at the page",
+        "view_cabinet" => "Looked at the cabinet plate",
+        "build_cabinet" => "Laid out the cabinet",
+        "page_map" => "Measured what is on the page",
         _ => "Used a tool",
     }
 }

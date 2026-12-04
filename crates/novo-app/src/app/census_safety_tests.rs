@@ -5,21 +5,21 @@
 //! per area, so two lane PRs never edit the same number) and only goes down.
 
 const FILES: &[&str] = &[
-    "emc",
-    "emc_adapter",
-    "emc_view",
-    "emc_schematic",
-    "emc_record",
-    "emc_plate",
-    "safety",
-    "safety_calc",
-    "safety_functions",
-    "safety_report",
+    "emc/mod",
+    "emc/adapter",
+    "emc/view",
+    "emc/schematic",
+    "emc/record",
+    "emc/plate",
+    "safety/mod",
+    "safety/calc",
+    "safety/functions",
+    "safety/report",
     "protection",
-    "calculations",
-    "calculations_mechanical",
-    "standards",
-    "standards_report",
+    "calculations/mod",
+    "calculations/mechanical",
+    "standards/mod",
+    "standards/report",
     "electrical",
 ];
 
@@ -28,7 +28,8 @@ fn census() -> usize {
     FILES
         .iter()
         .map(|f| {
-            let text = std::fs::read_to_string(dir.join(format!("{f}.rs"))).unwrap_or_default();
+            let text = std::fs::read_to_string(dir.join(format!("{f}.rs")))
+                .unwrap_or_else(|e| panic!("census file {f}.rs: {e}"));
             text.lines()
                 .filter(|l| {
                     l.contains("Level::Error")

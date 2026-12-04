@@ -35,7 +35,7 @@ mod tests {
         let ctx = d.ctx.clone();
         d.app.run(&ctx, Action::NewProject);
         d.frame();
-        d.app.wb.pdf_dir = Some(dir.path().to_owned());
+        d.app.wb.exports.pdf_dir = Some(dir.path().to_owned());
         for command in [
             "export.commissioning",
             "export.safety_sheets",

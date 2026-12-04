@@ -374,7 +374,7 @@ filed a dropped file under the selected part without a check, took only the
 first of several dropped files, and the Downloads watch passed over any file
 whose name did not hold the order number.
 
-What happens now (`novo-parts::cadmatch`, window code `parts_cad.rs`):
+What happens now (`novo-parts::cadmatch`, window code `app/parts/cad.rs`):
 
 - **Reading.** For a STEP file: `FILE_NAME`, the maker named in its header, the
   `PRODUCT` names (not `PRODUCT_DEFINITION`), and a size. For a DXF: the
@@ -424,7 +424,7 @@ does not set: it was run by hand). The size check uses the measured solid
 (`measure_step`): the real LC1D09 model reads 45 x 77 x 95 mm and fits the
 catalog part. Not verified: any WAGO, Siemens or Phoenix file (they need an
 account the project does not have), and file names other than the ones above.
-Files are read on a worker thread (`parts_identity.rs`), one after the other,
+Files are read on a worker thread (`app/parts/identity.rs`), one after the other,
 and the answer is kept for the file's size and modification time; the window
 shows "Reading the files..." and handles dropped or picked files once they are
 read, so a batch of large STEP files never stops it. A file for a variant

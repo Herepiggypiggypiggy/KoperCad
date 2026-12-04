@@ -31,6 +31,7 @@ mod hostile_files;
 mod hostile_inputs;
 mod issue_list_routes;
 mod plc_io_list_clean;
+mod potentials_at_source;
 mod radio_hoist_fixture;
 mod radio_machine_fixture;
 mod robustness;

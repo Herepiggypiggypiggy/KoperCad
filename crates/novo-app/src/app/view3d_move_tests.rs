@@ -429,7 +429,7 @@ fn a_group_move_is_one_undo_step() {
 
 #[test]
 fn a_group_drop_in_3d_ticks_the_lesson_step_a_single_drop_ticks() {
-    use super::cabinet_tests::{lesson_at, step_done};
+    use super::cabinet::tests::cabinet::{lesson_at, step_done};
 
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
@@ -447,7 +447,7 @@ fn a_group_drop_in_3d_ticks_the_lesson_step_a_single_drop_ticks() {
 
 #[test]
 fn a_group_without_devices_raises_no_drop_signal() {
-    use super::cabinet_tests::{lesson_at, step_done};
+    use super::cabinet::tests::cabinet::{lesson_at, step_done};
 
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
@@ -464,7 +464,7 @@ fn a_typed_rail_length_reaches_the_3d_scene() {
     let (cab, a, _b) = cabinet_with_two_devices(&mut d);
     d.app.cabinet_rail_ask(
         Some(cab),
-        super::cabinet_rails::RailAsk::Add {
+        super::cabinet::rails::RailAsk::Add {
             kind: novo_core::RailKind::Duct,
             vertical: false,
         },
@@ -478,7 +478,7 @@ fn a_typed_rail_length_reaches_the_3d_scene() {
         .unwrap();
     d.app.cabinet_rail_ask(
         Some(cab),
-        super::cabinet_rails::RailAsk::Set(super::cabinet_rails::RailEdit {
+        super::cabinet::rails::RailAsk::Set(super::cabinet::rails::RailEdit {
             id: duct.0,
             x: duct.1,
             y: duct.2,
@@ -644,7 +644,7 @@ fn a_group_of_a_rail_and_its_device_lands_the_device_once() {
     let ctx = d.ctx.clone();
     d.app.cabinet_rail_ask(
         Some(cab),
-        super::cabinet_rails::RailAsk::Add {
+        super::cabinet::rails::RailAsk::Add {
             kind: novo_core::RailKind::DinRail,
             vertical: false,
         },
@@ -713,7 +713,7 @@ fn the_rail_card_starts_clear_of_the_other_3d_panels() {
         let (cab, a, _) = cabinet_with_two_devices(&mut d);
         d.app.cabinet_rail_ask(
             Some(cab),
-            super::cabinet_rails::RailAsk::Add {
+            super::cabinet::rails::RailAsk::Add {
                 kind: novo_core::RailKind::Duct,
                 vertical: false,
             },

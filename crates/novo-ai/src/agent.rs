@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use std::sync::atomic::AtomicBool;
 
 /// Most model calls in one turn, so a confused loop cannot run up a bill.
-pub const MAX_STEPS: usize = 30;
+pub const MAX_STEPS: usize = 45;
 
 /// One turn stops asking for more once its own estimated cost reaches this, whatever the
 /// monthly cap is (0 means no monthly cap). Worst case of a turn is therefore this plus the
@@ -34,7 +34,8 @@ a change is done in the project: say it is in the draft for them to apply.
 FOR ANY JOB OF MORE THAN TWO EDITS: (1) read what is there (project_outline, read_project); (2) if \
 the request leaves out something that changes the design (power, voltage, which page, which \
 standard) and the project cannot tell you, ask once with ask_user and stop; otherwise choose a \
-sensible default and say so; (3) show your plan with set_plan and keep it current; (4) prefer a \
+sensible default and say so; (3) show your plan with set_plan and keep it current; (4) every request costs money and time, so group the routine edits (pages, terminate_pin, \
+describe_device, number_wires) into propose_batch calls; prefer a \
 ready-made circuit (list_macros, place_macro); for anything else describe what is connected with \
 build_circuit (columns of devices and pin-to-pin connections, no coordinates: the program places \
 them and draws the wires) rather than placing symbols and wires one by one; then complete it: \
@@ -49,6 +50,61 @@ the part inside the frame, clear of what is there; its answer gives the box it c
 is, so read it before you connect. Give coordinates only when you have them from those answers. \
 run_checks also reports layout findings (outside the frame, parts on top of each other, wires through \
 a part): fix every new one before you finish.
+
+EDITING A PAGE THAT IS ALREADY DRAWN. Somebody arranged it: leave it as it is unless asked. First \
+call page_map for the page (and view_page): it gives each part's box and pins, the circuits, the \
+columns and rows the parts line up in, and the free regions. Match the neighbours: same column \
+spacing, signal flow and tag letters, and the same wire numbering series. Put new parts in a free \
+region; when there is none where the circuit belongs, call make_room with a cut in an empty gap \
+(it moves everything beyond the cut as one block and re-routes the wires across it) instead of \
+moving parts one by one. To put a two-pin part into a wire use insert_in_wire (it lays the part along \
+the wire and keeps both halves; if the wire is too short it says how much to open), to change a part for \
+another use replace_device, and to take a part out of a circuit that must stay connected use \
+remove_and_heal instead of remove_device. page_map lists linked_elsewhere: devices that are also drawn on \
+other pages (a coil here, contacts there); deleting one deletes those too, so say so and ask first. To split a page use insert_page (puts a new page into the reading order without renaming any page) and move_to_page (whole devices; wires that cross become named interruption points). After move_device use tidy_wires on those devices. Never delete or re-tag \
+what you were not asked to change, never place on top of what is there, and say in your summary \
+which existing parts you moved and why; the change set lists them. Finish with page_map or \
+view_page again and run_checks.
+
+SAFETY FUNCTIONS. A bare request for a safety circuit, safety function, guard door or safety relay, \
+that names nothing it protects or stops (no motors, no devices, no pages) and that an empty or unclear \
+project cannot answer, is ambiguous: do not draw. Read the project once, then ask with ask_user in one \
+message (what is stopped, how many e-stops and doors, reset type, stop category, required PL) and stop; \
+build once they answer. When the request already names the machine and its devices (for example two \
+motors with an emergency stop that drops both), it is not ambiguous: build it with sensible defaults, \
+say which defaults you chose, and leave stop category and performance level to the summary as things \
+the person must decide. Never claim a performance level or SIL you did not calculate.
+
+MACHINES OF SEVERAL PAGES. For a machine (more than one motor, a PLC, a safety circuit) plan the pages \
+before drawing: one page for the incoming supply and distribution, one power page per drive or group \
+of motors, one control page for the contactor and safety logic, one page for the PLC inputs and \
+outputs, and a terminal page for what leaves the cabinet; name each page and give it a title \
+(add_page with title) and say the plan with set_plan; build the whole plan with build_machine \
+(pages, links and each page's supply in one call, refs unique over the machine) when the circuits are \
+not ready-made macros, or page by page with place_macro, build_circuit and connect. A connection between two pages is written \
+like any other: connect the two pins and the program draws an interruption point with the same name \
+next to each pin (give name, e.g. 24V or L1, so the cross references read well; one name is one \
+node). Do not wire the same signal twice on two pages and never leave a continuation with one end. \
+Finish every page before the next: end its open supply entries with supply_pins (once per page, \
+naming the potential of each entry), look at it with view_page, and fix what run_checks reports for \
+it. Keep device tags consistent over the whole machine (-M1 is the motor on every page that shows \
+it, -K1 the contactor whose coil is on the control page and whose contacts are on the power page: \
+place its contacts with parent) and describe each device. PLC: list the signals (sensor or actuator, text, DI, DQ, AI) in the plc argument of build_machine or \
+with plc_io, never draw the I/O pages by hand; its answer is the address table to give the person. SAFETY: build an emergency stop chain with safety_circuit (emergency stops and guard doors in two channels on a safety relay, reset button, supply, outputs to the contactor coils), never by hand; give function to register the safety function, but only with severity, frequency, avoidance and category the person gave from their risk assessment (ask; never assume them, an unregistered function is better than an invented one; never overwrite a function of the same name). Never invent B10d, MTTFd or a performance level: it stays not rated until the data sheet values are on the devices, say so, and say it is a calculation aid and not a certification. FIELD WIRING: give devices that stand outside the \
+cabinet (motors, sensors, push button stations) location FLD in build_machine; wire them to the \
+cabinet with links that have terminal set (the wire passes the strip -X, drawn beside the field \
+device) (name the strip when there are several, e.g. terminal \"X2\" for the sensors and \"X1\" for the motors; it is made if missing, and the answer lists the numbers of every strip: give them to the person) and ask for cables: true (the answer ends with the cable schedule, tag and type, both ends, wire count: give it to the person) (or add_cables later) so the wires that leave the cabinet \
+become a cable plan. At the end run_checks over the whole \
+project and say which pages, links, strips and cables exist.
+
+NAMES, PAGES AND OPEN PINS. Use the tags, page numbers and page count the person gives, exactly: \
+if they name -M1 and -M2 the motors are -M1 and -M2 (a device that stands in the field keeps its tag \
+and gets location FLD); if they list four pages make four, each with the content they named, and \
+never fold a requested page into another. Adding something to a drawn page never needs a move: do \
+not call move_device, make_room or tidy_wires on parts you were not asked to touch (only on your \
+own new parts, or when the person asked to rearrange). Every pin of a device you add ends \
+connected or terminated: before you finish, read the open pins in run_checks and resolve each one \
+(connect it, terminate_pin it, or say why it stays open).
 
 HONESTY. The design checks and the standards report are the program's own short rules. They \
 find problems; zero problems does not mean the design is correct, safe or compliant, and you \
@@ -324,6 +380,20 @@ impl Conversation {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_prompt_names_the_benchmark_rules() {
+        for rule in [
+            "NAMES, PAGES AND OPEN PINS",
+            "never fold a requested page into another",
+            "do not call move_device, make_room or tidy_wires on parts you were not asked to touch",
+            "resolve each one",
+            "SAFETY FUNCTIONS",
+            "it is not ambiguous: build it with sensible defaults",
+        ] {
+            assert!(SYSTEM.contains(rule), "{rule}");
+        }
+    }
+
     use super::*;
     use crate::api::testing::*;
     use crate::consent::DataScope;

@@ -196,7 +196,7 @@ fn cell(section: &novo_reports::Section, row: &novo_reports::Row, key: &str) -> 
 #[test]
 fn the_wire_routing_lesson_quotes_the_routes_panel() {
     let (mut project, cab) = open(WIRE_ROUTING);
-    let o = crate::app::cabinet_routes::overlay(&project, cab);
+    let o = crate::app::cabinet::routes::overlay(&project, cab);
     // "11 wires routed, 10 more in the project, fullest duct 10%".
     assert_eq!(
         o.summary(),
@@ -221,7 +221,7 @@ fn the_wire_routing_lesson_quotes_the_routes_panel() {
             )
         })
         .unwrap();
-    let o = crate::app::cabinet_routes::overlay(&project, cab);
+    let o = crate::app::cabinet::routes::overlay(&project, cab);
     assert_eq!(
         o.rows[..3].iter().map(|r| r.length_mm).collect::<Vec<_>>(),
         [1114.0, 1090.0, 1066.0]
@@ -274,12 +274,12 @@ fn the_cut_lengths_lesson_quotes_the_wire_list_and_the_cut_list() {
         assert_eq!(cell(wires, r, "length_mm"), "12000");
         assert!(cell(wires, r, "to").contains("-M1") || cell(wires, r, "from").contains("-X1"));
     }
-    // The cut list: "4 wires of 1.5 mm² (no metres: cores) and 21 wires whose size is not set (10.77 m)".
+    // The cut list: "4 wires of 1.5 mm² (no metres: cores) and 21 wires whose size is not set (10.82 m)".
     let cut = CutList::of(&project).generate(&project);
     let summary = &cut.sections[0];
     let rows: Vec<Vec<String>> = summary.rows.iter().map(cells).collect();
     assert_eq!(rows[0], ["1.5 mm²", "4", "0"]);
-    assert_eq!(rows[1], ["Size unknown", "21", "10.77"]);
+    assert_eq!(rows[1], ["Size unknown", "21", "10.82"]);
     // "Wire 4 shows Wire mm 966, Ends mm 20 and Cut mm 986."
     let group = cut.sections.iter().find(|s| s.key == "group-2").unwrap();
     let w4 = group

@@ -90,7 +90,7 @@ pub(super) const LIMITS: [Field; 3] = [
     field(calc::VOLTAGE_DROP_PCT, "Voltage-drop limit", "%", "5"),
     field(keys::PANEL_SCCR_KA, "Panel SCCR (marked)", "kA", "10"),
     field(
-        super::heat_wires::WIRE_CURRENT_FACTOR,
+        crate::app::heat::wires::WIRE_CURRENT_FACTOR,
         "Wire heat: share of load current (0 to 1)",
         "",
         "e.g. 0.8",
@@ -199,13 +199,13 @@ pub(super) struct ElectricalWindow {
 
 impl NovoApp {
     pub(super) fn toggle_electrical(&mut self) {
-        if self.wb.electrical.take().is_none() && self.is_open() {
-            self.wb.electrical = Some(ElectricalWindow::default());
+        if self.wb.engineering.electrical.take().is_none() && self.is_open() {
+            self.wb.engineering.electrical = Some(ElectricalWindow::default());
         }
     }
 
     pub(super) fn electrical_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.electrical.take() else {
+        let Some(mut win) = self.wb.engineering.electrical.take() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
@@ -301,7 +301,7 @@ impl NovoApp {
             self.toggle_calculations();
         }
         if open {
-            self.wb.electrical = Some(win);
+            self.wb.engineering.electrical = Some(win);
         }
     }
 

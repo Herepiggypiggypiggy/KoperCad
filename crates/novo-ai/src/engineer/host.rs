@@ -12,6 +12,8 @@ use std::sync::OnceLock;
 
 /// Most edits in one change set, so a confused loop cannot rewrite a project.
 pub const MAX_STEPS: usize = 120;
+/// Edits one `propose_batch` call may carry.
+const BATCH_MAX: usize = 12;
 
 /// One edit in a change set.
 #[derive(Clone, Debug, PartialEq)]
@@ -125,6 +127,8 @@ pub struct EngineerHost {
     base: Project,
     draft: Project,
     before: Vec<Line>,
+    /// The design checks as of the last step (what the next step's answer compares with).
+    last_checks: Vec<Line>,
     steps: Vec<Step>,
     carried: usize,
     dropped: Vec<String>,
@@ -171,6 +175,7 @@ impl EngineerHost {
             resources,
             draft: base.clone(),
             base,
+            last_checks: before.clone(),
             before,
             steps: Vec::new(),
             carried: 0,
@@ -282,11 +287,11 @@ impl EngineerHost {
             },
             Ok(summary) => {
                 self.refresh();
+                let checks = self.step_checks();
                 ToolReply {
                     text: format!(
                         "Done in the draft (step {}): {summary}. Nothing is applied to the real \
-                         project: the person applies the whole change set. Call run_checks \
-                         when you have finished a part, and fix what it reports.",
+                         project: the person applies the whole change set.{checks}",
                         self.steps.len()
                     ),
                     is_error: false,
@@ -295,17 +300,72 @@ impl EngineerHost {
         }
     }
 
+    /// The program's design checks after a step, as a short sentence for the
+    /// answer: the counts and what is new since the last step. Running them
+    /// here means a change set never ends unchecked, and the model sees at
+    /// once what its edit broke. Empty when the agreed scope does not allow
+    /// the whole project (the checks read all of it).
+    fn step_checks(&mut self) -> String {
+        if !self.scope.allows(DataScope::Project) {
+            return " Call run_checks when you have finished a part, and fix what it reports."
+                .to_string();
+        }
+        let now = verify::problems_with_layout(&self.draft);
+        let d = verify::delta(&self.last_checks, &now);
+        self.last_checks = now;
+        self.verified = true;
+        let mut out = format!(" Design checks after this step: {}.", d.after.text());
+        for l in d.new.iter().take(4) {
+            out.push_str(&format!(" New: {} {}.", l.severity, l.message));
+        }
+        if d.new.len() > 4 {
+            out.push_str(&format!(" And {} more new.", d.new.len() - 4));
+        }
+        if !d.new.is_empty() {
+            out.push_str(
+                " Problems in a part you have not finished are expected; call run_checks for \
+                 the whole list before you finish and fix what remains (open pins included).",
+            );
+        }
+        out
+    }
+
     fn run_checks(&mut self) -> ToolReply {
         if !self.scope.allows(DataScope::Project) {
             return self.denied(DataScope::Project);
         }
         self.verified = true;
         let now = verify::problems_with_layout(&self.draft);
+        let text = super::super::tools::clip_for_tools(
+            &verify::checks_json(&self.before, &now).to_string(),
+        );
+        self.last_checks = now;
         ToolReply {
-            text: super::super::tools::clip_for_tools(
-                &verify::checks_json(&self.before, &now).to_string(),
-            ),
+            text,
             is_error: false,
+        }
+    }
+
+    fn page_map(&mut self, input: &Value) -> ToolReply {
+        if !self.scope.allows(DataScope::Project) {
+            return self.denied(DataScope::Project);
+        }
+        let found = super::resolve::page_arg(&self.draft, input).and_then(|id| {
+            self.draft
+                .page(id)
+                .ok_or_else(|| "no such page".to_string())
+        });
+        match found {
+            Ok(page) => ToolReply {
+                text: super::super::tools::clip_for_tools(
+                    &super::pagemap::page_map(&self.draft, library(), page).to_string(),
+                ),
+                is_error: false,
+            },
+            Err(e) => ToolReply {
+                text: e,
+                is_error: true,
+            },
         }
     }
 
@@ -350,6 +410,54 @@ impl EngineerHost {
                 } else {
                     findings.join("; ")
                 }
+            ),
+            is_error: false,
+        }
+    }
+
+    fn view_cabinet(&mut self, input: &Value) -> ToolReply {
+        if !self.scope.allows(DataScope::Project) {
+            return self.denied(DataScope::Project);
+        }
+        let id = match super::cabinet::enclosure_arg(&self.draft, input) {
+            Ok(id) => id,
+            Err(e) => {
+                return ToolReply {
+                    text: e,
+                    is_error: true,
+                };
+            }
+        };
+        let Some((png, scale)) = super::cabinet_picture::cabinet_png(&self.draft, id) else {
+            return ToolReply {
+                text: "the enclosure has no mounting plate yet; call build_cabinet".into(),
+                is_error: true,
+            };
+        };
+        self.images.push(crate::image::Image::png(&png));
+        let section = super::cabinet::section(&self.draft);
+        let mine = section
+            .as_array()
+            .and_then(|l| {
+                let tag = self
+                    .draft
+                    .get::<novo_core::Structure>(id)
+                    .map(|s| s.tag.to_string())?;
+                l.iter().find(|e| e["enclosure"] == tag.as_str())
+            })
+            .cloned()
+            .unwrap_or(Value::Null);
+        ToolReply {
+            text: super::super::tools::clip_for_tools(
+                &json!({
+                    "picture": format!("the plate drawn at {scale:.2} pixels per mm, millimetres from the top left, x right, y down; grey rails, tan ducts, devices shaded white to red by power loss (planning value) with their tags, orange outline = size is a guess, red outline = overlap or off the plate, blue = routed wires"),
+                    "layout_problems": mine["layout_problems"],
+                    "not_placed_yet": mine["not_placed_yet"],
+                    "door_problems": mine["door_problems"],
+                    "wire_runs": super::cabinet_build::runs_text(&self.draft, id),
+                    "next": "fix what is listed with move/turn/unplace actions or build_cabinet again; heat_estimate gives the temperatures",
+                })
+                .to_string(),
             ),
             is_error: false,
         }
@@ -406,6 +514,68 @@ impl EngineerHost {
                 &json!({"id": out.report, "title": out.title, "sections": sections}).to_string(),
             ),
             is_error: false,
+        }
+    }
+
+    /// Several edits in one call: the same rules as `propose`, stopping at the
+    /// first step that fails (the steps before it stay, like separate calls).
+    fn propose_batch(&mut self, input: &Value) -> ToolReply {
+        if !self.scope.allows(DataScope::Outline) {
+            return self.denied(DataScope::Outline);
+        }
+        let Some(steps) = input["steps"].as_array().filter(|s| !s.is_empty()) else {
+            return ToolReply {
+                text: "steps must be a list of {action, args}".into(),
+                is_error: true,
+            };
+        };
+        if steps.len() > BATCH_MAX {
+            return ToolReply {
+                text: format!("at most {BATCH_MAX} steps per call; send the rest in another call"),
+                is_error: true,
+            };
+        }
+        let mut lines = Vec::new();
+        let mut failed = false;
+        for (i, step) in steps.iter().enumerate() {
+            let action = step["action"].as_str().unwrap_or_default();
+            if matches!(action, "assign_part" | "set_wire_number")
+                && !self.scope.allows(DataScope::Project)
+            {
+                lines.push(format!(
+                    "{}. {action}: not allowed above the agreed scope; the steps after it did not run",
+                    i + 1
+                ));
+                failed = true;
+                break;
+            }
+            let args = if step["args"].is_null() {
+                json!({})
+            } else {
+                step["args"].clone()
+            };
+            match self.apply(action, &args) {
+                Ok(summary) => lines.push(format!("{}. {action}: {summary}", i + 1)),
+                Err(why) => {
+                    lines.push(format!(
+                        "{}. {action}: CANNOT: {why}. That step and the {} after it did not run.",
+                        i + 1,
+                        steps.len() - i - 1
+                    ));
+                    failed = true;
+                    break;
+                }
+            }
+        }
+        self.refresh();
+        let checks = self.step_checks();
+        ToolReply {
+            text: format!(
+                "{}\nDraft now has {} steps. Nothing is applied to the real project.{checks}",
+                lines.join("\n"),
+                self.steps.len()
+            ),
+            is_error: failed,
         }
     }
 
@@ -591,6 +761,19 @@ impl ToolHost for EngineerHost {
                 "args": {"type": "object"}}, "required": ["action", "args"]},
         }));
         specs.push(json!({
+            "name": "propose_batch",
+            "description": "Makes several edits in the draft in ONE call, in order (the same actions as \
+                 propose_edit, at most 12). Use it for the routine part of a build: the pages, then \
+                 the circuits, supply_pins, terminate_pin, describe_device, number_wires. It stops at \
+                 the first step that fails and says which; the steps before it stay in the draft, \
+                 the ones after it did not run. Each answer is short; read them all.",
+            "input_schema": {"type": "object", "properties": {
+                "steps": {"type": "array", "maxItems": BATCH_MAX, "items": {"type": "object",
+                    "properties": {"action": {"type": "string", "enum": names},
+                                   "args": {"type": "object"}},
+                    "required": ["action", "args"]}}}, "required": ["steps"]},
+        }));
+        specs.push(json!({
             "name": "run_checks",
             "description": "Runs the program's design checks on your draft and reports the open \
                             problems, which are new since the start and which you resolved. Run \
@@ -680,6 +863,27 @@ impl ToolHost for EngineerHost {
                 "required": ["page"]},
         }));
         specs.push(json!({
+            "name": "view_cabinet",
+            "description": "Shows you a picture of an enclosure's mounting plate in your draft: \
+                            rails, ducts, every device with its tag shaded by its power loss, \
+                            guessed sizes and overlaps outlined, and the routed wires; plus the \
+                            layout problems, devices not placed and the wire run summary. Look at \
+                            it after build_cabinet and before you say the cabinet is done.",
+            "input_schema": {"type": "object", "properties": {"enclosure": {"type": "string"}}},
+        }));
+        specs.push(json!({
+            "name": "page_map",
+            "description": "Maps what is ALREADY on a page of your draft, in numbers: the drawing \
+                            area, every part with its box and its pins (absolute x, y and whether \
+                            the pin is wired), the circuits (parts wired together, with the pins \
+                            still open), columns and rows the parts line up in, and the free \
+                            regions where something new fits. Read it before changing a page \
+                            somebody drew: add into a free region, or call make_room to open a \
+                            gap, and never place on top of what is there.",
+            "input_schema": {"type": "object", "properties": {"page": {"type": "string"}},
+                "required": ["page"]},
+        }));
+        specs.push(json!({
             "name": "set_plan",
             "description": "Shows the person your plan as a checklist and keeps it current. Call \
                             it first for any job of more than two edits, and again as steps \
@@ -738,6 +942,7 @@ impl EngineerHost {
     fn dispatch(&mut self, name: &str, input: &Value) -> ToolReply {
         match name {
             "propose_edit" => self.propose(input),
+            "propose_batch" => self.propose_batch(input),
             "run_checks" => self.run_checks(),
             "read_report" => self.read_report(input),
             "standards_report" => self.standards(),
@@ -750,6 +955,8 @@ impl EngineerHost {
             "set_plan" => self.set_plan(input),
             "ask_user" => self.ask(input),
             "view_page" => self.view_page(input),
+            "view_cabinet" => self.view_cabinet(input),
+            "page_map" => self.page_map(input),
             other => self.reads.call(other, input),
         }
     }

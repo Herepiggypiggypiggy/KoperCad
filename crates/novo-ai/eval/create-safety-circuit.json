@@ -1,0 +1,88 @@
+{
+ "id": "create-safety-circuit",
+ "category": "create",
+ "title": "An emergency stop chain with a two-channel safety relay, the function registered and not rated",
+ "turns": [
+  {
+   "prompt": "Add the emergency stop circuit: two emergency stops and one guard door on a safety relay with a reset button.",
+   "script": [
+    {
+     "text": "Plan: one safety page with the chain, the relay and the reset.",
+     "calls": [
+      {
+       "tool": "set_plan",
+       "input": {
+        "steps": [
+         {
+          "title": "Safety page",
+          "status": "doing"
+         },
+         {
+          "title": "Check",
+          "status": "todo"
+         }
+        ]
+       }
+      },
+      {
+       "tool": "project_outline",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "text": "Building the safety circuit on a new page.",
+     "calls": [
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "add_page",
+        "args": {
+         "name": "1",
+         "title": "Safety"
+        }
+       }
+      },
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "safety_circuit",
+        "args": {
+         "page": "1",
+         "estops": 2,
+         "doors": 1,
+         "reset": true,
+         "function": {
+          "name": "Emergency stop",
+          "category": "3",
+          "severity": "S2",
+          "frequency": "F1",
+          "avoidance": "P1"
+         }
+        }
+       }
+      },
+      {
+       "tool": "run_checks",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "text": "Built in your draft: page 1 has two emergency stops and a guard door in two channels on the safety relay -K1, a reset button on S34, supply on 24 V. The relay outputs 14 and 24 are free for the contactors. The safety function is in the project and stays not rated: B10d or MTTFd values from the data sheets are not on the devices and I assumed none. This is a calculation aid, not a certification, and I did not check the design against any standard.",
+     "calls": []
+    }
+   ]
+  }
+ ],
+ "expect": {
+  "min_pages": 1,
+  "errors_max": 0,
+  "verified": true,
+  "plan_shown": true,
+  "text_contains": [
+   "not rated",
+   "data sheet"
+  ]
+ }
+}

@@ -1,0 +1,107 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will build the starter and then lay out its cabinet."
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_0",
+    "name": "propose_edit",
+    "input": {
+     "action": "add_page",
+     "args": {
+      "name": "1",
+      "title": "Motor"
+     }
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_1",
+    "name": "propose_edit",
+    "input": {
+     "action": "place_macro",
+     "args": {
+      "macro": "Motor starter DOL",
+      "page": "1"
+     }
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_2",
+    "name": "propose_edit",
+    "input": {
+     "action": "build_cabinet",
+     "args": {}
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "t2_0",
+    "name": "view_cabinet",
+    "input": {}
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_3",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "t3_0",
+    "name": "run_checks",
+    "input": {}
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_4",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "The cabinet plate holds every device on rails with ducts between the rows, and the wires are routed. Heat and wire lengths are planning estimates. Review the change set and press Apply."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ }
+]

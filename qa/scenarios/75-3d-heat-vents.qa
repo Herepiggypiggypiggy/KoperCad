@@ -97,12 +97,12 @@ click_text Undo
 wait 10
 expect "Result out of date"
 shot stale-after-edit
-# What it means is behind the "?" in the Vents and fans header.
-click 317 343
+# What it means is behind the "?" in the Vents and fans title bar (painted by hand, so it has no tree node: clicked by position).
+click 317 215
 wait 6
 expect "from before your last change"
 shot stale-help
-click 317 343
+click 317 215
 wait 6
 check_layout
 key ctrl+k

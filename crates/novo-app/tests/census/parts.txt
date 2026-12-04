@@ -3,13 +3,13 @@
 # parts_bundle 4, parts_pins 1, parts_quality 16, parts_table 23 (92 in all).
 # What is left: the quality grade/fill colours (a scale, not a sentence),
 # the match/fit colour test helper, field `.error` reads, and the one
-# toast bridge in parts_flags used while the Parts window is closed.
-eplan_parts.rs 0
+# toast bridge in parts/flags used while the Parts window is closed.
+eplan/parts.rs 0
 part_picker.rs 2
-parts.rs 4
-parts_bulk.rs 1
-parts_bundle.rs 0
-parts_pins.rs 0
-parts_quality.rs 11
-parts_table.rs 2
-parts_flags.rs 2
+parts/mod.rs 4
+parts/bulk.rs 1
+parts/bundle.rs 0
+parts/pins.rs 0
+parts/quality.rs 11
+parts/table.rs 2
+parts/flags.rs 2

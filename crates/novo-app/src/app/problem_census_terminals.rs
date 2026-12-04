@@ -12,17 +12,17 @@ use std::path::Path;
 const FILES: [&str; 13] = [
     "terminals.rs",
     "terminal_edit.rs",
-    "cable_cores.rs",
-    "cable_controls.rs",
-    "plc.rs",
-    "plc_card.rs",
-    "plc_link.rs",
-    "plc_list.rs",
-    "plc_run.rs",
-    "plc_style.rs",
+    "cable/cores.rs",
+    "cable/controls.rs",
+    "plc/mod.rs",
+    "plc/card.rs",
+    "plc/link.rs",
+    "plc/list.rs",
+    "plc/run.rs",
+    "plc/style.rs",
     "numbering.rs",
     "device_renumber.rs",
-    "xref.rs",
+    "xref/mod.rs",
 ];
 
 /// Error and warning toasts. Was 46 before lane T8.
@@ -35,7 +35,8 @@ fn count(patterns: &[&str]) -> usize {
     FILES
         .iter()
         .map(|f| {
-            let text = std::fs::read_to_string(dir.join(f)).unwrap_or_default();
+            let text = std::fs::read_to_string(dir.join(f))
+                .unwrap_or_else(|e| panic!("census file {f}: {e}"));
             // Tests and comments do not put sentences in front of anyone.
             let code = text.split("#[cfg(test)]").next().unwrap_or_default();
             // A refusal (`refuse_titled(Level::Warning, ...)`) is a triangle,

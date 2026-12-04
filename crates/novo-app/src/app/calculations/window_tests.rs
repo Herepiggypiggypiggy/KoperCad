@@ -1,0 +1,551 @@
+//! The electrical inputs, the per-wire and per-device calculation inputs
+//! and the Calculations view: entered in the UI, read by the checks, one
+//! undo step each, and reachable from the Check menu and the palette.
+
+use novo_checks::calc::tables::TableSet;
+use novo_checks::calc_view::{StarterChoice, calc_sheet};
+use novo_checks::{ProblemKind, check};
+use novo_tests::{MotorStarter, motor_starter};
+
+use crate::actions::Action;
+use crate::app::electrical::{LIMITS, MACHINE, SUPPLY, parse_input};
+use crate::app::gate1_tests::Drive;
+use crate::app::inspector::parse_device_input;
+use crate::app::wire::panel::{WireEdit, apply, facts};
+
+fn open() -> (tempfile::TempDir, Drive, MotorStarter) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let ms = motor_starter(d.app.backend.document_mut().unwrap()).unwrap();
+    d.frame();
+    (dir, d, ms)
+}
+
+fn count(d: &Drive, kind: ProblemKind) -> usize {
+    check(d.app.backend.document().unwrap().project())
+        .into_iter()
+        .filter(|p| p.kind == kind)
+        .count()
+}
+
+#[test]
+fn the_three_commands_exist_sit_in_the_check_menu_and_open_their_windows() {
+    for id in [
+        "check.calculations",
+        "check.electrical_inputs",
+        "check.safety",
+    ] {
+        assert!(novo_workflow::commands::is_known(id), "{id}");
+        assert!(crate::app::workbench::app_runs(id), "{id} is greyed");
+        assert!(
+            novo_workflow::menus::entries("Check")
+                .iter()
+                .any(|(info, _)| info.id == id),
+            "{id} is not in the Check menu"
+        );
+    }
+    let (_dir, mut d, _) = open();
+    d.app.wb.queued.push("check.calculations");
+    d.frame();
+    assert!(d.app.wb.engineering.calculations.is_some());
+    d.app.wb.queued.push("check.electrical_inputs");
+    d.frame();
+    assert!(d.app.wb.engineering.electrical.is_some());
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    assert!(d.app.wb.engineering.safety.is_some());
+    // The same command again closes it.
+    d.app.wb.queued.push("check.calculations");
+    d.frame();
+    assert!(d.app.wb.engineering.calculations.is_none());
+}
+
+#[test]
+fn project_inputs_are_parsed_and_refused_with_a_reason() {
+    use novo_core::Value;
+    let ik = &SUPPLY[1];
+    assert_eq!(parse_input(ik, " 10,5 ").unwrap(), Some(Value::Float(10.5)));
+    assert_eq!(parse_input(ik, "").unwrap(), None);
+    assert!(
+        parse_input(ik, "lots")
+            .unwrap_err()
+            .contains("positive number")
+    );
+    assert!(parse_input(ik, "-3").is_err());
+    let phases = MACHINE.iter().find(|f| f.integer).unwrap();
+    assert_eq!(parse_input(phases, "3").unwrap(), Some(Value::Int(3)));
+    assert!(parse_input(phases, "2.5").is_err());
+    assert!(LIMITS.iter().any(|f| f.key == "panel.sccr_ka"));
+    assert!(LIMITS.iter().any(|f| f.key == "check.voltage_drop_pct"));
+}
+
+#[test]
+fn a_supply_and_a_breaking_capacity_entered_in_the_ui_make_the_check_speak_and_undo_silences_it() {
+    let (_dir, mut d, ms) = open();
+    let ctx = d.ctx.clone();
+    assert_eq!(
+        count(&d, ProblemKind::ShortCircuit),
+        0,
+        "silent without inputs"
+    );
+
+    assert!(d.app.apply_electrical_input(&SUPPLY[1], "10"));
+    d.app.set_device_input(ms.f1, "breaking_capacity_ka", "6");
+    d.frame();
+    assert_eq!(count(&d, ProblemKind::ShortCircuit), 1);
+
+    // Each entry is one undo step.
+    d.app.run(&ctx, Action::Undo);
+    assert_eq!(count(&d, ProblemKind::ShortCircuit), 0);
+    d.app.run(&ctx, Action::Undo);
+    assert!(
+        !d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key("supply.short_circuit_ka")
+    );
+}
+
+#[test]
+fn a_bad_entry_changes_nothing_and_tells_the_user() {
+    let (_dir, mut d, ms) = open();
+    assert!(!d.app.apply_electrical_input(&SUPPLY[1], "lots"));
+    d.app.set_device_input(ms.f1, "trip_curve", "Z");
+    d.app.set_device_input(ms.f1, "rated_current_a", "-1");
+    let project = d.app.backend.document().unwrap().project();
+    assert!(
+        !project
+            .info()
+            .properties
+            .contains_key("supply.short_circuit_ka")
+    );
+    assert!(
+        !project
+            .device(ms.f1)
+            .unwrap()
+            .properties
+            .contains_key("trip_curve")
+    );
+    assert!(parse_device_input("trip_curve", "c").unwrap().is_some());
+    assert!(parse_device_input("rated_current_a", "").unwrap().is_none());
+}
+
+#[test]
+fn wire_length_and_load_are_edited_on_the_wire_and_feed_the_calculation_sheet() {
+    let (_dir, mut d, ms) = open();
+    let wire = ms.motor_wires[0];
+    d.app.apply_electrical_input(&SUPPLY[1], "10");
+    {
+        let doc = d.app.backend.document_mut().unwrap();
+        doc.transact("inputs", |tx| {
+            apply(tx, &[wire], &WireEdit::Length("100".into()))
+                .map_err(novo_core::ModelError::Format)?;
+            apply(tx, &[wire], &WireEdit::Load("16".into())).map_err(novo_core::ModelError::Format)
+        })
+        .unwrap();
+        let f = facts(doc.project(), wire).unwrap();
+        assert_eq!((f.length.as_str(), f.load.as_str()), ("100", "16"));
+        let bad = doc.transact("bad", |tx| {
+            apply(tx, &[wire], &WireEdit::Length("far".into()))
+                .map_err(novo_core::ModelError::Format)
+        });
+        assert!(bad.is_err());
+    }
+    d.app.set_device_input(ms.f1, "rated_current_a", "16");
+    d.app.set_device_input(ms.f1, "trip_curve", "c");
+    let project = d.app.backend.document().unwrap().project();
+    let sheet = calc_sheet(
+        project,
+        &project.netlist(),
+        StarterChoice::default(),
+        &TableSet::builtin(),
+    );
+    assert!(sheet.supply.is_some());
+    assert!(sheet.planning_values, "the planning-value warning applies");
+    assert!(sheet.circuits.iter().any(|c| c.device == ms.f1));
+}
+
+#[test]
+fn the_calculations_window_draws_with_and_without_inputs() {
+    let (_dir, mut d, ms) = open();
+    d.app.wb.queued.push("check.calculations");
+    d.frame();
+    d.frame();
+    d.app.apply_electrical_input(&SUPPLY[1], "10");
+    d.app.set_device_input(ms.f1, "rated_current_a", "16");
+    d.frame();
+    d.frame();
+    let win = d
+        .app
+        .wb
+        .engineering
+        .calculations
+        .as_ref()
+        .expect("window stays open");
+    let sheet = win.sheet().expect("sheet is built");
+    let text = crate::app::calculations::sheet_text(sheet);
+    assert!(text.contains("planning values"), "{text}");
+    assert!(text.contains("Supply:"), "{text}");
+}
+
+#[test]
+fn rows_that_read_the_ampacity_tables_say_planning_value_in_the_copy_text() {
+    let (_dir, mut d, ms) = open();
+    d.app.apply_electrical_input(&SUPPLY[1], "10");
+    d.app.set_device_input(ms.f1, "rated_current_a", "16");
+    d.app.set_device_input(ms.f1, "trip_curve", "c");
+    d.app.set_device_input(ms.f1, "breaking_capacity_ka", "10");
+    {
+        let doc = d.app.backend.document_mut().unwrap();
+        let wires: Vec<_> = doc
+            .project()
+            .all::<novo_core::Wire>()
+            .map(|w| w.id)
+            .collect();
+        doc.transact("inputs", |tx| {
+            for wire in &wires {
+                for edit in [
+                    WireEdit::Section("1.5".into()),
+                    WireEdit::Length("100".into()),
+                    WireEdit::Load("16".into()),
+                ] {
+                    apply(tx, &[*wire], &edit).map_err(novo_core::ModelError::Format)?;
+                }
+            }
+            Ok(())
+        })
+        .unwrap();
+    }
+    let project = d.app.backend.document().unwrap().project();
+    let sheet = calc_sheet(
+        project,
+        &project.netlist(),
+        StarterChoice::default(),
+        &TableSet::builtin(),
+    );
+    let rows: Vec<_> = sheet
+        .circuits
+        .iter()
+        .filter_map(|c| c.report.as_ref())
+        .flat_map(|r| r.rows.iter())
+        .collect();
+    assert!(
+        rows.iter().any(|r| r.title == "Overload"),
+        "the motor starter has a judged circuit: {:?} {:?}",
+        sheet.missing,
+        sheet
+            .circuits
+            .iter()
+            .map(|c| &c.missing)
+            .collect::<Vec<_>>()
+    );
+    let text = crate::app::calculations::sheet_text(&sheet);
+    assert!(
+        text.contains("Overload: IEC 60364-4-43 §433.1 (planning value)"),
+        "{text}"
+    );
+    assert!(
+        text.contains("Voltage drop: IEC 60364-5-52 Annex G (planning value)"),
+        "{text}"
+    );
+    assert!(
+        !text.contains("Breaking capacity: IEC 60364-4-43 §434.5.1 (planning"),
+        "only the table-based rows carry the label: {text}"
+    );
+}
+
+#[test]
+fn safety_functions_edited_in_the_window_are_stored_and_raise_problems() {
+    use novo_checks::safety::{FUNCTIONS_KEY, SafetyFunction};
+    let (_dir, mut d, _) = open();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    let mut f = SafetyFunction::new("Guard");
+    f.severity = "S2".into();
+    f.frequency = "F2".into();
+    f.avoidance = "P2".into();
+    for b in &mut f.blocks {
+        b.category = "B".into();
+        b.dc_percent = 0.0;
+        b.ccf = 0;
+        b.channel1[0].value = Some(5.0);
+        b.channel1[0].basis = novo_checks::safety::Basis::Mttfd;
+    }
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.bound.list = vec![f];
+        win.bound.dirty = true;
+    }
+    d.frame();
+    d.frame();
+    let project = d.app.backend.document().unwrap().project();
+    assert!(project.info().properties.contains_key(FUNCTIONS_KEY));
+    assert_eq!(novo_checks::safety::functions(project).len(), 1);
+    assert_eq!(count(&d, ProblemKind::SafetyLevelNotMet), 1);
+}
+
+#[test]
+fn closing_the_safety_window_with_an_unwritten_edit_stores_it() {
+    use novo_checks::safety::{SafetyFunction, functions};
+    let (_dir, mut d, _) = open();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.bound.list = vec![SafetyFunction::new("Typed just before closing")];
+        win.bound.dirty = true;
+    }
+    // Close before any frame had the chance to write it.
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    assert!(d.app.wb.engineering.safety.is_none());
+    let stored = functions(d.app.backend.document().unwrap().project());
+    assert_eq!(stored.len(), 1);
+    assert_eq!(stored[0].name, "Typed just before closing");
+}
+
+#[test]
+fn the_safety_report_is_written_and_says_not_met() {
+    use novo_checks::safety::{Basis, SafetyFunction};
+    let (dir, mut d, _) = open();
+    let mut f = SafetyFunction::new("Guard");
+    f.severity = "S2".into();
+    f.frequency = "F2".into();
+    f.avoidance = "P2".into();
+    for b in &mut f.blocks {
+        b.category = "B".into();
+        b.dc_percent = 0.0;
+        b.ccf = 0;
+        b.channel1[0].value = Some(5.0);
+        b.channel1[0].basis = Basis::Mttfd;
+    }
+    assert!(d.app.store_safety_functions(&[f]));
+    let report =
+        crate::app::safety::report::report_input(d.app.backend.document().unwrap().project(), "T");
+    let r = novo_reports::safety::safety_report(&report);
+    assert_eq!(r.section("summary").unwrap().text_rows()[0][4], "NOT met");
+    let path = dir.path().join("guard safety.pdf");
+    assert_eq!(
+        d.app.write_safety_report(&path).as_deref(),
+        Some(path.as_path())
+    );
+    assert!(std::fs::metadata(&path).unwrap().len() > 500);
+    // The success toast says where the file went and offers the folder.
+    let toast = d.app.messages().last().unwrap();
+    assert_eq!(toast.file.as_deref(), Some(path.as_path()), "{toast:?}");
+}
+
+#[test]
+fn the_safety_sheets_are_one_page_per_function_with_drawing_locations() {
+    use novo_checks::safety::SafetyFunction;
+    let (dir, mut d, _) = open();
+    assert!(
+        d.app
+            .store_safety_functions(&[SafetyFunction::new("Guard"), SafetyFunction::new("E-stop")])
+    );
+    let input =
+        crate::app::safety::report::report_input(d.app.backend.document().unwrap().project(), "T");
+    let sheets = novo_reports::safety::safety_sheets(&input);
+    assert_eq!(sheets.sections.len(), 2);
+    assert_eq!(sheets.sections[1].title, "Safety function 2: E-stop");
+    let rows = sheets.sections[0].text_rows();
+    assert!(
+        rows.iter()
+            .any(|r| r[0] == "Required" && r[3] == "S2 F1 P1")
+    );
+    let path = dir.path().join("sheets.pdf");
+    assert_eq!(
+        d.app.write_safety_pdf(&path, true).as_deref(),
+        Some(path.as_path())
+    );
+    assert!(std::fs::metadata(&path).unwrap().len() > 500);
+}
+
+#[test]
+fn the_example_has_a_rated_safety_function_and_the_command_exports_its_sheet() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    let project = d.app.backend.document().unwrap().project();
+    let list = novo_checks::safety::functions(project);
+    assert_eq!(list.len(), 1);
+    let rating = novo_checks::safety::rate(project, &list[0]);
+    assert_eq!(rating.met(), Some(true), "{rating:?}");
+    assert!(novo_workflow::commands::get("export.safety_sheets").is_some());
+    d.app.run_command(&ctx, "export.safety_sheets", None);
+    d.frame();
+    let out = d.app.wb.exports.last.clone().expect("exported");
+    assert!(out.to_string_lossy().contains("safety sheets"));
+    assert!(std::fs::metadata(out).unwrap().len() > 500);
+}
+
+#[test]
+fn the_safety_calculator_survives_save_close_and_reopen() {
+    use novo_safety::{Category, Severity};
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    {
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
+        win.severity = Severity::S1;
+        win.days = 120.0;
+        win.subsystems[0].name = "Door switch".into();
+        win.subsystems[0].category = Category::C4;
+        win.subsystems[0].channel1[0].basis = crate::app::safety::PartBasis::B10d;
+        win.subsystems[0].channel1[0].value = 1_000_000.0;
+    }
+    d.frame();
+    d.frame();
+    assert!(
+        d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key(crate::app::safety::calc::CALCULATOR_KEY)
+    );
+    let path = dir.path().join("plant.novo");
+    assert!(d.app.save_to(&path));
+    d.app.run(&ctx, Action::CloseProject);
+    d.frame();
+    d.app.open_path_as(&path, false);
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    let win = d.app.wb.engineering.safety.as_ref().unwrap();
+    assert_eq!(win.severity, Severity::S1);
+    assert_eq!(win.days, 120.0);
+    assert_eq!(win.subsystems[0].name, "Door switch");
+    assert_eq!(win.subsystems[0].category, Category::C4);
+    assert_eq!(win.subsystems[0].channel1[0].value, 1_000_000.0);
+}
+
+#[test]
+fn an_untouched_safety_calculator_leaves_no_trace_in_the_project() {
+    let (_dir, mut d, _) = open();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    d.frame();
+    d.app.wb.queued.push("check.safety");
+    d.frame();
+    assert!(
+        !d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key(crate::app::safety::calc::CALCULATOR_KEY)
+    );
+}
+
+#[test]
+fn the_diversity_factor_is_entered_in_the_electrical_inputs_and_refused_above_one() {
+    use crate::app::electrical::DISTRIBUTION;
+    use novo_core::Value;
+    let field = &DISTRIBUTION[0];
+    assert_eq!(parse_input(field, "0,8").unwrap(), Some(Value::Float(0.8)));
+    assert_eq!(parse_input(field, "1").unwrap(), Some(Value::Float(1.0)));
+    assert!(parse_input(field, "1.5").unwrap_err().contains("to 1"));
+    assert!(parse_input(field, "0").is_err());
+    // The hint says 0.1 to 1: a factor near zero is a typing slip.
+    assert!(
+        parse_input(field, "0.05")
+            .unwrap_err()
+            .contains("from 0.1 to 1")
+    );
+    assert_eq!(parse_input(field, "0.1").unwrap(), Some(Value::Float(0.1)));
+    let (_dir, mut d, _ms) = open();
+    assert!(!d.app.apply_electrical_input(field, "0.05"));
+    assert!(d.app.apply_electrical_input(field, "0.8"));
+    // The refusal of the earlier entry is off the screen once a valid one is in.
+    assert!(d.app.messages().iter().all(|m| m.dismissed));
+    let project = d.app.backend.document().unwrap().project().clone();
+    assert_eq!(
+        project.info().properties.get(field.key),
+        Some(&Value::Float(0.8))
+    );
+    // A refused entry changes nothing.
+    assert!(!d.app.apply_electrical_input(field, "3"));
+    let project = d.app.backend.document().unwrap().project().clone();
+    assert_eq!(
+        project.info().properties.get(field.key),
+        Some(&Value::Float(0.8))
+    );
+    // One undo step.
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::Undo);
+    assert!(
+        !d.app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .info()
+            .properties
+            .contains_key(field.key)
+    );
+}
+
+#[test]
+fn a_device_states_its_distance_and_network_in_the_calculation_inputs() {
+    use novo_core::Value;
+    assert_eq!(
+        parse_device_input("distance_m", "400").unwrap(),
+        Some(Value::Float(400.0))
+    );
+    assert!(parse_device_input("distance_m", "-5").is_err());
+    assert_eq!(
+        parse_device_input("network", " Drive 1 kV ").unwrap(),
+        Some(Value::Text("Drive 1 kV".into()))
+    );
+    assert!(parse_device_input("network", "").unwrap().is_none());
+    let keys: Vec<&str> = crate::app::inspector::DEVICE_INPUTS
+        .iter()
+        .map(|i| i.0)
+        .collect();
+    for key in ["flc_a", "power_w", "distance_m", "network"] {
+        assert!(keys.contains(&key), "{key}");
+    }
+}
+
+#[test]
+fn licensed_tables_load_from_a_file_and_a_refusal_names_the_line() {
+    use crate::app::calculations::read_tables;
+    let dir = std::env::temp_dir().join(format!("kopercad-tables-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let good = dir.join("good.csv");
+    std::fs::write(
+        &good,
+        "# edition: test 2009\nampacity,PVC,C,3,1.5,18\nampacity,PVC,C,3,2.5,25\n",
+    )
+    .unwrap();
+    let set = read_tables(&good).unwrap();
+    assert!(set.name.contains("licensed copy good.csv"), "{}", set.name);
+    let bad = dir.join("bad.csv");
+    std::fs::write(&bad, "ampacity,PVC,C,3,1.5,30\nampacity,PVC,C,3,2.5,25\n").unwrap();
+    let e = read_tables(&bad).unwrap_err();
+    assert!(e.contains("bad.csv") && e.contains("line 2:"), "{e}");
+    assert!(
+        read_tables(&dir.join("missing.csv"))
+            .unwrap_err()
+            .contains("cannot read")
+    );
+    std::fs::remove_dir_all(&dir).ok();
+}

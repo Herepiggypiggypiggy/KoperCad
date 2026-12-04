@@ -269,7 +269,13 @@ impl Ox {
     /// The screen position of a point of the shown page; the view is moved to show it first.
     fn screen(&mut self, x: f64, y: f64) -> egui::Pos2 {
         for _ in 0..3 {
-            let (_, rect) = self.d.app.wb.canvas_area.expect("the canvas was shown");
+            let (_, rect) = self
+                .d
+                .app
+                .wb
+                .pointer
+                .canvas_area
+                .expect("the canvas was shown");
             let view = self.d.app.canvas.schematic().expect("the editor canvas");
             let p = novo_canvas::Vec2::new(x as f32, y as f32);
             let at = view.canvas.viewport.world_to_screen(p);
@@ -359,7 +365,13 @@ fn solve_op(l: &mut Ox, op: &novo_learn::lesson::SolveOp) {
         SolveOp::IssueRevision(i) => {
             l.d.app
                 .open_issue_revision(Some(&i.issue_revision.description));
-            let draft = l.d.app.wb.issue.take().expect("the issue window opens");
+            let draft =
+                l.d.app
+                    .wb
+                    .revisions
+                    .issue
+                    .take()
+                    .expect("the issue window opens");
             l.d.app.submit_issue(draft);
             l.frames(2);
         }
@@ -581,6 +593,7 @@ fn export_via_centre(l: &mut Ox, query: &str, tile: &str) {
     menu(l, &["File", "Export..."]);
     l.d.app
         .wb
+        .shell
         .centre
         .as_mut()
         .expect("the Export centre opens")
@@ -694,7 +707,8 @@ fn wire_list_and_bom_every_step_works_from_its_own_start() {
     let xlsx =
         l.d.app
             .wb
-            .last_export
+            .exports
+            .last
             .clone()
             .expect("the export names its file");
     assert!(xlsx.extension().is_some_and(|e| e == "xlsx"), "{xlsx:?}");
@@ -798,7 +812,7 @@ fn pdf_export_every_step_works_from_its_own_start() {
     // Saved first: a lesson project exports into Documents\KoperCAD, which this machine lacks.
     let file = dir.path().join("Pump.novo");
     assert!(l.d.app.save_to(&file), "{}", l.say());
-    l.d.app.wb.pdf_dir = Some(dir.path().to_owned());
+    l.d.app.wb.exports.pdf_dir = Some(dir.path().to_owned());
     assert!(l.project().latest_revision().is_none(), "no revision yet");
     l.read("intro");
 
@@ -872,7 +886,7 @@ fn the_menu_routes_and_the_page_list_click_work() {
     let dir = tempfile::tempdir().unwrap();
     let mut l = Ox::start("pdf-export");
     assert!(l.d.app.save_to(&dir.path().join("Pump.novo")));
-    l.d.app.wb.pdf_dir = Some(dir.path().to_owned());
+    l.d.app.wb.exports.pdf_dir = Some(dir.path().to_owned());
     menu(&mut l, &["File", "Revisions", "Issue revision"]);
     assert!(
         texts(&l).iter().any(|t| t == "Issue revision A"),
