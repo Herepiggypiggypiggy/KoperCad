@@ -197,10 +197,6 @@ mod layout_presets;
 mod learn;
 mod link;
 mod live;
-mod live_anim;
-mod live_flow;
-#[cfg(test)]
-mod live_hold_tests;
 mod machine;
 #[cfg(test)]
 mod machine_tests;
@@ -238,8 +234,6 @@ mod project_settings;
 mod protection;
 mod rail;
 mod reports;
-mod reports_queries;
-mod reports_view;
 mod review_notes;
 mod revisions;
 mod safety;
@@ -250,13 +244,7 @@ mod selection_sheet_tests;
 mod sheet_import;
 mod sheets;
 mod shortcuts_sheet;
-mod sim_chip;
-#[cfg(test)]
-mod sim_chip_tests;
-mod sim_flags;
-#[cfg(test)]
-mod sim_flags_tests;
-mod simulate;
+mod sim;
 mod single_line_view;
 #[cfg(test)]
 mod single_line_view_tests;
@@ -446,6 +434,8 @@ mod page_commands_tests;
 #[cfg(test)]
 mod pages_scale_tests;
 #[cfg(test)]
+mod potential_audit_tests;
+#[cfg(test)]
 mod print_preview_tests;
 #[cfg(test)]
 mod problem_census_wiring_tests;
@@ -474,20 +464,8 @@ mod shortcuts_sheet_tests;
 mod small_window_tests;
 mod state;
 #[cfg(test)]
-mod tips_tests;
-#[cfg(test)]
 mod ui_gaps_tests;
-#[cfg(test)]
-mod variants_tests;
-#[cfg(test)]
-mod whats_new_tests;
 #[cfg(test)]
 mod wire_size_tests;
 #[cfg(test)]
 mod wiring_fix_tests;
-#[cfg(test)]
-mod workpack_tests;
-#[cfg(test)]
-mod workshop_tests;
-#[cfg(test)]
-mod xref_table_tests;

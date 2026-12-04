@@ -797,7 +797,7 @@ pub(super) fn paint_badges(
             if tag.as_deref() != Some(id) {
                 continue;
             }
-            let Some((at, r)) = super::live_anim::body(library, symbol) else {
+            let Some((at, r)) = super::live::anim::body(library, symbol) else {
                 continue;
             };
             let centre = to_screen(at);
@@ -1014,7 +1014,7 @@ impl NovoApp {
         });
         let running = run.active.is_some();
         let notice = run.notice.clone();
-        let sim_flags = self.sim_flags_of(super::sim_flags::DRIVE);
+        let sim_flags = self.sim_flags_of(super::sim::flags::DRIVE);
         let mut flag_click = None;
         let names: Vec<String> = axes
             .iter()
@@ -1076,7 +1076,7 @@ impl NovoApp {
                     .map(|(_, t)| t.as_str())
                     .collect();
                 egui::Frame::new().fill(palette.raised).show(ui, |ui| {
-                    if let Some(c) = super::sim_flags::strip(ui, &sim_flags) {
+                    if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
                         flag_click = Some(c);
                     }
                     if !fit.is_empty() {
@@ -1255,10 +1255,10 @@ impl NovoApp {
                 Level::Warning,
                 "No axis can run: see the notes above.".into(),
             ));
-            self.wb.sim_windows.drive_run.notice = super::sim_flags::set_notes(
+            self.wb.sim_windows.drive_run.notice = super::sim::flags::set_notes(
                 &mut self.wb.flags,
                 project,
-                super::sim_flags::DRIVE,
+                super::sim::flags::DRIVE,
                 notes,
             );
             return;
@@ -1266,10 +1266,10 @@ impl NovoApp {
         let mut lp = match TravelLoop::new(StepConfig::default()) {
             Ok(lp) => lp,
             Err(why) => {
-                self.wb.sim_windows.drive_run.notice = super::sim_flags::set_notes(
+                self.wb.sim_windows.drive_run.notice = super::sim::flags::set_notes(
                     &mut self.wb.flags,
                     project,
-                    super::sim_flags::DRIVE,
+                    super::sim::flags::DRIVE,
                     vec![(Level::Error, why.to_string())],
                 );
                 return;
@@ -1279,10 +1279,10 @@ impl NovoApp {
         let mut hl = match DriveHoistLoop::new(StepConfig::default()) {
             Ok(hl) => hl,
             Err(why) => {
-                self.wb.sim_windows.drive_run.notice = super::sim_flags::set_notes(
+                self.wb.sim_windows.drive_run.notice = super::sim::flags::set_notes(
                     &mut self.wb.flags,
                     project,
-                    super::sim_flags::DRIVE,
+                    super::sim::flags::DRIVE,
                     vec![(Level::Error, why.to_string())],
                 );
                 return;
@@ -1292,10 +1292,10 @@ impl NovoApp {
         let mut cw = match ClWinchLoop::new(StepConfig::default()) {
             Ok(cw) => cw,
             Err(why) => {
-                self.wb.sim_windows.drive_run.notice = super::sim_flags::set_notes(
+                self.wb.sim_windows.drive_run.notice = super::sim::flags::set_notes(
                     &mut self.wb.flags,
                     project,
-                    super::sim_flags::DRIVE,
+                    super::sim::flags::DRIVE,
                     vec![(Level::Error, why.to_string())],
                 );
                 return;
@@ -1305,10 +1305,10 @@ impl NovoApp {
         let mut cp = match ClPairLoop::new(StepConfig::default()) {
             Ok(cp) => cp,
             Err(why) => {
-                self.wb.sim_windows.drive_run.notice = super::sim_flags::set_notes(
+                self.wb.sim_windows.drive_run.notice = super::sim::flags::set_notes(
                     &mut self.wb.flags,
                     project,
-                    super::sim_flags::DRIVE,
+                    super::sim::flags::DRIVE,
                     vec![(Level::Error, why.to_string())],
                 );
                 return;
@@ -1328,10 +1328,10 @@ impl NovoApp {
                 .into_iter()
                 .map(|f| (Level::Warning, format!("{}: {}", f.module, f.message))),
         );
-        self.wb.sim_windows.drive_run.notice = super::sim_flags::set_notes(
+        self.wb.sim_windows.drive_run.notice = super::sim::flags::set_notes(
             &mut self.wb.flags,
             project,
-            super::sim_flags::DRIVE,
+            super::sim::flags::DRIVE,
             notes,
         );
         self.wb.sim_windows.drive_run.active = Some(Active {

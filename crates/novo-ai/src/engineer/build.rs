@@ -373,6 +373,53 @@ mod tests {
     }
 
     #[test]
+    fn a_batch_runs_in_order_and_stops_at_the_first_failure() {
+        use crate::tools::ToolHost;
+        let mut h = host();
+        let reply = h.call(
+            "propose_batch",
+            &json!({"steps": [
+                {"action": "add_page", "args": {"name": "2"}},
+                {"action": "build_circuit", "args": lamp()},
+                {"action": "frobnicate", "args": {}},
+                {"action": "build_circuit", "args": lamp()},
+            ]}),
+        );
+        assert!(reply.text.contains("1. add_page"), "{}", reply.text);
+        assert!(reply.text.contains("2. build_circuit"), "{}", reply.text);
+        assert!(
+            reply.is_error && reply.text.contains("3. frobnicate: CANNOT"),
+            "{}",
+            reply.text
+        );
+        assert_eq!(h.steps().len(), 3); // page 1, page 2, the circuit; the last step did not run
+        let empty = h.call("propose_batch", &json!({"steps": []}));
+        assert!(empty.is_error);
+    }
+
+    #[test]
+    fn new_wires_are_numbered_and_every_edit_answers_with_the_checks() {
+        use crate::tools::ToolHost;
+        let mut h = host();
+        let reply = h.call(
+            "propose_edit",
+            &json!({"action": "build_circuit", "args": lamp()}),
+        );
+        assert!(!reply.is_error, "{}", reply.text);
+        assert!(
+            reply.text.contains("Design checks after this step"),
+            "{}",
+            reply.text
+        );
+        assert!(h.draft().wires().count() > 0);
+        assert!(
+            h.draft().wires().all(|w| w.number.is_some()),
+            "unnumbered wires after build_circuit"
+        );
+        assert!(h.outcome().verified);
+    }
+
+    #[test]
     fn a_failing_connection_builds_nothing_and_names_it() {
         let mut h = host();
         let mut a = lamp();
