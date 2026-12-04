@@ -7,7 +7,7 @@ use super::render::Canvas;
 use image::{Rgb, RgbImage};
 use novo_core::{Point, Project, StructureId};
 use novo_layout::model;
-use novo_routing::look::{Look, lane_shifts, shifted};
+use novo_routing::look::{lane_shifts, shifted};
 use std::collections::{BTreeMap, HashMap};
 
 const LONG_SIDE: f64 = 1400.0;
@@ -166,7 +166,7 @@ pub fn cabinet_png(project: &Project, id: StructureId) -> Option<(Vec<u8>, f64)>
     for (id, pts) in &paths {
         let conductor = by_id
             .get(id)
-            .map(|w| Look::of(project, &netlist, w).conductor)
+            .map(|w| novo_checks::potential_look::wire_look(project, &netlist, w).conductor)
             .unwrap_or(novo_routing::look::Conductor::Signal);
         let color = Rgb(conductor.rgb());
         seen.insert(conductor.label(), color);
