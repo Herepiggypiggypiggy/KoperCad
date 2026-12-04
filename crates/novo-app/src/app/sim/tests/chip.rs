@@ -5,7 +5,7 @@ use eframe::egui;
 
 use crate::actions::Action;
 use crate::app::gate1_tests::Drive;
-use crate::app::heat_status::SimStatus;
+use crate::app::heat::status::SimStatus;
 use crate::app::sim::chip::{Ask, Tone, describe};
 use crate::app::test_support::drive_with_cabinet;
 
@@ -185,7 +185,7 @@ fn the_cabinet_shows_the_same_chip_in_the_status_bar() {
 #[test]
 fn a_run_with_no_heat_source_says_so_plainly() {
     use crate::app::heat::nothing_to_heat;
-    let mut snap = crate::app::heat_3d_tests::snapshot();
+    let mut snap = crate::app::heat::three_d_tests::snapshot();
     snap.devices.clear();
     assert!(nothing_to_heat(&snap));
     assert!(crate::app::heat::NOTHING_TO_HEAT.starts_with("Nothing to heat"));
