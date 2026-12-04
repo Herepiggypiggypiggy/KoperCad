@@ -227,8 +227,6 @@ mod net_trace;
 mod numbering;
 mod onboarding;
 mod outline;
-mod outline_items;
-mod outline_tree;
 mod pages;
 mod panel;
 mod panel_dock;
@@ -490,8 +488,6 @@ mod numbering_tests;
 mod onboarding_tests;
 #[cfg(test)]
 mod open_clean_tests;
-#[cfg(test)]
-mod outline_tests;
 #[cfg(test)]
 mod page_commands_tests;
 #[cfg(test)]

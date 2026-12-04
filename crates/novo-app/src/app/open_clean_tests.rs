@@ -93,7 +93,7 @@ fn a_cabinet_made_in_the_cabinet_workspace_stays_there_and_its_page_is_told_apar
     d.frame();
     d.app.switch_workspace(super::workspace::Workspace::Cabinet);
     d.app
-        .perform(super::outline_tree::Act::NewCabinet { in_group: None });
+        .perform(super::outline::tree::Act::NewCabinet { in_group: None });
     d.frame();
     d.frame();
     d.frame_with(vec![]);

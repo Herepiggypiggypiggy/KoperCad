@@ -17,9 +17,9 @@
 //!   first.
 //!
 //! Under the tree, the Wires and Cables sections list every wire (by page)
-//! and cable; a click opens the page and selects it ([`super::outline_items`]).
+//! and cable; a click opens the page and selects it ([`items`]).
 //!
-//! What the tree shows and every edit are in [`super::outline_tree`], where
+//! What the tree shows and every edit are in [`tree`], where
 //! they are tested without a window.
 
 use std::collections::BTreeSet;
@@ -31,10 +31,10 @@ use novo_core::{AnyId, Aspect, Command, DeviceTag, MountingPlate, PageId, PageKi
 use novo_layout::sizing::EnclosureSize;
 use novo_theme::{icons, tokens};
 
-use super::outline_items as items;
-use super::outline_tree::{
-    self as tree, Act, CabinetSpec, DEFAULT_PLATE, Item, Key, Levels, Naming, RowKind, Target,
-    TreeRow,
+pub(in crate::app) mod items;
+pub(in crate::app) mod tree;
+use self::tree::{
+    Act, CabinetSpec, DEFAULT_PLATE, Item, Key, Levels, Naming, RowKind, Target, TreeRow,
 };
 use super::pages::PageView;
 use super::{Level, NovoApp};
@@ -3204,4 +3204,9 @@ pub(super) fn name_problem(text: &str) -> String {
         Some(c) => format!("`{c}` is not allowed in a name: letters, digits, . and _"),
         None => "Give it a name".to_owned(),
     }
+}
+
+#[cfg(test)]
+mod tests {
+    mod outline;
 }
