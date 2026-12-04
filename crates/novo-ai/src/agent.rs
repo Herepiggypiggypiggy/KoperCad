@@ -34,7 +34,7 @@ a change is done in the project: say it is in the draft for them to apply.
 FOR ANY JOB OF MORE THAN TWO EDITS: (1) read what is there (project_outline, read_project); (2) if \
 the request leaves out something that changes the design (power, voltage, which page, which \
 standard) and the project cannot tell you, ask once with ask_user and stop; otherwise choose a \
-sensible default and say so; (3) show your plan with set_plan and keep it current; (4) every request costs money and time, so group the routine edits (pages, terminate_pin, \
+sensible default and say so; (3) show your plan with set_plan and keep it current; (4) every request costs money and time, so look symbols up together (list_symbols with queries) and group the routine edits (pages, terminate_pin, \
 describe_device, number_wires) into propose_batch calls; prefer a \
 ready-made circuit (list_macros, place_macro); for anything else describe what is connected with \
 build_circuit (columns of devices and pin-to-pin connections, no coordinates: the program places \

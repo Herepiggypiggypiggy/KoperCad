@@ -238,6 +238,27 @@ mod tests {
     }
 
     #[test]
+    fn several_symbol_searches_come_back_in_one_call() {
+        let mut h = host();
+        let r = crate::tools::ToolHost::call(
+            &mut h,
+            "list_symbols",
+            &json!({"queries": ["motor", "contactor"]}),
+        );
+        let v: serde_json::Value = serde_json::from_str(&r.text).unwrap();
+        assert!(
+            v["results"]["motor"]
+                .as_array()
+                .is_some_and(|a| !a.is_empty())
+        );
+        assert!(
+            v["results"]["contactor"]
+                .as_array()
+                .is_some_and(|a| !a.is_empty())
+        );
+    }
+
+    #[test]
     fn a_wire_between_pages_becomes_two_named_interruption_points() {
         let mut h = host();
         h.apply("place_symbol", &json!({"symbol": "fuse", "page": "1"}))
