@@ -764,7 +764,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2239-label-exports-use-the-save-dialog | Bench output: label sheets and P-touch CSV are saved where the file dialog says | Reports | both |  | 18 | - |
 | 224-macro-on-generated-page-1920 | Place macro from a generated page, wide window: it lands on the first drawing page | Schematic | 1920x1080 |  | 25 | - |
 | 225-wire-test-list-whole-rows | Commissioning: Wire test list shows whole rows and a visible scroll bar, the button stays reachable | Commissioning | both |  | 22 | 23 |
-| 2251-3d-heat-wall-behind-plate | 3D heat: the rear wall behind the plate can be switched on, inside and outside, and read from the Faces menu | Heat | both |  | 47 | - |
+| 2251-3d-heat-wall-behind-plate | 3D heat: the rear wall behind the plate can be switched on, inside and outside, and read from the Faces menu | Heat | both |  | 51 | - |
 | 226-kitting-pick-list-wording | Kitting: bought bars say to buy, rows read cleanly, and the pick list numbers are explained | Reports | both |  | 13 | - |
 | 23-learn-challenge-solved-1920 | Challenge lesson repaired by hand ends on Solved (1920x1080) | Learn | 1920x1080 |  | 26 | - |
 | 230-3d-vents-grilles-add-up | 3D vents: several small grilles count together as the way out for the proposed fan | 3D | both |  | 21 | - |

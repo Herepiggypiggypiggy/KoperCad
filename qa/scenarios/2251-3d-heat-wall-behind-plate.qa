@@ -34,7 +34,11 @@ shot before-rear-wall
 click_text Faces
 wait 4
 click_text "Wall behind plate"
-wait 12
+wait 6
+key Escape
+wait 4
+click_text Faces
+wait 4
 click_text "Look at rear"
 wait 20
 shot rear-wall-inside
