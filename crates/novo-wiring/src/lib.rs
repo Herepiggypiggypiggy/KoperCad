@@ -26,5 +26,6 @@ pub mod pinkind;
 pub mod potential;
 pub mod potential_menu;
 pub mod row;
+pub mod sources;
 
 pub use catalog::Catalog;

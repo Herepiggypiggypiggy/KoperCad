@@ -450,6 +450,8 @@ mod page_commands_tests;
 #[cfg(test)]
 mod pages_scale_tests;
 #[cfg(test)]
+mod potential_audit_tests;
+#[cfg(test)]
 mod print_preview_tests;
 #[cfg(test)]
 mod problem_census_wiring_tests;
