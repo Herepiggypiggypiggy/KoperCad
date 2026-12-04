@@ -18,6 +18,9 @@ use novo_sim::analog::motor::{
 use novo_sim::network::{Analysis, Note, NoteKind, Reading, analyse, motor_of};
 use novo_theme::{tokens, widgets};
 
+pub(in crate::app) mod chip;
+pub(in crate::app) mod flags;
+
 /// The analysis for one project revision and pole state, solved again only
 /// when either changed.
 #[derive(Default)]
@@ -286,7 +289,7 @@ impl super::NovoApp {
             .map(|s| s.id)
             .collect();
         let name = |id: SymbolId| symbol_tag(project, id);
-        let sim_flags = self.sim_flags_of(super::sim_flags::MOTOR_START);
+        let sim_flags = self.sim_flags_of(flags::MOTOR_START);
         let mut flag_click = None;
         let flags_ui = &mut self.wb.flags;
         let state = &mut self.wb.sim;
@@ -406,7 +409,7 @@ impl super::NovoApp {
                         .and_then(|s| s.device())
                         .map(|d| d.raw().to_string());
                     let drafts = match &state.run {
-                        Some(run) => super::sim_flags::motor_start_draft(
+                        Some(run) => flags::motor_start_draft(
                             &tag,
                             device,
                             run.result.stalled,
@@ -415,17 +418,17 @@ impl super::NovoApp {
                         )
                         .into_iter()
                         .collect(),
-                        None => vec![super::sim_flags::motor_unmodelled_draft(
+                        None => vec![flags::motor_unmodelled_draft(
                             &tag,
                             device,
                             refused.as_deref(),
                         )],
                     };
-                    super::sim_flags::set_flags(flags_ui, super::sim_flags::MOTOR_START, drafts);
+                    flags::set_flags(flags_ui, flags::MOTOR_START, drafts);
                     ui.ctx().request_repaint();
                     state.run_key = Some(key);
                 }
-                if let Some(c) = super::sim_flags::strip(ui, &sim_flags) {
+                if let Some(c) = flags::strip(ui, &sim_flags) {
                     flag_click = Some(c);
                 }
                 if let Some(run) = &state.run {
@@ -602,6 +605,9 @@ fn chart(ui: &mut egui::Ui, r: &StartResult, m: &Motor) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    mod chip;
+    mod flags;
     use novo_sim::analog::motor::{Connection, Nameplate};
 
     fn motor() -> Motor {

@@ -11,17 +11,17 @@ use eframe::egui;
 use novo_flags::{Action, Anchor, Detail, Flag, FlagDraft, FlagId, Life, Severity, Source};
 use novo_sim::pins::PinProblem;
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// The windows that raise flags. The area is the run key of the flag and part
 /// of its id, so the same device left out of two runs is two flags.
-pub(super) const DRIVE: &str = "drive_run";
-pub(super) const HOIST: &str = "hoist_run";
-pub(super) const WINCH: &str = "winch";
-pub(super) const MOTOR_START: &str = "motor_start";
-pub(super) const CONTROLLER: &str = "controller";
-pub(super) const LIVE: &str = "live";
-pub(super) const MOTOR_FREQ: &str = "motor_freq";
+pub(in crate::app) const DRIVE: &str = "drive_run";
+pub(in crate::app) const HOIST: &str = "hoist_run";
+pub(in crate::app) const WINCH: &str = "winch";
+pub(in crate::app) const MOTOR_START: &str = "motor_start";
+pub(in crate::app) const CONTROLLER: &str = "controller";
+pub(in crate::app) const LIVE: &str = "live";
+pub(in crate::app) const MOTOR_FREQ: &str = "motor_freq";
 
 /// How many triangles a strip shows before it folds the rest into "N more".
 const STRIP_ROWS: usize = 5;
@@ -70,7 +70,7 @@ fn classify(text: &str, level: Level) -> (&'static str, &'static str, Option<&st
 
 /// The flags of a window's notes. `device_of` maps a tag text to the raw id of
 /// the device with that tag, when the drawing has one.
-pub(super) fn note_drafts(
+pub(in crate::app) fn note_drafts(
     area: &str,
     notes: &[(Level, String)],
     device_of: &dyn Fn(&str) -> Option<String>,
@@ -106,7 +106,7 @@ pub(super) fn note_drafts(
 
 /// The flag of one finding of a scenario trace (generic hardware, so it sits
 /// on the run, not on a device).
-pub(super) fn finding_draft(area: &str, red: bool, text: &str) -> FlagDraft {
+pub(in crate::app) fn finding_draft(area: &str, red: bool, text: &str) -> FlagDraft {
     FlagDraft {
         severity: if red { Severity::Red } else { Severity::Yellow },
         unchecked: false,
@@ -127,7 +127,7 @@ pub(super) fn finding_draft(area: &str, red: bool, text: &str) -> FlagDraft {
 }
 
 /// The flag of a failed run (the engine refused its numbers).
-pub(super) fn failure_draft(area: &str, why: &str) -> FlagDraft {
+pub(in crate::app) fn failure_draft(area: &str, why: &str) -> FlagDraft {
     FlagDraft {
         severity: Severity::Red,
         unchecked: false,
@@ -169,7 +169,7 @@ fn pin_device(p: &PinProblem) -> Option<&str> {
 
 /// The flag of a controller signal whose binding does not lead to a contact:
 /// red on the signal row, and on the device when the drawing has it.
-pub(super) fn pin_problem_draft(
+pub(in crate::app) fn pin_problem_draft(
     controller: &str,
     signal: &str,
     problem: &PinProblem,
@@ -202,7 +202,7 @@ pub(super) fn pin_problem_draft(
 
 /// The flag of a binding that is broken for a reason the pin engine does not
 /// name (a PLC address, a machine port).
-pub(super) fn binding_draft(controller: &str, signal: &str, why: &str) -> FlagDraft {
+pub(in crate::app) fn binding_draft(controller: &str, signal: &str, why: &str) -> FlagDraft {
     FlagDraft {
         severity: Severity::Red,
         unchecked: false,
@@ -219,7 +219,7 @@ pub(super) fn binding_draft(controller: &str, signal: &str, why: &str) -> FlagDr
 
 /// The flag of a broken binding: typed by the pin engine when the target is a
 /// pin or a hand device, else the engine's own sentence.
-pub(super) fn broken_binding_draft(
+pub(in crate::app) fn broken_binding_draft(
     project: &novo_core::Project,
     controller: &str,
     signal: &str,
@@ -241,7 +241,7 @@ pub(super) fn broken_binding_draft(
 
 /// A flag of the controller card or one of its panels: on the instance
 /// (`controller` given) or on the card as a whole.
-pub(super) fn card_draft(
+pub(in crate::app) fn card_draft(
     rule: &str,
     red: bool,
     title: &str,
@@ -267,7 +267,12 @@ pub(super) fn card_draft(
 }
 
 /// A flag of the Live card (no supply, short circuit).
-pub(super) fn live_draft(rule: &str, red: bool, title: &str, lines: Vec<String>) -> FlagDraft {
+pub(in crate::app) fn live_draft(
+    rule: &str,
+    red: bool,
+    title: &str,
+    lines: Vec<String>,
+) -> FlagDraft {
     FlagDraft {
         severity: if red { Severity::Red } else { Severity::Yellow },
         unchecked: false,
@@ -283,7 +288,7 @@ pub(super) fn live_draft(rule: &str, red: bool, title: &str, lines: Vec<String>)
 }
 
 /// The flags of the controller card that are not a signal row's own triangle.
-pub(super) fn card_level(flags: &[Flag]) -> Vec<Flag> {
+pub(in crate::app) fn card_level(flags: &[Flag]) -> Vec<Flag> {
     flags
         .iter()
         .filter(
@@ -294,7 +299,7 @@ pub(super) fn card_level(flags: &[Flag]) -> Vec<Flag> {
 }
 
 /// The flags of one controller's own panel.
-pub(super) fn instance_level(flags: &[Flag], controller: &str) -> Vec<Flag> {
+pub(in crate::app) fn instance_level(flags: &[Flag], controller: &str) -> Vec<Flag> {
     let key = format!("controller:{controller}");
     flags
         .iter()
@@ -304,13 +309,13 @@ pub(super) fn instance_level(flags: &[Flag], controller: &str) -> Vec<Flag> {
 }
 
 /// The control key of a signal row.
-pub(super) fn signal_key(controller: &str, signal: &str) -> String {
+pub(in crate::app) fn signal_key(controller: &str, signal: &str) -> String {
     format!("signal:{controller}:{signal}")
 }
 
 /// The flag of the motor start result: the motor does not start (red) or is
 /// not up to speed in the time simulated (yellow), or cannot be modelled.
-pub(super) fn motor_start_draft(
+pub(in crate::app) fn motor_start_draft(
     tag: &str,
     device: Option<String>,
     stalled: bool,
@@ -354,7 +359,7 @@ pub(super) fn motor_start_draft(
 
 /// A motor that has no power entered cannot be modelled at all: yellow and
 /// dashed, "could not be judged".
-pub(super) fn motor_unmodelled_draft(
+pub(in crate::app) fn motor_unmodelled_draft(
     tag: &str,
     device: Option<String>,
     why: Option<&str>,
@@ -375,7 +380,7 @@ pub(super) fn motor_unmodelled_draft(
 }
 
 /// The flag of a motor whose frequency table cannot be computed.
-pub(super) fn motor_freq_draft(tag: &str, device: Option<String>, why: &str) -> FlagDraft {
+pub(in crate::app) fn motor_freq_draft(tag: &str, device: Option<String>, why: &str) -> FlagDraft {
     let mut actions = vec![Action::Copy];
     let anchor = match device {
         Some(d) => {
@@ -402,7 +407,7 @@ pub(super) fn motor_freq_draft(tag: &str, device: Option<String>, why: &str) -> 
 /// is returned with the spot to open the popover at; hovering reads the
 /// first detail line. Rows past [`STRIP_ROWS`] fold into one "N more" line
 /// the person can open.
-pub(super) fn strip(ui: &mut egui::Ui, flags: &[Flag]) -> Option<(FlagId, egui::Pos2)> {
+pub(in crate::app) fn strip(ui: &mut egui::Ui, flags: &[Flag]) -> Option<(FlagId, egui::Pos2)> {
     let palette = novo_theme::Palette::of(ui);
     let fold = egui::Id::new(("sim_flag_strip", ui.id()));
     let all = ui.data(|d| d.get_temp::<bool>(fold)).unwrap_or(false);
@@ -450,7 +455,7 @@ pub(super) fn strip(ui: &mut egui::Ui, flags: &[Flag]) -> Option<(FlagId, egui::
 }
 
 /// The raw device id for a tag text, when the drawing has exactly one.
-pub(super) fn device_raw(project: &novo_core::Project, tag: &str) -> Option<String> {
+pub(in crate::app) fn device_raw(project: &novo_core::Project, tag: &str) -> Option<String> {
     let tag = novo_core::DeviceTag::parse(tag.trim()).ok()?;
     match project.devices_by_tag(&tag).as_slice() {
         [one] => Some(one.raw().to_string()),
@@ -460,8 +465,8 @@ pub(super) fn device_raw(project: &novo_core::Project, tag: &str) -> Option<Stri
 
 /// Replaces the flags of one window with `drafts` and rebuilds the `Sim`
 /// source from all windows. Cheap: a few drafts.
-pub(super) fn set_flags(
-    flags: &mut super::flags::FlagUi,
+pub(in crate::app) fn set_flags(
+    flags: &mut crate::app::flags::FlagUi,
     area: &'static str,
     drafts: Vec<FlagDraft>,
 ) {
@@ -475,8 +480,8 @@ pub(super) fn set_flags(
 }
 
 /// A window's notes as flags (the notes stay the window's own list).
-pub(super) fn set_notes(
-    flags: &mut super::flags::FlagUi,
+pub(in crate::app) fn set_notes(
+    flags: &mut crate::app::flags::FlagUi,
     project: &novo_core::Project,
     area: &'static str,
     notes: Vec<(Level, String)>,
@@ -487,7 +492,7 @@ pub(super) fn set_notes(
 }
 
 /// The flags of one window in `store`, worst first.
-pub(super) fn flags_in(store: &novo_flags::FlagStore, area: &str) -> Vec<Flag> {
+pub(in crate::app) fn flags_in(store: &novo_flags::FlagStore, area: &str) -> Vec<Flag> {
     let mut out: Vec<Flag> = store
         .list(false)
         .into_iter()
@@ -500,7 +505,7 @@ pub(super) fn flags_in(store: &novo_flags::FlagStore, area: &str) -> Vec<Flag> {
 
 impl NovoApp {
     /// A window's notes as flags, for a place that holds no project borrow.
-    pub(super) fn set_sim_notes(
+    pub(in crate::app) fn set_sim_notes(
         &mut self,
         area: &'static str,
         notes: Vec<(Level, String)>,
@@ -512,13 +517,13 @@ impl NovoApp {
     }
 
     /// The flags of one window, worst first.
-    pub(super) fn sim_flags_of(&self, area: &str) -> Vec<Flag> {
+    pub(in crate::app) fn sim_flags_of(&self, area: &str) -> Vec<Flag> {
         flags_in(&self.wb.flags.store, area)
     }
 
     /// Locate for a flag that is not a design check: the first device anchor,
     /// on its main page.
-    pub(super) fn locate_flag(&mut self, flag: &Flag) {
+    pub(in crate::app) fn locate_flag(&mut self, flag: &Flag) {
         let device = flag.anchors.iter().find_map(|a| match a {
             Anchor::Device(raw) => raw.parse::<u64>().ok(),
             _ => None,
