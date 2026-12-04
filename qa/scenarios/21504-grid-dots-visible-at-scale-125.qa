@@ -1,5 +1,6 @@
-@title Grid dots stay visible at display scale 1.25: minor dot 2 px, major 3 px wide
+@title Grid dots stay visible at display scale 1.25 (1920x1080 only: 1366 is not a whole number of points at 125%): minor dot 2 px, major 3 px wide
 @area Schematic
+@sizes 1920x1080
 @env WINIT_X11_SCALE_FACTOR=1.25
 click_text "New project"
 wait 30
