@@ -256,6 +256,8 @@ mod single_line_view;
 mod single_line_view_tests;
 mod sizing;
 mod snap_grid;
+#[cfg(test)]
+mod snap_grid_tests;
 mod standards;
 mod start_screen;
 mod status_bar;
