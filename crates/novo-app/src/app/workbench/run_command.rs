@@ -16,7 +16,7 @@ use super::Drawer;
 use crate::actions::Action;
 use crate::app::standards::report::StandardsFormat;
 use crate::app::view3d::Pending;
-use crate::app::view3d_options::ViewOption;
+use crate::app::view3d::options::ViewOption;
 use crate::app::workspace::Workspace;
 use crate::app::{Level, NovoApp};
 
@@ -326,7 +326,7 @@ impl NovoApp {
                 let last = self.view3d.assembly_steps.len();
                 let c = &mut self.view3d.controls;
                 c.wire_it = None;
-                c.assembly = crate::app::view3d_build_order::step_by(
+                c.assembly = crate::app::view3d::build_order::step_by(
                     c.assembly,
                     last,
                     id == "view.3d_assembly_next",
@@ -338,8 +338,8 @@ impl NovoApp {
                 let c = &mut self.view3d.controls;
                 c.assembly = None;
                 c.wire_it = Some(match c.wire_it {
-                    None => crate::app::view3d_wire_it::RESUME,
-                    Some(at) => crate::app::view3d_wire_it::step_by(
+                    None => crate::app::view3d::wire_it::RESUME,
+                    Some(at) => crate::app::view3d::wire_it::step_by(
                         at.min(last),
                         last,
                         id == "view.3d_wire_it_next",
@@ -355,8 +355,8 @@ impl NovoApp {
                     self.view3d
                         .wire_it
                         .pending
-                        .push(crate::app::view3d_wire_it::Tick { step, on: true });
-                    self.view3d.controls.wire_it = Some(crate::app::view3d_wire_it::step_by(
+                        .push(crate::app::view3d::wire_it::Tick { step, on: true });
+                    self.view3d.controls.wire_it = Some(crate::app::view3d::wire_it::step_by(
                         at.min(last),
                         last,
                         true,
@@ -400,7 +400,7 @@ impl NovoApp {
             | "view.3d_spread_h"
             | "view.3d_spread_v" => {
                 self.switch_workspace(Workspace::View3d);
-                if let Some(op) = crate::app::view3d_align::Op::from_command(id) {
+                if let Some(op) = crate::app::view3d::align::Op::from_command(id) {
                     self.view3d_arrange(op);
                 }
             }

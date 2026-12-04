@@ -131,7 +131,7 @@ fn the_3d_view_shows_the_chip_with_heat_off_and_every_panel_closed() {
         "the 3D view pane opens docked"
     );
     assert_eq!(
-        crate::app::view3d_controls::below(&ctx),
+        crate::app::view3d::controls::below(&ctx),
         crate::app::panel::MARGIN,
         "nothing covers the top left of the view"
     );
