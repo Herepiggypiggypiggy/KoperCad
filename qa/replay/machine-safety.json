@@ -27,7 +27,10 @@
       "reset": true,
       "function": {
        "name": "Emergency stop",
-       "category": "3"
+       "category": "3",
+       "severity": "S2",
+       "frequency": "F1",
+       "avoidance": "P1"
       }
      }
     }

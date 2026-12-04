@@ -21,15 +21,15 @@ use novo_view3d::build::{DOOR_HINGE, Options, model};
 use novo_view3d::camera::ViewPreset;
 use novo_view3d::{Camera, Look, MeshLibrary, Scene};
 
-use super::heat_3d::{self, Place};
-use super::view3d::enclosure;
-use super::{Level, NovoApp};
+use crate::app::heat_3d::{self, Place};
+use crate::app::view3d::enclosure;
+use crate::app::{Level, NovoApp};
 
 /// Width of the rendered picture in pixels: about 230 dpi across the page.
 const PICTURE_WIDTH_PX: u32 = 2400;
 
 /// The flag a picture that could not be made raises (the export itself goes on).
-pub(super) const JOB: &str = "export.pdf.picture";
+pub(in crate::app) const JOB: &str = "export.pdf.picture";
 
 /// The views a picture can be taken from: the key in the PDF choice and the
 /// name in the dialog. `workspace` is the 3D workspace's own camera.
@@ -60,7 +60,7 @@ impl NovoApp {
     /// `door` the same view with the door open as far as it goes (when the
     /// cabinet has one). Empty (with a flag) when there is no cabinet to draw
     /// or no graphics adapter.
-    pub(super) fn cabinet_pictures_for_pdf(
+    pub(in crate::app) fn cabinet_pictures_for_pdf(
         &mut self,
         view: &str,
         door: bool,
@@ -289,10 +289,15 @@ fn fresh_scene(project: &Project, id: novo_core::StructureId) -> Option<(Scene, 
     };
     let mut scene = model::scene(project, id, &options)?;
     if let (Some(sum), Some(lay)) = (
-        super::cabinet_surfaces::summarize(project, id),
+        crate::app::cabinet_surfaces::summarize(project, id),
         load(project, id),
     ) {
-        super::view3d_surface_devices::push(&mut scene, &sum, &lay, &model::inputs(project, id));
+        crate::app::view3d_surface_devices::push(
+            &mut scene,
+            &sum,
+            &lay,
+            &model::inputs(project, id),
+        );
     }
     let mut library = MeshLibrary::new();
     novo_view3d::device_shape::ensure(&mut library, &scene);

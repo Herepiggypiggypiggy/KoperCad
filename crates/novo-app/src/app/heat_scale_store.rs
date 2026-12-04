@@ -67,8 +67,11 @@ impl super::NovoApp {
             return;
         }
         let now = text(self.view3d.heat.scale);
+        // What the project's text reads as: a range outside the allowed span is clamped on read,
+        // and that alone is no change worth an Undo step.
+        let held_reads_as = text(parse(&held));
         let keep_damaged = now.is_empty() && is_damaged(&held);
-        if now != held && !keep_damaged && !ctx.input(|i| i.pointer.any_down()) {
+        if now != held_reads_as && !keep_damaged && !ctx.input(|i| i.pointer.any_down()) {
             if let Some(doc) = self.backend.document_mut() {
                 let value = (!now.is_empty()).then(|| Value::Text(now.clone()));
                 let _ = doc.transact("Colour scale", |tx| tx.set_property(id, KEY, value));
