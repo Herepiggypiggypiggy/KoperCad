@@ -292,7 +292,13 @@ impl NovoApp {
                             .into_iter()
                             .rev()
                             .collect();
-                        super::flags_shell::inline_flag(ui, false, false, &title, &body.join("\n"));
+                        super::flags::shell::inline_flag(
+                            ui,
+                            false,
+                            false,
+                            &title,
+                            &body.join("\n"),
+                        );
                     }
                     if problems.len() > MAX_PROBLEM_ROWS {
                         ui.weak(format!("and {} more", problems.len() - MAX_PROBLEM_ROWS));

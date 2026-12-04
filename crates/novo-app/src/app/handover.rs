@@ -454,7 +454,7 @@ impl NovoApp {
             .iter()
             .filter(|f| f.status == FileStatus::Written)
             .count();
-        let forced = super::flags_jobs::qa_forced_error("export.handover");
+        let forced = super::flags::jobs::qa_forced_error("export.handover");
         if written == 0 || forced.is_some() {
             self.job_fail(
                 "export.handover",

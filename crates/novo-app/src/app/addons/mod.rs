@@ -9,7 +9,7 @@
 //! Nothing here knows any particular add-on. With none installed the program shows one extra
 //! command ("Add-ons") and nothing else.
 
-use super::flags_shell::inline_flag;
+use super::flags::shell::inline_flag;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 

@@ -1,8 +1,8 @@
 //! Refused edits as transient triangles (lane T7).
 
-use super::flags_edit::{mark_targets, split_refusal};
 use crate::actions::Action;
 use crate::app::Level;
+use crate::app::flags::edit::{mark_targets, split_refusal};
 use crate::app::gate1_tests::Drive;
 use eframe::egui;
 use novo_canvas::{MarkKind, MarkTarget};
@@ -185,17 +185,17 @@ fn page_device_terminal_and_cable_anchors_are_drawn_on_the_sheet() {
 fn problem_census_schematic_edits() {
     const CEILING: usize = 0;
     const FILES: &[(&str, &str)] = &[
-        ("inspector.rs", include_str!("inspector.rs")),
-        ("clipboard.rs", include_str!("clipboard.rs")),
-        ("duplicate.rs", include_str!("duplicate.rs")),
-        ("pages.rs", include_str!("pages.rs")),
-        ("outline.rs", include_str!("outline.rs")),
-        ("macros/actions.rs", include_str!("macros/actions.rs")),
-        ("macros/browser.rs", include_str!("macros/browser.rs")),
-        ("macros/editor.rs", include_str!("macros/editor.rs")),
-        ("tidy.rs", include_str!("tidy.rs")),
-        ("pin_offer.rs", include_str!("pin_offer.rs")),
-        ("potentials.rs", include_str!("potentials.rs")),
+        ("inspector.rs", include_str!("../../inspector.rs")),
+        ("clipboard.rs", include_str!("../../clipboard.rs")),
+        ("duplicate.rs", include_str!("../../duplicate.rs")),
+        ("pages.rs", include_str!("../../pages.rs")),
+        ("outline.rs", include_str!("../../outline.rs")),
+        ("macros/actions.rs", include_str!("../../macros/actions.rs")),
+        ("macros/browser.rs", include_str!("../../macros/browser.rs")),
+        ("macros/editor.rs", include_str!("../../macros/editor.rs")),
+        ("tidy.rs", include_str!("../../tidy.rs")),
+        ("pin_offer.rs", include_str!("../../pin_offer.rs")),
+        ("potentials.rs", include_str!("../../potentials.rs")),
     ];
     let mut found = Vec::new();
     for (name, source) in FILES {

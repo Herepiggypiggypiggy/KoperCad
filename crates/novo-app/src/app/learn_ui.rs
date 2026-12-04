@@ -590,7 +590,7 @@ impl NovoApp {
         let spans = match parse_markup(text) {
             Ok(spans) => spans,
             Err(e) => {
-                super::flags_shell::inline_flag(
+                super::flags::shell::inline_flag(
                     ui,
                     true,
                     false,

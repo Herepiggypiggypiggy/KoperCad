@@ -93,10 +93,10 @@ fn two_jobs_are_two_flags_with_the_worst_first() {
 
 #[test]
 fn every_fix_command_a_shell_flag_names_exists() {
-    for (command, label) in super::flags_shell::COMMANDS {
+    for (command, label) in crate::app::flags::shell::COMMANDS {
         assert!(!label.is_empty());
         assert!(
-            super::workbench::APP_COMMANDS.contains(command),
+            crate::app::workbench::APP_COMMANDS.contains(command),
             "{command}"
         );
     }

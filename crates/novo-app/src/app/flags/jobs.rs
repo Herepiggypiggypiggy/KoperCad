@@ -11,25 +11,25 @@ use std::path::{Path, PathBuf};
 use eframe::egui;
 use novo_flags::{Action, Anchor, Detail, FlagDraft, FlagId, Life, Severity, Source};
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// The `Action::Open` key of "Open folder".
-pub(super) const OPEN_FOLDER: &str = "job.folder";
+pub(in crate::app) const OPEN_FOLDER: &str = "job.folder";
 /// The `Action::Open` key of "Dismiss".
-pub(super) const DISMISS: &str = "job.dismiss";
+pub(in crate::app) const DISMISS: &str = "job.dismiss";
 
 /// What the app remembers about a failed job besides its flag.
 #[derive(Clone, Debug, Default)]
-pub(super) struct JobInfo {
+pub(in crate::app) struct JobInfo {
     /// The folder to open: where the file should have gone.
-    pub(super) folder: Option<PathBuf>,
+    pub(in crate::app) folder: Option<PathBuf>,
     /// The command that runs the job again.
-    pub(super) retry: Option<&'static str>,
+    pub(in crate::app) retry: Option<&'static str>,
 }
 
 /// The command that repeats a job, by job key. Jobs that ask for a file name
 /// open their dialog again; that is the point of Retry.
-pub(super) fn retry_command(job: &str) -> Option<&'static str> {
+pub(in crate::app) fn retry_command(job: &str) -> Option<&'static str> {
     Some(match job {
         "export.pdf" => "export.pdf",
         "export.dxf" => "export.dxf_page",
@@ -52,7 +52,7 @@ pub(super) fn retry_command(job: &str) -> Option<&'static str> {
 /// QA pictures of refusals the app cannot reach in a short script: in a
 /// debug build, `KOPERCAD_QA_FAIL=export.change_report,manual.open` makes
 /// those jobs refuse with a fixed sentence. Release builds ignore it.
-pub(super) fn qa_forced_error(job: &str) -> Option<String> {
+pub(in crate::app) fn qa_forced_error(job: &str) -> Option<String> {
     if !cfg!(debug_assertions) {
         return None;
     }
@@ -65,7 +65,7 @@ pub(super) fn qa_forced_error(job: &str) -> Option<String> {
 impl NovoApp {
     /// A job failed: the flag on the job, and the plain words in the log.
     /// `Info` is not a problem and stays a plain message.
-    pub(super) fn job_fail(
+    pub(in crate::app) fn job_fail(
         &mut self,
         job: &'static str,
         title: &'static str,
@@ -77,7 +77,7 @@ impl NovoApp {
 
     /// [`job_fail`](Self::job_fail) for a job that writes `path`: the popover
     /// offers to open the folder it was going to.
-    pub(super) fn job_fail_at(
+    pub(in crate::app) fn job_fail_at(
         &mut self,
         job: &'static str,
         title: &'static str,
@@ -94,7 +94,7 @@ impl NovoApp {
     }
 
     /// [`job_fail`](Self::job_fail) with the severity as a flag colour: red or yellow.
-    pub(super) fn job_fail_red(
+    pub(in crate::app) fn job_fail_red(
         &mut self,
         job: &str,
         title: &str,
@@ -105,7 +105,7 @@ impl NovoApp {
         self.job_fail_in(job, title, level, text, None, None);
     }
 
-    pub(super) fn job_fail_in(
+    pub(in crate::app) fn job_fail_in(
         &mut self,
         job: &str,
         title: &str,
@@ -157,7 +157,7 @@ impl NovoApp {
     }
 
     /// A project was closed or replaced: its failed jobs go.
-    pub(super) fn forget_jobs(&mut self) {
+    pub(in crate::app) fn forget_jobs(&mut self) {
         let flags = &mut self.wb.flags;
         for id in std::mem::take(&mut flags.job_order) {
             flags.store.clear(id);
@@ -173,7 +173,7 @@ impl NovoApp {
     }
 
     /// The job worked: its flag goes.
-    pub(super) fn job_ok(&mut self, job: &str) {
+    pub(in crate::app) fn job_ok(&mut self, job: &str) {
         let id = job_flag_id(job);
         let flags = &mut self.wb.flags;
         flags.retry.remove(&id);
@@ -187,7 +187,7 @@ impl NovoApp {
     }
 
     /// The job flags still up, newest last.
-    pub(super) fn job_flags(&self) -> Vec<novo_flags::Flag> {
+    pub(in crate::app) fn job_flags(&self) -> Vec<novo_flags::Flag> {
         self.wb
             .flags
             .job_order
@@ -198,7 +198,7 @@ impl NovoApp {
 
     /// The triangle in the top bar: the worst failed job, a count when there
     /// are several. A click opens the popover of the newest one.
-    pub(super) fn job_pill(&mut self, ui: &mut egui::Ui) {
+    pub(in crate::app) fn job_pill(&mut self, ui: &mut egui::Ui) {
         let flags = self.job_flags();
         let Some(newest) = flags.last() else {
             self.wb.issue_ui.job_pill_rect = egui::Rect::NOTHING;
@@ -259,7 +259,7 @@ impl NovoApp {
     }
 
     /// Runs the popover action of a job flag. `true` when it was one.
-    pub(super) fn run_job_action(&mut self, id: FlagId, action: &Action) -> bool {
+    pub(in crate::app) fn run_job_action(&mut self, id: FlagId, action: &Action) -> bool {
         let Some(info) = self.wb.flags.jobs.get(&id).cloned() else {
             return false;
         };
@@ -279,7 +279,7 @@ impl NovoApp {
             }
             Action::Open(key) if key == OPEN_FOLDER => {
                 if let Some(folder) = info.folder
-                    && let Err(e) = super::parts_bulk::open_folder(&folder)
+                    && let Err(e) = crate::app::parts_bulk::open_folder(&folder)
                 {
                     self.message(Level::Error, format!("Could not open the folder: {e}"));
                 }
@@ -297,7 +297,7 @@ impl NovoApp {
 }
 
 /// The id of the flag a job key makes.
-pub(super) fn job_flag_id(job: &str) -> FlagId {
+pub(in crate::app) fn job_flag_id(job: &str) -> FlagId {
     novo_flags::Flag::from_draft(FlagDraft {
         severity: Severity::Red,
         unchecked: false,

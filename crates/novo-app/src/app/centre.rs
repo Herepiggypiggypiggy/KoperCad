@@ -399,7 +399,7 @@ impl NovoApp {
         }
         if let Some(reason) = self.command_unavailable(info) {
             ui.add_space(10.0);
-            super::flags_shell::inline_flag(ui, false, false, "Not available now", reason);
+            super::flags::shell::inline_flag(ui, false, false, "Not available now", reason);
         }
         ui.add_space(10.0);
         ui.label(

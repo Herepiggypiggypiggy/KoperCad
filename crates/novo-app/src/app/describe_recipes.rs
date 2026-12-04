@@ -219,7 +219,7 @@ impl NovoApp {
                                         remove = Some(at);
                                     }
                                     if let Some((_, e)) = problems.iter().find(|(i, _)| *i == at) {
-                                        super::flags_shell::inline_flag(
+                                        super::flags::shell::inline_flag(
                                             ui,
                                             false,
                                             false,

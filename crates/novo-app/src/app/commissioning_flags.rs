@@ -20,7 +20,7 @@ use novo_flags::{
     Action, Anchor, Detail, Flag, FlagDraft, FlagId, Life, Severity as FlagSeverity, Source,
 };
 
-use super::flag_rows::flag_slot;
+use super::flags::rows::flag_slot;
 use super::{Level, NovoApp};
 
 /// The panel key the popover's Open action brings up (the Punch tab).
@@ -291,7 +291,7 @@ impl NovoApp {
 
     /// Puts Retry first in the actions of the job's flag.
     fn add_retry(&mut self, job: &'static str) {
-        let id = super::flags_jobs::job_flag_id(job);
+        let id = super::flags::jobs::job_flag_id(job);
         let Some(f) = self.wb.flags.store.get(id).cloned() else {
             return;
         };

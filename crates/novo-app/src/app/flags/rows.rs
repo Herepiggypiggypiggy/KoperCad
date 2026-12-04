@@ -11,7 +11,7 @@ const SIZE: f32 = 15.0;
 
 /// A 20 pt slot with a problem triangle in it. Clicking it is the caller's
 /// business (it opens the popover for flag rows).
-pub(super) fn triangle_slot(
+pub(in crate::app) fn triangle_slot(
     ui: &mut egui::Ui,
     red: bool,
     dashed: bool,
@@ -33,7 +33,7 @@ pub(super) fn triangle_slot(
 }
 
 /// The triangle of a flag, with its accessible name on hover.
-pub(super) fn flag_slot(ui: &mut egui::Ui, flag: &Flag) -> egui::Response {
+pub(in crate::app) fn flag_slot(ui: &mut egui::Ui, flag: &Flag) -> egui::Response {
     triangle_slot(
         ui,
         flag.severity == Severity::Red,
@@ -43,7 +43,7 @@ pub(super) fn flag_slot(ui: &mut egui::Ui, flag: &Flag) -> egui::Response {
 }
 
 /// One row of a list: a triangle, then the text in the normal colour.
-pub(super) fn problem_row(ui: &mut egui::Ui, red: bool, text: impl Into<String>) {
+pub(in crate::app) fn problem_row(ui: &mut egui::Ui, red: bool, text: impl Into<String>) {
     let text = text.into();
     ui.horizontal_top(|ui| {
         triangle_slot(

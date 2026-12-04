@@ -244,9 +244,9 @@ impl NovoApp {
                         ));
                     }
                     ui.add_space(8.0);
-                    flag_asked = super::flags_shell::flag_row(ui, &mine);
+                    flag_asked = super::flags::shell::flag_row(ui, &mine);
                     if !stored.is_empty() && Pack::from_id(&stored).is_none() {
-                        super::flags_shell::inline_flag(
+                        super::flags::shell::inline_flag(
                             ui,
                             false,
                             false,

@@ -364,8 +364,8 @@ pub(super) fn strip_table(
                         // A wire that breaks what the part accepts: the same
                         // triangle as on the drawing, in front of the figures.
                         if let Some(flag) = row_wire_flag(project, flags, row) {
-                            let r = super::flags_wiring::triangle_button(ui, flag);
-                            super::flags_wiring::ask_popover(flag_open, flag.id, &r);
+                            let r = super::flags::wiring::triangle_button(ui, flag);
+                            super::flags::wiring::ask_popover(flag_open, flag.id, &r);
                         }
                         ui.label(accepts).on_hover_text(why);
                     });
@@ -441,8 +441,8 @@ fn row_flag(ui: &mut egui::Ui, flags: &novo_flags::FlagStore, row: &novo_termina
         .iter()
         .flat_map(|f| f.detail.0.iter().cloned())
         .collect();
-    let tri = super::flags_inline::triangle(ui, severity, false, &first.title);
-    super::flags_inline::detail_popup(&tri, &detail);
+    let tri = super::flags::inline::triangle(ui, severity, false, &first.title);
+    super::flags::inline::detail_popup(&tri, &detail);
 }
 
 /// The Accepts cell of a strip row: the conductor range and tightening

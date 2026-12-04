@@ -12,7 +12,7 @@ const FILES: [(&str, &str); 6] = [
     ("wire_production.rs", include_str!("wire/production.rs")),
     ("wire_panel.rs", include_str!("wire/panel.rs")),
     ("workshop.rs", include_str!("workshop.rs")),
-    ("flags_wiring.rs", include_str!("flags_wiring.rs")),
+    ("flags_wiring.rs", include_str!("flags/wiring.rs")),
 ];
 
 /// Sites left. Was 15 on main 4ac0057 (sites/wiring.md): 8 toasts that were
