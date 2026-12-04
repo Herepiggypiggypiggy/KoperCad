@@ -1,0 +1,203 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will draw a column of fuses down the middle of page 1."
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_0",
+    "name": "propose_edit",
+    "input": {
+     "action": "build_circuit",
+     "args": {
+      "page": "1",
+      "x": 200,
+      "y": 25,
+      "columns": [
+       [
+        {
+         "ref": "W0",
+         "symbol": "fuse"
+        },
+        {
+         "ref": "W1",
+         "symbol": "fuse"
+        },
+        {
+         "ref": "W2",
+         "symbol": "fuse"
+        },
+        {
+         "ref": "W3",
+         "symbol": "fuse"
+        },
+        {
+         "ref": "W4",
+         "symbol": "fuse"
+        },
+        {
+         "ref": "W5",
+         "symbol": "fuse"
+        },
+        {
+         "ref": "W6",
+         "symbol": "fuse"
+        }
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "The column is in the draft."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_3",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will look at the page, then build the wide row where it fits."
+   },
+   {
+    "type": "tool_use",
+    "id": "t3_0",
+    "name": "page_map",
+    "input": {
+     "page": "1"
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_4",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "t4_0",
+    "name": "propose_edit",
+    "input": {
+     "action": "build_circuit",
+     "args": {
+      "page": "1",
+      "columns": [
+       [
+        {
+         "ref": "L0",
+         "symbol": "lamp"
+        }
+       ],
+       [
+        {
+         "ref": "L1",
+         "symbol": "lamp"
+        }
+       ],
+       [
+        {
+         "ref": "L2",
+         "symbol": "lamp"
+        }
+       ],
+       [
+        {
+         "ref": "L3",
+         "symbol": "lamp"
+        }
+       ],
+       [
+        {
+         "ref": "L4",
+         "symbol": "lamp"
+        }
+       ],
+       [
+        {
+         "ref": "L5",
+         "symbol": "lamp"
+        }
+       ],
+       [
+        {
+         "ref": "L6",
+         "symbol": "lamp"
+        }
+       ],
+       [
+        {
+         "ref": "L7",
+         "symbol": "lamp"
+        }
+       ],
+       [
+        {
+         "ref": "L8",
+         "symbol": "lamp"
+        }
+       ]
+      ]
+     }
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_5",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "The row of lamps is in the draft; the page was opened where it needed room."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ }
+]
