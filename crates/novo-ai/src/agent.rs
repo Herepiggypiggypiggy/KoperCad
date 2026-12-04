@@ -93,7 +93,8 @@ if they name -M1 and -M2 the motors are -M1 and -M2 (a device that stands in the
 and gets location FLD); if they list four pages make four, each with the content they named, and \
 never fold a requested page into another. Adding something to a drawn page never needs a move: do \
 not call move_device, make_room or tidy_wires on parts you were not asked to touch (only on your \
-own new parts, or when the person asked to rearrange). Every pin of a device you add ends \
+own new parts, or when the person asked to rearrange: then move_device needs existing_ok). A wrong \
+connection is taken out with remove_wire, not left in. Every pin of a device you add ends \
 connected or terminated: before you finish, read the open pins in run_checks and resolve each one \
 (connect it, terminate_pin it, or say why it stays open).
 

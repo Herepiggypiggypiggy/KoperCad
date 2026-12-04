@@ -209,6 +209,22 @@ impl EngineerHost {
                 "this change set already has {MAX_STEPS} steps; stop and let the person apply it"
             ));
         }
+        // A device the person already had is not moved on Claude's own initiative.
+        if action == "move_device"
+            && args["existing_ok"].as_bool() != Some(true)
+            && let Ok(id) = super::resolve::device_arg(&self.draft, args)
+            && self.base.device(id).is_some()
+        {
+            return Err(format!(
+                "{} was already in the project and the person did not ask to move it. Leave it \
+                 where it is: place new parts in a free region, or call make_room. Only when they \
+                 asked to rearrange, repeat with existing_ok: true.",
+                self.base
+                    .device(id)
+                    .map(|d| d.tag.to_string())
+                    .unwrap_or_default()
+            ));
+        }
         let note = actions::note_before(&self.draft, action, args);
         let summary = actions::run_on(&mut self.draft, &self.resources.env(), action, args)?;
         self.steps.push(Step {
