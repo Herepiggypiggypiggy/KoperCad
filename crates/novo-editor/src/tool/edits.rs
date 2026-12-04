@@ -187,8 +187,10 @@ impl Editor {
         delta: Point,
     ) -> bool {
         let settle = self.auto_connect;
+        let grid = self.grid;
         self.run(doc, "Move", |tx| {
             edit::transform_interactive(tx, selection, Transform::Move(delta))?;
+            edit::snap_to_grid(tx, selection, grid)?;
             // No preview here, so only pins dropped inside wires connect.
             if settle {
                 edit::settle(tx, &edit::symbols_in(selection))?;
@@ -208,6 +210,7 @@ impl Editor {
         carry: bool,
     ) -> bool {
         let settle = self.auto_connect;
+        let grid = self.grid;
         self.run(doc, "Move", |tx| {
             let how = Transform::Move(delta);
             if carry {
@@ -215,11 +218,56 @@ impl Editor {
             } else {
                 edit::transform_detached(tx, selection, how)?;
             }
+            edit::snap_to_grid(tx, selection, grid)?;
             if settle {
                 edit::settle(tx, &edit::symbols_in(selection))?;
             }
             Ok(())
         })
+    }
+
+    /// Puts the selection on the grid, or everything on `page` when nothing is
+    /// selected: symbols and junctions by their own corrections, their wires
+    /// following (so the pins meet again and wires between them run straight),
+    /// then facing pins that now coincide join when auto-connect is on. One
+    /// undo step; nothing is recorded when everything is already on the grid.
+    pub fn snap_selection_to_grid(
+        &mut self,
+        doc: &mut Document,
+        page: PageId,
+        selection: &[AnyId],
+    ) -> edit::Snapped {
+        let grid = self.grid;
+        let ids: Vec<AnyId> = if selection.is_empty() {
+            edit::page_items(doc.project(), page)
+        } else {
+            // A device picked by its tag stands for its symbols on this page.
+            selection
+                .iter()
+                .flat_map(|&id| match id {
+                    AnyId::Device(d) => doc
+                        .project()
+                        .symbols()
+                        .filter(|s| s.device() == Some(d) && s.page == page)
+                        .map(|s| AnyId::Symbol(s.id))
+                        .collect::<Vec<_>>(),
+                    other => vec![other],
+                })
+                .collect()
+        };
+        if edit::off_grid_count(doc.project(), &ids, grid) == 0 {
+            return edit::Snapped::default();
+        }
+        let settle = self.auto_connect;
+        let mut done = edit::Snapped::default();
+        self.run(doc, "Snap to grid", |tx| {
+            done = edit::snap_to_grid(tx, &ids, grid)?;
+            if settle && done.symbols > 0 {
+                edit::settle(tx, &edit::symbols_in(&ids))?;
+            }
+            Ok(())
+        });
+        done
     }
 
     /// Deletes the selection; wires on deleted pins go with it.

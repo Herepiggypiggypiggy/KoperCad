@@ -98,6 +98,15 @@ pub(super) struct Sheet<'a, 'b> {
     pub(super) lib: &'static Library,
 }
 
+/// A coordinate on the connection grid. Starter macros are written with round
+/// numbers that are not all multiples of the 4 mm grid; every library pin is a
+/// multiple of it, so a symbol drawn at 130 has pins on 130, 138, ... and none
+/// of them meets a wire or another macro's pin. Corners aligned with a pin
+/// snap together with it, so the drawing keeps its shape.
+pub(super) fn on_grid(v: f64) -> f64 {
+    (v / novo_symbols::GRID).round() * novo_symbols::GRID
+}
+
 impl Sheet<'_, '_> {
     pub(super) fn device(&mut self, tag: &str, description: &str) -> Result<DeviceId> {
         self.tx.add_device(
@@ -119,14 +128,18 @@ impl Sheet<'_, '_> {
     ) -> Result<SymbolId> {
         self.place(
             key,
-            Placement::at(Point::new(x, y)),
+            Placement::at(Point::new(on_grid(x), on_grid(y))),
             SymbolRole::Device { device, main },
         )
     }
 
     /// Places a symbol that belongs to no device, such as a terminal.
     pub(super) fn put_plain(&mut self, key: &str, x: f64, y: f64) -> Result<SymbolId> {
-        self.place(key, Placement::at(Point::new(x, y)), SymbolRole::Unassigned)
+        self.place(
+            key,
+            Placement::at(Point::new(on_grid(x), on_grid(y))),
+            SymbolRole::Unassigned,
+        )
     }
 
     pub(super) fn place(
@@ -135,6 +148,10 @@ impl Sheet<'_, '_> {
         placement: Placement,
         role: SymbolRole,
     ) -> Result<SymbolId> {
+        let placement = Placement {
+            origin: Point::new(on_grid(placement.origin.x), on_grid(placement.origin.y)),
+            ..placement
+        };
         let sym = self.lib.get(key).expect("starter symbols exist");
         let pins: Vec<Pin> = sym
             .connections
@@ -205,12 +222,17 @@ impl Sheet<'_, '_> {
         corners: &[(f64, f64)],
     ) -> Result<()> {
         let id = self.tx.connect(from, to)?;
-        let route: Vec<Point> = corners.iter().map(|&(x, y)| Point::new(x, y)).collect();
+        let route: Vec<Point> = corners
+            .iter()
+            .map(|&(x, y)| Point::new(on_grid(x), on_grid(y)))
+            .collect();
         self.tx.update::<Wire>(id, |w| w.route = route)
     }
 
     pub(super) fn junction(&mut self, x: f64, y: f64) -> Result<JunctionId> {
-        let j = self.tx.add_junction(self.page, Point::new(x, y))?;
+        let j = self
+            .tx
+            .add_junction(self.page, Point::new(on_grid(x), on_grid(y)))?;
         self.items.push(j.into());
         Ok(j)
     }
@@ -313,8 +335,39 @@ fn orthogonal_routes(tx: &mut Tx<'_>) -> Result<()> {
         };
         bends.push((w.id, a, b, corner));
     }
-    // Crossing heights already taken, with the x range of the run.
+    // Crossing heights already taken, with the x range of the run: the
+    // horizontal stretches of wires that already have a route, and of the
+    // right-angle wires between a pin and a junction, which are routed first so
+    // a pin-to-pin wire never lands on their height (the heights are on the
+    // grid, so two runs that used to differ by a millimetre would coincide).
     let mut taken: Vec<(f64, f64, f64)> = Vec::new();
+    for w in tx.project().wires().filter(|w| !w.route.is_empty()) {
+        let (Some(a), Some(b)) = (
+            tx.project().endpoint_position(w.from),
+            tx.project().endpoint_position(w.to),
+        ) else {
+            continue;
+        };
+        let mut pts = vec![a];
+        pts.extend(w.route.iter().copied());
+        pts.push(b);
+        for pair in pts.windows(2) {
+            if (pair[0].y - pair[1].y).abs() < EPS {
+                taken.push((
+                    pair[0].x.min(pair[1].x),
+                    pair[0].x.max(pair[1].x),
+                    pair[0].y,
+                ));
+            }
+        }
+    }
+    for &(_, a, b, corner) in &bends {
+        if let Some(corner) = corner {
+            // The stretch from the corner to the junction is horizontal.
+            let end = if (corner.y - b.y).abs() < EPS { b } else { a };
+            taken.push((corner.x.min(end.x), corner.x.max(end.x), corner.y));
+        }
+    }
     for (id, a, b, corner) in bends {
         if let Some(corner) = corner {
             tx.update::<Wire>(id, |w| w.route = vec![corner])?;
@@ -323,13 +376,15 @@ fn orthogonal_routes(tx: &mut Tx<'_>) -> Result<()> {
         let span = b.y - a.y;
         let (lo, hi) = (a.x.min(b.x), a.x.max(b.x));
         let room = (span.abs() / 2.0 - 3.0).max(0.0);
-        let mut mid = a.y + span / 2.0;
+        let mut mid = on_grid(a.y + span / 2.0);
         for step in 0..8 {
-            let nudge = ((step + 1) / 2) as f64 * 2.0 * if step % 2 == 0 { 1.0 } else { -1.0 };
+            let nudge = ((step + 1) / 2) as f64
+                * novo_symbols::GRID
+                * if step % 2 == 0 { 1.0 } else { -1.0 };
             if nudge.abs() > room {
                 break;
             }
-            let candidate = a.y + span / 2.0 + nudge;
+            let candidate = on_grid(a.y + span / 2.0 + nudge);
             let clash = taken
                 .iter()
                 .any(|&(l, h, m)| l <= hi && lo <= h && (m - candidate).abs() < 1.0);

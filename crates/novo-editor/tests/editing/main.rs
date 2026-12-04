@@ -5,6 +5,7 @@
 
 mod common;
 mod delete;
+mod grid;
 mod modes;
 mod moving;
 mod naming;
