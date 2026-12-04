@@ -1223,6 +1223,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9450-bench-size-wires-button | Bench output: one primary pack button and a Size N wires fix on the blocking line | Reports | both |  | 27 | - |
 | 9451-wire-it-export-failure | Wiring: a Wire-it export that cannot be written is a triangle on the job, with Retry | Reports | both |  | 31 | - |
 | 9452-wire-it-nothing-to-run | Wiring: an export with nothing to do is a yellow triangle on the job | Reports | both |  | 17 | 13 |
+| 94601-ask-claude-does-not-move-existing-parts | Ask Claude does not move a device the person already had: only the new lamp is a step | Assistant | 1366x768 | env | 33 | - |
+| 94601b-ask-claude-does-not-move-existing-parts | (1920) Ask Claude does not move a device the person already had: only the new lamp is a step | Assistant | 1920x1080 | env | 33 | - |
 | 9470-triangles-refusal-1366x768 | A refused rename says why under the Inspector field, not in a toast (1366x768) | Schematic | 1366x768 |  | 41 | - |
 | 9471-triangles-refusal-1920x1080 | A refused rename says why under the Inspector field, not in a toast (1920x1080) | Schematic | 1920x1080 |  | 41 | - |
 | 9480-plc-card-triangle-rows-1366 | PLC card dialog and overview: a bad layout is a triangle row with its reason in a popup | Schematic | 1366x768 |  | 23 | - |

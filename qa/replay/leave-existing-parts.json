@@ -1,0 +1,61 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will add a lamp and make room."
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_0",
+    "name": "propose_edit",
+    "input": {
+     "action": "move_device",
+     "args": {
+      "device": "-K1",
+      "dx": 10,
+      "dy": 0
+     }
+    }
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_1",
+    "name": "propose_edit",
+    "input": {
+     "action": "place_symbol",
+     "args": {
+      "symbol": "iec/signalling/lamp",
+      "page": "1"
+     }
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "The lamp is in the draft. Review the change set and press Apply."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ }
+]
