@@ -68,10 +68,7 @@ fn f1_and_f3_are_fed_from_the_incoming_strip_not_from_a_feed() {
     ] {
         let wires: Vec<_> = project
             .wires()
-            .filter(|w| {
-                [w.from, w.to]
-                    .contains(&Endpoint::pin(symbol, pin))
-            })
+            .filter(|w| [w.from, w.to].contains(&Endpoint::pin(symbol, pin)))
             .collect();
         assert_eq!(wires.len(), 1);
         let other = if wires[0].from == Endpoint::pin(symbol, pin) {
@@ -116,5 +113,9 @@ fn the_terminal_plan_shows_the_incoming_strip_with_its_pe() {
     let pe = view.rows.iter().find(|r| r.name == "PE").unwrap();
     assert_eq!(pe.kind, novo_core::TerminalKind::ProtectiveEarth);
     // Each incoming terminal is wired on both sides.
-    assert!(view.rows.iter().all(|r| r.occurrences.iter().all(|o| o.clamps() >= 1)));
+    assert!(
+        view.rows
+            .iter()
+            .all(|r| r.occurrences.iter().all(|o| o.clamps() >= 1))
+    );
 }
