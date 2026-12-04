@@ -55,18 +55,6 @@ mod enclosure_pick;
 mod eplan;
 mod error_words;
 mod example;
-mod example_blocks;
-mod example_conveyor;
-mod example_crane;
-mod example_crane_sim;
-mod example_door;
-mod example_filling;
-#[cfg(test)]
-mod example_gallery;
-mod example_kit;
-mod example_mcc;
-mod example_plc;
-mod example_pump;
 mod faults;
 mod flags;
 mod handover;
@@ -163,54 +151,6 @@ mod top_bar_tests;
 mod userkeymap;
 mod variants;
 mod view3d;
-mod view3d_align;
-mod view3d_build_order;
-mod view3d_controls;
-mod view3d_drag_gaps;
-mod view3d_duct_fill;
-mod view3d_duplicate;
-mod view3d_flags;
-#[cfg(test)]
-mod view3d_flags_tests;
-mod view3d_ground;
-mod view3d_heat;
-mod view3d_heat_labels;
-mod view3d_hints;
-mod view3d_measure;
-mod view3d_models;
-mod view3d_move;
-#[cfg(test)]
-mod view3d_move_tests;
-mod view3d_nudge;
-mod view3d_options;
-mod view3d_pins;
-#[cfg(test)]
-mod view3d_pins_tests;
-mod view3d_place;
-mod view3d_prefs;
-mod view3d_rail;
-#[cfg(test)]
-mod view3d_rail_tests;
-mod view3d_run_checks;
-mod view3d_runs;
-#[cfg(test)]
-mod view3d_runs_tests;
-mod view3d_stats;
-mod view3d_surface_devices;
-#[cfg(test)]
-mod view3d_surface_devices_tests;
-mod view3d_surfaces;
-#[cfg(test)]
-mod view3d_tests;
-mod view3d_tip;
-mod view3d_vents;
-#[cfg(test)]
-mod view3d_vents_tests;
-mod view3d_views;
-mod view3d_wire_it;
-#[cfg(test)]
-mod view3d_wire_it_tests;
-mod view3d_wires;
 mod whats_new;
 mod wheel;
 mod winch_scenarios;
@@ -242,14 +182,6 @@ mod context_menu_tests;
 mod devices_drawer_tests;
 #[cfg(test)]
 mod error_words_tests;
-#[cfg(test)]
-mod example_crane_sim_tests;
-#[cfg(test)]
-mod example_gallery_tests;
-#[cfg(test)]
-mod example_new_tests;
-#[cfg(test)]
-mod example_tests;
 #[cfg(test)]
 mod faults_tests;
 #[cfg(test)]

@@ -76,6 +76,8 @@ pub enum Governs {
     Current,
     /// Voltage drop.
     Drop,
+    /// Thermal withstand of a short circuit (`k²S² ≥ I²t`).
+    ShortCircuit,
 }
 
 /// The sizing of one wire.
@@ -100,7 +102,11 @@ pub struct WireSize {
     pub for_current_mm2: Option<f64>,
     /// The smallest standard section that keeps the drop (needs a length).
     pub for_drop_mm2: Option<f64>,
-    /// The larger of the two, the section the wire needs. `None` above
+    /// The smallest standard section that withstands the let-through energy
+    /// the protective device states (`let_through_i2t`); `None` when the
+    /// device states none (not checked).
+    pub for_short_circuit_mm2: Option<f64>,
+    /// The larger of the limits, the section the wire needs. `None` above
     /// 120 mm² or outside the tables.
     pub required_mm2: Option<f64>,
     pub governs: Governs,
@@ -162,6 +168,8 @@ impl WireSize {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct WireSizes {
     pub by_wire: BTreeMap<WireId, WireSize>,
+    /// Protective and neutral wires of the runs, against their phases.
+    pub conductors: BTreeMap<WireId, crate::wire_conductors::ConductorSize>,
 }
 
 impl WireSizes {
@@ -233,13 +241,13 @@ fn owner(project: &Project, symbol: SymbolId) -> (u8, u64) {
 
 /// The two devices a wire joins, smaller first: the phases of one run lie
 /// between the same two devices even when each ends on its own terminal.
-fn pair_of(project: &Project, wire: &Wire) -> Option<Pair> {
+pub(crate) fn pair_of(project: &Project, wire: &Wire) -> Option<Pair> {
     let a = owner(project, wire.from.as_pin()?.symbol);
     let b = owner(project, wire.to.as_pin()?.symbol);
     Some(if a <= b { (a, b) } else { (b, a) })
 }
 
-type Pair = ((u8, u64), (u8, u64));
+pub(crate) type Pair = ((u8, u64), (u8, u64));
 
 /// The smallest standard section whose `Iz = Iz0 · k1 · k2` is at least
 /// `design_a` for the installation: the textbook selection step of
@@ -416,14 +424,39 @@ pub fn size_from(
                 }
                 _ => None,
             };
+            // Thermal withstand: k²S² ≥ I²t of the device that guards the run,
+            // where the maker's let-through energy is stated on it.
+            let i2t = link.protected_by.as_ref().and_then(|(tag, _)| {
+                let device = project.devices().find(|d| d.tag.to_string() == *tag)?;
+                crate::calc_checks::device_number(
+                    project,
+                    device.id,
+                    crate::calc_checks::LET_THROUGH_I2T,
+                )
+                .filter(|e| e.is_finite() && *e > 0.0)
+            });
+            let k = insulation.k_copper();
+            let for_short = i2t.and_then(|e| {
+                tables
+                    .sections()
+                    .iter()
+                    .copied()
+                    .find(|s| k * k * s * s * (1.0 + 1e-9) >= e)
+            });
             let rated_ok = tables.ambient_factor(ambient, insulation).is_some()
                 && tables.has_column(insulation, method, loaded);
-            let (required, governs) = match (for_current, for_drop) {
+            let (mut required, mut governs) = match (for_current, for_drop) {
                 _ if !rated_ok => (None, Governs::Current),
                 (Some(c), Some(d)) if d > c => (Some(d), Governs::Drop),
                 (Some(c), _) => (Some(c), Governs::Current),
                 _ => (None, Governs::Current),
             };
+            if let (Some(r), Some(sc)) = (required, for_short)
+                && sc > r
+            {
+                required = Some(sc);
+                governs = Governs::ShortCircuit;
+            }
             let stated = section;
             let iz = stated.and_then(|s| at(s).rating_with(tables));
             let mut reasons = Vec::new();
@@ -444,6 +477,12 @@ pub fn size_from(
                                 ),
                                 _ => String::new(),
                             }
+                        )),
+                        Governs::ShortCircuit => reasons.push(format!(
+                            "{} mm² withstands {} A²s but the device lets through {} A²s",
+                            crate::single_line::fmt(s),
+                            crate::single_line::fmt((k * k * s * s).round()),
+                            crate::single_line::fmt(i2t.unwrap_or(0.0).round())
                         )),
                         Governs::Drop => reasons.push(format!(
                             "{} mm² gives more than the {} % voltage drop over {} m at {} A",
@@ -471,6 +510,7 @@ pub fn size_from(
                 derating,
                 for_current_mm2: for_current,
                 for_drop_mm2: for_drop,
+                for_short_circuit_mm2: for_short,
                 required_mm2: required,
                 governs,
                 stated_mm2: stated,
@@ -488,6 +528,7 @@ pub fn size_from(
             }
         }
     }
+    out.conductors = crate::wire_conductors::size_conductors(project, &netlist, diagram);
     out
 }
 

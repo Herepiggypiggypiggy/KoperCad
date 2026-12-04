@@ -132,6 +132,9 @@ pub(super) struct CabinetState {
     /// What the plate drew last frame, as text for the scene dump: every wire's hover line,
     /// the one under the pointer and the picked one.
     pub(super) wires_seen: (Vec<String>, Option<String>, Option<String>),
+    /// How many drawn wires got their colour from the model's potential, from a guess at
+    /// their pin names, or from nothing (scene dump).
+    pub(super) wire_basis: String,
     routes_cache: cabinet_routes::OverlayCache,
     /// The EMC view over the plate (the same picture as in 3D).
     pub(super) emc: super::emc::view::EmcState,
@@ -198,6 +201,7 @@ impl CabinetState {
             routes: false,
             picked_wire: None,
             wires_seen: Default::default(),
+            wire_basis: String::new(),
             routes_cache: Default::default(),
             emc: Default::default(),
             rules: cabinet_rules::RulesState::new(),
@@ -291,7 +295,7 @@ pub(super) enum Ask {
     /// Move several devices together to these top lefts: one undo step.
     MoveGroup(Vec<(u64, f64, f64)>),
     /// Align or spread the selected devices.
-    Arrange(super::view3d_align::Op),
+    Arrange(crate::app::view3d::align::Op),
     Rotate(Vec<u64>),
     Remove(Vec<u64>),
     SetEnclosure(novo_layout::enclosure::Enclosure),
@@ -1958,6 +1962,22 @@ impl NovoApp {
                         line(under),
                         line(self.cabinet.picked_wire),
                     );
+                    {
+                        use novo_routing::look::Basis;
+                        let n = |b: Basis| {
+                            overlay
+                                .routes
+                                .iter()
+                                .filter(|r| !r.free_air && r.basis == b)
+                                .count()
+                        };
+                        self.cabinet.wire_basis = format!(
+                            "potential {}, pins {}, none {}",
+                            n(Basis::Potential),
+                            n(Basis::Pins),
+                            n(Basis::None)
+                        );
+                    }
                     if clicked {
                         // A click on a wire picks it; a second click on it, or on bare
                         // plate, lets go.
@@ -3498,9 +3518,9 @@ impl NovoApp {
                 let picked = self.cabinet_selected();
                 let edit = layout
                     .as_ref()
-                    .and_then(|l| super::view3d_align::arrange_devices(l, &picked, op));
+                    .and_then(|l| crate::app::view3d::align::arrange_devices(l, &picked, op));
                 match edit {
-                    Some(super::view3d_move::Edit::Group { devices, .. }) => {
+                    Some(crate::app::view3d::moves::Edit::Group { devices, .. }) => {
                         self.view3d_move_group(structure, devices, Vec::new());
                     }
                     _ => {

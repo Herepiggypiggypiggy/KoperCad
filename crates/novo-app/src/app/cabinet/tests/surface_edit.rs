@@ -153,9 +153,9 @@ fn a_device_on_the_door_cannot_be_dragged_in_3d_as_if_it_sat_on_the_plate() {
     }
     l.off_plate.insert(2, "door".into());
     let dev = |id| ItemId::new(ItemKind::Device, id);
-    assert!(crate::app::view3d_move::landing(&l, dev(1), (5.0, 5.0)).is_some());
+    assert!(crate::app::view3d::moves::landing(&l, dev(1), (5.0, 5.0)).is_some());
     assert!(
-        crate::app::view3d_move::landing(&l, dev(2), (5.0, 5.0)).is_none(),
+        crate::app::view3d::moves::landing(&l, dev(2), (5.0, 5.0)).is_none(),
         "the door device is moved where the door is shown"
     );
 }

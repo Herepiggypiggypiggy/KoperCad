@@ -1060,7 +1060,7 @@ pub(in crate::app) fn move_overlays(
 ) -> Vec<novo_view3d::Overlay> {
     use novo_view3d::scene::{ItemId, ItemKind};
     use novo_view3d::{Overlay, OverlayLines};
-    let land = crate::app::view3d_move::Landing {
+    let land = crate::app::view3d::moves::Landing {
         item: ItemId::new(ItemKind::Device, id),
         at: (to.x, to.y),
         rect: to,
@@ -1070,7 +1070,7 @@ pub(in crate::app) fn move_overlays(
         follower: false,
         blockers: Vec::new(),
     };
-    let mut out = crate::app::view3d_move::ghost(&land, frame, top_mm);
+    let mut out = crate::app::view3d::moves::ghost(&land, frame, top_mm);
     if let Some(p) = now {
         let (w, h) = if p.rotated {
             (p.size.height, p.size.width)

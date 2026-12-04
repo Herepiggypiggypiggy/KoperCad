@@ -13,7 +13,7 @@
 use eframe::egui;
 use novo_layout::state::CabinetLayout;
 
-use crate::app::view3d_align::{OPS, Op};
+use crate::app::view3d::align::{OPS, Op};
 
 /// The Align row: a docked bar under the plate (it takes its own room, so it
 /// covers nothing and sits clear of the status bar), shown while two or more
