@@ -12,7 +12,7 @@ use novo_editor::catalog::Catalog;
 use novo_editor::edit::{PlaceOptions, draw_wire, place};
 use novo_editor::geometry::Target;
 
-use super::example::build_example_named;
+use crate::app::example::build_example_named;
 
 /// What the project is called.
 pub(crate) const EMC_EXAMPLE_NAME: &str = "Drive and signals (EMC example)";
@@ -197,7 +197,7 @@ mod tests {
             .unwrap_or_else(|e| panic!("{}: {e}. Run with UPDATE_LESSONS=1", path.display()));
         assert!(
             on_disk == json,
-            "{} is out of date. Run: UPDATE_LESSONS=1 cargo test -p novo-app --lib emc_demo",
+            "{} is out of date. Run: UPDATE_LESSONS=1 cargo test -p novo-app --lib emc::demo",
             path.display()
         );
         assert!(json.len() < 400 * 1024, "{} bytes", json.len());

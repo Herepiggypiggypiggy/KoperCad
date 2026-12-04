@@ -264,7 +264,7 @@ pub(crate) struct Workbench {
     pub(super) sheet_exports: std::collections::BTreeMap<PathBuf, u64>,
     /// The live potentials view (Shift+L).
     pub(super) live: super::live::LiveView,
-    pub(super) emc_sch: super::emc_schematic::EmcSchematic,
+    pub(super) emc_sch: super::emc::schematic::EmcSchematic,
     /// Electrical values for the live view and the motor start window.
     pub(super) sim: super::simulate::SimState,
     /// Changes mode, while it is on.

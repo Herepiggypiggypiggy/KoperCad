@@ -102,15 +102,6 @@ mod dxf;
 mod electrical;
 mod electrical_plant;
 mod emc;
-mod emc_adapter;
-mod emc_demo;
-mod emc_plate;
-mod emc_record;
-mod emc_schematic;
-mod emc_stub;
-#[cfg(test)]
-mod emc_tests;
-mod emc_view;
 mod empty_export;
 mod enclosure_pick;
 mod eplan;

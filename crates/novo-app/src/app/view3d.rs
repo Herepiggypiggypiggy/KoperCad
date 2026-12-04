@@ -183,7 +183,7 @@ pub(crate) struct View3dMode {
     /// The Wire runs list is open.
     pub(super) wire_runs: bool,
     /// The EMC view: class colours, keep-clear zones, hot spots.
-    pub(super) emc: super::emc_view::EmcState,
+    pub(super) emc: super::emc::view::EmcState,
     /// The toolbar's layers and door.
     pub(super) controls: Controls,
     /// The legend of mouse and keys.
@@ -1701,7 +1701,7 @@ impl NovoApp {
             && let Some(pic) = mode.emc.picture().cloned()
         {
             if mode.emc.layers.spots
-                && let Some(h) = super::emc_view::paint_badges(
+                && let Some(h) = super::emc::view::paint_badges(
                     ui,
                     &mode.view,
                     out.rect,
@@ -1719,7 +1719,7 @@ impl NovoApp {
                     .and_then(|d| d.tag.device_code().map(|c| format!("-{c}")))
                     .unwrap_or_else(|| format!("device {raw}"))
             };
-            super::emc_view::panel(
+            super::emc::view::panel(
                 ui.ctx(),
                 view_rect,
                 super::view3d_heat::CUBE_SIZE + 20.0,
@@ -1728,7 +1728,7 @@ impl NovoApp {
             );
             // The lesson anchors are the plate's; the 3D panel has none.
             mode.emc.marks.clear();
-            super::emc_view::legend(ui.ctx(), view_rect, &mode.emc, dark);
+            super::emc::view::legend(ui.ctx(), view_rect, &mode.emc, dark);
         }
         if mode.heat.labels
             && let Some(sol) = &solution
