@@ -1,0 +1,48 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will place a fuse."
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_0",
+    "name": "propose_edit",
+    "input": {
+     "action": "place_symbol",
+     "args": {
+      "symbol": "iec/protection/fuse",
+      "page": "1"
+     }
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "The fuse is in the draft. Review the change set and press Apply."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ }
+]

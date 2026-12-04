@@ -538,3 +538,30 @@ fn write_let_through_fixture() {
     let _ = std::fs::remove_file(&path);
     novo_storage::ProjectFile::create(&path, doc.project()).expect("save");
 }
+
+/// Writes the QA fixture for scenario 24251 (the distribution board with the
+/// first motor's wires too thin for its 25 A load, installation method
+/// stated):
+/// `cargo test -p novo-reports --test reports write_wire_sizing_fixture -- --ignored`.
+#[test]
+#[ignore = "writes qa/fixtures/wire-sizing-undersized.novo"]
+fn write_wire_sizing_fixture() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../qa/fixtures");
+    let mut doc = Document::default();
+    let board = novo_tests::distribution_board(&mut doc).expect("board");
+    doc.transact("Thin wires", |tx| {
+        for w in board.wires["m1"] {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+            tx.set_property(
+                w,
+                "installation_method",
+                Some(novo_core::Value::Text("C".into())),
+            )?;
+        }
+        tx.set_property(board.m1, "rated_current_a", Some(25.0.into()))
+    })
+    .expect("thin");
+    let path = dir.join("wire-sizing-undersized.novo");
+    let _ = std::fs::remove_file(&path);
+    novo_storage::ProjectFile::create(&path, doc.project()).expect("save");
+}

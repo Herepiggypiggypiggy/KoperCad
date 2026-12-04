@@ -152,3 +152,11 @@ Moved files:
    radio_machine_fixture robustness route_through_ducts scale_budget short_checks starter_macros_clean 
    text_baseline text_conflicts travel_fixture undo_across_save walkthrough_fault_injection 
    walkthrough_machine_defects walkthrough_winch wire_overlap xlsx_bounds
+
+## Lane 6 PR 6: gate1_tests split by topic
+
+`app/gate1_tests.rs` (3046 lines, 45 tests) is now `app/gate1_tests/`: `mod.rs` keeps the `Drive` harness and shared helpers
+(`gate1_tests::Drive` is still the path the other test files import) and eight topic files hold the tests: `window_flow`,
+`keys`, `selection`, `wiring`, `pages`, `revisions`, `settings_parts`, `plc`. Test ids gain the topic:
+`app::gate1_tests::<test>` is now `app::gate1_tests::<topic>::<test>`. `cargo nextest list -p novo-app` is 2668 tests
+before and after with an exact mapping.

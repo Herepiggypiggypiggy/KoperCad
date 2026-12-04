@@ -529,6 +529,75 @@ pub fn size_from(
     out
 }
 
+/// Undersized wires as design-check problems (Check list, cable rating).
+///
+/// Only wires whose installation method is stated (on the wire, its cable
+/// or the project) are judged, as the other cable checks do: the rating
+/// depends on the method and a default would be a guess. Wires that an
+/// earlier cable-rating problem already marks are left to that problem. The
+/// duct grouping is not counted here (it needs routing); the wire list's
+/// "Sizing" column counts it.
+pub(crate) fn problems(cx: &crate::Context<'_>, tables: &TableSet, out: &mut Vec<crate::Problem>) {
+    use crate::{Problem, ProblemKind, Severity};
+    use novo_core::AnyId;
+    let project = cx.project;
+    let netlist = project.netlist();
+    let diagram = single_line(project, &netlist, tables, &BTreeMap::new());
+    let sizes = size_from(project, &diagram, tables, &BTreeMap::new());
+    let project_method = matches!(
+        project.info().properties.get(keys::DEFAULT_INSTALLATION_METHOD),
+        Some(novo_core::Value::Text(t)) if Method::parse(t).is_some()
+    );
+    let flagged: BTreeSet<WireId> = out
+        .iter()
+        .filter(|p| p.kind == ProblemKind::CableRating)
+        .flat_map(|p| p.at.iter())
+        .filter_map(|a| match a {
+            AnyId::Wire(w) => Some(*w),
+            _ => None,
+        })
+        .collect();
+    for size in sizes.undersized() {
+        if flagged.contains(&size.wire) {
+            continue;
+        }
+        let Some(wire) = project.wire(size.wire) else {
+            continue;
+        };
+        if !project_method && installation_method_text(project, wire).is_none() {
+            continue;
+        }
+        let (Some(stated), Some(need)) = (size.stated_mm2, size.required_mm2) else {
+            continue;
+        };
+        let name = match wire.number.as_deref().filter(|n| !n.is_empty()) {
+            Some(n) => format!("Wire {n}"),
+            None => format!(
+                "The wire from {} to {}",
+                cx.endpoint_label(wire.from),
+                cx.endpoint_label(wire.to)
+            ),
+        };
+        let fmt = crate::single_line::fmt;
+        let mut message = format!(
+            "{name} is {} mm² but its run needs {} mm²: {}",
+            fmt(stated),
+            fmt(need),
+            size.reasons.first().map_or("", String::as_str)
+        );
+        if size.is_estimate() {
+            message.push_str(" (estimate)");
+        }
+        let mut problem = Problem::new(
+            ProblemKind::CableRating,
+            vec![AnyId::Wire(size.wire)],
+            message,
+        );
+        problem.severity = Severity::Error;
+        out.push(problem);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
