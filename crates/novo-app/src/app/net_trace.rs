@@ -245,7 +245,7 @@ impl NovoApp {
             self.jump(place, true);
         } else if let Some(page) = page {
             if let Some(here) = self.here() {
-                self.wb.nav.history.record(here);
+                self.wb.jump.nav.history.record(here);
             }
             self.show_page(page);
         }

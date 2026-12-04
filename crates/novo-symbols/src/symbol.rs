@@ -337,6 +337,20 @@ impl Symbol {
             });
             groups.extend(self.indices(paths));
         }
+        // A converter that only switches its phases (a soft starter, bypassed
+        // when running) hands each input potential to the output pole beside it.
+        if self.behavior.kind == "converter"
+            && self
+                .behavior
+                .params
+                .get("carries")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false)
+            && let [input, output] = &self.behavior.ports()[..]
+        {
+            let pairs = input.iter().zip(output).map(|(a, b)| vec![*a, *b]);
+            groups.extend(self.indices(pairs));
+        }
         PassThrough(groups)
     }
 

@@ -70,8 +70,8 @@ impl NovoApp {
             // Paste from the menu and the command field uses the last copy made
             // here (a key press reads the system clipboard itself).
             clipboard: self.wb.clip.last.is_some(),
-            can_go_back: self.wb.nav.history.can_go_back(),
-            can_go_forward: self.wb.nav.history.can_go_forward(),
+            can_go_back: self.wb.jump.nav.history.can_go_back(),
+            can_go_forward: self.wb.jump.nav.history.can_go_forward(),
             workspace_prefix: match self.workspace() {
                 Workspace::Cabinet => "cabinet.",
                 Workspace::View3d => "view.3d",

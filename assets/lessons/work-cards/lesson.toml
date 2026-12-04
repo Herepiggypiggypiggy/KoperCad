@@ -48,8 +48,8 @@ solve = [ { command = "view.3d" } ]
 id = "start"
 title = "Start the build order"
 title_nl = "Start de bouwvolgorde"
-text = "The strip at the bottom steps through the cabinet. The cards follow the same order, but they count differently: a card reads **STEP 2 of 42** while the strip may say **Step 2 of 17**, because the cards also count wires and labels and the strip counts parts. Go by the mark (R1, D2, -F1) on both."
-text_nl = "De strook onderaan loopt de kast door. De kaarten volgen dezelfde volgorde maar tellen anders: een kaart zegt **STEP 2 of 42** terwijl de strook **Step 2 of 17** kan zeggen, omdat de kaarten ook draden en labels tellen en de strook onderdelen. Ga uit van de markering (R1, D2, -F1) op beide."
+text = "The strip at the bottom steps through the cabinet. The cards follow the same order, but they count differently: a card reads **STEP 2 of 50** while the strip may say **Step 2 of 18**, because the cards also count wires and labels and the strip counts parts. Go by the mark (R1, D2, -F1) on both."
+text_nl = "De strook onderaan loopt de kast door. De kaarten volgen dezelfde volgorde maar tellen anders: een kaart zegt **STEP 2 of 50** terwijl de strook **Step 2 of 18** kan zeggen, omdat de kaarten ook draden en labels tellen en de strook onderdelen. Ga uit van de markering (R1, D2, -F1) op beide."
 how = [
   "Press {key:view.command_palette}, type **build order** and choose {ui:cmd.view.3d_assembly}.",
 ]

@@ -449,7 +449,7 @@ impl NovoApp {
         for id in std::mem::take(&mut self.wb.queued) {
             self.run_command(&ctx, id, None);
         }
-        if let Some(place) = self.wb.deferred_jump.take() {
+        if let Some(place) = self.wb.jump.deferred.take() {
             self.jump(place, true);
         }
         self.place_hold_tick(&ctx);
@@ -568,8 +568,8 @@ impl NovoApp {
             || self.show_whats_new
             || self.show_numbers
             || self.wb.plc.renumber.is_some()
-            || self.wb.page_form.is_some()
-            || self.wb.sheet_import.is_some()
+            || self.wb.sheet_windows.page_form.is_some()
+            || self.wb.sheet_windows.import.is_some()
             || self.wb.plc.list.is_some()
             || self.ol.dialog_open()
             || self.backend.recovery_offer().is_some()
@@ -623,11 +623,11 @@ impl NovoApp {
     /// Shows `page` on the canvas.
     pub(super) fn show_page(&mut self, page: PageId) {
         if self.current_page != Some(page) {
-            self.wb.sheet = 0;
+            self.wb.sheet_windows.sheet = 0;
         }
         self.current_page = Some(page);
-        if self.wb.pending.is_some_and(|p| p.page != page) {
-            self.wb.pending = None;
+        if self.wb.jump.pending.is_some_and(|p| p.page != page) {
+            self.wb.jump.pending = None;
         }
         // A page is a schematic page: picking one leaves the Cabinet, the
         // Reports and the 3D view. Commissioning is the schematic page, so
@@ -640,7 +640,7 @@ impl NovoApp {
     /// Shows sheet `sheet` of a generated page (0 for any other page).
     pub(crate) fn show_sheet(&mut self, page: PageId, sheet: usize) {
         self.show_page(page);
-        self.wb.sheet = sheet;
+        self.wb.sheet_windows.sheet = sheet;
     }
 
     /// Autosave state for the top bar.

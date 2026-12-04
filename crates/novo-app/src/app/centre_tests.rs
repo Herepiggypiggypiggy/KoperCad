@@ -54,10 +54,10 @@ fn the_command_opens_the_centre_and_the_menu_has_one_export_row() {
     let mut d = drive_with_project(dir.path());
     let ctx = d.ctx.clone();
     assert!(super::workbench::app_runs("file.export_centre"));
-    assert!(d.app.wb.centre.is_none());
+    assert!(d.app.wb.shell.centre.is_none());
     d.app.run_command(&ctx, "file.export_centre", None);
     d.frame();
-    assert!(d.app.wb.centre.is_some());
+    assert!(d.app.wb.shell.centre.is_some());
     let info = novo_workflow::commands::get("file.export_centre").unwrap();
     let place = novo_workflow::menus::place(info).expect("a File row");
     assert_eq!(place.menu, "File");
@@ -74,7 +74,7 @@ fn the_centre_draws_at_both_sizes_with_an_anchor_for_each_tile() {
         for _ in 0..3 {
             d.frame_sized(size, Vec::new());
         }
-        assert!(d.app.wb.centre.is_some(), "open at {size:?}");
+        assert!(d.app.wb.shell.centre.is_some(), "open at {size:?}");
         // Every tile of the first group left an anchor for lessons.
         for id in Centre::Export.sections()[0].ids.iter().take(3) {
             assert!(
@@ -82,7 +82,7 @@ fn the_centre_draws_at_both_sizes_with_an_anchor_for_each_tile() {
                 "{id} has no anchor at {size:?}"
             );
         }
-        d.app.wb.centre = None;
+        d.app.wb.shell.centre = None;
         d.frame_sized(size, Vec::new());
     }
 }
@@ -94,10 +94,10 @@ fn a_command_of_the_centre_is_found_through_the_opener_when_it_is_shut() {
     d.frame();
     // Shut: a lesson pointing at a format falls back to the opener's row and
     // from there to the File menu, whichever of those is on screen.
-    let fallback = super::learn_labels::anchor_fallback("cmd.export.bom").expect("a fallback");
+    let fallback = super::learn::labels::anchor_fallback("cmd.export.bom").expect("a fallback");
     assert_eq!(fallback, "cmd.file.export_centre");
     assert_eq!(
-        super::learn_labels::anchor_fallback(&fallback).as_deref(),
+        super::learn::labels::anchor_fallback(&fallback).as_deref(),
         Some("menu.File")
     );
 }
@@ -132,7 +132,7 @@ fn the_import_command_opens_its_own_centre_and_file_has_one_import_row() {
     d.app.run_command(&ctx, "file.import_centre", None);
     d.frame();
     assert_eq!(
-        d.app.wb.centre.as_ref().map(|c| c.kind),
+        d.app.wb.shell.centre.as_ref().map(|c| c.kind),
         Some(Centre::Import)
     );
     let file: Vec<_> = novo_workflow::menus::layout("File");
@@ -163,11 +163,11 @@ fn the_import_centre_draws_at_both_sizes_with_an_anchor_for_each_tile() {
                 "{id} has no anchor at {size:?}"
             );
         }
-        d.app.wb.centre = None;
+        d.app.wb.shell.centre = None;
         d.frame_sized(size, Vec::new());
     }
     let fallback =
-        super::learn_labels::anchor_fallback("cmd.file.import_dxf_background").expect("fallback");
+        super::learn::labels::anchor_fallback("cmd.file.import_dxf_background").expect("fallback");
     assert_eq!(fallback, "cmd.file.import_centre");
 }
 
@@ -194,7 +194,7 @@ fn the_start_centre_lists_templates_and_examples_and_file_has_one_row_for_them()
     d.app.run_command(&ctx, "file.start_centre", None);
     d.frame();
     assert_eq!(
-        d.app.wb.centre.as_ref().map(|c| c.kind),
+        d.app.wb.shell.centre.as_ref().map(|c| c.kind),
         Some(Centre::Start)
     );
     let file = novo_workflow::menus::layout("File");
@@ -211,7 +211,7 @@ fn the_start_centre_lists_templates_and_examples_and_file_has_one_row_for_them()
     assert_eq!(named("New from template"), 0);
     assert_eq!(named("Examples"), 0);
     let fallback =
-        super::learn_labels::anchor_fallback("cmd.file.new_crane").expect("a tile has a fallback");
+        super::learn::labels::anchor_fallback("cmd.file.new_crane").expect("a tile has a fallback");
     assert_eq!(fallback, "cmd.file.start_centre");
 }
 
@@ -231,7 +231,7 @@ fn the_start_centre_draws_at_both_sizes_with_an_anchor_for_each_tile() {
                 "{id} has no anchor at {size:?}"
             );
         }
-        d.app.wb.centre = None;
+        d.app.wb.shell.centre = None;
         d.frame_sized(size, Vec::new());
     }
 }
@@ -256,7 +256,7 @@ fn the_project_centre_replaces_the_project_submenu_and_the_name_taking_commands_
     d.app.run_command(&ctx, "file.project_centre", None);
     d.frame();
     assert_eq!(
-        d.app.wb.centre.as_ref().map(|c| c.kind),
+        d.app.wb.shell.centre.as_ref().map(|c| c.kind),
         Some(Centre::Project)
     );
     let file = novo_workflow::menus::layout("File");
@@ -274,11 +274,11 @@ fn the_project_centre_replaces_the_project_submenu_and_the_name_taking_commands_
         novo_workflow::menus::MenuItem::Submenu { name, .. } if *name == "Project"
     )));
     // Still runnable by name, with or without the centre.
-    d.app.wb.centre = None;
+    d.app.wb.shell.centre = None;
     d.app.run_command(&ctx, "project.rules", None);
     d.frame();
     assert!(d.app.wb.project.rules);
-    let fallback = super::learn_labels::anchor_fallback("cmd.project.rules").expect("fallback");
+    let fallback = super::learn::labels::anchor_fallback("cmd.project.rules").expect("fallback");
     assert_eq!(fallback, "cmd.file.project_centre");
 }
 
@@ -301,7 +301,7 @@ fn the_numbering_centre_replaces_the_wire_number_and_renumber_submenus() {
     d.app.run_command(&ctx, "edit.numbering_centre", None);
     d.frame();
     assert_eq!(
-        d.app.wb.centre.as_ref().map(|c| c.kind),
+        d.app.wb.shell.centre.as_ref().map(|c| c.kind),
         Some(Centre::Numbering)
     );
     let edit = novo_workflow::menus::layout("Edit");
@@ -312,10 +312,10 @@ fn the_numbering_centre_replaces_the_wire_number_and_renumber_submenus() {
     };
     assert!(!submenu("Wire numbers") && !submenu("Renumber"));
     let fallback =
-        super::learn_labels::anchor_fallback("cmd.wires.renumber").expect("a tile has a fallback");
+        super::learn::labels::anchor_fallback("cmd.wires.renumber").expect("a tile has a fallback");
     assert_eq!(fallback, "cmd.edit.numbering_centre");
     // The commands still run by name without the centre.
-    d.app.wb.centre = None;
+    d.app.wb.shell.centre = None;
     d.app.run_command(&ctx, "wires.numbering", None);
     d.frame();
 }
@@ -339,7 +339,7 @@ fn the_part_tools_centre_replaces_the_library_and_parts_submenus() {
     d.app.run_command(&ctx, "edit.parts_centre", None);
     d.frame();
     assert_eq!(
-        d.app.wb.centre.as_ref().map(|c| c.kind),
+        d.app.wb.shell.centre.as_ref().map(|c| c.kind),
         Some(Centre::Parts)
     );
     let submenu = |menu: &str, what: &str| {
@@ -348,11 +348,11 @@ fn the_part_tools_centre_replaces_the_library_and_parts_submenus() {
         )
     };
     assert!(!submenu("File", "Library") && !submenu("Edit", "Parts"));
-    let fallback = super::learn_labels::anchor_fallback("cmd.parts.auto_assign")
+    let fallback = super::learn::labels::anchor_fallback("cmd.parts.auto_assign")
         .expect("a tile has a fallback");
     assert_eq!(fallback, "cmd.edit.parts_centre");
     // The Parts window still opens by name.
-    d.app.wb.centre = None;
+    d.app.wb.shell.centre = None;
     d.app.run_command(&ctx, "parts.browser", None);
     d.frame();
 }
@@ -364,7 +364,7 @@ fn the_start_centre_keeps_its_width_while_open() {
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenExample);
     assert_eq!(
-        d.app.wb.centre.as_ref().map(|c| c.kind),
+        d.app.wb.shell.centre.as_ref().map(|c| c.kind),
         Some(Centre::Start),
         "Open example opens the Templates and examples window"
     );

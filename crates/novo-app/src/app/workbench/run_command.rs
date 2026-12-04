@@ -442,7 +442,7 @@ impl NovoApp {
                 });
             }
             "export.bom" => {
-                self.export_report("bom", crate::app::reports_view::ReportFormat::Excel);
+                self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
             "export.reports" => {
                 self.export_all_reports();
@@ -469,11 +469,11 @@ impl NovoApp {
                     self.open_plc_program();
                 }
             }
-            _ if crate::app::reports_view::REPORT_COMMANDS
+            _ if crate::app::reports::view::REPORT_COMMANDS
                 .iter()
                 .any(|(c, _)| *c == id) =>
             {
-                if let Some((_, report)) = crate::app::reports_view::REPORT_COMMANDS
+                if let Some((_, report)) = crate::app::reports::view::REPORT_COMMANDS
                     .iter()
                     .find(|(c, _)| *c == id)
                 {
@@ -713,13 +713,13 @@ impl NovoApp {
                 // Preferences is a modal: a floating panel left open behind
                 // it reads as two windows stacked on a small screen.
                 self.sizing.panel_open = false;
-                self.wb.preferences = true;
-                self.wb.preferences_3d = false;
+                self.wb.shell.preferences = true;
+                self.wb.shell.preferences_3d = false;
             }
             "app.preferences_3d" => {
                 self.sizing.panel_open = false;
-                self.wb.preferences = true;
-                self.wb.preferences_3d = true;
+                self.wb.shell.preferences = true;
+                self.wb.shell.preferences_3d = true;
             }
             "view.shortcuts" => self.toggle_shortcuts(),
             "view.icon_gallery" => self.toggle_icon_gallery(),

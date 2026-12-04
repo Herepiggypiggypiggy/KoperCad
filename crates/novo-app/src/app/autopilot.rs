@@ -92,7 +92,7 @@ impl NovoApp {
         let (plan, ready) = build(project, has_plate);
         let ticked = default_ticked(&plan);
         let groups = autopilot::groups(project, &plan);
-        self.wb.autopilot = Some(AutopilotState {
+        self.wb.modes.autopilot = Some(AutopilotState {
             plan,
             ready,
             ticked,
@@ -153,7 +153,7 @@ impl NovoApp {
     }
 
     pub(super) fn autopilot_window(&mut self, ctx: &egui::Context) {
-        let Some(mut state) = self.wb.autopilot.take() else {
+        let Some(mut state) = self.wb.modes.autopilot.take() else {
             return;
         };
         let has_plate = self.view3d_has_cabinet();
@@ -209,7 +209,7 @@ impl NovoApp {
             // The list is re-planned on the next frame, from the new drawing.
         }
         if open {
-            self.wb.autopilot = Some(state);
+            self.wb.modes.autopilot = Some(state);
         }
     }
 }

@@ -10,7 +10,8 @@ click_text Heat #1
 wait 20
 # Opening Heat on a small cabinet starts an automatic run, which greys out the Quality row: stop it first.
 click_text Cancel
-wait 10
+# The run stops on the wall clock (the Quality row stays grey until it has), not in frames.
+wait_s 6
 click_text "Settings for the next run"
 wait 10
 click_text Quick

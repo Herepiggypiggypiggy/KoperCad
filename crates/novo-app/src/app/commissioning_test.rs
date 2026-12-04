@@ -515,7 +515,7 @@ impl NovoApp {
         let project = self.backend.document().map(|d| d.project())?;
         let project: &Project = choice.as_deref().unwrap_or(project);
         let revision = project.revision();
-        let mode = self.wb.commissioning.as_mut()?;
+        let mode = self.wb.modes.commissioning.as_mut()?;
         let sheet = mode.test_sheet(project);
         let output = novo_commissioning::test_sheet_report(&sheet, &mode.store, revision);
         if sheet.points.is_empty() {
@@ -568,7 +568,7 @@ mod tests {
         for _ in 0..3 {
             d.frame();
         }
-        d.app.wb.commissioning.as_mut().unwrap().tab = Tab::Test;
+        d.app.wb.modes.commissioning.as_mut().unwrap().tab = Tab::Test;
         for _ in 0..3 {
             d.frame();
         }
@@ -579,7 +579,7 @@ mod tests {
     fn the_tab_selects_the_first_unmeasured_wire_and_a_typed_miss_opens_a_punch_item() {
         let (_dir, mut d) = bench();
         let project = d.doc().project().clone();
-        let mode = d.app.wb.commissioning.as_mut().unwrap();
+        let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
         let first = mode.test.selected.expect("a wire is selected");
         let sheet = mode.test_sheet(&project);
         assert_eq!(sheet.points[0].wire, first);
@@ -600,7 +600,7 @@ mod tests {
     fn nonsense_is_refused_and_records_nothing() {
         let (_dir, mut d) = bench();
         let project = d.doc().project().clone();
-        let mode = d.app.wb.commissioning.as_mut().unwrap();
+        let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
         mode.test.continuity = "abc".into();
         assert!(!mode.record_typed(&project, false));
         mode.test.continuity.clear();

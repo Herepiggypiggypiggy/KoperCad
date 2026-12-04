@@ -16,10 +16,10 @@
       "terminals.strip_grouping": "single"
     }
   },
-  "next_id": 62,
+  "next_id": 65,
   "parts": [
     {
-      "id": 51,
+      "id": 54,
       "manufacturer": "Siemens",
       "order_number": "5SY6316-7",
       "type_number": "",
@@ -27,7 +27,7 @@
       "properties": {}
     },
     {
-      "id": 52,
+      "id": 55,
       "manufacturer": "Siemens",
       "order_number": "6SL3210-5BB17-5UV1",
       "type_number": "",
@@ -35,7 +35,7 @@
       "properties": {}
     },
     {
-      "id": 53,
+      "id": 56,
       "manufacturer": "Siemens",
       "order_number": "5SY6202-7",
       "type_number": "",
@@ -43,7 +43,7 @@
       "properties": {}
     },
     {
-      "id": 54,
+      "id": 57,
       "manufacturer": "Siemens",
       "order_number": "5SY6202-7",
       "type_number": "",
@@ -51,7 +51,7 @@
       "properties": {}
     },
     {
-      "id": 55,
+      "id": 58,
       "manufacturer": "Siemens",
       "order_number": "1LE1001-0DA22-2AA4",
       "type_number": "",
@@ -59,7 +59,7 @@
       "properties": {}
     },
     {
-      "id": 56,
+      "id": 59,
       "manufacturer": "Buerkert",
       "order_number": "6213-A-2.0-G1/4",
       "type_number": "",
@@ -67,7 +67,7 @@
       "properties": {}
     },
     {
-      "id": 57,
+      "id": 60,
       "manufacturer": "Buerkert",
       "order_number": "6213-A-2.0-G1/4",
       "type_number": "",
@@ -117,6 +117,27 @@
       "kind": "dc_negative",
       "voltage": null,
       "properties": {}
+    },
+    {
+      "id": 22,
+      "name": "U",
+      "kind": "line",
+      "voltage": null,
+      "properties": {}
+    },
+    {
+      "id": 23,
+      "name": "V",
+      "kind": "line",
+      "voltage": null,
+      "properties": {}
+    },
+    {
+      "id": 24,
+      "name": "W",
+      "kind": "line",
+      "voltage": null,
+      "properties": {}
     }
   ],
   "pages": [
@@ -135,7 +156,7 @@
       "properties": {}
     },
     {
-      "id": 58,
+      "id": 61,
       "name": "0",
       "title": "Table of contents",
       "kind": {
@@ -150,7 +171,7 @@
       "properties": {}
     },
     {
-      "id": 59,
+      "id": 62,
       "name": "10",
       "title": "Bill of materials",
       "kind": {
@@ -165,7 +186,7 @@
       "properties": {}
     },
     {
-      "id": 60,
+      "id": 63,
       "name": "20",
       "title": "Device list",
       "kind": {
@@ -180,7 +201,7 @@
       "properties": {}
     },
     {
-      "id": 61,
+      "id": 64,
       "name": "30",
       "title": "Wire list",
       "kind": {
@@ -202,7 +223,7 @@
       "description": "Pump circuit breaker",
       "kind": "general",
       "parts": [
-        51
+        54
       ],
       "properties": {}
     },
@@ -212,44 +233,14 @@
       "description": "Pump frequency converter",
       "kind": "general",
       "parts": [
-        52
-      ],
-      "properties": {}
-    },
-    {
-      "id": 22,
-      "tag": "+CAB-F2",
-      "description": "Valve 1 breaker, 24 V",
-      "kind": "general",
-      "parts": [
-        53
-      ],
-      "properties": {}
-    },
-    {
-      "id": 24,
-      "tag": "+CAB-F3",
-      "description": "Valve 2 breaker, 24 V",
-      "kind": "general",
-      "parts": [
-        54
-      ],
-      "properties": {}
-    },
-    {
-      "id": 26,
-      "tag": "+FLD-M1",
-      "description": "Pump motor 1.5 kW",
-      "kind": "general",
-      "parts": [
         55
       ],
       "properties": {}
     },
     {
-      "id": 28,
-      "tag": "+FLD-Y1",
-      "description": "Inlet valve",
+      "id": 25,
+      "tag": "+CAB-F2",
+      "description": "Valve 1 breaker, 24 V",
       "kind": "general",
       "parts": [
         56
@@ -257,12 +248,42 @@
       "properties": {}
     },
     {
-      "id": 30,
+      "id": 27,
+      "tag": "+CAB-F3",
+      "description": "Valve 2 breaker, 24 V",
+      "kind": "general",
+      "parts": [
+        57
+      ],
+      "properties": {}
+    },
+    {
+      "id": 29,
+      "tag": "+FLD-M1",
+      "description": "Pump motor 1.5 kW",
+      "kind": "general",
+      "parts": [
+        58
+      ],
+      "properties": {}
+    },
+    {
+      "id": 31,
+      "tag": "+FLD-Y1",
+      "description": "Inlet valve",
+      "kind": "general",
+      "parts": [
+        59
+      ],
+      "properties": {}
+    },
+    {
+      "id": 33,
       "tag": "+FLD-Y2",
       "description": "Outlet valve",
       "kind": "general",
       "parts": [
-        57
+        60
       ],
       "properties": {}
     }
@@ -675,10 +696,24 @@
           7
         ]
       ],
+      "feeds": [
+        {
+          "pin": 4,
+          "potential": 22
+        },
+        {
+          "pin": 5,
+          "potential": 23
+        },
+        {
+          "pin": 6,
+          "potential": 24
+        }
+      ],
       "properties": {}
     },
     {
-      "id": 23,
+      "id": 26,
       "page": 1,
       "symbol": "iec/protection/mcb_2p",
       "placement": {
@@ -691,7 +726,7 @@
       },
       "role": {
         "type": "device",
-        "device": 22,
+        "device": 25,
         "main": true
       },
       "pins": [
@@ -742,7 +777,7 @@
       "properties": {}
     },
     {
-      "id": 25,
+      "id": 28,
       "page": 1,
       "symbol": "iec/protection/mcb_2p",
       "placement": {
@@ -755,7 +790,7 @@
       },
       "role": {
         "type": "device",
-        "device": 24,
+        "device": 27,
         "main": true
       },
       "pins": [
@@ -806,7 +841,7 @@
       "properties": {}
     },
     {
-      "id": 27,
+      "id": 30,
       "page": 1,
       "symbol": "iec/motors/motor_3ph",
       "placement": {
@@ -819,7 +854,7 @@
       },
       "role": {
         "type": "device",
-        "device": 26,
+        "device": 29,
         "main": true
       },
       "pins": [
@@ -860,7 +895,7 @@
       "properties": {}
     },
     {
-      "id": 29,
+      "id": 32,
       "page": 1,
       "symbol": "iec/coils/solenoid_valve",
       "placement": {
@@ -873,7 +908,7 @@
       },
       "role": {
         "type": "device",
-        "device": 28,
+        "device": 31,
         "main": true
       },
       "pins": [
@@ -898,7 +933,7 @@
       "properties": {}
     },
     {
-      "id": 31,
+      "id": 34,
       "page": 1,
       "symbol": "iec/coils/solenoid_valve",
       "placement": {
@@ -911,7 +946,7 @@
       },
       "role": {
         "type": "device",
-        "device": 30,
+        "device": 33,
         "main": true
       },
       "pins": [
@@ -939,7 +974,7 @@
   "junctions": [],
   "wires": [
     {
-      "id": 32,
+      "id": 35,
       "page": 1,
       "from": {
         "type": "pin",
@@ -958,7 +993,7 @@
       "properties": {}
     },
     {
-      "id": 33,
+      "id": 36,
       "page": 1,
       "from": {
         "type": "pin",
@@ -977,7 +1012,7 @@
       "properties": {}
     },
     {
-      "id": 34,
+      "id": 37,
       "page": 1,
       "from": {
         "type": "pin",
@@ -996,7 +1031,7 @@
       "properties": {}
     },
     {
-      "id": 35,
+      "id": 38,
       "page": 1,
       "from": {
         "type": "pin",
@@ -1015,7 +1050,7 @@
       "properties": {}
     },
     {
-      "id": 36,
+      "id": 39,
       "page": 1,
       "from": {
         "type": "pin",
@@ -1034,7 +1069,7 @@
       "properties": {}
     },
     {
-      "id": 37,
+      "id": 40,
       "page": 1,
       "from": {
         "type": "pin",
@@ -1053,7 +1088,7 @@
       "properties": {}
     },
     {
-      "id": 38,
+      "id": 41,
       "page": 1,
       "from": {
         "type": "pin",
@@ -1072,7 +1107,7 @@
       "properties": {}
     },
     {
-      "id": 39,
+      "id": 42,
       "page": 1,
       "from": {
         "type": "pin",
@@ -1081,65 +1116,8 @@
       },
       "to": {
         "type": "pin",
-        "symbol": 23,
+        "symbol": 26,
         "pin": 0
-      },
-      "route": [],
-      "number": null,
-      "color": null,
-      "cross_section_mm2": null,
-      "properties": {}
-    },
-    {
-      "id": 40,
-      "page": 1,
-      "from": {
-        "type": "pin",
-        "symbol": 15,
-        "pin": 0
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 23,
-        "pin": 2
-      },
-      "route": [],
-      "number": null,
-      "color": null,
-      "cross_section_mm2": null,
-      "properties": {}
-    },
-    {
-      "id": 41,
-      "page": 1,
-      "from": {
-        "type": "pin",
-        "symbol": 16,
-        "pin": 0
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 25,
-        "pin": 0
-      },
-      "route": [],
-      "number": null,
-      "color": null,
-      "cross_section_mm2": null,
-      "properties": {}
-    },
-    {
-      "id": 42,
-      "page": 1,
-      "from": {
-        "type": "pin",
-        "symbol": 17,
-        "pin": 0
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 25,
-        "pin": 2
       },
       "route": [],
       "number": null,
@@ -1152,13 +1130,13 @@
       "page": 1,
       "from": {
         "type": "pin",
-        "symbol": 21,
-        "pin": 4
+        "symbol": 15,
+        "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 27,
-        "pin": 0
+        "symbol": 26,
+        "pin": 2
       },
       "route": [],
       "number": null,
@@ -1171,13 +1149,13 @@
       "page": 1,
       "from": {
         "type": "pin",
-        "symbol": 21,
-        "pin": 5
+        "symbol": 16,
+        "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 27,
-        "pin": 1
+        "symbol": 28,
+        "pin": 0
       },
       "route": [],
       "number": null,
@@ -1190,12 +1168,12 @@
       "page": 1,
       "from": {
         "type": "pin",
-        "symbol": 21,
-        "pin": 6
+        "symbol": 17,
+        "pin": 0
       },
       "to": {
         "type": "pin",
-        "symbol": 27,
+        "symbol": 28,
         "pin": 2
       },
       "route": [],
@@ -1210,12 +1188,12 @@
       "from": {
         "type": "pin",
         "symbol": 21,
-        "pin": 7
+        "pin": 4
       },
       "to": {
         "type": "pin",
-        "symbol": 27,
-        "pin": 3
+        "symbol": 30,
+        "pin": 0
       },
       "route": [],
       "number": null,
@@ -1228,13 +1206,13 @@
       "page": 1,
       "from": {
         "type": "pin",
-        "symbol": 23,
-        "pin": 1
+        "symbol": 21,
+        "pin": 5
       },
       "to": {
         "type": "pin",
-        "symbol": 29,
-        "pin": 0
+        "symbol": 30,
+        "pin": 1
       },
       "route": [],
       "number": null,
@@ -1247,12 +1225,69 @@
       "page": 1,
       "from": {
         "type": "pin",
-        "symbol": 23,
+        "symbol": 21,
+        "pin": 6
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 30,
+        "pin": 2
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 49,
+      "page": 1,
+      "from": {
+        "type": "pin",
+        "symbol": 21,
+        "pin": 7
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 30,
+        "pin": 3
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 50,
+      "page": 1,
+      "from": {
+        "type": "pin",
+        "symbol": 26,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 32,
+        "pin": 0
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 51,
+      "page": 1,
+      "from": {
+        "type": "pin",
+        "symbol": 26,
         "pin": 3
       },
       "to": {
         "type": "pin",
-        "symbol": 29,
+        "symbol": 32,
         "pin": 1
       },
       "route": [
@@ -1272,16 +1307,16 @@
       "properties": {}
     },
     {
-      "id": 49,
+      "id": 52,
       "page": 1,
       "from": {
         "type": "pin",
-        "symbol": 25,
+        "symbol": 28,
         "pin": 1
       },
       "to": {
         "type": "pin",
-        "symbol": 31,
+        "symbol": 34,
         "pin": 0
       },
       "route": [],
@@ -1291,16 +1326,16 @@
       "properties": {}
     },
     {
-      "id": 50,
+      "id": 53,
       "page": 1,
       "from": {
         "type": "pin",
-        "symbol": 25,
+        "symbol": 28,
         "pin": 3
       },
       "to": {
         "type": "pin",
-        "symbol": 31,
+        "symbol": 34,
         "pin": 1
       },
       "route": [

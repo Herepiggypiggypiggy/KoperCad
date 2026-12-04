@@ -22,7 +22,8 @@ wait 10
 click_text Quick
 wait 10
 click_text Simulate #2
-wait 600
+# The run is on the wall clock: frames pass too fast in a small window.
+wait_s 200
 click_text Scale
 wait 20
 expect "Hold this range"

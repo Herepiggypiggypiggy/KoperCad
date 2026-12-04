@@ -29,7 +29,7 @@ impl NovoApp {
     /// Applies the text as one undo step; the answer says how many devices changed and which rows
     /// were left out.
     pub(crate) fn apply_device_table(&mut self, text: &str) -> (Level, String) {
-        let catalog = self.wb.part_catalog.get().cloned().unwrap_or_default();
+        let catalog = self.wb.parts_ui.catalog.get().cloned().unwrap_or_default();
         let catalog: Catalog = if catalog.is_empty() {
             Catalog::load_default().unwrap_or_default()
         } else {

@@ -354,7 +354,7 @@ impl NovoApp {
 
     fn assign_cable_part(&mut self, cable: CableId, key: &PartKey) {
         let Some(command) = self.backend.document().and_then(|d| {
-            let part = self.wb.part_catalog.get()?.get(key)?;
+            let part = self.wb.parts_ui.catalog.get()?.get(key)?;
             novo_parts::assign_cable_part(d.project(), cable, part)
         }) else {
             return;
