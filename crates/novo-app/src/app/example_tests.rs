@@ -149,7 +149,7 @@ fn the_example_replaces_an_open_project() {
     d.app.run(&ctx, Action::OpenStarterExample);
     d.frame();
     assert_eq!(d.doc().project().info().name, EXAMPLE_NAME);
-    assert_eq!(tags(&d).len(), 8, "eight devices, the strip included");
+    assert_eq!(tags(&d).len(), 9, "nine devices, the two strips included");
 }
 
 #[test]

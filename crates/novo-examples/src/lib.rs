@@ -6,5 +6,6 @@
 pub mod motor_starter;
 
 pub use motor_starter::{
-    MotorStarter, motor_starter, motor_starter_in, motor_starter_with_changes,
+    IncomingSupply, MotorStarter, motor_starter, motor_starter_in, motor_starter_with_changes,
+    motor_starter_with_supply_in,
 };
