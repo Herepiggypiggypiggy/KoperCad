@@ -532,6 +532,8 @@ pub(super) struct HeatSettings {
     pub inside_selected: Option<usize>,
     /// What the project holds for the shown enclosure, as last read or written.
     pub(super) inside_stored: Option<(novo_core::StructureId, String)>,
+    /// What the project held of the held colour scale the last time it was read or written.
+    pub(super) scale_stored: Option<(novo_core::StructureId, String)>,
     /// Shell setup of the shown enclosure (lane H7).
     pub shell: super::heat_shell::ShellSetup,
     pub(super) shell_stored: Option<(novo_core::StructureId, String)>,
@@ -559,6 +561,7 @@ impl Default for HeatSettings {
             inside: Vec::new(),
             inside_selected: None,
             inside_stored: None,
+            scale_stored: None,
             shell: Default::default(),
             shell_stored: None,
             editing: false,
