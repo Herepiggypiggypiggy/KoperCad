@@ -32,8 +32,8 @@ any of them, and it does not read or write their project formats today.
 ## Status
 
 **Pre-release.** The code base is large (about 795,000 lines of Rust in 43 crates, 9,000+ test functions) and
-most of the planned areas exist in the program. The latest pre-release is `v0.1.0-rc9` (installer, portable
-zip and checksums on the Releases page); `v0.1.0` has **not** been tagged. The project is not yet a daily
+most of the planned areas exist in the program. The latest release candidate is `0.1.0-rc16` (installer, portable
+zip and checksums on the Releases page, rebuilt often, so the number moves); `v0.1.0` has **not** been tagged. The project is not yet a daily
 driver for professional work, and we say so in the weaknesses section rather than hide it. A written plan to
 get from here to "ready for daily use" exists (finish, consistency and Windows verification, rather than
 more engines); it is summarised under "Roadmap".
