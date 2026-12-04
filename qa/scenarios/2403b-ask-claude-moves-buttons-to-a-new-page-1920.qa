@@ -38,8 +38,8 @@ wait 3
 text Move the start and stop buttons to a new page 2
 click_text Send Button
 wait 60
-expect "interruption points"
-expect "Moved (already on the page)"
+expect "New pages: 2"
+expect "Moved (already on the page): -S1, -S2"
 expect "Apply"
 shot ask-claude-buttons-page-card
 check_layout
