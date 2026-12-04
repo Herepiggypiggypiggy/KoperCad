@@ -226,19 +226,7 @@ mod live_hold_tests;
 mod machine;
 #[cfg(test)]
 mod machine_tests;
-mod macro_actions;
-#[cfg(test)]
-mod macro_actions_tests;
-mod macro_browser;
-#[cfg(test)]
-mod macro_browser_tests;
-#[cfg(test)]
-mod macro_company_tests;
-mod macro_editor;
-#[cfg(test)]
-mod macro_editor_tests;
-mod macro_mounting;
-mod macro_thumb;
+mod macros;
 mod manual;
 mod menu_bar;
 mod model_labels;

@@ -4,9 +4,9 @@
 use novo_core::AnyId;
 use novo_parts::MacroLibrary;
 
-use super::gate1_tests::Drive;
-use super::macro_actions::PlaceWindow;
-use super::macro_browser::MacroBrowser;
+use crate::app::gate1_tests::Drive;
+use crate::app::macros::actions::PlaceWindow;
+use crate::app::macros::browser::MacroBrowser;
 
 #[test]
 fn a_company_folder_is_listed_and_a_macro_is_copied_to_my_macros() {

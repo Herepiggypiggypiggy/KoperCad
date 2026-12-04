@@ -73,7 +73,7 @@ pub(crate) struct Workbench {
     pub(super) page_switcher: super::top_bar::PageSwitcher,
     pub(super) app_menu: super::app_menu::AppMenu,
     /// The macro browser window.
-    pub(super) macros: super::macro_browser::MacroBrowser,
+    pub(super) macros: super::macros::browser::MacroBrowser,
     /// The Parts window (browser and one-click import), while open.
     pub(super) parts: Option<super::parts::PartsWindow>,
     /// The catalog the part pickers search (inspector, Cables drawer).
@@ -81,11 +81,11 @@ pub(crate) struct Workbench {
     /// The cable controls of the Cables drawer.
     pub(super) cable_edit: super::cable::controls::CableEdit,
     /// The Save as macro window, while it is open.
-    pub(super) macro_save: Option<super::macro_actions::SaveDraft>,
+    pub(super) macro_save: Option<super::macros::actions::SaveDraft>,
     /// The Place macro window.
-    pub(super) macro_place: super::macro_actions::PlaceWindow,
+    pub(super) macro_place: super::macros::actions::PlaceWindow,
     /// The Edit macro parameters window.
-    pub(super) macro_editor: super::macro_editor::MacroEditor,
+    pub(super) macro_editor: super::macros::editor::MacroEditor,
     /// The Project settings window (drawing standard) is open.
     pub(super) project_settings: bool,
     /// The Project information fields while the Project settings window is
