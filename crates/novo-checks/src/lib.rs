@@ -135,6 +135,7 @@ pub mod safety;
 pub mod single_line;
 pub mod standards;
 mod waiver;
+pub mod wire_size;
 
 use std::cmp::Ordering;
 use std::collections::HashMap;

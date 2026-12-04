@@ -214,7 +214,7 @@ fn palette_rows_open_the_cable_and_select_the_wire() {
 
     let page = f.d.doc().project().wire(wire).unwrap().page;
     f.d.app.run_target(&ctx, Target::Wire(wire));
-    assert_eq!(f.d.app.wb.pending_item, Some((page, AnyId::Wire(wire))));
+    assert_eq!(f.d.app.wb.jump.item, Some((page, AnyId::Wire(wire))));
     f.d.frame();
     f.d.frame();
     assert!(f.d.app.selected_wires().contains(&wire));

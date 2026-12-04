@@ -191,7 +191,7 @@ fn the_plate_draws_with_an_open_redline_on_a_placed_device() {
     let layout = novo_layout::model::load(project, cab).expect("a layout");
     let device = layout.placements[0].id;
     d.app.load_commissioning();
-    let mode = d.app.wb.commissioning.as_mut().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
     mode.store
         .add_redline(redline(
             Target::Device(novo_core::DeviceId::from(device)),
@@ -201,20 +201,29 @@ fn the_plate_draws_with_an_open_redline_on_a_placed_device() {
         .unwrap();
     d.frame();
     d.frame();
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     let project = d.app.backend.document().unwrap().project();
     assert_eq!(marks(&mode.store, project, &layout).len(), 1);
     assert!(d.app.cabinet.plate_rect.is_some(), "the plate was drawn");
 
     // a project reopened straight into the Cabinet: the mode holds nothing
     // yet, and drawing the plate reads the saved redline back
-    let json = d.app.wb.commissioning.as_ref().unwrap().store.to_json();
+    let json = d
+        .app
+        .wb
+        .modes
+        .commissioning
+        .as_ref()
+        .unwrap()
+        .store
+        .to_json();
     d.app.backend.set_commissioning_json(&json);
-    d.app.wb.commissioning = None;
+    d.app.wb.modes.commissioning = None;
     d.frame();
     let mode = d
         .app
         .wb
+        .modes
         .commissioning
         .as_ref()
         .expect("loaded by the plate");

@@ -343,6 +343,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 188005-language-file-with-bom-loads | Languages window: a language file saved with a byte order mark loads | Reports | both |  | 14 | - |
 | 188006-save-as-onto-a-damaged-project-is-refused | Save as onto a damaged project file refuses and says why | Project | both |  | 13 | - |
 | 188007-cad-file-with-order-number-after-other-words-is-checked | Add CAD files: a file named MCADPP0003371_3D_LC1D09BD is matched to LC1D09BD | Parts | both |  | 13 | - |
+| 188200-example-has-incoming-supply-strip | Example: the incoming supply strip -X0 is in the drawing, the wire list and the terminal plan | Reports | both |  | 23 | - |
+| 188300-supply-macro-has-incoming-terminals | Three-phase supply macro: L1 L2 L3 enter at terminals above the main switch | Parts | both |  | 18 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
 | 18901-enclosure-spec-small-depth | Chosen enclosure, small box: depth error, no resonance note | Check | both |  | 22 | 20 |
@@ -765,6 +767,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 224-macro-on-generated-page-1920 | Place macro from a generated page, wide window: it lands on the first drawing page | Schematic | 1920x1080 |  | 25 | - |
 | 2240-3d-heat-peel-and-section | 3D heat: Peel leaves out the walls between the camera and the inside, and Section cuts the picture | Heat | both |  | 54 | - |
 | 225-wire-test-list-whole-rows | Commissioning: Wire test list shows whole rows and a visible scroll bar, the button stays reachable | Commissioning | both |  | 22 | 23 |
+| 2251-3d-heat-wall-behind-plate | 3D heat: the rear wall behind the plate can be switched on, inside and outside, and read from the Faces menu | Heat | both |  | 51 | - |
 | 2252-3d-heat-held-scale-in-project | 3D heat: a held colour scale is kept in the project, so Undo takes it back to Auto | Heat | both |  | 37 | - |
 | 226-kitting-pick-list-wording | Kitting: bought bars say to buy, rows read cleanly, and the pick list numbers are explained | Reports | both |  | 13 | - |
 | 23-learn-challenge-solved-1920 | Challenge lesson repaired by hand ends on Solved (1920x1080) | Learn | 1920x1080 |  | 26 | - |
@@ -825,6 +828,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2423-pin-offer-dont-ask-1920 | Part terminals: "do not ask again" switches the offer off for the project and Project > Rules switches it on (1920x1080) | Parts | 1920x1080 |  | 43 | - |
 | 2424-pin-company-new-project | Pin names: a new project offers the company pin names file (1366x768) | Schematic | 1366x768 |  | 69 | - |
 | 2425-pin-company-new-project-1920 | Pin names: a new project offers the company pin names file (1920x1080) | Schematic | 1920x1080 |  | 69 | - |
+| 24250-wire-list-needs-section-column | Wire list: the Needs mm² and Sizing columns are in view | Reports | both |  | 13 | - |
 | 2430-drive-hoist-floor | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1366x768) | Simulate | 1366x768 |  | 27 | - |
 | 2430b-drive-hoist-floor-1920 | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1920x1080) | Simulate | 1920x1080 |  | 27 | - |
 | 2431-drive-hoist-floor-property-section | Drive hoist property section: floor under the hook, rope stiffness and rope damping rows on the motor (1366x768) | Simulate | 1366x768 |  | 21 | - |

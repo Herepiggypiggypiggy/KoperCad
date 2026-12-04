@@ -1963,7 +1963,7 @@ impl NovoApp {
                         super::emc::view::legend(ui.ctx(), rect, &self.cabinet.emc, dark);
                     }
                 }
-                if let Some(mode) = self.wb.commissioning.as_ref() {
+                if let Some(mode) = self.wb.modes.commissioning.as_ref() {
                     let marks = super::commissioning::cabinet::marks(&mode.store, project, &shown);
                     if !marks.is_empty() {
                         let rect = out.response.rect;
@@ -2257,7 +2257,7 @@ impl NovoApp {
                 // Enter and Escape belong to the palette or a text field when
                 // one is open.
                 let typing = self.wb.field.is_open()
-                    || self.wb.occurrences.is_some()
+                    || self.wb.jump.occurrences.is_some()
                     || self.modal_open()
                     || ui.ctx().egui_wants_keyboard_input();
                 let (enter, escape) = ui.input(|i| {

@@ -182,11 +182,11 @@ impl NovoApp {
         // The selection travels (§6): a row picked in Reports opens the
         // drawing on its page with the device selected.
         if workspace == Workspace::Schematic
-            && let Some(place) = self.wb.pending
+            && let Some(place) = self.wb.jump.pending
             && Some(place.page) != self.current_page
         {
             self.show_page(place.page);
-            self.wb.pending = Some(place);
+            self.wb.jump.pending = Some(place);
         }
     }
 
@@ -413,7 +413,7 @@ mod tests {
         d.app.switch_workspace(Workspace::Schematic);
         d.frame();
         assert!(!d.app.commissioning_locks_edits());
-        assert!(d.app.wb.commissioning.is_none());
+        assert!(d.app.wb.modes.commissioning.is_none());
     }
 
     #[test]
@@ -430,14 +430,14 @@ mod tests {
         d.app.show_page(page);
         d.frame();
         assert_eq!(d.app.workspace(), Workspace::Commissioning);
-        assert!(d.app.wb.commissioning.is_some());
+        assert!(d.app.wb.modes.commissioning.is_some());
         // A new project drops the store; the workspace loads it again and
         // the lock never lets go.
         d.app.run(&ctx, Action::NewProject);
         d.frame();
         d.frame();
         assert_eq!(d.app.workspace(), Workspace::Commissioning);
-        assert!(d.app.wb.commissioning.is_some());
+        assert!(d.app.wb.modes.commissioning.is_some());
         assert!(d.app.commissioning_locks_edits());
         // Another outline tab leaves the workspace and unlocks.
         d.app.outline_mode = OutlineMode::Pages;

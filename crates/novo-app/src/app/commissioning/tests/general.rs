@@ -22,14 +22,14 @@ fn example() -> (tempfile::TempDir, Drive) {
 fn the_command_opens_the_tab_and_a_second_run_closes_it() {
     let (_dir, mut d) = example();
     let ctx = d.ctx.clone();
-    assert!(d.app.wb.commissioning.is_none());
+    assert!(d.app.wb.modes.commissioning.is_none());
     d.app.run_command(&ctx, "view.commissioning", None);
     d.frame();
-    assert!(d.app.wb.commissioning.is_some());
+    assert!(d.app.wb.modes.commissioning.is_some());
     assert_eq!(d.app.outline_mode, OutlineMode::Commissioning);
     d.app.run_command(&ctx, "view.commissioning", None);
     d.frame();
-    assert!(d.app.wb.commissioning.is_none());
+    assert!(d.app.wb.modes.commissioning.is_none());
     assert_eq!(d.app.outline_mode, OutlineMode::Pages);
 }
 
@@ -58,7 +58,7 @@ fn decisions_mark_the_drawing_and_are_kept_in_the_project() {
         )
     };
     {
-        let mode = d.app.wb.commissioning.as_mut().unwrap();
+        let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
         mode.who = "tv".into();
         mode.decide(wire, CheckKind::Continuity, CheckState::Failed);
         mode.decide(wire, CheckKind::Labelled, CheckState::Failed);
@@ -104,17 +104,26 @@ fn another_project_starts_without_the_data() {
         .find(|t| t.pages.contains(&page) && matches!(t.target, Target::Wire(_)))
         .unwrap()
         .target;
-    d.app.wb.commissioning.as_mut().unwrap().decide(
+    d.app.wb.modes.commissioning.as_mut().unwrap().decide(
         wire,
         CheckKind::Continuity,
         CheckState::Passed,
     );
     d.frame();
-    assert!(!d.app.wb.commissioning.as_ref().unwrap().store.is_empty());
+    assert!(
+        !d.app
+            .wb
+            .modes
+            .commissioning
+            .as_ref()
+            .unwrap()
+            .store
+            .is_empty()
+    );
     d.app.run(&ctx, Action::NewProject);
     d.frame();
     d.frame();
-    let mode = d.app.wb.commissioning.as_ref();
+    let mode = d.app.wb.modes.commissioning.as_ref();
     assert!(
         mode.is_none_or(|m| m.store.is_empty()),
         "the new project has none of the old project's data"
@@ -221,7 +230,7 @@ fn the_switcher_the_pages_list_and_the_commissioning_controls_are_anchors() {
             .expect("a target on the page")
             .target
     };
-    d.app.wb.commissioning.as_mut().unwrap().selected = Some(target);
+    d.app.wb.modes.commissioning.as_mut().unwrap().selected = Some(target);
     d.frame();
     d.frame();
     for id in [
@@ -275,7 +284,7 @@ fn field_results_from_a_file_merge_into_the_project() {
     .unwrap();
     d.app.import_field_results_from(&file);
     d.frame();
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     assert_eq!(
         mode.store.state(wire, CheckKind::Continuity),
         CheckState::Passed
@@ -290,6 +299,7 @@ fn field_results_from_a_file_merge_into_the_project() {
     assert_eq!(
         d.app
             .wb
+            .modes
             .commissioning
             .as_ref()
             .unwrap()
@@ -329,7 +339,7 @@ fn a_tablet_window_pins_a_wider_panel_with_large_buttons() {
             d.app.outline_width(),
             crate::app::commissioning::TABLET_PANEL_WIDTH
         );
-        assert!(d.app.wb.commissioning.as_ref().unwrap().large);
+        assert!(d.app.wb.modes.commissioning.as_ref().unwrap().large);
         assert!(
             ctx.globally_used_rect().right() <= w + 0.5,
             "nothing is laid out past the window edge at {w}x{h}"
@@ -340,7 +350,7 @@ fn a_tablet_window_pins_a_wider_panel_with_large_buttons() {
             .map(|t| t.target)
             .find(|t| matches!(t, Target::Wire(_)))
             .unwrap();
-        let mode = d.app.wb.commissioning.as_mut().unwrap();
+        let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
         mode.decide(target, CheckKind::Continuity, CheckState::Passed);
         frame_sized(&mut d, w, h);
     }
@@ -366,7 +376,7 @@ fn redlines_apply_to_the_drawing_in_one_undo_step_and_offer_a_revision() {
     let Target::Wire(id) = wire.target else {
         unreachable!()
     };
-    let mode = d.app.wb.commissioning.as_mut().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
     mode.selected = Some(wire.target);
     mode.store
         .add_redline(Redline {
@@ -404,7 +414,7 @@ fn redlines_apply_to_the_drawing_in_one_undo_step_and_offer_a_revision() {
     d.frame();
     let number = |d: &Drive| d.doc().project().wire(id).unwrap().number.clone();
     assert_eq!(number(&d).as_deref(), Some("RL77"));
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     assert_eq!(mode.store.open_redline_count(), 0);
     let draft = d
         .app
@@ -438,7 +448,7 @@ fn a_rejected_redline_is_not_marked_and_a_note_is() {
         .find(|t| matches!(t.target, Target::Wire(_)))
         .expect("a wire");
     let page = wire.pages[0];
-    let mode = d.app.wb.commissioning.as_mut().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
     let mut add = |change, note: &str| {
         mode.store
             .add_redline(Redline {
@@ -464,7 +474,7 @@ fn a_rejected_redline_is_not_marked_and_a_note_is() {
     };
     let both = count(&mut d);
     assert!(both >= 2, "a note marks too ({both})");
-    let mode = d.app.wb.commissioning.as_mut().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
     mode.store
         .set_redline_state(renumber, RedlineState::Rejected)
         .unwrap();
@@ -489,7 +499,7 @@ fn a_terminal_rename_is_marked_applied_in_one_batch_and_named_in_the_revision() 
         unreachable!()
     };
     let page = terminal.pages[0];
-    let mode = d.app.wb.commissioning.as_mut().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
     mode.selected = Some(terminal.target);
     mode.store
         .add_redline(Redline {

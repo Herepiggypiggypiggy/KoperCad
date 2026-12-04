@@ -713,13 +713,13 @@ impl NovoApp {
                 // Preferences is a modal: a floating panel left open behind
                 // it reads as two windows stacked on a small screen.
                 self.sizing.panel_open = false;
-                self.wb.preferences = true;
-                self.wb.preferences_3d = false;
+                self.wb.shell.preferences = true;
+                self.wb.shell.preferences_3d = false;
             }
             "app.preferences_3d" => {
                 self.sizing.panel_open = false;
-                self.wb.preferences = true;
-                self.wb.preferences_3d = true;
+                self.wb.shell.preferences = true;
+                self.wb.shell.preferences_3d = true;
             }
             "view.shortcuts" => self.toggle_shortcuts(),
             "view.icon_gallery" => self.toggle_icon_gallery(),

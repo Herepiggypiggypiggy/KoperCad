@@ -158,11 +158,11 @@ impl NovoApp {
         self.anchor_response("page.switcher", &caret, "Page switcher");
         let id = egui::Popup::default_response_id(&caret);
         let open = egui::Popup::is_id_open(ui.ctx(), id);
-        if open && !self.wb.page_switcher.was_open {
-            self.wb.page_switcher.filter.clear();
-            self.wb.page_switcher.fresh = true;
+        if open && !self.wb.shell.page_switcher.was_open {
+            self.wb.shell.page_switcher.filter.clear();
+            self.wb.shell.page_switcher.fresh = true;
         }
-        self.wb.page_switcher.was_open = open;
+        self.wb.shell.page_switcher.was_open = open;
         let caret = caret.on_hover_text("Switch page");
         egui::Popup::menu(&caret)
             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
@@ -173,15 +173,16 @@ impl NovoApp {
         let pal = crate::theme::ui_palette();
         ui.set_width(SWITCHER_WIDTH);
         let search = ui.add(
-            egui::TextEdit::singleline(&mut self.wb.page_switcher.filter)
+            egui::TextEdit::singleline(&mut self.wb.shell.page_switcher.filter)
                 .hint_text(format!("{} Find a page", icons::MAGNIFYING_GLASS))
                 .desired_width(f32::INFINITY),
         );
-        if std::mem::take(&mut self.wb.page_switcher.fresh) {
+        if std::mem::take(&mut self.wb.shell.page_switcher.fresh) {
             search.request_focus();
         }
         let words: Vec<String> = self
             .wb
+            .shell
             .page_switcher
             .filter
             .split_whitespace()
@@ -196,7 +197,7 @@ impl NovoApp {
             })
             .collect();
         let current = self.current_page;
-        let sheet = self.wb.sheet;
+        let sheet = self.wb.sheet_windows.sheet;
         let mut pick = None;
         // Enter in the field opens the first match.
         let enter = ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Enter));

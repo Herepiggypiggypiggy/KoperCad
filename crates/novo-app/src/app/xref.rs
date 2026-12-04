@@ -303,12 +303,12 @@ impl NovoApp {
             let Some(index) = xref_of(&*self.backend, &*self.canvas, &mut self.wb.xref) else {
                 return;
             };
-            self.wb.nav.go(index, here)
+            self.wb.jump.nav.go(index, here)
         };
         match go {
             Some(go) => {
                 self.show_page(go.to.page);
-                self.wb.pending = Some(go.to);
+                self.wb.jump.pending = Some(go.to);
             }
             None => self.message(Level::Info, "Nothing to jump to from here"),
         }
@@ -331,7 +331,7 @@ impl NovoApp {
             }
         };
         match place {
-            Some(place) => self.wb.deferred_jump = Some(place),
+            Some(place) => self.wb.jump.deferred = Some(place),
             None => self.message(Level::Info, "Nothing to jump to from here"),
         }
     }
@@ -342,13 +342,20 @@ impl NovoApp {
             return;
         };
         let all: Vec<Reference> = match xref_of(&*self.backend, &*self.canvas, &mut self.wb.xref) {
-            Some(index) => self.wb.nav.all(index, here).into_iter().cloned().collect(),
+            Some(index) => self
+                .wb
+                .jump
+                .nav
+                .all(index, here)
+                .into_iter()
+                .cloned()
+                .collect(),
             None => return,
         };
         if all.is_empty() {
             self.message(Level::Info, "Select a device that is drawn somewhere first");
         } else {
-            self.wb.occurrences = Some(all);
+            self.wb.jump.occurrences = Some(all);
         }
     }
 
@@ -357,19 +364,19 @@ impl NovoApp {
             return;
         };
         let to = if back {
-            self.wb.nav.back(here)
+            self.wb.jump.nav.back(here)
         } else {
-            self.wb.nav.forward(here)
+            self.wb.jump.nav.forward(here)
         };
         if let Some(to) = to {
             self.show_page(to.page);
-            self.wb.pending = Some(to);
+            self.wb.jump.pending = Some(to);
         }
     }
 
     /// Shift+G list: every occurrence; a click jumps there.
     pub(super) fn occurrences_popup(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
-        let Some(list) = &self.wb.occurrences else {
+        let Some(list) = &self.wb.jump.occurrences else {
             return;
         };
         let reader = self
@@ -405,14 +412,14 @@ impl NovoApp {
         }
         if let Some(r) = chosen {
             if let Some(here) = self.here() {
-                let to = self.wb.nav.jump(here, &r);
+                let to = self.wb.jump.nav.jump(here, &r);
                 self.show_page(to.page);
-                self.wb.pending = Some(to);
+                self.wb.jump.pending = Some(to);
             }
             close = true;
         }
         if close {
-            self.wb.occurrences = None;
+            self.wb.jump.occurrences = None;
         }
     }
 }

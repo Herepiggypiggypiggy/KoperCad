@@ -73,10 +73,13 @@ fn the_options_window_opens_and_a_variant_switches_from_the_command_field() {
 
     assert!(super::workbench::app_runs("project.options"));
     d.app.run_command(&ctx, "project.options", None);
-    assert!(d.app.wb.options.is_some());
+    assert!(d.app.wb.sheet_windows.options.is_some());
     d.frame();
     d.frame();
-    assert!(d.app.wb.options.is_some(), "the window stays open");
+    assert!(
+        d.app.wb.sheet_windows.options.is_some(),
+        "the window stays open"
+    );
 
     // `variant With conveyor` makes that variant the current choice, as one undo step.
     d.app
@@ -150,11 +153,11 @@ Nonexistent macro,Fans,=A1,1,\n",
 
     assert!(super::workbench::app_runs("project.generate"));
     d.app.run_command(&ctx, "project.generate", None);
-    assert!(d.app.wb.generate.is_some());
-    let mut win = d.app.wb.generate.take().unwrap();
+    assert!(d.app.wb.sheet_windows.generate.is_some());
+    let mut win = d.app.wb.sheet_windows.generate.take().unwrap();
     d.app.load_spec(&mut win, csv.clone());
     assert_eq!(win.missing, vec!["Nonexistent macro".to_string()]);
-    d.app.wb.generate = Some(win);
+    d.app.wb.sheet_windows.generate = Some(win);
     d.frame();
     d.frame();
     // The missing macro is a problem with its line; nothing is generated.
@@ -169,9 +172,9 @@ Motor starter DOL,Pumps,=A1,7.5,400\n\
 Motor starter DOL,Pumps,=A1,15,480\n",
     )
     .unwrap();
-    let mut win = d.app.wb.generate.take().unwrap();
+    let mut win = d.app.wb.sheet_windows.generate.take().unwrap();
     d.app.load_spec(&mut win, csv);
-    d.app.wb.generate = Some(win);
+    d.app.wb.sheet_windows.generate = Some(win);
     d.frame();
     d.frame();
     let project = d.app.backend.document().unwrap().project();
@@ -179,7 +182,7 @@ Motor starter DOL,Pumps,=A1,15,480\n",
     assert_eq!(project.devices().count(), 0);
 
     let (result, changes) = {
-        let win = d.app.wb.generate.as_ref().unwrap();
+        let win = d.app.wb.sheet_windows.generate.as_ref().unwrap();
         let sheet = win.sheet_for_test().unwrap().clone();
         let macros = win.macros_for_test().clone();
         let lookup = move |n: &str| macros.get(&n.to_lowercase()).cloned();
