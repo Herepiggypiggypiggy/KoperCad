@@ -959,7 +959,7 @@ pub(super) fn strip(ui: &mut egui::Ui, state: &mut HeatState) {
     }
     chips = chips.union(control.response.rect);
     chips = chips.union(chip(ui, &mut state.badges, "Badges"));
-    super::cabinet_bar::note_rect_in(ui, "heat.chips", "Heat chips", chips, false);
+    super::cabinet::bar::note_rect_in(ui, "heat.chips", "Heat chips", chips, false);
     simulate_controls(ui, state);
 }
 
@@ -1205,7 +1205,7 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
         let simulate = ui
             .button("Simulate")
             .on_hover_text("Simulate the heat and airflow of this cabinet");
-        super::cabinet_bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
+        super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
         if simulate.clicked() {
             state.request_run();
         }
@@ -1214,7 +1214,7 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
             .on_hover_text(
                 "Try where a pair of vents or fans goes and how big, and show the best few with before and after temperatures",
             );
-        super::cabinet_bar::note_ctx(
+        super::cabinet::bar::note_ctx(
             ui.ctx(),
             "heat.cooling_advice",
             "Cooling advice button",
@@ -1228,7 +1228,7 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
             .on_hover_text(
                 "Try moving the hottest devices, and the ones that suffer, to other places on their rails",
             );
-        super::cabinet_bar::note_ctx(
+        super::cabinet::bar::note_ctx(
             ui.ctx(),
             "heat.cooler_layout",
             "Cooler layout button",
@@ -1242,7 +1242,7 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
             .on_hover_text(
                 "Name the hottest day and the duty, and see the fixes ranked: moving devices, vents, fans, a bigger enclosure, with a before and after table and a 3D preview",
             );
-        super::cabinet_bar::note_ctx(
+        super::cabinet::bar::note_ctx(
             ui.ctx(),
             "heat.cooling_whatif",
             "Cooling what-if button",
@@ -2554,7 +2554,7 @@ fn legend(
     });
     // The whole panel, title bar and frame, is what the tour points at.
     if let Some(shown) = shown {
-        super::cabinet_bar::note_rect(
+        super::cabinet::bar::note_rect(
             ctx,
             "heat.legend",
             "Heat legend",

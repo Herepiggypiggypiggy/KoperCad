@@ -37,7 +37,7 @@ use novo_theme::{Density, Palette, icons, space, widgets};
 use novo_xref::Place;
 
 use self::viewer::PhotoViewer;
-use super::cabinet_bar::{note_ctx, note_rect_in};
+use super::cabinet::bar::{note_ctx, note_rect_in};
 
 use self::flags::{self as cflags, check_anchor, item_anchor, job};
 use self::redlines::{RedlineAction, redlines_tab};
@@ -847,7 +847,7 @@ impl NovoApp {
                 self.backend.set_commissioning_json(&json);
             }
         }
-        for a in super::cabinet_bar::take_noted(ui.ctx()) {
+        for a in super::cabinet::bar::take_noted(ui.ctx()) {
             self.anchor(a.id, a.rect, a.label);
             if a.clicked {
                 self.learn_event(novo_learn::Event::Clicked(a.id.to_owned()));

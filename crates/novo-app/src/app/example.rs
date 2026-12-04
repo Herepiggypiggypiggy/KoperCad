@@ -281,7 +281,7 @@ pub(super) fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()>
         }
     }
     let layout = load(tx.project(), cab).expect("the plate was just set");
-    let (plan, _) = super::cabinet_rules::plan(tx.project(), cab, &layout, &RuleSet::standard());
+    let (plan, _) = super::cabinet::rules::plan(tx.project(), cab, &layout, &RuleSet::standard());
     apply_plan(tx, cab, &plan)
 }
 

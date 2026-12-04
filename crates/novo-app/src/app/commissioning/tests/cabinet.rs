@@ -159,7 +159,7 @@ fn the_outline_reports_its_text_only_while_the_pointer_is_over_it() {
 #[test]
 fn the_plate_draws_with_an_open_redline_on_a_placed_device() {
     use crate::app::cabinet::Ask;
-    use crate::app::cabinet_tests::add_cabinet;
+    use crate::app::cabinet::tests::cabinet::add_cabinet;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
