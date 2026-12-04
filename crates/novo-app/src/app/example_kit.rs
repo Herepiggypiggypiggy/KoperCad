@@ -497,6 +497,8 @@ pub(super) struct Finish<'a> {
 /// places, the same as Place all) and states the supply.
 pub(super) fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResult<()> {
     super::outline::tree::auto_file(tx)?;
+    // Sources the examples did not draw as feeds: PLC output channels carry their card's supply.
+    novo_editor::sources::declare_all(tx, &novo_editor::Catalog::builtin())?;
     novo_numbering::number_new_wires(tx)?;
     super::example::give_parts_their_data(tx)?;
     let cab = super::example::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;

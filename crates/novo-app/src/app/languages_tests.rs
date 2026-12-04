@@ -140,28 +140,26 @@ fn a_language_file_is_saved_and_loaded_back() {
 /// the project says. Every `ReportPdfOptions { .. }` in the app must set it.
 #[test]
 fn every_pdf_options_construction_sets_the_language() {
-    // Area folders (app/<area>/) hold part of the code now, so walk the whole tree, tests aside.
+    // The area folders (`app/emc/`, `app/reports/`, ...) count too.
     fn rust_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
         for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
-            let name = path.file_name().unwrap().to_string_lossy().to_string();
             if path.is_dir() {
-                if name != "tests" {
-                    rust_files(&path, out);
-                }
-            } else if name.ends_with(".rs") && !name.ends_with("_tests.rs") {
+                rust_files(&path, out);
+            } else {
                 out.push(path);
             }
         }
     }
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/app");
     let mut files = Vec::new();
-    rust_files(
-        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/app"),
-        &mut files,
-    );
+    rust_files(&dir, &mut files);
     let mut checked = 0;
     for path in files {
         let name = path.file_name().unwrap().to_string_lossy().to_string();
+        if !name.ends_with(".rs") || name.ends_with("_tests.rs") {
+            continue;
+        }
         let text = std::fs::read_to_string(&path).unwrap();
         // Everything before the unit tests of the file.
         let code = text.split("#[cfg(test)]").next().unwrap();
@@ -189,7 +187,7 @@ fn every_pdf_options_construction_sets_the_language() {
 
 #[test]
 fn the_reports_window_exports_in_the_project_language() {
-    use super::reports_view::ReportFormat;
+    use super::reports::view::ReportFormat;
     let (dir, mut d) = open();
     // Saved under a name, reports are exported next to the file.
     assert!(d.app.name_and_save(&dir.path().join("plant.novo")));

@@ -167,7 +167,7 @@ this workspace only hosts them and has no report logic of its own.
 reports (the UI-for-reports thread's #452) rebases onto it or drops its flag:
 the Reports chip, View › Workspace › Reports and the Reports menu all open
 this workspace and nothing else. **Order:** #475 (the workspace) merges
-first because it is the host; #452 then rebases onto `reports_view.rs` and
+first because it is the host; #452 then rebases onto `reports/view.rs` and
 adds its extras there. Neither waits on the other's review.
 
 **First pull request (step 8) and what it leaves for later.** Built: the
@@ -474,7 +474,7 @@ other threads are editing (`app.rs` is over 2400 lines).
 | 5 | **Status bar**: message, selection, mode chips, values; the HUD and the top-bar save text move; Preferences › Show the status bar | `app/status_bar.rs`, `app/workbench.rs` |
 | 6 | **Panel registry**: drawer tabs per workspace, Alt+1 to Alt+9 for the tabs, F6 to cycle panels, Reset layout | `app/panels.rs`, `drawers.rs` |
 | 7 | **Command surface**: menu path column, workspace and report words, Dutch aliases | `novo-workflow/palette.rs`, `command_field.rs` |
-| 8 | **Reports workspace** hosting `novo-reports`: list, sort, filter, selection, keys, Excel/CSV. Deferred, each its own small PR: grouped list with state, scope and columns, Export PDF, Add to the drawing set, Sheets… (§3.4) | `app/reports_view.rs` |
+| 8 | **Reports workspace** hosting `novo-reports`: list, sort, filter, selection, keys, Excel/CSV. Deferred, each its own small PR: grouped list with state, scope and columns, Export PDF, Add to the drawing set, Sheets… (§3.4) | `app/reports/view.rs` |
 | 9 | **3D workspace** hosting `novo-view3d` (when the renderer is on main) | `app/view3d.rs` |
 | 10 | **Commissioning workspace** hosting `novo-commissioning` (when it is on main) | `app/commissioning.rs` |
 | 11 | **Keys**: Ctrl+1 to Ctrl+5 for workspaces, drawer tabs move to Alt+digit (the Workflow thread agrees first, §11) | `keys.rs`, `actions.rs`, `RESERVED_SHORTCUTS` |

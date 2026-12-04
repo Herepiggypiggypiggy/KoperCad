@@ -151,7 +151,7 @@ pub struct NovoApp {
     pub(super) crash_report: Option<PathBuf>,
     /// Lines of the user's keymap file that were skipped, with the reason.
     pub(super) keymap_notes: Vec<String>,
-    /// The What's new list is open (app/whats_new.rs).
+    /// The What's new list is open (app/whats_new/mod.rs).
     pub(super) show_whats_new: bool,
     /// Help > About the numbers is open (app/model_labels.rs).
     pub(super) show_numbers: bool,
@@ -190,7 +190,7 @@ pub struct NovoApp {
     /// Panel positions of a layout just put back, handed over next frame.
     pub(super) panel_pending: Option<std::collections::BTreeMap<String, [i32; 2]>>,
     pub(super) cabinet: cabinet::CabinetState,
-    pub(super) reports_view: reports_view::ReportsView,
+    pub(super) reports_view: reports::view::ReportsView,
     pub(super) single_line_view: single_line_view::SingleLineView,
     pub(super) view3d: view3d::View3dMode,
     /// The "Size the enclosure" panel and the Enclosures list.

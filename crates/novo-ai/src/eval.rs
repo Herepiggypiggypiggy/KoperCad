@@ -301,7 +301,7 @@ pub fn base_document(setup: &[Setup], resources: &Resources) -> Result<Document,
             catalog: &resources.catalog,
         };
         doc.transact("Setup", |tx| {
-            actions::run(tx, &env, &s.action, &s.args).map_err(|why| {
+            actions::run_unnumbered(tx, &env, &s.action, &s.args).map_err(|why| {
                 novo_core::ModelError::Refused {
                     what: format!("setup step {}", i + 1),
                     reason: why,
