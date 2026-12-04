@@ -7,9 +7,9 @@
 use eframe::egui;
 
 use super::preferences::{choice, section};
-use super::view3d_controls::Controls;
-use super::view3d_options::{ALL, ViewOption, read_control};
-use super::view3d_prefs::STARTABLE;
+use crate::app::view3d::controls::Controls;
+use crate::app::view3d::options::{ALL, ViewOption, read_control};
+use crate::app::view3d::prefs::STARTABLE;
 use crate::settings::{LENSES, START_VIEWS, View3dPrefs};
 
 /// What the startable options are right now, for "Use what is on now".
@@ -41,7 +41,7 @@ fn default_of(option: ViewOption) -> bool {
 
 /// Whether the option is on at start under `prefs`.
 fn at_start(prefs: &View3dPrefs, option: ViewOption) -> bool {
-    super::view3d_prefs::on_at_start(prefs, option, default_of(option))
+    crate::app::view3d::prefs::on_at_start(prefs, option, default_of(option))
 }
 
 /// Records the choice for one option; a choice equal to the default is not

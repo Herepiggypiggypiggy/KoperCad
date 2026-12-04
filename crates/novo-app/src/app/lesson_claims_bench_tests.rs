@@ -82,7 +82,7 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
     let project = d.app.backend.document().unwrap().project();
     let cab = project.structures().find(|s| s.enclosure).unwrap().id;
     assert_eq!(
-        super::view3d_build_order::sequence(project, cab).len(),
+        crate::app::view3d::build_order::sequence(project, cab).len(),
         18,
         "Step 2 of 18 on the strip"
     );
