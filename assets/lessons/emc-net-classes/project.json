@@ -271,7 +271,9 @@
       "name": "+24V",
       "kind": "dc_positive",
       "voltage": null,
-      "properties": {}
+      "properties": {
+        "voltage_basis": "assumed"
+      }
     },
     {
       "id": 132,

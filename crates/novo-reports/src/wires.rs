@@ -186,7 +186,7 @@ impl WireList {
                             .potentials
                             .iter()
                             .filter_map(|&p| project.potential(p))
-                            .map(|p| p.name.as_str()),
+                            .map(novo_checks::potential_look::display_name),
                     )
                 })
                 .unwrap_or_default();

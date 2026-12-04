@@ -47,6 +47,7 @@ pub fn potentials_json(p: &Project) -> Value {
                     "name": pot.name,
                     "kind": pot.kind,
                     "voltage": pot.voltage,
+                    "voltage_basis": pot.properties.get("voltage_basis"),
                 })
             })
             .collect(),
@@ -128,6 +129,7 @@ fn carries(p: &Project, netlist: &novo_core::Netlist, wire: novo_core::WireId) -
             "label": w.label,
             "phase": w.phase.map(|p| p.name()),
             "voltage_v": w.voltage,
+            "voltage_estimate": w.estimate,
             "how": w.origin.word(),
         }),
     }

@@ -41,6 +41,23 @@ pub fn phase_of(name: &str) -> Option<Phase> {
     }
 }
 
+/// The name of a potential as shown to a person: `+24V (estimate)` when the
+/// name rests on an assumed voltage (a supply that states none, see
+/// `novo_wiring::sources::VOLTAGE_BASIS`) and no voltage has been stated
+/// since.
+pub fn display_name(potential: &novo_core::Potential) -> String {
+    let assumed = potential.voltage.is_none()
+        && matches!(
+            potential.properties.get("voltage_basis"),
+            Some(novo_core::Value::Text(t)) if t == "assumed"
+        );
+    if assumed {
+        format!("{} (estimate)", potential.name)
+    } else {
+        potential.name.clone()
+    }
+}
+
 /// The legend name of a potential: `L1`, `L2`, `L3`, `AC` (a line without a
 /// phase), `N`, `PE`, `DC +`, `0 V`. `None` for a signal.
 pub fn label(kind: PotentialKind, name: &str) -> Option<&'static str> {
@@ -83,6 +100,9 @@ pub struct WirePotential {
     pub label: Option<&'static str>,
     pub phase: Option<Phase>,
     pub voltage: Option<f64>,
+    /// The name of a potential here rests on an assumed voltage (see
+    /// [`display_name`]).
+    pub estimate: bool,
     pub origin: Origin,
 }
 
@@ -109,6 +129,11 @@ pub fn wire_potential(project: &Project, netlist: &Netlist, wire: WireId) -> Opt
             .filter(|p| p.kind == PotentialKind::Line)
             .and_then(|p| phase_of(&p.name)),
         voltage: one.and_then(|p| p.voltage),
+        estimate: net
+            .potentials
+            .iter()
+            .filter_map(|p| project.potential(*p))
+            .any(|p| display_name(p) != p.name),
         origin: if net.defined.is_empty() {
             Origin::Carried
         } else {
@@ -130,6 +155,23 @@ mod tests {
         assert_eq!(phase_of("T1-L3"), Some(Phase::L3));
         assert_eq!(phase_of("T1-2U1"), None);
         assert_eq!(phase_of("L"), None);
+    }
+
+    #[test]
+    fn an_assumed_voltage_is_called_an_estimate_until_one_is_stated() {
+        let mut p = novo_core::Potential {
+            id: novo_core::PotentialId::from(1),
+            name: "+24V".into(),
+            kind: PotentialKind::DcPositive,
+            voltage: None,
+            properties: Default::default(),
+        };
+        assert_eq!(display_name(&p), "+24V");
+        p.properties
+            .insert("voltage_basis".into(), "assumed".into());
+        assert_eq!(display_name(&p), "+24V (estimate)");
+        p.voltage = Some(24.0);
+        assert_eq!(display_name(&p), "+24V");
     }
 
     #[test]
