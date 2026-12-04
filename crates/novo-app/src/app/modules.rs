@@ -277,8 +277,6 @@ mod parts_quality;
 mod parts_suppliers;
 mod parts_table;
 mod pdf;
-mod pdf_3d;
-mod pdf_options;
 mod pin_offer;
 mod place_list;
 mod plate_export;
@@ -526,10 +524,6 @@ mod page_commands_tests;
 mod pages_scale_tests;
 #[cfg(test)]
 mod parts_table_tests;
-#[cfg(test)]
-mod pdf_3d_tests;
-#[cfg(test)]
-mod pdf_options_tests;
 #[cfg(test)]
 mod print_preview_tests;
 #[cfg(test)]

@@ -292,7 +292,7 @@ pub(crate) struct Workbench {
     /// Paper of the workshop pack's drilling template.
     pub(super) workshop_paper: novo_layout::template::Paper,
     /// The PDF options dialog (File > Export print > Export PDF with options...), while open.
-    pub(super) pdf_options: Option<super::pdf_options::PdfOptionsState>,
+    pub(super) pdf_options: Option<super::pdf::options::PdfOptionsState>,
     /// The print preview and plot sets window (File > Export print > Print preview and plot sets...), while open.
     pub(super) print_preview: Option<Box<super::print_preview::PrintPreview>>,
     /// Test hook: the folder PDFs go to instead of `<Documents>\KoperCAD`.
