@@ -249,6 +249,7 @@ impl NovoApp {
         }
         let open = self
             .wb
+            .modes
             .commissioning
             .as_ref()
             .map_or(0, |m| m.store.open_punch_count());
@@ -264,7 +265,7 @@ impl NovoApp {
                 "Open punch items found at the machine. The pill beside this counts design checks only.",
             );
         if response.clicked()
-            && let Some(mode) = self.wb.commissioning.as_mut()
+            && let Some(mode) = self.wb.modes.commissioning.as_mut()
         {
             mode.tab = super::commissioning::Tab::Punch;
         }
@@ -887,7 +888,7 @@ impl NovoApp {
             })
             .unwrap_or_default();
         if here.len() > 1 {
-            self.wb.pending_items = Some((page, here));
+            self.wb.jump.items = Some((page, here));
         }
     }
 }
