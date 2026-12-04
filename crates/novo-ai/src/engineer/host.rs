@@ -12,6 +12,8 @@ use std::sync::OnceLock;
 
 /// Most edits in one change set, so a confused loop cannot rewrite a project.
 pub const MAX_STEPS: usize = 120;
+/// Edits one `propose_batch` call may carry.
+const BATCH_MAX: usize = 12;
 
 /// One edit in a change set.
 #[derive(Clone, Debug, PartialEq)]
@@ -205,6 +207,22 @@ impl EngineerHost {
         if self.steps.len() >= MAX_STEPS {
             return Err(format!(
                 "this change set already has {MAX_STEPS} steps; stop and let the person apply it"
+            ));
+        }
+        // A device the person already had is not moved on Claude's own initiative.
+        if action == "move_device"
+            && args["existing_ok"].as_bool() != Some(true)
+            && let Ok(id) = super::resolve::device_arg(&self.draft, args)
+            && self.base.device(id).is_some()
+        {
+            return Err(format!(
+                "{} was already in the project and the person did not ask to move it. Leave it \
+                 where it is: place new parts in a free region, or call make_room. Only when they \
+                 asked to rearrange, repeat with existing_ok: true.",
+                self.base
+                    .device(id)
+                    .map(|d| d.tag.to_string())
+                    .unwrap_or_default()
             ));
         }
         let note = actions::note_before(&self.draft, action, args);
@@ -515,6 +533,68 @@ impl EngineerHost {
         }
     }
 
+    /// Several edits in one call: the same rules as `propose`, stopping at the
+    /// first step that fails (the steps before it stay, like separate calls).
+    fn propose_batch(&mut self, input: &Value) -> ToolReply {
+        if !self.scope.allows(DataScope::Outline) {
+            return self.denied(DataScope::Outline);
+        }
+        let Some(steps) = input["steps"].as_array().filter(|s| !s.is_empty()) else {
+            return ToolReply {
+                text: "steps must be a list of {action, args}".into(),
+                is_error: true,
+            };
+        };
+        if steps.len() > BATCH_MAX {
+            return ToolReply {
+                text: format!("at most {BATCH_MAX} steps per call; send the rest in another call"),
+                is_error: true,
+            };
+        }
+        let mut lines = Vec::new();
+        let mut failed = false;
+        for (i, step) in steps.iter().enumerate() {
+            let action = step["action"].as_str().unwrap_or_default();
+            if matches!(action, "assign_part" | "set_wire_number")
+                && !self.scope.allows(DataScope::Project)
+            {
+                lines.push(format!(
+                    "{}. {action}: not allowed above the agreed scope; the steps after it did not run",
+                    i + 1
+                ));
+                failed = true;
+                break;
+            }
+            let args = if step["args"].is_null() {
+                json!({})
+            } else {
+                step["args"].clone()
+            };
+            match self.apply(action, &args) {
+                Ok(summary) => lines.push(format!("{}. {action}: {summary}", i + 1)),
+                Err(why) => {
+                    lines.push(format!(
+                        "{}. {action}: CANNOT: {why}. That step and the {} after it did not run.",
+                        i + 1,
+                        steps.len() - i - 1
+                    ));
+                    failed = true;
+                    break;
+                }
+            }
+        }
+        self.refresh();
+        let checks = self.step_checks();
+        ToolReply {
+            text: format!(
+                "{}\nDraft now has {} steps. Nothing is applied to the real project.{checks}",
+                lines.join("\n"),
+                self.steps.len()
+            ),
+            is_error: failed,
+        }
+    }
+
     fn list_macros(&self) -> ToolReply {
         let items: Vec<Value> = self
             .resources
@@ -697,6 +777,19 @@ impl ToolHost for EngineerHost {
                 "args": {"type": "object"}}, "required": ["action", "args"]},
         }));
         specs.push(json!({
+            "name": "propose_batch",
+            "description": "Makes several edits in the draft in ONE call, in order (the same actions as \
+                 propose_edit, at most 12). Use it for the routine part of a build: the pages, then \
+                 the circuits, supply_pins, terminate_pin, describe_device, number_wires. It stops at \
+                 the first step that fails and says which; the steps before it stay in the draft, \
+                 the ones after it did not run. Each answer is short; read them all.",
+            "input_schema": {"type": "object", "properties": {
+                "steps": {"type": "array", "maxItems": BATCH_MAX, "items": {"type": "object",
+                    "properties": {"action": {"type": "string", "enum": names},
+                                   "args": {"type": "object"}},
+                    "required": ["action", "args"]}}}, "required": ["steps"]},
+        }));
+        specs.push(json!({
             "name": "run_checks",
             "description": "Runs the program's design checks on your draft and reports the open \
                             problems, which are new since the start and which you resolved. Run \
@@ -865,6 +958,7 @@ impl EngineerHost {
     fn dispatch(&mut self, name: &str, input: &Value) -> ToolReply {
         match name {
             "propose_edit" => self.propose(input),
+            "propose_batch" => self.propose_batch(input),
             "run_checks" => self.run_checks(),
             "read_report" => self.read_report(input),
             "standards_report" => self.standards(),

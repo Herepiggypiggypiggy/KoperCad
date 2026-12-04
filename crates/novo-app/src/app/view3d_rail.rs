@@ -10,7 +10,7 @@ use novo_core::{Rail, RailId, RailKind};
 use novo_layout::state::CabinetLayout;
 use novo_layout::{DEFAULT_DUCT_MM, rail_used};
 
-use super::cabinet_rails::{Field, RailAsk, RailEdit, RailsState, value};
+use super::cabinet::rails::{Field, RailAsk, RailEdit, RailsState, value};
 
 /// A DIN rail's drawn width across its run, mm.
 const RAIL_ACROSS_MM: f64 = 35.0;

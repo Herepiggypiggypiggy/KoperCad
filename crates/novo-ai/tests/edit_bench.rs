@@ -61,10 +61,16 @@ fn a_careful_insert_beats_a_careless_one() {
     let mut bad = host_for("bench-edit-leave-layout-alone");
     bad.apply("remove_device", &json!({"device": "-S2"}))
         .unwrap();
-    bad.apply("move_device", &json!({"device": "-K1", "dx": 17, "dy": 3}))
-        .unwrap();
-    bad.apply("move_device", &json!({"device": "-F3", "dx": -9, "dy": 0}))
-        .unwrap();
+    bad.apply(
+        "move_device",
+        &json!({"device": "-K1", "dx": 17, "dy": 3, "existing_ok": true}),
+    )
+    .unwrap();
+    bad.apply(
+        "move_device",
+        &json!({"device": "-F3", "dx": -9, "dy": 0, "existing_ok": true}),
+    )
+    .unwrap();
     bad.apply(
         "place_symbol",
         &json!({"symbol": "iec/signalling/lamp", "page": "1"}),
@@ -203,4 +209,30 @@ fn renaming_a_contactor_keeps_its_far_contact_and_deleting_it_does_not() {
     run_all(&mut bad, &[("remove_device", json!({"device": "-K1"}))]);
     let b = edit_score(&before, bad.draft(), None);
     assert!(a.total() > b.total() + 15, "{} vs {}", a.text(), b.text());
+}
+
+#[test]
+fn an_existing_device_is_not_moved_unless_the_person_asked() {
+    let mut h = host_for("bench-edit-leave-layout-alone");
+    let refused = h
+        .apply("move_device", &json!({"device": "-K1", "dx": 10, "dy": 0}))
+        .unwrap_err();
+    assert!(refused.contains("did not ask to move it"), "{refused}");
+    assert!(h.steps().is_empty(), "a refused move leaves no step");
+    h.apply(
+        "move_device",
+        &json!({"device": "-K1", "dx": 10, "dy": 0, "existing_ok": true}),
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_wrong_wire_can_be_taken_out_again() {
+    let mut h = host_for("bench-edit-leave-layout-alone");
+    let wires = h.draft().wires().count();
+    let first = h.draft().wires().next().unwrap().clone();
+    let id = first.id.raw();
+    h.apply("remove_wire", &json!({"wire_id": id})).unwrap();
+    assert_eq!(h.draft().wires().count(), wires - 1);
+    assert!(h.apply("remove_wire", &json!({"wire_id": id})).is_err());
 }

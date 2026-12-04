@@ -23,6 +23,9 @@ const SIDEWAYS_MM: f64 = 150.0;
 
 /// How far a wire keeps off a device body when it goes round it, mm.
 const GAP_MM: f64 = 10.0;
+
+/// How far a wire goes straight out of its terminal, across the device edge, before it may turn, mm.
+const LEAVE_MM: f64 = 6.0;
 /// Added to the rank of an entry whose stub cannot avoid a device body.
 const BLOCKED_MM: f64 = 1000.0;
 /// Cost factor of running along a DIN rail instead of in a duct, so a duct
@@ -617,11 +620,16 @@ impl Network {
 
     fn stub_path_to(&self, a: &Anchor, e: Point, own: &[usize]) -> (Vec<Point>, bool) {
         let first = stub(a, e);
-        let other = match a.facing {
+        // Leaving along the device edge is the last resort: only when no way out across the edge
+        // is clear (a neighbour stands right against the terminal).
+        let along = match a.facing {
             Facing::Up | Facing::Down => vec![a.pos, Point::new(e.x, a.pos.y), e],
             _ => vec![a.pos, Point::new(a.pos.x, e.y), e],
         };
-        let mut candidates = vec![first.clone(), other];
+        let mut candidates = vec![first.clone()];
+        if a.facing == Facing::Any {
+            candidates.push(along.clone());
+        }
         if let Some(&b) = own.first() {
             let b = self.bodies[b];
             let out = match a.facing {
@@ -650,7 +658,7 @@ impl Network {
         // Only the bodies inside the box that holds every candidate can be
         // crossed by one of them.
         let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
-        for p in candidates.iter().flatten() {
+        for p in candidates.iter().chain(std::iter::once(&along)).flatten() {
             x0 = x0.min(p.x);
             y0 = y0.min(p.y);
             x1 = x1.max(p.x);
@@ -670,10 +678,12 @@ impl Network {
                 })
             })
         };
-        let best = candidates
-            .into_iter()
-            .filter(|c| clear(c))
-            .min_by(|x, y| crate::polyline_length(x).total_cmp(&crate::polyline_length(y)));
+        let shortest = |list: Vec<Vec<Point>>| {
+            list.into_iter()
+                .filter(|c| clear(c))
+                .min_by(|x, y| crate::polyline_length(x).total_cmp(&crate::polyline_length(y)))
+        };
+        let best = shortest(candidates).or_else(|| shortest(vec![along]));
         match best {
             Some(path) => (path, false),
             None => (first, true),
@@ -986,6 +996,28 @@ impl PartialOrd for State {
 /// Points from an anchor to a duct entry: one leg along the facing axis,
 /// then the other.
 fn stub(a: &Anchor, entry: Point) -> Vec<Point> {
+    // A wire leaves its terminal across the edge it sits on, never along it. When the entry is
+    // not at least `LEAVE_MM` out in that direction (a duct level with the terminal, or behind
+    // it), the wire first goes straight out that far and turns there.
+    let dir = match a.facing {
+        Facing::Up => Some((0.0, -1.0)),
+        Facing::Down => Some((0.0, 1.0)),
+        Facing::Left => Some((-1.0, 0.0)),
+        Facing::Right => Some((1.0, 0.0)),
+        Facing::Any => None,
+    };
+    if let Some((dx, dy)) = dir {
+        let reach = (entry.x - a.pos.x) * dx + (entry.y - a.pos.y) * dy;
+        if (-EPS..LEAVE_MM - EPS).contains(&reach) {
+            let out = Point::new(a.pos.x + dx * LEAVE_MM, a.pos.y + dy * LEAVE_MM);
+            let corner = if dx == 0.0 {
+                Point::new(entry.x, out.y)
+            } else {
+                Point::new(out.x, entry.y)
+            };
+            return vec![a.pos, out, corner, entry];
+        }
+    }
     let corner = match a.facing {
         Facing::Up | Facing::Down => Point::new(a.pos.x, entry.y),
         _ => Point::new(entry.x, a.pos.y),

@@ -554,6 +554,27 @@ fn write_thin_pe_fixture() {
     novo_storage::ProjectFile::create(&path, doc.project()).expect("save");
 }
 
+/// Writes the QA fixture for scenario 24252 (the distribution board whose
+/// first breaker states a let-through energy the 1.5 mm² wires cannot take):
+/// `cargo test -p novo-reports --test reports write_let_through_fixture -- --ignored`.
+#[test]
+#[ignore = "writes qa/fixtures/wire-sizing-let-through.novo"]
+fn write_let_through_fixture() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../qa/fixtures");
+    let mut doc = Document::default();
+    let board = novo_tests::distribution_board(&mut doc).expect("board");
+    doc.transact("Let-through", |tx| {
+        for w in board.wires["m1"] {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.set_property(board.q2, "let_through_i2t", Some(50_000.0.into()))
+    })
+    .expect("let-through");
+    let path = dir.join("wire-sizing-let-through.novo");
+    let _ = std::fs::remove_file(&path);
+    novo_storage::ProjectFile::create(&path, doc.project()).expect("save");
+}
+
 /// Writes the QA fixture for scenario 24251 (the distribution board with the
 /// first motor's wires too thin for its 25 A load, installation method
 /// stated):

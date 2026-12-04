@@ -5,7 +5,7 @@ use novo_core::RailKind;
 use novo_layout::state::CabinetLayout;
 use novo_layout::{Duct, Margins, Placement, Plate, Rail, Size};
 
-use super::cabinet_rails::RailEdit;
+use super::cabinet::rails::RailEdit;
 use super::view3d_rail::problems;
 
 fn placement(id: u64, x: f64, y: f64, rail: Option<u64>) -> Placement {

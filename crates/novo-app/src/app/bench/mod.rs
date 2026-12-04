@@ -654,7 +654,7 @@ impl NovoApp {
             self.anchor(id, *rect, label);
         }
         // Controls inside the window that were noted as they were drawn.
-        for noted in super::cabinet_bar::take_noted(ctx) {
+        for noted in super::cabinet::bar::take_noted(ctx) {
             self.anchor_clicked(noted.id, noted.rect, noted.label, noted.clicked);
         }
         if state.tab != tab_before {

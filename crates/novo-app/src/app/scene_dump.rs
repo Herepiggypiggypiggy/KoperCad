@@ -280,7 +280,7 @@ impl NovoApp {
                 })
                 .collect()
         });
-        json!({
+        let mut dump = json!({
             "tool": tool,
             "junctions": junctions,
             "wire_bends": wire_bends,
@@ -314,6 +314,17 @@ impl NovoApp {
             "wires": novo_py::wires_json(p),
             "nets": novo_py::nets_json(p),
             "cabinets": cabinets,
-        })
+            // The wires the Cabinet plate drew with Route all: one hover line each (number,
+            // conductor, size), the one under the pointer and the picked one.
+            "wires_drawn": self.cabinet.wires_seen.0,
+        });
+        // Present only while a wire is under the pointer or picked, so a scenario can tell.
+        if let Some(h) = &self.cabinet.wires_seen.1 {
+            dump["wire_hovered"] = json!(h);
+        }
+        if let Some(h) = &self.cabinet.wires_seen.2 {
+            dump["wire_picked_now"] = json!(h);
+        }
+        dump
     }
 }

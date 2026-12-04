@@ -120,6 +120,7 @@ fn run_action(
         "set_wire_number" => set_wire_number(tx, args),
         "number_wires" => number_wires(tx),
         "remove_device" => remove_device(tx, args),
+        "remove_wire" => remove_wire(tx, args),
         "move_device" => move_device(tx, args),
         "make_room" => super::edit_ops::make_room(tx, env.library, args),
         "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
@@ -462,10 +463,21 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {"device": device}, "required": ["device"]}),
         },
         EditAction {
-            name: "move_device",
-            description: "Moves all symbols of a device by dx, dy millimetres (positive is right and down).",
+            name: "remove_wire",
+            description: "Takes one wire out: the wire between pin from and pin to (tag:pin), or the one \
+                          wire at pin from, or wire_id from section wires. Use it to undo a wrong \
+                          connection; the devices stay. Run number_wires afterwards if nets were split.",
             schema: json!({"type": "object", "properties": {
-                "device": device, "dx": {"type": "number"}, "dy": {"type": "number"}},
+                "from": pin, "to": pin, "wire_id": {"type": "integer"}}}),
+        },
+        EditAction {
+            name: "move_device",
+            description: "Moves all symbols of a device by dx, dy millimetres (positive is right and down). \
+                          A device that was already in the project is not moved unless the person asked \
+                          for it: then add existing_ok: true. Devices you added in this change set move freely.",
+            schema: json!({"type": "object", "properties": {
+                "device": device, "dx": {"type": "number"}, "dy": {"type": "number"},
+                "existing_ok": {"type": "boolean", "description": "true only when the person asked to move this existing device"}},
                 "required": ["device", "dx", "dy"]}),
         },
         EditAction {
@@ -1195,6 +1207,41 @@ fn remove_device(tx: &mut Tx<'_>, args: &Value) -> Result<String, String> {
         plural(symbols.len(), "symbol"),
         plural(gone, "wire")
     ))
+}
+
+fn remove_wire(tx: &mut Tx<'_>, args: &Value) -> Result<String, String> {
+    let wire = if let Some(id) = args["wire_id"].as_u64() {
+        tx.project()
+            .wire(id.into())
+            .map(|w| w.id)
+            .ok_or_else(|| format!("there is no wire with id {id} (see section wires)"))?
+    } else {
+        let from = resolve::pin(tx.project(), &args["from"])?;
+        let at: Vec<_> = tx.project().wires_at(from.end).collect();
+        if args["to"].is_null() {
+            match at.as_slice() {
+                [one] => *one,
+                [] => return Err("there is no wire on that pin".into()),
+                _ => return Err("several wires leave that pin; also give to".into()),
+            }
+        } else {
+            let to = resolve::pin(tx.project(), &args["to"])?;
+            *at.iter()
+                .find(|id| {
+                    tx.project()
+                        .wire(**id)
+                        .is_some_and(|w| w.from == to.end || w.to == to.end)
+                })
+                .ok_or("there is no wire between those two pins")?
+        }
+    };
+    let name = tx
+        .project()
+        .wire(wire)
+        .map(|w| resolve::wire_description(tx.project(), w))
+        .unwrap_or_default();
+    tx.remove(AnyId::Wire(wire)).map_err(|e| e.to_string())?;
+    Ok(format!("Remove {name}"))
 }
 
 fn move_device(tx: &mut Tx<'_>, args: &Value) -> Result<String, String> {

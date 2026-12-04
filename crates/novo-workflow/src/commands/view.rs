@@ -397,6 +397,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "view.3d_flag_markers",
+        "Show or hide the warning triangles in 3D",
+        "View",
+        &[
+            "warning markers",
+            "triangles",
+            "flags",
+            "problems",
+            "hide warnings",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "app.preferences_3d",
         "3D view settings",
         "View",

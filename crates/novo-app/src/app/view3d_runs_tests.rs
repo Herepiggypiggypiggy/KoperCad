@@ -340,7 +340,7 @@ fn a_duct_that_is_too_small_is_called_out_on_every_run_in_it() {
     pick(&mut d, &[in_duct]);
     let facts = d.app.view3d.wire_facts.as_ref().expect("facts").2.clone();
     let f = &facts[&in_duct];
-    assert_eq!(f.duct_use[0].tone, super::cabinet_routes::Tone::Over);
+    assert_eq!(f.duct_use[0].tone, super::cabinet::routes::Tone::Over);
     assert!(
         f.duct_use[0].place.starts_with("Duct at y "),
         "{:?}",
@@ -349,7 +349,7 @@ fn a_duct_that_is_too_small_is_called_out_on_every_run_in_it() {
     assert!(
         f.problems
             .iter()
-            .any(|(t, s)| *t == super::cabinet_routes::Tone::Over
+            .any(|(t, s)| *t == super::cabinet::routes::Tone::Over
                 && s.contains("move wires out of it")),
         "{:?}",
         f.problems

@@ -474,7 +474,7 @@ impl NovoApp {
                             // stays off until it is fixed.
                             match c.problem {
                                 Some(RenameProblem::Empty) => {
-                                    super::flags_inline::note_row(
+                                    super::flags::inline::note_row(
                                         ui,
                                         novo_flags::Severity::Red,
                                         false,
@@ -485,7 +485,7 @@ impl NovoApp {
                                 Some(p @ (RenameProblem::Invalid | RenameProblem::TooLong)) => {
                                     let why =
                                         novo_terminals::strings::rename_problem(&c.new, p, "");
-                                    super::flags_inline::note_row(
+                                    super::flags::inline::note_row(
                                         ui,
                                         novo_flags::Severity::Red,
                                         false,
@@ -496,7 +496,7 @@ impl NovoApp {
                                 Some(RenameProblem::Taken(o)) => {
                                     let why =
                                         format!("{} is already used by {}", c.new, name_of(o));
-                                    super::flags_inline::note_row(
+                                    super::flags::inline::note_row(
                                         ui,
                                         novo_flags::Severity::Red,
                                         false,
