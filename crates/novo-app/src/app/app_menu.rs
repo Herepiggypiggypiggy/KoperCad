@@ -869,7 +869,7 @@ impl NovoApp {
                         );
                     }
                 }
-                if let Some(option) = super::view3d_options::ViewOption::from_command(info.id)
+                if let Some(option) = crate::app::view3d::options::ViewOption::from_command(info.id)
                     && self.view3d_option(option)
                 {
                     ui.painter().text(

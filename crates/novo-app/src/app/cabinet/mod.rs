@@ -291,7 +291,7 @@ pub(super) enum Ask {
     /// Move several devices together to these top lefts: one undo step.
     MoveGroup(Vec<(u64, f64, f64)>),
     /// Align or spread the selected devices.
-    Arrange(super::view3d_align::Op),
+    Arrange(crate::app::view3d::align::Op),
     Rotate(Vec<u64>),
     Remove(Vec<u64>),
     SetEnclosure(novo_layout::enclosure::Enclosure),
@@ -3498,9 +3498,9 @@ impl NovoApp {
                 let picked = self.cabinet_selected();
                 let edit = layout
                     .as_ref()
-                    .and_then(|l| super::view3d_align::arrange_devices(l, &picked, op));
+                    .and_then(|l| crate::app::view3d::align::arrange_devices(l, &picked, op));
                 match edit {
-                    Some(super::view3d_move::Edit::Group { devices, .. }) => {
+                    Some(crate::app::view3d::moves::Edit::Group { devices, .. }) => {
                         self.view3d_move_group(structure, devices, Vec::new());
                     }
                     _ => {
