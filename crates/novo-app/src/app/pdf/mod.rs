@@ -21,6 +21,9 @@ use novo_checks::Summary;
 use super::{Level, NovoApp, projects_dir};
 use crate::settings::PdfChoice;
 
+pub(in crate::app) mod options;
+pub(in crate::app) mod three_d;
+
 impl NovoApp {
     /// Exports every page to the project's PDF (see the module notes).
     pub(super) fn export_pdf(&mut self) -> Option<PathBuf> {
@@ -121,7 +124,7 @@ impl NovoApp {
     ) -> novo_pdf::PdfOptions {
         novo_pdf::PdfOptions {
             pages,
-            style: super::pdf_options::style_of(choice),
+            style: options::style_of(choice),
             bookmarks: choice.bookmarks,
             links: choice.links,
             title: Some(choice.title.trim().to_owned()).filter(|t| !t.is_empty()),
@@ -164,7 +167,7 @@ impl NovoApp {
                 )
             } else {
                 // The flag of a picture left out goes with the option.
-                self.job_ok(super::pdf_3d::JOB);
+                self.job_ok(three_d::JOB);
                 Vec::new()
             },
         }
@@ -415,6 +418,9 @@ pub(super) fn free_path(dir: &Path, name: &str) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    mod options;
+    mod three_d;
 
     #[test]
     fn only_our_own_pdfs_are_replaced() {
