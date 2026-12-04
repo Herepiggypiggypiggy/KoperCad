@@ -16,35 +16,35 @@ use novo_parts::{
     macro_updates,
 };
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// State of the browser window.
 pub(crate) struct MacroBrowser {
-    pub(super) open: bool,
+    pub(in crate::app) open: bool,
     /// The library shown; the per-user one unless a test or a company
     /// folder says otherwise.
-    pub(super) library: Option<MacroLibrary>,
+    pub(in crate::app) library: Option<MacroLibrary>,
     /// The person's own library and the company folder (Preferences).
     user_library: Option<MacroLibrary>,
     company_library: Option<MacroLibrary>,
     /// Which of the two `library` is.
-    pub(super) company: bool,
+    pub(in crate::app) company: bool,
     /// The picture of the selected macro, with what it was built from.
     thumb: Option<(ThumbKey, Option<Thumbnail>)>,
     /// The mounting view of the selected macro, cached like the picture.
     mounting: Option<(ThumbKey, Option<novo_parts::MountingView>)>,
     started: bool,
-    pub(super) query: String,
+    pub(in crate::app) query: String,
     /// Library path of the selected macro.
-    pub(super) selected: Option<String>,
+    pub(in crate::app) selected: Option<String>,
     /// The new name while renaming the selection.
-    pub(super) renaming: Option<String>,
+    pub(in crate::app) renaming: Option<String>,
     /// What the last action did, shown under the list.
-    pub(super) status: String,
+    pub(in crate::app) status: String,
 }
 
 /// One unreadable file as a row: the file name, then why.
-pub(super) fn problem_line(e: &novo_parts::MacroError) -> String {
+pub(in crate::app) fn problem_line(e: &novo_parts::MacroError) -> String {
     use novo_parts::MacroError as E;
     let (path, reason) = match e {
         E::Format { path, reason } => (path, format!("not a macro file ({reason})")),
@@ -96,7 +96,7 @@ impl MacroBrowser {
 
     /// Follows the Preferences setting: the company folder, if any. When it
     /// is cleared while shown, the browser goes back to the person's own.
-    pub(super) fn set_company_folder(&mut self, folder: Option<&Path>) {
+    pub(in crate::app) fn set_company_folder(&mut self, folder: Option<&Path>) {
         let same = self.company_library.as_ref().map(MacroLibrary::root) == folder;
         if same {
             return;
@@ -108,7 +108,7 @@ impl MacroBrowser {
         self.pick_library();
     }
 
-    pub(super) fn show_company(&mut self, company: bool) {
+    pub(in crate::app) fn show_company(&mut self, company: bool) {
         self.company = company && self.company_library.is_some();
         self.pick_library();
     }
@@ -125,14 +125,14 @@ impl MacroBrowser {
         self.mounting = None;
     }
 
-    pub(super) fn has_company(&self) -> bool {
+    pub(in crate::app) fn has_company(&self) -> bool {
         self.company_library.is_some()
     }
 
     /// The picture of the selected macro, built when the pick, its revision
     /// or the library changed. `None` when nothing is selected or the file
     /// cannot be read.
-    pub(super) fn thumbnail(&mut self) -> Option<&Thumbnail> {
+    pub(in crate::app) fn thumbnail(&mut self) -> Option<&Thumbnail> {
         let (lib, sel) = (self.library.as_ref()?, self.selected.as_ref()?);
         let revision = lib.search("").iter().find(|e| &e.path == sel)?.revision;
         let key = (lib.root().to_path_buf(), sel.clone(), revision);
@@ -147,7 +147,7 @@ impl MacroBrowser {
     }
 
     /// The mounting view of the selected macro, if it carries one.
-    pub(super) fn mounting(&mut self) -> Option<&novo_parts::MountingView> {
+    pub(in crate::app) fn mounting(&mut self) -> Option<&novo_parts::MountingView> {
         let (lib, sel) = (self.library.as_ref()?, self.selected.as_ref()?);
         let revision = lib.search("").iter().find(|e| &e.path == sel)?.revision;
         let key = (lib.root().to_path_buf(), sel.clone(), revision);
@@ -160,7 +160,7 @@ impl MacroBrowser {
 
     /// Newer library revisions of the macros the project was built from,
     /// from both libraries.
-    pub(super) fn updates_for(&self, project: &novo_core::Project) -> Vec<MacroUpdate> {
+    pub(in crate::app) fn updates_for(&self, project: &novo_core::Project) -> Vec<MacroUpdate> {
         let sources: Vec<_> = project
             .block_definitions()
             .filter_map(|d| d.source.as_ref().map(|s| (d.name.as_str(), s)))
@@ -174,7 +174,10 @@ impl MacroBrowser {
 
     /// Definitions of the project whose library file is gone, from the
     /// library that file was placed from.
-    pub(super) fn missing_for(&self, project: &novo_core::Project) -> Vec<(String, String)> {
+    pub(in crate::app) fn missing_for(
+        &self,
+        project: &novo_core::Project,
+    ) -> Vec<(String, String)> {
         let sources: Vec<_> = project
             .block_definitions()
             .filter_map(|d| d.source.as_ref().map(|s| (d.name.as_str(), s)))
@@ -191,7 +194,7 @@ impl MacroBrowser {
 
     /// Copies the selected macro into the person's own library (a company
     /// macro is placed from there); the copy gets a free name.
-    pub(super) fn copy_selected_to_user(&mut self) {
+    pub(in crate::app) fn copy_selected_to_user(&mut self) {
         let (Some(from), Some(to), Some(sel)) = (&self.library, &self.user_library, &self.selected)
         else {
             return;
@@ -204,7 +207,7 @@ impl MacroBrowser {
 
     /// Opens the window; the first time it also puts the starter macros in
     /// the library (it never overwrites anything).
-    pub(super) fn show(&mut self) {
+    pub(in crate::app) fn show(&mut self) {
         self.open = true;
         if !self.started {
             self.started = true;
@@ -214,7 +217,7 @@ impl MacroBrowser {
         }
     }
 
-    pub(super) fn entries(&self) -> Vec<MacroEntry> {
+    pub(in crate::app) fn entries(&self) -> Vec<MacroEntry> {
         self.library
             .as_ref()
             .map(|l| l.search(&self.query))
@@ -224,7 +227,7 @@ impl MacroBrowser {
     /// Files in the shown library that are not readable macros (broken, or
     /// from a newer KoperCAD), one line each: file name and reason. Shown as
     /// rows of their own so a macro is never silently missing.
-    pub(super) fn problem_rows(&self) -> Vec<String> {
+    pub(in crate::app) fn problem_rows(&self) -> Vec<String> {
         if !self.query.trim().is_empty() {
             return Vec::new();
         }
@@ -236,7 +239,7 @@ impl MacroBrowser {
 
     /// Imports a `.kcmacro` or `.kcmacropack`; macros whose name is taken
     /// are kept as copies, never replaced.
-    pub(super) fn import(&mut self, path: &Path) {
+    pub(in crate::app) fn import(&mut self, path: &Path) {
         let Some(lib) = &self.library else { return };
         self.status = match lib.import(path, "", OnConflict::KeepBoth) {
             Ok(done) => {
@@ -253,7 +256,7 @@ impl MacroBrowser {
         };
     }
 
-    pub(super) fn export_selected(&mut self, dest: &Path) {
+    pub(in crate::app) fn export_selected(&mut self, dest: &Path) {
         let (Some(lib), Some(sel)) = (&self.library, &self.selected) else {
             return;
         };
@@ -265,7 +268,7 @@ impl MacroBrowser {
 
     /// Writes the macros shown (the whole library, or what the search
     /// matches) into one `.kcmacropack`, each with its folder.
-    pub(super) fn export_pack(&mut self, dest: &Path) {
+    pub(in crate::app) fn export_pack(&mut self, dest: &Path) {
         let Some(lib) = &self.library else { return };
         let entries = lib.search(&self.query);
         if entries.is_empty() {
@@ -283,7 +286,7 @@ impl MacroBrowser {
         };
     }
 
-    pub(super) fn rename_selected(&mut self, name: &str) {
+    pub(in crate::app) fn rename_selected(&mut self, name: &str) {
         if self.company {
             self.status = "Company macros are read-only; copy it to your macros first".into();
             return;
@@ -300,7 +303,7 @@ impl MacroBrowser {
         }
     }
 
-    pub(super) fn move_selected(&mut self, folder: &str) {
+    pub(in crate::app) fn move_selected(&mut self, folder: &str) {
         if self.company {
             self.status = "Company macros are read-only; copy it to your macros first".into();
             return;
@@ -318,7 +321,7 @@ impl MacroBrowser {
     }
 
     /// Deleting is moving to the trash, so it can be undone from the list.
-    pub(super) fn trash_selected(&mut self) {
+    pub(in crate::app) fn trash_selected(&mut self) {
         if self.company {
             self.status = "Company macros are read-only; copy it to your macros first".into();
             return;
@@ -332,7 +335,7 @@ impl MacroBrowser {
         };
     }
 
-    pub(super) fn restore(&mut self, trash_path: &str) {
+    pub(in crate::app) fn restore(&mut self, trash_path: &str) {
         let Some(lib) = &self.library else { return };
         match lib.restore(trash_path, "") {
             Ok(path) => {
@@ -346,7 +349,7 @@ impl MacroBrowser {
 
 impl NovoApp {
     /// `macro.import`: pick a file and import it, then show the browser.
-    pub(super) fn macro_import(&mut self) {
+    pub(in crate::app) fn macro_import(&mut self) {
         self.wb.macros.show();
         let picked = crate::dialogs::FileDialog::new()
             .set_title("Import macros")
@@ -361,7 +364,7 @@ impl NovoApp {
 
     /// `macro.export_pack`: pick a file and write the library's macros (or
     /// those the browser's search shows) into one pack, then show the browser.
-    pub(super) fn macro_export_pack(&mut self) {
+    pub(in crate::app) fn macro_export_pack(&mut self) {
         self.wb.macros.show();
         let picked = crate::dialogs::FileDialog::new()
             .set_title("Export macro pack")
@@ -378,7 +381,7 @@ impl NovoApp {
     /// Renames the project's definition `name` to `name (rev N)`, so the
     /// library's newer macro of that name can be placed without the
     /// duplicate-name refusal. Placed circuits keep the old definition.
-    pub(super) fn set_old_macro_aside(&mut self, name: &str, revision: u32) {
+    pub(in crate::app) fn set_old_macro_aside(&mut self, name: &str, revision: u32) {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -407,7 +410,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn macro_browser_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn macro_browser_window(&mut self, ctx: &egui::Context) {
         if !self.wb.macros.open {
             return;
         }
@@ -429,10 +432,10 @@ impl NovoApp {
             .document()
             .map(|d| self.wb.macros.missing_for(d.project()))
             .unwrap_or_default();
-        let window = super::panel::dialog(ctx, "Macros", [520.0, 520.0])
+        let window = crate::app::panel::dialog(ctx, "Macros", [520.0, 520.0])
             .scroll([false, true])
-            .id(super::panel::keep_id(ctx, egui::Id::new("macro_browser")))
-            .open(super::panel::esc(ctx, &mut open))
+            .id(crate::app::panel::keep_id(ctx, egui::Id::new("macro_browser")))
+            .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 let b = &mut self.wb.macros;
                 let Some(lib) = b.library.clone() else {
@@ -506,7 +509,7 @@ impl NovoApp {
                     novo_theme::widgets::section_label(ui, "Selected");
                     ui.strong(&e.name);
                     if !e.description.is_empty() {
-                        super::window_help::add(ui.ctx(), e.description.clone());
+                        crate::app::window_help::add(ui.ctx(), e.description.clone());
                     }
                     ui.weak(format!(
                         "{} symbols and wires \u{b7} {} parts \u{b7} {} parameters \u{b7} rev {}{}{}",
@@ -533,12 +536,12 @@ impl NovoApp {
                             ),
                             egui::Sense::hover(),
                         );
-                        super::macro_thumb::paint(ui, rect, thumb);
+                        super::thumb::paint(ui, rect, thumb);
                     }
                     if let Some(view) = b.mounting() {
-                        egui::CollapsingHeader::new(super::macro_mounting::HEADER)
+                        egui::CollapsingHeader::new(super::mounting::HEADER)
                             .id_salt("macro_mounting")
-                            .show(ui, |ui| super::macro_mounting::show(ui, view, &[]));
+                            .show(ui, |ui| super::mounting::show(ui, view, &[]));
                     }
                     let read_only = b.company;
                     if read_only {
@@ -619,7 +622,7 @@ impl NovoApp {
                     });
                 } else {
                     ui.weak("Select a macro.");
-                    super::window_help::add(
+                    crate::app::window_help::add(
                         ui.ctx(),
                         "Files that cannot be read show in red above the list.",
                     );
@@ -664,7 +667,7 @@ impl NovoApp {
                 if !updates.is_empty() {
                     ui.separator();
                     novo_theme::widgets::section_label(ui, "Newer in the library");
-                    super::window_help::add(
+                    crate::app::window_help::add(
                         ui.ctx(),
                         "This project holds older copies. Setting one aside renames it, so placing the macro again brings the new revision; circuits already placed keep the old one.",
                     );

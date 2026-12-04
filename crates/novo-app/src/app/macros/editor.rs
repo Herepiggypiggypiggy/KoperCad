@@ -13,29 +13,29 @@
 use eframe::egui;
 use novo_parts::{MacroLibrary, ParamDraft, ParamKind, param_drafts, validate_parameters};
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// State of the macro editor window.
 #[derive(Default)]
 pub(crate) struct MacroEditor {
-    pub(super) open: bool,
+    pub(in crate::app) open: bool,
     /// Library path of the macro being edited.
-    pub(super) path: Option<String>,
-    pub(super) name: String,
-    pub(super) drafts: Vec<ParamDraft>,
+    pub(in crate::app) path: Option<String>,
+    pub(in crate::app) name: String,
+    pub(in crate::app) drafts: Vec<ParamDraft>,
     /// What the macro had when loaded, to tell whether anything changed.
     loaded: Vec<ParamDraft>,
     /// The company library is shown: nothing can be saved.
-    pub(super) read_only: bool,
-    pub(super) error: Option<String>,
+    pub(in crate::app) read_only: bool,
+    pub(in crate::app) error: Option<String>,
     /// `{name}` references no parameter answers (warning, not an error).
-    pub(super) dangling: Vec<String>,
-    pub(super) status: String,
+    pub(in crate::app) dangling: Vec<String>,
+    pub(in crate::app) status: String,
 }
 
 impl MacroEditor {
     /// Loads the parameters of the macro at `path`.
-    pub(super) fn load(&mut self, library: &MacroLibrary, path: &str, read_only: bool) {
+    pub(in crate::app) fn load(&mut self, library: &MacroLibrary, path: &str, read_only: bool) {
         self.read_only = read_only;
         self.error = None;
         self.status.clear();
@@ -58,11 +58,11 @@ impl MacroEditor {
         }
     }
 
-    pub(super) fn changed(&self) -> bool {
+    pub(in crate::app) fn changed(&self) -> bool {
         self.drafts != self.loaded
     }
 
-    pub(super) fn add(&mut self) {
+    pub(in crate::app) fn add(&mut self) {
         let mut n = self.drafts.len() + 1;
         let name = loop {
             let candidate = format!("param{n}");
@@ -77,7 +77,7 @@ impl MacroEditor {
         });
     }
 
-    pub(super) fn remove(&mut self, index: usize) {
+    pub(in crate::app) fn remove(&mut self, index: usize) {
         if index < self.drafts.len() {
             self.drafts.remove(index);
         }
@@ -95,7 +95,7 @@ impl MacroEditor {
     }
 
     /// Checks and writes the list. Returns whether it was saved.
-    pub(super) fn save(&mut self, library: &MacroLibrary) -> bool {
+    pub(in crate::app) fn save(&mut self, library: &MacroLibrary) -> bool {
         if self.read_only {
             self.error = Some("Company macros are read-only. Copy it to your macros first.".into());
             return false;
@@ -129,7 +129,7 @@ impl MacroEditor {
 impl NovoApp {
     /// `macro.edit`: opens the editor on the macro named by `argument`, else
     /// on the one selected in the browser, else on the first in the library.
-    pub(super) fn open_macro_editor(&mut self, argument: Option<&str>) {
+    pub(in crate::app) fn open_macro_editor(&mut self, argument: Option<&str>) {
         self.wb.macros.show();
         let b = &self.wb.macros;
         let Some(lib) = b.library.clone() else {
@@ -157,7 +157,7 @@ impl NovoApp {
         self.wb.macro_editor.open = true;
     }
 
-    pub(super) fn macro_editor_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn macro_editor_window(&mut self, ctx: &egui::Context) {
         if !self.wb.macro_editor.open {
             return;
         }
@@ -172,12 +172,12 @@ impl NovoApp {
         let mut remove: Option<usize> = None;
         let mut add = false;
         let mut revert = false;
-        let window = super::panel::dialog(ctx, "Edit macro parameters", [560.0, 0.0])
-            .id(super::panel::keep_id(ctx, egui::Id::new("macro_editor")))
-            .open(super::panel::esc(ctx, &mut open))
+        let window = crate::app::panel::dialog(ctx, "Edit macro parameters", [560.0, 0.0])
+            .id(crate::app::panel::keep_id(ctx, egui::Id::new("macro_editor")))
+            .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 let ed = &mut self.wb.macro_editor;
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "A parameter is asked for when the macro is placed. Use {name} in the macro's texts and device properties where its value goes.",
                 );
@@ -199,7 +199,7 @@ impl NovoApp {
                         ui.visuals().warn_fg_color,
                         "Company macro: read-only",
                     );
-                    super::window_help::add(ui.ctx(), "Copy it to your macros to change it.");
+                    crate::app::window_help::add(ui.ctx(), "Copy it to your macros to change it.");
                 }
                 ui.separator();
                 novo_theme::widgets::section_label(ui, "Parameters");

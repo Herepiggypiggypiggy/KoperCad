@@ -17,7 +17,7 @@ use novo_core::{AnyId, BlockDefinition, Record, Value};
 use novo_parts::{MacroEntry, MacroFile, MacroLibrary};
 use novo_workflow::macro_place::{self, PartRef, PlaceOptions, Report, WireNumbers};
 
-use super::{Level, NovoApp, count_words, supply_feeds};
+use crate::app::{Level, NovoApp, count_words, supply_feeds};
 
 /// Gap between the drawing and a placed macro, in mm.
 const PLACE_GAP: f64 = 20.0;
@@ -42,7 +42,7 @@ struct Shown {
 
 /// State of the Place macro window.
 pub(crate) struct PlaceWindow {
-    pub(super) open: bool,
+    pub(in crate::app) open: bool,
     library: Option<MacroLibrary>,
     started: bool,
     /// What the command field searches, read again every few seconds.
@@ -50,13 +50,13 @@ pub(crate) struct PlaceWindow {
         Option<std::time::Instant>,
         Vec<novo_workflow::palette::MacroEntry>,
     ),
-    pub(super) query: String,
-    pub(super) selected: Option<String>,
+    pub(in crate::app) query: String,
+    pub(in crate::app) selected: Option<String>,
     keep_numbers: bool,
     /// The parts the picked macro carries, and whether to assign them.
     parts: Vec<PartRef>,
     /// What the circuit leaves to connect, from the macro file's notes.
-    pub(super) connect: String,
+    pub(in crate::app) connect: String,
     carry_parts: bool,
     values: Vec<(String, Value)>,
     /// Where the picked circuit's devices sit on a plate, if it says.
@@ -64,7 +64,7 @@ pub(crate) struct PlaceWindow {
     shown: Option<Shown>,
     status: String,
     /// A circuit on the pointer, waiting for its click.
-    pub(super) ghost: Option<Ghost>,
+    pub(in crate::app) ghost: Option<Ghost>,
     /// Where the ghost was on screen when Options opened the form: the
     /// form places there, in the view as the docked form leaves it.
     anchor: Option<egui::Pos2>,
@@ -72,16 +72,16 @@ pub(crate) struct PlaceWindow {
 
 /// A circuit following the pointer as a ghost until a click places it.
 pub(crate) struct Ghost {
-    pub(super) path: String,
-    pub(super) name: String,
+    pub(in crate::app) path: String,
+    pub(in crate::app) name: String,
     definition: BlockDefinition,
     options: PlaceOptions,
     /// How many copies one click places, side by side (`dol 4kW x3`).
     copies: usize,
     /// The pointer's last place on the drawing, on screen.
-    pub(super) screen: Option<egui::Pos2>,
+    pub(in crate::app) screen: Option<egui::Pos2>,
     /// The ghost is drawn moved from the pointer to stay on the sheet.
-    pub(super) moved: bool,
+    pub(in crate::app) moved: bool,
 }
 
 /// Where a circuit held at the pointer `at` lands: its origin, with the top-left
@@ -89,7 +89,7 @@ pub(crate) struct Ghost {
 /// offset is rarely a multiple of the step) on the grid. Also whether the sheet
 /// moved it from the pointer. The ghost is drawn at this origin and the click
 /// places it there, so what is drawn is what lands.
-pub(super) fn ghost_landing(
+pub(in crate::app) fn ghost_landing(
     at: novo_core::Point,
     bounds: macro_place::Bounds,
     size: Option<(f64, f64)>,
@@ -179,7 +179,7 @@ impl PlaceWindow {
     /// Files in the library that are not readable macros, one line each, so a
     /// macro is never silently missing from the list (a search shows only
     /// what matches).
-    pub(super) fn problem_rows(&self) -> Vec<String> {
+    pub(in crate::app) fn problem_rows(&self) -> Vec<String> {
         if !self.query.trim().is_empty() {
             return Vec::new();
         }
@@ -188,7 +188,7 @@ impl PlaceWindow {
             .map(|l| {
                 l.problems()
                     .iter()
-                    .map(super::macro_browser::problem_line)
+                    .map(super::browser::problem_line)
                     .collect()
             })
             .unwrap_or_default()
@@ -218,7 +218,7 @@ impl PlaceWindow {
     }
 
     /// Picks a macro and loads its parameters with their defaults.
-    pub(super) fn select(&mut self, path: &str) {
+    pub(in crate::app) fn select(&mut self, path: &str) {
         self.selected = Some(path.to_owned());
         self.shown = None;
         let file = self.library.as_ref().and_then(|l| l.load(path).ok());
@@ -249,7 +249,7 @@ impl PlaceWindow {
 impl PlaceWindow {
     /// The preview line of the picked macro, once it is computed.
     #[cfg(test)]
-    pub(super) fn preview_text(&self) -> Option<String> {
+    pub(in crate::app) fn preview_text(&self) -> Option<String> {
         match &self.shown.as_ref()?.report {
             Ok(report) => Some(describe(report)),
             Err(reason) => Some(reason.clone()),
@@ -359,7 +359,7 @@ fn project_wide_in(project: &novo_core::Project, selection: &[AnyId]) -> Option<
 
 impl NovoApp {
     /// `macro.save`: asks for a name and stores the selection as a macro.
-    pub(super) fn open_macro_save(&mut self, name: Option<&str>) {
+    pub(in crate::app) fn open_macro_save(&mut self, name: Option<&str>) {
         let selection = self.selection();
         if selection.is_empty() {
             self.message(Level::Info, "Select the circuit to save as a macro first");
@@ -399,65 +399,73 @@ impl NovoApp {
             .unwrap_or_else(|| "macro".into())
     }
 
-    pub(super) fn macro_save_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn macro_save_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut draft) = self.wb.macro_save.take() else {
             return;
         };
         let mut save = false;
         let mut replace = false;
-        let modal = super::panel::modal(ctx, "macro_save", "Save as macro", [380.0, 0.0], |ui| {
-            super::window_help::add(
-                ui.ctx(),
-                "Keeps the selected circuit in your library, to place on any page.",
-            );
-            ui.add_space(8.0);
-            ui.label("Name");
-            let text = ui.add(
-                egui::TextEdit::singleline(&mut draft.name)
-                    .hint_text("Motor starter")
-                    .desired_width(f32::INFINITY),
-            );
-            // A window's first frame is laid out hidden and drops a focus
-            // request: ask until the field has it, once.
-            if !draft.focused {
-                if text.has_focus() {
-                    draft.focused = true;
-                } else {
-                    text.request_focus();
-                    ui.ctx().request_repaint();
+        let modal =
+            crate::app::panel::modal(ctx, "macro_save", "Save as macro", [380.0, 0.0], |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Keeps the selected circuit in your library, to place on any page.",
+                );
+                ui.add_space(8.0);
+                ui.label("Name");
+                let text = ui.add(
+                    egui::TextEdit::singleline(&mut draft.name)
+                        .hint_text("Motor starter")
+                        .desired_width(f32::INFINITY),
+                );
+                // A window's first frame is laid out hidden and drops a focus
+                // request: ask until the field has it, once.
+                if !draft.focused {
+                    if text.has_focus() {
+                        draft.focused = true;
+                    } else {
+                        text.request_focus();
+                        ui.ctx().request_repaint();
+                    }
                 }
-            }
-            if text.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                save = true;
-            }
-            ui.add_space(6.0);
-            ui.label("Description");
-            ui.add(egui::TextEdit::singleline(&mut draft.description).desired_width(f32::INFINITY));
-            if let Some(error) = &draft.error {
-                ui.add_space(4.0);
-                novo_theme::widgets::banner(ui, novo_theme::widgets::Level::Error, error, |_| {});
-            }
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui
-                    .add_enabled_ui(!draft.name.trim().is_empty(), |ui| {
-                        novo_theme::widgets::primary_button(ui, "Save")
-                    })
-                    .inner
-                    .clicked()
-                {
+                if text.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                     save = true;
                 }
-                if draft.exists
-                    && ui
-                        .button(format!("Replace “{}”", draft.name.trim()))
-                        .clicked()
-                {
-                    replace = true;
+                ui.add_space(6.0);
+                ui.label("Description");
+                ui.add(
+                    egui::TextEdit::singleline(&mut draft.description).desired_width(f32::INFINITY),
+                );
+                if let Some(error) = &draft.error {
+                    ui.add_space(4.0);
+                    novo_theme::widgets::banner(
+                        ui,
+                        novo_theme::widgets::Level::Error,
+                        error,
+                        |_| {},
+                    );
                 }
-                ui.weak("Enter saves · Esc cancels");
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui
+                        .add_enabled_ui(!draft.name.trim().is_empty(), |ui| {
+                            novo_theme::widgets::primary_button(ui, "Save")
+                        })
+                        .inner
+                        .clicked()
+                    {
+                        save = true;
+                    }
+                    if draft.exists
+                        && ui
+                            .button(format!("Replace “{}”", draft.name.trim()))
+                            .clicked()
+                    {
+                        replace = true;
+                    }
+                    ui.weak("Enter saves · Esc cancels");
+                });
             });
-        });
         if modal.should_close() {
             return;
         }
@@ -563,7 +571,7 @@ impl NovoApp {
     }
 
     /// `macro.place`: opens the window that picks a macro and previews it.
-    pub(super) fn open_macro_place(&mut self, query: Option<&str>) {
+    pub(in crate::app) fn open_macro_place(&mut self, query: Option<&str>) {
         let win = &mut self.wb.macro_place;
         win.status.clear();
         if let Some(query) = query {
@@ -589,7 +597,7 @@ impl NovoApp {
         win.open = true;
     }
 
-    pub(super) fn macro_place_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn macro_place_window(&mut self, ctx: &egui::Context) {
         if !self.wb.macro_place.open {
             self.wb.macro_place.anchor = None;
             ctx.data_mut(|d| d.remove::<bool>(egui::Id::new("macro_place_search_focused")));
@@ -655,9 +663,9 @@ impl NovoApp {
         let win = &mut self.wb.macro_place;
         let entries = win.entries();
         let problems = win.problem_rows();
-        let window = super::panel::dialog(ctx, "Place macro", [420.0, 580.0])
+        let window = crate::app::panel::dialog(ctx, "Place macro", [420.0, 580.0])
             .tall()
-            .open(super::panel::esc(ctx, &mut open))
+            .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 let search = ui.add(
                     egui::TextEdit::singleline(&mut win.query)
@@ -685,7 +693,7 @@ impl NovoApp {
                     .show(ui, |ui| {
                         if entries.is_empty() && problems.is_empty() {
                             ui.weak("No macros");
-                            super::window_help::add(
+                            crate::app::window_help::add(
                                 ui.ctx(),
                                 "Select a circuit and use Save as macro.",
                             );
@@ -724,14 +732,14 @@ impl NovoApp {
                         }
                         None => {
                             ui.weak("No macro picked");
-                            super::window_help::add(
+                            crate::app::window_help::add(
                                 ui.ctx(),
                                 "Pick a macro to see what it will do.",
                             );
                         }
                         Some(shown) => {
                             if !shown.definition.description.is_empty() {
-                                super::window_help::add(
+                                crate::app::window_help::add(
                                     ui.ctx(),
                                     shown.definition.description.clone(),
                                 );
@@ -765,7 +773,7 @@ impl NovoApp {
                                             }
                                         }
                                         if !parameter.description.is_empty() {
-                                            super::window_help::add(
+                                            crate::app::window_help::add(
                                                 ui.ctx(),
                                                 format!(
                                                     "{}: {}",
@@ -790,9 +798,9 @@ impl NovoApp {
                                         (n.clone(), v)
                                     })
                                     .collect();
-                                egui::CollapsingHeader::new(super::macro_mounting::HEADER)
+                                egui::CollapsingHeader::new(super::mounting::HEADER)
                                     .id_salt("place_mounting")
-                                    .show(ui, |ui| super::macro_mounting::show(ui, view, &texts));
+                                    .show(ui, |ui| super::mounting::show(ui, view, &texts));
                             }
                             ui.checkbox(&mut win.keep_numbers, "Keep the macro's wire numbers");
                             if !win.parts.is_empty() {
@@ -807,7 +815,7 @@ impl NovoApp {
                                 Ok(report) => {
                                     ui.label(describe(report));
                                     if draws_plc_channels(&shown.definition) {
-                                        super::window_help::add(ui.ctx(), PLC_CARD_HELP);
+                                        crate::app::window_help::add(ui.ctx(), PLC_CARD_HELP);
                                         ui.add(
                                             egui::Label::new(
                                                 egui::RichText::new(PLC_CARD_NOTE)
@@ -859,7 +867,10 @@ impl NovoApp {
     /// Where on `page` a macro can go: the part on screen, where the pointer
     /// last was on the drawing, the sheet and the grid step. Nothing is on
     /// screen when another page is shown.
-    pub(super) fn macro_view(&self, page: Option<novo_core::PageId>) -> macro_place::PlaceView {
+    pub(in crate::app) fn macro_view(
+        &self,
+        page: Option<novo_core::PageId>,
+    ) -> macro_place::PlaceView {
         let Some(view) = self.canvas.schematic_ref() else {
             return macro_place::PlaceView::default();
         };
@@ -899,7 +910,7 @@ impl NovoApp {
 
     /// The page a macro goes on: the open page, or the first drawing page
     /// when the open page is generated from the model.
-    pub(super) fn macro_target_page(&self) -> Option<novo_core::PageId> {
+    pub(in crate::app) fn macro_target_page(&self) -> Option<novo_core::PageId> {
         let current = self.current_page?;
         let project = self.backend.document()?.project();
         let generated =
@@ -917,13 +928,18 @@ impl NovoApp {
     /// `Target::Macro` from Ctrl+K or Q: the circuit follows the pointer as a
     /// ghost and a click places it. The Place macro window stays reachable
     /// from the strip beside the ghost, for parameters.
-    pub(super) fn begin_macro_ghost(&mut self, name: &str) {
+    pub(in crate::app) fn begin_macro_ghost(&mut self, name: &str) {
         self.begin_macro_ghost_with(name, 1, &[]);
     }
 
     /// The same with typed values (`4kW`, `400V`) for the parameters of that
     /// unit and a number of copies (`x3`) placed side by side by one click.
-    pub(super) fn begin_macro_ghost_with(&mut self, name: &str, copies: usize, typed: &[String]) {
+    pub(in crate::app) fn begin_macro_ghost_with(
+        &mut self,
+        name: &str,
+        copies: usize,
+        typed: &[String],
+    ) {
         let Some(page) = self.macro_target_page() else {
             self.open_macro_place(Some(name));
             return;
@@ -993,7 +1009,7 @@ impl NovoApp {
     /// the values of the form, follows the pointer like one from Ctrl+K, and a
     /// click on the sheet places it (Esc drops it). When there is no drawing
     /// to hold it, it is placed in the part of the page on screen as before.
-    pub(super) fn pick_up_picked_macro(&mut self) {
+    pub(in crate::app) fn pick_up_picked_macro(&mut self) {
         // The form was opened from a ghost with Options: the person already
         // chose the spot, so Place puts it there.
         if self.wb.macro_place.anchor.is_some() {
@@ -1059,7 +1075,7 @@ impl NovoApp {
 
     /// Every frame: keeps the ghost on the sheet and clear of the title
     /// block, the way the click will place it, so what is drawn is what lands.
-    pub(super) fn keep_macro_ghost_on_sheet(&mut self) {
+    pub(in crate::app) fn keep_macro_ghost_on_sheet(&mut self) {
         let Some(ghost) = &self.wb.macro_place.ghost else {
             return;
         };
@@ -1090,7 +1106,7 @@ impl NovoApp {
 
     /// The click that places the ghost circuit, or the Esc that dropped it.
     /// `true` when the ghost took the click.
-    pub(super) fn after_macro_ghost(&mut self) -> bool {
+    pub(in crate::app) fn after_macro_ghost(&mut self) -> bool {
         if self.wb.macro_place.ghost.is_none() {
             return false;
         }
@@ -1132,7 +1148,7 @@ impl NovoApp {
 
     /// `macro.place`: the form. While a circuit is on the pointer (the
     /// status bar chip runs this command) the form opens on that circuit.
-    pub(super) fn macro_place_command(&mut self, argument: Option<&str>) {
+    pub(in crate::app) fn macro_place_command(&mut self, argument: Option<&str>) {
         let Some(ghost) = self.wb.macro_place.ghost.take() else {
             self.open_macro_place(argument);
             return;
@@ -1147,7 +1163,7 @@ impl NovoApp {
 
     /// The name of the circuit on the pointer, for the status bar chip, and
     /// whether it is drawn moved to fit the sheet.
-    pub(super) fn macro_ghost_name(&self) -> Option<(&str, bool)> {
+    pub(in crate::app) fn macro_ghost_name(&self) -> Option<(&str, bool)> {
         self.wb
             .macro_place
             .ghost
@@ -1156,7 +1172,7 @@ impl NovoApp {
     }
 
     /// Places what the window previewed, as one undo step, and selects it.
-    pub(super) fn place_picked_macro(&mut self) {
+    pub(in crate::app) fn place_picked_macro(&mut self) {
         let Some(shown) = self.wb.macro_place.shown.take() else {
             return;
         };
@@ -1312,7 +1328,7 @@ impl NovoApp {
                 match self.devices_without_part_note() {
                     Some(note) => self.raise_action(
                         format!("{text} · {note}"),
-                        super::MessageAction::ChooseParts,
+                        crate::app::MessageAction::ChooseParts,
                     ),
                     None => self.message(Level::Info, text),
                 }
