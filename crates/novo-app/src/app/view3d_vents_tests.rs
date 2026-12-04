@@ -2,8 +2,8 @@
 
 use eframe::egui;
 
-use super::heat_settings::{Kind, VentSpec};
 use super::test_support::drive_with_cabinet;
+use crate::app::heat::settings::{Kind, VentSpec};
 
 fn enclosure(d: &super::gate1_tests::Drive) -> novo_thermal::model::Enclosure {
     let project = d.app.backend.document().unwrap().project();
@@ -97,7 +97,7 @@ fn a_run_with_a_filter_fan_shows_the_airflow_and_reads_its_flow() {
         m.iter().all(|m| m.measured_m3h.is_some()),
         "each opening reads its flow from the result: {m:?}"
     );
-    assert_eq!(m[0].role, super::heat_openings::Role::In);
+    assert_eq!(m[0].role, crate::app::heat::openings::Role::In);
 }
 
 /// A fan's editor notes wrap inside the panel instead of widening it (a grid
@@ -129,7 +129,7 @@ fn stored(d: &super::gate1_tests::Drive) -> String {
         .find(|s| s.enclosure && s.plate.is_some())
         .map(|s| s.id)
         .unwrap();
-    super::heat_openings_store::stored_text(project, id)
+    crate::app::heat::openings_store::stored_text(project, id)
 }
 
 /// The openings are part of the project: written when the edit ends, read
@@ -260,7 +260,7 @@ fn the_vent_commands_open_the_panel_and_add_the_opening() {
     assert!(d.app.cabinet.heat.on, "the panel is open");
     let vents = &d.app.cabinet.heat.settings.vents;
     assert_eq!(vents.len(), 1);
-    assert_eq!(vents[0].kind, super::heat_settings::Kind::FilterFan);
+    assert_eq!(vents[0].kind, crate::app::heat::settings::Kind::FilterFan);
     d.app.run_command(&ctx, "heat.add_exhaust_fan", None);
     d.app.run_command(&ctx, "heat.vents", None);
     for _ in 0..4 {
@@ -296,7 +296,7 @@ fn another_enclosure_never_receives_the_openings_of_the_last_one() {
     {
         let doc = d.app.backend.document_mut().unwrap();
         doc.transact("clear", |tx| {
-            super::heat_openings_store::write(tx, real, "")
+            crate::app::heat::openings_store::write(tx, real, "")
         })
         .unwrap();
     }

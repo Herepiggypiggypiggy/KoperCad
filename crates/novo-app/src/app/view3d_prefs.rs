@@ -25,6 +25,7 @@ pub(crate) const STARTABLE: &[ViewOption] = &[
     ViewOption::DuctFill,
     ViewOption::ConnectionPoints,
     ViewOption::GroundGrid,
+    ViewOption::FlagMarkers,
     ViewOption::Dimensions,
     ViewOption::MissingData,
 ];

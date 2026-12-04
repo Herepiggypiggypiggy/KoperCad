@@ -19,7 +19,7 @@ use novo_view3d::scene::{Item, ItemId, ItemKind, Mark, Pose, Scene, Shape};
 use novo_view3d::widget::ItemDrag;
 use novo_view3d::{Overlay, OverlayLines, OverlayMesh, PlateFrame};
 
-use super::cabinet_surfaces::{SurfaceRow, SurfaceSummary, surface_layout};
+use super::cabinet::surfaces::{SurfaceRow, SurfaceSummary, surface_layout};
 use super::view3d_move::Edit;
 use super::view3d_nudge::{Step, step_along};
 

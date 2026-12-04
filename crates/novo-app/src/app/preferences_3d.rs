@@ -101,15 +101,24 @@ pub(super) fn page(
         .iter()
         .find(|(id, _, _)| *id == prefs.lens_id())
         .map_or("normal", |(id, _, _)| *id);
-    let lens_options: Vec<(&'static str, String)> = LENSES
-        .iter()
-        .map(|(id, name, deg)| (*id, format!("{name} {deg:.0}\u{b0}")))
-        .collect();
-    let lens_labels: Vec<(&'static str, &str)> = lens_options
-        .iter()
-        .map(|(id, l)| (*id, l.as_str()))
-        .collect();
-    choice(ui, "Lens", "", &mut lens, &lens_labels);
+    // Five lenses do not fit one segmented row in the docked panel: a list.
+    super::preferences::row_title(ui, "Lens", "");
+    let lens_text = |id: &str| {
+        LENSES
+            .iter()
+            .find(|(i, _, _)| *i == id)
+            .map_or(String::new(), |(_, name, deg)| {
+                format!("{name} {deg:.0}\u{b0}")
+            })
+    };
+    egui::ComboBox::from_id_salt("lens_pref")
+        .selected_text(lens_text(lens))
+        .show_ui(ui, |ui| {
+            for (id, _, _) in LENSES {
+                ui.selectable_value(&mut lens, id, lens_text(id));
+            }
+        });
+    ui.add_space(8.0);
     prefs.lens = if lens == "normal" { "" } else { lens }.into();
     let mut first: &'static str = START_VIEWS
         .iter()

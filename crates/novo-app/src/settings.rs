@@ -200,10 +200,12 @@ pub struct View3dPrefs {
 }
 
 /// The lenses Preferences offers: id, label and vertical field of view in degrees.
-pub const LENSES: [(&str, &str, f32); 3] = [
+pub const LENSES: [(&str, &str, f32); 5] = [
+    ("tele", "Telephoto", 12.0),
     ("narrow", "Narrow", 20.0),
     ("normal", "Normal", 35.0),
     ("wide", "Wide", 50.0),
+    ("ultrawide", "Ultra wide", 75.0),
 ];
 
 /// The first views Preferences offers: id and label.

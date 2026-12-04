@@ -160,7 +160,7 @@ pub(super) fn kit_tab(
     ui.horizontal(|ui| {
         let export = novo_theme::widgets::primary_button(ui, "Export kitting list (PDF)")
             .on_hover_text(super::KITTING_HINT);
-        super::cabinet_bar::note_ctx(
+        super::cabinet::bar::note_ctx(
             ui.ctx(),
             "kitting.export",
             "Export kitting list button",

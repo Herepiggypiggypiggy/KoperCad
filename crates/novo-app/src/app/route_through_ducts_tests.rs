@@ -112,7 +112,7 @@ fn the_cabinet_says_what_it_estimated_and_what_leaves_the_cabinet() {
     let (_dir, d) = placed_example();
     let p = d.doc().project();
     let cab = p.structures().find(|s| s.enclosure).unwrap().id;
-    let o = super::cabinet_routes::overlay(p, cab);
+    let o = super::cabinet::routes::overlay(p, cab);
     assert!(o.routes.iter().all(|r| !r.free_air));
     assert!(
         o.chips
@@ -132,11 +132,11 @@ fn the_cabinet_says_what_it_estimated_and_what_leaves_the_cabinet() {
 
 #[test]
 fn the_routes_chips_are_counts_with_a_fix_where_there_is_one() {
-    use super::cabinet_routes::FixKind;
+    use super::cabinet::routes::FixKind;
     let (_dir, d) = placed_example();
     let p = d.doc().project();
     let cab = p.structures().find(|s| s.enclosure).unwrap().id;
-    let o = super::cabinet_routes::overlay(p, cab);
+    let o = super::cabinet::routes::overlay(p, cab);
     let fix = |label: &str| {
         o.chips
             .iter()
@@ -162,7 +162,7 @@ fn set_entry_from_the_chip_is_the_bottom_middle_and_one_undo_step() {
         .find(|s| s.enclosure)
         .unwrap()
         .id;
-    let before = super::cabinet_routes::overlay(d.doc().project(), cab);
+    let before = super::cabinet::routes::overlay(d.doc().project(), cab);
     let (w, h) = before.plate.unwrap();
     assert!(before.entry.is_none());
     d.app.cabinet_ask(
@@ -171,7 +171,7 @@ fn set_entry_from_the_chip_is_the_bottom_middle_and_one_undo_step() {
         None,
         &[],
     );
-    let after = super::cabinet_routes::overlay(d.doc().project(), cab);
+    let after = super::cabinet::routes::overlay(d.doc().project(), cab);
     assert_eq!(
         after.entry,
         Some((w / 2.0, h)),
@@ -179,7 +179,7 @@ fn set_entry_from_the_chip_is_the_bottom_middle_and_one_undo_step() {
     );
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::Undo);
-    let undone = super::cabinet_routes::overlay(d.doc().project(), cab);
+    let undone = super::cabinet::routes::overlay(d.doc().project(), cab);
     assert!(undone.entry.is_none(), "one undo step");
 }
 
@@ -221,7 +221,7 @@ fn write_no_duct_path_fixture() {
 /// read back from what the Rails and ducts list stores.
 #[test]
 fn slotted_ducts_still_carry_every_wire_and_the_text_reads_back() {
-    use super::cabinet_rails::parse_slots;
+    use super::cabinet::rails::parse_slots;
     assert_eq!(parse_slots(""), Some((false, None)));
     assert_eq!(parse_slots("closed"), Some((true, None)));
     assert_eq!(parse_slots("25"), Some((false, Some(25.0))));
@@ -301,7 +301,7 @@ fn write_slotted_ducts_fixture() {
 /// ever leaving one unrouted.
 #[test]
 fn duct_categories_are_off_by_default_and_never_refuse_a_wire() {
-    use super::cabinet_rails::parse_carries;
+    use super::cabinet::rails::parse_carries;
     use novo_routing::model::RouteClass;
     assert_eq!(parse_carries(""), Some(vec![]));
     assert_eq!(parse_carries("any"), Some(vec![]));

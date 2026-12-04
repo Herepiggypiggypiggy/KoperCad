@@ -208,7 +208,7 @@ fn the_duct_fill_of_the_last_wire_in_a_duct_is_the_route_screens_fill() {
         .plans
         .iter()
         .find(|(s, _)| *s == id)
-        .map(|(_, p)| super::cabinet_routes::duct_fills(project, id, p))
+        .map(|(_, p)| super::cabinet::routes::duct_fills(project, id, p))
         .expect("the plate is routed");
     let mut checked = 0;
     for f in fills.iter().filter(|f| f.wires > 0) {

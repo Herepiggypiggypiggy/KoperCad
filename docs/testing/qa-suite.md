@@ -280,6 +280,16 @@ included. Nothing is written beside the fixtures in the repository. The MCP `rep
 tool accepts `out` only below the shots folder, the temp folder, `/mnt/project-files`
 or the current folder, and `finding` attaches only pictures from the shots folder.
 
+## Capturing an animation
+
+Under the harness the app shows still pictures. For a capture of moving air set
+`KOPERCAD_MOTION=1` (motion on) and `KOPERCAD_FIXED_CLOCK=30` (the app's clock then
+advances exactly 1/30 s per frame, however long the frame took, so the steps between
+pictures are even on a slow software renderer). A scenario then takes one `shot` after
+each `wait 1` and the frames are cut and joined with ffmpeg. Scenario 24351 is the
+README hero picture (airflow through a packed cabinet, low angle, 84 frames at 2560x1440,
+the 3D view cropped to 1920x1080); it is not a gate scenario.
+
 ## Windows
 
 `scripts/qa.sh` is a bash script: run it from Git Bash (no admin rights needed).

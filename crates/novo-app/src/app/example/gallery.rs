@@ -1,0 +1,70 @@
+//! The larger example projects (File > Templates and examples): each is drawn with the
+//! editor's own commands over several pages, with a laid-out cabinet, and has
+//! to open without a single warning or error in Check.
+
+use novo_core::{ChangeSet, Document, Result as ModelResult};
+
+use crate::actions::Action;
+
+/// One example project in the gallery.
+pub(crate) struct Entry {
+    /// The command that opens it (File > Templates and examples, command palette).
+    pub action: Action,
+    /// The project name it opens as.
+    pub name: &'static str,
+    /// The cabinet location that holds its panel (`+CAB`).
+    pub cabinet: &'static str,
+    pub build: fn(&mut Document) -> ModelResult<ChangeSet>,
+}
+
+/// Every gallery example, in the order of the Start centre.
+pub(crate) const GALLERY: &[Entry] = &[
+    Entry {
+        action: Action::OpenMccExample,
+        name: super::mcc::MCC_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::mcc::build_mcc_example,
+    },
+    Entry {
+        action: Action::OpenCraneExample,
+        name: super::crane::CRANE_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::crane::build_crane_example,
+    },
+    Entry {
+        action: Action::OpenCraneSimExample,
+        name: super::crane_sim::CRANE_SIM_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::crane_sim::build_crane_sim_example,
+    },
+    Entry {
+        action: Action::OpenPlcExample,
+        name: super::plc::PLC_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::plc::build_plc_example,
+    },
+    Entry {
+        action: Action::OpenPumpExample,
+        name: super::pump::PUMP_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::pump::build_pump_example,
+    },
+    Entry {
+        action: Action::OpenDoorExample,
+        name: super::door::DOOR_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::door::build_door_example,
+    },
+    Entry {
+        action: Action::OpenConveyorExample,
+        name: super::conveyor::CONVEYOR_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::conveyor::build_conveyor_example,
+    },
+    Entry {
+        action: Action::OpenFillingExample,
+        name: super::filling::FILLING_EXAMPLE_NAME,
+        cabinet: "+CAB",
+        build: super::filling::build_filling_example,
+    },
+];

@@ -12,7 +12,7 @@ use novo_view3d::Scene;
 use novo_view3d::scene::ItemKind;
 use novo_view3d::widget::View3d;
 
-use super::heat_spots::{self, Row};
+use crate::app::heat::spots::Row;
 
 /// Most labels pinned at once: the devices nearest or over their limit.
 pub(super) const MOST: usize = 6;
@@ -45,7 +45,7 @@ fn text(r: &Row) -> String {
 /// The labels of a result, worst first: over their limit, then marginal,
 /// then the hottest. Devices that give off no heat get none.
 pub(super) fn labels(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Vec<Label> {
-    heat_spots::rows(snap, tag_of, MOST)
+    crate::app::heat::spots::rows(snap, tag_of, MOST)
         .iter()
         .map(|r| Label {
             id: r.id,
@@ -151,7 +151,7 @@ pub(super) fn paint(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::heat_3d_tests::snapshot;
+    use crate::app::heat::three_d_tests::snapshot;
     use novo_layout::Rect;
     use novo_thermal::DeviceResult;
 
