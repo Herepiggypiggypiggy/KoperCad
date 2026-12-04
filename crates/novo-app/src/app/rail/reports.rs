@@ -143,7 +143,7 @@ impl NovoApp {
         };
         Some(Entry {
             id,
-            anchor: crate::app::learn_labels::moved_anchor(id),
+            anchor: crate::app::learn::labels::moved_anchor(id),
             glyph,
             label,
             tip,

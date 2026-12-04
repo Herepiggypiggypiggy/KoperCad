@@ -4,141 +4,288 @@
 
 # KoperCAD
 
-A lightweight, local-first electrical CAD program by **KoperVonk**: schematics, terminal and cable
-connection screens, cross references, generated reports, PLC and I/O, revisions, and (later) cabinet
-layout and circuit simulation. Native Rust, no web technology, fully offline, scriptable from Python.
+KoperCAD is an electrical CAD program for people who design control cabinets and machines. Draw the
+schematic with the keyboard and the program keeps tags, wire numbers, cross references, terminal strips,
+cables and parts lists in step with it. Lay the cabinet out on the mounting plate and look at it in 3D, route
+the wires through the ducts and get real cut lengths, see where the heat builds up before anything is built,
+and run the circuit live to watch contactors, timers and motors behave. When the design is done, hand over
+the drawing set, parts list, wire list and a workshop pack with cut list, labels and drilling template. Ask
+Claude, with your own API key, to build or edit circuits for you: it writes the connections and KoperCAD
+places and routes them.
 
-> **Name.** The product is KoperCAD and the maker is KoperVonk (decided 2026-10-15); it was called
-> NovoElectric before. The repository is now `kopercad`. Names people never see keep the old name for now: the `novo-*`
-> crates and the release asset name. The program is `kopercad.exe`, the Python module `kopercad`
-> (`crates/novo-py/compat` is a shim that keeps `import novoelectric` working) and the command-line tool
-> `kopercad-cli`
-> (the experimental zip no longer carries a `novoelectric.exe` copy; `run-latest.ps1` still starts
-> one if an old local copy has only that). Settings and the parts catalog moved to `%APPDATA%\KoperCAD`; projects stay in
-> `Documents\NovoElectric` for anyone who already has one; `%LOCALAPPDATA%\NovoElectric` still holds
-> the launcher's builds.
+<p align="center">
+  <img src="docs/images/kopercad-3d-heat.png" alt="KoperCAD: the motor starter example in 3D, with the heat of the cabinet shown as a colour field and the temperature of each device labelled" width="900">
+  <br>
+  <sub>The motor starter example in 3D with a heat run done: the colour field is the air and wall
+  temperature, the labels are device temperatures. Heat is a model, marked "not validated" in the program.</sub>
+</p>
 
-It is a design of its own, aimed at what EPLAN Electric P8 and AutoCAD Electrical do, not a copy of either.
+## Under the hood
 
-## Status (2026-10-17, release 0.1.0 beta in preparation)
+- **Fully local.** One SQLite project file, no account, no cloud service, works offline.
+- **Native.** Rust, egui and wgpu. No web technology. Python is a scripting layer on top, never the core.
+- **Windows first.** It installs, runs and updates as a standard user. **No administrator rights are ever
+  needed**: everything is written under `%LOCALAPPDATA%`, `%APPDATA%`, Documents and `HKCU`. Linux builds and
+  tests run in CI; the program itself is developed and checked mainly through automated Linux runs and
+  needs more real Windows testing (see "Weaknesses and limits").
+- **Open source.** The licence is `MIT OR Apache-2.0` as stated in `Cargo.toml`; the texts are in
+  [`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE). The copyright holder of record is
+  KoperVonk; see the AI statement below. Third-party licences are in
+  [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
+- **Its own design.** It is built around the problems of working in large commercial electrical CAD suites
+  (slow workflows, windows and menus that fight you, generated data that cannot be trusted), not as a copy
+  of any of them. It does not read or write their project formats today.
 
-KoperCAD is feature complete for a first beta and is being tested before the `v0.1.0` tag. The plan, blocker
-list and test scenarios are in `handoff/release-0-1/`. What is in the release, and what is not, is in
-[`RELEASE_NOTES.md`](RELEASE_NOTES.md); test users start with [`docs/TESTER-README.md`](docs/TESTER-README.md).
+> **Name.** The product is KoperCAD and the maker is KoperVonk; it was called NovoElectric before. The
+> repository is `kopercad`, but the `novo-*` crate names, the `novoelectric` Python compatibility shim and
+> the release asset names keep the old name for now. The program is `kopercad.exe`, the command-line tool
+> `kopercad-cli`, the Python module `kopercad`. Project files end in `.kopercad`; older `.novo` files still
+> open.
 
-| Area | State |
+## Status
+
+**Pre-release.** The code base is large (about 795,000 lines of Rust in 43 crates, 9,000+ test functions) and
+most of the planned areas exist in the program. The latest release candidate is `0.1.0-rc16` (installer, portable
+zip and checksums on the Releases page, rebuilt often, so the number moves); `v0.1.0` has **not** been tagged. The project is not yet a daily
+driver for professional work, and we say so in the weaknesses section rather than hide it. A written plan to
+get from here to "ready for daily use" exists (finish, consistency and Windows verification, rather than
+more engines); it is summarised under "Roadmap".
+
+Verified by automation on every pull request (Linux): `cargo fmt`, `cargo clippy -D warnings`, the whole
+workspace test suite, and a UI scenario harness that drives the real program at 1366x768 and 1920x1080
+(about 1,300 scenario files under `qa/scenarios`). The Windows job builds and tests on pushes to main and
+nightly.
+
+## What exists today, and where to find it
+
+"Where" is the menu or entry point in the program. `Ctrl+K` opens command search and finds every command.
+
+| Area | What it does | Where |
+| --- | --- | --- |
+| Schematic drawing | IEC 60617 symbols (NFPA set available), IEC 81346 tags (`=plant +location -device`), automatic tags, automatic potentials, interruption points, blocks and macros. `Q` places, `W` wires, `R` rotates, `Ctrl+D` duplicates and continues a pattern, `Tab` cycles connection points | Canvas, tool dock, `Q` palette |
+| Two wiring modes | **Corners**: you set corners or drag pin to pin and the router finds the path. **Lines**: you draw straight segments. Wires of different conductors never share length; an overlap is refused with the reason. | `Shift+W`, chip next to Connect |
+| Numbering | Wire and potential numbering with schemes, locks and conflict reports | Ctrl+K "numbering" |
+| Cross references | Coil/contact references with jumps, contact images | Inspector, Ctrl+K |
+| Terminals and cables | Terminal strips with connection screens, cables with cores and shields, proposals placed on strips by kind | Generated Terminal plan and Cable schedule pages, Ctrl+K |
+| PLC and I/O | Cards, channels, address tables, I/O lists | Ctrl+K "PLC" |
+| Parts | Catalogue you fill by importing maker data (nothing is bundled), assignment with a fit check, bulk edit | Parts window, Assign parts |
+| Reports and output | Contents, parts list, device list, wire list, terminal and cable diagrams, I/O list as generated pages; vector PDF with bookmarks and links; Excel and CSV; Dutch for the reports and the assembly checklist | Reports menu, File > Export |
+| Workshop output | Cut list, ferrule table, labels, assembly checklist, drilling template and full-size plate | Reports menu, handover export (File > Export) |
+| Checks | Design checks with severity and location, a subset of IEC 60204-1, NFPA 79 and UL 508A rules, protection curves and selectivity, wire and cable sizing, functional safety (ISO 13849-1 estimate) | Issues panel, Check menu |
+| Cabinet | Mounting plate, rails and ducts, "Place all", clash checks, enclosure sizing, door parts, drill rows, duct-routed wire lengths | Cabinet workspace |
+| 3D view | Orbit, measure, align, section plane, walls, roof, floor and extra plates, wire runs, device shapes | Cabinet workspace, 3D view |
+| Heat and airflow | Heat field in the cabinet (2D and 3D), hot spots, compare, move-and-solve, per-face surface maps (Faces menu with Peel and Section), held colour scale saved in the project | Heat strip in the Cabinet and 3D views, Faces menu |
+| EMC | Rule engine: 11 of the 20 planned rules built, findings go to the Issues panel | Check menu |
+| Live simulation | Coils, contacts, timers, lamps and motors animate; motor start estimate; fault scenarios; frequency drive, motor and crane/machine models | Simulate menu, `Shift+L` |
+| Revisions | Issue a revision, freeze and lock pages, compare two revisions, restore a page or the project | File > Revisions |
+| Commissioning | Check list, punch list with photos and signatures, field mode with redlines | Commissioning mode |
+| Ask Claude | An assistant that edits the project through the same command path as you (so undo works). It writes the connections; KoperCAD places and routes. It can edit existing pages, build multi-page machines with cross references, PLC pages, terminal strips and cable plans, and lay out the cabinet from the schematic. Needs your own Anthropic API key; nothing is sent unless you use it | Help > Ask Claude |
+| Learn | 33 lessons that run inside the program and check your work (10 finished, the rest marked "Early access") | Start screen, Help |
+| Import / scripting | DXF export, DXF as an underlay, STEP import for parts, spreadsheet import, `kopercad-cli`, Python module, add-on packages (`.kcaddon`) | File > Import, `kopercad-cli`, `import kopercad` |
+
+Shipped example projects (motor starter, MCC, crane, pump station, PLC, door and more) are on the start
+screen under **Open example**, and under **File > New from template** for the crane, pump station and
+motor control centre generators.
+
+More detail: [`RELEASE_NOTES.md`](RELEASE_NOTES.md) (what the beta contains and does not),
+[`docs/manual/`](docs/manual/README.md), [`docs/TESTER-README.md`](docs/TESTER-README.md).
+
+## What is exact and what is an estimate
+
+The program labels estimates with "(estimate)" and has a Help page "About the numbers". The same split here:
+
+| Result | Status |
 | --- | --- |
-| Schematics (symbols, wiring, tags, potentials, numbering, cross references) | In the app |
-| Terminals, cables, PLC and I/O, reports and checks, PDF and Excel export | In the app |
-| Parts catalogue, import of maker data, bill of materials, bench output | In the app |
-| Cabinet layout, ducts and wire routing, enclosure sizing, 3D view | In the app |
-| Heat and airflow (model, accuracy stated), protection, sizing, functional safety (estimate) | In the app, labelled as models |
-| Live simulation, motor start, fault scenarios | In the app |
-| Revisions, compare, commissioning and field mode | In the app |
-| Learn (33 lessons, 10 finished), example project, fast-keys walk-through | In the app |
-| DXF and STEP import, `kopercad-cli`, Python module | Available |
-| EPLAN project connectivity and PLC program export | Paused, not in 0.1 |
-| AI assistant, multi-user editing, symbol editor | Not started |
-
-What is verified and what is not:
-
-- **Linux:** `cargo fmt`, `cargo clippy -D warnings` and the whole workspace test suite (about 3,900 test
-  functions) run on every pull request.
-- **Windows:** the Windows job builds and tests on every push to main and nightly. Experimental Windows
-  builds are published regularly. Hands-on testing on real PCs, from a clean standard user account, is what
-  the beta is for; the checks are in `docs/WINDOWS-CHECK.md`.
-- **Models, not exact:** heat and airflow, functional-safety figures, motor start and cable tables are
-  estimates or planning values and are labelled so in the program. See "Numbers" in `RELEASE_NOTES.md`.
-
-## What works today
-
-Each crate has one job and one owner (see `CLAUDE.md`); the list below is by area.
-
-- **Data and files:** one data model (`novo-core`) that every edit goes through as a command, so undo, scripts
-  and imports share one path; one SQLite project file (`novo-storage`) with autosave, recovery and migrations.
-- **Drawing:** GPU canvas (`novo-canvas`), IEC 60617 symbols with NFPA alternatives (`novo-symbols`),
-  schematic editor with tags, wiring modes and potentials (`novo-editor`), keyboard workflow and command search
-  (`novo-workflow`), wire and potential numbering (`novo-numbering`).
-- **Intelligence:** cross references (`novo-xref`), terminal strips (`novo-terminals`), cables (`novo-cables`),
-  PLC and I/O (`novo-plc`), design checks and standards checks (`novo-checks`), revisions (`novo-revisions`),
-  functional safety (`novo-safety`).
-- **Parts and output:** part catalogue and bulk import (`novo-parts`), reports, bill of materials and Excel
-  (`novo-reports`), vector PDF (`novo-pdf`), DXF and STEP (`novo-interop`).
-- **Physical design:** cabinet layout (`novo-layout`), duct routing and wire lengths (`novo-routing`), 3D view
-  (`novo-view3d`), heat field (`novo-heatview`), thermal and airflow solvers (`novo-thermal`, `novo-cfd`).
-- **Simulation and commissioning:** live circuit simulation (`novo-sim`), commissioning mode
-  (`novo-commissioning`).
-- **Learning:** lessons that run in the program (`novo-learn`, `assets/lessons`).
-- **Scripting:** `kopercad-cli` (`novo-cli`) and the Python module `kopercad` (`novo-py`).
-- **Shell:** the application, theme and tests (`novo-app`, `novo-theme`, `novo-tests`).
-
-### Two wiring modes
-
-Wiring has two modes, switched with **Shift+W** (also in the middle of a wire) and a chip next to
-Connect in the tool dock:
-
-- **Corners** (default): you place corner points, or drag from pin to pin and the router finds a path.
-- **Lines:** you draw straight line segments yourself.
-
-In both modes wires of different conductors never share length. A corner or segment that would overlap is
-refused with the reason. Only paths that cannot ask (scripts, undo, opening a file) accept an overlap, and
-they report it as a `wire.overlap` warning. The design is in `docs/DESIGN.md` and `docs/design/wiring-modes.md`.
-
-## Roadmap
-
-The summary and what comes after 0.1 are in [`docs/ROADMAP.md`](docs/ROADMAP.md). The full roadmap with
-dependencies is the artifact linked there.
+| Tags, cross references, wire and terminal lists, bill of materials, schematic connectivity | Exact, derived from the model |
+| Wire lengths before routing | Placeholder, shown with `~` |
+| Wire lengths after Route all | Geometric from the layout and duct model (devices are footprints, a 50 mm service loop per end, slot positions are a pitch you state, not maker data) |
+| Cable ampacity, derating, voltage drop, wire sizing from load current | Planning values; the tables are not verified against the standards |
+| Heat, airflow, device temperatures | A physical model with a stated accuracy ([`docs/thermal-validation.md`](docs/thermal-validation.md)); the 3D airflow result is marked "not validated" |
+| PFHd and performance level | Closed-form estimate, "model, not exact". Not a replacement for SISTEMA; the ISO 13849 Table K.1 lookup is not sourced |
+| Motor start current, motor current from kW | Estimate (400 V default) |
+| Standards checks | A subset of the rules, not a certification |
+| EMC rules | Analytic estimates, 9 of 20 rules not built |
+| Weights and prices | Only from part data that has them |
 
 ## Build and run
+
+You need a recent stable Rust toolchain (`rust-toolchain.toml` pins it) and, on Linux, the usual GUI
+libraries for egui and wgpu.
 
 ```
 cargo build                      # debug build
 cargo run -p novo-app            # launch the app
 cargo fmt --all
+scripts/fmt.sh                   # rustfmt on every .rs file (cargo fmt misses the files in app/modules.rs)
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-CI runs fmt, clippy and tests on Linux for every pull request, and on Windows for pushes to main and
-nightly. A pre-release named `experimental` is rebuilt when main or an open pull request changes: main plus all open
-pull requests merged in order.
+The workspace is large. Use one shared `CARGO_TARGET_DIR`, test only the crates you changed while
+iterating, and run `scripts/free-disk.sh` when disk runs low.
 
-Test users get the installer or the portable zip from the release page and start with
-[`docs/TESTER-README.md`](docs/TESTER-README.md). To follow the newest experimental build instead, paste
-`scripts/setup-new-pc.ps1` into PowerShell once (no admin rights needed); it puts a "KoperCAD (latest)" desktop
-shortcut that always starts the newest build (the repository is public: no GitHub sign-in or `gh` needed).
-The experimental zip also holds `run.cmd`, `run-safe-graphics.cmd` and a short readme. See `docs/LOCAL-BUILDS.md` for building on your own PC.
+**Using it without building:** the installer (`KoperCAD-0.1.0-setup.exe`, per user, no admin prompt) or
+the portable zip are on the Releases page; check them against `SHA256SUMS`. The binaries are not
+code-signed, so Windows SmartScreen warns on first start ("More info", "Run anyway"). An `experimental`
+pre-release is rebuilt every two hours when main or an open pull request has changed (main plus all open
+pull requests merged in order); `scripts/setup-new-pc.ps1` sets up a "KoperCAD (latest)" shortcut that
+follows it. Building on your own PC: [`docs/LOCAL-BUILDS.md`](docs/LOCAL-BUILDS.md).
 
-**No admin rights, ever.** Everything installs, runs, updates and is scripted as a standard Windows
-user: per-user install, writes only under `%LOCALAPPDATA%`, `%APPDATA%` and Documents, and `HKCU`.
+## Architecture
+
+The rules that shape everything (full page: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)):
+
+- `novo-core` holds the data model and is the single source of truth. Other crates read it through queries
+  and change it only through commands, so **undo, scripts, imports and AI edits share one path**.
+- Engines are pure crates with no UI dependencies and are tested without a window. The shell (`novo-app`)
+  stays thin over them. An engine without a place in the UI is not done.
+- Python (`novo-py`) and the CLI (`novo-cli`) are integration layers. `unsafe` is denied workspace-wide.
+- Units: millimetres for geometry, SI for electrical values. Symbols follow IEC 60617 first.
+
+| Layer | Crates |
+| --- | --- |
+| Shells | `novo-app` (the program), `novo-cli`, `novo-py`, `novo-ai` |
+| Outputs and interchange | `novo-pdf`, `novo-interop` (DXF, STEP, spreadsheets), `novo-revisions`, `novo-commissioning` |
+| Results and checks | `novo-reports`, `novo-checks`, `novo-view3d`, `novo-scene3d`, `novo-heatview` |
+| Domain engines | `novo-editor`, `novo-wiring`, `novo-plc`, `novo-sim`, `novo-emc`, `novo-cfd`, `novo-thermal`, `novo-routing`, `novo-cables`, `novo-terminals`, `novo-xref`, `novo-numbering`, `novo-parts`, `novo-workflow`, `novo-learn`, `novo-machine`, `novo-layout` |
+| Foundation | `novo-core`, `novo-symbols` (IEC 60617), `novo-storage` (SQLite, autosave, migrations), `novo-canvas`, `novo-drive`, `novo-controller`, `novo-addons`, `novo-flags`, `novo-safety`, `novo-theme`, `novo-util` |
+| Test support, examples | `novo-tests` (cross-crate tests, the Gate 1 fixture), `novo-examples` |
+
+Each crate's owner and one-line purpose are in [`CLAUDE.md`](CLAUDE.md). The design of the interface is in
+[`docs/DESIGN.md`](docs/DESIGN.md) and [`docs/design/`](docs/design/); the documentation index is
+[`docs/README.md`](docs/README.md).
+
+## In progress now
+
+Work in flight as of 2026-12-04. Some of this is merged, some is in open pull requests.
+
+- **App crate restructure.** `novo-app` is about a third of the code and grew as one big `NovoApp` struct.
+  It is being split into per-area folders (`app/parts/`, `app/bench/`, `app/pdf/`, ...), the state is being
+  grouped into sub-structs, and shared pieces move into their own crates (`novo-wiring`, `novo-scene3d`,
+  `novo-util`). No behaviour change; the aim is faster builds and code a new contributor can find their way in.
+- **Claude integration.** The root cause of poor assistant builds was that the model drew blind. The fix
+  adopted: Claude writes connections only (`build_circuit`), KoperCAD places and routes; a `view_page`
+  picture tool, a program-computed score and a benchmark harness exist. Multi-page builds and page editing
+  are merged. Open: a batch edit tool and a higher request limit, automatic wire numbering and design-check
+  feedback after edits, a fix for "no symbol with id" when applying a change set, and prompt rules for exact
+  names and page counts.
+- **Cabinet wiring from the schematic.** Routing through ducts with wires leaving terminals across the
+  device edge, incoming supply terminals and supply cable on the motor-starter example, **real phase
+  potentials** (L1, L2, L3, N, PE, DC+, 0 V declared at the source: drives, supplies, transformers, PLC
+  outputs) instead of guesses from pin names, wire sizing from real load current, and the cabinet wire
+  drawing with lanes, potential colours, widths and hover in 2D and 3D. These are open pull requests.
+- **3D heat view with all enclosure faces.** Surface maps for the walls, door, roof, floor and now the rear
+  wall behind the plate, Peel and Section to look inside from any side, a colour scale held in the project.
+- **Fixes for high-DPI grid dots and for circuits placed from a macro landing off the grid.**
+- **Readiness work.** A shared UI kit and window framework so that windows, controls and menus behave the
+  same everywhere, one project tree for pages and cabinet items, and a quieter policy for problem markers.
+
+## Weaknesses and limits
+
+Plainly, in rough order of importance:
+
+1. **Not yet proven in daily use.** Nobody has done a complete real job in it on a Windows PC with a real
+   GPU from start to finish. Windows hands-on checks (no-GPU and remote desktop machines, DPI scaling,
+   first-run behaviour, installer upgrade and uninstall) are not finished. The binaries are unsigned.
+2. **Finish, not features.** An internal critical audit and a readiness plan found inconsistent windows
+   (floating and docked behave differently), two navigation models that never meet (the page manager and
+   the Cabinet), amber used for several meanings, tiny symbols at fit zoom, menu entries enabled with
+   nothing to act on, and several overlapping help and onboarding entries. These are being fixed on a plan,
+   not yet fixed.
+3. **No professional-suite interoperability yet.** EPLAN project import/export and PLC program export were
+   started and are paused. DXF export and import (as an underlay), STEP import and spreadsheet import work.
+   STEP import approximates some curved surfaces.
+4. **Standards coverage is a subset.** IEC 60204-1, NFPA 79 and UL 508A checks are selected rules, not a
+   certification. Ampacity and derating tables are planning values. Functional-safety figures are estimates.
+5. **Heat and airflow are models.** Accuracy is stated in [`docs/thermal-validation.md`](docs/thermal-validation.md),
+   but the three-dimensional airflow result is not validated against measurement. Do not size equipment from
+   it without your own margin.
+6. **Ask Claude creates less reliably than it edits.** In the most recent real-model benchmark (28 prompts,
+   model `claude-opus-5-5`, 2026-12-04): 20 of 28 passed and the mean program score of the 22 scored
+   prompts was 91.9 out of 100. Edits are strong (14 of 16 passed); whole-circuit creation is weak (6 of 12).
+   Failures were mostly the step limit on large builds, not running the checks after the last edit, and one
+   engine bug in how draft steps refer to new symbols (a fix is in an open pull request). It costs real
+   money per prompt on your own key. It is a single run per prompt, so expect about one prompt of noise.
+7. **Parts library is empty by design.** It holds only what you import. No maker catalogues or other vendors'
+   data are bundled; wire routing treats parts without terminal data as footprints.
+8. **Windows only in practice.** The program is supported on Windows 10 and 11 (64 bit). The dark theme is
+   the supported one. Report language is English, with Dutch covering the reports and the assembly checklist
+   but not the whole program.
+9. **Scale.** Very large projects (about 1,500 symbols and wires or more) run the design check in the
+   background, so issue counts can trail an edit by a moment. Wire routing on large plates tries only the
+   nearest ducts and rail channels, so lengths can differ slightly from an exhaustive search.
+10. **Not built.** Symbol editor, label printer drivers (label CSV and PDF exist), several people editing at
+    once, automatic updates, nine of the twenty EMC rules, a verified ISO 13849 table, a custom symbol folder, and automatic jumper numbering choices.
+11. **Quality process is young.** About 1,300 UI scenarios exist and a few are known to fail on main;
+    hundreds of feature-test rows were still untested at the last count.
+
+## Roadmap
+
+The detailed roadmap is [`docs/ROADMAP.md`](docs/ROADMAP.md). Foreseeable direction, in order:
+
+1. **Daily-use readiness** (planned about 12 weeks): one UI kit and window framework, one project tree,
+   simulation panels with a common contract (heat and airflow in one place), a quiet problem-marker policy,
+   Windows verification on real machines, onboarding. Then a tagged `v0.1.0`.
+2. **Release hardening:** code signing, installer auto-update, a real signing key for add-ons.
+3. **Cabinet wiring finished:** wire colours and sizes from potentials and current everywhere, cable entry
+   and supply handled in every shipped example, a smarter circuit layout for assistant builds (aligned pins,
+   rungs between rails).
+4. **Assistant:** batch tools and templates for common circuits (DOL, reversing, star-delta), higher
+   reliability for whole-machine creation, a re-run of the benchmark after each change.
+5. **Validation:** verified ampacity and ISO 13849 tables, a validated 3D airflow result, the remaining EMC rules.
+6. **Interoperability:** EPLAN connectivity and PLC program export after the pause, more import formats.
+7. **Wider reach:** Dutch for the whole program, single-line and fluid diagrams, multi-user editing, a symbol editor.
+
+## Contributing
+
+Contributions are welcome, and the project is young enough that early contributors shape it. Please:
+
+1. **Open an issue first** for anything larger than a fix, so we can say which crate and design page it
+   touches. Crate ownership is in [`CLAUDE.md`](CLAUDE.md).
+2. Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ("Where to add a feature") and
+   [`docs/DESIGN.md`](docs/DESIGN.md). The shell stays thin; logic goes in a pure engine crate with tests.
+3. Changes to the data model (`novo-core`) are discussed in an issue, not sent as a surprise pull request.
+   The crate list is fixed; a new crate is agreed in advance.
+4. Edits go through commands so undo, scripts and the assistant keep working. No `unsafe` code.
+5. Run `cargo fmt --all`, `scripts/fmt.sh`, `cargo clippy --workspace --all-targets -- -D warnings` and the
+   tests of the crates you changed before you push; CI runs the whole suite on Linux.
+6. A feature pull request says **where the user finds it in the program**. Interface text stays minimal;
+   estimates carry an "(estimate)" label.
+7. **Nothing may need administrator rights**, and nothing from commercial suites or customers (project
+   files, part data, catalogues) belongs in the repository. GPL-licensed tools are ideas or separate
+   processes only, never linked code; keep dependencies compatible with `MIT OR Apache-2.0`.
+8. Bug reports are most useful with Help > Copy problem report, the steps, and the project file if you can
+   share it.
+
+How the maintainers work: parallel workstreams, one crate per owner, pull requests merged once a reviewer
+has approved the current head and CI is green. Per-workstream handoff notes are in [`handoff/`](handoff/),
+and the project-wide one is [`handoff/MAIN-HANDOFF.md`](handoff/MAIN-HANDOFF.md).
+
+## AI statement
+
+Large sections of this program were written with AI assistance. That assistance was trained on the work of
+many gifted engineers, who wrote careful, highly optimised code by hand and moved the fields of engineering
+and modelling forward. Because of how AI-assisted development works, those foundations cannot be traced to
+individuals, so they cannot be credited or rewarded as they deserve.
+
+In recognition of that, the developer has chosen not to accept monetisation of this program, such as
+donations or advertising. For the time being the program remains authorless: the true authors of its
+foundations are unknown. The copyright holder cannot fairly claim the program as their own work, 
+cannot monetise it, and may never prevent engineers, artists and other tinkerers from using it.
+
+This is an opinion of the holder, not an extra condition on you. The licence stays `MIT OR Apache-2.0`:
+you may use, change and distribute the program freely, and commercial application of your designs is permitted. 
 
 ## Repository map
 
 | Path | What |
 | --- | --- |
-| `crates/novo-*` | The Rust workspace; owners and purposes are listed in `CLAUDE.md` |
-| `docs/README.md` | Index of all documentation, grouped |
-| `docs/DESIGN.md` | The design of the app: interaction, pages, wiring, revisions |
-| `docs/design/` | Per-feature designs (PLC, wiring modes, UI guidelines) and mock-ups |
-| `docs/ROADMAP.md` | Where the project is, what 0.1 contains, what comes next |
-| `docs/TESTER-README.md` | The first page for test users (also shipped in the release zip) |
-| `RELEASE_NOTES.md` | What is in the current release and what is not |
-| `THIRD_PARTY_NOTICES.txt` | Licences of the software KoperCAD includes (`tools/third-party-notices.py` writes it) |
-| `docs/audit/TEST_REPORT.md` | The tester's rounds and gate results |
-| `handoff/` | Per-workstream hand-over files and the project-wide `MAIN-HANDOFF.md` |
-| `assets/branding/` | Icons and the KoperCAD / KoperVonk lockup |
-| `scripts/` | Launchers, installer and build scripts |
-
-## How the work is organised
-
-The project is built by parallel workstreams, each in its own crate with its own pull request, with
-one integration lead merging once the named reviewer says READY on the current head. Only the data
-model thread changes the public API of `novo-core`. Other crates read the model through queries and
-change it only through commands, so undo, scripts and the AI all share one path. `unsafe` is denied
-workspace-wide. Conventions: IEC 81346 tags, IEC 60617 symbols first, millimetres for geometry and SI units
-for electrical values. See `CLAUDE.md`.
-
-## Licence
-
-KoperCAD is open source, licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) at your
-option. Copyright 2026 KoperVonk. Third-party licences are in `THIRD_PARTY_NOTICES.txt`.
+| `crates/novo-*` | The Rust workspace |
+| `docs/` | Index in `docs/README.md`: design, manual, models and their validation |
+| `docs/DESIGN.md`, `docs/design/` | How the program is meant to work, per feature |
+| `qa/scenarios/` | UI scenarios the test harness drives in the real program |
+| `assets/` | Branding and lessons |
+| `addons/` | Controller add-ons and trusted keys |
+| `packaging/`, `scripts/` | Installer, launchers, build and CI helpers |
+| `handoff/` | Per-workstream hand-over files |
+| `RELEASE_NOTES.md` | What the current pre-release contains and what it does not |

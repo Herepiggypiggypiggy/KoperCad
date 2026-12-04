@@ -10,7 +10,7 @@ wait 10
 shot before-drawer
 key ctrl+5
 wait 20
-expect "8 devices"
+expect "9 devices"
 shot drawer-open
 check_layout
 key ctrl+5

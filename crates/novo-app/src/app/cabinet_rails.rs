@@ -624,7 +624,7 @@ pub(super) fn show_window(
             // and let only the table scroll sideways.
             ui.set_max_width(ui.clip_rect().width().max(240.0));
             ui.horizontal_wrapped(|ui| {
-                if let Some(id) = super::learn_ui::chip_button(ui, chip) {
+                if let Some(id) = super::learn::ui::chip_button(ui, chip) {
                     ask = Some(RailAsk::Lesson(id));
                 }
                 if ui.button("Add DIN rail").clicked() {
