@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 
 use novo_commissioning::{FieldPackage, Photo, is_photo_name, photo_name};
 
-use super::commissioning::now;
-use super::commissioning_flags::job;
-use super::pdf::write_replacing;
-use super::{Level, NovoApp, projects_dir};
+use super::flags::job;
+use super::now;
+use crate::app::pdf::write_replacing;
+use crate::app::{Level, NovoApp, projects_dir};
 
 /// Pictures the dialog offers.
 const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp", "gif", "bmp"];
@@ -18,7 +18,7 @@ const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp", "gif", "bmp"];
 impl NovoApp {
     /// Where this project's photos live: `<project> field photos` beside the
     /// project file, or in the Documents folder for a project with no file.
-    pub(super) fn field_photos_dir(&self) -> Option<PathBuf> {
+    pub(in crate::app) fn field_photos_dir(&self) -> Option<PathBuf> {
         let name = self.project_name()?;
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
         let base = match file.as_deref().and_then(Path::parent) {
@@ -29,7 +29,7 @@ impl NovoApp {
     }
 
     /// Asks for picture files; `None` when the dialog is cancelled.
-    pub(super) fn pick_photo_files() -> Option<Vec<PathBuf>> {
+    pub(in crate::app) fn pick_photo_files() -> Option<Vec<PathBuf>> {
         let mut dialog = crate::dialogs::FileDialog::new()
             .set_title("Add photos to the punch item")
             .add_filter("Pictures", IMAGE_EXTENSIONS);
@@ -40,7 +40,7 @@ impl NovoApp {
     }
 
     /// Asks for picture files and attaches them to punch item `id`.
-    pub(super) fn add_punch_photos(&mut self, id: u64) {
+    pub(in crate::app) fn add_punch_photos(&mut self, id: u64) {
         let Some(paths) = Self::pick_photo_files() else {
             return;
         };
@@ -52,15 +52,10 @@ impl NovoApp {
 
     /// Copies each picture into the photos folder under its content name and
     /// records it on item `id`. Returns how many were new to the item.
-    pub(super) fn attach_photo_files(&mut self, id: u64, paths: &[PathBuf]) -> usize {
+    pub(in crate::app) fn attach_photo_files(&mut self, id: u64, paths: &[PathBuf]) -> usize {
         let key = job::PHOTO;
         let Some(dir) = self.field_photos_dir() else {
-            self.job_error(
-                key,
-                "Photo not kept",
-                super::commissioning::NO_DOCUMENTS,
-                false,
-            );
+            self.job_error(key, "Photo not kept", super::NO_DOCUMENTS, false);
             return 0;
         };
         self.load_commissioning();
@@ -112,7 +107,7 @@ impl NovoApp {
     }
 
     /// Packs the photos the punch items name into `package`.
-    pub(super) fn pack_field_photos(&self, package: &mut FieldPackage) {
+    pub(in crate::app) fn pack_field_photos(&self, package: &mut FieldPackage) {
         let dir = self.field_photos_dir();
         package.attach_photos(|name| {
             if !is_photo_name(name) {
@@ -123,7 +118,7 @@ impl NovoApp {
     }
 
     /// Writes the pictures of an imported package that are not here yet.
-    pub(super) fn unpack_field_photos(&mut self, package: &FieldPackage) {
+    pub(in crate::app) fn unpack_field_photos(&mut self, package: &FieldPackage) {
         let files = package.photo_files();
         if files.is_empty() {
             return;

@@ -14,22 +14,22 @@ use novo_core::{Command, PageId, Project};
 use novo_theme::{Palette, icons, space, widgets};
 use novo_xref::Place;
 
-use super::cabinet_bar::note_ctx;
-use super::commissioning::{CommissioningMode, now, place_of};
-use super::commissioning_flags::job;
-use super::{Level, NovoApp};
+use super::flags::job;
+use super::{CommissioningMode, now, place_of};
+use crate::app::cabinet_bar::note_ctx;
+use crate::app::{Level, NovoApp};
 use novo_flags::Anchor;
 
 /// What the Redlines tab asks the app to do after the frame.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum RedlineAction {
+pub(in crate::app) enum RedlineAction {
     Apply,
     ApplyAndIssue,
 }
 
 /// The kind of change being typed.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-pub(super) enum Kind {
+pub(in crate::app) enum Kind {
     #[default]
     Note,
     WireNumber,
@@ -39,7 +39,7 @@ pub(super) enum Kind {
 
 /// The "new redline" form.
 #[derive(Default)]
-pub(super) struct RedlineDraft {
+pub(in crate::app) struct RedlineDraft {
     kind: Kind,
     text: String,
 }
@@ -55,7 +55,7 @@ fn kinds_for(target: Target) -> &'static [(Kind, &'static str)] {
     }
 }
 
-pub(super) fn redlines_tab(
+pub(in crate::app) fn redlines_tab(
     ui: &mut egui::Ui,
     mode: &mut CommissioningMode,
     project: &Project,
@@ -217,7 +217,7 @@ impl NovoApp {
     /// Makes the open redlines in the drawing as one undo step. Those that
     /// cannot be made are named in a message and stay open. With `issue`, the
     /// revision dialog opens listing what was applied.
-    pub(super) fn apply_redlines(&mut self, issue: bool) {
+    pub(in crate::app) fn apply_redlines(&mut self, issue: bool) {
         self.load_commissioning();
         let Some(mode) = self.wb.modes.commissioning.as_ref() else {
             return;

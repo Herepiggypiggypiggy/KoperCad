@@ -5,9 +5,9 @@ use eframe::egui;
 use novo_canvas::marks::MarkKind;
 use novo_commissioning::{CheckKind, CheckState, CommissioningStore, Target, targets};
 
-use super::OutlineMode;
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::OutlineMode;
+use crate::app::gate1_tests::Drive;
 
 fn example() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -161,10 +161,10 @@ fn the_report_is_written_as_pdf_and_csv_and_the_command_is_known() {
 fn a_file_that_is_not_ours_is_never_replaced() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("Plant.novo");
-    let first = super::commissioning::report_path(Some(&file), None, "Plant", "csv").unwrap();
+    let first = crate::app::commissioning::report_path(Some(&file), None, "Plant", "csv").unwrap();
     assert_eq!(first, dir.path().join("Plant commissioning.csv"));
     std::fs::write(&first, "mine").unwrap();
-    let next = super::commissioning::report_path(Some(&file), None, "Plant", "csv").unwrap();
+    let next = crate::app::commissioning::report_path(Some(&file), None, "Plant", "csv").unwrap();
     assert_eq!(next, dir.path().join("Plant commissioning 2.csv"));
 }
 
@@ -337,7 +337,7 @@ fn a_tablet_window_pins_a_wider_panel_with_large_buttons() {
         assert!(d.app.outline_pinned(), "the panel stays beside the drawing");
         assert_eq!(
             d.app.outline_width(),
-            super::commissioning::TABLET_PANEL_WIDTH
+            crate::app::commissioning::TABLET_PANEL_WIDTH
         );
         assert!(d.app.wb.modes.commissioning.as_ref().unwrap().large);
         assert!(
@@ -391,7 +391,7 @@ fn redlines_apply_to_the_drawing_in_one_undo_step_and_offer_a_revision() {
         })
         .unwrap();
     // the Redlines tab draws, also at tablet size
-    mode.tab = super::commissioning::Tab::Redlines;
+    mode.tab = crate::app::commissioning::Tab::Redlines;
     d.frame();
     d.frame();
     // an open redline marks its wire on the page, with what it says
@@ -513,7 +513,7 @@ fn a_terminal_rename_is_marked_applied_in_one_batch_and_named_in_the_revision() 
             state: RedlineState::Open,
         })
         .unwrap();
-    mode.tab = super::commissioning::Tab::Redlines;
+    mode.tab = crate::app::commissioning::Tab::Redlines;
     d.frame();
     d.frame();
     let marked = d
