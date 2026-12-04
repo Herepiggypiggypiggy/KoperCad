@@ -795,6 +795,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2394b-ask-claude-safety-circuit | (1920) Ask Claude builds an emergency stop chain with a safety relay | Assistant | 1920x1080 | env | 37 | - |
 | 2395-ask-claude-warns-about-linked-contacts | Ask Claude removing a contactor warns that its contact on page 2 goes too | Assistant | 1366x768 | env | 44 | - |
 | 2395b-ask-claude-warns-about-linked-contacts-1920 | (1920) Ask Claude removing a contactor warns that its contact on page 2 goes too | Assistant | 1920x1080 | env | 44 | - |
+| 2398-ask-claude-two-strips | Ask Claude wires field devices through two named strips and plans the cables | Assistant | 1366x768 | env | 38 | - |
+| 2398b-ask-claude-two-strips | (1920) Ask Claude wires field devices through two named strips and plans the cables | Assistant | 1920x1080 | env | 38 | - |
 | 24-learn-challenge-stop | Challenge lesson: the motor will not stop (jumper across the stop button) | Learn | both |  | 24 | - |
 | 240-3d-vents-big-flow-wide-grille | 3D vents: a big flow gets a wide grille that runs along the wall | 3D | both |  | 25 | - |
 | 2401-ask-claude-safety-risk-values-asked | Ask Claude does not register a safety function without the risk values | Assistant | 1366x768 | env | 46 | - |
