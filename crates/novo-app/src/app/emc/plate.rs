@@ -322,7 +322,7 @@ mod tests {
 
     #[test]
     fn wires_with_no_duct_route_are_counted_and_not_drawn() {
-        use crate::app::cabinet_routes::RouteLine;
+        use crate::app::cabinet::routes::RouteLine;
         use crate::app::emc::view::EmcState;
 
         let dir = tempfile::tempdir().unwrap();

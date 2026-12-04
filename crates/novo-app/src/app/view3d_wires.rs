@@ -17,7 +17,7 @@ use novo_routing::model::Routed;
 use novo_routing::{Kind, Problem};
 use novo_view3d::scene::{ItemId, ItemKind};
 
-use super::cabinet_routes::{DuctFill, Tone, duct_fills, tone};
+use super::cabinet::routes::{DuctFill, Tone, duct_fills, tone};
 use super::view3d_run_checks::{HotDevice, RunChecks, run_checks};
 use super::view3d_runs::{Basis, EntryFacts, Undrawn};
 

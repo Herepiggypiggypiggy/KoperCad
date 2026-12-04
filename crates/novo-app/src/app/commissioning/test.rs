@@ -20,7 +20,7 @@ use novo_theme::{Palette, icons, space, widgets};
 
 use super::flags::job;
 use super::{CommissioningMode, now};
-use crate::app::cabinet_bar::note_ctx;
+use crate::app::cabinet::bar::note_ctx;
 use crate::app::{Level, NovoApp};
 
 /// What the tab asks the app to do after the frame.

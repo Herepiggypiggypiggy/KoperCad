@@ -155,7 +155,7 @@ pub(super) fn strip(
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
                     ui.add_enabled_ui(at > 0, |ui| {
                         let back = ui.button("Previous");
-                        super::cabinet_bar::note_ctx(
+                        super::cabinet::bar::note_ctx(
                             ctx,
                             "build_order.previous",
                             "Previous",
@@ -167,7 +167,7 @@ pub(super) fn strip(
                     });
                     ui.add_enabled_ui(at < steps.len(), |ui| {
                         let next = ui.button("Next");
-                        super::cabinet_bar::note_ctx(ctx, "build_order.next", "Next", &next);
+                        super::cabinet::bar::note_ctx(ctx, "build_order.next", "Next", &next);
                         if next.clicked() {
                             at += 1;
                         }
@@ -175,14 +175,14 @@ pub(super) fn strip(
                     let all = ui
                         .button("Show all")
                         .on_hover_text("Leave the build order and show the whole cabinet");
-                    super::cabinet_bar::note_ctx(ctx, "build_order.show_all", "Show all", &all);
+                    super::cabinet::bar::note_ctx(ctx, "build_order.show_all", "Show all", &all);
                     if all.clicked() {
                         leave = true;
                     }
                     let cards = ui
                         .button("Work cards (PDF)")
                         .on_hover_text(super::WORKPACK_HINT);
-                    super::cabinet_bar::note_ctx(
+                    super::cabinet::bar::note_ctx(
                         ctx,
                         "build_order.work_cards",
                         "Work cards (PDF)",
@@ -198,7 +198,7 @@ pub(super) fn strip(
                         let one = ui
                             .button("Print this step")
                             .on_hover_text("This step's work card as one PDF page: tools, hole positions, template");
-                        super::cabinet_bar::note_ctx(
+                        super::cabinet::bar::note_ctx(
                             ctx,
                             "build_order.print_step",
                             "Print this step",

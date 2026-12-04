@@ -16,7 +16,7 @@ use novo_xref::Place;
 
 use super::flags::job;
 use super::{CommissioningMode, now, place_of};
-use crate::app::cabinet_bar::note_ctx;
+use crate::app::cabinet::bar::note_ctx;
 use crate::app::{Level, NovoApp};
 use novo_flags::Anchor;
 
