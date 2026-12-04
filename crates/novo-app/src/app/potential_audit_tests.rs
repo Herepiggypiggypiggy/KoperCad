@@ -4,7 +4,7 @@
 use novo_checks::potential_look::{Origin, Phase, wire_potential};
 use novo_core::{Document, Endpoint};
 
-use super::example_gallery::GALLERY;
+use super::example::gallery::GALLERY;
 
 fn pin_names(p: &novo_core::Project, w: &novo_core::Wire) -> Vec<String> {
     [w.from, w.to]

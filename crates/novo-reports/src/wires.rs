@@ -249,6 +249,30 @@ fn sizing_cells(members: &[&Wire], sizes: &novo_checks::wire_size::WireSizes) ->
     use novo_checks::wire_size::Verdict;
     let found: Vec<&novo_checks::wire_size::WireSize> =
         members.iter().filter_map(|w| sizes.get(w.id)).collect();
+    if found.is_empty() {
+        // A protective or neutral wire of a run: against its phases.
+        let c: Vec<&novo_checks::wire_conductors::ConductorSize> = members
+            .iter()
+            .filter_map(|w| sizes.conductors.get(&w.id))
+            .collect();
+        let Some(worst) = c
+            .iter()
+            .find(|c| c.verdict == Verdict::Undersized)
+            .or(c.first())
+        else {
+            return (Cell::Empty, Cell::Empty);
+        };
+        let text = match worst.verdict {
+            Verdict::Undersized => format!(
+                "undersized {} (needs {} mm²)",
+                worst.role.short(),
+                novo_checks::single_line::fmt(worst.required_mm2)
+            ),
+            Verdict::NoSection => "no section".to_owned(),
+            Verdict::Adequate => format!("ok, {}", worst.role.short()),
+        };
+        return (Cell::text(worst.needs_text()), Cell::text(text));
+    }
     let Some(heaviest) = found.iter().max_by(|a, b| {
         a.required_mm2
             .unwrap_or(f64::MAX)

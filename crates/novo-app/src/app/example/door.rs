@@ -5,9 +5,9 @@
 
 use novo_core::{Document, PotentialKind, Result as ModelResult, Tx};
 
-use super::example_blocks::{self as b, Pots, TERM};
-use super::example_kit::End;
-use super::example_kit::{Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
+use super::blocks::{self as b, Pots, TERM};
+use super::kit::End;
+use super::kit::{Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
 /// What the project is called.
 pub(crate) const DOOR_EXAMPLE_NAME: &str = "Roller door (example)";
@@ -29,9 +29,9 @@ pub(crate) fn build_door_example(doc: &mut Document) -> ModelResult<novo_core::C
             tx.delete_page(page)?;
         }
         draw(tx)?;
-        super::example_kit::fill_sections(tx, 0.75)?;
+        super::kit::fill_sections(tx, 0.75)?;
         let (plate, enclosure) = enclosure((500.0, 600.0), (540.0, 640.0, 250.0));
-        super::example_kit::finish(
+        super::kit::finish(
             tx,
             &Finish {
                 name: DOOR_EXAMPLE_NAME,
@@ -236,7 +236,7 @@ fn draw(tx: &mut Tx<'_>) -> ModelResult<()> {
     kit.describe(&format!("{CAB}-H1"), "Door moving");
 
     // ----- parts ----------------------------------------------------------------
-    let generic: [(&str, &super::example_kit::Article); 15] = [
+    let generic: [(&str, &super::kit::Article); 15] = [
         ("=DOR+CAB-Q0", &b::SWITCH_32),
         ("=DOR+CAB-Q10", &b::MCB2),
         ("=DOR+CAB-G1", &b::PSU_5),

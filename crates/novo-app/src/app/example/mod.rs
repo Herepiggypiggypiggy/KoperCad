@@ -3,6 +3,19 @@
 //! starter, built by the same fixture the tests use, so it cannot drift
 //! from what is tested.
 
+pub(in crate::app) mod blocks;
+pub(in crate::app) mod conveyor;
+pub(in crate::app) mod crane;
+pub(in crate::app) mod crane_sim;
+pub(in crate::app) mod door;
+pub(in crate::app) mod filling;
+#[cfg(test)]
+pub(in crate::app) mod gallery;
+pub(in crate::app) mod kit;
+pub(in crate::app) mod mcc;
+pub(in crate::app) mod plc;
+pub(in crate::app) mod pump;
+
 use novo_core::{
     Device, DeviceTag, Document, MountingPlate, Part, Result as ModelResult, Structure,
     StructureId, Tx, Value,
@@ -12,7 +25,6 @@ use novo_layout::model::{apply_plan, load, set_enclosure, set_plate};
 use novo_layout::rules::RuleSet;
 use novo_parts::{Catalog, DataSource, PartKey};
 
-use super::example_kit;
 use super::{Level, NovoApp};
 
 /// What the example project is called.
@@ -146,8 +158,7 @@ pub(super) fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// rules planner proposes for the devices of the cabinet (what Place all
 /// would do), so Cabinet, 3D and Simulate work on the first click.
 fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
-    let (_, mut enclosure) =
-        example_kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
+    let (_, mut enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
     enclosure.front_clearance = Some(400.0);
     let cab = prepare_cabinet(tx, "+CAB", PLATE, &enclosure)?;
     // The terminal strip -X1 is four blocks side by side, so it has no
@@ -304,65 +315,59 @@ impl NovoApp {
 
     /// The motor control centre example: four feeders and a full cabinet.
     pub(super) fn open_mcc_example(&mut self) {
-        self.open_built_example(
-            super::example_mcc::MCC_EXAMPLE_NAME,
-            super::example_mcc::build_mcc_example,
-        );
+        self.open_built_example(self::mcc::MCC_EXAMPLE_NAME, self::mcc::build_mcc_example);
     }
 
     /// The overhead crane example: two-speed hoist, drives and radio control.
     pub(super) fn open_crane_example(&mut self) {
         self.open_built_example(
-            super::example_crane::CRANE_EXAMPLE_NAME,
-            super::example_crane::build_crane_example,
+            self::crane::CRANE_EXAMPLE_NAME,
+            self::crane::build_crane_example,
         );
     }
 
     /// The crane simulation example: the crane cabinet with a radio and a machine to run.
     pub(super) fn open_crane_sim_example(&mut self) {
         self.open_built_example(
-            super::example_crane_sim::CRANE_SIM_EXAMPLE_NAME,
-            super::example_crane_sim::build_crane_sim_example,
+            self::crane_sim::CRANE_SIM_EXAMPLE_NAME,
+            self::crane_sim::build_crane_sim_example,
         );
     }
 
     /// The PLC cabinet example: CPU, I/O cards and a full cabinet.
     pub(super) fn open_plc_example(&mut self) {
-        self.open_built_example(
-            super::example_plc::PLC_EXAMPLE_NAME,
-            super::example_plc::build_plc_example,
-        );
+        self.open_built_example(self::plc::PLC_EXAMPLE_NAME, self::plc::build_plc_example);
     }
 
     /// The pump station example: two frequency drives, pressure control and a full cabinet.
     pub(super) fn open_pump_example(&mut self) {
         self.open_built_example(
-            super::example_pump::PUMP_EXAMPLE_NAME,
-            super::example_pump::build_pump_example,
+            self::pump::PUMP_EXAMPLE_NAME,
+            self::pump::build_pump_example,
         );
     }
 
     /// The roller door example (small): reversing starter, limit switches, cabinet.
     pub(super) fn open_door_example(&mut self) {
         self.open_built_example(
-            super::example_door::DOOR_EXAMPLE_NAME,
-            super::example_door::build_door_example,
+            self::door::DOOR_EXAMPLE_NAME,
+            self::door::build_door_example,
         );
     }
 
     /// The conveyor line example (medium): three belts in sequence, sensors, cabinet.
     pub(super) fn open_conveyor_example(&mut self) {
         self.open_built_example(
-            super::example_conveyor::CONVEYOR_EXAMPLE_NAME,
-            super::example_conveyor::build_conveyor_example,
+            self::conveyor::CONVEYOR_EXAMPLE_NAME,
+            self::conveyor::build_conveyor_example,
         );
     }
 
     /// The bottle filling line example (large): PLC, drive, safety, cabinet.
     pub(super) fn open_filling_example(&mut self) {
         self.open_built_example(
-            super::example_filling::FILLING_EXAMPLE_NAME,
-            super::example_filling::build_filling_example,
+            self::filling::FILLING_EXAMPLE_NAME,
+            self::filling::build_filling_example,
         );
     }
 
@@ -471,4 +476,12 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
         },
     ];
     novo_checks::standards::set_info_property(tx, novo_checks::safety::FUNCTIONS_KEY, encode(&[f]))
+}
+
+#[cfg(test)]
+mod tests {
+    mod crane_sim;
+    mod gallery;
+    mod general;
+    mod new;
 }

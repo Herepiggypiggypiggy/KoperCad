@@ -215,6 +215,50 @@ mod tests {
     }
 
     #[test]
+    fn parallel_phase_wires_that_find_no_route_are_continued_by_name() {
+        // Three starters in a row, with the supply side of each breaker wired to
+        // its neighbour: the second and third runs have no clean route.
+        let mut h = host();
+        let args = json!({"page": "2", "columns": [[{"ref":"Q2","symbol":"iec/protection/motor_protection_breaker"},{"ref":"K1","symbol":"iec/contactors/main_3p"},{"ref":"M1","symbol":"iec/motors/motor_3ph"}],[{"ref":"Q3","symbol":"iec/protection/motor_protection_breaker"},{"ref":"K2","symbol":"iec/contactors/main_3p"},{"ref":"M2","symbol":"iec/motors/motor_3ph"}],[{"ref":"Q4","symbol":"iec/protection/motor_protection_breaker"},{"ref":"K3","symbol":"iec/contactors/main_3p"},{"ref":"M3","symbol":"iec/motors/motor_3ph"}]], "connections": [
+            ["Q2:2","K1:1"],["Q2:4","K1:3"],["Q2:6","K1:5"],
+            ["Q3:2","K2:1"],["Q3:4","K2:3"],["Q3:6","K2:5"],
+            ["Q4:2","K3:1"],["Q4:4","K3:3"],["Q4:6","K3:5"],
+            ["Q2:1","Q3:1"],["Q2:3","Q3:3"],["Q2:5","Q3:5"],
+            ["Q3:1","Q4:1"],["Q3:3","Q4:3"],["Q3:5","Q4:5"]]});
+        let said = h
+            .apply("build_circuit", &args)
+            .unwrap_or_else(|e| panic!("{e}"));
+        assert!(said.contains("15 wires"), "{said}");
+        let ips = h
+            .draft()
+            .symbols()
+            .filter(|s| matches!(s.role, novo_core::SymbolRole::Interruption { .. }))
+            .count();
+        assert!(ips >= 2 && ips % 2 == 0, "{ips} interruption points");
+    }
+
+    #[test]
+    fn several_symbol_searches_come_back_in_one_call() {
+        let mut h = host();
+        let r = crate::tools::ToolHost::call(
+            &mut h,
+            "list_symbols",
+            &json!({"queries": ["motor", "contactor"]}),
+        );
+        let v: serde_json::Value = serde_json::from_str(&r.text).unwrap();
+        assert!(
+            v["results"]["motor"]
+                .as_array()
+                .is_some_and(|a| !a.is_empty())
+        );
+        assert!(
+            v["results"]["contactor"]
+                .as_array()
+                .is_some_and(|a| !a.is_empty())
+        );
+    }
+
+    #[test]
     fn a_wire_between_pages_becomes_two_named_interruption_points() {
         let mut h = host();
         h.apply("place_symbol", &json!({"symbol": "fuse", "page": "1"}))

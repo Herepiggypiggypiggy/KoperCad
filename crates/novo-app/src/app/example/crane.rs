@@ -10,7 +10,7 @@ use novo_core::{
     DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx,
 };
 
-use super::example_kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
+use super::kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
 /// What the project is called.
 pub(crate) const CRANE_EXAMPLE_NAME: &str = "Overhead crane cabinet (example)";
@@ -20,8 +20,8 @@ const DESCRIPTION: &str = "Overhead crane control cabinet: 2-speed hoist with sp
     steps per motion, over six pages and a laid-out cabinet. Ratings, parts without a maker and \
     the 400 V / 10 kA supply are planning values to replace with your own.";
 
-pub(super) const CAB: &str = "=CRN+CAB";
-pub(super) const FLD: &str = "=CRN+FLD";
+pub(in crate::app) const CAB: &str = "=CRN+CAB";
+pub(in crate::app) const FLD: &str = "=CRN+FLD";
 
 const SWITCH: Article = Article {
     order: "SD-3P-32A",
@@ -205,9 +205,9 @@ pub(crate) fn build_crane_example(doc: &mut Document) -> ModelResult<novo_core::
             tx.delete_page(page)?;
         }
         draw(tx, false)?;
-        super::example_kit::fill_sections(tx, 0.75)?;
+        super::kit::fill_sections(tx, 0.75)?;
         let (plate, enclosure) = enclosure((960.0, 1360.0), (1000.0, 1400.0, 300.0));
-        super::example_kit::finish(
+        super::kit::finish(
             tx,
             &Finish {
                 name: CRANE_EXAMPLE_NAME,
@@ -289,7 +289,7 @@ struct Strips {
 
 /// The pages of the crane. With `sim` the control pages are drawn with receiver blocks that a
 /// radio can drive (`example_crane_sim`), and the end limits of the travel axes are added.
-pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
+pub(in crate::app) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
     let mut parts = Parts::default();
     let line = |tx: &mut Tx<'_>, name: &str| tx.add_potential(name, PotentialKind::Line);
     let (l1, l2, l3) = (line(tx, "L1")?, line(tx, "L2")?, line(tx, "L3")?);
@@ -358,8 +358,8 @@ pub(super) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
     travel_page(&mut kit, &nets, &strips, p_travel, sim)?;
 
     if sim {
-        let rails = super::example_crane_sim::Rails { p48, p0 };
-        super::example_crane_sim::control_pages(&mut kit, p_c_hoist, p_c_travel, &rails)?;
+        let rails = super::crane_sim::Rails { p48, p0 };
+        super::crane_sim::control_pages(&mut kit, p_c_hoist, p_c_travel, &rails)?;
     } else {
         plain_control_pages(&mut kit, &nets, p_c_hoist, p_c_travel)?;
     }
