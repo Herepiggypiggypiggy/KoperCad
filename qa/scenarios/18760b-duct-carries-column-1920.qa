@@ -17,7 +17,7 @@ wait 10
 expect "Carries"
 shot list-before
 check_layout
-click 573 321
+click 621 284
 wait 5
 text signal
 wait 5
