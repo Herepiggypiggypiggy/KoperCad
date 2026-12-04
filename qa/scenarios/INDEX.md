@@ -789,6 +789,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2387b-ask-claude-plc-io | (1920) Ask Claude builds the PLC I/O pages from a signal list | Assistant | 1920x1080 | env | 39 | - |
 | 2390-ask-claude-edits-inside-a-circuit | Ask Claude puts a fuse into a drawn wire and takes a button out, change set names what moved | Assistant | 1366x768 | env | 46 | - |
 | 2390b-ask-claude-edits-inside-a-circuit-1920 | (1920) Ask Claude puts a fuse into a drawn wire and takes a button out, change set names what moved | Assistant | 1920x1080 | env | 46 | - |
+| 2393-ask-claude-plc-card-size-refused | Ask Claude gets a refusal, not a crash, for a PLC card size of 0 | Assistant | 1366x768 | env | 30 | - |
+| 2393b-ask-claude-plc-card-size-refused | (1920) Ask Claude gets a refusal, not a crash, for a PLC card size of 0 | Assistant | 1920x1080 | env | 30 | - |
 | 2394-ask-claude-safety-circuit | Ask Claude builds an emergency stop chain with a safety relay | Assistant | 1366x768 | env | 37 | - |
 | 2394b-ask-claude-safety-circuit | (1920) Ask Claude builds an emergency stop chain with a safety relay | Assistant | 1920x1080 | env | 37 | - |
 | 24-learn-challenge-stop | Challenge lesson: the motor will not stop (jumper across the stop button) | Learn | both |  | 24 | - |
