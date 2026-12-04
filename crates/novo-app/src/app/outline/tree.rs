@@ -16,7 +16,7 @@ use novo_core::{
     natural_cmp,
 };
 
-use super::pages::PageView;
+use crate::app::pages::PageView;
 use crate::backend::PageRow;
 
 /// One level name, as `DeviceTag` stores it (`["G1"]` for `=G1`).
@@ -779,7 +779,8 @@ pub fn menu(project: &Project, target: &Target) -> Vec<Item> {
         }
         Target::Cabinet { location, context } => {
             let key = Key::Cabinet(location.clone());
-            let has_contents = super::pages::has_panel_contents(project, &cabinet_tag(location));
+            let has_contents =
+                crate::app::pages::has_panel_contents(project, &cabinet_tag(location));
             let mut items = vec![entry("New page here", new_page_here(context))];
             items.push(entry(
                 "New page group here",
