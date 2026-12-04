@@ -108,7 +108,7 @@ impl NovoApp {
     pub(super) fn help_topic(&self) -> &'static str {
         if self.show_numbers {
             "numbers"
-        } else if self.wb.build.is_some() {
+        } else if self.wb.modes.build.is_some() {
             "build-mode"
         } else if self.wb.live.on {
             "live"

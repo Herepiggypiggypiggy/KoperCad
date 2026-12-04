@@ -205,7 +205,7 @@ impl NovoApp {
         let mut cabinet_prefix = self.settings.cabinet_prefix.clone();
         // The preview uses what is typed now, over this project's names.
         let preview = self.backend.document().map(|d| {
-            let n = super::outline_tree::Naming::from_prefixes(&group_prefix, &cabinet_prefix);
+            let n = super::outline::tree::Naming::from_prefixes(&group_prefix, &cabinet_prefix);
             (
                 format!("={}", n.next_group(d.project())),
                 format!("+{}", n.next_cabinet(d.project())),

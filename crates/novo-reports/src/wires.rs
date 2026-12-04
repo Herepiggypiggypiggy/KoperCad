@@ -109,10 +109,22 @@ impl WireList {
                     .right()
                     .on_screen(11.0),
                 Column::new("length_basis", "Length basis", 22.0).on_screen(14.0),
+                Column::new("needs_mm2", "Needs mm²", 8.0)
+                    .right()
+                    .on_screen(13.0)
+                    .optional(),
+                Column::new("sizing", "Sizing", 11.0)
+                    .on_screen(14.0)
+                    .optional(),
                 Column::new("torque", "Torque", 14.0)
                     .on_screen(8.0)
                     .optional(),
             ],
+        );
+        let sizes = novo_checks::wire_size::size_wires(
+            project,
+            &netlist,
+            &novo_checks::calc::tables::TableSet::builtin(),
         );
         // The wire's own cross-section, else its cable core's.
         let cross_sections = |members: &[&Wire]| -> Vec<f64> {
@@ -185,6 +197,7 @@ impl WireList {
                 location.column = page.format.column_at(x);
                 Some(location_text(&location))
             });
+            let (needs, sizing) = sizing_cells(&members, &sizes);
             let designation = |pin| crate::wirecut::end_designation(project, pin);
             section.push(
                 vec![
@@ -205,6 +218,8 @@ impl WireList {
                         lengths::Basis::FreeAir => "~ free air",
                         other => other.text(),
                     }),
+                    needs,
+                    sizing,
                     Cell::text(torque_notes(project, connection.from, connection.to)),
                 ],
                 members.iter().map(|w| AnyId::from(w.id)).collect(),
@@ -225,6 +240,36 @@ impl WireList {
             sections: vec![section],
         }
     }
+}
+
+/// The "Needs mm²" and "Sizing" cells of a connection: the largest section
+/// any of its wires needs for the load and protection behind it, and the
+/// worst verdict. Empty for a wire on no power run (control wiring).
+fn sizing_cells(members: &[&Wire], sizes: &novo_checks::wire_size::WireSizes) -> (Cell, Cell) {
+    use novo_checks::wire_size::Verdict;
+    let found: Vec<&novo_checks::wire_size::WireSize> =
+        members.iter().filter_map(|w| sizes.get(w.id)).collect();
+    let Some(heaviest) = found.iter().max_by(|a, b| {
+        a.required_mm2
+            .unwrap_or(f64::MAX)
+            .total_cmp(&b.required_mm2.unwrap_or(f64::MAX))
+    }) else {
+        return (Cell::Empty, Cell::Empty);
+    };
+    let worst = found
+        .iter()
+        .find(|s| s.verdict == Verdict::Undersized)
+        .or(found.iter().find(|s| s.verdict == Verdict::NoSection))
+        .unwrap_or(heaviest);
+    let needs = match heaviest.required_mm2 {
+        Some(r) if !heaviest.is_estimate() => Cell::Number(r),
+        _ => Cell::text(heaviest.needs_text().replace(" mm²", "")),
+    };
+    let mut text = worst.verdict_text();
+    if worst.verdict == Verdict::Adequate && worst.is_estimate() {
+        text.push_str(" (estimate)");
+    }
+    (needs, Cell::text(text))
 }
 
 /// The torque of the connection points at both ends, `-K1:1 0.4–0.5 N·m;

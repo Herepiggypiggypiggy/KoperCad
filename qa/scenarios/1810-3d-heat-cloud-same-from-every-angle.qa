@@ -18,10 +18,18 @@ wait 10
 click_text Simulate #2
 wait_s 200
 expect_not "Preliminary"
+# Let the strip settle after the result lands, then check the Cloud key is really up (a click in the middle of the relayout once missed).
+wait_s 3
 click_text Cloud
 wait 20
+expect "Cloud (air)"
 shot cloud-default-view
+# The Cloud explanation, with "white-hot", is behind the "?" of the Heat strip.
+click_text Help #2
+wait 8
 expect "white-hot"
+click_text Help #2
+wait 6
 key ctrl+k
 wait 10
 text Top view

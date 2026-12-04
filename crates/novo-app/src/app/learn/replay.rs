@@ -12,14 +12,14 @@ use novo_learn::check::Check;
 use novo_learn::lesson::{CabinetStep, SolveOp};
 use novo_learn::{Phase, Step};
 
-use super::cabinet::Ask;
-use super::gate1_tests::Drive;
+use crate::app::cabinet::Ask;
+use crate::app::gate1_tests::Drive;
 
 thread_local! {
     /// Clicks the headless window could not deliver, raised as events instead.
     static SYNTHETIC_CLICKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Filled by [`Drive::replay_lesson`]: pointers to controls that were not on screen.
-    pub(super) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// A `manual` reason that only says the replay could not click a panel button.
@@ -28,7 +28,7 @@ fn is_click_only(why: &str) -> bool {
         || why.contains("opens a window; no script clicks")
 }
 
-fn id_of_run(app: &super::NovoApp) -> String {
+fn id_of_run(app: &crate::app::NovoApp) -> String {
     app.learn
         .run
         .as_ref()
@@ -42,7 +42,7 @@ const KNOWN_BROKEN: &[(&str, &str)] = &[];
 
 /// What happened to one step.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) enum Outcome {
+pub(in crate::app) enum Outcome {
     /// The solve ran and the check ticked.
     Ticked,
     /// A reading step, or one with nothing to check.
@@ -62,7 +62,7 @@ impl Drive {
         self.app.solve_symbols(text)
     }
 
-    pub(super) fn replay_op(&mut self, op: &SolveOp) -> Result<(), String> {
+    pub(in crate::app) fn replay_op(&mut self, op: &SolveOp) -> Result<(), String> {
         let ctx = self.ctx.clone();
         match op {
             SolveOp::Command(_)
@@ -81,17 +81,18 @@ impl Drive {
                 // A frame wherever the editor would get one between two of
                 // its calls, as the window gives it to a person.
                 let frame_ctx = ctx.clone();
-                self.app.learn.settle = Some(std::rc::Rc::new(move |app: &mut super::NovoApp| {
-                    let input = egui::RawInput {
-                        screen_rect: Some(egui::Rect::from_min_size(
-                            egui::Pos2::ZERO,
-                            egui::vec2(1600.0, 900.0),
-                        )),
-                        ..Default::default()
-                    };
-                    let mut output = frame_ctx.run_ui(input, |ui| app.show(ui));
-                    output.textures_delta.clear();
-                }));
+                self.app.learn.settle =
+                    Some(std::rc::Rc::new(move |app: &mut crate::app::NovoApp| {
+                        let input = egui::RawInput {
+                            screen_rect: Some(egui::Rect::from_min_size(
+                                egui::Pos2::ZERO,
+                                egui::vec2(1600.0, 900.0),
+                            )),
+                            ..Default::default()
+                        };
+                        let mut output = frame_ctx.run_ui(input, |ui| app.show(ui));
+                        output.textures_delta.clear();
+                    }));
                 let result = self
                     .app
                     .solve_op(&ctx, op)
@@ -108,7 +109,7 @@ impl Drive {
                 let device = &l.live_coil.device;
                 let symbols = self.replay_symbols(device)?;
                 let page = self.app.current_page().ok_or("no page")?;
-                let badge = super::live::coil_badges(
+                let badge = crate::app::live::coil_badges(
                     self.doc().project(),
                     page,
                     &Default::default(),
@@ -161,7 +162,7 @@ impl Drive {
                 for _ in 0..4 {
                     let mut id = u.ui_click.clone();
                     while self.app.learn_drawn(&id).is_none() {
-                        id = super::learn_labels::anchor_fallback(&id).ok_or_else(|| {
+                        id = crate::app::learn::labels::anchor_fallback(&id).ok_or_else(|| {
                             format!("the control `{}` is not on screen", u.ui_click)
                         })?;
                     }
@@ -295,11 +296,12 @@ impl Drive {
         }
         let symbols = self.replay_symbols(device)?;
         let page = self.app.current_page().ok_or("no page")?;
-        let badge = super::live::pole_badges(self.doc().project(), page, &self.app.wb.live.poles)
-            .into_iter()
-            .find(|b| symbols.contains(&b.symbol))
-            .ok_or_else(|| format!("`{device}` has no pole badge on this page"))?;
-        if !shift && super::live::is_momentary(self.doc().project(), badge.symbol) {
+        let badge =
+            crate::app::live::pole_badges(self.doc().project(), page, &self.app.wb.live.poles)
+                .into_iter()
+                .find(|b| symbols.contains(&b.symbol))
+                .ok_or_else(|| format!("`{device}` has no pole badge on this page"))?;
+        if !shift && crate::app::live::is_momentary(self.doc().project(), badge.symbol) {
             // A pushbutton goes down with the click and springs back on the
             // frame after, when no pointer holds it. The lesson's check is
             // read while it is down, as it is on the frames of a real press.
@@ -315,7 +317,7 @@ impl Drive {
     }
 
     /// Plays every step of a lesson; one outcome per step, in order.
-    pub(super) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
+    pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         // Windows an earlier lesson's solve left open would sit over the
         // controls this lesson clicks.
         self.app.wb.macro_windows.browser.open = false;
@@ -333,17 +335,17 @@ impl Drive {
         self.app.wb.engineering.calculations = None;
         self.app.wb.engineering.electrical = None;
         self.app.wb.engineering.safety = None;
-        self.app.wb.bench = None;
-        self.app.wb.build = None;
-        self.app.wb.autopilot = None;
+        self.app.wb.modes.bench = None;
+        self.app.wb.modes.build = None;
+        self.app.wb.modes.autopilot = None;
         self.app.wb.revisions.handover = None;
         self.app.wb.exports.print_preview = None;
-        self.app.wb.centre = None;
+        self.app.wb.shell.centre = None;
         self.app.protection.open = false;
         // And so would a dialog (settings, shortcuts): Escape closes each.
         // The dialogs that lessons leave open stay, as they did before
         // Escape closed dialogs.
-        super::panel::set_esc_closes(&self.ctx, false);
+        crate::app::panel::set_esc_closes(&self.ctx, false);
         for _ in 0..4 {
             self.frame_with(vec![egui::Event::Key {
                 key: egui::Key::Escape,
@@ -469,7 +471,7 @@ impl Drive {
     }
 
     /// A pointer click at `at`, with the right button when `secondary`.
-    pub(super) fn pointer_click(&mut self, at: egui::Pos2, secondary: bool) {
+    pub(in crate::app) fn pointer_click(&mut self, at: egui::Pos2, secondary: bool) {
         let button = |pressed| egui::Event::PointerButton {
             pos: at,
             button: if secondary {
@@ -690,7 +692,7 @@ fn every_shipped_lesson_replays_from_its_own_solve() {
     assert!(
         misses.is_empty(),
         "steps whose ring points at a control that is not on screen (register the anchor, \
-         add a fallback in learn_labels::anchor_fallback, or fix the step):\n{}",
+         add a fallback in learn::labels::anchor_fallback, or fix the step):\n{}",
         misses.join("\n")
     );
     assert!(

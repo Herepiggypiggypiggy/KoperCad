@@ -126,7 +126,7 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
-        self.wb.bench = Some(BenchState::open(
+        self.wb.modes.bench = Some(BenchState::open(
             FerruleStandard::of(project),
             LabelSettings::of(project),
         ));
@@ -134,7 +134,7 @@ impl NovoApp {
 
     /// The window's drafts when it is open, else the project's settings.
     pub(super) fn bench_inputs(&self) -> Option<Inputs> {
-        if let Some(state) = &self.wb.bench {
+        if let Some(state) = &self.wb.modes.bench {
             return Some(Inputs {
                 standard: state.standard.clone(),
                 labels: state.labels.clone(),
@@ -536,7 +536,7 @@ impl NovoApp {
     // ---------------------------------------------------------------- window
 
     pub(super) fn bench_window(&mut self, ctx: &egui::Context) {
-        let Some(mut state) = self.wb.bench.take() else {
+        let Some(mut state) = self.wb.modes.bench.take() else {
             return;
         };
         // The bench pack describes the machine of the current choice.
@@ -667,7 +667,7 @@ impl NovoApp {
         }
         self.wb.exports.paper = paper;
         if open {
-            self.wb.bench = Some(state);
+            self.wb.modes.bench = Some(state);
         }
         match action {
             Some(Act::Run(command)) => self.run_command(ctx, command, None),

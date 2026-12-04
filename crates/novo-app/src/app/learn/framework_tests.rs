@@ -4,8 +4,8 @@
 
 use novo_learn::Files;
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 const TRACKS: &str = r#"
 [[track]]
@@ -159,7 +159,7 @@ fn steps_tick_from_the_drawing_and_from_commands_then_advance() {
     // A reading step waits for Next.
     d.frame();
     assert_eq!(step(&d), "hello");
-    d.app.learn_move(super::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Next);
     d.frame();
     assert_eq!(step(&d), "place");
     d.place("mcb3", 60.0, 60.0);
@@ -174,7 +174,7 @@ fn steps_tick_from_the_drawing_and_from_commands_then_advance() {
     d.frame();
     d.frame();
     assert_eq!(step(&d), "pause", "a pause step waits for Next");
-    d.app.learn_move(super::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Next);
     d.frame();
     let run = d.app.learn.run.as_ref().unwrap();
     assert_eq!(run.phase(), novo_learn::Phase::Finished);
@@ -187,7 +187,7 @@ fn a_step_does_not_tick_from_a_command_before_it_opened() {
     d.app.start_lesson("tiny");
     d.app.run(&ctx, Action::ZoomToFit);
     d.frame();
-    d.app.learn_move(super::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Next);
     d.place("mcb3", 60.0, 60.0);
     d.frame();
     d.frame();
@@ -199,10 +199,10 @@ fn skip_back_and_restart_move_the_run() {
     let (_dir, mut d) = drive();
     d.app.start_lesson("tiny");
     d.frame();
-    d.app.learn_move(super::learn::Move::Next);
-    d.app.learn_move(super::learn::Move::Skip);
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Skip);
     assert_eq!(step(&d), "fit");
-    d.app.learn_move(super::learn::Move::Back);
+    d.app.learn_move(crate::app::learn::Move::Back);
     assert_eq!(step(&d), "place");
     d.app.learn_restart();
     d.frame();
@@ -215,7 +215,7 @@ fn progress_is_saved_and_survives_a_new_session() {
     let (dir, mut d) = drive();
     d.app.start_lesson("tiny");
     d.frame();
-    d.app.learn_move(super::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Next);
     let file = dir.path().join("learn.json");
     assert!(file.exists());
     let loaded = novo_learn::Progress::load(&file);
@@ -230,7 +230,7 @@ fn opening_another_project_ends_the_lesson_but_keeps_its_progress() {
     let ctx = d.ctx.clone();
     d.app.start_lesson("tiny");
     d.frame();
-    d.app.learn_move(super::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Next);
     d.app.run(&ctx, Action::NewProject);
     d.frame();
     assert!(d.app.learn.run.is_none());
@@ -425,8 +425,8 @@ fn anchors_doc() -> String {
          `NovoApp::anchor` or `anchor_response`. Ids keep their name when a panel moves.\n\n\
          ## Anchors\n\n",
     );
-    for id in super::learn::ANCHORS {
-        let name = super::learn_labels::anchor_label(id).unwrap_or("?");
+    for id in crate::app::learn::ANCHORS {
+        let name = crate::app::learn::labels::anchor_label(id).unwrap_or("?");
         out.push_str(&format!("- `{id}`: {{ui:{id}}} shows **{name}**\n"));
     }
     out.push_str(
@@ -440,7 +440,7 @@ fn anchors_doc() -> String {
          `cabinet.more` while it is not on screen.\n",
     );
     out.push_str("\n## Signals\n\nFor `expect = { signal = \"name\" }`; raised where a key does not pass through a command.\n\n");
-    for name in super::learn::SIGNALS {
+    for name in crate::app::learn::SIGNALS {
         out.push_str(&format!("- `{name}`\n"));
     }
     out
@@ -582,7 +582,7 @@ fn show_me_how_plays_the_steps_demonstration_and_the_card_lists_it() {
     assert!(lines[1].0.contains("Type mcb"), "{lines:?}");
     assert!(lines[2].0.contains("Press Enter"), "{lines:?}");
     // The step changing ends it.
-    d.app.learn_move(super::learn::Move::Skip);
+    d.app.learn_move(crate::app::learn::Move::Skip);
     d.frame();
     d.frame();
     assert!(d.app.learn.demo.is_none());
@@ -606,7 +606,7 @@ fn the_pointer_and_ghost_of_a_demonstration_land_on_screen() {
     assert_eq!(scene.cursor, Some(dock.center()));
 
     // The derived step: a ghost on the page where the relay lands.
-    d.app.learn_move(super::learn::Move::Skip);
+    d.app.learn_move(crate::app::learn::Move::Skip);
     d.frame();
     d.frame();
     let step = d.app.learn.run.as_ref().unwrap().step().unwrap().clone();
@@ -626,8 +626,8 @@ fn a_reading_step_has_no_demonstration_to_start() {
     let (_dir, mut d) = demoing();
     d.app.start_lesson("demoing");
     d.frame();
-    d.app.learn_move(super::learn::Move::Skip);
-    d.app.learn_move(super::learn::Move::Skip);
+    d.app.learn_move(crate::app::learn::Move::Skip);
+    d.app.learn_move(crate::app::learn::Move::Skip);
     d.frame();
     d.frame();
     assert_eq!(step(&d), "reading");
@@ -690,7 +690,7 @@ fn a_lesson_stays_whole_when_the_live_view_goes_on_and_off() {
     d.app.start_lesson("tiny");
     d.frame();
     d.frame();
-    let card = super::panel::id("lesson_card");
+    let card = crate::app::panel::id("lesson_card");
     let height = |d: &Drive| d.ctx.memory(|m| m.area_rect(card)).unwrap().height();
     let before = height(&d);
     assert!(before > 60.0, "the full card has a step text: {before}");
@@ -767,18 +767,18 @@ fn a_wire_demonstration_marks_where_the_wire_starts_and_ends() {
 
 #[test]
 fn every_anchor_has_a_name_for_ui_markup_and_no_name_is_orphaned() {
-    use super::learn::ANCHORS;
-    use super::learn_labels::{ANCHOR_LABELS, anchor_label};
+    use crate::app::learn::ANCHORS;
+    use crate::app::learn::labels::{ANCHOR_LABELS, anchor_label};
     for id in ANCHORS {
         assert!(
             anchor_label(id).is_some(),
-            "anchor `{id}` has no name in learn_labels.rs (what `{{ui:{id}}}` shows)"
+            "anchor `{id}` has no name in learn/labels.rs (what `{{ui:{id}}}` shows)"
         );
     }
     for (id, _) in ANCHOR_LABELS {
         assert!(
             ANCHORS.contains(id),
-            "learn_labels.rs names `{id}`, which is not in ANCHORS"
+            "learn/labels.rs names `{id}`, which is not in ANCHORS"
         );
     }
 }
@@ -793,7 +793,9 @@ fn ui_names_now() -> Vec<String> {
     d.app.learn.reload();
     let mut lines = Vec::new();
     for entry in &d.app.learn.catalog.entries {
-        for name in novo_learn::lint::ui_names(&entry.lesson, super::learn_labels::ANCHOR_LABELS) {
+        for name in
+            novo_learn::lint::ui_names(&entry.lesson, crate::app::learn::labels::ANCHOR_LABELS)
+        {
             let hint = name
                 .anchor
                 .map(|a| format!(" (write {{ui:{a}}})"))
@@ -819,7 +821,7 @@ fn lessons_name_no_new_control_as_plain_text() {
              Generated by `UPDATE_UI_NAMES=1 cargo test -p novo-app lessons_name_no_new_control`.\n\
              A step names a button, menu or panel with `{ui:anchor.id}` (the id from\n\
              `lesson-anchors.md`; register one with `NovoApp::anchor` and a line in\n\
-             `learn_labels.rs`), not as `**bold**` text, so the name is the one on screen.\n\
+             `learn/labels.rs`), not as `**bold**` text, so the name is the one on screen.\n\
              These steps still do; the test fails when a step adds one that is not listed.\n\
              Fix a step, then regenerate to shrink the list.\n\n",
         );
@@ -849,7 +851,7 @@ fn lessons_name_no_new_control_as_plain_text() {
 
 #[test]
 fn menu_rows_are_anchors_that_fall_back_to_their_menu() {
-    use super::learn_labels::{anchor_fallback, any_anchor_label, menu_anchors};
+    use crate::app::learn::labels::{anchor_fallback, any_anchor_label, menu_anchors};
     let rows: Vec<_> = menu_anchors()
         .iter()
         .filter(|m| m.id.starts_with("cmd.") && m.parent.is_some())
@@ -858,7 +860,7 @@ fn menu_rows_are_anchors_that_fall_back_to_their_menu() {
     // A row that moved to a rail has no menu to fall back to: the rail draws it.
     for id in novo_workflow::menus::MOVED {
         assert_eq!(
-            super::learn_labels::moved_anchor(id),
+            crate::app::learn::labels::moved_anchor(id),
             Some(format!("cmd.{id}").as_str())
         );
         assert!(anchor_fallback(&format!("cmd.{id}")).is_none());
@@ -943,11 +945,14 @@ fn the_window_lists_a_chosen_path_in_its_order() {
         "[[path]]\nid = \"only\"\ntitle = \"Only path\"\nlessons = [\"tiny\"]\n".into(),
     );
     d.app.learn.use_files(files);
-    assert_eq!(d.app.suite_section(), super::learn_suite::Section::Home);
+    assert_eq!(
+        d.app.suite_section(),
+        crate::app::learn::suite::Section::Home
+    );
     d.app.learn.only_path = Some("only".into());
     assert_eq!(
         d.app.suite_section(),
-        super::learn_suite::Section::Path("only".into())
+        crate::app::learn::suite::Section::Path("only".into())
     );
     let rows = d.app.suite_matches(&d.app.suite_section(), &[]);
     assert_eq!(rows.len(), 1);
@@ -1003,7 +1008,7 @@ fn reset_progress_waits_for_the_second_click() {
     d.app.learn.window = true;
     d.app.start_lesson("tiny");
     d.frame();
-    d.app.learn_move(super::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Next);
     d.app.learn.confirm_reset = true;
     for _ in 0..3 {
         d.frame();
@@ -1031,7 +1036,7 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     );
     let steps = d.app.learn.run.as_ref().unwrap().progress().1;
     for _ in 1..steps {
-        d.app.learn_move(super::learn::Move::Skip);
+        d.app.learn_move(crate::app::learn::Move::Skip);
     }
     d.frame();
     assert!(
@@ -1065,7 +1070,7 @@ fn the_inspector_keeps_above_the_lesson_card_at_1366() {
     }
     let rect = |name: &str| {
         d.ctx
-            .memory(|m| m.area_rect(super::panel::id(name)))
+            .memory(|m| m.area_rect(crate::app::panel::id(name)))
             .unwrap_or_else(|| panic!("{name} is not shown"))
     };
     let (card, inspector) = (rect("lesson_card"), rect("inspector"));
@@ -1100,7 +1105,7 @@ fn page_down_changes_the_page_with_the_pointer_on_the_lesson_card() {
     let first = d.app.current_page().expect("a page");
     let card = d
         .ctx
-        .memory(|m| m.area_rect(super::panel::id("lesson_card")))
+        .memory(|m| m.area_rect(crate::app::panel::id("lesson_card")))
         .expect("the card is shown");
     let key = |pressed| eframe::egui::Event::Key {
         key: eframe::egui::Key::PageDown,
@@ -1328,7 +1333,7 @@ fn a_challenge_that_was_shown_or_skipped_never_ends_on_solved() {
     d.app.start_lesson("motor-wont-hold");
     d.frame();
     assert!(!d.app.card().unwrap().helped, "a new run starts clean");
-    d.app.learn_move(super::learn::Move::Skip);
+    d.app.learn_move(crate::app::learn::Move::Skip);
     assert!(d.app.card().unwrap().helped, "a plain skip counts as shown");
 }
 
@@ -1420,7 +1425,7 @@ fn a_prediction_step_waits_for_an_answer_and_says_whether_it_was_right() {
         "guess-hold",
         "the answer stays on show until Next"
     );
-    d.app.learn_move(super::learn::Move::Next);
+    d.app.learn_move(crate::app::learn::Move::Next);
     d.frame();
     assert_eq!(step(&d), "see-hold", "an answer ticks the question");
     assert!(d.app.card().unwrap().predict.is_none(), "no question here");
@@ -1451,7 +1456,7 @@ fn every_anchor_the_shell_registers_is_in_the_list() {
                 for (at, _) in text.match_indices(call) {
                     let rest = &text[at + call.len()..];
                     let id = &rest[..rest.find('"').unwrap()];
-                    if !super::learn::ANCHORS.contains(&id) {
+                    if !crate::app::learn::ANCHORS.contains(&id) {
                         missing.push(format!("{id} ({name})"));
                     }
                 }
@@ -1530,7 +1535,7 @@ fn the_suite_draws_with_every_real_lesson_at_both_sizes_and_a_small_one() {
 #[test]
 fn the_level_chip_narrows_the_lessons_and_a_prerequisite_never_blocks() {
     let (_dir, mut d) = drive();
-    let home = super::learn_suite::Section::Home;
+    let home = crate::app::learn::suite::Section::Home;
     assert_eq!(d.app.suite_matches(&home, &[]).len(), 1);
     d.app.learn.level = Some(novo_learn::lesson::Level::Advanced);
     assert!(d.app.suite_matches(&home, &[]).is_empty());
@@ -1672,17 +1677,17 @@ fn a_rail_click_on_plate_setup_ticks_the_click_step() {
 #[test]
 fn the_lesson_card_opens_docked_and_reserves_no_corner() {
     let (_dir, mut d) = drive();
-    super::panel_dock::set_dialogs_dock_by_default(&d.ctx, true);
+    crate::app::panel_dock::set_dialogs_dock_by_default(&d.ctx, true);
     d.app.start_lesson("tiny");
     let size = eframe::egui::vec2(1366.0, 768.0);
     for _ in 0..8 {
         d.frame_sized(size, Vec::new());
     }
     assert!(
-        super::panel_dock::slot_of(&d.ctx, "lesson_card").is_some(),
+        crate::app::panel_dock::slot_of(&d.ctx, "lesson_card").is_some(),
         "the lesson card is a docked pane"
     );
-    assert_eq!(super::panel::reserved_bottom_right(&d.ctx), 0.0);
+    assert_eq!(crate::app::panel::reserved_bottom_right(&d.ctx), 0.0);
     assert!(
         d.app.learn.card_pos.is_some(),
         "the pointer still has a card to start from"

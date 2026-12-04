@@ -477,6 +477,7 @@ mod tests {
             opening_flows: vec![],
             plate_rear_c: None,
             plate_field_c: None,
+            plate_wall: None,
             wall_field_c: None,
             wall_outer_field_c: None,
         }

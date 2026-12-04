@@ -351,7 +351,13 @@ fn the_lesson_flow_through_the_whole_app_imports_both_siemens_contactors() {
     let downloads = dir.path().join("Downloads");
     fs::create_dir_all(&downloads).unwrap();
     {
-        let win = d.app.wb.parts.as_mut().expect("the Parts window opened");
+        let win = d
+            .app
+            .wb
+            .parts_ui
+            .window
+            .as_mut()
+            .expect("the Parts window opened");
         // The real window reads the user's profile; the test uses its own.
         win.catalog = Catalog::starter();
         win.library = Some(LocalLibrary::at(dir.path().join("lib")));
@@ -363,10 +369,10 @@ fn the_lesson_flow_through_the_whole_app_imports_both_siemens_contactors() {
         ("3RT2017-1BB41", "3RT2017-1BB41.stp"),
     ] {
         // Step "Search by order number": typed into the box.
-        d.app.wb.parts.as_mut().unwrap().query.clear();
+        d.app.wb.parts_ui.window.as_mut().unwrap().query.clear();
         d.frame_with(vec![egui::Event::Text(order.to_owned())]);
         d.frame();
-        let win = d.app.wb.parts.as_ref().unwrap();
+        let win = d.app.wb.parts_ui.window.as_ref().unwrap();
         let rows = win.rows();
         assert_eq!(
             rows.len(),
@@ -377,7 +383,7 @@ fn the_lesson_flow_through_the_whole_app_imports_both_siemens_contactors() {
         let k = rows[0].0.clone();
         assert_ne!(rows[0].1, RowAction::InLibrary);
         // Step "Import with one click".
-        let win = d.app.wb.parts.as_mut().unwrap();
+        let win = d.app.wb.parts_ui.window.as_mut().unwrap();
         win.select(k.clone());
         win.start_import(&k);
         d.frame();
@@ -385,7 +391,7 @@ fn the_lesson_flow_through_the_whole_app_imports_both_siemens_contactors() {
         let started = Instant::now();
         loop {
             d.frame();
-            let win = d.app.wb.parts.as_ref().unwrap();
+            let win = d.app.wb.parts_ui.window.as_ref().unwrap();
             match &win.import.as_ref().unwrap().phase {
                 Phase::Done(_) => break,
                 Phase::Failed(e) => panic!("{order}: {e}"),
@@ -398,9 +404,9 @@ fn the_lesson_flow_through_the_whole_app_imports_both_siemens_contactors() {
             std::thread::sleep(Duration::from_millis(30));
         }
         // Step "Check what was found": the row now says In library.
-        let win = d.app.wb.parts.as_ref().unwrap();
+        let win = d.app.wb.parts_ui.window.as_ref().unwrap();
         assert_eq!(win.rows()[0].1, RowAction::InLibrary, "{order}");
-        d.app.wb.parts.as_mut().unwrap().import = None;
+        d.app.wb.parts_ui.window.as_mut().unwrap().import = None;
         d.frame();
     }
 }

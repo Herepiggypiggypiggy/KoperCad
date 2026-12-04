@@ -8,10 +8,10 @@ use novo_core::{AnyId, Document, PageId, Point, SymbolId, WireId};
 use novo_editor::tool::{EditorKey, WiringMode};
 use novo_learn::lesson::{CabinetStep, SolveOp, WireOp};
 
-use super::cabinet::Ask;
+use crate::app::cabinet::Ask;
 
-use super::NovoApp;
-use super::workspace::Workspace;
+use crate::app::NovoApp;
+use crate::app::workspace::Workspace;
 
 /// Pick tolerance for clicks, in millimetres.
 const TOL: f64 = 1.0;
@@ -20,7 +20,7 @@ impl NovoApp {
     /// Applies one document-changing `solve` op. `None` when the op is not
     /// one of those (a click on a control, a held key, a live view badge):
     /// those need the screen and are only played by the replay.
-    pub(super) fn solve_op(
+    pub(in crate::app) fn solve_op(
         &mut self,
         ctx: &egui::Context,
         op: &SolveOp,
@@ -35,7 +35,7 @@ impl NovoApp {
                 let from = self.here();
                 self.solve_page(&p.page).map(|page| {
                     if let Some(from) = from.filter(|f| f.page != page) {
-                        self.wb.nav.history.record(from);
+                        self.wb.jump.nav.history.record(from);
                     }
                 })
             }
@@ -157,7 +157,7 @@ impl NovoApp {
             .ok_or_else(|| "no project is open".to_string())
     }
 
-    pub(super) fn solve_page(&mut self, name: &str) -> Result<PageId, String> {
+    pub(in crate::app) fn solve_page(&mut self, name: &str) -> Result<PageId, String> {
         let page = self
             .solve_doc()?
             .project()
@@ -171,7 +171,7 @@ impl NovoApp {
         Ok(page)
     }
 
-    pub(super) fn solve_pin(&self, text: &str) -> Result<(PageId, Point), String> {
+    pub(in crate::app) fn solve_pin(&self, text: &str) -> Result<(PageId, Point), String> {
         let project = self.solve_doc()?.project();
         let found = novo_learn::check::pins_named(project, text);
         let pin = found
@@ -184,7 +184,7 @@ impl NovoApp {
         Ok((symbol.page, at))
     }
 
-    pub(super) fn solve_click(&mut self, page: PageId, at: Point) -> Result<(), String> {
+    pub(in crate::app) fn solve_click(&mut self, page: PageId, at: Point) -> Result<(), String> {
         let view = self.canvas.schematic().ok_or("no editor canvas")?;
         let doc = self.backend.document_mut().ok_or("no project")?;
         view.editor.click(doc, page, at, TOL);
@@ -196,7 +196,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn solve_leave(&mut self) {
+    pub(in crate::app) fn solve_leave(&mut self) {
         if let Some(view) = self.canvas.schematic() {
             view.editor.leave_tool();
         }
@@ -205,7 +205,7 @@ impl NovoApp {
 
     /// A wire from a pin that ends on another wire at a point, as dragging
     /// it there does: the T joins the two.
-    pub(super) fn solve_tee(&mut self, from: &str, at: [f64; 2]) -> Result<(), String> {
+    pub(in crate::app) fn solve_tee(&mut self, from: &str, at: [f64; 2]) -> Result<(), String> {
         let (page, start) = self.solve_pin(from)?;
         self.solve_page_id(page);
         self.solve_leave();
@@ -221,7 +221,7 @@ impl NovoApp {
     }
 
     /// A row of feeds dragged out from a point at the pole pitch.
-    pub(super) fn solve_feed_row(
+    pub(in crate::app) fn solve_feed_row(
         &mut self,
         row: &novo_learn::lesson::FeedRowArgs,
     ) -> Result<(), String> {
@@ -256,7 +256,7 @@ impl NovoApp {
 
     /// A cable over the wires that join these pairs of pins, as the cables
     /// drawer's button makes it.
-    pub(super) fn solve_cable(&mut self, pairs: &[[String; 2]]) -> Result<(), String> {
+    pub(in crate::app) fn solve_cable(&mut self, pairs: &[[String; 2]]) -> Result<(), String> {
         let project = self.solve_doc()?.project();
         let mut wires = Vec::new();
         for [a, b] in pairs {
@@ -276,7 +276,7 @@ impl NovoApp {
 
     /// A part with this maker and order number on a device, as the
     /// spreadsheet import or the part picker leaves it.
-    pub(super) fn solve_assign_part(
+    pub(in crate::app) fn solve_assign_part(
         &mut self,
         a: &novo_learn::lesson::AssignPartArgs,
     ) -> Result<(), String> {
@@ -300,7 +300,7 @@ impl NovoApp {
 
     /// The rename box's Enter: a terminal by designation, an interruption
     /// point by name, or a device by tag.
-    pub(super) fn solve_rename(&mut self, target: &str, to: &str) -> Result<(), String> {
+    pub(in crate::app) fn solve_rename(&mut self, target: &str, to: &str) -> Result<(), String> {
         let project = self.solve_doc()?.project();
         let label_symbol: Option<SymbolId> = if let Some((strip, name)) = target.rsplit_once(':') {
             let strip = project
@@ -353,7 +353,11 @@ impl NovoApp {
         result
     }
 
-    pub(super) fn solve_wire(&mut self, ctx: &egui::Context, w: &WireOp) -> Result<(), String> {
+    pub(in crate::app) fn solve_wire(
+        &mut self,
+        ctx: &egui::Context,
+        w: &WireOp,
+    ) -> Result<(), String> {
         let (page, from) = self.solve_pin(&w.wire[0])?;
         let (_, to) = self.solve_pin(&w.wire[1])?;
         self.solve_page_id(page);
@@ -383,7 +387,7 @@ impl NovoApp {
 
     /// Selects a device (all its symbols) or one pin's symbol, as a click
     /// (or Shift+click) on it does.
-    pub(super) fn solve_select(&mut self, text: &str, add: bool) -> Result<(), String> {
+    pub(in crate::app) fn solve_select(&mut self, text: &str, add: bool) -> Result<(), String> {
         // Nothing named: a click on an empty spot of the plate.
         if text.is_empty() {
             self.cabinet.view.selection.clear();
@@ -453,7 +457,7 @@ impl NovoApp {
     /// Picks the wire between two pins as a click on it does: it is not
     /// selected, so the Inspector stays closed and the panels that read a
     /// picked wire (EMC net classes) show it.
-    pub(super) fn solve_pick_wire(&mut self, text: &str) -> Result<(), String> {
+    pub(in crate::app) fn solve_pick_wire(&mut self, text: &str) -> Result<(), String> {
         let (a, b) = text
             .split_once('~')
             .ok_or("`pick` needs a wire written `pin~pin`")?;
@@ -505,7 +509,11 @@ impl NovoApp {
 
     /// Selects a device that has no symbol but a place on the plate, as a
     /// click on it in the Cabinet does.
-    pub(super) fn solve_select_on_plate(&mut self, text: &str, add: bool) -> Result<(), String> {
+    pub(in crate::app) fn solve_select_on_plate(
+        &mut self,
+        text: &str,
+        add: bool,
+    ) -> Result<(), String> {
         let project = self.solve_doc()?.project();
         let id = project
             .all::<novo_core::CabinetPlacement>()
@@ -526,7 +534,7 @@ impl NovoApp {
     }
 
     #[cfg_attr(not(test), allow(dead_code))]
-    pub(super) fn solve_symbols(&self, text: &str) -> Result<Vec<SymbolId>, String> {
+    pub(in crate::app) fn solve_symbols(&self, text: &str) -> Result<Vec<SymbolId>, String> {
         let project = self.solve_doc()?.project();
         let found: Vec<SymbolId> = project
             .symbols()
@@ -544,7 +552,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn solve_set_potential(
+    pub(in crate::app) fn solve_set_potential(
         &mut self,
         args: &novo_learn::lesson::SetPotentialArgs,
     ) -> Result<(), String> {
@@ -589,7 +597,7 @@ impl NovoApp {
         Ok(())
     }
 
-    pub(super) fn solve_page_id(&mut self, page: PageId) {
+    pub(in crate::app) fn solve_page_id(&mut self, page: PageId) {
         self.show_page(page);
         self.settle();
     }

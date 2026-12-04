@@ -1,0 +1,157 @@
+//! Wire sizing on the distribution board fixture: the section every power
+//! wire needs for the load and the protective device above it.
+
+use std::collections::BTreeMap;
+
+use novo_checks::calc::tables::TableSet;
+use novo_checks::single_line::Origin;
+use novo_checks::wire_size::{Governs, Verdict, WireSizes, size_from, smallest_for_current};
+use novo_core::*;
+use novo_tests::{Board, distribution_board};
+
+fn board() -> (Document, Board) {
+    let mut doc = Document::default();
+    let board = distribution_board(&mut doc).unwrap();
+    (doc, board)
+}
+
+fn sizes(doc: &Document) -> WireSizes {
+    let p = doc.project();
+    let tables = TableSet::builtin();
+    let diagram = novo_checks::single_line::single_line(p, &p.netlist(), &tables, &BTreeMap::new());
+    size_from(p, &diagram, &tables, &BTreeMap::new())
+}
+
+fn set(doc: &mut Document, wires: &[WireId], key: &str, value: Value) {
+    doc.transact("State", |tx| {
+        for w in wires {
+            tx.set_property(*w, key, Some(value.clone()))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn every_wire_of_a_run_is_sized_for_the_larger_of_load_and_protective_device() {
+    let (doc, b) = board();
+    let s = sizes(&doc);
+    // Motor M1 states 12 A behind a 16 A breaker: the cable is rated for
+    // the breaker, 16 A.
+    for w in b.wires["m1"] {
+        let r = s.get(w).expect("sized");
+        assert_eq!(r.load_a, 12.0);
+        assert_eq!(r.load_origin, Origin::Stated);
+        assert_eq!(r.design_a, 16.0);
+        assert_eq!(r.protector.as_ref().map(|p| p.1), Some(16.0));
+        let expect = smallest_for_current(
+            &TableSet::builtin(),
+            16.0,
+            r.insulation,
+            r.method,
+            r.loaded,
+            30.0,
+            1,
+        );
+        assert_eq!(r.required_mm2, expect);
+        assert!(r.for_current_mm2.is_some());
+    }
+}
+
+#[test]
+fn defaults_the_drawing_does_not_state_make_the_result_an_estimate() {
+    let (doc, b) = board();
+    let r = sizes(&doc).get(b.wires["m1"][0]).unwrap().clone();
+    assert!(r.is_estimate());
+    assert!(r.assumed.contains(&"installation method C"));
+    assert!(r.needs_text().ends_with("(estimate)"), "{}", r.needs_text());
+}
+
+#[test]
+fn stated_conditions_drop_the_estimate_mark() {
+    let (mut doc, b) = board();
+    for (_, w) in b.wires.clone() {
+        set(&mut doc, &w, "install_method", Value::Text("C".into()));
+        set(&mut doc, &w, "ambient_c", Value::Float(30.0));
+        set(&mut doc, &w, "grouped_circuits", Value::Int(1));
+    }
+    let r = sizes(&doc).get(b.wires["m1"][0]).unwrap().clone();
+    assert!(r.assumed.is_empty(), "{:?}", r.assumed);
+    assert!(!r.is_estimate());
+    assert!(!r.needs_text().contains("estimate"));
+}
+
+#[test]
+fn a_hot_bunched_cabinet_needs_a_thicker_wire_than_the_reference_conditions() {
+    let (mut doc, b) = board();
+    let cold = sizes(&doc)
+        .get(b.wires["m1"][0])
+        .unwrap()
+        .required_mm2
+        .unwrap();
+    set(&mut doc, &b.wires["m1"], "ambient_c", Value::Float(50.0));
+    set(&mut doc, &b.wires["m1"], "grouped_circuits", Value::Int(6));
+    let hot = sizes(&doc).get(b.wires["m1"][0]).unwrap().clone();
+    assert!(hot.required_mm2.unwrap() > cold, "{hot:?} vs {cold}");
+    assert!(hot.derating < 0.6, "{}", hot.derating);
+}
+
+#[test]
+fn a_wire_thinner_than_needed_is_undersized_and_says_why() {
+    let (mut doc, b) = board();
+    doc.transact("Thin", |tx| {
+        for w in b.wires["m1"] {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.set_property(b.m1, "rated_current_a", Some(25.0.into()))?;
+        tx.set_property(b.q2, "rated_current_a", Some(32.0.into()))
+    })
+    .unwrap();
+    let s = sizes(&doc);
+    let r = s.get(b.wires["m1"][0]).unwrap();
+    assert_eq!(r.verdict, Verdict::Undersized);
+    assert_eq!(r.governs, Governs::Current);
+    assert_eq!(r.stated_mm2, Some(1.5));
+    assert!(r.required_mm2.unwrap() > 1.5);
+    assert!(r.reasons[0].contains("32 A"), "{:?}", r.reasons);
+    assert!(r.verdict_text().starts_with("undersized"));
+    assert!(s.undersized().count() >= 3);
+    // The heater's run is not blamed.
+    assert!(
+        b.wires["e1"]
+            .iter()
+            .all(|w| s.get(*w).is_none_or(|r| r.verdict != Verdict::Undersized))
+    );
+}
+
+#[test]
+fn a_wire_thick_enough_is_adequate_and_drawn_at_its_own_section() {
+    let (mut doc, b) = board();
+    doc.transact("Thick", |tx| {
+        for w in b.wires["m1"] {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(10.0))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let r = sizes(&doc).get(b.wires["m1"][0]).unwrap().clone();
+    assert_eq!(r.verdict, Verdict::Adequate);
+    assert_eq!(r.drawn_mm2(), Some((10.0, false)));
+    assert!(r.iz_a.unwrap() > r.design_a);
+}
+
+#[test]
+fn a_wire_with_no_section_is_drawn_at_the_section_it_needs() {
+    let (doc, b) = board();
+    let r = sizes(&doc).get(b.wires["m1"][0]).unwrap().clone();
+    if r.stated_mm2.is_none() {
+        assert_eq!(r.verdict, Verdict::NoSection);
+        assert_eq!(r.drawn_mm2(), r.required_mm2.map(|s| (s, true)));
+    }
+}
+
+#[test]
+fn sizing_twice_gives_the_same_answer() {
+    let (doc, _) = board();
+    assert_eq!(sizes(&doc), sizes(&doc));
+}

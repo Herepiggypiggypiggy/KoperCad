@@ -189,7 +189,7 @@ fn problem_census_schematic_edits() {
         ("clipboard.rs", include_str!("../../clipboard.rs")),
         ("duplicate.rs", include_str!("../../duplicate.rs")),
         ("pages.rs", include_str!("../../pages.rs")),
-        ("outline.rs", include_str!("../../outline.rs")),
+        ("outline.rs", include_str!("../../outline/mod.rs")),
         ("macros/actions.rs", include_str!("../../macros/actions.rs")),
         ("macros/browser.rs", include_str!("../../macros/browser.rs")),
         ("macros/editor.rs", include_str!("../../macros/editor.rs")),

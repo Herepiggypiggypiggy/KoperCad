@@ -216,17 +216,17 @@ impl NovoApp {
             return;
         };
         match read_shared_templates(&path) {
-            Ok(text) if !text.trim().is_empty() => self.wb.company_pin_offer = Some(text),
+            Ok(text) if !text.trim().is_empty() => self.wb.parts_ui.company_pin_offer = Some(text),
             _ => {}
         }
     }
 
     pub(super) fn company_pin_offer_dialog(&mut self, ctx: &egui::Context) {
-        if self.wb.company_pin_offer.is_none() {
+        if self.wb.parts_ui.company_pin_offer.is_none() {
             return;
         }
         if self.backend.document().is_none() {
-            self.wb.company_pin_offer = None;
+            self.wb.parts_ui.company_pin_offer = None;
             return;
         }
         let (mut use_it, mut not_now) = (false, false);
@@ -251,12 +251,12 @@ impl NovoApp {
             },
         );
         if use_it {
-            if let Some(text) = self.wb.company_pin_offer.take() {
+            if let Some(text) = self.wb.parts_ui.company_pin_offer.take() {
                 self.set_pin_templates(&text);
                 self.message(Level::Info, "Using the company pin names in this project");
             }
         } else if not_now || modal.should_close() {
-            self.wb.company_pin_offer = None;
+            self.wb.parts_ui.company_pin_offer = None;
         }
     }
 

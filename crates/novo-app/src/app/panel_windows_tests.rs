@@ -130,7 +130,7 @@ fn about_and_preferences_are_windows_that_open_on_screen_and_move() {
         let (_dir, mut d) = open_project();
         match name {
             "about" => d.app.show_about = true,
-            _ => d.app.wb.preferences = true,
+            _ => d.app.wb.shell.preferences = true,
         }
         settle(&mut d);
         let win = egui::Id::new(("modal", id));
@@ -215,7 +215,7 @@ fn a_double_click_on_a_title_does_not_fold_the_panel_it_maximises() {
 #[test]
 fn a_double_click_on_a_modal_title_maximises_it_and_again_restores_it() {
     let (_dir, mut d) = open_project();
-    d.app.wb.preferences = true;
+    d.app.wb.shell.preferences = true;
     settle(&mut d);
     let win = egui::Id::new(("modal", "preferences"));
     let home = rect_of(&d, win).expect("preferences is shown");
@@ -231,7 +231,10 @@ fn a_double_click_on_a_modal_title_maximises_it_and_again_restores_it() {
     double_click(&mut d, big.center_top() + egui::vec2(0.0, 10.0), t);
     let back = rect_of(&d, win).unwrap();
     assert!(near(back, home), "{home:?} -> {back:?}");
-    assert!(d.app.wb.preferences, "the restored window is still open");
+    assert!(
+        d.app.wb.shell.preferences,
+        "the restored window is still open"
+    );
 }
 
 #[test]

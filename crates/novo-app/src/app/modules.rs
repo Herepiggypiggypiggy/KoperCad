@@ -195,11 +195,6 @@ mod languages;
 mod languages_tests;
 mod layout_presets;
 mod learn;
-mod learn_demo;
-mod learn_labels;
-mod learn_solve;
-mod learn_suite;
-mod learn_ui;
 mod link;
 mod live;
 mod live_anim;
@@ -219,8 +214,6 @@ mod net_trace;
 mod numbering;
 mod onboarding;
 mod outline;
-mod outline_items;
-mod outline_tree;
 mod pages;
 mod panel;
 mod panel_dock;
@@ -431,12 +424,6 @@ mod icon_gallery_tests;
 #[cfg(test)]
 mod kitting_tests;
 #[cfg(test)]
-mod learn_nav_tests;
-#[cfg(test)]
-mod learn_replay;
-#[cfg(test)]
-mod learn_tests;
-#[cfg(test)]
 mod lesson_claims_bench_tests;
 #[cfg(test)]
 mod lesson_claims_tests;
@@ -454,8 +441,6 @@ mod numbering_tests;
 mod onboarding_tests;
 #[cfg(test)]
 mod open_clean_tests;
-#[cfg(test)]
-mod outline_tests;
 #[cfg(test)]
 mod page_commands_tests;
 #[cfg(test)]
@@ -496,6 +481,8 @@ mod ui_gaps_tests;
 mod variants_tests;
 #[cfg(test)]
 mod whats_new_tests;
+#[cfg(test)]
+mod wire_size_tests;
 #[cfg(test)]
 mod wiring_fix_tests;
 #[cfg(test)]

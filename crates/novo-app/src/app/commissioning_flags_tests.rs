@@ -114,7 +114,7 @@ fn the_flags_follow_the_data_and_a_failed_job_keeps_its_triangle_until_it_works(
         .find(|t| t.pages.contains(&page) && matches!(t.target, Target::Wire(_)))
         .unwrap()
         .target;
-    d.app.wb.commissioning.as_mut().unwrap().decide(
+    d.app.wb.modes.commissioning.as_mut().unwrap().decide(
         wire,
         CheckKind::Continuity,
         CheckState::Failed,
