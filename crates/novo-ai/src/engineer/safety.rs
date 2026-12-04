@@ -42,6 +42,31 @@ pub fn safety_circuit(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<St
     if estops + doors == 0 {
         return Err("a safety circuit needs at least one emergency stop or guard door".into());
     }
+    // refuse before anything is drawn: a value outside its list, or a function that would
+    // overwrite one of the same name
+    if let Some(f) = args.get("function").filter(|f| f.is_object()) {
+        for (k, ok) in [
+            ("severity", &["S1", "S2"][..]),
+            ("frequency", &["F1", "F2"]),
+            ("avoidance", &["P1", "P2"]),
+            ("category", &["B", "1", "2", "3", "4"]),
+        ] {
+            if let Some(v) = text_of(&f[k])
+                && !ok.contains(&v.as_str())
+            {
+                return Err(format!("function {k} must be one of {}", ok.join(", ")));
+            }
+        }
+        let name = text_of(&f["name"]).unwrap_or_else(|| "Emergency stop".into());
+        if functions(tx.project()).iter().any(|x| x.name == name)
+            && f["replace"].as_bool() != Some(true)
+        {
+            return Err(format!(
+                "a safety function named \"{name}\" already exists: give another name, or \
+                 replace: true to overwrite it"
+            ));
+        }
+    }
     let reset = args["reset"].as_bool().unwrap_or(true);
     let supply = text_of(&args["supply"]).unwrap_or_else(|| "24V".into());
     let output_supply = text_of(&args["output_supply"]).unwrap_or_else(|| supply.clone());
@@ -210,10 +235,30 @@ pub fn safety_circuit(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<St
     }
     // the safety function, bound by tag; no reliability numbers are invented
     let mut note = String::new();
-    if let Some(f) = args.get("function").filter(|f| f.is_object()) {
+    // The risk graph values and the category come from the person's risk assessment: none of
+    // them is assumed. Without all four the circuit is built and the function is not registered.
+    let function = args.get("function").filter(|f| f.is_object());
+    let missing: Vec<&str> = function
+        .map(|f| {
+            ["severity", "frequency", "avoidance", "category"]
+                .into_iter()
+                .filter(|k| text_of(&f[*k]).is_none())
+                .collect()
+        })
+        .unwrap_or_default();
+    if !missing.is_empty() {
+        note = format!(
+            " The safety function is NOT registered: {} not given. They come from the risk \
+             assessment (severity S1 or S2, frequency F1 or F2, avoidance P1 or P2, category B \
+             to 4) and are not assumed; ask the person, then call safety_circuit's function again \
+             or add the function in the Safety functions window.",
+            missing.join(", ")
+        );
+    }
+    if let Some(f) = function.filter(|_| missing.is_empty()) {
         let name = text_of(&f["name"]).unwrap_or_else(|| "Emergency stop".into());
-        let pick = |k: &str, d: &str, ok: &[&str]| -> Result<String, String> {
-            let v = text_of(&f[k]).unwrap_or_else(|| d.into());
+        let pick = |k: &str, _d: &str, ok: &[&str]| -> Result<String, String> {
+            let v = text_of(&f[k]).unwrap_or_default();
             ok.contains(&v.as_str())
                 .then_some(v)
                 .ok_or_else(|| format!("function {k} must be one of {}", ok.join(", ")))
@@ -308,6 +353,11 @@ mod tests {
     use crate::engineer::{EngineerHost, Resources, layout};
     use serde_json::json;
 
+    fn full() -> serde_json::Value {
+        json!({"name": "Emergency stop", "severity": "S2", "frequency": "F1",
+               "avoidance": "P1", "category": "3"})
+    }
+
     fn host() -> EngineerHost {
         let mut h = EngineerHost::new(
             novo_core::Project::new("T"),
@@ -355,7 +405,7 @@ mod tests {
             .apply(
                 "safety_circuit",
                 &json!({"page": "1", "estops": 1,
-                        "function": {"name": "Emergency stop", "category": "3"}}),
+                        "function": full()}),
             )
             .unwrap();
         assert!(said.contains("not rated"), "{said}");
@@ -373,6 +423,7 @@ mod tests {
             "safety_circuit",
             &json!({"page": "1", "estops": 2, "doors": 1,
                     "function": {"name": "Emergency stop", "category": "3",
+                                 "severity": "S2", "frequency": "F1", "avoidance": "P1",
                                  "actuators": ["-K1", "-K2"]}}),
         )
         .unwrap();
@@ -387,6 +438,45 @@ mod tests {
             assert_eq!(d1, d2, "{b:?}");
         }
         assert_eq!(list[0].blocks[0].channel1.len(), 3);
+    }
+
+    #[test]
+    fn missing_risk_values_are_not_assumed_and_the_circuit_is_still_built() {
+        let mut h = host();
+        let said = h
+            .apply(
+                "safety_circuit",
+                &json!({"page": "1", "function": {"name": "Emergency stop", "category": "3"}}),
+            )
+            .unwrap();
+        assert!(said.contains("NOT registered"), "{said}");
+        assert!(said.contains("severity, frequency, avoidance"), "{said}");
+        assert!(novo_checks::safety::functions(h.draft()).is_empty());
+        assert!(h.draft().symbols().count() > 0);
+    }
+
+    #[test]
+    fn a_function_of_the_same_name_is_not_overwritten() {
+        let mut h = host();
+        h.apply("safety_circuit", &json!({"page": "1", "function": full()}))
+            .unwrap();
+        let before = novo_checks::safety::functions(h.draft());
+        let symbols = h.draft().symbols().count();
+        let e = h
+            .apply("safety_circuit", &json!({"page": "1", "function": full()}))
+            .unwrap_err();
+        assert!(e.contains("already exists"), "{e}");
+        assert_eq!(h.draft().symbols().count(), symbols);
+        assert_eq!(
+            novo_checks::safety::functions(h.draft()).len(),
+            before.len()
+        );
+        let mut replace = full();
+        replace["replace"] = json!(true);
+        h.apply("add_page", &json!({"name": "2"})).unwrap();
+        h.apply("safety_circuit", &json!({"page": "2", "function": replace}))
+            .unwrap();
+        assert_eq!(novo_checks::safety::functions(h.draft()).len(), 1);
     }
 
     #[test]
