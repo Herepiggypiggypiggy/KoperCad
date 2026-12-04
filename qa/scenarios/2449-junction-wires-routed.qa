@@ -1,6 +1,5 @@
 @title Cabinet Routes: wires that end on junctions are routed (the starter's start button and hold-in circuit)
 @area Cabinet
-@sizes 1366x768
 # Example project, Place all, Route all wires: the Routes panel counts the wires behind the junctions too.
 open_starter_example
 wait 20
