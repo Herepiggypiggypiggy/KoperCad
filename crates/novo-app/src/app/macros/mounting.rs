@@ -14,10 +14,10 @@ const SIZES_NOTE: &str =
 
 /// The header of the collapsible mounting view: the tag stays visible when it
 /// is folded.
-pub(super) const HEADER: &str = "Mounting view (suggestion)";
+pub(in crate::app) const HEADER: &str = "Mounting view (suggestion)";
 
 /// Paints `view` at most `max_width` wide, with its lists below.
-pub(super) fn show(ui: &mut egui::Ui, view: &MountingView, values: &[(String, String)]) {
+pub(in crate::app) fn show(ui: &mut egui::Ui, view: &MountingView, values: &[(String, String)]) {
     let pal = crate::theme::ui_palette();
     let (pw, ph) = (view.plate.width, view.plate.height);
     let width = ui.available_width().min(380.0);
@@ -26,12 +26,12 @@ pub(super) fn show(ui: &mut egui::Ui, view: &MountingView, values: &[(String, St
         "Plate {pw:.0} x {ph:.0} mm, rails {}",
         view.rails.len()
     ));
-    super::window_help::add(ui.ctx(), "Layout suggestion, not a measured cabinet.");
+    crate::app::window_help::add(ui.ctx(), "Layout suggestion, not a measured cabinet.");
     let (rect, _) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::hover());
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, 4.0, pal.sunken);
     if let Some((scale, offset)) =
-        super::macro_thumb::fit((Point::new(0.0, 0.0), Point::new(pw, ph)), rect.size(), 6.0)
+        super::thumb::fit((Point::new(0.0, 0.0), Point::new(pw, ph)), rect.size(), 6.0)
     {
         let at = |x: f64, y: f64| {
             rect.min + egui::vec2(x as f32 * scale + offset.x, y as f32 * scale + offset.y)
@@ -105,5 +105,5 @@ pub(super) fn show(ui: &mut egui::Ui, view: &MountingView, values: &[(String, St
         false,
     );
     list(ui, "On the machine", view.field().collect(), true);
-    super::dialog_ui::explained(ui, "About these sizes", SIZES_NOTE);
+    crate::app::dialog_ui::explained(ui, "About these sizes", SIZES_NOTE);
 }

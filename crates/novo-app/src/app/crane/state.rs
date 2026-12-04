@@ -4,8 +4,8 @@
 //! model once it is there. Everything that follows from the file (the guessed roles, the plan) is
 //! rebuilt from `want`, so undo, a reopened project and the window all agree.
 
-use super::crane_model_load::{Loading, guess_roles};
-use super::crane_setup::ModelRef;
+use super::load::{Loading, guess_roles};
+use super::setup::ModelRef;
 use novo_view3d::crane_model::{CraneModel, ModelPlan, Orientation, PartRole, hook_bounds, plan};
 use novo_view3d::crane_motion::{Group, Rig, rig};
 use novo_view3d::crane_user::{UserCrane, from_plan, is_hoist_unit};
@@ -34,7 +34,7 @@ struct Loaded {
 
 /// What the slot has to say to the window.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) enum Status {
+pub(in crate::app) enum Status {
     /// No model asked for.
     None,
     /// Reading the file.
@@ -57,7 +57,7 @@ pub(super) enum Status {
 
 /// One solid for the parts list.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct PartRow {
+pub(in crate::app) struct PartRow {
     pub name: String,
     pub role: PartRole,
     pub guessed: PartRole,
@@ -68,7 +68,7 @@ pub(super) struct PartRow {
 }
 
 /// The model as the picture of a running crane needs it.
-pub(super) struct Motion<'a> {
+pub(in crate::app) struct Motion<'a> {
     pub generation: u64,
     pub plan: &'a ModelPlan,
     pub rig: &'a Rig,
@@ -78,7 +78,7 @@ pub(super) struct Motion<'a> {
 }
 
 #[derive(Default)]
-pub(super) struct ModelSlot {
+pub(in crate::app) struct ModelSlot {
     want: Option<ModelRef>,
     loaded: Option<Loaded>,
     loading: Option<Loading>,
@@ -86,7 +86,7 @@ pub(super) struct ModelSlot {
     generation: u64,
     /// The solid the person points at in the parts list (index into the listed rows).
     highlight: Option<usize>,
-    pub(super) parts_open: bool,
+    pub(in crate::app) parts_open: bool,
 }
 
 fn file_name(path: &str) -> String {
@@ -97,12 +97,12 @@ fn file_name(path: &str) -> String {
 
 impl ModelSlot {
     /// What the picture is asked to show.
-    pub(super) fn want(&self) -> Option<&ModelRef> {
+    pub(in crate::app) fn want(&self) -> Option<&ModelRef> {
         self.want.as_ref()
     }
 
     /// Takes what the project holds (a project opened, an undo).
-    pub(super) fn set_want(&mut self, want: Option<ModelRef>) {
+    pub(in crate::app) fn set_want(&mut self, want: Option<ModelRef>) {
         if self.want.as_ref().map(|m| &m.path) != want.as_ref().map(|m| &m.path) {
             self.failed = None;
         }
@@ -110,25 +110,25 @@ impl ModelSlot {
     }
 
     /// The person picked a file.
-    pub(super) fn pick(&mut self, path: &Path) {
+    pub(in crate::app) fn pick(&mut self, path: &Path) {
         self.failed = None;
         self.want = Some(ModelRef::new(path.to_string_lossy().into_owned()));
     }
 
     /// Back to the generic crane.
-    pub(super) fn clear(&mut self) {
+    pub(in crate::app) fn clear(&mut self) {
         self.want = None;
     }
 
     /// Whether a model is on screen in place of the generic crane.
-    pub(super) fn shown(&self) -> bool {
+    pub(in crate::app) fn shown(&self) -> bool {
         match (&self.want, &self.loaded) {
             (Some(w), Some(l)) => w.path == l.path,
             _ => false,
         }
     }
 
-    pub(super) fn status(&self) -> Status {
+    pub(in crate::app) fn status(&self) -> Status {
         let Some(want) = &self.want else {
             return Status::None;
         };
@@ -159,7 +159,7 @@ impl ModelSlot {
     /// Moves the slot towards what is wanted: starts a reading, takes a finished one, re-places the
     /// model when its orientation or roles changed. Returns whether the picture changed. `wake`
     /// repaints the window when a reading finishes.
-    pub(super) fn update(&mut self, wake: impl Fn() + Send + 'static) -> bool {
+    pub(in crate::app) fn update(&mut self, wake: impl Fn() + Send + 'static) -> bool {
         let Some(want) = self.want.clone() else {
             let had = self.loaded.take().is_some();
             self.loading = None;
@@ -223,14 +223,14 @@ impl ModelSlot {
     }
 
     /// What a camera frames to see the hook of the model.
-    pub(super) fn hook_bounds(&self) -> Option<Aabb> {
+    pub(in crate::app) fn hook_bounds(&self) -> Option<Aabb> {
         let l = self.loaded.as_ref().filter(|_| self.shown())?;
         Some(hook_bounds(&l.plan))
     }
 
     /// The model with its motion, for the picture of a running crane: the generation (counts the
     /// plans), the plan, the rig, the meshes and the solid pointed at in the parts list.
-    pub(super) fn motion(&self) -> Option<Motion<'_>> {
+    pub(in crate::app) fn motion(&self) -> Option<Motion<'_>> {
         let l = self.loaded.as_ref().filter(|_| self.shown())?;
         Some(Motion {
             generation: l.generation,
@@ -243,7 +243,7 @@ impl ModelSlot {
     }
 
     /// The solids with their roles, in file order (solids without triangles are not listed).
-    pub(super) fn rows(&self) -> Vec<PartRow> {
+    pub(in crate::app) fn rows(&self) -> Vec<PartRow> {
         let Some(l) = self.loaded.as_ref().filter(|_| self.shown()) else {
             return Vec::new();
         };
@@ -283,7 +283,7 @@ impl ModelSlot {
     }
 
     /// Sets the role of the `n`th listed solid.
-    pub(super) fn set_role(&mut self, n: usize, role: PartRole) {
+    pub(in crate::app) fn set_role(&mut self, n: usize, role: PartRole) {
         let Some(i) = self.file_index(n) else { return };
         let Some(l) = &self.loaded else { return };
         let Some(want) = &mut self.want else { return };
@@ -295,21 +295,21 @@ impl ModelSlot {
     }
 
     /// Gives every solid the role its name suggests.
-    pub(super) fn reset_roles(&mut self) {
+    pub(in crate::app) fn reset_roles(&mut self) {
         if let Some(w) = &mut self.want {
             w.roles.clear();
         }
     }
 
     /// Points at the `n`th listed solid (or at none): it shows in the highlight colour.
-    pub(super) fn set_highlight(&mut self, n: Option<usize>) {
+    pub(in crate::app) fn set_highlight(&mut self, n: Option<usize>) {
         if self.highlight == n {
             return;
         }
         self.highlight = n;
     }
 
-    pub(super) fn set_orientation(&mut self, o: Orientation) {
+    pub(in crate::app) fn set_orientation(&mut self, o: Orientation) {
         if let Some(w) = &mut self.want {
             w.orientation = o;
         }
@@ -375,8 +375,8 @@ impl Loaded {
 
 /// Loads a model right away for tests.
 #[cfg(test)]
-pub(super) fn load_now(slot: &mut ModelSlot, path: &Path) {
-    use super::crane_model_load::load;
+pub(in crate::app) fn load_now(slot: &mut ModelSlot, path: &Path) {
+    use super::load::load;
     use std::sync::atomic::AtomicBool;
     slot.pick(path);
     let model = load(path, &AtomicBool::new(false)).unwrap();
@@ -386,8 +386,8 @@ pub(super) fn load_now(slot: &mut ModelSlot, path: &Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::super::crane_model_load::load;
     use super::*;
+    use crate::app::crane::load::load;
     use novo_view3d::crane_model::UpAxis;
 
     fn fixture() -> PathBuf {

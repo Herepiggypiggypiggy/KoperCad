@@ -275,8 +275,8 @@ impl NovoApp {
     /// The EMC example: the starter plus a drive, a motor cable and signals.
     pub(super) fn open_emc_example(&mut self) {
         self.open_built_example(
-            super::emc_demo::EMC_EXAMPLE_NAME,
-            super::emc_demo::build_emc_example,
+            super::emc::demo::EMC_EXAMPLE_NAME,
+            super::emc::demo::build_emc_example,
         );
     }
 

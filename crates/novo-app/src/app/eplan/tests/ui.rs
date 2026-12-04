@@ -9,7 +9,7 @@ use crate::actions::Action;
 use crate::app::eplan::export::EplanExport;
 use crate::app::eplan::import::languages_in;
 use crate::app::gate1_tests::Drive;
-use crate::app::plc_card::overview;
+use crate::app::plc::card::overview;
 
 fn open() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();

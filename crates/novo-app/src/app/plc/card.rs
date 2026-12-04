@@ -14,7 +14,7 @@ use novo_plc::card::start_key;
 use novo_plc::commands::{NewCardLayout, add_card};
 use novo_plc::{AddressStyle, CardLayout, ChannelType, PlcIndex, Space, cards, next_start};
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// The Add PLC card dialog's fields.
 #[derive(Debug, Clone, Default)]
@@ -126,7 +126,7 @@ impl PlcCardForm {
 
 impl NovoApp {
     /// Opens the Add PLC card dialog.
-    pub(super) fn open_plc_card_dialog(&mut self) {
+    pub(in crate::app) fn open_plc_card_dialog(&mut self) {
         if self.current_page.is_none() {
             self.message(Level::Info, "Open a page to add a PLC card to");
             return;
@@ -217,7 +217,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn plc_card_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn plc_card_dialog(&mut self, ctx: &egui::Context) {
         let Some(form) = &mut self.wb.plc_card else {
             return;
         };
@@ -234,7 +234,7 @@ impl NovoApp {
             }),
             _ => [String::new(), String::new()],
         };
-        let modal = super::panel::modal(ctx, "plc_card", "Add PLC card", [420.0, 0.0], |ui| {
+        let modal = crate::app::panel::modal(ctx, "plc_card", "Add PLC card", [420.0, 0.0], |ui| {
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
                 ui.label("Start from");
@@ -281,8 +281,7 @@ impl NovoApp {
                     );
                     ui.end_row();
                     ui.label("Address style");
-                    if let Some(style) = super::plc_style::picker(ui, "plc_card_style", form.style)
-                    {
+                    if let Some(style) = super::style::picker(ui, "plc_card_style", form.style) {
                         form.style = style;
                     }
                     ui.end_row();
@@ -295,7 +294,7 @@ impl NovoApp {
                 format!("Layout: {layout}. Left empty, the starts follow the cards already there.")
             });
             if let Some(p) = &form.problem {
-                super::flags_inline::note_row(
+                crate::app::flags_inline::note_row(
                     ui,
                     novo_flags::Severity::Yellow,
                     false,
@@ -402,7 +401,7 @@ fn issue_title(text: &str) -> String {
 }
 
 impl NovoApp {
-    pub(super) fn plc_overview_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn plc_overview_window(&mut self, ctx: &egui::Context) {
         if !self.wb.plc_overview {
             return;
         }
@@ -418,10 +417,13 @@ impl NovoApp {
         let mut open = true;
         let (mut add, mut renumber) = (false, false);
         // Below the menu bar: egui's own default place covers the menu names.
-        super::panel::dialog(ctx, "PLC overview", [460.0, 0.0])
-            .id(super::panel::keep_id(ctx, egui::Id::new("plc_overview")))
+        crate::app::panel::dialog(ctx, "PLC overview", [460.0, 0.0])
+            .id(crate::app::panel::keep_id(
+                ctx,
+                egui::Id::new("plc_overview"),
+            ))
             .default_pos(egui::pos2(16.0, 56.0))
-            .open(super::panel::esc(ctx, &mut open))
+            .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 if rows.is_empty() {
                     ui.label("The project has no PLC cards yet.");
@@ -466,7 +468,7 @@ impl NovoApp {
                                             r.output.as_deref().unwrap_or("none")
                                         ));
                                         if let Some(p) = &r.problem {
-                                            super::flags_inline::note_row(
+                                            crate::app::flags_inline::note_row(
                                                 ui,
                                                 novo_flags::Severity::Yellow,
                                                 false,
@@ -492,7 +494,7 @@ impl NovoApp {
                                 } else {
                                     novo_flags::Severity::Yellow
                                 };
-                                super::flags_inline::note_row(
+                                crate::app::flags_inline::note_row(
                                     ui,
                                     severity,
                                     false,

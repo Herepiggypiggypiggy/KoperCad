@@ -191,7 +191,7 @@ fn the_emergency_stop_of_the_radio_stops_everything() {
 fn the_3d_picture_is_set_to_the_bridge_and_the_crab_with_their_end_limits() {
     let r = rig();
     let project = r.doc.project();
-    let setup = super::crane_setup::CraneSetup::from_properties(&project.info().properties);
+    let setup = super::crane::setup::CraneSetup::from_properties(&project.info().properties);
     assert_eq!(setup.bridge_axis.as_deref(), Some("=CRN+FLD-M21"));
     assert_eq!(setup.trolley_axis.as_deref(), Some("=CRN+FLD-M22"));
     let axes = drive_run::travel_ids(project);

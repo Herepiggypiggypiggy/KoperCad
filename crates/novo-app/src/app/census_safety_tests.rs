@@ -5,12 +5,12 @@
 //! per area, so two lane PRs never edit the same number) and only goes down.
 
 const FILES: &[&str] = &[
-    "emc",
-    "emc_adapter",
-    "emc_view",
-    "emc_schematic",
-    "emc_record",
-    "emc_plate",
+    "emc/mod",
+    "emc/adapter",
+    "emc/view",
+    "emc/schematic",
+    "emc/record",
+    "emc/plate",
     "safety/mod",
     "safety/calc",
     "safety/functions",

@@ -12,15 +12,23 @@ use eframe::egui;
 use novo_emc::project as emc;
 use novo_emc::{Band, Fix, Level, Report, Severity, Status, Subject};
 
-use super::NovoApp;
-use super::emc_view::{WhatIfAction, WhatIfView};
-use super::workspace::Workspace;
+pub(in crate::app) mod adapter;
+pub(in crate::app) mod demo;
+pub(in crate::app) mod plate;
+pub(in crate::app) mod record;
+pub(in crate::app) mod schematic;
+pub(in crate::app) mod stub;
+pub(in crate::app) mod view;
+
+use crate::app::NovoApp;
+use crate::app::emc::view::{WhatIfAction, WhatIfView};
+use crate::app::workspace::Workspace;
 
 /// The report for one revision of the project, so the window does not route
 /// every wire on every frame.
 #[derive(Default)]
-pub(super) struct EmcState {
-    pub(super) open: bool,
+pub(in crate::app) struct EmcState {
+    pub(in crate::app) open: bool,
     cache: Option<(u64, Cached)>,
     /// What the last Apply did, in a sentence.
     done: Option<String>,
@@ -34,17 +42,17 @@ pub(super) struct EmcState {
     preview_fresh: bool,
     /// The control a lesson step points at in this window: scrolled into view
     /// once when the step opens.
-    pub(super) reveal: Option<&'static str>,
+    pub(in crate::app) reveal: Option<&'static str>,
 }
 
 impl EmcState {
     #[cfg(test)]
-    pub(super) fn previewed(&self) -> Option<&Result<emc::Preview, String>> {
+    pub(in crate::app) fn previewed(&self) -> Option<&Result<emc::Preview, String>> {
         self.preview.as_ref().map(|(_, _, p)| p)
     }
 
     #[cfg(test)]
-    pub(super) fn done_text(&self) -> Option<&str> {
+    pub(in crate::app) fn done_text(&self) -> Option<&str> {
         self.done.as_deref()
     }
 }
@@ -146,7 +154,7 @@ fn field_section(
         .id_salt("emc_field_section")
         .default_open(false)
         .show(ui, |ui| {
-    super::dialog_ui::explained(ui, "Model, never a measurement", "A model: the currents below, on the routed wires, add up by Biot-Savart (go and return and the three phases cancel as drawn). Differential current only: no common-mode current, no door or cabinet screening. Order of magnitude, never a measurement.");
+    crate::app::dialog_ui::explained(ui, "Model, never a measurement", "A model: the currents below, on the routed wires, add up by Biot-Savart (go and return and the three phases cancel as drawn). Differential current only: no common-mode current, no door or cabinet screening. Order of magnitude, never a measurement.");
     ui.horizontal_wrapped(|ui| {
         ui.label("Frequency");
         if let Some(hz) = number(ui, "emc_field_hz", cached.params.hz, 1.0, 1.0..=30.0e6, " Hz", "Frequency of the currents. From 1 kHz up the plate counts as a conducting plane") {
@@ -263,7 +271,7 @@ fn drawn_on_plate(fix: &Fix) -> bool {
 /// What a previewed fix would change, with Apply and Cancel at the top so
 /// they stay in reach in a short window. Returns true for Apply; `cancel`
 /// is set for Cancel. `scroll` brings the card into view (just opened).
-pub(super) fn preview_card(
+pub(in crate::app) fn preview_card(
     ui: &mut egui::Ui,
     preview: &Result<emc::Preview, String>,
     cancel: &mut bool,
@@ -337,7 +345,7 @@ pub(super) fn preview_card(
                 // not background: it stays on the screen. The general
                 // disclaimer is behind the "?".
                 ui.add(egui::Label::new(egui::RichText::new(&v.said).weak()).wrap());
-                super::dialog_ui::explained(
+                crate::app::dialog_ui::explained(
                     ui,
                     "Model run, never compliance",
                     "A model run on the rules and estimates above. It records what the build must do; the cabinet has to be built that way. Never compliance.",
@@ -356,7 +364,7 @@ pub(super) fn preview_card(
 impl EmcState {
     /// The fix being previewed and what it would change, when it was worked
     /// out on the project as it is now.
-    pub(super) fn shown_preview(
+    pub(in crate::app) fn shown_preview(
         &self,
         revision: u64,
     ) -> Option<(Fix, Result<emc::Preview, String>)> {
@@ -367,14 +375,14 @@ impl EmcState {
     }
 
     /// Takes the preview card's fresh flag (scroll it into view once).
-    pub(super) fn take_fresh(&mut self) -> bool {
+    pub(in crate::app) fn take_fresh(&mut self) -> bool {
         std::mem::take(&mut self.preview_fresh)
     }
 }
 
 impl NovoApp {
     /// What a preview card asked for: preview a fix, cancel it, or apply it.
-    pub(super) fn emc_preview_actions(
+    pub(in crate::app) fn emc_preview_actions(
         &mut self,
         want: Option<Fix>,
         cancel: bool,
@@ -400,7 +408,7 @@ impl NovoApp {
 
     /// The EMC report of the current project revision, worked out once and
     /// shared by the EMC window and the triangle popovers.
-    pub(super) fn emc_cache(&mut self) {
+    pub(in crate::app) fn emc_cache(&mut self) {
         let Some(doc) = self.backend.document() else {
             return;
         };
@@ -421,7 +429,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn emc_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn emc_window(&mut self, ctx: &egui::Context) {
         if !self.emc.open {
             return;
         }
@@ -446,7 +454,7 @@ impl NovoApp {
         let mut apply: Option<Fix> = None;
         let mut want_preview: Option<Fix> = None;
         let mut cancel_preview = false;
-        let mut save_record: Option<super::emc_record::EmcRecordFormat> = None;
+        let mut save_record: Option<crate::app::emc::record::EmcRecordFormat> = None;
         let mut show_view: Option<Workspace> = None;
         // Lesson anchors of the window: the first Preview, Apply and "On the plate".
         let mut first_preview: Option<(egui::Rect, bool)> = None;
@@ -466,8 +474,8 @@ impl NovoApp {
         let mut set_current: Option<(u64, Option<f64>)> = None;
         let mut set_setting: Option<(&'static str, Option<novo_core::Value>)> = None;
         let mut open = true;
-        super::panel::dialog(ctx, "EMC check", [680.0, 540.0])
-            .open(super::panel::esc(ctx, &mut open))
+        crate::app::panel::dialog(ctx, "EMC check", [680.0, 540.0])
+            .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 let mut on = enabled;
                 if ui
@@ -479,9 +487,9 @@ impl NovoApp {
                 }
                 if !enabled {
                     ui.weak("Off: findings are a preview");
-                    super::window_help::add(ui.ctx(), "Off: the findings below are a preview and do not appear in the Issues list.");
+                    crate::app::window_help::add(ui.ctx(), "Off: the findings below are a preview and do not appear in the Issues list.");
                 }
-                super::dialog_ui::explained(
+                crate::app::dialog_ui::explained(
                     ui,
                     novo_emc::DESIGN_AID,
                     "Findings are rules on what is drawn, geometric indices and closed-form estimates with planning distances from common practice; clause numbers are unverified.",
@@ -495,14 +503,14 @@ impl NovoApp {
                         .on_hover_text("The findings with what to do at the bench, the rules in the check, the assumptions and what is not checked, next to the project file. The PDF replaces an earlier record of yours; the Excel file never replaces one (a numbered name is used)")
                         .clicked()
                     {
-                        save_record = Some(super::emc_record::EmcRecordFormat::Pdf);
+                        save_record = Some(crate::app::emc::record::EmcRecordFormat::Pdf);
                     }
                     if ui
                         .button("Save EMC record (Excel)")
                         .on_hover_text("One row per finding, for filtering and sorting. An earlier Excel record is never replaced: the file gets a number")
                         .clicked()
                     {
-                        save_record = Some(super::emc_record::EmcRecordFormat::Excel);
+                        save_record = Some(crate::app::emc::record::EmcRecordFormat::Excel);
                     }
                 });
                 ui.add_space(6.0);
@@ -516,14 +524,14 @@ impl NovoApp {
                                 ui.label(format!("{} {n}", class.label()));
                             }
                         });
-                        super::dialog_ui::explained(ui, "Wire classes", "Each class is read from the drawing (drive outputs, safety and analog devices, potentials); set `emc.class` on a wire or cable to override it.");
+                        crate::app::dialog_ui::explained(ui, "Wire classes", "Each class is read from the drawing (drive outputs, safety and analog devices, potentials); set `emc.class` on a wire or cable to override it.");
                     }
                     ui.add_space(6.0);
                     field_section(ui, cached, &mut set_current, &mut set_setting);
                     ui.add_space(6.0);
                     novo_theme::widgets::section_label(ui, &format!("Findings ({})", report.findings.len()));
                     if report.findings.is_empty() {
-                        super::dialog_ui::explained(ui, "No finding: not a statement the design is fine", "No finding. That is not a statement that the design is fine: see Not checked below.");
+                        crate::app::dialog_ui::explained(ui, "No finding: not a statement the design is fine", "No finding. That is not a statement that the design is fine: see Not checked below.");
                     }
                     for f in &report.findings {
                         let colour = match f.severity {
@@ -601,7 +609,7 @@ impl NovoApp {
                         egui::CollapsingHeader::new(egui::RichText::new(format!("{name}: {} of 100, {}", s.points, s.band.label().to_lowercase())).color(band))
                             .id_salt(("emc_run", s.points, &name))
                             .show(ui, |ui| {
-                                super::dialog_ui::explained(ui, "Score", "The score is the sum of these reasons, capped at 100. It orders wires for attention; it is not a measurement.");
+                                crate::app::dialog_ui::explained(ui, "Score", "The score is the sum of these reasons, capped at 100. It orders wires for attention; it is not a measurement.");
                                 for r in &s.reasons {
                                     ui.label(format!("+{}  {}  {}", r.points, r.rule, r.text));
                                 }
@@ -661,7 +669,7 @@ impl NovoApp {
     }
 
     /// States (or clears) the current of a wire for the field estimate, one undo step.
-    pub(super) fn emc_set_current(&mut self, wire: u64, amps: Option<f64>) {
+    pub(in crate::app) fn emc_set_current(&mut self, wire: u64, amps: Option<f64>) {
         let id = novo_core::WireId::from(wire);
         self.edit_project("EMC: wire current", |tx| {
             tx.set_property(id, "emc.current_a", amps.map(novo_core::Value::Float))
@@ -669,7 +677,11 @@ impl NovoApp {
     }
 
     /// Sets or clears a project setting of the field estimate (`emc.<key>`), one undo step.
-    pub(super) fn emc_set_setting(&mut self, key: &'static str, value: Option<novo_core::Value>) {
+    pub(in crate::app) fn emc_set_setting(
+        &mut self,
+        key: &'static str,
+        value: Option<novo_core::Value>,
+    ) {
         self.edit_project("EMC: field setting", |tx| {
             tx.set_info(|info| match &value {
                 Some(v) => {
@@ -683,12 +695,12 @@ impl NovoApp {
     }
 
     /// Turns the EMC rules on or off for the project (one undo step).
-    pub(super) fn emc_turn(&mut self, on: bool) {
+    pub(in crate::app) fn emc_turn(&mut self, on: bool) {
         self.edit_project("EMC check", |tx| emc::set_enabled(tx, on));
     }
 
     /// Works out what a suggestion would change, on a copy, for the window.
-    pub(super) fn emc_preview(&mut self, fix: &Fix) {
+    pub(in crate::app) fn emc_preview(&mut self, fix: &Fix) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
@@ -727,7 +739,7 @@ impl NovoApp {
     /// the program can apply, for the "Preview the fix" button (the preview
     /// shows in the EMC check window; nothing changes until Apply there).
     /// `None` when the finding only has advice to follow by hand.
-    pub(super) fn emc_fix_of(
+    pub(in crate::app) fn emc_fix_of(
         &mut self,
         flag: &novo_flags::Flag,
         rule: Option<&'static str>,
@@ -797,7 +809,7 @@ impl NovoApp {
     /// Per frame: hands the previewed copy to the two views, and does what
     /// their before/after banner asked for. A preview whose project has
     /// since changed is dropped.
-    pub(super) fn emc_whatif_sync(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn emc_whatif_sync(&mut self, ctx: &egui::Context) {
         let revision = self.backend.document().map(|d| d.project().revision());
         if self
             .emc
@@ -858,7 +870,7 @@ impl NovoApp {
     }
 
     /// Applies one suggestion as one undo step and says what it did.
-    pub(super) fn emc_apply(&mut self, fix: &Fix) {
+    pub(in crate::app) fn emc_apply(&mut self, fix: &Fix) {
         let mut said = String::new();
         let label = format!("EMC: {}", fix.hint());
         let ok = self.edit_project(&label, |tx| {
@@ -868,6 +880,9 @@ impl NovoApp {
         self.emc.done = ok.then_some(said);
     }
 }
+
+#[cfg(test)]
+mod tests;
 
 #[cfg(test)]
 mod findings_line_tests {

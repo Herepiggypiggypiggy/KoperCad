@@ -763,6 +763,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2238-assembly-pack-wire-table-with-cable-column | Assembly print pack: the wire table with its Cable column fits the page | Reports | both |  | 13 | - |
 | 2239-label-exports-use-the-save-dialog | Bench output: label sheets and P-touch CSV are saved where the file dialog says | Reports | both |  | 18 | - |
 | 224-macro-on-generated-page-1920 | Place macro from a generated page, wide window: it lands on the first drawing page | Schematic | 1920x1080 |  | 25 | - |
+| 2240-3d-heat-peel-and-section | 3D heat: Peel leaves out the walls between the camera and the inside, and Section cuts the picture | Heat | both |  | 54 | - |
 | 225-wire-test-list-whole-rows | Commissioning: Wire test list shows whole rows and a visible scroll bar, the button stays reachable | Commissioning | both |  | 22 | 23 |
 | 226-kitting-pick-list-wording | Kitting: bought bars say to buy, rows read cleanly, and the pick list numbers are explained | Reports | both |  | 13 | - |
 | 23-learn-challenge-solved-1920 | Challenge lesson repaired by hand ends on Solved (1920x1080) | Learn | 1920x1080 |  | 26 | - |

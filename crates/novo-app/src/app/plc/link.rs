@@ -13,13 +13,13 @@ use novo_plc::link::{
 };
 use novo_plc::{FromKey, PlcIndex};
 
-use super::pdf::write_replacing;
-use super::sheets::{hash, ours_or_free};
-use super::{Level, NovoApp, projects_dir};
+use crate::app::pdf::write_replacing;
+use crate::app::sheets::{hash, ours_or_free};
+use crate::app::{Level, NovoApp, projects_dir};
 
 impl NovoApp {
     /// Writes one of the PLC files next to the project; returns the paths.
-    pub(super) fn export_plc(&mut self, format: LinkFormat) -> Vec<std::path::PathBuf> {
+    pub(in crate::app) fn export_plc(&mut self, format: LinkFormat) -> Vec<std::path::PathBuf> {
         let Some((dir, stem)) = self.export_base() else {
             return Vec::new();
         };
@@ -114,7 +114,7 @@ impl NovoApp {
     }
 
     /// Asks for a tag file and opens the import preview.
-    pub(super) fn plc_import_tags(&mut self) {
+    pub(in crate::app) fn plc_import_tags(&mut self) {
         let mut dialog = crate::dialogs::FileDialog::new()
             .set_title("Import PLC tags")
             .add_filter("PLC tag file", &["csv", "xml", "xlsx"]);
@@ -170,12 +170,12 @@ impl NovoApp {
 
     /// The import preview: every channel that changes, and what was left
     /// alone. Enter applies, Esc leaves the project untouched.
-    pub(super) fn plc_import_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn plc_import_dialog(&mut self, ctx: &egui::Context) {
         let Some((name, plan)) = &self.wb.plc_import else {
             return;
         };
         let modal =
-            super::panel::modal(ctx, "plc_import", "Import PLC tags", [560.0, 520.0], |ui| {
+            crate::app::panel::modal(ctx, "plc_import", "Import PLC tags", [560.0, 520.0], |ui| {
                 ui.label(egui::RichText::new(name).weak());
                 ui.add_space(4.0);
                 ui.label(plan.summary());
@@ -264,7 +264,7 @@ impl NovoApp {
     }
 }
 
-pub(super) fn notes(ui: &mut egui::Ui, title: &str, lines: impl Iterator<Item = String>) {
+pub(in crate::app) fn notes(ui: &mut egui::Ui, title: &str, lines: impl Iterator<Item = String>) {
     let lines: Vec<String> = lines.collect();
     if lines.is_empty() {
         return;

@@ -19,9 +19,9 @@ use novo_core::{AnyId, PageId, Project, WireId};
 use novo_emc::{EmcClass, Fix, Origin, Shield, Termination};
 use novo_view3d::emc::Class;
 
-use super::NovoApp;
-use super::emc_adapter::class_of;
-use super::emc_view::{style, text_on};
+use crate::app::NovoApp;
+use crate::app::emc::adapter::class_of;
+use crate::app::emc::view::{style, text_on};
 
 /// Panel width.
 const WIDTH: f32 = 290.0;
@@ -30,7 +30,7 @@ const TAG_MIN_LEN: f32 = 40.0;
 
 /// What the drawing says about one wire.
 #[derive(Clone, Debug, PartialEq)]
-pub(super) struct Info {
+pub(in crate::app) struct Info {
     pub class: Class,
     pub emc: EmcClass,
     pub origin: Origin,
@@ -42,7 +42,7 @@ pub(super) struct Info {
 
 /// One finding of the EMC check that is about a cable.
 #[derive(Clone, Debug, PartialEq)]
-pub(super) struct CableFinding {
+pub(in crate::app) struct CableFinding {
     pub rule: &'static str,
     pub level: novo_emc::Level,
     pub message: String,
@@ -51,7 +51,7 @@ pub(super) struct CableFinding {
 
 /// What the card of a cable shows.
 #[derive(Clone, Debug, PartialEq)]
-pub(super) struct CableInfo {
+pub(in crate::app) struct CableInfo {
     pub tag: String,
     /// Cores that carry a wire or a signal, the shield core not counted.
     pub cores: usize,
@@ -72,7 +72,7 @@ fn fix_cable(fix: &Fix) -> Option<u64> {
 }
 
 /// What a finding's level means, in a few words beside it.
-pub(super) fn level_short(level: novo_emc::Level) -> &'static str {
+pub(in crate::app) fn level_short(level: novo_emc::Level) -> &'static str {
     match level {
         novo_emc::Level::Fact => "holds or it does not",
         novo_emc::Level::Index => "from geometry, for ordering",
@@ -82,7 +82,7 @@ pub(super) fn level_short(level: novo_emc::Level) -> &'static str {
 }
 
 /// The same in a sentence, for the hover.
-pub(super) fn level_about(level: novo_emc::Level) -> &'static str {
+pub(in crate::app) fn level_about(level: novo_emc::Level) -> &'static str {
     match level {
         novo_emc::Level::Fact => "Rule: a rule on what is drawn. It holds or it does not.",
         novo_emc::Level::Index => {
@@ -98,7 +98,7 @@ pub(super) fn level_about(level: novo_emc::Level) -> &'static str {
 }
 
 /// An end of a shield in words.
-pub(super) fn termination_word(t: Termination) -> String {
+pub(in crate::app) fn termination_word(t: Termination) -> String {
     match t {
         Termination::Full360 => "bonded all round".to_owned(),
         Termination::Pigtail(mm) => format!("on a pigtail of {} mm", mm.round() as i64),
@@ -109,14 +109,14 @@ pub(super) fn termination_word(t: Termination) -> String {
 
 /// The class of every wire of the project, once per revision.
 #[derive(Debug, Default, PartialEq)]
-pub(super) struct Data {
+pub(in crate::app) struct Data {
     pub wires: HashMap<u64, Info>,
     pub cables: HashMap<u64, CableInfo>,
 }
 
 impl Data {
     /// Reads the classes the way the EMC check does.
-    pub(super) fn of(project: &Project) -> Data {
+    pub(in crate::app) fn of(project: &Project) -> Data {
         let netlist = project.netlist();
         let input = novo_emc::project::input_of(project, &netlist);
         let wires = input
@@ -172,7 +172,7 @@ impl Data {
     }
 
     /// Wires of `page` per class, and how many of them are guessed.
-    pub(super) fn counts(&self, project: &Project, page: PageId) -> ([usize; 7], usize) {
+    pub(in crate::app) fn counts(&self, project: &Project, page: PageId) -> ([usize; 7], usize) {
         let mut counts = [0; 7];
         let mut guessed = 0;
         for w in project.wires().filter(|w| w.page == page) {
@@ -188,24 +188,24 @@ impl Data {
 /// What the schematic keeps of the net class overlay between frames.
 #[derive(Default)]
 pub(crate) struct EmcSchematic {
-    pub(super) on: bool,
+    pub(in crate::app) on: bool,
     /// Only this class stays in colour; the others step back.
-    pub(super) focus: Option<Class>,
+    pub(in crate::app) focus: Option<Class>,
     /// The control a lesson step points at inside the panel, which scrolls
     /// into view when it is drawn and whenever another wire is picked.
-    pub(super) reveal: Option<&'static str>,
+    pub(in crate::app) reveal: Option<&'static str>,
     cache: Option<(u64, Arc<Data>)>,
 }
 
 impl EmcSchematic {
     /// A new project: nothing cached or focused from the old one.
-    pub(super) fn forget(&mut self) {
+    pub(in crate::app) fn forget(&mut self) {
         self.cache = None;
         self.focus = None;
         self.reveal = None;
     }
 
-    pub(super) fn data(&mut self, project: &Project) -> Arc<Data> {
+    pub(in crate::app) fn data(&mut self, project: &Project) -> Arc<Data> {
         let key = project.revision();
         if self.cache.as_ref().map(|c| c.0) != Some(key) {
             self.cache = Some((key, Arc::new(Data::of(project))));
@@ -238,7 +238,7 @@ fn origin_word(origin: Origin) -> &'static str {
 
 /// The wire looks of one page: class colour and weight, the focused class
 /// in colour and the rest stepped back, the picked wire heavier.
-pub(super) fn looks(
+pub(in crate::app) fn looks(
     project: &Project,
     page: PageId,
     data: &Data,
@@ -290,14 +290,14 @@ fn longest(points: &[egui::Pos2]) -> Option<(egui::Pos2, egui::Pos2, f32)> {
 
 impl NovoApp {
     /// `view.emc_nets`: the net class overlay on or off.
-    pub(super) fn toggle_emc_nets(&mut self) {
-        if self.workspace() != super::workspace::Workspace::Schematic && self.is_open() {
-            self.switch_workspace(super::workspace::Workspace::Schematic);
+    pub(in crate::app) fn toggle_emc_nets(&mut self) {
+        if self.workspace() != crate::app::workspace::Workspace::Schematic && self.is_open() {
+            self.switch_workspace(crate::app::workspace::Workspace::Schematic);
         }
         self.wb.emc_sch.on ^= true;
         if self.wb.emc_sch.on {
             self.message(
-                super::Level::Info,
+                crate::app::Level::Info,
                 "EMC net classes: each wire in the colour of its class. A design aid read from the drawing; pick a wire to see why and to change it",
             );
         } else {
@@ -325,7 +325,7 @@ impl NovoApp {
     }
 
     /// Paints the net class overlay over the schematic and shows its panel.
-    pub(super) fn emc_schematic(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+    pub(in crate::app) fn emc_schematic(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         if !self.wb.emc_sch.on {
             return;
         }
@@ -428,7 +428,7 @@ impl NovoApp {
         let mut apply: Option<Fix> = None;
         let mut want_preview: Option<Fix> = None;
         let mut cancel_preview = false;
-        let mut show_view: Option<super::workspace::Workspace> = None;
+        let mut show_view: Option<crate::app::workspace::Workspace> = None;
         let revision = self
             .backend
             .document()
@@ -454,11 +454,11 @@ impl NovoApp {
         let fresh = now.is_some() && ctx.data(|d| d.get_temp::<Option<WireId>>(seen)) != Some(now);
         let scroll_reveal = scroll_reveal || (fresh && reveal.is_some());
         ctx.data_mut(|d| d.insert_temp(seen, now));
-        super::panel::Panel::new(
+        crate::app::panel::Panel::new(
             "schematic_emc_nets",
             "EMC net classes",
             canvas,
-            super::panel::Side::Right,
+            crate::app::panel::Side::Right,
             WIDTH,
         )
         .above_card()
@@ -469,13 +469,13 @@ impl NovoApp {
             // The panel stays this wide when a fix preview opens (its long
             // lines wrap) instead of growing over the drawing.
             ui.set_max_width(WIDTH - 24.0);
-            super::window_help::add(
+            crate::app::window_help::add(
                 ui.ctx(),
                 "Indicative: classes are read from the drawing. A design aid, not a test result.",
             );
             if live {
                 ui.label(egui::RichText::new("Live view is on").small().color(pal.warning));
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "The live view is on and colours the wires by potential. Switch it off (Shift+L) to see the classes.",
                 );
@@ -509,7 +509,7 @@ impl NovoApp {
                 }
             }
             if guessed > 0 {
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "Wires marked ? are guessed: nothing in the drawing says what they carry. Pick one and set its class.",
                 );
@@ -598,7 +598,7 @@ impl NovoApp {
                                     && pf == fix
                                 {
                                     let mut apply_at = None;
-                                    let applied = super::emc::preview_card(
+                                    let applied = crate::app::emc::preview_card(
                                         ui,
                                         pv,
                                         &mut cancel_preview,
@@ -629,9 +629,9 @@ impl NovoApp {
                         }
                     }
                     if cable.findings.is_empty() {
-                        super::window_help::add(ui.ctx(), "No finding about this cable. That is not a statement that it is fine.");
+                        crate::app::window_help::add(ui.ctx(), "No finding about this cable. That is not a statement that it is fine.");
                     }
-                    super::window_help::add(ui.ctx(), "Indicative: a design aid, not a test result.");
+                    crate::app::window_help::add(ui.ctx(), "Indicative: a design aid, not a test result.");
                 }
                 ui.separator();
                 ui.label(egui::RichText::new("Set the class").small().strong());
@@ -658,9 +658,9 @@ impl NovoApp {
                 {
                     set = Some((*wire, None));
                 }
-                super::window_help::add(ui.ctx(), "One undo step. Check > EMC check uses this class.");
+                crate::app::window_help::add(ui.ctx(), "One undo step. Check > EMC check uses this class.");
             } else if total > 0 {
-                super::window_help::add(ui.ctx(), "Pick a wire to see why it has its class. Check > EMC check uses these classes.");
+                crate::app::window_help::add(ui.ctx(), "Pick a wire to see why it has its class. Check > EMC check uses these classes.");
             }
             ui.add_space(2.0);
             let close = ui.small_button("Close");

@@ -7,7 +7,7 @@
 use eframe::egui;
 use novo_plc::AddressStyle;
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// What each style looks like, for the picker's hover text.
 pub(crate) fn example(style: AddressStyle) -> &'static str {
