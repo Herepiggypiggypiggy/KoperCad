@@ -4,11 +4,14 @@
 //! page shows its report's sheet inside the page frame, drawn the way the
 //! PDF prints it (`novo_pdf::sheet_content`).
 
+pub(in crate::app) mod queries;
+pub(in crate::app) mod view;
+
 use novo_canvas::model::SheetContent;
 use novo_core::{ChangeSet, PageId, Project};
 use novo_reports::{GeneratedSheet, LiveReports};
 
-use super::NovoApp;
+use crate::app::NovoApp;
 
 /// The open project's live reports and the sheet on the canvas.
 pub(crate) struct Reports {
@@ -20,7 +23,8 @@ pub(crate) struct Reports {
     /// The sheet last handed to the canvas, by page, sheet and revision.
     shown: Option<((PageId, usize, u64), Option<SheetContent>)>,
     /// Which revision each page shows, kept until the revisions change.
-    pub(super) page_revisions: Option<(Vec<novo_core::RevisionId>, novo_revisions::PageRevisions)>,
+    pub(in crate::app) page_revisions:
+        Option<(Vec<novo_core::RevisionId>, novo_revisions::PageRevisions)>,
 }
 
 impl Default for Reports {
@@ -106,7 +110,7 @@ impl NovoApp {
     /// pages, each once it has something to list. Runs on new and open, with no undo step
     /// (opening starts an empty history). A kind the user turned off (deleting a generated page
     /// does, in `ProjectRules::generated_pages_off`) is not added again.
-    pub(super) fn add_generated_pages(&mut self) {
+    pub(in crate::app) fn add_generated_pages(&mut self) {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -116,7 +120,7 @@ impl NovoApp {
         if project.pages().any(|p| p.frozen.is_some()) {
             if !novo_reports::default_generated_pages(project).is_empty() {
                 self.message(
-                    super::Level::Info,
+                    crate::app::Level::Info,
                     "Generated pages not added: the project has frozen pages",
                 );
             }
@@ -149,20 +153,20 @@ impl NovoApp {
             Err(e) => self.job_fail(
                 "report.generated_pages",
                 "Generated pages not added",
-                super::Level::Error,
+                crate::app::Level::Error,
                 format!("Could not add the generated pages: {e}"),
             ),
         }
     }
 
     /// Tells the live reports about a change set the document went through.
-    pub(super) fn reports_heard(&mut self, changes: &ChangeSet) {
+    pub(in crate::app) fn reports_heard(&mut self, changes: &ChangeSet) {
         self.wb.reports.heard(changes);
     }
 
     /// Hands the shown page's sheet to the canvas before it draws: a
     /// generated page's report, or nothing for a schematic page.
-    pub(super) fn update_sheet(&mut self) {
+    pub(in crate::app) fn update_sheet(&mut self) {
         let Some(page) = self.current_page else {
             return;
         };

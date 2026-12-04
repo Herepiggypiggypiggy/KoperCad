@@ -240,8 +240,6 @@ mod project_settings;
 mod protection;
 mod rail;
 mod reports;
-mod reports_queries;
-mod reports_view;
 mod review_notes;
 mod revisions;
 mod safety;
