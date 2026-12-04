@@ -343,6 +343,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 188005-language-file-with-bom-loads | Languages window: a language file saved with a byte order mark loads | Reports | both |  | 14 | - |
 | 188006-save-as-onto-a-damaged-project-is-refused | Save as onto a damaged project file refuses and says why | Project | both |  | 13 | - |
 | 188007-cad-file-with-order-number-after-other-words-is-checked | Add CAD files: a file named MCADPP0003371_3D_LC1D09BD is matched to LC1D09BD | Parts | both |  | 13 | - |
+| 188010-reversing-macro-on-grid-1366x768 | Place macro: a reversing starter lands with every symbol, pin, junction and wire corner on the grid | Schematic | 1366x768 |  | 21 | - |
+| 188011-reversing-macro-on-grid-1920x1080 | Place macro: a reversing starter lands with every symbol, pin, junction and wire corner on the grid | Schematic | 1920x1080 |  | 21 | - |
+| 188012-snap-to-grid-repairs-off-grid-symbol | Edit > Snap to grid: a symbol placed on a 2.5 mm grid is put on the 4 mm grid | Schematic | both |  | 30 | - |
 | 188200-example-has-incoming-supply-strip | Example: the incoming supply strip -X0 is in the drawing, the wire list and the terminal plan | Reports | both |  | 23 | - |
 | 188300-supply-macro-has-incoming-terminals | Three-phase supply macro: L1 L2 L3 enter at terminals above the main switch | Parts | both |  | 18 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
