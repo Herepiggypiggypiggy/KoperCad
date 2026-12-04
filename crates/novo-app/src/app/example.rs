@@ -75,7 +75,7 @@ pub(crate) fn build_example_named(
         give_potentials_their_voltage(tx)?;
         // The pages are filed by their devices' tags (=A1, +CAB), so the
         // outline shows the example as a tree.
-        super::outline_tree::auto_file(tx)?;
+        super::outline::tree::auto_file(tx)?;
         // Numbered with the project's scheme, so the wire list, the labels and
         // the commissioning list name wires by number and not by id.
         novo_numbering::number_new_wires(tx)?;
