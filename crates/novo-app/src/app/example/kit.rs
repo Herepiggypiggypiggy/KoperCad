@@ -456,7 +456,10 @@ pub(in crate::app) fn size_strip(
 }
 
 /// A cabinet with a mounting plate and a right-hinged door.
-pub(in crate::app) fn enclosure(plate: (f64, f64), outside: (f64, f64, f64)) -> (MountingPlate, Enclosure) {
+pub(in crate::app) fn enclosure(
+    plate: (f64, f64),
+    outside: (f64, f64, f64),
+) -> (MountingPlate, Enclosure) {
     (
         MountingPlate {
             width: plate.0,
@@ -497,6 +500,8 @@ pub(in crate::app) struct Finish<'a> {
 /// places, the same as Place all) and states the supply.
 pub(in crate::app) fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResult<()> {
     crate::app::outline::tree::auto_file(tx)?;
+    // Sources the examples did not draw as feeds: PLC output channels carry their card's supply.
+    novo_editor::sources::declare_all(tx, &novo_editor::Catalog::builtin())?;
     novo_numbering::number_new_wires(tx)?;
     super::give_parts_their_data(tx)?;
     let cab = super::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;

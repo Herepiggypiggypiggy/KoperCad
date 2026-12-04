@@ -9,6 +9,7 @@ pub(in crate::app) mod crane;
 pub(in crate::app) mod crane_sim;
 pub(in crate::app) mod door;
 pub(in crate::app) mod filling;
+#[cfg(test)]
 pub(in crate::app) mod gallery;
 pub(in crate::app) mod kit;
 pub(in crate::app) mod mcc;
@@ -157,8 +158,7 @@ pub(super) fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// rules planner proposes for the devices of the cabinet (what Place all
 /// would do), so Cabinet, 3D and Simulate work on the first click.
 fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
-    let (_, mut enclosure) =
-        kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
+    let (_, mut enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
     enclosure.front_clearance = Some(400.0);
     let cab = prepare_cabinet(tx, "+CAB", PLATE, &enclosure)?;
     // The terminal strip -X1 is four blocks side by side, so it has no
@@ -315,10 +315,7 @@ impl NovoApp {
 
     /// The motor control centre example: four feeders and a full cabinet.
     pub(super) fn open_mcc_example(&mut self) {
-        self.open_built_example(
-            self::mcc::MCC_EXAMPLE_NAME,
-            self::mcc::build_mcc_example,
-        );
+        self.open_built_example(self::mcc::MCC_EXAMPLE_NAME, self::mcc::build_mcc_example);
     }
 
     /// The overhead crane example: two-speed hoist, drives and radio control.
@@ -339,10 +336,7 @@ impl NovoApp {
 
     /// The PLC cabinet example: CPU, I/O cards and a full cabinet.
     pub(super) fn open_plc_example(&mut self) {
-        self.open_built_example(
-            self::plc::PLC_EXAMPLE_NAME,
-            self::plc::build_plc_example,
-        );
+        self.open_built_example(self::plc::PLC_EXAMPLE_NAME, self::plc::build_plc_example);
     }
 
     /// The pump station example: two frequency drives, pressure control and a full cabinet.

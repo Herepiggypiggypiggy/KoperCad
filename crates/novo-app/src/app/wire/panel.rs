@@ -263,7 +263,7 @@ pub(in crate::app) struct WirePanel {
     size_a: String,
     size_b: String,
     /// The fields whose last edit was refused, each with its flag.
-    pub(in crate::app) errors: crate::app::flags_wiring::FieldFlags,
+    pub(in crate::app) errors: crate::app::flags::wiring::FieldFlags,
 }
 
 const METHODS: [(&str, &str); 4] = [
@@ -291,7 +291,7 @@ fn termination_row(
     stored: &str,
     size: &mut String,
     end_b: bool,
-    fields: &mut crate::app::flags_wiring::Fields,
+    fields: &mut crate::app::flags::wiring::Fields,
 ) {
     use novo_reports::{Termination, TerminationKind};
     let wrap = move |text: String| {
@@ -356,7 +356,7 @@ fn text_row(
     shown: &str,
     hint: &str,
     edit: fn(String) -> WireEdit,
-    fields: &mut crate::app::flags_wiring::Fields,
+    fields: &mut crate::app::flags::wiring::Fields,
 ) {
     ui.horizontal(|ui| {
         ui.label(label);
@@ -439,7 +439,7 @@ impl NovoApp {
         let mut method = shown.method.clone();
         let mut insulation = shown.insulation.clone();
         let mut fields =
-            crate::app::flags_wiring::Fields::of(&self.wb.flags.store, &self.wb.wire_panel.errors);
+            crate::app::flags::wiring::Fields::of(&self.wb.flags.store, &self.wb.wire_panel.errors);
         crate::app::panel::Panel::new(
             "inspector",
             "Inspector",

@@ -29,7 +29,9 @@ fn rig() -> Rig {
     assert_eq!(hoists.len(), 1, "one hoist");
     let (axes, notes) = drive_run::axes_of(project);
     assert!(
-        notes.iter().all(|(l, _)| matches!(l, crate::app::Level::Info)),
+        notes
+            .iter()
+            .all(|(l, _)| matches!(l, crate::app::Level::Info)),
         "{notes:?}"
     );
     assert_eq!(axes.len(), 2, "bridge and crab");

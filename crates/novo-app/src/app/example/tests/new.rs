@@ -10,7 +10,10 @@ use novo_thermal::{Options, simulate_steady_with};
 type Build = fn(&mut Document) -> ModelResult<novo_core::ChangeSet>;
 
 const NEW: &[(&str, Build)] = &[
-    ("door", crate::app::example::door::build_door_example as Build),
+    (
+        "door",
+        crate::app::example::door::build_door_example as Build,
+    ),
     (
         "conveyor",
         crate::app::example::conveyor::build_conveyor_example as Build,

@@ -22,7 +22,7 @@ const FILES: [&str; 13] = [
     "plc/style.rs",
     "numbering.rs",
     "device_renumber.rs",
-    "xref.rs",
+    "xref/mod.rs",
 ];
 
 /// Error and warning toasts. Was 46 before lane T8.

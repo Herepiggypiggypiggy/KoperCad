@@ -482,8 +482,8 @@ pub(super) fn strip(
                 }
                 // A failed or empty print is a triangle on the button.
                 if let Some(flag) = print_flag {
-                    let r = super::flags_wiring::triangle_button(ui, flag);
-                    super::flags_wiring::ask_popover(&mut asked.flag, flag.id, &r);
+                    let r = super::flags::wiring::triangle_button(ui, flag);
+                    super::flags::wiring::ask_popover(&mut asked.flag, flag.id, &r);
                 }
             });
             ui.horizontal_wrapped(|ui| {

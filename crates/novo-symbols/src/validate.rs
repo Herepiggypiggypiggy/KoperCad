@@ -280,7 +280,7 @@ const BEHAVIOR_SCHEMA: &[(&str, &[&str])] = &[
     ("load", &["poles", "type"]),
     ("passive", &["poles", "type", "wiper"]),
     ("transformer", &["ports"]),
-    ("converter", &["ports", "input", "output"]),
+    ("converter", &["ports", "input", "output", "carries"]),
     ("meter", &["poles", "quantity"]),
     ("plc_input", &["signal"]),
     ("plc_output", &["signal"]),

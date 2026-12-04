@@ -240,6 +240,9 @@ pub fn place(
         let pe = find_or_add_potential(tx, "PE", PotentialKind::ProtectiveEarth, None)?;
         tx.set_pin_feed(id, 0, Some(pe))?;
     }
+    // A drive, power supply or transformer defines the potentials of its
+    // outputs (`sources`).
+    crate::sources::declare(tx, id, symbol)?;
     if options.auto_connect {
         auto_connect(tx, id)?;
     } else {

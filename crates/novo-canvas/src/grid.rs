@@ -57,6 +57,42 @@ pub struct Dot {
     pub major: bool,
 }
 
+/// Nominal width of a minor grid dot in points (at 1.0 pixels per point).
+pub const MINOR_DOT_PT: f32 = 1.2;
+/// Nominal width of a major grid dot in points.
+pub const MAJOR_DOT_PT: f32 = 2.0;
+
+/// Width of a grid dot in points for a display scale of `pixels_per_point`.
+/// The nominal point size is kept (so a dot looks as big on a 4K screen at
+/// 200% as on a 1080p screen at 100%), rounded to whole device pixels and
+/// never under one device pixel. A fixed one-device-pixel dot was only half
+/// a point wide at 200% and nearly invisible.
+pub fn dot_width_pt(major: bool, pixels_per_point: f32) -> f32 {
+    let ppp = if pixels_per_point.is_finite() && pixels_per_point > 0.0 {
+        pixels_per_point
+    } else {
+        1.0
+    };
+    let nominal = if major { MAJOR_DOT_PT } else { MINOR_DOT_PT };
+    let px = (nominal * ppp).round().max(1.0);
+    px / ppp
+}
+
+/// Moves a dot centre (device pixels along one axis) so a dot `width_px`
+/// wide covers whole device pixels: an even width is centred on a pixel
+/// edge, an odd one on a pixel centre. Without this a dot at a fractional
+/// scale such as 125% straddles pixels and is drawn blurred and uneven.
+pub fn snap_dot_centre(centre_px: f32, width_px: f32) -> f32 {
+    if !centre_px.is_finite() {
+        return centre_px;
+    }
+    if (width_px.round() as i64) % 2 == 0 {
+        centre_px.round()
+    } else {
+        centre_px.floor() + 0.5
+    }
+}
+
 /// Dots keep this far (mm) from the frame and title-block lines.
 pub const LINE_CLEARANCE: f32 = 1.0;
 /// Text boxes are padded by this much (mm) before dots keep out of them.
@@ -192,6 +228,49 @@ mod tests {
             ..Default::default()
         };
         g.visible_lines(&v).unwrap()
+    }
+
+    #[test]
+    fn dots_keep_their_point_size_on_high_dpi_screens() {
+        for ppp in [1.0f32, 1.25, 1.5, 2.0, 3.0] {
+            let minor = dot_width_pt(false, ppp);
+            let major = dot_width_pt(true, ppp);
+            // Whole device pixels, never under one.
+            for (w, nominal) in [(minor, MINOR_DOT_PT), (major, MAJOR_DOT_PT)] {
+                let px = w * ppp;
+                assert!((px - px.round()).abs() < 1e-3, "{ppp}: {px} px");
+                assert!(px >= 1.0 - 1e-3);
+                // Within a device pixel of the nominal point size.
+                assert!((w - nominal).abs() <= 1.0 / ppp + 1e-3, "{ppp}: {w}");
+            }
+            assert!(major > minor, "{ppp}");
+        }
+        // The reported bug: at 2.0 the minor dot was 1 device pixel (0.5 pt).
+        assert!(dot_width_pt(false, 2.0) * 2.0 >= 2.0);
+        assert!(dot_width_pt(false, 3.0) * 3.0 >= 3.0);
+        assert!(dot_width_pt(true, 3.0) * 3.0 >= 6.0);
+        // At 100% the dots are what they were.
+        assert_eq!(dot_width_pt(false, 1.0), 1.0);
+        assert_eq!(dot_width_pt(true, 1.0), 2.0);
+        // Nonsense scales fall back to 1.0.
+        assert_eq!(dot_width_pt(false, 0.0), 1.0);
+        assert_eq!(dot_width_pt(false, f32::NAN), 1.0);
+    }
+
+    #[test]
+    fn snapped_dots_cover_whole_device_pixels() {
+        for ppp in [1.0f32, 1.25, 1.5, 2.0, 3.0] {
+            for major in [false, true] {
+                let w_px = (dot_width_pt(major, ppp) * ppp).round();
+                for i in 0..200 {
+                    let c = snap_dot_centre(i as f32 * 0.37 + 0.11, w_px);
+                    let lo = c - w_px * 0.5;
+                    assert!((lo - lo.round()).abs() < 1e-4, "{ppp} {major} {c}");
+                    // Moved by at most half a device pixel.
+                    assert!((c - (i as f32 * 0.37 + 0.11)).abs() <= 0.5 + 1e-4);
+                }
+            }
+        }
     }
 
     #[test]

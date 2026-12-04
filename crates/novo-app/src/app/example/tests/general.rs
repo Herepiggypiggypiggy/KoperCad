@@ -3,9 +3,9 @@
 
 use novo_core::{DeviceTag, PageKind};
 
+use crate::actions::Action;
 use crate::app::example::EXAMPLE_NAME;
 use crate::app::gate1_tests::Drive;
-use crate::actions::Action;
 
 fn drive() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();

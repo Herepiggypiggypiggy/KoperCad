@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::app::NovoApp;
-use crate::app::flags_wiring::{JobRetry, job};
+use crate::app::flags::wiring::{JobRetry, job};
 use crate::app::pdf::write_replacing;
 
 impl NovoApp {
