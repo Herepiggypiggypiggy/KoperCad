@@ -321,11 +321,11 @@ fn interruption_names(d: &Drive, ids: &[SymbolId]) -> Vec<String> {
         .collect()
 }
 
-mod window_flow;
 mod keys;
-mod selection;
-mod wiring;
 mod pages;
-mod revisions;
-mod settings_parts;
 mod plc;
+mod revisions;
+mod selection;
+mod settings_parts;
+mod window_flow;
+mod wiring;
