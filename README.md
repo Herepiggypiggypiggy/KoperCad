@@ -4,24 +4,37 @@
 
 # KoperCAD
 
-KoperCAD is an electrical CAD program for control cabinets and machines, by **KoperVonk**. You draw IEC
-schematics with a keyboard-first workflow, and the program keeps tags, wire potentials, cross references,
-terminal strips, cables, parts and reports in step with the drawing. It then carries the design into the
-cabinet (2D plate and 3D view) and out to the workshop as cut lists, labels and drilling templates.
+KoperCAD is an electrical CAD program for people who design control cabinets and machines. Draw the
+schematic with the keyboard and the program keeps tags, wire numbers, cross references, terminal strips,
+cables and parts lists in step with it. Lay the cabinet out on the mounting plate and look at it in 3D, route
+the wires through the ducts and get real cut lengths, see where the heat builds up before anything is built,
+and run the circuit live to watch contactors, timers and motors behave. When the design is done, hand over
+the drawing set, parts list, wire list and a workshop pack with cut list, labels and drilling template. Ask
+Claude, with your own API key, to build or edit circuits for you: it writes the connections and KoperCAD
+places and routes them.
+
+<p align="center">
+  <img src="docs/images/kopercad-3d-heat.png" alt="KoperCAD: the motor starter example in 3D, with the heat of the cabinet shown as a colour field and the temperature of each device labelled" width="900">
+  <br>
+  <sub>The motor starter example in 3D with a heat run done: the colour field is the air and wall
+  temperature, the labels are device temperatures. Heat is a model, marked "not validated" in the program.</sub>
+</p>
+
+## Under the hood
 
 - **Fully local.** One SQLite project file, no account, no cloud service, works offline.
 - **Native.** Rust, egui and wgpu. No web technology. Python is a scripting layer on top, never the core.
 - **Windows first.** It installs, runs and updates as a standard user. **No administrator rights are ever
   needed**: everything is written under `%LOCALAPPDATA%`, `%APPDATA%`, Documents and `HKCU`. Linux builds and
   tests run in CI; the program itself is developed and checked mainly through automated Linux runs and
-  needs more real Windows testing (see "Weaknesses").
-- **Open source.** Copyright 2026 KoperVonk. The licence is `MIT OR Apache-2.0` as stated in `Cargo.toml`;
-  the texts are in [`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE). Third-party licences
-  are in [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
-
-It is designed from scratch around the problems of working in large commercial electrical CAD suites (slow
-workflows, windows and menus that fight you, generated data that cannot be trusted). It is not a copy of
-any of them, and it does not read or write their project formats today.
+  needs more real Windows testing (see "Weaknesses and limits").
+- **Open source.** The licence is `MIT OR Apache-2.0` as stated in `Cargo.toml`; the texts are in
+  [`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE). The copyright holder of record is
+  KoperVonk; see the AI statement below. Third-party licences are in
+  [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
+- **Its own design.** It is built around the problems of working in large commercial electrical CAD suites
+  (slow workflows, windows and menus that fight you, generated data that cannot be trusted), not as a copy
+  of any of them. It does not read or write their project formats today.
 
 > **Name.** The product is KoperCAD and the maker is KoperVonk; it was called NovoElectric before. The
 > repository is `kopercad`, but the `novo-*` crate names, the `novoelectric` Python compatibility shim and
@@ -247,6 +260,21 @@ Contributions are welcome, and the project is young enough that early contributo
 How the maintainers work: parallel workstreams, one crate per owner, pull requests merged once a reviewer
 has approved the current head and CI is green. Per-workstream handoff notes are in [`handoff/`](handoff/),
 and the project-wide one is [`handoff/MAIN-HANDOFF.md`](handoff/MAIN-HANDOFF.md).
+
+## AI statement
+
+Large sections of this program were written with AI assistance. That assistance was trained on the work of
+many gifted engineers, who wrote careful, highly optimised code by hand and moved the fields of engineering
+and modelling forward. Because of how AI-assisted development works, those foundations cannot be traced to
+individuals, so they cannot be credited or rewarded as they deserve.
+
+In recognition of that, the developer has chosen not to accept monetisation of this program, such as
+donations or advertising. For the time being the program remains authorless: the true authors of its
+foundations are unknown. The copyright holder commits never to claim the program as their own work, never to
+monetise it, and never to prevent engineers, artists and other tinkerers from using it.
+
+This is a commitment by the holder, not an extra condition on you. The licence stays `MIT OR Apache-2.0`:
+you may use, change and distribute the program freely, commercial use included.
 
 ## Repository map
 
