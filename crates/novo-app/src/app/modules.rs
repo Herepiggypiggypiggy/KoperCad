@@ -99,15 +99,6 @@ mod dxf;
 mod electrical;
 mod electrical_plant;
 mod emc;
-mod emc_adapter;
-mod emc_demo;
-mod emc_plate;
-mod emc_record;
-mod emc_schematic;
-mod emc_stub;
-#[cfg(test)]
-mod emc_tests;
-mod emc_view;
 mod empty_export;
 mod enclosure_pick;
 mod eplan;
@@ -226,19 +217,7 @@ mod live_hold_tests;
 mod machine;
 #[cfg(test)]
 mod machine_tests;
-mod macro_actions;
-#[cfg(test)]
-mod macro_actions_tests;
-mod macro_browser;
-#[cfg(test)]
-mod macro_browser_tests;
-#[cfg(test)]
-mod macro_company_tests;
-mod macro_editor;
-#[cfg(test)]
-mod macro_editor_tests;
-mod macro_mounting;
-mod macro_thumb;
+mod macros;
 mod manual;
 mod menu_bar;
 mod model_labels;
@@ -420,6 +399,7 @@ mod centre_tests;
 mod changes_tests;
 #[cfg(test)]
 mod checks_background_tests;
+mod chrome;
 #[cfg(test)]
 mod clipboard_tests;
 #[cfg(test)]
@@ -430,6 +410,7 @@ mod commissioning_tests;
 mod commissioning_walk_tests;
 #[cfg(test)]
 mod compare_tests;
+mod construct;
 #[cfg(test)]
 mod context_menu_tests;
 #[cfg(test)]
@@ -458,6 +439,7 @@ mod flags_shell_tests;
 mod flags_tests;
 #[cfg(test)]
 mod flags_wiring_tests;
+mod frame;
 #[cfg(test)]
 mod gate1_tests;
 #[cfg(test)]
@@ -484,6 +466,8 @@ mod lesson_verify_cables;
 mod lesson_verify_outputs;
 #[cfg(test)]
 mod lesson_verify_terminals;
+mod lifecycle;
+mod messages;
 #[cfg(test)]
 mod numbering_tests;
 #[cfg(test)]
@@ -502,6 +486,7 @@ mod print_preview_tests;
 mod problem_census_wiring_tests;
 #[cfg(test)]
 mod protection_tests;
+mod queries;
 #[cfg(test)]
 mod read_only_tests;
 #[cfg(test)]

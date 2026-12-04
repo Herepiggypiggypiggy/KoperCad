@@ -806,6 +806,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2401b-ask-claude-safety-risk-values-asked | (1920) Ask Claude does not register a safety function without the risk values | Assistant | 1920x1080 | env | 46 | - |
 | 2402-ask-claude-cable-schedule | Ask Claude wires a field device through a terminal strip and plans the cable (cable schedule) | Assistant | 1366x768 | env | 40 | - |
 | 2402b-ask-claude-cable-schedule | (1920) Ask Claude wires a field device through a terminal strip and plans the cable (cable schedule) | Assistant | 1920x1080 | env | 40 | - |
+| 2403-ask-claude-moves-buttons-to-a-new-page | Ask Claude puts the buttons on a new page and the wires across become links | Assistant | 1366x768 | env | 44 | - |
+| 2403b-ask-claude-moves-buttons-to-a-new-page-1920 | (1920) Ask Claude puts the buttons on a new page and the wires across become links | Assistant | 1920x1080 | env | 44 | - |
 | 2410-pin-names-rename | Pin names: the Issues list offers to rename unusual pins to the class names (1366x768) | Schematic | 1366x768 |  | 20 | - |
 | 2411-pin-names-rename-1920 | Pin names: the Issues list offers to rename unusual pins to the class names (1920x1080) | Schematic | 1920x1080 |  | 20 | - |
 | 2412-pin-names-company-templates | Pin names: company templates typed in Project > Rules change what Check > Issues calls usual (1366x768) | Schematic | 1366x768 |  | 29 | - |

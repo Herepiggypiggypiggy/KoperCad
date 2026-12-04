@@ -11,7 +11,7 @@ use novo_symbols::{Graphic, Library, Pack};
 /// Scale and offset that fit `bounds` (mm) into `size` (points) with
 /// `margin` around, keeping the aspect ratio and centring. `None` for a
 /// degenerate box.
-pub(super) fn fit(
+pub(in crate::app) fn fit(
     bounds: (Point, Point),
     size: egui::Vec2,
     margin: f32,
@@ -30,7 +30,7 @@ pub(super) fn fit(
 }
 
 /// Paints `thumb` into `rect`.
-pub(super) fn paint(ui: &egui::Ui, rect: Rect, thumb: &Thumbnail) {
+pub(in crate::app) fn paint(ui: &egui::Ui, rect: Rect, thumb: &Thumbnail) {
     let painter = ui.painter_at(rect);
     let visuals = ui.visuals();
     painter.rect_filled(rect, 4.0, visuals.extreme_bg_color);

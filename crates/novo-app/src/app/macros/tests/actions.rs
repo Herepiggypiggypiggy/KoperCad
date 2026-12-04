@@ -4,8 +4,8 @@
 use novo_core::AnyId;
 use novo_parts::MacroLibrary;
 
-use super::gate1_tests::Drive;
-use super::macro_actions::PlaceWindow;
+use crate::app::gate1_tests::Drive;
+use crate::app::macros::actions::PlaceWindow;
 
 #[test]
 fn a_saved_selection_is_previewed_and_placed_with_the_next_free_tag() {
@@ -21,7 +21,7 @@ fn a_saved_selection_is_previewed_and_placed_with_the_next_free_tag() {
 
     // Both commands are reached from the command field and run in the app.
     for id in ["macro.save", "macro.place"] {
-        assert!(super::workbench::app_runs(id));
+        assert!(crate::app::workbench::app_runs(id));
         assert!(novo_workflow::commands::get(id).is_some());
     }
 
@@ -333,7 +333,7 @@ fn only_a_macro_with_plc_channels_points_to_add_plc_card() {
             .iter()
             .find(|(_, f)| f.name == name)
             .unwrap_or_else(|| panic!("starter {name}"));
-        super::macro_actions::draws_plc_channels(&file.definition)
+        crate::app::macros::actions::draws_plc_channels(&file.definition)
     };
     assert!(draws("PLC input card"));
     assert!(!draws("Frequency converter drive"));
@@ -714,7 +714,7 @@ fn a_selection_with_a_terminal_says_what_to_deselect_not_a_symbol_id() {
 
 #[test]
 fn a_ghost_lands_with_its_origin_on_the_grid_and_says_when_the_sheet_moved_it() {
-    use super::macro_actions::ghost_landing;
+    use crate::app::macros::actions::ghost_landing;
     let bounds = novo_workflow::macro_place::Bounds {
         min: novo_core::Point::new(-15.0, -15.0),
         size: (60.0, 100.0),

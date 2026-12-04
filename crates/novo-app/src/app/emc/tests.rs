@@ -4,8 +4,8 @@
 use novo_core::*;
 use novo_emc::Fix;
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 fn tag(t: &str) -> DeviceTag {
     DeviceTag::parse(t).unwrap()
@@ -252,7 +252,7 @@ fn a_preview_changes_nothing_and_apply_is_then_one_undo_step() {
 
 #[test]
 fn a_previewed_fix_reaches_both_views_and_the_banner_cancels_or_applies_it() {
-    use crate::app::emc_view::WhatIfAction;
+    use crate::app::emc::view::WhatIfAction;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     cabinet(&mut d);
@@ -289,7 +289,7 @@ fn a_previewed_fix_reaches_both_views_and_the_banner_cancels_or_applies_it() {
     }
     // The picture of the copy has a better bond than the real project's.
     let bond = |p: &Project| {
-        crate::app::emc_adapter::from_project(p, cab, [800.0, 400.0], &Default::default())
+        crate::app::emc::adapter::from_project(p, cab, [800.0, 400.0], &Default::default())
             .map(|pic| pic.bonds.iter().map(|b| b.quality).collect::<Vec<_>>())
     };
     let w = d.app.view3d.emc.whatif.as_ref().unwrap().project.clone();
@@ -321,7 +321,7 @@ fn a_previewed_fix_reaches_both_views_and_the_banner_cancels_or_applies_it() {
 
 #[test]
 fn the_emc_record_lists_findings_with_what_to_do_and_writes_both_files() {
-    use super::emc_record::EmcRecordFormat;
+    use crate::app::emc::record::EmcRecordFormat;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     cabinet(&mut d);

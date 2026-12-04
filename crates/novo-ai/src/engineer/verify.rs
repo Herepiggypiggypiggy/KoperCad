@@ -243,7 +243,7 @@ pub fn diff(before: &Project, after: &Project) -> Diff {
     for s in after.symbols() {
         let moved = before
             .symbol(s.id)
-            .is_some_and(|old| old.placement != s.placement);
+            .is_some_and(|old| old.placement != s.placement || old.page != s.page);
         let tag = s
             .device()
             .and_then(|x| after.device(x))

@@ -5,8 +5,8 @@
 use novo_core::Value;
 use novo_parts::{MacroLibrary, ParamKind};
 
-use super::gate1_tests::Drive;
-use super::macro_browser::MacroBrowser;
+use crate::app::gate1_tests::Drive;
+use crate::app::macros::browser::MacroBrowser;
 
 fn drive() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -35,7 +35,7 @@ fn params(d: &Drive, path: &str) -> Vec<(String, Value)> {
 #[test]
 fn the_commands_exist_run_and_have_menu_homes() {
     for id in ["macro.edit", "macro.export_pack"] {
-        assert!(super::workbench::app_runs(id), "{id}");
+        assert!(crate::app::workbench::app_runs(id), "{id}");
         assert!(novo_workflow::commands::get(id).is_some(), "{id}");
     }
     let (_dir, mut d) = drive();
