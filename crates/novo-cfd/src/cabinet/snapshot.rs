@@ -202,7 +202,10 @@ impl<'a> View<'a> {
         let h_gap = model.plate_gap_h_w_m2k();
         let h_out = model.films_of(REAR).h_out;
         let t_out = self.scn.ambient_c + model.outside.sun_offset_k[REAR];
-        let (mut inner, mut outer) = (Vec::with_capacity(plate.len()), Vec::with_capacity(plate.len()));
+        let (mut inner, mut outer) = (
+            Vec::with_capacity(plate.len()),
+            Vec::with_capacity(plate.len()),
+        );
         for tp in plate {
             if !tp.is_finite() {
                 inner.push(f32::NAN);

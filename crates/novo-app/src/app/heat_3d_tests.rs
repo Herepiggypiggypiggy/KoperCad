@@ -595,7 +595,7 @@ fn one_face_switch_hides_one_wall_and_the_plate_faces_switch_apart() {
     p.faces[6] = false;
     let rear = surface_meshes(&snap, place(), RANGE, &p);
     assert_eq!(both[0].indices.len(), 2 * rear[0].indices.len());
-    p.faces = [true; 8];
+    p.faces = [true; 9];
     p.faces[7] = false;
     let front = surface_meshes(&snap, place(), RANGE, &p);
     assert_eq!(front[0].indices.len(), rear[0].indices.len());
@@ -693,5 +693,100 @@ fn the_pointer_reads_the_surface_it_is_over() {
     // The same ray with the rear wall switched off meets nothing else along its way.
     let mut off = h;
     off.faces[4] = false;
+    assert!(hit(&snap, pl, &ray, &off).is_none());
+}
+
+/// A result with a rear wall behind the plate: 25 C inside, 22 C outside, one NaN column.
+fn with_plate_wall(mut snap: CfdSnapshot, setback_mm: f64) -> CfdSnapshot {
+    let n = snap.grid.nx * snap.grid.ny;
+    let mut inner = vec![25.0_f32; n];
+    let mut outer = vec![22.0_f32; n];
+    inner[0] = f32::NAN;
+    outer[0] = f32::NAN;
+    snap.plate_wall = Some(novo_thermal::cfd_result::PlateWall {
+        setback_mm,
+        inner_c: inner,
+        outer_c: outer,
+    });
+    snap
+}
+
+#[test]
+fn the_wall_behind_the_plate_is_off_until_asked_and_sits_behind_the_plate() {
+    let snap = with_plate_wall(snapshot(), 30.0);
+    let mut h = Heat3d {
+        plate: false,
+        walls: true,
+        door: false,
+        faces: [false; 9],
+        ..Heat3d::default()
+    };
+    assert!(surface_meshes(&snap, place(), RANGE, &h).is_empty());
+    assert!(!Heat3d::default().faces[8], "off until the user asks");
+    h.faces[8] = true;
+    let inner = surface_meshes(&snap, place(), RANGE, &h);
+    assert_eq!(inner.len(), 1);
+    assert!(inner[0].is_valid() && inner[0].translucent);
+    // 30 mm behind the plate front, never in front of the plate's rear face; the NaN column and
+    // nothing else is left out.
+    let z = inner[0].positions[0].z;
+    assert!(inner[0].positions.iter().all(|p| (p.z - z).abs() < 1e-4));
+    assert!(
+        z < -(novo_view3d::build::PLATE_THICKNESS_MM as f32) + 1e-3 && z < -29.0,
+        "z = {z}"
+    );
+    assert_eq!(
+        inner[0].positions.len(),
+        4 * (snap.grid.nx * snap.grid.ny - 1)
+    );
+    h.outside = true;
+    let outer = surface_meshes(&snap, place(), RANGE, &h);
+    assert!(
+        outer[0].positions[0].z < z,
+        "the outside surface lies behind the inside one"
+    );
+    // A plate that lies on the wall puts the wall right behind the plate.
+    let on_wall = with_plate_wall(snapshot(), 0.0);
+    h.outside = false;
+    let z0 = surface_meshes(&on_wall, place(), RANGE, &h)[0].positions[0].z;
+    assert!(
+        z0 < -(novo_view3d::build::PLATE_THICKNESS_MM as f32)
+            && z0 > -(novo_view3d::build::PLATE_THICKNESS_MM as f32) - 3.0
+    );
+}
+
+#[test]
+fn the_pointer_reads_the_wall_behind_the_plate_and_the_walls_scale_includes_it() {
+    use super::heat_surfaces::{FACE_NAMES, hit, wall_range};
+    use novo_view3d::Ray;
+    let snap = with_plate_wall(snapshot(), 20.0);
+    let h = Heat3d {
+        plate: false,
+        walls: true,
+        faces: [false, false, false, false, false, false, false, false, true],
+        ..Heat3d::default()
+    };
+    let g = snap.grid.clone();
+    let pl = place();
+    // Second column: the first one has no value.
+    let x = 0.5 * (g.x_edges_mm[1] + g.x_edges_mm[2]);
+    let y = 0.5 * (g.y_edges_mm[1] + g.y_edges_mm[2]);
+    let ray = Ray {
+        origin: pl.world([x, y, 1000.0]),
+        dir: glam::Vec3::new(0.0, 0.0, -1.0),
+    };
+    let got = hit(&snap, pl, &ray, &h).expect("the wall");
+    assert_eq!(FACE_NAMES[got.face], "Wall behind plate");
+    assert!((got.temperature_c - 25.0).abs() < 1e-6);
+    assert!(got.text().contains("inside") && got.text().contains("estimate"));
+    let mut out = h;
+    out.outside = true;
+    let got = hit(&snap, pl, &ray, &out).expect("the wall, outside");
+    assert!((got.temperature_c - 22.0).abs() < 1e-6 && got.text().contains("outside"));
+    // The walls' own scale spans it (at least the 3 K minimum, centred on 25 C).
+    let r = wall_range(&snap, &h).expect("a scale");
+    assert!(r.lo <= 23.5 + 1e-9 && r.hi >= 26.5 - 1e-9, "{r:?}");
+    let mut off = h;
+    off.faces[8] = false;
     assert!(hit(&snap, pl, &ray, &off).is_none());
 }

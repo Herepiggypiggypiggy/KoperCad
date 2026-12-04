@@ -33,8 +33,9 @@ pub(crate) struct Heat3d {
     pub surface_opacity: f32,
     /// Which surface is drawn, one switch each (see `heat_surfaces::FACE_NAMES`): the six walls in
     /// the solver's order (left, right, top, bottom, rear, door), the plate's front, the plate's
-    /// rear. Each also needs its group switch (`plate`, `walls`, `door`).
-    pub faces: [bool; 8],
+    /// rear, the cabinet's rear wall behind the plate (off until asked). Each also needs its
+    /// group switch (`plate`, `walls`, `door`).
+    pub faces: [bool; 9],
     /// A view the Faces menu asked the camera to go to (taken by the 3D view on the next frame).
     pub look: Option<novo_view3d::ViewPreset>,
     /// Wall and door maps show the outer surface instead of the inner one.
@@ -107,7 +108,7 @@ impl Default for Heat3d {
             walls: true,
             door: false,
             surface_opacity: SURFACE_OPACITY,
-            faces: [true; 8],
+            faces: [true, true, true, true, true, true, true, true, false],
             look: None,
             outside: false,
             wall_scale_fit: true,
@@ -373,7 +374,79 @@ pub(crate) fn surface_meshes(
             }
         }
     }
+    if super::heat_surfaces::plate_wall_on(settings)
+        && let Some((wall, field)) = super::heat_surfaces::plate_wall_field(snap, settings.outside)
+    {
+        let r = if settings.wall_scale_fit {
+            wall_range
+        } else {
+            range
+        };
+        out.extend(plate_wall_mesh(
+            snap,
+            place,
+            r,
+            alpha,
+            plate_wall_plane(snap, wall, settings.outside),
+            field,
+        ));
+    }
     out
+}
+
+/// Where the cabinet's rear wall lies along z behind the plate, mm in the solver frame: its inner
+/// surface at the plate's setback (never in front of the plate's rear face), the outer surface
+/// a hair behind it.
+pub(crate) fn plate_wall_plane(
+    snap: &CfdSnapshot,
+    wall: &novo_thermal::cfd_result::PlateWall,
+    outside: bool,
+) -> f64 {
+    let z0 = snap.grid.z_edges_mm.first().copied().unwrap_or(0.0);
+    let inner =
+        (z0 - wall.setback_mm).min(-novo_view3d::build::PLATE_THICKNESS_MM) - 2.0 * SURFACE_LIFT_MM;
+    if outside {
+        inner - OUTSIDE_LIFT_MM
+    } else {
+        inner
+    }
+}
+
+/// The rear wall behind the plate as a colour map over the plate's columns (`i + nx * j`).
+pub(crate) fn plate_wall_mesh(
+    snap: &CfdSnapshot,
+    place: Place,
+    range: Range,
+    alpha: u8,
+    z: f64,
+    field: &[f32],
+) -> Option<OverlayMesh> {
+    let g = &snap.grid;
+    if field.len() != g.nx * g.ny {
+        return None;
+    }
+    let mut m = OverlayMesh {
+        translucent: true,
+        order: SURFACE_ORDER,
+        ..Default::default()
+    };
+    for j in 0..g.ny {
+        for i in 0..g.nx {
+            let t = field[i + g.nx * j];
+            if !t.is_finite() {
+                continue;
+            }
+            let rgb = heat::ramp(range.t(f64::from(t)));
+            let (x0, x1) = (g.x_edges_mm[i], g.x_edges_mm[i + 1]);
+            let (y0, y1) = (g.y_edges_mm[j], g.y_edges_mm[j + 1]);
+            quad(
+                &mut m,
+                [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]].map(|p| place.world(p)),
+                [rgb[0], rgb[1], rgb[2], alpha],
+            );
+        }
+    }
+    (!m.indices.is_empty()).then_some(m)
 }
 
 /// The mounting plate as a colour map: the solver's own plate sheet temperature of every rear
