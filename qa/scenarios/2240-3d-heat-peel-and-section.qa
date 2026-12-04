@@ -35,19 +35,15 @@ click_text Door
 wait 6
 drag 600 700 470 700
 wait 20
-shot orbited-peel-on
+shot orbited-peel-off
 click_text Faces
 wait 4
 click_text Peel
 wait 12
 key Escape
 wait 4
-shot orbited-peel-off
+shot orbited-peel-on
 expect_shots_differ orbited-peel-on orbited-peel-off 1
-click_text Faces
-wait 4
-click_text Peel
-wait 6
 click_text Faces
 wait 4
 click_text Section

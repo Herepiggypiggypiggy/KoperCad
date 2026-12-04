@@ -727,10 +727,9 @@ impl NovoApp {
                 &tag_of,
             );
             if mode.heat.section_on != section_was {
-                mode.view.state.section = mode
-                    .heat
-                    .section_on
-                    .then(novo_view3d::view_state::Section::default);
+                mode.view.state.section = mode.heat.section_on.then(|| {
+                    mode.heat.last_section.unwrap_or_default()
+                });
             }
             if let Some(raw) = heat_jump {
                 // Jump to the device: select it and bring it into view.
@@ -762,6 +761,9 @@ impl NovoApp {
             _ => [false; 6],
         };
         mode.heat.section_on = mode.view.state.section.is_some();
+        if mode.view.state.section.is_some() {
+            mode.heat.last_section = mode.view.state.section;
+        }
         let wanted = solution.as_ref().map(|s| (s.id, mode.heat));
         // The fix picked in the Cooling what-if, drawn but not stored.
         let (whatif_moves, preview_candidate) = match self.cabinet.heat.whatif.preview() {

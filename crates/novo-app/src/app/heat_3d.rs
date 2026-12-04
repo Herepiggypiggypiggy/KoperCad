@@ -50,6 +50,8 @@ pub(crate) struct Heat3d {
     pub peeled: [bool; 6],
     /// The section plane of the 3D view is on (mirrors the view; the Section switch edits it).
     pub section_on: bool,
+    /// The last section plane, kept while Section is off so switching it on again restores it.
+    pub last_section: Option<novo_view3d::view_state::Section>,
     /// Colour the device bodies by the air temperature in front of them.
     pub devices: bool,
     /// Pinned labels (tag, temperature, margin) on the hottest devices.
@@ -119,9 +121,10 @@ impl Default for Heat3d {
             look: None,
             outside: false,
             wall_scale_fit: true,
-            peel: true,
+            peel: false,
             peeled: [false; 6],
             section_on: false,
+            last_section: None,
             devices: false,
             labels: true,
             cloud: false,

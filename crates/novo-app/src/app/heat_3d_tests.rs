@@ -729,8 +729,10 @@ fn a_peeled_wall_is_not_drawn_and_peel_off_draws_it() {
         plate: false,
         walls: true,
         door: true,
+        peel: true,
         ..Heat3d::default()
     };
+    assert!(!Heat3d::default().peel, "Peel is off until the user asks");
     assert_eq!(surface_meshes(&snap, place(), RANGE, &h).len(), 6);
     h.peeled = [false, true, false, false, false, true];
     assert_eq!(surface_meshes(&snap, place(), RANGE, &h).len(), 4);
