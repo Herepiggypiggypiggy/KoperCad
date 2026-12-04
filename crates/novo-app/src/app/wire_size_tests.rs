@@ -79,7 +79,10 @@ fn a_thin_protective_wire_next_to_thick_phases_is_a_check_error_and_a_thick_one_
         })
         .map(|w| w.id)
         .collect();
-    assert!(!pe_wires.is_empty(), "the example has protective earth wires");
+    assert!(
+        !pe_wires.is_empty(),
+        "the example has protective earth wires"
+    );
     let phases: Vec<_> = p
         .wires()
         .filter(|w| !pe_wires.contains(&w.id))
@@ -129,4 +132,3 @@ fn a_thin_protective_wire_next_to_thick_phases_is_a_check_error_and_a_thick_one_
     assert!(!flagged(&thin).is_empty());
     assert!(flagged(&with(6.0)).is_empty());
 }
-
