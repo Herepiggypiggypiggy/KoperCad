@@ -7,8 +7,8 @@
 
 use novo_core::{Document, PotentialKind, Result as ModelResult, Tx};
 
-use super::example_blocks::{self as b, Dol, Pots, TERM};
-use super::example_kit::{Article, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
+use super::blocks::{self as b, Dol, Pots, TERM};
+use super::kit::{Article, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
 /// What the project is called.
 pub(crate) const CONVEYOR_EXAMPLE_NAME: &str = "Conveyor line (example)";
@@ -30,9 +30,9 @@ pub(crate) fn build_conveyor_example(doc: &mut Document) -> ModelResult<novo_cor
             tx.delete_page(page)?;
         }
         draw(tx)?;
-        super::example_kit::fill_sections(tx, 0.75)?;
+        super::kit::fill_sections(tx, 0.75)?;
         let (plate, enclosure) = enclosure((600.0, 800.0), (640.0, 840.0, 260.0));
-        super::example_kit::finish(
+        super::kit::finish(
             tx,
             &Finish {
                 name: CONVEYOR_EXAMPLE_NAME,

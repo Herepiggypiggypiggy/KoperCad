@@ -24,8 +24,8 @@ use novo_core::{
 use novo_editor::catalog::{model_groups, model_pins};
 use novo_symbols::Library;
 
-use super::example_crane::{CAB, FLD};
-use super::example_kit::{Col, End, Finish, Kit, enclosure, tag};
+use super::crane::{CAB, FLD};
+use super::kit::{Col, End, Finish, Kit, enclosure, tag};
 
 /// What the project is called.
 pub(crate) const CRANE_SIM_EXAMPLE_NAME: &str = "Overhead crane simulation (example)";
@@ -41,7 +41,7 @@ const DESCRIPTION: &str = "Overhead crane you can run: a radio (Simulate > Contr
 pub(crate) const RADIO: &str = "radio-1";
 
 /// The rails of the control circuit the pages hang from.
-pub(super) struct Rails {
+pub(in crate::app) struct Rails {
     pub p48: PotentialId,
     pub p0: PotentialId,
 }
@@ -189,7 +189,7 @@ fn fast_coil(
 }
 
 /// Pages 4 (receiver and hoist control) and 5 (receivers and travel relays).
-pub(super) fn control_pages(
+pub(in crate::app) fn control_pages(
     kit: &mut Kit<'_, '_>,
     p_hoist: novo_core::PageId,
     p_travel: novo_core::PageId,
@@ -432,7 +432,7 @@ fn machine(tx: &mut Tx<'_>) -> ModelResult<()> {
         }
     }
     // The picture: runway, span, start positions and which axis moves which part.
-    let mut setup = super::crane::setup::CraneSetup::default();
+    let mut setup = crate::app::crane::setup::CraneSetup::default();
     setup.layout.runway_m = 24.0;
     setup.layout.span_m = 12.0;
     setup.bridge_m = 3.0;
@@ -506,11 +506,11 @@ pub(crate) fn build_crane_sim_example(doc: &mut Document) -> ModelResult<novo_co
         for page in empty {
             tx.delete_page(page)?;
         }
-        super::example_crane::draw(tx, true)?;
-        super::example_kit::fill_sections(tx, 0.75)?;
+        super::crane::draw(tx, true)?;
+        super::kit::fill_sections(tx, 0.75)?;
         machine(tx)?;
         let (plate, enclosure) = enclosure((960.0, 1360.0), (1000.0, 1400.0, 300.0));
-        super::example_kit::finish(
+        super::kit::finish(
             tx,
             &Finish {
                 name: CRANE_SIM_EXAMPLE_NAME,

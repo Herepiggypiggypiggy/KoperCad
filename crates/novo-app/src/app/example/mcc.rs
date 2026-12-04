@@ -8,7 +8,7 @@ use novo_core::{
     DeviceId, Document, PageId, PotentialId, PotentialKind, Result as ModelResult, Tx,
 };
 
-use super::example_kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
+use super::kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
 /// What the project is called.
 pub(crate) const MCC_EXAMPLE_NAME: &str = "Motor control centre (example)";
@@ -111,9 +111,9 @@ pub(crate) fn build_mcc_example(doc: &mut Document) -> ModelResult<novo_core::Ch
             tx.delete_page(page)?;
         }
         draw(tx)?;
-        super::example_kit::fill_sections(tx, 0.75)?;
+        super::kit::fill_sections(tx, 0.75)?;
         let (plate, enclosure) = enclosure((760.0, 960.0), (800.0, 1000.0, 300.0));
-        super::example_kit::finish(
+        super::kit::finish(
             tx,
             &Finish {
                 name: MCC_EXAMPLE_NAME,
