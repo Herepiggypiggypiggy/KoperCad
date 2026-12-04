@@ -12,9 +12,6 @@ mod autopilot;
 mod autopilot_tests;
 mod background_panel;
 mod bench;
-mod bench_packet;
-#[cfg(test)]
-mod bench_packet_tests;
 mod build_mode;
 #[cfg(test)]
 mod build_mode_tests;
@@ -373,8 +370,6 @@ mod workshop;
 mod workspace;
 mod xref;
 
-#[cfg(test)]
-mod bench_tests;
 #[cfg(test)]
 mod cabinet_arrange_tests;
 #[cfg(test)]

@@ -18,11 +18,11 @@ use novo_reports::{
     wire_cut_jobs_with,
 };
 
-use super::assembly::cabinet_sections;
-use super::{Level, NovoApp};
+use crate::app::assembly::cabinet_sections;
+use crate::app::{Level, NovoApp};
 
 /// File name the Workshop pack gives the packet.
-pub(super) const PACKET_FILE: &str = "0 Bench packet.pdf";
+pub(in crate::app) const PACKET_FILE: &str = "0 Bench packet.pdf";
 
 /// What the numbers of each part are, as the cover prints them.
 const DRAWING: &str = "Read from the drawing";
@@ -55,7 +55,7 @@ impl NovoApp {
     ) -> Option<PathBuf> {
         let (bytes, what) = self.bench_packet_bytes(separate)?;
         let replaced = path.exists();
-        match super::pdf::write_replacing(path, &bytes) {
+        match crate::app::pdf::write_replacing(path, &bytes) {
             Ok(()) => {
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 self.job_ok("export.bench_packet");
@@ -77,7 +77,7 @@ impl NovoApp {
     }
 
     /// Reports > Bench output > Bench packet: next to the project.
-    pub(super) fn export_bench_packet(&mut self) -> Option<PathBuf> {
+    pub(in crate::app) fn export_bench_packet(&mut self) -> Option<PathBuf> {
         let (dir, stem) = self.export_base()?;
         let path = dir.join(format!("{stem} bench packet.pdf"));
         let separate = [
