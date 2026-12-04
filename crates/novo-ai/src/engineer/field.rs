@@ -121,8 +121,33 @@ pub fn add_cables(tx: &mut Tx<'_>, env: &Env<'_>, _args: &Value) -> Result<Strin
              pin; {places} devices have a location now"
         ));
     }
+    // the schedule is read before the cables are accepted: the ends are the proposals' own
+    let device = |tx: &Tx<'_>, id| {
+        tx.project()
+            .device(id)
+            .map(|d| d.tag.to_string())
+            .unwrap_or_else(|| "?".into())
+    };
+    let schedule: Vec<String> = proposals
+        .iter()
+        .map(|p| {
+            format!(
+                "{} {}: {} to {}, {} wire{}",
+                p.tag,
+                p.cable_type.name(),
+                device(tx, p.ends[0].device),
+                device(tx, p.ends[1].device),
+                p.wires.len(),
+                if p.wires.len() == 1 { "" } else { "s" }
+            )
+        })
+        .collect();
     novo_cables::accept_proposals(tx, &proposals, Some(env.catalog)).map_err(|e| e.to_string())?;
-    Ok(novo_cables::summarize_proposals(&proposals))
+    Ok(format!(
+        "{} Cable schedule: {}",
+        novo_cables::summarize_proposals(&proposals),
+        schedule.join("; ")
+    ))
 }
 
 /// Gives every device of `ids` that has no location the cabinet location, so the field

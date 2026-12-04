@@ -306,6 +306,8 @@ mod field_tests {
         let said = h.apply("build_machine", &field()).unwrap();
         assert!(said.contains("1 cable"), "one strip, one cable: {said}");
         assert!(said.contains("+CAB") && said.contains("cable"), "{said}");
+        assert!(said.contains("Cable schedule:"), "{said}");
+        assert!(said.contains("2 wires"), "{said}");
         let p = h.draft();
         assert!(p.devices().any(|d| d.tag.to_string() == "+FLD-P1"));
         assert!(p.devices().any(|d| d.tag.to_string() == "+CAB-F1"));
