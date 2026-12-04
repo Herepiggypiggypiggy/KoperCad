@@ -370,6 +370,18 @@ impl Conversation {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_prompt_names_the_benchmark_rules() {
+        for rule in [
+            "NAMES, PAGES AND OPEN PINS",
+            "never fold a requested page into another",
+            "do not call move_device, make_room or tidy_wires on parts you were not asked to touch",
+            "resolve each one",
+        ] {
+            assert!(SYSTEM.contains(rule), "{rule}");
+        }
+    }
+
     use super::*;
     use crate::api::testing::*;
     use crate::consent::DataScope;
