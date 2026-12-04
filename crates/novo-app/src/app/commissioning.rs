@@ -28,7 +28,7 @@ use novo_reports::CsvOptions;
 use novo_theme::{Density, Palette, icons, space, widgets};
 use novo_xref::Place;
 
-use super::cabinet_bar::{note_ctx, note_rect_in};
+use super::cabinet::bar::{note_ctx, note_rect_in};
 use super::commissioning_viewer::{self as viewer, PhotoViewer};
 
 use super::changes::shown_on;
@@ -839,7 +839,7 @@ impl NovoApp {
                 self.backend.set_commissioning_json(&json);
             }
         }
-        for a in super::cabinet_bar::take_noted(ui.ctx()) {
+        for a in super::cabinet::bar::take_noted(ui.ctx()) {
             self.anchor(a.id, a.rect, a.label);
             if a.clicked {
                 self.learn_event(novo_learn::Event::Clicked(a.id.to_owned()));

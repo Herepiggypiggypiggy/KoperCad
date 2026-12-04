@@ -727,7 +727,7 @@ fn option(ui: &mut egui::Ui, found: &Found, o: &Outcome, stale: bool, ask: &mut 
             "Puts the pair in the list of the 3D Heat panel as one undo step there. Simulate in 3D then checks it",
         );
     if o.rank == 1 {
-        super::cabinet_bar::note_ctx(
+        super::cabinet::bar::note_ctx(
             ui.ctx(),
             "heat.advice.add",
             "Add button of the best option",

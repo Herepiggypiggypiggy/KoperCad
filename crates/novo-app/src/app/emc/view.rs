@@ -199,7 +199,7 @@ impl EmcState {
         &mut self,
         project: &Project,
         id: StructureId,
-        routes: impl FnOnce() -> Vec<crate::app::cabinet_routes::RouteLine>,
+        routes: impl FnOnce() -> Vec<crate::app::cabinet::routes::RouteLine>,
     ) {
         let (copy, salt, project) = self.shown(project);
         let project = copy.as_deref().unwrap_or(project);

@@ -92,7 +92,7 @@ pub(super) fn strip(ui: &mut egui::Ui, viewer: &mut PhotoViewer, photos: &[Photo
                     .stroke(egui::Stroke::new(1.0, p.border_subtle)),
                 )
                 .on_hover_text("Open the picture");
-            super::cabinet_bar::note_ctx(
+            super::cabinet::bar::note_ctx(
                 ui.ctx(),
                 "commissioning.photo_view",
                 "Photo thumbnail",

@@ -17,7 +17,7 @@ use novo_view3d::scene::{ItemId, ItemKind};
 use novo_view3d::widget::{View3d, ViewOptions};
 use novo_view3d::{Layers, Look, MeshLibrary, Scene};
 
-use super::cabinet_inspector;
+use super::cabinet::inspector as cabinet_inspector;
 
 use super::NovoApp;
 use super::heat::{self, HeatState};
@@ -104,7 +104,7 @@ pub(crate) struct View3dMode {
     /// tell which side changed.
     synced: (u64, BTreeSet<ItemId>),
     /// The right-click menu, while open.
-    pub(super) menu: Option<super::cabinet_menu::PlateMenu>,
+    pub(super) menu: Option<super::cabinet::menu::PlateMenu>,
     /// What of the heat result the view shows, and the result and settings
     /// the overlays were built for.
     pub(super) heat: Heat3d,
@@ -167,7 +167,7 @@ pub(crate) struct View3dMode {
     /// Whether the scene was built with the duct fill tints, and the fill of
     /// each duct at a project revision.
     built_duct_fill: bool,
-    duct_fill: Option<(StructureId, u64, Vec<super::cabinet_routes::DuctFill>)>,
+    duct_fill: Option<(StructureId, u64, Vec<super::cabinet::routes::DuctFill>)>,
     /// The routed wires of an enclosure at a project revision.
     wires: Option<(StructureId, u64, Vec<WireInput>)>,
     /// What each routed wire comes to, for the hover card and the list.
@@ -499,7 +499,7 @@ impl NovoApp {
                         .plans
                         .iter()
                         .find(|(s, _)| *s == id)
-                        .map(|(_, plan)| super::cabinet_routes::duct_fills(project, id, plan))
+                        .map(|(_, plan)| super::cabinet::routes::duct_fills(project, id, plan))
                         .unwrap_or_default();
                     mode.duct_fill = Some((id, revision, fills));
                 }
@@ -533,7 +533,7 @@ impl NovoApp {
                 mode.built_models = mode.models.revision;
                 // Devices on walls, roof, floor and extra plates.
                 if let (Some(sum), Some(lay)) = (
-                    super::cabinet_surfaces::summarize(project, id),
+                    super::cabinet::surfaces::summarize(project, id),
                     load(project, id),
                 ) {
                     super::view3d_surface_devices::push(
@@ -812,7 +812,7 @@ impl NovoApp {
         let panes_on = super::view3d_surfaces::wanted(mode.controls.surfaces, picked.as_deref());
         let panes_key = (id, revision, picked.clone(), panes_on);
         if mode.surfaces_shown.as_ref() != Some(&panes_key) {
-            mode.surface_panes = match super::cabinet_surfaces::summarize(project, id) {
+            mode.surface_panes = match super::cabinet::surfaces::summarize(project, id) {
                 Some(sum) if panes_on => {
                     super::view3d_surfaces::overlays(&sum, picked.as_deref(), scene.frame)
                 }
@@ -1036,7 +1036,7 @@ impl NovoApp {
             })
             .chain(mode.surface_drag.iter().flat_map(|d| {
                 // Only while a surface device is dragged.
-                super::cabinet_surfaces::summarize(project, id)
+                super::cabinet::surfaces::summarize(project, id)
                     .map(|sum| super::view3d_surface_devices::ghost(&sum, d, scene.frame))
                     .unwrap_or_default()
             }))
@@ -1653,7 +1653,7 @@ impl NovoApp {
             &Look::for_theme(theme),
             options,
         );
-        super::cabinet_bar::note_rect_in(ui, "workspace.view3d", "3D canvas", out.rect, false);
+        super::cabinet::bar::note_rect_in(ui, "workspace.view3d", "3D canvas", out.rect, false);
         // A save asked for from another workspace waits for the first shown
         // (and fitted) camera.
         if mode.save_view && mode.view.is_fitted() {
@@ -2109,7 +2109,7 @@ impl NovoApp {
         // Right-click: select what is under the pointer and offer the same
         // actions as the Cabinet's plate menu, plus the view's own.
         if let Some((pos, item)) = out.context {
-            use super::cabinet_menu::{Face, PlateMenu, Target};
+            use super::cabinet::menu::{Face, PlateMenu, Target};
             let target = match item {
                 Some(i) if i.kind == ItemKind::Device => {
                     state.selection = BTreeSet::from([i]);
@@ -2124,7 +2124,7 @@ impl NovoApp {
             };
             mode.menu = Some(PlateMenu::new(Face::View3d, target, pos));
         }
-        if let Some(command) = super::cabinet_menu::show(ui.ctx(), &mut mode.menu) {
+        if let Some(command) = super::cabinet::menu::show(ui.ctx(), &mut mode.menu) {
             self.wb.queued.push(command);
         }
         if let Some(items) = &out.marquee {
@@ -2154,7 +2154,7 @@ impl NovoApp {
             // A device on a wall, roof, floor or extra plate moves on its own
             // surface; the plate's rules do not apply to it.
             let surface_drag = out.item_drag.as_ref().and_then(|d| {
-                let sum = super::cabinet_surfaces::summarize(project, id)?;
+                let sum = super::cabinet::surfaces::summarize(project, id)?;
                 super::view3d_surface_devices::landing(
                     &sum,
                     &stored,
@@ -2198,7 +2198,7 @@ impl NovoApp {
                     )
                 });
                 let plate = view3d_nudge::nudge(&stored, &state.selection, dir, step);
-                let surfaces = super::cabinet_surfaces::summarize(project, id).and_then(|sum| {
+                let surfaces = super::cabinet::surfaces::summarize(project, id).and_then(|sum| {
                     super::view3d_surface_devices::nudge(&sum, &stored, &state.selection, dir, step)
                 });
                 edits.extend(super::view3d_surface_devices::merge(plate, surfaces));
@@ -2241,8 +2241,8 @@ impl NovoApp {
                 // A device on the door or another surface reads and types its
                 // place on that surface, not on the plate.
                 let on_surface = stored.off_plate.get(one).and_then(|name| {
-                    super::cabinet_surfaces::summarize(project, id).and_then(|sum| {
-                        super::cabinet_surfaces::surface_layout(&stored, &sum, name)
+                    super::cabinet::surfaces::summarize(project, id).and_then(|sum| {
+                        super::cabinet::surfaces::surface_layout(&stored, &sum, name)
                     })
                 });
                 edits.extend(mode.position.show(
@@ -2274,7 +2274,7 @@ impl NovoApp {
                         .unwrap_or_default()
                 };
                 let store = &self.wb.flags.store;
-                let flags_of = |d: u64| super::cabinet_flags::device_flags(store, &stored, id, d);
+                let flags_of = |d: u64| super::cabinet::flags::device_flags(store, &stored, id, d);
                 let facts =
                     cabinet_inspector::gather(project, id, &stored, &stored, &devices, &flags_of);
                 ask = cabinet_inspector::overlay(

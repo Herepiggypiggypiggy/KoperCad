@@ -14,7 +14,7 @@ use novo_core::{Command, PageId, Project};
 use novo_theme::{Palette, icons, space, widgets};
 use novo_xref::Place;
 
-use super::cabinet_bar::note_ctx;
+use super::cabinet::bar::note_ctx;
 use super::commissioning::{CommissioningMode, now, place_of};
 use super::commissioning_flags::job;
 use super::{Level, NovoApp};

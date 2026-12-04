@@ -18,7 +18,7 @@ use novo_commissioning::{
 use novo_core::{Project, WireId};
 use novo_theme::{Palette, icons, space, widgets};
 
-use super::cabinet_bar::note_ctx;
+use super::cabinet::bar::note_ctx;
 use super::commissioning::{CommissioningMode, now};
 use super::commissioning_flags::job;
 use super::{Level, NovoApp};

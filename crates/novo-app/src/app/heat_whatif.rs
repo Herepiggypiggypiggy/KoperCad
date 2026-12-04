@@ -539,7 +539,7 @@ impl Wizard {
             let go = ui.button(label).on_hover_text(
                 "Runs the cabinet under these conditions, then tries moving devices, vents and fans, both together, and a bigger enclosure",
             );
-            super::cabinet_bar::note_ctx(ui.ctx(), "heat.whatif.go", "Try the fixes button", &go);
+            super::cabinet::bar::note_ctx(ui.ctx(), "heat.whatif.go", "Try the fixes button", &go);
             if go.clicked() {
                 self.go = true;
             }
@@ -706,7 +706,7 @@ fn card(
         let apply = ui.add_enabled(!stale, egui::Button::new(text)).on_hover_text(
             "One undo step for the moves; the openings go to the Vents and fans list of the 3D Heat panel, where Simulate checks them",
         );
-        super::cabinet_bar::note_ctx(ui.ctx(), "heat.whatif.apply", text, &apply);
+        super::cabinet::bar::note_ctx(ui.ctx(), "heat.whatif.apply", text, &apply);
         if w.reveal.take() {
             apply.scroll_to_me(Some(egui::Align::Center));
         }

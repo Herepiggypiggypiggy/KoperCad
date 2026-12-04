@@ -784,7 +784,7 @@ impl NovoApp {
 fn click_target_greyed(ctx: &egui::Context, check: &novo_learn::Check) -> bool {
     use novo_learn::Check;
     match check {
-        Check::Clicked(id) => crate::app::cabinet_bar::is_greyed(ctx, id),
+        Check::Clicked(id) => crate::app::cabinet::bar::is_greyed(ctx, id),
         Check::Any(list) | Check::All(list) => list.iter().any(|c| click_target_greyed(ctx, c)),
         _ => false,
     }

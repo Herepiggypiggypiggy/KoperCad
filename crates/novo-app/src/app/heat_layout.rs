@@ -334,7 +334,7 @@ impl LayoutSearch {
                     let apply = ui
                         .add_enabled(can, egui::Button::new("Apply the moves"))
                         .on_hover_text("Moves the devices on their rails as one undo step");
-                    super::cabinet_bar::note_ctx(
+                    super::cabinet::bar::note_ctx(
                         ui.ctx(),
                         "heat.layout.apply",
                         "Apply the moves button",
