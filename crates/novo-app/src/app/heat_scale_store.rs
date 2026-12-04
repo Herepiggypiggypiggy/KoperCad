@@ -34,6 +34,15 @@ fn is_damaged(stored: &str) -> bool {
     !stored.trim().is_empty() && parse(stored).is_none()
 }
 
+/// Whether the strip's range `now` (as stored text) has to be written over what the project
+/// holds. What the project's text reads as counts, not its spelling: a range outside the allowed
+/// span is clamped on read, and that alone is no change worth an Undo step; Auto over a damaged
+/// text keeps the text.
+pub(super) fn needs_write(now: &str, held: &str) -> bool {
+    let keep_damaged = now.is_empty() && is_damaged(held);
+    now != text(parse(held)) && !keep_damaged
+}
+
 impl super::NovoApp {
     /// Keeps the Heat strip's held scale and the project's copy equal, once a frame before the 3D
     /// view reads either: a change made on the strip is written when the pointer is up (a drag
@@ -67,11 +76,7 @@ impl super::NovoApp {
             return;
         }
         let now = text(self.view3d.heat.scale);
-        // What the project's text reads as: a range outside the allowed span is clamped on read,
-        // and that alone is no change worth an Undo step.
-        let held_reads_as = text(parse(&held));
-        let keep_damaged = now.is_empty() && is_damaged(&held);
-        if now != held_reads_as && !keep_damaged && !ctx.input(|i| i.pointer.any_down()) {
+        if needs_write(&now, &held) && !ctx.input(|i| i.pointer.any_down()) {
             if let Some(doc) = self.backend.document_mut() {
                 let value = (!now.is_empty()).then(|| Value::Text(now.clone()));
                 let _ = doc.transact("Colour scale", |tx| tx.set_property(id, KEY, value));
@@ -83,7 +88,7 @@ impl super::NovoApp {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse, text};
+    use super::{needs_write, parse, text};
 
     #[test]
     fn auto_is_empty_and_a_range_round_trips() {
@@ -104,5 +109,28 @@ mod tests {
     fn a_stored_range_is_held_inside_the_allowed_span() {
         let (lo, hi) = parse("[9999.0, 99999.0]").expect("a range");
         assert!(lo < hi && hi <= 300.0);
+    }
+
+    #[test]
+    fn opening_a_range_outside_the_span_is_no_change() {
+        // Read clamps it; the strip then shows the clamped range, which is not a new edit.
+        let held = "[9999.0, 99999.0]";
+        let shown = text(parse(held));
+        assert!(!shown.is_empty() && shown != held);
+        assert!(!needs_write(&shown, held));
+    }
+
+    #[test]
+    fn a_real_change_is_written_and_auto_over_a_damaged_text_is_not() {
+        let held = text(Some((30.0, 90.0)));
+        assert!(!needs_write(&held, &held));
+        assert!(needs_write(&text(Some((40.0, 90.0))), &held), "a new range");
+        assert!(needs_write("", &held), "Auto after a held range");
+        assert!(!needs_write("", ""), "Auto stays Auto");
+        assert!(needs_write(&held, ""), "a range over Auto");
+        assert!(
+            !needs_write("", "not json"),
+            "a damaged text is not overwritten by Auto"
+        );
     }
 }
