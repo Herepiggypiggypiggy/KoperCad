@@ -9,9 +9,9 @@ impl NovoApp {
         let fit = menu_bar::TopBarFit::at(self.bar_width());
         let focus = self.menu_key_pressed(ui.ctx());
         // The Help button asks for the menu at the Help area.
-        let help_asked = match self.wb.app_menu.open_at.take() {
+        let help_asked = match self.wb.shell.app_menu.open_at.take() {
             Some(area) => {
-                self.wb.app_menu.area = area;
+                self.wb.shell.app_menu.area = area;
                 true
             }
             None => false,
@@ -150,7 +150,7 @@ impl NovoApp {
         };
         ui.label(shown).on_hover_text(name);
         let page = self.current_page.and_then(|id| {
-            let sheet = self.wb.sheet;
+            let sheet = self.wb.sheet_windows.sheet;
             let rows = self.page_rows();
             let mine = rows.iter().filter(|r| r.page == id);
             // The shown sheet, or the page's last when it has fewer now.
@@ -290,7 +290,7 @@ impl NovoApp {
             return;
         }
         if self.outline_mode != OutlineMode::Changes {
-            self.wb.changes_closed = false;
+            self.wb.changes_ui.closed = false;
         }
         if self.outline_mode == OutlineMode::Changes {
             if self.changes_outline(ui) {
@@ -578,7 +578,7 @@ impl NovoApp {
             }
         }
         if let Some(dir) = open
-            && let Err(e) = parts_bulk::open_folder(&dir)
+            && let Err(e) = parts::bulk::open_folder(&dir)
         {
             self.message(Level::Error, format!("Could not open the folder: {e}"));
         }

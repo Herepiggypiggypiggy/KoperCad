@@ -589,11 +589,11 @@ fn the_outline_lists_wires_and_cables_and_a_click_goes_to_the_wire() {
     // What a click on either row does.
     d.app.go_to_wire(wire);
     assert_eq!(
-        d.app.wb.pending_item,
+        d.app.wb.jump.item,
         Some((page, novo_core::AnyId::Wire(wire)))
     );
     d.frame();
-    assert!(d.app.wb.pending_item.is_none(), "the wire was selected");
+    assert!(d.app.wb.jump.item.is_none(), "the wire was selected");
 }
 
 #[test]
@@ -641,7 +641,7 @@ fn a_cable_row_selects_all_its_wired_cores_on_the_page() {
     d.app.go_to_cable_wires(&item.wires.clone());
     d.frame();
     d.frame();
-    assert!(d.app.wb.pending_items.is_none(), "the wires were selected");
+    assert!(d.app.wb.jump.items.is_none(), "the wires were selected");
     let view = d.app.canvas.schematic().unwrap();
     for w in [w1, w2] {
         assert!(

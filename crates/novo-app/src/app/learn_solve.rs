@@ -35,7 +35,7 @@ impl NovoApp {
                 let from = self.here();
                 self.solve_page(&p.page).map(|page| {
                     if let Some(from) = from.filter(|f| f.page != page) {
-                        self.wb.nav.history.record(from);
+                        self.wb.jump.nav.history.record(from);
                     }
                 })
             }

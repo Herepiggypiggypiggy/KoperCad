@@ -465,15 +465,15 @@ impl NovoApp {
         self.wb.plc.renumber = None;
         self.wb.recovered = None;
         self.wb.field.close();
-        self.wb.commissioning = None;
+        self.wb.modes.commissioning = None;
         // The notes belong to the project they are kept in.
         self.wb.notes = Default::default();
-        self.wb.sheet = 0;
+        self.wb.sheet_windows.sheet = 0;
         // Build mode takes the whole canvas and the output windows show the old
         // project's numbers: none may sit over the new project (or a lesson card).
-        self.wb.build = None;
-        self.wb.bench = None;
-        self.wb.autopilot = None;
+        self.wb.modes.build = None;
+        self.wb.modes.bench = None;
+        self.wb.modes.autopilot = None;
         self.wb.revisions.handover = None;
         self.wb.exports.print_preview = None;
         self.wb.engineering.calculations = None;

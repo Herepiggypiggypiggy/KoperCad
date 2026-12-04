@@ -58,7 +58,7 @@ impl NovoApp {
             self.job_ok("describe.recipes");
         }
         let kind = set.recipes.keys().next().cloned().unwrap_or_default();
-        self.wb.describe = Some(DescribeDialog {
+        self.wb.interop.describe = Some(DescribeDialog {
             set,
             kind,
             overwrite: false,
@@ -66,7 +66,7 @@ impl NovoApp {
     }
 
     fn apply_descriptions(&mut self, to_parts: bool) {
-        let Some(dialog) = &self.wb.describe else {
+        let Some(dialog) = &self.wb.interop.describe else {
             return;
         };
         let (set, overwrite) = (dialog.set.clone(), dialog.overwrite);
@@ -128,7 +128,7 @@ impl NovoApp {
     }
 
     pub(super) fn describe_recipes_dialog(&mut self, ctx: &egui::Context) {
-        let Some(dialog) = &mut self.wb.describe else {
+        let Some(dialog) = &mut self.wb.interop.describe else {
             return;
         };
         let (mut apply_devices, mut apply_parts, mut save, mut close) =
@@ -276,12 +276,12 @@ impl NovoApp {
             self.apply_descriptions(true);
         }
         if close || modal.should_close() {
-            self.wb.describe = None;
+            self.wb.interop.describe = None;
         }
     }
 
     fn save_recipes(&mut self) {
-        let Some(dialog) = &self.wb.describe else {
+        let Some(dialog) = &self.wb.interop.describe else {
             return;
         };
         let Some(path) = recipes_path() else {

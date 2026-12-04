@@ -15,7 +15,7 @@ use novo_parts::{
     QueueItem, ReviewLedger, Trust, assess, review_path_for,
 };
 
-use super::revisions::today;
+use crate::app::revisions::today;
 
 /// Which side of the Parts window is showing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -161,7 +161,7 @@ fn duplicates_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -
     let mut picked = state.group.filter(|i| *i < groups.len());
     if groups.is_empty() {
         ui.weak("No duplicates found");
-        super::window_help::add(
+        crate::app::window_help::add(
             ui.ctx(),
             "Parts are compared by order number and type number.",
         );
@@ -170,7 +170,7 @@ fn duplicates_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -
     let mut refresh = false;
     ui.horizontal(|ui| {
         ui.weak(format!("{} groups", groups.len()));
-        super::window_help::add(
+        crate::app::window_help::add(
             ui.ctx(),
             "Only values both parts record are compared; a missing value is not a conflict.",
         );
@@ -273,13 +273,13 @@ fn review_ui(
     ui.horizontal_wrapped(|ui| {
         if queue.is_empty() {
             ui.weak("Nothing waits for review");
-            super::window_help::add(
+            crate::app::window_help::add(
                 ui.ctx(),
                 "Imported parts show up here until you approve them.",
             );
         } else {
             ui.strong(format!("{} imported parts not reviewed yet", queue.len()));
-            super::window_help::add(
+            crate::app::window_help::add(
                 ui.ctx(),
                 "Review is a record, not a gate: nothing else in KoperCAD reads it yet.",
             );
@@ -292,7 +292,7 @@ fn review_ui(
         });
     });
     if let Some(e) = &blocked {
-        let flag = super::parts_flags::RowFlag::new(
+        let flag = crate::app::parts::flags::RowFlag::new(
             novo_flags::Severity::Red,
             "Decisions switched off",
             [format!(
@@ -300,7 +300,7 @@ fn review_ui(
             )],
         );
         ui.horizontal(|ui| {
-            super::parts_flags::inline(ui, &flag);
+            crate::app::parts::flags::inline(ui, &flag);
             ui.label("Decisions switched off");
         });
     }
@@ -351,7 +351,7 @@ fn review_ui(
                 .and_then(|k| queue.iter().find(|q| &q.key == k))
             else {
                 ui.weak("No part picked");
-                super::window_help::add(ui.ctx(), "Pick a part to look at what was imported.");
+                crate::app::window_help::add(ui.ctx(), "Pick a part to look at what was imported.");
                 return;
             };
             ui.heading(&item.order_number);
@@ -360,13 +360,13 @@ fn review_ui(
                 ui.weak(&item.description);
             }
             ui.add_space(4.0);
-            let flag = super::parts_flags::RowFlag::new(
+            let flag = crate::app::parts::flags::RowFlag::new(
                 novo_flags::Severity::Yellow,
                 item.trust.label(),
                 [trust_tooltip(&item.trust)],
             );
             ui.horizontal(|ui| {
-                super::parts_flags::inline(ui, &flag);
+                crate::app::parts::flags::inline(ui, &flag);
                 ui.label(item.trust.label());
             });
             if let Some(part) = catalog.get(&item.key) {
@@ -582,8 +582,8 @@ pub(crate) fn trust_badge(ui: &mut egui::Ui, trust: &Trust) {
         Trust::Rejected { .. } => novo_flags::Severity::Red,
         _ => novo_flags::Severity::Yellow,
     };
-    let flag = super::parts_flags::RowFlag::new(severity, tag, [trust_tooltip(trust)]);
-    super::parts_flags::inline(ui, &flag);
+    let flag = crate::app::parts::flags::RowFlag::new(severity, tag, [trust_tooltip(trust)]);
+    crate::app::parts::flags::inline(ui, &flag);
     ui.small(tag);
 }
 
@@ -612,11 +612,11 @@ fn quality_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> O
     let filter = state.filter;
     let mut next_filter = filter;
     let mut picked = state.picked.clone();
-    super::window_help::add(
+    crate::app::window_help::add(
         ui.ctx(),
         "Each part is scored on what the catalog records for it: dimensions, terminals, power loss, 3D model, price and origin. A gap is a missing value, not a wrong one.",
     );
-    super::window_help::add(
+    crate::app::window_help::add(
         ui.ctx(),
         "Export missing data saves a CSV that opens in Excel.",
     );

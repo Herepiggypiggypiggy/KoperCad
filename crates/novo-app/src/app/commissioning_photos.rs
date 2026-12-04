@@ -92,7 +92,7 @@ impl NovoApp {
                 self.job_error(key, "Photo not kept", &e, true);
                 continue;
             }
-            let Some(mode) = self.wb.commissioning.as_mut() else {
+            let Some(mode) = self.wb.modes.commissioning.as_mut() else {
                 return added;
             };
             let photo = Photo {

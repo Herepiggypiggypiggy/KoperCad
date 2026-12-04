@@ -15,8 +15,8 @@ use novo_parts::{
     decide_drop, recipe_for,
 };
 
-use super::parts_cad::identity_of;
-use super::parts_identity::cached as cached_identity;
+use crate::app::parts::cad::identity_of;
+use crate::app::parts::identity::cached as cached_identity;
 
 /// Seconds between looks at the Downloads folder.
 pub(crate) const POLL_SECONDS: f64 = 1.0;
@@ -618,7 +618,7 @@ pub(crate) fn import_path(
     // EPLAN XML found inside an EDZ or ZIP: read it as parts too.
     let mut eplan_lines = Vec::new();
     for (name, text) in &outcome.xml_members {
-        match super::eplan::parts::read_eplan_parts(text, &part.manufacturer) {
+        match crate::app::eplan::parts::read_eplan_parts(text, &part.manufacturer) {
             Ok(r) => {
                 eplan_lines.push(format!(
                     "{name}: {} EPLAN part(s) read, {} row(s) rejected.",
@@ -830,7 +830,7 @@ mod tests {
         let file = dir.path().join("lapp_bmecat.xml");
         fs::write(
             &file,
-            include_str!("../../../novo-parts/tests/golden/lapp/sample.xml"),
+            include_str!("../../../../novo-parts/tests/golden/lapp/sample.xml"),
         )
         .unwrap();
         let cat = dir.path().join("parts.json");

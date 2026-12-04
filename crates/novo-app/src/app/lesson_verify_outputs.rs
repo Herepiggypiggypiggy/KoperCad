@@ -593,6 +593,7 @@ fn export_via_centre(l: &mut Ox, query: &str, tile: &str) {
     menu(l, &["File", "Export..."]);
     l.d.app
         .wb
+        .shell
         .centre
         .as_mut()
         .expect("the Export centre opens")

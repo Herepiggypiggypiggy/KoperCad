@@ -17,19 +17,19 @@ use novo_parts::{
 };
 use novo_theme::widgets;
 
-use super::revisions::today;
-use super::{Level, NovoApp, projects_dir};
+use crate::app::revisions::today;
+use crate::app::{Level, NovoApp, projects_dir};
 
 /// Rows listed in the Rows step; the rest are in the counts and the report.
 const ROWS_SHOWN: usize = 300;
 
 /// The open import, waiting for Add or Cancel.
 pub(crate) struct PartsTableImport {
-    pub(super) file: String,
+    pub(in crate::app) file: String,
     table: TableFile,
     sheet: usize,
-    pub(super) mapping: Mapping,
-    pub(super) preview: ImportPreview,
+    pub(in crate::app) mapping: Mapping,
+    pub(in crate::app) preview: ImportPreview,
     existing: Catalog,
     /// The catalog file Add saves to; the user's catalog when `None`.
     catalog_path: Option<PathBuf>,
@@ -189,7 +189,7 @@ impl PartsTableImport {
 impl NovoApp {
     /// The command `parts.import_table`: asks for a CSV or Excel parts
     /// table and opens the mapping dialog.
-    pub(super) fn import_parts_table(&mut self) {
+    pub(in crate::app) fn import_parts_table(&mut self) {
         let mut dialog = crate::dialogs::FileDialog::new()
             .set_title("Parts table (CSV or Excel)")
             .add_filter("Parts table", &["csv", "tsv", "txt", "xlsx"]);
@@ -251,7 +251,7 @@ impl NovoApp {
         let existing = existing_catalog(catalog_path.as_deref());
         self.dismiss_toasts();
         self.parts_job_ok("table");
-        self.wb.parts_table = Some(PartsTableImport::new(
+        self.wb.parts_ui.table = Some(PartsTableImport::new(
             name,
             table,
             existing,
@@ -264,7 +264,7 @@ impl NovoApp {
 
     /// Adds the previewed parts to the catalog and saves it.
     pub(crate) fn confirm_parts_table(&mut self) -> bool {
-        let Some(import) = self.wb.parts_table.take() else {
+        let Some(import) = self.wb.parts_ui.table.take() else {
             return false;
         };
         let Some(path) = import.catalog_path.clone().or_else(user_catalog_path) else {
@@ -319,7 +319,7 @@ impl NovoApp {
             ),
         );
         if import.catalog_path.is_none()
-            && let Some(win) = self.wb.parts.as_mut()
+            && let Some(win) = self.wb.parts_ui.window.as_mut()
             && let Ok(c) = Catalog::load_default()
         {
             win.set_catalog(c);
@@ -327,8 +327,8 @@ impl NovoApp {
         true
     }
 
-    pub(super) fn parts_table_dialog(&mut self, ctx: &egui::Context) {
-        let Some(import) = &mut self.wb.parts_table else {
+    pub(in crate::app) fn parts_table_dialog(&mut self, ctx: &egui::Context) {
+        let Some(import) = &mut self.wb.parts_ui.table else {
             return;
         };
         let screen = ctx.content_rect().size();
@@ -336,14 +336,14 @@ impl NovoApp {
         let body_height = body_height(screen.y);
         let (mut go, mut cancel) = (false, false);
         let mut changed = false;
-        let title = super::panel::file_title("Import parts from", &import.file);
-        let modal = super::panel::modal(
+        let title = crate::app::panel::file_title("Import parts from", &import.file);
+        let modal = crate::app::panel::modal(
             ctx,
             "parts_table_import",
             title,
             [width, body_height + CHROME],
             |ui| {
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "Say what each column is. Nothing is added until you choose Add; what the file does not say stays unknown.",
                 );
@@ -370,7 +370,7 @@ impl NovoApp {
         if go {
             self.confirm_parts_table();
         } else if cancel || modal.should_close() {
-            self.wb.parts_table = None;
+            self.wb.parts_ui.table = None;
         }
     }
 }
@@ -597,13 +597,13 @@ fn rows_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) {
     // the buttons below it stay on a small window.
     let notes_top = ui.cursor().top();
     if !import.preview.assumptions.is_empty() {
-        let flag = super::parts_flags::RowFlag::new(
+        let flag = crate::app::parts::flags::RowFlag::new(
             novo_flags::Severity::Yellow,
             "Assumed while reading",
             import.preview.assumptions.iter().cloned(),
         );
         ui.horizontal(|ui| {
-            super::parts_flags::inline(ui, &flag);
+            crate::app::parts::flags::inline(ui, &flag);
             ui.label("Assumed while reading");
         });
     }
@@ -685,7 +685,7 @@ fn rows_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) {
                 let flag = row_flag(row, status_flag);
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 0.0;
-                    super::parts_flags::slot(ui, flag.as_ref());
+                    crate::app::parts::flags::slot(ui, flag.as_ref());
                     cell(
                         ui,
                         WIDTHS[0] - 20.0,
@@ -708,7 +708,7 @@ fn rows_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, height: f32) {
             }
             let total = import.preview.rows.len();
             if total > ROWS_SHOWN && !import.only_checks {
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "The report saved with the catalog has every finding.",
                 );
@@ -750,13 +750,13 @@ fn problems_flag(ui: &mut egui::Ui, problems: &[String]) {
     if problems.is_empty() {
         return;
     }
-    let flag = super::parts_flags::RowFlag::new(
+    let flag = crate::app::parts::flags::RowFlag::new(
         novo_flags::Severity::Red,
         "Columns cannot be read",
         problems.iter().cloned(),
     );
     ui.horizontal(|ui| {
-        super::parts_flags::inline(ui, &flag);
+        crate::app::parts::flags::inline(ui, &flag);
         ui.label("Columns cannot be read");
     });
 }
@@ -767,8 +767,8 @@ fn problems_flag(ui: &mut egui::Ui, problems: &[String]) {
 fn row_flag(
     row: &novo_parts::PreviewRow,
     status: Option<(Severity, &str)>,
-) -> Option<super::parts_flags::RowFlag> {
-    use super::parts_flags::{RowFlag, from_parts_severity};
+) -> Option<crate::app::parts::flags::RowFlag> {
+    use crate::app::parts::flags::{RowFlag, from_parts_severity};
     let worst = row
         .issues
         .iter()
@@ -795,7 +795,7 @@ fn repeated_ui(ui: &mut egui::Ui, import: &mut PartsTableImport) {
     }
     let rows: usize = import.preview.repeated.iter().map(|r| r.lines.len()).sum();
     let n = import.preview.repeated.len();
-    let flag = super::parts_flags::RowFlag::new(
+    let flag = crate::app::parts::flags::RowFlag::new(
         novo_flags::Severity::Yellow,
         "Repeated order numbers",
         [format!(
@@ -808,7 +808,7 @@ fn repeated_ui(ui: &mut egui::Ui, import: &mut PartsTableImport) {
         )],
     );
     ui.horizontal(|ui| {
-        super::parts_flags::inline(ui, &flag);
+        crate::app::parts::flags::inline(ui, &flag);
         ui.label(format!("{n} repeated, {rows} rows"));
     });
     let labels = [
@@ -882,9 +882,9 @@ fn footer_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, cancel: &mut bool
         );
         ui.horizontal(|ui| {
             if counts.skipped + counts.warned + counts.repeated > 0 {
-                super::parts_flags::inline(
+                crate::app::parts::flags::inline(
                     ui,
-                    &super::parts_flags::RowFlag::new(
+                    &crate::app::parts::flags::RowFlag::new(
                         novo_flags::Severity::Yellow,
                         "Rows to check",
                         [text.clone()],
@@ -898,7 +898,7 @@ fn footer_ui(ui: &mut egui::Ui, import: &mut PartsTableImport, cancel: &mut bool
             );
         });
     } else {
-        super::parts_flags::labelled(
+        crate::app::parts::flags::labelled(
             ui,
             novo_flags::Severity::Red,
             "Columns need a change",

@@ -160,8 +160,8 @@ impl NovoApp {
     /// or the one named in `argument`) or off.
     pub(super) fn toggle_changes(&mut self, argument: Option<&str>) {
         let named = argument.map(str::trim).filter(|a| !a.is_empty());
-        if self.wb.changes.is_some() && named.is_none() {
-            self.wb.changes = None;
+        if self.wb.changes_ui.mode.is_some() && named.is_none() {
+            self.wb.changes_ui.mode = None;
             return;
         }
         let Some(project) = self.backend.document().map(|d| d.project()) else {
@@ -190,7 +190,7 @@ impl NovoApp {
             );
             return;
         };
-        self.wb.changes = Some(ChangesMode {
+        self.wb.changes_ui.mode = Some(ChangesMode {
             base: id,
             index,
             snapshot,
@@ -203,7 +203,8 @@ impl NovoApp {
     /// The marks of Changes mode for `page`: an outline on each added or
     /// changed object, a dashed one where an object was removed.
     pub(super) fn changes_marks(&mut self, page: PageId) -> Vec<Mark> {
-        let (Some(mode), Some(doc)) = (self.wb.changes.as_mut(), self.backend.document()) else {
+        let (Some(mode), Some(doc)) = (self.wb.changes_ui.mode.as_mut(), self.backend.document())
+        else {
             return Vec::new();
         };
         let project = doc.project();
@@ -260,7 +261,8 @@ impl NovoApp {
         let Some(page) = self.current_page else {
             return;
         };
-        let (Some(mode), Some(doc)) = (self.wb.changes.as_mut(), self.backend.document()) else {
+        let (Some(mode), Some(doc)) = (self.wb.changes_ui.mode.as_mut(), self.backend.document())
+        else {
             return;
         };
         let project = doc.project();
@@ -339,12 +341,12 @@ impl NovoApp {
             && id != mode.base
             && let Some(index) = project.issued_revision(id).map(|r| r.index.clone())
         {
-            self.wb.changes = None;
+            self.wb.changes_ui.mode = None;
             self.toggle_changes(Some(&index));
         }
         if leave {
-            self.wb.changes = None;
-            self.wb.changes_closed = true;
+            self.wb.changes_ui.mode = None;
+            self.wb.changes_ui.closed = true;
         }
         if compare {
             self.open_compare_from_changes();
@@ -354,7 +356,8 @@ impl NovoApp {
     /// Whether Changes mode is on and `page` has changes since its
     /// revision: the outline marks such pages.
     pub(super) fn page_has_changes(&mut self, page: PageId) -> bool {
-        let (Some(mode), Some(doc)) = (self.wb.changes.as_mut(), self.backend.document()) else {
+        let (Some(mode), Some(doc)) = (self.wb.changes_ui.mode.as_mut(), self.backend.document())
+        else {
             return false;
         };
         !mode.changes(doc.project()).on_page(page).is_empty()
@@ -372,21 +375,22 @@ impl NovoApp {
             ui.weak("No revision yet. Issue one (Ctrl+K, issue), then Changes compares with it.");
             return false;
         };
-        if self.wb.changes.is_none() && self.wb.changes_closed {
+        if self.wb.changes_ui.mode.is_none() && self.wb.changes_ui.closed {
             ui.weak("Changes mode is off.");
             if ui.button("Turn on").clicked() {
-                self.wb.changes_closed = false;
+                self.wb.changes_ui.closed = false;
             }
             return false;
         }
-        if self.wb.changes.is_none() {
+        if self.wb.changes_ui.mode.is_none() {
             if self.backend.revision_snapshot(latest).is_none() {
                 ui.weak("The latest revision has no kept copy to compare with.");
                 return false;
             }
             self.toggle_changes(None);
         }
-        let (Some(mode), Some(doc)) = (self.wb.changes.as_mut(), self.backend.document()) else {
+        let (Some(mode), Some(doc)) = (self.wb.changes_ui.mode.as_mut(), self.backend.document())
+        else {
             return false;
         };
         let project = doc.project();
@@ -487,7 +491,7 @@ impl NovoApp {
             && id != base
             && let Some(index) = project.issued_revision(id).map(|r| r.index.clone())
         {
-            self.wb.changes = None;
+            self.wb.changes_ui.mode = None;
             self.toggle_changes(Some(&index));
         }
         if let Some(row) = reveal {
@@ -510,7 +514,7 @@ impl NovoApp {
         };
         let target = shown_on(doc.project(), row.id, page).first().copied();
         self.show_page(page);
-        self.wb.pending_item = target.map(|id| (page, id));
+        self.wb.jump.item = target.map(|id| (page, id));
     }
 }
 

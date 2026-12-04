@@ -40,7 +40,7 @@ fn tap_space(d: &mut Drive) {
 }
 
 fn decided(d: &Drive) -> usize {
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     let project = d.doc().project();
     targets(project)
         .iter()
@@ -52,10 +52,19 @@ fn decided(d: &Drive) -> usize {
 #[test]
 fn space_starts_the_walk_then_ticks_and_moves_on() {
     let (_dir, mut d) = walking();
-    assert!(d.app.wb.commissioning.as_ref().unwrap().selected.is_none());
+    assert!(
+        d.app
+            .wb
+            .modes
+            .commissioning
+            .as_ref()
+            .unwrap()
+            .selected
+            .is_none()
+    );
     // The first tap has nothing to tick: it selects the first open target.
     tap_space(&mut d);
-    let first = d.app.wb.commissioning.as_ref().unwrap().selected;
+    let first = d.app.wb.modes.commissioning.as_ref().unwrap().selected;
     assert!(first.is_some(), "Space started the walk");
     assert_eq!(decided(&d), 0);
     assert!(
@@ -64,7 +73,7 @@ fn space_starts_the_walk_then_ticks_and_moves_on() {
     );
     // The second tap passes that target's open checks and moves on.
     tap_space(&mut d);
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     let first = first.unwrap();
     for &check in first.checks() {
         assert_eq!(mode.store.state(first, check), CheckState::Passed);
@@ -76,12 +85,12 @@ fn space_starts_the_walk_then_ticks_and_moves_on() {
 #[test]
 fn a_walked_wire_is_selected_in_the_drawing() {
     let (_dir, mut d) = walking();
-    d.app.wb.commissioning.as_mut().unwrap().scope = novo_commissioning::WalkScope::Wires;
+    d.app.wb.modes.commissioning.as_mut().unwrap().scope = novo_commissioning::WalkScope::Wires;
     tap_space(&mut d);
     for _ in 0..3 {
         d.frame();
     }
-    let Some(Target::Wire(wire)) = d.app.wb.commissioning.as_ref().unwrap().selected else {
+    let Some(Target::Wire(wire)) = d.app.wb.modes.commissioning.as_ref().unwrap().selected else {
         panic!("the walk is on a wire");
     };
     let selected = d.app.canvas.schematic_ref().unwrap().canvas.selection.ids();
@@ -114,7 +123,7 @@ fn the_punch_list_is_written_as_pdf() {
         .find(|t| matches!(t.target, Target::Wire(_)))
         .unwrap()
         .target;
-    d.app.wb.commissioning.as_mut().unwrap().decide(
+    d.app.wb.modes.commissioning.as_mut().unwrap().decide(
         wire,
         novo_commissioning::CheckKind::Continuity,
         CheckState::Failed,
@@ -134,13 +143,21 @@ fn the_punch_list_is_written_as_pdf() {
 fn back_takes_the_last_pass_back() {
     let (_dir, mut d) = walking();
     tap_space(&mut d); // starts the walk
-    let first = d.app.wb.commissioning.as_ref().unwrap().selected.unwrap();
+    let first = d
+        .app
+        .wb
+        .modes
+        .commissioning
+        .as_ref()
+        .unwrap()
+        .selected
+        .unwrap();
     tap_space(&mut d); // passes it
     assert_eq!(decided(&d), first.checks().len());
     let page = d.app.current_page();
     let mut go = None;
     let project = d.doc().project().clone();
-    let mode = d.app.wb.commissioning.as_mut().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
     assert!(mode.back(&project, page, &mut go));
     assert_eq!(mode.selected, Some(first), "the walk is back on it");
     for &check in first.checks() {
@@ -165,10 +182,18 @@ fn key(d: &mut Drive, k: egui::Key) {
 fn fail_opens_the_note_with_the_ends_then_records_on_the_second_press() {
     let (_dir, mut d) = walking();
     tap_space(&mut d);
-    let target = d.app.wb.commissioning.as_ref().unwrap().selected.unwrap();
+    let target = d
+        .app
+        .wb
+        .modes
+        .commissioning
+        .as_ref()
+        .unwrap()
+        .selected
+        .unwrap();
     key(&mut d, egui::Key::F);
     {
-        let mode = d.app.wb.commissioning.as_ref().unwrap();
+        let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
         let first = target.checks()[0];
         assert_eq!(mode.store.state(target, first), CheckState::Pending);
         assert!(
@@ -187,7 +212,7 @@ fn fail_opens_the_note_with_the_ends_then_records_on_the_second_press() {
         modifiers: egui::Modifiers::NONE,
     }]);
     d.frame();
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     let first = target.checks()[0];
     assert_eq!(mode.store.state(target, first), CheckState::Failed);
     let item = mode.store.punch_items().find(|p| p.target == Some(target));
@@ -198,19 +223,35 @@ fn fail_opens_the_note_with_the_ends_then_records_on_the_second_press() {
 fn n_marks_not_applicable_and_backspace_takes_a_pass_back() {
     let (_dir, mut d) = walking();
     tap_space(&mut d);
-    let target = d.app.wb.commissioning.as_ref().unwrap().selected.unwrap();
+    let target = d
+        .app
+        .wb
+        .modes
+        .commissioning
+        .as_ref()
+        .unwrap()
+        .selected
+        .unwrap();
     key(&mut d, egui::Key::N);
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     assert_eq!(
         mode.store.state(target, target.checks()[0]),
         CheckState::NotApplicable
     );
     tap_space(&mut d); // passes the rest, moves on
-    let moved = d.app.wb.commissioning.as_ref().unwrap().selected.unwrap();
+    let moved = d
+        .app
+        .wb
+        .modes
+        .commissioning
+        .as_ref()
+        .unwrap()
+        .selected
+        .unwrap();
     assert_ne!(moved, target);
     let wires = d.doc().project().wires().count();
     key(&mut d, egui::Key::Backspace);
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     assert_eq!(mode.selected, Some(target), "Backspace went back one wire");
     assert_eq!(
         d.doc().project().wires().count(),

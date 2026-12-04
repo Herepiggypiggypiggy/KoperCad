@@ -1056,7 +1056,7 @@ impl NovoApp {
             ui.scroll_to_rect(rect, Some(egui::Align::Center));
         }
         let current = matches!(&row.kind, RowKind::Page { page, sheet, .. }
-            if self.current_page == Some(*page) && self.wb.sheet == *sheet && self.workspace() != super::workspace::Workspace::Cabinet);
+            if self.current_page == Some(*page) && self.wb.sheet_windows.sheet == *sheet && self.workspace() != super::workspace::Workspace::Cabinet);
         let selected = self.ol.selected.as_deref() == Some(row.key.as_str())
             || matches!(&row.kind, RowKind::Page { page, .. } if self.ol.picked.contains(page));
         let x0 = rect.left() + 4.0 + row.depth as f32 * INDENT;

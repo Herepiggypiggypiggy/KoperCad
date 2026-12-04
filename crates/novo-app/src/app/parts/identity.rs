@@ -21,7 +21,7 @@ use std::time::{Duration, Instant, SystemTime};
 use eframe::egui;
 use novo_parts::CadIdentity;
 
-use super::parts_cad::read_identity;
+use crate::app::parts::cad::read_identity;
 
 /// Entries kept; the oldest go first.
 const MAX_ENTRIES: usize = 512;

@@ -368,7 +368,7 @@ impl NovoApp {
         paths: &[PathBuf],
         catalog_path: Option<PathBuf>,
     ) {
-        if self.wb.eplan_parts_job.is_some() || paths.is_empty() {
+        if self.wb.interop.eplan_parts_job.is_some() || paths.is_empty() {
             return;
         }
         let file = paths[0]
@@ -385,7 +385,7 @@ impl NovoApp {
                 let _ = tx.send(done);
             });
         match spawned {
-            Ok(_) => self.wb.eplan_parts_job = Some(EplanPartsJob { rx, file }),
+            Ok(_) => self.wb.interop.eplan_parts_job = Some(EplanPartsJob { rx, file }),
             Err(e) => self.parts_job_failed(
                 "eplan",
                 novo_flags::Severity::Red,
@@ -397,7 +397,7 @@ impl NovoApp {
 
     /// Opens the preview of a finished read, once per frame.
     fn poll_eplan_parts_job(&mut self) {
-        let Some(job) = &self.wb.eplan_parts_job else {
+        let Some(job) = &self.wb.interop.eplan_parts_job else {
             return;
         };
         let answer = match job.rx.try_recv() {
@@ -405,11 +405,11 @@ impl NovoApp {
             Err(TryRecvError::Empty) => return,
             Err(TryRecvError::Disconnected) => Err(format!("Reading {} stopped", job.file)),
         };
-        self.wb.eplan_parts_job = None;
+        self.wb.interop.eplan_parts_job = None;
         match answer {
             Ok(import) => {
                 self.parts_job_ok("eplan");
-                self.wb.eplan_parts = Some(import);
+                self.wb.interop.eplan_parts = Some(import);
             }
             Err(e) => self.parts_job_failed(
                 "eplan",
@@ -442,7 +442,7 @@ impl NovoApp {
         match read_job(paths, catalog_path) {
             Ok(import) => {
                 self.parts_job_ok("eplan");
-                self.wb.eplan_parts = Some(import);
+                self.wb.interop.eplan_parts = Some(import);
                 true
             }
             Err(e) => {
@@ -459,7 +459,7 @@ impl NovoApp {
 
     /// Merges the previewed parts into the catalog and saves it.
     pub(crate) fn confirm_eplan_parts(&mut self) -> bool {
-        let Some(import) = self.wb.eplan_parts.take() else {
+        let Some(import) = self.wb.interop.eplan_parts.take() else {
             return false;
         };
         let Some(path) = import.catalog_path.clone().or_else(user_catalog_path) else {
@@ -515,7 +515,7 @@ impl NovoApp {
             ),
         );
         if import.catalog_path.is_none()
-            && let Some(win) = self.wb.parts.as_mut()
+            && let Some(win) = self.wb.parts_ui.window.as_mut()
             && let Ok(c) = Catalog::load_default()
         {
             win.set_catalog(c);
@@ -525,7 +525,7 @@ impl NovoApp {
 
     pub(in crate::app) fn eplan_parts_dialog(&mut self, ctx: &egui::Context) {
         self.poll_eplan_parts_job();
-        if let Some(job) = &self.wb.eplan_parts_job {
+        if let Some(job) = &self.wb.interop.eplan_parts_job {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
             let modal = crate::app::panel::modal(
                 ctx,
@@ -542,10 +542,10 @@ impl NovoApp {
                 },
             );
             if modal.should_close() {
-                self.wb.eplan_parts_job = None;
+                self.wb.interop.eplan_parts_job = None;
             }
         }
-        let Some(import) = &mut self.wb.eplan_parts else {
+        let Some(import) = &mut self.wb.interop.eplan_parts else {
             return;
         };
         let (mut go, mut cancel, mut maker_changed) = (false, false, false);
@@ -608,7 +608,7 @@ impl NovoApp {
                         });
                     if !report.skipped.is_empty() {
                         ui.add_space(6.0);
-                        crate::app::parts_flags::labelled(
+                        crate::app::parts::flags::labelled(
                             ui,
                             novo_flags::Severity::Yellow,
                             &format!("{} row(s) left out or not joined", report.skipped.len()),
@@ -649,7 +649,7 @@ impl NovoApp {
         if go {
             self.confirm_eplan_parts();
         } else if cancel || modal.should_close() {
-            self.wb.eplan_parts = None;
+            self.wb.interop.eplan_parts = None;
         }
     }
 }
@@ -676,7 +676,7 @@ fn portal_summary(ui: &mut egui::Ui, portal: &PortalRead) {
         .default_open(true)
         .show(ui, |ui| {
             for a in &portal.assumed {
-                crate::app::parts_flags::labelled(
+                crate::app::parts::flags::labelled(
                     ui,
                     novo_flags::Severity::Yellow,
                     "Assumed",
@@ -737,7 +737,7 @@ fn makers_ui(ui: &mut egui::Ui, import: &mut EplanPartsImport, changed: &mut boo
                         if m.known {
                             ui.weak("known");
                         } else {
-                            let flag = crate::app::parts_flags::RowFlag::new(
+                            let flag = crate::app::parts::flags::RowFlag::new(
                                 novo_flags::Severity::Yellow,
                                 "Code not known",
                                 [
@@ -746,7 +746,7 @@ fn makers_ui(ui: &mut egui::Ui, import: &mut EplanPartsImport, changed: &mut boo
                                 ],
                             )
                             .unchecked();
-                            crate::app::parts_flags::inline(ui, &flag);
+                            crate::app::parts::flags::inline(ui, &flag);
                             ui.weak("not known");
                         }
                         ui.end_row();

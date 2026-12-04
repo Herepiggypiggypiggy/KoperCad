@@ -172,7 +172,7 @@ fn the_command_opens_the_window_and_the_bench_names_it() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "wires.autopilot", None);
     d.frame();
-    assert!(d.app.wb.autopilot.is_some());
+    assert!(d.app.wb.modes.autopilot.is_some());
     let p = d.doc().project();
     let jobs = novo_reports::wire_cut_jobs_with(p, &novo_reports::FerruleStandard::of(p));
     let gaps = super::bench::readiness(&jobs, true);

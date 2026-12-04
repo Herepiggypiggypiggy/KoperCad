@@ -4,8 +4,8 @@
 
 use novo_parts::{Catalog, RowStatus, Target};
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 fn open() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -23,7 +23,7 @@ Example Maker;;Ohne Nummer;1;;;c\n";
 
 #[test]
 fn the_command_is_run_by_the_app_and_in_the_menu() {
-    assert!(super::workbench::app_runs("parts.import_table"));
+    assert!(crate::app::workbench::app_runs("parts.import_table"));
     // Its row is in the Import centre, not in a File submenu.
     assert!(
         novo_workflow::centres::Centre::Import
@@ -45,8 +45,8 @@ fn a_table_is_mapped_previewed_and_added_only_on_confirm() {
     );
     // Both tabs draw.
     d.frame();
-    d.app.wb.parts_table.as_mut().unwrap().refresh();
-    let import = d.app.wb.parts_table.as_ref().unwrap();
+    d.app.wb.parts_ui.table.as_mut().unwrap().refresh();
+    let import = d.app.wb.parts_ui.table.as_ref().unwrap();
     assert_eq!(import.preview.counts().new, 2);
     assert_eq!(import.preview.counts().skipped, 1);
     assert!(!cat.exists(), "nothing is saved before Add");
@@ -63,19 +63,21 @@ fn a_table_is_mapped_previewed_and_added_only_on_confirm() {
     ));
     d.app
         .wb
-        .parts_table
+        .parts_ui
+        .table
         .as_mut()
         .unwrap()
         .set_target(notiz, Target::Ignore);
     d.app
         .wb
-        .parts_table
+        .parts_ui
+        .table
         .as_mut()
         .unwrap()
         .mapping
         .default_manufacturer = "Example Maker".into();
-    d.app.wb.parts_table.as_mut().unwrap().refresh();
-    let p = &d.app.wb.parts_table.as_ref().unwrap().preview;
+    d.app.wb.parts_ui.table.as_mut().unwrap().refresh();
+    let p = &d.app.wb.parts_ui.table.as_ref().unwrap().preview;
     assert!(p.parts.iter().all(|x| !x.data.contains_key("notiz")));
     assert_eq!(p.rows[2].status, RowStatus::Skipped);
     d.frame();
@@ -85,7 +87,7 @@ fn a_table_is_mapped_previewed_and_added_only_on_confirm() {
     assert!(dir.path().join("parts-table-import-report.txt").exists());
     // The same layout again: the corrected mapping comes back.
     assert!(d.app.import_parts_table_from(&file, Some(cat), Some(saved)));
-    let again = d.app.wb.parts_table.as_ref().unwrap();
+    let again = d.app.wb.parts_ui.table.as_ref().unwrap();
     assert!(again.mapping.columns[notiz].target == Target::Ignore);
     assert_eq!(again.preview.counts().unchanged, 2);
     assert!(!again.preview.can_import());
@@ -98,7 +100,7 @@ fn old_excel_and_unknown_files_are_refused_in_words() {
         let f = dir.path().join(name);
         std::fs::write(&f, b"x").unwrap();
         assert!(!d.app.import_parts_table_from(&f, None, None));
-        assert!(d.app.wb.parts_table.is_none());
+        assert!(d.app.wb.parts_ui.table.is_none());
         assert!(d.app.messages().last().unwrap().text.contains(word));
     }
 }
@@ -110,7 +112,7 @@ fn a_file_over_the_size_cap_is_refused_before_it_is_read() {
     let f = std::fs::File::create(&big).unwrap();
     f.set_len(novo_parts::MAX_FILE_BYTES + 1).unwrap();
     assert!(!d.app.import_parts_table_from(&big, None, None));
-    assert!(d.app.wb.parts_table.is_none());
+    assert!(d.app.wb.parts_ui.table.is_none());
     assert!(
         d.app
             .messages()
@@ -134,7 +136,7 @@ fn an_old_error_toast_is_cleared_when_the_dialog_opens() {
             .import_parts_table_from(&file, Some(dir.path().join("c.json")), None)
     );
     assert!(d.app.messages.iter().all(|m| m.dismissed));
-    assert!(d.app.wb.parts_table.is_some());
+    assert!(d.app.wb.parts_ui.table.is_some());
 }
 
 #[test]
@@ -154,11 +156,11 @@ fn repeated_order_numbers_are_listed_in_the_dialog_and_the_choice_is_applied() {
         Some(dir.path().join("maps.json"))
     ));
     d.frame();
-    let import = d.app.wb.parts_table.as_ref().unwrap();
+    let import = d.app.wb.parts_ui.table.as_ref().unwrap();
     assert_eq!(import.preview.repeated.len(), 1);
     assert!(import.preview.summary().contains("1 repeated order number"));
     let kept = |d: &Drive| {
-        let p = &d.app.wb.parts_table.as_ref().unwrap().preview;
+        let p = &d.app.wb.parts_ui.table.as_ref().unwrap().preview;
         p.parts
             .iter()
             .find(|x| x.order_number == "R-1")
@@ -167,7 +169,7 @@ fn repeated_order_numbers_are_listed_in_the_dialog_and_the_choice_is_applied() {
             .clone()
     };
     assert_eq!(kept(&d), "New text");
-    let import = d.app.wb.parts_table.as_mut().unwrap();
+    let import = d.app.wb.parts_ui.table.as_mut().unwrap();
     import.mapping.duplicates = DuplicateRule::KeepFirst;
     import.refresh();
     assert_eq!(kept(&d), "Old text");
