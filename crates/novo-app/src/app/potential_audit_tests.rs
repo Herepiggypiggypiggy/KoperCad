@@ -112,3 +112,31 @@ fn the_crane_drive_phases_come_out_as_three_different_phases() {
     }
     assert_eq!(phases.len(), 3, "{phases:?}");
 }
+
+/// Prints the table the QA report quotes: wires without a potential per example.
+/// What stays bare must be signal or analog wiring: never a wire on a power pin.
+#[test]
+fn bare_wires_per_example() {
+    for entry in GALLERY {
+        let mut doc = Document::default();
+        (entry.build)(&mut doc).unwrap();
+        let p = doc.project();
+        let netlist = p.netlist();
+        let total = p.wires().count();
+        let bare: Vec<_> = p
+            .wires()
+            .filter(|w| wire_potential(p, &netlist, w.id).is_none())
+            .collect();
+        println!(
+            "BARE {}: wires {total}, without potential {}",
+            entry.name,
+            bare.len()
+        );
+        for w in &bare {
+            let power = pin_names(p, w)
+                .iter()
+                .any(|n| ["L1", "L2", "L3", "U", "V", "W", "N", "PE"].contains(&n.as_str()));
+            assert!(!power, "{}: {:?}", entry.name, pin_names(p, w));
+        }
+    }
+}
