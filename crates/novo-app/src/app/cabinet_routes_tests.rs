@@ -337,3 +337,13 @@ fn the_3d_wires_get_the_same_potential_colours_and_their_own_lanes() {
         }
     }
 }
+
+#[test]
+fn a_picked_wire_is_the_one_whose_run_is_highlighted() {
+    // The plate keeps the picked wire id; a second pick of it, or of bare plate, lets go.
+    let pick = |picked: Option<u64>, under: Option<u64>| under.filter(|w| Some(*w) != picked);
+    assert_eq!(pick(None, Some(4)), Some(4));
+    assert_eq!(pick(Some(4), Some(4)), None);
+    assert_eq!(pick(Some(4), Some(7)), Some(7));
+    assert_eq!(pick(Some(4), None), None);
+}

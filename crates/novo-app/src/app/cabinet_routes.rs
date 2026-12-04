@@ -1062,7 +1062,16 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules) -> Option<Ask> {
 }
 
 /// Paints the overlay. `rect` is the canvas widget's screen rectangle.
-pub(super) fn draw(painter: &egui::Painter, rect: egui::Rect, view: &Viewport, overlay: &Overlay) {
+///
+/// `picked` is the wire the user clicked: its whole run is drawn full strength and wide, the
+/// others dimmed, and its card stays at the pointer. Returns the wire under the pointer.
+pub(super) fn draw(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    view: &Viewport,
+    overlay: &Overlay,
+    picked: Option<u64>,
+) -> Option<u64> {
     let to_screen = |x: f32, y: f32| {
         let s = view.world_to_screen(novo_canvas::vec2(x, y));
         egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
@@ -1092,7 +1101,8 @@ pub(super) fn draw(painter: &egui::Painter, rect: egui::Rect, view: &Viewport, o
             );
         }
     }
-    let hovered = hit(painter, rect, view, overlay);
+    let under = hit(painter, rect, view, overlay);
+    let hovered = picked.or(under);
     // A wire drawn as wide as its size, never thinner than a readable line.
     let px = |r: &RouteLine| {
         let mm = r.width_mm.unwrap_or(DEFAULT_WIDTH_MM) as f32;
@@ -1149,6 +1159,7 @@ pub(super) fn draw(painter: &egui::Painter, rect: egui::Rect, view: &Viewport, o
             egui::Color32::WHITE,
         );
     }
+    under
 }
 
 fn pointer(painter: &egui::Painter) -> Option<egui::Pos2> {
