@@ -194,7 +194,7 @@ fn cell(section: &novo_reports::Section, row: &novo_reports::Row, key: &str) -> 
 #[test]
 fn the_wire_routing_lesson_quotes_the_routes_panel() {
     let (mut project, cab) = open(WIRE_ROUTING);
-    let o = super::cabinet_routes::overlay(&project, cab);
+    let o = super::cabinet::routes::overlay(&project, cab);
     // "15 wires routed, 10 more in the project, fullest duct 11%".
     assert_eq!(
         o.summary(),
@@ -219,7 +219,7 @@ fn the_wire_routing_lesson_quotes_the_routes_panel() {
             )
         })
         .unwrap();
-    let o = super::cabinet_routes::overlay(&project, cab);
+    let o = super::cabinet::routes::overlay(&project, cab);
     assert_eq!(
         o.rows[..3].iter().map(|r| r.length_mm).collect::<Vec<_>>(),
         [1114.0, 1090.0, 1066.0]

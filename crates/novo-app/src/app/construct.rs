@@ -73,6 +73,7 @@ impl NovoApp {
             autosave_failing: false,
             leaving: None,
             quitting: false,
+            fixed_clock_frames: 0,
             focus_mode: false,
             workspace: workspace::Workspace::Schematic,
             slot: layout_presets::Slot::Draw,

@@ -350,7 +350,7 @@ fn the_example_cabinet_door_room_problem_is_a_flag_on_the_plate() {
         .find(|s| s.tag.to_string() == "+CAB")
         .unwrap();
     let l = novo_layout::model::load(p, cab.id).unwrap();
-    let flags = super::cabinet_flags::plate_flags(&d.app.wb.flags.store, &l, cab.id);
+    let flags = super::cabinet::flags::plate_flags(&d.app.wb.flags.store, &l, cab.id);
     assert!(
         flags
             .iter()

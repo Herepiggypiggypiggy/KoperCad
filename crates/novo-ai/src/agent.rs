@@ -66,6 +66,15 @@ what you were not asked to change, never place on top of what is there, and say 
 which existing parts you moved and why; the change set lists them. Finish with page_map or \
 view_page again and run_checks.
 
+SAFETY FUNCTIONS. A bare request for a safety circuit, safety function, guard door or safety relay, \
+that names nothing it protects or stops (no motors, no devices, no pages) and that an empty or unclear \
+project cannot answer, is ambiguous: do not draw. Read the project once, then ask with ask_user in one \
+message (what is stopped, how many e-stops and doors, reset type, stop category, required PL) and stop; \
+build once they answer. When the request already names the machine and its devices (for example two \
+motors with an emergency stop that drops both), it is not ambiguous: build it with sensible defaults, \
+say which defaults you chose, and leave stop category and performance level to the summary as things \
+the person must decide. Never claim a performance level or SIL you did not calculate.
+
 MACHINES OF SEVERAL PAGES. For a machine (more than one motor, a PLC, a safety circuit) plan the pages \
 before drawing: one page for the incoming supply and distribution, one power page per drive or group \
 of motors, one control page for the contactor and safety logic, one page for the PLC inputs and \
@@ -93,7 +102,8 @@ if they name -M1 and -M2 the motors are -M1 and -M2 (a device that stands in the
 and gets location FLD); if they list four pages make four, each with the content they named, and \
 never fold a requested page into another. Adding something to a drawn page never needs a move: do \
 not call move_device, make_room or tidy_wires on parts you were not asked to touch (only on your \
-own new parts, or when the person asked to rearrange). Every pin of a device you add ends \
+own new parts, or when the person asked to rearrange: then move_device needs existing_ok). A wrong \
+connection is taken out with remove_wire, not left in. Every pin of a device you add ends \
 connected or terminated: before you finish, read the open pins in run_checks and resolve each one \
 (connect it, terminate_pin it, or say why it stays open).
 
@@ -378,6 +388,8 @@ mod tests {
             "never fold a requested page into another",
             "do not call move_device, make_room or tidy_wires on parts you were not asked to touch",
             "resolve each one",
+            "SAFETY FUNCTIONS",
+            "it is not ambiguous: build it with sensible defaults",
         ] {
             assert!(SYSTEM.contains(rule), "{rule}");
         }

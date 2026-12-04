@@ -245,11 +245,12 @@ fn wire_colour_in(project: &Project, netlist: &Netlist, wire: WireId) -> Option<
     }
     // No colour of its own: the colour of the phase it carries (L1 brown, L2 orange, L3 grey),
     // the same as the 2D plate; a wire on no known potential stays plain.
-    let look = novo_routing::look::Look::of(project, netlist, w);
+    let look = novo_checks::potential_look::wire_look(project, netlist, w);
     match look.conductor {
         novo_routing::look::Conductor::L1 => Some(insulation(Colour::Brown)),
         novo_routing::look::Conductor::L2 => Some(insulation(Colour::Orange)),
         novo_routing::look::Conductor::L3 => Some(insulation(Colour::Grey)),
+        novo_routing::look::Conductor::Ac => Some(insulation(Colour::Violet)),
         _ => None,
     }
 }

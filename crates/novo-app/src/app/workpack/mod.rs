@@ -20,10 +20,9 @@ use novo_reports::{AssemblyChecklist, Cell, CutList, Report, Section, is_estimat
 use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
 
 use super::assembly::Circuit;
-use super::heat_openings_store;
-use super::heat_settings::{Kind, Wall};
 use super::pdf::write_replacing;
 use super::{Level, NovoApp};
+use crate::app::heat::settings::{Kind, Wall};
 
 fn number(cell: Option<&Cell>) -> Option<f64> {
     match cell? {
@@ -323,8 +322,8 @@ pub fn work_packs(project: &Project) -> Vec<Pack> {
         pack.problems.extend(cores_note(cores));
         add_strip_cards(&mut pack, &groups);
         add_wiring_opening_cards(&mut pack, &layout);
-        let stored = heat_openings_store::stored_text(project, enclosure.id);
-        let (vents, _) = heat_openings_store::parse(&stored);
+        let stored = crate::app::heat::openings_store::stored_text(project, enclosure.id);
+        let (vents, _) = crate::app::heat::openings_store::parse(&stored);
         if !vents.is_empty() {
             // The openings as the Heat panel and the solver cut them: moved and
             // trimmed to lie inside their wall, in the interior's millimetres.

@@ -8,7 +8,7 @@
 //! pairs 1-2, 3-4, 5-6 on a device that has all six). A name or pin is a model of the phase,
 //! not a measurement: `Look::from_potential` says which one was used.
 
-use novo_core::{Endpoint, Netlist, PotentialKind, Project, SymbolInstance, Wire};
+use novo_core::{Endpoint, Project, SymbolInstance, Wire};
 
 /// The kind of conductor a wire is drawn as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,6 +16,8 @@ pub enum Conductor {
     L1,
     L2,
     L3,
+    /// A line potential without a phase (a 24 V AC control supply).
+    Ac,
     Neutral,
     Earth,
     DcPlus,
@@ -31,6 +33,7 @@ impl Conductor {
             Conductor::L1 => "L1",
             Conductor::L2 => "L2",
             Conductor::L3 => "L3",
+            Conductor::Ac => "AC",
             Conductor::Neutral => "N",
             Conductor::Earth => "PE",
             Conductor::DcPlus => "DC +",
@@ -45,6 +48,7 @@ impl Conductor {
             Conductor::L1 => [140, 80, 30],
             Conductor::L2 => [240, 140, 0],
             Conductor::L3 => [140, 140, 150],
+            Conductor::Ac => [160, 100, 190],
             Conductor::Neutral => [90, 190, 235],
             Conductor::Earth => [0, 150, 60],
             Conductor::DcPlus => [210, 40, 40],
@@ -103,56 +107,34 @@ fn pin_phase(project: &Project, end: Endpoint) -> Option<Conductor> {
 }
 
 impl Look {
-    /// The look of `wire`; `netlist` is `project.netlist()`, passed in so many wires share it.
-    pub fn of(project: &Project, netlist: &Netlist, wire: &Wire) -> Look {
-        let potential = netlist
-            .potential_of(wire.from)
-            .or_else(|| netlist.potential_of(wire.to))
-            .and_then(|p| project.potential(p));
-        let by_pins = || {
-            pin_phase(project, wire.from)
-                .or_else(|| pin_phase(project, wire.to))
-                .map(|c| Look {
-                    conductor: c,
-                    basis: Basis::Pins,
-                })
-        };
-        let from_potential = |c| Look {
-            conductor: c,
-            basis: Basis::Potential,
-        };
-        match potential.map(|p| (p.kind, p.name.as_str())) {
-            Some((PotentialKind::Neutral, _)) => from_potential(Conductor::Neutral),
-            Some((PotentialKind::ProtectiveEarth | PotentialKind::Pen, _)) => {
-                from_potential(Conductor::Earth)
-            }
-            Some((PotentialKind::DcPositive, _)) => from_potential(Conductor::DcPlus),
-            Some((PotentialKind::DcNegative, _)) => from_potential(Conductor::DcMinus),
-            Some((_, name)) => {
-                if let Some(c) = phase_of(name) {
-                    from_potential(c)
-                } else if let Some(c) = wire.number.as_deref().and_then(phase_of) {
-                    from_potential(c)
-                } else {
-                    by_pins().unwrap_or(Look {
-                        conductor: Conductor::Signal,
-                        basis: Basis::None,
-                    })
-                }
-            }
-            None => wire
-                .number
-                .as_deref()
-                .and_then(phase_of)
-                .map(|c| Look {
-                    conductor: c,
-                    basis: Basis::Pins,
-                })
-                .or_else(by_pins)
-                .unwrap_or(Look {
+    /// The look a wire gets when the model knows no potential for its net: the phase its
+    /// number names, else the one its pin names stand for (L1/T1/U, L2/T2/V, L3/T3/W, and the
+    /// pairs 1-2, 3-4, 5-6 on a device with all six), else a signal wire. Both are guesses and
+    /// say so (`Basis::Pins`). A wire whose net has a potential takes the colour of that
+    /// potential through `novo_checks::potential_look::wire_look`, which falls back here.
+    pub fn from_pins(project: &Project, wire: &Wire) -> Look {
+        wire.number
+            .as_deref()
+            .and_then(phase_of)
+            .or_else(|| pin_phase(project, wire.from))
+            .or_else(|| pin_phase(project, wire.to))
+            .map_or(
+                Look {
                     conductor: Conductor::Signal,
                     basis: Basis::None,
-                }),
+                },
+                |c| Look {
+                    conductor: c,
+                    basis: Basis::Pins,
+                },
+            )
+    }
+
+    /// The look of a wire on a potential the model declared or carried to it.
+    pub fn from_potential(conductor: Conductor) -> Look {
+        Look {
+            conductor,
+            basis: Basis::Potential,
         }
     }
 }

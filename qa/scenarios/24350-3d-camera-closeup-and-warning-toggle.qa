@@ -1,0 +1,28 @@
+@title 3D camera: zoom right into the cabinet, a low close-up angle, and Warning triangles on or off
+@area 3D
+@sizes 1366x768 1920x1080
+# Tadjiro wants a low close-up shot inside the cabinet. The wheel must walk the camera in towards the point under the pointer without stalling, a low angle must keep the cabinet in proportion, and the warning triangles can be hidden from Layers.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 40
+shot overview
+scroll 700 420 -300 line
+wait 15
+scroll 700 420 -300 line
+wait 15
+scroll 700 420 -300 line
+wait 15
+shot zoomed-in
+drag 700 500 700 380 12 right
+wait 20
+shot low-angle
+check_layout
+click_text Layers
+wait 10
+shot layers-menu
+expect "Warning triangles"
+click_text "Warning triangles"
+wait 15
+shot triangles-hidden
+check_layout

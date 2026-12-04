@@ -156,6 +156,38 @@ fn sizing_twice_gives_the_same_answer() {
     assert_eq!(sizes(&doc), sizes(&doc));
 }
 
+#[test]
+fn a_stated_let_through_energy_can_set_the_section_by_the_adiabatic_rule() {
+    use novo_checks::wire_size::Governs;
+    let (mut doc, b) = board();
+    // Q2 lets 50 000 A²s through. 1.5 mm² PVC withstands 115² · 1.5² = 29 756:
+    // the load alone needs only 1.5 mm², the short circuit needs 2.5.
+    doc.transact("Let-through", |tx| {
+        for w in b.wires["m1"] {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.set_property(b.q2, "let_through_i2t", Some(50_000.0.into()))
+    })
+    .unwrap();
+    let s = sizes(&doc);
+    for w in b.wires["m1"] {
+        let r = s.get(w).unwrap();
+        assert_eq!(r.for_current_mm2, Some(1.5));
+        assert_eq!(r.for_short_circuit_mm2, Some(2.5));
+        assert_eq!(r.required_mm2, Some(2.5));
+        assert_eq!(r.governs, Governs::ShortCircuit);
+        assert_eq!(r.verdict, Verdict::Undersized);
+        assert!(r.reasons[0].contains("A²s"), "{:?}", r.reasons);
+    }
+}
+
+#[test]
+fn without_a_stated_let_through_energy_the_short_circuit_is_not_judged() {
+    let (doc, b) = board();
+    let r = sizes(&doc).get(b.wires["m1"][0]).unwrap().clone();
+    assert_eq!(r.for_short_circuit_mm2, None);
+}
+
 fn cable_rating_wires(doc: &Document) -> Vec<WireId> {
     novo_checks::check(doc.project())
         .into_iter()
