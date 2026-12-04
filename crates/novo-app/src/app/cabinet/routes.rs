@@ -18,12 +18,48 @@ pub(in crate::app) struct RouteLine {
     /// The wire's id.
     pub(in crate::app) wire: u64,
     pub(in crate::app) points: Vec<(f32, f32)>,
+    /// The same path with the shared stretches moved into the wire's own
+    /// lane, for drawing only; engines (EMC, lengths) read `points`.
+    pub(in crate::app) lane_points: Vec<(f32, f32)>,
     /// No duct path between the two ends: the wire is not drawn (a straight
     /// line across the plate would be no wiring), its two ends are marked in
     /// red and it is listed in the notes and in Issues. Its length is an
     /// estimate.
     pub(in crate::app) free_air: bool,
     pub(in crate::app) length_mm: f64,
+    /// The colour of the potential the wire carries (L1 brown, L2 orange,
+    /// L3 grey, N light blue, PE green, DC + red, 0 V black, other wires
+    /// signal blue) and the conductor it names.
+    pub(in crate::app) conductor: novo_routing::look::Conductor,
+    /// Where the conductor was read from (the potential, the pin names or
+    /// nothing).
+    pub(in crate::app) basis: novo_routing::look::Basis,
+    /// The drawn width in plate mm, from the cross-section (the outer
+    /// diameter the duct fill uses); `None` while the wire has no size.
+    pub(in crate::app) width_mm: Option<f64>,
+    pub(in crate::app) number: String,
+    pub(in crate::app) section_mm2: Option<f64>,
+}
+
+impl RouteLine {
+    /// The one-line hover text: number, conductor and size.
+    pub(in crate::app) fn hover(&self) -> String {
+        let size = self
+            .section_mm2
+            .map_or("size not set".to_owned(), |s| format!("{s} mm\u{b2}"));
+        let basis = if self.basis == novo_routing::look::Basis::Pins {
+            " (from pins)"
+        } else {
+            ""
+        };
+        format!(
+            "{}  {}{}  {}",
+            self.number,
+            self.conductor.label(),
+            basis,
+            size
+        )
+    }
 }
 
 /// A duct and how full it is.
@@ -190,16 +226,7 @@ pub(in crate::app) fn overlay(project: &Project, structure: StructureId) -> Over
     };
     let rows = rows(project, &routed, plan);
     let chips = chips(project, structure, plan, &routed, &rows);
-    let routes = plan
-        .routes
-        .iter()
-        .map(|r| RouteLine {
-            wire: r.job,
-            points: r.points.iter().map(|p| (p.x as f32, p.y as f32)).collect(),
-            free_air: r.kind == Kind::FreeAir,
-            length_mm: r.length_mm,
-        })
-        .collect();
+    let routes = route_lines(project, plan);
     let ducts = duct_fills(project, structure, plan);
     let fullest = plan
         .fill
@@ -222,6 +249,58 @@ pub(in crate::app) fn overlay(project: &Project, structure: StructureId) -> Over
         drawn,
     }
 }
+
+/// The plan's routes as lines: each wire in its own lane where it shares a path, coloured
+/// by its potential and as wide as its cross-section.
+fn route_lines(project: &Project, plan: &novo_routing::Plan) -> Vec<RouteLine> {
+    let netlist = project.netlist();
+    let by_id: std::collections::HashMap<u64, &novo_core::Wire> =
+        project.wires().map(|w| (w.id.raw(), w)).collect();
+    let section = |job: u64| {
+        by_id
+            .get(&job)
+            .and_then(|w| novo_routing::model::wire_section_mm2(project, w))
+    };
+    let width =
+        |job: u64| novo_routing::model::wire_diameter_mm(section(job)).unwrap_or(DEFAULT_WIDTH_MM);
+    let ducted: Vec<(u64, Vec<(f64, f64)>)> = plan
+        .routes
+        .iter()
+        .filter(|r| r.kind != Kind::FreeAir)
+        .map(|r| (r.job, r.points.iter().map(|p| (p.x, p.y)).collect()))
+        .collect();
+    let shifts = novo_routing::look::lane_shifts(&ducted, &width);
+    plan.routes
+        .iter()
+        .map(|r| {
+            let pts: Vec<(f64, f64)> = r.points.iter().map(|p| (p.x, p.y)).collect();
+            let pts = if r.kind == Kind::FreeAir {
+                pts
+            } else {
+                novo_routing::look::shifted(&pts, r.job, &shifts)
+            };
+            let wire = by_id.get(&r.job);
+            let look = wire.map(|w| novo_routing::look::Look::of(project, &netlist, w));
+            RouteLine {
+                wire: r.job,
+                points: r.points.iter().map(|p| (p.x as f32, p.y as f32)).collect(),
+                lane_points: pts.iter().map(|p| (p.0 as f32, p.1 as f32)).collect(),
+                free_air: r.kind == Kind::FreeAir,
+                length_mm: r.length_mm,
+                conductor: look.map_or(novo_routing::look::Conductor::Signal, |l| l.conductor),
+                basis: look.map_or(novo_routing::look::Basis::None, |l| l.basis),
+                width_mm: novo_routing::model::wire_diameter_mm(section(r.job)),
+                number: wire
+                    .and_then(|w| w.number.clone())
+                    .unwrap_or_else(|| format!("#{}", r.job)),
+                section_mm2: section(r.job),
+            }
+        })
+        .collect()
+}
+
+/// Width of a wire without a size, for lane spacing and drawing.
+const DEFAULT_WIDTH_MM: f64 = 3.0;
 
 /// How many different wire numbers `jobs` carry: a number counts once per
 /// duct, as the workbook's Duct fill sheet counts it.
@@ -987,12 +1066,16 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules) -> Option<Ask> {
 }
 
 /// Paints the overlay. `rect` is the canvas widget's screen rectangle.
+///
+/// `picked` is the wire the user clicked: its whole run is drawn full strength and wide, the
+/// others dimmed, and its card stays at the pointer. Returns the wire under the pointer.
 pub(in crate::app) fn draw(
     painter: &egui::Painter,
     rect: egui::Rect,
     view: &Viewport,
     overlay: &Overlay,
-) {
+    picked: Option<u64>,
+) -> Option<u64> {
     let to_screen = |x: f32, y: f32| {
         let s = view.world_to_screen(novo_canvas::vec2(x, y));
         egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
@@ -1022,20 +1105,111 @@ pub(in crate::app) fn draw(
             );
         }
     }
-    for r in &overlay.routes {
-        let points: Vec<egui::Pos2> = r.points.iter().map(|&(x, y)| to_screen(x, y)).collect();
-        if r.free_air {
-            // No duct path: no line, only the two terminals that cannot be
-            // joined.
-            let stroke = egui::Stroke::new(1.5, crate::theme::ui_palette().error);
-            for end in [points.first(), points.last()].into_iter().flatten() {
-                painter.circle_stroke(*end, 5.0, stroke);
-            }
-        } else {
-            let stroke = egui::Stroke::new(1.5, crate::theme::ui_palette().info);
-            painter.add(egui::Shape::line(points, stroke));
+    let under = hit(painter, rect, view, overlay);
+    let hovered = picked.or(under);
+    // A wire drawn as wide as its size, never thinner than a readable line.
+    let px = |r: &RouteLine| {
+        let mm = r.width_mm.unwrap_or(DEFAULT_WIDTH_MM) as f32;
+        (mm * view.zoom).clamp(1.5, 7.0)
+    };
+    // Dark wires (0 V) get a pale halo so they show on the dark plate, and the hovered wire a
+    // wider one; the others dim a little while one is hovered.
+    for r in overlay.routes.iter().filter(|r| !r.free_air) {
+        let points: Vec<egui::Pos2> = r
+            .lane_points
+            .iter()
+            .map(|&(x, y)| to_screen(x, y))
+            .collect();
+        let [cr, cg, cb] = r.conductor.rgb();
+        let on = hovered == Some(r.wire);
+        let width = px(r) + if on { 1.5 } else { 0.0 };
+        let halo = egui::Color32::from_white_alpha(if on { 230 } else { 70 });
+        painter.add(egui::Shape::line(
+            points.clone(),
+            egui::Stroke::new(width + 2.0, halo),
+        ));
+        let mut c = egui::Color32::from_rgb(cr, cg, cb);
+        if hovered.is_some() && !on {
+            c = c.gamma_multiply(0.55);
+        }
+        painter.add(egui::Shape::line(points, egui::Stroke::new(width, c)));
+    }
+    for r in overlay.routes.iter().filter(|r| r.free_air) {
+        // No duct path: no line, only the two terminals that cannot be joined.
+        let stroke = egui::Stroke::new(1.5, crate::theme::ui_palette().error);
+        for &(x, y) in [r.points.first(), r.points.last()].into_iter().flatten() {
+            painter.circle_stroke(to_screen(x, y), 5.0, stroke);
         }
     }
+    if let Some(r) = hovered.and_then(|id| overlay.routes.iter().find(|r| r.wire == id))
+        && let Some(at) = pointer(painter)
+    {
+        let [cr, cg, cb] = r.conductor.rgb();
+        let text = r.hover();
+        let font = egui::FontId::proportional(tokens::FONT_SMALL);
+        let galley = painter.layout_no_wrap(text, font, egui::Color32::WHITE);
+        let size = galley.size() + egui::vec2(16.0, 8.0);
+        let top = egui::pos2(at.x + 12.0, at.y + 12.0);
+        let card = egui::Rect::from_min_size(top, size);
+        painter.rect_filled(card, 3.0, egui::Color32::from_black_alpha(220));
+        painter.rect_filled(
+            egui::Rect::from_min_size(card.min, egui::vec2(4.0, size.y)),
+            2.0,
+            egui::Color32::from_rgb(cr, cg, cb),
+        );
+        painter.galley(
+            card.min + egui::vec2(10.0, 4.0),
+            galley,
+            egui::Color32::WHITE,
+        );
+    }
+    under
+}
+
+fn pointer(painter: &egui::Painter) -> Option<egui::Pos2> {
+    painter.ctx().input(|i| i.pointer.hover_pos())
+}
+
+/// The id of the wire under the pointer, nearest line within a few pixels.
+fn hit(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    view: &Viewport,
+    overlay: &Overlay,
+) -> Option<u64> {
+    let at = pointer(painter).filter(|p| rect.contains(*p))?;
+    let to_screen = |x: f32, y: f32| {
+        let s = view.world_to_screen(novo_canvas::vec2(x, y));
+        egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
+    };
+    overlay
+        .routes
+        .iter()
+        .filter(|r| !r.free_air)
+        .filter_map(|r| {
+            let d = r
+                .lane_points
+                .windows(2)
+                .map(|w| dist_to_segment(at, to_screen(w[0].0, w[0].1), to_screen(w[1].0, w[1].1)))
+                .fold(f32::MAX, f32::min);
+            (d <= HIT_PX).then_some((d, r.wire))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
+        .map(|(_, id)| id)
+}
+
+/// How close, in pixels, the pointer must be to a wire to hover it.
+const HIT_PX: f32 = 4.0;
+
+fn dist_to_segment(p: egui::Pos2, a: egui::Pos2, b: egui::Pos2) -> f32 {
+    let ab = b - a;
+    let len2 = ab.length_sq();
+    let t = if len2 <= f32::EPSILON {
+        0.0
+    } else {
+        (((p - a).x * ab.x + (p - a).y * ab.y) / len2).clamp(0.0, 1.0)
+    };
+    (p - (a + ab * t)).length()
 }
 
 #[cfg(test)]

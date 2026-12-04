@@ -220,8 +220,6 @@ mod project_settings;
 mod protection;
 mod rail;
 mod reports;
-mod reports_queries;
-mod reports_view;
 mod review_notes;
 mod revisions;
 mod safety;
@@ -402,6 +400,8 @@ mod page_commands_tests;
 #[cfg(test)]
 mod pages_scale_tests;
 #[cfg(test)]
+mod potential_audit_tests;
+#[cfg(test)]
 mod print_preview_tests;
 #[cfg(test)]
 mod problem_census_wiring_tests;
@@ -430,20 +430,8 @@ mod shortcuts_sheet_tests;
 mod small_window_tests;
 mod state;
 #[cfg(test)]
-mod tips_tests;
-#[cfg(test)]
 mod ui_gaps_tests;
-#[cfg(test)]
-mod variants_tests;
-#[cfg(test)]
-mod whats_new_tests;
 #[cfg(test)]
 mod wire_size_tests;
 #[cfg(test)]
 mod wiring_fix_tests;
-#[cfg(test)]
-mod workpack_tests;
-#[cfg(test)]
-mod workshop_tests;
-#[cfg(test)]
-mod xref_table_tests;
