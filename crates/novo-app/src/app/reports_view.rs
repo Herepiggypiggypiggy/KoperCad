@@ -373,7 +373,7 @@ impl NovoApp {
             }
             if id == "io" {
                 ui.label("Addresses");
-                style_pick = super::plc_style::picker(ui, "io_address_style", current_style);
+                style_pick = super::plc::style::picker(ui, "io_address_style", current_style);
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(8.0);
@@ -469,7 +469,7 @@ impl NovoApp {
             ui.weak(set.explanation());
         }
         if id == "io"
-            && let Some(note) = super::plc_style::missing_slot_note(&output)
+            && let Some(note) = super::plc::style::missing_slot_note(&output)
         {
             ui.colored_label(crate::theme::ui_palette().warning, note);
         }

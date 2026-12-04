@@ -763,6 +763,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2238-assembly-pack-wire-table-with-cable-column | Assembly print pack: the wire table with its Cable column fits the page | Reports | both |  | 13 | - |
 | 2239-label-exports-use-the-save-dialog | Bench output: label sheets and P-touch CSV are saved where the file dialog says | Reports | both |  | 18 | - |
 | 224-macro-on-generated-page-1920 | Place macro from a generated page, wide window: it lands on the first drawing page | Schematic | 1920x1080 |  | 25 | - |
+| 2240-3d-heat-peel-and-section | 3D heat: Peel leaves out the walls between the camera and the inside, and Section cuts the picture | Heat | both |  | 54 | - |
 | 225-wire-test-list-whole-rows | Commissioning: Wire test list shows whole rows and a visible scroll bar, the button stays reachable | Commissioning | both |  | 22 | 23 |
 | 226-kitting-pick-list-wording | Kitting: bought bars say to buy, rows read cleanly, and the pick list numbers are explained | Reports | both |  | 13 | - |
 | 23-learn-challenge-solved-1920 | Challenge lesson repaired by hand ends on Solved (1920x1080) | Learn | 1920x1080 |  | 26 | - |
@@ -801,6 +802,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 240-3d-vents-big-flow-wide-grille | 3D vents: a big flow gets a wide grille that runs along the wall | 3D | both |  | 25 | - |
 | 2400-ask-claude-builds-into-a-crowded-page | Ask Claude builds a wide circuit into a page with a wall of parts and opens the gap itself | Assistant | 1366x768 | env | 43 | - |
 | 2400b-ask-claude-builds-into-a-crowded-page-1920 | (1920) Ask Claude builds a wide circuit into a page with a wall of parts and opens the gap itself | Assistant | 1920x1080 | env | 43 | - |
+| 2401-ask-claude-safety-risk-values-asked | Ask Claude does not register a safety function without the risk values | Assistant | 1366x768 | env | 46 | - |
+| 2401b-ask-claude-safety-risk-values-asked | (1920) Ask Claude does not register a safety function without the risk values | Assistant | 1920x1080 | env | 46 | - |
 | 2402-ask-claude-cable-schedule | Ask Claude wires a field device through a terminal strip and plans the cable (cable schedule) | Assistant | 1366x768 | env | 40 | - |
 | 2402b-ask-claude-cable-schedule | (1920) Ask Claude wires a field device through a terminal strip and plans the cable (cable schedule) | Assistant | 1920x1080 | env | 40 | - |
 | 2403-ask-claude-moves-buttons-to-a-new-page | Ask Claude puts the buttons on a new page and the wires across become links | Assistant | 1366x768 | env | 44 | - |

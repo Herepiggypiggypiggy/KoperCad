@@ -8,7 +8,7 @@ use novo_core::PageId;
 use novo_pdf::PageSet;
 use std::path::PathBuf;
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 use crate::settings::PdfChoice;
 
 /// The dialog while open: the choice being edited and what is wrong with it.
@@ -94,7 +94,7 @@ pub(crate) fn page_set(
 
 impl NovoApp {
     /// Opens the dialog with the last choice.
-    pub(super) fn open_pdf_options(&mut self) {
+    pub(in crate::app) fn open_pdf_options(&mut self) {
         if self.backend.document().is_none() {
             return;
         }
@@ -107,7 +107,7 @@ impl NovoApp {
     /// cannot be worked out. The file name follows the pages: the project's
     /// PDF for all of them, `<project> page <name>.pdf` for the one on
     /// screen, `<project> pages <numbers>.pdf` for a selection.
-    pub(super) fn export_pdf_with_choice(&mut self, choice: &PdfChoice) -> Option<PathBuf> {
+    pub(in crate::app) fn export_pdf_with_choice(&mut self, choice: &PdfChoice) -> Option<PathBuf> {
         let (pages, current) = {
             let doc = self.backend.document()?;
             let pages: Vec<PageId> = doc
@@ -143,14 +143,14 @@ impl NovoApp {
                     format!("pages {}", choice.ranges.trim().replace(' ', ""))
                 };
                 let (dir, stem) = self.pdf_base()?;
-                let file = super::workshop::clean(&format!("{stem} {tail}.pdf"));
+                let file = crate::app::workshop::clean(&format!("{stem} {tail}.pdf"));
                 self.own_pdf_path(&dir.join(file))
             }
         };
         self.export_pdf_choice_to(&path, set, choice)
     }
 
-    pub(super) fn pdf_options_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn pdf_options_window(&mut self, ctx: &egui::Context) {
         let Some(mut state) = self.wb.pdf_options.take() else {
             return;
         };
@@ -174,9 +174,9 @@ impl NovoApp {
         let mut export = false;
         let mut defaults = false;
         let mut preview = false;
-        super::panel::dialog(ctx, "Export PDF", [440.0, 470.0])
+        crate::app::panel::dialog(ctx, "Export PDF", [440.0, 470.0])
             .tall()
-            .open(super::panel::esc(ctx, &mut open))
+            .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 let c = &mut state.choice;
                 ui.strong("Pages");
@@ -225,14 +225,14 @@ impl NovoApp {
                     ui.horizontal(|ui| {
                         ui.add_space(20.0);
                         ui.label("View");
-                        let shown = super::pdf_3d::VIEWS
+                        let shown = super::three_d::VIEWS
                             .iter()
                             .find(|(k, _)| *k == c.picture_view)
                             .map_or("As in 3D", |(_, n)| *n);
                         egui::ComboBox::from_id_salt("pdf_picture_view")
                             .selected_text(shown)
                             .show_ui(ui, |ui| {
-                                for (key, name) in super::pdf_3d::VIEWS {
+                                for (key, name) in super::three_d::VIEWS {
                                     ui.selectable_value(&mut c.picture_view, key.into(), name);
                                 }
                             });

@@ -241,8 +241,12 @@ pub fn catalogue() -> Vec<EditAction> {
                           the relay supplied and its output contacts fed. outputs: relay pin to \
                           target pairs such as [\"14\", \"-K1:A1\"] (the contactor may be on \
                           another page). function (name, severity S1 or S2, frequency F1 or F2, \
-                          avoidance P1 or P2, category B to 4, actuators: tags) registers the \
-                          safety function bound to these devices; it stays NOT RATED until the \
+                          avoidance P1 or P2, category B to 4, actuators: tags, replace) \
+                          registers the safety function bound to these devices. Severity, \
+                          frequency, avoidance and category come from the person's risk \
+                          assessment: ask for them, never assume them (without all four the \
+                          function is not registered); an existing function of the same name \
+                          is refused unless replace is true. It stays NOT RATED until the \
                           devices carry B10d or MTTFd from their data sheets: never invent \
                           those. A calculation aid, not a certification.",
             schema: json!({"type": "object", "properties": {
@@ -258,7 +262,8 @@ pub fn catalogue() -> Vec<EditAction> {
                     "frequency": {"type": "string", "enum": ["F1", "F2"]},
                     "avoidance": {"type": "string", "enum": ["P1", "P2"]},
                     "category": {"type": "string", "enum": ["B", "1", "2", "3", "4"]},
-                    "actuators": {"type": "array", "items": {"type": "string"}}}}},
+                    "actuators": {"type": "array", "items": {"type": "string"}},
+                    "replace": {"type": "boolean"}}}},
                 "required": ["page"]}),
         },
         EditAction {

@@ -4,8 +4,8 @@
 use eframe::egui;
 use novo_plc::cards;
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 const LIST: &str = "Tag;Omschrijving;Type;Adres\n\
     -B1;Pomp 1 draait;DI;E0.0\n\
@@ -78,7 +78,8 @@ fn enter_builds_the_import_also_in_the_reports_workspace() {
     let (dir, mut d) = project();
     let path = dir.path().join("signals.csv");
     std::fs::write(&path, LIST).unwrap();
-    d.app.switch_workspace(super::workspace::Workspace::Reports);
+    d.app
+        .switch_workspace(crate::app::workspace::Workspace::Reports);
     d.frame();
     assert!(d.app.plc_import_list_from(&path));
     d.frame();
