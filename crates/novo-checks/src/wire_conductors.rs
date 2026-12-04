@@ -35,6 +35,14 @@ pub enum Role {
 }
 
 impl Role {
+    /// Two letters for a narrow column.
+    pub fn short(self) -> &'static str {
+        match self {
+            Role::Protective => "PE",
+            Role::Neutral => "N",
+        }
+    }
+
     pub fn label(self) -> &'static str {
         match self {
             Role::Protective => "protective conductor",

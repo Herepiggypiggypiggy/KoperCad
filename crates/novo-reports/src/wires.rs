@@ -265,11 +265,11 @@ fn sizing_cells(members: &[&Wire], sizes: &novo_checks::wire_size::WireSizes) ->
         let text = match worst.verdict {
             Verdict::Undersized => format!(
                 "undersized {} (needs {} mm²)",
-                worst.role.label(),
+                worst.role.short(),
                 novo_checks::single_line::fmt(worst.required_mm2)
             ),
             Verdict::NoSection => "no section".to_owned(),
-            Verdict::Adequate => format!("ok, {}", worst.role.label()),
+            Verdict::Adequate => format!("ok, {}", worst.role.short()),
         };
         return (Cell::text(worst.needs_text()), Cell::text(text));
     }
