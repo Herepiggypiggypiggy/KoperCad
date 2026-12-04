@@ -1037,6 +1037,13 @@ fn connect(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, Strin
         }
     }
     let Some((corners, channel)) = routed else {
+        // No route of our own and the person gave none: continue the wire with two
+        // interruption points of one name instead of failing (same as between pages).
+        if args["via"].is_null() {
+            return super::link::connect_across(tx, env, from, to, args).map(|said| {
+                format!("{said} (no clean route on the page, so the wire is continued by name)")
+            });
+        }
         return Err(
             "no clean route: every route tried would run along another wire. Give via \
                     points ([[x, y], ...] in mm) that go through free space, or move one of the \

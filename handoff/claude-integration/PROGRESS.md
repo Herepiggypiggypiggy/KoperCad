@@ -12,3 +12,6 @@
 
 ## 2026-12-04 Ask Claude asks when a bare safety request is ambiguous
 Prompt section SAFETY FUNCTIONS: a bare "Add a safety circuit" asks once (what is stopped, e-stops and doors, reset, stop category, PL) and stops; a request that names the machine and devices is built with stated defaults. Benchmark scenario ambiguous-safety no longer demands a verified edit (it makes none). Real runs (opus-5-5, medium): ambiguous-safety passed 3 of 3 after the change (first runs failed only the verified check); two-motors-estop, machine-hoist-safety, edit-estop-in-control pass, so named-machine requests are not over-asked.
+
+## 2026-12-04 Blocked same-page wire continues by name (conveyor budget)
+Real conveyor-3-motors trace: most calls were spent on "no clean route" errors (parallel phase wires between neighbouring breakers) and retries with via points, which ran the draft past the budget. `connect` now falls back to two named interruption points on the page when no route of its own is found and the person gave no via points (the answer says so). A given route is still the only one tried. Test `parallel_phase_wires_that_find_no_route_are_continued_by_name` fails on main (build_circuit of three starters with neighbour supply wires) and passes here.
