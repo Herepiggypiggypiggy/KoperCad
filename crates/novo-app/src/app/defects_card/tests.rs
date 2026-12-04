@@ -1,0 +1,265 @@
+//! Tests for the defects card of the live view (lane F1), headless and through
+//! `LiveView::solved`, the path the live view draws from.
+
+use novo_core::{Document, Value};
+use novo_sim::inject::{Defect, DefectKind};
+use novo_sim::walkthrough::{Action, Check, MotorIs, Walkthrough};
+use novo_sim::{MotorRun, device_states, rest_state};
+use novo_tests::motor_starter;
+
+use super::{PROPERTY, operate_steps};
+use crate::app::live::LiveView;
+
+fn starter() -> (Document, LiveView) {
+    let mut doc = Document::default();
+    motor_starter(&mut doc).expect("fixture builds");
+    let mut live = LiveView::default();
+    live.reset_poles(doc.project());
+    live.solved(doc.project(), 0.0);
+    (doc, live)
+}
+
+fn motor(live: &mut LiveView, doc: &Document) -> MotorRun {
+    let solved = live.solved(doc.project(), 0.05);
+    device_states(doc.project(), &solved.netlist, &solved.settled)
+        .motors
+        .values()
+        .copied()
+        .next()
+        .expect("the starter has a motor")
+}
+
+/// Holds the start button for a few frames, then lets go.
+fn start(live: &mut LiveView, doc: &Document) {
+    let s1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-S1"))
+        .unwrap()
+        .id;
+    let symbol = doc.project().symbols_of_device(s1)[0].id;
+    live.press(doc.project(), symbol, 0);
+    for _ in 0..3 {
+        live.solved(doc.project(), 0.05);
+    }
+    live.release(doc.project());
+    for _ in 0..3 {
+        live.solved(doc.project(), 0.05);
+    }
+}
+
+#[test]
+fn a_welded_contactor_keeps_the_motor_running_in_the_live_view() {
+    let (doc, mut live) = starter();
+    start(&mut live, &doc);
+    assert!(matches!(motor(&mut live, &doc), MotorRun::Running { .. }));
+    live.defects
+        .inject(DefectKind::ContactWelded.build("-K1", ""));
+    // The stop button no longer stops it: the main contact conducts on its own.
+    let s0 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-S0"))
+        .unwrap()
+        .id;
+    let symbol = doc.project().symbols_of_device(s0)[0].id;
+    live.press(doc.project(), symbol, 0);
+    for _ in 0..3 {
+        live.solved(doc.project(), 0.05);
+    }
+    live.release(doc.project());
+    assert!(matches!(motor(&mut live, &doc), MotorRun::Running { .. }));
+    assert!(live.defects.active());
+    // The welded seal-in contact re-latched the coil when stop was let go, so after the repair
+    // the coil still holds itself: a stop press now stops the healthy plant.
+    live.defects.repair_all();
+    live.solved(doc.project(), 0.05);
+    assert!(matches!(motor(&mut live, &doc), MotorRun::Running { .. }));
+    live.press(doc.project(), symbol, 0);
+    for _ in 0..3 {
+        live.solved(doc.project(), 0.05);
+    }
+    live.release(doc.project());
+    assert_eq!(motor(&mut live, &doc), MotorRun::Stopped);
+}
+
+#[test]
+fn leaving_the_live_view_repairs_everything() {
+    let (doc, mut live) = starter();
+    live.defects.inject(DefectKind::CoilOpen.build("-K1", ""));
+    assert!(live.defects.active());
+    live.leave();
+    assert!(!live.defects.active());
+    start(&mut live, &doc);
+    live.on = true;
+    assert!(matches!(motor(&mut live, &doc), MotorRun::Running { .. }));
+}
+
+#[test]
+fn a_cut_wire_is_solved_on_its_own_netlist_and_stays_stable() {
+    let (doc, mut live) = starter();
+    live.defects.inject(Defect::ConductorOpen {
+        at: "-S0:12".into(),
+    });
+    start(&mut live, &doc);
+    // The stop chain is open: the start button cannot pull the coil in.
+    assert_eq!(motor(&mut live, &doc), MotorRun::Stopped);
+    // Solving again without any change does not rebuild (the faulted netlist is not "stale").
+    let first = live.solved(doc.project(), 0.0).netlist.clone();
+    let second = live.solved(doc.project(), 0.0).netlist.clone();
+    assert!(std::sync::Arc::ptr_eq(&first, &second));
+}
+
+#[test]
+fn operator_moves_become_walkthrough_steps() {
+    let (doc, mut live) = starter();
+    let rest = rest_state(doc.project());
+    let before = live.poles.clone();
+    let s1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-S1"))
+        .unwrap()
+        .id;
+    let symbol = doc.project().symbols_of_device(s1)[0].id;
+    live.press(doc.project(), symbol, 0);
+    let steps = operate_steps(doc.project(), &rest, &before, &live.poles);
+    assert_eq!(
+        steps,
+        vec![Action::Operate {
+            device: "=A1+CAB-S1".into(),
+            pin: None,
+            operated: true
+        }]
+    );
+    let held = live.poles.clone();
+    live.release(doc.project());
+    let steps = operate_steps(doc.project(), &rest, &held, &live.poles);
+    assert!(matches!(
+        steps.as_slice(),
+        [Action::Operate {
+            operated: false,
+            ..
+        }]
+    ));
+    assert!(operate_steps(doc.project(), &rest, &live.poles, &live.poles).is_empty());
+}
+
+#[test]
+fn saved_walkthroughs_are_read_from_the_project_property() {
+    let (mut doc, mut live) = starter();
+    let w = Walkthrough::new("stop must stop").at(
+        1.0,
+        Action::Expect {
+            check: Check::Motor {
+                device: "-M1".into(),
+                is: MotorIs::Stopped,
+            },
+        },
+    );
+    let text = serde_json::to_string(&vec![w.clone()]).unwrap();
+    doc.transact("Walk-throughs", |tx| {
+        tx.set_info(|i| {
+            i.properties
+                .insert(PROPERTY.to_owned(), Value::Text(text.clone()));
+        })
+    })
+    .unwrap();
+    live.defects.sync(doc.project());
+    let report = novo_sim::walkthrough::run(doc.project(), &w);
+    assert!(report.ok(), "{report:?}");
+}
+
+#[test]
+fn a_walkthrough_with_a_hoist_defect_runs_from_the_card() {
+    use novo_sim::machine::{HoistDefect, HookIs};
+    let mut doc = Document::default();
+    novo_tests::hoist::hoist(&mut doc).expect("fixture builds");
+    let (modules, _) = crate::app::hoist_run::hoists_of(doc.project());
+    let id = modules[0].id.clone();
+    let w = Walkthrough::new("worn brake")
+        .at(
+            0.5,
+            Action::Machine {
+                hoist: id.clone(),
+                with: HoistDefect::BrakeLining { share: 0.05 },
+            },
+        )
+        .at(
+            1.0,
+            Action::Operate {
+                device: "-S1".into(),
+                pin: None,
+                operated: true,
+            },
+        )
+        .at(
+            2.0,
+            Action::Expect {
+                check: novo_sim::walkthrough::Check::Hook {
+                    hoist: id,
+                    is: HookIs::Moving,
+                },
+            },
+        );
+    let report = super::run_walkthrough(doc.project(), &w);
+    assert!(report.ok(), "{:?}", report.steps);
+}
+
+#[test]
+fn a_walkthrough_with_a_closed_loop_winch_runs_from_the_card() {
+    use novo_sim::inject::Defect;
+    use novo_sim::walkthrough::Check;
+    use novo_sim::winch_check::WinchIs;
+    let mut doc = Document::default();
+    novo_tests::closed_winch::closed_winch(&mut doc).expect("fixture builds");
+    let motor = "=A1+FLD-M1";
+    let w = Walkthrough::new("open STO coil")
+        .at(
+            1.0,
+            Action::Operate {
+                device: "=A1+RAD-S1".into(),
+                pin: None,
+                operated: true,
+            },
+        )
+        .at(
+            4.0,
+            Action::Inject {
+                with: Defect::CoilOpen {
+                    device: "=A1+CAB-STOA".into(),
+                },
+            },
+        )
+        .at(
+            9.0,
+            Action::Expect {
+                check: Check::Winch {
+                    winch: motor.into(),
+                    is: WinchIs::Fault { code: "STD".into() },
+                },
+            },
+        );
+    let report = super::run_walkthrough(doc.project(), &w);
+    assert!(report.ok(), "{:?}", report.steps);
+}
+
+/// The injected-defect warning is a mode chip of the status bar, in the error
+/// colour, not a strip floating over the sheet.
+#[test]
+fn an_injected_defect_is_a_status_bar_chip() {
+    use crate::app::gate1_tests::Drive;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(dir.path());
+    d.app.wb.live.on = true;
+    assert!(d.app.mode_chips().iter().all(|c| !c.alert));
+    d.app
+        .wb
+        .live
+        .defects
+        .inject(DefectKind::CoilOpen.build("-K1", ""));
+    let chips = d.app.mode_chips();
+    let chip = chips.iter().find(|c| c.alert).expect("a defect chip");
+    assert!(chip.label.contains("DEFECT INJECTED (1)"), "{}", chip.label);
+    assert_eq!(chip.command, "sim.defects");
+}

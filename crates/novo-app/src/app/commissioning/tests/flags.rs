@@ -228,7 +228,7 @@ fn problem_census_commissioning() {
         include_str!("../viewer.rs"),
         include_str!("../test.rs"),
         include_str!("../cabinet.rs"),
-        include_str!("../../defects_card.rs"),
+        include_str!("../../defects_card/mod.rs"),
     ];
     let mut found = Vec::new();
     for (i, text) in files.iter().enumerate() {

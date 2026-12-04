@@ -186,7 +186,7 @@ fn problem_census_schematic_edits() {
     const CEILING: usize = 0;
     const FILES: &[(&str, &str)] = &[
         ("inspector.rs", include_str!("../../inspector.rs")),
-        ("clipboard.rs", include_str!("../../clipboard.rs")),
+        ("clipboard.rs", include_str!("../../clipboard/mod.rs")),
         ("duplicate.rs", include_str!("../../duplicate.rs")),
         ("pages.rs", include_str!("../../pages.rs")),
         ("outline.rs", include_str!("../../outline/mod.rs")),

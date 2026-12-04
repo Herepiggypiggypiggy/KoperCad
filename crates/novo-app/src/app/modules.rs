@@ -1,20 +1,14 @@
 mod addons;
 mod app_menu;
-#[cfg(test)]
-mod app_menu_tests;
 mod appearance;
 mod assembly;
 mod assistant;
 #[cfg(test)]
 mod assistant_tests;
 mod autopilot;
-#[cfg(test)]
-mod autopilot_tests;
 mod background_panel;
 mod bench;
 mod build_mode;
-#[cfg(test)]
-mod build_mode_tests;
 mod cabinet;
 mod cable;
 mod calc_busbar;
@@ -41,11 +35,7 @@ mod controller_widgets;
 mod count_words;
 mod crane;
 mod custom_device;
-#[cfg(test)]
-mod custom_device_tests;
 mod defects_card;
-#[cfg(test)]
-mod defects_card_tests;
 mod describe_recipes;
 mod designer;
 mod device_renumber;
@@ -92,15 +82,11 @@ mod inspector;
 mod interop;
 mod kitting;
 mod languages;
-#[cfg(test)]
-mod languages_tests;
 mod layout_presets;
 mod learn;
 mod link;
 mod live;
 mod machine;
-#[cfg(test)]
-mod machine_tests;
 mod macros;
 mod manual;
 mod menu_bar;
@@ -140,15 +126,11 @@ mod revisions;
 mod safety;
 mod scene_dump;
 mod selection_sheet;
-#[cfg(test)]
-mod selection_sheet_tests;
 mod sheet_import;
 mod sheets;
 mod shortcuts_sheet;
 mod sim;
 mod single_line_view;
-#[cfg(test)]
-mod single_line_view_tests;
 mod sizing;
 mod standards;
 mod start_screen;
@@ -169,8 +151,6 @@ mod tidy;
 mod tips;
 mod title_revisions;
 mod top_bar;
-#[cfg(test)]
-mod top_bar_tests;
 mod userkeymap;
 mod variants;
 mod view3d;
@@ -236,23 +216,13 @@ mod xref;
 #[cfg(test)]
 mod census_safety_tests;
 #[cfg(test)]
-mod centre_tests;
-#[cfg(test)]
-mod changes_tests;
-#[cfg(test)]
 mod checks_background_tests;
 mod chrome;
-#[cfg(test)]
-mod clipboard_tests;
-#[cfg(test)]
-mod compare_tests;
 mod construct;
 #[cfg(test)]
 mod context_menu_tests;
 #[cfg(test)]
 mod devices_drawer_tests;
-#[cfg(test)]
-mod error_words_tests;
 #[cfg(test)]
 mod example_crane_sim_tests;
 #[cfg(test)]
@@ -262,20 +232,12 @@ mod example_new_tests;
 #[cfg(test)]
 mod example_tests;
 #[cfg(test)]
-mod faults_tests;
-#[cfg(test)]
 mod first_view_tests;
 mod frame;
 #[cfg(test)]
 mod gate1_tests;
 #[cfg(test)]
 mod greyed_commands_tests;
-#[cfg(test)]
-mod handover_tests;
-#[cfg(test)]
-mod icon_gallery_tests;
-#[cfg(test)]
-mod kitting_tests;
 #[cfg(test)]
 mod lesson_claims_bench_tests;
 #[cfg(test)]
@@ -289,10 +251,6 @@ mod lesson_verify_terminals;
 mod lifecycle;
 mod messages;
 #[cfg(test)]
-mod numbering_tests;
-#[cfg(test)]
-mod onboarding_tests;
-#[cfg(test)]
 mod open_clean_tests;
 #[cfg(test)]
 mod page_commands_tests;
@@ -304,8 +262,6 @@ mod potential_audit_tests;
 mod print_preview_tests;
 #[cfg(test)]
 mod problem_census_wiring_tests;
-#[cfg(test)]
-mod protection_tests;
 mod queries;
 #[cfg(test)]
 mod read_only_tests;
@@ -316,15 +272,11 @@ mod reopen_fit_tests;
 #[cfg(test)]
 mod reopen_state_tests;
 #[cfg(test)]
-mod review_notes_tests;
-#[cfg(test)]
 mod route_all_tests;
 #[cfg(test)]
 mod route_through_ducts_tests;
 #[cfg(test)]
 mod scale_tests;
-#[cfg(test)]
-mod shortcuts_sheet_tests;
 #[cfg(test)]
 mod small_window_tests;
 mod state;

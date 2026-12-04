@@ -275,7 +275,10 @@ fn source_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
             continue;
         }
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        let test_code = name.ends_with("_tests.rs") || name.starts_with("lesson_verify");
+        let test_code = name.ends_with("_tests.rs")
+            || name == "tests.rs"
+            || name == "area_tests.rs"
+            || name.starts_with("lesson_verify");
         if name.ends_with(".rs") && !test_code {
             out.push(path);
         }

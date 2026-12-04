@@ -237,10 +237,10 @@ fn problem_census_sim() {
     // (file, ceiling). Test modules at the end of a file are not counted.
     let files: [(&str, &str, usize); 12] = [
         ("simulate", include_str!("../mod.rs"), 1),
-        ("faults", include_str!("../../faults.rs"), 17),
+        ("faults", include_str!("../../faults/mod.rs"), 17),
         ("drive_run", include_str!("../../drive_run.rs"), 11),
         ("hoist_run", include_str!("../../hoist_run.rs"), 6),
-        ("machine", include_str!("../../machine.rs"), 4),
+        ("machine", include_str!("../../machine/mod.rs"), 4),
         ("live", include_str!("../../live/mod.rs"), 6),
         ("live_anim", include_str!("../../live/anim.rs"), 4),
         ("motor_freq", include_str!("../../motor_freq.rs"), 1),
