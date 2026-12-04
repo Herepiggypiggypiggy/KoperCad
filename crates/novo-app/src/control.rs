@@ -105,6 +105,22 @@ pub fn still_pictures() -> bool {
         .get_or_init(|| requested_port().is_some() && std::env::var_os("KOPERCAD_MOTION").is_none())
 }
 
+/// `KOPERCAD_FIXED_CLOCK=<frames per second>` (control mode only): the app's
+/// clock advances exactly one frame's worth of time per frame, whatever the
+/// frame really took, so a capture of the flowing air has even steps between
+/// pictures even on a slow software renderer. Used with `KOPERCAD_MOTION=1`.
+pub fn fixed_clock_fps() -> Option<f64> {
+    static FPS: std::sync::OnceLock<Option<f64>> = std::sync::OnceLock::new();
+    *FPS.get_or_init(|| {
+        requested_port()?;
+        std::env::var("KOPERCAD_FIXED_CLOCK")
+            .ok()?
+            .parse::<f64>()
+            .ok()
+            .filter(|f| f.is_finite() && *f >= 1.0 && *f <= 1000.0)
+    })
+}
+
 /// `KOPERCAD_MOTION=hold` freezes one-shot cues (the drill cue) at their
 /// strongest moment, so a test picture shows them at a fixed age.
 pub fn hold_cues() -> bool {

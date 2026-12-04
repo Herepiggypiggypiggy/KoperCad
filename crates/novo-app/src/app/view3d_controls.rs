@@ -56,6 +56,8 @@ pub(crate) struct Controls {
     pub(super) duct_fill: bool,
     /// The grid on the floor under the cabinet.
     pub(super) ground_grid: bool,
+    /// The problem triangles on parts and openings.
+    pub(super) flag_markers: bool,
     /// How many devices are drawn with a maker model, set by the host each frame.
     pub(super) models_text: Option<String>,
 }
@@ -81,6 +83,7 @@ impl Default for Controls {
             pins: false,
             duct_fill: false,
             ground_grid: true,
+            flag_markers: true,
             models_text: None,
         }
     }
