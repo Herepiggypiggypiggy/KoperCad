@@ -1,7 +1,7 @@
 //! The 3D picture page of the PDF: the option in the dialog, the page it
 //! adds, what it holds, and the export that goes on without a picture.
 
-use super::test_support::drive_with_cabinet;
+use crate::app::test_support::drive_with_cabinet;
 use crate::settings::PdfChoice;
 
 /// Machines without any graphics adapter cannot render: those tests pass
@@ -14,7 +14,7 @@ fn no_adapter() -> bool {
     none
 }
 
-fn pdf_dir(d: &mut super::gate1_tests::Drive, dir: &std::path::Path) {
+fn pdf_dir(d: &mut crate::app::gate1_tests::Drive, dir: &std::path::Path) {
     d.app.wb.pdf_dir = Some(dir.to_owned());
 }
 
@@ -100,7 +100,7 @@ fn the_picture_is_not_a_blank_render_and_is_the_same_until_something_changes() {
 #[test]
 fn a_project_without_a_cabinet_exports_without_the_page_and_says_so() {
     let dir = tempfile::tempdir().unwrap();
-    let mut d = super::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
@@ -132,7 +132,7 @@ fn a_project_without_a_cabinet_exports_without_the_page_and_says_so() {
 fn the_left_out_flag_goes_with_the_option_and_with_a_good_picture() {
     let dir = tempfile::tempdir().unwrap();
     // No cabinet: the option raises the flag, switching it off clears it.
-    let mut d = super::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
@@ -159,9 +159,9 @@ fn the_left_out_flag_goes_with_the_option_and_with_a_good_picture() {
     }
     let mut d = drive_with_cabinet(dir.path());
     d.app.job_fail(
-        super::pdf_3d::JOB,
+        crate::app::pdf::three_d::JOB,
         "3D picture left out",
-        super::Level::Warning,
+        crate::app::Level::Warning,
         "x",
     );
     assert_eq!(d.app.job_flags().len(), 1);
@@ -172,9 +172,9 @@ fn the_left_out_flag_goes_with_the_option_and_with_a_good_picture() {
     );
     assert!(d.app.job_flags().is_empty(), "a made picture clears it");
     d.app.job_fail(
-        super::pdf_3d::JOB,
+        crate::app::pdf::three_d::JOB,
         "3D picture left out",
-        super::Level::Warning,
+        crate::app::Level::Warning,
         "x",
     );
     assert!(
@@ -307,10 +307,10 @@ fn a_heat_result_adds_a_tinted_page_with_its_colour_key_and_the_estimate_note() 
     let ctx = d.ctx.clone();
     // Without a result the option has nothing to draw.
     assert_eq!(d.app.cabinet_pictures_for_pdf("iso", false, true).len(), 1);
-    d.app.run(&ctx, super::Action::ShowCabinet);
+    d.app.run(&ctx, crate::app::Action::ShowCabinet);
     d.frame();
     d.app.run_command(&ctx, "heat.simulate", None);
-    for _ in super::test_wait::patient() {
+    for _ in crate::app::test_wait::patient() {
         d.frame();
         if d.app.cabinet.heat.solution().is_some() && !d.app.cabinet.heat.running() {
             break;

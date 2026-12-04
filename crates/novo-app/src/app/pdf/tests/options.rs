@@ -1,9 +1,9 @@
 //! The PDF options dialog: the options it maps to, the command that opens
 //! it and the export it runs.
 
-use super::gate1_tests::Drive;
-use super::pdf_options::{page_set, parse_ranges, style_of};
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+use crate::app::pdf::options::{page_set, parse_ranges, style_of};
 use crate::settings::PdfChoice;
 use eframe::egui;
 use novo_pdf::PageSet;
@@ -73,7 +73,7 @@ fn the_choice_maps_to_page_sets_and_looks() {
 fn the_command_opens_the_dialog_and_export_follows_the_choice() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = saved_example(dir.path());
-    assert!(super::workbench::app_runs("export.pdf_options"));
+    assert!(crate::app::workbench::app_runs("export.pdf_options"));
     assert!(d.app.wb.pdf_options.is_none());
     d.app.wb.queued.push("export.pdf_options");
     d.frame();
