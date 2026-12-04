@@ -95,7 +95,7 @@ fn fits(region: &Spot, size: (f64, f64)) -> bool {
 /// Where a circuit of `size` goes when the caller gave no position: the old
 /// default spot when that is clear, else the tightest free region of the page
 /// (`page_map`'s `free_regions`), else a gap opened with `make_room`.
-fn find_spot(
+pub(super) fn find_spot(
     tx: &mut Tx<'_>,
     env: &Env<'_>,
     page: novo_core::PageId,
@@ -164,10 +164,13 @@ fn find_spot(
             continue;
         };
         for a in attempts {
-            if let Ok(said) = run(tx, env, "make_room", &a)
-                && let Some(at) = pick(&regions(tx))
-            {
-                return Ok((at, format!(" No free region was big enough, so: {said}.")));
+            // one gap at most: a second make_room on top of a first one that did not help
+            // would move the page twice
+            if let Ok(said) = run(tx, env, "make_room", &a) {
+                return match pick(&regions(tx)) {
+                    Some(at) => Ok((at, format!(" No free region was big enough, so: {said}."))),
+                    None => Ok((default, String::new())),
+                };
             }
         }
     }

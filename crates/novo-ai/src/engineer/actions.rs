@@ -60,6 +60,8 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "make_room" => super::edit_ops::make_room(tx, env.library, args),
         "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
         "insert_in_wire" => super::edit_wire::insert_in_wire(tx, env, args),
+        "insert_page" => super::multipage::insert_page(tx, env, args),
+        "move_to_page" => super::multipage::move_to_page(tx, env, args),
         "replace_device" => super::edit_wire::replace_device(tx, env, args),
         "remove_and_heal" => super::edit_wire::remove_and_heal(tx, args),
         "add_cabinet" => super::cabinet::add_cabinet(tx, args),
@@ -396,6 +398,27 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {
                 "device": device, "dx": {"type": "number"}, "dy": {"type": "number"}},
                 "required": ["device", "dx", "dy"]}),
+        },
+        EditAction {
+            name: "insert_page",
+            description: "Adds a page and puts it right after an existing page in the reading \
+                          order. No page is renamed, so the references that print page names stay \
+                          valid.",
+            schema: json!({"type": "object", "properties": {
+                "name": {"type": "string"}, "after": {"type": "string", "description": "name of the page it follows"},
+                "title": {"type": "string"}}, "required": ["name", "after"]}),
+        },
+        EditAction {
+            name: "move_to_page",
+            description: "Moves whole devices (all their symbols) to another page. Wires between \
+                          the moved parts go with them; a wire to a part that stays becomes an \
+                          interruption point on each side with the same name, so the connection \
+                          and the cross references survive. Without x and y the program picks a \
+                          free region of the target page (opening a gap if it has to).",
+            schema: json!({"type": "object", "properties": {
+                "devices": {"type": "array", "items": {"type": "string"}, "description": "tags such as -H1"},
+                "page": page, "x": {"type": "number"}, "y": {"type": "number"}},
+                "required": ["devices", "page"]}),
         },
         EditAction {
             name: "make_room",
