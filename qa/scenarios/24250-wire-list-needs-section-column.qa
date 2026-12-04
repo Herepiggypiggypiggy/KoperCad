@@ -10,5 +10,8 @@ click_text "Wire list"
 wait 10
 expect "Needs mm²"
 expect "Sizing"
+shot wire-list-left
+scroll 800 400 -600 shift
+wait 5
 shot wire-list-sizing
 check_layout

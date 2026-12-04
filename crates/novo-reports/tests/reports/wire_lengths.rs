@@ -22,9 +22,9 @@ fn wire_list_estimates_lengths_until_devices_are_placed() {
         [
             "Route length mm",
             "Length basis",
-            "Torque",
             "Needs mm²",
-            "Sizing"
+            "Sizing",
+            "Torque"
         ]
     );
     for row in rows(&wires, "wires") {
@@ -387,4 +387,22 @@ fn write_door_wire_spec_fixtures() {
         let _ = std::fs::remove_file(&path);
         novo_storage::ProjectFile::create(&path, doc.project()).expect("save");
     }
+}
+
+#[test]
+fn every_phase_wire_of_the_example_says_the_section_it_needs() {
+    let (doc, _) = starter();
+    let wires = report(&doc, "wires");
+    let section = wires.section("wires").unwrap();
+    let col = |key: &str| section.columns.iter().position(|c| c.key == key).unwrap();
+    let (potential, needs, sizing) = (col("potential"), col("needs_mm2"), col("sizing"));
+    let mut phases = 0;
+    for row in rows(&wires, "wires") {
+        if matches!(row[potential].as_str(), "L1" | "L2" | "L3") {
+            phases += 1;
+            assert!(!row[needs].is_empty(), "{row:?}");
+            assert!(!row[sizing].is_empty(), "{row:?}");
+        }
+    }
+    assert!(phases >= 9, "{phases} phase connections");
 }

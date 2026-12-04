@@ -36,7 +36,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use novo_core::{Netlist, PotentialKind, Project, SymbolId, Wire, WireId};
+use novo_core::{Netlist, PotentialKind, Project, SymbolId, SymbolRole, Wire, WireId};
 
 use crate::calc::Insulation;
 use crate::calc::cable::{Circuit, Loaded, Method};
@@ -153,7 +153,7 @@ impl WireSize {
                 "undersized: {}",
                 self.reasons.first().map_or("see the Check list", |r| r)
             ),
-            Verdict::NoSection => "no section stated".to_owned(),
+            Verdict::NoSection => "no section".to_owned(),
         }
     }
 }
@@ -218,11 +218,28 @@ pub fn grouping_from_ducts(
         .collect()
 }
 
-/// The two symbols a wire joins, smaller id first.
-fn pair_of(wire: &Wire) -> Option<(SymbolId, SymbolId)> {
-    let (a, b) = (wire.from.as_pin()?.symbol, wire.to.as_pin()?.symbol);
+/// What a wire end belongs to: its device (a terminal's strip counts as one
+/// device), else the symbol itself.
+fn owner(project: &Project, symbol: SymbolId) -> (u8, u64) {
+    match project.symbol(symbol).map(|s| &s.role) {
+        Some(SymbolRole::Device { device, .. }) => (0, device.raw()),
+        Some(SymbolRole::Terminal { terminals }) => terminals
+            .first()
+            .and_then(|t| project.terminal(*t))
+            .map_or((1, symbol.raw()), |t| (0, t.strip.raw())),
+        _ => (1, symbol.raw()),
+    }
+}
+
+/// The two devices a wire joins, smaller first: the phases of one run lie
+/// between the same two devices even when each ends on its own terminal.
+fn pair_of(project: &Project, wire: &Wire) -> Option<Pair> {
+    let a = owner(project, wire.from.as_pin()?.symbol);
+    let b = owner(project, wire.to.as_pin()?.symbol);
     Some(if a <= b { (a, b) } else { (b, a) })
 }
+
+type Pair = ((u8, u64), (u8, u64));
 
 /// The smallest standard section whose `Iz = Iz0 · k1 · k2` is at least
 /// `design_a` for the installation: the textbook selection step of
@@ -266,7 +283,7 @@ pub fn size_from(
         Some(novo_core::Value::Text(t)) => Method::parse(t),
         _ => None,
     };
-    let mut pairs: BTreeMap<(SymbolId, SymbolId), Vec<WireId>> = BTreeMap::new();
+    let mut pairs: BTreeMap<Pair, Vec<WireId>> = BTreeMap::new();
     let netlist = project.netlist();
     for w in project.wires() {
         // Earth and neutral conductors carry no load current of the run.
@@ -281,7 +298,7 @@ pub fn size_from(
         ) {
             continue;
         }
-        if let Some(key) = pair_of(w) {
+        if let Some(key) = pair_of(project, w) {
             pairs.entry(key).or_default().push(w.id);
         }
     }
@@ -317,7 +334,7 @@ pub fn size_from(
                     .filter(|_| seg.section_mm2.origin == Origin::Stated),
             ));
             if link.poles > 1
-                && let Some(key) = project.wire(seg.wire).and_then(pair_of)
+                && let Some(key) = project.wire(seg.wire).and_then(|w| pair_of(project, w))
                 && let Some(all) = pairs.get(&key)
             {
                 for other in all

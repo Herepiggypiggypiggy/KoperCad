@@ -109,15 +109,15 @@ impl WireList {
                     .right()
                     .on_screen(11.0),
                 Column::new("length_basis", "Length basis", 22.0).on_screen(14.0),
-                Column::new("torque", "Torque", 14.0)
-                    .on_screen(8.0)
-                    .optional(),
                 Column::new("needs_mm2", "Needs mm²", 12.0)
                     .right()
-                    .on_screen(11.0)
+                    .on_screen(13.0)
                     .optional(),
                 Column::new("sizing", "Sizing", 24.0)
-                    .on_screen(16.0)
+                    .on_screen(14.0)
+                    .optional(),
+                Column::new("torque", "Torque", 14.0)
+                    .on_screen(8.0)
                     .optional(),
             ],
         );
@@ -218,9 +218,9 @@ impl WireList {
                         lengths::Basis::FreeAir => "~ free air",
                         other => other.text(),
                     }),
-                    Cell::text(torque_notes(project, connection.from, connection.to)),
                     needs,
                     sizing,
+                    Cell::text(torque_notes(project, connection.from, connection.to)),
                 ],
                 members.iter().map(|w| AnyId::from(w.id)).collect(),
             );
@@ -263,7 +263,7 @@ fn sizing_cells(members: &[&Wire], sizes: &novo_checks::wire_size::WireSizes) ->
         .unwrap_or(heaviest);
     let needs = match heaviest.required_mm2 {
         Some(r) if !heaviest.is_estimate() => Cell::Number(r),
-        _ => Cell::text(heaviest.needs_text()),
+        _ => Cell::text(heaviest.needs_text().replace(" mm²", "")),
     };
     let mut text = worst.verdict_text();
     if worst.verdict == Verdict::Adequate && worst.is_estimate() {
