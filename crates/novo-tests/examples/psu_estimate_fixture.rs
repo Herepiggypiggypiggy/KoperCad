@@ -39,7 +39,13 @@ fn main() {
     let mut doc = Document::default();
     doc.transact("Supply voltage", |tx| {
         let page = tx.add_page("1")?;
-        let g1 = put(tx, page, "iec/supplies/power_supply_dc", (80.0, 60.0), "-G1");
+        let g1 = put(
+            tx,
+            page,
+            "iec/supplies/power_supply_dc",
+            (80.0, 60.0),
+            "-G1",
+        );
         let h1 = put(tx, page, "iec/loads/load_dc", (200.0, 60.0), "-H1");
         for (from, to) in [("L+", "+"), ("M", "-")] {
             let (a, b) = (target(tx, g1, from), target(tx, h1, to));
