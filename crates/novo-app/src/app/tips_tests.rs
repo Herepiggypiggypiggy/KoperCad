@@ -78,7 +78,7 @@ fn dead_command_audit() {
 /// The ids `run_command` handles in its `match id` block, read from the
 /// source: the string patterns before each `=>`.
 fn handled_in_run_command() -> std::collections::BTreeSet<String> {
-    let src = include_str!("workbench.rs");
+    let src = include_str!("workbench/run_command.rs");
     let start = src
         .find("match id {\n            \"view.cabinet_table\"")
         .unwrap();
