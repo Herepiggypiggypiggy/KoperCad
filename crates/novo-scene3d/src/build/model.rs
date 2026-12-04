@@ -275,6 +275,40 @@ pub fn wires_with(
         .into_iter()
         .map(|c| (c.id, c.diameter_mm))
         .collect();
+    // A wire with no section is drawn at the section its load and protective
+    // device need (an estimate), so the drawing still shows which wires are
+    // heavy. Worked out once, and only when some wire needs it.
+    let mut sizes: Option<novo_checks::wire_size::WireSizes> = None;
+    let mut needed = |wire: u64| -> Option<f64> {
+        let sizes = sizes.get_or_insert_with(|| {
+            let tables = novo_checks::calc::tables::TableSet::builtin();
+            let diagram = novo_checks::single_line::single_line(
+                project,
+                &netlist,
+                &tables,
+                &std::collections::BTreeMap::new(),
+            );
+            let grouping = novo_checks::wire_size::grouping_from_ducts(&diagram, routed);
+            novo_checks::wire_size::size_from(project, &diagram, &tables, &grouping)
+        });
+        let (mm2, _) = sizes.get(WireId::from(wire))?.drawn_mm2()?;
+        novo_routing::model::wire_diameter_mm(Some(mm2))
+    };
+    // The drawn width of every wire: its own section, else the estimate above.
+    let drawn: std::collections::HashMap<u64, Option<f64>> = plan
+        .routes
+        .iter()
+        .map(|r| {
+            (
+                r.job,
+                diameters
+                    .get(&r.job)
+                    .copied()
+                    .flatten()
+                    .or_else(|| needed(r.job)),
+            )
+        })
+        .collect();
     // Wires that share a stretch of duct run side by side, each in its own lane, as on the
     // 2D plate.
     let ducted: Vec<(u64, Vec<(f64, f64)>)> = plan
@@ -284,7 +318,7 @@ pub fn wires_with(
         .map(|r| (r.job, r.points.iter().map(|p| (p.x, p.y)).collect()))
         .collect();
     let width = |job: u64| {
-        diameters
+        drawn
             .get(&job)
             .copied()
             .flatten()
@@ -308,7 +342,7 @@ pub fn wires_with(
                 }
             },
             ducts: r.ducts.clone(),
-            diameter_mm: diameters.get(&r.job).copied().flatten(),
+            diameter_mm: drawn.get(&r.job).copied().flatten(),
             colour: wire_colour_in(project, &netlist, WireId::from(r.job)),
         })
         .collect()

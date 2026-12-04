@@ -16,7 +16,7 @@ use novo_sim::{Live, PoleState, Solution};
 
 /// The nets on a current path to the pins of `sinks` (loads and energised
 /// coils). Protective earth is never a current path here.
-pub(super) fn flow_nets(
+pub(in crate::app) fn flow_nets(
     project: &Project,
     netlist: &Netlist,
     solution: &Solution,
@@ -119,7 +119,7 @@ const BREATH_SECS: f64 = 3.2;
 
 /// Opacity of the dashes at `time` seconds; `None` (a still picture or
 /// Reduce motion) is a steady 0.85.
-pub(super) fn dash_alpha(time: Option<f64>) -> f32 {
+pub(in crate::app) fn dash_alpha(time: Option<f64>) -> f32 {
     time.map_or(0.85, |t| {
         let phase = (t / BREATH_SECS * std::f64::consts::TAU).sin() as f32;
         0.8 + 0.15 * phase
@@ -128,7 +128,7 @@ pub(super) fn dash_alpha(time: Option<f64>) -> f32 {
 
 /// Dash segments along a screen polyline: pairs of points, in order, every
 /// dash `DASH` long with `GAP` between, restarting at each wire's start.
-pub(super) fn dashes(points: &[egui::Pos2]) -> Vec<[egui::Pos2; 2]> {
+pub(in crate::app) fn dashes(points: &[egui::Pos2]) -> Vec<[egui::Pos2; 2]> {
     let mut out = Vec::new();
     let mut run = 0.0f32;
     for seg in points.windows(2) {

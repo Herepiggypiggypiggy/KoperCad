@@ -4,11 +4,11 @@
 use eframe::egui;
 use novo_core::{DeviceTag, PageId};
 
-use super::gate1_tests::Drive;
-use super::outline::{Rename, RenameOf};
-use super::outline_tree::{Act, Item, Target, menu};
-use super::pages::PageView;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+use crate::app::outline::tree::{Act, Item, Target, menu};
+use crate::app::outline::{Rename, RenameOf};
+use crate::app::pages::PageView;
 
 fn drive() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -493,7 +493,7 @@ fn the_example_project_is_filed_by_its_tags() {
     );
     // Nothing left to offer.
     assert!(
-        super::outline_tree::suggest_filing(d.doc().project()).is_empty(),
+        crate::app::outline::tree::suggest_filing(d.doc().project()).is_empty(),
         "the example's drawn pages are all filed"
     );
 }
@@ -520,12 +520,12 @@ fn unfiled_pages_are_offered_a_home_from_their_devices() {
         });
     }
     d.frame();
-    let plan = super::outline_tree::suggest_filing(d.doc().project());
+    let plan = crate::app::outline::tree::suggest_filing(d.doc().project());
     assert_eq!(plan.len(), ids.len());
     assert!(plan.iter().all(|(_, s)| s.function == ["A1"]));
     d.app.perform(Act::AutoFile);
     d.frame();
-    assert!(super::outline_tree::suggest_filing(d.doc().project()).is_empty());
+    assert!(crate::app::outline::tree::suggest_filing(d.doc().project()).is_empty());
     assert!(
         d.doc()
             .project()
@@ -535,7 +535,7 @@ fn unfiled_pages_are_offered_a_home_from_their_devices() {
     // One undo puts them back.
     d.app.run(&ctx, Action::Undo);
     assert_eq!(
-        super::outline_tree::suggest_filing(d.doc().project()).len(),
+        crate::app::outline::tree::suggest_filing(d.doc().project()).len(),
         ids.len()
     );
 }
@@ -548,7 +548,7 @@ fn naming_prefixes_start_a_project_that_has_no_names() {
     let n = d.app.naming();
     // A new project has no group or cabinet to continue.
     let project = d.doc().project();
-    assert!(super::outline_tree::group_names(project).is_empty());
+    assert!(crate::app::outline::tree::group_names(project).is_empty());
     assert_eq!(n.next_group(project), "Sec1");
     assert_eq!(n.next_cabinet(project), "K1");
 }
@@ -581,9 +581,9 @@ fn the_outline_lists_wires_and_cables_and_a_click_goes_to_the_wire() {
     d.frame();
     d.frame();
     let project = d.app.backend.document().unwrap().project();
-    let groups = super::outline_items::wire_groups(project, "105");
+    let groups = crate::app::outline::items::wire_groups(project, "105");
     assert_eq!(groups[0].wires[0].id, wire);
-    let cables = super::outline_items::cable_items(project, "");
+    let cables = crate::app::outline::items::cable_items(project, "");
     assert_eq!(cables[0].id, cable);
     assert_eq!(cables[0].first_wire, Some(wire));
     // What a click on either row does.
@@ -630,7 +630,7 @@ fn a_cable_row_selects_all_its_wired_cores_on_the_page() {
         })
         .unwrap();
     let project = d.app.backend.document().unwrap().project();
-    let item = &super::outline_items::cable_items(project, "")[0];
+    let item = &crate::app::outline::items::cable_items(project, "")[0];
     assert_eq!(item.id, cable);
     assert_eq!(
         item.wires,
@@ -913,7 +913,7 @@ fn a_picked_enclosure_gives_the_cabinet_its_plate_and_a_record_with_sources() {
     }];
     {
         let form = d.app.ol.cabinet_form.as_mut().expect("window open");
-        form.choices = super::enclosure_pick::from_list(&list);
+        form.choices = crate::app::enclosure_pick::from_list(&list);
         form.picker.picked = Some(0);
     }
     key(&mut d, egui::Key::Enter, egui::Modifiers::NONE);
@@ -953,9 +953,10 @@ fn a_cabinet_made_from_a_step_file_keeps_its_sizes_name_and_hash() {
     d.app.perform(Act::NewCabinet { in_group: None });
     d.frame();
     d.frame();
-    let bytes =
-        include_bytes!("../../../../qa/fixtures/enclosure-step/TS-600x1800x500.stp").as_slice();
-    let read = super::enclosure_pick::read_step_bytes("TS-600x1800x500.stp", bytes, "").unwrap();
+    let bytes = include_bytes!("../../../../../../qa/fixtures/enclosure-step/TS-600x1800x500.stp")
+        .as_slice();
+    let read =
+        crate::app::enclosure_pick::read_step_bytes("TS-600x1800x500.stp", bytes, "").unwrap();
     let sha = read.sha256.clone();
     d.app
         .ol
@@ -1023,9 +1024,9 @@ fn a_page_number_with_a_dot_is_refused_and_the_form_stays_open() {
     let page = d.doc().project().pages().next().unwrap().id;
     let name = d.doc().project().page(page).unwrap().name.clone();
     d.app
-        .perform(Act::Properties(super::outline_tree::Key::Page(page)));
+        .perform(Act::Properties(crate::app::outline::tree::Key::Page(page)));
     d.frame();
-    let Some(super::outline::PropsForm::Page { number, .. }) = d.app.ol.props.as_mut() else {
+    let Some(crate::app::outline::PropsForm::Page { number, .. }) = d.app.ol.props.as_mut() else {
         panic!("the page form opens");
     };
     *number = "3.4".into();

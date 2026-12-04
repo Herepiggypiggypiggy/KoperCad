@@ -381,7 +381,7 @@ pub(super) fn show_window(
             // The lesson link comes last, so the result is the first thing
             // the window shows.
             ui.add_space(8.0);
-            lesson = super::learn_ui::chip_button(ui, chip);
+            lesson = super::learn::ui::chip_button(ui, chip);
         });
     if let Some(w) = window {
         super::cabinet_bar::note_rect(

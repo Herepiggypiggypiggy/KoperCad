@@ -1,12 +1,12 @@
 //! Problem triangles for the simulation windows (lane T10).
 
-use super::Level;
-use super::sim_flags::{
+use crate::actions::Action;
+use crate::app::Level;
+use crate::app::gate1_tests::Drive;
+use crate::app::sim::flags::{
     CONTROLLER, DRIVE, HOIST, MOTOR_START, WINCH, failure_draft, finding_draft, motor_start_draft,
     motor_unmodelled_draft, note_drafts, pin_problem_draft, set_flags,
 };
-use crate::actions::Action;
-use crate::app::gate1_tests::Drive;
 use novo_flags::{Anchor, Flag, Life, Severity, Source};
 use novo_sim::pins::PinProblem;
 
@@ -160,7 +160,7 @@ fn scenario_findings_and_failures_sit_on_the_run() {
 
 #[test]
 fn setting_a_windows_flags_replaces_only_that_window_and_does_not_pulse_again() {
-    let mut ui = super::flags::FlagUi::default();
+    let mut ui = crate::app::flags::FlagUi::default();
     let notes = vec![(Level::Warning, "-M1 is left out: no ratio".to_owned())];
     set_flags(&mut ui, DRIVE, note_drafts(DRIVE, &notes, &device_of));
     set_flags(&mut ui, HOIST, note_drafts(HOIST, &notes, &device_of));
@@ -236,20 +236,28 @@ fn census(source: &str) -> usize {
 fn problem_census_sim() {
     // (file, ceiling). Test modules at the end of a file are not counted.
     let files: [(&str, &str, usize); 12] = [
-        ("simulate", include_str!("simulate.rs"), 1),
-        ("faults", include_str!("faults.rs"), 17),
-        ("drive_run", include_str!("drive_run.rs"), 11),
-        ("hoist_run", include_str!("hoist_run.rs"), 6),
-        ("machine", include_str!("machine.rs"), 4),
-        ("live", include_str!("live.rs"), 6),
-        ("live_anim", include_str!("live_anim.rs"), 4),
-        ("motor_freq", include_str!("motor_freq.rs"), 1),
-        ("winch_scenarios", include_str!("winch_scenarios.rs"), 2),
-        ("sim_chip", include_str!("sim_chip.rs"), 2),
-        ("controller_card", include_str!("controller_card.rs"), 4),
+        ("simulate", include_str!("../mod.rs"), 1),
+        ("faults", include_str!("../../faults.rs"), 17),
+        ("drive_run", include_str!("../../drive_run.rs"), 11),
+        ("hoist_run", include_str!("../../hoist_run.rs"), 6),
+        ("machine", include_str!("../../machine.rs"), 4),
+        ("live", include_str!("../../live/mod.rs"), 6),
+        ("live_anim", include_str!("../../live/anim.rs"), 4),
+        ("motor_freq", include_str!("../../motor_freq.rs"), 1),
+        (
+            "winch_scenarios",
+            include_str!("../../winch_scenarios.rs"),
+            2,
+        ),
+        ("sim_chip", include_str!("../chip.rs"), 2),
+        (
+            "controller_card",
+            include_str!("../../controller_card.rs"),
+            4,
+        ),
         (
             "controller_import",
-            include_str!("controller_import.rs"),
+            include_str!("../../controller_import.rs"),
             10,
         ),
     ];
@@ -266,7 +274,7 @@ fn problem_census_sim() {
 
 #[test]
 fn the_strings_the_runs_really_produce_land_on_the_right_device_and_title() {
-    use super::drive_run::drive_hoists_of;
+    use crate::app::drive_run::drive_hoists_of;
     use novo_core::{DeviceTag, Value};
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
@@ -297,7 +305,9 @@ fn the_strings_the_runs_really_produce_land_on_the_right_device_and_title() {
             .any(|(l, t)| *l == Level::Warning && t.contains(" is left out: ")),
         "the production note keeps the shape the adapter reads: {notes:?}"
     );
-    let drafts = note_drafts(DRIVE, &notes, &|t| super::sim_flags::device_raw(project, t));
+    let drafts = note_drafts(DRIVE, &notes, &|t| {
+        crate::app::sim::flags::device_raw(project, t)
+    });
     assert_eq!(drafts.len(), 1, "{notes:?}");
     assert_eq!(drafts[0].title, "Left out of the run");
     assert_eq!(
@@ -323,7 +333,9 @@ fn the_strings_the_runs_really_produce_land_on_the_right_device_and_title() {
             ),
         ),
     ];
-    let d2 = note_drafts(HOIST, &fixed, &|t| super::sim_flags::device_raw(project, t));
+    let d2 = note_drafts(HOIST, &fixed, &|t| {
+        crate::app::sim::flags::device_raw(project, t)
+    });
     assert_eq!(d2[0].title, "Nothing can run");
     assert_eq!(d2[1].title, "Nothing can run");
     assert_eq!(d2[2].title, "Binding problem");
@@ -332,7 +344,7 @@ fn the_strings_the_runs_really_produce_land_on_the_right_device_and_title() {
 
 #[test]
 fn controller_card_flags_split_between_the_card_and_the_instance_panel() {
-    use super::sim_flags::{card_draft, card_level, instance_level, signal_key};
+    use crate::app::sim::flags::{card_draft, card_level, instance_level, signal_key};
     let make = |d| Flag::from_draft(d);
     let card = make(card_draft(
         "damaged",
@@ -375,7 +387,7 @@ fn controller_card_flags_split_between_the_card_and_the_instance_panel() {
 
 #[test]
 fn live_and_motor_frequency_flags_have_short_titles_and_the_right_colours() {
-    use super::sim_flags::{live_draft, motor_freq_draft};
+    use crate::app::sim::flags::{live_draft, motor_freq_draft};
     let none = live_draft(
         "no_supply",
         false,

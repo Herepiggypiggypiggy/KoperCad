@@ -173,7 +173,7 @@ impl NovoApp {
         }
         Some(Entry {
             id,
-            anchor: anchor_of(id).or_else(|| crate::app::learn_labels::moved_anchor(id)),
+            anchor: anchor_of(id).or_else(|| crate::app::learn::labels::moved_anchor(id)),
             glyph,
             label,
             tip,
@@ -345,7 +345,7 @@ impl NovoApp {
         // A row whose menu row moved here keeps the anchor `cmd.<id>`.
         for &(id, rect, clicked) in &shown.spots {
             if id.starts_with("cmd.") || id == "view3d.heat" {
-                let label = crate::app::learn_labels::any_anchor_label(id).unwrap_or_default();
+                let label = crate::app::learn::labels::any_anchor_label(id).unwrap_or_default();
                 self.anchor(id, rect, &label);
                 if clicked {
                     self.learn_event(novo_learn::Event::Clicked(id.to_owned()));

@@ -122,10 +122,13 @@ const ENTRIES: &[(&str, &[&str])] = &[
     ),
     (
         "Three-phase supply",
+        // The incoming L1 L2 L3 end at three plain terminals above the main switch.
         &[
             "-F1: 2, 4, 6",
             "-F2: 2",
-            "-Q1: 1, 3, 5",
+            "terminal (no tag): 1",
+            "terminal (no tag): 1",
+            "terminal (no tag): 1",
             "terminal_n: 1, 2",
             "terminal_pe: 1, 2",
         ],

@@ -125,7 +125,7 @@ pub(crate) struct Workbench {
     pub(super) live: super::live::LiveView,
     pub(super) emc_sch: super::emc::schematic::EmcSchematic,
     /// Electrical values for the live view and the motor start window.
-    pub(super) sim: super::simulate::SimState,
+    pub(super) sim: super::sim::SimState,
     /// The Review notes panel and the project's notes.
     pub(super) notes: super::review_notes::NotesUi,
     /// The background drawing last handed to the canvas: page, project
@@ -203,7 +203,7 @@ impl Default for Workbench {
             flags: super::flags::FlagUi::default(),
             live: Default::default(),
             emc_sch: Default::default(),
-            sim: super::simulate::SimState::new(),
+            sim: super::sim::SimState::new(),
             background_panel: None,
             assistant: super::assistant::State::new(),
             notes: Default::default(),
