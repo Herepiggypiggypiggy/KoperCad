@@ -85,7 +85,7 @@ impl WinchScenarios {
 
     /// The flags of the result: failed run, problems and warnings of the trace.
     fn drafts(&self) -> Vec<novo_flags::FlagDraft> {
-        use super::sim_flags::{WINCH, failure_draft, finding_draft};
+        use super::sim::flags::{WINCH, failure_draft, finding_draft};
         match &self.result {
             Some(Ok(t)) => t
                 .findings
@@ -395,22 +395,22 @@ fn honesty(ui: &mut egui::Ui) {
 impl super::NovoApp {
     /// `sim.winches`: opens or closes the window.
     pub(super) fn toggle_winch_scenarios(&mut self) {
-        self.wb.winches.open ^= true;
+        self.wb.sim_windows.winches.open ^= true;
     }
 
     pub(super) fn winch_scenarios_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.winches.open {
+        if !self.wb.sim_windows.winches.open {
             return;
         }
         let mut open = true;
-        if self.wb.winches.flags_dirty {
-            self.wb.winches.flags_dirty = false;
-            let drafts = self.wb.winches.drafts();
-            super::sim_flags::set_flags(&mut self.wb.flags, super::sim_flags::WINCH, drafts);
+        if self.wb.sim_windows.winches.flags_dirty {
+            self.wb.sim_windows.winches.flags_dirty = false;
+            let drafts = self.wb.sim_windows.winches.drafts();
+            super::sim::flags::set_flags(&mut self.wb.flags, super::sim::flags::WINCH, drafts);
         }
-        let sim_flags = self.sim_flags_of(super::sim_flags::WINCH);
+        let sim_flags = self.sim_flags_of(super::sim::flags::WINCH);
         let mut flag_click = None;
-        let state = &mut self.wb.winches;
+        let state = &mut self.wb.sim_windows.winches;
         panel::dialog(ctx, "Winch scenarios", [680.0, 720.0])
             .open(panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -433,7 +433,7 @@ impl super::NovoApp {
                         }
                     });
                     ui.separator();
-                    if let Some(c) = super::sim_flags::strip(ui, &sim_flags) {
+                    if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
                         flag_click = Some(c);
                     }
                     if let Some(t) = state.trace() {
@@ -446,7 +446,7 @@ impl super::NovoApp {
             self.wb.flags.open = flag_click;
         }
         if !open {
-            self.wb.winches.open = false;
+            self.wb.sim_windows.winches.open = false;
         }
     }
 }

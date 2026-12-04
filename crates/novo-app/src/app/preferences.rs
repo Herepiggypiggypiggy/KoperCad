@@ -11,7 +11,7 @@ use crate::settings::{XrefFade, XrefView};
 
 impl NovoApp {
     pub(super) fn preferences_dialog(&mut self, ctx: &egui::Context) {
-        if !self.wb.preferences {
+        if !self.wb.shell.preferences {
             return;
         }
         let mut mode = self.settings.connect_mode();
@@ -33,7 +33,7 @@ impl NovoApp {
         let mut ui_scale = self.settings.ui_scale_factor().to_bits();
         let mut status_bar = !self.settings.hide_status_bar;
         let mut large_buttons = self.settings.large_buttons;
-        let mut page_3d = self.wb.preferences_3d;
+        let mut page_3d = self.wb.shell.preferences_3d;
         let mut prefs_3d = self.settings.view3d.clone();
         let mut trackpad = self.settings.trackpad_pans;
         let on_now = super::preferences_3d::on_now(&self.view3d.controls);
@@ -292,7 +292,13 @@ impl NovoApp {
                             .into_iter()
                             .rev()
                             .collect();
-                        super::flags_shell::inline_flag(ui, false, false, &title, &body.join("\n"));
+                        super::flags::shell::inline_flag(
+                            ui,
+                            false,
+                            false,
+                            &title,
+                            &body.join("\n"),
+                        );
                     }
                     if problems.len() > MAX_PROBLEM_ROWS {
                         ui.weak(format!("and {} more", problems.len() - MAX_PROBLEM_ROWS));
@@ -311,7 +317,7 @@ impl NovoApp {
                 .inner
             },
         );
-        self.wb.preferences_3d = page_3d;
+        self.wb.shell.preferences_3d = page_3d;
         self.settings.view3d = prefs_3d;
         self.settings.trackpad_pans = trackpad;
         if mode != self.settings.connect_mode() {
@@ -348,7 +354,7 @@ impl NovoApp {
         self.settings.move_leaves_wires = !carries;
         self.settings.reduce_motion = calm;
         if modal.inner || modal.should_close() {
-            self.wb.preferences = false;
+            self.wb.shell.preferences = false;
         }
     }
 }
@@ -422,7 +428,7 @@ mod stack_tests {
             let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
             out.textures_delta.clear();
         }
-        assert!(d.app.wb.preferences);
+        assert!(d.app.wb.shell.preferences);
         assert!(!d.app.sizing.panel_open);
     }
 }

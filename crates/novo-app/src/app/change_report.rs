@@ -54,7 +54,7 @@ impl NovoApp {
 
     /// Writes the report of the changes since the latest revision to `path`.
     pub fn export_change_report_to(&mut self, path: &Path) -> Option<PathBuf> {
-        if let Some(why) = super::flags_jobs::qa_forced_error("export.change_report") {
+        if let Some(why) = super::flags::jobs::qa_forced_error("export.change_report") {
             self.job_fail(
                 "export.change_report",
                 "Change report not written",
@@ -110,7 +110,7 @@ impl NovoApp {
                 };
                 self.job_ok("export.change_report");
                 self.message_file(format!("{verb} {}{none}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

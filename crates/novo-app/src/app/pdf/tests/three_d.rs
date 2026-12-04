@@ -15,7 +15,7 @@ fn no_adapter() -> bool {
 }
 
 fn pdf_dir(d: &mut crate::app::gate1_tests::Drive, dir: &std::path::Path) {
-    d.app.wb.pdf_dir = Some(dir.to_owned());
+    d.app.wb.exports.pdf_dir = Some(dir.to_owned());
 }
 
 fn last_page_images(bytes: &[u8]) -> (u32, Vec<(i64, i64)>) {

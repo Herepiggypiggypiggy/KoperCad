@@ -24,6 +24,7 @@ pub mod host;
 pub mod layout;
 pub mod link;
 pub mod machine;
+pub mod multipage;
 pub mod pagemap;
 pub mod plcio;
 pub mod render;

@@ -1,0 +1,794 @@
+//! The top bar, breadcrumb, outline, toasts, recovery and About dialogs.
+
+use super::*;
+
+impl NovoApp {
+    /// Mark (project menu), Schematic | Cabinet, breadcrumb, then "Search
+    /// or run" and the saved state on the right.
+    pub(super) fn top_bar(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
+        let fit = menu_bar::TopBarFit::at(self.bar_width());
+        let focus = self.menu_key_pressed(ui.ctx());
+        // The Help button asks for the menu at the Help area.
+        let help_asked = match self.wb.shell.app_menu.open_at.take() {
+            Some(area) => {
+                self.wb.shell.app_menu.area = area;
+                true
+            }
+            None => false,
+        };
+        ui.horizontal_centered(|ui| {
+            // F10 opens the app menu; with the menu words in the bar it moves the
+            // focus to them instead.
+            if self.menu_names_shown() {
+                self.mark(ui, false);
+                self.menu_bar(ui, focus);
+            } else {
+                self.mark(ui, focus || help_asked);
+            }
+            ui.separator();
+            // Undo and redo leave the dock for the bar; where the menu words need the
+            // room (a window narrower than 1250) the dock keeps them.
+            if self.bar_width() >= 1250.0 {
+                self.undo_redo_buttons(ui, picked);
+                ui.separator();
+            }
+            if let Some(workspace) = self.workspace_switcher(ui, fit.segment_names) {
+                self.wb.queued.push(workspace.command());
+            }
+            ui.separator();
+            self.outline_toggle_button(ui);
+            // The breadcrumb gets what the right side left free last frame
+            // and cuts its text to it, so a long page name or a row of
+            // badges never pushes it under the Search button.
+            let room =
+                (ui.available_width() - self.top_bar_right - ui.spacing().item_spacing.x - 10.0)
+                    .max(0.0);
+            let breadcrumb =
+                egui::Rect::from_min_size(ui.cursor().min, egui::vec2(room, ui.available_height()));
+            ui.scope_builder(
+                egui::UiBuilder::new()
+                    .max_rect(breadcrumb)
+                    .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                |ui| {
+                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+                    self.breadcrumb(ui, fit.name_chars);
+                },
+            );
+            let left_end = ui.min_rect().right();
+
+            let right = ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if !self.status_bar_shown() {
+                    ui.weak(self.saved_state());
+                }
+                self.issue_pill(ui);
+                self.job_pill(ui);
+                self.help_button(ui);
+                if fit.whats_new_pill {
+                    self.whats_new_pill(ui);
+                }
+                let shortcut = Action::CommandPalette
+                    .shortcut()
+                    .map(|s| ui.ctx().format_shortcut(&s))
+                    .unwrap_or_default();
+                let label = if fit.search.is_empty() && fit.whats_new_pill {
+                    shortcut.clone()
+                } else if fit.search.is_empty() {
+                    // Too narrow for the key name: the magnifier, the key in
+                    // the tooltip.
+                    novo_theme::icons::action::FIND.to_owned()
+                } else {
+                    fit.search.to_owned()
+                };
+                let mut search =
+                    egui::Button::new(label).min_size(egui::vec2(fit.search_width, 36.0));
+                if !fit.search.is_empty() && fit.search_width > 0.0 {
+                    search = search.shortcut_text(shortcut.clone());
+                }
+                let search = ui.add(search);
+                let search = self.tip(
+                    search,
+                    "palette.button",
+                    "Search or run",
+                    "view.command_palette",
+                );
+                if search.clicked() {
+                    picked.push(Action::CommandPalette);
+                }
+            });
+            self.top_bar_gap = right.response.rect.left() - left_end;
+            self.top_bar_right = right.response.rect.width();
+        });
+    }
+
+    /// Whether the outline is a flyout this frame (the window is too narrow
+    /// to pin it) that the top bar button opens.
+    pub(super) fn outline_flyout_available(&self) -> bool {
+        self.is_open()
+            && !self.focus_mode
+            && !self.outline_pinned()
+            && self.workspace() != workspace::Workspace::Reports
+    }
+
+    /// The button that opens the outline flyout: a named toggle in the top
+    /// bar, left of the breadcrumb.
+    pub(super) fn outline_toggle_button(&mut self, ui: &mut egui::Ui) {
+        if !self.outline_flyout_available() {
+            return;
+        }
+        // Commissioning is the longest name and the panel names itself in
+        // its header: the button is its icon, the name in the tooltip. So it
+        // is on a window under 760 points (a 1366 screen at 200 %), where the
+        // bar has no room for the word.
+        let text = match self.outline_mode {
+            OutlineMode::Commissioning => self.outline_mode.icon(),
+            _ if self.bar_width() < menu_bar::ICON_ONLY_BELOW => self.outline_mode.icon(),
+            mode => mode.label(),
+        };
+        let toggle = ui
+            .add(egui::Button::selectable(self.outline_open, text))
+            .on_hover_text(self.outline_mode.label());
+        if toggle.clicked() {
+            self.outline_open ^= true;
+            // The keys stay with the drawing after the click.
+            toggle.surrender_focus();
+        }
+        self.anchor_response("outline.toggle", &toggle, "Pages button");
+        self.outline_toggle = Some(toggle);
+    }
+
+    /// project / page. A click on the page opens the outline.
+    pub(super) fn breadcrumb(&mut self, ui: &mut egui::Ui, name_chars: usize) {
+        let Some(name) = self.project_name() else {
+            ui.weak("No project open");
+            return;
+        };
+        let shown = if name.chars().count() > name_chars {
+            let cut: String = name.chars().take(name_chars.saturating_sub(1)).collect();
+            format!("{cut}…")
+        } else {
+            name.clone()
+        };
+        ui.label(shown).on_hover_text(name);
+        let page = self.current_page.and_then(|id| {
+            let sheet = self.wb.sheet_windows.sheet;
+            let rows = self.page_rows();
+            let mine = rows.iter().filter(|r| r.page == id);
+            // The shown sheet, or the page's last when it has fewer now.
+            mine.clone()
+                .find(|r| r.sheet == sheet)
+                .or_else(|| mine.clone().next_back())
+                .cloned()
+        });
+        if let Some(PageRow { label, .. }) = page {
+            ui.weak("/");
+            let link = ui.add(egui::Button::new(egui::RichText::new(label).strong()).frame(false));
+            if link.clicked() && !self.outline_pinned() {
+                self.outline_open ^= true;
+            }
+            self.breadcrumb_link = Some(link);
+            // Narrower than 1250 the menu words need the room; the page name still
+            // opens the outline.
+            if self.bar_width() >= 1250.0 {
+                self.page_switcher_button(ui);
+            }
+        }
+        // A background that hides the wiring must show it exists.
+        let background = self
+            .page_properties()
+            .and_then(novo_interop::underlay::stored_name)
+            .map(str::to_owned);
+        if let Some(file) = background {
+            let shown = self.background_shown();
+            let text = if shown {
+                format!("DXF background: {file}")
+            } else {
+                format!("DXF background hidden: {file}")
+            };
+            let tip = if shown {
+                "Click to hide"
+            } else {
+                "Click to show"
+            };
+            if ui
+                .add(egui::Button::new(egui::RichText::new(text).weak()).frame(false))
+                .on_hover_text(tip)
+                .clicked()
+            {
+                self.toggle_background();
+            }
+        }
+    }
+
+    /// The outline's content: mode tabs, then the pages or the issues.
+    /// Picking a page or an issue closes the flyout.
+    pub(super) fn outline(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
+        // The current tab shows icon and name, the others only the icon (the
+        // name is in the tooltip), so four tabs and the pin fit the 248 pt
+        // column at every density.
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            for mode in [
+                OutlineMode::Pages,
+                OutlineMode::Issues,
+                OutlineMode::Changes,
+                OutlineMode::Commissioning,
+            ] {
+                let current = self.outline_mode == mode;
+                let text = if current && mode == OutlineMode::Commissioning {
+                    // The longest name: without its icon it still leaves room
+                    // for the other three icons and the pin.
+                    mode.label().to_owned()
+                } else if current {
+                    format!("{} {}", mode.icon(), mode.label())
+                } else {
+                    mode.icon().to_owned()
+                };
+                let font = egui::FontId::proportional(13.0);
+                let color = if current {
+                    crate::theme::ui_palette().text_primary
+                } else {
+                    crate::theme::ui_palette().text_secondary
+                };
+                let galley = ui.painter().layout_no_wrap(text, font, color);
+                let size = egui::vec2((galley.size().x + 10.0).max(26.0), 26.0);
+                let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+                let response = response.on_hover_text(mode.label());
+                let color = if response.hovered() {
+                    crate::theme::ui_palette().text_primary
+                } else {
+                    color
+                };
+                ui.painter().galley(
+                    rect.center() - galley.size() / 2.0 - egui::vec2(0.0, 1.0),
+                    galley,
+                    color,
+                );
+                if current {
+                    // Copper underline: the one mark of the open tab.
+                    ui.painter().rect_filled(
+                        egui::Rect::from_min_max(
+                            egui::pos2(rect.left() + 4.0, rect.bottom() - 2.0),
+                            egui::pos2(rect.right() - 4.0, rect.bottom()),
+                        ),
+                        1,
+                        crate::theme::ui_palette().accent,
+                    );
+                }
+                if response.clicked() {
+                    self.outline_mode = mode;
+                }
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let pinned = self.outline_pinned();
+                let tip = if pinned {
+                    "Unpin outline"
+                } else {
+                    "Pin outline"
+                };
+                if novo_theme::widgets::icon_toggle(ui, novo_theme::icons::action::PIN, pinned, tip)
+                    .clicked()
+                {
+                    picked.push(Action::PinOutline);
+                }
+                if pinned && panel_dock::pages_docked(ui.ctx()).is_none() {
+                    panel_dock::navigator_dock_button(ui, panel_dock::PAGES, "Pages");
+                    panel_dock::navigator_side_button(ui);
+                }
+            });
+        });
+        ui.add_space(novo_theme::space::S);
+        if self.outline_mode == OutlineMode::Issues {
+            if self.issues_list(ui) {
+                self.outline_open = false;
+            }
+            return;
+        }
+        if self.outline_mode == OutlineMode::Commissioning {
+            if self.commissioning_outline(ui) {
+                self.outline_open = false;
+            }
+            return;
+        }
+        if self.outline_mode != OutlineMode::Changes {
+            self.wb.changes_ui.closed = false;
+        }
+        if self.outline_mode == OutlineMode::Changes {
+            if self.changes_outline(ui) {
+                self.outline_open = false;
+            }
+            return;
+        }
+        if self.outline_pages(ui) {
+            self.outline_open = false;
+        }
+    }
+
+    /// Adds the contents page of a panel, which lists the panel's pages and
+    /// follows it when it is renamed.
+    pub(super) fn add_panel_contents(&mut self, panel: &DeviceTag) {
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        match pages::panel_contents_command(project, panel) {
+            Ok(command) => {
+                if let Some(Err(e)) = self.execute(command) {
+                    self.message(
+                        Level::Error,
+                        format!("Could not add the contents page: {e}"),
+                    );
+                }
+            }
+            Err(e) => self.message(Level::Warning, e),
+        }
+    }
+
+    /// Renames a page group or panel everywhere its name is used, as one
+    /// undo step, and says what it touched.
+    pub(super) fn rename_level(&mut self, aspect: Aspect, from: &DeviceTag, text: &str) {
+        let command = match pages::rename_level_command(aspect, from, text) {
+            Ok(Some(command)) => command,
+            Ok(None) => return,
+            Err(e) => return self.message(Level::Warning, e),
+        };
+        let (used, merges) = self
+            .backend
+            .document()
+            .map(|d| {
+                let project = d.project();
+                (
+                    pages::level_users(project, aspect, from),
+                    pages::merges_with_existing(project, aspect, from, text),
+                )
+            })
+            .unwrap_or_default();
+        let merged = match (merges, aspect) {
+            (false, _) => "",
+            (true, Aspect::Function) => " (merges with the existing page group)",
+            (true, _) => " (merges with the existing panel)",
+        };
+        match self.execute(command) {
+            Some(Ok(_)) => self.message(Level::Info, format!("Renamed {from}{merged}: {used}")),
+            Some(Err(e)) => self.message(Level::Error, format!("Could not rename {from}: {e}")),
+            None => {}
+        }
+    }
+
+    /// Puts the pages of a group and panel in the given order, as one undo
+    /// step.
+    pub(super) fn reorder_pages(&mut self, pages: Vec<PageId>) {
+        if let Some(Err(e)) = self.execute(Command::ReorderPages { pages }) {
+            self.message(Level::Error, format!("Could not reorder the pages: {e}"));
+        }
+    }
+
+    /// Below the pinning width the outline floats over the canvas, opened
+    /// from the "Pages" button in the top bar, so the drawing never moves and
+    /// nothing sits on top of a workspace's toolbar.
+    pub(super) fn outline_flyout(
+        &mut self,
+        ctx: &egui::Context,
+        canvas: egui::Rect,
+        picked: &mut Vec<Action>,
+    ) {
+        let Some(toggle) = self.outline_toggle.clone() else {
+            panel::reserve_left(ctx, 0.0);
+            return;
+        };
+        if !self.outline_open {
+            panel::reserve_left(ctx, 0.0);
+            return;
+        }
+        // A window of its own: the title bar drags it, the edges resize it,
+        // and it stays where it was left (View > Reset panel layout). Until
+        // it is moved it hangs from the canvas's left edge and the panels
+        // that start there keep beside it.
+        let height = (canvas.height() - 16.0).max(120.0);
+        let area = panel::Panel::new(
+            "outline_flyout",
+            "Navigator",
+            canvas,
+            panel::Side::Left,
+            OUTLINE_WIDTH,
+        )
+        .flyout()
+        .own_scroll()
+        .reach_bottom()
+        .top(8.0)
+        .height(height)
+        .fixed_open()
+        .show(ctx, |ui| self.outline(ui, picked));
+        let Some(area) = area else {
+            panel::reserve_left(ctx, 0.0);
+            return;
+        };
+        let at_edge = !panel::is_moved(ctx, panel::id("outline_flyout"));
+        panel::reserve_left(
+            ctx,
+            if at_edge {
+                area.response.rect.right() - canvas.left() + 8.0
+            } else {
+                0.0
+            },
+        );
+        let escape = ctx.input(|i| i.key_pressed(egui::Key::Escape));
+        // The "Pages" toggle and the breadcrumb's page link open and close
+        // the flyout themselves; a click on either is not a click elsewhere.
+        let opener = |r: &egui::Response| r.clicked() || r.hovered();
+        // The issue pill opens it in Issues mode.
+        let on_pill = ctx
+            .pointer_interact_pos()
+            .is_some_and(|p| self.wb.issue_ui.pill_rect.contains(p));
+        // A menu opened from a row of the list (right-click) sits in a layer
+        // of its own; choosing from it is not a click elsewhere.
+        let on_popup = ctx.pointer_interact_pos().is_some_and(|p| {
+            ctx.layer_id_at(p)
+                .is_some_and(|l| l != area.response.layer_id && l.order >= egui::Order::Foreground)
+        });
+        let elsewhere = area.response.clicked_elsewhere()
+            && !opener(&toggle)
+            && !on_pill
+            && !on_popup
+            && !self.wb.issue_ui.outline_asked
+            && !self.breadcrumb_link.as_ref().is_some_and(opener);
+        if escape || elsewhere {
+            self.outline_open = false;
+        }
+    }
+
+    /// Cursor position and friends, faint, at the canvas's top right. On
+    /// the drawing, the step hint is in the tool dock instead.
+    pub(super) fn hud(&self, ctx: &egui::Context, canvas: egui::Rect) {
+        // The status bar carries these values when it is on.
+        if self.status_bar_shown() {
+            return;
+        }
+        let text = match self.canvas.schematic_ref() {
+            Some(view) => view
+                .editor
+                .cursor()
+                .map(|p| format!("X {:.1} mm  Y {:.1} mm", p.x, p.y)),
+            None => self.canvas.status_text(),
+        };
+        let Some(text) = text else {
+            return;
+        };
+        egui::Area::new(egui::Id::new("hud"))
+            .pivot(egui::Align2::RIGHT_TOP)
+            .fixed_pos(canvas.right_top() + egui::vec2(-12.0, 10.0))
+            .interactable(false)
+            .show(ctx, |ui| {
+                ui.add(egui::Label::new(egui::RichText::new(text).monospace().weak()).extend());
+            });
+    }
+
+    /// The latest messages, bottom left over the canvas, above the tool dock
+    /// where the two would meet. Info fades on its own; warnings and errors stay until clicked.
+    pub(super) fn toasts(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        let now = Instant::now();
+        let mut fade_in: Option<Duration> = None;
+        let reduced = self.settings.reduce_motion;
+        let mut easing = false;
+        let shown: Vec<usize> = self
+            .messages
+            .iter()
+            .enumerate()
+            .rev()
+            .filter(|(_, m)| {
+                if m.dismissed {
+                    return false;
+                }
+                // The status bar shows plain info messages when it is on; a
+                // written file always gets its toast, with the folder action.
+                if m.level == Level::Info
+                    && m.file.is_none()
+                    && m.action.is_none()
+                    && self.status_bar_shown()
+                {
+                    return false;
+                }
+                let life = m.expiry().unwrap_or(TOAST_INFO);
+                let left = life.saturating_sub(now - m.at);
+                if !left.is_zero() {
+                    fade_in = Some(fade_in.map_or(left, |f| f.min(left)));
+                }
+                if !left.is_zero()
+                    && !motion::toast_settled(now - m.at, m.expiry().map(|_| left), reduced)
+                {
+                    easing = true;
+                }
+                !left.is_zero()
+            })
+            .map(|(i, _)| i)
+            .take(MAX_TOASTS)
+            .collect();
+        if let Some(wait) = fade_in {
+            ctx.request_repaint_after(wait);
+        }
+        if easing {
+            ctx.request_repaint();
+        }
+        if shown.is_empty() {
+            return;
+        }
+        let mut dismiss = Vec::new();
+        let mut open = None;
+        let mut act = None;
+        // Never wider than the canvas: a 683 point window has less room than
+        // the usual 420.
+        let width = 420.0_f32.min((canvas.width() - 24.0).max(160.0));
+        let bottom = canvas.bottom() - 12.0;
+        egui::Area::new(egui::Id::new("toasts"))
+            .pivot(egui::Align2::LEFT_BOTTOM)
+            .fixed_pos(egui::pos2(canvas.left() + 12.0, bottom))
+            .show(ctx, |ui| {
+                ui.set_max_width(width);
+                for &i in shown.iter().rev() {
+                    let m = &self.messages[i];
+                    let color = match m.level {
+                        Level::Info => ui.visuals().text_color(),
+                        Level::Warning => ui.visuals().warn_fg_color,
+                        Level::Error => ui.visuals().error_fg_color,
+                    };
+                    let alpha = motion::toast_alpha(
+                        now - m.at,
+                        m.expiry().map(|e| e.saturating_sub(now - m.at)),
+                        reduced,
+                    );
+                    let frame = motion::toast_frame(ui.style(), alpha).show(ui, |ui| {
+                        ui.set_opacity(alpha);
+                        let shown_text = match &m.file {
+                            Some(file) => elide_path(&m.text, file, 36),
+                            None => m.text.clone(),
+                        };
+                        let text = if m.count > 1 {
+                            format!("{shown_text} (x{})", m.count)
+                        } else {
+                            shown_text
+                        };
+                        ui.add(egui::Label::new(egui::RichText::new(text).color(color)).wrap());
+                        if let Some(file) = &m.file
+                            && ui.button("Open folder").clicked()
+                        {
+                            open = file.parent().map(Path::to_owned);
+                        }
+                        if let Some(action) = m.action
+                            && ui.button("Choose parts").clicked()
+                        {
+                            act = Some((i, action));
+                        }
+                    });
+                    let response = frame.response.interact(egui::Sense::click());
+                    // The frame sits over its button and takes the click: a toast
+                    // with an action runs it, any other is dismissed.
+                    if response.on_hover_text("Click to dismiss").clicked() {
+                        match m.action {
+                            Some(action) => act = Some((i, action)),
+                            None => dismiss.push(i),
+                        }
+                    }
+                }
+            });
+        for i in dismiss {
+            self.messages[i].dismissed = true;
+        }
+        if let Some((i, action)) = act {
+            self.messages[i].dismissed = true;
+            match action {
+                MessageAction::ChooseParts => self.start_parts_pass(),
+            }
+        }
+        if let Some(dir) = open
+            && let Err(e) = parts::bulk::open_folder(&dir)
+        {
+            self.message(Level::Error, format!("Could not open the folder: {e}"));
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Dialogs
+
+    /// Asks whether to restore the unsaved work a crash left behind. The
+    /// project as last saved stays shown until the user answers.
+    pub(super) fn recovery_dialog(&mut self, ctx: &egui::Context) {
+        let Some(offer) = self.backend.recovery_offer() else {
+            return;
+        };
+        let name = self.project_name().unwrap_or_default();
+        let when = offer
+            .autosaved_at
+            .map(|t| format!(" from {}", ago(t)))
+            .unwrap_or_default();
+        let mut answer = None;
+        panel::modal(
+            ctx,
+            "recovery",
+            "Restore unsaved work?",
+            [380.0, 0.0],
+            |ui| {
+                ui.label(format!(
+                    "KoperCAD did not close cleanly last time. \"{name}\" has unsaved work{when}."
+                ));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if primary_button(ui, "Restore").clicked() {
+                        answer = Some(true);
+                    }
+                    if ui.button("Discard").clicked() {
+                        answer = Some(false);
+                    }
+                });
+            },
+        );
+        // No implicit answer on Escape or a backdrop click: either choice
+        // changes what is on disk, so it takes a deliberate click.
+        if let Some(restore) = answer {
+            self.resolve_recovery(restore);
+        }
+    }
+
+    pub(super) fn resolve_recovery(&mut self, restore: bool) {
+        match self.backend.resolve_recovery(restore) {
+            Ok(()) if restore => {
+                self.document_replaced();
+                self.fix_current_page();
+                self.message(Level::Info, "Restored the unsaved work. Save to keep it.");
+            }
+            Ok(()) => {
+                if !self.is_open() {
+                    self.project_path = None;
+                    self.current_page = None;
+                    self.document_replaced();
+                }
+                self.message(Level::Info, "Discarded the unsaved work");
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("Could not discard the unsaved work: {e}"),
+            ),
+        }
+    }
+
+    /// Moves a finished check from its thread into the dialog.
+    pub(super) fn poll_update_check(&mut self, ctx: &egui::Context) {
+        if let UpdateCheck::Checking(rx) = &self.update_check {
+            match rx.try_recv() {
+                Ok(outcome) => self.update_check = UpdateCheck::Done(outcome),
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    ctx.request_repaint_after(std::time::Duration::from_millis(100));
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.update_check = UpdateCheck::Done(crate::update_check::Outcome::Failed(
+                        "The check stopped unexpectedly".into(),
+                    ));
+                }
+            }
+        }
+    }
+
+    pub(super) fn about_dialog(&mut self, ctx: &egui::Context) {
+        if !self.show_about {
+            return;
+        }
+        let mut open_log = false;
+        let mut copy_info = false;
+        let mut start_check = false;
+        self.poll_update_check(ctx);
+        let update_state = &self.update_check;
+        let modal = panel::modal(ctx, "about", "About KoperCAD", [380.0, 0.0], |ui| {
+            ui.vertical_centered(|ui| {
+                novo_theme::brand::lockup(ui, 56.0);
+                ui.add_space(novo_theme::space::L);
+                ui.label(format!("Version {}", env!("CARGO_PKG_VERSION")));
+                ui.weak(format!("Model API v{}", novo_core::MODEL_VERSION));
+                ui.weak(format!(
+                    "Build {}, built {}",
+                    crate::diag::BUILD_COMMIT,
+                    crate::diag::BUILD_TIME
+                ));
+                if crate::is_portable() {
+                    ui.weak(
+                        "Portable: settings, logs and default-saved projects are in the data folder beside the program",
+                    );
+                }
+                if crate::gpu::safe_graphics() {
+                    ui.weak("Started with --safe-graphics (software renderer asked for)");
+                }
+                if let Some(gpu) = crate::diag::gpu() {
+                    ui.weak(format!("Graphics: {gpu}"));
+                }
+                if let Some(avoided) = crate::startup::avoided_for_report() {
+                    ui.weak(format!(
+                        "Graphics adapters tried last (a start stopped while using them): {avoided}"
+                    ));
+                }
+                ui.add_space(novo_theme::space::M);
+                ui.label("Made by KoperVonk");
+                ui.weak("Free software, MIT or Apache-2.0, at your choice");
+                ui.weak("Works offline. Four things use the network, each only when you use it: Ask Claude, Send datasheet, Check for updates and the TraceParts lookup.");
+                window_help::add(
+                    ctx,
+                    "Ask Claude: your question and the project data it needs go to Anthropic, with your own key.\n\nSend datasheet (in Ask Claude): the datasheet you pick goes to Anthropic.\n\nCheck for updates: asks GitHub for the release list, sends no project data.\n\nTraceParts lookup: needs your own TraceParts key; sends part numbers to api-gateway.traceparts.com.",
+                );
+                ui.add_space(novo_theme::space::M);
+                ui.columns(2, |cols| {
+                    cols[0].vertical_centered(|ui| {
+                        ui.hyperlink_to("Release notes", ABOUT_RELEASES_URL);
+                        ui.hyperlink_to("Third-party notices", ABOUT_NOTICES_URL);
+                    });
+                    cols[1].vertical_centered(|ui| {
+                        ui.hyperlink_to("MIT licence", ABOUT_LICENCE_URL);
+                        ui.hyperlink_to("Apache-2.0 licence", ABOUT_LICENCE_APACHE_URL);
+                    });
+                });
+                ui.add_space(novo_theme::space::M);
+                match update_state {
+                    UpdateCheck::Checking(_) => {
+                        ui.horizontal(|ui| {
+                            ui.spinner();
+                            ui.label("Asking GitHub for the newest release");
+                        });
+                    }
+                    other => {
+                        start_check = ui
+                            .button("Check for updates")
+                            .on_hover_text(
+                                "Asks GitHub for the release list, only when you press this. Looks for a newer stable version; release candidates are not checked. Nothing is downloaded or installed.",
+                            )
+                            .clicked();
+                        match other {
+                            UpdateCheck::Done(crate::update_check::Outcome::UpToDate) => {
+                                ui.label("No newer stable version found");
+                                ui.weak("Release candidates are not checked");
+                            }
+                            UpdateCheck::Done(crate::update_check::Outcome::Newer {
+                                tag,
+                                url,
+                            }) => {
+                                ui.label(format!("{tag} is available"));
+                                ui.hyperlink_to("Open the download page", url);
+                                ui.weak("Run the new installer over this copy; your projects stay as they are");
+                            }
+                            UpdateCheck::Done(crate::update_check::Outcome::Failed(why)) => {
+                                ui.label(format!("Could not check: {why}"));
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                ui.add_space(novo_theme::space::M);
+                ui.columns(2, |cols| {
+                    cols[0].vertical_centered(|ui| {
+                        copy_info = ui
+                            .button("Copy version info")
+                            .on_hover_text(
+                                "Version, build, system and graphics, to paste into a message",
+                            )
+                            .clicked();
+                    });
+                    cols[1].vertical_centered(|ui| {
+                        open_log = ui.button("Open log folder").clicked();
+                    });
+                });
+                ui.add_space(novo_theme::space::M);
+                ui.button("Close").clicked()
+            })
+            .inner
+        });
+        if start_check {
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let _ = tx.send(crate::update_check::check());
+            });
+            self.update_check = UpdateCheck::Checking(rx);
+        }
+        if copy_info {
+            self.copy_problem_report(ctx);
+        }
+        if open_log {
+            self.open_log_folder();
+        }
+        if modal.inner || modal.should_close() {
+            self.show_about = false;
+        }
+    }
+}

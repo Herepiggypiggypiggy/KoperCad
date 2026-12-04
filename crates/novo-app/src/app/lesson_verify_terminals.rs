@@ -49,7 +49,7 @@ impl Lx {
         };
         lx.frames(3);
         // The pointer rests over the drawing, as a person's does while typing keys.
-        if let Some((_, rect)) = lx.d.app.wb.canvas_area {
+        if let Some((_, rect)) = lx.d.app.wb.pointer.canvas_area {
             lx.frame_with(vec![egui::Event::PointerMoved(rect.center())]);
         }
         lx.frames(2);
@@ -257,7 +257,13 @@ impl Lx {
     /// The screen position of a point of the shown page; the view is moved to show it first.
     pub(super) fn screen(&mut self, x: f64, y: f64) -> egui::Pos2 {
         for _ in 0..3 {
-            let (_, rect) = self.d.app.wb.canvas_area.expect("the canvas was shown");
+            let (_, rect) = self
+                .d
+                .app
+                .wb
+                .pointer
+                .canvas_area
+                .expect("the canvas was shown");
             let view = self.d.app.canvas.schematic().expect("the editor canvas");
             let p = novo_canvas::Vec2::new(x as f32, y as f32);
             let at = view.canvas.viewport.world_to_screen(p);
@@ -402,10 +408,10 @@ fn terminal_strips_steps_work_in_the_window() {
 
     // next-proposal: Tab moves the highlight.
     l.open("next-proposal");
-    assert_eq!(l.d.app.wb.proposal, 0);
+    assert_eq!(l.d.app.wb.jump.proposal, 0);
     l.press(egui::Key::Tab);
     assert_eq!(
-        l.d.app.wb.proposal, 1,
+        l.d.app.wb.jump.proposal, 1,
         "the highlight moved to the next proposal"
     );
     l.ticked("next-proposal");
@@ -1054,6 +1060,7 @@ fn interruption_points_run(by_solve: bool) {
     assert!(
         l.d.app
             .wb
+            .jump
             .occurrences
             .as_ref()
             .is_some_and(|o| o.len() >= 3),

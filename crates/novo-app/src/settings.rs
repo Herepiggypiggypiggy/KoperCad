@@ -132,7 +132,7 @@ pub struct Settings {
     /// The same for a new cabinet (`A` makes `+A1`). Empty: the default.
     pub cabinet_prefix: String,
     /// How often each one-time hint was followed, by hint id
-    /// (`app/tips.rs`, docs/design/discoverability.md layer 4). A hint
+    /// (`app/tips/mod.rs`, docs/design/discoverability.md layer 4). A hint
     /// stops showing once followed [`HINT_LIMIT`] times; Help > Show hints
     /// again clears the counters.
     pub hints_seen: BTreeMap<String, u32>,
@@ -200,10 +200,12 @@ pub struct View3dPrefs {
 }
 
 /// The lenses Preferences offers: id, label and vertical field of view in degrees.
-pub const LENSES: [(&str, &str, f32); 3] = [
+pub const LENSES: [(&str, &str, f32); 5] = [
+    ("tele", "Telephoto", 12.0),
     ("narrow", "Narrow", 20.0),
     ("normal", "Normal", 35.0),
     ("wide", "Wide", 50.0),
+    ("ultrawide", "Ultra wide", 75.0),
 ];
 
 /// The first views Preferences offers: id and label.

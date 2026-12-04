@@ -47,27 +47,28 @@ impl NovoApp {
     /// accepted that the user cannot see.
     pub(super) fn accept_proposal(&mut self) {
         let proposals = self.page_proposals();
-        let index = self.wb.proposal.min(proposals.len().saturating_sub(1));
+        let index = self.wb.jump.proposal.min(proposals.len().saturating_sub(1));
         let Some(s) = proposals.get(index) else {
             return;
         };
         // Off screen: the first press shows it, the second takes it (the
         // view may not have settled on it, which left the key doing nothing).
-        if !self.in_view(s) && self.wb.proposal_revealed != Some(index) {
+        if !self.in_view(s) && self.wb.jump.proposal_revealed != Some(index) {
             self.bring_into_view(s);
-            self.wb.proposal_revealed = Some(index);
+            self.wb.jump.proposal_revealed = Some(index);
             return;
         }
-        self.wb.proposal_revealed = None;
+        self.wb.jump.proposal_revealed = None;
         self.accept_terminals("Accept terminal", std::slice::from_ref(s));
-        self.wb.proposal = 0;
+        self.wb.jump.proposal = 0;
     }
 
     /// Delete: declines the highlighted proposal for good (undo brings it
     /// back). Like Enter, only while it is on screen.
     pub(super) fn dismiss_proposal(&mut self) {
         let proposals = self.page_proposals();
-        let Some(s) = proposals.get(self.wb.proposal.min(proposals.len().saturating_sub(1))) else {
+        let Some(s) = proposals.get(self.wb.jump.proposal.min(proposals.len().saturating_sub(1)))
+        else {
             return;
         };
         if !self.in_view(s) {
@@ -83,7 +84,7 @@ impl NovoApp {
         }) {
             Ok(((), changes)) => {
                 self.changed_outside_canvas(&changes);
-                self.wb.proposal = 0;
+                self.wb.jump.proposal = 0;
             }
             Err(e) => self.message(Level::Error, format!("Could not decline the terminal: {e}")),
         }
@@ -91,12 +92,12 @@ impl NovoApp {
 
     /// Whether the pointer is on the highlighted terminal proposal.
     pub(super) fn pointer_on_proposal(&self) -> bool {
-        let Some(at) = self.wb.pointer_world else {
+        let Some(at) = self.wb.pointer.world else {
             return false;
         };
         let proposals = self.page_proposals();
         proposals
-            .get(self.wb.proposal.min(proposals.len().saturating_sub(1)))
+            .get(self.wb.jump.proposal.min(proposals.len().saturating_sub(1)))
             .is_some_and(|s| {
                 let area = proposal_area(s);
                 let (x, y) = (at.x as f32, at.y as f32);
@@ -110,8 +111,8 @@ impl NovoApp {
         if proposals.is_empty() {
             return;
         }
-        self.wb.proposal = (self.wb.proposal + 1) % proposals.len();
-        let s = &proposals[self.wb.proposal];
+        self.wb.jump.proposal = (self.wb.jump.proposal + 1) % proposals.len();
+        let s = &proposals[self.wb.jump.proposal];
         if !self.in_view(s) {
             self.bring_into_view(s);
         }
@@ -364,8 +365,8 @@ pub(super) fn strip_table(
                         // A wire that breaks what the part accepts: the same
                         // triangle as on the drawing, in front of the figures.
                         if let Some(flag) = row_wire_flag(project, flags, row) {
-                            let r = super::flags_wiring::triangle_button(ui, flag);
-                            super::flags_wiring::ask_popover(flag_open, flag.id, &r);
+                            let r = super::flags::wiring::triangle_button(ui, flag);
+                            super::flags::wiring::ask_popover(flag_open, flag.id, &r);
                         }
                         ui.label(accepts).on_hover_text(why);
                     });
@@ -441,8 +442,8 @@ fn row_flag(ui: &mut egui::Ui, flags: &novo_flags::FlagStore, row: &novo_termina
         .iter()
         .flat_map(|f| f.detail.0.iter().cloned())
         .collect();
-    let tri = super::flags_inline::triangle(ui, severity, false, &first.title);
-    super::flags_inline::detail_popup(&tri, &detail);
+    let tri = super::flags::inline::triangle(ui, severity, false, &first.title);
+    super::flags::inline::detail_popup(&tri, &detail);
 }
 
 /// The Accepts cell of a strip row: the conductor range and tightening

@@ -453,7 +453,7 @@ impl NovoApp {
     /// The Heat result the 3D view holds, as the report states it. `None`
     /// when no run has finished in this session.
     fn heat_fact(&self) -> Option<HeatFact> {
-        use crate::app::heat_verdict::{Tone, verdict};
+        use crate::app::heat::verdict::{Tone, verdict};
         let sol = self.cabinet.heat.solution()?;
         let project = self.backend.document()?.project();
         let tag = |raw: u64| {
@@ -481,7 +481,7 @@ impl NovoApp {
                 self.cabinet.heat.live.synced_revision(),
                 project.revision(),
             ),
-            cooling: crate::app::heat_cooling::report_lines(
+            cooling: crate::app::heat::cooling::report_lines(
                 &sol,
                 &mut self.cabinet.heat.cooling.clone(),
             ),
@@ -568,7 +568,7 @@ impl NovoApp {
         match write_replacing(path, &bytes) {
             Ok(()) => {
                 self.message_file(format!("Exported {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

@@ -925,7 +925,7 @@ fn the_issue_pill_opens_the_outline_in_issues_mode() {
     app.run(&ctx, Action::NewProject);
     frame(&ctx, &mut app, sized(1366.0));
     assert!(!app.outline_pinned());
-    let pill = app.wb.pill_rect;
+    let pill = app.wb.issue_ui.pill_rect;
     assert!(pill.is_positive(), "the pill is drawn");
 
     frame(&ctx, &mut app, click_at(pill.center()));

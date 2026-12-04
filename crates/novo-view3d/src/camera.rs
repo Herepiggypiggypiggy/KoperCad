@@ -9,7 +9,7 @@ use glam::{Mat4, Vec2, Vec3};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 /// Shortest and longest camera distance, mm.
-pub const MIN_DISTANCE: f32 = 20.0;
+pub const MIN_DISTANCE: f32 = 2.0;
 pub const MAX_DISTANCE: f32 = 100_000.0;
 const MAX_PITCH: f32 = 89.0 * PI / 180.0;
 
@@ -99,6 +99,29 @@ impl Camera {
         Mat4::look_at_rh(self.eye(), self.target, up)
     }
 
+    /// The perspective near plane, mm: a half percent of the distance, so a
+    /// part 3 mm from the lens is drawn at a 2 mm orbit and a 2.4 m cabinet
+    /// seen whole keeps its depth precision (the far plane is infinite and
+    /// depth is reversed, so a small near costs nothing).
+    pub fn near(&self) -> f32 {
+        (self.distance * 0.005).clamp(0.05, 50.0)
+    }
+
+    /// A camera at `eye` looking at `target`, for a close-up taken from a
+    /// chosen spot (the lens stays as it is).
+    pub fn looking_from(mut self, eye: Vec3, target: Vec3) -> Camera {
+        let d = eye - target;
+        let distance = d.length().max(MIN_DISTANCE);
+        let n = d / distance;
+        self.target = target;
+        self.distance = distance;
+        self.pitch = n.y.clamp(-1.0, 1.0).asin().clamp(-MAX_PITCH, MAX_PITCH);
+        if n.x.hypot(n.z) > 1e-4 {
+            self.yaw = n.x.atan2(n.z).rem_euclid(TAU);
+        }
+        self
+    }
+
     fn half_height(&self) -> f32 {
         self.distance * (self.fov_y * 0.5).tan()
     }
@@ -108,7 +131,7 @@ impl Camera {
     pub fn projection_matrix(&self, aspect: f32, bounds: &Aabb) -> Mat4 {
         match self.projection {
             Projection::Perspective => {
-                let near = (self.distance * 0.01).clamp(0.5, 50.0);
+                let near = self.near();
                 Mat4::perspective_infinite_reverse_rh(self.fov_y, aspect, near)
             }
             Projection::Orthographic => {
@@ -292,6 +315,55 @@ mod tests {
 
     fn bounds() -> Aabb {
         Aabb::new(Vec3::new(0.0, 0.0, -3.0), Vec3::new(800.0, 1000.0, 200.0))
+    }
+
+    #[test]
+    fn zooming_at_a_point_walks_the_eye_right_up_to_it() {
+        let hit = Vec3::new(120.0, 80.0, 30.0);
+        let mut c = Camera {
+            target: Vec3::new(400.0, 500.0, 0.0),
+            distance: 1500.0,
+            ..Camera::default()
+        };
+        let ndc = c.project(hit, 1.6, &bounds()).unwrap().0;
+        for _ in 0..80 {
+            c.zoom_at(0.88, ndc, 1.6, Some(hit));
+        }
+        assert!(c.distance <= MIN_DISTANCE * 1.01, "{}", c.distance);
+        // The eye ended next to the point and the point stayed under the pointer.
+        assert!((c.eye() - hit).length() < 3.0 * MIN_DISTANCE, "{}", c.eye());
+        // The part 5 mm in front of the lens is inside the view volume.
+        let p = c.eye() + c.basis().2 * 5.0;
+        assert!(c.project(p, 1.6, &bounds()).is_some());
+        assert!(c.near() < 5.0);
+    }
+
+    #[test]
+    fn a_low_camera_keeps_the_verticals_and_the_proportions() {
+        // A 2000 mm cabinet at a 2 degree elevation: its edges stay vertical on
+        // screen and its height keeps the ratio of the width in the same plane.
+        let b = Aabb::new(Vec3::new(0.0, 0.0, 0.0), Vec3::new(800.0, 2000.0, 400.0));
+        let c = Camera {
+            target: b.center(),
+            pitch: 2f32.to_radians(),
+            yaw: 0.4,
+            distance: 4200.0,
+            ..Camera::default()
+        };
+        let top = c.project(Vec3::new(0.0, 2000.0, 0.0), 1.6, &b).unwrap().0;
+        let bottom = c.project(Vec3::ZERO, 1.6, &b).unwrap().0;
+        assert!((top.y - bottom.y).abs() > 0.8, "{top} {bottom}");
+        assert!((top.x - bottom.x).abs() < 0.05, "{top} {bottom}");
+    }
+
+    #[test]
+    fn looking_from_puts_the_eye_where_asked() {
+        let eye = Vec3::new(300.0, 120.0, 900.0);
+        let at = Vec3::new(500.0, 700.0, 100.0);
+        let c = Camera::default().looking_from(eye, at);
+        assert!((c.eye() - eye).length() < 0.05);
+        assert!(c.pitch < 0.0 && c.pitch > -MAX_PITCH);
+        let _ = c.view();
     }
 
     #[test]

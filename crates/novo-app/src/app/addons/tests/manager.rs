@@ -377,13 +377,13 @@ fn the_controller_import_wizard_needs_the_controllers_add_on() {
     );
     d.app.run_command(&ctx, "file.import_controller", None);
     d.frame();
-    assert!(d.app.wb.controller_wizard.is_none());
+    assert!(d.app.wb.interop.controller_wizard.is_none());
     // with it on, the row works and the wizard opens
     install_controllers_stand_in(&mut d);
     assert_eq!(d.app.command_unavailable(info), None);
     d.app.run_command(&ctx, "file.import_controller", None);
     d.frame();
-    assert!(d.app.wb.controller_wizard.is_some());
+    assert!(d.app.wb.interop.controller_wizard.is_some());
     // turned off again, it is gone
     let store = d.app.wb.addons.store.clone().unwrap();
     store.set_enabled("controllers", false).unwrap();

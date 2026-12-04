@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::app::NovoApp;
-use crate::app::flags_wiring::{JobRetry, job};
+use crate::app::flags::wiring::{JobRetry, job};
 use crate::app::pdf::write_replacing;
 
 impl NovoApp {
@@ -70,7 +70,7 @@ impl NovoApp {
             Ok(()) => {
                 self.job_clear(job::WIRE_IT);
                 self.message_file(format!("{verb} {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

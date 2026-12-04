@@ -189,11 +189,11 @@ impl MotorFreq {
 impl super::NovoApp {
     /// `sim.motor_curves`: opens or closes the window.
     pub(super) fn toggle_motor_curves(&mut self) {
-        self.wb.motor_freq.open ^= true;
+        self.wb.sim_windows.motor_freq.open ^= true;
     }
 
     pub(super) fn motor_freq_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.motor_freq.open {
+        if !self.wb.sim_windows.motor_freq.open {
             return;
         }
         let Some(doc) = self.backend.document() else {
@@ -206,10 +206,10 @@ impl super::NovoApp {
             .map(|s| s.id)
             .collect();
         let name = |id: SymbolId| symbol_tag(project, id);
-        let sim_flags = self.sim_flags_of(super::sim_flags::MOTOR_FREQ);
+        let sim_flags = self.sim_flags_of(super::sim::flags::MOTOR_FREQ);
         let mut flag_click = None;
         let flags_ui = &mut self.wb.flags;
-        let state = &mut self.wb.motor_freq;
+        let state = &mut self.wb.sim_windows.motor_freq;
         if state.motor.is_none_or(|m| !motors.contains(&m)) {
             state.motor = motors.first().copied();
         }
@@ -245,7 +245,7 @@ impl super::NovoApp {
                                 .symbol(symbol)
                                 .and_then(|s| s.device())
                                 .map(|d| d.raw().to_string());
-                            vec![super::sim_flags::motor_freq_draft(
+                            vec![super::sim::flags::motor_freq_draft(
                                 &name(symbol),
                                 device,
                                 why,
@@ -253,11 +253,11 @@ impl super::NovoApp {
                         }
                         Ok(_) => Vec::new(),
                     };
-                    super::sim_flags::set_flags(flags_ui, super::sim_flags::MOTOR_FREQ, drafts);
+                    super::sim::flags::set_flags(flags_ui, super::sim::flags::MOTOR_FREQ, drafts);
                     ui.ctx().request_repaint();
                     state.cache = Some((key, result));
                 }
-                if let Some(c) = super::sim_flags::strip(ui, &sim_flags) {
+                if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
                     flag_click = Some(c);
                 }
                 if let Some(Ok(view)) = state.cache.as_ref().map(|(_, r)| r) {
@@ -268,7 +268,7 @@ impl super::NovoApp {
             self.wb.flags.open = flag_click;
         }
         if !open {
-            self.wb.motor_freq.open = false;
+            self.wb.sim_windows.motor_freq.open = false;
         }
     }
 }

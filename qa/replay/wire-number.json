@@ -12,7 +12,7 @@
     "input": {
      "action": "set_wire_number",
      "args": {
-      "wire_id": 34,
+      "pin": "-F1:1",
       "number": "L1-77"
      }
     }

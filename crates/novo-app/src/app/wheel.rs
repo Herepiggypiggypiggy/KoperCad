@@ -185,18 +185,18 @@ impl NovoApp {
     /// Windows can deliver a held key's repeats as fresh presses, which
     /// used to re-arm the hold and open the part search under the wheel.
     pub(super) fn arm_place_hold(&mut self, ctx: &egui::Context) {
-        if self.wb.place_hold.is_some() || self.wb.place_latch.is_some() {
+        if self.wb.pointer.place_hold.is_some() || self.wb.pointer.place_latch.is_some() {
             return;
         }
         let (time, down) = ctx.input(|i| (i.time, i.keys_down.iter().copied().collect::<Vec<_>>()));
-        self.wb.place_hold = Some((time, down));
+        self.wb.pointer.place_hold = Some((time, down));
         ctx.request_repaint_after(std::time::Duration::from_secs_f64(HOLD));
     }
 
     /// A fresh press of the place key while only the wheel is up. Looked at,
     /// not taken: the wheel reads its own keys.
     pub(super) fn wheel_place_press(&self, ctx: &egui::Context) -> bool {
-        if self.wb.wheel.is_none() || self.modal_open_but_wheel() {
+        if self.wb.pointer.wheel.is_none() || self.modal_open_but_wheel() {
             return false;
         }
         ctx.input(|i| {
@@ -224,20 +224,20 @@ impl NovoApp {
     pub(super) fn place_hold_tick(&mut self, ctx: &egui::Context) {
         // After a decision the keys stay latched until one has been up for
         // `REARM` seconds (as the hold itself ends when any of them is let go), so repeats cannot start a second decision.
-        if let Some((keys, up_since)) = self.wb.place_latch.take() {
+        if let Some((keys, up_since)) = self.wb.pointer.place_latch.take() {
             let (now, any_down) =
                 ctx.input(|i| (i.time, keys.iter().all(|k| i.keys_down.contains(k))));
             if any_down {
-                self.wb.place_latch = Some((keys, None));
+                self.wb.pointer.place_latch = Some((keys, None));
             } else {
                 let since = up_since.unwrap_or(now);
                 if now - since < REARM {
-                    self.wb.place_latch = Some((keys, Some(since)));
+                    self.wb.pointer.place_latch = Some((keys, Some(since)));
                     ctx.request_repaint_after(std::time::Duration::from_secs_f64(REARM));
                 }
             }
         }
-        let Some((since, keys)) = &self.wb.place_hold else {
+        let Some((since, keys)) = &self.wb.pointer.place_hold else {
             return;
         };
         let (now, down) = ctx.input(|i| {
@@ -248,13 +248,13 @@ impl NovoApp {
         });
         let (since, keys) = (*since, keys.clone());
         if !down {
-            self.wb.place_hold = None;
+            self.wb.pointer.place_hold = None;
             // A tap with the wheel still up from an earlier hold replaces it.
-            self.wb.wheel = None;
+            self.wb.pointer.wheel = None;
             self.run_command(ctx, "tool.place", None);
         } else if now - since >= HOLD {
-            self.wb.place_hold = None;
-            self.wb.place_latch = Some((keys.clone(), None));
+            self.wb.pointer.place_hold = None;
+            self.wb.pointer.place_latch = Some((keys.clone(), None));
             self.wb.field.close();
             self.open_wheel(ctx, keys);
         } else {
@@ -277,7 +277,7 @@ impl NovoApp {
         } else {
             screen.center()
         };
-        self.wb.wheel = Some(Wheel {
+        self.wb.pointer.wheel = Some(Wheel {
             centre,
             hot: None,
             pending: None,
@@ -318,7 +318,7 @@ impl NovoApp {
 
     /// Draws the wheel and takes its input.
     pub(super) fn place_wheel(&mut self, ctx: &egui::Context) {
-        let Some(wheel) = &self.wb.wheel else {
+        let Some(wheel) = &self.wb.pointer.wheel else {
             return;
         };
         let (centre, locked, held) = (wheel.centre, wheel.locked, wheel.held.clone());
@@ -352,7 +352,7 @@ impl NovoApp {
         let mut sector: Option<usize> = None;
         let mut close = false;
         let mut back = false;
-        let armed = self.wb.wheel.as_ref().is_some_and(|w| w.armed) || pressed;
+        let armed = self.wb.pointer.wheel.as_ref().is_some_and(|w| w.armed) || pressed;
         if released && armed {
             match at {
                 Region::Item(j) => pick = Some(j),
@@ -395,7 +395,7 @@ impl NovoApp {
             }
         });
 
-        if let Some(w) = &mut self.wb.wheel {
+        if let Some(w) = &mut self.wb.pointer.wheel {
             w.hot = hover;
             w.pending = pending;
             w.armed = armed && !released;
@@ -411,14 +411,14 @@ impl NovoApp {
         self.hidden_note(ctx, centre, shown, &items);
 
         if close {
-            self.wb.wheel = None;
+            self.wb.pointer.wheel = None;
         } else if sector == Some(OTHER) {
-            self.wb.wheel = None;
+            self.wb.pointer.wheel = None;
             self.wb.field.open(Mode::Place, pointer);
         } else if let Some(j) = pick
             && let Some(&(key, _)) = items.get(j)
         {
-            self.wb.wheel = None;
+            self.wb.pointer.wheel = None;
             if let Some(view) = self.canvas.schematic() {
                 // The catalog's pack (the project's drawing standard) says
                 // which twin of the item is placed.

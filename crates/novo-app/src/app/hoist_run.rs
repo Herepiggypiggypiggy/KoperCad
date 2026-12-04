@@ -367,7 +367,7 @@ pub(super) fn paint_badges(
             if tag.as_deref() != Some(module.binding.motor.as_str()) {
                 continue;
             }
-            let Some((at, r)) = super::live_anim::body(library, symbol) else {
+            let Some((at, r)) = super::live::anim::body(library, symbol) else {
                 continue;
             };
             let centre = to_screen(at);
@@ -394,11 +394,11 @@ pub(super) fn paint_badges(
 impl NovoApp {
     /// `sim.hoist`: opens or closes the window.
     pub(super) fn toggle_hoist_run(&mut self) {
-        self.wb.hoist.open ^= true;
+        self.wb.sim_windows.hoist.open ^= true;
     }
 
     pub(super) fn hoist_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.hoist.open {
+        if !self.wb.sim_windows.hoist.open {
             return;
         }
         let Some(doc) = self.backend.document() else {
@@ -411,7 +411,7 @@ impl NovoApp {
         let mut start = false;
         let mut stop = false;
         let mut live_toggle = false;
-        let hoist = &self.wb.hoist;
+        let hoist = &self.wb.sim_windows.hoist;
         let drivers = self.wb.live.ctl.machine_drivers();
         let rows: Vec<HoistRow> = hoist.active.as_ref().map_or_else(Vec::new, |a| {
             a.lp.hoists
@@ -430,7 +430,7 @@ impl NovoApp {
         // (hoist, true = reset the overload relay, false = let the motors cool down)
         let mut heat_action: Option<(String, bool)> = None;
         let running = hoist.active.is_some();
-        let sim_flags = self.sim_flags_of(super::sim_flags::HOIST);
+        let sim_flags = self.sim_flags_of(super::sim::flags::HOIST);
         let mut flag_click = None;
         let names: Vec<String> = hoists.iter().map(|h| h.id.clone()).collect();
         // The Live card sits at the left edge and takes the buttons of the drawing: the window
@@ -474,7 +474,7 @@ impl NovoApp {
                         super::window_help::add(ui.ctx(), "The run reads the live view (Shift+L).");
                     }
                 });
-                if let Some(c) = super::sim_flags::strip(ui, &sim_flags) {
+                if let Some(c) = super::sim::flags::strip(ui, &sim_flags) {
                     flag_click = Some(c);
                 }
                 if !rows.is_empty() {
@@ -568,23 +568,23 @@ impl NovoApp {
             self.wb.flags.open = flag_click;
         }
         if !open {
-            self.wb.hoist.open = false;
+            self.wb.sim_windows.hoist.open = false;
         }
         if live_toggle {
             self.toggle_live();
         }
         if let Some((id, faults)) = fault_change
-            && let Some(active) = self.wb.hoist.active.as_mut()
+            && let Some(active) = self.wb.sim_windows.hoist.active.as_mut()
             && let Some(m) = active.lp.hoists.iter_mut().find(|m| m.id == id)
             && let Err(why) = m.unit.set_faults(faults)
         {
-            self.wb.hoist.notice = self.set_sim_notes(
-                super::sim_flags::HOIST,
+            self.wb.sim_windows.hoist.notice = self.set_sim_notes(
+                super::sim::flags::HOIST,
                 vec![(Level::Warning, format!("{id}: {why}"))],
             );
         }
         if let Some((id, reset)) = heat_action
-            && let Some(active) = self.wb.hoist.active.as_mut()
+            && let Some(active) = self.wb.sim_windows.hoist.active.as_mut()
             && let Some(m) = active.lp.hoists.iter_mut().find(|m| m.id == id)
         {
             if reset {
@@ -594,7 +594,7 @@ impl NovoApp {
             }
         }
         if stop {
-            self.wb.hoist.active = None;
+            self.wb.sim_windows.hoist.active = None;
         }
         if start {
             self.start_hoist_run();
@@ -613,10 +613,10 @@ impl NovoApp {
                 Level::Warning,
                 "No hoist can run: see the notes above.".into(),
             ));
-            self.wb.hoist.notice = super::sim_flags::set_notes(
+            self.wb.sim_windows.hoist.notice = super::sim::flags::set_notes(
                 &mut self.wb.flags,
                 project,
-                super::sim_flags::HOIST,
+                super::sim::flags::HOIST,
                 notes,
             );
             return;
@@ -624,10 +624,10 @@ impl NovoApp {
         let mut lp = match HoistLoop::new(StepConfig::default()) {
             Ok(lp) => lp,
             Err(why) => {
-                self.wb.hoist.notice = super::sim_flags::set_notes(
+                self.wb.sim_windows.hoist.notice = super::sim::flags::set_notes(
                     &mut self.wb.flags,
                     project,
-                    super::sim_flags::HOIST,
+                    super::sim::flags::HOIST,
                     vec![(Level::Error, why.to_string())],
                 );
                 return;
@@ -643,13 +643,13 @@ impl NovoApp {
                 .into_iter()
                 .map(|f| (Level::Warning, format!("{}: {}", f.module, f.message))),
         );
-        self.wb.hoist.notice = super::sim_flags::set_notes(
+        self.wb.sim_windows.hoist.notice = super::sim::flags::set_notes(
             &mut self.wb.flags,
             project,
-            super::sim_flags::HOIST,
+            super::sim::flags::HOIST,
             notes,
         );
-        self.wb.hoist.active = Some(Active { lp, acc: 0.0 });
+        self.wb.sim_windows.hoist.active = Some(Active { lp, acc: 0.0 });
     }
 }
 

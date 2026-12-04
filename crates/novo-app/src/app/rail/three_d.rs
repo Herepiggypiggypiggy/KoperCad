@@ -70,6 +70,7 @@ pub(in crate::app) const LAYERS_FLYOUT: &[&str] = &[
     "view.3d_duct_fill",
     "view.3d_pins",
     "view.3d_ground_grid",
+    "view.3d_flag_markers",
     "view.3d_shadows",
     "view.3d_finish",
     "view.3d_ssao",
@@ -160,7 +161,7 @@ impl NovoApp {
                 }
                 Some(FlyEntry {
                     id,
-                    anchor: crate::app::learn_labels::moved_anchor(id),
+                    anchor: crate::app::learn::labels::moved_anchor(id),
                     glyph,
                     label,
                     tip,

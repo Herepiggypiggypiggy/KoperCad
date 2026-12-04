@@ -70,7 +70,11 @@ impl NovoApp {
             return &[];
         }
         self.refresh_problems(true);
-        self.wb.problems.as_ref().map_or(&[], |(_, p)| p.as_slice())
+        self.wb
+            .issue_ui
+            .problems
+            .as_ref()
+            .map_or(&[], |(_, p)| p.as_slice())
     }
 
     /// True while the shown problems belong to an older revision than the
@@ -85,12 +89,13 @@ impl NovoApp {
             return false;
         };
         self.wb
+            .issue_ui
             .problems
             .as_ref()
             .is_none_or(|(r, _)| *r != doc.project().revision())
     }
 
-    /// Brings `wb.problems` up to the current revision. Small projects check
+    /// Brings `wb.issue_ui.problems` up to the current revision. Small projects check
     /// right here (a few milliseconds). On a big one the check (about a
     /// second at 600 pages) runs on a worker thread when `background` is set,
     /// and the last finished result stays in place until the new one lands,
@@ -102,26 +107,33 @@ impl NovoApp {
         };
         let project = doc.project();
         let revision = project.revision();
-        if let Some(job) = &self.wb.check_job {
+        if let Some(job) = &self.wb.issue_ui.check_job {
             match job.rx.try_recv() {
                 Ok(problems) => {
                     let done = job.revision;
-                    self.wb.check_job = None;
-                    if self.wb.problems.as_ref().is_none_or(|(r, _)| *r < done) {
-                        self.wb.problems = Some((done, problems));
+                    self.wb.issue_ui.check_job = None;
+                    if self
+                        .wb
+                        .issue_ui
+                        .problems
+                        .as_ref()
+                        .is_none_or(|(r, _)| *r < done)
+                    {
+                        self.wb.issue_ui.problems = Some((done, problems));
                     }
                 }
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     // The worker died (a panic in a check): do not start it
                     // again for this revision every frame.
-                    self.wb.check_failed = Some(job.revision);
-                    self.wb.check_job = None;
+                    self.wb.issue_ui.check_failed = Some(job.revision);
+                    self.wb.issue_ui.check_job = None;
                 }
                 Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
         if self
             .wb
+            .issue_ui
             .problems
             .as_ref()
             .is_some_and(|(r, _)| *r == revision)
@@ -131,32 +143,36 @@ impl NovoApp {
         let big = project.symbols().count() + project.wires().count() > BACKGROUND_FROM;
         // A revision whose worker died is checked right here instead: the pill
         // must not pulse forever over old counts.
-        let failed = self.wb.check_failed == Some(revision);
+        let failed = self.wb.issue_ui.check_failed == Some(revision);
         if !(background && big) || failed {
             // A worker still running for an older revision is left to finish;
             // its answer is not used once a newer one is stored.
-            self.wb.problems = Some((revision, open_problems(project)));
+            self.wb.issue_ui.problems = Some((revision, open_problems(project)));
             return;
         }
         // One worker at a time. While it runs for an older revision nothing
         // else starts; its answer is stored when it lands, and the next frame
         // starts one run for the current revision. A burst of edits therefore
         // costs one run in flight, not one per edit.
-        if self.wb.check_job.is_none() {
+        if self.wb.issue_ui.check_job.is_none() {
             let snapshot = project.clone();
             let (tx, rx) = std::sync::mpsc::channel();
             std::thread::spawn(move || {
                 let _ = tx.send(open_problems(&snapshot));
             });
-            self.wb.check_started += 1;
-            self.wb.check_job = Some(CheckJob { revision, rx });
+            self.wb.issue_ui.check_started += 1;
+            self.wb.issue_ui.check_job = Some(CheckJob { revision, rx });
         }
     }
 
     /// The design-check problems of the current revision.
     pub(super) fn problems(&mut self) -> &[Problem] {
         self.refresh_problems(false);
-        self.wb.problems.as_ref().map_or(&[], |(_, p)| p.as_slice())
+        self.wb
+            .issue_ui
+            .problems
+            .as_ref()
+            .map_or(&[], |(_, p)| p.as_slice())
     }
 
     /// The design checks' counts plus the Cabinet's own flags (Place rules,
@@ -186,7 +202,7 @@ impl NovoApp {
                 .request_repaint_after(std::time::Duration::from_millis(100));
         }
         self.say_when_issues_are_cleared(&summary, pending);
-        let response = if pending && self.wb.problems.is_none() {
+        let response = if pending && self.wb.issue_ui.problems.is_none() {
             // Nothing finished yet: "No issues" would be a claim not yet checked.
             ui.weak("Checking…")
         } else if self.wb.recovered.is_some() && summary.errors + summary.warnings == 0 {
@@ -216,7 +232,7 @@ impl NovoApp {
                 response
             }
         };
-        self.wb.pill_rect = response.rect;
+        self.wb.issue_ui.pill_rect = response.rect;
         self.anchor_response("issue.pill", &response, "Issues");
         if response.clicked() {
             self.show_issues(true);
@@ -233,6 +249,7 @@ impl NovoApp {
         }
         let open = self
             .wb
+            .modes
             .commissioning
             .as_ref()
             .map_or(0, |m| m.store.open_punch_count());
@@ -248,7 +265,7 @@ impl NovoApp {
                 "Open punch items found at the machine. The pill beside this counts design checks only.",
             );
         if response.clicked()
-            && let Some(mode) = self.wb.commissioning.as_mut()
+            && let Some(mode) = self.wb.modes.commissioning.as_mut()
         {
             mode.tab = super::commissioning::Tab::Punch;
         }
@@ -258,18 +275,18 @@ impl NovoApp {
     /// the one before found some. Nothing for a project just opened, a check
     /// still running, a recovered copy or a lesson that hides the checks.
     fn say_when_issues_are_cleared(&mut self, summary: &Summary, pending: bool) {
-        if self.wb.problems.is_none() {
-            self.wb.last_issue_total = None;
+        if self.wb.issue_ui.problems.is_none() {
+            self.wb.issue_ui.last_total = None;
             return;
         }
         if pending || self.wb.recovered.is_some() || self.learn.quiet_checks() {
             return;
         }
         let total = summary.errors + summary.warnings;
-        if issues_cleared(self.wb.last_issue_total, total) {
+        if issues_cleared(self.wb.issue_ui.last_total, total) {
             self.message(Level::Info, "No errors or warnings left");
         }
-        self.wb.last_issue_total = Some(total);
+        self.wb.issue_ui.last_total = Some(total);
     }
 
     /// The outline's Issues mode (DESIGN.md §3): filter chips with each
@@ -330,10 +347,10 @@ impl NovoApp {
         ui.horizontal_wrapped(|ui| {
             for (i, name) in ["error", "warning", "info"].into_iter().enumerate() {
                 let chip = chip_text(counts[i], name);
-                let response = novo_theme::widgets::chip(ui, &chip, self.wb.issue_filter[i]);
+                let response = novo_theme::widgets::chip(ui, &chip, self.wb.issue_ui.filter[i]);
                 self.learn_row("issues.list", &chip, response.rect);
                 if response.clicked() {
-                    self.wb.issue_filter[i] ^= true;
+                    self.wb.issue_ui.filter[i] ^= true;
                 }
             }
         });
@@ -343,7 +360,7 @@ impl NovoApp {
         ) {
             super::window_help::mark(ui, &note);
         }
-        let filter = self.wb.issue_filter;
+        let filter = self.wb.issue_ui.filter;
         // Errors first, then warnings, then infos, each in check order.
         let mut problems: Vec<(usize, Problem)> = self
             .shown_problems()
@@ -388,17 +405,17 @@ impl NovoApp {
                 // blank allocation of that height, so the scroll bar still
                 // spans the whole list.
                 let width = ui.available_width();
-                if (self.wb.issue_row_width - width).abs() > 0.5 {
-                    self.wb.issue_row_width = width;
-                    self.wb.issue_row_heights.clear();
+                if (self.wb.issue_ui.row_width - width).abs() > 0.5 {
+                    self.wb.issue_ui.row_width = width;
+                    self.wb.issue_ui.row_heights.clear();
                 }
                 let clip = ui.clip_rect();
                 let gap = ui.spacing().item_spacing.y;
                 let cull = problems.len() > ISSUE_CULL_FROM;
-                let flashed = self.wb.problem_flash.map(|f| f.0);
+                let flashed = self.wb.issue_ui.flash.map(|f| f.0);
                 let flash_at = flashed.and_then(|f| problems.iter().position(|(i, _)| *i == f));
                 for (n, (i, p)) in problems.iter().enumerate() {
-                    let cached = self.wb.issue_row_heights.get(&p.message).copied();
+                    let cached = self.wb.issue_ui.row_heights.get(&p.message).copied();
                     let y = ui.cursor().min.y;
                     let below = cull && y > clip.max.y + ISSUE_ROW_MARGIN;
                     if below && flash_at.is_none_or(|f| f < n) {
@@ -407,7 +424,8 @@ impl NovoApp {
                             .iter()
                             .map(|(_, p)| {
                                 self.wb
-                                    .issue_row_heights
+                                    .issue_ui
+                                    .row_heights
                                     .get(&p.message)
                                     .copied()
                                     .unwrap_or(ISSUE_ROW_GUESS)
@@ -485,7 +503,8 @@ impl NovoApp {
                         })
                         .inner;
                     self.wb
-                        .issue_row_heights
+                        .issue_ui
+                        .row_heights
                         .insert(p.message.clone(), row.rect.height());
                     self.problem_flash(ui, *i, &row);
                     self.learn_row("issues.list", &p.message, row.rect);
@@ -525,7 +544,7 @@ impl NovoApp {
                         let waive = ui.button("Waive with a reason…");
                         self.learn_row("issues.list", "Waive with a reason…", waive.rect);
                         if waive.clicked() {
-                            self.wb.waiving = Some((*i, String::new()));
+                            self.wb.issue_ui.waiving = Some((*i, String::new()));
                             ui.close();
                         }
                         if self.settings.ai.enabled {
@@ -614,7 +633,7 @@ impl NovoApp {
                 });
             });
         if let Some(i) = toggle {
-            self.wb.issue_filter[i] ^= true;
+            self.wb.issue_ui.filter[i] ^= true;
         }
         self.waived_list(ui);
         ui.weak("F8 next · Shift+F8 previous");
@@ -632,7 +651,7 @@ impl NovoApp {
     /// F8), so the eye finds it in the list; it also scrolls into view. Off
     /// with Reduce motion: the row is only scrolled to.
     fn problem_flash(&mut self, ui: &egui::Ui, index: usize, row: &egui::Response) {
-        let Some((at, chosen, revision, scrolled)) = self.wb.problem_flash else {
+        let Some((at, chosen, revision, scrolled)) = self.wb.issue_ui.flash else {
             return;
         };
         if at != index {
@@ -644,12 +663,12 @@ impl NovoApp {
             .map_or(0, |doc| doc.project().revision());
         // A choice nobody saw (F8 with the list closed) must not fire later.
         let Some(age) = flash_age(chosen.elapsed().as_secs_f64(), revision, now_revision) else {
-            self.wb.problem_flash = None;
+            self.wb.issue_ui.flash = None;
             return;
         };
         if !scrolled {
             row.scroll_to_me(None);
-            self.wb.problem_flash = Some((at, chosen, revision, true));
+            self.wb.issue_ui.flash = Some((at, chosen, revision, true));
         }
         if super::motion::clock(ui.ctx(), self.settings.reduce_motion).is_none() {
             return;
@@ -670,7 +689,7 @@ impl NovoApp {
 
     /// The reason field of a problem being waived.
     fn waive_form(&mut self, ui: &mut egui::Ui) {
-        let Some((index, mut reason)) = self.wb.waiving.take() else {
+        let Some((index, mut reason)) = self.wb.issue_ui.waiving.take() else {
             return;
         };
         let Some(problem) = self.shown_problems().get(index).cloned() else {
@@ -711,7 +730,7 @@ impl NovoApp {
                 }
             });
             if keep {
-                self.wb.waiving = Some((index, std::mem::take(&mut reason)));
+                self.wb.issue_ui.waiving = Some((index, std::mem::take(&mut reason)));
             }
         });
     }
@@ -762,7 +781,7 @@ impl NovoApp {
     /// while the unpinned flyout already shows the issues closes it.
     pub(super) fn show_issues(&mut self, toggle: bool) {
         let showing = self.outline_mode == super::OutlineMode::Issues;
-        self.wb.outline_asked = true;
+        self.wb.issue_ui.outline_asked = true;
         self.outline_mode = super::OutlineMode::Issues;
         if !self.outline_pinned() {
             self.outline_open = !(toggle && showing && self.outline_open);
@@ -805,13 +824,13 @@ impl NovoApp {
             self.message(Level::Info, "No problems on the drawing");
             return;
         }
-        let at = match (self.wb.problem_at, forward) {
+        let at = match (self.wb.issue_ui.at, forward) {
             (None, true) => 0,
             (None, false) => n - 1,
             (Some(i), true) => (i + 1) % n,
             (Some(i), false) => (i + n - 1) % n,
         };
-        self.wb.problem_at = Some(at);
+        self.wb.issue_ui.at = Some(at);
         let index = self
             .shown_problems()
             .iter()
@@ -833,12 +852,12 @@ impl NovoApp {
             .backend
             .document()
             .map_or(0, |doc| doc.project().revision());
-        self.wb.problem_flash = Some((index, std::time::Instant::now(), revision, false));
+        self.wb.issue_ui.flash = Some((index, std::time::Instant::now(), revision, false));
         let Some(page) = problem.page else {
             // A problem of a mounting plate has no page: go to the plate.
             if let Some(draft) = super::flags::draft(&problem) {
                 let flag = novo_flags::Flag::from_draft(draft);
-                if super::cabinet_flags::is_plate_flag(&flag) {
+                if super::cabinet::flags::is_plate_flag(&flag) {
                     self.locate_on_plate(&flag);
                 }
             }
@@ -869,7 +888,7 @@ impl NovoApp {
             })
             .unwrap_or_default();
         if here.len() > 1 {
-            self.wb.pending_items = Some((page, here));
+            self.wb.jump.items = Some((page, here));
         }
     }
 }

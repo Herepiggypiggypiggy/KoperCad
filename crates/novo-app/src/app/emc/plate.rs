@@ -322,7 +322,7 @@ mod tests {
 
     #[test]
     fn wires_with_no_duct_route_are_counted_and_not_drawn() {
-        use crate::app::cabinet_routes::RouteLine;
+        use crate::app::cabinet::routes::RouteLine;
         use crate::app::emc::view::EmcState;
 
         let dir = tempfile::tempdir().unwrap();
@@ -338,8 +338,14 @@ mod tests {
             vec![RouteLine {
                 wire: 1,
                 points: vec![(60.0, 60.0), (60.0, 250.0)],
+                lane_points: vec![(60.0, 60.0), (60.0, 250.0)],
                 free_air: true,
                 length_mm: 190.0,
+                conductor: novo_routing::look::Conductor::Signal,
+                basis: novo_routing::look::Basis::None,
+                width_mm: None,
+                number: String::new(),
+                section_mm2: None,
             }]
         });
         assert_eq!(emc.left_out, 1);

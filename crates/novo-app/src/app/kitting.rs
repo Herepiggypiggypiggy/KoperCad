@@ -160,7 +160,7 @@ pub(super) fn kit_tab(
     ui.horizontal(|ui| {
         let export = novo_theme::widgets::primary_button(ui, "Export kitting list (PDF)")
             .on_hover_text(super::KITTING_HINT);
-        super::cabinet_bar::note_ctx(
+        super::cabinet::bar::note_ctx(
             ui.ctx(),
             "kitting.export",
             "Export kitting list button",
@@ -392,7 +392,7 @@ impl NovoApp {
     /// The kitting settings the exports use: the open tab's draft when it
     /// reads, else the project's.
     fn kitting_settings(&self) -> Option<KitSettings> {
-        if let Some(draft) = self.wb.bench.as_ref().and_then(|b| b.kit.current()) {
+        if let Some(draft) = self.wb.modes.bench.as_ref().and_then(|b| b.kit.current()) {
             return Some(draft);
         }
         Some(KitSettings::of(self.backend.document()?.project()))

@@ -50,17 +50,17 @@ fn the_three_commands_exist_sit_in_the_check_menu_and_open_their_windows() {
     let (_dir, mut d, _) = open();
     d.app.wb.queued.push("check.calculations");
     d.frame();
-    assert!(d.app.wb.calculations.is_some());
+    assert!(d.app.wb.engineering.calculations.is_some());
     d.app.wb.queued.push("check.electrical_inputs");
     d.frame();
-    assert!(d.app.wb.electrical.is_some());
+    assert!(d.app.wb.engineering.electrical.is_some());
     d.app.wb.queued.push("check.safety");
     d.frame();
-    assert!(d.app.wb.safety.is_some());
+    assert!(d.app.wb.engineering.safety.is_some());
     // The same command again closes it.
     d.app.wb.queued.push("check.calculations");
     d.frame();
-    assert!(d.app.wb.calculations.is_none());
+    assert!(d.app.wb.engineering.calculations.is_none());
 }
 
 #[test]
@@ -182,7 +182,13 @@ fn the_calculations_window_draws_with_and_without_inputs() {
     d.app.set_device_input(ms.f1, "rated_current_a", "16");
     d.frame();
     d.frame();
-    let win = d.app.wb.calculations.as_ref().expect("window stays open");
+    let win = d
+        .app
+        .wb
+        .engineering
+        .calculations
+        .as_ref()
+        .expect("window stays open");
     let sheet = win.sheet().expect("sheet is built");
     let text = crate::app::calculations::sheet_text(sheet);
     assert!(text.contains("planning values"), "{text}");
@@ -273,7 +279,7 @@ fn safety_functions_edited_in_the_window_are_stored_and_raise_problems() {
         b.channel1[0].basis = novo_checks::safety::Basis::Mttfd;
     }
     {
-        let win = d.app.wb.safety.as_mut().unwrap();
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
         win.bound.list = vec![f];
         win.bound.dirty = true;
     }
@@ -292,14 +298,14 @@ fn closing_the_safety_window_with_an_unwritten_edit_stores_it() {
     d.app.wb.queued.push("check.safety");
     d.frame();
     {
-        let win = d.app.wb.safety.as_mut().unwrap();
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
         win.bound.list = vec![SafetyFunction::new("Typed just before closing")];
         win.bound.dirty = true;
     }
     // Close before any frame had the chance to write it.
     d.app.wb.queued.push("check.safety");
     d.frame();
-    assert!(d.app.wb.safety.is_none());
+    assert!(d.app.wb.engineering.safety.is_none());
     let stored = functions(d.app.backend.document().unwrap().project());
     assert_eq!(stored.len(), 1);
     assert_eq!(stored[0].name, "Typed just before closing");
@@ -377,7 +383,7 @@ fn the_example_has_a_rated_safety_function_and_the_command_exports_its_sheet() {
     assert!(novo_workflow::commands::get("export.safety_sheets").is_some());
     d.app.run_command(&ctx, "export.safety_sheets", None);
     d.frame();
-    let out = d.app.wb.last_export.clone().expect("exported");
+    let out = d.app.wb.exports.last.clone().expect("exported");
     assert!(out.to_string_lossy().contains("safety sheets"));
     assert!(std::fs::metadata(out).unwrap().len() > 500);
 }
@@ -393,7 +399,7 @@ fn the_safety_calculator_survives_save_close_and_reopen() {
     d.app.wb.queued.push("check.safety");
     d.frame();
     {
-        let win = d.app.wb.safety.as_mut().unwrap();
+        let win = d.app.wb.engineering.safety.as_mut().unwrap();
         win.severity = Severity::S1;
         win.days = 120.0;
         win.subsystems[0].name = "Door switch".into();
@@ -421,7 +427,7 @@ fn the_safety_calculator_survives_save_close_and_reopen() {
     d.frame();
     d.app.wb.queued.push("check.safety");
     d.frame();
-    let win = d.app.wb.safety.as_ref().unwrap();
+    let win = d.app.wb.engineering.safety.as_ref().unwrap();
     assert_eq!(win.severity, Severity::S1);
     assert_eq!(win.days, 120.0);
     assert_eq!(win.subsystems[0].name, "Door switch");

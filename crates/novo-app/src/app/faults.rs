@@ -96,7 +96,7 @@ impl AddFault {
 
 impl NovoApp {
     pub(super) fn toggle_faults(&mut self) {
-        if self.wb.faults.take().is_some() {
+        if self.wb.sim_windows.faults.take().is_some() {
             return;
         }
         self.open_faults(None);
@@ -138,7 +138,7 @@ impl NovoApp {
                     .position(|s| s.name.starts_with(&format!("{id}:")))
             })
             .unwrap_or(0);
-        self.wb.faults = Some(FaultsWindow {
+        self.wb.sim_windows.faults = Some(FaultsWindow {
             study,
             prepared,
             path,
@@ -152,7 +152,7 @@ impl NovoApp {
     }
 
     pub(super) fn faults_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.faults.take() else {
+        let Some(mut win) = self.wb.sim_windows.faults.take() else {
             return;
         };
         if win.stale {
@@ -194,7 +194,7 @@ impl NovoApp {
             None => {}
         }
         if open {
-            self.wb.faults = Some(win);
+            self.wb.sim_windows.faults = Some(win);
         }
     }
 }
@@ -880,7 +880,7 @@ impl NovoApp {
             );
             return;
         }
-        self.wb.add_fault = Some(AddFault {
+        self.wb.sim_windows.add_fault = Some(AddFault {
             targets,
             target: 0,
             choice: FaultChoice::Short(FaultKind::ThreePhase),
@@ -890,7 +890,7 @@ impl NovoApp {
     }
 
     pub(super) fn add_fault_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.add_fault.take() else {
+        let Some(mut win) = self.wb.sim_windows.add_fault.take() else {
             return;
         };
         let mut open = true;
@@ -956,7 +956,7 @@ impl NovoApp {
             open = false;
         }
         if open {
-            self.wb.add_fault = Some(win);
+            self.wb.sim_windows.add_fault = Some(win);
         }
     }
 
@@ -989,7 +989,7 @@ impl NovoApp {
                     Level::Info,
                     format!("Added fault {id} at {target} (Simulate > Fault scenarios)"),
                 );
-                self.wb.faults = None;
+                self.wb.sim_windows.faults = None;
                 self.open_faults(Some(&id));
             }
             Err(e) => self.job_fail(

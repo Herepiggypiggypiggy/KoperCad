@@ -1,0 +1,16 @@
+//! The fault, hoist, drive, winch and motor frequency windows and their runs.
+
+/// The fault, hoist, drive, winch and motor frequency windows and their runs.
+#[derive(Default)]
+pub(crate) struct SimWindows {
+    /// The Fault scenarios window, while it is open.
+    pub(in crate::app) faults: Option<crate::app::faults::FaultsWindow>,
+    /// The Add fault window (`sim.add_fault`), while it is open.
+    pub(in crate::app) add_fault: Option<crate::app::faults::AddFault>,
+    /// The Hoist run window and the run in it.
+    pub(in crate::app) hoist: crate::app::hoist_run::HoistRun,
+    pub(in crate::app) drive_run: crate::app::drive_run::DriveRun,
+    /// The Winch scenarios window (`sim.winches`) and its last run.
+    pub(in crate::app) winches: crate::app::winch_scenarios::WinchScenarios,
+    pub(in crate::app) motor_freq: crate::app::motor_freq::MotorFreq,
+}

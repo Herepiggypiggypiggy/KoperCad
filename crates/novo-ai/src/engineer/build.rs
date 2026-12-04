@@ -95,7 +95,7 @@ fn fits(region: &Spot, size: (f64, f64)) -> bool {
 /// Where a circuit of `size` goes when the caller gave no position: the old
 /// default spot when that is clear, else the tightest free region of the page
 /// (`page_map`'s `free_regions`), else a gap opened with `make_room`.
-fn find_spot(
+pub(super) fn find_spot(
     tx: &mut Tx<'_>,
     env: &Env<'_>,
     page: novo_core::PageId,
@@ -164,10 +164,13 @@ fn find_spot(
             continue;
         };
         for a in attempts {
-            if let Ok(said) = run(tx, env, "make_room", &a)
-                && let Some(at) = pick(&regions(tx))
-            {
-                return Ok((at, format!(" No free region was big enough, so: {said}.")));
+            // one gap at most: a second make_room on top of a first one that did not help
+            // would move the page twice
+            if let Ok(said) = run(tx, env, "make_room", &a) {
+                return match pick(&regions(tx)) {
+                    Some(at) => Ok((at, format!(" No free region was big enough, so: {said}."))),
+                    None => Ok((default, String::new())),
+                };
             }
         }
     }
@@ -367,6 +370,59 @@ mod tests {
         h.apply("build_circuit", &lamp()).unwrap();
         let found = layout::audit(h.draft(), crate::engineer::host::library());
         assert!(found.iter().all(|l| l.severity != "warning"), "{found:?}");
+    }
+
+    #[test]
+    fn a_batch_runs_in_order_and_stops_at_the_first_failure() {
+        use crate::tools::ToolHost;
+        let mut h = host();
+        let reply = h.call(
+            "propose_batch",
+            &json!({"steps": [
+                {"action": "add_page", "args": {"name": "2"}},
+                {"action": "build_circuit", "args": lamp()},
+                {"action": "frobnicate", "args": {}},
+                {"action": "build_circuit", "args": lamp()},
+            ]}),
+        );
+        assert!(reply.text.contains("1. add_page"), "{}", reply.text);
+        assert!(reply.text.contains("2. build_circuit"), "{}", reply.text);
+        assert!(
+            reply.is_error && reply.text.contains("3. frobnicate: CANNOT"),
+            "{}",
+            reply.text
+        );
+        assert_eq!(h.steps().len(), 3); // page 1, page 2, the circuit; the last step did not run
+        assert!(
+            reply.text.contains("Design checks after this step"),
+            "{}",
+            reply.text
+        );
+        assert!(h.outcome().verified);
+        let empty = h.call("propose_batch", &json!({"steps": []}));
+        assert!(empty.is_error);
+    }
+
+    #[test]
+    fn new_wires_are_numbered_and_every_edit_answers_with_the_checks() {
+        use crate::tools::ToolHost;
+        let mut h = host();
+        let reply = h.call(
+            "propose_edit",
+            &json!({"action": "build_circuit", "args": lamp()}),
+        );
+        assert!(!reply.is_error, "{}", reply.text);
+        assert!(
+            reply.text.contains("Design checks after this step"),
+            "{}",
+            reply.text
+        );
+        assert!(h.draft().wires().count() > 0);
+        assert!(
+            h.draft().wires().all(|w| w.number.is_some()),
+            "unnumbered wires after build_circuit"
+        );
+        assert!(h.outcome().verified);
     }
 
     #[test]

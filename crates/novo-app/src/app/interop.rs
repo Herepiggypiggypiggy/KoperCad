@@ -217,7 +217,7 @@ impl NovoApp {
                 last.parent().unwrap_or(Path::new(".")).display()
             ),
         };
-        self.wb.last_export = Some(last.clone());
+        self.wb.exports.last = Some(last.clone());
         // The toast carries an "Open folder" button.
         if report.is_lossless() {
             self.raise(
@@ -267,7 +267,7 @@ impl NovoApp {
             Ok(plant) => {
                 let plan = aml::plan_import(doc.project(), &plant);
                 let report = plan.report();
-                self.wb.aml_import = Some(AmlImport {
+                self.wb.interop.aml = Some(AmlImport {
                     file: name,
                     plan,
                     report,
@@ -288,7 +288,7 @@ impl NovoApp {
 
     /// Applies the previewed import as one undo step.
     pub fn confirm_aml_import(&mut self) -> bool {
-        let Some(import) = self.wb.aml_import.take() else {
+        let Some(import) = self.wb.interop.aml.take() else {
             return false;
         };
         let Some(doc) = self.backend.document_mut() else {
@@ -326,7 +326,7 @@ impl NovoApp {
     }
 
     pub(super) fn aml_import_dialog(&mut self, ctx: &egui::Context) {
-        let Some(import) = &self.wb.aml_import else {
+        let Some(import) = &self.wb.interop.aml else {
             return;
         };
         let (mut go, mut cancel) = (false, false);
@@ -377,7 +377,7 @@ impl NovoApp {
         if go {
             self.confirm_aml_import();
         } else if cancel || modal.should_close() {
-            self.wb.aml_import = None;
+            self.wb.interop.aml = None;
         }
     }
 
@@ -406,7 +406,7 @@ impl NovoApp {
         });
         match written {
             Ok(()) => {
-                self.wb.eplan_guide = Some(EplanGuide {
+                self.wb.interop.eplan_guide = Some(EplanGuide {
                     folder: folder.to_path_buf(),
                     dutch: false,
                 });
@@ -429,7 +429,7 @@ impl NovoApp {
     }
 
     pub(super) fn eplan_guide_dialog(&mut self, ctx: &egui::Context) {
-        let Some(guide) = &mut self.wb.eplan_guide else {
+        let Some(guide) = &mut self.wb.interop.eplan_guide else {
             return;
         };
         let mut close = false;
@@ -459,7 +459,7 @@ impl NovoApp {
             },
         );
         if close || modal.should_close() {
-            self.wb.eplan_guide = None;
+            self.wb.interop.eplan_guide = None;
         }
     }
 
@@ -487,7 +487,7 @@ impl NovoApp {
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        if self.wb.dwg_job.is_some() {
+        if self.wb.interop.dwg_job.is_some() {
             self.message(Level::Info, "A DWG is still being converted");
             return false;
         }
@@ -514,26 +514,26 @@ impl NovoApp {
             let _ = tx.send(result);
         });
         self.message(Level::Info, format!("Converting {name} with {label}..."));
-        self.wb.dwg_job = Some(DwgJob { name, rx });
+        self.wb.interop.dwg_job = Some(DwgJob { name, rx });
         true
     }
 
     /// Picks up a finished conversion and imports its DXF as background.
     pub(super) fn poll_dwg(&mut self, ctx: &egui::Context) {
-        let Some(job) = &self.wb.dwg_job else {
+        let Some(job) = &self.wb.interop.dwg_job else {
             return;
         };
         match job.rx.try_recv() {
             Ok(Ok(dxf)) => {
                 let name = job.name.clone();
-                self.wb.dwg_job = None;
+                self.wb.interop.dwg_job = None;
                 if self.import_dxf_background_from(&dxf) {
                     self.message(Level::Info, format!("{name} converted to DXF and imported"));
                 }
             }
             Ok(Err(e)) => {
                 let name = job.name.clone();
-                self.wb.dwg_job = None;
+                self.wb.interop.dwg_job = None;
                 self.job_fail(
                     "import.dwg",
                     "DWG import failed",
@@ -545,7 +545,7 @@ impl NovoApp {
                 ctx.request_repaint_after(Duration::from_millis(250));
             }
             Err(TryRecvError::Disconnected) => {
-                self.wb.dwg_job = None;
+                self.wb.interop.dwg_job = None;
             }
         }
     }

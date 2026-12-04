@@ -543,7 +543,7 @@ pub(super) fn left_out_boxes(
     project: &Project,
     inactive: &std::collections::BTreeSet<AnyId>,
     layout: &novo_layout::state::CabinetLayout,
-) -> Vec<super::commissioning_cabinet::CabinetMark> {
+) -> Vec<super::commissioning::cabinet::CabinetMark> {
     if inactive.is_empty() {
         return Vec::new();
     }
@@ -560,7 +560,7 @@ pub(super) fn left_out_boxes(
                 Some(c) => format!("Left out: only with {c}"),
                 None => "Left out by the option choice".to_owned(),
             };
-            Some(super::commissioning_cabinet::CabinetMark {
+            Some(super::commissioning::cabinet::CabinetMark {
                 footprint: (f.x, f.y, f.w, f.h),
                 text,
             })
@@ -576,7 +576,7 @@ pub(super) fn draw_left_out(
     painter: &egui::Painter,
     rect: egui::Rect,
     view: &novo_canvas::viewport::Viewport,
-    marks: &[super::commissioning_cabinet::CabinetMark],
+    marks: &[super::commissioning::cabinet::CabinetMark],
     pointer: Option<egui::Pos2>,
 ) -> Option<String> {
     let palette = crate::theme::ui_palette();

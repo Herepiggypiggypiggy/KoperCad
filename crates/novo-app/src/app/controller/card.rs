@@ -258,9 +258,9 @@ impl NovoApp {
     pub(in crate::app) fn controller_card(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         if !self.wb.live.on || !(self.wb.live.ctl.open || !self.wb.live.ctl.popped.is_empty()) {
             self.wb.live.ctl.pad_card_closed();
-            crate::app::sim_flags::set_flags(
+            crate::app::sim::flags::set_flags(
                 &mut self.wb.flags,
-                crate::app::sim_flags::CONTROLLER,
+                crate::app::sim::flags::CONTROLLER,
                 Vec::new(),
             );
             return;
@@ -270,7 +270,7 @@ impl NovoApp {
             return;
         };
         let project = doc.project();
-        let flags = self.sim_flags_of(crate::app::sim_flags::CONTROLLER);
+        let flags = self.sim_flags_of(crate::app::sim::flags::CONTROLLER);
         let ctl = &mut self.wb.live.ctl;
         ctl.sync(project);
         // The pad has the focus rules of a hand: a window in the background lets go.
@@ -332,9 +332,9 @@ impl NovoApp {
                 }
             }
         }
-        crate::app::sim_flags::set_flags(
+        crate::app::sim::flags::set_flags(
             &mut self.wb.flags,
-            crate::app::sim_flags::CONTROLLER,
+            crate::app::sim::flags::CONTROLLER,
             drafts,
         );
         self.controllers_save();
@@ -400,7 +400,7 @@ fn draw_card_body(
     actions: &mut Vec<CardAction>,
     drafts: &mut Vec<novo_flags::FlagDraft>,
 ) {
-    use crate::app::sim_flags::card_draft;
+    use crate::app::sim::flags::card_draft;
     let palette = crate::theme::ui_palette();
     ui.horizontal(|ui| {
         if ui.small_button("✕ Close").clicked() {
@@ -529,7 +529,7 @@ fn draw_card_body(
         ));
     }
     // Where the lines of the checks were: the rows above keep their places.
-    if let Some(c) = crate::app::sim_flags::strip(ui, &crate::app::sim_flags::card_level(flags)) {
+    if let Some(c) = crate::app::sim::flags::strip(ui, &crate::app::sim::flags::card_level(flags)) {
         actions.push(CardAction::FlagOpen(c.0, c.1));
     }
     ui.separator();
@@ -754,7 +754,7 @@ fn ownership_lines(
             others.join(", ")
         );
         if o.contested || o.conflict {
-            drafts.push(crate::app::sim_flags::card_draft(
+            drafts.push(crate::app::sim::flags::card_draft(
                 if o.contested { "contested" } else { "shared" },
                 o.contested,
                 if o.contested {
@@ -841,7 +841,7 @@ fn popped_panels(
                     .iter()
                     .filter(|f| f.key.as_ref().is_some_and(|k| k.controller == *id))
                 {
-                    drafts.push(crate::app::sim_flags::card_draft(
+                    drafts.push(crate::app::sim::flags::card_draft(
                         "check",
                         f.severity == Severity::Error,
                         "Controller check",
@@ -849,9 +849,9 @@ fn popped_panels(
                         Some(id),
                     ));
                 }
-                if let Some(c) = crate::app::sim_flags::strip(
+                if let Some(c) = crate::app::sim::flags::strip(
                     ui,
-                    &crate::app::sim_flags::instance_level(flags, id),
+                    &crate::app::sim::flags::instance_level(flags, id),
                 ) {
                     actions.push(CardAction::FlagOpen(c.0, c.1));
                 }
@@ -1179,7 +1179,7 @@ fn bindings_block(
                             if let (Some(Resolved::Broken(why)), Some((target, _))) =
                                 (&state, &current)
                             {
-                                let draft = crate::app::sim_flags::broken_binding_draft(
+                                let draft = crate::app::sim::flags::broken_binding_draft(
                                     project, id, name, target, why,
                                 );
                                 let flag_id = novo_flags::Flag::from_draft(draft.clone()).id;

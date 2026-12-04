@@ -74,7 +74,7 @@ fn both_rails_fit_both_screen_sizes_and_leave_the_canvas_furniture_alone() {
             go(&mut d, size, id);
             assert_eq!(d.app.workspace(), workspace);
             let rail_rect = d.app.wb.rail_rect.expect("the rail is shown");
-            let (_, canvas) = d.app.wb.canvas_area.unwrap();
+            let (_, canvas) = d.app.wb.pointer.canvas_area.unwrap();
             assert!(rail_rect.left() <= 1.0, "{rail_rect:?}");
             assert!(rail_rect.right() <= canvas.left() + 1.0);
             assert!((rail_rect.width() - rail::WIDTH).abs() < 2.0);
@@ -234,7 +234,7 @@ fn the_relocated_table_matches_what_the_rails_draw() {
         rail_cabinet::TOOLS,
         rail_cabinet::ASSISTS,
         rail_cabinet::PANELS,
-        crate::app::cabinet_arrange::TOOLS,
+        crate::app::cabinet::arrange::TOOLS,
         rr::REPORTS_TOOLS,
         rr::REPORTS_ASSISTS,
         rr::REPORTS_PANELS,

@@ -131,7 +131,7 @@ impl NovoApp {
             self.message(Level::Info, "Open a page to add a PLC card to");
             return;
         }
-        self.wb.plc_card = Some(PlcCardForm {
+        self.wb.plc.card = Some(PlcCardForm {
             counts: [16, 8, 0, 0, 0],
             style: self.plc_address_style(),
             ..PlcCardForm::default()
@@ -193,7 +193,7 @@ impl NovoApp {
     /// Applies the dialog; the dialog stays open with the reason when the
     /// form is wrong.
     pub(crate) fn confirm_plc_card(&mut self) -> bool {
-        let Some(form) = self.wb.plc_card.clone() else {
+        let Some(form) = self.wb.plc.card.clone() else {
             return false;
         };
         let Some(doc) = self.backend.document() else {
@@ -201,7 +201,7 @@ impl NovoApp {
         };
         match form.check(doc.project()) {
             Ok((layout, slot, starts)) => {
-                self.wb.plc_card = None;
+                self.wb.plc.card = None;
                 let added = self.plc_add_card_with(layout, form.station.trim(), slot, starts);
                 if added {
                     self.set_plc_address_style(form.style);
@@ -209,7 +209,7 @@ impl NovoApp {
                 added
             }
             Err(e) => {
-                if let Some(f) = self.wb.plc_card.as_mut() {
+                if let Some(f) = self.wb.plc.card.as_mut() {
                     f.problem = Some(e);
                 }
                 false
@@ -218,7 +218,7 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn plc_card_dialog(&mut self, ctx: &egui::Context) {
-        let Some(form) = &mut self.wb.plc_card else {
+        let Some(form) = &mut self.wb.plc.card else {
             return;
         };
         let (mut go, mut cancel) = (false, false);
@@ -294,7 +294,7 @@ impl NovoApp {
                 format!("Layout: {layout}. Left empty, the starts follow the cards already there.")
             });
             if let Some(p) = &form.problem {
-                crate::app::flags_inline::note_row(
+                crate::app::flags::inline::note_row(
                     ui,
                     novo_flags::Severity::Yellow,
                     false,
@@ -311,7 +311,7 @@ impl NovoApp {
         if go {
             self.confirm_plc_card();
         } else if cancel || modal.should_close() {
-            self.wb.plc_card = None;
+            self.wb.plc.card = None;
         }
     }
 }
@@ -402,11 +402,11 @@ fn issue_title(text: &str) -> String {
 
 impl NovoApp {
     pub(in crate::app) fn plc_overview_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.plc_overview {
+        if !self.wb.plc.overview {
             return;
         }
         let Some(doc) = self.backend.document() else {
-            self.wb.plc_overview = false;
+            self.wb.plc.overview = false;
             return;
         };
         let library = match self.canvas.schematic_ref() {
@@ -468,7 +468,7 @@ impl NovoApp {
                                             r.output.as_deref().unwrap_or("none")
                                         ));
                                         if let Some(p) = &r.problem {
-                                            crate::app::flags_inline::note_row(
+                                            crate::app::flags::inline::note_row(
                                                 ui,
                                                 novo_flags::Severity::Yellow,
                                                 false,
@@ -494,7 +494,7 @@ impl NovoApp {
                                 } else {
                                     novo_flags::Severity::Yellow
                                 };
-                                crate::app::flags_inline::note_row(
+                                crate::app::flags::inline::note_row(
                                     ui,
                                     severity,
                                     false,
@@ -506,7 +506,7 @@ impl NovoApp {
                     });
             });
         if !open {
-            self.wb.plc_overview = false;
+            self.wb.plc.overview = false;
         }
         if add {
             self.open_plc_card_dialog();

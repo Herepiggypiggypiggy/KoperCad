@@ -51,7 +51,7 @@ fn add_fault_without_a_selection_says_what_to_select() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "sim.add_fault", None);
     d.frame();
-    assert!(d.app.wb.add_fault.is_none());
+    assert!(d.app.wb.sim_windows.add_fault.is_none());
     assert!(
         d.app
             .messages()
@@ -70,7 +70,13 @@ fn the_queued_command_offers_the_selected_device_and_stores_the_fault_next_to_th
 
     d.app.wb.queued.push("sim.add_fault");
     d.frame();
-    let dialog = d.app.wb.add_fault.as_ref().expect("the window opens");
+    let dialog = d
+        .app
+        .wb
+        .sim_windows
+        .add_fault
+        .as_ref()
+        .expect("the window opens");
     let tag = dialog.targets()[0].clone();
     assert!(tag.starts_with('-'), "{tag}");
 
@@ -89,7 +95,13 @@ fn the_queued_command_offers_the_selected_device_and_stores_the_fault_next_to_th
     assert_eq!(study.faults.len(), 1);
     assert_eq!(study.faults[0].target, tag);
     // The Fault scenarios window is open on it, with no Example study.
-    let win = d.app.wb.faults.as_ref().expect("the fault window opens");
+    let win = d
+        .app
+        .wb
+        .sim_windows
+        .faults
+        .as_ref()
+        .expect("the fault window opens");
     assert!(!win.is_example());
     assert_eq!(win.fault_count(), 1);
     assert!(win.selected_name().starts_with("F1:"));
@@ -103,7 +115,17 @@ fn a_wire_is_a_target_and_an_unsaved_project_asks_to_save() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "sim.add_fault", None);
     d.frame();
-    assert_eq!(d.app.wb.add_fault.as_ref().unwrap().targets().len(), 1);
+    assert_eq!(
+        d.app
+            .wb
+            .sim_windows
+            .add_fault
+            .as_ref()
+            .unwrap()
+            .targets()
+            .len(),
+        1
+    );
     d.app
         .add_fault_stored("L1", FaultWhat::DeviceOpens, 0.0, 0.1);
     assert!(
@@ -112,7 +134,7 @@ fn a_wire_is_a_target_and_an_unsaved_project_asks_to_save() {
             .last()
             .is_some_and(|m| m.text.contains("Save the project first"))
     );
-    assert!(d.app.wb.faults.is_none());
+    assert!(d.app.wb.sim_windows.faults.is_none());
 }
 
 #[test]
@@ -123,7 +145,7 @@ fn without_faults_the_window_still_shows_the_example() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "sim.faults", None);
     d.frame();
-    let win = d.app.wb.faults.as_ref().unwrap();
+    let win = d.app.wb.sim_windows.faults.as_ref().unwrap();
     assert!(win.is_example());
     assert_eq!(win.fault_count(), 0);
 }
@@ -166,11 +188,11 @@ fn a_study_that_cannot_be_read_flags_faults_read_and_opening_it_again_clears_it(
     d.app.run_command(&ctx, "sim.faults", None);
     d.frame();
     assert_eq!(flag_jobs(&d), vec!["faults.read".to_owned()]);
-    assert!(d.app.wb.faults.is_none());
+    assert!(d.app.wb.sim_windows.faults.is_none());
     std::fs::write(&sidecar, Study::example().to_json()).unwrap();
     d.app.run_command(&ctx, "sim.faults", None);
     d.frame();
-    assert!(d.app.wb.faults.is_some(), "the window opens");
+    assert!(d.app.wb.sim_windows.faults.is_some(), "the window opens");
     assert!(flag_jobs(&d).is_empty(), "{:?}", flag_jobs(&d));
 }
 

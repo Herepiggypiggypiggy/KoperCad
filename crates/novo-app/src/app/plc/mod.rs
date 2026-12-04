@@ -157,17 +157,17 @@ impl NovoApp {
             self.message(Level::Info, "I/O addresses are already in order");
             return;
         }
-        self.wb.renumber = Some(plans);
+        self.wb.plc.renumber = Some(plans);
     }
 
     /// The renumber preview: every address that moves, and the cards left
     /// alone. Enter applies, Esc or Cancel leaves the project untouched.
     pub(super) fn renumber_dialog(&mut self, ctx: &egui::Context) {
-        let Some(plans) = &self.wb.renumber else {
+        let Some(plans) = &self.wb.plc.renumber else {
             return;
         };
         let Some(doc) = self.backend.document() else {
-            self.wb.renumber = None;
+            self.wb.plc.renumber = None;
             return;
         };
         let project = doc.project();
@@ -210,11 +210,11 @@ impl NovoApp {
         let (apply, cancel) = modal.inner;
         let enter = ctx.input(|i| i.key_pressed(egui::Key::Enter));
         if apply || enter {
-            if let Some(plans) = self.wb.renumber.take() {
+            if let Some(plans) = self.wb.plc.renumber.take() {
                 self.apply_renumber_plans(&plans);
             }
         } else if cancel || modal.should_close() {
-            self.wb.renumber = None;
+            self.wb.plc.renumber = None;
         }
     }
 

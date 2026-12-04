@@ -442,7 +442,7 @@ impl NovoApp {
                 });
             }
             "export.bom" => {
-                self.export_report("bom", crate::app::reports_view::ReportFormat::Excel);
+                self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
             "export.reports" => {
                 self.export_all_reports();
@@ -469,11 +469,11 @@ impl NovoApp {
                     self.open_plc_program();
                 }
             }
-            _ if crate::app::reports_view::REPORT_COMMANDS
+            _ if crate::app::reports::view::REPORT_COMMANDS
                 .iter()
                 .any(|(c, _)| *c == id) =>
             {
-                if let Some((_, report)) = crate::app::reports_view::REPORT_COMMANDS
+                if let Some((_, report)) = crate::app::reports::view::REPORT_COMMANDS
                     .iter()
                     .find(|(c, _)| *c == id)
                 {
@@ -713,13 +713,13 @@ impl NovoApp {
                 // Preferences is a modal: a floating panel left open behind
                 // it reads as two windows stacked on a small screen.
                 self.sizing.panel_open = false;
-                self.wb.preferences = true;
-                self.wb.preferences_3d = false;
+                self.wb.shell.preferences = true;
+                self.wb.shell.preferences_3d = false;
             }
             "app.preferences_3d" => {
                 self.sizing.panel_open = false;
-                self.wb.preferences = true;
-                self.wb.preferences_3d = true;
+                self.wb.shell.preferences = true;
+                self.wb.shell.preferences_3d = true;
             }
             "view.shortcuts" => self.toggle_shortcuts(),
             "view.icon_gallery" => self.toggle_icon_gallery(),
@@ -736,7 +736,7 @@ impl NovoApp {
             "parts.import_step" => self.import_part_model(),
             "parts.import_eplan" => self.import_eplan_parts(),
             "parts.import_table" => self.import_parts_table(),
-            "plc.overview" => self.wb.plc_overview = true,
+            "plc.overview" => self.wb.plc.overview = true,
             "parts.import_folder" => self.import_parts_folder(),
             "parts.auto_assign" => self.start_auto_assign(),
             "edit.shared_properties" => self.open_selection_sheet(),
@@ -744,11 +744,11 @@ impl NovoApp {
             "parts.describe" => self.open_describe_recipes(),
             "parts.remove_unused" => self.remove_unused_project_parts(),
             "parts.table" => self.open_device_table(),
-            "project.standard" => self.wb.project_settings = true,
-            "project.rules" => self.wb.project_rules = true,
+            "project.standard" => self.wb.project.settings = true,
+            "project.rules" => self.wb.project.rules = true,
             "edit.renumber" => self.open_device_renumber(argument),
             "draw.tidy" => self.tidy_selection(),
-            "macro.browser" => self.wb.macros.show(),
+            "macro.browser" => self.wb.macro_windows.browser.show(),
             "macro.import" => self.macro_import(),
             "macro.export_pack" => self.macro_export_pack(),
             "project.options" => self.open_options(),

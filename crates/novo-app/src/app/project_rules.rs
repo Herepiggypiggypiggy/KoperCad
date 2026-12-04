@@ -216,17 +216,17 @@ impl NovoApp {
             return;
         };
         match read_shared_templates(&path) {
-            Ok(text) if !text.trim().is_empty() => self.wb.company_pin_offer = Some(text),
+            Ok(text) if !text.trim().is_empty() => self.wb.parts_ui.company_pin_offer = Some(text),
             _ => {}
         }
     }
 
     pub(super) fn company_pin_offer_dialog(&mut self, ctx: &egui::Context) {
-        if self.wb.company_pin_offer.is_none() {
+        if self.wb.parts_ui.company_pin_offer.is_none() {
             return;
         }
         if self.backend.document().is_none() {
-            self.wb.company_pin_offer = None;
+            self.wb.parts_ui.company_pin_offer = None;
             return;
         }
         let (mut use_it, mut not_now) = (false, false);
@@ -251,21 +251,21 @@ impl NovoApp {
             },
         );
         if use_it {
-            if let Some(text) = self.wb.company_pin_offer.take() {
+            if let Some(text) = self.wb.parts_ui.company_pin_offer.take() {
                 self.set_pin_templates(&text);
                 self.message(Level::Info, "Using the company pin names in this project");
             }
         } else if not_now || modal.should_close() {
-            self.wb.company_pin_offer = None;
+            self.wb.parts_ui.company_pin_offer = None;
         }
     }
 
     pub(super) fn project_rules_dialog(&mut self, ctx: &egui::Context) {
-        if !self.wb.project_rules {
+        if !self.wb.project.rules {
             return;
         }
         if self.backend.document().is_none() {
-            self.wb.project_rules = false;
+            self.wb.project.rules = false;
             return;
         }
         let stored = self.project_rules();
@@ -273,6 +273,7 @@ impl NovoApp {
         let stored_templates = self.stored_pin_templates();
         let mut templates = self
             .wb
+            .project
             .pin_templates_text
             .take()
             .unwrap_or_else(|| stored_templates.clone());
@@ -299,7 +300,7 @@ impl NovoApp {
             [width, 640.0],
             |ui| {
                 super::panel::fill_above(ui, 44.0, |ui| {
-                    flag_asked = super::flags_shell::flag_row(ui, &mine);
+                    flag_asked = super::flags::shell::flag_row(ui, &mine);
                     super::dialog_ui::note(
                         ui,
                         "Saved in the project file. Every rule is explicit; undo takes one back.",
@@ -411,7 +412,7 @@ impl NovoApp {
                             );
                         }
                         Err(e) => {
-                            super::flags_shell::inline_flag(
+                            super::flags::shell::inline_flag(
                                 ui,
                                 true,
                                 false,
@@ -492,7 +493,7 @@ impl NovoApp {
             }
         }
         if !(modal.inner || modal.should_close()) {
-            self.wb.pin_templates_text = Some(templates);
+            self.wb.project.pin_templates_text = Some(templates);
         }
         self.set_project_rules(rules);
         self.set_letter_rules(contactor == 1, breaker);
@@ -500,7 +501,7 @@ impl NovoApp {
             self.wb.flags.open = flag_asked;
         }
         if modal.inner || modal.should_close() {
-            self.wb.project_rules = false;
+            self.wb.project.rules = false;
             self.control_clear_all("project_rules");
         }
     }

@@ -229,7 +229,7 @@ impl NovoApp {
             );
             return;
         }
-        self.wb.selection_sheet.window = true;
+        self.wb.engineering.selection_sheet.window = true;
     }
 
     /// The sheet of the current selection, when it has anything to show.
@@ -243,23 +243,27 @@ impl NovoApp {
     /// The part candidates for a selection of devices: what suits the first
     /// device, narrowed by the search.
     fn selection_candidates(&mut self, devices: &[DeviceId]) -> Vec<Candidate> {
-        if !self.wb.selection_sheet.picker.open {
+        if !self.wb.engineering.selection_sheet.picker.open {
             return Vec::new();
         }
-        if let Some(problem) = self.wb.part_catalog.ensure() {
+        if let Some(problem) = self.wb.parts_ui.catalog.ensure() {
             self.message(Level::Error, problem);
         }
         let (Some(catalog), Some(doc), Some(&first)) = (
-            self.wb.part_catalog.get(),
+            self.wb.parts_ui.catalog.get(),
             self.backend.document(),
             devices.first(),
         ) else {
             return Vec::new();
         };
         let scope = format!("selection {devices:?}");
-        self.wb.selection_sheet.picker.rows(&scope, |query| {
-            device_candidates(catalog, doc.project(), first, query)
-        })
+        self.wb
+            .engineering
+            .selection_sheet
+            .picker
+            .rows(&scope, |query| {
+                device_candidates(catalog, doc.project(), first, query)
+            })
     }
 
     /// The inspector while two or more devices are selected. Returns whether
@@ -274,7 +278,7 @@ impl NovoApp {
             return false;
         };
         let candidates = self.selection_candidates(devices);
-        let mut state = std::mem::take(&mut self.wb.selection_sheet);
+        let mut state = std::mem::take(&mut self.wb.engineering.selection_sheet);
         let mut actions = Vec::new();
         // The same place as the one-device Inspector, so the card does not
         // jump when the selection grows from one device to several.
@@ -293,7 +297,7 @@ impl NovoApp {
             ui.weak("Typing a value sets it on all of them");
             sheet_ui(ui, &sheet, &mut state, &candidates, &mut actions)
         });
-        self.wb.selection_sheet = state;
+        self.wb.engineering.selection_sheet = state;
         self.apply_sheet_actions(actions);
         true
     }
@@ -301,7 +305,7 @@ impl NovoApp {
     /// The window opened by `edit.properties`. For two or more devices the
     /// Inspector shows the same sheet, so the window stays shut then.
     pub(super) fn selection_sheet_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.selection_sheet.window {
+        if !self.wb.engineering.selection_sheet.window {
             return;
         }
         let selection = self.selection();
@@ -312,15 +316,15 @@ impl NovoApp {
             .unwrap_or_default();
         if devices.len() >= 2 {
             // The Inspector draws the sheet for several devices.
-            self.wb.selection_sheet.window = false;
+            self.wb.engineering.selection_sheet.window = false;
             return;
         }
         let Some(sheet) = self.selection_property_sheet() else {
-            self.wb.selection_sheet.window = false;
+            self.wb.engineering.selection_sheet.window = false;
             return;
         };
         let candidates = self.selection_candidates(&devices);
-        let mut state = std::mem::take(&mut self.wb.selection_sheet);
+        let mut state = std::mem::take(&mut self.wb.engineering.selection_sheet);
         let mut actions = Vec::new();
         let mut open = true;
         // Below the menu bar, inside the window: the default place is the
@@ -337,7 +341,7 @@ impl NovoApp {
                 sheet_ui(ui, &sheet, &mut state, &candidates, &mut actions)
             });
         state.window = open;
-        self.wb.selection_sheet = state;
+        self.wb.engineering.selection_sheet = state;
         self.apply_sheet_actions(actions);
     }
 
@@ -426,7 +430,7 @@ impl NovoApp {
     pub(super) fn assign_selection_part(&mut self, key: &PartKey) {
         let selection = self.selection();
         let Some((command, title, devices)) = self.backend.document().and_then(|d| {
-            let catalog = self.wb.part_catalog.get()?;
+            let catalog = self.wb.parts_ui.catalog.get()?;
             let devices = selected_devices(d.project(), &selection);
             let command = assign_devices_command(d.project(), catalog, &devices, key)?;
             let part = catalog.get(key)?;

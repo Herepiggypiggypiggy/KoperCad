@@ -69,7 +69,7 @@ pub fn plate_for_area(required: f64, like: MountingPlate) -> Option<MountingPlat
         height: round(inner_h + 2.0 * like.margin).max(like.height),
         margin: like.margin,
     };
-    (plate.width.max(plate.height) <= super::cabinet_rules::MAX_PLATE_SIDE_MM).then_some(plate)
+    (plate.width.max(plate.height) <= super::cabinet::rules::MAX_PLATE_SIDE_MM).then_some(plate)
 }
 
 /// How the enclosure stands; the choices of the panel.
@@ -381,10 +381,10 @@ pub(super) fn show_window(
             // The lesson link comes last, so the result is the first thing
             // the window shows.
             ui.add_space(8.0);
-            lesson = super::learn_ui::chip_button(ui, chip);
+            lesson = super::learn::ui::chip_button(ui, chip);
         });
     if let Some(w) = window {
-        super::cabinet_bar::note_rect(
+        super::cabinet::bar::note_rect(
             ctx,
             "cabinet.sizing",
             "Size enclosure",

@@ -127,9 +127,10 @@ fn a_wire_without_a_colour_takes_it_from_its_cable_core_name() {
             .expect("the wire is still in the scene")
             .tint
     };
-    // BK is a colour code and colours the wire; "1" is a number and does not.
+    // BK is a colour code and colours the wire; "1" is a number and does not. The second wire
+    // then takes the colour of the phase its pins carry (L2, orange) rather than a core colour.
     assert_eq!(tint_of(ids[0]), Some([0x1B, 0x1B, 0x1E]));
-    assert_eq!(tint_of(ids[1]), None);
+    assert_eq!(tint_of(ids[1]), Some([0xE0, 0x7B, 0x22]));
 }
 
 #[test]
@@ -162,13 +163,13 @@ fn a_wire_without_a_colour_takes_the_colour_of_its_potential() {
     );
     assert_eq!(
         look(&d, ids[1]),
-        (None, None),
-        "a line conductor stays plain"
+        (Some([0x6B, 0x42, 0x26]), None),
+        "L1 is brown, as on the plate"
     );
-    // Neutral and 0 V are blue, positive DC red (3d-look.md section 3).
+    // Neutral is light blue, 0 V black, positive DC red.
     for (name, kind, tint) in [
-        ("N", PotentialKind::Neutral, [0x2F, 0x6F, 0xD0]),
-        ("0V", PotentialKind::DcNegative, [0x2F, 0x6F, 0xD0]),
+        ("N", PotentialKind::Neutral, [0x2B, 0xB3, 0xB3]),
+        ("0V", PotentialKind::DcNegative, [0x1B, 0x1B, 0x1E]),
         ("24V", PotentialKind::DcPositive, [0xB3, 0x3A, 0x3A]),
     ] {
         let doc = d.app.backend.document_mut().unwrap();
@@ -1084,7 +1085,7 @@ fn the_surface_panes_land_on_the_real_shell_and_the_door_pane_is_the_door() {
     let summary = {
         let project = d.app.backend.document().unwrap().project();
         let cab = project.structures().find(|s| s.enclosure).unwrap().id;
-        super::cabinet_surfaces::summarize(project, cab).unwrap()
+        super::cabinet::surfaces::summarize(project, cab).unwrap()
     };
     let names: Vec<&str> = summary
         .rows

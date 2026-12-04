@@ -1,0 +1,32 @@
+@title Cabinet plate: hover a wire for its number, conductor and size; click keeps it picked
+@sizes 1920x1080
+@area Cabinet
+# Example project, Route all wires. The vertical run left of the first rail is a bundle of wires, each in its own lane.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key ctrl+k
+wait 4
+text Route all wires
+wait 6
+key Enter
+wait 40
+move 730 760
+wait 10
+shot hover
+expect_scene wire_hovered
+click 730 760
+wait 10
+shot picked
+expect_scene wire_picked_now
+click 1100 760
+wait 10
+expect_scene_not wire_picked_now
+check_layout

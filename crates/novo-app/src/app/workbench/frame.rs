@@ -31,19 +31,19 @@ impl NovoApp {
     /// symbol. `record` puts where we were in the back history.
     pub(in crate::app) fn jump(&mut self, to: Place, record: bool) {
         if record && let Some(here) = self.here() {
-            self.wb.nav.history.record(here);
+            self.wb.jump.nav.history.record(here);
         }
         self.show_page(to.page);
-        self.wb.pending = Some(to);
+        self.wb.jump.pending = Some(to);
     }
 
     /// After the canvas showed its page: selects and centres a pending
     /// jump target, and lights up what the selection is linked to.
     pub(in crate::app) fn after_canvas_frame(&mut self) {
-        if let Some(place) = self.wb.pending
+        if let Some(place) = self.wb.jump.pending
             && Some(place.page) == self.current_page
         {
-            self.wb.pending = None;
+            self.wb.jump.pending = None;
             if let (Some(symbol), Some(view)) = (place.symbol, self.canvas.schematic()) {
                 let item = item_id(AnyId::Symbol(symbol));
                 view.canvas.selection.clear();
@@ -51,10 +51,10 @@ impl NovoApp {
                 view.canvas.reveal([item]);
             }
         }
-        if let Some((page, id)) = self.wb.pending_item
+        if let Some((page, id)) = self.wb.jump.item
             && Some(page) == self.current_page
         {
-            self.wb.pending_item = None;
+            self.wb.jump.item = None;
             if let Some(view) = self.canvas.schematic() {
                 let item = item_id(id);
                 view.canvas.selection.clear();
@@ -64,7 +64,8 @@ impl NovoApp {
         }
         if let Some((_, ids)) = self
             .wb
-            .pending_items
+            .jump
+            .items
             .take_if(|(p, _)| Some(*p) == self.current_page)
             && let Some(view) = self.canvas.schematic()
         {
@@ -86,7 +87,7 @@ impl NovoApp {
             return;
         };
         let mut list =
-            crate::app::terminals::proposal_marks(&self.page_proposals(), self.wb.proposal);
+            crate::app::terminals::proposal_marks(&self.page_proposals(), self.wb.jump.proposal);
         list.extend(self.problem_marks(page));
         if self.wb.override_marks {
             list.extend(self.pe_override_marks(page));
@@ -111,14 +112,14 @@ impl NovoApp {
     /// Space held and dragged more than 4 px pans the drawing with the
     /// pointer (DESIGN.md §4); a tap opens the field on release.
     pub(in crate::app) fn space_pan(&mut self, ctx: &egui::Context) {
-        let Some(down) = self.wb.space_down else {
-            self.wb.space_pan = None;
+        let Some(down) = self.wb.pointer.space_down else {
+            self.wb.pointer.space_pan = None;
             return;
         };
         let Some(pointer) = ctx.input(|i| i.pointer.latest_pos()) else {
             return;
         };
-        let from = match self.wb.space_pan {
+        let from = match self.wb.pointer.space_pan {
             Some(from) => from,
             None if pointer.distance(down) > 4.0 => down,
             None => return,
@@ -134,14 +135,14 @@ impl NovoApp {
                 }
             }
         }
-        self.wb.space_pan = Some(pointer);
+        self.wb.pointer.space_pan = Some(pointer);
         ctx.set_cursor_icon(egui::CursorIcon::Grabbing);
         ctx.request_repaint();
     }
 
     /// Opens the field for a tapped Space once it is released.
     pub(in crate::app) fn space_released(&mut self, ctx: &egui::Context) {
-        let Some(down) = self.wb.space_down else {
+        let Some(down) = self.wb.pointer.space_down else {
             return;
         };
         let (released, pointer) = ctx.input(|i| {
@@ -163,8 +164,8 @@ impl NovoApp {
         if !released && held {
             return;
         }
-        self.wb.space_down = None;
-        let panned = self.wb.space_pan.take().is_some();
+        self.wb.pointer.space_down = None;
+        let panned = self.wb.pointer.space_pan.take().is_some();
         let moved = pointer.map_or(0.0, |p| p.distance(down));
         if released && !panned && moved <= 4.0 {
             // At the cabinet a tap of Space ticks the wire in front of you.

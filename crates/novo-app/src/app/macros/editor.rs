@@ -130,8 +130,8 @@ impl NovoApp {
     /// `macro.edit`: opens the editor on the macro named by `argument`, else
     /// on the one selected in the browser, else on the first in the library.
     pub(in crate::app) fn open_macro_editor(&mut self, argument: Option<&str>) {
-        self.wb.macros.show();
-        let b = &self.wb.macros;
+        self.wb.macro_windows.browser.show();
+        let b = &self.wb.macro_windows.browser;
         let Some(lib) = b.library.clone() else {
             self.refuse_tool(Level::Warning, "No macro library on this machine");
             return;
@@ -153,16 +153,16 @@ impl NovoApp {
             self.message(Level::Info, "Save a macro first, then edit its parameters");
             return;
         };
-        self.wb.macro_editor.load(&lib, &path, read_only);
-        self.wb.macro_editor.open = true;
+        self.wb.macro_windows.editor.load(&lib, &path, read_only);
+        self.wb.macro_windows.editor.open = true;
     }
 
     pub(in crate::app) fn macro_editor_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.macro_editor.open {
+        if !self.wb.macro_windows.editor.open {
             return;
         }
-        let Some(lib) = self.wb.macros.library.clone() else {
-            self.wb.macro_editor.open = false;
+        let Some(lib) = self.wb.macro_windows.browser.library.clone() else {
+            self.wb.macro_windows.editor.open = false;
             return;
         };
         let entries = lib.search("");
@@ -176,7 +176,7 @@ impl NovoApp {
             .id(crate::app::panel::keep_id(ctx, egui::Id::new("macro_editor")))
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                let ed = &mut self.wb.macro_editor;
+                let ed = &mut self.wb.macro_windows.editor;
                 crate::app::window_help::add(
                     ui.ctx(),
                     "A parameter is asked for when the macro is placed. Use {name} in the macro's texts and device properties where its value goes.",
@@ -304,8 +304,8 @@ impl NovoApp {
                 }
             });
         let _ = window;
-        let read_only = self.wb.macros.company;
-        let ed = &mut self.wb.macro_editor;
+        let read_only = self.wb.macro_windows.browser.company;
+        let ed = &mut self.wb.macro_windows.editor;
         if let Some(path) = pick {
             ed.load(&lib, &path, read_only);
         }

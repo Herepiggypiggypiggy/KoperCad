@@ -40,7 +40,7 @@ impl NovoApp {
         let Some(widget) = ctx.read_response(id) else {
             return false;
         };
-        match self.wb.canvas_area {
+        match self.wb.pointer.canvas_area {
             Some((layer, rect)) => widget.layer_id != layer || !rect.contains_rect(widget.rect),
             None => true,
         }
@@ -67,7 +67,8 @@ impl NovoApp {
     /// that act on what is under it.
     pub(in crate::app) fn track_pointer(&mut self, ctx: &egui::Context) {
         let at = ctx.pointer_hover_pos();
-        self.wb.pointer_world = match (at, self.wb.canvas_area, self.canvas.schematic_ref()) {
+        self.wb.pointer.world = match (at, self.wb.pointer.canvas_area, self.canvas.schematic_ref())
+        {
             // Not through a window or the lesson card lying over the drawing.
             (Some(at), Some((layer, rect)), Some(view))
                 if rect.contains(at) && ctx.layer_id_at(at).is_none_or(|l| l == layer) =>
@@ -81,21 +82,23 @@ impl NovoApp {
             }
             _ => None,
         };
-        if let (Some(at), Some(page)) = (self.wb.pointer_world, self.current_page) {
-            self.wb.last_pointer = Some((page, at));
+        if let (Some(at), Some(page)) = (self.wb.pointer.world, self.current_page) {
+            self.wb.pointer.last = Some((page, at));
         }
         self.keep_macro_ghost_on_sheet();
         // O on a circuit ghost: the form, from the keyboard.
-        if self.wb.macro_place.ghost.is_some()
+        if self.wb.macro_windows.place.ghost.is_some()
             && self.key_focus(ctx) == Focus::Canvas
             && ctx.input(|i| i.key_pressed(egui::Key::O) && !i.modifiers.any())
         {
             self.macro_place_command(None);
         }
         // A circuit ghost remembers where it was on screen.
-        if let (Some(ghost), Some(at), Some((_, rect))) =
-            (self.wb.macro_place.ghost.as_mut(), at, self.wb.canvas_area)
-            && self.wb.pointer_world.is_some()
+        if let (Some(ghost), Some(at), Some((_, rect))) = (
+            self.wb.macro_windows.place.ghost.as_mut(),
+            at,
+            self.wb.pointer.canvas_area,
+        ) && self.wb.pointer.world.is_some()
             && rect.contains(at)
         {
             ghost.screen = Some(at);
@@ -120,7 +123,7 @@ impl NovoApp {
         // drawing; with it on the lesson card or a panel nobody would.
         if matches!(command, "nav.next_page" | "nav.previous_page")
             && self.workspace() == Workspace::Schematic
-            && self.wb.pointer_world.is_none()
+            && self.wb.pointer.world.is_none()
         {
             return self.is_open();
         }
@@ -135,7 +138,7 @@ impl NovoApp {
             // editor could read the key.
             "proposal.next" => {
                 self.terminal_proposals_have_keys()
-                    || (self.wb.pointer_world.is_some()
+                    || (self.wb.pointer.world.is_some()
                         && self
                             .canvas
                             .schematic_ref()
@@ -158,14 +161,14 @@ impl NovoApp {
         // frame is drawn, and a window drawn after it would otherwise see the same key.
         crate::app::panel::note_popup_at_frame_start(ctx);
         let open = self.wb.field.is_open()
-            || self.wb.occurrences.is_some()
+            || self.wb.jump.occurrences.is_some()
             || self.wb.flags.open.is_some()
             || self.outline_open;
         if open && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
             if self.wb.field.is_open() {
                 self.wb.field.close();
-            } else if self.wb.occurrences.is_some() {
-                self.wb.occurrences = None;
+            } else if self.wb.jump.occurrences.is_some() {
+                self.wb.jump.occurrences = None;
             } else if self.wb.flags.open.is_some() {
                 self.wb.flags.open = None;
             } else {
@@ -208,7 +211,7 @@ impl NovoApp {
         // "next proposal" whatever has focus: egui has already moved focus
         // to the first widget by now, which would make this key a panel key.
         let mut commands = Vec::new();
-        if self.wb.pointer_world.is_some()
+        if self.wb.pointer.world.is_some()
             && self
                 .canvas
                 .schematic_ref()
@@ -241,7 +244,7 @@ impl NovoApp {
             if self.controller_owns_space() {
                 return;
             }
-            self.wb.space_down = ctx.pointer_latest_pos().or(Some(egui::Pos2::ZERO));
+            self.wb.pointer.space_down = ctx.pointer_latest_pos().or(Some(egui::Pos2::ZERO));
         } else {
             self.run_command(ctx, id, None);
         }

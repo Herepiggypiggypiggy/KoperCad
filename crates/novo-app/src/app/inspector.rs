@@ -495,12 +495,12 @@ impl NovoApp {
     /// The part rows for the picker, when it is open.
     fn inspector_candidates(&mut self, device: DeviceId) -> Vec<Candidate> {
         if self.wb.inspector.picker.open
-            && let Some(problem) = self.wb.part_catalog.ensure()
+            && let Some(problem) = self.wb.parts_ui.catalog.ensure()
         {
             self.refuse(Level::Error, problem);
         }
         match (
-            self.wb.part_catalog.get(),
+            self.wb.parts_ui.catalog.get(),
             self.backend.document(),
             self.wb.inspector.picker.open,
         ) {
@@ -562,7 +562,7 @@ impl NovoApp {
                         .symbol
                         .filter(|_| Some(place.page) == self.current_page)
                     {
-                        self.wb.hover_preview = vec![AnyId::Symbol(symbol)];
+                        self.wb.pointer.hover_preview = vec![AnyId::Symbol(symbol)];
                     }
                 }
                 InspectorAction::Rename(tag) => {
@@ -777,7 +777,7 @@ impl NovoApp {
     /// Gives a device the catalog part `key`, as one undo step.
     pub(super) fn assign_device_part(&mut self, device: DeviceId, key: &novo_parts::PartKey) {
         let Some((command, title)) = self.backend.document().and_then(|d| {
-            let catalog = self.wb.part_catalog.get()?;
+            let catalog = self.wb.parts_ui.catalog.get()?;
             let command =
                 super::part_picker::assign_device_command(d.project(), catalog, device, key)?;
             let part = catalog.get(key)?;

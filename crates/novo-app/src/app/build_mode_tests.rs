@@ -84,7 +84,7 @@ fn without_a_cabinet_it_opens_and_says_what_is_missing() {
     d.app.run_command(&ctx, "view.build", None);
     d.frame();
     d.frame();
-    assert!(d.app.wb.build.is_some());
+    assert!(d.app.wb.modes.build.is_some());
 }
 
 #[test]
@@ -101,7 +101,7 @@ fn it_draws_at_every_size_from_a_tablet_to_full_hd() {
     ] {
         d.frame_sized(egui::vec2(w, h), Vec::new());
         d.frame_sized(egui::vec2(w, h), Vec::new());
-        assert!(d.app.wb.build.is_some(), "still open at {w}x{h}");
+        assert!(d.app.wb.modes.build.is_some(), "still open at {w}x{h}");
     }
 }
 
@@ -134,7 +134,7 @@ fn escape_closes_it_and_the_ticks_stay() {
     d.frame();
     d.key(egui::Key::Escape, egui::Modifiers::NONE);
     d.frame();
-    assert!(d.app.wb.build.is_none());
+    assert!(d.app.wb.modes.build.is_none());
     assert_eq!(ticks(&d), 1);
     // Opened again, it carries on after the ticked step.
     d.app.run_command(&ctx, "view.build", None);
@@ -164,7 +164,7 @@ fn opening_the_commissioning_workspace_closes_it() {
         .switch_workspace(super::workspace::Workspace::Commissioning);
     d.frame();
     d.frame();
-    assert!(d.app.wb.build.is_none());
+    assert!(d.app.wb.modes.build.is_none());
 }
 
 #[test]
@@ -181,6 +181,7 @@ fn the_build_sheet_pdf_lands_next_to_the_project_with_the_ticks_on_it() {
     let plan = d
         .app
         .wb
+        .modes
         .build
         .as_ref()
         .and_then(|b| b.plan.clone())
@@ -214,7 +215,7 @@ fn a_problem_keeps_its_photos_on_the_punch_item_and_in_the_project() {
         let plan = novo_commissioning::BuildPlan::of(d.app.backend.document().unwrap().project());
         let cab = &plan.cabinets[0];
         let step = &cab.steps[0];
-        let mode = d.app.wb.commissioning.as_mut().unwrap();
+        let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
         let id = novo_commissioning::mark_problem(
             &mut mode.store,
             &cab.tag,
@@ -257,13 +258,14 @@ fn a_device_step_can_be_shown_on_the_plate_and_in_3d_and_build_mode_steps_aside(
     let device = d
         .app
         .wb
+        .modes
         .build
         .as_ref()
         .and_then(|b| b.plan.clone())
         .and_then(|(_, p)| p.cabinets[0].steps.iter().find_map(|s| s.device))
         .expect("a device step");
     d.app.show_device(device, "+CAB1", None, false);
-    d.app.wb.build.as_mut().unwrap().away = true;
+    d.app.wb.modes.build.as_mut().unwrap().away = true;
     d.frame();
     d.frame();
     assert_eq!(d.app.workspace(), Workspace::Cabinet);
@@ -272,7 +274,7 @@ fn a_device_step_can_be_shown_on_the_plate_and_in_3d_and_build_mode_steps_aside(
     tap_space(&mut d);
     d.key(egui::Key::Escape, egui::Modifiers::NONE);
     d.frame();
-    assert!(d.app.wb.build.is_some());
+    assert!(d.app.wb.modes.build.is_some());
     assert_eq!(ticks(&d), 0);
     d.app.show_device(device, "+CAB1", None, true);
     d.frame();
@@ -322,7 +324,7 @@ fn a_claim_by_someone_else_is_kept_in_the_project_and_the_screen_draws_with_it()
     let plan = novo_commissioning::BuildPlan::of(d.app.backend.document().unwrap().project());
     let step = &plan.cabinets[0].steps[0];
     {
-        let mode = d.app.wb.commissioning.as_mut().unwrap();
+        let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
         mode.who = "ann".into();
         novo_commissioning::claim_step(&mut mode.store, step, "bob", "2026-10-22T09:00:00Z");
         mode.dirty = true;
@@ -330,13 +332,13 @@ fn a_claim_by_someone_else_is_kept_in_the_project_and_the_screen_draws_with_it()
     for size in [egui::vec2(1366.0, 768.0), egui::vec2(683.0, 384.0)] {
         d.frame_sized(size, Vec::new());
         d.frame_sized(size, Vec::new());
-        assert!(d.app.wb.build.is_some());
+        assert!(d.app.wb.modes.build.is_some());
     }
     let json = d.app.backend.commissioning_json().unwrap();
     let store = novo_commissioning::CommissioningStore::from_json(&json).unwrap();
     assert_eq!(store.build_claim(step.key).unwrap().by, "bob");
     // Taking the step over is a newer claim by ann.
-    let mode = d.app.wb.commissioning.as_mut().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
     novo_commissioning::claim_step(&mut mode.store, step, "ann", "2026-10-22T09:30:00Z");
     assert_eq!(mode.store.build_claim(step.key).unwrap().by, "ann");
 }

@@ -252,7 +252,7 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
-        self.wb.designer = Some(DesignerState::open(project, user_dir));
+        self.wb.modes.designer = Some(DesignerState::open(project, user_dir));
     }
 
     /// The generated reports of the project, as templates draw them.
@@ -301,7 +301,7 @@ impl NovoApp {
 
     /// The window. Edits go to the draft; the buttons act after drawing.
     pub(super) fn designer_window(&mut self, ctx: &egui::Context) {
-        let Some(mut state) = self.wb.designer.take() else {
+        let Some(mut state) = self.wb.modes.designer.take() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project()) else {
@@ -356,7 +356,7 @@ impl NovoApp {
         if let (Some(st), Some(act)) = (state.as_mut(), act) {
             self.designer_act(st, act);
         }
-        self.wb.designer = state;
+        self.wb.modes.designer = state;
     }
 
     fn designer_act(&mut self, st: &mut DesignerState, act: Act) {
@@ -425,7 +425,7 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return false;
         };
-        if let Some(why) = super::flags_jobs::qa_forced_error("designer.save") {
+        if let Some(why) = super::flags::jobs::qa_forced_error("designer.save") {
             self.job_fail("designer.save", "Template not saved", Level::Error, why);
             return false;
         }
@@ -468,7 +468,7 @@ impl NovoApp {
             &dir,
             &format!("{stem} {}", template.name),
             "pdf",
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         );
         self.export_designer_pdf_to(template, &path)
     }
@@ -489,7 +489,7 @@ impl NovoApp {
         let replaced = path.exists();
         match write_replacing(path, &bytes) {
             Ok(()) => {
-                self.wb.sheet_exports.insert(path.to_owned(), hash(&bytes));
+                self.wb.exports.sheets.insert(path.to_owned(), hash(&bytes));
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 let n = rendered.problems.len();
                 let tail = if n == 0 {
@@ -499,7 +499,7 @@ impl NovoApp {
                 };
                 self.job_ok("export.designer_pdf");
                 self.message_file(format!("{verb} {}{tail}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {
@@ -1075,7 +1075,7 @@ mod tests {
     use super::*;
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
-    use crate::app::reports_view::ReportFormat;
+    use crate::app::reports::view::ReportFormat;
 
     fn app(dir: &Path) -> Drive {
         let mut d = Drive::new(&dir.join("untitled"));
@@ -1108,7 +1108,12 @@ mod tests {
     }
 
     fn state(d: &mut Drive) -> &mut DesignerState {
-        d.app.wb.designer.as_mut().expect("the designer is open")
+        d.app
+            .wb
+            .modes
+            .designer
+            .as_mut()
+            .expect("the designer is open")
     }
 
     fn is_pdf(path: &Path) -> bool {
@@ -1116,19 +1121,19 @@ mod tests {
     }
 
     fn act(d: &mut Drive, a: Act) {
-        let mut st = d.app.wb.designer.take().unwrap();
+        let mut st = d.app.wb.modes.designer.take().unwrap();
         d.app.designer_act(&mut st, a);
-        d.app.wb.designer = Some(st);
+        d.app.wb.modes.designer = Some(st);
     }
 
     #[test]
     fn the_command_opens_the_window_and_it_draws() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = app(dir.path());
-        assert!(d.app.wb.designer.is_none());
+        assert!(d.app.wb.modes.designer.is_none());
         d.app.wb.queued.push("report.designer");
         d.frame();
-        assert!(d.app.wb.designer.is_some());
+        assert!(d.app.wb.modes.designer.is_some());
         let count = state(&mut d).library.len();
         assert!(count >= 5, "the built-in templates are listed");
         // Every listed template draws and previews.
@@ -1247,9 +1252,9 @@ mod tests {
         assert!(is_pdf(&path));
         // Through the window button: next to the project, never silent.
         open(&mut d, &dir.path().join("templates"));
-        d.app.wb.last_export = None;
+        d.app.wb.exports.last = None;
         act(&mut d, Act::ExportPdf);
-        let last = d.app.wb.last_export.clone().expect("a file");
+        let last = d.app.wb.exports.last.clone().expect("a file");
         assert!(is_pdf(&last), "{}", last.display());
     }
 

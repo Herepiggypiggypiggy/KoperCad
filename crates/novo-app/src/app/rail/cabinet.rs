@@ -68,7 +68,7 @@ impl NovoApp {
 
     /// The rows of the Arrange card.
     fn arrange_flyout(&self) -> Vec<crate::app::rail::FlyEntry> {
-        crate::app::cabinet_arrange::TOOLS
+        crate::app::cabinet::arrange::TOOLS
             .iter()
             .filter_map(|&id| {
                 let (glyph, label, sentence) = look(id)?;

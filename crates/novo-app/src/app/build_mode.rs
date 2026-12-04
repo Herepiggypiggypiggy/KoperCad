@@ -148,12 +148,12 @@ impl NovoApp {
         }
         self.load_commissioning();
         let tablet = self.window_width > 0.0 && self.window_width < TABLET_MAX_WIDTH;
-        self.wb.build = Some(BuildState::new(self.settings.large_buttons || tablet));
+        self.wb.modes.build = Some(BuildState::new(self.settings.large_buttons || tablet));
     }
 
     /// Draws Build mode over the central area while it is open.
     pub(super) fn build_mode(&mut self, ctx: &egui::Context, rect: egui::Rect) {
-        let Some(mut state) = self.wb.build.take() else {
+        let Some(mut state) = self.wb.modes.build.take() else {
             return;
         };
         if !self.is_open() || self.workspace() == super::workspace::Workspace::Commissioning {
@@ -163,6 +163,7 @@ impl NovoApp {
         let mut asked = Asked::default();
         let who = self
             .wb
+            .modes
             .commissioning
             .as_ref()
             .map(|m| m.who.clone())
@@ -171,11 +172,15 @@ impl NovoApp {
         state.issues = {
             let summary = Summary::of(self.shown_problems());
             self.wb
+                .issue_ui
                 .problems
                 .is_some()
                 .then_some((summary.errors, summary.warnings))
         };
-        if let (Some(doc), Some(mode)) = (self.backend.document(), self.wb.commissioning.as_mut()) {
+        if let (Some(doc), Some(mode)) = (
+            self.backend.document(),
+            self.wb.modes.commissioning.as_mut(),
+        ) {
             let project = doc.project();
             let stale = state
                 .plan
@@ -307,14 +312,14 @@ impl NovoApp {
                     self.show_device(device, &tag, surface(device).as_deref(), true)
                 }
             }
-            self.wb.build = Some(state);
+            self.wb.modes.build = Some(state);
             return;
         }
         if asked.changed {
             self.message_if_finished(&state);
         }
         if !asked.close {
-            self.wb.build = Some(state);
+            self.wb.modes.build = Some(state);
         }
     }
 
@@ -322,7 +327,7 @@ impl NovoApp {
     /// Returns whether it was taken (otherwise Space opens the command
     /// field as everywhere).
     pub(super) fn build_space(&mut self) -> bool {
-        let Some(mut state) = self.wb.build.take() else {
+        let Some(mut state) = self.wb.modes.build.take() else {
             return false;
         };
         // Typing a problem note: the space belongs to the text; stepped
@@ -332,12 +337,13 @@ impl NovoApp {
         if !taken {
             let who = self
                 .wb
+                .modes
                 .commissioning
                 .as_ref()
                 .map(|m| m.who.clone())
                 .unwrap_or_default();
             if let (Some((_, plan)), Some(mode)) =
-                (state.plan.clone(), self.wb.commissioning.as_mut())
+                (state.plan.clone(), self.wb.modes.commissioning.as_mut())
                 && let Some(cab) = plan.cabinets.get(state.cabinet)
             {
                 let number = state.focus.filter(|&n| cab.step(n).is_some()).or(
@@ -359,7 +365,7 @@ impl NovoApp {
                 self.flush_commissioning();
             }
         }
-        self.wb.build = Some(state);
+        self.wb.modes.build = Some(state);
         if ticked {
             self.learn_signal("build_step_done");
         }
@@ -378,7 +384,7 @@ impl NovoApp {
 
     /// Writes the commissioning data to the project when it changed.
     fn flush_commissioning(&mut self) {
-        if let Some(mode) = self.wb.commissioning.as_mut()
+        if let Some(mode) = self.wb.modes.commissioning.as_mut()
             && mode.dirty
         {
             mode.dirty = false;
@@ -406,7 +412,12 @@ impl NovoApp {
             .backend
             .document()
             .map_or(0, |d| d.project().revision());
-        let store = self.wb.commissioning.as_ref().map(|m| m.store.clone())?;
+        let store = self
+            .wb
+            .modes
+            .commissioning
+            .as_ref()
+            .map(|m| m.store.clone())?;
         let output = novo_commissioning::build_sheet(plan, &store, revision);
         if output.sections.is_empty() {
             self.message(
@@ -473,7 +484,8 @@ impl NovoApp {
     }
 
     fn message_if_finished(&mut self, state: &BuildState) {
-        let (Some((_, plan)), Some(mode)) = (state.plan.as_ref(), self.wb.commissioning.as_ref())
+        let (Some((_, plan)), Some(mode)) =
+            (state.plan.as_ref(), self.wb.modes.commissioning.as_ref())
         else {
             return;
         };

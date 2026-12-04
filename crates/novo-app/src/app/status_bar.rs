@@ -117,7 +117,7 @@ impl NovoApp {
                     }
                     if let Some(status) = &sim {
                         right += measure(
-                            &super::sim_chip::slot_label(status, heat_visible),
+                            &super::sim::chip::slot_label(status, heat_visible),
                             small.clone(),
                         ) + 24.0;
                     }
@@ -240,7 +240,7 @@ impl NovoApp {
                             }
                         }
                         if let Some(status) = &sim {
-                            sim_ask = super::sim_chip::bar_slot(ui, status, heat_visible);
+                            sim_ask = super::sim::chip::bar_slot(ui, status, heat_visible);
                         }
                     });
                 });
@@ -249,7 +249,7 @@ impl NovoApp {
             self.anchor(id, rect, label);
         }
         if let Some(ask) = sim_ask {
-            super::sim_chip::apply(&mut self.cabinet.heat, ask);
+            super::sim::chip::apply(&mut self.cabinet.heat, ask);
         }
         // A refusal is a triangle at the top left of the canvas, not a card.
         self.sync_tool_refusal(tool.refused, &tool.text);
@@ -478,7 +478,7 @@ impl NovoApp {
                 hover: "Review notes: open the list".into(),
             });
         }
-        if self.wb.changes.is_some() {
+        if self.wb.changes_ui.mode.is_some() {
             chips.push(ModeChip {
                 alert: false,
                 label: "Changes".into(),
@@ -624,7 +624,7 @@ mod refusal_tests {
                 d.frame_sized(size, Vec::new());
             }
             let rect = corner().expect("a refusal gets a triangle");
-            let canvas = d.app.wb.canvas_area.unwrap().1;
+            let canvas = d.app.wb.pointer.canvas_area.unwrap().1;
             assert!(canvas.contains_rect(rect), "{rect:?} inside {canvas:?}");
             let flags = d.app.wb.flags.store.list(false);
             assert!(

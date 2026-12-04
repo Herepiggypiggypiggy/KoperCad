@@ -98,7 +98,7 @@ impl NovoApp {
         if self.backend.document().is_none() {
             return;
         }
-        self.wb.pdf_options = Some(PdfOptionsState {
+        self.wb.exports.pdf_options = Some(PdfOptionsState {
             choice: self.settings.pdf_choice.clone(),
         });
     }
@@ -151,7 +151,7 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn pdf_options_window(&mut self, ctx: &egui::Context) {
-        let Some(mut state) = self.wb.pdf_options.take() else {
+        let Some(mut state) = self.wb.exports.pdf_options.take() else {
             return;
         };
         let pages: Vec<(PageId, String)> = self
@@ -302,7 +302,7 @@ impl NovoApp {
             return;
         }
         if open {
-            self.wb.pdf_options = Some(state);
+            self.wb.exports.pdf_options = Some(state);
         }
     }
 }

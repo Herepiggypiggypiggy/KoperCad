@@ -31,8 +31,72 @@ fn reason(action: &str, e: impl std::fmt::Display) -> ModelError {
     }
 }
 
-/// Runs one action. `Err` carries a sentence for the model.
+/// Actions that can leave wires without a number.
+const DRAWS_WIRES: &[&str] = &[
+    "build_circuit",
+    "place_macro",
+    "connect",
+    "terminate_pin",
+    "safety_circuit",
+    "plc_io",
+    "add_cables",
+    "build_machine",
+    "insert_in_wire",
+    "insert_page",
+    "move_to_page",
+    "replace_device",
+    "remove_and_heal",
+];
+
+/// Runs one action. `Err` carries a sentence for the model. Wires the action
+/// drew get their numbers right away (stable fill, the project's own scheme):
+/// a model that forgets `number_wires` no longer leaves unnumbered wires.
 pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result<String, String> {
+    if !DRAWS_WIRES.contains(&action) {
+        return run_action(tx, env, action, args);
+    }
+    let before: std::collections::BTreeSet<_> = tx.project().wires().map(|w| w.id).collect();
+    let mut said = run_action(tx, env, action, args)?;
+    let fresh: Vec<_> = tx
+        .project()
+        .wires()
+        .map(|w| w.id)
+        .filter(|id| !before.contains(id))
+        .collect();
+    if !fresh.is_empty() {
+        let scheme = novo_numbering::Scheme::load(tx.project());
+        let plan = novo_numbering::plan(
+            tx.project(),
+            &scheme,
+            novo_numbering::Mode::Fill,
+            &novo_numbering::Scope::Wires(fresh),
+        );
+        if let Ok(n) = plan.apply(tx)
+            && n > 0
+        {
+            said.push_str(&format!(" ({n} new wire numbers filled in)"));
+        }
+    }
+    Ok(said)
+}
+
+/// Like [`run`] but leaves the new wires unnumbered: for evaluation setups,
+/// which stand for projects a person drew by hand.
+pub fn run_unnumbered(
+    tx: &mut Tx<'_>,
+    env: &Env<'_>,
+    action: &str,
+    args: &Value,
+) -> Result<String, String> {
+    run_action(tx, env, action, args)
+}
+
+fn run_action(
+    tx: &mut Tx<'_>,
+    env: &Env<'_>,
+    action: &str,
+    args: &Value,
+) -> Result<String, String> {
     match action {
         "add_page" => add_page(tx, args),
         "rename_page" => rename_page(tx, args),
@@ -60,6 +124,8 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "make_room" => super::edit_ops::make_room(tx, env.library, args),
         "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
         "insert_in_wire" => super::edit_wire::insert_in_wire(tx, env, args),
+        "insert_page" => super::multipage::insert_page(tx, env, args),
+        "move_to_page" => super::multipage::move_to_page(tx, env, args),
         "replace_device" => super::edit_wire::replace_device(tx, env, args),
         "remove_and_heal" => super::edit_wire::remove_and_heal(tx, args),
         "add_cabinet" => super::cabinet::add_cabinet(tx, args),
@@ -401,6 +467,27 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {
                 "device": device, "dx": {"type": "number"}, "dy": {"type": "number"}},
                 "required": ["device", "dx", "dy"]}),
+        },
+        EditAction {
+            name: "insert_page",
+            description: "Adds a page and puts it right after an existing page in the reading \
+                          order. No page is renamed, so the references that print page names stay \
+                          valid.",
+            schema: json!({"type": "object", "properties": {
+                "name": {"type": "string"}, "after": {"type": "string", "description": "name of the page it follows"},
+                "title": {"type": "string"}}, "required": ["name", "after"]}),
+        },
+        EditAction {
+            name: "move_to_page",
+            description: "Moves whole devices (all their symbols) to another page. Wires between \
+                          the moved parts go with them; a wire to a part that stays becomes an \
+                          interruption point on each side with the same name, so the connection \
+                          and the cross references survive. Without x and y the program picks a \
+                          free region of the target page (opening a gap if it has to).",
+            schema: json!({"type": "object", "properties": {
+                "devices": {"type": "array", "items": {"type": "string"}, "description": "tags such as -H1"},
+                "page": page, "x": {"type": "number"}, "y": {"type": "number"}},
+                "required": ["devices", "page"]}),
         },
         EditAction {
             name: "make_room",

@@ -130,7 +130,7 @@ fn about_and_preferences_are_windows_that_open_on_screen_and_move() {
         let (_dir, mut d) = open_project();
         match name {
             "about" => d.app.show_about = true,
-            _ => d.app.wb.preferences = true,
+            _ => d.app.wb.shell.preferences = true,
         }
         settle(&mut d);
         let win = egui::Id::new(("modal", id));
@@ -182,7 +182,7 @@ fn a_double_click_on_a_panel_title_maximises_it_and_again_restores_it() {
     settle(&mut d);
     let id = panel::id("outline_flyout");
     let home = rect_of(&d, id).expect("the navigator is shown");
-    let (_, canvas) = d.app.wb.canvas_area.unwrap();
+    let (_, canvas) = d.app.wb.pointer.canvas_area.unwrap();
 
     let t = double_click(&mut d, home.center_top() + egui::vec2(0.0, 10.0), 100.0);
     let big = rect_of(&d, id).unwrap();
@@ -215,7 +215,7 @@ fn a_double_click_on_a_title_does_not_fold_the_panel_it_maximises() {
 #[test]
 fn a_double_click_on_a_modal_title_maximises_it_and_again_restores_it() {
     let (_dir, mut d) = open_project();
-    d.app.wb.preferences = true;
+    d.app.wb.shell.preferences = true;
     settle(&mut d);
     let win = egui::Id::new(("modal", "preferences"));
     let home = rect_of(&d, win).expect("preferences is shown");
@@ -231,7 +231,10 @@ fn a_double_click_on_a_modal_title_maximises_it_and_again_restores_it() {
     double_click(&mut d, big.center_top() + egui::vec2(0.0, 10.0), t);
     let back = rect_of(&d, win).unwrap();
     assert!(near(back, home), "{home:?} -> {back:?}");
-    assert!(d.app.wb.preferences, "the restored window is still open");
+    assert!(
+        d.app.wb.shell.preferences,
+        "the restored window is still open"
+    );
 }
 
 #[test]
@@ -442,7 +445,7 @@ fn no_fixed_window_is_built_outside_the_panel_helpers() {
     ];
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut files = Vec::new();
-    let mut stack = vec![root];
+    let mut stack = vec![root.clone()];
     while let Some(dir) = stack.pop() {
         for entry in std::fs::read_dir(&dir).unwrap().flatten() {
             let path = entry.path();
@@ -456,8 +459,21 @@ fn no_fixed_window_is_built_outside_the_panel_helpers() {
     let mut found = Vec::new();
     for path in files {
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        // The helper itself, and test code that builds windows to drive.
-        if name == "panel.rs" || name.ends_with("_tests.rs") || name == "panel_windows_tests.rs" {
+        // The helper itself, and test code that builds windows to drive: a `*_tests.rs`
+        // file, or any file in a `*_tests` or `tests` folder (a test file split by topic).
+        let in_tests_dir = path
+            .strip_prefix(&root)
+            .unwrap_or(&path)
+            .components()
+            .any(|c| {
+                let c = c.as_os_str().to_string_lossy();
+                c == "tests" || c.ends_with("_tests")
+            });
+        if name == "panel.rs"
+            || name.ends_with("_tests.rs")
+            || name == "panel_windows_tests.rs"
+            || in_tests_dir
+        {
             continue;
         }
         let text = std::fs::read_to_string(&path).unwrap();
