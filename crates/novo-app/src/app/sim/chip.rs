@@ -10,7 +10,7 @@
 use eframe::egui;
 
 use crate::app::heat::HeatState;
-use crate::app::heat_status::SimStatus;
+use crate::app::heat::status::SimStatus;
 
 /// What a chip's button asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
