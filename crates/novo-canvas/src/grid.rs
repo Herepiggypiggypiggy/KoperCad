@@ -78,6 +78,21 @@ pub fn dot_width_pt(major: bool, pixels_per_point: f32) -> f32 {
     px / ppp
 }
 
+/// Moves a dot centre (device pixels along one axis) so a dot `width_px`
+/// wide covers whole device pixels: an even width is centred on a pixel
+/// edge, an odd one on a pixel centre. Without this a dot at a fractional
+/// scale such as 125% straddles pixels and is drawn blurred and uneven.
+pub fn snap_dot_centre(centre_px: f32, width_px: f32) -> f32 {
+    if !centre_px.is_finite() {
+        return centre_px;
+    }
+    if (width_px.round() as i64) % 2 == 0 {
+        centre_px.round()
+    } else {
+        centre_px.floor() + 0.5
+    }
+}
+
 /// Dots keep this far (mm) from the frame and title-block lines.
 pub const LINE_CLEARANCE: f32 = 1.0;
 /// Text boxes are padded by this much (mm) before dots keep out of them.
@@ -240,6 +255,22 @@ mod tests {
         // Nonsense scales fall back to 1.0.
         assert_eq!(dot_width_pt(false, 0.0), 1.0);
         assert_eq!(dot_width_pt(false, f32::NAN), 1.0);
+    }
+
+    #[test]
+    fn snapped_dots_cover_whole_device_pixels() {
+        for ppp in [1.0f32, 1.25, 1.5, 2.0, 3.0] {
+            for major in [false, true] {
+                let w_px = (dot_width_pt(major, ppp) * ppp).round();
+                for i in 0..200 {
+                    let c = snap_dot_centre(i as f32 * 0.37 + 0.11, w_px);
+                    let lo = c - w_px * 0.5;
+                    assert!((lo - lo.round()).abs() < 1e-4, "{ppp} {major} {c}");
+                    // Moved by at most half a device pixel.
+                    assert!((c - (i as f32 * 0.37 + 0.11)).abs() <= 0.5 + 1e-4);
+                }
+            }
+        }
     }
 
     #[test]
