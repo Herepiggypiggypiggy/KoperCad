@@ -240,7 +240,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1809-crane-sim-example | Crane simulation example: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1366x768 |  | 104 | - |
 | 1809b-crane-sim-example-1920 | Crane simulation example at 1920x1080: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1920x1080 |  | 104 | - |
 | 181-legend-with-tall-card | Heat legend under a lesson card: the scale lies flat, ticks are readable, the notes scroll | Cabinet | both |  | 29 | - |
-| 1810-3d-heat-cloud-same-from-every-angle | 3D Heat: the cloud keeps its density from every angle and 100 C+ air is white-hot | 3D | both |  | 41 | - |
+| 1810-3d-heat-cloud-same-from-every-angle | 3D Heat: the cloud keeps its density from every angle and 100 C+ air is white-hot | 3D | both |  | 47 | - |
 | 18110-status-bar-heat-chip | Simulation status is a status bar slot in Cabinet and 3D, no floating chip | Heat | both |  | 32 | - |
 | 18111-status-bar-defect-and-fast-keys | Defect warning and Fast keys progress are status bar chips under Live | Live | both |  | 30 | 26 |
 | 18120-3d-no-floating-chips | 3D and Cabinet have no floating chips: the 3D view pane and the tool strips are docked panes | 3D | both |  | 28 | - |
@@ -1208,6 +1208,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 94171-ask-claude-apply-after-refused-step | Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1366x768 | env | 34 | - |
 | 94171b-ask-claude-apply-after-refused-step | (1920) Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1920x1080 | env | 34 | - |
 | 9420-cabinet-rule-flags-in-issues-1366x768 | Cabinet: plate triangles and Issues rows after the follow-up, no duplicate ids (1366x768) | Cabinet | 1366x768 |  | 13 | - |
+| 94201-ask-claude-edit-is-checked-by-the-program | Ask Claude: the program checks the draft after an edit even when Claude does not | Assistant | 1366x768 | env | 30 | - |
+| 94201b-ask-claude-edit-is-checked-by-the-program | (1920) Ask Claude: the program checks the draft after an edit even when Claude does not | Assistant | 1920x1080 | env | 30 | - |
 | 9430-3d-flag-on-device-1366x768 | 3D view: device problem and refused copy are triangles (1366x768) | 3D | 1366x768 |  | 22 | - |
 | 9431-3d-flag-on-device-1920x1080 | 3D view: device problem and refused copy are triangles (1920x1080) | 3D | 1920x1080 |  | 31 | - |
 | 9450-bench-size-wires-button | Bench output: one primary pack button and a Size N wires fix on the blocking line | Reports | both |  | 27 | - |
