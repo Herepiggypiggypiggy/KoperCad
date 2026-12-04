@@ -445,7 +445,7 @@ fn no_fixed_window_is_built_outside_the_panel_helpers() {
     ];
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut files = Vec::new();
-    let mut stack = vec![root];
+    let mut stack = vec![root.clone()];
     while let Some(dir) = stack.pop() {
         for entry in std::fs::read_dir(&dir).unwrap().flatten() {
             let path = entry.path();
@@ -459,8 +459,21 @@ fn no_fixed_window_is_built_outside_the_panel_helpers() {
     let mut found = Vec::new();
     for path in files {
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        // The helper itself, and test code that builds windows to drive.
-        if name == "panel.rs" || name.ends_with("_tests.rs") || name == "panel_windows_tests.rs" {
+        // The helper itself, and test code that builds windows to drive: a `*_tests.rs`
+        // file, or any file in a `*_tests` or `tests` folder (a test file split by topic).
+        let in_tests_dir = path
+            .strip_prefix(&root)
+            .unwrap_or(&path)
+            .components()
+            .any(|c| {
+                let c = c.as_os_str().to_string_lossy();
+                c == "tests" || c.ends_with("_tests")
+            });
+        if name == "panel.rs"
+            || name.ends_with("_tests.rs")
+            || name == "panel_windows_tests.rs"
+            || in_tests_dir
+        {
             continue;
         }
         let text = std::fs::read_to_string(&path).unwrap();
