@@ -677,11 +677,12 @@ fn anchor_of(
         } else {
             Point::new(placed.x + px, placed.y + size.height - py)
         };
+        let facing = if placed.rotated { Facing::Any } else { facing };
         return Some((
             placed.structure,
             Anchor {
                 pos,
-                facing: if placed.rotated { Facing::Any } else { facing },
+                facing: edge_facing(facing, pos, placed.x, placed.y, w, h),
                 z_mm: Some(pz),
             },
         ));
@@ -708,6 +709,30 @@ fn anchor_of(
         }
     };
     Some((placed.structure, Anchor { pos, facing, z_mm }))
+}
+
+/// A terminal with no stated side that sits on the edge of its device leaves across that edge,
+/// not along it: a wire must not run parallel to the body straight from its terminal. On a
+/// corner the top or bottom edge wins (wires go to ducts above and below the rows). A terminal
+/// inside the body, or with a side already, keeps what it has.
+fn edge_facing(facing: Facing, pos: Point, x: f64, y: f64, w: f64, h: f64) -> Facing {
+    const TOUCH_MM: f64 = 0.6;
+    if facing != Facing::Any {
+        return facing;
+    }
+    let inside_x = pos.x >= x - TOUCH_MM && pos.x <= x + w + TOUCH_MM;
+    let inside_y = pos.y >= y - TOUCH_MM && pos.y <= y + h + TOUCH_MM;
+    if inside_x && (pos.y - y).abs() <= TOUCH_MM {
+        Facing::Up
+    } else if inside_x && (pos.y - (y + h)).abs() <= TOUCH_MM {
+        Facing::Down
+    } else if inside_y && (pos.x - x).abs() <= TOUCH_MM {
+        Facing::Left
+    } else if inside_y && (pos.x - (x + w)).abs() <= TOUCH_MM {
+        Facing::Right
+    } else {
+        Facing::Any
+    }
 }
 
 /// The routes of a set of connections.
