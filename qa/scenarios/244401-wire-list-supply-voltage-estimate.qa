@@ -1,0 +1,13 @@
+@title Wire list: a supply with no stated voltage shows its potential as an estimate
+@area Reports
+@sizes 1366x768
+# The fixture has a 24 V DC power supply -G1 that states no output voltage, wired to a load. Its output is named +24V as the usual control voltage, so the wire list says "+24V (estimate)" and never a bare "+24V". Guard: fails on a program that names it +24V without the estimate.
+open qa/fixtures/psu-estimate.kopercad
+wait 30
+click_text Reports
+wait 10
+click_text "Wire list"
+wait 10
+expect "(estimate)"
+shot wire-list-estimate
+check_layout

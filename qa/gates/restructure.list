@@ -77,6 +77,7 @@
 186723-child-query-card-shows-its-symbol.qa
 187401-reimport-without-price-keeps-the-price.qa
 # Reports
+244401-wire-list-supply-voltage-estimate.qa
 9452-wire-it-nothing-to-run.qa
 2179-labels-tables-all-rows.qa
 9831-io-list-symbols-without-card.qa
