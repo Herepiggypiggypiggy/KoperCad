@@ -608,7 +608,7 @@ impl NovoApp {
             .collect();
         let elsewhere = pages.len() - here.len();
         self.show_page(page);
-        self.wb.pending_items = Some((page, here));
+        self.wb.jump.items = Some((page, here));
         if elsewhere > 0 {
             self.message(
                 Level::Info,
@@ -627,7 +627,7 @@ impl NovoApp {
         match page {
             Some(page) => {
                 self.show_page(page);
-                self.wb.pending_item = Some((page, AnyId::Wire(wire)));
+                self.wb.jump.item = Some((page, AnyId::Wire(wire)));
             }
             None => self.message(Level::Info, "That wire no longer exists"),
         }

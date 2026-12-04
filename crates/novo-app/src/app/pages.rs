@@ -326,12 +326,12 @@ pub(super) fn form_command(project: &Project, form: &PageForm) -> Result<Command
 
 impl NovoApp {
     pub(super) fn open_page_form(&mut self, form: PageForm) {
-        self.wb.page_form = Some(form);
+        self.wb.sheet_windows.page_form = Some(form);
     }
 
     /// The form as a modal; Enter creates, Esc cancels.
     pub(super) fn page_form_dialog(&mut self, ctx: &egui::Context) {
-        let Some(mut form) = self.wb.page_form.take() else {
+        let Some(mut form) = self.wb.sheet_windows.page_form.take() else {
             return;
         };
         let (groups, panels) = self
@@ -430,7 +430,7 @@ impl NovoApp {
                 None => return,
             }
         }
-        self.wb.page_form = Some(form);
+        self.wb.sheet_windows.page_form = Some(form);
     }
 }
 

@@ -142,7 +142,7 @@ impl NovoApp {
                     },
                 );
                 let (check, survey) = inspect(path);
-                self.wb.eplan_import = Some(EplanImport {
+                self.wb.interop.eplan_import = Some(EplanImport {
                     file: name,
                     plan,
                     data: file,
@@ -208,7 +208,7 @@ impl NovoApp {
                     plan.note(n.clone());
                 }
                 let (check, survey) = inspect(&src.epj);
-                self.wb.eplan_import = Some(EplanImport {
+                self.wb.interop.eplan_import = Some(EplanImport {
                     file: crane_title(&src, &summary),
                     plan,
                     data: file,
@@ -234,7 +234,7 @@ impl NovoApp {
 
     /// Applies the previewed import as one undo step.
     pub fn confirm_eplan_import(&mut self) -> bool {
-        let Some(import) = self.wb.eplan_import.take() else {
+        let Some(import) = self.wb.interop.eplan_import.take() else {
             return false;
         };
         let Some(doc) = self.backend.document_mut() else {
@@ -272,7 +272,7 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn eplan_import_dialog(&mut self, ctx: &egui::Context) {
-        let Some(import) = &mut self.wb.eplan_import else {
+        let Some(import) = &mut self.wb.interop.eplan_import else {
             return;
         };
         let mut lang_changed = false;
@@ -376,7 +376,7 @@ impl NovoApp {
         );
         if lang_changed
             && let Some(doc) = self.backend.document()
-            && let Some(import) = self.wb.eplan_import.as_mut()
+            && let Some(import) = self.wb.interop.eplan_import.as_mut()
         {
             import.plan = plan_pxf(
                 doc.project(),
@@ -393,7 +393,7 @@ impl NovoApp {
         if go {
             self.confirm_eplan_import();
         } else if cancel || modal.should_close() {
-            self.wb.eplan_import = None;
+            self.wb.interop.eplan_import = None;
         }
     }
 }

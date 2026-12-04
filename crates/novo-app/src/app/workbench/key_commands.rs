@@ -161,14 +161,14 @@ impl NovoApp {
         // frame is drawn, and a window drawn after it would otherwise see the same key.
         crate::app::panel::note_popup_at_frame_start(ctx);
         let open = self.wb.field.is_open()
-            || self.wb.occurrences.is_some()
+            || self.wb.jump.occurrences.is_some()
             || self.wb.flags.open.is_some()
             || self.outline_open;
         if open && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
             if self.wb.field.is_open() {
                 self.wb.field.close();
-            } else if self.wb.occurrences.is_some() {
-                self.wb.occurrences = None;
+            } else if self.wb.jump.occurrences.is_some() {
+                self.wb.jump.occurrences = None;
             } else if self.wb.flags.open.is_some() {
                 self.wb.flags.open = None;
             } else {

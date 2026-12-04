@@ -101,6 +101,7 @@ impl<'a> View<'a> {
             wall_flux_w_m2: Vec::new(),
             plate_rear_c: None,
             plate_field_c: None,
+            plate_wall: None,
             wall_field_c: None,
             wall_outer_field_c: None,
             devices: Vec::new(),
@@ -161,6 +162,7 @@ impl<'a> View<'a> {
                     .collect(),
             )
         });
+        s.plate_wall = self.plate_wall(flow, s.plate_field_c.as_deref());
         let (inner, outer) = self.wall_fields(flow, &s.material);
         s.wall_field_c = Some(inner);
         s.wall_outer_field_c = Some(outer);
@@ -176,6 +178,50 @@ impl<'a> View<'a> {
         s.hot_spots = self.hot_spots(flow, &s.devices);
         s.progress = progress.clone();
         s
+    }
+
+    /// The rear wall behind the plate: the plate sheet temperature of each column drives the flux
+    /// `u (t_plate - t_out)` through the same rear path the shell report uses (gap, then wall);
+    /// the wall's inner surface sits `q / h_gap` under the plate (the plate itself when it lies on
+    /// the wall) and its outer surface `q / h_out` over the outside air.
+    fn plate_wall(
+        &self,
+        flow: &FlowSolver,
+        plate: Option<&[f32]>,
+    ) -> Option<crate::result::PlateWall> {
+        use novo_thermal::shell::{FaceAreas, REAR};
+        let plate = plate?;
+        let _ = flow;
+        let e = &self.scn.enclosure;
+        let model = self.scn.shell();
+        let gf = model.conductances_w_per_k(e, self.scn.params.wall_k_scale);
+        let a_in = FaceAreas::of(e).inner[REAR].max(1e-9);
+        let kb = gf[REAR] / a_in;
+        let h_air = self.scn.params.h_in.max(1.2 * kb);
+        let u = model.plate_to_outside_or(kb, h_air);
+        let h_gap = model.plate_gap_h_w_m2k();
+        let h_out = model.films_of(REAR).h_out;
+        let t_out = self.scn.ambient_c + model.outside.sun_offset_k[REAR];
+        let (mut inner, mut outer) = (
+            Vec::with_capacity(plate.len()),
+            Vec::with_capacity(plate.len()),
+        );
+        for tp in plate {
+            if !tp.is_finite() {
+                inner.push(f32::NAN);
+                outer.push(f32::NAN);
+                continue;
+            }
+            let tp = f64::from(*tp);
+            let q = u * (tp - t_out);
+            inner.push(h_gap.map_or(tp, |h| tp - q / h) as f32);
+            outer.push((t_out + q / h_out) as f32);
+        }
+        Some(crate::result::PlateWall {
+            setback_mm: model.plate_setback_mm.unwrap_or(0.0).max(0.0),
+            inner_c: inner,
+            outer_c: outer,
+        })
     }
 
     /// Inner surface temperature of each of the six walls (see

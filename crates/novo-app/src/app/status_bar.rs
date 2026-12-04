@@ -478,7 +478,7 @@ impl NovoApp {
                 hover: "Review notes: open the list".into(),
             });
         }
-        if self.wb.changes.is_some() {
+        if self.wb.changes_ui.mode.is_some() {
             chips.push(ModeChip {
                 alert: false,
                 label: "Changes".into(),
