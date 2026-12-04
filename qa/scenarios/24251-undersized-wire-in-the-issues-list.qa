@@ -1,0 +1,13 @@
+@title Issues: a wire thinner than its run needs is listed with the section it needs
+@area Check
+@sizes 1366x768 1920x1080
+# Where it is: the error pill in the top bar opens the Issues list. A wire whose installation method is
+# stated and whose section is below what its load, breaker and conditions need is listed as a cable rating error.
+open qa/fixtures/wire-sizing-undersized.novo
+wait 30
+tree error
+click_text "error"
+wait 10
+shot issues
+expect "but its run needs"
+check_layout

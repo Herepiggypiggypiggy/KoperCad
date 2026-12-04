@@ -127,6 +127,8 @@ pub struct EngineerHost {
     base: Project,
     draft: Project,
     before: Vec<Line>,
+    /// The design checks as of the last step (what the next step's answer compares with).
+    last_checks: Vec<Line>,
     steps: Vec<Step>,
     carried: usize,
     dropped: Vec<String>,
@@ -173,6 +175,7 @@ impl EngineerHost {
             resources,
             draft: base.clone(),
             base,
+            last_checks: before.clone(),
             before,
             steps: Vec::new(),
             carried: 0,
@@ -284,11 +287,11 @@ impl EngineerHost {
             },
             Ok(summary) => {
                 self.refresh();
+                let checks = self.step_checks();
                 ToolReply {
                     text: format!(
                         "Done in the draft (step {}): {summary}. Nothing is applied to the real \
-                         project: the person applies the whole change set. Call run_checks \
-                         when you have finished a part, and fix what it reports.",
+                         project: the person applies the whole change set.{checks}",
                         self.steps.len()
                     ),
                     is_error: false,
@@ -297,16 +300,48 @@ impl EngineerHost {
         }
     }
 
+    /// The program's design checks after a step, as a short sentence for the
+    /// answer: the counts and what is new since the last step. Running them
+    /// here means a change set never ends unchecked, and the model sees at
+    /// once what its edit broke. Empty when the agreed scope does not allow
+    /// the whole project (the checks read all of it).
+    fn step_checks(&mut self) -> String {
+        if !self.scope.allows(DataScope::Project) {
+            return " Call run_checks when you have finished a part, and fix what it reports."
+                .to_string();
+        }
+        let now = verify::problems_with_layout(&self.draft);
+        let d = verify::delta(&self.last_checks, &now);
+        self.last_checks = now;
+        self.verified = true;
+        let mut out = format!(" Design checks after this step: {}.", d.after.text());
+        for l in d.new.iter().take(4) {
+            out.push_str(&format!(" New: {} {}.", l.severity, l.message));
+        }
+        if d.new.len() > 4 {
+            out.push_str(&format!(" And {} more new.", d.new.len() - 4));
+        }
+        if !d.new.is_empty() {
+            out.push_str(
+                " Problems in a part you have not finished are expected; call run_checks for \
+                 the whole list before you finish and fix what remains (open pins included).",
+            );
+        }
+        out
+    }
+
     fn run_checks(&mut self) -> ToolReply {
         if !self.scope.allows(DataScope::Project) {
             return self.denied(DataScope::Project);
         }
         self.verified = true;
         let now = verify::problems_with_layout(&self.draft);
+        let text = super::super::tools::clip_for_tools(
+            &verify::checks_json(&self.before, &now).to_string(),
+        );
+        self.last_checks = now;
         ToolReply {
-            text: super::super::tools::clip_for_tools(
-                &verify::checks_json(&self.before, &now).to_string(),
-            ),
+            text,
             is_error: false,
         }
     }

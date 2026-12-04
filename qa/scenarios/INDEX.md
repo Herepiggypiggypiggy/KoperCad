@@ -833,6 +833,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2424-pin-company-new-project | Pin names: a new project offers the company pin names file (1366x768) | Schematic | 1366x768 |  | 69 | - |
 | 2425-pin-company-new-project-1920 | Pin names: a new project offers the company pin names file (1920x1080) | Schematic | 1920x1080 |  | 69 | - |
 | 24250-wire-list-needs-section-column | Wire list: the Needs mm² and Sizing columns are in view | Reports | both |  | 13 | - |
+| 24251-undersized-wire-in-the-issues-list | Issues: a wire thinner than its run needs is listed with the section it needs | Check | both |  | 8 | - |
 | 2430-drive-hoist-floor | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1366x768) | Simulate | 1366x768 |  | 27 | - |
 | 2430b-drive-hoist-floor-1920 | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1920x1080) | Simulate | 1920x1080 |  | 27 | - |
 | 2431-drive-hoist-floor-property-section | Drive hoist property section: floor under the hook, rope stiffness and rope damping rows on the motor (1366x768) | Simulate | 1366x768 |  | 21 | - |
@@ -1208,6 +1209,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 94171-ask-claude-apply-after-refused-step | Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1366x768 | env | 34 | - |
 | 94171b-ask-claude-apply-after-refused-step | (1920) Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1920x1080 | env | 34 | - |
 | 9420-cabinet-rule-flags-in-issues-1366x768 | Cabinet: plate triangles and Issues rows after the follow-up, no duplicate ids (1366x768) | Cabinet | 1366x768 |  | 13 | - |
+| 94201-ask-claude-edit-is-checked-by-the-program | Ask Claude: the program checks the draft after an edit even when Claude does not | Assistant | 1366x768 | env | 30 | - |
+| 94201b-ask-claude-edit-is-checked-by-the-program | (1920) Ask Claude: the program checks the draft after an edit even when Claude does not | Assistant | 1920x1080 | env | 30 | - |
 | 94221-ask-claude-batch-edit-is-one-call | Ask Claude: several edits in one propose_batch call become steps of one change set | Assistant | 1366x768 | env | 34 | - |
 | 94221b-ask-claude-batch-edit-is-one-call | (1920) Ask Claude: several edits in one propose_batch call become steps of one change set | Assistant | 1920x1080 | env | 34 | - |
 | 9430-3d-flag-on-device-1366x768 | 3D view: device problem and refused copy are triangles (1366x768) | 3D | 1366x768 |  | 22 | - |

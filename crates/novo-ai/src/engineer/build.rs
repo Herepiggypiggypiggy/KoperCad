@@ -398,6 +398,28 @@ mod tests {
     }
 
     #[test]
+    fn new_wires_are_numbered_and_every_edit_answers_with_the_checks() {
+        use crate::tools::ToolHost;
+        let mut h = host();
+        let reply = h.call(
+            "propose_edit",
+            &json!({"action": "build_circuit", "args": lamp()}),
+        );
+        assert!(!reply.is_error, "{}", reply.text);
+        assert!(
+            reply.text.contains("Design checks after this step"),
+            "{}",
+            reply.text
+        );
+        assert!(h.draft().wires().count() > 0);
+        assert!(
+            h.draft().wires().all(|w| w.number.is_some()),
+            "unnumbered wires after build_circuit"
+        );
+        assert!(h.outcome().verified);
+    }
+
+    #[test]
     fn a_failing_connection_builds_nothing_and_names_it() {
         let mut h = host();
         let mut a = lamp();
