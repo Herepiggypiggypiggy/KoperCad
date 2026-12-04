@@ -4,14 +4,14 @@
 
 use eframe::egui;
 
-use super::gate1_tests::Drive;
-use super::rail::{self, MAX_PER_ZONE};
-use super::rail_3d::{self, ALIGN_FLYOUT, HIDE_FLYOUT};
-use super::rail_cabinet;
-use super::rail_schematic::{HISTORY, look};
-use super::test_support::drive_with_cabinet;
-use super::view3d_options::ViewOption;
-use super::workspace::Workspace;
+use crate::app::gate1_tests::Drive;
+use crate::app::rail::cabinet as rail_cabinet;
+use crate::app::rail::schematic::{HISTORY, look};
+use crate::app::rail::three_d::{self as rail_3d, ALIGN_FLYOUT, HIDE_FLYOUT};
+use crate::app::rail::{self, MAX_PER_ZONE};
+use crate::app::test_support::drive_with_cabinet;
+use crate::app::view3d_options::ViewOption;
+use crate::app::workspace::Workspace;
 
 const SIZES: [egui::Vec2; 2] = [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)];
 
@@ -46,7 +46,7 @@ fn every_row_is_real_and_a_zone_holds_at_most_six() {
                     "{name}: {id} is not a command"
                 );
                 assert!(
-                    super::workbench::app_runs(id),
+                    crate::app::workbench::app_runs(id),
                     "{name}: {id} does not run from a click"
                 );
             }
@@ -100,7 +100,7 @@ fn both_rails_fit_both_screen_sizes_and_leave_the_canvas_furniture_alone() {
         let rail_right = d.app.wb.rail_rect.unwrap().right();
         let toolbar = d
             .ctx
-            .memory(|m| m.area_rect(super::panel::id("view3d_toolbar")))
+            .memory(|m| m.area_rect(crate::app::panel::id("view3d_toolbar")))
             .expect("the toolbar is drawn");
         assert!(toolbar.left() >= rail_right, "{toolbar:?} under the rail");
     }
@@ -217,7 +217,7 @@ fn reports_and_commissioning_have_their_rail() {
 /// draws and that has no menu row says so in the table.
 #[test]
 fn the_relocated_table_matches_what_the_rails_draw() {
-    use super::{rail_reports as rr, rail_schematic as rs};
+    use crate::app::rail::{reports as rr, schematic as rs};
     use novo_workflow::homes::{Home, RELOCATED};
     let drawn: std::collections::HashSet<&str> = [
         rs::TOOLS,
@@ -234,7 +234,7 @@ fn the_relocated_table_matches_what_the_rails_draw() {
         rail_cabinet::TOOLS,
         rail_cabinet::ASSISTS,
         rail_cabinet::PANELS,
-        super::cabinet_arrange::TOOLS,
+        crate::app::cabinet_arrange::TOOLS,
         rr::REPORTS_TOOLS,
         rr::REPORTS_ASSISTS,
         rr::REPORTS_PANELS,

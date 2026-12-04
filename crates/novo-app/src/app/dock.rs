@@ -1,6 +1,6 @@
 //! What the tool in hand says (the hint, the proposals count) and the editor
 //! settings kept in step with the person's choices. The tool dock that used
-//! to live here is the tool rail now (`rail.rs`, `rail_schematic.rs`).
+//! to live here is the tool rail now (`rail/mod.rs`, `rail/schematic.rs`).
 
 use novo_editor::tool::WiringMode;
 

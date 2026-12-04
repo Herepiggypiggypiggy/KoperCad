@@ -3,10 +3,12 @@
 
 use eframe::egui;
 
-use super::gate1_tests::Drive;
-use super::rail::{self, MAX_PER_ZONE};
-use super::rail_schematic::{ASSISTS, CONNECT_FLYOUT, HISTORY, PANELS, TOOLS, anchor_of, look};
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+use crate::app::rail::schematic::{
+    ASSISTS, CONNECT_FLYOUT, HISTORY, PANELS, TOOLS, anchor_of, look,
+};
+use crate::app::rail::{self, MAX_PER_ZONE};
 
 fn open(size: egui::Vec2) -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -53,7 +55,7 @@ fn every_row_is_real_and_a_zone_holds_at_most_six() {
                 );
             }
             if let Some(a) = anchor_of(id) {
-                assert!(super::learn::ANCHORS.contains(&a), "{id}: anchor {a}");
+                assert!(crate::app::learn::ANCHORS.contains(&a), "{id}: anchor {a}");
             }
         }
     }
@@ -446,7 +448,7 @@ fn escape_on_waiting_proposals_leaves_a_message_in_the_log() {
 
 #[test]
 fn every_workspace_rail_keeps_its_foot_apart_from_the_scrolling_zones() {
-    use super::workspace::Workspace;
+    use crate::app::workspace::Workspace;
     for size in [
         egui::vec2(900.0, 600.0),
         egui::vec2(1366.0, 768.0),
