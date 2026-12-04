@@ -10,7 +10,7 @@ use novo_view3d::crane_model::{Orientation, PartRole, UpAxis};
 /// The crane model of the user's own that the picture shows instead of the generic crane: the path
 /// of the STEP file (the project keeps no copy), how it lies, and the roles the user changed.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct ModelRef {
+pub(in crate::app) struct ModelRef {
     pub path: String,
     pub orientation: Orientation,
     /// One role per solid in file order when the user changed any; empty keeps the guess from the
@@ -19,7 +19,7 @@ pub(super) struct ModelRef {
 }
 
 impl ModelRef {
-    pub(super) fn new(path: String) -> Self {
+    pub(in crate::app) fn new(path: String) -> Self {
         Self {
             path,
             orientation: Orientation::default(),
@@ -30,7 +30,7 @@ impl ModelRef {
 
 /// Everything about the picture that the project remembers.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct CraneSetup {
+pub(in crate::app) struct CraneSetup {
     pub layout: CraneLayout,
     pub bridge_m: f32,
     pub trolley_m: f32,
@@ -113,7 +113,7 @@ fn model_of(props: &Properties) -> Option<ModelRef> {
 impl CraneSetup {
     /// The setup the properties describe. A number that is missing, not a number or outside what
     /// the window allows falls back to the default, so a hand-edited file cannot break the picture.
-    pub(super) fn from_properties(props: &Properties) -> Self {
+    pub(in crate::app) fn from_properties(props: &Properties) -> Self {
         let d = Self::default();
         let pick = |name: &str, default: f32, lo: f32, hi: f32| {
             number(props, name)
@@ -140,7 +140,7 @@ impl CraneSetup {
     }
 
     /// Writes the setup into the properties, replacing what was there.
-    pub(super) fn write_properties(&self, props: &mut Properties) {
+    pub(in crate::app) fn write_properties(&self, props: &mut Properties) {
         props.retain(|k, _| !k.starts_with(PREFIX));
         let l = &self.layout;
         let values = [
@@ -182,7 +182,7 @@ impl CraneSetup {
     }
 
     /// The same setup with the axes that the project no longer has taken out.
-    pub(super) fn without_missing_axes(mut self, axes: &[String]) -> Self {
+    pub(in crate::app) fn without_missing_axes(mut self, axes: &[String]) -> Self {
         for a in [&mut self.bridge_axis, &mut self.trolley_axis] {
             if a.as_ref().is_some_and(|t| !axes.contains(t)) {
                 *a = None;

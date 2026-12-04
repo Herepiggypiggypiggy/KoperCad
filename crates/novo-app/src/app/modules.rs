@@ -77,10 +77,7 @@ mod controller_pad;
 mod controller_pad_tests;
 mod controller_widgets;
 mod count_words;
-mod crane_model_load;
-mod crane_model_state;
-mod crane_model_ui;
-mod crane_setup;
+mod crane;
 mod custom_device;
 #[cfg(test)]
 mod custom_device_tests;
