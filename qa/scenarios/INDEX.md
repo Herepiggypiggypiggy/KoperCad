@@ -1297,3 +1297,4 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9946-save-as-macro-command-before-lesson | Ctrl+K "save as macro" lists the command before the lesson | Palette | both |  | 9 | 14 |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |
 | 2931-cabinet-wires-lanes-potential-colours | Cabinet plate: routed wires run in their own lanes, coloured by potential and sized by cross-section | Cabinet | both |  | 17 | - |
+| 2932-cabinet-wire-hover-and-pick | Cabinet plate: hover a wire for its number, conductor and size; click keeps it picked | Cabinet | 1920x1080 |  | 60 | - |

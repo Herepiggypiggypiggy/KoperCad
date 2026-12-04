@@ -18,5 +18,11 @@ wait 6
 key Enter
 wait 40
 shot lanes
+# The plate's own record of what it drew: the conductor of each wire, read from its potential
+# or its pins (on main the plate keeps no such record, so these fail there).
+expect_scene wires_drawn
+expect_scene "L1"
+expect_scene "L2"
+expect_scene "L3"
 check_layout
 check_blank lanes

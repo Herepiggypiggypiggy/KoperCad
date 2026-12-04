@@ -108,6 +108,9 @@ pub(super) struct CabinetState {
     pub(super) routes: bool,
     /// The wire clicked on the plate while the routes show (its run stays highlighted).
     pub(super) picked_wire: Option<u64>,
+    /// What the plate drew last frame, as text for the scene dump: every wire's hover line,
+    /// the one under the pointer and the picked one.
+    pub(super) wires_seen: (Vec<String>, Option<String>, Option<String>),
     routes_cache: cabinet_routes::OverlayCache,
     /// The EMC view over the plate (the same picture as in 3D).
     pub(super) emc: super::emc::view::EmcState,
@@ -173,6 +176,7 @@ impl CabinetState {
             surface_popup: None,
             routes: false,
             picked_wire: None,
+            wires_seen: Default::default(),
             routes_cache: Default::default(),
             emc: Default::default(),
             rules: cabinet_rules::RulesState::new(),
@@ -1915,6 +1919,20 @@ impl NovoApp {
                         i.pointer.primary_clicked()
                             && i.pointer.interact_pos().is_some_and(|p| rect.contains(p))
                     });
+                    let line = |id: Option<u64>| {
+                        id.and_then(|id| overlay.routes.iter().find(|r| r.wire == id))
+                            .map(|r| r.hover())
+                    };
+                    self.cabinet.wires_seen = (
+                        overlay
+                            .routes
+                            .iter()
+                            .filter(|r| !r.free_air)
+                            .map(|r| r.hover())
+                            .collect(),
+                        line(under),
+                        line(self.cabinet.picked_wire),
+                    );
                     if clicked {
                         // A click on a wire picks it; a second click on it, or on bare
                         // plate, lets go.
