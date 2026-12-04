@@ -838,6 +838,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2430b-drive-hoist-floor-1920 | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1920x1080) | Simulate | 1920x1080 |  | 27 | - |
 | 2431-drive-hoist-floor-property-section | Drive hoist property section: floor under the hook, rope stiffness and rope damping rows on the motor (1366x768) | Simulate | 1366x768 |  | 21 | - |
 | 2431b-drive-hoist-floor-property-section-1920 | Drive hoist property section: floor under the hook, rope stiffness and rope damping rows on the motor (1920x1080) | Simulate | 1920x1080 |  | 21 | - |
+| 24350-3d-camera-closeup-and-warning-toggle | 3D camera: zoom right into the cabinet, a low close-up angle, and Warning triangles on or off | 3D | both |  | 24 | - |
+| 24351-showcase-airflow-hero | Showcase: airflow through a full cabinet with a filter fan at the bottom, from a low angle, warning triangles hidden | 3D | 2560x1440 | slow | 248 | - |
+| 24352-3d-lens-preference | 3D camera: Preferences > 3D view > Camera > Lens offers five lenses and the view takes the one picked | 3D | both |  | 31 | - |
 | 2440-gallery-door | Example gallery: roller door (small) | Examples | both |  | 57 | - |
 | 2441-gallery-conveyor | Example gallery: conveyor line (medium) | Examples | both |  | 57 | - |
 | 2442-gallery-filling | Example gallery: bottle filling line (large) | Examples | both |  | 57 | - |
