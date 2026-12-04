@@ -1197,7 +1197,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 37 | - |
 | 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 37 | - |
 | 9410-cabinet-plate-triangle-1366x768 | Cabinet plate: a problem is a triangle on the plate, the pill counts it, Locate and Waive work (1366x768) | Cabinet | 1366x768 |  | 23 | - |
-| 94171-ask-claude-apply-after-refused-step | Ask Claude: a change set applies even after a refused step in the draft | Assistant | both | env | 34 | - |
+| 94171-ask-claude-apply-after-refused-step | Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1366x768 | env | 34 | - |
+| 94171b-ask-claude-apply-after-refused-step | (1920) Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1920x1080 | env | 34 | - |
 | 9420-cabinet-rule-flags-in-issues-1366x768 | Cabinet: plate triangles and Issues rows after the follow-up, no duplicate ids (1366x768) | Cabinet | 1366x768 |  | 13 | - |
 | 9430-3d-flag-on-device-1366x768 | 3D view: device problem and refused copy are triangles (1366x768) | 3D | 1366x768 |  | 22 | - |
 | 9431-3d-flag-on-device-1920x1080 | 3D view: device problem and refused copy are triangles (1920x1080) | 3D | 1920x1080 |  | 31 | - |
