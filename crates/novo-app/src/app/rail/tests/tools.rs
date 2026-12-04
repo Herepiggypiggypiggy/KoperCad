@@ -79,7 +79,7 @@ fn the_rail_fits_without_scrolling_at_both_screen_sizes() {
     for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
         let (_dir, d) = open(size);
         let rail_rect = d.app.wb.rail_rect.expect("the rail is shown");
-        let (_, canvas) = d.app.wb.canvas_area.unwrap();
+        let (_, canvas) = d.app.wb.pointer.canvas_area.unwrap();
         assert!(rail_rect.left() <= 1.0, "{rail_rect:?}");
         assert!(rail_rect.right() <= canvas.left() + 1.0);
         assert!(
@@ -164,7 +164,7 @@ fn connect_opens_its_flyout_and_a_row_sets_the_wiring_mode() {
     click(&mut d, size, notch);
     assert!(rail::open_flyout(&ctx).is_some());
     // A click elsewhere closes it too.
-    let (_, canvas) = d.app.wb.canvas_area.unwrap();
+    let (_, canvas) = d.app.wb.pointer.canvas_area.unwrap();
     click(&mut d, size, canvas.center());
     assert!(rail::open_flyout(&ctx).is_none());
 }
@@ -281,7 +281,7 @@ fn the_rail_stays_put_and_clickable_while_a_wire_is_under_way() {
     let tool = |d: &Drive| d.app.canvas.schematic_ref().unwrap().editor.tool().clone();
     assert!(matches!(tool(&d), Tool::Wire(_)));
     // Start the wire: a click on the sheet.
-    let (_, canvas) = d.app.wb.canvas_area.unwrap();
+    let (_, canvas) = d.app.wb.pointer.canvas_area.unwrap();
     click(&mut d, size, canvas.center());
     assert_eq!(
         d.app.wb.rail_rect.unwrap(),
@@ -358,7 +358,7 @@ fn tab_moves_to_the_next_proposal_and_enter_accepts_that_one() {
             .and_then(|v| v.editor.highlighted())
     };
     // The editor reads Tab and Enter while the pointer is on the drawing.
-    let (_, canvas) = d.app.wb.canvas_area.expect("the canvas");
+    let (_, canvas) = d.app.wb.pointer.canvas_area.expect("the canvas");
     d.frame_sized(
         size,
         vec![egui::Event::PointerMoved(
@@ -426,7 +426,7 @@ fn escape_on_waiting_proposals_leaves_a_message_in_the_log() {
     let size = egui::vec2(1366.0, 768.0);
     let (_dir, mut d) = open(size);
     three_proposals(&mut d);
-    let (_, canvas) = d.app.wb.canvas_area.expect("the canvas");
+    let (_, canvas) = d.app.wb.pointer.canvas_area.expect("the canvas");
     d.frame_sized(
         size,
         vec![egui::Event::PointerMoved(

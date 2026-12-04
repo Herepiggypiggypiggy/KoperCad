@@ -9,7 +9,7 @@ use crate::actions::Action;
 use crate::app::eplan::export::EplanExport;
 use crate::app::eplan::import::languages_in;
 use crate::app::gate1_tests::Drive;
-use crate::app::plc_card::overview;
+use crate::app::plc::card::overview;
 
 fn open() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -107,7 +107,7 @@ fn the_export_command_opens_the_options_and_remembers_them() {
     d.frame();
     let form = d.app.wb.eplan_export.as_mut().expect("options open");
     form.lang = "nl_NL".into();
-    d.app.wb.last_export = None;
+    d.app.wb.exports.last = None;
     let written = d.app.confirm_eplan_export();
     assert_eq!(
         d.app.wb.eplan_export_last.as_ref().map(|f| f.lang.as_str()),
@@ -138,7 +138,7 @@ fn the_card_dialog_adds_a_card_with_a_chosen_start_and_refuses_an_overlap() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "plc.add_card", None);
     d.frame();
-    let form = d.app.wb.plc_card.as_mut().expect("the dialog opens");
+    let form = d.app.wb.plc.card.as_mut().expect("the dialog opens");
     form.counts = [8, 4, 0, 0, 0];
     form.start_input = "10".into();
     let depth = d.doc().undo_depth();
@@ -152,16 +152,16 @@ fn the_card_dialog_adds_a_card_with_a_chosen_start_and_refuses_an_overlap() {
 
     // A second card on top of the first is refused and the dialog stays.
     d.app.run_command(&ctx, "plc.add_card", None);
-    let form = d.app.wb.plc_card.as_mut().unwrap();
+    let form = d.app.wb.plc.card.as_mut().unwrap();
     form.counts = [8, 0, 0, 0, 0];
     form.start_input = "10".into();
     assert!(!d.app.confirm_plc_card());
-    let problem = d.app.wb.plc_card.as_ref().unwrap().problem.clone();
+    let problem = d.app.wb.plc.card.as_ref().unwrap().problem.clone();
     assert!(problem.unwrap().contains("overlap"));
     assert_eq!(cards(d.doc().project()).len(), 1);
 
     // Left empty, the start follows the first card.
-    d.app.wb.plc_card.as_mut().unwrap().start_input.clear();
+    d.app.wb.plc.card.as_mut().unwrap().start_input.clear();
     assert!(d.app.confirm_plc_card());
     assert_eq!(cards(d.doc().project()).len(), 2);
 }
@@ -171,7 +171,7 @@ fn the_command_field_form_still_adds_in_one_step() {
     let (_dir, mut d) = open();
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "plc.add_card", Some("DI4 DQ4"));
-    assert!(d.app.wb.plc_card.is_none());
+    assert!(d.app.wb.plc.card.is_none());
     assert_eq!(cards(d.doc().project()).len(), 1);
 }
 
@@ -181,7 +181,7 @@ fn the_overview_lists_cards_channels_and_addresses() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "plc.add_card", Some("DI4 DQ2"));
     d.app.run_command(&ctx, "plc.overview", None);
-    assert!(d.app.wb.plc_overview);
+    assert!(d.app.wb.plc.overview);
     d.frame();
     let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
     let (rows, issues) = overview(d.doc().project(), library);

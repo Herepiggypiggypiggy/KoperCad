@@ -57,7 +57,7 @@ impl NovoApp {
             &dir,
             &format!("{stem} sheets"),
             "xlsx",
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         );
         self.export_spreadsheet_to(&path)
     }
@@ -74,11 +74,11 @@ impl NovoApp {
             });
         match result {
             Ok(h) => {
-                self.wb.sheet_exports.insert(path.to_owned(), h);
+                self.wb.exports.sheets.insert(path.to_owned(), h);
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 self.job_ok("export.spreadsheet");
                 self.message_file(format!("{verb} {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {
@@ -111,12 +111,13 @@ impl NovoApp {
         let mut written = Vec::new();
         for table in &book.tables {
             let name = format!("{stem} {}", table.kind.name());
-            let path = ours_or_free(&dir, &name, "csv", &self.wb.sheet_exports);
+            let path = ours_or_free(&dir, &name, "csv", &self.wb.exports.sheets);
             let text = to_csv(table, &options);
             match write_replacing(&path, text.as_bytes()) {
                 Ok(()) => {
                     self.wb
-                        .sheet_exports
+                        .exports
+                        .sheets
                         .insert(path.clone(), hash(text.as_bytes()));
                     written.push(path);
                 }
@@ -141,7 +142,7 @@ impl NovoApp {
                 ),
                 last,
             );
-            self.wb.last_export = Some(last.clone());
+            self.wb.exports.last = Some(last.clone());
         }
         written
     }

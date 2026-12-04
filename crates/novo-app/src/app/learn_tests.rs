@@ -376,7 +376,7 @@ fn a_pointer_resolves_to_a_control_a_pin_a_device_and_an_area() {
     d.app.start_lesson("pointing");
     d.frame();
     d.frame();
-    let canvas = d.app.wb.canvas_area.unwrap().1;
+    let canvas = d.app.wb.pointer.canvas_area.unwrap().1;
     let steps: Vec<novo_learn::Target> = d
         .app
         .learn
@@ -594,7 +594,7 @@ fn the_pointer_and_ghost_of_a_demonstration_land_on_screen() {
     d.app.start_lesson("demoing");
     d.frame();
     d.frame();
-    let canvas = d.app.wb.canvas_area.unwrap().1;
+    let canvas = d.app.wb.pointer.canvas_area.unwrap().1;
     let start = canvas.center();
 
     // The authored step: at its end the pointer is on the dock control.
@@ -640,7 +640,7 @@ fn a_feed_target_follows_the_feed_wherever_the_person_dropped_it() {
     d.app.start_lesson("pointing");
     d.frame();
     d.frame();
-    let canvas = d.app.wb.canvas_area.unwrap().1;
+    let canvas = d.app.wb.pointer.canvas_area.unwrap().1;
     // Find a feed the sample drawing has, by its own data.
     let (name, origin, page) = {
         let project = d.doc().project();
@@ -726,7 +726,7 @@ fn a_wire_demonstration_marks_where_the_wire_starts_and_ends() {
         d.frame();
     }
     assert_eq!(step(&d), "pin-drag");
-    let canvas = d.app.wb.canvas_area.unwrap().1;
+    let canvas = d.app.wb.pointer.canvas_area.unwrap().1;
     assert!(d.app.learn_start_demo());
     let step = d.app.learn.run.as_ref().unwrap().step().unwrap().clone();
     let demo = novo_learn::Demo::for_step(&step);

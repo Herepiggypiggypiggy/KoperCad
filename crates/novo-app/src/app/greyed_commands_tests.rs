@@ -83,7 +83,7 @@ fn renumber_previews_then_applies_as_one_undo_step() {
     d.app.run_command(&ctx, "edit.renumber", None);
     d.frame();
     // The window previews; nothing changed yet.
-    assert!(d.app.wb.device_renumber.is_some());
+    assert!(d.app.wb.engineering.device_renumber.is_some());
     assert_eq!(tags(&d), ["-K3", "-K7"]);
     let plan =
         novo_workflow::renumber::plan(d.doc().project(), &novo_workflow::renumber::Scope::Project);
@@ -104,7 +104,7 @@ fn renumber_takes_its_scope_from_the_argument() {
     d.app.run_command(&ctx, "edit.renumber", Some("page"));
     d.frame();
     assert_eq!(
-        d.app.wb.device_renumber.as_ref().unwrap().scope,
+        d.app.wb.engineering.device_renumber.as_ref().unwrap().scope,
         super::device_renumber::DeviceScope::ThisPage
     );
 }
@@ -170,7 +170,7 @@ fn project_rules_are_saved_and_undone() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "project.rules", None);
     d.frame();
-    assert!(d.app.wb.project_rules);
+    assert!(d.app.wb.project.rules);
     let mut rules = d.app.project_rules();
     assert_eq!(
         rules.terminals.same_name,

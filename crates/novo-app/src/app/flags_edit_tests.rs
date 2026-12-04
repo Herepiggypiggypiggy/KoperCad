@@ -84,6 +84,7 @@ fn a_refused_edit_is_a_triangle_on_the_selection_and_not_a_toast() {
     assert!(
         d.app
             .wb
+            .issue_ui
             .problems
             .as_ref()
             .is_none_or(|(_, p)| p.iter().all(|p| !p.message.contains("tag is taken")))
@@ -189,9 +190,9 @@ fn problem_census_schematic_edits() {
         ("duplicate.rs", include_str!("duplicate.rs")),
         ("pages.rs", include_str!("pages.rs")),
         ("outline.rs", include_str!("outline.rs")),
-        ("macro_actions.rs", include_str!("macro_actions.rs")),
-        ("macro_browser.rs", include_str!("macro_browser.rs")),
-        ("macro_editor.rs", include_str!("macro_editor.rs")),
+        ("macros/actions.rs", include_str!("macros/actions.rs")),
+        ("macros/browser.rs", include_str!("macros/browser.rs")),
+        ("macros/editor.rs", include_str!("macros/editor.rs")),
         ("tidy.rs", include_str!("tidy.rs")),
         ("pin_offer.rs", include_str!("pin_offer.rs")),
         ("potentials.rs", include_str!("potentials.rs")),

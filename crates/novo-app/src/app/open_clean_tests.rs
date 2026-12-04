@@ -58,7 +58,7 @@ fn exporting_the_pdf_leaves_the_project_as_it_was() {
     let (mut d, path) = project_with_a_strip(dir.path());
     d.app.open_path(&path);
     d.frame();
-    d.app.wb.pdf_dir = Some(dir.path().to_path_buf());
+    d.app.wb.exports.pdf_dir = Some(dir.path().to_path_buf());
     let pages = page_count(&d);
     assert!(d.app.export_pdf().is_some());
     d.frame();

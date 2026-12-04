@@ -276,12 +276,13 @@ impl NovoApp {
             &dir,
             &format!("{stem} rejected rows"),
             "xlsx",
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         );
         match super::pdf::write_replacing(&path, &bytes) {
             Ok(()) => {
                 self.wb
-                    .sheet_exports
+                    .exports
+                    .sheets
                     .insert(path.clone(), super::sheets::hash(&bytes));
                 self.message(
                     Level::Info,
@@ -291,7 +292,7 @@ impl NovoApp {
                         path.display()
                     ),
                 );
-                self.wb.last_export = Some(path.clone());
+                self.wb.exports.last = Some(path.clone());
                 Some(path)
             }
             Err(e) => {

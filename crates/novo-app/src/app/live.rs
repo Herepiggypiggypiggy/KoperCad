@@ -76,7 +76,7 @@ pub(crate) struct LiveView {
     /// What the explanation is about.
     why: Option<Target>,
     /// The PLC program window and the program running in it.
-    pub(super) plc: super::plc_run::PlcRun,
+    pub(super) plc: super::plc::run::PlcRun,
     /// The virtual controllers (radio, pendant) that close the receiver's contacts.
     pub(super) ctl: super::controller_live::ControllerLive,
     /// Injected defects, walk-throughs and the recorder (lane F1).
@@ -983,8 +983,17 @@ impl NovoApp {
         live.plc.sync(project, view.editor.catalog.library());
         let dt = f64::from(ctx.input(|i| i.stable_dt));
         // A hoist run steps the circuit itself, in small fixed ticks; the frame only reads it.
-        let running = super::hoist_run::advance(&mut self.wb.hoist, &mut self.wb.live, project, dt)
-            | super::drive_run::advance(&mut self.wb.drive_run, &mut self.wb.live, project, dt);
+        let running = super::hoist_run::advance(
+            &mut self.wb.sim_windows.hoist,
+            &mut self.wb.live,
+            project,
+            dt,
+        ) | super::drive_run::advance(
+            &mut self.wb.sim_windows.drive_run,
+            &mut self.wb.live,
+            project,
+            dt,
+        );
         let live = &mut self.wb.live;
         let solve_dt = if running { 0.0 } else { dt };
         let why_target = live.why;
@@ -1181,7 +1190,7 @@ impl NovoApp {
                 .schematic_ref()
                 .map(|v| v.editor.catalog.library()),
             page,
-            &self.wb.hoist,
+            &self.wb.sim_windows.hoist,
         );
         super::drive_run::paint_badges(
             ctx,
@@ -1192,7 +1201,7 @@ impl NovoApp {
                 .schematic_ref()
                 .map(|v| v.editor.catalog.library()),
             page,
-            &self.wb.drive_run,
+            &self.wb.sim_windows.drive_run,
         );
         animating
     }

@@ -29,7 +29,7 @@ impl NovoApp {
             &dir,
             &format!("{stem} wire cut"),
             "csv",
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         );
         self.export_wire_cut_to(&path)
     }
@@ -66,7 +66,7 @@ impl NovoApp {
             &dir,
             &format!("{stem} wire production"),
             "xlsx",
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         );
         self.export_wire_production_to(&path)
     }
@@ -117,7 +117,7 @@ impl NovoApp {
             &dir,
             &format!("{stem} wiring {}", tag.trim_start_matches('+')),
             "dxf",
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         );
         let text = write_dxf(&drawing);
         self.write_production(
@@ -192,10 +192,10 @@ impl NovoApp {
         match write_replacing(path, bytes) {
             Ok(()) => {
                 self.job_clear(job.0);
-                self.wb.sheet_exports.insert(path.to_owned(), hash(bytes));
+                self.wb.exports.sheets.insert(path.to_owned(), hash(bytes));
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 self.message_file(format!("{verb} {what}: {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

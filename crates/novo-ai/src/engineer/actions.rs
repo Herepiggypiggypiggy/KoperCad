@@ -60,6 +60,8 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "make_room" => super::edit_ops::make_room(tx, env.library, args),
         "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
         "insert_in_wire" => super::edit_wire::insert_in_wire(tx, env, args),
+        "insert_page" => super::multipage::insert_page(tx, env, args),
+        "move_to_page" => super::multipage::move_to_page(tx, env, args),
         "replace_device" => super::edit_wire::replace_device(tx, env, args),
         "remove_and_heal" => super::edit_wire::remove_and_heal(tx, args),
         "add_cabinet" => super::cabinet::add_cabinet(tx, args),
@@ -239,8 +241,12 @@ pub fn catalogue() -> Vec<EditAction> {
                           the relay supplied and its output contacts fed. outputs: relay pin to \
                           target pairs such as [\"14\", \"-K1:A1\"] (the contactor may be on \
                           another page). function (name, severity S1 or S2, frequency F1 or F2, \
-                          avoidance P1 or P2, category B to 4, actuators: tags) registers the \
-                          safety function bound to these devices; it stays NOT RATED until the \
+                          avoidance P1 or P2, category B to 4, actuators: tags, replace) \
+                          registers the safety function bound to these devices. Severity, \
+                          frequency, avoidance and category come from the person's risk \
+                          assessment: ask for them, never assume them (without all four the \
+                          function is not registered); an existing function of the same name \
+                          is refused unless replace is true. It stays NOT RATED until the \
                           devices carry B10d or MTTFd from their data sheets: never invent \
                           those. A calculation aid, not a certification.",
             schema: json!({"type": "object", "properties": {
@@ -256,7 +262,8 @@ pub fn catalogue() -> Vec<EditAction> {
                     "frequency": {"type": "string", "enum": ["F1", "F2"]},
                     "avoidance": {"type": "string", "enum": ["P1", "P2"]},
                     "category": {"type": "string", "enum": ["B", "1", "2", "3", "4"]},
-                    "actuators": {"type": "array", "items": {"type": "string"}}}}},
+                    "actuators": {"type": "array", "items": {"type": "string"}},
+                    "replace": {"type": "boolean"}}}},
                 "required": ["page"]}),
         },
         EditAction {
@@ -396,6 +403,27 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {
                 "device": device, "dx": {"type": "number"}, "dy": {"type": "number"}},
                 "required": ["device", "dx", "dy"]}),
+        },
+        EditAction {
+            name: "insert_page",
+            description: "Adds a page and puts it right after an existing page in the reading \
+                          order. No page is renamed, so the references that print page names stay \
+                          valid.",
+            schema: json!({"type": "object", "properties": {
+                "name": {"type": "string"}, "after": {"type": "string", "description": "name of the page it follows"},
+                "title": {"type": "string"}}, "required": ["name", "after"]}),
+        },
+        EditAction {
+            name: "move_to_page",
+            description: "Moves whole devices (all their symbols) to another page. Wires between \
+                          the moved parts go with them; a wire to a part that stays becomes an \
+                          interruption point on each side with the same name, so the connection \
+                          and the cross references survive. Without x and y the program picks a \
+                          free region of the target page (opening a gap if it has to).",
+            schema: json!({"type": "object", "properties": {
+                "devices": {"type": "array", "items": {"type": "string"}, "description": "tags such as -H1"},
+                "page": page, "x": {"type": "number"}, "y": {"type": "number"}},
+                "required": ["devices", "page"]}),
         },
         EditAction {
             name: "make_room",

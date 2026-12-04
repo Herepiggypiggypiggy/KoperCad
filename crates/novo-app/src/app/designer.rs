@@ -468,7 +468,7 @@ impl NovoApp {
             &dir,
             &format!("{stem} {}", template.name),
             "pdf",
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         );
         self.export_designer_pdf_to(template, &path)
     }
@@ -489,7 +489,7 @@ impl NovoApp {
         let replaced = path.exists();
         match write_replacing(path, &bytes) {
             Ok(()) => {
-                self.wb.sheet_exports.insert(path.to_owned(), hash(&bytes));
+                self.wb.exports.sheets.insert(path.to_owned(), hash(&bytes));
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 let n = rendered.problems.len();
                 let tail = if n == 0 {
@@ -499,7 +499,7 @@ impl NovoApp {
                 };
                 self.job_ok("export.designer_pdf");
                 self.message_file(format!("{verb} {}{tail}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {
@@ -1247,9 +1247,9 @@ mod tests {
         assert!(is_pdf(&path));
         // Through the window button: next to the project, never silent.
         open(&mut d, &dir.path().join("templates"));
-        d.app.wb.last_export = None;
+        d.app.wb.exports.last = None;
         act(&mut d, Act::ExportPdf);
-        let last = d.app.wb.last_export.clone().expect("a file");
+        let last = d.app.wb.exports.last.clone().expect("a file");
         assert!(is_pdf(&last), "{}", last.display());
     }
 

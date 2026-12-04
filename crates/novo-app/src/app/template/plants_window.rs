@@ -11,11 +11,11 @@ use crate::app::NovoApp;
 impl NovoApp {
     /// Opens the window with the usual choices.
     pub(in crate::app) fn open_plant_options(&mut self, plant: Plant) {
-        self.wb.plant_new = Some(PlantOptions::new(plant));
+        self.wb.project.plant_new = Some(PlantOptions::new(plant));
     }
 
     pub(in crate::app) fn plant_options_dialog(&mut self, ctx: &egui::Context) {
-        let Some(mut options) = self.wb.plant_new else {
+        let Some(mut options) = self.wb.project.plant_new else {
             return;
         };
         let plant = options.plant;
@@ -57,12 +57,12 @@ library on each page. You can change all of it afterwards.",
             },
         );
         if create {
-            self.wb.plant_new = None;
+            self.wb.project.plant_new = None;
             self.new_plant_project(options);
         } else if modal.should_close() {
-            self.wb.plant_new = None;
+            self.wb.project.plant_new = None;
         } else {
-            self.wb.plant_new = Some(options);
+            self.wb.project.plant_new = Some(options);
         }
     }
 }

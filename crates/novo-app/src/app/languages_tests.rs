@@ -31,10 +31,10 @@ fn the_command_is_in_the_project_centre_and_opens_the_window() {
     let (_dir, mut d) = open();
     d.app.wb.queued.push("project.languages");
     d.frame();
-    assert!(d.app.wb.languages.is_some());
+    assert!(d.app.wb.project.languages.is_some());
     d.app.wb.queued.push("project.languages");
     d.frame();
-    assert!(d.app.wb.languages.is_none());
+    assert!(d.app.wb.project.languages.is_none());
 }
 
 #[test]

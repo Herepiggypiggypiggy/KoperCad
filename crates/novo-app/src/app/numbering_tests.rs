@@ -98,8 +98,8 @@ fn a_typed_number_is_locked_refused_when_used_and_released() {
     select_wire(&mut d, wires[0]);
     // From the menu there is no number: it asks instead of clearing.
     d.app.run_command(&ctx, "wires.set_number", None);
-    assert!(d.app.wb.number_prompt.is_some());
-    d.app.wb.number_prompt = None;
+    assert!(d.app.wb.engineering.number_prompt.is_some());
+    d.app.wb.engineering.number_prompt = None;
     d.app.run_command(&ctx, "wires.set_number", Some("105"));
     d.frame();
     assert_eq!(numbers(&d, &wires)[0].as_deref(), Some("105"));
@@ -135,9 +135,9 @@ fn the_window_previews_and_applies_a_renumber_as_one_step() {
     d.app.run_command(&ctx, "wires.renumber", None);
     d.frame();
     // The preview is computed for the open window; the project is untouched.
-    assert!(d.app.wb.numbering.is_some());
+    assert!(d.app.wb.engineering.numbering.is_some());
     assert_eq!(numbers(&d, &wires), [Some("9".into()), Some("8".into())]);
-    let mut win = d.app.wb.numbering.take().unwrap();
+    let mut win = d.app.wb.engineering.numbering.take().unwrap();
     d.app.apply_numbering(&mut win, true);
     d.frame();
     assert_eq!(numbers(&d, &wires), [Some("1".into()), Some("2".into())]);
@@ -146,7 +146,7 @@ fn the_window_previews_and_applies_a_renumber_as_one_step() {
     assert_eq!(numbers(&d, &wires), [Some("9".into()), Some("8".into())]);
     d.app.run_command(&ctx, "wires.check_numbers", None);
     d.frame();
-    assert!(d.app.wb.numbering.is_some());
+    assert!(d.app.wb.engineering.numbering.is_some());
 }
 
 #[test]
@@ -163,7 +163,7 @@ fn numbers_tab_types_and_unlocks_per_net_and_skips_locked_pages() {
     d.app.run_command(&ctx, "wires.numbering", None);
     d.frame();
     assert_eq!(
-        d.app.wb.numbering.as_ref().unwrap().tab,
+        d.app.wb.engineering.numbering.as_ref().unwrap().tab,
         super::numbering::Tab::Numbers
     );
     // A row edit types the number, fixes it, and is one undo step.

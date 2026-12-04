@@ -1,0 +1,123 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will place a motor starter on page 1."
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_0",
+    "name": "propose_edit",
+    "input": {
+     "action": "place_macro",
+     "args": {
+      "macro": "Motor starter DOL",
+      "page": "1"
+     }
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "The starter is in the draft."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_3",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will add a page 2 after page 1 and move the buttons onto it."
+   },
+   {
+    "type": "tool_use",
+    "id": "t3_0",
+    "name": "propose_edit",
+    "input": {
+     "action": "insert_page",
+     "args": {
+      "name": "2",
+      "after": "1",
+      "title": "Buttons"
+     }
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_4",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "t4_0",
+    "name": "propose_edit",
+    "input": {
+     "action": "move_to_page",
+     "args": {
+      "devices": [
+       "-S1",
+       "-S2"
+      ],
+      "page": "2"
+     }
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_5",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "The buttons are on page 2 and the wires to them became links."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ }
+]

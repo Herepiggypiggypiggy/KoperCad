@@ -1,0 +1,57 @@
+//! The issue pill and problem list: results, the check job, row layout, flash and waiving.
+
+/// The issue pill and problem list: results, the check job, row layout, flash and waiving.
+pub(crate) struct IssueState {
+    /// Design-check results for one project revision.
+    pub(in crate::app) problems: Option<(u64, Vec<novo_checks::Problem>)>,
+    /// The design check running on a worker thread (big projects only).
+    pub(in crate::app) check_job: Option<crate::app::checks::CheckJob>,
+    /// The revision whose background check died, and how many were started.
+    pub(in crate::app) check_failed: Option<u64>,
+    pub(in crate::app) check_started: u32,
+    /// Errors plus warnings the last finished check found, to say once when
+    /// the last one is fixed.
+    pub(in crate::app) last_total: Option<usize>,
+    /// Where the issue pill was drawn, so its own click does not close
+    /// the outline it opens.
+    pub(in crate::app) pill_rect: eframe::egui::Rect,
+    /// The outline was asked for (rail button, shortcut) in this frame: the
+    /// same click is not a click "elsewhere" for the flyout that was open.
+    pub(in crate::app) outline_asked: bool,
+    /// Where the failed-jobs triangle was drawn last frame (lane T12).
+    pub(in crate::app) job_pill_rect: eframe::egui::Rect,
+    /// The outline's Issues filter chips: errors, warnings, infos shown.
+    pub(in crate::app) filter: [bool; 3],
+    /// Heights the Issues rows measured, by message, and the list width they
+    /// were measured at: rows out of view take their height from here.
+    pub(in crate::app) row_heights: std::collections::HashMap<String, f32>,
+    pub(in crate::app) row_width: f32,
+    /// F8 position in the problem list.
+    pub(in crate::app) at: Option<usize>,
+    /// The problem row just chosen: its index in the list, when it was
+    /// chosen, the project revision, and whether the list scrolled to it.
+    pub(in crate::app) flash: Option<(usize, std::time::Instant, u64, bool)>,
+    /// A problem being waived (its index in the list) and the reason typed.
+    pub(in crate::app) waiving: Option<(usize, String)>,
+}
+
+impl Default for IssueState {
+    fn default() -> Self {
+        Self {
+            problems: None,
+            check_job: None,
+            check_failed: None,
+            check_started: 0,
+            last_total: None,
+            pill_rect: eframe::egui::Rect::NOTHING,
+            outline_asked: false,
+            job_pill_rect: eframe::egui::Rect::NOTHING,
+            filter: [true; 3],
+            row_heights: std::collections::HashMap::new(),
+            row_width: 0.0,
+            at: None,
+            flash: None,
+            waiving: None,
+        }
+    }
+}

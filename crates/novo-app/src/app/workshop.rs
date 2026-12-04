@@ -24,7 +24,7 @@ use novo_layout::template::Paper;
 use novo_reports::packet::CoverLine;
 
 use super::NovoApp;
-use super::bench_packet::PACKET_FILE;
+use super::bench::packet::PACKET_FILE;
 use super::flags_wiring::{JobRetry, job};
 
 use novo_layout::template::MAX_TEMPLATE_PAGES;
@@ -138,7 +138,7 @@ impl NovoApp {
         // A failed write below raises the flag again; a clean run leaves it off.
         self.job_clear(job::WORKSHOP);
         let name = self.machine_title().unwrap_or_default();
-        let paper = self.wb.workshop_paper;
+        let paper = self.wb.exports.paper;
         let (templates, too_big) = template_pdfs(&*self.machine()?, &name, paper);
         let mut done: Vec<String> = Vec::new();
         let mut skipped: Vec<String> = Vec::new();
@@ -325,7 +325,7 @@ impl NovoApp {
             ));
         }
         self.message_file(text, folder);
-        self.wb.last_export = Some(folder.to_owned());
+        self.wb.exports.last = Some(folder.to_owned());
         Some(folder.to_owned())
     }
 
@@ -346,7 +346,7 @@ impl NovoApp {
                 ),
                 &path,
             );
-            self.wb.last_export = Some(path.clone());
+            self.wb.exports.last = Some(path.clone());
             Some(path)
         } else {
             None

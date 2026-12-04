@@ -101,7 +101,7 @@ fn the_pack_needs_something_to_print_then_fills_one_folder() {
     );
 
     // The paper choice changes the template, and a second run replaces it.
-    d.app.wb.workshop_paper = Paper::A3;
+    d.app.wb.exports.paper = Paper::A3;
     d.app.export_workshop().expect("again");
     assert!(folder.join("1 Drilling template +CAB1 A3.pdf").exists());
 }

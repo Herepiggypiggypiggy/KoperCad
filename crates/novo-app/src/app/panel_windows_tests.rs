@@ -182,7 +182,7 @@ fn a_double_click_on_a_panel_title_maximises_it_and_again_restores_it() {
     settle(&mut d);
     let id = panel::id("outline_flyout");
     let home = rect_of(&d, id).expect("the navigator is shown");
-    let (_, canvas) = d.app.wb.canvas_area.unwrap();
+    let (_, canvas) = d.app.wb.pointer.canvas_area.unwrap();
 
     let t = double_click(&mut d, home.center_top() + egui::vec2(0.0, 10.0), 100.0);
     let big = rect_of(&d, id).unwrap();

@@ -123,7 +123,7 @@ fn the_punch_list_is_written_as_pdf() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "export.punch_list", None);
     d.frame();
-    let path = d.app.wb.last_export.clone().expect("a file was written");
+    let path = d.app.wb.exports.last.clone().expect("a file was written");
     assert!(path.starts_with(dir.path()) || path.exists(), "{path:?}");
     let bytes = std::fs::read(&path).unwrap();
     assert!(bytes.starts_with(b"%PDF"));

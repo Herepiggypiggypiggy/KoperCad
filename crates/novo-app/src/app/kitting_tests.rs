@@ -44,10 +44,10 @@ fn the_command_writes_a_pdf_next_to_the_project() {
     let file = dir.path().join("Plant 3.novo");
     assert!(d.app.save_to(&file));
     d.frame();
-    d.app.wb.last_export = None;
+    d.app.wb.exports.last = None;
     d.app.run_command(&ctx, "export.kitting", None);
     d.frame();
-    let path = d.app.wb.last_export.clone().expect("exported");
+    let path = d.app.wb.exports.last.clone().expect("exported");
     let name = path.file_name().unwrap().to_string_lossy().into_owned();
     assert!(
         name.contains("kitting list") && name.ends_with(".pdf"),

@@ -141,7 +141,7 @@ impl NovoApp {
     pub(super) fn ask_handover(&mut self) {
         self.ensure_notes_loaded();
         let notes = self.wb.notes.store().map_or(0, |s| s.len());
-        self.wb.handover_notes = false;
+        self.wb.revisions.handover_notes = false;
         let problems = self.problems();
         let summary = Summary::of(problems);
         if summary.errors + summary.warnings == 0 && notes == 0 {
@@ -165,7 +165,7 @@ impl NovoApp {
             .map(line)
             .collect();
         lines.sort_by_key(|l| !l.error);
-        self.wb.handover_ask = Some(HandoverAsk {
+        self.wb.revisions.handover = Some(HandoverAsk {
             summary,
             lines,
             notes,
@@ -173,7 +173,7 @@ impl NovoApp {
     }
 
     pub(super) fn handover_ask_dialog(&mut self, ctx: &egui::Context) {
-        let Some(ask) = self.wb.handover_ask.take() else {
+        let Some(ask) = self.wb.revisions.handover.take() else {
             return;
         };
         let (mut fix, mut anyway) = (false, false);
@@ -223,7 +223,7 @@ impl NovoApp {
             if ask.notes > 0 {
                 ui.add_space(4.0);
                 ui.checkbox(
-                    &mut self.wb.handover_notes,
+                    &mut self.wb.revisions.handover_notes,
                     format!(
                         "Include the {} review note{} (remarks between the people on the project) as 10 Review notes.pdf",
                         ask.notes,
@@ -266,7 +266,7 @@ impl NovoApp {
             self.learn_event(novo_learn::Event::Clicked("handover.anyway".to_owned()));
             self.export_handover();
         } else if !modal.should_close() {
-            self.wb.handover_ask = Some(ask);
+            self.wb.revisions.handover = Some(ask);
         }
     }
 
@@ -406,7 +406,7 @@ impl NovoApp {
         // 10. Review notes: remarks between the people on the project, so
         // only when the person ticked them in the question before writing.
         self.ensure_notes_loaded();
-        let include_notes = std::mem::take(&mut self.wb.handover_notes);
+        let include_notes = std::mem::take(&mut self.wb.revisions.handover_notes);
         let notes_table = {
             let project = self.backend.document()?.project();
             self.wb
@@ -552,7 +552,7 @@ impl NovoApp {
         }
         self.job_ok("export.handover");
         self.message_file(text, folder);
-        self.wb.last_export = Some(folder.to_owned());
+        self.wb.exports.last = Some(folder.to_owned());
         Some(folder.to_owned())
     }
 

@@ -12,9 +12,6 @@ mod autopilot;
 mod autopilot_tests;
 mod background_panel;
 mod bench;
-mod bench_packet;
-#[cfg(test)]
-mod bench_packet_tests;
 mod build_mode;
 #[cfg(test)]
 mod build_mode_tests;
@@ -62,10 +59,7 @@ mod controller_pad;
 mod controller_pad_tests;
 mod controller_widgets;
 mod count_words;
-mod crane_model_load;
-mod crane_model_state;
-mod crane_model_ui;
-mod crane_setup;
+mod crane;
 mod custom_device;
 #[cfg(test)]
 mod custom_device_tests;
@@ -87,15 +81,6 @@ mod dxf;
 mod electrical;
 mod electrical_plant;
 mod emc;
-mod emc_adapter;
-mod emc_demo;
-mod emc_plate;
-mod emc_record;
-mod emc_schematic;
-mod emc_stub;
-#[cfg(test)]
-mod emc_tests;
-mod emc_view;
 mod empty_export;
 mod enclosure_pick;
 mod eplan;
@@ -164,6 +149,7 @@ mod heat_run;
 #[cfg(test)]
 mod heat_run_tests;
 mod heat_saved;
+mod heat_scale_store;
 mod heat_settings;
 mod heat_shell;
 mod heat_spots;
@@ -214,19 +200,7 @@ mod live_hold_tests;
 mod machine;
 #[cfg(test)]
 mod machine_tests;
-mod macro_actions;
-#[cfg(test)]
-mod macro_actions_tests;
-mod macro_browser;
-#[cfg(test)]
-mod macro_browser_tests;
-#[cfg(test)]
-mod macro_company_tests;
-mod macro_editor;
-#[cfg(test)]
-mod macro_editor_tests;
-mod macro_mounting;
-mod macro_thumb;
+mod macros;
 mod manual;
 mod menu_bar;
 mod model_labels;
@@ -262,19 +236,10 @@ mod parts_quality;
 mod parts_suppliers;
 mod parts_table;
 mod pdf;
-mod pdf_3d;
-mod pdf_options;
 mod pin_offer;
 mod place_list;
 mod plate_export;
 mod plc;
-mod plc_card;
-mod plc_link;
-mod plc_list;
-#[cfg(test)]
-mod plc_list_tests;
-mod plc_run;
-mod plc_style;
 mod potentials;
 mod preferences;
 mod preferences_3d;
@@ -394,8 +359,6 @@ mod workspace;
 mod xref;
 
 #[cfg(test)]
-mod bench_tests;
-#[cfg(test)]
 mod cabinet_arrange_tests;
 #[cfg(test)]
 mod cabinet_flags_tests;
@@ -433,10 +396,12 @@ mod centre_tests;
 mod changes_tests;
 #[cfg(test)]
 mod checks_background_tests;
+mod chrome;
 #[cfg(test)]
 mod clipboard_tests;
 #[cfg(test)]
 mod compare_tests;
+mod construct;
 #[cfg(test)]
 mod context_menu_tests;
 #[cfg(test)]
@@ -465,6 +430,7 @@ mod flags_shell_tests;
 mod flags_tests;
 #[cfg(test)]
 mod flags_wiring_tests;
+mod frame;
 #[cfg(test)]
 mod gate1_tests;
 #[cfg(test)]
@@ -491,6 +457,8 @@ mod lesson_verify_cables;
 mod lesson_verify_outputs;
 #[cfg(test)]
 mod lesson_verify_terminals;
+mod lifecycle;
+mod messages;
 #[cfg(test)]
 mod numbering_tests;
 #[cfg(test)]
@@ -506,15 +474,12 @@ mod pages_scale_tests;
 #[cfg(test)]
 mod parts_table_tests;
 #[cfg(test)]
-mod pdf_3d_tests;
-#[cfg(test)]
-mod pdf_options_tests;
-#[cfg(test)]
 mod print_preview_tests;
 #[cfg(test)]
 mod problem_census_wiring_tests;
 #[cfg(test)]
 mod protection_tests;
+mod queries;
 #[cfg(test)]
 mod read_only_tests;
 #[cfg(test)]

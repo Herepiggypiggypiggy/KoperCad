@@ -90,7 +90,7 @@ impl NovoApp {
             Ok(()) => {
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 self.message_file(format!("{verb} {}", path.display()), &path);
-                self.wb.last_export = Some(path.clone());
+                self.wb.exports.last = Some(path.clone());
                 Some(path)
             }
             Err(e) => {
@@ -136,7 +136,7 @@ impl NovoApp {
                 Ok(()) => {
                     let verb = if replaced { "Replaced" } else { "Exported" };
                     self.message_file(format!("{verb} {}", path.display()), &path);
-                    self.wb.last_export = Some(path.clone());
+                    self.wb.exports.last = Some(path.clone());
                     first.get_or_insert(path);
                 }
                 Err(e) => {
@@ -209,7 +209,7 @@ impl NovoApp {
             Ok(()) => {
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 self.message_file(format!("{verb} {}", path.display()), &path);
-                self.wb.last_export = Some(path.clone());
+                self.wb.exports.last = Some(path.clone());
                 Some(path)
             }
             Err(e) => {

@@ -25,11 +25,11 @@ fn drive_of(i: usize) -> Drive {
 impl NovoApp {
     /// Opens the window with the usual choices.
     pub(in crate::app) fn open_crane_options(&mut self) {
-        self.wb.crane_new = Some(CraneOptions::default());
+        self.wb.project.crane_new = Some(CraneOptions::default());
     }
 
     pub(in crate::app) fn crane_options_dialog(&mut self, ctx: &egui::Context) {
-        let Some(mut options) = self.wb.crane_new else {
+        let Some(mut options) = self.wb.project.crane_new else {
             return;
         };
         let mut create = false;
@@ -72,12 +72,12 @@ from the library on each page. You can change all of it afterwards.",
             },
         );
         if create {
-            self.wb.crane_new = None;
+            self.wb.project.crane_new = None;
             self.new_crane_project(options);
         } else if modal.should_close() {
-            self.wb.crane_new = None;
+            self.wb.project.crane_new = None;
         } else {
-            self.wb.crane_new = Some(options);
+            self.wb.project.crane_new = Some(options);
         }
     }
 }

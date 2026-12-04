@@ -70,7 +70,7 @@ impl NovoApp {
             Ok(()) => {
                 self.job_clear(job::WIRE_IT);
                 self.message_file(format!("{verb} {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

@@ -177,11 +177,11 @@ impl NovoApp {
             .take(MAX_NETS)
             .map(|n| describe(project, &netlist, n))
             .collect();
-        self.wb.net_trace = Some(NetTrace { nets: infos, more });
+        self.wb.engineering.net_trace = Some(NetTrace { nets: infos, more });
     }
 
     pub(super) fn net_trace_window(&mut self, ctx: &egui::Context) {
-        let Some(trace) = self.wb.net_trace.take() else {
+        let Some(trace) = self.wb.engineering.net_trace.take() else {
             return;
         };
         let mut open = true;
@@ -239,7 +239,7 @@ impl NovoApp {
             });
         let keep = open && !ctx.input(|i| i.key_pressed(egui::Key::Escape));
         if keep {
-            self.wb.net_trace = Some(trace);
+            self.wb.engineering.net_trace = Some(trace);
         }
         if let Some(place) = jump {
             self.jump(place, true);
