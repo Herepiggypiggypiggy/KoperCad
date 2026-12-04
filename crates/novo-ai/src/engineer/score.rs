@@ -352,7 +352,7 @@ pub fn edit_score(before: &Project, after: &Project, build: Option<&Score>) -> E
     // calm: parts that moved should have moved by the same step (a shifted block)
     let mut steps: Vec<(i64, i64)> = Vec::new();
     for s in before.symbols() {
-        if let Some(a) = after.symbol(s.id) {
+        if let Some(a) = after.symbol(s.id).filter(|a| a.page == s.page) {
             let (dx, dy) = (
                 a.placement.origin.x - s.placement.origin.x,
                 a.placement.origin.y - s.placement.origin.y,
