@@ -343,6 +343,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 188005-language-file-with-bom-loads | Languages window: a language file saved with a byte order mark loads | Reports | both |  | 14 | - |
 | 188006-save-as-onto-a-damaged-project-is-refused | Save as onto a damaged project file refuses and says why | Project | both |  | 13 | - |
 | 188007-cad-file-with-order-number-after-other-words-is-checked | Add CAD files: a file named MCADPP0003371_3D_LC1D09BD is matched to LC1D09BD | Parts | both |  | 13 | - |
+| 188300-supply-macro-has-incoming-terminals | Three-phase supply macro: L1 L2 L3 enter at terminals above the main switch | Parts | both |  | 18 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
 | 18901-enclosure-spec-small-depth | Chosen enclosure, small box: depth error, no resonance note | Check | both |  | 22 | 20 |

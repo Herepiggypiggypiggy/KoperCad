@@ -26,9 +26,9 @@ pub(super) const SUPPLY_MACRO: &str = "Three-phase supply";
 /// The open supply points: the symbol's library key tail, the pin, the
 /// potential and its kind and volts.
 const POINTS: &[(&str, &str, &str, PotentialKind, f64)] = &[
-    ("main_switch_3p", "1", "L1", PotentialKind::Line, 400.0),
-    ("main_switch_3p", "3", "L2", PotentialKind::Line, 400.0),
-    ("main_switch_3p", "5", "L3", PotentialKind::Line, 400.0),
+    ("terminal#0", "1", "L1", PotentialKind::Line, 400.0),
+    ("terminal#1", "1", "L2", PotentialKind::Line, 400.0),
+    ("terminal#2", "1", "L3", PotentialKind::Line, 400.0),
     ("terminal_n", "1", "N", PotentialKind::Neutral, 0.0),
     (
         "terminal_pe",
@@ -69,11 +69,25 @@ pub(super) fn feed_open_points(
     };
     let mut placed = 0;
     for &(key, pin_name, name, kind, volts) in POINTS {
-        let found = tx.project().symbols().find_map(|s| {
-            let mine = members.iter().any(|m| *m == s.id.into());
-            let pin = s.pins.iter().position(|p| p.name == pin_name)?;
-            (mine && s.symbol.0.ends_with(key)).then_some((s.id, pin as u16, s.pins[pin].direction))
-        });
+        // `terminal#n` is the n-th plain terminal of the macro from the left: the three
+        // incoming line terminals L1 L2 L3.
+        let (tail, nth) = match key.split_once('#') {
+            Some((tail, n)) => (tail, n.parse::<usize>().unwrap_or(0)),
+            None => (key, 0),
+        };
+        let mut candidates: Vec<_> = tx
+            .project()
+            .symbols()
+            .filter(|s| members.iter().any(|m| *m == s.id.into()))
+            .filter(|s| s.symbol.0.ends_with(tail) && !s.symbol.0.ends_with(&format!("_{tail}")))
+            .filter_map(|s| {
+                let pin = s.pins.iter().position(|p| p.name == pin_name)?;
+                let x = tx.project().endpoint_position(Endpoint::pin(s.id, pin as u16))?.x;
+                Some((x, s.id, pin as u16, s.pins[pin].direction))
+            })
+            .collect();
+        candidates.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let found = candidates.get(nth).map(|c| (c.1, c.2, c.3));
         let Some((symbol, pin, dir)) = found else {
             continue;
         };
