@@ -160,3 +160,11 @@ Moved files:
 `keys`, `selection`, `wiring`, `pages`, `revisions`, `settings_parts`, `plc`. Test ids gain the topic:
 `app::gate1_tests::<test>` is now `app::gate1_tests::<topic>::<test>`. `cargo nextest list -p novo-app` is 2668 tests
 before and after with an exact mapping.
+
+## Lane 6 PR 7: cabinet tests split by topic
+
+`app/cabinet/tests/cabinet.rs` (2701 lines, 65 tests of which 4 are ignored fixture writers) is now `app/cabinet/tests/cabinet/`:
+`mod.rs` keeps the shared helpers (`add_cabinet`, `lesson_at`, `step_done` stay at `cabinet::tests::cabinet::`, so
+group, commissioning and view3d tests are unchanged) and eight topic files hold the tests: `fixtures`, `lessons`,
+`exports`, `place_all`, `table`, `inspector`, `workspace_heat`, `plate_edit`. Ids gain the topic segment.
+`cargo nextest list -p novo-app` is 2678 before and after with an exact mapping.
