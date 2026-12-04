@@ -8,13 +8,13 @@ use std::path::{Path, PathBuf};
 use novo_emc::{Report, Severity, Status, Subject};
 use novo_reports::{Cell, Column, ReportOutput, Section};
 
-use super::pdf::{replaceable_path, write_replacing};
-use super::standards::report::wrap;
-use super::{Level, NovoApp, projects_dir};
+use crate::app::pdf::{replaceable_path, write_replacing};
+use crate::app::standards::report::wrap;
+use crate::app::{Level, NovoApp, projects_dir};
 
 /// Which file the record is written as.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum EmcRecordFormat {
+pub(in crate::app) enum EmcRecordFormat {
     Pdf,
     Excel,
 }
@@ -94,7 +94,7 @@ fn to_do(f: &novo_emc::Finding, wrapped: bool) -> Vec<String> {
 /// `wrapped` the long texts are broken into lines for a printed page; without
 /// it each finding is one row for a spreadsheet. `date` and `version` say
 /// when and by which program the record was made.
-pub(super) fn record_output(
+pub(in crate::app) fn record_output(
     project_name: &str,
     report: &Report,
     name_of: &dyn Fn(Subject) -> String,
@@ -367,7 +367,7 @@ fn record_path(file: Option<&Path>, dir: Option<&Path>, name: &str, ext: &str) -
             file.with_file_name(format!("{stem} EMC record.{ext}"))
         }
         None => {
-            let stem = Path::new(&super::project_file_name(name))
+            let stem = Path::new(&crate::app::project_file_name(name))
                 .with_extension("")
                 .to_string_lossy()
                 .into_owned();
@@ -407,7 +407,7 @@ fn first_unused(path: &Path) -> PathBuf {
 
 impl NovoApp {
     /// Writes the EMC record next to the project and says where it went.
-    pub(super) fn export_emc_record(&mut self, format: EmcRecordFormat) -> Option<PathBuf> {
+    pub(in crate::app) fn export_emc_record(&mut self, format: EmcRecordFormat) -> Option<PathBuf> {
         let name = self.project_name()?;
         let ext = match format {
             EmcRecordFormat::Pdf => "pdf",
@@ -422,7 +422,11 @@ impl NovoApp {
     }
 
     /// The record of the open project as a report.
-    pub(super) fn emc_record_output(&self, name: &str, wrapped: bool) -> Option<ReportOutput> {
+    pub(in crate::app) fn emc_record_output(
+        &self,
+        name: &str,
+        wrapped: bool,
+    ) -> Option<ReportOutput> {
         let project = self.backend.document()?.project();
         let netlist = project.netlist();
         let input = novo_emc::project::input_of(project, &netlist);
@@ -448,14 +452,14 @@ impl NovoApp {
             name,
             &report,
             &tag,
-            &super::revisions::today(),
+            &crate::app::revisions::today(),
             env!("CARGO_PKG_VERSION"),
             wrapped,
         ))
     }
 
     /// Writes the record to `path`.
-    pub(super) fn write_emc_record(
+    pub(in crate::app) fn write_emc_record(
         &mut self,
         format: EmcRecordFormat,
         path: &Path,
