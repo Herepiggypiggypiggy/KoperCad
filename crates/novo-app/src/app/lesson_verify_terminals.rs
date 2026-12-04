@@ -408,10 +408,10 @@ fn terminal_strips_steps_work_in_the_window() {
 
     // next-proposal: Tab moves the highlight.
     l.open("next-proposal");
-    assert_eq!(l.d.app.wb.proposal, 0);
+    assert_eq!(l.d.app.wb.jump.proposal, 0);
     l.press(egui::Key::Tab);
     assert_eq!(
-        l.d.app.wb.proposal, 1,
+        l.d.app.wb.jump.proposal, 1,
         "the highlight moved to the next proposal"
     );
     l.ticked("next-proposal");
@@ -1060,6 +1060,7 @@ fn interruption_points_run(by_solve: bool) {
     assert!(
         l.d.app
             .wb
+            .jump
             .occurrences
             .as_ref()
             .is_some_and(|o| o.len() >= 3),

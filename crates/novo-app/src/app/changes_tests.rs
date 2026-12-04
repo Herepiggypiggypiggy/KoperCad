@@ -21,7 +21,7 @@ fn the_changes_tab_waits_for_a_revision_then_marks_the_changed_pages() {
     d.app.outline_mode = OutlineMode::Changes;
     d.app.outline_open = true;
     d.frame();
-    assert!(d.app.wb.changes.is_none());
+    assert!(d.app.wb.changes_ui.mode.is_none());
     assert!(!d.app.page_has_changes(page));
     let issued = d
         .app
@@ -31,7 +31,10 @@ fn the_changes_tab_waits_for_a_revision_then_marks_the_changed_pages() {
     d.app.changed_outside_canvas(&issued.changes);
     d.frame();
     d.frame();
-    assert!(d.app.wb.changes.is_some(), "the tab turns the mode on");
+    assert!(
+        d.app.wb.changes_ui.mode.is_some(),
+        "the tab turns the mode on"
+    );
     assert!(!d.app.page_has_changes(page), "nothing changed yet");
     d.app
         .backend
@@ -76,7 +79,8 @@ fn clicking_a_change_row_opens_its_page_and_selects_the_object() {
     let row = d
         .app
         .wb
-        .changes
+        .changes_ui
+        .mode
         .as_mut()
         .map(|m| {
             let project = d.app.backend.document().unwrap().project();
@@ -201,18 +205,27 @@ fn closing_the_changes_card_keeps_the_tab_from_turning_it_back_on() {
     d.app.outline_open = true;
     d.frame();
     d.frame();
-    assert!(d.app.wb.changes.is_some(), "the tab turns the mode on");
+    assert!(
+        d.app.wb.changes_ui.mode.is_some(),
+        "the tab turns the mode on"
+    );
     // What the card's close button does.
-    d.app.wb.changes = None;
-    d.app.wb.changes_closed = true;
+    d.app.wb.changes_ui.mode = None;
+    d.app.wb.changes_ui.closed = true;
     d.frame();
     d.frame();
-    assert!(d.app.wb.changes.is_none(), "the tab leaves the mode off");
+    assert!(
+        d.app.wb.changes_ui.mode.is_none(),
+        "the tab leaves the mode off"
+    );
     // Another tab and back is a fresh opening.
     d.app.outline_mode = OutlineMode::Pages;
     d.frame();
     d.app.outline_mode = OutlineMode::Changes;
     d.frame();
     d.frame();
-    assert!(d.app.wb.changes.is_some(), "reopening the tab turns it on");
+    assert!(
+        d.app.wb.changes_ui.mode.is_some(),
+        "reopening the tab turns it on"
+    );
 }

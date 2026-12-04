@@ -669,7 +669,7 @@ impl NovoApp {
             _ => None,
         };
         if place.is_some() {
-            self.wb.pending = place;
+            self.wb.jump.pending = place;
         }
     }
 
@@ -1405,7 +1405,7 @@ mod tests {
         assert!(d.app.reports_view.picked.is_some(), "the row is picked");
         assert!(d.app.reports_picked().is_some(), "the status bar names it");
         // Opening the drawing lands on the picked device's page.
-        let place = d.app.wb.pending.expect("a pending selection");
+        let place = d.app.wb.jump.pending.expect("a pending selection");
         d.app.switch_workspace(Workspace::Schematic);
         assert_eq!(d.app.current_page, Some(place.page));
         d.frame();

@@ -185,22 +185,22 @@ pub(crate) struct ShortcutSheet {
 impl NovoApp {
     /// `view.shortcuts`: opens the sheet, or closes it when it is open.
     pub(super) fn toggle_shortcuts(&mut self) {
-        self.wb.shortcuts.open = !self.wb.shortcuts.open;
-        self.wb.shortcuts.filter.clear();
+        self.wb.shell.shortcuts.open = !self.wb.shell.shortcuts.open;
+        self.wb.shell.shortcuts.filter.clear();
     }
 
     pub(super) fn shortcuts_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.shortcuts.open {
+        if !self.wb.shell.shortcuts.open {
             return;
         }
         // Esc clears the filter first, a second Esc closes (the modal sees
         // an Esc that is still there).
-        if !self.wb.shortcuts.filter.is_empty()
+        if !self.wb.shell.shortcuts.filter.is_empty()
             && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
         {
-            self.wb.shortcuts.filter.clear();
+            self.wb.shell.shortcuts.filter.clear();
         }
-        let sections = sections(&self.wb.keymap, &self.wb.shortcuts.filter);
+        let sections = sections(&self.wb.keymap, &self.wb.shell.shortcuts.filter);
         let mut run: Option<&'static str> = None;
         let width = novo_theme::dialog_width::MEDIUM;
         let modal = super::panel::modal_fill(
@@ -215,7 +215,7 @@ impl NovoApp {
                  tool.cable = Ctrl+Shift+C",
                 );
                 let field = ui.add(
-                    egui::TextEdit::singleline(&mut self.wb.shortcuts.filter)
+                    egui::TextEdit::singleline(&mut self.wb.shell.shortcuts.filter)
                         .hint_text("Type to filter (English or Dutch)")
                         .desired_width(f32::INFINITY),
                 );
@@ -238,11 +238,11 @@ impl NovoApp {
             },
         );
         if let Some(id) = run {
-            self.wb.shortcuts.open = false;
+            self.wb.shell.shortcuts.open = false;
             self.settings.remember_action(id);
             self.wb.queued.push(id);
         } else if modal.should_close() {
-            self.wb.shortcuts.open = false;
+            self.wb.shell.shortcuts.open = false;
         }
     }
 }

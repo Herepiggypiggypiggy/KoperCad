@@ -606,7 +606,7 @@ impl NovoApp {
 
     /// How far commissioning is, or `None` when it never started.
     fn commissioning_facts(&mut self) -> Option<CommissioningFacts> {
-        let mode = self.wb.commissioning.as_ref()?;
+        let mode = self.wb.modes.commissioning.as_ref()?;
         if mode.store.is_empty() {
             return None;
         }

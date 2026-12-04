@@ -46,7 +46,7 @@ fn a_thumbnail_opens_the_picture_in_a_window() {
     std::fs::write(&file, picture(64, 48, image::ImageFormat::Png)).unwrap();
     let broken = dir.path().join("broken.jpg");
     std::fs::write(&broken, b"not really a jpeg").unwrap();
-    let mode = d.app.wb.commissioning.as_mut().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
     mode.tab = super::commissioning::Tab::Punch;
     let id = mode.store.add_punch(PunchItem {
         id: 0,
@@ -75,6 +75,7 @@ fn a_thumbnail_opens_the_picture_in_a_window() {
     assert!(
         d.app
             .wb
+            .modes
             .commissioning
             .as_ref()
             .unwrap()
@@ -92,7 +93,16 @@ fn a_thumbnail_opens_the_picture_in_a_window() {
         }]);
     }
     d.frame();
-    let open = d.app.wb.commissioning.as_ref().unwrap().viewer.open.clone();
+    let open = d
+        .app
+        .wb
+        .modes
+        .commissioning
+        .as_ref()
+        .unwrap()
+        .viewer
+        .open
+        .clone();
     assert!(
         open.is_some_and(|(name, _)| name.ends_with(".png")),
         "the window opens"

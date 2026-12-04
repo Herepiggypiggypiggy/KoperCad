@@ -335,12 +335,12 @@ impl Drive {
         self.app.wb.engineering.calculations = None;
         self.app.wb.engineering.electrical = None;
         self.app.wb.engineering.safety = None;
-        self.app.wb.bench = None;
-        self.app.wb.build = None;
-        self.app.wb.autopilot = None;
+        self.app.wb.modes.bench = None;
+        self.app.wb.modes.build = None;
+        self.app.wb.modes.autopilot = None;
         self.app.wb.revisions.handover = None;
         self.app.wb.exports.print_preview = None;
-        self.app.wb.centre = None;
+        self.app.wb.shell.centre = None;
         self.app.protection.open = false;
         // And so would a dialog (settings, shortcuts): Escape closes each.
         // The dialogs that lessons leave open stay, as they did before

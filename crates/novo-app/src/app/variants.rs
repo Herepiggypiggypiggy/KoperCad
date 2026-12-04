@@ -169,13 +169,13 @@ fn value_text(v: &Value) -> String {
 impl NovoApp {
     pub(super) fn open_options(&mut self) {
         if self.backend.document().is_some() {
-            self.wb.options = Some(OptionsWindow::default());
+            self.wb.sheet_windows.options = Some(OptionsWindow::default());
         }
     }
 
     pub(super) fn open_generate(&mut self) {
         if self.backend.document().is_some() {
-            self.wb.generate = Some(GenerateWindow::default());
+            self.wb.sheet_windows.generate = Some(GenerateWindow::default());
         }
     }
 
@@ -212,7 +212,7 @@ impl NovoApp {
     // ----- project options -----------------------------------------------
 
     pub(super) fn options_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.options.take() else {
+        let Some(mut win) = self.wb.sheet_windows.options.take() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
@@ -521,7 +521,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         }
         let _ = touched;
         if open {
-            self.wb.options = Some(win);
+            self.wb.sheet_windows.options = Some(win);
         }
     }
 
@@ -669,7 +669,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
     }
 
     pub(super) fn generate_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.generate.take() else {
+        let Some(mut win) = self.wb.sheet_windows.generate.take() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
@@ -854,7 +854,7 @@ parameter. Pages and tags are made fresh; nothing is generated if any row has a 
             }
         }
         if open {
-            self.wb.generate = Some(win);
+            self.wb.sheet_windows.generate = Some(win);
         }
     }
 

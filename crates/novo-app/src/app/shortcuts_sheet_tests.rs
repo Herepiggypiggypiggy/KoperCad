@@ -82,10 +82,10 @@ fn the_command_opens_and_closes_the_sheet() {
     d.app.wb.queued.push("view.shortcuts");
     d.frame();
     d.frame();
-    assert!(d.app.wb.shortcuts.open);
+    assert!(d.app.wb.shell.shortcuts.open);
     d.app.wb.queued.push("view.shortcuts");
     d.frame();
-    assert!(!d.app.wb.shortcuts.open);
+    assert!(!d.app.wb.shell.shortcuts.open);
 }
 
 /// A command with a key in the default keymap works, so it must never be
