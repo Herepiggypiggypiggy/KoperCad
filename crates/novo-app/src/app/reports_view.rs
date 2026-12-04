@@ -35,7 +35,7 @@ const WIDE_MAX_COLUMN: f32 = 230.0;
 const SAVED_PX_PER_CHAR: f32 = 7.5;
 const SAVED_MAX_COLUMN: f32 = 340.0;
 
-use super::learn_ui::chip_button;
+use super::learn::ui::chip_button;
 use super::workspace::Workspace;
 use super::{Level, NovoApp};
 

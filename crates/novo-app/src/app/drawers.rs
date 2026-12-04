@@ -10,7 +10,7 @@ use novo_xref::Place;
 
 use super::cable::controls::{CableAction, CableEdit, cable_controls};
 use super::cable::cores::{candidate_wires, core_cells, header_controls, proposals_section};
-use super::learn_ui::chip_button;
+use super::learn::ui::chip_button;
 use super::part_picker::{Candidate, cable_candidates};
 use super::terminal_edit::{ToolbarAction, strip_toolbar};
 use super::terminals::strip_table;

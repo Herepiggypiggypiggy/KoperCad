@@ -10,8 +10,8 @@ use novo_learn::{Demo, Phase, Span, Target, parse_markup};
 use novo_theme::icons;
 use novo_theme::widgets::{icon_button, section_label};
 
-use super::NovoApp;
-use super::learn::Move;
+use crate::app::NovoApp;
+use crate::app::learn::Move;
 
 /// What a press on the card asks for.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -34,7 +34,7 @@ enum CardAction {
 }
 
 /// The card's words for one frame, copied out so drawing needs no borrow.
-pub(super) struct Card {
+pub(in crate::app) struct Card {
     header: String,
     /// "2 of 14": kept whole when a long title is cut.
     counter: String,
@@ -47,7 +47,7 @@ pub(super) struct Card {
     /// Steps done of the lesson, 0 to 1, for the bar under the header.
     fraction: f32,
     ticked: bool,
-    pub(super) finished: bool,
+    pub(in crate::app) finished: bool,
     can_next: bool,
     first: bool,
     show_me: bool,
@@ -55,34 +55,34 @@ pub(super) struct Card {
     how: Vec<(String, bool)>,
     /// A demonstration is on show (playing, or settled on its markers).
     demo_on: bool,
-    pub(super) next_lessons: Vec<(String, String)>,
+    pub(in crate::app) next_lessons: Vec<(String, String)>,
     /// A challenge: the goal is stated, the way is not.
     #[cfg_attr(not(test), allow(dead_code))]
-    pub(super) challenge: bool,
+    pub(in crate::app) challenge: bool,
     /// The hints the learner has opened, and how many there are.
-    pub(super) hints_open: Vec<String>,
-    pub(super) hints_total: usize,
+    pub(in crate::app) hints_open: Vec<String>,
+    pub(in crate::app) hints_total: usize,
     /// A prediction question: the options, the one chosen, the right one and
     /// the reason, shown once chosen.
-    pub(super) predict: Option<PredictView>,
+    pub(in crate::app) predict: Option<PredictView>,
     /// What was wrong, for the end of a challenge, and whether "Do it for
     /// me" did the repair.
-    pub(super) explain: String,
-    pub(super) helped: bool,
+    pub(in crate::app) explain: String,
+    pub(in crate::app) helped: bool,
     /// Skip does the step for the learner (it has a `solve`).
     skip_does_it: bool,
     /// The lesson ships a finished drawing and the learner is at its end.
-    pub(super) can_open_finished: bool,
+    pub(in crate::app) can_open_finished: bool,
     confirm_finished: bool,
     words: Words,
 }
 
 /// The prediction question of a step as the card shows it.
-pub(super) struct PredictView {
-    pub(super) options: Vec<String>,
-    pub(super) chosen: Option<usize>,
-    pub(super) answer: usize,
-    pub(super) why: String,
+pub(in crate::app) struct PredictView {
+    pub(in crate::app) options: Vec<String>,
+    pub(in crate::app) chosen: Option<usize>,
+    pub(in crate::app) answer: usize,
+    pub(in crate::app) why: String,
 }
 
 #[derive(Default)]
@@ -120,10 +120,10 @@ struct Words {
 
 impl NovoApp {
     /// The lesson card, the pointer and the notes, late in the frame.
-    pub(super) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+    pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         if !self.learn.card_on() {
-            super::panel::reserve_bottom_right(ctx, 0.0);
-            super::panel::reserve_bottom_left(ctx, None);
+            crate::app::panel::reserve_bottom_right(ctx, 0.0);
+            crate::app::panel::reserve_bottom_left(ctx, None);
             return;
         }
         self.pointer(ctx, canvas);
@@ -143,20 +143,20 @@ impl NovoApp {
         // In the Cabinet the inspector, which a lesson step opens and reads
         // from, takes the whole right edge: the card parks bottom left, beside
         // the plate, so neither covers the other at 1366x768.
-        let side = if self.workspace() == super::workspace::Workspace::Cabinet {
-            super::panel::Side::BottomLeft
+        let side = if self.workspace() == crate::app::workspace::Workspace::Cabinet {
+            crate::app::panel::Side::BottomLeft
         } else {
-            super::panel::Side::BottomRight
+            crate::app::panel::Side::BottomRight
         };
         // Docked, the card opens tall enough for its text and the Next, Skip
         // and Show me buttons (a person's own height stays).
-        super::panel_dock::open_at(ctx, "lesson_card", 520.0);
-        let card_rect = super::panel::Panel::new(
+        crate::app::panel_dock::open_at(ctx, "lesson_card", 520.0);
+        let card_rect = crate::app::panel::Panel::new(
             "lesson_card",
             self.learn.say("learn"),
             canvas,
             side,
-            super::panel::CORNER_CARD_WIDTH,
+            crate::app::panel::CORNER_CARD_WIDTH,
         )
         .fixed_open()
         .fit()
@@ -170,15 +170,15 @@ impl NovoApp {
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
         // Docked, the card is a pane of the right strip and reserves nothing.
-        let docked = super::panel_dock::slot_of(ctx, "lesson_card").is_some();
+        let docked = crate::app::panel_dock::slot_of(ctx, "lesson_card").is_some();
         let parked = card_rect.is_finite()
             && !docked
-            && side == super::panel::Side::BottomRight
-            && !super::panel::is_moved(ctx, super::panel::id("lesson_card"));
-        super::panel::reserve_bottom_right(
+            && side == crate::app::panel::Side::BottomRight
+            && !crate::app::panel::is_moved(ctx, crate::app::panel::id("lesson_card"));
+        crate::app::panel::reserve_bottom_right(
             ctx,
             if parked {
-                card_rect.height() + super::panel::MARGIN
+                card_rect.height() + crate::app::panel::MARGIN
             } else {
                 0.0
             },
@@ -186,11 +186,11 @@ impl NovoApp {
         // Dialogs open right of a card parked at the left, not over it.
         let parked_left = card_rect.is_finite()
             && !docked
-            && side == super::panel::Side::BottomLeft
-            && !super::panel::is_moved(ctx, super::panel::id("lesson_card"));
-        super::panel::reserve_bottom_left(
+            && side == crate::app::panel::Side::BottomLeft
+            && !crate::app::panel::is_moved(ctx, crate::app::panel::id("lesson_card"));
+        crate::app::panel::reserve_bottom_left(
             ctx,
-            parked_left.then_some(card_rect.max.x + super::panel::MARGIN),
+            parked_left.then_some(card_rect.max.x + crate::app::panel::MARGIN),
         );
         match action {
             Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
@@ -219,7 +219,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn card(&self) -> Option<Card> {
+    pub(in crate::app) fn card(&self) -> Option<Card> {
         let run = self.learn.run.as_ref()?;
         let lang = self.learn.lang;
         let lesson = run.lesson();
@@ -375,12 +375,12 @@ impl NovoApp {
         ui.horizontal_wrapped(|ui| {
             section_label(ui, &card.header);
         });
-        super::learn_suite::progress_bar(ui, card.fraction);
+        crate::app::learn::suite::progress_bar(ui, card.fraction);
         ui.add_space(4.0);
         if card.finished {
             ui.label(egui::RichText::new(format!("✓ {}", card.words.done)).strong());
             if card.explain.is_empty() {
-                super::window_help::mark(ui, &card.words.done_text);
+                crate::app::window_help::mark(ui, &card.words.done_text);
             } else {
                 ui.label(
                     egui::RichText::new(if card.helped {
@@ -539,7 +539,7 @@ impl NovoApp {
                 }
             }
             if card.greyed {
-                super::window_help::mark(ui, &card.words.greyed_note);
+                crate::app::window_help::mark(ui, &card.words.greyed_note);
             }
             ui.add_space(2.0);
             if confirm {
@@ -590,7 +590,7 @@ impl NovoApp {
         let spans = match parse_markup(text) {
             Ok(spans) => spans,
             Err(e) => {
-                super::flags_shell::inline_flag(
+                crate::app::flags_shell::inline_flag(
                     ui,
                     true,
                     false,
@@ -621,7 +621,7 @@ impl NovoApp {
                             );
                         }
                         Span::Ui(id) => {
-                            let name = super::learn_labels::any_anchor_label(id)
+                            let name = crate::app::learn::labels::any_anchor_label(id)
                                 .or_else(|| self.learn.labels.get(id).cloned())
                                 .unwrap_or_else(|| id.rsplit('.').next().unwrap_or(id).to_owned());
                             ui.label(egui::RichText::new(name).strong());
@@ -744,7 +744,11 @@ impl NovoApp {
 
     /// The screen rectangle of a target: a registered control, or a spot on
     /// the page shown.
-    pub(super) fn target_rect(&self, target: &Target, canvas: egui::Rect) -> Option<egui::Rect> {
+    pub(in crate::app) fn target_rect(
+        &self,
+        target: &Target,
+        canvas: egui::Rect,
+    ) -> Option<egui::Rect> {
         if let Some(ui) = &target.ui {
             return ui.ids().iter().rev().find_map(|id| self.learn_anchor(id));
         }
@@ -780,7 +784,7 @@ impl NovoApp {
 fn click_target_greyed(ctx: &egui::Context, check: &novo_learn::Check) -> bool {
     use novo_learn::Check;
     match check {
-        Check::Clicked(id) => super::cabinet_bar::is_greyed(ctx, id),
+        Check::Clicked(id) => crate::app::cabinet_bar::is_greyed(ctx, id),
         Check::Any(list) | Check::All(list) => list.iter().any(|c| click_target_greyed(ctx, c)),
         _ => false,
     }
@@ -797,7 +801,10 @@ fn named_icon(ui: &mut egui::Ui, icon: &str, name: &str, tip: &str) -> egui::Res
 
 /// Draws a lesson chip from [`LearnState::chip`] and returns the lesson id
 /// when it is clicked.
-pub(super) fn chip_button(ui: &mut egui::Ui, chip: Option<&(String, String)>) -> Option<String> {
+pub(in crate::app) fn chip_button(
+    ui: &mut egui::Ui,
+    chip: Option<&(String, String)>,
+) -> Option<String> {
     let (id, label) = chip?;
     ui.small_button(label).clicked().then(|| id.clone())
 }
