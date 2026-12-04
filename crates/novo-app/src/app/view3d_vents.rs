@@ -7,8 +7,8 @@ use eframe::egui;
 use novo_thermal::gaps::{self, Filter, FilterClass, IpClass};
 use novo_thermal::model::Enclosure;
 
-use super::heat_openings::{self, Role};
-use super::heat_settings::{HeatSettings, Kind, MIN_SIZE_MM, VentSpec, Wall};
+use crate::app::heat::openings::Role;
+use crate::app::heat::settings::{HeatSettings, Kind, MIN_SIZE_MM, VentSpec, Wall};
 
 const WIDTH: f32 = 316.0;
 
@@ -38,9 +38,11 @@ pub(super) fn show(
     // The Cooling what-if window hangs at the left edge: the panel starts
     // beside it until the person moves the panel.
     // The window's own width (it grows past its nominal one with a scroll bar).
-    let whatif_right = super::heat_whatif::drawn_rect(ctx)
-        .map_or(super::heat_whatif::WINDOW_WIDTH, |r| r.max.x - view.min.x)
-        .max(super::heat_whatif::WINDOW_WIDTH);
+    let whatif_right = crate::app::heat::whatif::drawn_rect(ctx)
+        .map_or(crate::app::heat::whatif::WINDOW_WIDTH, |r| {
+            r.max.x - view.min.x
+        })
+        .max(crate::app::heat::whatif::WINDOW_WIDTH);
     let (view, below_whatif) = whatif_placement(ctx, view, whatif_right, shown.whatif_open);
     super::panel::Panel::new(
         "view3d_vents",
@@ -95,7 +97,7 @@ fn whatif_placement(
             None,
         );
     }
-    let under = super::heat_whatif::drawn_rect(ctx)
+    let under = crate::app::heat::whatif::drawn_rect(ctx)
         .map_or(super::view3d_controls::below(ctx), |r| {
             r.max.y - view.min.y + super::panel::MARGIN
         });
@@ -194,7 +196,7 @@ fn body(
     for i in 0..settings.vents.len() {
         let spec = settings.vents[i];
         let flow = flows.get(i).copied().flatten();
-        let role = heat_openings::role_of(&spec, flow);
+        let role = crate::app::heat::openings::role_of(&spec, flow);
         let open = settings.selected == Some(i);
         ui.add_space(2.0);
         ui.horizontal(|ui| {
@@ -204,7 +206,7 @@ fn body(
                 "{}  {}, {}",
                 i + 1,
                 spec.kind.label(),
-                heat_openings::wall_phrase(spec.wall)
+                crate::app::heat::openings::wall_phrase(spec.wall)
             );
             // No tooltip: it would sit on the row that is being pointed at.
             let row = ui.selectable_label(open, title);
@@ -345,8 +347,8 @@ fn body(
             super::window_help::add(ui.ctx(), why);
         }
     }
-    super::heat_inside_fans::section(ui, settings, e);
-    super::heat_shell::section(ui, settings, e);
+    crate::app::heat::inside_fans::section(ui, settings, e);
+    crate::app::heat::shell::section(ui, settings, e);
     super::window_help::add(
         ui.ctx(),
         "Walls are named as seen from the front of the cabinet; the one you pick is tinted. \
@@ -441,7 +443,7 @@ fn balance_line(flows: &[Option<f64>], settings: &HeatSettings, running: bool) -
     for (v, q) in settings.vents.iter().zip(flows) {
         let Some(q) = q else { continue };
         any = true;
-        match heat_openings::role_of(v, Some(*q)) {
+        match crate::app::heat::openings::role_of(v, Some(*q)) {
             Role::In => inflow += q.abs(),
             Role::Out => outflow += q.abs(),
             Role::Open => {}
@@ -895,11 +897,11 @@ const GRILLE_SPEED_M_S: f64 = 1.5;
 
 /// The proposal of the Cooling selection when it is a fan or a filter fan.
 pub(super) fn suggestion(
-    sol: &super::heat_run::Solution,
-    cooling: &mut super::heat_cooling::CoolingSettings,
+    sol: &crate::app::heat::run::Solution,
+    cooling: &mut crate::app::heat::cooling::CoolingSettings,
 ) -> Option<Suggestion> {
     use novo_thermal::cooling::Kind as Cool;
-    let (_, selection) = super::heat_cooling::selection_for(sol, cooling)?;
+    let (_, selection) = crate::app::heat::cooling::selection_for(sol, cooling)?;
     let choice = selection.proposal()?;
     let kind = match choice.product.kind {
         Cool::Fan => Kind::Fan,
@@ -935,7 +937,7 @@ mod tests {
     #[test]
     fn beside_the_whatif_window_the_panel_never_meets_the_heat_window() {
         let ctx = egui::Context::default();
-        let whatif = super::super::heat_whatif::WINDOW_WIDTH;
+        let whatif = crate::app::heat::whatif::WINDOW_WIDTH;
         for (w, h, beside) in [
             (912.0, 620.0, false),
             (1366.0, 700.0, true),

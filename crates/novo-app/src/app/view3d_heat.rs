@@ -7,8 +7,8 @@ use eframe::egui;
 use novo_theme::tokens as t;
 
 use super::heat::{self, HeatState};
-use super::heat_settings::{LEVELS, MODELS};
-use super::heat_status::SimStatus;
+use crate::app::heat::settings::{LEVELS, MODELS};
+use crate::app::heat::status::SimStatus;
 
 /// Margin from the view's corner, in points.
 const MARGIN: f32 = 12.0;
@@ -32,7 +32,7 @@ fn anchor(view: egui::Rect) -> egui::Pos2 {
 /// middle stays visible, the cube stays usable and the list gets the height.
 pub(super) fn advice_pos(view: egui::Rect) -> egui::Pos2 {
     egui::pos2(
-        view.max.x - super::heat_sweep::WINDOW_WIDTH - CUBE_SIZE - 2.0 * CUBE_MARGIN,
+        view.max.x - crate::app::heat::sweep::WINDOW_WIDTH - CUBE_SIZE - 2.0 * CUBE_MARGIN,
         view.min.y + CUBE_MARGIN,
     )
 }
@@ -52,7 +52,7 @@ pub(super) fn whatif_pos(view: egui::Rect) -> egui::Pos2 {
 /// the bottom edge.
 pub(super) fn whatif_room(view: egui::Rect) -> f32 {
     let free = view.height() - MARGIN - TOOLBAR_CLEAR;
-    (free - super::heat_whatif::CHROME).clamp(120.0, super::heat_whatif::MAX_BODY)
+    (free - crate::app::heat::whatif::CHROME).clamp(120.0, crate::app::heat::whatif::MAX_BODY)
 }
 
 /// The cube's rectangle, as `novo-view3d` draws it.
@@ -143,13 +143,13 @@ pub(super) fn show(
         if let Some(sol) = state.solution() {
             jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
             let running = state.running();
-            super::heat_cooling::show(ui, &sol, &mut state.cooling, stale, running);
+            crate::app::heat::cooling::show(ui, &sol, &mut state.cooling, stale, running);
         } else if let Some(saved) = state.saved.clone() {
             let out_of_date = state
                 .live
                 .current_scenario_key()
                 .is_some_and(|k| k != saved.scenario_key);
-            super::heat_saved::show(ui, &saved, out_of_date);
+            crate::app::heat::saved::show(ui, &saved, out_of_date);
         }
         ui.horizontal_wrapped(|ui| heat::simulate_controls_with(ui, state, false));
         let running = state.running();
@@ -176,8 +176,8 @@ pub(super) fn show(
             egui::CollapsingHeader::new("Where each device's heat goes")
                 .id_salt("view3d_heat_paths")
                 .show(ui, |ui| {
-                    let rows = super::heat_modes::path_rows(&sol.snapshot);
-                    super::heat_modes::paths_table(ui, &rows, tag_of);
+                    let rows = crate::app::heat::modes::path_rows(&sol.snapshot);
+                    crate::app::heat::modes::paths_table(ui, &rows, tag_of);
                 });
         }
         if let Some((sol, scn)) = state
@@ -188,7 +188,7 @@ pub(super) fn show(
                 .id_salt("view3d_heat_shell")
                 .show(ui, |ui| {
                     let report = novo_cfd::shell_view::shell_report(&scn, &sol.snapshot);
-                    super::heat_shell::result_block(ui, &report);
+                    crate::app::heat::shell::result_block(ui, &report);
                 });
         }
         // Closed while a run goes: the form below the fold only hid the Cancel
@@ -232,7 +232,7 @@ fn verdict_line(
     stale: bool,
     running: bool,
 ) -> Option<u64> {
-    use super::heat_verdict::{Tone, verdict};
+    use crate::app::heat::verdict::{Tone, verdict};
     let dim = stale || running;
     let v = verdict(snap, tag_of)?;
     let pal = crate::theme::ui_palette();
@@ -330,7 +330,7 @@ fn verdict_line(
 fn describe_question(
     snap: &novo_cfd::CfdSnapshot,
     tag_of: &dyn Fn(u64) -> String,
-    v: &super::heat_verdict::Verdict,
+    v: &crate::app::heat::verdict::Verdict,
 ) -> String {
     let mut q = String::from(
         "Write a short paragraph (3 to 5 sentences, plain words) for the thermal section of a \
@@ -343,7 +343,7 @@ fn describe_question(
     }
     q.push_str(&v.tail);
     q.push_str("\nHottest devices:\n");
-    for r in super::heat_spots::rows(snap, tag_of, 8) {
+    for r in crate::app::heat::spots::rows(snap, tag_of, 8) {
         q.push_str(&format!("- {}\n", r.text()));
     }
     q
@@ -465,7 +465,7 @@ mod tests {
             let at = advice_pos(view);
             let window = egui::Rect::from_min_size(
                 at,
-                egui::vec2(super::super::heat_sweep::WINDOW_WIDTH, h - 40.0),
+                egui::vec2(crate::app::heat::sweep::WINDOW_WIDTH, h - 40.0),
             );
             assert!(!window.intersects(cube_rect(view)), "{w} x {h}");
             assert!(window.max.x <= view.max.x);
@@ -481,10 +481,10 @@ mod tests {
         for (w, h) in [(1366.0, 650.0), (900.0, 500.0), (1920.0, 1040.0)] {
             let view = egui::Rect::from_min_size(egui::pos2(0.0, 117.0), egui::vec2(w, h));
             let corner = whatif_pos(view);
-            let height = whatif_room(view) + super::super::heat_whatif::CHROME;
+            let height = whatif_room(view) + crate::app::heat::whatif::CHROME;
             let window = egui::Rect::from_min_max(
                 egui::pos2(corner.x, corner.y - height),
-                egui::pos2(corner.x + super::super::heat_whatif::WINDOW_WIDTH, corner.y),
+                egui::pos2(corner.x + crate::app::heat::whatif::WINDOW_WIDTH, corner.y),
             );
             assert!(!window.intersects(cube_rect(view)), "{w} x {h}");
             if w > 1000.0 {
