@@ -277,7 +277,7 @@ fn the_project_centre_replaces_the_project_submenu_and_the_name_taking_commands_
     d.app.wb.centre = None;
     d.app.run_command(&ctx, "project.rules", None);
     d.frame();
-    assert!(d.app.wb.project_rules);
+    assert!(d.app.wb.project.rules);
     let fallback = super::learn_labels::anchor_fallback("cmd.project.rules").expect("fallback");
     assert_eq!(fallback, "cmd.file.project_centre");
 }

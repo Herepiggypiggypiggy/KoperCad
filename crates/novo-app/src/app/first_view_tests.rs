@@ -57,14 +57,17 @@ fn escape_closes_the_standards_check_and_the_calculations_windows() {
     for _ in 0..3 {
         d.frame();
     }
-    assert!(d.app.standards_open && d.app.wb.calculations.is_some());
+    assert!(d.app.standards_open && d.app.wb.engineering.calculations.is_some());
     // The one on top goes first, then the other: never ten presses.
     for _ in 0..2 {
         d.frame_with(vec![esc_key()]);
         d.frame();
     }
     assert!(!d.app.standards_open, "Standards check closes");
-    assert!(d.app.wb.calculations.is_none(), "Calculations closes");
+    assert!(
+        d.app.wb.engineering.calculations.is_none(),
+        "Calculations closes"
+    );
 }
 
 #[test]
@@ -84,14 +87,21 @@ fn escape_closes_three_stacked_windows_one_after_another() {
     for _ in 0..3 {
         d.frame();
     }
-    assert!(d.app.standards_open && d.app.wb.assistant.open && d.app.wb.calculations.is_some());
+    assert!(
+        d.app.standards_open
+            && d.app.wb.assistant.open
+            && d.app.wb.engineering.calculations.is_some()
+    );
     // The pointer rests over the drawing, which would take the key first.
     d.frame_with(vec![egui::Event::PointerMoved(egui::pos2(1000.0, 650.0))]);
     for _ in 0..3 {
         d.frame_with(vec![esc_key()]);
         d.frame();
     }
-    assert!(d.app.wb.calculations.is_none(), "Calculations closes");
+    assert!(
+        d.app.wb.engineering.calculations.is_none(),
+        "Calculations closes"
+    );
     assert!(!d.app.wb.assistant.open, "Ask Claude closes");
     assert!(!d.app.standards_open, "Standards check closes");
 }

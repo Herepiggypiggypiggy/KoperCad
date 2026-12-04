@@ -83,7 +83,7 @@ impl NovoApp {
     /// The "Crane model parts" window: which axis of the file is up, the turn about it, and a role
     /// for every solid of the model.
     pub(in crate::app) fn crane_model_parts_window(&mut self, ctx: &egui::Context) {
-        let slot = &mut self.wb.hoist.three_d.model;
+        let slot = &mut self.wb.sim_windows.hoist.three_d.model;
         if !slot.parts_open {
             slot.set_highlight(None);
             return;
@@ -198,7 +198,7 @@ impl NovoApp {
                      Up is the axis of your file that points up; Turn lays the runway along the picture's long side. The third column says what the solid moves with: the bridge, the trolley, the hook, or nothing (the frame). Sizes are in millimetres along the runway, up and across the span.",
                 );
             });
-        let slot = &mut self.wb.hoist.three_d.model;
+        let slot = &mut self.wb.sim_windows.hoist.three_d.model;
         slot.set_highlight(if open { hover } else { None });
         if !open {
             slot.parts_open = false;

@@ -139,7 +139,7 @@ impl NovoApp {
                 self.retire_parts_card();
                 // The undo has said what happened: the "No errors or warnings
                 // left" line of the check that follows must not replace it.
-                self.wb.last_issue_total = None;
+                self.wb.issue_ui.last_total = None;
             }
             Ok(None) => {}
             Err(e) => {

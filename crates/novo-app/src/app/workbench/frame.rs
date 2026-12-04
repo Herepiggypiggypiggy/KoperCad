@@ -111,14 +111,14 @@ impl NovoApp {
     /// Space held and dragged more than 4 px pans the drawing with the
     /// pointer (DESIGN.md §4); a tap opens the field on release.
     pub(in crate::app) fn space_pan(&mut self, ctx: &egui::Context) {
-        let Some(down) = self.wb.space_down else {
-            self.wb.space_pan = None;
+        let Some(down) = self.wb.pointer.space_down else {
+            self.wb.pointer.space_pan = None;
             return;
         };
         let Some(pointer) = ctx.input(|i| i.pointer.latest_pos()) else {
             return;
         };
-        let from = match self.wb.space_pan {
+        let from = match self.wb.pointer.space_pan {
             Some(from) => from,
             None if pointer.distance(down) > 4.0 => down,
             None => return,
@@ -134,14 +134,14 @@ impl NovoApp {
                 }
             }
         }
-        self.wb.space_pan = Some(pointer);
+        self.wb.pointer.space_pan = Some(pointer);
         ctx.set_cursor_icon(egui::CursorIcon::Grabbing);
         ctx.request_repaint();
     }
 
     /// Opens the field for a tapped Space once it is released.
     pub(in crate::app) fn space_released(&mut self, ctx: &egui::Context) {
-        let Some(down) = self.wb.space_down else {
+        let Some(down) = self.wb.pointer.space_down else {
             return;
         };
         let (released, pointer) = ctx.input(|i| {
@@ -163,8 +163,8 @@ impl NovoApp {
         if !released && held {
             return;
         }
-        self.wb.space_down = None;
-        let panned = self.wb.space_pan.take().is_some();
+        self.wb.pointer.space_down = None;
+        let panned = self.wb.pointer.space_pan.take().is_some();
         let moved = pointer.map_or(0.0, |p| p.distance(down));
         if released && !panned && moved <= 4.0 {
             // At the cabinet a tap of Space ticks the wire in front of you.

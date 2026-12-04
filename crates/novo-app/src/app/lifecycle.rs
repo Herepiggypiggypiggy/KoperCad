@@ -459,10 +459,10 @@ impl NovoApp {
         self.wb.workpack_print = None;
         self.wb.workpack_stale = None;
         // A new project is not a fix: the issue count starts over.
-        self.wb.last_issue_total = None;
-        self.wb.problems = None;
+        self.wb.issue_ui.last_total = None;
+        self.wb.issue_ui.problems = None;
         self.wb.drawer = None;
-        self.wb.renumber = None;
+        self.wb.plc.renumber = None;
         self.wb.recovered = None;
         self.wb.field.close();
         self.wb.commissioning = None;
@@ -474,11 +474,11 @@ impl NovoApp {
         self.wb.build = None;
         self.wb.bench = None;
         self.wb.autopilot = None;
-        self.wb.handover_ask = None;
-        self.wb.print_preview = None;
-        self.wb.calculations = None;
-        self.wb.electrical = None;
-        self.wb.safety = None;
+        self.wb.revisions.handover = None;
+        self.wb.exports.print_preview = None;
+        self.wb.engineering.calculations = None;
+        self.wb.engineering.electrical = None;
+        self.wb.engineering.safety = None;
         self.protection.open = false;
         self.standards_open = false;
         self.emc = emc::EmcState::default();

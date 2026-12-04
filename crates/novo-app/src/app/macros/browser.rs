@@ -350,14 +350,14 @@ impl MacroBrowser {
 impl NovoApp {
     /// `macro.import`: pick a file and import it, then show the browser.
     pub(in crate::app) fn macro_import(&mut self) {
-        self.wb.macros.show();
+        self.wb.macro_windows.browser.show();
         let picked = crate::dialogs::FileDialog::new()
             .set_title("Import macros")
             .add_filter("KoperCAD macros", &["kcmacro", "kcmacropack"])
             .pick_file();
         if let Some(path) = picked {
-            self.wb.macros.import(&path);
-            let status = self.wb.macros.status.clone();
+            self.wb.macro_windows.browser.import(&path);
+            let status = self.wb.macro_windows.browser.status.clone();
             self.message(Level::Info, status);
         }
     }
@@ -365,15 +365,15 @@ impl NovoApp {
     /// `macro.export_pack`: pick a file and write the library's macros (or
     /// those the browser's search shows) into one pack, then show the browser.
     pub(in crate::app) fn macro_export_pack(&mut self) {
-        self.wb.macros.show();
+        self.wb.macro_windows.browser.show();
         let picked = crate::dialogs::FileDialog::new()
             .set_title("Export macro pack")
             .add_filter("KoperCAD macro pack", &["kcmacropack"])
             .set_file_name("macros.kcmacropack")
             .save_file();
         if let Some(path) = picked {
-            self.wb.macros.export_pack(&path);
-            let status = self.wb.macros.status.clone();
+            self.wb.macro_windows.browser.export_pack(&path);
+            let status = self.wb.macro_windows.browser.status.clone();
             self.message(Level::Info, status);
         }
     }
@@ -411,7 +411,7 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn macro_browser_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.macros.open {
+        if !self.wb.macro_windows.browser.open {
             return;
         }
         let mut open = true;
@@ -422,22 +422,25 @@ impl NovoApp {
         let mut place: Option<String> = None;
         let mut retire: Option<(String, u32)> = None;
         let company_folder = self.settings.company_macros.clone();
-        self.wb.macros.set_company_folder(company_folder.as_deref());
+        self.wb
+            .macro_windows
+            .browser
+            .set_company_folder(company_folder.as_deref());
         let updates = self
             .backend
             .document()
-            .map(|d| self.wb.macros.updates_for(d.project()))
+            .map(|d| self.wb.macro_windows.browser.updates_for(d.project()))
             .unwrap_or_default();
         let missing: Vec<(String, String)> = self
             .document()
-            .map(|d| self.wb.macros.missing_for(d.project()))
+            .map(|d| self.wb.macro_windows.browser.missing_for(d.project()))
             .unwrap_or_default();
         let window = crate::app::panel::dialog(ctx, "Macros", [520.0, 520.0])
             .scroll([false, true])
             .id(crate::app::panel::keep_id(ctx, egui::Id::new("macro_browser")))
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                let b = &mut self.wb.macros;
+                let b = &mut self.wb.macro_windows.browser;
                 let Some(lib) = b.library.clone() else {
                     ui.label("No profile folder is available for macros on this machine.");
                     return;
@@ -691,7 +694,7 @@ impl NovoApp {
             self.anchor("macros.window", window.response.rect, "Macros");
         }
         if let Some(dest) = export {
-            self.wb.macros.export_selected(&dest);
+            self.wb.macro_windows.browser.export_selected(&dest);
         }
         if import {
             self.macro_import();
@@ -708,6 +711,6 @@ impl NovoApp {
         if let Some((name, revision)) = retire {
             self.set_old_macro_aside(&name, revision);
         }
-        self.wb.macros.open = open && self.wb.macros.open;
+        self.wb.macro_windows.browser.open = open && self.wb.macro_windows.browser.open;
     }
 }

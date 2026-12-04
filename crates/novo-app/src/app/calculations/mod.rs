@@ -251,13 +251,13 @@ pub(super) fn sheet_text(sheet: &CalcSheet) -> String {
 
 impl NovoApp {
     pub(super) fn toggle_calculations(&mut self) {
-        if self.wb.calculations.take().is_none() && self.is_open() {
-            self.wb.calculations = Some(CalcWindow::default());
+        if self.wb.engineering.calculations.take().is_none() && self.is_open() {
+            self.wb.engineering.calculations = Some(CalcWindow::default());
         }
     }
 
     pub(super) fn calculations_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.calculations.take() else {
+        let Some(mut win) = self.wb.engineering.calculations.take() else {
             return;
         };
         let Some(doc) = self.backend.document() else {
@@ -366,13 +366,13 @@ impl NovoApp {
             self.toggle_electrical_open();
         }
         if open {
-            self.wb.calculations = Some(win);
+            self.wb.engineering.calculations = Some(win);
         }
     }
 
     /// Opens the Electrical inputs window if it is not already open.
     pub(super) fn toggle_electrical_open(&mut self) {
-        if self.wb.electrical.is_none() {
+        if self.wb.engineering.electrical.is_none() {
             self.toggle_electrical();
         }
     }

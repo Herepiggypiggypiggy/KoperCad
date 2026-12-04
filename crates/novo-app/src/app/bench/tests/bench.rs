@@ -89,11 +89,11 @@ fn the_commands_export_a_pdf_each() {
         ("export.bench_cut", "bench cut list"),
         ("export.ferrules", "ferrules"),
     ] {
-        d.app.wb.last_export = None;
+        d.app.wb.exports.last = None;
         d.app.run_command(&ctx, id, None);
         d.frame();
         // A project with no file exports to Documents, which a test box may lack.
-        let Some(path) = d.app.wb.last_export.clone() else {
+        let Some(path) = d.app.wb.exports.last.clone() else {
             let msg = d.app.messages().last().unwrap().text.clone();
             assert!(msg.contains("Documents folder"), "{id}: {msg}");
             continue;

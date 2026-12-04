@@ -49,7 +49,7 @@ impl NovoApp {
             SolveOp::Cable(c) => self.solve_cable(&c.cable.wires),
             SolveOp::IssueRevision(i) => {
                 self.run_command(ctx, "revision.issue", Some(&i.issue_revision.description));
-                match self.wb.issue.take() {
+                match self.wb.revisions.issue.take() {
                     Some(draft) => {
                         self.submit_issue(draft);
                         Ok(())

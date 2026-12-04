@@ -131,7 +131,7 @@ impl NovoApp {
         };
         self.refresh_pages(&mut state);
         state.pick = state.pages.iter().map(|(id, ..)| *id).collect();
-        self.wb.print_preview = Some(Box::new(state));
+        self.wb.exports.print_preview = Some(Box::new(state));
     }
 
     /// Opens the window with only the pages that carry report `id` ticked
@@ -155,7 +155,7 @@ impl NovoApp {
                     .collect()
             })
             .unwrap_or_default();
-        if let Some(state) = self.wb.print_preview.as_mut() {
+        if let Some(state) = self.wb.exports.print_preview.as_mut() {
             if own.is_empty() {
                 state.pick.clear();
                 state.note = Some(
@@ -172,7 +172,7 @@ impl NovoApp {
     /// Opens the window on the workshop pack tab.
     pub(super) fn open_print_preview_workshop(&mut self) {
         self.open_print_preview();
-        if let Some(state) = self.wb.print_preview.as_mut() {
+        if let Some(state) = self.wb.exports.print_preview.as_mut() {
             state.tab = Tab::Workshop;
         }
     }
@@ -268,7 +268,7 @@ impl NovoApp {
     }
 
     pub(super) fn print_preview_window(&mut self, ctx: &egui::Context) {
-        let Some(mut state) = self.wb.print_preview.take() else {
+        let Some(mut state) = self.wb.exports.print_preview.take() else {
             return;
         };
         if self.backend.document().is_none() {
@@ -291,15 +291,15 @@ impl NovoApp {
                 match state.tab {
                     Tab::Sheets => sheets_tab(ui, &mut state, &sets, &mut wants, palette),
                     Tab::Workshop => {
-                        let mut paper = self.wb.workshop_paper;
+                        let mut paper = self.wb.exports.paper;
                         workshop_tab(ui, &workshop, &mut paper, &mut wants);
-                        self.wb.workshop_paper = paper;
+                        self.wb.exports.paper = paper;
                     }
                 }
             });
         self.print_actions(&mut state, wants, &sets);
         if open {
-            self.wb.print_preview = Some(state);
+            self.wb.exports.print_preview = Some(state);
         }
     }
 
@@ -1464,9 +1464,9 @@ fn paint_tiles(ui: &mut egui::Ui, plan: &novo_layout::template::TilePlan) {
 #[cfg(test)]
 impl NovoApp {
     fn with_preview<R>(&mut self, f: impl FnOnce(&mut Self, &mut PrintPreview) -> R) -> Option<R> {
-        let mut state = self.wb.print_preview.take()?;
+        let mut state = self.wb.exports.print_preview.take()?;
         let out = f(self, &mut state);
-        self.wb.print_preview = Some(state);
+        self.wb.exports.print_preview = Some(state);
         Some(out)
     }
 

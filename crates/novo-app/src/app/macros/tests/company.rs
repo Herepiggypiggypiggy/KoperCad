@@ -12,13 +12,13 @@ use crate::app::macros::browser::MacroBrowser;
 fn a_company_folder_is_listed_and_a_macro_is_copied_to_my_macros() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macros =
+    d.app.wb.macro_windows.browser =
         MacroBrowser::with_library(MacroLibrary::new(dir.path().join("Mine"), "user"));
     let company = dir.path().join("Company");
     let theirs = MacroLibrary::new(&company, "company");
     theirs.install_starters().unwrap();
 
-    let b = &mut d.app.wb.macros;
+    let b = &mut d.app.wb.macro_windows.browser;
     assert!(!b.has_company());
     b.set_company_folder(Some(&company));
     assert!(b.has_company());
@@ -45,8 +45,8 @@ fn an_update_is_offered_and_the_old_copy_can_be_set_aside() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let library = MacroLibrary::new(dir.path().join("Macros"), "user");
-    d.app.wb.macro_place = PlaceWindow::new(Some(library.clone()));
-    d.app.wb.macros = MacroBrowser::with_library(library.clone());
+    d.app.wb.macro_windows.place = PlaceWindow::new(Some(library.clone()));
+    d.app.wb.macro_windows.browser = MacroBrowser::with_library(library.clone());
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
@@ -58,20 +58,30 @@ fn an_update_is_offered_and_the_old_copy_can_be_set_aside() {
         .unwrap()
         .select_ids(&[AnyId::Symbol(breaker)]);
     d.app.run_command(&ctx, "macro.save", Some("Breaker"));
-    let draft = d.app.wb.macro_save.take().unwrap();
+    let draft = d.app.wb.macro_windows.save.take().unwrap();
     d.app.submit_macro_save(draft);
     d.app.run_command(&ctx, "macro.place", Some("Breaker"));
-    d.app.wb.macro_place.select("Breaker.kcmacro");
+    d.app.wb.macro_windows.place.select("Breaker.kcmacro");
     d.frame();
     d.app.place_picked_macro();
 
-    let none = d.app.wb.macros.updates_for(d.doc().project());
+    let none = d
+        .app
+        .wb
+        .macro_windows
+        .browser
+        .updates_for(d.doc().project());
     assert!(none.is_empty(), "the project is current: {none:?}");
 
     // Someone replaces the macro: revision 2.
     let file = library.load("Breaker.kcmacro").unwrap();
     library.replace("Breaker.kcmacro", &file).unwrap();
-    let offers = d.app.wb.macros.updates_for(d.doc().project());
+    let offers = d
+        .app
+        .wb
+        .macro_windows
+        .browser
+        .updates_for(d.doc().project());
     assert_eq!(offers.len(), 1, "{offers:?}");
     assert_eq!(offers[0].definition, "Breaker");
     assert_eq!(

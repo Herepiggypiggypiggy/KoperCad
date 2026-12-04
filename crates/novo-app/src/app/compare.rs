@@ -198,7 +198,7 @@ impl NovoApp {
         };
         match picked {
             Ok((from, to)) => {
-                self.wb.compare = Some(CompareWindow {
+                self.wb.revisions.compare = Some(CompareWindow {
                     from,
                     to,
                     shown: None,
@@ -218,7 +218,7 @@ impl NovoApp {
     }
 
     pub(super) fn compare_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.compare.take() else {
+        let Some(mut win) = self.wb.revisions.compare.take() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project()) else {
@@ -382,7 +382,7 @@ impl NovoApp {
             self.ask_restore(revision, scope);
         }
         if open {
-            self.wb.compare = Some(win);
+            self.wb.revisions.compare = Some(win);
         }
     }
 }

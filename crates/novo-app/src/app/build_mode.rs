@@ -171,6 +171,7 @@ impl NovoApp {
         state.issues = {
             let summary = Summary::of(self.shown_problems());
             self.wb
+                .issue_ui
                 .problems
                 .is_some()
                 .then_some((summary.errors, summary.warnings))

@@ -192,8 +192,8 @@ fn starting_a_run_with_nothing_to_run_raises_a_flag_the_window_lists() {
     assert_eq!(drive[0].title, "Nothing can run");
     assert_eq!(d.app.sim_flags_of(HOIST).len(), 1);
     // The window draws them and a frame passes.
-    d.app.wb.drive_run.open = true;
-    d.app.wb.hoist.open = true;
+    d.app.wb.sim_windows.drive_run.open = true;
+    d.app.wb.sim_windows.hoist.open = true;
     d.frame();
     d.frame();
     // The same facts a second time are not a second flag.

@@ -192,7 +192,7 @@ impl NovoApp {
 
     /// Writes the calculator now if it differs from the stored one.
     pub(in crate::app) fn store_safety_calculator(&mut self) {
-        let Some(win) = self.wb.safety.as_ref() else {
+        let Some(win) = self.wb.engineering.safety.as_ref() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {

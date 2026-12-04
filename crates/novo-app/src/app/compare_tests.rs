@@ -19,7 +19,7 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     // Without a revision there is nothing to compare.
     assert!(super::workbench::app_runs("revision.compare"));
     d.app.run_command(&ctx, "revision.compare", None);
-    assert!(d.app.wb.compare.is_none());
+    assert!(d.app.wb.revisions.compare.is_none());
 
     let a = d
         .app
@@ -46,7 +46,13 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     // Default: the latest revision against now, which differ in nothing.
     d.app.run_command(&ctx, "revision.compare", None);
     d.frame();
-    let win = d.app.wb.compare.as_ref().expect("the window opens");
+    let win = d
+        .app
+        .wb
+        .revisions
+        .compare
+        .as_ref()
+        .expect("the window opens");
     let (_, from, to, result) = win.shown.as_ref().expect("compared");
     assert_eq!((*from, *to), (Side::Revision(b.revision), Side::Now));
     assert!(result.as_ref().unwrap().is_empty());
@@ -54,7 +60,7 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     // A against B names the moved symbol with its old and new position.
     d.app.run_command(&ctx, "revision.compare", Some("A B"));
     d.frame();
-    let win = d.app.wb.compare.as_ref().unwrap();
+    let win = d.app.wb.revisions.compare.as_ref().unwrap();
     let (_, _, _, result) = win.shown.as_ref().unwrap();
     let c = result.as_ref().unwrap();
     let row = c
@@ -102,10 +108,18 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
     d.frame();
 
     d.app.run_command(&ctx, "revision.compare", Some("A now"));
-    d.app.wb.compare.as_mut().unwrap().show_drawing();
+    d.app.wb.revisions.compare.as_mut().unwrap().show_drawing();
     d.frame();
     d.frame();
-    let marks = d.app.wb.compare.as_ref().unwrap().drawing_marks().unwrap();
+    let marks = d
+        .app
+        .wb
+        .revisions
+        .compare
+        .as_ref()
+        .unwrap()
+        .drawing_marks()
+        .unwrap();
     assert!(
         marks.iter().any(|m| m.text.starts_with("changed")),
         "the moved symbol is outlined on the drawing"

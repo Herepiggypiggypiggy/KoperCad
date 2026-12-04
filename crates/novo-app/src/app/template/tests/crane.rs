@@ -210,7 +210,10 @@ fn new_from_template_is_a_command_and_opens_an_unsaved_project() {
     d.app.run_command(&ctx, "file.new_crane", None);
     d.frame();
     // The command asks first; Create makes the project.
-    assert!(d.app.wb.crane_new.is_some(), "the options window opens");
+    assert!(
+        d.app.wb.project.crane_new.is_some(),
+        "the options window opens"
+    );
     d.app.new_crane_project(CraneOptions::default());
     d.frame();
     let doc = d.doc();

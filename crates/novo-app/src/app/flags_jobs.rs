@@ -201,7 +201,7 @@ impl NovoApp {
     pub(super) fn job_pill(&mut self, ui: &mut egui::Ui) {
         let flags = self.job_flags();
         let Some(newest) = flags.last() else {
-            self.wb.job_pill_rect = egui::Rect::NOTHING;
+            self.wb.issue_ui.job_pill_rect = egui::Rect::NOTHING;
             return;
         };
         let red = flags.iter().any(|f| f.severity == Severity::Red);
@@ -247,7 +247,7 @@ impl NovoApp {
             .collect::<Vec<_>>()
             .join("\n");
         let response = response.on_hover_text(hover);
-        self.wb.job_pill_rect = response.rect;
+        self.wb.issue_ui.job_pill_rect = response.rect;
         self.anchor_response("job.pill", &response, "Failed jobs");
         if response.clicked() {
             let at = ui

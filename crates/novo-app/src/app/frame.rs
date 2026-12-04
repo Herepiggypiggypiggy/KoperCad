@@ -44,7 +44,7 @@ impl NovoApp {
         // it on a tab or a panel the key would be dropped without a word.
         if self.workspace() == workspace::Workspace::Schematic
             && !self.modal_open()
-            && self.wb.pointer_world.is_none()
+            && self.wb.pointer.world.is_none()
             && !ctx.text_edit_focused()
             && self.wb.field.focus().is_none()
             && ctx.input(|i| i.key_pressed(egui::Key::Delete))
@@ -307,7 +307,7 @@ impl NovoApp {
                     self.after_canvas();
                     self.after_canvas_frame();
                     self.flag_click();
-                    self.wb.canvas_area = Some((ui.layer_id(), ui.min_rect()));
+                    self.wb.pointer.canvas_area = Some((ui.layer_id(), ui.min_rect()));
                     self.flag_corner(ui.ctx());
                 } else {
                     self.start_screen(ui, &mut picked);
@@ -320,9 +320,9 @@ impl NovoApp {
         self.flag_popover(&ctx);
         if !self.focus_mode && !pinned && !reports && self.is_open() {
             self.outline_flyout(&ctx, canvas_rect, &mut picked);
-            self.wb.outline_asked = false;
+            self.wb.issue_ui.outline_asked = false;
         } else {
-            self.wb.outline_asked = false;
+            self.wb.issue_ui.outline_asked = false;
             // No flyout this frame (pinned, Reports, focus mode): the width
             // stored by an earlier frame must not keep panels pushed aside.
             panel::reserve_left(&ctx, 0.0);
@@ -560,17 +560,17 @@ impl NovoApp {
     }
 
     pub(super) fn modal_open(&self) -> bool {
-        self.wb.wheel.is_some() || self.modal_open_but_wheel()
+        self.wb.pointer.wheel.is_some() || self.modal_open_but_wheel()
     }
 
     pub(super) fn modal_open_but_wheel(&self) -> bool {
         self.show_about
             || self.show_whats_new
             || self.show_numbers
-            || self.wb.renumber.is_some()
+            || self.wb.plc.renumber.is_some()
             || self.wb.page_form.is_some()
             || self.wb.sheet_import.is_some()
-            || self.wb.plc_list.is_some()
+            || self.wb.plc.list.is_some()
             || self.ol.dialog_open()
             || self.backend.recovery_offer().is_some()
             || self.leaving.is_some()

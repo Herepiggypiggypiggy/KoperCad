@@ -110,10 +110,9 @@ fn a_placed_circuit_has_numbered_wires() {
     use novo_workflow::palette::Target;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place = super::macros::actions::PlaceWindow::new(Some(MacroLibrary::new(
-        dir.path().join("Macros"),
-        "user",
-    )));
+    d.app.wb.macro_windows.place = super::macros::actions::PlaceWindow::new(Some(
+        MacroLibrary::new(dir.path().join("Macros"), "user"),
+    ));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::NewProject);
     d.frame();

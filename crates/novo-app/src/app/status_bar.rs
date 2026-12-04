@@ -624,7 +624,7 @@ mod refusal_tests {
                 d.frame_sized(size, Vec::new());
             }
             let rect = corner().expect("a refusal gets a triangle");
-            let canvas = d.app.wb.canvas_area.unwrap().1;
+            let canvas = d.app.wb.pointer.canvas_area.unwrap().1;
             assert!(canvas.contains_rect(rect), "{rect:?} inside {canvas:?}");
             let flags = d.app.wb.flags.store.list(false);
             assert!(

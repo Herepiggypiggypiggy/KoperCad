@@ -306,7 +306,7 @@ impl NovoApp {
             }
             return;
         }
-        let Some((revision, problems)) = self.wb.problems.as_ref() else {
+        let Some((revision, problems)) = self.wb.issue_ui.problems.as_ref() else {
             return;
         };
         if self.wb.flags.synced == Some(*revision) {
@@ -613,7 +613,7 @@ impl NovoApp {
             }
             Action::Waive => {
                 if let Some(i) = index {
-                    self.wb.waiving = Some((i, String::new()));
+                    self.wb.issue_ui.waiving = Some((i, String::new()));
                     self.show_issues(false);
                 }
             }

@@ -11,7 +11,7 @@ use crate::app::macros::browser::MacroBrowser;
 fn drive() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macros =
+    d.app.wb.macro_windows.browser =
         MacroBrowser::with_library(MacroLibrary::new(dir.path().join("Macros"), "user"));
     (dir, d)
 }
@@ -19,7 +19,8 @@ fn drive() -> (tempfile::TempDir, Drive) {
 fn params(d: &Drive, path: &str) -> Vec<(String, Value)> {
     d.app
         .wb
-        .macros
+        .macro_windows
+        .browser
         .library
         .as_ref()
         .unwrap()
@@ -42,8 +43,8 @@ fn the_commands_exist_run_and_have_menu_homes() {
     let ctx = d.ctx.clone();
     d.app
         .run_command(&ctx, "macro.edit", Some("Power supply 24 V"));
-    assert!(d.app.wb.macro_editor.open);
-    assert_eq!(d.app.wb.macro_editor.name, "Power supply 24 V");
+    assert!(d.app.wb.macro_windows.editor.open);
+    assert_eq!(d.app.wb.macro_windows.editor.name, "Power supply 24 V");
     d.frame();
     d.frame();
 }
@@ -55,9 +56,9 @@ fn parameters_are_added_changed_and_removed_and_the_revision_grows() {
     let path = "Starter/Power supply 24 V.kcmacro";
     d.app
         .run_command(&ctx, "macro.edit", Some("Power supply 24 V"));
-    let lib = d.app.wb.macros.library.clone().unwrap();
+    let lib = d.app.wb.macro_windows.browser.library.clone().unwrap();
     let before = lib.load(path).unwrap();
-    let ed = &mut d.app.wb.macro_editor;
+    let ed = &mut d.app.wb.macro_windows.editor;
     assert_eq!(ed.path.as_deref(), Some(path));
     let first = ed.drafts.len();
     assert!(!ed.changed());
@@ -83,14 +84,14 @@ fn parameters_are_added_changed_and_removed_and_the_revision_grows() {
     assert_eq!(lib.load(path).unwrap().revision, before.revision + 1);
 
     // Remove one again.
-    let ed = &mut d.app.wb.macro_editor;
+    let ed = &mut d.app.wb.macro_windows.editor;
     ed.remove(ed.drafts.len() - 1);
     assert!(ed.save(&lib));
     assert_eq!(params(&d, path).len(), first + 1);
 
     // The Place window offers the new parameter with its default.
     d.app.open_macro_place(None);
-    d.app.wb.macro_place.select(path);
+    d.app.wb.macro_windows.place.select(path);
     d.frame();
 }
 
@@ -101,9 +102,9 @@ fn a_bad_list_is_refused_and_nothing_is_written() {
     let path = "Starter/Power supply 24 V.kcmacro";
     d.app
         .run_command(&ctx, "macro.edit", Some("Power supply 24 V"));
-    let lib = d.app.wb.macros.library.clone().unwrap();
+    let lib = d.app.wb.macro_windows.browser.library.clone().unwrap();
     let before = lib.load(path).unwrap();
-    let ed = &mut d.app.wb.macro_editor;
+    let ed = &mut d.app.wb.macro_windows.editor;
     ed.add();
     ed.add();
     let n = ed.drafts.len();
@@ -125,11 +126,15 @@ fn a_company_macro_cannot_be_changed() {
     let company = dir.path().join("Company");
     let lib = MacroLibrary::new(&company, "company");
     lib.install_starters().unwrap();
-    d.app.wb.macros.set_company_folder(Some(&company));
-    d.app.wb.macros.show_company(true);
+    d.app
+        .wb
+        .macro_windows
+        .browser
+        .set_company_folder(Some(&company));
+    d.app.wb.macro_windows.browser.show_company(true);
     d.app
         .run_command(&ctx, "macro.edit", Some("Power supply 24 V"));
-    let ed = &mut d.app.wb.macro_editor;
+    let ed = &mut d.app.wb.macro_windows.editor;
     assert!(ed.read_only);
     ed.add();
     assert!(!ed.save(&lib));
@@ -139,7 +144,7 @@ fn a_company_macro_cannot_be_changed() {
 #[test]
 fn a_pack_is_exported_from_the_browser_and_imported_into_another_library() {
     let (dir, mut d) = drive();
-    let b = &mut d.app.wb.macros;
+    let b = &mut d.app.wb.macro_windows.browser;
     b.show();
     let total = b.entries().len();
     assert!(total >= 4);
@@ -164,9 +169,9 @@ fn a_pack_is_exported_from_the_browser_and_imported_into_another_library() {
     assert_eq!(third.entries().len(), 1);
 
     // An empty match exports nothing and says so.
-    d.app.wb.macros.query = "no such macro".into();
+    d.app.wb.macro_windows.browser.query = "no such macro".into();
     let none = dir.path().join("none.kcmacropack");
-    d.app.wb.macros.export_pack(&none);
+    d.app.wb.macro_windows.browser.export_pack(&none);
     assert!(!none.exists());
-    assert!(d.app.wb.macros.status.contains("Nothing"));
+    assert!(d.app.wb.macro_windows.browser.status.contains("Nothing"));
 }

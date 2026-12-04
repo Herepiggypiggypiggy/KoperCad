@@ -538,7 +538,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
             &dir,
             &format!("{stem} {label}"),
             "pdf",
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         );
         self.export_variant_pdf_to(&path, variant)
     }
@@ -584,7 +584,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         });
         match result {
             Ok(h) => {
-                self.wb.sheet_exports.insert(path.to_owned(), h);
+                self.wb.exports.sheets.insert(path.to_owned(), h);
                 self.message(
                     Level::Info,
                     format!(
@@ -593,7 +593,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
                         path.display()
                     ),
                 );
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {
@@ -617,7 +617,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
             &dir,
             &format!("{stem} spec"),
             "xlsx",
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         );
         self.export_spec_to(&path)
     }
@@ -647,12 +647,12 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         };
         match write_replacing(path, &bytes) {
             Ok(()) => {
-                self.wb.sheet_exports.insert(path.to_owned(), hash(&bytes));
+                self.wb.exports.sheets.insert(path.to_owned(), hash(&bytes));
                 self.message(
                     Level::Info,
                     format!("Exported {} rows to {}", sheet.rows.len(), path.display()),
                 );
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

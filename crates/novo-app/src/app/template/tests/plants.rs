@@ -153,7 +153,12 @@ fn the_new_commands_open_their_window_and_an_unsaved_project() {
         assert!(d.app.is_enabled(action));
         d.app.run_command(&ctx, id, None);
         d.frame();
-        let asked = d.app.wb.plant_new.expect("the options window opens");
+        let asked = d
+            .app
+            .wb
+            .project
+            .plant_new
+            .expect("the options window opens");
         assert_eq!(asked.plant, plant);
         d.app.new_plant_project(asked);
         d.frame();

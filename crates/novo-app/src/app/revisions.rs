@@ -90,7 +90,7 @@ impl NovoApp {
             return;
         };
         let index = index_rule(project).next(project).unwrap_or_default();
-        self.wb.issue = Some(IssueDraft {
+        self.wb.revisions.issue = Some(IssueDraft {
             index,
             date: today(),
             author: self.settings.initials.clone(),
@@ -103,7 +103,7 @@ impl NovoApp {
     }
 
     pub(super) fn issue_revision_dialog(&mut self, ctx: &egui::Context) {
-        let Some(mut draft) = self.wb.issue.take() else {
+        let Some(mut draft) = self.wb.revisions.issue.take() else {
             return;
         };
         let mut issue = false;
@@ -178,7 +178,7 @@ impl NovoApp {
         if issue {
             self.submit_issue(draft);
         } else {
-            self.wb.issue = Some(draft);
+            self.wb.revisions.issue = Some(draft);
         }
     }
 
@@ -187,7 +187,7 @@ impl NovoApp {
     pub(crate) fn submit_issue(&mut self, mut draft: IssueDraft) {
         if draft.description.trim().is_empty() && !draft.no_description {
             draft.error = Some("Say what changed, or tick No description".to_owned());
-            self.wb.issue = Some(draft);
+            self.wb.revisions.issue = Some(draft);
             return;
         }
         if let Some(why) = super::flags_jobs::qa_forced_error("revision.issue") {
@@ -221,7 +221,7 @@ impl NovoApp {
             }
             Err(BackendError::Model(e)) => {
                 draft.error = Some(e.to_string());
-                self.wb.issue = Some(draft);
+                self.wb.revisions.issue = Some(draft);
             }
             Err(e @ BackendError::IssuedNotLocked(..)) => {
                 if let BackendError::IssuedNotLocked(_, changes) = &e {
@@ -337,7 +337,7 @@ impl NovoApp {
                     .issued_revision(revision)
                     .map(|r| r.index.clone())
                     .unwrap_or_default();
-                self.wb.restore_ask = Some(RestoreAsk {
+                self.wb.revisions.restore = Some(RestoreAsk {
                     revision,
                     scope,
                     index,
@@ -356,7 +356,7 @@ impl NovoApp {
     }
 
     pub(super) fn restore_ask_dialog(&mut self, ctx: &egui::Context) {
-        let Some(ask) = self.wb.restore_ask.take() else {
+        let Some(ask) = self.wb.revisions.restore.take() else {
             return;
         };
         let mut yes = false;
@@ -388,7 +388,7 @@ impl NovoApp {
         if yes {
             self.restore_to(ask.revision, ask.scope);
         } else if !modal.should_close() {
-            self.wb.restore_ask = Some(ask);
+            self.wb.revisions.restore = Some(ask);
         }
     }
 

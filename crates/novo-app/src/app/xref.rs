@@ -24,7 +24,7 @@ impl NovoApp {
                 .unwrap_or_default(),
             None => Vec::new(),
         };
-        let hovered = std::mem::take(&mut self.wb.hover_preview);
+        let hovered = std::mem::take(&mut self.wb.pointer.hover_preview);
         if let Some(view) = self.canvas.schematic() {
             let lit = view.where_lit();
             view.canvas.set_related(

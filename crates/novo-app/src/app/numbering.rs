@@ -97,7 +97,7 @@ impl NovoApp {
         } else {
             ScopeChoice::Selection
         };
-        self.wb.numbering = Some(NumberingWindow {
+        self.wb.engineering.numbering = Some(NumberingWindow {
             filter: Filter::All,
             order: Order::Reading,
             editing: None,
@@ -159,7 +159,7 @@ impl NovoApp {
         };
         let Some(argument) = argument else {
             // From the menu there is no number yet: ask for it.
-            self.wb.number_prompt = Some(String::new());
+            self.wb.engineering.number_prompt = Some(String::new());
             return;
         };
         self.set_wire_number_of(wire, argument);
@@ -193,7 +193,7 @@ impl NovoApp {
 
     /// The one-field "Set wire number" prompt (Edit > Set wire number).
     pub(super) fn number_prompt_window(&mut self, ctx: &egui::Context) {
-        let Some(mut text) = self.wb.number_prompt.take() else {
+        let Some(mut text) = self.wb.engineering.number_prompt.take() else {
             return;
         };
         let mut open = true;
@@ -214,7 +214,7 @@ impl NovoApp {
         if done {
             self.set_wire_number(Some(&text));
         } else if open {
-            self.wb.number_prompt = Some(text);
+            self.wb.engineering.number_prompt = Some(text);
         }
     }
 
@@ -253,7 +253,7 @@ impl NovoApp {
     }
 
     pub(super) fn numbering_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.numbering.take() else {
+        let Some(mut win) = self.wb.engineering.numbering.take() else {
             return;
         };
         let selected = self.selected_wires();
@@ -446,9 +446,9 @@ impl NovoApp {
             self.apply_numbering(&mut win, apply);
         }
         // Esc belongs to the "Set wire number" prompt while it is open.
-        let prompt_open = self.wb.number_prompt.is_some();
+        let prompt_open = self.wb.engineering.number_prompt.is_some();
         if open && (prompt_open || !ctx.input(|i| i.key_pressed(egui::Key::Escape))) {
-            self.wb.numbering = Some(win);
+            self.wb.engineering.numbering = Some(win);
         }
     }
 
