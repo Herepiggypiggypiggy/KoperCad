@@ -838,6 +838,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2430b-drive-hoist-floor-1920 | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1920x1080) | Simulate | 1920x1080 |  | 27 | - |
 | 2431-drive-hoist-floor-property-section | Drive hoist property section: floor under the hook, rope stiffness and rope damping rows on the motor (1366x768) | Simulate | 1366x768 |  | 21 | - |
 | 2431b-drive-hoist-floor-property-section-1920 | Drive hoist property section: floor under the hook, rope stiffness and rope damping rows on the motor (1920x1080) | Simulate | 1920x1080 |  | 21 | - |
+| 24350-3d-camera-closeup-and-warning-toggle | 3D camera: zoom right into the cabinet, a low close-up angle, and Warning triangles on or off | 3D | both |  | 24 | - |
+| 24351-showcase-airflow-hero | Showcase: airflow through a full cabinet with a filter fan at the bottom, from a low angle, warning triangles hidden | 3D | 2560x1440 | slow | 248 | - |
+| 24352-3d-lens-preference | 3D camera: Preferences > 3D view > Camera > Lens offers five lenses and the view takes the one picked | 3D | both |  | 31 | - |
 | 2440-gallery-door | Example gallery: roller door (small) | Examples | both |  | 57 | - |
 | 2441-gallery-conveyor | Example gallery: conveyor line (medium) | Examples | both |  | 57 | - |
 | 2442-gallery-filling | Example gallery: bottle filling line (large) | Examples | both |  | 57 | - |
@@ -894,7 +897,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 306-cooling-fan-icon | Cooling selection: a proposed fan gets a small slow fan icon (still under the harness) | 3D | both |  | 24 | - |
 | 307-drill-cue-3d | 3D: the drill cue marks new plate holes (run with KOPERCAD_MOTION=hold; still under the harness) | 3D | both |  | 21 | - |
 | 308-problem-highlight | Issues: the row of a chosen problem has a soft highlight, in dark, Light and Reduce motion (run with KOPERCAD_MOTION=hold; still under the harness) | Reports | 1366x768 |  | 41 | - |
-| 31-cable-runs-3d | Cable runs in 3D: Wire runs list, Run card, lit path | 3D | both |  | 36 | - |
+| 31-cable-runs-3d | Cable runs in 3D: Wire runs list, Run card, lit path | 3D | both |  | 40 | - |
 | 310-supply-macro-feeds-live | Three-phase supply is fed when placed after the starter | Live | both |  | 50 | - |
 | 32-wire-runs-panel | Wire runs panel keeps clear of the Inspector and the other 3D panels | 3D | both |  | 23 | - |
 | 320-kitting-tab-cabinet | Kitting tab: pick list, saw plan and shopping list of a full cabinet | Reports | both |  | 22 | - |
@@ -942,7 +945,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 407-3d-cooling-whatif-beside-stream | Cooling what-if: a fan fix names the devices beside its stream | 3D | both |  | 25 | - |
 | 408-3d-cooling-whatif-beside-stream-light | Cooling what-if: the beside-the-stream line in the Light look | 3D | 1366x768 |  | 35 | - |
 | 41-3d-select-clearance | 3D view: front view, select a device, dimensions and clearance zone | 3D | 1366x768 |  | 21 | - |
-| 410-3d-build-order-plate-and-wires | 3D view: Build order lights the plate at the start and the wires at the end | 3D | both |  | 65 | - |
+| 410-3d-build-order-plate-and-wires | 3D view: Build order lights the plate at the start and the wires at the end | 3D | both |  | 67 | - |
 | 411-emc-plate-unavailable-and-spots | Cabinet plate: unavailable EMC chips say n/a, hot-spot badges stay apart | Cabinet | both |  | 16 | - |
 | 412-emc-example-motor-tag-inside-frame | Schematic: the motor tag in the EMC example stays inside the sheet frame | Schematic | both |  | 8 | - |
 | 42-3d-heat | 3D view: Heat panel, Simulate, verdict and pinned hot-spot labels | 3D | both |  | 29 | - |
