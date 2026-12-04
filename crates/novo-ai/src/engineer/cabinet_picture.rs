@@ -7,6 +7,8 @@ use super::render::Canvas;
 use image::{Rgb, RgbImage};
 use novo_core::{Point, Project, StructureId};
 use novo_layout::model;
+use novo_routing::look::{Look, lane_shifts, shifted};
+use std::collections::{BTreeMap, HashMap};
 
 const LONG_SIDE: f64 = 1400.0;
 const PLATE: Rgb<u8> = Rgb([245, 245, 240]);
@@ -14,7 +16,8 @@ const EDGE: Rgb<u8> = Rgb([90, 90, 90]);
 const MARGIN: Rgb<u8> = Rgb([200, 200, 200]);
 const RAIL: Rgb<u8> = Rgb([150, 150, 160]);
 const DUCT: Rgb<u8> = Rgb([225, 205, 150]);
-const WIRE: Rgb<u8> = Rgb([30, 90, 220]);
+/// The width of a wire without a size, as the Cabinet window draws it.
+const DEFAULT_WIDTH_MM: f64 = 3.0;
 const GUESS: Rgb<u8> = Rgb([230, 120, 0]);
 const BAD: Rgb<u8> = Rgb([210, 0, 0]);
 const LABEL: Rgb<u8> = Rgb([20, 20, 20]);
@@ -40,6 +43,19 @@ fn outline(c: &mut Canvas, x: f64, y: f64, w: f64, h: f64, color: Rgb<u8>) {
         true,
         color,
     );
+}
+
+/// A line a few pixels wide (parallel lines side by side).
+fn thick(c: &mut Canvas, a: Point, b: Point, px: i64, color: Rgb<u8>) {
+    let step = 1.0 / c.s;
+    for k in 0..px {
+        let d = (k as f64 - (px - 1) as f64 / 2.0) * step;
+        if (a.y - b.y).abs() < 1e-6 {
+            c.line(Point::new(a.x, a.y + d), Point::new(b.x, b.y + d), color);
+        } else {
+            c.line(Point::new(a.x + d, a.y), Point::new(b.x + d, b.y), color);
+        }
+    }
 }
 
 /// White to red by loss: 0 W plain, 40 W and above full.
@@ -128,9 +144,67 @@ pub fn cabinet_png(project: &Project, id: StructureId) -> Option<(Vec<u8>, f64)>
         c.text(Point::new(f.x + 1.5, f.y + 1.5), &tag, 1, LABEL);
     }
     let routed = novo_routing::model::route_project(project);
-    for route in routed.routes.values() {
-        let pts: Vec<Point> = route.points.iter().map(|p| Point::new(p.x, p.y)).collect();
-        c.poly(&pts, false, WIRE);
+    let netlist = project.netlist();
+    let by_id: HashMap<u64, &novo_core::Wire> = project.wires().map(|w| (w.id.raw(), w)).collect();
+    // One rule with the Cabinet window: colour from the wire's potential (novo_routing::look),
+    // width from its cross-section, shared stretches fanned into lanes.
+    let px_of = |id: u64| -> i64 {
+        let dia = by_id
+            .get(&id)
+            .and_then(|w| novo_routing::model::wire_section_mm2(project, w))
+            .and_then(|sec| novo_routing::model::wire_diameter_mm(Some(sec)))
+            .unwrap_or(DEFAULT_WIDTH_MM);
+        (dia * s * 0.45).round().clamp(1.0, 5.0) as i64
+    };
+    let paths: Vec<(u64, Vec<(f64, f64)>)> = routed
+        .routes
+        .iter()
+        .map(|(id, r)| (*id, r.points.iter().map(|p| (p.x, p.y)).collect()))
+        .collect();
+    let shifts = lane_shifts(&paths, &|id| px_of(id) as f64 / s);
+    let mut seen: BTreeMap<&'static str, Rgb<u8>> = BTreeMap::new();
+    for (id, pts) in &paths {
+        let conductor = by_id
+            .get(id)
+            .map(|w| Look::of(project, &netlist, w).conductor)
+            .unwrap_or(novo_routing::look::Conductor::Signal);
+        let color = Rgb(conductor.rgb());
+        seen.insert(conductor.label(), color);
+        let px = px_of(*id);
+        let drawn: Vec<Point> = shifted(pts, *id, &shifts)
+            .iter()
+            .map(|p| Point::new(p.0, p.1))
+            .collect();
+        for w in drawn.windows(2) {
+            thick(&mut c, w[0], w[1], px, color);
+        }
+    }
+    // Duct fill as a percent in each duct's corner (red from 100 %).
+    for d in &layout.ducts {
+        let Some(df) = routed
+            .plans
+            .iter()
+            .flat_map(|(_, plan)| plan.fill.iter())
+            .find(|f| f.duct == d.id)
+        else {
+            continue;
+        };
+        let f = d.footprint();
+        let color = if df.ratio >= 1.0 { BAD } else { LABEL };
+        c.text(
+            Point::new(f.x + 0.8, f.y + 0.8),
+            &format!("{:.0}%", df.ratio * 100.0),
+            1,
+            color,
+        );
+    }
+    // Legend: one swatch and name per conductor drawn.
+    let mut ly = ph - 5.0 * seen.len() as f64 - 3.0;
+    fill(&mut c, 1.0, ly - 2.0, 34.0, ph - ly + 1.0, PLATE);
+    for (name, color) in &seen {
+        fill(&mut c, 3.0, ly, 4.0, 2.5, *color);
+        c.text(Point::new(9.0, ly - 0.5), name, 1, LABEL);
+        ly += 5.0;
     }
     let mut png = Vec::new();
     image::DynamicImage::ImageRgb8(c.img)
