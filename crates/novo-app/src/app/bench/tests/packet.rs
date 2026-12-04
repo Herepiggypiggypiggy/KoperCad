@@ -1,9 +1,9 @@
 //! Bench packet: one PDF in working order, with a cover whose page numbers
 //! agree with the bookmarks, and the command that writes it.
 
-use super::gate1_tests::Drive;
-use super::route_all_tests::wired_cabinet;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+use crate::app::route_all_tests::wired_cabinet;
 use novo_reports::packet::CoverLine;
 
 fn app_with_wires() -> (tempfile::TempDir, Drive) {

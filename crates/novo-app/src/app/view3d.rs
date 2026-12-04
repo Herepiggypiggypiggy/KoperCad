@@ -391,6 +391,7 @@ impl NovoApp {
     /// The 3D view in the central area.
     pub(super) fn view3d_show(&mut self, ui: &mut egui::Ui) {
         self.sync_openings(ui.ctx());
+        self.sync_heat_scale(ui.ctx());
         // The inspector lists the flags of the selected device from the store.
         let _ = self.shown_problems();
         self.sync_flags();
@@ -2762,7 +2763,7 @@ const SCALE_MIN_WIDTH_K: f64 = 1.0;
 
 /// The held range for typed ends: inside the allowed span, at least
 /// [`SCALE_MIN_WIDTH_K`] wide.
-fn held_range(lo: f64, hi: f64) -> (f64, f64) {
+pub(super) fn held_range(lo: f64, hi: f64) -> (f64, f64) {
     let lo = lo.clamp(SCALE_MIN_C, SCALE_MAX_C - SCALE_MIN_WIDTH_K);
     let hi = hi.clamp(lo + SCALE_MIN_WIDTH_K, SCALE_MAX_C);
     (lo, hi)
