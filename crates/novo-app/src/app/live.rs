@@ -76,7 +76,7 @@ pub(crate) struct LiveView {
     /// What the explanation is about.
     why: Option<Target>,
     /// The PLC program window and the program running in it.
-    pub(super) plc: super::plc_run::PlcRun,
+    pub(super) plc: super::plc::run::PlcRun,
     /// The virtual controllers (radio, pendant) that close the receiver's contacts.
     pub(super) ctl: super::controller_live::ControllerLive,
     /// Injected defects, walk-throughs and the recorder (lane F1).
