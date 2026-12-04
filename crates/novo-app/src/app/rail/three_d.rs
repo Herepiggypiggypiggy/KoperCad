@@ -15,7 +15,7 @@ use novo_theme::presentation::Glyph;
 use crate::app::NovoApp;
 use crate::app::rail::schematic::{HISTORY, look};
 use crate::app::rail::{self, FlyEntry, Rail};
-use crate::app::view3d_options::{ALL, ViewOption};
+use crate::app::view3d::options::{ALL, ViewOption};
 
 /// The rows by zone. A new 3D feature adds one row; the tests keep every row
 /// real and every zone to six. The side panel of `visual-redesign-3d.md`
@@ -267,7 +267,7 @@ impl NovoApp {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::view3d_options::Home;
+    use crate::app::view3d::options::Home;
 
     /// The Layers flyout holds every layer, walk and handling switch, so a
     /// new one cannot be left without a place now the toolbar menu is gone.

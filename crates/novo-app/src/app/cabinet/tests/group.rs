@@ -4,7 +4,7 @@ use crate::actions::Action;
 use crate::app::cabinet::Ask;
 use crate::app::cabinet::tests::cabinet::add_cabinet;
 use crate::app::gate1_tests::Drive;
-use crate::app::view3d_align::Op;
+use crate::app::view3d::align::Op;
 
 fn setup(d: &mut Drive) -> (novo_core::StructureId, Vec<u64>) {
     let ctx = d.ctx.clone();

@@ -298,7 +298,7 @@ fn fresh_scene(project: &Project, id: novo_core::StructureId) -> Option<(Scene, 
         crate::app::cabinet::surfaces::summarize(project, id),
         load(project, id),
     ) {
-        crate::app::view3d_surface_devices::push(
+        crate::app::view3d::surface_devices::push(
             &mut scene,
             &sum,
             &lay,
