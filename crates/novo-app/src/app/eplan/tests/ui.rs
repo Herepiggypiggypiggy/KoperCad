@@ -5,11 +5,11 @@
 use novo_parts::Catalog;
 use novo_plc::{ChannelType, Space, cards};
 
-use super::eplan_export::EplanExport;
-use super::eplan_import::languages_in;
-use super::gate1_tests::Drive;
-use super::plc::card::overview;
 use crate::actions::Action;
+use crate::app::eplan::export::EplanExport;
+use crate::app::eplan::import::languages_in;
+use crate::app::gate1_tests::Drive;
+use crate::app::plc::card::overview;
 
 fn open() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -35,7 +35,7 @@ fn the_new_commands_are_run_by_the_app() {
         "export.eplan",
         "file.import_crane",
     ] {
-        assert!(super::workbench::app_runs(id), "{id}");
+        assert!(crate::app::workbench::app_runs(id), "{id}");
     }
 }
 

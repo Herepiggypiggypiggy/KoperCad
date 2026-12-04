@@ -113,9 +113,7 @@ mod emc_tests;
 mod emc_view;
 mod empty_export;
 mod enclosure_pick;
-mod eplan_export;
-mod eplan_import;
-mod eplan_parts;
+mod eplan;
 mod error_words;
 mod example;
 mod example_blocks;
@@ -457,8 +455,6 @@ mod compare_tests;
 mod context_menu_tests;
 #[cfg(test)]
 mod devices_drawer_tests;
-#[cfg(test)]
-mod eplan_ui_tests;
 #[cfg(test)]
 mod error_words_tests;
 #[cfg(test)]

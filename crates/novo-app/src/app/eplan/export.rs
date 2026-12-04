@@ -10,7 +10,7 @@ use eframe::egui;
 use novo_interop::eplan::pxf::{Dialect, EPLAN_2024, PxfWriteOptions};
 use novo_interop::eplan::symbols::UserTable;
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// The EPLAN releases the writer has a dialect for. Adding a release means
 /// adding a dialect in `novo-interop`, never guessing one here.
@@ -82,7 +82,7 @@ impl EplanExport {
 
 impl NovoApp {
     /// The command `export.eplan`: opens the options, then writes.
-    pub(super) fn open_eplan_export(&mut self) {
+    pub(in crate::app) fn open_eplan_export(&mut self) {
         if self.backend.document().is_none() {
             self.message(Level::Info, "Open a project first");
             return;
@@ -90,12 +90,12 @@ impl NovoApp {
         self.wb.eplan_export = Some(self.wb.eplan_export_last.clone().unwrap_or_default());
     }
 
-    pub(super) fn eplan_export_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn eplan_export_dialog(&mut self, ctx: &egui::Context) {
         let Some(form) = &mut self.wb.eplan_export else {
             return;
         };
         let (mut go, mut cancel, mut pick, mut clear) = (false, false, false, false);
-        let modal = super::panel::modal(
+        let modal = crate::app::panel::modal(
             ctx,
             "eplan_export",
             "Export EPLAN project (PXF)",

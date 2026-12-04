@@ -320,16 +320,16 @@ pub(crate) struct Workbench {
     /// The description recipe editor.
     pub(super) describe: Option<super::describe_recipes::DescribeDialog>,
     /// An EPLAN (PXF) import waiting for the person to confirm.
-    pub(super) eplan_import: Option<super::eplan_import::EplanImport>,
+    pub(super) eplan_import: Option<super::eplan::import::EplanImport>,
     /// Parts read from an EPLAN parts export, waiting for Add.
-    pub(super) eplan_parts: Option<super::eplan_parts::EplanPartsImport>,
+    pub(super) eplan_parts: Option<super::eplan::parts::EplanPartsImport>,
     /// A parts database being read on a worker thread.
-    pub(super) eplan_parts_job: Option<super::eplan_parts::EplanPartsJob>,
+    pub(super) eplan_parts_job: Option<super::eplan::parts::EplanPartsJob>,
     pub(super) parts_table: Option<super::parts_table::PartsTableImport>,
     /// The EPLAN export options being chosen.
-    pub(super) eplan_export: Option<super::eplan_export::EplanExport>,
+    pub(super) eplan_export: Option<super::eplan::export::EplanExport>,
     /// The options the last EPLAN export used, offered again next time.
-    pub(super) eplan_export_last: Option<super::eplan_export::EplanExport>,
+    pub(super) eplan_export_last: Option<super::eplan::export::EplanExport>,
     /// The Add PLC card layout dialog.
     pub(super) plc_card: Option<super::plc::card::PlcCardForm>,
     /// Whether the PLC overview window is open.
