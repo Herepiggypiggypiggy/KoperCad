@@ -5,10 +5,10 @@
 
 use super::render::Canvas;
 use image::{Rgb, RgbImage};
-use novo_core::{Point, Project, StructureId};
+use novo_core::{Point, PotentialKind, Project, StructureId};
 use novo_emc::EmcClass;
 use novo_layout::model;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, HashMap};
 
 const LONG_SIDE: f64 = 1400.0;
 const PLATE: Rgb<u8> = Rgb([245, 245, 240]);
@@ -16,21 +16,76 @@ const EDGE: Rgb<u8> = Rgb([90, 90, 90]);
 const MARGIN: Rgb<u8> = Rgb([200, 200, 200]);
 const RAIL: Rgb<u8> = Rgb([150, 150, 160]);
 const DUCT: Rgb<u8> = Rgb([225, 205, 150]);
-/// Gap between wires that share a path, in mm on the plate.
-const LANE_MM: f64 = 1.6;
-
-/// The colour of a wire by its function (the EMC class, which comes from its potential).
+/// The colour of a wire by function (the EMC class, for wires without a potential).
 fn class_color(class: EmcClass) -> Rgb<u8> {
     match class {
-        EmcClass::Power => Rgb([20, 20, 20]),
+        EmcClass::Power => Rgb([100, 100, 105]),
         EmcClass::Motor => Rgb([190, 0, 170]),
         EmcClass::Control => Rgb([30, 90, 220]),
-        EmcClass::Analog => Rgb([0, 160, 200]),
+        EmcClass::Analog => Rgb([240, 120, 170]),
         EmcClass::Fieldbus => Rgb([120, 60, 200]),
-        EmcClass::Safety => Rgb([230, 170, 0]),
+        EmcClass::Safety => Rgb([230, 190, 0]),
         EmcClass::Earth => Rgb([0, 150, 60]),
     }
 }
+
+/// How one wire is drawn: the legend name and the colour. A wire on a potential is coloured
+/// by the potential (L1 brown, L2 orange, L3 grey, N light blue, PE green, DC plus red, DC
+/// minus / 0 V black); any other wire by its function.
+fn look(
+    project: &Project,
+    netlist: &novo_core::Netlist,
+    wire: &novo_core::Wire,
+    class: EmcClass,
+) -> (String, Rgb<u8>) {
+    let pot = netlist
+        .potential_of(wire.from)
+        .or_else(|| netlist.potential_of(wire.to))
+        .and_then(|p| project.potential(p));
+    let name = pot.map(|p| p.name.to_uppercase()).unwrap_or_default();
+    let phase = |n: &str| {
+        let n = if n.is_empty() {
+            wire.number.clone().unwrap_or_default().to_uppercase()
+        } else {
+            n.to_owned()
+        };
+        ["L1", "L2", "L3"].into_iter().find(|p| n.contains(p))
+    };
+    match pot.map(|p| p.kind) {
+        Some(PotentialKind::Line) | None | Some(PotentialKind::Signal)
+            if phase(&name).is_some() =>
+        {
+            match phase(&name) {
+                Some("L1") => ("L1".into(), Rgb([140, 80, 30])),
+                Some("L2") => ("L2".into(), Rgb([240, 140, 0])),
+                _ => ("L3".into(), Rgb([95, 95, 105])),
+            }
+        }
+        Some(PotentialKind::Neutral) => ("N".into(), Rgb([0, 190, 200])),
+        Some(PotentialKind::ProtectiveEarth) | Some(PotentialKind::Pen) => {
+            ("PE".into(), Rgb([0, 150, 60]))
+        }
+        Some(PotentialKind::DcPositive) => ("DC +".into(), Rgb([210, 40, 40])),
+        Some(PotentialKind::DcNegative) => ("0 V".into(), Rgb([0, 0, 0])),
+        _ => (class.label().to_owned(), class_color(class)),
+    }
+}
+
+/// A line a few pixels wide (parallel lines side by side).
+fn thick(c: &mut Canvas, a: Point, b: Point, px: i64, color: Rgb<u8>) {
+    let step = 1.0 / c.s;
+    for k in 0..px {
+        let d = (k as f64 - (px - 1) as f64 / 2.0) * step;
+        if (a.y - b.y).abs() < 1e-6 {
+            c.line(Point::new(a.x, a.y + d), Point::new(b.x, b.y + d), color);
+        } else {
+            c.line(Point::new(a.x + d, a.y), Point::new(b.x + d, b.y), color);
+        }
+    }
+}
+
+/// Gap between wires that share a path, in mm on the plate.
+const LANE_MM: f64 = 2.2;
 
 /// One straight piece of a route, for finding the wires that lie on top of each other.
 struct Piece {
@@ -42,8 +97,8 @@ struct Piece {
     hi: f64,
 }
 
-/// A sideways shift per (wire, segment): wires that share a stretch of path fan out
-/// side by side instead of drawing over each other.
+/// A sideways shift per (wire, segment): wires that share a stretch of path fan out side
+/// by side instead of drawing over each other.
 fn lane_shifts(routes: &[(u64, Vec<Point>)]) -> HashMap<(u64, usize), f64> {
     let mut pieces: Vec<Piece> = Vec::new();
     for (wire, pts) in routes {
@@ -97,22 +152,56 @@ fn lane_shifts(routes: &[(u64, Vec<Point>)]) -> HashMap<(u64, usize), f64> {
     out
 }
 
-/// The wire drawn with its shared stretches moved aside; the pieces stay joined.
+/// The wire with its shared stretches moved aside. Neighbouring pieces meet at the corner
+/// of their moved lines, so every part stays horizontal or vertical; the two ends stay on
+/// their terminals.
 fn shifted(pts: &[Point], wire: u64, shifts: &HashMap<(u64, usize), f64>) -> Vec<Point> {
-    let mut out: Vec<Point> = Vec::new();
-    for (i, w) in pts.windows(2).enumerate() {
-        let d = shifts.get(&(wire, i)).copied().unwrap_or(0.0);
-        let (a, b) = (w[0], w[1]);
-        let (a, b) = if (a.y - b.y).abs() < 1e-6 {
-            (Point::new(a.x, a.y + d), Point::new(b.x, b.y + d))
-        } else {
-            (Point::new(a.x + d, a.y), Point::new(b.x + d, b.y))
-        };
-        out.push(a);
-        out.push(b);
+    if pts.len() < 2 {
+        return pts.to_vec();
     }
+    let lines: Vec<(bool, f64, Point, Point)> = pts
+        .windows(2)
+        .enumerate()
+        .map(|(i, w)| {
+            let d = shifts.get(&(wire, i)).copied().unwrap_or(0.0);
+            let horizontal = (w[0].y - w[1].y).abs() < 1e-6;
+            let across = if horizontal { w[0].y + d } else { w[0].x + d };
+            (horizontal, across, w[0], w[1])
+        })
+        .collect();
+    let mut out = vec![pts[0]];
+    let first = &lines[0];
+    out.push(if first.0 {
+        Point::new(first.2.x, first.1)
+    } else {
+        Point::new(first.1, first.2.y)
+    });
+    for pair in lines.windows(2) {
+        let (a, b) = (&pair[0], &pair[1]);
+        if a.0 != b.0 {
+            let (h, v) = if a.0 { (a, b) } else { (b, a) };
+            out.push(Point::new(v.1, h.1));
+        } else {
+            let at = a.3;
+            if a.0 {
+                out.push(Point::new(at.x, a.1));
+                out.push(Point::new(at.x, b.1));
+            } else {
+                out.push(Point::new(a.1, at.y));
+                out.push(Point::new(b.1, at.y));
+            }
+        }
+    }
+    let last = &lines[lines.len() - 1];
+    out.push(if last.0 {
+        Point::new(last.3.x, last.1)
+    } else {
+        Point::new(last.1, last.3.y)
+    });
+    out.push(*pts.last().unwrap_or(&pts[0]));
     out
 }
+
 const GUESS: Rgb<u8> = Rgb([230, 120, 0]);
 const BAD: Rgb<u8> = Rgb([210, 0, 0]);
 const LABEL: Rgb<u8> = Rgb([20, 20, 20]);
@@ -232,24 +321,67 @@ pub fn cabinet_png(project: &Project, id: StructureId) -> Option<(Vec<u8>, f64)>
         .iter()
         .map(|r| (r.id, r.class))
         .collect();
+    let class = |id: u64| class_of.get(&id).copied().unwrap_or(EmcClass::Control);
+    // Per wire: legend name, colour, and a line width from its cross-section (more
+    // current, thicker; a wire without a size is drawn at the default).
+    let looks: HashMap<u64, (String, Rgb<u8>, i64)> = project
+        .wires()
+        .map(|w| {
+            let (name, color) = look(project, &netlist, w, class(w.id.raw()));
+            let dia = novo_routing::model::wire_diameter_mm(novo_routing::model::wire_section_mm2(
+                project, w,
+            ))
+            .unwrap_or(3.0);
+            let px = (dia * s * 0.45).round().clamp(1.0, 5.0) as i64;
+            (w.id.raw(), (name, color, px))
+        })
+        .collect();
+    let look_of = |id: u64| {
+        looks
+            .get(&id)
+            .cloned()
+            .unwrap_or_else(|| (class(id).label().to_owned(), class_color(class(id)), 2))
+    };
+    // Ducts: how full each is, as a percent in its corner (red from 100 %).
+    for d in &layout.ducts {
+        let Some(df) = routed
+            .plans
+            .iter()
+            .flat_map(|(_, plan)| plan.fill.iter())
+            .find(|f| f.duct == d.id)
+        else {
+            continue;
+        };
+        let f = d.footprint();
+        let color = if df.ratio >= 1.0 { BAD } else { LABEL };
+        c.text(
+            Point::new(f.x + 0.8, f.y + 0.8),
+            &format!("{:.0}%", df.ratio * 100.0),
+            1,
+            color,
+        );
+    }
+    // Wires, one by one: colour by potential or function, width by cross-section, shared
+    // stretches fanned into lanes.
     let paths: Vec<(u64, Vec<Point>)> = routed
         .routes
         .iter()
         .map(|(id, r)| (*id, r.points.iter().map(|p| Point::new(p.x, p.y)).collect()))
         .collect();
     let shifts = lane_shifts(&paths);
-    let mut seen: BTreeSet<EmcClass> = BTreeSet::new();
+    let mut seen: BTreeMap<String, Rgb<u8>> = BTreeMap::new();
     for (id, pts) in &paths {
-        let class = class_of.get(id).copied().unwrap_or(EmcClass::Control);
-        seen.insert(class);
-        c.poly(&shifted(pts, *id, &shifts), false, class_color(class));
+        let (name, color, px) = look_of(*id);
+        seen.insert(name, color);
+        for w in shifted(pts, *id, &shifts).windows(2) {
+            thick(&mut c, w[0], w[1], px, color);
+        }
     }
-    // Legend: one swatch and name per wire function drawn.
     let mut ly = ph - 5.0 * seen.len() as f64 - 3.0;
     fill(&mut c, 1.0, ly - 2.0, 34.0, ph - ly + 1.0, PLATE);
-    for class in &seen {
-        fill(&mut c, 3.0, ly, 4.0, 2.5, class_color(*class));
-        c.text(Point::new(9.0, ly - 0.5), class.label(), 1, LABEL);
+    for (name, color) in &seen {
+        fill(&mut c, 3.0, ly, 4.0, 2.5, *color);
+        c.text(Point::new(9.0, ly - 0.5), name, 1, LABEL);
         ly += 5.0;
     }
     let mut png = Vec::new();
