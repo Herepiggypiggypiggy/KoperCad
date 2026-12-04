@@ -190,11 +190,11 @@ pub(crate) struct Workbench {
     /// What a DXF background import left out, until closed.
     pub(super) dxf_report: Option<super::dxf::DxfReport>,
     /// The result of a parts bulk import, until closed.
-    pub(super) parts_bulk: Option<super::parts_bulk::BulkReport>,
+    pub(super) parts_bulk: Option<super::parts::bulk::BulkReport>,
     /// Part proposals waiting for Accept all or Cancel.
-    pub(super) auto_assign: Option<super::parts_bulk::AutoAssignPreview>,
+    pub(super) auto_assign: Option<super::parts::bulk::AutoAssignPreview>,
     /// The Devices drawer filtered to devices without a part, while open.
-    pub(super) parts_pass: Option<super::parts_pass::PartsPass>,
+    pub(super) parts_pass: Option<super::parts::pass::PartsPass>,
     /// The part last used per device class (`K`), for the parts pass.
     pub(super) last_part_by_class: std::collections::HashMap<String, novo_parts::PartKey>,
     /// A rename of part terminals offered after a part was assigned.
@@ -209,7 +209,7 @@ pub(crate) struct Workbench {
     pub(super) eplan_parts: Option<super::eplan::parts::EplanPartsImport>,
     /// A parts database being read on a worker thread.
     pub(super) eplan_parts_job: Option<super::eplan::parts::EplanPartsJob>,
-    pub(super) parts_table: Option<super::parts_table::PartsTableImport>,
+    pub(super) parts_table: Option<super::parts::table::PartsTableImport>,
     /// The EPLAN export options being chosen.
     pub(super) eplan_export: Option<super::eplan::export::EplanExport>,
     /// The options the last EPLAN export used, offered again next time.

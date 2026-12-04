@@ -23,7 +23,7 @@ const KEEP_LANDED: Duration = Duration::from_secs(7 * 24 * 3600);
 
 /// Where a session's files come from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Source {
+pub(in crate::app) enum Source {
     /// The in-app browser window, downloads land in its private folder.
     Window,
     /// The normal browser; Downloads is watched for the supplier's kinds.
@@ -45,7 +45,7 @@ struct Session {
 
 /// What the window must do after a pump.
 #[derive(Debug, Default, PartialEq, Eq)]
-pub(super) struct Pumped {
+pub(in crate::app) struct Pumped {
     /// Finished downloads to feed into the file pipeline.
     pub landed: Vec<PathBuf>,
     /// An address to open in the normal browser (the web view failed).
@@ -54,13 +54,13 @@ pub(super) struct Pumped {
 
 /// How an open request went.
 #[derive(Debug, PartialEq, Eq)]
-pub(super) enum Opened {
+pub(in crate::app) enum Opened {
     Window,
     /// Open this address in the normal browser.
     SystemBrowser(String),
 }
 
-pub(super) struct Suppliers {
+pub(in crate::app) struct Suppliers {
     list: Vec<Supplier>,
     /// A problem found in the user's own supplier list, shown behind the "?".
     pub problem: Option<String>,

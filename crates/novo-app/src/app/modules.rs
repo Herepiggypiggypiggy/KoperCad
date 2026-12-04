@@ -228,22 +228,6 @@ mod panel_dock;
 mod panel_windows_tests;
 mod part_picker;
 mod parts;
-mod parts_bulk;
-mod parts_bundle;
-mod parts_cad;
-mod parts_flags;
-#[cfg(test)]
-mod parts_flags_tests;
-mod parts_health;
-mod parts_identity;
-mod parts_import;
-mod parts_pass;
-mod parts_pins;
-#[cfg(test)]
-mod parts_pins_tests;
-mod parts_quality;
-mod parts_suppliers;
-mod parts_table;
 mod pdf;
 mod pin_offer;
 mod place_list;
@@ -476,8 +460,6 @@ mod outline_tests;
 mod page_commands_tests;
 #[cfg(test)]
 mod pages_scale_tests;
-#[cfg(test)]
-mod parts_table_tests;
 #[cfg(test)]
 mod print_preview_tests;
 #[cfg(test)]
