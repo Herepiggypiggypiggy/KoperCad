@@ -12,9 +12,10 @@ use novo_view3d::Ray;
 
 use super::heat_3d::{Heat3d, Place};
 
-/// Names of the eight switchable surfaces, in the order of [`Heat3d::faces`]: the solver's six
-/// walls (x min, x max, y min, y max, z min, z max) then the plate's two faces.
-pub(crate) const FACE_NAMES: [&str; 8] = [
+/// Names of the nine switchable surfaces, in the order of [`Heat3d::faces`]: the solver's six
+/// walls (x min, x max, y min, y max, z min, z max), the plate's two faces, then the cabinet's
+/// rear wall behind the plate.
+pub(crate) const FACE_NAMES: [&str; 9] = [
     "Left wall",
     "Right wall",
     "Top",
@@ -23,6 +24,7 @@ pub(crate) const FACE_NAMES: [&str; 8] = [
     "Door",
     "Plate front",
     "Plate rear",
+    "Wall behind plate",
 ];
 
 /// Narrowest span of the walls' own scale, K: a cabinet whose walls differ by a tenth of a
@@ -43,9 +45,26 @@ pub(crate) fn wall_on(h: &Heat3d, face: usize) -> bool {
     h.faces[face] && if face == 5 { h.door } else { h.walls } && !(h.peel && h.peeled[face])
 }
 
+/// The rear wall behind the plate with the surface temperatures of the side in use, when the
+/// result carries them (one value per plate column, `i + nx * j`).
+pub(crate) fn plate_wall_field(
+    snap: &CfdSnapshot,
+    outside: bool,
+) -> Option<(&novo_thermal::cfd_result::PlateWall, &[f32])> {
+    let w = snap.plate_wall.as_ref()?;
+    let f = if outside { &w.outer_c } else { &w.inner_c };
+    (f.len() == snap.grid.nx * snap.grid.ny).then_some((w, f.as_slice()))
+}
+
+/// Whether the rear wall behind the plate (face 8) is drawn: its group is the walls, and Peel
+/// leaves it out with the rear wall when the camera is behind the cabinet.
+pub(crate) fn plate_wall_on(h: &Heat3d) -> bool {
+    h.faces[8] && h.walls && !(h.peel && h.peeled[4])
+}
+
 /// Whether any wall or door map is on screen.
 pub(crate) fn walls_shown(h: &Heat3d) -> bool {
-    (0..6).any(|f| wall_on(h, f))
+    (0..6).any(|f| wall_on(h, f)) || plate_wall_on(h)
 }
 
 /// The walls' own scale: lowest to highest temperature over the wall maps that are shown, at
@@ -54,12 +73,23 @@ pub(crate) fn wall_range(snap: &CfdSnapshot, h: &Heat3d) -> Option<Range> {
     if !h.wall_scale_fit || !walls_shown(h) {
         return None;
     }
-    let fields = wall_fields(snap, h.outside)?;
     let (mut lo, mut hi) = (f64::MAX, f64::MIN);
-    for (face, field) in fields.iter().enumerate() {
+    for (face, field) in wall_fields(snap, h.outside)
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
         if !wall_on(h, face) {
             continue;
         }
+        for t in field.iter().filter(|t| t.is_finite()) {
+            lo = lo.min(f64::from(*t));
+            hi = hi.max(f64::from(*t));
+        }
+    }
+    if plate_wall_on(h)
+        && let Some((_, field)) = plate_wall_field(snap, h.outside)
+    {
         for t in field.iter().filter(|t| t.is_finite()) {
             lo = lo.min(f64::from(*t));
             hi = hi.max(f64::from(*t));
@@ -213,6 +243,26 @@ pub(crate) fn hit(snap: &CfdSnapshot, place: Place, ray: &Ray, h: &Heat3d) -> Op
                         face,
                         temperature_c: f64::from(v),
                         outside: false,
+                    },
+                );
+            }
+        }
+    }
+    if plate_wall_on(h)
+        && let Some((wall, field)) = plate_wall_field(snap, h.outside)
+        && d[2].abs() > 1e-9
+    {
+        let t = (super::heat_3d::plate_wall_plane(snap, wall, h.outside) - o[2]) / d[2];
+        let p = at(t);
+        if let (Some(i), Some(j)) = (cell_of(edges[0], p[0]), cell_of(edges[1], p[1])) {
+            let v = field[i + g.nx * j];
+            if v.is_finite() {
+                consider(
+                    t,
+                    Hit {
+                        face: 8,
+                        temperature_c: f64::from(v),
+                        outside: h.outside,
                     },
                 );
             }

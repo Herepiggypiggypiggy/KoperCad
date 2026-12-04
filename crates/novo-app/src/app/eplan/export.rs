@@ -87,11 +87,17 @@ impl NovoApp {
             self.message(Level::Info, "Open a project first");
             return;
         }
-        self.wb.eplan_export = Some(self.wb.eplan_export_last.clone().unwrap_or_default());
+        self.wb.interop.eplan_export = Some(
+            self.wb
+                .interop
+                .eplan_export_last
+                .clone()
+                .unwrap_or_default(),
+        );
     }
 
     pub(in crate::app) fn eplan_export_dialog(&mut self, ctx: &egui::Context) {
-        let Some(form) = &mut self.wb.eplan_export else {
+        let Some(form) = &mut self.wb.interop.eplan_export else {
             return;
         };
         let (mut go, mut cancel, mut pick, mut clear) = (false, false, false, false);
@@ -198,15 +204,15 @@ impl NovoApp {
         if go {
             self.confirm_eplan_export();
         } else if cancel || modal.should_close() {
-            self.wb.eplan_export = None;
+            self.wb.interop.eplan_export = None;
         }
     }
 
     /// Writes the export with the options chosen, and remembers them.
     pub(crate) fn confirm_eplan_export(&mut self) -> Option<PathBuf> {
-        let form = self.wb.eplan_export.take()?;
+        let form = self.wb.interop.eplan_export.take()?;
         let written = self.export_eplan(form.options());
-        self.wb.eplan_export_last = Some(form);
+        self.wb.interop.eplan_export_last = Some(form);
         written
     }
 }

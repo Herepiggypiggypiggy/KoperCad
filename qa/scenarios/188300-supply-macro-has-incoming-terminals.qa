@@ -1,0 +1,23 @@
+@title Three-phase supply macro: L1 L2 L3 enter at terminals above the main switch
+@area Parts
+# Guard for the supply macro's incoming side: the three phases end at plain terminals, like N and
+# PE. Fails on a build where L1 L2 L3 go straight onto the main switch.
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Three-phase supply"
+wait 10
+key Return
+wait 20
+click_text Options
+wait 10
+click_text Place #1
+wait 5
+click 500 300
+wait 20
+expect "now wire its outputs"
+# Five symbols on main (switch, two breakers, N and PE terminals) and five feeds; three more terminals here.
+expect_scene "symbols: 13,"
+shot supply-placed
+check_layout

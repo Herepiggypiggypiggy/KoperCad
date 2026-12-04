@@ -95,12 +95,12 @@ fn the_menu_words_are_shown_by_default_and_the_setting_hides_them() {
 #[test]
 fn f10_opens_the_app_menu_when_the_names_are_hidden() {
     let (_dir, mut d) = hidden_names();
-    assert!(!d.app.wb.app_menu.was_open);
+    assert!(!d.app.wb.shell.app_menu.was_open);
     d.key(egui::Key::F10, egui::Modifiers::NONE);
     d.frame();
     d.frame();
     assert!(egui::Popup::is_any_open(&d.ctx));
-    assert!(d.app.wb.app_menu.was_open);
+    assert!(d.app.wb.shell.app_menu.was_open);
     d.key(egui::Key::Escape, egui::Modifiers::NONE);
     d.frame();
     assert!(!egui::Popup::is_any_open(&d.ctx));
@@ -113,7 +113,7 @@ fn f10_with_the_names_shown_moves_to_the_bar_and_opens_nothing() {
     d.frame();
     d.key(egui::Key::F10, egui::Modifiers::NONE);
     d.frame();
-    assert!(!d.app.wb.app_menu.was_open);
+    assert!(!d.app.wb.shell.app_menu.was_open);
 }
 
 #[test]
@@ -121,7 +121,7 @@ fn typing_then_enter_runs_the_first_match() {
     let (_dir, mut d) = hidden_names();
     d.key(egui::Key::F10, egui::Modifiers::NONE);
     d.frame();
-    d.app.wb.app_menu.filter = "new project".to_owned();
+    d.app.wb.shell.app_menu.filter = "new project".to_owned();
     d.frame();
     d.key(egui::Key::Enter, egui::Modifiers::NONE);
     d.frame();
@@ -146,17 +146,17 @@ fn alt_and_a_letter_pick_an_area_and_arrows_walk_the_list() {
     d.key(egui::Key::F10, egui::Modifiers::NONE);
     d.frame();
     d.key(egui::Key::H, egui::Modifiers::ALT);
-    assert_eq!(MENUS[d.app.wb.app_menu.area], "Help");
-    assert!(d.app.wb.app_menu.in_rows);
+    assert_eq!(MENUS[d.app.wb.shell.app_menu.area], "Help");
+    assert!(d.app.wb.shell.app_menu.in_rows);
     // Back to the list, then up through the areas.
     d.key(egui::Key::ArrowLeft, egui::Modifiers::NONE);
-    assert!(!d.app.wb.app_menu.in_rows);
+    assert!(!d.app.wb.shell.app_menu.in_rows);
     d.key(egui::Key::ArrowUp, egui::Modifiers::NONE);
-    assert_eq!(MENUS[d.app.wb.app_menu.area], "Simulate");
+    assert_eq!(MENUS[d.app.wb.shell.app_menu.area], "Simulate");
     d.key(egui::Key::ArrowRight, egui::Modifiers::NONE);
-    assert!(d.app.wb.app_menu.in_rows);
+    assert!(d.app.wb.shell.app_menu.in_rows);
     d.key(egui::Key::ArrowDown, egui::Modifiers::NONE);
-    assert_eq!(d.app.wb.app_menu.row, 1);
+    assert_eq!(d.app.wb.shell.app_menu.row, 1);
 }
 
 #[test]
@@ -174,11 +174,11 @@ fn the_menu_draws_in_both_themes_at_a_small_and_a_large_window() {
         );
         for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
             for area in [0, 3, 7] {
-                d.app.wb.app_menu.area = area;
+                d.app.wb.shell.app_menu.area = area;
                 d.frame_sized(size, vec![]);
                 d.frame_sized(size, vec![]);
                 assert!(
-                    d.app.wb.app_menu.was_open,
+                    d.app.wb.shell.app_menu.was_open,
                     "dark {dark} {size:?} area {area}"
                 );
             }
@@ -195,12 +195,12 @@ fn the_help_button_opens_the_menu_at_the_help_area() {
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
     d.frame();
-    assert!(!d.app.wb.app_menu.was_open);
-    d.app.wb.app_menu.open_at = MENUS.iter().position(|m| *m == "Help");
+    assert!(!d.app.wb.shell.app_menu.was_open);
+    d.app.wb.shell.app_menu.open_at = MENUS.iter().position(|m| *m == "Help");
     d.frame();
     d.frame();
-    assert!(d.app.wb.app_menu.was_open, "the menu is open");
-    assert_eq!(MENUS[d.app.wb.app_menu.area], "Help");
+    assert!(d.app.wb.shell.app_menu.was_open, "the menu is open");
+    assert_eq!(MENUS[d.app.wb.shell.app_menu.area], "Help");
 }
 
 /// Enter runs the first hit, so a command that is named by the word comes
@@ -287,7 +287,7 @@ fn escape_closes_the_open_menu_before_a_docked_preferences_pane() {
     d.app.wb.queued.push("app.preferences");
     d.frame();
     d.frame();
-    assert!(d.app.wb.preferences, "Preferences is open");
+    assert!(d.app.wb.shell.preferences, "Preferences is open");
     d.key(egui::Key::F10, egui::Modifiers::NONE);
     d.frame();
     d.frame();
@@ -298,12 +298,15 @@ fn escape_closes_the_open_menu_before_a_docked_preferences_pane() {
         !egui::Popup::is_any_open(&d.ctx),
         "the first Escape closed the menu"
     );
-    assert!(d.app.wb.preferences, "and left Preferences open");
+    assert!(d.app.wb.shell.preferences, "and left Preferences open");
     d.frame();
     d.frame();
     d.key(egui::Key::Escape, egui::Modifiers::NONE);
     d.frame();
-    assert!(!d.app.wb.preferences, "the next Escape closes Preferences");
+    assert!(
+        !d.app.wb.shell.preferences,
+        "the next Escape closes Preferences"
+    );
 }
 
 #[test]
@@ -312,8 +315,8 @@ fn escape_alone_still_closes_preferences() {
     d.app.wb.queued.push("app.preferences");
     d.frame();
     d.frame();
-    assert!(d.app.wb.preferences);
+    assert!(d.app.wb.shell.preferences);
     d.key(egui::Key::Escape, egui::Modifiers::NONE);
     d.frame();
-    assert!(!d.app.wb.preferences, "Escape closes Preferences");
+    assert!(!d.app.wb.shell.preferences, "Escape closes Preferences");
 }

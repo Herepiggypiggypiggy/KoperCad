@@ -563,7 +563,7 @@ impl NovoApp {
     /// The Commissioning workspace is left: the mode is off.
     pub(super) fn leave_commissioning(&mut self) {
         self.drop_commissioning_flags();
-        self.wb.commissioning = None;
+        self.wb.modes.commissioning = None;
         if self.outline_mode == OutlineMode::Commissioning {
             self.outline_mode = OutlineMode::Pages;
         }
@@ -573,7 +573,8 @@ impl NovoApp {
     /// the canvas makes is taken back (see `after_canvas`).
     pub(super) fn commissioning_locks_edits(&self) -> bool {
         self.workspace() == Workspace::Commissioning
-            || (self.wb.commissioning.is_some() && self.outline_mode == OutlineMode::Commissioning)
+            || (self.wb.modes.commissioning.is_some()
+                && self.outline_mode == OutlineMode::Commissioning)
     }
 
     /// Each frame in the Commissioning workspace: its store is loaded (a
@@ -595,7 +596,7 @@ impl NovoApp {
 
     /// Reads the project's commissioning data when the mode has none yet.
     pub(super) fn load_commissioning(&mut self) {
-        if self.wb.commissioning.is_some() || self.backend.document().is_none() {
+        if self.wb.modes.commissioning.is_some() || self.backend.document().is_none() {
             return;
         }
         let store = match self.backend.commissioning_json() {
@@ -615,7 +616,7 @@ impl NovoApp {
                 }
             },
         };
-        self.wb.commissioning = Some(CommissioningMode::new(store));
+        self.wb.modes.commissioning = Some(CommissioningMode::new(store));
     }
 
     /// The project's progress as the mode counts it now: only what the
@@ -625,8 +626,10 @@ impl NovoApp {
         self.load_commissioning();
         let choice = self.machine_variant();
         let generation = self.machine_generation();
-        let (Some(mode), Some(doc)) = (self.wb.commissioning.as_mut(), self.backend.document())
-        else {
+        let (Some(mode), Some(doc)) = (
+            self.wb.modes.commissioning.as_mut(),
+            self.backend.document(),
+        ) else {
             return None;
         };
         let project: &Project = choice.as_deref().unwrap_or(doc.project());
@@ -644,8 +647,10 @@ impl NovoApp {
         // What the machine's option choice leaves out is not walked.
         let choice = self.machine_variant();
         let generation = self.machine_generation();
-        let (Some(mode), Some(doc)) = (self.wb.commissioning.as_mut(), self.backend.document())
-        else {
+        let (Some(mode), Some(doc)) = (
+            self.wb.modes.commissioning.as_mut(),
+            self.backend.document(),
+        ) else {
             return Vec::new();
         };
         let project: &Project = choice.as_deref().unwrap_or(doc.project());
@@ -725,8 +730,10 @@ impl NovoApp {
         let choice = self.machine_variant();
         let generation = self.machine_generation();
         {
-            let (Some(mode), Some(doc)) = (self.wb.commissioning.as_mut(), self.backend.document())
-            else {
+            let (Some(mode), Some(doc)) = (
+                self.wb.modes.commissioning.as_mut(),
+                self.backend.document(),
+            ) else {
                 ui.weak("Open a project to commission it");
                 return false;
             };
@@ -838,7 +845,7 @@ impl NovoApp {
                 self.learn_event(novo_learn::Event::Clicked(a.id.to_owned()));
             }
         }
-        if let Some(mode) = self.wb.commissioning.as_mut() {
+        if let Some(mode) = self.wb.modes.commissioning.as_mut() {
             viewer::window(ui.ctx(), &mut mode.viewer);
         }
         self.open_clicked_commissioning_flag();
@@ -848,6 +855,7 @@ impl NovoApp {
         self.apply_walk_requests();
         if let Some(id) = self
             .wb
+            .modes
             .commissioning
             .as_mut()
             .and_then(|m| m.photo_for.take())
@@ -881,8 +889,10 @@ impl NovoApp {
             return;
         };
         self.load_commissioning();
-        let (Some(mode), Some(doc)) = (self.wb.commissioning.as_ref(), self.backend.document())
-        else {
+        let (Some(mode), Some(doc)) = (
+            self.wb.modes.commissioning.as_ref(),
+            self.backend.document(),
+        ) else {
             return;
         };
         let mut package = FieldPackage::new(&name, &mode.who, &now(), &mode.store, doc.project());
@@ -959,8 +969,10 @@ impl NovoApp {
                 return;
             }
         };
-        let (Some(mode), Some(doc)) = (self.wb.commissioning.as_mut(), self.backend.document())
-        else {
+        let (Some(mode), Some(doc)) = (
+            self.wb.modes.commissioning.as_mut(),
+            self.backend.document(),
+        ) else {
             return;
         };
         let report = package.merge_into(&mut mode.store, doc.project());
@@ -997,13 +1009,13 @@ impl NovoApp {
     /// Does what the walk asked of the drawing and the views: selects the
     /// wire it moved to, or shows a wire in 3D.
     fn apply_walk_requests(&mut self) {
-        let Some(mode) = self.wb.commissioning.as_mut() else {
+        let Some(mode) = self.wb.modes.commissioning.as_mut() else {
             return;
         };
         let reveal = mode.reveal_wire.take();
         let show_3d = mode.show_3d.take();
         if let Some((page, wire)) = reveal {
-            self.wb.pending_item = Some((page, novo_core::AnyId::Wire(wire)));
+            self.wb.jump.item = Some((page, novo_core::AnyId::Wire(wire)));
         }
         if let Some(wire) = show_3d {
             self.show_wire_in_3d(wire);
@@ -1013,7 +1025,7 @@ impl NovoApp {
     /// Opens the 3D view with `wire` selected. The commissioning data is
     /// kept in the project in the frame it changes, so leaving is safe.
     pub(super) fn show_wire_in_3d(&mut self, wire: WireId) {
-        if let Some(mode) = self.wb.commissioning.as_mut()
+        if let Some(mode) = self.wb.modes.commissioning.as_mut()
             && mode.dirty
         {
             mode.dirty = false;
@@ -1043,8 +1055,10 @@ impl NovoApp {
         let choice = self.machine_variant();
         let generation = self.machine_generation();
         let finished = {
-            let (Some(mode), Some(doc)) = (self.wb.commissioning.as_mut(), self.backend.document())
-            else {
+            let (Some(mode), Some(doc)) = (
+                self.wb.modes.commissioning.as_mut(),
+                self.backend.document(),
+            ) else {
                 return false;
             };
             mode.generation = generation;
@@ -1075,8 +1089,10 @@ impl NovoApp {
         let choice = self.machine_variant();
         let generation = self.machine_generation();
         let found = {
-            let (Some(mode), Some(doc)) = (self.wb.commissioning.as_mut(), self.backend.document())
-            else {
+            let (Some(mode), Some(doc)) = (
+                self.wb.modes.commissioning.as_mut(),
+                self.backend.document(),
+            ) else {
                 return false;
             };
             mode.generation = generation;
@@ -1124,7 +1140,7 @@ impl NovoApp {
             );
             return;
         };
-        let Some(mode) = self.wb.commissioning.as_ref() else {
+        let Some(mode) = self.wb.modes.commissioning.as_ref() else {
             return;
         };
         let choice = self.machine_variant();
@@ -1196,7 +1212,7 @@ impl NovoApp {
     ) -> Option<PathBuf> {
         let name = self.project_name()?;
         self.load_commissioning();
-        let mode = self.wb.commissioning.as_ref()?;
+        let mode = self.wb.modes.commissioning.as_ref()?;
         let choice = self.machine_variant();
         let project: &Project = match choice.as_deref() {
             Some(p) => p,

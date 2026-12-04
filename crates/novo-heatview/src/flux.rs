@@ -261,6 +261,7 @@ mod tests {
             wall_flux_w_m2: vec![0.0; n],
             plate_rear_c: None,
             plate_field_c: None,
+            plate_wall: None,
             wall_field_c: None,
             wall_outer_field_c: None,
             devices: Vec::new(),

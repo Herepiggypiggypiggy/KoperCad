@@ -1,0 +1,17 @@
+@title Wire list: the Needs mm² and Sizing columns are in view
+@area Reports
+# Where: Reports > Wire list. The columns say the section each power wire needs for its load and
+# whether the drawn wire is undersized; an estimate says so.
+open_starter_example
+wait 20
+click_text Reports
+wait 10
+click_text "Wire list"
+wait 10
+expect "Needs mm²"
+expect "Sizing"
+shot wire-list-left
+scroll 800 400 -600 shift
+wait 5
+shot wire-list-sizing
+check_layout

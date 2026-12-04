@@ -135,7 +135,7 @@ fn the_handler_match_and_the_list_of_working_commands_agree() {
         .iter()
         .filter(|id| {
             !handled.contains(**id)
-                && !super::reports_view::REPORT_COMMANDS
+                && !super::reports::view::REPORT_COMMANDS
                     .iter()
                     .any(|(c, _)| c == *id)
                 && !id.starts_with("learn.")

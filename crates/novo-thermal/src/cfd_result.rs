@@ -194,6 +194,21 @@ impl DeviceHeatPaths {
     }
 }
 
+/// The rear wall behind the mounting plate: temperatures of its two surfaces in every rear column
+/// the plate covers (`i + nx * j`, NaN elsewhere), from the plate sheet through the gap and the
+/// wall to the outside air. An estimate: the plate sheet temperature drives one flux per column
+/// through the shell's rear stack; the wall is not solved as a solid.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlateWall {
+    /// Distance from the plate's front to the wall's inner surface, mm (0 when the plate lies on
+    /// the wall).
+    pub setback_mm: f64,
+    /// The wall's surface facing the plate, degrees C.
+    pub inner_c: Vec<f32>,
+    /// The wall's outside surface, degrees C.
+    pub outer_c: Vec<f32>,
+}
+
 /// One published state of the solution.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CfdSnapshot {
@@ -216,6 +231,9 @@ pub struct CfdSnapshot {
     /// x and y cells), degrees C, as the solver holds it; NaN where no plate covers the column.
     /// `None` when the run has no plate sheet.
     pub plate_field_c: Option<Vec<f32>>,
+    /// The rear wall behind the mounting plate (outside the solver grid), per plate column. `None`
+    /// when the run has no plate sheet.
+    pub plate_wall: Option<PlateWall>,
     /// Inner surface temperature of the six walls in every cell of each wall, degrees C, in the
     /// solver's face order (x min, x max, y min, y max, z min = rear, z max = door), derived from
     /// the air next to the wall and the wall's thermal condition (an estimate, not a wall solve).

@@ -209,7 +209,8 @@ fn a_feed_on_a_pe_pin_is_pe_and_drawn_as_earth() {
         FEED_PE_SYMBOL,
         "an earth feed is drawn with the earth symbol"
     );
-    assert_eq!(names(&doc), ["L1", "PE"]);
+    // The drive's own output potentials (`U`, `V`, `W`) are declared at the source.
+    assert_eq!(names(&doc), ["L1", "PE", "U", "V", "W"]);
 }
 
 #[test]
@@ -293,7 +294,8 @@ fn a_supply_output_gets_24v_and_0v() {
     let zero = feed_under(&mut doc, &mut editor, page, psu, "M", 16.0);
     assert_eq!(
         carried(&doc, plus),
-        ("24V".to_owned(), PotentialKind::DcPositive)
+        // The supply declares +24V on its output; a feed drawn there takes it.
+        ("+24V".to_owned(), PotentialKind::DcPositive)
     );
     assert_eq!(
         carried(&doc, zero),

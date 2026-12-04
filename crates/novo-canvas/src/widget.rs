@@ -251,6 +251,9 @@ static NEXT_CANVAS_ID: AtomicU64 = AtomicU64::new(1);
 /// State of one canvas on screen (keep one per open page).
 pub struct CanvasView {
     id: u64,
+    /// What the last frame drew for grid dots, in device pixels: minor width,
+    /// major width and the display scale (for tests and the scene dump).
+    grid_dots_drawn: std::cell::Cell<Option<[f32; 3]>>,
     pub viewport: Viewport,
     pub grid: Grid,
     pub snap: SnapSettings,
@@ -504,6 +507,7 @@ impl CanvasView {
     pub fn new() -> Self {
         Self {
             id: NEXT_CANVAS_ID.fetch_add(1, Ordering::Relaxed),
+            grid_dots_drawn: std::cell::Cell::new(None),
             viewport: Viewport::default(),
             grid: Grid::default(),
             snap: SnapSettings::default(),
@@ -1666,7 +1670,14 @@ impl CanvasView {
             .filter(|f| fonts.families.contains_key(f))
     }
 
+    /// Width in device pixels of the minor and major grid dots the last frame
+    /// drew, and the display scale it drew them at; `None` when it drew none.
+    pub fn grid_dots_drawn(&self) -> Option<[f32; 3]> {
+        self.grid_dots_drawn.get()
+    }
+
     fn grid_mesh(&self, mesh: &mut Mesh, scene: &Scene, pixels_per_point: f32) {
+        self.grid_dots_drawn.set(None);
         // A page is painted here, under everything: the sheet fill, then the
         // grid dots inside it, so strokes and text of the scene cover them.
         let sheet = scene.sheet();
@@ -1705,19 +1716,32 @@ impl CanvasView {
                 .filter_map(|id| scene.get(id))
                 .flat_map(|item| item.labels.iter().map(crate::text::Label::bounds))
                 .collect();
-            let ppp = pixels_per_point.max(f32::EPSILON);
+            self.grid_dots_drawn.set(Some([
+                crate::grid::dot_width_pt(false, pixels_per_point) * pixels_per_point,
+                crate::grid::dot_width_pt(true, pixels_per_point) * pixels_per_point,
+                pixels_per_point,
+            ]));
             for d in g.dots(&sh.rect, &sh.lines, &boxes, minor, major) {
-                // One device pixel for a minor dot, two for a major one.
-                let w = if d.major { 2.0 } else { 1.0 } / ppp;
+                // Point size kept on high-DPI screens, whole device pixels.
+                let w = crate::grid::dot_width_pt(d.major, pixels_per_point);
                 let half = self.viewport.screen_to_world_len(w * 0.5);
                 let c = if d.major {
                     self.style.grid_major
                 } else {
                     self.style.grid_minor
                 };
+                // Whole device pixels: crisp and even at 125 % and 150 %.
+                let w_px = (w * pixels_per_point).round();
+                let px = self.viewport.world_to_screen(d.pos) * pixels_per_point;
+                let at = self.viewport.screen_to_world(
+                    Vec2::new(
+                        crate::grid::snap_dot_centre(px.x, w_px),
+                        crate::grid::snap_dot_centre(px.y, w_px),
+                    ) / pixels_per_point,
+                );
                 tessellate::stroke_run(
                     mesh,
-                    &[d.pos - Vec2::new(half, 0.0), d.pos + Vec2::new(half, 0.0)],
+                    &[at - Vec2::new(half, 0.0), at + Vec2::new(half, 0.0)],
                     &Stroke::screen(w, c),
                 );
             }
@@ -1725,16 +1749,44 @@ impl CanvasView {
         }
         match self.grid.style {
             GridStyle::Lines => {
+                // One point wide in whole device pixels, on pixel
+                // boundaries, so lines are crisp and even at 125 %.
+                let ppp = if pixels_per_point > 0.0 && pixels_per_point.is_finite() {
+                    pixels_per_point
+                } else {
+                    1.0
+                };
+                let w = ppp.round().max(1.0) / ppp;
+                let w_px = (w * ppp).round();
+                let snap_x = |x: f32| {
+                    let px = self.viewport.world_to_screen(Vec2::new(x, 0.0)).x * ppp;
+                    self.viewport
+                        .screen_to_world(Vec2::new(
+                            crate::grid::snap_dot_centre(px, w_px) / ppp,
+                            0.0,
+                        ))
+                        .x
+                };
+                let snap_y = |y: f32| {
+                    let px = self.viewport.world_to_screen(Vec2::new(0.0, y)).y * ppp;
+                    self.viewport
+                        .screen_to_world(Vec2::new(
+                            0.0,
+                            crate::grid::snap_dot_centre(px, w_px) / ppp,
+                        ))
+                        .y
+                };
                 for &(x, major) in &g.xs {
                     let c = if major {
                         self.style.grid_major
                     } else {
                         self.style.grid_minor
                     };
+                    let x = snap_x(x);
                     tessellate::stroke_run(
                         mesh,
                         &[Vec2::new(x, vis.min.y), Vec2::new(x, vis.max.y)],
-                        &Stroke::screen(1.0, c.with_alpha(110)),
+                        &Stroke::screen(w, c.with_alpha(110)),
                     );
                 }
                 for &(y, major) in &g.ys {
@@ -1743,15 +1795,22 @@ impl CanvasView {
                     } else {
                         self.style.grid_minor
                     };
+                    let y = snap_y(y);
                     tessellate::stroke_run(
                         mesh,
                         &[Vec2::new(vis.min.x, y), Vec2::new(vis.max.x, y)],
-                        &Stroke::screen(1.0, c.with_alpha(110)),
+                        &Stroke::screen(w, c.with_alpha(110)),
                     );
                 }
             }
             GridStyle::Dots => {
-                // A dot is a stroke one point long and 1.5 points wide.
+                // Without a sheet: a dot is a stroke 1.5 points wide, on
+                // whole device pixels.
+                let ppp = if pixels_per_point > 0.0 && pixels_per_point.is_finite() {
+                    pixels_per_point
+                } else {
+                    1.0
+                };
                 let half = self.viewport.screen_to_world_len(0.75);
                 for &(y, my) in &g.ys {
                     for &(x, mx) in &g.xs {
@@ -1762,9 +1821,19 @@ impl CanvasView {
                             self.style.grid_minor
                         };
                         let w = if major { 2.0 } else { 1.5 };
+                        let w_px = (w * ppp).round().max(1.0);
+                        let w = w_px / ppp;
+                        let px = self.viewport.world_to_screen(Vec2::new(x, y)) * ppp;
+                        let at = self.viewport.screen_to_world(
+                            Vec2::new(
+                                crate::grid::snap_dot_centre(px.x, w_px),
+                                crate::grid::snap_dot_centre(px.y, w_px),
+                            ) / ppp,
+                        );
+                        let half = half.max(self.viewport.screen_to_world_len(w * 0.5));
                         tessellate::stroke_run(
                             mesh,
-                            &[Vec2::new(x - half, y), Vec2::new(x + half, y)],
+                            &[at - Vec2::new(half, 0.0), at + Vec2::new(half, 0.0)],
                             &Stroke::screen(w, c),
                         );
                     }
@@ -2189,6 +2258,91 @@ mod tests {
             )),
         );
         s
+    }
+
+    /// The reported bug: on a high-DPI screen the sheet's grid dots stayed one
+    /// device pixel wide and were invisible. Every dot stroke must keep at
+    /// least its point size in device pixels, at every scale and zoom, and
+    /// the lines style must scale too.
+    #[test]
+    fn grid_dots_stay_visible_at_every_display_scale_and_zoom() {
+        for ppp in [1.0f32, 1.25, 1.5, 2.0, 3.0] {
+            for zoom in [1.5f32, 2.0, 4.0, 8.0] {
+                for (light, minor, major) in [
+                    (true, Color::rgb(200, 205, 212), Color::rgb(160, 168, 180)),
+                    (
+                        false,
+                        Color::rgb(0x2E, 0x2E, 0x33),
+                        Color::rgb(0x40, 0x40, 0x45),
+                    ),
+                ] {
+                    let mut view = CanvasView::new();
+                    view.viewport.size = Vec2::new(800.0, 600.0);
+                    view.viewport.zoom = zoom;
+                    view.viewport.center = Vec2::new(100.0, 80.0);
+                    view.style.grid_minor = minor;
+                    view.style.grid_major = major;
+                    let scene = page_scene();
+                    let mut mesh = Mesh::default();
+                    view.grid_mesh(&mut mesh, &scene, ppp);
+                    let widths: Vec<f32> = mesh
+                        .vertices
+                        .iter()
+                        .filter(|v| v.width_screen >= 0.0)
+                        .map(|v| v.width_screen)
+                        .collect();
+                    let ctx = format!("ppp {ppp} zoom {zoom} light {light}");
+                    assert!(!widths.is_empty(), "no dots: {ctx}");
+                    let thinnest = widths.iter().copied().fold(f32::MAX, f32::min);
+                    let widest = widths.iter().copied().fold(0.0, f32::max);
+                    // Minor dots: at least their nominal size, as in 100 %.
+                    assert!(
+                        thinnest * ppp >= (crate::grid::MINOR_DOT_PT * ppp).round().max(1.0) - 1e-3,
+                        "{ctx}: thinnest {thinnest}"
+                    );
+                    assert!(thinnest * ppp >= 1.0 - 1e-3, "{ctx}");
+                    if ppp >= 2.0 {
+                        assert!(thinnest * ppp >= 2.0 - 1e-3, "{ctx}: {thinnest}");
+                    }
+                    if widest > thinnest {
+                        assert!(widest * ppp >= 2.0 * ppp.min(2.0) - 1e-3, "{ctx}");
+                    }
+                    // Every dot covers whole device pixels (crisp at 125 %).
+                    for v in mesh.vertices.iter().filter(|v| v.width_screen >= 0.0) {
+                        let px = view.viewport.world_to_screen(Vec2::from(v.pos)) * ppp;
+                        let w_px = (v.width_screen * ppp).round();
+                        for edge in [px.x, px.y - w_px * 0.5] {
+                            assert!(
+                                (edge - edge.round()).abs() < 2e-2,
+                                "{ctx}: dot edge at {edge}"
+                            );
+                        }
+                    }
+                    // Lines style: one point, which is ppp device pixels.
+                    view.grid.style = GridStyle::Lines;
+                    let mut lines = Mesh::default();
+                    view.grid_mesh(&mut lines, &scene, ppp);
+                    assert!(
+                        lines
+                            .vertices
+                            .iter()
+                            .filter(|v| v.width_screen >= 0.0)
+                            .all(|v| v.width_screen * ppp >= ppp.round().max(1.0) - 1e-3),
+                        "{ctx}: lines"
+                    );
+                    // And each line lies on whole device pixels.
+                    for v in lines.vertices.iter().filter(|v| v.width_screen >= 0.0) {
+                        let px = view.viewport.world_to_screen(Vec2::from(v.pos)) * ppp;
+                        let half = (v.width_screen * ppp).round() * 0.5;
+                        let whole = |e: f32| (e - e.round()).abs() < 2e-2;
+                        assert!(
+                            whole(px.x - half) || whole(px.y - half),
+                            "{ctx}: line at {px:?}"
+                        );
+                    }
+                }
+            }
+        }
     }
 
     /// [`page_scene`] with a second drawn item near the sheet's right edge.

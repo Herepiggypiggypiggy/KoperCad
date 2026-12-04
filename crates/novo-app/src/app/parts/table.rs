@@ -251,7 +251,7 @@ impl NovoApp {
         let existing = existing_catalog(catalog_path.as_deref());
         self.dismiss_toasts();
         self.parts_job_ok("table");
-        self.wb.parts_table = Some(PartsTableImport::new(
+        self.wb.parts_ui.table = Some(PartsTableImport::new(
             name,
             table,
             existing,
@@ -264,7 +264,7 @@ impl NovoApp {
 
     /// Adds the previewed parts to the catalog and saves it.
     pub(crate) fn confirm_parts_table(&mut self) -> bool {
-        let Some(import) = self.wb.parts_table.take() else {
+        let Some(import) = self.wb.parts_ui.table.take() else {
             return false;
         };
         let Some(path) = import.catalog_path.clone().or_else(user_catalog_path) else {
@@ -319,7 +319,7 @@ impl NovoApp {
             ),
         );
         if import.catalog_path.is_none()
-            && let Some(win) = self.wb.parts.as_mut()
+            && let Some(win) = self.wb.parts_ui.window.as_mut()
             && let Ok(c) = Catalog::load_default()
         {
             win.set_catalog(c);
@@ -328,7 +328,7 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn parts_table_dialog(&mut self, ctx: &egui::Context) {
-        let Some(import) = &mut self.wb.parts_table else {
+        let Some(import) = &mut self.wb.parts_ui.table else {
             return;
         };
         let screen = ctx.content_rect().size();
@@ -370,7 +370,7 @@ impl NovoApp {
         if go {
             self.confirm_parts_table();
         } else if cancel || modal.should_close() {
-            self.wb.parts_table = None;
+            self.wb.parts_ui.table = None;
         }
     }
 }

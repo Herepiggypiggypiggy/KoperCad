@@ -190,7 +190,7 @@ pub struct NovoApp {
     /// Panel positions of a layout just put back, handed over next frame.
     pub(super) panel_pending: Option<std::collections::BTreeMap<String, [i32; 2]>>,
     pub(super) cabinet: cabinet::CabinetState,
-    pub(super) reports_view: reports_view::ReportsView,
+    pub(super) reports_view: reports::view::ReportsView,
     pub(super) single_line_view: single_line_view::SingleLineView,
     pub(super) view3d: view3d::View3dMode,
     /// The "Size the enclosure" panel and the Enclosures list.

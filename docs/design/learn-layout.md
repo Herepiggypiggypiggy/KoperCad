@@ -176,7 +176,7 @@ keycap or caption rect intersects a target rect. This is the property Tadjiro ca
 3. Layout: Learn menu rows and the Learn panel, the chip widget in `novo-app` (new files, hooked
    from the menu bar and panel headers).
 4. Layout: demo player (pointer, keycaps, ghost, captions, controls, placement rule) in a new
-   `learn_demo.rs`, driven by the framework's step data.
+   `app/learn/demo.rs`, driven by the framework's step data.
 5. Curriculum thread: writes `demo` and `topics` into the lessons.
 
 Each PR names where the user finds it: the Learn menu, the Learn panel, the chip in the panel
