@@ -34,7 +34,7 @@ use novo_machine::commands::{Commands, Port, PortClass};
 use novo_sim::PoleState;
 use novo_sim::pins::{PoleRef, force_pole, operate_poles, pole_of_pin, poles_of_device};
 
-use crate::app::plc_run::PlcRun;
+use crate::app::plc::run::PlcRun;
 
 /// The add-on data block that holds the controllers (instances, bindings, the profiles in use).
 pub(in crate::app) const ADDON: &str = "controllers";

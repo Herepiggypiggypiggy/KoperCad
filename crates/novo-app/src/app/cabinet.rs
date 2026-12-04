@@ -108,7 +108,7 @@ pub(super) struct CabinetState {
     pub(super) routes: bool,
     routes_cache: cabinet_routes::OverlayCache,
     /// The EMC view over the plate (the same picture as in 3D).
-    pub(super) emc: super::emc_view::EmcState,
+    pub(super) emc: super::emc::view::EmcState,
     /// The place rules, why `Place all` chose what it did, and the cut list.
     pub(super) rules: cabinet_rules::RulesState,
     /// The Heat view over the plate.
@@ -1919,13 +1919,13 @@ impl NovoApp {
                         .sync_plate(project, s, || cache.get(project, s).routes.clone());
                     let field = self.cabinet.emc.exposure();
                     if let Some(pic) = self.cabinet.emc.picture().cloned() {
-                        let shown = super::emc_plate::Shown {
+                        let shown = super::emc::plate::Shown {
                             pic: &pic,
                             field: field.as_deref(),
                             layers: &self.cabinet.emc.layers,
                             selected: self.cabinet.emc.selected,
                         };
-                        let picked = super::emc_plate::draw(
+                        let picked = super::emc::plate::draw(
                             ui,
                             rect,
                             &self.cabinet.view.viewport,
@@ -1943,7 +1943,13 @@ impl NovoApp {
                                 .unwrap_or_else(|| format!("device {raw}"))
                         };
                         // The plate has no view cube, so the panel starts at the top.
-                        super::emc_view::panel(ui.ctx(), rect, 8.0, &mut self.cabinet.emc, &tag_of);
+                        super::emc::view::panel(
+                            ui.ctx(),
+                            rect,
+                            8.0,
+                            &mut self.cabinet.emc,
+                            &tag_of,
+                        );
                         for (id, rect, label, clicked) in
                             std::mem::take(&mut self.cabinet.emc.marks)
                         {
@@ -1954,7 +1960,7 @@ impl NovoApp {
                                 clicked,
                             });
                         }
-                        super::emc_view::legend(ui.ctx(), rect, &self.cabinet.emc, dark);
+                        super::emc::view::legend(ui.ctx(), rect, &self.cabinet.emc, dark);
                     }
                 }
                 if let Some(mode) = self.wb.commissioning.as_ref() {

@@ -23,7 +23,7 @@ use novo_machine::drive_hoist_loop::DriveHoistModule;
 use novo_machine::hoist_loop::HoistModule;
 use novo_machine::travel_loop::TravelModule;
 
-use crate::app::crane_setup::CraneSetup;
+use crate::app::crane::setup::CraneSetup;
 use crate::app::{drive_run, hoist_run};
 
 fn kind_of(port: Port) -> PortKind {

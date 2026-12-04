@@ -183,7 +183,7 @@ pub(crate) struct View3dMode {
     /// The Wire runs list is open.
     pub(super) wire_runs: bool,
     /// The EMC view: class colours, keep-clear zones, hot spots.
-    pub(super) emc: super::emc_view::EmcState,
+    pub(super) emc: super::emc::view::EmcState,
     /// The toolbar's layers and door.
     pub(super) controls: Controls,
     /// The legend of mouse and keys.
@@ -715,7 +715,8 @@ impl NovoApp {
                         });
                     heat_flow::through(specs, flows, loss, carried)
                 });
-            if let Some(raw) = heat_controls(
+            let section_was = mode.heat.section_on;
+            let heat_jump = heat_controls(
                 ui,
                 &mut mode.heat,
                 &mut mode.probe,
@@ -724,7 +725,14 @@ impl NovoApp {
                 through.as_ref(),
                 &mut mode.move_controls,
                 &tag_of,
-            ) {
+            );
+            if mode.heat.section_on != section_was {
+                mode.view.state.section = mode
+                    .heat
+                    .section_on
+                    .then(|| mode.heat.last_section.unwrap_or_default());
+            }
+            if let Some(raw) = heat_jump {
                 // Jump to the device: select it and bring it into view.
                 let item = ItemId::new(ItemKind::Device, raw);
                 if scene.get(item).is_some() {
@@ -740,6 +748,23 @@ impl NovoApp {
         } else {
             heat_cloud::CloudView::default()
         };
+        // Peel: the walls the camera stands outside of are left out of the maps.
+        mode.heat.peeled = match (&solution, mode.heat.peel) {
+            (Some(sol), true) => heat_3d::peeled_faces(
+                &sol.snapshot,
+                Place {
+                    plate_x: sol.plate[0],
+                    plate_y: sol.plate[1],
+                    frame: scene.frame,
+                },
+                mode.view.camera.eye(),
+            ),
+            _ => [false; 6],
+        };
+        mode.heat.section_on = mode.view.state.section.is_some();
+        if mode.view.state.section.is_some() {
+            mode.heat.last_section = mode.view.state.section;
+        }
         let wanted = solution.as_ref().map(|s| (s.id, mode.heat));
         // The fix picked in the Cooling what-if, drawn but not stored.
         let (whatif_moves, preview_candidate) = match self.cabinet.heat.whatif.preview() {
@@ -1701,7 +1726,7 @@ impl NovoApp {
             && let Some(pic) = mode.emc.picture().cloned()
         {
             if mode.emc.layers.spots
-                && let Some(h) = super::emc_view::paint_badges(
+                && let Some(h) = super::emc::view::paint_badges(
                     ui,
                     &mode.view,
                     out.rect,
@@ -1719,7 +1744,7 @@ impl NovoApp {
                     .and_then(|d| d.tag.device_code().map(|c| format!("-{c}")))
                     .unwrap_or_else(|| format!("device {raw}"))
             };
-            super::emc_view::panel(
+            super::emc::view::panel(
                 ui.ctx(),
                 view_rect,
                 super::view3d_heat::CUBE_SIZE + 20.0,
@@ -1728,7 +1753,7 @@ impl NovoApp {
             );
             // The lesson anchors are the plate's; the 3D panel has none.
             mode.emc.marks.clear();
-            super::emc_view::legend(ui.ctx(), view_rect, &mode.emc, dark);
+            super::emc::view::legend(ui.ctx(), view_rect, &mode.emc, dark);
         }
         if mode.heat.labels
             && let Some(sol) = &solution

@@ -1,7 +1,7 @@
 # The sample project is the EMC example (Ctrl+K "Open EMC example"): the motor starter plus a page
 # "Drive and signals" with a frequency converter, an unshielded motor cable, a 24 V supply and a PLC
 # analog input. `project.json` is written by the test `the_emc_net_classes_lesson_project_is_the_emc_example`
-# in crates/novo-app/src/app/emc_demo.rs (UPDATE_LESSONS=1 rewrites it).
+# in crates/novo-app/src/app/emc/demo.rs (UPDATE_LESSONS=1 rewrites it).
 format = 1
 id = "emc-net-classes"
 version = 1
