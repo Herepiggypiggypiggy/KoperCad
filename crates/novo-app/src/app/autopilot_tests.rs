@@ -63,13 +63,14 @@ fn the_motor_circuit_gets_the_sizes_and_colours_a_designer_would_check() {
             .find(|p| p.change.kind() == kind && p.label.contains(label))
             .unwrap_or_else(|| panic!("no {kind} for {label}"))
     };
-    // Protective earth: green-yellow, as large as the largest power wire.
-    assert_eq!(find("Colour", "PE (feed)").change.value(), "GNYE");
-    assert_eq!(find("Size", "PE (feed)").change.value(), "1.5 mm²");
+    // Protective earth: green-yellow, as large as the largest power wire (the 4 mm² supply cores).
+    // (The incoming PE lead is a core of the supply cable -W0: green-yellow and sized there.)
+    assert_eq!(find("Colour", "X0:PE").change.value(), "GNYE");
+    assert_eq!(find("Size", "X0:PE").change.value(), "4 mm²");
     // Neutral: light blue.
     assert_eq!(find("Colour", "N (feed)").change.value(), "BU");
     // Power wires black, control wires red (230 V AC control, IEC 60204-1).
-    assert_eq!(find("Colour", "L1 (feed)").change.value(), "BK");
+    assert_eq!(find("Colour", "F1:1").change.value(), "BK");
     assert_eq!(find("Colour", "F3:2").change.value(), "RD");
     // The 6 A control fuse: 1 mm², from the small-section planning cap.
     let control = find("Size", "F3:2");
@@ -81,7 +82,7 @@ fn the_motor_circuit_gets_the_sizes_and_colours_a_designer_would_check() {
     );
     assert_eq!(control.basis, Basis::Planning);
     // The unrated fuse F1: the rated devices on the circuit set the current.
-    let power = find("Size", "L1 (feed)");
+    let power = find("Size", "F1:1");
     assert!(
         power.reason.contains("rated devices on its circuit"),
         "{}",
@@ -172,7 +173,7 @@ fn the_command_opens_the_window_and_the_bench_names_it() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "wires.autopilot", None);
     d.frame();
-    assert!(d.app.wb.autopilot.is_some());
+    assert!(d.app.wb.modes.autopilot.is_some());
     let p = d.doc().project();
     let jobs = novo_reports::wire_cut_jobs_with(p, &novo_reports::FerruleStandard::of(p));
     let gaps = super::bench::readiness(&jobs, true);
@@ -270,12 +271,12 @@ fn estimates_in_the_example_are_explained_by_cause() {
     let (_dir, d) = example();
     let (plan, _) = build(d.doc().project(), false);
     let text = plan.left_to_you.join("\n");
-    // The motor cable states its length, so its four cores are exact; the six
-    // supply leads come in from outside and still wait for an entry and a
-    // stated length outside it.
+    // The motor cable and the supply cable -W0 state their length, so their
+    // eight cores are exact; the two control supply leads (L, N) come in from
+    // outside and still wait for an entry and a stated length outside it.
     assert!(!text.contains("another location"), "{text}");
     assert!(
-        text.contains("6 wire lengths are estimates: the wire comes in from outside"),
+        text.contains("2 wire lengths are estimates: the wire comes in from outside"),
         "{text}"
     );
     assert!(!text.contains("not placed"), "{text}");

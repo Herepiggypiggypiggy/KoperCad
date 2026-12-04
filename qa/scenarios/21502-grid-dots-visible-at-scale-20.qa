@@ -1,0 +1,8 @@
+@title Grid dots stay visible at display scale 2: minor dot 2 px, major 4 px wide
+@area Schematic
+@env WINIT_X11_SCALE_FACTOR=2
+click_text "New project"
+wait 30
+shot grid-scale-20
+check_layout
+expect_scene "grid dots: minor 2 px, major 4 px, scale 2"

@@ -245,7 +245,7 @@ impl NovoApp {
             return;
         }
         let revision = doc.project().revision();
-        self.wb.sheet_import = Some(SheetImport::new(name, plan, book, revision));
+        self.wb.sheet_windows.import = Some(SheetImport::new(name, plan, book, revision));
     }
 
     /// Writes the rejected rows to `<project> rejected rows.xlsx` next to the
@@ -311,7 +311,7 @@ impl NovoApp {
     /// The preview as a modal: a tick per row, filters, conflicts, rejected
     /// rows with their line and reason. Enter applies, Esc cancels.
     pub(super) fn sheet_import_dialog(&mut self, ctx: &egui::Context) {
-        let Some(mut import) = self.wb.sheet_import.take() else {
+        let Some(mut import) = self.wb.sheet_windows.import.take() else {
             return;
         };
         let outdated = self
@@ -434,7 +434,7 @@ and Apply is one undo step.",
         );
         let (apply, cancel, save) = modal.inner;
         if again {
-            self.wb.sheet_import = None;
+            self.wb.sheet_windows.import = None;
             self.preview_again(import);
             return;
         }
@@ -447,7 +447,7 @@ and Apply is one undo step.",
         } else if cancel || modal.should_close() {
             // Dropped: the project was never touched.
         } else {
-            self.wb.sheet_import = Some(import);
+            self.wb.sheet_windows.import = Some(import);
         }
     }
 
@@ -459,7 +459,8 @@ and Apply is one undo step.",
         let catalog = Catalog::load_default().unwrap_or_default();
         let plan = plan_import_with(doc.project(), &old.book, &catalog);
         let revision = doc.project().revision();
-        self.wb.sheet_import = Some(SheetImport::new(old.file_name, plan, old.book, revision));
+        self.wb.sheet_windows.import =
+            Some(SheetImport::new(old.file_name, plan, old.book, revision));
     }
 
     /// Applies the selected changes as one undo step.
@@ -659,7 +660,13 @@ mod tests {
         let (mut d, path) = drive_with_sheet(dir.path(), "new text");
         d.app.import_sheet_from(&path);
         d.frame();
-        let import = d.app.wb.sheet_import.as_ref().expect("the preview opens");
+        let import = d
+            .app
+            .wb
+            .sheet_windows
+            .import
+            .as_ref()
+            .expect("the preview opens");
         assert_eq!(import.groups.len(), 1);
         assert_eq!(import.counts(), [1, 1, 0, 0, 0]);
         assert!(import.ticked(&import.groups[0]));
@@ -668,7 +675,7 @@ mod tests {
         assert_eq!(description_of(&d, "-K1"), "old");
 
         let depth = d.app.document().unwrap().undo_depth();
-        let import = d.app.wb.sheet_import.take().unwrap();
+        let import = d.app.wb.sheet_windows.import.take().unwrap();
         d.app.apply_sheet_import(&import.plan);
         assert_eq!(description_of(&d, "-K1"), "new text");
         assert_eq!(d.app.document().unwrap().undo_depth(), depth + 1);
@@ -681,7 +688,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let (mut d, path) = drive_with_sheet(dir.path(), "new text");
         d.app.import_sheet_from(&path);
-        let mut import = d.app.wb.sheet_import.take().unwrap();
+        let mut import = d.app.wb.sheet_windows.import.take().unwrap();
         import.tick(0, false);
         assert!(!import.ticked(&import.groups[0]));
         assert!(import.plan.is_empty());
@@ -711,7 +718,7 @@ mod tests {
             })
             .unwrap();
         d.app.import_sheet_from(&path);
-        let import = d.app.wb.sheet_import.as_ref().unwrap();
+        let import = d.app.wb.sheet_windows.import.as_ref().unwrap();
         assert_eq!(import.counts(), [1, 0, 0, 1, 0]);
         assert_eq!(import.plan.selected(), 0);
     }
@@ -729,14 +736,20 @@ mod tests {
         let path = dir.path().join("new.xlsx");
         std::fs::write(&path, xlsx_bytes(&book).unwrap()).unwrap();
         d.app.import_sheet_from(&path);
-        let import = d.app.wb.sheet_import.as_mut().expect("the preview opens");
+        let import = d
+            .app
+            .wb
+            .sheet_windows
+            .import
+            .as_mut()
+            .expect("the preview opens");
         assert_eq!(import.counts()[2], 1, "one new device");
         assert!(import.plan.new_devices[0].selected);
         import.filter = Filter::New;
         import.set_listed(false);
         assert!(import.plan.is_empty());
         import.set_listed(true);
-        let import = d.app.wb.sheet_import.take().unwrap();
+        let import = d.app.wb.sheet_windows.import.take().unwrap();
         d.app.apply_sheet_import(&import.plan);
         assert_eq!(description_of(&d, "-M1"), "Pump motor");
         d.app.run(&d.ctx.clone(), Action::Undo);
@@ -768,14 +781,20 @@ mod tests {
         let path = dir.path().join("cable.xlsx");
         std::fs::write(&path, xlsx_bytes(&book).unwrap()).unwrap();
         d.app.import_sheet_from(&path);
-        let import = d.app.wb.sheet_import.as_mut().expect("the preview opens");
+        let import = d
+            .app
+            .wb
+            .sheet_windows
+            .import
+            .as_mut()
+            .expect("the preview opens");
         assert_eq!(import.counts()[2], 1, "one added row");
         assert_eq!(import.plan.selected(), 1);
         import.filter = Filter::New;
         import.set_listed(false);
         assert!(import.plan.is_empty());
         import.set_listed(true);
-        let import = d.app.wb.sheet_import.take().unwrap();
+        let import = d.app.wb.sheet_windows.import.take().unwrap();
         d.app.apply_sheet_import(&import.plan);
         assert!(
             d.app
@@ -793,7 +812,7 @@ mod tests {
         let (mut d, _) = drive_with_sheet(dir.path(), "x");
         d.app.import_sheet_from(&dir.path().join("nope.xlsx"));
         d.app.import_sheet_from(&dir.path().join("notes.docx"));
-        assert!(d.app.wb.sheet_import.is_none());
+        assert!(d.app.wb.sheet_windows.import.is_none());
         assert!(
             d.app
                 .messages()
@@ -814,7 +833,13 @@ mod tests {
         let path = dir.path().join("bad.xlsx");
         std::fs::write(&path, xlsx_bytes(&book).unwrap()).unwrap();
         d.app.import_sheet_from(&path);
-        let import = d.app.wb.sheet_import.take().expect("the preview opens");
+        let import = d
+            .app
+            .wb
+            .sheet_windows
+            .import
+            .take()
+            .expect("the preview opens");
         assert_eq!(import.plan.rejected.len(), 1);
         let saved = d
             .app
@@ -826,8 +851,8 @@ mod tests {
         assert_eq!(t.rows.len(), 1);
         assert_eq!(t.headers.last().unwrap(), novo_interop::sheets::WHY_HEADER);
         // The dialog draws the button, enabled for a plan with rejects.
-        d.app.wb.sheet_import = Some(import);
+        d.app.wb.sheet_windows.import = Some(import);
         d.frame();
-        assert!(d.app.wb.sheet_import.is_some());
+        assert!(d.app.wb.sheet_windows.import.is_some());
     }
 }

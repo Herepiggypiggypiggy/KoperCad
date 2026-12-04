@@ -294,6 +294,16 @@ impl NovoApp {
             "page_symbols": symbols,
             "grid_mm": grid,
             "grid_summary": grid_summary,
+            "grid_dots": self
+                .canvas
+                .schematic_ref()
+                .and_then(|v| v.canvas.grid_dots_drawn())
+                .map_or_else(
+                    || "grid dots: none".to_string(),
+                    |[minor, major, ppp]| {
+                        format!("grid dots: minor {minor} px, major {major} px, scale {ppp}")
+                    },
+                ),
             "editor_notice": notice,
             "branch_dots": format!("branch dots: {branch_dots}"),
             "off_grid": off_grid,

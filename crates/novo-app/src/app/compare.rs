@@ -213,7 +213,12 @@ impl NovoApp {
     /// Opens the window on the revision Changes mode compares with, against
     /// now (the Changes card's "Compare…" button).
     pub(super) fn open_compare_from_changes(&mut self) {
-        let base = self.wb.changes.as_ref().map(|m| m.base_index().to_owned());
+        let base = self
+            .wb
+            .changes_ui
+            .mode
+            .as_ref()
+            .map(|m| m.base_index().to_owned());
         self.open_compare(base.as_deref());
     }
 

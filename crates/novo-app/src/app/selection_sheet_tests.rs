@@ -120,8 +120,8 @@ fn a_property_is_added_to_and_removed_from_the_whole_selection() {
 #[test]
 fn one_part_is_assigned_to_the_whole_selection_in_one_undo_step() {
     let (_dir, mut d) = two_selected();
-    assert!(d.app.wb.part_catalog.ensure().is_none());
-    let key = d.app.wb.part_catalog.get().unwrap().parts()[0].key();
+    assert!(d.app.wb.parts_ui.catalog.ensure().is_none());
+    let key = d.app.wb.parts_ui.catalog.get().unwrap().parts()[0].key();
     let depth = d.doc().undo_depth();
     d.app.assign_selection_part(&key);
     assert_eq!(d.doc().undo_depth(), depth + 1);

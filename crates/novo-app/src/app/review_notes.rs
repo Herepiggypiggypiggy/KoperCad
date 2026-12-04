@@ -358,14 +358,14 @@ impl NovoApp {
             ),
             (None, NoteTarget::Object { object }) => {
                 if let Some(here) = self.here() {
-                    self.wb.nav.history.record(here);
+                    self.wb.jump.nav.history.record(here);
                 }
                 self.show_page(page);
-                self.wb.pending_item = Some((page, object));
+                self.wb.jump.item = Some((page, object));
             }
             (None, NoteTarget::Point { x, y, .. }) => {
                 if let Some(here) = self.here() {
-                    self.wb.nav.history.record(here);
+                    self.wb.jump.nav.history.record(here);
                 }
                 self.show_page(page);
                 self.wb.notes.reveal = Some((page, Point::new(x, y)));

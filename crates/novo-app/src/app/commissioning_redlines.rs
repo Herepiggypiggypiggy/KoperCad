@@ -219,7 +219,7 @@ impl NovoApp {
     /// revision dialog opens listing what was applied.
     pub(super) fn apply_redlines(&mut self, issue: bool) {
         self.load_commissioning();
-        let Some(mode) = self.wb.commissioning.as_ref() else {
+        let Some(mode) = self.wb.modes.commissioning.as_ref() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project()) else {
@@ -258,7 +258,7 @@ impl NovoApp {
                 None => return,
             }
         }
-        let Some(mode) = self.wb.commissioning.as_mut() else {
+        let Some(mode) = self.wb.modes.commissioning.as_mut() else {
             return;
         };
         for id in ids.iter().chain(&notes) {

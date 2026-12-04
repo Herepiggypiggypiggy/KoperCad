@@ -268,19 +268,19 @@ impl NovoApp {
         if !self.is_open() {
             return;
         }
-        if let Some(problem) = self.wb.part_catalog.ensure() {
+        if let Some(problem) = self.wb.parts_ui.catalog.ensure() {
             self.message(Level::Error, problem);
         }
-        self.wb.parts_pass = Some(PartsPass::default());
+        self.wb.parts_ui.pass = Some(PartsPass::default());
         self.wb.drawer = Some(Drawer::Devices);
     }
 
     /// The rows to show, `None` while no pass is open.
     pub(in crate::app) fn parts_pass_rows(&self) -> Option<(Vec<PassRow>, usize)> {
-        let pass = self.wb.parts_pass.as_ref()?;
+        let pass = self.wb.parts_ui.pass.as_ref()?;
         let project = self.backend.document()?.project();
-        let catalog = self.wb.part_catalog.get()?;
-        let rows = pass_rows(project, catalog, pass, &self.wb.last_part_by_class);
+        let catalog = self.wb.parts_ui.catalog.get()?;
+        let rows = pass_rows(project, catalog, pass, &self.wb.parts_ui.last_by_class);
         Some((rows, pass.cursor))
     }
 
@@ -292,7 +292,8 @@ impl NovoApp {
         for &id in devices {
             if let Some(d) = project.device(id) {
                 self.wb
-                    .last_part_by_class
+                    .parts_ui
+                    .last_by_class
                     .insert(d.tag.letter_code().to_owned(), key.clone());
             }
         }
@@ -303,20 +304,20 @@ impl NovoApp {
             return;
         };
         match action {
-            PassAction::Close => self.wb.parts_pass = None,
+            PassAction::Close => self.wb.parts_ui.pass = None,
             PassAction::Select(n) => {
-                if let Some(p) = &mut self.wb.parts_pass {
+                if let Some(p) = &mut self.wb.parts_ui.pass {
                     p.cursor = n;
                 }
             }
             PassAction::Move(by) => {
-                if let Some(p) = &mut self.wb.parts_pass {
+                if let Some(p) = &mut self.wb.parts_ui.pass {
                     let last = rows.len().saturating_sub(1) as isize;
                     p.cursor = (cursor as isize + by).clamp(0, last) as usize;
                 }
             }
             PassAction::Pick(device, key) => {
-                if let Some(p) = &mut self.wb.parts_pass {
+                if let Some(p) = &mut self.wb.parts_ui.pass {
                     p.picks.insert(device, key);
                 }
             }
@@ -343,7 +344,7 @@ impl NovoApp {
     /// closes the pass when nothing is left.
     fn apply_pass(&mut self, picks: &[(DeviceId, PartKey)]) {
         let Some(command) = self.backend.document().and_then(|d| {
-            let catalog = self.wb.part_catalog.get()?;
+            let catalog = self.wb.parts_ui.catalog.get()?;
             let choices: Vec<_> = picks
                 .iter()
                 .filter_map(|(id, key)| Some((*id, catalog.get(key)?)))
@@ -362,7 +363,7 @@ impl NovoApp {
                     .document()
                     .map_or(0, |d| open_count(d.project()));
                 if left == 0 {
-                    self.wb.parts_pass = None;
+                    self.wb.parts_ui.pass = None;
                     self.message(Level::Info, "Every device has a part");
                 }
             }
@@ -403,7 +404,11 @@ mod tests {
             Ok(())
         })
         .unwrap();
-        d.app.wb.part_catalog.set_for_test(two_contactors_catalog());
+        d.app
+            .wb
+            .parts_ui
+            .catalog
+            .set_for_test(two_contactors_catalog());
         (dir, d)
     }
 
@@ -444,7 +449,7 @@ mod tests {
         let (_dir, mut d) = drive();
         d.app.start_parts_pass();
         d.app.pass_action(PassAction::AcceptAll);
-        assert!(d.app.wb.parts_pass.is_none());
+        assert!(d.app.wb.parts_ui.pass.is_none());
         let project = d.app.backend.document().unwrap().project();
         assert_eq!(open_count(project), 0);
         d.app.backend.document_mut().unwrap().undo().unwrap();
@@ -468,9 +473,9 @@ mod tests {
         let (_dir, mut d) = drive();
         d.app.start_parts_pass();
         d.app.pass_action(PassAction::Move(1));
-        assert_eq!(d.app.wb.parts_pass.as_ref().unwrap().cursor, 1);
+        assert_eq!(d.app.wb.parts_ui.pass.as_ref().unwrap().cursor, 1);
         d.app.pass_action(PassAction::Move(-5));
-        assert_eq!(d.app.wb.parts_pass.as_ref().unwrap().cursor, 0);
+        assert_eq!(d.app.wb.parts_ui.pass.as_ref().unwrap().cursor, 0);
         let project = d.app.backend.document().unwrap().project();
         assert_eq!(open_count(project), 3);
     }
@@ -485,7 +490,8 @@ mod tests {
         .unwrap();
         lv.d.app
             .wb
-            .part_catalog
+            .parts_ui
+            .catalog
             .set_for_test(two_contactors_catalog());
         lv.d.app.offer_parts_pass();
         lv.frames(2);
