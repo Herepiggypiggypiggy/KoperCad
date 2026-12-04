@@ -4,9 +4,9 @@ use eframe::egui;
 use novo_workflow::commands::COMMANDS;
 use novo_workflow::keymap::Keymap;
 
-use super::gate1_tests::Drive;
-use super::tips::{HINTS, hint_due, hint_text, tip_text};
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+use crate::app::tips::{HINTS, hint_due, hint_text, tip_text};
 use crate::settings::HINT_LIMIT;
 
 #[test]
@@ -61,7 +61,7 @@ fn dead_command_audit() {
         .iter()
         .map(|c| c.id)
         // The lesson commands run through the Learn engine, not app_runs.
-        .filter(|id| !super::workbench::app_runs(id) && !id.starts_with("learn."))
+        .filter(|id| !crate::app::workbench::app_runs(id) && !id.starts_with("learn."))
         .collect();
     let unlisted: Vec<_> = dead.iter().filter(|id| !COMES_LATER.contains(id)).collect();
     assert!(
@@ -78,7 +78,7 @@ fn dead_command_audit() {
 /// The ids `run_command` handles in its `match id` block, read from the
 /// source: the string patterns before each `=>`.
 fn handled_in_run_command() -> std::collections::BTreeSet<String> {
-    let src = include_str!("workbench/run_command.rs");
+    let src = include_str!("../workbench/run_command.rs");
     let start = src
         .find("match id {\n            \"view.cabinet_table\"")
         .unwrap();
@@ -121,11 +121,13 @@ fn the_handler_match_and_the_list_of_working_commands_agree() {
         "scan found only {} arms",
         handled.len()
     );
-    let listed: std::collections::BTreeSet<&str> =
-        super::workbench::APP_COMMANDS.iter().copied().collect();
+    let listed: std::collections::BTreeSet<&str> = crate::app::workbench::APP_COMMANDS
+        .iter()
+        .copied()
+        .collect();
     let works_but_listed_later: Vec<_> = handled
         .iter()
-        .filter(|id| !super::workbench::app_runs(id))
+        .filter(|id| !crate::app::workbench::app_runs(id))
         .collect();
     assert!(
         works_but_listed_later.is_empty(),
@@ -135,13 +137,13 @@ fn the_handler_match_and_the_list_of_working_commands_agree() {
         .iter()
         .filter(|id| {
             !handled.contains(**id)
-                && !super::reports::view::REPORT_COMMANDS
+                && !crate::app::reports::view::REPORT_COMMANDS
                     .iter()
                     .any(|(c, _)| c == *id)
                 && !id.starts_with("learn.")
                 // The switches of the 3D view run through one arm
                 // (`view3d_options`), not one string arm each.
-                && super::view3d_options::ViewOption::from_command(id).is_none()
+                && crate::app::view3d_options::ViewOption::from_command(id).is_none()
                 && novo_workflow::keymap::FAVOURITE_COMMANDS
                     .iter()
                     .all(|f| f != *id)
@@ -166,7 +168,7 @@ fn the_first_wire_hint_shows_once_two_symbols_sit_on_a_page_with_no_wire() {
     let page = h.main_page;
     let hint = |d: &Drive| {
         let project = d.app.backend.document().unwrap().project();
-        super::tips::page_hint(&d.app.settings, &d.app.wb.keymap, project, page)
+        crate::app::tips::page_hint(&d.app.settings, &d.app.wb.keymap, project, page)
     };
     assert!(hint(&d).is_none(), "a wired page needs no hint");
     let wires: Vec<_> = d
@@ -244,7 +246,7 @@ fn the_3d_hint_shows_on_an_empty_plate_names_the_key_and_stops_when_devices_sit_
     let cab = cab.unwrap();
     let hint = |d: &Drive| {
         let project = d.app.backend.document().unwrap().project();
-        super::tips::empty_3d_hint(&d.app.settings, &d.app.wb.keymap, project, cab)
+        crate::app::tips::empty_3d_hint(&d.app.settings, &d.app.wb.keymap, project, cab)
     };
     let text = hint(&d).expect("an empty plate gets the hint");
     assert!(text.contains("Ctrl+Shift+P"), "{text}");
@@ -320,7 +322,7 @@ fn no_tooltip_has_a_key_typed_into_its_text() {
 
 #[test]
 fn every_tip_command_is_known_and_hover_reads_its_live_key() {
-    use super::tips::{TIP_COMMANDS, hover, publish_keys};
+    use crate::app::tips::{TIP_COMMANDS, hover, publish_keys};
     let keymap = Keymap::workflow();
     let ctx = egui::Context::default();
     publish_keys(&ctx, &keymap);

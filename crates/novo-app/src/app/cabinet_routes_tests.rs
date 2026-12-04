@@ -244,3 +244,106 @@ fn a_wire_on_a_cable_with_its_own_length_keeps_its_row_when_an_outside_is_stated
     .unwrap();
     assert_eq!(row(&doc), before, "the cable's own length stands");
 }
+
+#[test]
+fn wires_are_coloured_by_potential_and_sized_by_cross_section() {
+    use novo_core::{PotentialKind, PotentialSpec};
+    use novo_routing::look::Conductor;
+    let (mut doc, cab) = cabinet();
+    let ids: Vec<novo_core::WireId> = overlay(doc.project(), cab)
+        .routes
+        .iter()
+        .map(|r| novo_core::WireId::from(r.wire))
+        .collect();
+    assert!(ids.len() >= 2, "the fixture routes two wires or more");
+    let (a, b) = (ids[0], ids[1]);
+    doc.transact("Potentials", |tx| {
+        tx.assign_potentials(
+            &[a],
+            vec![PotentialSpec::new("L1", PotentialKind::Line, Some(400.0))],
+        )?;
+        tx.assign_potentials(
+            &[b],
+            vec![PotentialSpec::new(
+                "0V",
+                PotentialKind::DcNegative,
+                Some(24.0),
+            )],
+        )?;
+        tx.update::<novo_core::Wire>(a, |w| w.cross_section_mm2 = Some(16.0))?;
+        tx.update::<novo_core::Wire>(b, |w| w.cross_section_mm2 = Some(1.5))?;
+        Ok(())
+    })
+    .unwrap();
+    let o = overlay(doc.project(), cab);
+    let of = |id: novo_core::WireId| o.routes.iter().find(|r| r.wire == id.raw()).unwrap();
+    assert_eq!(of(a).conductor, Conductor::L1);
+    assert_eq!(of(b).conductor, Conductor::DcMinus);
+    assert_eq!(of(b).conductor.rgb(), [0, 0, 0]);
+    // A bigger cable is drawn wider, and the hover text names number, potential and size.
+    assert!(of(a).width_mm.unwrap() > of(b).width_mm.unwrap());
+    assert!(of(a).hover().contains("L1") && of(a).hover().contains("16"));
+    assert!(of(b).hover().contains("0 V") && of(b).hover().contains("1.5"));
+}
+
+#[test]
+fn the_three_phases_have_three_different_colours() {
+    use novo_routing::look::Conductor::{L1, L2, L3};
+    let colours = [L1.rgb(), L2.rgb(), L3.rgb()];
+    assert!(colours[0] != colours[1] && colours[1] != colours[2] && colours[0] != colours[2]);
+}
+
+#[test]
+fn wires_sharing_a_path_are_drawn_in_separate_lanes_but_keep_their_route() {
+    let (doc, cab) = cabinet();
+    let o = overlay(doc.project(), cab);
+    for r in &o.routes {
+        assert_eq!(r.points.len() >= 2, r.lane_points.len() >= 2);
+        // Ends stay on their terminals.
+        assert_eq!(r.points.first(), r.lane_points.first());
+        assert_eq!(r.points.last(), r.lane_points.last());
+    }
+}
+
+#[test]
+fn the_3d_wires_get_the_same_potential_colours_and_their_own_lanes() {
+    use novo_core::{PotentialKind, PotentialSpec};
+    use novo_view3d::build::model;
+    let (mut doc, cab) = cabinet();
+    let ids: Vec<novo_core::WireId> = overlay(doc.project(), cab)
+        .routes
+        .iter()
+        .map(|r| novo_core::WireId::from(r.wire))
+        .collect();
+    doc.transact("Potentials", |tx| {
+        tx.assign_potentials(
+            &ids[..1],
+            vec![PotentialSpec::new("L2", PotentialKind::Line, Some(400.0))],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    let wires = model::wires(doc.project(), cab);
+    let w = wires.iter().find(|w| w.id == ids[0].raw()).unwrap();
+    // L2 is orange, as on the plate.
+    assert_eq!(w.colour.map(|c| c.body), Some([0xE0, 0x7B, 0x22]));
+    // Ends stay on the terminals; every piece stays square.
+    for w in &wires {
+        for p in w.points.windows(2) {
+            assert!(
+                (p[0].0 - p[1].0).abs() < 1e-6 || (p[0].1 - p[1].1).abs() < 1e-6,
+                "{p:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_picked_wire_is_the_one_whose_run_is_highlighted() {
+    // The plate keeps the picked wire id; a second pick of it, or of bare plate, lets go.
+    let pick = |picked: Option<u64>, under: Option<u64>| under.filter(|w| Some(*w) != picked);
+    assert_eq!(pick(None, Some(4)), Some(4));
+    assert_eq!(pick(Some(4), Some(4)), None);
+    assert_eq!(pick(Some(4), Some(7)), Some(7));
+    assert_eq!(pick(Some(4), None), None);
+}

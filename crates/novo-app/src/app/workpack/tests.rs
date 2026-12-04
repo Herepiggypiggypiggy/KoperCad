@@ -5,12 +5,12 @@ use novo_core::{DeviceTag, Project, Value};
 use novo_layout::workpack::CardKind;
 use novo_reports::{AssemblyChecklist, Report};
 
-use super::Level;
-use super::assembly::order_sections;
-use super::cabinet::Ask;
-use super::gate1_tests::Drive;
-use super::workpack::{ferrule_text, work_packs};
 use crate::actions::Action;
+use crate::app::Level;
+use crate::app::assembly::order_sections;
+use crate::app::cabinet::Ask;
+use crate::app::gate1_tests::Drive;
+use crate::app::workpack::{ferrule_text, work_packs};
 use novo_layout::workpack::CORE_MARK;
 
 fn lesson(path: &str) -> Project {
@@ -323,7 +323,7 @@ fn cut_list_wires_without_a_cabinet_end_are_named_on_the_cover() {
 
 #[test]
 fn wires_filed_under_the_first_cabinet_by_default_say_so_and_the_other_packs_point_to_it() {
-    use super::workpack::unplaced_notes;
+    use crate::app::workpack::unplaced_notes;
     let unplaced = std::collections::BTreeMap::from([(0, vec!["W7".to_owned(), "W9".to_owned()])]);
     let cabs = ["+CAB1".to_owned(), "+CAB2".to_owned(), "+CAB3".to_owned()];
     let notes = unplaced_notes(&unplaced, &cabs);
@@ -395,9 +395,9 @@ fn vent_cabinet(dir: &std::path::Path) -> (Drive, novo_core::StructureId) {
 fn store_vents(
     d: &mut Drive,
     cab: novo_core::StructureId,
-    vents: &[super::heat_settings::VentSpec],
+    vents: &[crate::app::heat_settings::VentSpec],
 ) {
-    let held = super::heat_openings_store::text(vents, None);
+    let held = crate::app::heat_openings_store::text(vents, None);
     d.app
         .backend
         .document_mut()
@@ -405,7 +405,7 @@ fn store_vents(
         .transact("Vents", |tx| {
             tx.set_property(
                 cab,
-                super::heat_openings_store::KEY,
+                crate::app::heat_openings_store::KEY,
                 Some(Value::Text(held)),
             )
         })
@@ -414,7 +414,7 @@ fn store_vents(
 
 #[test]
 fn an_opening_over_a_wall_edge_is_printed_where_the_heat_panel_and_solver_cut_it() {
-    use super::heat_settings::{VentSpec, Wall};
+    use crate::app::heat_settings::{VentSpec, Wall};
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
     // 150 wide, centre 5 mm from the top of the left wall: the panel pulls it to 0..150.
@@ -445,7 +445,7 @@ fn an_opening_over_a_wall_edge_is_printed_where_the_heat_panel_and_solver_cut_it
 
 #[test]
 fn the_heat_panels_vents_and_fans_become_cut_out_cards_outside_the_build_order() {
-    use super::heat_settings::{Kind, VentSpec, Wall};
+    use crate::app::heat_settings::{Kind, VentSpec, Wall};
 
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
@@ -486,7 +486,7 @@ fn the_heat_panels_vents_and_fans_become_cut_out_cards_outside_the_build_order()
 
 #[test]
 fn the_one_card_file_name_carries_the_cabinet_only_when_there_are_several() {
-    use super::workpack::step_file_name;
+    use crate::app::workpack::step_file_name;
     assert_eq!(
         step_file_name("Plant", "+CAB1", "R1", false),
         "Plant work card R1.pdf"
@@ -542,7 +542,7 @@ fn every_wire_card_row_carries_the_cut_lists_end_allowance() {
 
 #[test]
 fn the_fitting_word_follows_the_cut_lists_allowance_not_a_second_reading_of_the_size() {
-    use super::workpack::fitting_of;
+    use crate::app::workpack::fitting_of;
     // Rules: ferrule 10 mm, lug 20 mm. A chain of 10 and 35 mm2 wires is cut
     // with the lug allowance (the largest size) and must read "lug".
     assert_eq!(fitting_of(Some(20.0), 10.0, 20.0), "lug");
@@ -686,7 +686,7 @@ fn wires_sharing_a_number_are_told_apart_and_no_size_reads_as_not_set() {
 
 #[test]
 fn parts_of_counts_each_number_in_row_order() {
-    use super::workpack::parts_of;
+    use crate::app::workpack::parts_of;
     let n = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     assert_eq!(
         parts_of(&n(&["4", "5", "4", "8", "4"])),
@@ -772,7 +772,7 @@ fn a_part_that_states_a_strip_length_is_on_the_card_not_the_typical_one() {
 
 #[test]
 fn a_wire_number_repeated_among_the_unplaced_is_named_once() {
-    use super::workpack::unplaced_notes;
+    use crate::app::workpack::unplaced_notes;
     let unplaced = std::collections::BTreeMap::from([(
         0,
         vec!["W7".to_owned(), "W7".to_owned(), "W3".to_owned()],
@@ -793,7 +793,7 @@ fn a_wire_number_repeated_among_the_unplaced_is_named_once() {
 fn cable_cores_say_they_come_from_the_cable_and_the_cover_explains_it() {
     // The example's motor cable -W1 (12 m) carries the field wires.
     let mut doc = novo_core::Document::default();
-    super::example::build_example(&mut doc).unwrap();
+    crate::app::example::build_example(&mut doc).unwrap();
     let project = doc.project().clone();
     let cores = novo_reports::wire_cut_jobs(&project)
         .iter()
@@ -822,7 +822,7 @@ fn cable_cores_say_they_come_from_the_cable_and_the_cover_explains_it() {
 #[test]
 fn core_rows_say_run_cable_and_the_tools_row_counts_only_cut_wires() {
     let mut doc = novo_core::Document::default();
-    super::example::build_example(&mut doc).unwrap();
+    crate::app::example::build_example(&mut doc).unwrap();
     let packs = work_packs(&doc.project().clone());
     let mut cores_seen = 0;
     for pack in &packs {
@@ -873,7 +873,7 @@ fn core_rows_say_run_cable_and_the_tools_row_counts_only_cut_wires() {
 #[test]
 fn the_label_card_names_the_stock_from_the_projects_label_settings() {
     let mut doc = novo_core::Document::default();
-    super::example::build_example(&mut doc).unwrap();
+    crate::app::example::build_example(&mut doc).unwrap();
     let stock = novo_reports::LabelSettings::of(doc.project()).stock.name();
     let packs = work_packs(doc.project());
     let labels: Vec<_> = packs
@@ -962,7 +962,7 @@ fn all_text(path: &std::path::Path) -> String {
 
 #[test]
 fn a_changed_layout_marks_the_pack_out_of_date_and_the_changed_cards_on_the_next_print() {
-    use super::heat_settings::{VentSpec, Wall};
+    use crate::app::heat_settings::{VentSpec, Wall};
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
     // Nothing printed yet: nothing to be out of date.
@@ -1011,7 +1011,7 @@ fn a_changed_layout_marks_the_pack_out_of_date_and_the_changed_cards_on_the_next
 
 #[test]
 fn a_card_printed_on_its_own_clears_its_part_of_the_warning() {
-    use super::heat_settings::{VentSpec, Wall};
+    use crate::app::heat_settings::{VentSpec, Wall};
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
     d.app.export_workpack().expect("print");
@@ -1049,7 +1049,7 @@ fn the_cards_never_replace_the_open_project_file() {
 
 #[test]
 fn a_workshop_pack_print_counts_as_the_work_cards_print() {
-    use super::heat_settings::{VentSpec, Wall};
+    use crate::app::heat_settings::{VentSpec, Wall};
     let dir = tempfile::tempdir().unwrap();
     let (mut d, cab) = vent_cabinet(dir.path());
     d.app.export_workshop().expect("folder");
