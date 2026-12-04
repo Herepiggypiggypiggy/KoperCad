@@ -727,9 +727,10 @@ impl NovoApp {
                 &tag_of,
             );
             if mode.heat.section_on != section_was {
-                mode.view.state.section = mode.heat.section_on.then(|| {
-                    mode.heat.last_section.unwrap_or_default()
-                });
+                mode.view.state.section = mode
+                    .heat
+                    .section_on
+                    .then(|| mode.heat.last_section.unwrap_or_default());
             }
             if let Some(raw) = heat_jump {
                 // Jump to the device: select it and bring it into view.
