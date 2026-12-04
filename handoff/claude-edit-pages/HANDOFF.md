@@ -5,3 +5,5 @@ Decisions: make_room moves everything beyond a cut as ONE block through novo-wir
 Traps: Rect helpers in layout.rs became pub(crate). Starter macro = two circuits (power, control) that share -K1; tests expect that. Do not stack on #2371.
 
 PR #2395 (odd: odd lead, Main B): engineer/xrefs.rs (drawn, drawn_elsewhere, also_drawn_note, broken, changed, linked_devices); wired into actions::note_before, verify::diff (xrefs_changed), score::edit_score (broken refs -8, symbols lost with a deleted device -5 each), pagemap linked_elsewhere. QA scenario 2395 with qa/replay/edit-linked-device.json. Evidence by tarball in /mnt/project-files/qa-archive (mount refused new dirs). Trap: disk fills with two target dirs; use one CARGO_TARGET_DIR and delete debug/incremental.
+
+PR #2400 (even: even lead, Main A): build.rs find_spot: default spot if clear, else tightest free region, else make_room beside biggest region. Next: real-model scores need owner key; multi-page edits lane.
