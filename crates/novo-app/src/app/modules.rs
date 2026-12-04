@@ -16,26 +16,6 @@ mod build_mode;
 #[cfg(test)]
 mod build_mode_tests;
 mod cabinet;
-mod cabinet_arrange;
-mod cabinet_bar;
-mod cabinet_door;
-mod cabinet_flags;
-mod cabinet_group;
-mod cabinet_inspector;
-mod cabinet_maker_plate;
-mod cabinet_menu;
-mod cabinet_openings;
-mod cabinet_overflow;
-mod cabinet_panel;
-mod cabinet_rail_ends;
-mod cabinet_rails;
-#[allow(dead_code)] // called from cabinet_show once the duct drawing PR is in
-mod cabinet_routes;
-mod cabinet_rules;
-mod cabinet_rules_panel;
-mod cabinet_surface_move;
-mod cabinet_surface_size;
-mod cabinet_surfaces;
 mod cable;
 mod calc_busbar;
 mod calculations;
@@ -253,36 +233,6 @@ mod workshop;
 mod workspace;
 mod xref;
 
-#[cfg(test)]
-mod cabinet_arrange_tests;
-#[cfg(test)]
-mod cabinet_flags_tests;
-#[cfg(test)]
-mod cabinet_group_tests;
-#[cfg(test)]
-mod cabinet_overflow_tests;
-#[cfg(test)]
-mod cabinet_place_fix_tests;
-#[cfg(test)]
-mod cabinet_rails_tests;
-#[cfg(test)]
-mod cabinet_routes_tests;
-#[cfg(test)]
-mod cabinet_rules_tests;
-#[cfg(test)]
-mod cabinet_surface_edit_tests;
-#[cfg(test)]
-mod cabinet_surface_move_tests;
-#[cfg(test)]
-mod cabinet_surface_plan_tests;
-#[cfg(test)]
-mod cabinet_surface_size_tests;
-#[cfg(test)]
-mod cabinet_surfaces_tests;
-#[cfg(test)]
-mod cabinet_tests;
-#[cfg(test)]
-mod cabinet_undo_names_tests;
 #[cfg(test)]
 mod census_safety_tests;
 #[cfg(test)]

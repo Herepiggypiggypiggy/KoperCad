@@ -8,7 +8,7 @@
 use novo_layout::surfaces::MAIN_PLATE;
 use novo_view3d::{Overlay, OverlayLines, OverlayMesh, PlateFrame};
 
-use super::cabinet_surfaces::{SurfaceRow, SurfaceSummary};
+use super::cabinet::surfaces::{SurfaceRow, SurfaceSummary};
 
 /// Pane and outline colours (sRGB, straight alpha). Quiet blue-grey for the
 /// surfaces, the copper accent for the picked one.

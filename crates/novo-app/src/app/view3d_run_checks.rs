@@ -17,7 +17,7 @@ use novo_core::{Project, Wire};
 use novo_routing::checks::{Hot, near_hot, tight_bends};
 use novo_routing::{Duct, Point, Route, WireRules};
 
-use super::cabinet_routes::Tone;
+use super::cabinet::routes::Tone;
 
 /// A device that gives off heat, with the name the card shows.
 #[derive(Debug, Clone, PartialEq)]
