@@ -58,6 +58,24 @@ pub struct MotorStarter {
     pub motor_wires: [WireId; 4],
     pub hold_split: JunctionId,
     pub hold_join: JunctionId,
+    /// The incoming supply strip `-X0` and its cable `-W0`, when drawn
+    /// ([`motor_starter_with_supply_in`]).
+    pub supply: Option<IncomingSupply>,
+}
+
+/// The incoming side of the starter: strip `-X0` with `L1 L2 L3 PE` on the
+/// main page and the single-phase control supply `L N` on the control page,
+/// and the cable `-W0` that brings the three phases and PE in.
+#[derive(Debug, Clone)]
+pub struct IncomingSupply {
+    pub x0: DeviceId,
+    /// `-X0:L1`, `-X0:L2`, `-X0:L3`, `-X0:PE` on the main page.
+    pub main_syms: [SymbolId; 4],
+    /// `-X0:L`, `-X0:N` on the control page.
+    pub control_syms: [SymbolId; 2],
+    /// The wires from the supply feeds to `-X0`: L1, L2, L3, PE (carried by `-W0`).
+    pub supply_wires: [WireId; 4],
+    pub w0: CableId,
 }
 
 /// Number of devices in the fixture (including the terminal strip).
@@ -109,16 +127,27 @@ pub fn motor_starter(doc: &mut Document) -> Result<MotorStarter> {
 /// [`motor_starter`], also returning the transaction's `ChangeSet`, as the
 /// app hands it to the storage session.
 pub fn motor_starter_with_changes(doc: &mut Document) -> Result<(MotorStarter, ChangeSet)> {
-    doc.transact("Draw Gate 1 motor starter", build)
+    doc.transact("Draw Gate 1 motor starter", |tx| build(tx, false))
 }
 
 /// [`motor_starter`] inside a transaction the caller owns, so it can be one
 /// undo step together with other edits (the app's example project).
 pub fn motor_starter_in(tx: &mut Tx<'_>) -> Result<MotorStarter> {
-    build(tx)
+    build(tx, false)
 }
 
-fn build(tx: &mut Tx<'_>) -> Result<MotorStarter> {
+/// [`motor_starter_in`] with the incoming supply drawn as a panel builder
+/// would: terminal strip `-X0` (L1, L2, L3, PE on the main page, L and N for
+/// the control supply on the control page) between the supply feeds and the
+/// fuses `-F1` and breaker `-F3`, and the supply cable `-W0` (IEC 60204-1
+/// 13.1: the supply is connected at terminals, protective earth first
+/// numbered and marked PE). The Gate 1 fixture the tests count stays
+/// without it.
+pub fn motor_starter_with_supply_in(tx: &mut Tx<'_>) -> Result<MotorStarter> {
+    build(tx, true)
+}
+
+fn build(tx: &mut Tx<'_>, with_supply: bool) -> Result<MotorStarter> {
     tx.set_info(|i| i.name = "Gate 1 DOL starter".into())?;
     let main_page = tx.add_page("1")?;
     let control_page = tx.add_page("2")?;
@@ -142,11 +171,13 @@ fn build(tx: &mut Tx<'_>) -> Result<MotorStarter> {
     let s1 = device(tx, "=A1+CAB-S1", "Start")?;
 
     // ----- page 1: main circuit ------------------------------------------
+    // With the incoming strip the feeds sit higher to make room for it.
+    let feed_y = if with_supply { 10.0 } else { 20.0 };
     let feed = |tx: &mut Tx<'_>, page, potential, x| {
         tx.place_symbol(
             page,
             "iec/connectivity/potential_feed",
-            at(x, 20.0),
+            at(x, feed_y),
             pins(&[("1", 0.0, 8.0)]),
             SymbolRole::PotentialFeed { potential },
         )
@@ -224,13 +255,49 @@ fn build(tx: &mut Tx<'_>) -> Result<MotorStarter> {
         role(m1, true),
     )?;
 
+    // The incoming strip -X0: L1, L2, L3 and PE on the main page.
+    let mut x0_main: Vec<SymbolId> = Vec::new();
+    let mut supply_wires: Vec<WireId> = Vec::new();
+    let mut x0_dev = None;
+    if with_supply {
+        let x0 = tx.add_terminal_strip(tag("=A1+CAB-X0"))?;
+        x0_dev = Some(x0);
+        for (name, x) in [("L1", 40.0), ("L2", 48.0), ("L3", 56.0), ("PE", 72.0)] {
+            let terminal = tx.add_terminal(x0, name)?;
+            let pe_terminal = name == "PE";
+            if pe_terminal {
+                tx.update::<Terminal>(terminal, |t| t.kind = TerminalKind::ProtectiveEarth)?;
+            }
+            x0_main.push(tx.place_symbol(
+                main_page,
+                if pe_terminal {
+                    "iec/terminals/terminal_pe"
+                } else {
+                    "iec/terminals/terminal"
+                },
+                at(x, 24.0),
+                pins(&[("1", 0.0, 0.0), ("2", 0.0, 8.0)]),
+                SymbolRole::Terminal {
+                    terminals: vec![terminal],
+                },
+            )?);
+        }
+        let feed_syms = [feeds[0], feeds[1], feeds[2], feed_pe];
+        for (feed_sym, terminal) in feed_syms.iter().zip(&x0_main) {
+            supply_wires
+                .push(tx.connect(Endpoint::pin(*feed_sym, 0), Endpoint::pin(*terminal, 0))?);
+        }
+    }
+
     for phase in 0..3u16 {
         let top = phase * 2;
         let bottom = top + 1;
-        tx.connect(
-            Endpoint::pin(feeds[usize::from(phase)], 0),
-            Endpoint::pin(f1_sym, top),
-        )?;
+        let source = if with_supply {
+            Endpoint::pin(x0_main[usize::from(phase)], 1)
+        } else {
+            Endpoint::pin(feeds[usize::from(phase)], 0)
+        };
+        tx.connect(source, Endpoint::pin(f1_sym, top))?;
         tx.connect(Endpoint::pin(f1_sym, bottom), Endpoint::pin(k1_main, top))?;
         tx.connect(Endpoint::pin(k1_main, bottom), Endpoint::pin(f2_main, top))?;
         tx.connect(
@@ -238,7 +305,11 @@ fn build(tx: &mut Tx<'_>) -> Result<MotorStarter> {
             Endpoint::pin(x1_syms[usize::from(phase)], 0),
         )?;
     }
-    tx.connect(Endpoint::pin(feed_pe, 0), Endpoint::pin(x1_syms[3], 0))?;
+    if with_supply {
+        tx.connect(Endpoint::pin(x0_main[3], 1), Endpoint::pin(x1_syms[3], 0))?;
+    } else {
+        tx.connect(Endpoint::pin(feed_pe, 0), Endpoint::pin(x1_syms[3], 0))?;
+    }
     let mut motor_wires = Vec::new();
     for (i, terminal) in x1_syms.iter().enumerate() {
         let pin = u16::try_from(i).expect("four motor pins");
@@ -255,6 +326,26 @@ fn build(tx: &mut Tx<'_>) -> Result<MotorStarter> {
     let w1 = tx.add_cable(tag("=A1-W1"), cores)?;
     for (core, wire) in motor_wires.iter().enumerate() {
         tx.assign_core(w1, core, Some(*wire))?;
+    }
+
+    // The supply cable -W0 brings the phases and PE to -X0.
+    let mut w0 = None;
+    if with_supply {
+        let mut cores = Vec::new();
+        for name in ["BN", "BK", "GY", "GNYE"] {
+            let mut core = CableCore::new(name);
+            core.cross_section_mm2 = Some(4.0);
+            cores.push(core);
+        }
+        let id = tx.add_cable(tag("=A1-W0"), cores)?;
+        for (core, wire) in supply_wires.iter().enumerate() {
+            tx.assign_core(id, core, Some(*wire))?;
+        }
+        tx.update::<novo_core::Cable>(id, |c| {
+            c.length_m = Some(25.0);
+            c.description = "Supply cable 4G4".into();
+        })?;
+        w0 = Some(id);
     }
 
     // ----- page 2: control circuit ---------------------------------------
@@ -301,15 +392,43 @@ fn build(tx: &mut Tx<'_>) -> Result<MotorStarter> {
         two_pin("A1", "A2"),
         role(k1, true),
     )?;
+    let feed_n_y = if with_supply { 204.0 } else { 192.0 };
     let feed_n = tx.place_symbol(
         control_page,
         "iec/connectivity/potential_feed",
-        at(40.0, 192.0),
+        at(40.0, feed_n_y),
         pins(&[("1", 0.0, 8.0)]),
         SymbolRole::PotentialFeed { potential: n },
     )?;
 
-    tx.connect(Endpoint::pin(feed_l, 0), Endpoint::pin(f3_sym, 0))?;
+    // The control supply L and N enters at -X0 as well.
+    let mut x0_control: Vec<SymbolId> = Vec::new();
+    if let Some(x0) = x0_dev {
+        for (name, y) in [("L", 24.0), ("N", 188.0)] {
+            let terminal = tx.add_terminal(x0, name)?;
+            let neutral = name == "N";
+            if neutral {
+                tx.update::<Terminal>(terminal, |t| t.kind = TerminalKind::Neutral)?;
+            }
+            x0_control.push(tx.place_symbol(
+                control_page,
+                if neutral {
+                    "iec/terminals/terminal_n"
+                } else {
+                    "iec/terminals/terminal"
+                },
+                at(40.0, y),
+                pins(&[("1", 0.0, 0.0), ("2", 0.0, 8.0)]),
+                SymbolRole::Terminal {
+                    terminals: vec![terminal],
+                },
+            )?);
+        }
+        tx.connect(Endpoint::pin(feed_l, 0), Endpoint::pin(x0_control[0], 0))?;
+        tx.connect(Endpoint::pin(x0_control[0], 1), Endpoint::pin(f3_sym, 0))?;
+    } else {
+        tx.connect(Endpoint::pin(feed_l, 0), Endpoint::pin(f3_sym, 0))?;
+    }
     tx.connect(Endpoint::pin(f3_sym, 1), Endpoint::pin(s0_sym, 0))?;
     let hold_split = tx.add_junction(control_page, Point::new(40.0, 96.0))?;
     tx.connect(Endpoint::pin(s0_sym, 1), Endpoint::junction(hold_split))?;
@@ -320,7 +439,12 @@ fn build(tx: &mut Tx<'_>) -> Result<MotorStarter> {
     tx.connect(Endpoint::pin(k1_aux, 1), Endpoint::junction(hold_join))?;
     tx.connect(Endpoint::junction(hold_join), Endpoint::pin(f2_aux, 0))?;
     tx.connect(Endpoint::pin(f2_aux, 1), Endpoint::pin(k1_coil, 0))?;
-    tx.connect(Endpoint::pin(k1_coil, 1), Endpoint::pin(feed_n, 0))?;
+    if x0_control.is_empty() {
+        tx.connect(Endpoint::pin(k1_coil, 1), Endpoint::pin(feed_n, 0))?;
+    } else {
+        tx.connect(Endpoint::pin(k1_coil, 1), Endpoint::pin(x0_control[1], 0))?;
+        tx.connect(Endpoint::pin(x0_control[1], 1), Endpoint::pin(feed_n, 0))?;
+    }
 
     // Potentials pass through switched poles (fuses, breakers, contacts) as
     // the library's `Symbol::pass_through()` says; loads end them.
@@ -358,12 +482,14 @@ fn build(tx: &mut Tx<'_>) -> Result<MotorStarter> {
     }
     for (kind, order_number) in [("feedthrough", "3044076"), ("protective_earth", "3044089")] {
         let part = tx.add_part("Phoenix Contact", order_number)?;
-        tx.update::<Device>(x1, |d| {
-            d.properties.insert(
-                format!("terminal_part.{kind}"),
-                Value::Int(i64::try_from(part.0).expect("small id")),
-            );
-        })?;
+        for strip in std::iter::once(x1).chain(x0_dev) {
+            tx.update::<Device>(strip, |d| {
+                d.properties.insert(
+                    format!("terminal_part.{kind}"),
+                    Value::Int(i64::try_from(part.0).expect("small id")),
+                );
+            })?;
+        }
     }
     let cable_part = tx.add_part("Lapp", "1119304")?;
     tx.update::<novo_core::Cable>(w1, |c| {
@@ -407,5 +533,12 @@ fn build(tx: &mut Tx<'_>) -> Result<MotorStarter> {
         motor_wires,
         hold_split,
         hold_join,
+        supply: x0_dev.zip(w0).map(|(x0, w0)| IncomingSupply {
+            x0,
+            main_syms: x0_main.clone().try_into().expect("four terminals"),
+            control_syms: x0_control.clone().try_into().expect("two terminals"),
+            supply_wires: supply_wires.clone().try_into().expect("four wires"),
+            w0,
+        }),
     })
 }

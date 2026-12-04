@@ -1,0 +1,28 @@
+@title Example: the incoming supply strip -X0 is in the drawing, the wire list and the terminal plan
+@area Reports
+# Guard for the example's incoming side: L1 L2 L3 PE and the control supply enter at -X0, between the
+# supply and F1 / F3, so the wire list and the terminal plan show the incoming side. Fails on a build
+# where the supply enters as bare feeds.
+open_starter_example
+wait 20
+expect_scene "X0"
+shot schematic
+check_layout
+click_text Reports
+wait 10
+click_text "Wire list"
+wait 10
+expect "=A1+CAB-X0:L1"
+expect "=A1+CAB-X0:PE"
+shot wire-list
+check_layout
+click_text "Terminal diagram"
+wait 10
+expect "X0"
+shot terminal-plan
+check_layout
+click_text Cabinet #1
+wait 20
+expect_scene "X0"
+shot cabinet
+check_layout
