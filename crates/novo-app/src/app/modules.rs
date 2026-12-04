@@ -201,17 +201,8 @@ mod languages;
 mod languages_tests;
 mod layout_presets;
 mod learn;
-mod learn_demo;
-mod learn_labels;
-mod learn_solve;
-mod learn_suite;
-mod learn_ui;
 mod link;
 mod live;
-mod live_anim;
-mod live_flow;
-#[cfg(test)]
-mod live_hold_tests;
 mod machine;
 #[cfg(test)]
 mod machine_tests;
@@ -259,13 +250,7 @@ mod selection_sheet_tests;
 mod sheet_import;
 mod sheets;
 mod shortcuts_sheet;
-mod sim_chip;
-#[cfg(test)]
-mod sim_chip_tests;
-mod sim_flags;
-#[cfg(test)]
-mod sim_flags_tests;
-mod simulate;
+mod sim;
 mod single_line_view;
 #[cfg(test)]
 mod single_line_view_tests;
@@ -443,12 +428,6 @@ mod icon_gallery_tests;
 #[cfg(test)]
 mod kitting_tests;
 #[cfg(test)]
-mod learn_nav_tests;
-#[cfg(test)]
-mod learn_replay;
-#[cfg(test)]
-mod learn_tests;
-#[cfg(test)]
 mod lesson_claims_bench_tests;
 #[cfg(test)]
 mod lesson_claims_tests;
@@ -506,6 +485,8 @@ mod ui_gaps_tests;
 mod variants_tests;
 #[cfg(test)]
 mod whats_new_tests;
+#[cfg(test)]
+mod wire_size_tests;
 #[cfg(test)]
 mod wiring_fix_tests;
 #[cfg(test)]

@@ -33,7 +33,7 @@ text in v1 (the format has room for it, see "Language").
 | Lesson files | `assets/lessons/<lesson-id>/` | `lesson.toml` and `project.json`; text only |
 | `novo-learn` crate | `crates/novo-learn` | Pure engine: parse, validate, step runner, check evaluation, progress. Depends on `novo-core` only (no egui, no editor). Needs registering by the coordinator in its own small PR first, as CLAUDE.md requires |
 | Learn shell | `crates/novo-app/src/app/learn.rs` | The Learn window, the lesson card, the pointer overlay, the event funnel, the anchors |
-| Lint and replay tests | `novo-learn/tests` and `novo-app/src/app/learn_tests.rs` | Every lesson in `assets/lessons` is parsed, checked against the command and anchor registries, and replayed headless |
+| Lint and replay tests | `novo-learn/tests` and `novo-app/src/app/learn/framework_tests.rs` | Every lesson in `assets/lessons` is parsed, checked against the command and anchor registries, and replayed headless |
 
 The engine is pure so it is testable without a window and so content can be linted in CI.
 
@@ -387,7 +387,7 @@ CI (all run in the normal `cargo test --workspace`, Linux, no window)
 - **Project format bumps.** `project.json` carries `JSON_FORMAT_VERSION`. A core bump would break
   every lesson at once, so the test above loads each one and names the file; the fix is one
   command per lesson (`kopercad-cli json`, in `assets/lessons/README.md`) and changes nothing else.
-- **Replay** (`novo-app/src/app/learn_tests.rs`, gate1-style headless): each lesson's project is
+- **Replay** (`novo-app/src/app/learn/framework_tests.rs`, gate1-style headless): each lesson's project is
   opened, then every step's `solve` is run in order through the real command path and the step's
   `expect` must become true. If a lesson passes, a person who does the same things gets the same
   ticks. This is also how a cloud thread without a screen knows its lesson works.

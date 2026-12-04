@@ -23,8 +23,11 @@ use novo_sim::{
     is_plc_input, is_plc_output, loads_on, settle_timed,
 };
 
-use super::live_anim::{Anim, Frame};
+use self::anim::{Anim, Frame};
 use super::{Level, NovoApp};
+
+pub(in crate::app) mod anim;
+pub(in crate::app) mod flow;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
@@ -1030,7 +1033,7 @@ impl NovoApp {
         let supply = novo_sim::explain::has_supply(&solved.netlist);
         let mut live_drafts = Vec::new();
         if !supply {
-            live_drafts.push(super::sim_flags::live_draft(
+            live_drafts.push(super::sim::flags::live_draft(
                 "no_supply",
                 false,
                 "No supply in the drawing",
@@ -1038,7 +1041,7 @@ impl NovoApp {
             ));
         }
         if legend.shorted > 0 {
-            live_drafts.push(super::sim_flags::live_draft(
+            live_drafts.push(super::sim::flags::live_draft(
                 "short",
                 true,
                 "Short circuit",
@@ -1049,8 +1052,8 @@ impl NovoApp {
                 )],
             ));
         }
-        super::sim_flags::set_flags(&mut self.wb.flags, super::sim_flags::LIVE, live_drafts);
-        let live_flags = super::sim_flags::flags_in(&self.wb.flags.store, super::sim_flags::LIVE);
+        super::sim::flags::set_flags(&mut self.wb.flags, super::sim::flags::LIVE, live_drafts);
+        let live_flags = super::sim::flags::flags_in(&self.wb.flags.store, super::sim::flags::LIVE);
         let answer = why_target.map(|target| {
             let name = |s: SymbolId| symbol_name(project, s);
             match target {
@@ -1104,7 +1107,7 @@ impl NovoApp {
         let flow = if hide_flow_marks {
             BTreeSet::new()
         } else {
-            super::live_flow::flow_nets(
+            flow::flow_nets(
                 project,
                 &solved.netlist,
                 &solved.settled.solution,
@@ -1273,14 +1276,13 @@ impl NovoApp {
                 ))
                 .with_clip_rect(canvas);
             let ink = crate::theme::ui_palette().text_strong;
-            let stroke =
-                egui::Stroke::new(1.6, ink.gamma_multiply(super::live_flow::dash_alpha(time)));
+            let stroke = egui::Stroke::new(1.6, ink.gamma_multiply(flow::dash_alpha(time)));
             for wire in wires
                 .iter()
                 .filter(|w| w.net.is_some_and(|n| flow.contains(&n)))
             {
                 let screen: Vec<egui::Pos2> = wire.points.iter().map(|p| to_screen(*p)).collect();
-                for [a, b] in super::live_flow::dashes(&screen) {
+                for [a, b] in flow::dashes(&screen) {
                     painter.line_segment([a, b], stroke);
                 }
             }
@@ -1329,14 +1331,11 @@ impl NovoApp {
                     Some(net) if flow.contains(&net) => {
                         format!(
                             "{text} · on a current path · {}",
-                            super::simulate::reading_text(analysis.net(net))
+                            super::sim::reading_text(analysis.net(net))
                         )
                     }
                     Some(net) if !matches!(wire.live, Live::Shorted(_)) => {
-                        format!(
-                            "{text} · {}",
-                            super::simulate::reading_text(analysis.net(net))
-                        )
+                        format!("{text} · {}", super::sim::reading_text(analysis.net(net)))
                     }
                     _ => text,
                 };
@@ -1706,7 +1705,7 @@ impl NovoApp {
             let head_min = head_height;
             let head = ui.scope(|ui| {
                 ui.set_min_height(head_min);
-                if let Some(c) = super::sim_flags::strip(ui, live_flags) {
+                if let Some(c) = super::sim::flags::strip(ui, live_flags) {
                     flag_click = Some(c);
                 }
                 if !supply {
@@ -1915,7 +1914,7 @@ impl NovoApp {
             }
             ui.add_space(2.0);
             open_motor =
-                super::simulate::values_block(ui, project, analysis, &|s| symbol_name(project, s));
+                super::sim::values_block(ui, project, analysis, &|s| symbol_name(project, s));
             if legend.carried.is_empty() && legend.shorted == 0 {
                 ui.weak("Nothing is energized");
             }
@@ -2145,6 +2144,8 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 
 #[cfg(test)]
 mod tests {
+    mod hold;
+
     #[test]
     fn the_status_line_names_only_what_the_page_has() {
         assert!(live_status(false, false).contains("no supply"));
@@ -2251,8 +2252,7 @@ mod tests {
         let paths = |poles: &PoleState| {
             let netlist = project.netlist();
             let solution = novo_sim::solve(project, &netlist, poles);
-            let nets =
-                super::super::live_flow::flow_nets(project, &netlist, &solution, poles, &sinks);
+            let nets = super::flow::flow_nets(project, &netlist, &solution, poles, &sinks);
             let on = |s: SymbolId, pin: u16| {
                 netlist
                     .net_of(Endpoint::pin(s, pin))

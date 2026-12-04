@@ -9,12 +9,12 @@
 
 use eframe::egui;
 
-use super::heat::HeatState;
-use super::heat_status::SimStatus;
+use crate::app::heat::HeatState;
+use crate::app::heat_status::SimStatus;
 
 /// What a chip's button asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Ask {
+pub(in crate::app) enum Ask {
     Run,
     Cancel,
     ShowHeat,
@@ -22,7 +22,7 @@ pub(super) enum Ask {
 
 /// How the chip is coloured: words and a marker always say it too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Tone {
+pub(in crate::app) enum Tone {
     Quiet,
     Busy,
     Good,
@@ -32,7 +32,7 @@ pub(super) enum Tone {
 
 /// What the chip says for one status.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct Chip {
+pub(in crate::app) struct Chip {
     pub marker: &'static str,
     /// The label on the status bar: marker and a few words.
     pub short: String,
@@ -47,7 +47,7 @@ pub(super) struct Chip {
 
 /// The chip for `status`. `heat_visible` says whether the Heat result is on
 /// screen already (the "Show heat" button is then not offered).
-pub(super) fn describe(status: &SimStatus, heat_visible: bool) -> Chip {
+pub(in crate::app) fn describe(status: &SimStatus, heat_visible: bool) -> Chip {
     match status {
         SimStatus::NotRun => Chip {
             marker: "▶",
@@ -129,7 +129,11 @@ pub(super) fn describe(status: &SimStatus, heat_visible: bool) -> Chip {
 
 /// The chip as one small button in the status bar, for the status as it is
 /// now. What was clicked is returned; [`apply`] does it.
-pub(super) fn bar_slot(ui: &mut egui::Ui, status: &SimStatus, heat_visible: bool) -> Option<Ask> {
+pub(in crate::app) fn bar_slot(
+    ui: &mut egui::Ui,
+    status: &SimStatus,
+    heat_visible: bool,
+) -> Option<Ask> {
     let chip = describe(status, heat_visible);
     let pal = crate::theme::ui_palette();
     let colour = match chip.tone {
@@ -152,7 +156,7 @@ pub(super) fn bar_slot(ui: &mut egui::Ui, status: &SimStatus, heat_visible: bool
 }
 
 /// Does what a click on the chip asked for.
-pub(super) fn apply(state: &mut HeatState, ask: Ask) {
+pub(in crate::app) fn apply(state: &mut HeatState, ask: Ask) {
     match ask {
         Ask::Run => state.request_run(),
         Ask::Cancel => state.cancel_by_user(),
@@ -161,7 +165,7 @@ pub(super) fn apply(state: &mut HeatState, ask: Ask) {
 }
 
 /// The label the slot shows, for the status bar's room count.
-pub(super) fn slot_label(status: &SimStatus, heat_visible: bool) -> String {
+pub(in crate::app) fn slot_label(status: &SimStatus, heat_visible: bool) -> String {
     let chip = describe(status, heat_visible);
     format!("{} {}", chip.marker, chip.short)
 }

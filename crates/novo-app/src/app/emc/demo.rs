@@ -70,9 +70,22 @@ fn draw(tx: &mut Tx<'_>, catalog: &Catalog) -> ModelResult<()> {
         p.title = "Drive and signals".into();
         p.structure = tag("=A1+CAB");
     })?;
-    let l1 = tx.add_potential("L1", PotentialKind::Line)?;
-    let l2 = tx.add_potential("L2", PotentialKind::Line)?;
-    let l3 = tx.add_potential("L3", PotentialKind::Line)?;
+    // The starter already declares the three phases (its feeds enter at -X0): the drive page
+    // hangs its feeds on the same potentials, so a name is never two potentials.
+    let phase = |tx: &mut Tx<'_>, name: &str| -> ModelResult<novo_core::PotentialId> {
+        let known = tx
+            .project()
+            .potentials()
+            .find(|p| p.name == name)
+            .map(|p| p.id);
+        match known {
+            Some(id) => Ok(id),
+            None => tx.add_potential(name, PotentialKind::Line),
+        }
+    };
+    let l1 = phase(tx, "L1")?;
+    let l2 = phase(tx, "L2")?;
+    let l3 = phase(tx, "L3")?;
     let feeds = [l1, l2, l3].map(|potential| {
         let mut options = PlaceOptions::new();
         options.potential = Some(potential);

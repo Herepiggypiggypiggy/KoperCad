@@ -4,20 +4,26 @@
 
 # KoperCAD
 
-KoperCAD is an electrical CAD program for people who design control cabinets and machines. Draw the
-schematic with the keyboard and the program keeps tags, wire numbers, cross references, terminal strips,
-cables and parts lists in step with it. Lay the cabinet out on the mounting plate and look at it in 3D, route
-the wires through the ducts and get real cut lengths, see where the heat builds up before anything is built,
-and run the circuit live to watch contactors, timers and motors behave. When the design is done, hand over
-the drawing set, parts list, wire list and a workshop pack with cut list, labels and drilling template. Ask
-Claude, with your own API key, to build or edit circuits for you: it writes the connections and KoperCAD
-places and routes them.
+KoperCAD is an electrical CAD program for people who design control cabinets and machines. One project
+carries the design from the first schematic to the workshop:
+
+- **Draw** schematics with the keyboard; tags, wire numbers, potentials, cross references, terminal strips,
+  cables and parts lists stay in step with the drawing.
+- **Lay out the cabinet** on the mounting plate and look at it in 3D, with rails, ducts, doors and walls.
+- **Route the wires** through the ducts and get real cut lengths.
+- **See the heat and the airflow** before anything is built: heat field, hot spots, fans, vents and streamlines.
+- **Simulate live**: watch contactors, timers, lamps and motors behave, and try fault scenarios.
+- **Check the design** against selected IEC 60204-1, NFPA 79 and UL 508A rules, with wire sizing and protection.
+- **Hand over**: drawing set, parts list, wire list, terminal and cable plans, and a workshop pack with cut
+  list, labels and drilling template.
+- **Ask Claude** (with your own API key) to build or edit circuits: it writes the connections and KoperCAD
+  places and routes them.
 
 <p align="center">
-  <img src="docs/images/kopercad-3d-heat.png" alt="KoperCAD: the motor starter example in 3D, with the heat of the cabinet shown as a colour field and the temperature of each device labelled" width="900">
+  <img src="docs/images/kopercad-cfd-airflow.gif" alt="KoperCAD: airflow through a cabinet. Streamlines run from a filter fan at the bottom to a grille at the top right, over a heat cloud with a hot transformer on the left" width="760">
   <br>
-  <sub>The motor starter example in 3D with a heat run done: the colour field is the air and wall
-  temperature, the labels are device temperatures. Heat is a model, marked "not validated" in the program.</sub>
+  <sub>Airflow and heat in a cabinet with a filter fan and a grille: streamlines coloured by speed, the heat
+  cloud, the hot transformer on the left. Heat and airflow are models, marked "not validated" in the program.</sub>
 </p>
 
 ## Under the hood
@@ -270,11 +276,11 @@ individuals, so they cannot be credited or rewarded as they deserve.
 
 In recognition of that, the developer has chosen not to accept monetisation of this program, such as
 donations or advertising. For the time being the program remains authorless: the true authors of its
-foundations are unknown. The copyright holder commits never to claim the program as their own work, never to
-monetise it, and never to prevent engineers, artists and other tinkerers from using it.
+foundations are unknown. The copyright holder cannot fairly claim the program as their own work, 
+cannot monetise it, and may never prevent engineers, artists and other tinkerers from using it.
 
-This is a commitment by the holder, not an extra condition on you. The licence stays `MIT OR Apache-2.0`:
-you may use, change and distribute the program freely, commercial use included.
+This is an opinion of the holder, not an extra condition on you. The licence stays `MIT OR Apache-2.0`:
+you may use, change and distribute the program freely, and commercial application of your designs is permitted. 
 
 ## Repository map
 

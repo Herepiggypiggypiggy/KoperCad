@@ -94,10 +94,10 @@ fn a_command_of_the_centre_is_found_through_the_opener_when_it_is_shut() {
     d.frame();
     // Shut: a lesson pointing at a format falls back to the opener's row and
     // from there to the File menu, whichever of those is on screen.
-    let fallback = super::learn_labels::anchor_fallback("cmd.export.bom").expect("a fallback");
+    let fallback = super::learn::labels::anchor_fallback("cmd.export.bom").expect("a fallback");
     assert_eq!(fallback, "cmd.file.export_centre");
     assert_eq!(
-        super::learn_labels::anchor_fallback(&fallback).as_deref(),
+        super::learn::labels::anchor_fallback(&fallback).as_deref(),
         Some("menu.File")
     );
 }
@@ -167,7 +167,7 @@ fn the_import_centre_draws_at_both_sizes_with_an_anchor_for_each_tile() {
         d.frame_sized(size, Vec::new());
     }
     let fallback =
-        super::learn_labels::anchor_fallback("cmd.file.import_dxf_background").expect("fallback");
+        super::learn::labels::anchor_fallback("cmd.file.import_dxf_background").expect("fallback");
     assert_eq!(fallback, "cmd.file.import_centre");
 }
 
@@ -211,7 +211,7 @@ fn the_start_centre_lists_templates_and_examples_and_file_has_one_row_for_them()
     assert_eq!(named("New from template"), 0);
     assert_eq!(named("Examples"), 0);
     let fallback =
-        super::learn_labels::anchor_fallback("cmd.file.new_crane").expect("a tile has a fallback");
+        super::learn::labels::anchor_fallback("cmd.file.new_crane").expect("a tile has a fallback");
     assert_eq!(fallback, "cmd.file.start_centre");
 }
 
@@ -278,7 +278,7 @@ fn the_project_centre_replaces_the_project_submenu_and_the_name_taking_commands_
     d.app.run_command(&ctx, "project.rules", None);
     d.frame();
     assert!(d.app.wb.project.rules);
-    let fallback = super::learn_labels::anchor_fallback("cmd.project.rules").expect("fallback");
+    let fallback = super::learn::labels::anchor_fallback("cmd.project.rules").expect("fallback");
     assert_eq!(fallback, "cmd.file.project_centre");
 }
 
@@ -312,7 +312,7 @@ fn the_numbering_centre_replaces_the_wire_number_and_renumber_submenus() {
     };
     assert!(!submenu("Wire numbers") && !submenu("Renumber"));
     let fallback =
-        super::learn_labels::anchor_fallback("cmd.wires.renumber").expect("a tile has a fallback");
+        super::learn::labels::anchor_fallback("cmd.wires.renumber").expect("a tile has a fallback");
     assert_eq!(fallback, "cmd.edit.numbering_centre");
     // The commands still run by name without the centre.
     d.app.wb.shell.centre = None;
@@ -348,7 +348,7 @@ fn the_part_tools_centre_replaces_the_library_and_parts_submenus() {
         )
     };
     assert!(!submenu("File", "Library") && !submenu("Edit", "Parts"));
-    let fallback = super::learn_labels::anchor_fallback("cmd.parts.auto_assign")
+    let fallback = super::learn::labels::anchor_fallback("cmd.parts.auto_assign")
         .expect("a tile has a fallback");
     assert_eq!(fallback, "cmd.edit.parts_centre");
     // The Parts window still opens by name.

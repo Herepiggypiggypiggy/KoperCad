@@ -37,7 +37,7 @@ pub(crate) struct Anim {
 
 /// Page position of the circle in a symbol's artwork (lamp bulb, motor M),
 /// else the middle of its pins, with the radius in millimetres.
-pub(super) fn body(
+pub(in crate::app) fn body(
     library: Option<&Library>,
     symbol: &SymbolInstance,
 ) -> Option<(egui::Vec2, f32)> {
@@ -74,7 +74,7 @@ fn lamp_tint(name: Option<&str>) -> egui::Color32 {
 }
 
 /// Everything one frame of the animation reads.
-pub(super) struct Frame<'a> {
+pub(in crate::app) struct Frame<'a> {
     pub ctx: &'a egui::Context,
     pub canvas: egui::Rect,
     pub zoom: f32,
@@ -177,7 +177,7 @@ impl Anim {
 
     /// Paints the device animation of `f.page` over the canvas and returns
     /// whether anything is still moving (the caller keeps repainting).
-    pub(super) fn paint(&mut self, f: &Frame<'_>) -> bool {
+    pub(in crate::app) fn paint(&mut self, f: &Frame<'_>) -> bool {
         let dt = f.dt.min(0.1);
         self.time += dt;
         // Reduced motion: levels jump to their target at once.

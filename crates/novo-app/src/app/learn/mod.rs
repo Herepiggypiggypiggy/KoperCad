@@ -4,10 +4,16 @@
 //! file feeds it what the person does (events), how things are now (facts)
 //! and the screen positions of controls (anchors), and keeps the run, the
 //! progress file and the catalog. The card, the pointer and the Learn
-//! window are drawn in `learn_ui.rs`.
+//! window are drawn in `ui.rs`.
 //!
 //! Nothing here edits a lesson file or the person's drawing: a lesson opens
 //! its own sample project as an untitled project and only reads it.
+
+pub(in crate::app) mod demo;
+pub(in crate::app) mod labels;
+pub(in crate::app) mod solve;
+pub(in crate::app) mod suite;
+pub(in crate::app) mod ui;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -23,9 +29,9 @@ use novo_learn::{
 };
 use novo_workflow::commands::COMMANDS;
 
-use super::Leaving;
-use super::workspace::Workspace;
-use super::{Level, NovoApp};
+use crate::app::Leaving;
+use crate::app::workspace::Workspace;
+use crate::app::{Level, NovoApp};
 
 include!(concat!(env!("OUT_DIR"), "/lessons_embedded.rs"));
 
@@ -227,82 +233,82 @@ pub(crate) const ANCHORS: &[&str] = &[
 
 /// A frame the replay gate draws between two editor calls.
 #[cfg(test)]
-pub(super) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
+pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
     files: Files,
-    pub(super) catalog: Catalog,
+    pub(in crate::app) catalog: Catalog,
     /// Problems found while reading the lesson folders.
-    pub(super) notes: Vec<String>,
-    pub(super) ui: UiStrings,
-    pub(super) lang: Lang,
+    pub(in crate::app) notes: Vec<String>,
+    pub(in crate::app) ui: UiStrings,
+    pub(in crate::app) lang: Lang,
     progress: Progress,
     progress_path: Option<PathBuf>,
     user_dir: Option<PathBuf>,
     /// The lesson being done, and the id of its entry.
-    pub(super) run: Option<Run>,
+    pub(in crate::app) run: Option<Run>,
     /// The card was closed with its cross; the run waits for Continue.
-    pub(super) hidden: bool,
+    pub(in crate::app) hidden: bool,
     /// The Learn window is open.
-    pub(super) window: bool,
-    pub(super) filter: String,
+    pub(in crate::app) window: bool,
+    pub(in crate::app) filter: String,
     /// The Learn window lists only this track (Help > Learning paths).
-    pub(super) only_track: Option<String>,
+    pub(in crate::app) only_track: Option<String>,
     /// The Learn window lists only this learning path, in its order.
-    pub(super) only_path: Option<String>,
+    pub(in crate::app) only_path: Option<String>,
     /// The suite lists only lessons of this level.
-    pub(super) level: Option<novo_learn::lesson::Level>,
+    pub(in crate::app) level: Option<novo_learn::lesson::Level>,
     /// The window has been drawn since it opened (the search takes the keyboard on the first frame).
-    pub(super) window_drawn: bool,
-    pub(super) show_drafts: bool,
-    pub(super) confirm_restart: bool,
+    pub(in crate::app) window_drawn: bool,
+    pub(in crate::app) show_drafts: bool,
+    pub(in crate::app) confirm_restart: bool,
     /// The step whose hints are being shown and how many are open.
-    pub(super) hints_for: String,
-    pub(super) hints_shown: usize,
+    pub(in crate::app) hints_for: String,
+    pub(in crate::app) hints_shown: usize,
     /// The step whose pointer ring a challenge learner asked for (Show me).
-    pub(super) point_asked: Option<(String, String)>,
+    pub(in crate::app) point_asked: Option<(String, String)>,
     /// "Do it for me" did a step of this run.
-    pub(super) helped: bool,
+    pub(in crate::app) helped: bool,
     /// The answer given to a prediction step: lesson, step, option index.
-    pub(super) predicted: Option<(String, String, usize)>,
+    pub(in crate::app) predicted: Option<(String, String, usize)>,
     /// Set by the replay gate: draws one frame, so a page shown by a solve
     /// op has its canvas before the op goes on (a person's next frame).
     #[cfg(test)]
-    pub(super) settle: Option<Settle>,
+    pub(in crate::app) settle: Option<Settle>,
     /// The Reset progress button was pressed and waits for a second click.
-    pub(super) confirm_reset: bool,
+    pub(in crate::app) confirm_reset: bool,
 
     /// "Open finished version" is waiting for a yes: it replaces the drawing.
-    pub(super) confirm_finished: bool,
+    pub(in crate::app) confirm_finished: bool,
     /// Lessons whose lint has errors, so they are not offered yet.
     coming: Option<BTreeSet<String>>,
     /// Controls registered so far this frame, and last frame.
-    pub(super) anchors: BTreeMap<String, egui::Rect>,
+    pub(in crate::app) anchors: BTreeMap<String, egui::Rect>,
     seen: BTreeMap<String, egui::Rect>,
     /// Rows of lists and entries of their menus, by list anchor and text,
     /// registered this frame and last frame (`list_row` in a `solve`).
     rows: BTreeMap<(String, String), egui::Rect>,
     rows_seen: BTreeMap<(String, String), egui::Rect>,
     /// The visible name of a control, for `{ui:...}` in step text.
-    pub(super) labels: BTreeMap<String, String>,
+    pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
     ticked_at: Option<Instant>,
     /// The pointer pulses harder until this moment (Show me how).
-    pub(super) flash_until: Option<Instant>,
+    pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
     /// it is on.
-    pub(super) demo: Option<super::learn_demo::DemoRun>,
-    pub(super) demo_caption: Option<usize>,
+    pub(in crate::app) demo: Option<crate::app::learn::demo::DemoRun>,
+    pub(in crate::app) demo_caption: Option<usize>,
     /// Where the card was last drawn, where the demonstration's pointer
     /// starts.
-    pub(super) card_pos: Option<egui::Pos2>,
+    pub(in crate::app) card_pos: Option<egui::Pos2>,
     /// A lesson is opening its own project; `document_replaced` must not
     /// end the run.
     opening: bool,
     /// How long a tick shows before the next step opens.
-    pub(super) advance_after: Duration,
+    pub(in crate::app) advance_after: Duration,
 }
 
 impl LearnState {
@@ -406,25 +412,25 @@ impl LearnState {
     }
 
     /// The words of the lesson screens.
-    pub(super) fn say(&self, key: &str) -> String {
+    pub(in crate::app) fn say(&self, key: &str) -> String {
         self.ui.get(key, self.lang).to_owned()
     }
 
-    pub(super) fn say_with(&self, key: &str, args: &[(&str, &str)]) -> String {
+    pub(in crate::app) fn say_with(&self, key: &str, args: &[(&str, &str)]) -> String {
         self.ui.format(key, self.lang, args)
     }
 
-    pub(super) fn progress(&self) -> &Progress {
+    pub(in crate::app) fn progress(&self) -> &Progress {
         &self.progress
     }
 
-    pub(super) fn reset_progress(&mut self) {
+    pub(in crate::app) fn reset_progress(&mut self) {
         self.confirm_reset = false;
         self.progress.reset_all();
         self.save();
     }
 
-    pub(super) fn is_coming_soon(&mut self, id: &str) -> bool {
+    pub(in crate::app) fn is_coming_soon(&mut self, id: &str) -> bool {
         if self.coming.is_none() {
             self.coming = Some(self.lint_errors());
         }
@@ -439,7 +445,7 @@ impl LearnState {
                 .iter()
                 .map(|a| (*a).to_owned())
                 .chain(
-                    super::learn_labels::menu_anchors()
+                    crate::app::learn::labels::menu_anchors()
                         .iter()
                         .map(|m| m.id.clone()),
                 )
@@ -484,13 +490,13 @@ impl LearnState {
         }
     }
 
-    pub(super) fn file(&self, path: &str) -> Option<&str> {
+    pub(in crate::app) fn file(&self, path: &str) -> Option<&str> {
         self.files.get(path).map(String::as_str)
     }
 
     /// The lesson Help and the Learn window offer: the one on the card,
     /// else the next one the person can do.
-    pub(super) fn offered(&self) -> Option<Entry> {
+    pub(in crate::app) fn offered(&self) -> Option<Entry> {
         let running = self.running().and_then(|id| self.catalog.get(id));
         running
             .or_else(|| self.catalog.next_lesson(&self.progress, self.show_drafts))
@@ -499,7 +505,7 @@ impl LearnState {
 
     /// The lessons the command field searches: title, and the summary and
     /// topics in both languages as the words a person may type.
-    pub(super) fn palette_entries(&self) -> Vec<novo_workflow::palette::LessonEntry> {
+    pub(in crate::app) fn palette_entries(&self) -> Vec<novo_workflow::palette::LessonEntry> {
         self.catalog
             .visible(self.show_drafts)
             .map(|e| {
@@ -525,7 +531,7 @@ impl LearnState {
     /// The "Lesson: <title>" chip a panel shows for a topic it knows: the
     /// lesson id and the label. `None` when no lesson carries the topic or
     /// that lesson is the one on the card already.
-    pub(super) fn chip(&self, topic: &str) -> Option<(String, String)> {
+    pub(in crate::app) fn chip(&self, topic: &str) -> Option<(String, String)> {
         let entry = self
             .catalog
             .visible(self.show_drafts)
@@ -541,7 +547,7 @@ impl LearnState {
     }
 
     /// The id of the lesson being done.
-    pub(super) fn running(&self) -> Option<&str> {
+    pub(in crate::app) fn running(&self) -> Option<&str> {
         self.run.as_ref().map(|r| r.lesson().id.as_str())
     }
 
@@ -591,7 +597,7 @@ fn add_folder(files: &mut Files, notes: &mut Vec<String>, dir: &Path) {
 /// The built-in motor starter as a project, for the lint.
 fn example_project() -> Option<Project> {
     let mut doc = crate::backend::new_document("Example").ok()?;
-    super::example::build_example(&mut doc).ok()?;
+    crate::app::example::build_example(&mut doc).ok()?;
     Some(doc.into_project())
 }
 
@@ -638,12 +644,12 @@ pub(crate) fn user_lessons_dir() -> Option<PathBuf> {
 impl NovoApp {
     /// Points learning at the person's folders. Called once by `new`; tests
     /// leave it out, so they never touch the real progress file.
-    pub(super) fn learn_init_paths(&mut self) {
+    pub(in crate::app) fn learn_init_paths(&mut self) {
         self.learn.set_paths(progress_path(), user_lessons_dir());
     }
 
     /// Whether a lesson card is on, so the fast-keys card stays away.
-    pub(super) fn learn_active(&self) -> bool {
+    pub(in crate::app) fn learn_active(&self) -> bool {
         self.learn.card_on()
     }
 
@@ -651,29 +657,29 @@ impl NovoApp {
     // What the person does
 
     /// Something the person did, for the running lesson.
-    pub(super) fn learn_event(&mut self, event: Event) {
+    pub(in crate::app) fn learn_event(&mut self, event: Event) {
         if let Some(run) = self.learn.run.as_mut() {
             run.event(event);
         }
     }
 
     /// A command ran, from a key, the palette, the wheel or a menu.
-    pub(super) fn learn_command(&mut self, id: &str) {
+    pub(in crate::app) fn learn_command(&mut self, id: &str) {
         self.learn_event(Event::Command(id.to_owned()));
     }
 
     /// Raises a signal for something that does not pass through a command.
-    pub(super) fn learn_signal(&mut self, name: &str) {
+    pub(in crate::app) fn learn_signal(&mut self, name: &str) {
         debug_assert!(SIGNALS.contains(&name), "unknown signal `{name}`");
         self.learn_event(Event::Signal(name.to_owned()));
     }
 
     /// Registers a control's place on screen this frame, so a lesson can
     /// point at it. `label` is the name `{ui:id}` shows in step text.
-    pub(super) fn anchor(&mut self, id: &str, rect: egui::Rect, label: &str) {
+    pub(in crate::app) fn anchor(&mut self, id: &str, rect: egui::Rect, label: &str) {
         debug_assert!(
             ANCHORS.contains(&id)
-                || super::learn_labels::menu_anchors()
+                || crate::app::learn::labels::menu_anchors()
                     .iter()
                     .any(|m| m.id == id),
             "unregistered anchor `{id}`"
@@ -686,7 +692,7 @@ impl NovoApp {
 
     /// A row of the list `list`, or an entry of a menu that belongs to it,
     /// by its text: what a `list_row` in a `solve` clicks.
-    pub(super) fn learn_row(&mut self, list: &str, text: &str, rect: egui::Rect) {
+    pub(in crate::app) fn learn_row(&mut self, list: &str, text: &str, rect: egui::Rect) {
         self.learn
             .rows
             .insert((list.to_owned(), text.to_owned()), rect);
@@ -694,7 +700,7 @@ impl NovoApp {
 
     /// Where a row or menu entry of `list` whose text holds `text` is drawn.
     #[cfg(test)]
-    pub(super) fn learn_row_rect(&self, list: &str, text: &str) -> Option<egui::Rect> {
+    pub(in crate::app) fn learn_row_rect(&self, list: &str, text: &str) -> Option<egui::Rect> {
         let find = |rows: &BTreeMap<(String, String), egui::Rect>| {
             rows.iter()
                 .find(|((l, t), _)| l == list && t.contains(text))
@@ -705,7 +711,7 @@ impl NovoApp {
 
     /// The rows of `list` drawn lately, for a failure message.
     #[cfg(test)]
-    pub(super) fn learn_rows_drawn(&self, list: &str) -> String {
+    pub(in crate::app) fn learn_rows_drawn(&self, list: &str) -> String {
         let mut names: Vec<&str> = self
             .learn
             .rows
@@ -723,7 +729,12 @@ impl NovoApp {
     }
 
     /// [`Self::anchor`] for a widget: its rect, plus a click event.
-    pub(super) fn anchor_response(&mut self, id: &str, response: &egui::Response, label: &str) {
+    pub(in crate::app) fn anchor_response(
+        &mut self,
+        id: &str,
+        response: &egui::Response,
+        label: &str,
+    ) {
         self.anchor(id, response.rect, label);
         if response.clicked() {
             self.learn_event(Event::Clicked(id.to_owned()));
@@ -732,7 +743,7 @@ impl NovoApp {
 
     /// [`anchor`](Self::anchor) for a control drawn where the response is not
     /// at hand: whether it was clicked this frame is given.
-    pub(super) fn anchor_clicked(
+    pub(in crate::app) fn anchor_clicked(
         &mut self,
         id: &str,
         rect: egui::Rect,
@@ -747,14 +758,14 @@ impl NovoApp {
 
     /// A click on a rail row counts as a click on the control of the same
     /// name that a lesson may point at (the row replaced the toolbar button).
-    pub(super) fn learn_rail_click(&mut self, id: &str) {
+    pub(in crate::app) fn learn_rail_click(&mut self, id: &str) {
         if ANCHORS.contains(&id) {
             self.learn_event(Event::Clicked(id.to_owned()));
         }
     }
 
     /// The tool in hand and the keys that take a proposal.
-    pub(super) fn learn_watch(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn learn_watch(&mut self, ctx: &egui::Context) {
         if self.learn.run.is_none() {
             return;
         }
@@ -875,7 +886,7 @@ impl NovoApp {
 
     /// Once per frame, late: looks at the drawing, ticks and advances the
     /// step, and reveals its target.
-    pub(super) fn learn_step(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn learn_step(&mut self, ctx: &egui::Context) {
         if self.learn.run.is_none() {
             return;
         }
@@ -918,7 +929,7 @@ impl NovoApp {
     }
 
     /// The option chosen for the open step's prediction question.
-    pub(super) fn learn_predicted(&self) -> Option<usize> {
+    pub(in crate::app) fn learn_predicted(&self) -> Option<usize> {
         let run = self.learn.run.as_ref()?;
         let step = run.step()?;
         self.learn
@@ -929,7 +940,7 @@ impl NovoApp {
     }
 
     /// The card's answer to a prediction question.
-    pub(super) fn learn_predict(&mut self, choice: usize) -> Result<(), String> {
+    pub(in crate::app) fn learn_predict(&mut self, choice: usize) -> Result<(), String> {
         let run = self.learn.run.as_ref().ok_or("no lesson is open")?;
         let step = run.step().ok_or("no step is open")?;
         let predict = step.predict.as_ref().ok_or("this step asks no question")?;
@@ -942,7 +953,7 @@ impl NovoApp {
 
     /// A challenge keeps its pointer ring back until the learner has opened
     /// every hint or asked to be shown, so the ring does not give the answer.
-    pub(super) fn learn_point_hidden(&self) -> bool {
+    pub(in crate::app) fn learn_point_hidden(&self) -> bool {
         let Some(run) = self.learn.run.as_ref() else {
             return false;
         };
@@ -1057,7 +1068,7 @@ impl NovoApp {
     }
 
     /// Where a canvas target is on its page, in millimetres.
-    pub(super) fn learn_canvas_spot(&self, target: &novo_learn::Target) -> Option<Spot> {
+    pub(in crate::app) fn learn_canvas_spot(&self, target: &novo_learn::Target) -> Option<Spot> {
         let project = self.backend.document()?.project();
         let page_named = |name: &str| -> Option<PageId> {
             project
@@ -1127,7 +1138,7 @@ impl NovoApp {
 
     /// Opens a lesson's sample project and starts the lesson at its first
     /// step.
-    pub(super) fn start_lesson(&mut self, id: &str) {
+    pub(in crate::app) fn start_lesson(&mut self, id: &str) {
         // The sample project replaces the open one: ask about unsaved
         // changes first.
         if !self.leave_later(Leaving::Lesson(id.to_owned())) {
@@ -1135,7 +1146,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn start_lesson_now(&mut self, id: &str) {
+    pub(in crate::app) fn start_lesson_now(&mut self, id: &str) {
         let Some(entry) = self.learn.catalog.get(id).cloned() else {
             self.job_flag(
                 "learn.open",
@@ -1209,7 +1220,7 @@ impl NovoApp {
     }
 
     /// The card's Continue: the card back on a lesson still under way.
-    pub(super) fn continue_lesson(&mut self) {
+    pub(in crate::app) fn continue_lesson(&mut self) {
         self.learn.hidden = false;
         self.learn.window = false;
     }
@@ -1260,7 +1271,7 @@ impl NovoApp {
 
     /// A different project was opened or the project closed: the lesson
     /// ends there (its progress stays), unless the lesson opened it.
-    pub(super) fn learn_project_changed(&mut self) {
+    pub(in crate::app) fn learn_project_changed(&mut self) {
         if !self.learn.opening {
             self.learn_end();
         }
@@ -1284,7 +1295,7 @@ impl NovoApp {
     }
 
     /// The card's Hint: opens the next hint of the open step.
-    pub(super) fn learn_open_hint(&mut self) {
+    pub(in crate::app) fn learn_open_hint(&mut self) {
         let Some(step) = self.learn.run.as_ref().and_then(|r| r.step()) else {
             return;
         };
@@ -1300,7 +1311,7 @@ impl NovoApp {
     /// something the editor can carry out, so the steps after it still find
     /// their parts, then moves on. A step that cannot be done for them is
     /// skipped as before.
-    pub(super) fn learn_skip(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn learn_skip(&mut self, ctx: &egui::Context) {
         let ops = self
             .learn
             .run
@@ -1338,7 +1349,7 @@ impl NovoApp {
     }
 
     /// Back, Skip, Next and Restart, from the card or the commands.
-    pub(super) fn learn_move(&mut self, how: Move) {
+    pub(in crate::app) fn learn_move(&mut self, how: Move) {
         let Some(run) = self.learn.run.as_mut() else {
             return;
         };
@@ -1356,7 +1367,7 @@ impl NovoApp {
     /// "Open finished version": the lesson's finished drawing opens as a
     /// project of its own, as a lesson's sample project does. The lesson is
     /// done when it was on its last step. Returns whether it opened.
-    pub(super) fn learn_open_finished(&mut self) -> bool {
+    pub(in crate::app) fn learn_open_finished(&mut self) -> bool {
         self.learn.confirm_finished = false;
         let Some(run) = self.learn.run.as_mut() else {
             return false;
@@ -1414,7 +1425,7 @@ impl NovoApp {
     }
 
     /// Restart lesson: a fresh copy of the sample project and no progress.
-    pub(super) fn learn_restart(&mut self) {
+    pub(in crate::app) fn learn_restart(&mut self) {
         let Some(id) = self.learn.running().map(str::to_owned) else {
             return;
         };
@@ -1423,7 +1434,7 @@ impl NovoApp {
     }
 
     /// The pointer flashes again.
-    pub(super) fn learn_show_me(&mut self) {
+    pub(in crate::app) fn learn_show_me(&mut self) {
         // Being shown where it is, in a challenge, means it was not found.
         if self
             .learn
@@ -1445,7 +1456,7 @@ impl NovoApp {
 
     /// A lesson picked in the command field: resume it when it is the one
     /// on the card, else start it.
-    pub(super) fn learn_run_command_lesson(&mut self, id: &str) {
+    pub(in crate::app) fn learn_run_command_lesson(&mut self, id: &str) {
         if self.learn.running() == Some(id) {
             self.continue_lesson();
         } else {
@@ -1455,7 +1466,7 @@ impl NovoApp {
 
     /// `help.learn`, with or without a word to look for, and the
     /// `learn.*` commands.
-    pub(super) fn learn_run_command(&mut self, id: &str, argument: Option<&str>) {
+    pub(in crate::app) fn learn_run_command(&mut self, id: &str, argument: Option<&str>) {
         match id {
             "help.learn" => match argument.map(str::trim).filter(|a| !a.is_empty()) {
                 Some(words) => match self.learn_best_match(words) {
@@ -1515,7 +1526,7 @@ impl NovoApp {
     /// The last thing in a frame: this frame's controls become the ones the
     /// next frame knows, and a control that has just appeared is an
     /// `opened` event.
-    pub(super) fn learn_end_frame(&mut self) {
+    pub(in crate::app) fn learn_end_frame(&mut self) {
         let learn = &mut self.learn;
         if let Some(run) = learn.run.as_mut() {
             for id in learn.anchors.keys() {
@@ -1530,7 +1541,7 @@ impl NovoApp {
 
     /// The person's key for a command; a command with no key reads as its
     /// name in the command palette, never as a blank.
-    pub(super) fn learn_key_text(&self, command: &str) -> String {
+    pub(in crate::app) fn learn_key_text(&self, command: &str) -> String {
         self.wb.keymap.shortcut_text(command).unwrap_or_else(|| {
             let label = COMMANDS
                 .iter()
@@ -1542,7 +1553,7 @@ impl NovoApp {
 
     /// Where `id` is drawn itself, with no fallback to the control that
     /// opens it.
-    pub(super) fn learn_drawn(&self, id: &str) -> Option<egui::Rect> {
+    pub(in crate::app) fn learn_drawn(&self, id: &str) -> Option<egui::Rect> {
         self.learn
             .anchors
             .get(id)
@@ -1551,7 +1562,7 @@ impl NovoApp {
     }
 
     /// Where a control was last drawn.
-    pub(super) fn learn_anchor(&self, id: &str) -> Option<egui::Rect> {
+    pub(in crate::app) fn learn_anchor(&self, id: &str) -> Option<egui::Rect> {
         // A control that is folded away or inside a closed menu is pointed
         // at through the one that opens it.
         let mut id = id.to_owned();
@@ -1559,7 +1570,7 @@ impl NovoApp {
             if let Some(rect) = self.learn_drawn(&id) {
                 return Some(rect);
             }
-            id = super::learn_labels::anchor_fallback(&id)?;
+            id = crate::app::learn::labels::anchor_fallback(&id)?;
         }
         None
     }
@@ -1630,6 +1641,13 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
     let at = symbol.pin_position(pin.pin)?;
     Some((symbol.page, (at.x, at.y)))
 }
+
+#[cfg(test)]
+mod framework_tests;
+#[cfg(test)]
+mod nav_tests;
+#[cfg(test)]
+mod replay;
 
 #[cfg(test)]
 mod tests {

@@ -71,7 +71,7 @@ pub(crate) fn build_example_named(
         for page in empty {
             tx.delete_page(page)?;
         }
-        novo_examples::motor_starter_in(tx)?;
+        novo_examples::motor_starter_with_supply_in(tx)?;
         give_potentials_their_voltage(tx)?;
         // The pages are filed by their devices' tags (=A1, +CAB), so the
         // outline shows the example as a tree.
@@ -170,6 +170,28 @@ fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
                 d.properties.insert(key.into(), Value::Float(value));
             }
             // 4 x 0.3 W, and the catalog marks that figure as an estimate.
+            d.properties.insert(
+                novo_thermal::bridge::LOSS_SOURCE_PROPERTY.into(),
+                Value::Text("estimated".into()),
+            );
+        })?;
+    }
+    // The incoming strip -X0 has six blocks (L1, L2, L3, PE, L, N).
+    let supply_strip = tx
+        .project()
+        .devices_by_tag(&DeviceTag::parse("=A1+CAB-X0")?)
+        .first()
+        .copied();
+    if let Some(strip) = supply_strip {
+        tx.update::<Device>(strip, |d| {
+            for (key, value) in [
+                ("width_mm", 36.4),
+                ("height_mm", 47.5),
+                ("depth_mm", 42.5),
+                ("power_loss_w", 1.8),
+            ] {
+                d.properties.insert(key.into(), Value::Float(value));
+            }
             d.properties.insert(
                 novo_thermal::bridge::LOSS_SOURCE_PROPERTY.into(),
                 Value::Text("estimated".into()),

@@ -109,7 +109,7 @@ fn the_macros_window_carries_import_export_pack_and_edit_parameters() {
     }
     assert!(novo_workflow::menus::MOVED.contains(&"macro.place"));
     assert_eq!(
-        crate::app::learn_labels::anchor_fallback("macros.window").as_deref(),
+        crate::app::learn::labels::anchor_fallback("macros.window").as_deref(),
         Some("cmd.macro.browser")
     );
 }

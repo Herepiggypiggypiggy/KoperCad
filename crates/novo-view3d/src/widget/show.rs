@@ -397,7 +397,11 @@ impl View3d {
             self.state.hover = new_hover;
         }
         out.hover = new_hover;
-        if let Some(p) = hover_pos.filter(|p| rect.contains(*p)) {
+        // A window or panel over the view hides what is under it: the pointer on
+        // a window reads nothing from the picture behind (the readout line would
+        // otherwise grow the strip and move the windows under the pointer).
+        let over_view = response.hovered() || response.dragged();
+        if let Some(p) = hover_pos.filter(|p| over_view && rect.contains(*p)) {
             let ray = self.camera.ray(Self::ndc(rect, p), aspect);
             out.hover_ray = Some(ray);
             out.plate_point = ray

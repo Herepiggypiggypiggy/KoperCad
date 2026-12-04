@@ -35,7 +35,7 @@ const WIDE_MAX_COLUMN: f32 = 230.0;
 const SAVED_PX_PER_CHAR: f32 = 7.5;
 const SAVED_MAX_COLUMN: f32 = 340.0;
 
-use crate::app::learn_ui::chip_button;
+use crate::app::learn::ui::chip_button;
 use crate::app::workspace::Workspace;
 use crate::app::{Level, NovoApp};
 
