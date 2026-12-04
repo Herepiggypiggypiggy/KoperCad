@@ -166,7 +166,7 @@ impl NovoApp {
         let Some(page) = self.current_page else {
             return;
         };
-        let sheet = self.wb.sheet;
+        let sheet = self.wb.sheet_windows.sheet;
         // The generated pages show the current choice of the machine.
         let content = match self.machine_reports() {
             Some((reports, project)) => reports.content(&project, page, sheet),

@@ -96,11 +96,11 @@ pub(super) fn matching(filter: &str) -> Vec<&'static novo_workflow::commands::Co
 impl NovoApp {
     /// `view.icon_gallery`: opens the window, or closes it when it is open.
     pub(super) fn toggle_icon_gallery(&mut self) {
-        self.wb.icon_gallery.open = !self.wb.icon_gallery.open;
+        self.wb.shell.icon_gallery.open = !self.wb.shell.icon_gallery.open;
     }
 
     pub(super) fn icon_gallery_window(&mut self, ctx: &egui::Context) {
-        if !self.wb.icon_gallery.open {
+        if !self.wb.shell.icon_gallery.open {
             return;
         }
         let mut open = true;
@@ -109,7 +109,7 @@ impl NovoApp {
         super::panel::dialog(ctx, "Icon gallery", [880.0, 700.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                let state = &mut self.wb.icon_gallery;
+                let state = &mut self.wb.shell.icon_gallery;
                 novo_theme::widgets::tabs(ui, &mut state.tab, &TABS);
                 ui.add_space(6.0);
                 if state.tab == 0 {
@@ -119,7 +119,7 @@ impl NovoApp {
                 }
             });
         if !open {
-            self.wb.icon_gallery.open = false;
+            self.wb.shell.icon_gallery.open = false;
         }
     }
 }

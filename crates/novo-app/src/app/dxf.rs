@@ -219,14 +219,14 @@ impl NovoApp {
         });
         self.job_ok("import.dxf");
         self.message(Level::Info, summary);
-        self.wb.dxf_report = report;
+        self.wb.interop.dxf = report;
         true
     }
 
     /// What the import left out, as a list: the status line only has room
     /// for the start of it.
     pub(super) fn dxf_report_dialog(&mut self, ctx: &eframe::egui::Context) {
-        let Some(report) = &self.wb.dxf_report else {
+        let Some(report) = &self.wb.interop.dxf else {
             return;
         };
         let mut close = false;
@@ -253,7 +253,7 @@ impl NovoApp {
             close = ui.button("Close").clicked();
         });
         if close || modal.should_close() {
-            self.wb.dxf_report = None;
+            self.wb.interop.dxf = None;
         }
     }
 

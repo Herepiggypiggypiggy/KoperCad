@@ -8,7 +8,7 @@ use super::gate1_tests::Drive;
 use crate::actions::Action;
 
 fn fixed_item(d: &mut Drive) -> u64 {
-    let mode = d.app.wb.commissioning.as_mut().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
     mode.tab = super::commissioning::Tab::Punch;
     mode.store.add_punch(PunchItem {
         id: 0,
@@ -47,7 +47,7 @@ fn drawing_on_the_pad_and_signing_verifies_the_item_with_the_strokes() {
     d.frame();
     let id = fixed_item(&mut d);
     d.frame();
-    d.app.wb.commissioning.as_mut().unwrap().signing = Some(SignDraft::new(id, "A. Boss"));
+    d.app.wb.modes.commissioning.as_mut().unwrap().signing = Some(SignDraft::new(id, "A. Boss"));
     d.frame();
     d.frame();
     let button = d
@@ -74,7 +74,7 @@ fn drawing_on_the_pad_and_signing_verifies_the_item_with_the_strokes() {
     d.frame_with(vec![event(button.center(), true)]);
     d.frame_with(vec![event(button.center(), false)]);
     d.frame();
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     let item = mode.store.punch(id).unwrap();
     assert_eq!(item.state, PunchState::Verified);
     let sig = item.signature.as_ref().expect("signed");
@@ -103,7 +103,7 @@ fn the_verified_button_opens_the_pad_instead_of_verifying() {
     d.frame_with(vec![event(button.center(), true)]);
     d.frame_with(vec![event(button.center(), false)]);
     d.frame();
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     assert_eq!(mode.store.punch(id).unwrap().state, PunchState::Fixed);
     assert!(mode.signing.as_ref().is_some_and(|s| s.item == id));
 }

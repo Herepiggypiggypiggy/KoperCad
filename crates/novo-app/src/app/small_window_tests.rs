@@ -56,7 +56,7 @@ fn preferences_fits_a_683_by_384_window() {
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenStarterExample);
-    d.app.wb.preferences = true;
+    d.app.wb.shell.preferences = true;
     for _ in 0..4 {
         frame(&mut d, 683.0, 384.0);
     }
@@ -80,7 +80,7 @@ fn preferences_stays_usable_after_the_window_shrinks() {
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenStarterExample);
-    d.app.wb.preferences = true;
+    d.app.wb.shell.preferences = true;
     for _ in 0..3 {
         frame(&mut d, 1366.0, 768.0);
     }
