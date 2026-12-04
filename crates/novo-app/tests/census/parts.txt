@@ -4,7 +4,7 @@
 # What is left: the quality grade/fill colours (a scale, not a sentence),
 # the match/fit colour test helper, field `.error` reads, and the one
 # toast bridge in parts_flags used while the Parts window is closed.
-eplan_parts.rs 0
+eplan/parts.rs 0
 part_picker.rs 2
 parts.rs 4
 parts_bulk.rs 1
