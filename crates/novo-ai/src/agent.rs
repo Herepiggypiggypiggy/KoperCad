@@ -84,7 +84,7 @@ outputs, and a terminal page for what leaves the cabinet; name each page and giv
 not ready-made macros, or page by page with place_macro, build_circuit and connect. A connection between two pages is written \
 like any other: connect the two pins and the program draws an interruption point with the same name \
 next to each pin (give name, e.g. 24V or L1, so the cross references read well; one name is one \
-node). Do not wire the same signal twice on two pages and never leave a continuation with one end. \
+node). Do not wire the same signal twice on two pages and never leave a continuation with one end. One feed for several devices (three motor breakers on one supply, a 24 V rail for many coils) is one link per device with the same name (links [\"Q1:2\", \"Q2:1\", \"L1\"], [\"Q1:2\", \"Q3:1\", \"L1\"], ...): never chain the feed pin to pin from one device to the next. \
 Finish every page before the next: end its open supply entries with supply_pins (once per page, \
 naming the potential of each entry), look at it with view_page, and fix what run_checks reports for \
 it. Keep device tags consistent over the whole machine (-M1 is the motor on every page that shows \
@@ -389,6 +389,7 @@ mod tests {
             "do not call move_device, make_room or tidy_wires on parts you were not asked to touch",
             "resolve each one",
             "SAFETY FUNCTIONS",
+            "never chain the feed pin to pin",
             "it is not ambiguous: build it with sensible defaults",
         ] {
             assert!(SYSTEM.contains(rule), "{rule}");
