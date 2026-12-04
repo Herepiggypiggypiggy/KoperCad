@@ -793,6 +793,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2393b-ask-claude-plc-card-size-refused | (1920) Ask Claude gets a refusal, not a crash, for a PLC card size of 0 | Assistant | 1920x1080 | env | 30 | - |
 | 2394-ask-claude-safety-circuit | Ask Claude builds an emergency stop chain with a safety relay | Assistant | 1366x768 | env | 37 | - |
 | 2394b-ask-claude-safety-circuit | (1920) Ask Claude builds an emergency stop chain with a safety relay | Assistant | 1920x1080 | env | 37 | - |
+| 2398-ask-claude-two-strips | Ask Claude wires a field device through a terminal strip and plans the cable | Assistant | 1366x768 | env | 38 | - |
+| 2398b-ask-claude-two-strips | (1920) Ask Claude wires a field device through a terminal strip and plans the cable | Assistant | 1920x1080 | env | 38 | - |
 | 24-learn-challenge-stop | Challenge lesson: the motor will not stop (jumper across the stop button) | Learn | both |  | 24 | - |
 | 240-3d-vents-big-flow-wide-grille | 3D vents: a big flow gets a wide grille that runs along the wall | 3D | both |  | 25 | - |
 | 2410-pin-names-rename | Pin names: the Issues list offers to rename unusual pins to the class names (1366x768) | Schematic | 1366x768 |  | 20 | - |

@@ -184,6 +184,10 @@ pub fn build_machine(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
         let said = run(tx, env, "add_cables", &json!({})).map_err(|e| format!("cables: {e}"))?;
         extra.push_str(&format!(" {said}."));
     }
+    let strips = field::strip_summary(tx.project());
+    if !strips.is_empty() {
+        extra.push_str(&format!(" Terminal strips: {strips}."));
+    }
     Ok(format!(
         "Build machine: pages {}, {} devices, {links} links.{extra} Tags: {}",
         said.join(", "),
@@ -309,6 +313,54 @@ mod field_tests {
         assert!(p.cables().count() >= 1, "cables");
         let found = layout::audit(p, crate::engineer::host::library());
         assert!(found.iter().all(|l| l.severity != "warning"), "{found:?}");
+    }
+
+    #[test]
+    fn named_strips_are_made_and_numbered_each_on_its_own() {
+        let mut h = host();
+        let mut a = field();
+        a["links"][0]["terminal"] = json!("X1");
+        a["links"][1]["terminal"] = json!("X2");
+        let said = h.apply("build_machine", &a).unwrap();
+        assert!(said.contains("Terminal strips:"), "{said}");
+        let p = h.draft();
+        let strips: Vec<_> = p
+            .devices()
+            .filter(|d| d.kind == novo_core::DeviceKind::TerminalStrip)
+            .map(|d| d.tag.to_string())
+            .collect();
+        assert_eq!(strips.len(), 2, "{strips:?}");
+        for d in p
+            .devices()
+            .filter(|d| d.kind == novo_core::DeviceKind::TerminalStrip)
+        {
+            let names: Vec<_> = p
+                .terminals_of_strip(d.id)
+                .iter()
+                .map(|t| t.name.clone())
+                .collect();
+            assert_eq!(names, vec!["1".to_string()], "{}", d.tag);
+        }
+        assert!(
+            said.contains("X1: 1 (1 terminal)") && said.contains("X2: 1 (1 terminal)"),
+            "{said}"
+        );
+    }
+
+    #[test]
+    fn terminal_true_with_two_strips_asks_for_a_name() {
+        let mut h = host();
+        let mut a = field();
+        a["links"][0]["terminal"] = json!("X1");
+        a["links"][1]["terminal"] = json!("X2");
+        h.apply("build_machine", &a).unwrap();
+        let e = h
+            .apply(
+                "connect",
+                &json!({"from": "-F1:2", "to": "-P1:X1", "terminal": true}),
+            )
+            .unwrap_err();
+        assert!(e.contains("ambiguous") && e.contains("X2"), "{e}");
     }
 
     #[test]

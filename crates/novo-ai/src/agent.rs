@@ -83,7 +83,7 @@ place its contacts with parent) and describe each device. PLC: list the signals 
 with plc_io, never draw the I/O pages by hand; its answer is the address table to give the person. SAFETY: build an emergency stop chain with safety_circuit (emergency stops and guard doors in two channels on a safety relay, reset button, supply, outputs to the contactor coils), never by hand; give function to register the safety function. Never invent B10d, MTTFd or a performance level: it stays not rated until the data sheet values are on the devices, say so, and say it is a calculation aid and not a certification. FIELD WIRING: give devices that stand outside the \
 cabinet (motors, sensors, push button stations) location FLD in build_machine; wire them to the \
 cabinet with links that have terminal set (the wire passes the strip -X, drawn beside the field \
-device) and ask for cables: true (or add_cables later) so the wires that leave the cabinet \
+device) (name the strip when there are several, e.g. terminal \"X2\" for the sensors and \"X1\" for the motors; it is made if missing, and the answer lists the numbers of every strip: give them to the person) and ask for cables: true (or add_cables later) so the wires that leave the cabinet \
 become a cable plan. At the end run_checks over the whole \
 project and say which pages, links, strips and cables exist.
 
