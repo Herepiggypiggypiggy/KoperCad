@@ -262,6 +262,25 @@ pub fn wires_with(
         .into_iter()
         .map(|c| (c.id, c.diameter_mm))
         .collect();
+    // A wire with no section is drawn at the section its load and protective
+    // device need (an estimate), so the drawing still shows which wires are
+    // heavy. Worked out once, and only when some wire needs it.
+    let mut sizes: Option<novo_checks::wire_size::WireSizes> = None;
+    let mut needed = |wire: u64| -> Option<f64> {
+        let sizes = sizes.get_or_insert_with(|| {
+            let tables = novo_checks::calc::tables::TableSet::builtin();
+            let diagram = novo_checks::single_line::single_line(
+                project,
+                &netlist,
+                &tables,
+                &std::collections::BTreeMap::new(),
+            );
+            let grouping = novo_checks::wire_size::grouping_from_ducts(&diagram, routed);
+            novo_checks::wire_size::size_from(project, &diagram, &tables, &grouping)
+        });
+        let (mm2, _) = sizes.get(WireId::from(wire))?.drawn_mm2()?;
+        novo_routing::model::wire_diameter_mm(Some(mm2))
+    };
     plan.routes
         .iter()
         .map(|r| WireInput {
@@ -272,7 +291,11 @@ pub fn wires_with(
             },
             points: r.points.iter().map(|p| (p.x, p.y)).collect(),
             ducts: r.ducts.clone(),
-            diameter_mm: diameters.get(&r.job).copied().flatten(),
+            diameter_mm: diameters
+                .get(&r.job)
+                .copied()
+                .flatten()
+                .or_else(|| needed(r.job)),
             colour: wire_colour_in(project, &netlist, WireId::from(r.job)),
         })
         .collect()

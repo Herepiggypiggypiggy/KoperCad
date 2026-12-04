@@ -1,0 +1,546 @@
+//! Wire sizing: the cross-section every power wire needs for the current it
+//! carries, and whether the wire that is drawn has it.
+//!
+//! Nothing here is typed in by hand. The loads and the protective devices
+//! come from the single-line model ([`crate::single_line`]): the current a
+//! run carries (stated, or calculated from the motor, heater or what hangs
+//! below it) and the device above it. The conditions come from the wire
+//! (`installation_method`, `insulation`, `ambient_c`, `grouped_circuits`), else
+//! the project (`machine.installation_method`, `machine.ambient_c`), and the
+//! grouping can be counted from the ducts the routed wires lie in
+//! ([`grouping_from_ducts`]).
+//!
+//! # Method (IEC 60364-5-52 with IEC 60364-4-43 §433 and IEC 60204-1 §12)
+//!
+//! 1. Design current for the cable: `max(Ib, In)`: the load current, or the
+//!    rating of the device that protects the run against overload when that
+//!    is larger (`Ib ≤ In ≤ Iz`). The cable must be rated for the device that
+//!    guards it, not only for what it carries today.
+//! 2. The smallest standard section whose `Iz = Iz0 · k1 · k2` is at least
+//!    that, with `Iz0` from the installation method and insulation, `k1`
+//!    the ambient factor and `k2` the grouping factor
+//!    ([`crate::calc::tables::TableSet`]).
+//! 3. The smallest section that keeps the voltage drop of the run within the
+//!    project's limit at the load current, where the run has a length.
+//! 4. The required section is the larger of the two. The wire is *undersized*
+//!    when the drawn section is smaller.
+//!
+//! The tables are planning values until the user loads licensed ones, so a
+//! result is marked `(estimate)` whenever the load current is not stated or
+//! a condition is a default the drawing does not state.
+//!
+//! Where the user finds it: the wire list's "Needs mm²" and "Sizing"
+//! columns, the 3D cabinet view (wire thickness follows the section, and a
+//! wire with none is drawn at the section it needs), and the Autopilot
+//! proposals.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use novo_core::{Netlist, PotentialKind, Project, SymbolId, Wire, WireId};
+
+use crate::calc::Insulation;
+use crate::calc::cable::{Circuit, Loaded, Method};
+use crate::calc::drop::{Run, Supply};
+use crate::calc::tables::TableSet;
+use crate::calc_checks::{
+    AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, wire_insulation, wire_number,
+};
+use crate::single_line::{Origin, SingleLine, single_line};
+use crate::standards::keys;
+
+/// What the sizing says about a wire.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Verdict {
+    /// The drawn section carries the design current and keeps the drop.
+    Adequate,
+    /// The drawn section is smaller than the one needed.
+    Undersized,
+    /// The wire has no section: the one it needs is shown.
+    NoSection,
+}
+
+impl Verdict {
+    pub fn label(self) -> &'static str {
+        match self {
+            Verdict::Adequate => "ok",
+            Verdict::Undersized => "undersized",
+            Verdict::NoSection => "no section",
+        }
+    }
+}
+
+/// Which limit set the required section.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Governs {
+    /// Current-carrying capacity (`Iz`).
+    Current,
+    /// Voltage drop.
+    Drop,
+}
+
+/// The sizing of one wire.
+#[derive(Debug, Clone, PartialEq)]
+pub struct WireSize {
+    pub wire: WireId,
+    /// Load current `Ib` of the run, A, and where it came from.
+    pub load_a: f64,
+    pub load_origin: Origin,
+    /// The protective device above the run and its rating `In`, A.
+    pub protector: Option<(String, f64)>,
+    /// `max(Ib, In)`, A: what the cable has to be rated for.
+    pub design_a: f64,
+    pub method: Method,
+    pub insulation: Insulation,
+    pub loaded: Loaded,
+    pub ambient_c: f64,
+    pub grouped_circuits: u32,
+    /// Combined derating `k1 · k2`.
+    pub derating: f64,
+    /// The smallest standard section that carries the design current here.
+    pub for_current_mm2: Option<f64>,
+    /// The smallest standard section that keeps the drop (needs a length).
+    pub for_drop_mm2: Option<f64>,
+    /// The larger of the two, the section the wire needs. `None` above
+    /// 120 mm² or outside the tables.
+    pub required_mm2: Option<f64>,
+    pub governs: Governs,
+    /// The wire's own (or its cable core's) section, mm².
+    pub stated_mm2: Option<f64>,
+    /// `Iz` of the drawn section in these conditions, A.
+    pub iz_a: Option<f64>,
+    pub verdict: Verdict,
+    /// What was assumed because the drawing does not say.
+    pub assumed: Vec<&'static str>,
+    /// One sentence each: why the verdict is what it is.
+    pub reasons: Vec<String>,
+}
+
+impl WireSize {
+    /// The result rests on a default or a current that is not stated.
+    pub fn is_estimate(&self) -> bool {
+        !self.assumed.is_empty() || matches!(self.load_origin, Origin::Assumed | Origin::Proposed)
+    }
+
+    /// The section to draw: the drawn one, else the one the wire needs.
+    /// The flag is true when it is the needed one (an estimate).
+    pub fn drawn_mm2(&self) -> Option<(f64, bool)> {
+        match (self.stated_mm2, self.required_mm2) {
+            (Some(s), _) => Some((s, false)),
+            (None, Some(r)) => Some((r, true)),
+            _ => None,
+        }
+    }
+
+    /// `16 mm² (estimate)`: the section the wire needs, for a table cell.
+    pub fn needs_text(&self) -> String {
+        match self.required_mm2 {
+            Some(r) => {
+                let mut t = format!("{} mm²", crate::single_line::fmt(r));
+                if self.is_estimate() {
+                    t.push_str(" (estimate)");
+                }
+                t
+            }
+            None => "above 120 mm²".to_owned(),
+        }
+    }
+
+    /// The verdict in a few words for a table cell.
+    pub fn verdict_text(&self) -> String {
+        match self.verdict {
+            Verdict::Adequate => "ok".to_owned(),
+            Verdict::Undersized => format!(
+                "undersized: {}",
+                self.reasons.first().map_or("see the Check list", |r| r)
+            ),
+            Verdict::NoSection => "no section stated".to_owned(),
+        }
+    }
+}
+
+/// The sizing of every power wire that sits on a run of the diagram.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct WireSizes {
+    pub by_wire: BTreeMap<WireId, WireSize>,
+}
+
+impl WireSizes {
+    pub fn get(&self, wire: WireId) -> Option<&WireSize> {
+        self.by_wire.get(&wire)
+    }
+
+    pub fn undersized(&self) -> impl Iterator<Item = &WireSize> {
+        self.by_wire
+            .values()
+            .filter(|w| w.verdict == Verdict::Undersized)
+    }
+}
+
+/// The sizing for a project: builds the single-line model and the duct
+/// grouping and sizes every wire on a run.
+pub fn size_wires(project: &Project, netlist: &Netlist, tables: &TableSet) -> WireSizes {
+    let diagram = single_line(project, netlist, tables, &BTreeMap::new());
+    let grouping = grouping_from_ducts(&diagram, &novo_routing::model::route_project(project));
+    size_from(project, &diagram, tables, &grouping)
+}
+
+/// Circuits sharing a duct: for every wire of a run, the largest number of
+/// runs (circuits) that have a wire in one of the same ducts. The three
+/// wires of one three-phase run are one circuit. `1` entries are left out.
+pub fn grouping_from_ducts(
+    diagram: &SingleLine,
+    routed: &novo_routing::model::Routed,
+) -> BTreeMap<WireId, u32> {
+    let mut in_duct: BTreeMap<u64, BTreeSet<usize>> = BTreeMap::new();
+    let mut ducts_of: BTreeMap<WireId, BTreeSet<u64>> = BTreeMap::new();
+    for node in &diagram.nodes {
+        let Some(link) = &node.link else { continue };
+        for seg in &link.segments {
+            let Some(route) = routed.routes.get(&seg.wire.raw()) else {
+                continue;
+            };
+            for d in &route.ducts {
+                in_duct.entry(*d).or_default().insert(node.id);
+                ducts_of.entry(seg.wire).or_default().insert(*d);
+            }
+        }
+    }
+    ducts_of
+        .into_iter()
+        .filter_map(|(wire, ducts)| {
+            let n = ducts
+                .iter()
+                .filter_map(|d| in_duct.get(d))
+                .map(BTreeSet::len)
+                .max()?;
+            (n > 1).then_some((wire, n as u32))
+        })
+        .collect()
+}
+
+/// The two symbols a wire joins, smaller id first.
+fn pair_of(wire: &Wire) -> Option<(SymbolId, SymbolId)> {
+    let (a, b) = (wire.from.as_pin()?.symbol, wire.to.as_pin()?.symbol);
+    Some(if a <= b { (a, b) } else { (b, a) })
+}
+
+/// The smallest standard section whose `Iz = Iz0 · k1 · k2` is at least
+/// `design_a` for the installation: the textbook selection step of
+/// IEC 60364-5-52. `None` above 120 mm² or outside the tables.
+pub fn smallest_for_current(
+    tables: &TableSet,
+    design_a: f64,
+    insulation: Insulation,
+    method: Method,
+    loaded: Loaded,
+    ambient_c: f64,
+    circuits: u32,
+) -> Option<f64> {
+    tables.sections().iter().copied().find(|s| {
+        Circuit {
+            design_current: design_a,
+            device_rating: design_a,
+            section_mm2: *s,
+            insulation,
+            method,
+            loaded,
+            ambient_c,
+            grouped_circuits: circuits,
+        }
+        .rating_with(tables)
+        .is_some_and(|iz| iz * (1.0 + 1e-9) >= design_a)
+    })
+}
+
+/// Sizes every wire of the diagram's runs. `grouping` gives the circuits
+/// bunched with a wire where the wire states none.
+pub fn size_from(
+    project: &Project,
+    diagram: &SingleLine,
+    tables: &TableSet,
+    grouping: &BTreeMap<WireId, u32>,
+) -> WireSizes {
+    let props = &project.info().properties;
+    let project_ambient = number(props, keys::AMBIENT_C).filter(|a| a.is_finite());
+    let project_method = match props.get(keys::DEFAULT_INSTALLATION_METHOD) {
+        Some(novo_core::Value::Text(t)) => Method::parse(t),
+        _ => None,
+    };
+    let mut pairs: BTreeMap<(SymbolId, SymbolId), Vec<WireId>> = BTreeMap::new();
+    let netlist = project.netlist();
+    for w in project.wires() {
+        // Earth and neutral conductors carry no load current of the run.
+        let kind = netlist
+            .net_of_wire(w)
+            .and_then(|n| netlist.net(n).potential())
+            .and_then(|p| project.potential(p))
+            .map(|p| p.kind);
+        if matches!(
+            kind,
+            Some(PotentialKind::ProtectiveEarth | PotentialKind::Neutral | PotentialKind::Pen)
+        ) {
+            continue;
+        }
+        if let Some(key) = pair_of(w) {
+            pairs.entry(key).or_default().push(w.id);
+        }
+    }
+    let mut out = WireSizes::default();
+    for node in &diagram.nodes {
+        let Some(link) = &node.link else { continue };
+        let Some(load) = link.current_a.value.filter(|a| *a > 0.0) else {
+            continue;
+        };
+        let loaded = if link.three_phase {
+            Loaded::Three
+        } else {
+            Loaded::Two
+        };
+        let supply = if link.three_phase {
+            Supply::ThreePhase
+        } else {
+            Supply::TwoWire
+        };
+        let voltage = link.voltage_v.value.unwrap_or(diagram.voltage_v);
+        let design = link
+            .protected_by
+            .as_ref()
+            .map_or(load, |(_, n)| load.max(*n));
+        // The diagram follows one conductor of a run; the other phases lie
+        // between the same two symbols and carry the same current.
+        let mut members: Vec<(WireId, Option<f64>)> = Vec::new();
+        for seg in &link.segments {
+            members.push((
+                seg.wire,
+                seg.section_mm2
+                    .value
+                    .filter(|_| seg.section_mm2.origin == Origin::Stated),
+            ));
+            if link.poles > 1
+                && let Some(key) = project.wire(seg.wire).and_then(pair_of)
+                && let Some(all) = pairs.get(&key)
+            {
+                for other in all
+                    .iter()
+                    .filter(|w| **w != seg.wire && !link.segments.iter().any(|s| s.wire == **w))
+                    .take(link.poles - 1)
+                {
+                    let section = project
+                        .wire(*other)
+                        .and_then(|w| crate::calc_checks::wire_section(project, w));
+                    members.push((*other, section));
+                }
+            }
+        }
+        for (wire_id, section) in members {
+            let Some(wire) = project.wire(wire_id) else {
+                continue;
+            };
+            let mut assumed: Vec<&'static str> = Vec::new();
+            let (method, from_wire) = match installation_method_text(project, wire)
+                .as_deref()
+                .and_then(Method::parse)
+            {
+                Some(m) => (m, true),
+                None => match project_method {
+                    Some(m) => (m, true),
+                    None => (Method::C, false),
+                },
+            };
+            if !from_wire {
+                assumed.push("installation method C");
+            }
+            let insulation = wire_insulation(project, wire);
+            let ambient = match wire_number(project, wire, AMBIENT_C).or(project_ambient) {
+                Some(a) => a,
+                None => {
+                    assumed.push("30 °C ambient");
+                    30.0
+                }
+            };
+            let circuits = match wire_number(project, wire, GROUPED_CIRCUITS)
+                .filter(|n| *n >= 1.0)
+                .map(|n| n.round() as u32)
+            {
+                Some(n) => n,
+                None => match grouping.get(&wire_id) {
+                    Some(n) => *n,
+                    None => {
+                        assumed.push("one circuit (not grouped)");
+                        1
+                    }
+                },
+            };
+            let at = |section: f64| Circuit {
+                design_current: load,
+                device_rating: design,
+                section_mm2: section,
+                insulation,
+                method,
+                loaded,
+                ambient_c: ambient,
+                grouped_circuits: circuits,
+            };
+            let derating = tables
+                .ambient_factor(ambient, insulation)
+                .map(|k1| k1 * tables.grouping_factor(circuits))
+                .unwrap_or(f64::NAN);
+            let for_current = smallest_for_current(
+                tables, design, insulation, method, loaded, ambient, circuits,
+            );
+            let for_drop = match (link.length_m.value, diagram.drop_limit_percent) {
+                (Some(l), limit) if l > 0.0 && limit > 0.0 => {
+                    tables.sections().iter().copied().find(|s| {
+                        let mut r = Run::new(l, *s, load, supply, voltage);
+                        r.power_factor = link.power_factor.value.unwrap_or(1.0);
+                        r.temperature_c = insulation.max_temperature();
+                        r.drop_percent().is_some_and(|d| d <= limit)
+                    })
+                }
+                _ => None,
+            };
+            let rated_ok = tables.ambient_factor(ambient, insulation).is_some()
+                && tables.has_column(insulation, method, loaded);
+            let (required, governs) = match (for_current, for_drop) {
+                _ if !rated_ok => (None, Governs::Current),
+                (Some(c), Some(d)) if d > c => (Some(d), Governs::Drop),
+                (Some(c), _) => (Some(c), Governs::Current),
+                _ => (None, Governs::Current),
+            };
+            let stated = section;
+            let iz = stated.and_then(|s| at(s).rating_with(tables));
+            let mut reasons = Vec::new();
+            let verdict = match (stated, required) {
+                (None, _) => Verdict::NoSection,
+                (Some(s), Some(r)) if s + 1e-9 < r => {
+                    match governs {
+                        Governs::Current => reasons.push(format!(
+                            "{} mm² carries {} A here, {} A needed ({} A load{})",
+                            crate::single_line::fmt(s),
+                            iz.map_or("?".to_owned(), crate::single_line::fmt),
+                            crate::single_line::fmt(design),
+                            crate::single_line::fmt(load),
+                            match &link.protected_by {
+                                Some((tag, n)) if *n > load => format!(
+                                    ", {} A protective device {tag}",
+                                    crate::single_line::fmt(*n)
+                                ),
+                                _ => String::new(),
+                            }
+                        )),
+                        Governs::Drop => reasons.push(format!(
+                            "{} mm² gives more than the {} % voltage drop over {} m at {} A",
+                            crate::single_line::fmt(s),
+                            crate::single_line::fmt(diagram.drop_limit_percent),
+                            crate::single_line::fmt(link.length_m.value.unwrap_or(0.0)),
+                            crate::single_line::fmt(load)
+                        )),
+                    }
+                    Verdict::Undersized
+                }
+                (Some(_), _) => Verdict::Adequate,
+            };
+            let candidate = WireSize {
+                wire: wire_id,
+                load_a: load,
+                load_origin: link.current_a.origin,
+                protector: link.protected_by.clone(),
+                design_a: design,
+                method,
+                insulation,
+                loaded,
+                ambient_c: ambient,
+                grouped_circuits: circuits,
+                derating,
+                for_current_mm2: for_current,
+                for_drop_mm2: for_drop,
+                required_mm2: required,
+                governs,
+                stated_mm2: stated,
+                iz_a: iz,
+                verdict,
+                assumed,
+                reasons,
+            };
+            // A wire on several runs is sized for the heaviest.
+            match out.by_wire.get(&wire_id) {
+                Some(old) if old.design_a >= candidate.design_a => {}
+                _ => {
+                    out.by_wire.insert(wire_id, candidate);
+                }
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use Insulation::{Pvc, Xlpe};
+    use Loaded::{Three, Two};
+    use Method::{B2, C};
+
+    fn pick(a: f64, i: Insulation, m: Method, l: Loaded, amb: f64, n: u32) -> Option<f64> {
+        smallest_for_current(&TableSet::builtin(), a, i, m, l, amb, n)
+    }
+
+    /// Textbook: 32 A, three loaded PVC conductors, method C, 30 °C: the
+    /// 4 mm² column reads 32 A.
+    #[test]
+    fn thirty_two_amps_method_c_30c_is_four_mm2() {
+        assert_eq!(pick(32.0, Pvc, C, Three, 30.0, 1), Some(4.0));
+    }
+
+    /// The same load at 40 °C (k1 = 0.87): 4 mm² gives 27.8 A, so 6 mm².
+    #[test]
+    fn hot_cabinet_asks_for_one_size_more() {
+        assert_eq!(pick(32.0, Pvc, C, Three, 40.0, 1), Some(6.0));
+    }
+
+    /// Three bunched circuits (k2 = 0.70) at 40 °C: 6 mm² gives 25.0 A, so
+    /// 10 mm² (34.7 A).
+    #[test]
+    fn grouping_and_heat_stack() {
+        assert_eq!(pick(32.0, Pvc, C, Three, 40.0, 3), Some(10.0));
+    }
+
+    /// XLPE carries more than PVC: 32 A at 30 °C needs less copper.
+    #[test]
+    fn xlpe_is_smaller_than_pvc() {
+        let pvc = pick(60.0, Pvc, C, Three, 30.0, 1).unwrap();
+        let xlpe = pick(60.0, Xlpe, C, Three, 30.0, 1).unwrap();
+        assert!(xlpe < pvc, "{xlpe} vs {pvc}");
+    }
+
+    /// Two loaded conductors carry more than three.
+    #[test]
+    fn two_loaded_is_smaller_than_three() {
+        assert_eq!(pick(25.0, Pvc, C, Two, 30.0, 1), Some(2.5));
+        assert_eq!(pick(25.0, Pvc, C, Three, 30.0, 1), Some(4.0));
+    }
+
+    /// Method B2 (conduit) carries less than C: a 20 A load needs 2.5 mm²
+    /// in conduit (B2 three: 18 A at 2.5 so 4 mm²) but 2.5 on a tray.
+    #[test]
+    fn conduit_asks_for_more_than_open_air() {
+        let c = pick(20.0, Pvc, C, Three, 30.0, 1).unwrap();
+        let b2 = pick(20.0, Pvc, B2, Three, 30.0, 1).unwrap();
+        assert!(b2 >= c);
+    }
+
+    #[test]
+    fn a_load_no_standard_section_carries_has_no_answer() {
+        assert_eq!(pick(900.0, Pvc, C, Three, 30.0, 1), None);
+    }
+
+    #[test]
+    fn a_temperature_outside_the_table_has_no_answer() {
+        assert_eq!(pick(10.0, Pvc, C, Three, 75.0, 1), None);
+    }
+
+    #[test]
+    fn the_smallest_section_is_the_floor() {
+        assert_eq!(pick(1.0, Pvc, C, Three, 30.0, 1), Some(1.5));
+    }
+}

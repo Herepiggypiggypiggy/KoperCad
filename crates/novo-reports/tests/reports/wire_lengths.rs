@@ -17,7 +17,16 @@ fn wire_list_estimates_lengths_until_devices_are_placed() {
         .iter()
         .map(|c| c.header.as_str())
         .collect();
-    assert_eq!(headers, ["Route length mm", "Length basis", "Torque"]);
+    assert_eq!(
+        headers,
+        [
+            "Route length mm",
+            "Length basis",
+            "Torque",
+            "Needs mm²",
+            "Sizing"
+        ]
+    );
     for row in rows(&wires, "wires") {
         if row[6].starts_with("=A1-W1") {
             // The motor cable states 12 m: its cores run the whole cable.

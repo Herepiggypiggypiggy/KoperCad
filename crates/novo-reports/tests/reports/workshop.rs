@@ -8,10 +8,10 @@ fn wire_list_csv_carries_the_cut_length() {
     let csv = to_csv(&report(&doc, "wires"), &CsvOptions::default());
     let header = csv.lines().next().expect("header");
     assert!(
-        header.ends_with("Location,Route length mm,Length basis,Torque"),
+        header.ends_with("Location,Route length mm,Length basis,Torque,Needs mm²,Sizing"),
         "{header}"
     );
-    assert!(csv.contains(",~ estimate,\r\n"));
+    assert!(csv.contains(",~ estimate,,,\r\n"));
 }
 
 #[test]

@@ -513,6 +513,8 @@ mod variants_tests;
 #[cfg(test)]
 mod whats_new_tests;
 #[cfg(test)]
+mod wire_size_tests;
+#[cfg(test)]
 mod wiring_fix_tests;
 #[cfg(test)]
 mod workpack_tests;
