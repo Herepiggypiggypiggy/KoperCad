@@ -24,7 +24,7 @@ use novo_layout::template::Paper;
 use novo_reports::packet::CoverLine;
 
 use super::NovoApp;
-use super::bench_packet::PACKET_FILE;
+use super::bench::packet::PACKET_FILE;
 use super::flags_wiring::{JobRetry, job};
 
 use novo_layout::template::MAX_TEMPLATE_PAGES;
