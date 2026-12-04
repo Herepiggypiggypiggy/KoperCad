@@ -17,6 +17,7 @@ wait 5
 click 500 300
 wait 20
 expect "now wire its outputs"
-expect_scene "iec/terminals/terminal\""
+# Five symbols on main (switch, two breakers, N and PE terminals) and five feeds; three more terminals here.
+expect_scene "symbols: 13,"
 shot supply-placed
 check_layout
