@@ -77,10 +77,7 @@ mod controller_pad;
 mod controller_pad_tests;
 mod controller_widgets;
 mod count_words;
-mod crane_model_load;
-mod crane_model_state;
-mod crane_model_ui;
-mod crane_setup;
+mod crane;
 mod custom_device;
 #[cfg(test)]
 mod custom_device_tests;
@@ -102,15 +99,6 @@ mod dxf;
 mod electrical;
 mod electrical_plant;
 mod emc;
-mod emc_adapter;
-mod emc_demo;
-mod emc_plate;
-mod emc_record;
-mod emc_schematic;
-mod emc_stub;
-#[cfg(test)]
-mod emc_tests;
-mod emc_view;
 mod empty_export;
 mod enclosure_pick;
 mod eplan;
@@ -229,19 +217,7 @@ mod live_hold_tests;
 mod machine;
 #[cfg(test)]
 mod machine_tests;
-mod macro_actions;
-#[cfg(test)]
-mod macro_actions_tests;
-mod macro_browser;
-#[cfg(test)]
-mod macro_browser_tests;
-#[cfg(test)]
-mod macro_company_tests;
-mod macro_editor;
-#[cfg(test)]
-mod macro_editor_tests;
-mod macro_mounting;
-mod macro_thumb;
+mod macros;
 mod manual;
 mod menu_bar;
 mod model_labels;
@@ -277,19 +253,10 @@ mod parts_quality;
 mod parts_suppliers;
 mod parts_table;
 mod pdf;
-mod pdf_3d;
-mod pdf_options;
 mod pin_offer;
 mod place_list;
 mod plate_export;
 mod plc;
-mod plc_card;
-mod plc_link;
-mod plc_list;
-#[cfg(test)]
-mod plc_list_tests;
-mod plc_run;
-mod plc_style;
 mod potentials;
 mod preferences;
 mod preferences_3d;
@@ -526,10 +493,6 @@ mod page_commands_tests;
 mod pages_scale_tests;
 #[cfg(test)]
 mod parts_table_tests;
-#[cfg(test)]
-mod pdf_3d_tests;
-#[cfg(test)]
-mod pdf_options_tests;
 #[cfg(test)]
 mod print_preview_tests;
 #[cfg(test)]

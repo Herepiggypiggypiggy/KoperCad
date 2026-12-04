@@ -40,7 +40,7 @@ pub(crate) fn wall_fields(snap: &CfdSnapshot, outside: bool) -> Option<&[Vec<f32
 
 /// Whether wall `face` (index into [`FACE_NAMES`], 0 to 5) is drawn.
 pub(crate) fn wall_on(h: &Heat3d, face: usize) -> bool {
-    h.faces[face] && if face == 5 { h.door } else { h.walls }
+    h.faces[face] && if face == 5 { h.door } else { h.walls } && !(h.peel && h.peeled[face])
 }
 
 /// Whether any wall or door map is on screen.
@@ -98,6 +98,10 @@ pub(crate) fn menu(ui: &mut egui::Ui, h: &mut Heat3d) {
             ui.selectable_value(&mut h.outside, false, "Inside");
             ui.selectable_value(&mut h.outside, true, "Outside");
         });
+        ui.checkbox(&mut h.peel, "Peel")
+            .on_hover_text("Hides the walls in front");
+        ui.checkbox(&mut h.section_on, "Section")
+            .on_hover_text("Cuts the picture with a plane");
         ui.checkbox(&mut h.wall_scale_fit, "Own wall scale")
             .on_hover_text(
                 "Walls and door use a scale fitted to their own temperatures (estimate)",
