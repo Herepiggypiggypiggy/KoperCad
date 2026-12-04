@@ -347,3 +347,36 @@ fn a_picked_wire_is_the_one_whose_run_is_highlighted() {
     assert_eq!(pick(Some(4), Some(7)), Some(7));
     assert_eq!(pick(Some(4), None), None);
 }
+
+#[test]
+fn a_drive_output_potential_colours_the_wire_by_its_phase_not_by_a_pin_guess() {
+    use novo_core::{PotentialKind, PotentialSpec};
+    use novo_routing::look::{Basis, Conductor};
+    let (mut doc, cab) = cabinet();
+    let ids: Vec<novo_core::WireId> = overlay(doc.project(), cab)
+        .routes
+        .iter()
+        .map(|r| novo_core::WireId::from(r.wire))
+        .collect();
+    assert!(ids.len() >= 3);
+    doc.transact("Potentials", |tx| {
+        for (wire, name) in [(ids[0], "W"), (ids[1], "T1-2V"), (ids[2], "24V AC")] {
+            tx.assign_potentials(
+                &[wire],
+                vec![PotentialSpec::new(name, PotentialKind::Line, Some(400.0))],
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let o = overlay(doc.project(), cab);
+    let of = |id: novo_core::WireId| o.routes.iter().find(|r| r.wire == id.raw()).unwrap();
+    // W is the third phase, T1-2V the second, a line with no phase is AC.
+    assert_eq!(of(ids[0]).conductor, Conductor::L3);
+    assert_eq!(of(ids[1]).conductor, Conductor::L2);
+    assert_eq!(of(ids[2]).conductor, Conductor::Ac);
+    // They come from the potential, not from a guess at the pin names.
+    for id in &ids[..3] {
+        assert_eq!(of(*id).basis, Basis::Potential);
+    }
+}

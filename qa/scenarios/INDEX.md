@@ -887,6 +887,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2925b-live-operate-hold-stays-pressed-1920 | Live Operate hold stays pressed while the card text changes and the pointer drifts | Simulate | 1920x1080 |  | 26 | - |
 | 2931-cabinet-wires-lanes-potential-colours | Cabinet plate: routed wires run in their own lanes, coloured by potential and sized by cross-section | Cabinet | both |  | 23 | - |
 | 2932-cabinet-wire-hover-and-pick | Cabinet plate: hover a wire for its number, conductor and size; click keeps it picked | Cabinet | 1920x1080 |  | 28 | - |
+| 2933-cabinet-wires-drive-phases | Cabinet plate: a drive's output wires take their phase from the declared potential, not from pin names | Cabinet | 1920x1080 |  | 150 | - |
 | 30-heat-cabinet | Cabinet heat: Simulate heat of the cabinet | Heat | both |  | 16 | 83 |
 | 300-emc-unplaced-findings-marked | Cabinet plate: EMC findings the engine gives no place (motor cable shield, pigtail) are marked at their drive and pigtail end | Cabinet | 1366x768 |  | 43 | - |
 | 301-drill-cue-still | Cabinet: Centre rails on devices shows no drill animation under the harness | Cabinet | both |  | 17 | - |
