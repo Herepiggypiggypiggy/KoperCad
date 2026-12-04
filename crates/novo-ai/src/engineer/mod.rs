@@ -28,6 +28,7 @@ pub mod pagemap;
 pub mod plcio;
 pub mod render;
 pub mod resolve;
+pub mod safety;
 pub mod score;
 pub mod snapshot;
 pub mod studies;

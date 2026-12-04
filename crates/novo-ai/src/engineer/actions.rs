@@ -43,6 +43,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "place_symbol" => place_symbol(tx, env, args),
         "connect" => connect(tx, env, args),
         "terminate_pin" => terminate_pin(tx, env, args),
+        "safety_circuit" => super::safety::safety_circuit(tx, env, args),
         "plc_io" => super::plcio::plc_io(tx, env, args),
         "add_cables" => super::field::add_cables(tx, env, args),
         "build_machine" => super::machine::build_machine(tx, env, args),
@@ -226,6 +227,35 @@ pub fn catalogue() -> Vec<EditAction> {
                 "potential": {"type": "string"},
                 "distance": {"type": "number", "description": "mm from the pin, default 25"}},
                 "required": ["pin"]}),
+        },
+        EditAction {
+            name: "safety_circuit",
+            description: "Draws the emergency stop and guard door circuit of a machine as one \
+                          recipe: estops two-channel emergency stops and doors guard door \
+                          switches in series on both channels of a two-channel safety relay \
+                          (channel 1 S11 to S12, channel 2 S21 to S22), a reset button on S34, \
+                          the relay supplied and its output contacts fed. outputs: relay pin to \
+                          target pairs such as [\"14\", \"-K1:A1\"] (the contactor may be on \
+                          another page). function (name, severity S1 or S2, frequency F1 or F2, \
+                          avoidance P1 or P2, category B to 4, actuators: tags) registers the \
+                          safety function bound to these devices; it stays NOT RATED until the \
+                          devices carry B10d or MTTFd from their data sheets: never invent \
+                          those. A calculation aid, not a certification.",
+            schema: json!({"type": "object", "properties": {
+                "page": page, "title": {"type": "string"},
+                "estops": {"type": "integer", "description": "two-channel emergency stops, default 1"},
+                "doors": {"type": "integer", "description": "guard door switches, default 0"},
+                "reset": {"type": "boolean", "description": "reset button on S34, default true"},
+                "supply": {"type": "string", "description": "relay and reset supply potential, default 24V"},
+                "output_supply": {"type": "string", "description": "feed of the output contacts, default the supply"},
+                "outputs": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
+                "function": {"type": "object", "properties": {
+                    "name": {"type": "string"}, "severity": {"type": "string", "enum": ["S1", "S2"]},
+                    "frequency": {"type": "string", "enum": ["F1", "F2"]},
+                    "avoidance": {"type": "string", "enum": ["P1", "P2"]},
+                    "category": {"type": "string", "enum": ["B", "1", "2", "3", "4"]},
+                    "actuators": {"type": "array", "items": {"type": "string"}}}}},
+                "required": ["page"]}),
         },
         EditAction {
             name: "plc_io",
