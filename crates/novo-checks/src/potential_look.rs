@@ -118,6 +118,32 @@ pub fn wire_potential(project: &Project, netlist: &Netlist, wire: WireId) -> Opt
     })
 }
 
+/// How the Cabinet draws a wire: the colour of the potential the model knows on its net
+/// (declared there or carried in through switching devices, so a drive's U, V and W count),
+/// else, only when the net has none, a guess from the wire number and pin names that the
+/// look marks as such. One rule for the plate, the 3D view and the pictures Claude reads.
+pub fn wire_look(
+    project: &Project,
+    netlist: &Netlist,
+    wire: &novo_core::Wire,
+) -> novo_routing::look::Look {
+    use novo_routing::look::{Conductor, Look};
+    let conductor = wire_potential(project, netlist, wire.id)
+        .and_then(|p| p.label)
+        .and_then(|l| match l {
+            "L1" => Some(Conductor::L1),
+            "L2" => Some(Conductor::L2),
+            "L3" => Some(Conductor::L3),
+            "AC" => Some(Conductor::Ac),
+            "N" => Some(Conductor::Neutral),
+            "PE" => Some(Conductor::Earth),
+            "DC +" => Some(Conductor::DcPlus),
+            "0 V" => Some(Conductor::DcMinus),
+            _ => None,
+        });
+    conductor.map_or_else(|| Look::from_pins(project, wire), Look::from_potential)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -317,6 +317,7 @@ impl NovoApp {
             // The wires the Cabinet plate drew with Route all: one hover line each (number,
             // conductor, size), the one under the pointer and the picked one.
             "wires_drawn": self.cabinet.wires_seen.0,
+            "wire_basis": self.cabinet.wire_basis,
         });
         // Present only while a wire is under the pointer or picked, so a scenario can tell.
         if let Some(h) = &self.cabinet.wires_seen.1 {
