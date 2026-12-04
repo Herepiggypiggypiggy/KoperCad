@@ -201,11 +201,6 @@ mod languages;
 mod languages_tests;
 mod layout_presets;
 mod learn;
-mod learn_demo;
-mod learn_labels;
-mod learn_solve;
-mod learn_suite;
-mod learn_ui;
 mod link;
 mod live;
 mod live_anim;
@@ -444,12 +439,6 @@ mod handover_tests;
 mod icon_gallery_tests;
 #[cfg(test)]
 mod kitting_tests;
-#[cfg(test)]
-mod learn_nav_tests;
-#[cfg(test)]
-mod learn_replay;
-#[cfg(test)]
-mod learn_tests;
 #[cfg(test)]
 mod lesson_claims_bench_tests;
 #[cfg(test)]

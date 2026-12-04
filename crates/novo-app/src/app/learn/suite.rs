@@ -15,7 +15,7 @@ use novo_learn::{Entry, LearningPath, Standing, Track, TrackSummary};
 use novo_theme::icons;
 use novo_theme::widgets::section_label;
 
-use super::NovoApp;
+use crate::app::NovoApp;
 use crate::theme::ui_palette;
 
 /// The side rail's width, and the window width below which it folds into a
@@ -30,7 +30,7 @@ const LEVELS: [Level; 3] = [Level::Beginner, Level::Intermediate, Level::Advance
 
 /// What the suite shows in its main area.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) enum Section {
+pub(in crate::app) enum Section {
     Home,
     Path(String),
     Topic(String),
@@ -56,7 +56,7 @@ fn level_key(level: Level) -> &'static str {
 }
 
 impl NovoApp {
-    pub(super) fn learn_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn learn_window(&mut self, ctx: &egui::Context) {
         if !self.learn.window {
             return;
         }
@@ -67,18 +67,21 @@ impl NovoApp {
         let mut reset = false;
         let first_frame = !self.learn.window_drawn;
         self.learn.window_drawn = true;
-        let mut window = super::panel::dialog(ctx, title, [980.0, 640.0]);
+        let mut window = crate::app::panel::dialog(ctx, title, [980.0, 640.0]);
         // The window is held inside the screen, so a shrink squeezes its
         // remembered size and a later growth leaves it a sliver. When the
         // screen grows, it starts again at its default size for that frame.
-        if let Some(size) = super::panel::dialog_default_size(ctx, [980.0, 640.0])
+        if let Some(size) = crate::app::panel::dialog_default_size(ctx, [980.0, 640.0])
             && screen_grew(ctx)
         {
             window = window.fixed_size(size);
         }
         window
-            .id(super::panel::keep_id(ctx, egui::Id::new("learn_window")))
-            .open(super::panel::esc(ctx, &mut open))
+            .id(crate::app::panel::keep_id(
+                ctx,
+                egui::Id::new("learn_window"),
+            ))
+            .open(crate::app::panel::esc(ctx, &mut open))
             .pivot(egui::Align2::CENTER_CENTER)
             .default_pos(ctx.content_rect().center())
             .collapsible(false)
@@ -111,7 +114,7 @@ impl NovoApp {
 
     /// The card's list button: the Learn window, at the topic of the lesson
     /// on the card.
-    pub(super) fn learn_contents(&mut self) {
+    pub(in crate::app) fn learn_contents(&mut self) {
         let track = self
             .learn
             .run
@@ -127,7 +130,7 @@ impl NovoApp {
         self.learn.window = true;
     }
 
-    pub(super) fn suite_section(&self) -> Section {
+    pub(in crate::app) fn suite_section(&self) -> Section {
         match (&self.learn.only_path, &self.learn.only_track) {
             (Some(p), _) => Section::Path(p.clone()),
             (None, Some(t)) => Section::Topic(t.clone()),
@@ -218,7 +221,7 @@ impl NovoApp {
     /// instead of lines of text under it. The early-access note stays.
     fn heading_row(&self, ui: &mut egui::Ui, title: &str, about: &str) {
         ui.heading(title);
-        super::window_help::add(ui.ctx(), about);
+        crate::app::window_help::add(ui.ctx(), about);
         self.early_note(ui);
     }
 
@@ -423,7 +426,7 @@ impl NovoApp {
     }
 
     /// Lessons that match the words and the level, within the section.
-    pub(super) fn suite_matches(&self, section: &Section, words: &[String]) -> Vec<Entry> {
+    pub(in crate::app) fn suite_matches(&self, section: &Section, words: &[String]) -> Vec<Entry> {
         let lang = self.learn.lang;
         let drafts = self.learn.show_drafts;
         let catalog = &self.learn.catalog;
@@ -720,7 +723,7 @@ impl NovoApp {
     /// The lesson to offer first and why: the one on the card, one under
     /// way, the next of a path the person has begun, else the next lesson
     /// whose prerequisites are done.
-    pub(super) fn recommendation(&self) -> Option<(Entry, String)> {
+    pub(in crate::app) fn recommendation(&self) -> Option<(Entry, String)> {
         let catalog = &self.learn.catalog;
         let progress = self.learn.progress();
         let drafts = self.learn.show_drafts;
@@ -1134,7 +1137,7 @@ fn rail_item(
 }
 
 /// A thin bar, `fraction` of it filled.
-pub(super) fn progress_bar(ui: &mut egui::Ui, fraction: f32) {
+pub(in crate::app) fn progress_bar(ui: &mut egui::Ui, fraction: f32) {
     let p = ui_palette();
     let (rect, _) =
         ui.allocate_exact_size(egui::vec2(ui.available_width(), 6.0), egui::Sense::hover());

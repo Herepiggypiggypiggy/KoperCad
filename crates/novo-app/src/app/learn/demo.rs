@@ -13,18 +13,18 @@ use novo_learn::lesson::PlaceArgs;
 use novo_learn::{Demo, Target};
 use novo_symbols::{Graphic, Library, Pack};
 
-use super::NovoApp;
+use crate::app::NovoApp;
 
 /// How many times the demonstration plays before it stops by itself.
 const PLAYS: f64 = 3.0;
 
 /// A demonstration that is playing.
 pub(crate) struct DemoRun {
-    pub(super) demo: Demo,
+    pub(in crate::app) demo: Demo,
     /// The lesson and step it belongs to.
     key: (String, String),
     /// The animation time it began, set on the first frame it is drawn.
-    pub(super) started: Option<f64>,
+    pub(in crate::app) started: Option<f64>,
     /// Played out: only the start and end markers and the wire between
     /// them stay, until the step changes or the person stops it.
     settled: bool,
@@ -45,7 +45,7 @@ impl DemoRun {
 
 /// What a frame looks like on screen.
 #[derive(Debug, Default, PartialEq)]
-pub(super) struct Scene {
+pub(in crate::app) struct Scene {
     pub cursor: Option<Pos2>,
     pub ripple: Option<(Pos2, f32)>,
     /// Rings a click makes, and whether it is the right button.
@@ -62,7 +62,7 @@ pub(super) struct Scene {
 impl NovoApp {
     /// Starts the demonstration of the current step. False when the step
     /// has nothing to demonstrate.
-    pub(super) fn learn_start_demo(&mut self) -> bool {
+    pub(in crate::app) fn learn_start_demo(&mut self) -> bool {
         let Some(run) = self.learn.run.as_ref() else {
             return false;
         };
@@ -84,7 +84,7 @@ impl NovoApp {
     }
 
     /// The lines of the how-to list for the card, with the one being done.
-    pub(super) fn learn_how_lines(&self) -> Vec<(String, bool)> {
+    pub(in crate::app) fn learn_how_lines(&self) -> Vec<(String, bool)> {
         let Some(run) = self.learn.demo.as_ref() else {
             return Vec::new();
         };
@@ -111,7 +111,7 @@ impl NovoApp {
     }
 
     /// Plays the demonstration on top of the canvas.
-    pub(super) fn learn_demo_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+    pub(in crate::app) fn learn_demo_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         let current = self
             .learn
             .run
@@ -167,13 +167,18 @@ impl NovoApp {
     }
 
     /// Ends the demonstration: the pointer, the markers and the wire go.
-    pub(super) fn learn_stop_demo(&mut self) {
+    pub(in crate::app) fn learn_stop_demo(&mut self) {
         self.learn.demo = None;
         self.learn.demo_caption = None;
     }
 
     /// Where everything of a frame goes on screen.
-    pub(super) fn demo_scene(&self, frame: &Frame, canvas: egui::Rect, start: Pos2) -> Scene {
+    pub(in crate::app) fn demo_scene(
+        &self,
+        frame: &Frame,
+        canvas: egui::Rect,
+        start: Pos2,
+    ) -> Scene {
         let pos = |target: &Target| self.target_rect(target, canvas).map(|r| r.center());
         let mut scene = Scene::default();
         if let Some(c) = &frame.cursor {
