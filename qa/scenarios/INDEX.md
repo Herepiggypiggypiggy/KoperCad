@@ -1211,6 +1211,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9420-cabinet-rule-flags-in-issues-1366x768 | Cabinet: plate triangles and Issues rows after the follow-up, no duplicate ids (1366x768) | Cabinet | 1366x768 |  | 13 | - |
 | 94201-ask-claude-edit-is-checked-by-the-program | Ask Claude: the program checks the draft after an edit even when Claude does not | Assistant | 1366x768 | env | 30 | - |
 | 94201b-ask-claude-edit-is-checked-by-the-program | (1920) Ask Claude: the program checks the draft after an edit even when Claude does not | Assistant | 1920x1080 | env | 30 | - |
+| 94221-ask-claude-batch-edit-is-one-call | Ask Claude: several edits in one propose_batch call become steps of one change set | Assistant | 1366x768 | env | 34 | - |
+| 94221b-ask-claude-batch-edit-is-one-call | (1920) Ask Claude: several edits in one propose_batch call become steps of one change set | Assistant | 1920x1080 | env | 34 | - |
 | 9430-3d-flag-on-device-1366x768 | 3D view: device problem and refused copy are triangles (1366x768) | 3D | 1366x768 |  | 22 | - |
 | 9431-3d-flag-on-device-1920x1080 | 3D view: device problem and refused copy are triangles (1920x1080) | 3D | 1920x1080 |  | 31 | - |
 | 9450-bench-size-wires-button | Bench output: one primary pack button and a Size N wires fix on the blocking line | Reports | both |  | 27 | - |

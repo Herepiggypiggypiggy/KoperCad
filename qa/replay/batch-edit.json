@@ -1,0 +1,59 @@
+[
+ {
+  "id": "msg_1",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "I will place two parts in one go."
+   },
+   {
+    "type": "tool_use",
+    "id": "t1_0",
+    "name": "propose_batch",
+    "input": {
+     "steps": [
+      {
+       "action": "place_symbol",
+       "args": {
+        "symbol": "iec/protection/fuse",
+        "page": "1"
+       }
+      },
+      {
+       "action": "place_symbol",
+       "args": {
+        "symbol": "iec/signalling/lamp",
+        "page": "1"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "stop_reason": "tool_use",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ },
+ {
+  "id": "msg_2",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-opus-5-5",
+  "content": [
+   {
+    "type": "text",
+    "text": "Both parts are in the draft. Review the change set and press Apply."
+   }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+   "input_tokens": 100,
+   "output_tokens": 40
+  }
+ }
+]
