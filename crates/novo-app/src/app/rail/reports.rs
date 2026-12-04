@@ -131,7 +131,7 @@ impl NovoApp {
         if let Some(reason) = reason {
             tip.push_str(&format!("\n{reason}"));
         }
-        let shown_tab = self.wb.commissioning.as_ref().map(|m| m.tab);
+        let shown_tab = self.wb.modes.commissioning.as_ref().map(|m| m.tab);
         let active = match (tab_of(id), shown_tab) {
             (Some(tab), Some(shown)) => tab == shown,
             _ => false,
@@ -213,7 +213,7 @@ impl NovoApp {
             };
             self.learn_rail_click(anchor);
             self.load_commissioning();
-            if let Some(mode) = self.wb.commissioning.as_mut() {
+            if let Some(mode) = self.wb.modes.commissioning.as_mut() {
                 mode.tab = tab;
             }
         } else if id == "rail.cm_next" {

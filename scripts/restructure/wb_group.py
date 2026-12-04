@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lane 4A-4: group fields of `Workbench` into a sub-struct, by script (re-run on fresh main after a conflict).
 
-  python3 scripts/restructure/wb_group.py <group>      groups: all, or one or more of the names in GROUPS
+  python3 scripts/restructure/wb_group.py <group>      groups: all (= ORDER, the wave not yet applied; wave 1 was #2397), or one or more of the names in GROUPS
 
 Moves the named fields (with their doc comments) from `struct Workbench` into `pub(crate) struct <Struct>`
 in `app/workbench/<file>.rs`, moves their initialisers into that struct's `Default`, adds one field
@@ -75,13 +75,60 @@ GROUPS = {
         fields={"renumber": "renumber", "plc_import": "import", "plc_list": "list",
                 "plc_card": "card", "plc_overview": "overview"},
     ),
+    "parts_ui": dict(
+        file="parts_ui", struct="PartsWindows", field="parts_ui",
+        doc="The parts windows: browser, picker catalog, bulk assign, auto assign, parts pass, pin offers and the parts table.",
+        fields={"parts": "window", "part_catalog": "catalog", "parts_bulk": "bulk", "auto_assign": "auto_assign",
+                "parts_pass": "pass", "last_part_by_class": "last_by_class", "pin_offer": "pin_offer",
+                "company_pin_offer": "company_pin_offer", "parts_table": "table"},
+    ),
+    "navigation": dict(
+        file="navigation", struct="Navigation", field="jump",
+        doc="Jumping: the history, pending jumps and items, occurrences and the terminal proposals shown.",
+        fields={"nav": "nav", "pending": "pending", "deferred_jump": "deferred", "pending_item": "item",
+                "pending_items": "items", "occurrences": "occurrences", "proposal": "proposal",
+                "proposal_revealed": "proposal_revealed"},
+    ),
+    "modes": dict(
+        file="modes", struct="Modes", field="modes",
+        doc="The modes that take over the window: bench, build, autopilot, commissioning and the designer.",
+        fields={"bench": "bench", "build": "build", "autopilot": "autopilot", "commissioning": "commissioning",
+                "designer": "designer"},
+    ),
+    "changes_ui": dict(
+        file="changes_ui", struct="ChangesState", field="changes_ui",
+        doc="The changes view and whether it was closed.",
+        fields={"changes": "mode", "changes_closed": "closed"},
+    ),
+    "shell": dict(
+        file="shell", struct="ShellWindows", field="shell",
+        doc="The shell windows: preferences, shortcut sheet, icon gallery, page switcher, app menu and the Export or Import centre.",
+        fields={"preferences": "preferences", "preferences_3d": "preferences_3d", "shortcuts": "shortcuts",
+                "icon_gallery": "icon_gallery", "page_switcher": "page_switcher", "app_menu": "app_menu",
+                "centre": "centre"},
+    ),
+    "interop": dict(
+        file="interop", struct="InteropWindows", field="interop",
+        doc="The import windows: AML, DXF report, DWG job, EPLAN import, parts and export, controller wizard, describe dialog.",
+        fields={"aml_import": "aml", "dxf_report": "dxf", "dwg_job": "dwg_job", "eplan_import": "eplan_import",
+                "eplan_parts": "eplan_parts", "eplan_parts_job": "eplan_parts_job", "eplan_export": "eplan_export",
+                "eplan_export_last": "eplan_export_last", "eplan_guide": "eplan_guide",
+                "controller_wizard": "controller_wizard", "describe": "describe"},
+    ),
+    "sheets": dict(
+        file="sheets", struct="SheetWindows", field="sheet_windows",
+        doc="The page form, sheet import, variant options, generate and place list windows.",
+        fields={"page_form": "page_form", "sheet_import": "import", "sheet": "sheet", "options": "options",
+                "generate": "generate", "place_list": "place_list"},
+    ),
 }
 QUALIFY = {
     "egui::": "eframe::egui::", "PathBuf": "std::path::PathBuf", "Problem": "novo_checks::Problem",
     "AnyId": "novo_core::AnyId", "PageId": "novo_core::PageId", "Place": "novo_xref::Place",
-    "Reference": "novo_xref::Reference", "Drawer": "crate::app::workbench::Drawer",
+    "Reference": "novo_xref::Reference", "Navigator": "novo_xref::Navigator", "Drawer": "crate::app::workbench::Drawer",
 }
-ORDER = ["macros", "revisions", "project", "sim_windows", "engineering", "pointer", "issues", "exports", "plc"]
+WAVE1 = ["macros", "revisions", "project", "sim_windows", "engineering", "pointer", "issues", "exports", "plc"]  # done (#2397)
+ORDER = ["parts_ui", "navigation", "modes", "changes_ui", "shell", "interop", "sheets"]  # wave 2
 
 def take_struct_fields(text, names):
     """Cut the field blocks (docs + decl) of `names` out of the Workbench struct; return (text, {name: block})."""
@@ -151,7 +198,7 @@ def main(name):
     # the new file
     def last_expr(e):
         return " ".join(x.strip() for x in e if not x.strip().startswith("#[")).split(":", 1)[1].strip()
-    trivial = all(last_expr(e) in ("Default::default(),", "None,", "Vec::new(),", "false,", "0,", "String::new(),") for e in inits.values())
+    trivial = all(last_expr(e) in ("None,", "Vec::new(),", "false,", "0,", "String::new(),") or last_expr(e).endswith("::default(),") or last_expr(e) == "Default::default()," for e in inits.values())
     body = [f"//! {g['doc']}", "", f"/// {g['doc']}"] + (["#[derive(Default)]"] if trivial else []) + [f"pub(crate) struct {g['struct']} {{"]
     for old, new in g["fields"].items():
         doc, decl = blocks[old]
@@ -192,7 +239,16 @@ if __name__ == "__main__":
         main(name)
     # single-name `use` lines of workbench.rs that nothing in it uses any more
     t = WB.read_text()
+    code = lambda: "\n".join(l for l in t.split("\n") if not l.lstrip().startswith("//"))
     for m in re.finditer(r"^use [\w:]+::(\w+);\n", t, re.M):
-        if len(re.findall(rf"\b{m.group(1)}\b", t)) == 1:
+        if len(re.findall(rf"(?<!::)\b{m.group(1)}\b", code())) == 1:
+            t = t.replace(m.group(0), "", 1)
+    def brace(m):
+        items = [x.strip() for x in m.group(2).split(",") if x.strip()]
+        keep = [x for x in items if len(re.findall(rf"(?<!::)\b{x}\b", code())) > 1]
+        return f"use {m.group(1)}{{{', '.join(keep)}}};\n" if keep else ""
+    t = re.sub(r"^use ([\w:]+::)\{([^{};]*)\};\n", brace, t, flags=re.M)
+    for m in re.finditer(r"^use [\w:]+::(\w+);\n", t, re.M):
+        if len(re.findall(rf"(?<!::)\b{m.group(1)}\b", code())) == 1:
             t = t.replace(m.group(0), "", 1)
     WB.write_text(t)

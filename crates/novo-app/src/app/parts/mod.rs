@@ -1128,7 +1128,7 @@ enum PartsAction {
 impl NovoApp {
     /// Opens the Parts window with the catalog and library as they are now.
     pub(in crate::app) fn open_parts_browser(&mut self) {
-        if self.wb.parts.is_some() {
+        if self.wb.parts_ui.window.is_some() {
             return;
         }
         let catalog = match Catalog::load_default() {
@@ -1146,7 +1146,7 @@ impl NovoApp {
                 Catalog::starter()
             }
         };
-        self.wb.parts = Some(PartsWindow::new(
+        self.wb.parts_ui.window = Some(PartsWindow::new(
             catalog,
             LocalLibrary::open_default(),
             SourceTable::builtin(),
@@ -1158,7 +1158,7 @@ impl NovoApp {
     /// what to do.
     pub(in crate::app) fn import_part_model(&mut self) {
         self.open_parts_browser();
-        match self.wb.parts.as_mut() {
+        match self.wb.parts_ui.window.as_mut() {
             Some(win) if win.selected.is_some() => win.choose_model(),
             _ => self.message(
                 Level::Info,
@@ -1170,20 +1170,20 @@ impl NovoApp {
     /// The command `parts.browser` (Edit > Part tools): opens the Parts
     /// window, or closes it when it is open.
     pub(in crate::app) fn toggle_parts_browser(&mut self) {
-        if self.wb.parts.take().is_none() {
+        if self.wb.parts_ui.window.take().is_none() {
             self.open_parts_browser();
         }
     }
 
     pub(in crate::app) fn parts_window(&mut self, ctx: &egui::Context) {
-        if self.wb.parts.is_none() {
+        if self.wb.parts_ui.window.is_none() {
             return;
         }
         let device_selected = self.backend.document().is_some_and(|d| {
             !crate::app::part_picker::selected_devices(d.project(), &self.selection()).is_empty()
         });
         let job_flags = self.parts_job_flags();
-        let Some(win) = self.wb.parts.as_mut() else {
+        let Some(win) = self.wb.parts_ui.window.as_mut() else {
             return;
         };
         win.device_selected = device_selected;
@@ -1218,7 +1218,7 @@ impl NovoApp {
             .show(ctx, |ui| parts_ui(ui, win, dragging, &mut actions));
         let dismissed = std::mem::take(&mut win.job_dismissed);
         self.parts_job_dismiss(&dismissed);
-        let Some(win) = self.wb.parts.as_mut() else {
+        let Some(win) = self.wb.parts_ui.window.as_mut() else {
             return;
         };
         // A file dropped on the window, or one the watch found.
@@ -1577,7 +1577,7 @@ impl NovoApp {
             self.use_part_for_selection(&part);
         }
         if close {
-            self.wb.parts = None;
+            self.wb.parts_ui.window = None;
         }
     }
 }

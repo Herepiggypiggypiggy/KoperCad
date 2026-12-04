@@ -421,7 +421,12 @@ fn gate1_motor_starter_through_the_window() {
     d.select(coil);
     d.key(egui::Key::G, egui::Modifiers::SHIFT);
     assert!(
-        d.app.wb.occurrences.as_ref().is_some_and(|o| o.len() >= 3),
+        d.app
+            .wb
+            .jump
+            .occurrences
+            .as_ref()
+            .is_some_and(|o| o.len() >= 3),
         "Shift+G lists coil, main contacts and the self-hold contact"
     );
 
@@ -886,7 +891,7 @@ fn delete_declines_a_terminal_proposal_until_undone() {
     // with a symbol selected: the selection is left alone.
     d.select(k);
     d.frame();
-    let at = d.app.page_proposals()[d.app.wb.proposal.min(before - 1)].at;
+    let at = d.app.page_proposals()[d.app.wb.jump.proposal.min(before - 1)].at;
     let view = &d.app.canvas.schematic_ref().unwrap().canvas.viewport;
     let p = view.world_to_screen(novo_canvas::Vec2::new(at.x as f32, at.y as f32));
     d.frame_with(vec![egui::Event::PointerMoved(
@@ -2021,7 +2026,7 @@ fn the_preferences_window_sets_the_auto_connection_mode() {
     assert!(super::workbench::app_runs("app.preferences"));
     d.app.run_command(&ctx, "app.preferences", None);
     d.frame();
-    assert!(d.app.wb.preferences, "the window opens");
+    assert!(d.app.wb.shell.preferences, "the window opens");
     d.frame();
     d.app.settings.set_connect_mode(ConnectMode::Ask);
     d.frame();
@@ -2036,7 +2041,7 @@ fn the_preferences_window_sets_the_auto_connection_mode() {
         ConnectMode::Never
     );
     frame_at(&mut d, 90.0, vec![key_event(egui::Key::Escape, true)]);
-    assert!(!d.app.wb.preferences, "Esc closes it");
+    assert!(!d.app.wb.shell.preferences, "Esc closes it");
 }
 
 #[test]
@@ -2165,7 +2170,7 @@ fn changes_mode_marks_added_changed_and_removed_objects_since_a_revision() {
     d.frame();
     // Without a revision there is nothing to compare with.
     d.app.run_command(&ctx, "view.changes", None);
-    assert!(d.app.wb.changes.is_none());
+    assert!(d.app.wb.changes_ui.mode.is_none());
     let kept = d.place("mcb3", 80.0, 48.0);
     let gone = d.place("mcb3", 80.0, 120.0);
     d.frame();
@@ -2193,7 +2198,10 @@ fn changes_mode_marks_added_changed_and_removed_objects_since_a_revision() {
     d.app.run_command(&ctx, "view.changes", None);
     d.frame();
     d.frame();
-    assert!(d.app.wb.changes.is_some(), "the mode opens against A");
+    assert!(
+        d.app.wb.changes_ui.mode.is_some(),
+        "the mode opens against A"
+    );
     let marks = d
         .app
         .canvas
@@ -2218,7 +2226,10 @@ fn changes_mode_marks_added_changed_and_removed_objects_since_a_revision() {
     );
     d.app.run_command(&ctx, "view.changes", None);
     d.frame();
-    assert!(d.app.wb.changes.is_none(), "the same command turns it off");
+    assert!(
+        d.app.wb.changes_ui.mode.is_none(),
+        "the same command turns it off"
+    );
 }
 
 #[test]
@@ -2796,10 +2807,10 @@ fn the_parts_command_opens_and_closes_the_parts_window() {
     d.app.run_command(&ctx, "parts.browser", None);
     d.frame();
     d.frame();
-    assert!(d.app.wb.parts.is_some(), "the window opens");
-    d.app.wb.parts = None;
+    assert!(d.app.wb.parts_ui.window.is_some(), "the window opens");
+    d.app.wb.parts_ui.window = None;
     d.frame();
-    assert!(d.app.wb.parts.is_none());
+    assert!(d.app.wb.parts_ui.window.is_none());
 }
 
 #[test]

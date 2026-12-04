@@ -113,9 +113,15 @@ fn the_commissioning_rail_picks_the_panel_tab_and_shows_which() {
         rect.top() + 6.0 + 1.5 * (rail::ENTRY + 2.0),
     );
     click(&mut d, size, at);
-    assert_eq!(d.app.wb.commissioning.as_ref().unwrap().tab, Tab::Punch);
+    assert_eq!(
+        d.app.wb.modes.commissioning.as_ref().unwrap().tab,
+        Tab::Punch
+    );
     d.app.workspace_rail_click(&ctx, "rail.cm_test");
-    assert_eq!(d.app.wb.commissioning.as_ref().unwrap().tab, Tab::Test);
+    assert_eq!(
+        d.app.wb.modes.commissioning.as_ref().unwrap().tab,
+        Tab::Test
+    );
     let rail = d.app.workspace_rail(
         COMMISSIONING_TOOLS,
         COMMISSIONING_ASSISTS,
@@ -138,7 +144,7 @@ fn next_open_moves_the_walk_and_decides_nothing() {
     let before = d.app.commissioning_progress().unwrap().done();
     d.app.workspace_rail_click(&ctx, "rail.cm_next");
     d.frame_sized(size, Vec::new());
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     assert!(mode.selected.is_some(), "the walk went to a target");
     assert_eq!(d.app.commissioning_progress().unwrap().done(), before);
 }

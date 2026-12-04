@@ -73,7 +73,7 @@ fn cut_piece_labels_print_one_per_wire_to_cut() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "view.bench", None);
     d.frame();
-    d.app.wb.bench.as_mut().unwrap().labels.kinds = vec!["cuts".into()];
+    d.app.wb.modes.bench.as_mut().unwrap().labels.kinds = vec!["cuts".into()];
     let labels = dir.path().join("cuts.pdf");
     assert_eq!(d.app.export_labels_to(&labels), Some(labels.clone()));
     // The one wire is cut once: one piece label, where flags are two.
@@ -122,11 +122,11 @@ fn the_window_opens_on_the_saved_settings_and_renders_every_tab() {
     d.app.run_command(&ctx, "view.bench", None);
     d.frame();
     for tab in [Tab::CutList, Tab::Ferrules, Tab::Labels] {
-        d.app.wb.bench.as_mut().expect("open").tab = tab;
+        d.app.wb.modes.bench.as_mut().expect("open").tab = tab;
         d.frame();
         d.frame();
     }
-    let state = d.app.wb.bench.as_ref().expect("open");
+    let state = d.app.wb.modes.bench.as_ref().expect("open");
     assert_eq!(state.standard, standard);
     assert_eq!(state.labels, LabelSettings::default());
 }
@@ -138,9 +138,18 @@ fn exports_use_the_drafts_in_the_window_and_the_project_otherwise() {
     d.app.run_command(&ctx, "view.bench", None);
     d.frame();
     // An invalid draft blocks the ferrule table but not the cut list.
-    d.app.wb.bench.as_mut().unwrap().standard.sizes.clear();
     d.app
         .wb
+        .modes
+        .bench
+        .as_mut()
+        .unwrap()
+        .standard
+        .sizes
+        .clear();
+    d.app
+        .wb
+        .modes
         .bench
         .as_mut()
         .unwrap()
@@ -158,7 +167,7 @@ fn exports_use_the_drafts_in_the_window_and_the_project_otherwise() {
     assert_eq!(d.app.export_ferrules_to(&ferrules), None);
     assert!(!ferrules.exists());
     // A draft with a custom tape stock prints one page per label.
-    let state = d.app.wb.bench.as_mut().unwrap();
+    let state = d.app.wb.modes.bench.as_mut().unwrap();
     state.standard = FerruleStandard::default();
     state.labels.stock = novo_reports::stock_presets().pop().unwrap();
     let labels = dir.path().join("tape.pdf");
@@ -166,7 +175,7 @@ fn exports_use_the_drafts_in_the_window_and_the_project_otherwise() {
     let msg = d.app.messages().last().unwrap().text.clone();
     assert!(msg.contains("2 labels on 2 pieces of tape"), "{msg}");
     // Closing the window goes back to the project's settings.
-    d.app.wb.bench = None;
+    d.app.wb.modes.bench = None;
     let again = dir.path().join("sheet.pdf");
     d.app.export_labels_to(&again);
     let msg = d.app.messages().last().unwrap().text.clone();
@@ -207,7 +216,7 @@ fn an_invalid_draft_blocks_the_cut_list_and_the_machine_csv_follows_the_draft() 
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "view.bench", None);
     d.frame();
-    let state = d.app.wb.bench.as_mut().unwrap();
+    let state = d.app.wb.modes.bench.as_mut().unwrap();
     state.standard.sizes[3].length_mm = 0.0;
     let cut = dir.path().join("cut.pdf");
     let csv = dir.path().join("cut.csv");
@@ -215,7 +224,7 @@ fn an_invalid_draft_blocks_the_cut_list_and_the_machine_csv_follows_the_draft() 
     assert_eq!(d.app.export_machine_csv_to(&csv), None);
     assert!(!cut.exists() && !csv.exists());
     // A valid draft with a longer contact length shows in the CSV (strip 14).
-    let state = d.app.wb.bench.as_mut().unwrap();
+    let state = d.app.wb.modes.bench.as_mut().unwrap();
     state.standard.sizes[3].length_mm = 14.0;
     assert_eq!(d.app.export_machine_csv_to(&csv), Some(csv.clone()));
     let text = std::fs::read_to_string(&csv).unwrap();
@@ -340,7 +349,7 @@ fn an_invalid_ferrule_standard_makes_the_packet_a_job_flag_not_a_toast() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "view.bench", None);
     d.frame();
-    d.app.wb.bench.as_mut().unwrap().standard.sizes[3].length_mm = 0.0;
+    d.app.wb.modes.bench.as_mut().unwrap().standard.sizes[3].length_mm = 0.0;
     let shown = |d: &Drive| d.app.messages().iter().filter(|m| !m.dismissed).count();
     let before = shown(&d);
     assert!(

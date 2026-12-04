@@ -392,7 +392,7 @@ impl NovoApp {
     /// The kitting settings the exports use: the open tab's draft when it
     /// reads, else the project's.
     fn kitting_settings(&self) -> Option<KitSettings> {
-        if let Some(draft) = self.wb.bench.as_ref().and_then(|b| b.kit.current()) {
+        if let Some(draft) = self.wb.modes.bench.as_ref().and_then(|b| b.kit.current()) {
             return Some(draft);
         }
         Some(KitSettings::of(self.backend.document()?.project()))
