@@ -42,7 +42,7 @@ pub(crate) fn wall_fields(snap: &CfdSnapshot, outside: bool) -> Option<&[Vec<f32
 
 /// Whether wall `face` (index into [`FACE_NAMES`], 0 to 5) is drawn.
 pub(crate) fn wall_on(h: &Heat3d, face: usize) -> bool {
-    h.faces[face] && if face == 5 { h.door } else { h.walls }
+    h.faces[face] && if face == 5 { h.door } else { h.walls } && !(h.peel && h.peeled[face])
 }
 
 /// The rear wall behind the plate with the surface temperatures of the side in use, when the
@@ -56,9 +56,10 @@ pub(crate) fn plate_wall_field(
     (f.len() == snap.grid.nx * snap.grid.ny).then_some((w, f.as_slice()))
 }
 
-/// Whether the rear wall behind the plate (face 8) is drawn: its group is the walls.
+/// Whether the rear wall behind the plate (face 8) is drawn: its group is the walls, and Peel
+/// leaves it out with the rear wall when the camera is behind the cabinet.
 pub(crate) fn plate_wall_on(h: &Heat3d) -> bool {
-    h.faces[8] && h.walls
+    h.faces[8] && h.walls && !(h.peel && h.peeled[4])
 }
 
 /// Whether any wall or door map is on screen.
@@ -127,6 +128,10 @@ pub(crate) fn menu(ui: &mut egui::Ui, h: &mut Heat3d) {
             ui.selectable_value(&mut h.outside, false, "Inside");
             ui.selectable_value(&mut h.outside, true, "Outside");
         });
+        ui.checkbox(&mut h.peel, "Peel")
+            .on_hover_text("Hides the walls in front");
+        ui.checkbox(&mut h.section_on, "Section")
+            .on_hover_text("Cuts the picture with a plane");
         ui.checkbox(&mut h.wall_scale_fit, "Own wall scale")
             .on_hover_text(
                 "Walls and door use a scale fitted to their own temperatures (estimate)",

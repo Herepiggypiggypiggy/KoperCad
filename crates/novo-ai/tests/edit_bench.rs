@@ -120,6 +120,16 @@ fn reference_solutions_of_the_wire_edits_meet_their_edit_score() {
             vec![("remove_and_heal", json!({"device": "-S1"}))],
         ),
         (
+            "bench-edit-buttons-to-new-page",
+            vec![
+                ("insert_page", json!({"name": "2", "after": "1"})),
+                (
+                    "move_to_page",
+                    json!({"devices": ["-S1", "-S2"], "page": "2"}),
+                ),
+            ],
+        ),
+        (
             "bench-edit-swap-start-button",
             vec![(
                 "replace_device",

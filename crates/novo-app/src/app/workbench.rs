@@ -62,7 +62,7 @@ pub(crate) struct Workbench {
     /// The PLC tag import preview (file name and plan), waiting for Enter or Esc.
     pub(super) plc_import: Option<(String, novo_plc::link::ImportPlan)>,
     /// The I/O list review (file name, plan), waiting for Enter or Esc.
-    pub(super) plc_list: Option<super::plc_list::ListImport>,
+    pub(super) plc_list: Option<super::plc::list::ListImport>,
     /// The Preferences window is open.
     pub(super) preferences: bool,
     /// Preferences is on its 3D view page.
@@ -73,7 +73,7 @@ pub(crate) struct Workbench {
     pub(super) page_switcher: super::top_bar::PageSwitcher,
     pub(super) app_menu: super::app_menu::AppMenu,
     /// The macro browser window.
-    pub(super) macros: super::macro_browser::MacroBrowser,
+    pub(super) macros: super::macros::browser::MacroBrowser,
     /// The Parts window (browser and one-click import), while open.
     pub(super) parts: Option<super::parts::PartsWindow>,
     /// The catalog the part pickers search (inspector, Cables drawer).
@@ -81,11 +81,11 @@ pub(crate) struct Workbench {
     /// The cable controls of the Cables drawer.
     pub(super) cable_edit: super::cable::controls::CableEdit,
     /// The Save as macro window, while it is open.
-    pub(super) macro_save: Option<super::macro_actions::SaveDraft>,
+    pub(super) macro_save: Option<super::macros::actions::SaveDraft>,
     /// The Place macro window.
-    pub(super) macro_place: super::macro_actions::PlaceWindow,
+    pub(super) macro_place: super::macros::actions::PlaceWindow,
     /// The Edit macro parameters window.
-    pub(super) macro_editor: super::macro_editor::MacroEditor,
+    pub(super) macro_editor: super::macros::editor::MacroEditor,
     /// The Project settings window (drawing standard) is open.
     pub(super) project_settings: bool,
     /// The Project information fields while the Project settings window is
@@ -264,7 +264,7 @@ pub(crate) struct Workbench {
     pub(super) sheet_exports: std::collections::BTreeMap<PathBuf, u64>,
     /// The live potentials view (Shift+L).
     pub(super) live: super::live::LiveView,
-    pub(super) emc_sch: super::emc_schematic::EmcSchematic,
+    pub(super) emc_sch: super::emc::schematic::EmcSchematic,
     /// Electrical values for the live view and the motor start window.
     pub(super) sim: super::simulate::SimState,
     /// Changes mode, while it is on.
@@ -331,7 +331,7 @@ pub(crate) struct Workbench {
     /// The options the last EPLAN export used, offered again next time.
     pub(super) eplan_export_last: Option<super::eplan::export::EplanExport>,
     /// The Add PLC card layout dialog.
-    pub(super) plc_card: Option<super::plc_card::PlcCardForm>,
+    pub(super) plc_card: Option<super::plc::card::PlcCardForm>,
     /// Whether the PLC overview window is open.
     pub(super) plc_overview: bool,
     /// The "Get the EPLAN export script" guide, open after the files are

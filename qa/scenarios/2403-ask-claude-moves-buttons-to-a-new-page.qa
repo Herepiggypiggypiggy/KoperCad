@@ -1,0 +1,50 @@
+@title Ask Claude puts the buttons on a new page and the wires across become links
+@area Assistant
+@sizes 1366x768
+@env KOPERCAD_AI_REPLAY=qa/replay/buttons-to-new-page.json
+@env ANTHROPIC_API_KEY=sk-ant-api03-qa-replay-key-0000000000
+# Answers come from qa/replay/buttons-to-new-page.json, nothing is sent. Two turns: place a starter and apply, then insert a page and move the buttons to it.
+click_text "New project"
+wait 20
+key ctrl+k
+wait 6
+text ask claude
+wait 8
+key Enter
+wait 10
+expect "Test replay"
+scroll 1200 300 -300
+wait 4
+click_text "Whole project"
+wait 4
+scroll 1200 300 -3000
+wait 4
+click_text "I have read this and agree"
+wait 4
+click_text "Turn Claude on" Button
+wait 8
+expect "Claude is on"
+click_text "" MultilineTextInput
+wait 3
+text Place a motor starter on page 1
+click_text Send Button
+wait 60
+expect "Apply"
+click_text Apply Button
+wait 10
+expect "Applied"
+click_text "" MultilineTextInput
+wait 3
+text Move the start and stop buttons to a new page 2
+click_text Send Button
+wait 60
+expect "New pages: 2"
+expect "Moved (already on the page): -S1, -S2"
+expect "Apply"
+shot ask-claude-buttons-page-card
+check_layout
+click_text Apply Button
+wait 10
+expect "Applied"
+shot ask-claude-buttons-page-applied
+check_layout

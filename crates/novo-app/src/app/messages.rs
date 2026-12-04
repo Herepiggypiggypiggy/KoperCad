@@ -1,0 +1,132 @@
+//! Messages and toasts: `message`, `raise`, the log.
+
+use super::*;
+
+impl NovoApp {
+    pub(super) fn message(&mut self, level: Level, text: impl Into<String>) {
+        self.raise(level, text.into(), None);
+    }
+
+    /// Takes the "Not placed: ..." notices of an earlier Place all off the
+    /// screen: a new result says what is placed now, and the old line would
+    /// stand next to it saying the opposite. They stay in the log.
+    pub(super) fn dismiss_not_placed(&mut self) {
+        for m in &mut self.messages {
+            if m.text.starts_with("Not placed") {
+                m.dismissed = true;
+            }
+        }
+    }
+
+    /// Takes every toast off the screen (they stay in the log). A dialog that
+    /// opens calls this so an old error does not sit over it.
+    pub(super) fn dismiss_toasts(&mut self) {
+        for m in &mut self.messages {
+            m.dismissed = true;
+        }
+    }
+
+    /// Reports a file that was written: the toast names it and offers to
+    /// open its folder.
+    pub(super) fn message_file(&mut self, text: impl Into<String>, file: &Path) {
+        self.raise(Level::Info, text.into(), Some(file.to_owned()));
+    }
+
+    /// Puts a message in the log only (no toast): a failed job shows as a flag.
+    /// Returns the plain words it logged. Never touches another message.
+    pub(super) fn log_only(&mut self, level: Level, text: String) -> String {
+        match level {
+            Level::Info => log::info!("{text}"),
+            Level::Warning => log::warn!("{text}"),
+            Level::Error => log::error!("{text}"),
+        }
+        let text = error_words::plain(&text);
+        self.messages.push(Message {
+            level,
+            text: text.clone(),
+            at: Instant::now(),
+            dismissed: true,
+            count: 1,
+            file: None,
+            action: None,
+        });
+        if self.messages.len() > MESSAGE_HISTORY {
+            let excess = self.messages.len() - MESSAGE_HISTORY;
+            self.messages.drain(..excess);
+        }
+        text
+    }
+
+    /// An info toast with a button.
+    pub(super) fn raise_action(&mut self, text: String, action: MessageAction) {
+        self.raise_with(Level::Info, text, None, Some(action));
+    }
+
+    pub(super) fn raise(&mut self, level: Level, text: String, file: Option<PathBuf>) {
+        self.raise_with(level, text, file, None);
+    }
+
+    pub(super) fn raise_with(
+        &mut self,
+        level: Level,
+        text: String,
+        file: Option<PathBuf>,
+        action: Option<MessageAction>,
+    ) {
+        match level {
+            Level::Info => log::info!("{text}"),
+            Level::Warning => log::warn!("{text}"),
+            Level::Error => log::error!("{text}"),
+        }
+        // The log keeps the raw error; the person gets plain words.
+        let text = error_words::plain(&text);
+        // The same message again (a failing export tried twice) renews the
+        // one on screen instead of stacking a copy.
+        if let Some(same) = self
+            .messages
+            .iter_mut()
+            .rev()
+            .find(|m| {
+                !m.dismissed
+                    && m.level == level
+                    && m.text == text
+                    && m.file == file
+                    && m.action == action
+            })
+            .filter(|m| m.expiry().is_none_or(|e| m.at.elapsed() < e))
+        {
+            same.count += 1;
+            same.at = Instant::now();
+            return;
+        }
+        // Refusals in a row (three rejected files) show the newest one, not
+        // a stack of red boxes; the older ones stay in the log.
+        if level == Level::Error && file.is_none() && action.is_none() {
+            for m in &mut self.messages {
+                if m.level == Level::Error
+                    && m.file.is_none()
+                    && m.action.is_none()
+                    && m.at.elapsed() < REFUSAL_BURST
+                {
+                    m.dismissed = true;
+                }
+            }
+        }
+        self.messages.push(Message {
+            level,
+            text,
+            at: Instant::now(),
+            dismissed: false,
+            count: 1,
+            file,
+            action,
+        });
+        if self.messages.len() > MESSAGE_HISTORY {
+            let excess = self.messages.len() - MESSAGE_HISTORY;
+            self.messages.drain(..excess);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Project lifecycle
+}

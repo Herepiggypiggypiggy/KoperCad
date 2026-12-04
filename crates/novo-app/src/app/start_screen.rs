@@ -18,7 +18,8 @@ use novo_parts::Thumbnail;
 use novo_theme::Palette;
 use novo_theme::icons;
 
-use super::{Leaving, Level, NovoApp, macro_thumb};
+use super::macros::thumb as macro_thumb;
+use super::{Leaving, Level, NovoApp};
 use crate::actions::Action;
 use crate::theme::ui_palette;
 
