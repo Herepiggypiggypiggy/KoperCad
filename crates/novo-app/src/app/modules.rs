@@ -56,18 +56,6 @@ mod enclosure_pick;
 mod eplan;
 mod error_words;
 mod example;
-mod example_blocks;
-mod example_conveyor;
-mod example_crane;
-mod example_crane_sim;
-mod example_door;
-mod example_filling;
-#[cfg(test)]
-mod example_gallery;
-mod example_kit;
-mod example_mcc;
-mod example_plc;
-mod example_pump;
 mod faults;
 mod flags;
 mod handover;
@@ -223,14 +211,6 @@ mod construct;
 mod context_menu_tests;
 #[cfg(test)]
 mod devices_drawer_tests;
-#[cfg(test)]
-mod example_crane_sim_tests;
-#[cfg(test)]
-mod example_gallery_tests;
-#[cfg(test)]
-mod example_new_tests;
-#[cfg(test)]
-mod example_tests;
 #[cfg(test)]
 mod first_view_tests;
 mod frame;

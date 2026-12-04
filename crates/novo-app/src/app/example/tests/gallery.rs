@@ -7,8 +7,8 @@ use novo_layout::model::load;
 use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
 use novo_thermal::{Options, simulate_steady_with};
 
-use super::example_gallery::{Entry, GALLERY};
-use super::gate1_tests::Drive;
+use crate::app::example::gallery::{Entry, GALLERY};
+use crate::app::gate1_tests::Drive;
 
 fn built(entry: &Entry) -> Document {
     let mut doc = Document::default();

@@ -280,7 +280,7 @@ fn route_lines(project: &Project, plan: &novo_routing::Plan) -> Vec<RouteLine> {
                 novo_routing::look::shifted(&pts, r.job, &shifts)
             };
             let wire = by_id.get(&r.job);
-            let look = wire.map(|w| novo_routing::look::Look::of(project, &netlist, w));
+            let look = wire.map(|w| novo_checks::potential_look::wire_look(project, &netlist, w));
             RouteLine {
                 wire: r.job,
                 points: r.points.iter().map(|p| (p.x as f32, p.y as f32)).collect(),

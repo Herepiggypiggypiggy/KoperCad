@@ -7,11 +7,11 @@ use novo_core::Document;
 use novo_machine::cosim::StepConfig;
 use novo_machine::hoist_loop::HoistLoop;
 
-use super::controller_live::{Resolved, resolve_target};
-use super::drive_run::{self, DriveRun};
-use super::example_crane_sim::{RADIO, build_crane_sim_example};
-use super::hoist_run::{self, HoistRun};
-use super::live::LiveView;
+use crate::app::controller_live::{Resolved, resolve_target};
+use crate::app::drive_run::{self, DriveRun};
+use crate::app::example::crane_sim::{RADIO, build_crane_sim_example};
+use crate::app::hoist_run::{self, HoistRun};
+use crate::app::live::LiveView;
 
 struct Rig {
     doc: Document,
@@ -29,7 +29,9 @@ fn rig() -> Rig {
     assert_eq!(hoists.len(), 1, "one hoist");
     let (axes, notes) = drive_run::axes_of(project);
     assert!(
-        notes.iter().all(|(l, _)| matches!(l, super::Level::Info)),
+        notes
+            .iter()
+            .all(|(l, _)| matches!(l, crate::app::Level::Info)),
         "{notes:?}"
     );
     assert_eq!(axes.len(), 2, "bridge and crab");
@@ -191,7 +193,7 @@ fn the_emergency_stop_of_the_radio_stops_everything() {
 fn the_3d_picture_is_set_to_the_bridge_and_the_crab_with_their_end_limits() {
     let r = rig();
     let project = r.doc.project();
-    let setup = super::crane::setup::CraneSetup::from_properties(&project.info().properties);
+    let setup = crate::app::crane::setup::CraneSetup::from_properties(&project.info().properties);
     assert_eq!(setup.bridge_axis.as_deref(), Some("=CRN+FLD-M21"));
     assert_eq!(setup.trolley_axis.as_deref(), Some("=CRN+FLD-M22"));
     let axes = drive_run::travel_ids(project);

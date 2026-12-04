@@ -1,3 +1,5 @@
-# Group 3 handoff (2026-12-03)
-State: PR #2381 (commissioning -> app/commissioning/, odd: odd lead + Main B) head 282ed9b0; QA gate running into /mnt/project-files/qa/pr2381-282ed9b0/branch; needs clean-main baseline (main/) and guard-on-main evidence, then un-draft.
-Method that worked: git mv, perl rewrite of super:: paths (children use crate::app::, siblings via super::<short name>), pub(super)->pub(in crate::app) in children, include_str paths in the census test, remove mod lines from app/modules.rs, rustfmt directly on touched files, then clippy, test count (2682), scripts/public-items.sh --diff.
+# Group 3 handoff (2026-12-04)
+State: #2381 and #2418 merged; #2448 (example -> app/example/, even: even lead + Main A) un-drafted, head b71cc5dd, evidence qa/pr2448-db863773/ (gate built from db863773, one main-merge before). Re-sync main if it conflicts.
+Method: git mv; perl rewrite of super:: paths (children crate::app::, siblings super::<short>); pub(super)->pub(in crate::app) in children; KEEP #[cfg(test)] on test-only mods (example gallery lost it once); fix include_str!/census paths; remove mod lines from app/modules.rs; scripts/fmt.sh; clippy; novo-app test count = main; public-items --diff; gate with a shared clean-main run and guard.
+Traps: the gate takes ~1.3 h per run; 3 runs = 4 h and main moves meanwhile. Run it with Bash run_in_background (background jobs started otherwise die between turns). Disk: delete /tmp/tgt/debug/incremental when under 15 GB. Verify mount copies by file count (1327 files per gate folder).
+Resume: look for unclaimed areas in CLAIMS.md; leftover small prefixes in app/ (test_*, problem_*, assistant, xref, workpack, workbench, variants).

@@ -209,6 +209,22 @@ impl EngineerHost {
                 "this change set already has {MAX_STEPS} steps; stop and let the person apply it"
             ));
         }
+        // A device the person already had is not moved on Claude's own initiative.
+        if action == "move_device"
+            && args["existing_ok"].as_bool() != Some(true)
+            && let Ok(id) = super::resolve::device_arg(&self.draft, args)
+            && self.base.device(id).is_some()
+        {
+            return Err(format!(
+                "{} was already in the project and the person did not ask to move it. Leave it \
+                 where it is: place new parts in a free region, or call make_room. Only when they \
+                 asked to rearrange, repeat with existing_ok: true.",
+                self.base
+                    .device(id)
+                    .map(|d| d.tag.to_string())
+                    .unwrap_or_default()
+            ));
+        }
         let note = actions::note_before(&self.draft, action, args);
         let summary = actions::run_on(&mut self.draft, &self.resources.env(), action, args)?;
         self.steps.push(Step {
@@ -601,6 +617,20 @@ impl EngineerHost {
     }
 
     fn list_symbols(&self, input: &Value) -> ToolReply {
+        // Several searches in one call: `queries`, answered side by side.
+        if let Some(list) = input["queries"].as_array() {
+            let limit = input["limit"].as_u64().unwrap_or(6).clamp(1, 20);
+            let mut results = serde_json::Map::new();
+            for q in list.iter().filter_map(Value::as_str).take(10) {
+                let one = self.list_symbols(&json!({"query": q, "limit": limit}));
+                let v: Value = serde_json::from_str(&one.text).unwrap_or(Value::Null);
+                results.insert(q.to_string(), v["symbols"].clone());
+            }
+            return ToolReply {
+                text: json!({"results": results, "tip": "ids go to place_symbol"}).to_string(),
+                is_error: false,
+            };
+        }
         let q = input["query"].as_str().unwrap_or_default().to_lowercase();
         let limit = input["limit"]
             .as_u64()
@@ -803,9 +833,12 @@ impl ToolHost for EngineerHost {
         specs.push(json!({
             "name": "list_symbols",
             "description": "Searches the symbol library by id, name, function or alias and \
-                            returns pin names, for place_symbol and connect.",
+                            returns pin names, for place_symbol and connect. Look up everything \
+                            you need in one call with queries (up to 10 words).",
             "input_schema": {"type": "object", "properties": {
-                "query": {"type": "string"}, "limit": {"type": "integer"}}},
+                "query": {"type": "string"},
+                "queries": {"type": "array", "items": {"type": "string"}},
+                "limit": {"type": "integer"}}},
         }));
         specs.push(json!({
             "name": "search_catalog",
