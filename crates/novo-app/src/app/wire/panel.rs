@@ -10,12 +10,12 @@ use novo_checks::standards::keys;
 use novo_core::{Project, Tx, Value, Wire, WireId};
 use novo_theme::widgets;
 
-use super::NovoApp;
+use crate::app::NovoApp;
 use crate::app::inspector::INSPECTOR_WIDTH;
 
 /// What the panel shows for one wire.
 #[derive(Debug, Clone, PartialEq, Default)]
-pub(super) struct WireFacts {
+pub(in crate::app) struct WireFacts {
     pub number: String,
     pub colour: String,
     pub section: String,
@@ -46,7 +46,7 @@ fn text_of(value: Option<&Value>) -> String {
 
 /// The facts of a wire as the model holds them (its own properties; a cable
 /// core's values apply to the checks when the wire states none).
-pub(super) fn facts(project: &Project, wire: WireId) -> Option<WireFacts> {
+pub(in crate::app) fn facts(project: &Project, wire: WireId) -> Option<WireFacts> {
     let w = project.wire(wire)?;
     Some(WireFacts {
         number: w.number.clone().unwrap_or_default(),
@@ -68,7 +68,7 @@ pub(super) fn facts(project: &Project, wire: WireId) -> Option<WireFacts> {
 
 /// One edit of the panel.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) enum WireEdit {
+pub(in crate::app) enum WireEdit {
     Colour(String),
     /// Cross-section in mm²; empty clears it.
     Section(String),
@@ -88,7 +88,7 @@ pub(super) enum WireEdit {
 
 impl WireEdit {
     /// The id of the field this edit comes from.
-    pub(super) fn field(&self) -> &'static str {
+    pub(in crate::app) fn field(&self) -> &'static str {
         match self {
             WireEdit::Colour(_) => "wire_colour",
             WireEdit::Section(_) => "wire_section",
@@ -135,7 +135,7 @@ fn colour_code(text: &str) -> Result<String, String> {
 /// A decimal number typed as `12`, `12.5` or `12,5`; empty is `None`.
 /// "1,000" is refused: it reads as one thousand to some people and as one
 /// to others.
-pub(super) fn decimal(text: &str) -> Result<Option<f64>, String> {
+pub(in crate::app) fn decimal(text: &str) -> Result<Option<f64>, String> {
     let text = text.trim();
     if text.is_empty() {
         return Ok(None);
@@ -178,7 +178,11 @@ fn positive(text: &str, what: &str, max: f64) -> Result<Option<Value>, String> {
 const MAX_TEXT: usize = 64;
 
 /// Applies an edit to wires. Errors name what could not be read.
-pub(super) fn apply(tx: &mut Tx<'_>, wires: &[WireId], edit: &WireEdit) -> Result<(), String> {
+pub(in crate::app) fn apply(
+    tx: &mut Tx<'_>,
+    wires: &[WireId],
+    edit: &WireEdit,
+) -> Result<(), String> {
     for &wire in wires {
         match edit {
             WireEdit::Colour(text) => {
@@ -247,9 +251,9 @@ fn set_text(tx: &mut Tx<'_>, wire: WireId, key: &str, text: &str) -> Result<(), 
 
 /// The panel's text fields while they are edited.
 #[derive(Debug, Default)]
-pub(super) struct WirePanel {
-    pub(super) wire: Option<WireId>,
-    pub(super) number: String,
+pub(in crate::app) struct WirePanel {
+    pub(in crate::app) wire: Option<WireId>,
+    pub(in crate::app) number: String,
     colour: String,
     section: String,
     grouped: String,
@@ -259,7 +263,7 @@ pub(super) struct WirePanel {
     size_a: String,
     size_b: String,
     /// The fields whose last edit was refused, each with its flag.
-    pub(super) errors: super::flags_wiring::FieldFlags,
+    pub(in crate::app) errors: crate::app::flags_wiring::FieldFlags,
 }
 
 const METHODS: [(&str, &str); 4] = [
@@ -287,7 +291,7 @@ fn termination_row(
     stored: &str,
     size: &mut String,
     end_b: bool,
-    fields: &mut super::flags_wiring::Fields,
+    fields: &mut crate::app::flags_wiring::Fields,
 ) {
     use novo_reports::{Termination, TerminationKind};
     let wrap = move |text: String| {
@@ -337,7 +341,7 @@ fn termination_row(
 /// Whether leaving a field commits: only when its text really changed, so
 /// tabbing through never overwrites other selected wires or makes an empty
 /// undo step.
-pub(super) fn should_commit(lost_focus: bool, value: &str, shown: &str) -> bool {
+pub(in crate::app) fn should_commit(lost_focus: bool, value: &str, shown: &str) -> bool {
     lost_focus && value.trim() != shown.trim()
 }
 
@@ -352,7 +356,7 @@ fn text_row(
     shown: &str,
     hint: &str,
     edit: fn(String) -> WireEdit,
-    fields: &mut super::flags_wiring::Fields,
+    fields: &mut crate::app::flags_wiring::Fields,
 ) {
     ui.horizontal(|ui| {
         ui.label(label);
@@ -373,7 +377,7 @@ fn text_row(
 impl NovoApp {
     /// Draws the wire panel for the selected wires; false when no wire is
     /// selected.
-    pub(super) fn wire_panel(&mut self, ctx: &egui::Context, canvas: egui::Rect) -> bool {
+    pub(in crate::app) fn wire_panel(&mut self, ctx: &egui::Context, canvas: egui::Rect) -> bool {
         let wires = self.selected_wires();
         let Some(&first) = wires.first() else {
             self.wire_fields_clear();
@@ -435,12 +439,12 @@ impl NovoApp {
         let mut method = shown.method.clone();
         let mut insulation = shown.insulation.clone();
         let mut fields =
-            super::flags_wiring::Fields::of(&self.wb.flags.store, &self.wb.wire_panel.errors);
-        super::panel::Panel::new(
+            crate::app::flags_wiring::Fields::of(&self.wb.flags.store, &self.wb.wire_panel.errors);
+        crate::app::panel::Panel::new(
             "inspector",
             "Inspector",
             canvas,
-            super::panel::Side::Right,
+            crate::app::panel::Side::Right,
             INSPECTOR_WIDTH,
         )
         .above_card()
@@ -448,7 +452,7 @@ impl NovoApp {
         .fixed_open()
         .show(ctx, |ui| {
                     ui.heading(if wires.len() > 1 {
-                        super::count_words::wires(wires.len())
+                        crate::app::count_words::wires(wires.len())
                     } else if shown.number.is_empty() {
                         "Wire".to_owned()
                     } else {
@@ -493,7 +497,7 @@ impl NovoApp {
                         termination_row(ui, &mut edits, label, id, stored, size, end_b, &mut fields);
                     }
                     text_row(ui, &mut edits, "Sleeve text", "wire_sleeve", &mut sleeve, &shown.sleeve, "L1.1", WireEdit::Sleeve, &mut fields);
-                    super::dialog_ui::explained(ui, "Termination and sleeve text", "How each end is finished: ferrule, ring, fork, spade, pin or bare, and its size (M5, 6.3). Blank is what the bench proposes: a ferrule when the size is known. The crimp list in Reports > Bench output counts them. Sleeve text is printed on the sleeve instead of the wire number; the wire number stays in the schedules. End A is the end the wire list names first.");
+                    crate::app::dialog_ui::explained(ui, "Termination and sleeve text", "How each end is finished: ferrule, ring, fork, spade, pin or bare, and its size (M5, 6.3). Blank is what the bench proposes: a ferrule when the size is known. The crimp list in Reports > Bench output counts them. Sleeve text is printed on the sleeve instead of the wire number; the wire number stays in the schedules. End A is the end the wire list names first.");
                     widgets::section_label(ui, "Current-carrying capacity");
                     ui.horizontal(|ui| {
                         ui.label("Installation");
@@ -530,8 +534,8 @@ impl NovoApp {
                     widgets::section_label(ui, "Calculation inputs");
                     text_row(ui, &mut edits, "Length m", "wire_length", &mut length, &shown.length, "20", WireEdit::Length, &mut fields);
                     text_row(ui, &mut edits, "Load current A", "wire_load", &mut load, &shown.load, "14", WireEdit::Load, &mut fields);
-                    super::dialog_ui::explained(ui, "Blank means unknown, never guessed", "Voltage drop, cable rating and disconnection time are calculated from these (Check > Calculations). Blank means unknown, never guessed.");
-                    super::dialog_ui::explained(ui, "No installation method: not rated, never guessed", "The standards check reads these. A wire with no installation method is not rated, never guessed; set a default for the project in Standards check.");
+                    crate::app::dialog_ui::explained(ui, "Blank means unknown, never guessed", "Voltage drop, cable rating and disconnection time are calculated from these (Check > Calculations). Blank means unknown, never guessed.");
+                    crate::app::dialog_ui::explained(ui, "No installation method: not rated, never guessed", "The standards check reads these. A wire with no installation method is not rated, never guessed; set a default for the project in Standards check.");
 
 
             });

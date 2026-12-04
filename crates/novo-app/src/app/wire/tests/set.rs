@@ -1,7 +1,7 @@
 use novo_reports::{CutList, Report, WireSet, headline_count, wire_cut_jobs};
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 /// The example's reports count one wire set: 19 connections plus the supply
 /// and PE leads are the wires to cut everywhere, labels are two per wire.
@@ -61,7 +61,7 @@ fn the_bench_counts_missing_values_per_wire_to_cut() {
     );
     // Drawn pieces can outnumber the wires to cut, and are not what is shown.
     assert!(unset.no_size.len() >= unset.connections_no_size);
-    let gaps = super::bench::readiness(&jobs, true);
+    let gaps = crate::app::bench::readiness(&jobs, true);
     let text = gaps
         .iter()
         .find(|g| g.text.contains("no cross-section"))

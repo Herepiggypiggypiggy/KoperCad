@@ -209,7 +209,7 @@ fn an_export_with_nothing_to_do_is_a_yellow_flag() {
 
 #[test]
 fn a_refused_wire_panel_edit_flags_its_field_and_clears_when_it_takes() {
-    use crate::app::wire_panel::WireEdit;
+    use crate::app::wire::panel::WireEdit;
     assert_eq!(WireEdit::Section(String::new()).field(), "wire_section");
     assert_eq!(WireEdit::TerminationB(String::new()).field(), "wire_size_b");
     let dir = tempfile::tempdir().unwrap();

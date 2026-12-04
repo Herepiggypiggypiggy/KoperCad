@@ -618,7 +618,7 @@ pub(crate) fn import_path(
     // EPLAN XML found inside an EDZ or ZIP: read it as parts too.
     let mut eplan_lines = Vec::new();
     for (name, text) in &outcome.xml_members {
-        match super::eplan_parts::read_eplan_parts(text, &part.manufacturer) {
+        match super::eplan::parts::read_eplan_parts(text, &part.manufacturer) {
             Ok(r) => {
                 eplan_lines.push(format!(
                     "{name}: {} EPLAN part(s) read, {} row(s) rejected.",

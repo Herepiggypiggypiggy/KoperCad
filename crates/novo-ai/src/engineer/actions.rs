@@ -153,7 +153,9 @@ pub fn catalogue() -> Vec<EditAction> {
             description: "Builds a circuit from what is connected, with no coordinates: you give \
                           columns of devices (signal flows down each column, columns run left to \
                           right) and the pin-to-pin connections; the program places the devices \
-                          on a grid inside the page frame, clear of what is there, and draws the \
+                          on a grid inside the page frame in a free region of a page that is \
+                          already drawn (when none is big enough it opens a gap with make_room and \
+                          says so), and draws the \
                           wires with the same router a person uses. Use it for every circuit that \
                           is not a ready macro. A device is {ref, symbol} with an optional \
                           rotation, or parent (a ref of a device it is a contact of); connections \

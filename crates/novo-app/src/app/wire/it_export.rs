@@ -6,9 +6,9 @@
 
 use std::path::{Path, PathBuf};
 
-use super::NovoApp;
-use super::flags_wiring::{JobRetry, job};
-use super::pdf::write_replacing;
+use crate::app::NovoApp;
+use crate::app::flags_wiring::{JobRetry, job};
+use crate::app::pdf::write_replacing;
 
 impl NovoApp {
     /// The list as PDF bytes, or a warning when the project has no wire to run.
@@ -37,7 +37,7 @@ impl NovoApp {
     }
 
     /// Asks where to save the list and writes it. Cancelling writes nothing.
-    pub(super) fn ask_wire_it(&mut self) -> Option<PathBuf> {
+    pub(in crate::app) fn ask_wire_it(&mut self) -> Option<PathBuf> {
         let bytes = self.wire_it_pdf_or_warn()?;
         let (dir, stem) = self.export_base()?;
         let path = Self::pick_pdf(
@@ -50,10 +50,10 @@ impl NovoApp {
 
     /// The list next to the project, `<project> wire-it list.pdf`.
     #[cfg(test)]
-    pub(super) fn export_wire_it(&mut self) -> Option<PathBuf> {
+    pub(in crate::app) fn export_wire_it(&mut self) -> Option<PathBuf> {
         let bytes = self.wire_it_pdf_or_warn()?;
         let (dir, stem) = self.export_base()?;
-        let path = super::pdf::replaceable_path(&dir.join(format!("{stem} wire-it list.pdf")));
+        let path = crate::app::pdf::replaceable_path(&dir.join(format!("{stem} wire-it list.pdf")));
         self.write_wire_it(&path, &bytes)
     }
 
