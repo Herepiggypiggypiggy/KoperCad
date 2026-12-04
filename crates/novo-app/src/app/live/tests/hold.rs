@@ -3,7 +3,7 @@
 
 use eframe::egui;
 
-use super::gate1_tests::Drive;
+use crate::app::gate1_tests::Drive;
 
 struct Rig {
     d: Drive,

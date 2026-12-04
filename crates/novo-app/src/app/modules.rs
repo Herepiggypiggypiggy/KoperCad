@@ -208,10 +208,6 @@ mod learn_suite;
 mod learn_ui;
 mod link;
 mod live;
-mod live_anim;
-mod live_flow;
-#[cfg(test)]
-mod live_hold_tests;
 mod machine;
 #[cfg(test)]
 mod machine_tests;
@@ -261,13 +257,7 @@ mod selection_sheet_tests;
 mod sheet_import;
 mod sheets;
 mod shortcuts_sheet;
-mod sim_chip;
-#[cfg(test)]
-mod sim_chip_tests;
-mod sim_flags;
-#[cfg(test)]
-mod sim_flags_tests;
-mod simulate;
+mod sim;
 mod single_line_view;
 #[cfg(test)]
 mod single_line_view_tests;

@@ -3,11 +3,11 @@
 
 use eframe::egui;
 
-use super::gate1_tests::Drive;
-use super::heat_status::SimStatus;
-use super::sim_chip::{Ask, Tone, describe};
-use super::test_support::drive_with_cabinet;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+use crate::app::heat_status::SimStatus;
+use crate::app::sim::chip::{Ask, Tone, describe};
+use crate::app::test_support::drive_with_cabinet;
 
 fn running(stopping: bool) -> SimStatus {
     SimStatus::Running {
@@ -71,9 +71,12 @@ fn every_state_has_words_and_the_one_fitting_action() {
 }
 
 fn chip_rect(ctx: &egui::Context) -> Option<egui::Rect> {
-    let layer = egui::LayerId::new(egui::Order::Middle, super::panel::id("sim_status_chip"));
+    let layer = egui::LayerId::new(
+        egui::Order::Middle,
+        crate::app::panel::id("sim_status_chip"),
+    );
     ctx.memory(|m| m.areas().visible_last_frame(&layer))
-        .then(|| ctx.memory(|m| m.area_rect(super::panel::id("sim_status_chip"))))
+        .then(|| ctx.memory(|m| m.area_rect(crate::app::panel::id("sim_status_chip"))))
         .flatten()
 }
 
@@ -111,7 +114,7 @@ fn the_3d_view_shows_the_chip_with_heat_off_and_every_panel_closed() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "view.3d", None);
     assert!(!d.app.cabinet.heat.on);
-    super::panel_dock::set_dialogs_dock_by_default(&ctx, true);
+    crate::app::panel_dock::set_dialogs_dock_by_default(&ctx, true);
     let size = egui::vec2(1366.0, 768.0);
     for _ in 0..4 {
         d.frame_sized(size, Vec::new());
@@ -124,12 +127,12 @@ fn the_3d_view_shows_the_chip_with_heat_off_and_every_panel_closed() {
     // The strip over the picture is gone: its content is a pane of the
     // right strip, so the panels start at the top of the view.
     assert!(
-        super::panel_dock::slot_of(&ctx, "view3d_toolbar").is_some(),
+        crate::app::panel_dock::slot_of(&ctx, "view3d_toolbar").is_some(),
         "the 3D view pane opens docked"
     );
     assert_eq!(
-        super::view3d_controls::below(&ctx),
-        super::panel::MARGIN,
+        crate::app::view3d_controls::below(&ctx),
+        crate::app::panel::MARGIN,
         "nothing covers the top left of the view"
     );
 }
@@ -181,10 +184,10 @@ fn the_cabinet_shows_the_same_chip_in_the_status_bar() {
 
 #[test]
 fn a_run_with_no_heat_source_says_so_plainly() {
-    use super::heat::nothing_to_heat;
-    let mut snap = super::heat_3d_tests::snapshot();
+    use crate::app::heat::nothing_to_heat;
+    let mut snap = crate::app::heat_3d_tests::snapshot();
     snap.devices.clear();
     assert!(nothing_to_heat(&snap));
-    assert!(super::heat::NOTHING_TO_HEAT.starts_with("Nothing to heat"));
-    assert!(!super::heat::NOTHING_TO_HEAT.contains("balance"));
+    assert!(crate::app::heat::NOTHING_TO_HEAT.starts_with("Nothing to heat"));
+    assert!(!crate::app::heat::NOTHING_TO_HEAT.contains("balance"));
 }
