@@ -3,8 +3,8 @@
 
 use novo_core::{DeviceTag, PageKind};
 
-use super::example::EXAMPLE_NAME;
-use super::gate1_tests::Drive;
+use crate::app::example::EXAMPLE_NAME;
+use crate::app::gate1_tests::Drive;
 use crate::actions::Action;
 
 fn drive() -> (tempfile::TempDir, Drive) {
@@ -285,7 +285,7 @@ fn the_example_survives_a_pxf_round_trip() {
     };
 
     let mut doc = Document::default();
-    super::example::build_example(&mut doc).unwrap();
+    crate::app::example::build_example(&mut doc).unwrap();
     let before = doc.project();
     let out = write_pxf(before, &PxfWriteOptions::default());
     let file = read_pxf_str(&out.text).unwrap();
@@ -350,7 +350,7 @@ fn the_example_cabinet_door_room_problem_is_a_flag_on_the_plate() {
         .find(|s| s.tag.to_string() == "+CAB")
         .unwrap();
     let l = novo_layout::model::load(p, cab.id).unwrap();
-    let flags = super::cabinet_flags::plate_flags(&d.app.wb.flags.store, &l, cab.id);
+    let flags = crate::app::cabinet_flags::plate_flags(&d.app.wb.flags.store, &l, cab.id);
     assert!(
         flags
             .iter()
@@ -392,8 +392,8 @@ fn the_example_parts_state_the_same_ac3_current_in_text_and_input() {
         let Some(stated) = ac3_in_text(&part.description) else {
             continue;
         };
-        let info = super::inspector::device_info(project, None, None, device.id).unwrap();
-        let at = super::inspector::DEVICE_INPUTS
+        let info = crate::app::inspector::device_info(project, None, None, device.id).unwrap();
+        let at = crate::app::inspector::DEVICE_INPUTS
             .iter()
             .position(|(key, ..)| *key == "ac3_current_a")
             .unwrap();
@@ -425,7 +425,7 @@ fn reopening_a_saved_project_adds_no_pages_and_is_clean() {
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::NewProject);
     d.frame();
-    super::route_all_tests::wired_cabinet(&mut d);
+    crate::app::route_all_tests::wired_cabinet(&mut d);
     let saved_pages = d.doc().project().pages().count();
     let file = dir.path().join("Reopen.novo");
     assert!(d.app.save_to(&file));

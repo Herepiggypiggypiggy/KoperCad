@@ -17,11 +17,11 @@ use novo_editor::geometry::Target;
 use novo_layout::enclosure::{Door, Enclosure, Hinge};
 
 /// A symbol and one of its pins, by the pin's name in the library.
-pub(super) type Pin<'a> = (SymbolId, &'a str);
+pub(in crate::app) type Pin<'a> = (SymbolId, &'a str);
 
 /// One end of a wire: a pin or a junction.
 #[derive(Clone, Copy)]
-pub(super) enum End<'a> {
+pub(in crate::app) enum End<'a> {
     Pin(Pin<'a>),
     /// A pin by position in the symbol (first, second), for contacts and
     /// coils whose pin names depend on the contact numbers already used.
@@ -29,12 +29,12 @@ pub(super) enum End<'a> {
     Junction(novo_core::JunctionId),
 }
 
-pub(super) fn tag(text: &str) -> DeviceTag {
+pub(in crate::app) fn tag(text: &str) -> DeviceTag {
     DeviceTag::parse(text).expect("the example tags are valid")
 }
 
 /// Adds a drawn page filed under `structure` (`=MCC+CAB`).
-pub(super) fn add_page(
+pub(in crate::app) fn add_page(
     tx: &mut Tx<'_>,
     name: &str,
     title: &str,
@@ -49,7 +49,7 @@ pub(super) fn add_page(
 }
 
 /// Drawing helper bound to one transaction and one current page.
-pub(super) struct Kit<'a, 't> {
+pub(in crate::app) struct Kit<'a, 't> {
     pub tx: &'a mut Tx<'t>,
     pub page: PageId,
     catalog: Catalog,
@@ -325,7 +325,7 @@ impl<'a, 't> Kit<'a, 't> {
 /// An article not in the starter catalog. Planning values, marked as such:
 /// there is no maker name to make an order number look verified.
 #[derive(Clone, Copy)]
-pub(super) struct Article {
+pub(in crate::app) struct Article {
     pub order: &'static str,
     pub description: &'static str,
     pub size: (f64, f64, f64),
@@ -337,7 +337,7 @@ pub(super) struct Article {
 /// starter catalog are named by (maker, order number) only and get their data
 /// from it when the example is finished (`give_parts_their_data`).
 #[derive(Default)]
-pub(super) struct Parts {
+pub(in crate::app) struct Parts {
     made: BTreeMap<(String, String), novo_core::PartId>,
 }
 
@@ -432,7 +432,7 @@ impl Parts {
 /// The footprint of a terminal strip: no single part, so its own size.
 /// `blocks` of `pitch` mm plus two end covers; 0.3 W a block at rated
 /// current, the starter catalog's estimate.
-pub(super) fn size_strip(
+pub(in crate::app) fn size_strip(
     tx: &mut Tx<'_>,
     strip: DeviceId,
     blocks: usize,
@@ -456,7 +456,7 @@ pub(super) fn size_strip(
 }
 
 /// A cabinet with a mounting plate and a right-hinged door.
-pub(super) fn enclosure(plate: (f64, f64), outside: (f64, f64, f64)) -> (MountingPlate, Enclosure) {
+pub(in crate::app) fn enclosure(plate: (f64, f64), outside: (f64, f64, f64)) -> (MountingPlate, Enclosure) {
     (
         MountingPlate {
             width: plate.0,
@@ -480,7 +480,7 @@ pub(super) fn enclosure(plate: (f64, f64), outside: (f64, f64, f64)) -> (Mountin
 }
 
 /// What the finishing step of an example needs to know.
-pub(super) struct Finish<'a> {
+pub(in crate::app) struct Finish<'a> {
     pub name: &'a str,
     pub description: &'a str,
     /// The cabinet's location tag (`+CAB`).
@@ -495,12 +495,12 @@ pub(super) struct Finish<'a> {
 /// motor starter does it: files the pages by their tags, numbers the wires,
 /// copies catalog data into the parts, plans the cabinet (rails, ducts and
 /// places, the same as Place all) and states the supply.
-pub(super) fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResult<()> {
-    super::outline::tree::auto_file(tx)?;
+pub(in crate::app) fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResult<()> {
+    crate::app::outline::tree::auto_file(tx)?;
     novo_numbering::number_new_wires(tx)?;
-    super::example::give_parts_their_data(tx)?;
-    let cab = super::example::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;
-    super::example::plan_cabinet(tx, cab)?;
+    super::give_parts_their_data(tx)?;
+    let cab = super::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;
+    super::plan_cabinet(tx, cab)?;
     tx.set_info(|info| {
         info.name = finish.name.into();
         info.description = finish.description.into();
@@ -517,7 +517,7 @@ pub(super) fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResult<()> {
 
 /// A vertical chain of two-pin elements (a control circuit rung): where the
 /// next element goes and the end it hangs from.
-pub(super) struct Col<'a> {
+pub(in crate::app) struct Col<'a> {
     pub x: f64,
     pub y: f64,
     pub last: End<'a>,
@@ -591,7 +591,7 @@ impl<'a, 't> Kit<'a, 't> {
 }
 
 /// Gives every wire that has no cross-section `mm2` (the control wiring).
-pub(super) fn fill_sections(tx: &mut Tx<'_>, mm2: f64) -> ModelResult<()> {
+pub(in crate::app) fn fill_sections(tx: &mut Tx<'_>, mm2: f64) -> ModelResult<()> {
     let bare: Vec<WireId> = tx
         .project()
         .wires()
@@ -607,7 +607,7 @@ pub(super) fn fill_sections(tx: &mut Tx<'_>, mm2: f64) -> ModelResult<()> {
 /// Gives a terminal strip its footprint (`blocks` terminal blocks) and the
 /// catalog blocks its feed-through, neutral and protective earth terminals
 /// are made of.
-pub(super) fn style_strip(
+pub(in crate::app) fn style_strip(
     tx: &mut Tx<'_>,
     parts: &mut Parts,
     strip: DeviceId,

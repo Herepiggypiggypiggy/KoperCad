@@ -10,14 +10,14 @@ use novo_thermal::{Options, simulate_steady_with};
 type Build = fn(&mut Document) -> ModelResult<novo_core::ChangeSet>;
 
 const NEW: &[(&str, Build)] = &[
-    ("door", super::example_door::build_door_example as Build),
+    ("door", crate::app::example::door::build_door_example as Build),
     (
         "conveyor",
-        super::example_conveyor::build_conveyor_example as Build,
+        crate::app::example::conveyor::build_conveyor_example as Build,
     ),
     (
         "filling",
-        super::example_filling::build_filling_example as Build,
+        crate::app::example::filling::build_filling_example as Build,
     ),
 ];
 
@@ -246,12 +246,12 @@ fn assert_reverses(p: &novo_core::Project, forward: &str, backward: &str) {
 
 #[test]
 fn the_door_contactors_reverse_the_motor() {
-    let doc = built(super::example_door::build_door_example as Build);
+    let doc = built(crate::app::example::door::build_door_example as Build);
     assert_reverses(doc.project(), "=DOR+CAB-K1", "=DOR+CAB-K2");
 }
 
 #[test]
 fn the_crane_hoist_contactors_reverse_the_motor() {
-    let doc = built(super::example_crane::build_crane_example as Build);
+    let doc = built(crate::app::example::crane::build_crane_example as Build);
     assert_reverses(doc.project(), "=CRN+CAB-K11", "=CRN+CAB-K12");
 }
