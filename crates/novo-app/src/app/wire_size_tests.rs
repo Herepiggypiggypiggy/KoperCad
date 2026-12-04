@@ -62,3 +62,71 @@ fn a_stated_section_still_decides_the_thickness() {
         );
     }
 }
+
+#[test]
+fn a_thin_protective_wire_next_to_thick_phases_is_a_check_error_and_a_thick_one_is_not() {
+    use novo_core::PotentialKind;
+    let (p, _) = example();
+    let netlist = p.netlist();
+    let pe_wires: Vec<novo_core::WireId> = p
+        .wires()
+        .filter(|w| {
+            netlist
+                .net_of_wire(w)
+                .and_then(|n| netlist.net(n).potential())
+                .and_then(|pid| p.potential(pid))
+                .is_some_and(|pot| pot.kind == PotentialKind::ProtectiveEarth)
+        })
+        .map(|w| w.id)
+        .collect();
+    assert!(!pe_wires.is_empty(), "the example has protective earth wires");
+    let phases: Vec<_> = p
+        .wires()
+        .filter(|w| !pe_wires.contains(&w.id))
+        .map(|w| w.id)
+        .collect();
+    let with = |pe_mm2: f64| {
+        let mut doc = novo_core::Document::new(p.clone());
+        let (pe, ph) = (pe_wires.clone(), phases.clone());
+        doc.transact("Sections", |tx| {
+            for id in ph {
+                tx.update::<novo_core::Wire>(id, |w| w.cross_section_mm2 = Some(6.0))?;
+            }
+            for id in pe {
+                tx.update::<novo_core::Wire>(id, |w| w.cross_section_mm2 = Some(pe_mm2))?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        doc.into_project()
+    };
+    let flagged = |project: &novo_core::Project| -> Vec<novo_core::WireId> {
+        novo_checks::check(project)
+            .into_iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::ProtectiveConductor)
+            .flat_map(|p| p.at)
+            .filter_map(|a| match a {
+                novo_core::AnyId::Wire(w) => Some(w),
+                _ => None,
+            })
+            .collect()
+    };
+    let thin = with(1.5);
+    let sizes = novo_checks::wire_size::size_wires(
+        &thin,
+        &thin.netlist(),
+        &novo_checks::calc::tables::TableSet::builtin(),
+    );
+    assert!(
+        sizes
+            .conductors
+            .values()
+            .any(|c| c.verdict == novo_checks::wire_size::Verdict::Undersized
+                && (c.required_mm2 - 6.0).abs() < 1e-9),
+        "{:?}",
+        sizes.conductors
+    );
+    assert!(!flagged(&thin).is_empty());
+    assert!(flagged(&with(6.0)).is_empty());
+}
+

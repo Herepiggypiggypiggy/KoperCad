@@ -136,6 +136,7 @@ pub mod safety;
 pub mod single_line;
 pub mod standards;
 mod waiver;
+pub mod wire_conductors;
 pub mod wire_size;
 
 use std::cmp::Ordering;
@@ -932,6 +933,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     conn_points::run(&cx, &mut problems);
     pin_names::pin_names(&cx, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
+    wire_conductors::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     plant::run(&cx, netlist, &mut problems);
     physical::unplaced_devices(&cx, &mut problems);
     physical::routing(&cx, &mut problems);

@@ -162,6 +162,8 @@ impl WireSize {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct WireSizes {
     pub by_wire: BTreeMap<WireId, WireSize>,
+    /// Protective and neutral wires of the runs, against their phases.
+    pub conductors: BTreeMap<WireId, crate::wire_conductors::ConductorSize>,
 }
 
 impl WireSizes {
@@ -233,13 +235,13 @@ fn owner(project: &Project, symbol: SymbolId) -> (u8, u64) {
 
 /// The two devices a wire joins, smaller first: the phases of one run lie
 /// between the same two devices even when each ends on its own terminal.
-fn pair_of(project: &Project, wire: &Wire) -> Option<Pair> {
+pub(crate) fn pair_of(project: &Project, wire: &Wire) -> Option<Pair> {
     let a = owner(project, wire.from.as_pin()?.symbol);
     let b = owner(project, wire.to.as_pin()?.symbol);
     Some(if a <= b { (a, b) } else { (b, a) })
 }
 
-type Pair = ((u8, u64), (u8, u64));
+pub(crate) type Pair = ((u8, u64), (u8, u64));
 
 /// The smallest standard section whose `Iz = Iz0 · k1 · k2` is at least
 /// `design_a` for the installation: the textbook selection step of
@@ -488,6 +490,7 @@ pub fn size_from(
             }
         }
     }
+    out.conductors = crate::wire_conductors::size_conductors(project, &netlist, diagram);
     out
 }
 

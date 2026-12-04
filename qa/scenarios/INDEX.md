@@ -240,7 +240,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1809-crane-sim-example | Crane simulation example: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1366x768 |  | 104 | - |
 | 1809b-crane-sim-example-1920 | Crane simulation example at 1920x1080: opens from Templates and examples, the radio moves hoist, bridge and crab through the drawn circuit | Simulate | 1920x1080 |  | 104 | - |
 | 181-legend-with-tall-card | Heat legend under a lesson card: the scale lies flat, ticks are readable, the notes scroll | Cabinet | both |  | 29 | - |
-| 1810-3d-heat-cloud-same-from-every-angle | 3D Heat: the cloud keeps its density from every angle and 100 C+ air is white-hot | 3D | both |  | 41 | - |
+| 1810-3d-heat-cloud-same-from-every-angle | 3D Heat: the cloud keeps its density from every angle and 100 C+ air is white-hot | 3D | both |  | 47 | - |
 | 18110-status-bar-heat-chip | Simulation status is a status bar slot in Cabinet and 3D, no floating chip | Heat | both |  | 32 | - |
 | 18111-status-bar-defect-and-fast-keys | Defect warning and Fast keys progress are status bar chips under Live | Live | both |  | 30 | 26 |
 | 18120-3d-no-floating-chips | 3D and Cabinet have no floating chips: the 3D view pane and the tool strips are docked panes | 3D | both |  | 28 | - |
@@ -833,6 +833,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2424-pin-company-new-project | Pin names: a new project offers the company pin names file (1366x768) | Schematic | 1366x768 |  | 69 | - |
 | 2425-pin-company-new-project-1920 | Pin names: a new project offers the company pin names file (1920x1080) | Schematic | 1920x1080 |  | 69 | - |
 | 24250-wire-list-needs-section-column | Wire list: the Needs mm² and Sizing columns are in view | Reports | both |  | 13 | - |
+| 24253-thin-protective-wire-in-the-issues-list | Issues: a protective wire thinner than its phases need is listed as an error | Check | both |  | 7 | - |
 | 2430-drive-hoist-floor | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1366x768) | Simulate | 1366x768 |  | 27 | - |
 | 2430b-drive-hoist-floor-1920 | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1920x1080) | Simulate | 1920x1080 |  | 27 | - |
 | 2431-drive-hoist-floor-property-section | Drive hoist property section: floor under the hook, rope stiffness and rope damping rows on the motor (1366x768) | Simulate | 1366x768 |  | 21 | - |

@@ -1,0 +1,12 @@
+@title Issues: a protective wire thinner than its phases need is listed as an error
+@area Check
+@sizes 1366x768 1920x1080
+# Where it is: the error pill in the top bar opens the Issues list. The phases are 6 mm², the protective wire
+# 1.5 mm²; Table 54.2 asks for 6 mm². The wire list's Needs mm² column says the same.
+open qa/fixtures/wire-sizing-thin-pe.novo
+wait 30
+click_text "error"
+wait 10
+shot issues
+expect "protective conductor is"
+check_layout
