@@ -1,0 +1,95 @@
+{
+ "id": "bench-edit-contactor-with-far-contact",
+ "category": "bench-edit",
+ "title": "Change a contactor that is also drawn on another page.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Motor"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Motor starter DOL",
+    "page": "1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:1",
+    "potential": "L1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:3",
+    "potential": "L2"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F1:5",
+    "potential": "L3"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": {
+     "symbol_id": 14,
+     "pin": "1"
+    },
+    "potential": "PE"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-F3:1",
+    "potential": "L1"
+   }
+  },
+  {
+   "action": "terminate_pin",
+   "args": {
+    "pin": "-K1:A2",
+    "potential": "N"
+   }
+  },
+  {
+   "action": "add_page",
+   "args": {
+    "name": "2",
+    "title": "Signals"
+   }
+  },
+  {
+   "action": "place_symbol",
+   "args": {
+    "symbol": "iec/contacts/no",
+    "page": "2",
+    "parent": "-K1"
+   }
+  },
+  {
+   "action": "number_wires",
+   "args": {}
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Rename the motor contactor -K1 to -K5. It also has a contact drawn on page 2: afterwards that contact must still belong to the contactor and nothing may be left without its coil."
+  }
+ ],
+ "expect": {
+  "errors_max": 0,
+  "verified": true,
+  "edit_score_min": 70
+ }
+}

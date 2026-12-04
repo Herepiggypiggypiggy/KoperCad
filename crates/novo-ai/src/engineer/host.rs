@@ -309,6 +309,29 @@ impl EngineerHost {
         }
     }
 
+    fn page_map(&mut self, input: &Value) -> ToolReply {
+        if !self.scope.allows(DataScope::Project) {
+            return self.denied(DataScope::Project);
+        }
+        let found = super::resolve::page_arg(&self.draft, input).and_then(|id| {
+            self.draft
+                .page(id)
+                .ok_or_else(|| "no such page".to_string())
+        });
+        match found {
+            Ok(page) => ToolReply {
+                text: super::super::tools::clip_for_tools(
+                    &super::pagemap::page_map(&self.draft, library(), page).to_string(),
+                ),
+                is_error: false,
+            },
+            Err(e) => ToolReply {
+                text: e,
+                is_error: true,
+            },
+        }
+    }
+
     fn view_page(&mut self, input: &Value) -> ToolReply {
         if !self.scope.allows(DataScope::Project) {
             return self.denied(DataScope::Project);
@@ -350,6 +373,54 @@ impl EngineerHost {
                 } else {
                     findings.join("; ")
                 }
+            ),
+            is_error: false,
+        }
+    }
+
+    fn view_cabinet(&mut self, input: &Value) -> ToolReply {
+        if !self.scope.allows(DataScope::Project) {
+            return self.denied(DataScope::Project);
+        }
+        let id = match super::cabinet::enclosure_arg(&self.draft, input) {
+            Ok(id) => id,
+            Err(e) => {
+                return ToolReply {
+                    text: e,
+                    is_error: true,
+                };
+            }
+        };
+        let Some((png, scale)) = super::cabinet_picture::cabinet_png(&self.draft, id) else {
+            return ToolReply {
+                text: "the enclosure has no mounting plate yet; call build_cabinet".into(),
+                is_error: true,
+            };
+        };
+        self.images.push(crate::image::Image::png(&png));
+        let section = super::cabinet::section(&self.draft);
+        let mine = section
+            .as_array()
+            .and_then(|l| {
+                let tag = self
+                    .draft
+                    .get::<novo_core::Structure>(id)
+                    .map(|s| s.tag.to_string())?;
+                l.iter().find(|e| e["enclosure"] == tag.as_str())
+            })
+            .cloned()
+            .unwrap_or(Value::Null);
+        ToolReply {
+            text: super::super::tools::clip_for_tools(
+                &json!({
+                    "picture": format!("the plate drawn at {scale:.2} pixels per mm, millimetres from the top left, x right, y down; grey rails, tan ducts, devices shaded white to red by power loss (planning value) with their tags, orange outline = size is a guess, red outline = overlap or off the plate, blue = routed wires"),
+                    "layout_problems": mine["layout_problems"],
+                    "not_placed_yet": mine["not_placed_yet"],
+                    "door_problems": mine["door_problems"],
+                    "wire_runs": super::cabinet_build::runs_text(&self.draft, id),
+                    "next": "fix what is listed with move/turn/unplace actions or build_cabinet again; heat_estimate gives the temperatures",
+                })
+                .to_string(),
             ),
             is_error: false,
         }
@@ -680,6 +751,27 @@ impl ToolHost for EngineerHost {
                 "required": ["page"]},
         }));
         specs.push(json!({
+            "name": "view_cabinet",
+            "description": "Shows you a picture of an enclosure's mounting plate in your draft: \
+                            rails, ducts, every device with its tag shaded by its power loss, \
+                            guessed sizes and overlaps outlined, and the routed wires; plus the \
+                            layout problems, devices not placed and the wire run summary. Look at \
+                            it after build_cabinet and before you say the cabinet is done.",
+            "input_schema": {"type": "object", "properties": {"enclosure": {"type": "string"}}},
+        }));
+        specs.push(json!({
+            "name": "page_map",
+            "description": "Maps what is ALREADY on a page of your draft, in numbers: the drawing \
+                            area, every part with its box and its pins (absolute x, y and whether \
+                            the pin is wired), the circuits (parts wired together, with the pins \
+                            still open), columns and rows the parts line up in, and the free \
+                            regions where something new fits. Read it before changing a page \
+                            somebody drew: add into a free region, or call make_room to open a \
+                            gap, and never place on top of what is there.",
+            "input_schema": {"type": "object", "properties": {"page": {"type": "string"}},
+                "required": ["page"]},
+        }));
+        specs.push(json!({
             "name": "set_plan",
             "description": "Shows the person your plan as a checklist and keeps it current. Call \
                             it first for any job of more than two edits, and again as steps \
@@ -750,6 +842,8 @@ impl EngineerHost {
             "set_plan" => self.set_plan(input),
             "ask_user" => self.ask(input),
             "view_page" => self.view_page(input),
+            "view_cabinet" => self.view_cabinet(input),
+            "page_map" => self.page_map(input),
             other => self.reads.call(other, input),
         }
     }

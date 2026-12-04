@@ -1,8 +1,4 @@
 mod addons;
-mod addons_look;
-#[cfg(test)]
-mod addons_look_tests;
-mod addons_widgets;
 mod app_menu;
 #[cfg(test)]
 mod app_menu_tests;
@@ -43,18 +39,9 @@ mod cabinet_rules_panel;
 mod cabinet_surface_move;
 mod cabinet_surface_size;
 mod cabinet_surfaces;
-mod cable_controls;
-mod cable_cores;
-#[cfg(test)]
-mod cable_cores_tests;
-#[cfg(test)]
-mod cable_proposals_fixture_tests;
+mod cable;
 mod calc_busbar;
 mod calculations;
-mod calculations_busbar;
-mod calculations_mechanical;
-#[cfg(test)]
-mod calculations_tests;
 mod centre;
 mod change_report;
 mod changes;
@@ -111,9 +98,7 @@ mod emc_tests;
 mod emc_view;
 mod empty_export;
 mod enclosure_pick;
-mod eplan_export;
-mod eplan_import;
-mod eplan_parts;
+mod eplan;
 mod error_words;
 mod example;
 mod example_blocks;
@@ -301,19 +286,12 @@ mod project_rules;
 mod project_settings;
 mod protection;
 mod rail;
-mod rail_3d;
-mod rail_cabinet;
-mod rail_reports;
-mod rail_schematic;
 mod reports;
 mod reports_queries;
 mod reports_view;
 mod review_notes;
 mod revisions;
 mod safety;
-mod safety_calc;
-mod safety_functions;
-mod safety_report;
 mod scene_dump;
 mod selection_sheet;
 #[cfg(test)]
@@ -408,21 +386,13 @@ mod whats_new;
 mod wheel;
 mod winch_scenarios;
 mod window_help;
-mod wire_it_export;
-mod wire_panel;
-#[cfg(test)]
-mod wire_panel_tests;
-mod wire_production;
+mod wire;
 mod workbench;
 mod workpack;
 mod workshop;
 mod workspace;
 mod xref;
 
-#[cfg(test)]
-mod addons_tests;
-#[cfg(test)]
-mod addons_trust_tests;
 #[cfg(test)]
 mod bench_tests;
 #[cfg(test)]
@@ -471,8 +441,6 @@ mod compare_tests;
 mod context_menu_tests;
 #[cfg(test)]
 mod devices_drawer_tests;
-#[cfg(test)]
-mod eplan_ui_tests;
 #[cfg(test)]
 mod error_words_tests;
 #[cfg(test)]
@@ -548,12 +516,6 @@ mod problem_census_wiring_tests;
 #[cfg(test)]
 mod protection_tests;
 #[cfg(test)]
-mod rail_reports_tests;
-#[cfg(test)]
-mod rail_tests;
-#[cfg(test)]
-mod rail_workspaces_tests;
-#[cfg(test)]
 mod read_only_tests;
 #[cfg(test)]
 mod recover_tests;
@@ -573,6 +535,7 @@ mod scale_tests;
 mod shortcuts_sheet_tests;
 #[cfg(test)]
 mod small_window_tests;
+mod state;
 #[cfg(test)]
 mod tips_tests;
 #[cfg(test)]
@@ -581,8 +544,6 @@ mod ui_gaps_tests;
 mod variants_tests;
 #[cfg(test)]
 mod whats_new_tests;
-#[cfg(test)]
-mod wire_set_tests;
 #[cfg(test)]
 mod wiring_fix_tests;
 #[cfg(test)]

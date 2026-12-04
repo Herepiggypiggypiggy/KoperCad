@@ -20,23 +20,23 @@ const RULER: Rgb<u8> = Rgb([210, 210, 210]);
 /// Longest side of the picture in pixels.
 const LONG_SIDE: f64 = 1500.0;
 
-struct Canvas {
-    img: RgbImage,
-    s: f64,
+pub(super) struct Canvas {
+    pub(super) img: RgbImage,
+    pub(super) s: f64,
 }
 
 impl Canvas {
-    fn px(&self, p: Point) -> (i64, i64) {
+    pub(super) fn px(&self, p: Point) -> (i64, i64) {
         ((p.x * self.s).round() as i64, (p.y * self.s).round() as i64)
     }
 
-    fn dot(&mut self, x: i64, y: i64, c: Rgb<u8>) {
+    pub(super) fn dot(&mut self, x: i64, y: i64, c: Rgb<u8>) {
         if x >= 0 && y >= 0 && (x as u32) < self.img.width() && (y as u32) < self.img.height() {
             self.img.put_pixel(x as u32, y as u32, c);
         }
     }
 
-    fn line(&mut self, a: Point, b: Point, c: Rgb<u8>) {
+    pub(super) fn line(&mut self, a: Point, b: Point, c: Rgb<u8>) {
         let (mut x0, mut y0) = self.px(a);
         let (x1, y1) = self.px(b);
         let (dx, dy) = ((x1 - x0).abs(), -(y1 - y0).abs());
@@ -59,7 +59,7 @@ impl Canvas {
         }
     }
 
-    fn poly(&mut self, pts: &[Point], closed: bool, c: Rgb<u8>) {
+    pub(super) fn poly(&mut self, pts: &[Point], closed: bool, c: Rgb<u8>) {
         for w in pts.windows(2) {
             self.line(w[0], w[1], c);
         }
@@ -68,7 +68,7 @@ impl Canvas {
         }
     }
 
-    fn disc(&mut self, p: Point, r: i64, c: Rgb<u8>) {
+    pub(super) fn disc(&mut self, p: Point, r: i64, c: Rgb<u8>) {
         let (cx, cy) = self.px(p);
         for y in -r..=r {
             for x in -r..=r {
@@ -79,7 +79,7 @@ impl Canvas {
         }
     }
 
-    fn text(&mut self, at: Point, text: &str, scale: i64, c: Rgb<u8>) {
+    pub(super) fn text(&mut self, at: Point, text: &str, scale: i64, c: Rgb<u8>) {
         let (mut x, y) = self.px(at);
         for ch in text.chars() {
             if let Some(rows) = glyph(ch) {

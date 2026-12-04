@@ -81,6 +81,100 @@ fn new_tag(tx: &Tx<'_>, before: &BTreeSet<u64>) -> Option<String> {
         })
 }
 
+/// Gap kept between the new circuit and the edge of the free region it goes into, in mm.
+const INSET: f64 = 6.0;
+/// Extra room asked of `make_room` beyond what the circuit needs, in mm.
+const SLACK: f64 = 4.0;
+
+type Spot = layout::Rect;
+
+fn fits(region: &Spot, size: (f64, f64)) -> bool {
+    region.max_x - region.min_x >= size.0 + INSET && region.max_y - region.min_y >= size.1 + INSET
+}
+
+/// Where a circuit of `size` goes when the caller gave no position: the old
+/// default spot when that is clear, else the tightest free region of the page
+/// (`page_map`'s `free_regions`), else a gap opened with `make_room`.
+fn find_spot(
+    tx: &mut Tx<'_>,
+    env: &Env<'_>,
+    page: novo_core::PageId,
+    page_name: &str,
+    size: (f64, f64),
+) -> Result<(Point, String), String> {
+    let regions = |tx: &Tx<'_>| -> Vec<Spot> {
+        let p = tx.project();
+        p.page(page)
+            .map(|pg| super::pagemap::free_regions(p, env.library, pg, 20.0, 12))
+            .unwrap_or_default()
+    };
+    let pick = |regs: &[Spot]| -> Option<Point> {
+        regs.iter()
+            .filter(|r| fits(r, size))
+            .min_by(|a, b| {
+                let area = |r: &Spot| (r.max_x - r.min_x) * (r.max_y - r.min_y);
+                area(a).total_cmp(&area(b))
+            })
+            .map(|r| Point::new(r.min_x + INSET, r.min_y + INSET))
+    };
+    let regs = regions(tx);
+    // the default spot (right of the drawing, else below it) when it lies in clear space
+    let default = {
+        let p = tx.project();
+        let pg = p.page(page).ok_or("no such page")?;
+        layout::macro_origin(p, env.library, pg, Point::new(0.0, 0.0), size)
+    };
+    let default_box = Spot {
+        min_x: default.x,
+        min_y: default.y,
+        max_x: default.x + size.0,
+        max_y: default.y + size.1,
+    };
+    let clear = |b: &Spot| {
+        regs.iter().any(|r| {
+            b.min_x >= r.min_x && b.min_y >= r.min_y && b.max_x <= r.max_x && b.max_y <= r.max_y
+        })
+    };
+    if clear(&default_box) {
+        return Ok((default, String::new()));
+    }
+    if let Some(at) = pick(&regs) {
+        return Ok((at, " Placed in a free region of the page.".into()));
+    }
+    // nothing is big enough: open a gap beside the biggest region with make_room
+    let mut order = regs.clone();
+    order.sort_by(|a, b| {
+        let area = |r: &Spot| (r.max_x - r.min_x) * (r.max_y - r.min_y);
+        area(b).total_cmp(&area(a))
+    });
+    for r in order.iter().take(4) {
+        let need_w = size.0 + INSET - (r.max_x - r.min_x);
+        let need_h = size.1 + INSET - (r.max_y - r.min_y);
+        let attempts: Vec<Value> = if need_w > 0.0 && need_h <= 0.0 {
+            [r.min_x + 2.0, r.max_x - 2.0]
+                .iter()
+                .map(|x| json!({"page": page_name, "right_of_x": x, "by": (need_w + SLACK).ceil()}))
+                .collect()
+        } else if need_h > 0.0 && need_w <= 0.0 {
+            [r.min_y + 2.0, r.max_y - 2.0]
+                .iter()
+                .map(|y| json!({"page": page_name, "below_y": y, "by": (need_h + SLACK).ceil()}))
+                .collect()
+        } else {
+            continue;
+        };
+        for a in attempts {
+            if let Ok(said) = run(tx, env, "make_room", &a)
+                && let Some(at) = pick(&regions(tx))
+            {
+                return Ok((at, format!(" No free region was big enough, so: {said}.")));
+            }
+        }
+    }
+    // last resort: the old default, which the size check below may still refuse
+    Ok((default, String::new()))
+}
+
 pub fn build_circuit(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, String> {
     let page = resolve::page_arg(tx.project(), args)?;
     let page_name = tx
@@ -133,13 +227,20 @@ pub fn build_circuit(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
         let pg = p.page(page).ok_or("no such page")?;
         let a = layout::drawing_area(pg);
         let t = match (args["x"].as_f64(), args["y"].as_f64()) {
-            (Some(x), Some(y)) => Point::new(x, y),
-            (None, None) => {
-                layout::macro_origin(p, env.library, pg, Point::new(0.0, 0.0), (width, height))
-            }
+            (Some(x), Some(y)) => Some(Point::new(x, y)),
+            (None, None) => None,
             _ => return Err("give both x and y, or neither".into()),
         };
         (a, t)
+    };
+    let mut placed_note = String::new();
+    let top_left = match top_left {
+        Some(t) => t,
+        None => {
+            let (t, note) = find_spot(tx, env, page, &page_name, (width, height))?;
+            placed_note = note;
+            t
+        }
     };
     if top_left.x + width > area.max_x || top_left.y + height > area.max_y {
         return Err(format!(
@@ -208,7 +309,7 @@ pub fn build_circuit(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
         ));
     }
     Ok(format!(
-        "Build circuit on page {page_name}: {} devices in {} columns, {wires} wires, covering x {:.0} to {:.0}, y {:.0} to {:.0} mm. Tags: {}",
+        "Build circuit on page {page_name}: {} devices in {} columns, {wires} wires, covering x {:.0} to {:.0}, y {:.0} to {:.0} mm.{placed_note} Tags: {}",
         tags.len(),
         columns.len(),
         top_left.x,
@@ -292,5 +393,59 @@ mod tests {
             .apply("build_circuit", &json!({"page": "1", "columns": [col]}))
             .unwrap_err();
         assert!(e.contains("does not fit"), "{e}");
+    }
+
+    fn a_wall_of_fuses(h: &mut EngineerHost) {
+        let col: Vec<_> = (0..7)
+            .map(|i| json!({"ref": format!("W{i}"), "symbol": "fuse"}))
+            .collect();
+        h.apply(
+            "build_circuit",
+            &json!({"page": "1", "x": 200, "y": 25, "columns": [col]}),
+        )
+        .unwrap();
+    }
+
+    fn wide() -> serde_json::Value {
+        let cols: Vec<_> = (0..9)
+            .map(|i| json!([{"ref": format!("L{i}"), "symbol": "lamp"}]))
+            .collect();
+        json!({"page": "1", "columns": cols})
+    }
+
+    #[test]
+    fn a_circuit_goes_into_a_free_region_when_the_default_spot_is_taken() {
+        let mut h = host();
+        for _ in 0..8 {
+            h.apply("build_circuit", &lamp()).unwrap();
+        }
+        let said = h.apply("build_circuit", &lamp()).unwrap();
+        assert!(said.contains("Placed in a free region"), "{said}");
+        let found = layout::audit(h.draft(), crate::engineer::host::library());
+        assert!(found.iter().all(|l| l.severity != "warning"), "{found:?}");
+    }
+
+    #[test]
+    fn when_no_region_is_big_enough_a_gap_is_opened_with_make_room() {
+        let mut h = host();
+        a_wall_of_fuses(&mut h);
+        let before: Vec<_> = h
+            .draft()
+            .symbols()
+            .map(|s| (s.id, s.placement.origin.x))
+            .collect();
+        let said = h.apply("build_circuit", &wide()).unwrap();
+        assert!(said.contains("so: Moved"), "{said}");
+        // the wall moved as one block and the new circuit is clear of it
+        let moved: Vec<f64> = before
+            .iter()
+            .filter_map(|(id, x)| h.draft().symbol(*id).map(|s| s.placement.origin.x - x))
+            .collect();
+        assert!(
+            moved.iter().all(|d| (d - moved[0]).abs() < 0.01),
+            "{moved:?}"
+        );
+        let found = layout::audit(h.draft(), crate::engineer::host::library());
+        assert!(found.iter().all(|l| l.severity != "warning"), "{found:?}");
     }
 }

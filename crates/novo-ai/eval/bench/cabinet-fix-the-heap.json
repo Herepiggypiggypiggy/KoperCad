@@ -1,0 +1,69 @@
+{
+ "id": "bench-cabinet-fix-the-heap",
+ "category": "bench-edit",
+ "title": "Fix a cabinet plate whose devices are piled on top of each other.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Motor"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Motor starter DOL",
+    "page": "1"
+   }
+  },
+  {
+   "action": "add_cabinet",
+   "args": {
+    "tag": "+CAB1",
+    "width": 600,
+    "height": 800
+   }
+  },
+  {
+   "action": "place_in_cabinet",
+   "args": {
+    "device": "-F1",
+    "x": 40,
+    "y": 40
+   }
+  },
+  {
+   "action": "place_in_cabinet",
+   "args": {
+    "device": "-K1",
+    "x": 45,
+    "y": 45
+   }
+  },
+  {
+   "action": "place_in_cabinet",
+   "args": {
+    "device": "-F3",
+    "x": 50,
+    "y": 50
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "The cabinet plate is a mess: devices are on top of each other. Fix it so nothing overlaps and everything of the starter is on a rail."
+  }
+ ],
+ "expect": {
+  "keep_existing": true,
+  "errors_max": 0,
+  "verified": true,
+  "cabinet_placed": [
+   "-F1",
+   "-K1",
+   "-F3"
+  ],
+  "cabinet_problems_max": 0
+ }
+}

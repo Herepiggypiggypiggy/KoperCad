@@ -1,0 +1,46 @@
+@title Ask Claude wires a field device through a terminal strip and plans the cable (cable schedule)
+@area Assistant
+@sizes 1366x768
+@env KOPERCAD_AI_REPLAY=qa/replay/machine-field.json
+@env ANTHROPIC_API_KEY=sk-ant-api03-qa-replay-key-0000000000
+# Answers come from qa/replay/machine-field.json, nothing is sent. Consent is given the way a person does.
+click_text "New project"
+wait 20
+key ctrl+k
+wait 6
+text ask claude
+wait 8
+key Enter
+wait 10
+expect "Test replay"
+scroll 1200 300 -300
+wait 4
+click_text "Whole project"
+wait 4
+scroll 1200 300 -3000
+wait 4
+click_text "I have read this and agree"
+wait 4
+click_text "Turn Claude on" Button
+wait 8
+expect "Claude is on"
+click_text "" MultilineTextInput
+wait 3
+text Build a cabinet and a field lamp wired through a strip, with cables
+click_text Send Button
+wait 60
+expect "Apply"
+expect_not "outside the page frame"
+expect_not "overlap"
+expect "New pages: 2"
+expect "1 cable"
+expect "Cable schedule"
+expect "+CAB-X1"
+shot ask-claude-default-card
+check_layout
+click_text Apply Button
+wait 10
+expect "Applied"
+wait 10
+shot ask-claude-default-applied
+check_layout

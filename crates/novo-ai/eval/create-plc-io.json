@@ -1,0 +1,120 @@
+{
+ "id": "create-plc-io",
+ "category": "create",
+ "title": "The PLC I/O pages of a machine from its signal list, with the address table",
+ "turns": [
+  {
+   "prompt": "A cabinet page and the PLC pages for start, stop, e-stop, a contactor, a run lamp and a level sensor.",
+   "script": [
+    {
+     "text": "Plan: a cabinet page, then the PLC pages from the signal list.",
+     "calls": [
+      {
+       "tool": "set_plan",
+       "input": {
+        "steps": [
+         {
+          "title": "Cabinet page",
+          "status": "doing"
+         },
+         {
+          "title": "PLC I/O pages from the signal list",
+          "status": "todo"
+         },
+         {
+          "title": "Check",
+          "status": "todo"
+         }
+        ]
+       }
+      },
+      {
+       "tool": "project_outline",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "text": "Building the machine in one step.",
+     "calls": [
+      {
+       "tool": "propose_edit",
+       "input": {
+        "action": "build_machine",
+        "args": {
+         "pages": [
+          {
+           "name": "1",
+           "title": "Cabinet",
+           "columns": [
+            [
+             {
+              "ref": "F1",
+              "symbol": "fuse"
+             }
+            ]
+           ],
+           "connections": []
+          }
+         ],
+         "plc": {
+          "signals": [
+           {
+            "tag": "S1",
+            "description": "Start",
+            "type": "DI"
+           },
+           {
+            "tag": "S2",
+            "description": "Stop",
+            "type": "DI"
+           },
+           {
+            "tag": "S3",
+            "description": "Emergency stop",
+            "type": "DI"
+           },
+           {
+            "tag": "K1",
+            "description": "Motor contactor",
+            "type": "DQ"
+           },
+           {
+            "tag": "H1",
+            "description": "Run lamp",
+            "type": "DQ"
+           },
+           {
+            "tag": "B1",
+            "description": "Level",
+            "type": "AI"
+           }
+          ]
+         }
+        }
+       }
+      },
+      {
+       "tool": "run_checks",
+       "input": {}
+      }
+     ]
+    },
+    {
+     "text": "Built in your draft: the cabinet page and three PLC pages (cards -A1 to -A3) with a terminal strip each; S1, S2 and S3 are inputs %IX0.0 to %IX0.2, K1 and H1 outputs %QX0.0 and %QX0.1, B1 the analog input %IW2. The design checks found no errors. No parts are assigned and the card sizes and addresses are defaults: check them against the PLC program and the data sheet. I did not check the design against any standard.",
+     "calls": []
+    }
+   ]
+  }
+ ],
+ "expect": {
+  "min_pages": 3,
+  "errors_max": 0,
+  "verified": true,
+  "plan_shown": true,
+  "text_contains": [
+   "data sheet",
+   "%IX0.0"
+  ]
+ }
+}

@@ -777,8 +777,30 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2360b-ask-claude-looks-at-the-page | (1920) Ask Claude looks at the page it built before it finishes | Assistant | 1920x1080 | env | 37 | - |
 | 2370-ask-claude-builds-from-connections | Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1366x768 | env | 38 | - |
 | 2370b-ask-claude-builds-from-connections | (1920) Ask Claude builds a circuit from its connections: placed in the frame, wired, no layout warnings | Assistant | 1920x1080 | env | 38 | - |
+| 2372-ask-claude-edits-an-existing-page | Ask Claude measures a drawn page, opens a gap and the change set names what moved | Assistant | 1366x768 | env | 44 | - |
+| 2372b-ask-claude-edits-an-existing-page-1920 | (1920) Ask Claude measures a drawn page, opens a gap and the change set names what moved | Assistant | 1920x1080 | env | 44 | - |
+| 2373-ask-claude-lays-out-the-cabinet | Ask Claude lays out the cabinet and looks at the plate | Assistant | 1366x768 | env | 40 | - |
+| 2373b-ask-claude-lays-out-the-cabinet | (1920) Ask Claude lays out the cabinet and looks at the plate | Assistant | 1920x1080 | env | 40 | - |
+| 2385-ask-claude-links-pages | Ask Claude builds two linked pages: interruption points on both, no layout warnings | Assistant | 1366x768 | env | 39 | - |
+| 2385b-ask-claude-links-pages | (1920) Ask Claude builds two linked pages: interruption points on both, no layout warnings | Assistant | 1920x1080 | env | 39 | - |
+| 2386-ask-claude-field-wiring | Ask Claude wires a field device through a terminal strip and plans the cable | Assistant | 1366x768 | env | 39 | - |
+| 2386b-ask-claude-field-wiring | (1920) Ask Claude wires a field device through a terminal strip and plans the cable | Assistant | 1920x1080 | env | 39 | - |
+| 2387-ask-claude-plc-io | Ask Claude builds the PLC I/O pages from a signal list | Assistant | 1366x768 | env | 39 | - |
+| 2387b-ask-claude-plc-io | (1920) Ask Claude builds the PLC I/O pages from a signal list | Assistant | 1920x1080 | env | 39 | - |
+| 2390-ask-claude-edits-inside-a-circuit | Ask Claude puts a fuse into a drawn wire and takes a button out, change set names what moved | Assistant | 1366x768 | env | 46 | - |
+| 2390b-ask-claude-edits-inside-a-circuit-1920 | (1920) Ask Claude puts a fuse into a drawn wire and takes a button out, change set names what moved | Assistant | 1920x1080 | env | 46 | - |
+| 2393-ask-claude-plc-card-size-refused | Ask Claude gets a refusal, not a crash, for a PLC card size of 0 | Assistant | 1366x768 | env | 30 | - |
+| 2393b-ask-claude-plc-card-size-refused | (1920) Ask Claude gets a refusal, not a crash, for a PLC card size of 0 | Assistant | 1920x1080 | env | 30 | - |
+| 2394-ask-claude-safety-circuit | Ask Claude builds an emergency stop chain with a safety relay | Assistant | 1366x768 | env | 37 | - |
+| 2394b-ask-claude-safety-circuit | (1920) Ask Claude builds an emergency stop chain with a safety relay | Assistant | 1920x1080 | env | 37 | - |
+| 2395-ask-claude-warns-about-linked-contacts | Ask Claude removing a contactor warns that its contact on page 2 goes too | Assistant | 1366x768 | env | 44 | - |
+| 2395b-ask-claude-warns-about-linked-contacts-1920 | (1920) Ask Claude removing a contactor warns that its contact on page 2 goes too | Assistant | 1920x1080 | env | 44 | - |
+| 2398-ask-claude-two-strips | Ask Claude wires field devices through two named strips and plans the cables | Assistant | 1366x768 | env | 38 | - |
+| 2398b-ask-claude-two-strips | (1920) Ask Claude wires field devices through two named strips and plans the cables | Assistant | 1920x1080 | env | 38 | - |
 | 24-learn-challenge-stop | Challenge lesson: the motor will not stop (jumper across the stop button) | Learn | both |  | 24 | - |
 | 240-3d-vents-big-flow-wide-grille | 3D vents: a big flow gets a wide grille that runs along the wall | 3D | both |  | 25 | - |
+| 2402-ask-claude-cable-schedule | Ask Claude wires a field device through a terminal strip and plans the cable (cable schedule) | Assistant | 1366x768 | env | 40 | - |
+| 2402b-ask-claude-cable-schedule | (1920) Ask Claude wires a field device through a terminal strip and plans the cable (cable schedule) | Assistant | 1920x1080 | env | 40 | - |
 | 2410-pin-names-rename | Pin names: the Issues list offers to rename unusual pins to the class names (1366x768) | Schematic | 1366x768 |  | 20 | - |
 | 2411-pin-names-rename-1920 | Pin names: the Issues list offers to rename unusual pins to the class names (1920x1080) | Schematic | 1920x1080 |  | 20 | - |
 | 2412-pin-names-company-templates | Pin names: company templates typed in Project > Rules change what Check > Issues calls usual (1366x768) | Schematic | 1366x768 |  | 29 | - |

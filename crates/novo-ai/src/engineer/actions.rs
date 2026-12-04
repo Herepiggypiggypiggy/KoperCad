@@ -41,8 +41,13 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "build_circuit" => super::build::build_circuit(tx, env, args),
         "place_macro" => place_macro(tx, env, args),
         "place_symbol" => place_symbol(tx, env, args),
-        "connect" => connect(tx, args),
+        "connect" => connect(tx, env, args),
         "terminate_pin" => terminate_pin(tx, env, args),
+        "safety_circuit" => super::safety::safety_circuit(tx, env, args),
+        "plc_io" => super::plcio::plc_io(tx, env, args),
+        "add_cables" => super::field::add_cables(tx, env, args),
+        "build_machine" => super::machine::build_machine(tx, env, args),
+        "supply_pins" => super::supply::supply_pins(tx, env, args),
         "set_property" => set_property(tx, args),
         "describe_device" => describe_device(tx, args),
         "select_standards" => select_standards(tx, args),
@@ -52,6 +57,11 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "number_wires" => number_wires(tx),
         "remove_device" => remove_device(tx, args),
         "move_device" => move_device(tx, args),
+        "make_room" => super::edit_ops::make_room(tx, env.library, args),
+        "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
+        "insert_in_wire" => super::edit_wire::insert_in_wire(tx, env, args),
+        "replace_device" => super::edit_wire::replace_device(tx, env, args),
+        "remove_and_heal" => super::edit_wire::remove_and_heal(tx, args),
         "add_cabinet" => super::cabinet::add_cabinet(tx, args),
         "set_cabinet_plate" => super::cabinet::set_cabinet_plate(tx, args),
         "add_cabinet_rail" => super::cabinet::add_cabinet_rail(tx, args),
@@ -61,6 +71,7 @@ pub fn run(tx: &mut Tx<'_>, env: &Env<'_>, action: &str, args: &Value) -> Result
         "place_in_cabinet" => super::cabinet::place_in_cabinet(tx, args),
         "turn_in_cabinet" => super::cabinet::turn_in_cabinet(tx, args),
         "unplace_from_cabinet" => super::cabinet::unplace_from_cabinet(tx, args),
+        "build_cabinet" => super::cabinet_build::build_cabinet(tx, env, args),
         "place_all_in_cabinet" => super::cabinet::place_all_in_cabinet(tx, args),
         "assign_catalog_part" => super::cabinet::assign_catalog_part(tx, env.catalog, args),
         other => Err(format!("unknown action {other:?}")),
@@ -142,7 +153,9 @@ pub fn catalogue() -> Vec<EditAction> {
             description: "Builds a circuit from what is connected, with no coordinates: you give \
                           columns of devices (signal flows down each column, columns run left to \
                           right) and the pin-to-pin connections; the program places the devices \
-                          on a grid inside the page frame, clear of what is there, and draws the \
+                          on a grid inside the page frame in a free region of a page that is \
+                          already drawn (when none is big enough it opens a gap with make_room and \
+                          says so), and draws the \
                           wires with the same router a person uses. Use it for every circuit that \
                           is not a ready macro. A device is {ref, symbol} with an optional \
                           rotation, or parent (a ref of a device it is a contact of); connections \
@@ -193,8 +206,13 @@ pub fn catalogue() -> Vec<EditAction> {
         },
         EditAction {
             name: "connect",
-            description: "Draws a wire between two pins on the same page, routed at right angles.",
+            description: "Draws a wire between two pins, routed at right angles. When the pins are on \
+                          different pages it draws an interruption point next to each pin with \
+                          the same name (give name, e.g. L1 or 24V, to choose it), which is how \
+                          a wire continues on another page; the cross references follow.",
             schema: json!({"type": "object", "properties": {"from": pin, "to": pin,
+                "terminal": {"type": ["string", "boolean"], "description": "true, or a strip such as -X1: the wire passes a feed-through terminal drawn beside the first pin (field wiring)"},
+                "name": {"type": "string", "description": "for pins on different pages: the name of the continuation (all interruption points with one name are one node)"},
                 "via": {"type": "array", "description": "optional corner points [[x, y], ...] in mm; \
                          without them the program tries the direct route and then a route around the drawing"}},
                 "required": ["from", "to"]}),
@@ -211,6 +229,107 @@ pub fn catalogue() -> Vec<EditAction> {
                 "potential": {"type": "string"},
                 "distance": {"type": "number", "description": "mm from the pin, default 25"}},
                 "required": ["pin"]}),
+        },
+        EditAction {
+            name: "safety_circuit",
+            description: "Draws the emergency stop and guard door circuit of a machine as one \
+                          recipe: estops two-channel emergency stops and doors guard door \
+                          switches in series on both channels of a two-channel safety relay \
+                          (channel 1 S11 to S12, channel 2 S21 to S22), a reset button on S34, \
+                          the relay supplied and its output contacts fed. outputs: relay pin to \
+                          target pairs such as [\"14\", \"-K1:A1\"] (the contactor may be on \
+                          another page). function (name, severity S1 or S2, frequency F1 or F2, \
+                          avoidance P1 or P2, category B to 4, actuators: tags) registers the \
+                          safety function bound to these devices; it stays NOT RATED until the \
+                          devices carry B10d or MTTFd from their data sheets: never invent \
+                          those. A calculation aid, not a certification.",
+            schema: json!({"type": "object", "properties": {
+                "page": page, "title": {"type": "string"},
+                "estops": {"type": "integer", "description": "two-channel emergency stops, default 1"},
+                "doors": {"type": "integer", "description": "guard door switches, default 0"},
+                "reset": {"type": "boolean", "description": "reset button on S34, default true"},
+                "supply": {"type": "string", "description": "relay and reset supply potential, default 24V"},
+                "output_supply": {"type": "string", "description": "feed of the output contacts, default the supply"},
+                "outputs": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
+                "function": {"type": "object", "properties": {
+                    "name": {"type": "string"}, "severity": {"type": "string", "enum": ["S1", "S2"]},
+                    "frequency": {"type": "string", "enum": ["F1", "F2"]},
+                    "avoidance": {"type": "string", "enum": ["P1", "P2"]},
+                    "category": {"type": "string", "enum": ["B", "1", "2", "3", "4"]},
+                    "actuators": {"type": "array", "items": {"type": "string"}}}}},
+                "required": ["page"]}),
+        },
+        EditAction {
+            name: "plc_io",
+            description: "Builds the PLC I/O pages of a machine from its signals, as the I/O list \
+                          import does: the cards the signals need, a page and a terminal strip \
+                          per card, the channels with their field terminals and wires, every \
+                          signal on its own channel and address, spares left free. A signal is \
+                          {tag, description, type} with type DI, DQ, RO, AI or AQ, optional \
+                          address (kept when it fits) and station. Answers with the address of \
+                          every signal: use it for the signal list and say it to the person. \
+                          All or nothing.",
+            schema: json!({"type": "object", "properties": {
+                "signals": {"type": "array", "items": {"type": "object", "properties": {
+                    "tag": {"type": "string", "description": "the sensor or actuator, e.g. S1 or Y3"},
+                    "description": {"type": "string"},
+                    "type": {"type": "string", "enum": ["DI", "DQ", "RO", "AI", "AQ"]},
+                    "address": {"type": "string", "description": "e.g. %I0.3 when the PLC program already fixes it"},
+                    "station": {"type": "string"}},
+                    "required": ["tag", "type"]}},
+                "card_letter": {"type": "string", "description": "device letter of new cards, default A"},
+                "digital_per_card": {"type": "integer", "enum": [8, 16, 32]},
+                "analog_per_card": {"type": "integer", "enum": [2, 4, 8]},
+                "keep_addresses": {"type": "boolean"}},
+                "required": ["signals"]}),
+        },
+        EditAction {
+            name: "add_cables",
+            description: "Turns the wires that leave the cabinet into cables, as the Cables \
+                          window proposes them: wires between devices of different locations \
+                          (+FLD-M1 in the field, +CAB-K1 in the cabinet) that run pin to pin, \
+                          grouped by device pair, with cores sized by the conductors. Run it \
+                          after the field wiring is drawn; answers with the cable tags and types.",
+            schema: json!({"type": "object", "properties": {}}),
+        },
+        EditAction {
+            name: "build_machine",
+            description: "Builds a whole machine over several pages in one step, with no coordinates. \
+                          pages: a list of {name, title, columns, connections} where columns and \
+                          connections are as in build_circuit and every ref is unique over the \
+                          machine (so -M1 is one device on every page that shows it; a device may \
+                          have parent set to the ref of a device on an earlier page). links: pin \
+                          pairs between pages [\"F1:2\", \"K1:A1\", \"24V\"], drawn as named \
+                          interruption points on both pages. Per page, supply: potential to the \
+                          pins fed from outside, [\"Q1:1\"] style with refs. Plan the pages first \
+                          (supply, power, control, PLC I/O, terminals). All or nothing. Then \
+                          view_page each page and run_checks.",
+            schema: json!({"type": "object", "properties": {
+                "pages": {"type": "array", "items": {"type": "object", "properties": {
+                    "name": {"type": "string"}, "title": {"type": "string"},
+                    "columns": {"type": "array", "items": {"type": "array", "items": {"type": "object", "properties": {
+                        "ref": {"type": "string"}, "symbol": {"type": "string"},
+                        "rotation": {"type": "integer", "enum": [0, 90, 180, 270]},
+                        "parent": {"type": "string"}}, "required": ["ref", "symbol"]}}},
+                    "connections": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}},
+                    "supply": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}},
+                    "required": ["name", "columns"]}},
+                "links": {"type": "array", "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 3}},
+                "plc": {"type": "object", "description": "the arguments of plc_io (signals ...): the PLC I/O pages are built after the pages and links"}},
+                "required": ["pages"]}),
+        },
+        EditAction {
+            name: "supply_pins",
+            description: "Ends the open supply entries of a circuit in one step: for each \
+                          potential (L1, L2, L3, N, PE, 24V, 0V ...) the pins it feeds; each \
+                          pin gets a feed terminal drawn where the wire leaves it. Use it after \
+                          place_macro or build_circuit, once per page, so no circuit stays half \
+                          supplied. Without supply it lists the open entries. All or nothing.",
+            schema: json!({"type": "object", "properties": {
+                "page": page,
+                "supply": {"type": "object", "description": "potential to a list of pins, e.g. {\"L1\": [\"-F1:1\"], \"N\": [\"-K1:A2\"]}",
+                    "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+                "distance": {"type": "number", "description": "mm from the pin to the terminal, default 25"}}}),
         },
         EditAction {
             name: "set_property",
@@ -277,6 +396,66 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {
                 "device": device, "dx": {"type": "number"}, "dy": {"type": "number"}},
                 "required": ["device", "dx", "dy"]}),
+        },
+        EditAction {
+            name: "make_room",
+            description: "Opens a gap in an already drawn page for a new circuit: pushes every part \
+                          right of right_of_x (or below below_y) away by `by` mm. Wires between \
+                          moved parts keep their shape, wires across the gap are re-routed, tags \
+                          and cross-references stay. Pick the cut in an empty gap between parts \
+                          (page_map: columns_x, rows_y). Fails, changing nothing, if something \
+                          would leave the frame or reach the title block.",
+            schema: json!({"type": "object", "properties": {
+                "page": page.clone(), "right_of_x": {"type": "number"},
+                "below_y": {"type": "number"}, "by": {"type": "number"}},
+                "required": ["page", "by"]}),
+        },
+        EditAction {
+            name: "tidy_wires",
+            description: "Re-routes wires with the program's router: those on the given devices, \
+                          or every wire of a page. Use it after move_device or make_room when \
+                          a wire looks bent. Hand-drawn wires are kept unless include_hand_drawn.",
+            schema: json!({"type": "object", "properties": {
+                "devices": {"type": "array", "items": {"type": "string"}},
+                "page": page.clone(), "include_hand_drawn": {"type": "boolean"}}}),
+        },
+        EditAction {
+            name: "insert_in_wire",
+            description: "Puts a two-pin part (fuse, lamp, contact, switch, resistor) into an \
+                          existing wire, in series: the part is turned to lie along the wire, \
+                          both halves keep the wire's route and everything else stays. Name the \
+                          wire with between [pinA, pinB], pin or wire_id; at is mm from the \
+                          start of its longest straight piece (default the middle). Refuses, \
+                          changing nothing, when the piece is too short or something stands \
+                          there, and says how much to open with make_room. Run number_wires \
+                          afterwards for the new half.",
+            schema: json!({"type": "object", "properties": {
+                "symbol": {"type": "string"},
+                "between": {"type": "array", "items": pin.clone()},
+                "pin": pin.clone(), "wire_id": {"type": "integer"},
+                "at": {"type": "number"},
+                "parent": {"type": "string", "description":
+                    "add the part as a contact or coil function of an existing device"}},
+                "required": ["symbol"]}),
+        },
+        EditAction {
+            name: "replace_device",
+            description: "Swaps the symbol of a device for another with the same number of pins, \
+                          keeping its tag, place, properties and wires (re-routed). Use it to \
+                          change a fuse for a breaker or a lamp for a beacon; to change ratings \
+                          use set_property instead.",
+            schema: json!({"type": "object", "properties": {
+                "device": device.clone(), "symbol": {"type": "string"}},
+                "required": ["device", "symbol"]}),
+        },
+        EditAction {
+            name: "remove_and_heal",
+            description: "Deletes an in-line two-pin device and joins the wire across the gap \
+                          (the upstream wire number is kept). Use it instead of remove_device \
+                          when the circuit must stay connected; remove_device leaves the open \
+                          ends.",
+            schema: json!({"type": "object", "properties": {"device": device.clone()},
+                "required": ["device"]}),
         },
         EditAction {
             name: "add_cabinet",
@@ -367,6 +546,29 @@ pub fn catalogue() -> Vec<EditAction> {
             name: "unplace_from_cabinet",
             description: "Takes a device off the plate (the device itself stays in the project).",
             schema: json!({"type": "object", "properties": {"device": device}, "required": ["device"]}),
+        },
+        EditAction {
+            name: "build_cabinet",
+            description: "Lays out the cabinet for you: say which enclosure and KoperCAD does the \
+                          geometry with the same engines as the Cabinet workspace. It makes the \
+                          enclosure if there is none, picks the smallest standard plate that holds \
+                          every device with spare room (or uses width and height if you give \
+                          them), places every device of the schematic on DIN rails by the rules \
+                          (power on top, heavy and hot parts at the bottom, hot parts away from \
+                          heat-sensitive ones), adds wiring ducts between the rows, sends pilot \
+                          devices to the door when it has one, and routes the wires. Use this \
+                          instead of place_in_cabinet with coordinates. Assign parts first \
+                          (search_catalog, assign_catalog_part): a device without a part has a \
+                          guessed size (find parts, then build_cabinet again with rebuild true). Then call view_cabinet and fix what it lists.",
+            schema: json!({"type": "object", "properties": {
+                "enclosure": enclosure,
+                "width": {"type": "number", "description": "plate width in mm; leave out to let KoperCAD pick"},
+                "height": {"type": "number", "description": "plate height in mm; leave out to let KoperCAD pick"},
+                "margin": {"type": "number"},
+                "keep_plate": {"type": "boolean", "description": "do not change an existing plate"},
+                "rebuild": {"type": "boolean", "description": "take every device off the plate first and place them all again (untangles a heap)"},
+                "assign_parts": {"type": "boolean", "description": "default true: give devices without a part the catalog part when the match is clear, so sizes are real"},
+                "reserve": {"type": "boolean", "description": "default true: leave about a quarter of the plate free"}}}),
         },
         EditAction {
             name: "place_all_in_cabinet",
@@ -690,15 +892,14 @@ fn via_points(args: &Value) -> Result<Option<Vec<Point>>, String> {
         .map(Some)
 }
 
-fn connect(tx: &mut Tx<'_>, args: &Value) -> Result<String, String> {
+fn connect(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, String> {
     let from = resolve::pin(tx.project(), &args["from"])?;
     let to = resolve::pin(tx.project(), &args["to"])?;
+    if !args["terminal"].is_null() && args["terminal"] != json!(false) {
+        return super::field::connect_via_terminal(tx, env, from, to, args);
+    }
     if from.page != to.page {
-        return Err(
-            "the two pins are on different pages; wires stay on one page. Use an \
-                    interruption point or a terminal, or place both on the same page"
-                .into(),
-        );
+        return super::link::connect_across(tx, env, from, to, args);
     }
     if from.end == to.end {
         return Err("a wire needs two different pins".into());
@@ -1123,9 +1324,36 @@ pub fn note_before(project: &Project, action: &str, args: &Value) -> Option<Stri
             }
         });
     }
-    let device = resolve::device_arg(project, args).ok()?;
-    let device = project.device(device)?;
+    let device_id = resolve::device_arg(project, args).ok()?;
+    let device = project.device(device_id)?;
     match action {
+        "remove_device" | "remove_and_heal" | "replace_device" | "rename_device" => {
+            let own: Vec<_> = project
+                .symbols()
+                .filter(|s| s.device() == Some(device_id))
+                .map(|s| s.id)
+                .collect();
+            let first = own.first().copied();
+            let own: Vec<_> = first.into_iter().collect();
+            let note = super::xrefs::also_drawn_note(project, device_id, &own);
+            if action == "rename_device" {
+                note.map(|n| {
+                    n.replace(
+                        "Removing the device takes those with it.",
+                        "They follow the new tag.",
+                    )
+                })
+            } else if action == "replace_device" {
+                note.map(|n| {
+                    n.replace(
+                        "Removing the device takes those with it.",
+                        "Check they still fit the new part.",
+                    )
+                })
+            } else {
+                note
+            }
+        }
         "set_property" => {
             let key = args["key"].as_str()?.trim();
             Some(match device.properties.get(key) {

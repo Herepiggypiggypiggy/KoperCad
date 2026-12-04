@@ -15,14 +15,26 @@
 pub mod actions;
 pub mod build;
 pub mod cabinet;
+pub mod cabinet_build;
+pub mod cabinet_picture;
+pub mod edit_ops;
+pub mod edit_wire;
+pub mod field;
 pub mod host;
 pub mod layout;
+pub mod link;
+pub mod machine;
+pub mod pagemap;
+pub mod plcio;
 pub mod render;
 pub mod resolve;
+pub mod safety;
 pub mod score;
 pub mod snapshot;
 pub mod studies;
+pub mod supply;
 pub mod verify;
+pub mod xrefs;
 
 pub use host::{
     ChangeSetOutcome, EngineerHost, LogEntry, PlanItem, Question, Resources, Step, commit,

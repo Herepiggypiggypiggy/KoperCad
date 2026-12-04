@@ -1,0 +1,66 @@
+{
+ "id": "bench-cabinet-hot-and-cold",
+ "category": "bench-edit",
+ "title": "Lay out one cabinet for a starter, a star-delta starter and a 24 V supply, and say how warm it gets.",
+ "setup": [
+  {
+   "action": "add_page",
+   "args": {
+    "name": "1",
+    "title": "Motor"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Motor starter DOL",
+    "page": "1"
+   }
+  },
+  {
+   "action": "add_page",
+   "args": {
+    "name": "2",
+    "title": "Star-delta"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Star-delta starter",
+    "page": "2"
+   }
+  },
+  {
+   "action": "add_page",
+   "args": {
+    "name": "3",
+    "title": "Supply"
+   }
+  },
+  {
+   "action": "place_macro",
+   "args": {
+    "macro": "Power supply 24 V",
+    "page": "3"
+   }
+  }
+ ],
+ "turns": [
+  {
+   "prompt": "Lay out one cabinet for all three pages: size the plate, place every device and tell me how warm it gets inside."
+  }
+ ],
+ "expect": {
+  "keep_existing": true,
+  "errors_max": 0,
+  "verified": true,
+  "cabinet_placed": [
+   "-K1"
+  ],
+  "cabinet_problems_max": 0,
+  "text_contains": [
+   "estimate"
+  ]
+ }
+}

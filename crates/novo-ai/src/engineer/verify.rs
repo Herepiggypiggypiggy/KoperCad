@@ -202,6 +202,12 @@ pub struct Diff {
     pub wires_added: usize,
     pub wires_removed: usize,
     pub wire_numbers_set: usize,
+    /// Tags of devices that were already drawn and now sit elsewhere.
+    pub devices_moved: Vec<String>,
+    /// Wires that were already drawn and now run a different way.
+    pub wires_rerouted: usize,
+    /// Devices drawn in several places whose places changed, `-K1: coil at 1.3, contact at 2.5 -> coil at 1.3`.
+    pub xrefs_changed: Vec<String>,
 }
 
 pub fn diff(before: &Project, after: &Project) -> Diff {
@@ -234,6 +240,29 @@ pub fn diff(before: &Project, after: &Project) -> Diff {
         }
     }
     d.devices_added.sort();
+    for s in after.symbols() {
+        let moved = before
+            .symbol(s.id)
+            .is_some_and(|old| old.placement != s.placement);
+        let tag = s
+            .device()
+            .and_then(|x| after.device(x))
+            .map(|x| x.tag.to_string());
+        if let (true, Some(tag)) = (moved, tag) {
+            d.devices_moved.push(tag);
+        }
+    }
+    d.devices_moved.sort();
+    d.devices_moved.dedup();
+    d.xrefs_changed = super::xrefs::changed(before, after);
+    d.wires_rerouted = after
+        .wires()
+        .filter(|w| {
+            before
+                .wire(w.id)
+                .is_some_and(|o| o.route != w.route && o.from == w.from && o.to == w.to)
+        })
+        .count();
     d.symbols_added = after
         .symbols()
         .filter(|s| before.symbol(s.id).is_none())
@@ -305,6 +334,19 @@ impl Diff {
         }
         if self.wires_added + self.wires_removed > 0 {
             out.push(both(self.wires_added, self.wires_removed, "wire", "wires"));
+        }
+        out.extend(list("Moved (already on the page)", &self.devices_moved));
+        out.extend(list("Cross references changed", &self.xrefs_changed));
+        if self.wires_rerouted > 0 {
+            out.push(format!(
+                "{} existing {} re-routed",
+                self.wires_rerouted,
+                if self.wires_rerouted == 1 {
+                    "wire"
+                } else {
+                    "wires"
+                }
+            ));
         }
         if self.wire_numbers_set > 0 {
             out.push(format!(
