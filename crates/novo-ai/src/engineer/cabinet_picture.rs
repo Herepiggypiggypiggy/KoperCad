@@ -43,13 +43,41 @@ fn look(
         .or_else(|| netlist.potential_of(wire.to))
         .and_then(|p| project.potential(p));
     let name = pot.map(|p| p.name.to_uppercase()).unwrap_or_default();
+    // The phase: from the potential's name, else the wire number, else the pin names at its
+    // ends (L1/T1/U, L2/T2/V, L3/T3/W; and 1-2, 3-4, 5-6 on a three-pole power device).
+    let pin_phase = |end: novo_core::Endpoint| -> Option<&'static str> {
+        let pr = end.as_pin()?;
+        let sym = project.symbol(pr.symbol)?;
+        let pin = sym.pins.get(usize::from(pr.pin))?.name.to_uppercase();
+        let by_name = match pin.as_str() {
+            "L1" | "T1" | "U" | "U1" => Some("L1"),
+            "L2" | "T2" | "V" | "V1" => Some("L2"),
+            "L3" | "T3" | "W" | "W1" => Some("L3"),
+            _ => None,
+        };
+        by_name.or(match (class, pin.as_str()) {
+            (EmcClass::Power, "1" | "2") => Some("L1"),
+            (EmcClass::Power, "3" | "4") => Some("L2"),
+            (EmcClass::Power, "5" | "6") => Some("L3"),
+            _ => None,
+        })
+    };
     let phase = |n: &str| {
         let n = if n.is_empty() {
             wire.number.clone().unwrap_or_default().to_uppercase()
         } else {
             n.to_owned()
         };
-        ["L1", "L2", "L3"].into_iter().find(|p| n.contains(p))
+        ["L1", "L2", "L3"]
+            .into_iter()
+            .find(|p| n.contains(p))
+            .or_else(|| {
+                if matches!(class, EmcClass::Power | EmcClass::Motor) {
+                    pin_phase(wire.from).or_else(|| pin_phase(wire.to))
+                } else {
+                    None
+                }
+            })
     };
     match pot.map(|p| p.kind) {
         Some(PotentialKind::Line) | None | Some(PotentialKind::Signal)
