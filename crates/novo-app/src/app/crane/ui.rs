@@ -2,13 +2,13 @@
 //! picks a STEP file of the person's own crane, the name of the model in use, and the "Crane model
 //! parts" window where the file's axes and the role of each solid are set.
 
-use super::NovoApp;
-use super::crane_model_state::{ModelSlot, Status};
+use super::state::{ModelSlot, Status};
+use crate::app::NovoApp;
 use eframe::egui;
 use novo_view3d::crane_model::{Orientation, PartRole, UpAxis};
 
 /// The model buttons of the window's top row.
-pub(super) fn bar(ui: &mut egui::Ui, slot: &mut ModelSlot) {
+pub(in crate::app) fn bar(ui: &mut egui::Ui, slot: &mut ModelSlot) {
     match slot.status() {
         Status::None => {}
         Status::Reading {
@@ -39,7 +39,7 @@ pub(super) fn bar(ui: &mut egui::Ui, slot: &mut ModelSlot) {
         }
         Status::Failed(name, why) => {
             ui.weak(format!("{name} not read"));
-            super::window_help::add(ui.ctx(), format!("{name} could not be used: {why}"));
+            crate::app::window_help::add(ui.ctx(), format!("{name} could not be used: {why}"));
         }
         Status::Ready { name, .. } => {
             ui.weak(name);
@@ -82,7 +82,7 @@ const TURNS: [&str; 4] = ["0\u{b0}", "90\u{b0}", "180\u{b0}", "270\u{b0}"];
 impl NovoApp {
     /// The "Crane model parts" window: which axis of the file is up, the turn about it, and a role
     /// for every solid of the model.
-    pub(super) fn crane_model_parts_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn crane_model_parts_window(&mut self, ctx: &egui::Context) {
         let slot = &mut self.wb.hoist.three_d.model;
         if !slot.parts_open {
             slot.set_highlight(None);
@@ -105,10 +105,10 @@ impl NovoApp {
         let mut hover: Option<usize> = None;
         let mut open = true;
         // Floats beside the picture: a pane docked in the right strip would fold the list away.
-        super::panel::dialog(ctx, "Crane model parts", [510.0, 440.0])
+        crate::app::panel::dialog(ctx, "Crane model parts", [510.0, 440.0])
             .floating()
             .default_pos([ctx.content_rect().min.x + 60.0, 110.0])
-            .open(super::panel::esc(ctx, &mut open))
+            .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.label("Up");
@@ -192,7 +192,7 @@ impl NovoApp {
                             });
                     },
                 );
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "Point at a row to see its solid in the picture. A solid's role is a guess from its name. Change it here: the colour follows the role, and in the moving picture so does the motion (wheels turn, the drum turns, the hook block and hook follow the rope). \
                      Up is the axis of your file that points up; Turn lays the runway along the picture's long side. The third column says what the solid moves with: the bridge, the trolley, the hook, or nothing (the frame). Sizes are in millimetres along the runway, up and across the span.",

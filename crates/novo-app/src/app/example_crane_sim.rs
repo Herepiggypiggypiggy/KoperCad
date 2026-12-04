@@ -432,7 +432,7 @@ fn machine(tx: &mut Tx<'_>) -> ModelResult<()> {
         }
     }
     // The picture: runway, span, start positions and which axis moves which part.
-    let mut setup = super::crane_setup::CraneSetup::default();
+    let mut setup = super::crane::setup::CraneSetup::default();
     setup.layout.runway_m = 24.0;
     setup.layout.span_m = 12.0;
     setup.bridge_m = 3.0;

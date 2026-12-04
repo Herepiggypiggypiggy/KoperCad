@@ -23,7 +23,7 @@ const PART_FLOOR: usize = 400;
 const TIME_LIMIT: Duration = Duration::from_secs(150);
 
 /// The picture's role for the reader's.
-pub(super) fn role_from(r: CraneRole) -> PartRole {
+pub(in crate::app) fn role_from(r: CraneRole) -> PartRole {
     match r {
         CraneRole::Wheel => PartRole::Wheel,
         CraneRole::Drum => PartRole::Drum,
@@ -38,7 +38,7 @@ pub(super) fn role_from(r: CraneRole) -> PartRole {
 }
 
 /// The role each solid's name suggests.
-pub(super) fn guess_roles(model: &CraneModel) -> Vec<PartRole> {
+pub(in crate::app) fn guess_roles(model: &CraneModel) -> Vec<PartRole> {
     model
         .parts
         .iter()
@@ -48,12 +48,12 @@ pub(super) fn guess_roles(model: &CraneModel) -> Vec<PartRole> {
 
 /// Reads the file into a model. `cancel` stops it early. The error is a sentence for the person.
 #[cfg(test)]
-pub(super) fn load(path: &Path, cancel: &AtomicBool) -> Result<CraneModel, String> {
+pub(in crate::app) fn load(path: &Path, cancel: &AtomicBool) -> Result<CraneModel, String> {
     load_with(path, cancel, &Progress::new())
 }
 
 /// [`load`] that tells `progress` where it is.
-pub(super) fn load_with(
+pub(in crate::app) fn load_with(
     path: &Path,
     cancel: &AtomicBool,
     progress: &Progress,
@@ -132,7 +132,7 @@ fn describe(stage: Stage, done: u32, total: u32) -> String {
 }
 
 /// A model being read on a worker thread.
-pub(super) struct Loading {
+pub(in crate::app) struct Loading {
     pub path: PathBuf,
     cancel: Arc<AtomicBool>,
     progress: Arc<Progress>,
@@ -171,7 +171,7 @@ impl Loading {
     }
 
     #[cfg(test)]
-    pub(super) fn cancel_flag(&self) -> Arc<AtomicBool> {
+    pub(in crate::app) fn cancel_flag(&self) -> Arc<AtomicBool> {
         self.cancel.clone()
     }
 
