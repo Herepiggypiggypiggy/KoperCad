@@ -19,7 +19,7 @@ use novo_flags::{Flag, Mapping, Severity, map_word};
 /// vocabularies, in either order) into the one vocabulary. `None` is
 /// information: no triangle. A word the table does not know is yellow, the
 /// safe side; the unit test lists the words the app uses.
-pub(super) fn severity_of(word: &str) -> Option<Severity> {
+pub(in crate::app) fn severity_of(word: &str) -> Option<Severity> {
     match map_word(word) {
         Mapping::Flag(s) => Some(s),
         Mapping::NoFlag => None,
@@ -28,7 +28,7 @@ pub(super) fn severity_of(word: &str) -> Option<Severity> {
 }
 
 /// The accessible name of a triangle: "Error: title" or "Warning: title".
-pub(super) fn name_of(severity: Severity, unchecked: bool, title: &str) -> String {
+pub(in crate::app) fn name_of(severity: Severity, unchecked: bool, title: &str) -> String {
     let level = match (severity, unchecked) {
         (Severity::Red, _) => "Error",
         (Severity::Yellow, false) => "Warning",
@@ -38,7 +38,7 @@ pub(super) fn name_of(severity: Severity, unchecked: bool, title: &str) -> Strin
 }
 
 /// A triangle in a 20 pt slot. The response is the click target.
-pub(super) fn triangle(
+pub(in crate::app) fn triangle(
     ui: &mut egui::Ui,
     severity: Severity,
     unchecked: bool,
@@ -61,7 +61,7 @@ pub(super) fn triangle(
 }
 
 /// The detail popup of a clicked triangle.
-pub(super) fn detail_popup(response: &egui::Response, detail: &[String]) {
+pub(in crate::app) fn detail_popup(response: &egui::Response, detail: &[String]) {
     if detail.is_empty() {
         return;
     }
@@ -79,7 +79,7 @@ pub(super) fn detail_popup(response: &egui::Response, detail: &[String]) {
 
 /// A row: the triangle, then the title as plain text. A click on either
 /// opens the detail.
-pub(super) fn note_row(
+pub(in crate::app) fn note_row(
     ui: &mut egui::Ui,
     severity: Severity,
     unchecked: bool,
@@ -90,7 +90,7 @@ pub(super) fn note_row(
 }
 
 /// `note_row` whose text wraps at the edge of the space it is in (a docked form).
-pub(super) fn note_row_wrapped(
+pub(in crate::app) fn note_row_wrapped(
     ui: &mut egui::Ui,
     severity: Severity,
     unchecked: bool,
@@ -127,7 +127,7 @@ fn note_row_in(
 }
 
 /// A row for a flag of the store.
-pub(super) fn flag_row(ui: &mut egui::Ui, flag: &Flag) -> egui::Response {
+pub(in crate::app) fn flag_row(ui: &mut egui::Ui, flag: &Flag) -> egui::Response {
     note_row(
         ui,
         flag.severity,

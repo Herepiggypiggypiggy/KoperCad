@@ -294,7 +294,7 @@ impl NovoApp {
                 format!("Layout: {layout}. Left empty, the starts follow the cards already there.")
             });
             if let Some(p) = &form.problem {
-                crate::app::flags_inline::note_row(
+                crate::app::flags::inline::note_row(
                     ui,
                     novo_flags::Severity::Yellow,
                     false,
@@ -468,7 +468,7 @@ impl NovoApp {
                                             r.output.as_deref().unwrap_or("none")
                                         ));
                                         if let Some(p) = &r.problem {
-                                            crate::app::flags_inline::note_row(
+                                            crate::app::flags::inline::note_row(
                                                 ui,
                                                 novo_flags::Severity::Yellow,
                                                 false,
@@ -494,7 +494,7 @@ impl NovoApp {
                                 } else {
                                     novo_flags::Severity::Yellow
                                 };
-                                crate::app::flags_inline::note_row(
+                                crate::app::flags::inline::note_row(
                                     ui,
                                     severity,
                                     false,

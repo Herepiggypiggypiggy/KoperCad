@@ -20,11 +20,11 @@ use novo_flags::{
     Action, Anchor, Detail, Flag, FlagDraft, FlagId, FlagStore, Life, Severity, Source,
 };
 
-use super::NovoApp;
+use crate::app::NovoApp;
 
 /// What Retry runs again for a job flag.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum JobRetry {
+pub(in crate::app) enum JobRetry {
     WireIt,
     WireCut,
     WireProduction,
@@ -34,7 +34,7 @@ pub(super) enum JobRetry {
 }
 
 /// Job keys: the anchor of the flag.
-pub(super) mod job {
+pub(in crate::app) mod job {
     pub(in crate::app) const WIRE_IT: &str = "wire_it.print";
     pub(in crate::app) const WIRE_CUT: &str = "wire_cut";
     pub(in crate::app) const WIRE_PRODUCTION: &str = "wire_production";
@@ -44,7 +44,7 @@ pub(super) mod job {
 }
 
 /// Kinds that sit on the end of a wire at a connection point.
-pub(super) fn is_wire_end_kind(kind: ProblemKind) -> bool {
+pub(in crate::app) fn is_wire_end_kind(kind: ProblemKind) -> bool {
     matches!(
         kind,
         ProblemKind::WireRange | ProblemKind::PointOccupied | ProblemKind::FerruleUse
@@ -53,7 +53,7 @@ pub(super) fn is_wire_end_kind(kind: ProblemKind) -> bool {
 
 /// The pins a wire-end problem is about, as anchors. Empty when the model no
 /// longer has what the problem names (the caller keeps its default anchors).
-pub(super) fn pin_anchors(project: &Project, p: &Problem) -> Vec<Anchor> {
+pub(in crate::app) fn pin_anchors(project: &Project, p: &Problem) -> Vec<Anchor> {
     if !is_wire_end_kind(p.kind) {
         return Vec::new();
     }
@@ -97,7 +97,7 @@ pub(super) fn pin_anchors(project: &Project, p: &Problem) -> Vec<Anchor> {
 
 /// The world box a glyph sits on for a pin: a point, so the glyph lands at
 /// the wire end.
-pub(super) fn pin_area(
+pub(in crate::app) fn pin_area(
     project: &Project,
     raw: &str,
     pin: u32,
@@ -114,7 +114,7 @@ pub(super) fn pin_area(
 
 /// The leading triangle of a list row or beside a field: 20 pt, the glyph of
 /// the flag's severity. Returns the response; the caller opens the popover.
-pub(super) fn triangle_button(ui: &mut egui::Ui, flag: &Flag) -> egui::Response {
+pub(in crate::app) fn triangle_button(ui: &mut egui::Ui, flag: &Flag) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(20.0, 20.0), egui::Sense::click());
     novo_theme::widgets::flag_triangle(
         ui.painter(),
@@ -130,19 +130,23 @@ pub(super) fn triangle_button(ui: &mut egui::Ui, flag: &Flag) -> egui::Response 
 }
 
 /// The popover is asked for at the triangle's right edge.
-pub(super) fn ask_popover(open: &mut Option<(FlagId, egui::Pos2)>, id: FlagId, r: &egui::Response) {
+pub(in crate::app) fn ask_popover(
+    open: &mut Option<(FlagId, egui::Pos2)>,
+    id: FlagId,
+    r: &egui::Response,
+) {
     if r.clicked() {
         *open = Some((id, r.rect.right_bottom()));
     }
 }
 
 /// Where the flags of the wire panel's fields are kept between frames.
-pub(super) type FieldFlags = HashMap<&'static str, FlagId>;
+pub(in crate::app) type FieldFlags = HashMap<&'static str, FlagId>;
 
 impl NovoApp {
     /// Raises (or renews) the flag of a job: red for a failure, yellow for
     /// "nothing to do". It stays until the same job succeeds or is dismissed.
-    pub(super) fn wiring_job_flag(
+    pub(in crate::app) fn wiring_job_flag(
         &mut self,
         job: &'static str,
         red: bool,
@@ -155,17 +159,17 @@ impl NovoApp {
         self.wb
             .flags
             .retry
-            .insert(super::flags_jobs::job_flag_id(job), retry);
+            .insert(super::jobs::job_flag_id(job), retry);
         self.job_fail_red(job, title, red, detail);
     }
 
     /// The job went well: its flag goes.
-    pub(super) fn job_clear(&mut self, job: &'static str) {
+    pub(in crate::app) fn job_clear(&mut self, job: &'static str) {
         self.job_ok(job);
     }
 
     /// Runs a job again from its popover.
-    pub(super) fn retry_job(&mut self, retry: JobRetry) {
+    pub(in crate::app) fn retry_job(&mut self, retry: JobRetry) {
         match retry {
             JobRetry::WireIt => {
                 self.ask_wire_it();
@@ -187,7 +191,12 @@ impl NovoApp {
     }
 
     /// Raises the flag of a field the wire panel refused.
-    pub(super) fn wire_field_flag(&mut self, field: &'static str, title: &str, detail: String) {
+    pub(in crate::app) fn wire_field_flag(
+        &mut self,
+        field: &'static str,
+        title: &str,
+        detail: String,
+    ) {
         let id = self.wb.flags.store.set(FlagDraft {
             severity: Severity::Yellow,
             unchecked: false,
@@ -208,14 +217,14 @@ impl NovoApp {
     }
 
     /// The field took its edit: its flag goes.
-    pub(super) fn wire_field_clear(&mut self, field: &'static str) {
+    pub(in crate::app) fn wire_field_clear(&mut self, field: &'static str) {
         if let Some(id) = self.wb.wire_panel.errors.remove(field) {
             self.wb.flags.store.clear(id);
         }
     }
 
     /// Every field flag goes (another wire is selected, or none).
-    pub(super) fn wire_fields_clear(&mut self) {
+    pub(in crate::app) fn wire_fields_clear(&mut self) {
         for (_, id) in std::mem::take(&mut self.wb.wire_panel.errors) {
             self.wb.flags.store.clear(id);
             if self.wb.flags.open.is_some_and(|(open, _)| open == id) {
@@ -228,13 +237,13 @@ impl NovoApp {
 /// The flags of the wire panel's fields for one frame, and the triangle the
 /// person clicked.
 #[derive(Default)]
-pub(super) struct Fields {
+pub(in crate::app) struct Fields {
     flags: HashMap<&'static str, Flag>,
-    pub(super) asked: Option<(FlagId, egui::Pos2)>,
+    pub(in crate::app) asked: Option<(FlagId, egui::Pos2)>,
 }
 
 impl Fields {
-    pub(super) fn of(store: &FlagStore, errors: &FieldFlags) -> Self {
+    pub(in crate::app) fn of(store: &FlagStore, errors: &FieldFlags) -> Self {
         Self {
             flags: errors
                 .iter()
@@ -245,7 +254,7 @@ impl Fields {
     }
 
     /// The triangle beside `field`, if the panel refused its last edit.
-    pub(super) fn mark(&mut self, ui: &mut egui::Ui, field: &str) {
+    pub(in crate::app) fn mark(&mut self, ui: &mut egui::Ui, field: &str) {
         if let Some(flag) = self.flags.get(field) {
             let response = triangle_button(ui, flag);
             ask_popover(&mut self.asked, flag.id, &response);

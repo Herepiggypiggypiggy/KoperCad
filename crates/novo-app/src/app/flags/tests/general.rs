@@ -1,7 +1,7 @@
 //! Problem triangles on the schematic (lane T0b).
 
-use super::flags::{draft, drafts, title};
 use crate::actions::Action;
+use crate::app::flags::{draft, drafts, title};
 use crate::app::gate1_tests::Drive;
 use novo_canvas::MarkKind;
 use novo_checks::{Problem, ProblemKind, Severity};
@@ -152,7 +152,7 @@ fn a_drawn_problem_gets_a_triangle_with_a_key_and_a_popover() {
 
 #[test]
 fn emc_safety_and_calc_findings_get_their_own_source_and_window() {
-    use super::flags::{caveat, home_of};
+    use crate::app::flags::{caveat, home_of};
     use novo_flags::Source;
     let at = vec![AnyId::Device(novo_core::DeviceId(3))];
     let cases = [
@@ -202,7 +202,7 @@ fn an_emc_finding_offers_the_fix_preview_and_keeps_its_waiver_key() {
     p.rule = Some("EMC-07");
     let d = draft(&p).unwrap();
     assert!(d.actions.contains(&novo_flags::Action::Fix(
-        super::flags::FIX_EMC_PREVIEW.into()
+        crate::app::flags::FIX_EMC_PREVIEW.into()
     )));
     assert_eq!(d.rule, "EMC-07");
     assert_eq!(d.waiver_key.as_deref(), Some(p.waiver_key().as_str()));
@@ -228,7 +228,7 @@ fn the_engines_replace_only_their_own_flags() {
 #[test]
 fn every_emc_rule_has_a_short_title() {
     for rule in novo_emc::RULES {
-        let t = super::flags::emc_title(rule.id);
+        let t = crate::app::flags::emc_title(rule.id);
         assert!(t != "EMC finding", "{}", rule.id);
         assert!(t.chars().count() <= 28, "{}: {t}", rule.id);
     }
@@ -254,7 +254,7 @@ fn an_open_wire_end_is_flagged_at_its_cap_not_on_the_wire() {
 
 #[test]
 fn a_clicked_glyph_gives_each_flag_once_errors_first() {
-    use super::flags::group_of;
+    use crate::app::flags::group_of;
     let at = vec![AnyId::Symbol(SymbolId(1))];
     let mut store = novo_flags::FlagStore::new();
     let warning = store.set(

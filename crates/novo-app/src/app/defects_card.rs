@@ -22,7 +22,7 @@ use novo_sim::walkthrough::{
 };
 use novo_sim::{Clock, PoleState, Settled, rest_state, settle_timed};
 
-use super::flag_rows::{problem_row, triangle_slot};
+use super::flags::rows::{problem_row, triangle_slot};
 use super::{Level, NovoApp};
 
 /// The project property that holds the saved walk-throughs.

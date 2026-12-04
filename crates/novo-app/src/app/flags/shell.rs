@@ -17,10 +17,10 @@
 use eframe::egui;
 use novo_flags::{Action, Anchor, Detail, Flag, FlagDraft, FlagId, Life, Severity, Source};
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// Commands a shell flag may offer as its Fix or Open button, with the label.
-pub(super) const COMMANDS: &[(&str, &str)] = &[
+pub(in crate::app) const COMMANDS: &[(&str, &str)] = &[
     ("help.open_log_folder", "Open log folder"),
     ("help.keymap_file", "Open keymap file"),
     ("app.preferences", "Open Preferences"),
@@ -28,7 +28,7 @@ pub(super) const COMMANDS: &[(&str, &str)] = &[
 ];
 
 /// The static command id and button label for a flag action, when it is one of ours.
-pub(super) fn shell_command(action: &Action) -> Option<(&'static str, &'static str)> {
+pub(in crate::app) fn shell_command(action: &Action) -> Option<(&'static str, &'static str)> {
     let name = match action {
         Action::Fix(c) | Action::Open(c) => c.as_str(),
         _ => return None,
@@ -75,7 +75,7 @@ impl NovoApp {
     /// A job failed or was doubtful: a triangle on the failed-jobs pill in the
     /// top bar (see `flags_jobs`) instead of a toast. `rule` names the job
     /// (`diag.log_folder`); raising it again with new words replaces the old one.
-    pub(super) fn job_flag(
+    pub(in crate::app) fn job_flag(
         &mut self,
         rule: &str,
         red: bool,
@@ -88,7 +88,7 @@ impl NovoApp {
     }
 
     /// A triangle on the control or window `key` (see [`NovoApp::flag_on`]).
-    pub(super) fn control_flag(
+    pub(in crate::app) fn control_flag(
         &mut self,
         key: &str,
         rule: &str,
@@ -129,7 +129,7 @@ impl NovoApp {
     }
 
     /// The flags on control `key`, ready to draw with [`flag_row`].
-    pub(super) fn control_flags(&self, key: &str) -> Vec<ControlFlag> {
+    pub(in crate::app) fn control_flags(&self, key: &str) -> Vec<ControlFlag> {
         self.wb
             .flags
             .store
@@ -144,7 +144,7 @@ impl NovoApp {
     }
 
     /// The window or control `key` is gone: its flags go with it.
-    pub(super) fn control_clear_all(&mut self, key: &str) {
+    pub(in crate::app) fn control_clear_all(&mut self, key: &str) {
         let ids: Vec<FlagId> = self
             .wb
             .flags
@@ -160,7 +160,7 @@ impl NovoApp {
 }
 
 /// A flag on a control, as the dialog draws it.
-pub(super) struct ControlFlag {
+pub(in crate::app) struct ControlFlag {
     id: FlagId,
     red: bool,
     name: String,
@@ -168,7 +168,10 @@ pub(super) struct ControlFlag {
 
 /// Draws the triangles of `flags` in a row at the cursor. A click returns the
 /// flag to open and where.
-pub(super) fn flag_row(ui: &mut egui::Ui, flags: &[ControlFlag]) -> Option<(FlagId, egui::Pos2)> {
+pub(in crate::app) fn flag_row(
+    ui: &mut egui::Ui,
+    flags: &[ControlFlag],
+) -> Option<(FlagId, egui::Pos2)> {
     let mut asked = None;
     if flags.is_empty() {
         return None;
@@ -193,7 +196,7 @@ pub(super) fn flag_row(ui: &mut egui::Ui, flags: &[ControlFlag]) -> Option<(Flag
 }
 
 /// A 14 pt triangle with a 24 pt hit area and an accessible name.
-pub(super) fn triangle_button(
+pub(in crate::app) fn triangle_button(
     ui: &mut egui::Ui,
     red: bool,
     dashed: bool,
@@ -228,7 +231,7 @@ fn triangle_button_sized(
 /// A recomputed state as a triangle plus a short title; a click opens a popup
 /// with the detail. Replaces a banner or a coloured sentence. Returns the
 /// response of the triangle row.
-pub(super) fn inline_flag(
+pub(in crate::app) fn inline_flag(
     ui: &mut egui::Ui,
     red: bool,
     dashed: bool,
