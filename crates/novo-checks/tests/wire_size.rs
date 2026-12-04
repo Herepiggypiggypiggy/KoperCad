@@ -155,3 +155,62 @@ fn sizing_twice_gives_the_same_answer() {
     let (doc, _) = board();
     assert_eq!(sizes(&doc), sizes(&doc));
 }
+
+fn cable_rating_wires(doc: &Document) -> Vec<WireId> {
+    novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::CableRating)
+        .flat_map(|p| p.at)
+        .filter_map(|a| match a {
+            AnyId::Wire(w) => Some(w),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn every_undersized_phase_wire_is_a_check_problem_once_the_method_is_stated() {
+    let (mut doc, b) = board();
+    doc.transact("Thin", |tx| {
+        for w in b.wires["m1"] {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.set_property(b.m1, "rated_current_a", Some(25.0.into()))?;
+        tx.set_property(b.q2, "rated_current_a", Some(32.0.into()))
+    })
+    .unwrap();
+    set(
+        &mut doc,
+        &b.wires["m1"],
+        "installation_method",
+        Value::Text("C".into()),
+    );
+    let flagged = cable_rating_wires(&doc);
+    for w in b.wires["m1"] {
+        assert!(flagged.contains(&w), "{w:?} not flagged: {flagged:?}");
+    }
+    // Each wire once.
+    let mut unique = flagged.clone();
+    unique.sort();
+    unique.dedup();
+    assert_eq!(unique.len(), flagged.len(), "{flagged:?}");
+}
+
+#[test]
+fn without_a_stated_method_the_sizing_check_says_nothing() {
+    let (mut doc, b) = board();
+    doc.transact("Thin", |tx| {
+        for w in b.wires["m1"] {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.set_property(b.q2, "rated_current_a", Some(32.0.into()))
+    })
+    .unwrap();
+    // The wire list still says undersized; the Check list does not guess.
+    assert!(sizes(&doc).undersized().count() >= 1);
+    let flagged = cable_rating_wires(&doc);
+    assert!(
+        !b.wires["m1"].iter().any(|w| flagged.contains(w)),
+        "{flagged:?}"
+    );
+}
