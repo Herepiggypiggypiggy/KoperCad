@@ -50,7 +50,7 @@ pub(super) fn parse(src: &str) -> Vec<Entry> {
 
 /// The shipped entries.
 pub(super) fn entries() -> Vec<Entry> {
-    parse(include_str!("../../../../assets/whats-new.md"))
+    parse(include_str!("../../../../../assets/whats-new.md"))
 }
 
 /// The entries newer than the one the person last saw. An id that is not
@@ -147,3 +147,6 @@ impl NovoApp {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

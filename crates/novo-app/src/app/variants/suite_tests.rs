@@ -3,8 +3,8 @@
 use novo_core::{DeviceTag, Endpoint, Pin, Placement, Point, SymbolRole, Value};
 use novo_workflow::options::{self, OptionDef};
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 fn tag(text: &str) -> DeviceTag {
     DeviceTag::parse(text).unwrap()
@@ -71,7 +71,7 @@ fn the_options_window_opens_and_a_variant_switches_from_the_command_field() {
     let ctx = d.ctx.clone();
     machine(&mut d);
 
-    assert!(super::workbench::app_runs("project.options"));
+    assert!(crate::app::workbench::app_runs("project.options"));
     d.app.run_command(&ctx, "project.options", None);
     assert!(d.app.wb.sheet_windows.options.is_some());
     d.frame();
@@ -98,7 +98,7 @@ fn a_variant_pdf_leaves_out_what_the_options_switch_off() {
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
     machine(&mut d);
-    assert!(super::workbench::app_runs("export.variant_pdf"));
+    assert!(crate::app::workbench::app_runs("export.variant_pdf"));
     let _ = ctx;
 
     let bare = dir.path().join("bare.pdf");
@@ -151,7 +151,7 @@ Nonexistent macro,Fans,=A1,1,\n",
     )
     .unwrap();
 
-    assert!(super::workbench::app_runs("project.generate"));
+    assert!(crate::app::workbench::app_runs("project.generate"));
     d.app.run_command(&ctx, "project.generate", None);
     assert!(d.app.wb.sheet_windows.generate.is_some());
     let mut win = d.app.wb.sheet_windows.generate.take().unwrap();
@@ -228,7 +228,7 @@ Motor starter DOL,Pumps,=A1,15,480\n",
 
 #[test]
 fn dragging_a_number_in_a_condition_is_one_undo_step() {
-    use super::variants::NumberDraft;
+    use crate::app::variants::NumberDraft;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     machine(&mut d);

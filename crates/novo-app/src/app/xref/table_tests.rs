@@ -9,8 +9,8 @@ use novo_core::{
     SymbolRole, Value,
 };
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 struct Table {
     d: Drive,

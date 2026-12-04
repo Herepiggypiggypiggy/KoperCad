@@ -500,3 +500,6 @@ fn device_of(role: &SymbolRole) -> Option<DeviceId> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod table_tests;

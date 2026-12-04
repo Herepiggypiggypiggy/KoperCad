@@ -371,6 +371,9 @@ impl NovoApp {
 }
 
 #[cfg(test)]
+mod tests;
+
+#[cfg(test)]
 mod clean_tests {
     use super::clean;
 

@@ -257,3 +257,6 @@ impl NovoApp {
         );
     }
 }
+
+#[cfg(test)]
+mod tests;
