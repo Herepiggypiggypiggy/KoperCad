@@ -11,7 +11,7 @@ use crate::actions::Action;
 use crate::app::electrical::{LIMITS, MACHINE, SUPPLY, parse_input};
 use crate::app::gate1_tests::Drive;
 use crate::app::inspector::parse_device_input;
-use crate::app::wire_panel::{WireEdit, apply, facts};
+use crate::app::wire::panel::{WireEdit, apply, facts};
 
 fn open() -> (tempfile::TempDir, Drive, MotorStarter) {
     let dir = tempfile::tempdir().unwrap();

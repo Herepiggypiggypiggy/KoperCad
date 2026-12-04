@@ -1,9 +1,9 @@
 //! The wire panel's edits: one undo step, every selected wire, bad input
 //! refused with the text it could not read.
 
-use super::gate1_tests::Drive;
-use super::wire_panel::{WireEdit, apply, facts};
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+use crate::app::wire::panel::{WireEdit, apply, facts};
 
 #[test]
 fn edits_reach_every_selected_wire_and_bad_input_is_refused() {
@@ -51,7 +51,7 @@ fn edits_reach_every_selected_wire_and_bad_input_is_refused() {
 
 #[test]
 fn leaving_a_field_without_an_edit_commits_nothing() {
-    use super::wire_panel::should_commit;
+    use crate::app::wire::panel::should_commit;
     assert!(!should_commit(true, "BK", "BK"));
     assert!(!should_commit(true, " BK ", "BK"));
     assert!(!should_commit(false, "RD", "BK"));

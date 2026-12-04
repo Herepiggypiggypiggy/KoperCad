@@ -403,11 +403,7 @@ mod whats_new;
 mod wheel;
 mod winch_scenarios;
 mod window_help;
-mod wire_it_export;
-mod wire_panel;
-#[cfg(test)]
-mod wire_panel_tests;
-mod wire_production;
+mod wire;
 mod workbench;
 mod workpack;
 mod workshop;
@@ -573,8 +569,6 @@ mod ui_gaps_tests;
 mod variants_tests;
 #[cfg(test)]
 mod whats_new_tests;
-#[cfg(test)]
-mod wire_set_tests;
 #[cfg(test)]
 mod wiring_fix_tests;
 #[cfg(test)]

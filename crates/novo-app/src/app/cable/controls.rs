@@ -61,7 +61,7 @@ const MAX_LENGTH_M: f64 = 5000.0;
 /// A length typed as `12`, `12.5` or `12,5` metres. Empty clears it. "1,000"
 /// is refused as ambiguous, and so is anything over 5 km.
 pub(in crate::app) fn parse_length(text: &str) -> Result<Option<f64>, String> {
-    match crate::app::wire_panel::decimal(text)? {
+    match crate::app::wire::panel::decimal(text)? {
         None => Ok(None),
         Some(v) if (0.05..=MAX_LENGTH_M).contains(&v) => Ok(Some(v)),
         Some(_) => Err(format!(

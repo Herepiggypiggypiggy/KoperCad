@@ -8,9 +8,9 @@
 /// lane (T8) and counted there; its Accepts column has no sentence left.
 const FILES: [(&str, &str); 6] = [
     ("view3d_wire_it.rs", include_str!("view3d_wire_it.rs")),
-    ("wire_it_export.rs", include_str!("wire_it_export.rs")),
-    ("wire_production.rs", include_str!("wire_production.rs")),
-    ("wire_panel.rs", include_str!("wire_panel.rs")),
+    ("wire_it_export.rs", include_str!("wire/it_export.rs")),
+    ("wire_production.rs", include_str!("wire/production.rs")),
+    ("wire_panel.rs", include_str!("wire/panel.rs")),
     ("workshop.rs", include_str!("workshop.rs")),
     ("flags_wiring.rs", include_str!("flags_wiring.rs")),
 ];

@@ -15,15 +15,15 @@ use novo_core::StructureId;
 use novo_interop::dxf::write_dxf;
 use novo_reports::{CsvOptions, Report, WireCut, wire_cut_csv, wire_cut_jobs};
 
-use super::Level;
-use super::NovoApp;
-use super::flags_wiring::{JobRetry, job};
-use super::pdf::write_replacing;
-use super::sheets::{hash, ours_or_free};
+use crate::app::Level;
+use crate::app::NovoApp;
+use crate::app::flags_wiring::{JobRetry, job};
+use crate::app::pdf::write_replacing;
+use crate::app::sheets::{hash, ours_or_free};
 
 impl NovoApp {
     /// Writes the wire-cut job file (CSV) next to the project.
-    pub(super) fn export_wire_cut(&mut self) -> Option<PathBuf> {
+    pub(in crate::app) fn export_wire_cut(&mut self) -> Option<PathBuf> {
         let (dir, stem) = self.export_base()?;
         let path = ours_or_free(
             &dir,
@@ -60,7 +60,7 @@ impl NovoApp {
     }
 
     /// Writes the whole wire production report as a workbook.
-    pub(super) fn export_wire_production(&mut self) -> Option<PathBuf> {
+    pub(in crate::app) fn export_wire_production(&mut self) -> Option<PathBuf> {
         let (dir, stem) = self.export_base()?;
         let path = ours_or_free(
             &dir,
@@ -102,7 +102,7 @@ impl NovoApp {
 
     /// Writes the wiring plan of a panel's plate as DXF next to the project:
     /// plate, ducts with their fill, devices, every route and the wire table.
-    pub(super) fn export_wiring_dxf(&mut self, structure: StructureId) -> Option<PathBuf> {
+    pub(in crate::app) fn export_wiring_dxf(&mut self, structure: StructureId) -> Option<PathBuf> {
         let (dir, stem) = self.export_base()?;
         let project = self.backend.document()?.project();
         let tag = project
@@ -129,7 +129,7 @@ impl NovoApp {
     }
 
     /// The wiring plan of the panel the Cabinet shows (Ctrl+K).
-    pub(super) fn export_wiring_dxf_of_panel(&mut self) {
+    pub(in crate::app) fn export_wiring_dxf_of_panel(&mut self) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
@@ -149,7 +149,7 @@ impl NovoApp {
 
     /// Adds the wire production page, so the PDF export prints the cut
     /// list, wire stock, ferrules and duct fill with the drawing.
-    pub(super) fn add_wire_production_page(&mut self) {
+    pub(in crate::app) fn add_wire_production_page(&mut self) {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };

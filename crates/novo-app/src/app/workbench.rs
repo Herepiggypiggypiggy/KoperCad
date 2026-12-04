@@ -210,7 +210,7 @@ pub(crate) struct Workbench {
     /// The inspector's fields while they are edited.
     pub(super) inspector: super::inspector::InspectorState,
     /// The wire panel's text fields while they are edited.
-    pub(super) wire_panel: super::wire_panel::WirePanel,
+    pub(super) wire_panel: super::wire::panel::WirePanel,
     /// Shift+P: false hides the marks on the drawing (counters stay).
     pub(super) marks: bool,
     /// Shift+O: false hides the override diamonds (PE set by hand).
