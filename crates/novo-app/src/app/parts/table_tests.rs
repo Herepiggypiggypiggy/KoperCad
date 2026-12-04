@@ -4,8 +4,8 @@
 
 use novo_parts::{Catalog, RowStatus, Target};
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 fn open() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -23,7 +23,7 @@ Example Maker;;Ohne Nummer;1;;;c\n";
 
 #[test]
 fn the_command_is_run_by_the_app_and_in_the_menu() {
-    assert!(super::workbench::app_runs("parts.import_table"));
+    assert!(crate::app::workbench::app_runs("parts.import_table"));
     // Its row is in the Import centre, not in a File submenu.
     assert!(
         novo_workflow::centres::Centre::Import

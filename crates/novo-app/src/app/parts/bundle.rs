@@ -56,7 +56,7 @@ fn count(n: usize, one: &str, many: &str) -> String {
 }
 
 /// What the dialog needs to know about the window.
-pub(super) struct Env<'a> {
+pub(in crate::app) struct Env<'a> {
     pub catalog: &'a Catalog,
     pub library: Option<&'a LocalLibrary>,
     pub wake: Option<&'a egui::Context>,
@@ -64,7 +64,7 @@ pub(super) struct Env<'a> {
 }
 
 #[derive(Default)]
-pub(super) struct BundleUi {
+pub(in crate::app) struct BundleUi {
     form: Option<ExportForm>,
     opened: Option<Opened>,
     job: Option<Job>,
@@ -92,7 +92,7 @@ fn spawn<T: Send + 'static>(
 
 impl BundleUi {
     /// Whether anything of the dialog is showing.
-    pub(super) fn visible(&self) -> bool {
+    pub(in crate::app) fn visible(&self) -> bool {
         self.form.is_some()
             || self.opened.is_some()
             || self.job.is_some()
@@ -100,12 +100,12 @@ impl BundleUi {
     }
 
     /// Adds a line to what the dialog says.
-    pub(super) fn note(&mut self, line: String) {
+    pub(in crate::app) fn note(&mut self, line: String) {
         self.result.push(line);
     }
 
     /// Opens the export form.
-    pub(super) fn start_export(&mut self) {
+    pub(in crate::app) fn start_export(&mut self) {
         if self.job.is_none() {
             self.result.clear();
             self.opened = None;
@@ -114,7 +114,7 @@ impl BundleUi {
     }
 
     /// Asks for a bundle and opens it in the background.
-    pub(super) fn start_import(&mut self, env: &Env) {
+    pub(in crate::app) fn start_import(&mut self, env: &Env) {
         if self.job.is_some() {
             return;
         }
@@ -129,7 +129,7 @@ impl BundleUi {
     }
 
     /// Opens the bundle at `path` in the background.
-    pub(super) fn open_path(&mut self, path: PathBuf, env: &Env) {
+    pub(in crate::app) fn open_path(&mut self, path: PathBuf, env: &Env) {
         self.result.clear();
         self.form = None;
         self.opened = None;
@@ -155,7 +155,7 @@ impl BundleUi {
 
     /// Collects a finished job. The parts an import added are returned for the
     /// window to merge into its catalog and save.
-    pub(super) fn poll(&mut self) -> Vec<CatalogPart> {
+    pub(in crate::app) fn poll(&mut self) -> Vec<CatalogPart> {
         let Some(job) = self.job.take() else {
             return Vec::new();
         };
@@ -215,7 +215,7 @@ impl BundleUi {
     }
 
     /// Draws the dialog.
-    pub(super) fn show(&mut self, ui: &mut egui::Ui, env: &Env) {
+    pub(in crate::app) fn show(&mut self, ui: &mut egui::Ui, env: &Env) {
         if !self.visible() {
             return;
         }
@@ -246,7 +246,7 @@ impl BundleUi {
             }
             if let Some(form) = self.form.as_mut() {
                 ui.strong("Export library");
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "Your parts in one file, to move to another computer or to give to a colleague.",
                 );
@@ -258,7 +258,7 @@ impl BundleUi {
                 );
                 if form.backup {
                     form.files = true;
-                    let flag = super::parts_flags::RowFlag::new(
+                    let flag = crate::app::parts::flags::RowFlag::new(
                         novo_flags::Severity::Yellow,
                         "Keep this backup",
                         [
@@ -266,7 +266,7 @@ impl BundleUi {
                                 .to_owned(),
                         ],
                     );
-                    super::parts_flags::inline(ui, &flag);
+                    crate::app::parts::flags::inline(ui, &flag);
                 } else {
                     ui.add_enabled(
                         true,
@@ -278,7 +278,7 @@ impl BundleUi {
                             "These files are mine to share (I made them, or the maker allows passing them on)",
                         );
                     }
-                    super::window_help::add(
+                    crate::app::window_help::add(
                         ui.ctx(),
                         "Parts from a maker's catalog are not included; only their order numbers are listed, so the receiver can import them from the maker.",
                     );
@@ -316,7 +316,7 @@ impl BundleUi {
                         "{} not included",
                         count(m.needs.len(), "part", "parts"),
                     ));
-                    super::window_help::add(
+                    crate::app::window_help::add(
                         ui.ctx(),
                         format!(
                             "The sender used {} that {} not included; import {} from the maker.",
@@ -334,12 +334,12 @@ impl BundleUi {
                 }
                 let needs_yes = o.bundle.needs_confirmation();
                 if needs_yes {
-                    let flag = super::parts_flags::RowFlag::new(
+                    let flag = crate::app::parts::flags::RowFlag::new(
                         novo_flags::Severity::Yellow,
                         "Maker files inside",
                         ["This backup holds files from makers' sites.".to_owned()],
                     );
-                    super::parts_flags::inline(ui, &flag);
+                    crate::app::parts::flags::inline(ui, &flag);
                     ui.checkbox(&mut o.confirmed, "It is my own backup");
                 }
                 ui.horizontal(|ui| {

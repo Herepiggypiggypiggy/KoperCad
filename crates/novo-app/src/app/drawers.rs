@@ -36,7 +36,7 @@ pub(super) enum DrawerAction {
     DeclineOne(u64),
     RestoreDeclined,
     Tab(Drawer),
-    Pass(super::parts_pass::PassAction),
+    Pass(super::parts::pass::PassAction),
     Lesson(String),
     Close,
 }
@@ -256,7 +256,7 @@ impl NovoApp {
                     }
                     Drawer::Devices if pass.is_some() => {
                         if let Some((rows, cursor)) = &pass {
-                            super::parts_pass::pass_tab(ui, rows, *cursor, &mut actions);
+                            super::parts::pass::pass_tab(ui, rows, *cursor, &mut actions);
                         }
                     }
                     Drawer::Devices => {

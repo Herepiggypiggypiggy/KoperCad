@@ -11,7 +11,7 @@
 use eframe::egui;
 use novo_flags::{Action, Anchor, Detail, Flag, FlagDraft, FlagId, Life, Severity, Source};
 
-use super::NovoApp;
+use crate::app::NovoApp;
 
 /// Side of a triangle in a row; the slot around it is a little larger so the
 /// text beside it keeps its column.
@@ -19,16 +19,16 @@ const SIDE: f32 = 15.0;
 const SLOT: f32 = 20.0;
 
 /// What a row triangle says.
-pub(super) struct RowFlag {
-    pub(super) severity: Severity,
+pub(in crate::app) struct RowFlag {
+    pub(in crate::app) severity: Severity,
     /// Could not be judged (missing data): drawn dashed.
-    pub(super) unchecked: bool,
-    pub(super) title: String,
-    pub(super) lines: Vec<String>,
+    pub(in crate::app) unchecked: bool,
+    pub(in crate::app) title: String,
+    pub(in crate::app) lines: Vec<String>,
 }
 
 impl RowFlag {
-    pub(super) fn new(
+    pub(in crate::app) fn new(
         severity: Severity,
         title: impl Into<String>,
         lines: impl IntoIterator<Item = String>,
@@ -41,13 +41,13 @@ impl RowFlag {
         }
     }
 
-    pub(super) fn unchecked(mut self) -> Self {
+    pub(in crate::app) fn unchecked(mut self) -> Self {
         self.unchecked = true;
         self
     }
 
     /// "Error: Not imported" for screen readers.
-    pub(super) fn accessible_name(&self) -> String {
+    pub(in crate::app) fn accessible_name(&self) -> String {
         let level = match (self.severity, self.unchecked) {
             (Severity::Red, _) => "Error",
             (Severity::Yellow, true) => "Not checked",
@@ -59,7 +59,7 @@ impl RowFlag {
 
 /// Maps the parts engine's severity into the one flag vocabulary; a note is
 /// not a flag.
-pub(super) fn from_parts_severity(s: novo_parts::Severity) -> Option<Severity> {
+pub(in crate::app) fn from_parts_severity(s: novo_parts::Severity) -> Option<Severity> {
     match s {
         novo_parts::Severity::Error => Some(Severity::Red),
         novo_parts::Severity::Warning => Some(Severity::Yellow),
@@ -70,7 +70,7 @@ pub(super) fn from_parts_severity(s: novo_parts::Severity) -> Option<Severity> {
 /// Draws the triangle in a fixed slot and opens its popover on a click. The
 /// slot is reserved even when `flag` is `None`, so the columns of a list stay
 /// aligned.
-pub(super) fn slot(ui: &mut egui::Ui, flag: Option<&RowFlag>) -> Option<egui::Response> {
+pub(in crate::app) fn slot(ui: &mut egui::Ui, flag: Option<&RowFlag>) -> Option<egui::Response> {
     slot_with(ui, flag, None)
 }
 
@@ -135,12 +135,12 @@ fn copy_and_dismiss(ui: &mut egui::Ui, flag: &RowFlag, dismiss: Option<&mut bool
 
 /// A triangle without a row around it (a header, a note): the flag and
 /// nothing else.
-pub(super) fn inline(ui: &mut egui::Ui, flag: &RowFlag) -> egui::Response {
+pub(in crate::app) fn inline(ui: &mut egui::Ui, flag: &RowFlag) -> egui::Response {
     slot(ui, Some(flag)).expect("a flag was given")
 }
 
 /// A triangle followed by a short plain label; the long text is the popover.
-pub(super) fn labelled(
+pub(in crate::app) fn labelled(
     ui: &mut egui::Ui,
     severity: Severity,
     label: &str,
@@ -168,7 +168,7 @@ impl NovoApp {
     /// A catalogue action failed: leave a triangle where the action lives
     /// (and in the Flags store) instead of a toast. The same action failing
     /// again renews the one flag; the same action succeeding clears it.
-    pub(super) fn parts_job_failed(
+    pub(in crate::app) fn parts_job_failed(
         &mut self,
         job: &str,
         severity: Severity,
@@ -182,14 +182,14 @@ impl NovoApp {
         if self.wb.parts.is_none() {
             self.message(
                 if severity == Severity::Red {
-                    super::Level::Error
+                    crate::app::Level::Error
                 } else {
-                    super::Level::Warning
+                    crate::app::Level::Warning
                 },
                 format!("{title}: {raw}"),
             );
         }
-        let plain = super::error_words::plain(raw);
+        let plain = crate::app::error_words::plain(raw);
         self.wb.flags.store.set(FlagDraft {
             severity,
             unchecked: false,
@@ -205,7 +205,7 @@ impl NovoApp {
     }
 
     /// The action worked: its flag goes.
-    pub(super) fn parts_job_ok(&mut self, job: &str) {
+    pub(in crate::app) fn parts_job_ok(&mut self, job: &str) {
         let id = Flag::from_draft(FlagDraft {
             severity: Severity::Red,
             unchecked: false,
@@ -223,7 +223,7 @@ impl NovoApp {
     }
 
     /// The job flags of the catalogue, oldest first by id.
-    pub(super) fn parts_job_flags(&self) -> Vec<Flag> {
+    pub(in crate::app) fn parts_job_flags(&self) -> Vec<Flag> {
         self.wb
             .flags
             .store
@@ -235,7 +235,7 @@ impl NovoApp {
     }
 
     /// Dismisses job flags the person has read.
-    pub(super) fn parts_job_dismiss(&mut self, ids: &[FlagId]) {
+    pub(in crate::app) fn parts_job_dismiss(&mut self, ids: &[FlagId]) {
         for id in ids {
             self.wb.flags.store.clear(*id);
         }
@@ -244,7 +244,7 @@ impl NovoApp {
 
 /// The job flags as a row of triangles; returns the ones the person
 /// dismissed from the popover.
-pub(super) fn job_strip(ui: &mut egui::Ui, flags: &[Flag]) -> Vec<FlagId> {
+pub(in crate::app) fn job_strip(ui: &mut egui::Ui, flags: &[Flag]) -> Vec<FlagId> {
     let mut dismissed = Vec::new();
     for flag in flags {
         let row = RowFlag {

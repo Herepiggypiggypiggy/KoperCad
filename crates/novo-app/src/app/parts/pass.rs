@@ -13,9 +13,9 @@ use eframe::egui;
 use novo_core::{DeviceId, DeviceKind, Project, natural_cmp};
 use novo_parts::{Catalog, PartKey, assign_choices, suggestions_for_device};
 
-use super::drawers::DrawerAction;
-use super::workbench::Drawer;
-use super::{Level, NovoApp};
+use crate::app::drawers::DrawerAction;
+use crate::app::workbench::Drawer;
+use crate::app::{Level, NovoApp};
 
 /// Most parts one row's list offers; the Parts window has the rest.
 const OPTIONS: usize = 8;
@@ -35,7 +35,7 @@ pub(crate) struct PartsPass {
 
 /// What a click or key in the pass asks for.
 #[derive(Debug)]
-pub(super) enum PassAction {
+pub(in crate::app) enum PassAction {
     /// Takes the part of row `n`.
     Accept(usize),
     AcceptAll,
@@ -47,9 +47,9 @@ pub(super) enum PassAction {
 }
 
 /// One device in the pass.
-pub(super) struct PassRow {
+pub(in crate::app) struct PassRow {
     device: DeviceId,
-    pub(super) tag: String,
+    pub(in crate::app) tag: String,
     description: String,
     /// `Manufacturer order-number` of each offered part.
     options: Vec<(PartKey, String)>,
@@ -73,7 +73,7 @@ fn open_devices(project: &Project) -> Vec<DeviceId> {
 }
 
 /// How many devices have no part (terminal strips excluded).
-pub(super) fn open_count(project: &Project) -> usize {
+pub(in crate::app) fn open_count(project: &Project) -> usize {
     open_devices(project).len()
 }
 
@@ -93,7 +93,7 @@ fn last_used(project: &Project, class: &str, memory: &HashMap<String, PartKey>) 
 }
 
 /// The rows of the pass, with the part each would get.
-pub(super) fn pass_rows(
+pub(in crate::app) fn pass_rows(
     project: &Project,
     catalog: &Catalog,
     pass: &PartsPass,
@@ -144,7 +144,7 @@ pub(super) fn pass_rows(
 }
 
 /// The pass as the Devices tab shows it.
-pub(super) fn pass_tab(
+pub(in crate::app) fn pass_tab(
     ui: &mut egui::Ui,
     rows: &[PassRow],
     cursor: usize,
@@ -233,14 +233,14 @@ impl NovoApp {
     /// After devices were placed: a toast offering the pass when some have
     /// no part. Nothing is shown when every device has one.
     #[cfg(test)]
-    pub(super) fn offer_parts_pass(&mut self) {
+    pub(in crate::app) fn offer_parts_pass(&mut self) {
         if let Some(text) = self.devices_without_part_note() {
-            self.raise_action(text, super::MessageAction::ChooseParts);
+            self.raise_action(text, crate::app::MessageAction::ChooseParts);
         }
     }
 
     /// "6 devices without a part", or `None` when every device has one.
-    pub(super) fn devices_without_part_note(&self) -> Option<String> {
+    pub(in crate::app) fn devices_without_part_note(&self) -> Option<String> {
         let count = self
             .backend
             .document()
@@ -255,16 +255,16 @@ impl NovoApp {
 
     /// Takes the "N devices without a part" card off the screen: its count
     /// is out of date after an undo or a newer placement.
-    pub(super) fn retire_parts_card(&mut self) {
+    pub(in crate::app) fn retire_parts_card(&mut self) {
         for m in &mut self.messages {
-            if m.action == Some(super::MessageAction::ChooseParts) {
+            if m.action == Some(crate::app::MessageAction::ChooseParts) {
                 m.dismissed = true;
             }
         }
     }
 
     /// Opens the Devices drawer on the devices without a part.
-    pub(super) fn start_parts_pass(&mut self) {
+    pub(in crate::app) fn start_parts_pass(&mut self) {
         if !self.is_open() {
             return;
         }
@@ -276,7 +276,7 @@ impl NovoApp {
     }
 
     /// The rows to show, `None` while no pass is open.
-    pub(super) fn parts_pass_rows(&self) -> Option<(Vec<PassRow>, usize)> {
+    pub(in crate::app) fn parts_pass_rows(&self) -> Option<(Vec<PassRow>, usize)> {
         let pass = self.wb.parts_pass.as_ref()?;
         let project = self.backend.document()?.project();
         let catalog = self.wb.part_catalog.get()?;
@@ -285,7 +285,7 @@ impl NovoApp {
     }
 
     /// Remembers `key` as the part last used for each device's class.
-    pub(super) fn remember_part(&mut self, devices: &[DeviceId], key: &PartKey) {
+    pub(in crate::app) fn remember_part(&mut self, devices: &[DeviceId], key: &PartKey) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
@@ -298,7 +298,7 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn pass_action(&mut self, action: PassAction) {
+    pub(in crate::app) fn pass_action(&mut self, action: PassAction) {
         let Some((rows, cursor)) = self.parts_pass_rows() else {
             return;
         };

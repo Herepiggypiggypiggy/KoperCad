@@ -17,15 +17,15 @@ use novo_parts::{
     default_inbox, import_inbox, prepare_inbox, propose_parts, remove_unused_parts, unused_parts,
 };
 
-use super::part_picker::selected_devices;
-use super::revisions::today;
-use super::{Level, NovoApp};
+use crate::app::part_picker::selected_devices;
+use crate::app::revisions::today;
+use crate::app::{Level, NovoApp};
 
 /// The result of a bulk import, shown until closed.
 pub(crate) struct BulkReport {
-    pub(super) folder: PathBuf,
-    pub(super) text: String,
-    pub(super) rejected: usize,
+    pub(in crate::app) folder: PathBuf,
+    pub(in crate::app) text: String,
+    pub(in crate::app) rejected: usize,
 }
 
 /// One part a device could get, as the dialog lists it.
@@ -180,7 +180,7 @@ fn tag_list(tags: &[String]) -> String {
 }
 
 /// `dir/name`, or `dir/stem (2).ext`, `(3)`... when that file exists.
-pub(super) fn free_name(dir: &Path, name: &std::ffi::OsStr) -> PathBuf {
+pub(in crate::app) fn free_name(dir: &Path, name: &std::ffi::OsStr) -> PathBuf {
     let first = dir.join(name);
     if !first.exists() {
         return first;
@@ -198,7 +198,10 @@ pub(super) fn free_name(dir: &Path, name: &std::ffi::OsStr) -> PathBuf {
 }
 
 /// Creates the inbox when missing and imports it.
-pub(super) fn prepare_and_import_inbox(app: &mut NovoApp, inbox: &Path) -> Result<(), String> {
+pub(in crate::app) fn prepare_and_import_inbox(
+    app: &mut NovoApp,
+    inbox: &Path,
+) -> Result<(), String> {
     prepare_inbox(inbox).map_err(|e| format!("Parts inbox: {e}"))?;
     app.bulk_import_from(inbox, None);
     Ok(())
@@ -223,7 +226,7 @@ impl NovoApp {
     /// The command `parts.import_folder`: asks for a folder of catalog files
     /// (BMEcat, CSV, ZIP) and imports it. The picker opens in the default
     /// inbox, which is created with a folder per maker first.
-    pub(super) fn import_parts_folder(&mut self) {
+    pub(in crate::app) fn import_parts_folder(&mut self) {
         let inbox = default_inbox();
         if let Some(dir) = &inbox {
             match prepare_inbox(dir) {
@@ -296,7 +299,7 @@ impl NovoApp {
 
     /// Copies catalog files into the inbox and imports it. Used by the
     /// Parts window button and by a file dropped with no part selected.
-    pub(super) fn import_catalog_files(&mut self, files: &[PathBuf]) {
+    pub(in crate::app) fn import_catalog_files(&mut self, files: &[PathBuf]) {
         let Some(inbox) = default_inbox() else {
             self.parts_job_failed(
                 "inbox",
@@ -358,59 +361,60 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn parts_bulk_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn parts_bulk_dialog(&mut self, ctx: &egui::Context) {
         let Some(report) = &self.wb.parts_bulk else {
             return;
         };
         let mut close = false;
         let mut open_inbox = false;
-        let modal = super::panel::modal(ctx, "parts_bulk", "Parts import", [640.0, 540.0], |ui| {
-            ui.weak(format!("Folder: {}", report.folder.display()));
-            if report.rejected > 0 {
-                let flag = super::parts_flags::RowFlag::new(
-                    novo_flags::Severity::Yellow,
-                    "Files without parts",
-                    [format!(
-                        "{} file(s) held no parts, see the list below",
-                        report.rejected
-                    )],
-                );
-                ui.horizontal(|ui| {
-                    super::parts_flags::inline(ui, &flag);
-                    ui.label(format!("{} without parts", report.rejected));
-                });
-            }
-            // The buttons come first so a narrow docked pane never hides them.
-            ui.horizontal(|ui| {
-                close = ui.button("Close").clicked();
-                open_inbox = ui.button("Open inbox folder").clicked();
-            });
-            ui.add_space(4.0);
-            // The per-maker table keeps its columns (it scrolls sideways, with a
-            // scroll bar that stays visible); the lines under it wrap, so no
-            // sentence is cut off at the edge of a narrow pane.
-            let (table, rest) = report
-                .text
-                .split_once("\n\n")
-                .unwrap_or((report.text.as_str(), ""));
-            // The window or pane scrolls the whole form, so no inner height limit.
-            egui::ScrollArea::horizontal()
-                .id_salt("parts_bulk_table")
-                .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
-                .show(ui, |ui| {
-                    ui.add(
-                        egui::Label::new(egui::RichText::new(table).monospace())
-                            .wrap_mode(egui::TextWrapMode::Extend),
+        let modal =
+            crate::app::panel::modal(ctx, "parts_bulk", "Parts import", [640.0, 540.0], |ui| {
+                ui.weak(format!("Folder: {}", report.folder.display()));
+                if report.rejected > 0 {
+                    let flag = crate::app::parts::flags::RowFlag::new(
+                        novo_flags::Severity::Yellow,
+                        "Files without parts",
+                        [format!(
+                            "{} file(s) held no parts, see the list below",
+                            report.rejected
+                        )],
                     );
+                    ui.horizontal(|ui| {
+                        crate::app::parts::flags::inline(ui, &flag);
+                        ui.label(format!("{} without parts", report.rejected));
+                    });
+                }
+                // The buttons come first so a narrow docked pane never hides them.
+                ui.horizontal(|ui| {
+                    close = ui.button("Close").clicked();
+                    open_inbox = ui.button("Open inbox folder").clicked();
                 });
-            if !rest.is_empty() {
-                ui.add_space(6.0);
-                ui.add(
-                    egui::Label::new(egui::RichText::new(rest).monospace())
-                        .wrap_mode(egui::TextWrapMode::Wrap),
-                );
-            }
-        });
+                ui.add_space(4.0);
+                // The per-maker table keeps its columns (it scrolls sideways, with a
+                // scroll bar that stays visible); the lines under it wrap, so no
+                // sentence is cut off at the edge of a narrow pane.
+                let (table, rest) = report
+                    .text
+                    .split_once("\n\n")
+                    .unwrap_or((report.text.as_str(), ""));
+                // The window or pane scrolls the whole form, so no inner height limit.
+                egui::ScrollArea::horizontal()
+                    .id_salt("parts_bulk_table")
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
+                    .show(ui, |ui| {
+                        ui.add(
+                            egui::Label::new(egui::RichText::new(table).monospace())
+                                .wrap_mode(egui::TextWrapMode::Extend),
+                        );
+                    });
+                if !rest.is_empty() {
+                    ui.add_space(6.0);
+                    ui.add(
+                        egui::Label::new(egui::RichText::new(rest).monospace())
+                            .wrap_mode(egui::TextWrapMode::Wrap),
+                    );
+                }
+            });
         if open_inbox && let Some(dir) = default_inbox() {
             match open_folder(&dir) {
                 Ok(_) => self.parts_job_ok("import"),
@@ -426,7 +430,7 @@ impl NovoApp {
 
     /// The command `parts.auto_assign`: works out the proposals and shows
     /// them; nothing changes until Accept all.
-    pub(super) fn start_auto_assign(&mut self) {
+    pub(in crate::app) fn start_auto_assign(&mut self) {
         let catalog = match Catalog::load_default() {
             Ok(c) => {
                 self.parts_job_ok("catalog");
@@ -535,26 +539,26 @@ impl NovoApp {
         }
     }
 
-    pub(super) fn auto_assign_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn auto_assign_dialog(&mut self, ctx: &egui::Context) {
         let Some(preview) = &mut self.wb.auto_assign else {
             return;
         };
         let palette = crate::theme::ui_palette();
         let (mut go, mut cancel) = (false, false);
-        let modal = super::panel::modal_fill(
+        let modal = crate::app::panel::modal_fill(
             ctx,
             "auto_assign",
             "Assign parts to all devices",
             [780.0, 560.0],
             |ui| {
-                super::window_help::add(
+                crate::app::window_help::add(
                     ui.ctx(),
                     "Tick the devices that get a part and pick the part. Only parts that are \
                  sure are ticked; a part of another kind is never offered.",
                 );
                 ui.add_space(4.0);
                 if preview.rows.is_empty() {
-                    super::window_help::add(
+                    crate::app::window_help::add(
                         ui.ctx(),
                         "No part in the catalog fits any of the devices without a part.",
                     );
@@ -576,7 +580,7 @@ impl NovoApp {
                         }
                     }
                 });
-                super::panel::fill_above(ui, 96.0, |ui| {
+                crate::app::panel::fill_above(ui, 96.0, |ui| {
                     egui::Grid::new("auto_assign_rows")
                         .num_columns(5)
                         .spacing([10.0, 6.0])
@@ -630,12 +634,12 @@ impl NovoApp {
                                         copy_from = Some(row_at);
                                     }
                                     if o.confidence == Confidence::Unsure {
-                                        let flag = super::parts_flags::RowFlag::new(
+                                        let flag = crate::app::parts::flags::RowFlag::new(
                                             novo_flags::Severity::Yellow,
                                             "Part not certain",
                                             [o.reason.clone()],
                                         );
-                                        super::parts_flags::inline(ui, &flag);
+                                        crate::app::parts::flags::inline(ui, &flag);
                                     }
                                     // "Certain" next to "several parts fit" reads as a
                                     // contradiction: the kind is certain, the part is not.
@@ -668,7 +672,7 @@ impl NovoApp {
                 });
                 if !preview.none.is_empty() {
                     ui.add_space(4.0);
-                    let flag = super::parts_flags::RowFlag::new(
+                    let flag = crate::app::parts::flags::RowFlag::new(
                         novo_flags::Severity::Yellow,
                         "No part fits",
                         [format!(
@@ -678,7 +682,7 @@ impl NovoApp {
                         )],
                     );
                     ui.horizontal(|ui| {
-                        super::parts_flags::inline(ui, &flag);
+                        crate::app::parts::flags::inline(ui, &flag);
                         let n = preview.none.len();
                         ui.label(format!(
                             "{n} device{}: no part fits",
@@ -713,7 +717,7 @@ impl NovoApp {
     }
 
     /// The command `parts.clear`: takes the part off the selected devices.
-    pub(super) fn clear_selected_parts(&mut self) {
+    pub(in crate::app) fn clear_selected_parts(&mut self) {
         let selection = self.selection();
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
@@ -746,7 +750,7 @@ impl NovoApp {
     }
 
     /// The command `parts.remove_unused`: deletes project parts nothing uses.
-    pub(super) fn remove_unused_project_parts(&mut self) {
+    pub(in crate::app) fn remove_unused_project_parts(&mut self) {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
