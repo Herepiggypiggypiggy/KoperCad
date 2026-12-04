@@ -1,4 +1,4 @@
-use super::whats_new::{Entry, entries, first_run, parse, unseen};
+use crate::app::whats_new::{Entry, entries, first_run, parse, unseen};
 use crate::settings::Settings;
 
 #[test]
@@ -48,7 +48,7 @@ fn a_first_run_has_nothing_unseen_but_a_returning_user_does() {
 
 #[test]
 fn the_command_is_in_help_and_runs() {
-    assert!(super::workbench::app_runs("help.whats_new"));
+    assert!(crate::app::workbench::app_runs("help.whats_new"));
     assert!(
         novo_workflow::commands::COMMANDS
             .iter()

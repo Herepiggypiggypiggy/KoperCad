@@ -5,10 +5,10 @@
 use novo_core::{DeviceTag, Value};
 use novo_layout::template::Paper;
 
-use super::Level;
-use super::cabinet::Ask;
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::Level;
+use crate::app::cabinet::Ask;
+use crate::app::gate1_tests::Drive;
 
 fn cabinet_with_devices(d: &mut Drive) {
     d.app
@@ -143,7 +143,7 @@ fn an_absurd_plate_is_left_out_with_a_hint_instead_of_hundreds_of_sheets() {
     );
     d.frame();
     let project = d.app.backend.document().unwrap().project();
-    let (pdfs, too_big) = super::workshop::template_pdfs(project, "Plant 3", Paper::A4);
+    let (pdfs, too_big) = crate::app::workshop::template_pdfs(project, "Plant 3", Paper::A4);
     assert!(pdfs.is_empty(), "no template for the absurd plate");
     assert_eq!(too_big.len(), 1, "{too_big:?}");
     assert!(too_big[0].starts_with("+CAB1"), "{too_big:?}");
@@ -164,7 +164,7 @@ fn an_absurd_plate_is_left_out_with_a_hint_instead_of_hundreds_of_sheets() {
     );
     d.frame();
     let project = d.app.backend.document().unwrap().project();
-    let (pdfs, too_big) = super::workshop::template_pdfs(project, "Plant 3", Paper::A3);
+    let (pdfs, too_big) = crate::app::workshop::template_pdfs(project, "Plant 3", Paper::A3);
     assert!(pdfs.is_empty() && too_big.len() == 1, "{too_big:?}");
 }
 

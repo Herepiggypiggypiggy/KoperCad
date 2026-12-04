@@ -1420,6 +1420,9 @@ fn finding_text(project: &Project, f: &Finding) -> String {
 }
 
 #[cfg(test)]
+mod suite_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
