@@ -246,11 +246,11 @@ impl NovoApp {
         if !self.wb.engineering.selection_sheet.picker.open {
             return Vec::new();
         }
-        if let Some(problem) = self.wb.part_catalog.ensure() {
+        if let Some(problem) = self.wb.parts_ui.catalog.ensure() {
             self.message(Level::Error, problem);
         }
         let (Some(catalog), Some(doc), Some(&first)) = (
-            self.wb.part_catalog.get(),
+            self.wb.parts_ui.catalog.get(),
             self.backend.document(),
             devices.first(),
         ) else {
@@ -430,7 +430,7 @@ impl NovoApp {
     pub(super) fn assign_selection_part(&mut self, key: &PartKey) {
         let selection = self.selection();
         let Some((command, title, devices)) = self.backend.document().and_then(|d| {
-            let catalog = self.wb.part_catalog.get()?;
+            let catalog = self.wb.parts_ui.catalog.get()?;
             let devices = selected_devices(d.project(), &selection);
             let command = assign_devices_command(d.project(), catalog, &devices, key)?;
             let part = catalog.get(key)?;

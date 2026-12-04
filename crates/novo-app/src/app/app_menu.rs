@@ -338,15 +338,15 @@ impl NovoApp {
             egui::Popup::open_id(ui.ctx(), popup_id);
         }
         let is_open = egui::Popup::is_id_open(ui.ctx(), popup_id);
-        if is_open && !self.wb.app_menu.was_open {
-            let menu = &mut self.wb.app_menu;
+        if is_open && !self.wb.shell.app_menu.was_open {
+            let menu = &mut self.wb.shell.app_menu;
             menu.filter.clear();
             menu.row = 0;
             menu.in_rows = false;
             menu.fresh = true;
             self.learn_event(novo_learn::Event::Opened("menu.project".to_owned()));
         }
-        self.wb.app_menu.was_open = is_open;
+        self.wb.shell.app_menu.was_open = is_open;
         egui::Popup::menu(&button)
             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
             .show(|ui| self.app_menu_ui(ui));
@@ -363,13 +363,13 @@ impl NovoApp {
         response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Help"));
         self.anchor_response("help.button", &response, "Help");
         if response.on_hover_text("Help and lessons").clicked() {
-            self.wb.app_menu.open_at = MENUS.iter().position(|m| *m == "Help");
+            self.wb.shell.app_menu.open_at = MENUS.iter().position(|m| *m == "Help");
         }
     }
 
     /// The lines of the right pane now.
     fn app_menu_entries(&self) -> Vec<Entry> {
-        let menu = &self.wb.app_menu;
+        let menu = &self.wb.shell.app_menu;
         if menu.filter.trim().is_empty() {
             area_entries_with(
                 MENUS[menu.area.min(MENUS.len() - 1)],
@@ -388,20 +388,20 @@ impl NovoApp {
 
         // The search field takes what is typed from the first frame.
         let search = ui.add(
-            egui::TextEdit::singleline(&mut self.wb.app_menu.filter)
+            egui::TextEdit::singleline(&mut self.wb.shell.app_menu.filter)
                 .hint_text(format!("{} Search all menus", icons::MAGNIFYING_GLASS))
                 .desired_width(f32::INFINITY),
         );
-        if std::mem::take(&mut self.wb.app_menu.fresh) {
+        if std::mem::take(&mut self.wb.shell.app_menu.fresh) {
             search.request_focus();
         }
         if search.changed() {
-            self.wb.app_menu.row = 0;
-            self.wb.app_menu.in_rows = !self.wb.app_menu.filter.trim().is_empty();
+            self.wb.shell.app_menu.row = 0;
+            self.wb.shell.app_menu.in_rows = !self.wb.shell.app_menu.filter.trim().is_empty();
         }
         ui.add_space(4.0);
 
-        let searching = !self.wb.app_menu.filter.trim().is_empty();
+        let searching = !self.wb.shell.app_menu.filter.trim().is_empty();
         let entries = self.app_menu_entries();
         let runnable: Vec<usize> = entries
             .iter()
@@ -419,7 +419,7 @@ impl NovoApp {
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
                     for (n, menu) in MENUS.iter().enumerate() {
-                        let current = !searching && n == self.wb.app_menu.area;
+                        let current = !searching && n == self.wb.shell.app_menu.area;
                         let (rect, response) = ui.allocate_exact_size(
                             egui::vec2(ui.available_width(), ROW),
                             egui::Sense::click(),
@@ -433,9 +433,9 @@ impl NovoApp {
                             )
                         });
                         if response.hovered() || response.clicked() {
-                            self.wb.app_menu.area = n;
-                            if !self.wb.app_menu.filter.is_empty() && response.clicked() {
-                                self.wb.app_menu.filter.clear();
+                            self.wb.shell.app_menu.area = n;
+                            if !self.wb.shell.app_menu.filter.is_empty() && response.clicked() {
+                                self.wb.shell.app_menu.filter.clear();
                             }
                         }
                         paint_row(ui, rect, current, response.hovered());
@@ -496,8 +496,8 @@ impl NovoApp {
                                     n = end;
                                     continue;
                                 }
-                                let highlighted = self.wb.app_menu.in_rows
-                                    && runnable.get(self.wb.app_menu.row) == Some(&n);
+                                let highlighted = self.wb.shell.app_menu.in_rows
+                                    && runnable.get(self.wb.shell.app_menu.row) == Some(&n);
                                 self.app_menu_entry(ui, entries[n], n, highlighted, searching);
                                 n += 1;
                             }
@@ -544,14 +544,14 @@ impl NovoApp {
             if let Some(key) = mnemonic(menu)
                 && ctx.input_mut(|i| i.consume_key(egui::Modifiers::ALT, key))
             {
-                let state = &mut self.wb.app_menu;
+                let state = &mut self.wb.shell.app_menu;
                 state.area = n;
                 state.filter.clear();
                 state.row = 0;
                 state.in_rows = true;
             }
         }
-        let state = &mut self.wb.app_menu;
+        let state = &mut self.wb.shell.app_menu;
         let count = runnable.len();
         if state.in_rows {
             if down && count > 0 {
@@ -605,7 +605,7 @@ impl NovoApp {
                         }
                     }
                     Entry::Group { name, .. } => {
-                        let state = &mut self.wb.app_menu;
+                        let state = &mut self.wb.shell.app_menu;
                         if !state.expanded.remove(name) {
                             state.expanded.insert(name);
                         }
@@ -775,7 +775,7 @@ impl NovoApp {
                     pal.text_tertiary,
                 );
                 if response.clicked() {
-                    let expanded = &mut self.wb.app_menu.expanded;
+                    let expanded = &mut self.wb.shell.app_menu.expanded;
                     if !expanded.remove(name) {
                         expanded.insert(name);
                     }
@@ -937,8 +937,8 @@ impl NovoApp {
                 let Entry::Tile { info } = entries[n] else {
                     continue;
                 };
-                let highlighted =
-                    self.wb.app_menu.in_rows && runnable.get(self.wb.app_menu.row) == Some(&n);
+                let highlighted = self.wb.shell.app_menu.in_rows
+                    && runnable.get(self.wb.shell.app_menu.row) == Some(&n);
                 let reason = self.command_unavailable(info);
                 let enabled = reason.is_none();
                 let short = presentation::short_label(info.id).unwrap_or(info.label);

@@ -315,8 +315,10 @@ impl NovoApp {
     pub(super) fn sync_commissioning_flags(&mut self) {
         let choice = self.machine_variant();
         let generation = self.machine_generation();
-        let (Some(mode), Some(doc)) = (self.wb.commissioning.as_mut(), self.backend.document())
-        else {
+        let (Some(mode), Some(doc)) = (
+            self.wb.modes.commissioning.as_mut(),
+            self.backend.document(),
+        ) else {
             return;
         };
         let project: &novo_core::Project = choice.as_deref().unwrap_or(doc.project());
@@ -341,7 +343,7 @@ impl NovoApp {
             .filter(|f| f.source == Source::Commissioning)
             .cloned()
             .collect();
-        if let Some(mode) = self.wb.commissioning.as_mut() {
+        if let Some(mode) = self.wb.modes.commissioning.as_mut() {
             mode.panel_flags.flags = list;
         }
     }
@@ -356,7 +358,7 @@ impl NovoApp {
 
     /// Hands a clicked triangle to the popover.
     pub(super) fn open_clicked_commissioning_flag(&mut self) {
-        if let Some(mode) = self.wb.commissioning.as_mut()
+        if let Some(mode) = self.wb.modes.commissioning.as_mut()
             && let Some(opened) = mode.panel_flags.clicked.take()
         {
             self.wb.flags.open = Some(opened);
@@ -371,8 +373,10 @@ impl NovoApp {
         let choice = self.machine_variant();
         let current = self.current_page;
         let place = {
-            let (Some(mode), Some(doc)) = (self.wb.commissioning.as_mut(), self.backend.document())
-            else {
+            let (Some(mode), Some(doc)) = (
+                self.wb.modes.commissioning.as_mut(),
+                self.backend.document(),
+            ) else {
                 return;
             };
             let project: &novo_core::Project = choice.as_deref().unwrap_or(doc.project());
@@ -393,7 +397,7 @@ impl NovoApp {
     /// The popover's Open: the Punch tab.
     pub(super) fn open_commissioning_panel(&mut self, panel: &str) {
         if panel == OPEN_PUNCH
-            && let Some(mode) = self.wb.commissioning.as_mut()
+            && let Some(mode) = self.wb.modes.commissioning.as_mut()
         {
             mode.tab = super::commissioning::Tab::Punch;
         }

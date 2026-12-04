@@ -218,14 +218,14 @@ impl NovoApp {
     /// Opens the wizard, empty.
     pub(super) fn open_controller_import(&mut self) {
         self.dismiss_toasts();
-        self.wb.controller_wizard = Some(Box::new(ControllerWizard::new()));
+        self.wb.interop.controller_wizard = Some(Box::new(ControllerWizard::new()));
     }
 
     /// Opens the wizard with `text` already in the table (scripts and tests).
     pub fn open_controller_import_with(&mut self, text: &str) {
         let mut w = ControllerWizard::new();
         w.set_text(text.to_owned(), "Pasted table");
-        self.wb.controller_wizard = Some(Box::new(w));
+        self.wb.interop.controller_wizard = Some(Box::new(w));
     }
 
     fn controller_from_selection(&mut self) -> Option<(String, String)> {
@@ -240,7 +240,7 @@ impl NovoApp {
 
     /// Writes the profile and its binding table; returns the profile's path.
     fn save_controller_profile(&mut self) -> Result<PathBuf, String> {
-        let Some(w) = &mut self.wb.controller_wizard else {
+        let Some(w) = &mut self.wb.interop.controller_wizard else {
             return Err("The wizard is closed".to_owned());
         };
         let issues = engine_issues(&w.proposal.profile);
@@ -269,7 +269,7 @@ impl NovoApp {
     }
 
     pub(super) fn controller_import_dialog(&mut self, ctx: &egui::Context) {
-        if self.wb.controller_wizard.is_none() {
+        if self.wb.interop.controller_wizard.is_none() {
             return;
         }
         let selection_ready = self
@@ -282,7 +282,12 @@ impl NovoApp {
         let compact = screen_h < 900.0;
         let preview_height = (screen_h - 560.0).clamp(90.0, 230.0);
         let mut action = Action::None;
-        let w = self.wb.controller_wizard.as_mut().expect("checked above");
+        let w = self
+            .wb
+            .interop
+            .controller_wizard
+            .as_mut()
+            .expect("checked above");
         let mut changed = false;
         let modal = super::panel::modal_fill(
             ctx,
@@ -444,10 +449,10 @@ impl NovoApp {
         }
         match action {
             Action::None => {}
-            Action::Close => self.wb.controller_wizard = None,
+            Action::Close => self.wb.interop.controller_wizard = None,
             Action::FromDevice => match self.controller_from_selection() {
                 Some((tag, text)) => {
-                    if let Some(w) = &mut self.wb.controller_wizard {
+                    if let Some(w) = &mut self.wb.interop.controller_wizard {
                         w.pxf = None;
                         w.set_text(text, format!("Pins of {tag}"));
                     }
@@ -456,7 +461,7 @@ impl NovoApp {
             },
             Action::OpenFile => self.controller_open_file(),
             Action::UsePage => {
-                if let Some(w) = &mut self.wb.controller_wizard
+                if let Some(w) = &mut self.wb.interop.controller_wizard
                     && let Some((file, data, page)) = &w.pxf
                 {
                     let lang = data
@@ -471,7 +476,7 @@ impl NovoApp {
                 }
             }
             Action::Library(id) => {
-                if let Some(w) = &mut self.wb.controller_wizard {
+                if let Some(w) = &mut self.wb.interop.controller_wizard {
                     w.pxf = None;
                     w.name = library::list()
                         .iter()
@@ -500,7 +505,7 @@ impl NovoApp {
                 ),
             },
             Action::Copy => {
-                if let Some(w) = &self.wb.controller_wizard {
+                if let Some(w) = &self.wb.interop.controller_wizard {
                     ctx.copy_text(w.proposal.profile.to_toml());
                     self.message(Level::Info, "Profile text copied");
                 }
@@ -546,7 +551,7 @@ impl NovoApp {
                 }
                 Ok(file) => {
                     self.job_ok("controller.table_read");
-                    if let Some(w) = &mut self.wb.controller_wizard {
+                    if let Some(w) = &mut self.wb.interop.controller_wizard {
                         w.pxf = Some((name, file, 0));
                     }
                 }
@@ -561,7 +566,7 @@ impl NovoApp {
             match read_table_file(&path) {
                 Ok(text) => {
                     self.job_ok("controller.table_read");
-                    if let Some(w) = &mut self.wb.controller_wizard {
+                    if let Some(w) = &mut self.wb.interop.controller_wizard {
                         w.pxf = None;
                         w.set_text(text, name);
                     }

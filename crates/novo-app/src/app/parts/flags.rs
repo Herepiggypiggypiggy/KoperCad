@@ -179,7 +179,7 @@ impl NovoApp {
         log::warn!("{title}: {raw}");
         // With the Parts window closed there is no place for the triangle yet:
         // say it once in words until the job tray lands.
-        if self.wb.parts.is_none() {
+        if self.wb.parts_ui.window.is_none() {
             self.message(
                 if severity == Severity::Red {
                     crate::app::Level::Error
