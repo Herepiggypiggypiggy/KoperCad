@@ -6,7 +6,9 @@
 use super::render::Canvas;
 use image::{Rgb, RgbImage};
 use novo_core::{Point, Project, StructureId};
+use novo_emc::EmcClass;
 use novo_layout::model;
+use std::collections::{BTreeSet, HashMap};
 
 const LONG_SIDE: f64 = 1400.0;
 const PLATE: Rgb<u8> = Rgb([245, 245, 240]);
@@ -14,7 +16,103 @@ const EDGE: Rgb<u8> = Rgb([90, 90, 90]);
 const MARGIN: Rgb<u8> = Rgb([200, 200, 200]);
 const RAIL: Rgb<u8> = Rgb([150, 150, 160]);
 const DUCT: Rgb<u8> = Rgb([225, 205, 150]);
-const WIRE: Rgb<u8> = Rgb([30, 90, 220]);
+/// Gap between wires that share a path, in mm on the plate.
+const LANE_MM: f64 = 1.6;
+
+/// The colour of a wire by its function (the EMC class, which comes from its potential).
+fn class_color(class: EmcClass) -> Rgb<u8> {
+    match class {
+        EmcClass::Power => Rgb([20, 20, 20]),
+        EmcClass::Motor => Rgb([190, 0, 170]),
+        EmcClass::Control => Rgb([30, 90, 220]),
+        EmcClass::Analog => Rgb([0, 160, 200]),
+        EmcClass::Fieldbus => Rgb([120, 60, 200]),
+        EmcClass::Safety => Rgb([230, 170, 0]),
+        EmcClass::Earth => Rgb([0, 150, 60]),
+    }
+}
+
+/// One straight piece of a route, for finding the wires that lie on top of each other.
+struct Piece {
+    wire: u64,
+    index: usize,
+    horizontal: bool,
+    at: f64,
+    lo: f64,
+    hi: f64,
+}
+
+/// A sideways shift per (wire, segment): wires that share a stretch of path fan out
+/// side by side instead of drawing over each other.
+fn lane_shifts(routes: &[(u64, Vec<Point>)]) -> HashMap<(u64, usize), f64> {
+    let mut pieces: Vec<Piece> = Vec::new();
+    for (wire, pts) in routes {
+        for (index, w) in pts.windows(2).enumerate() {
+            let (a, b) = (w[0], w[1]);
+            if (a.y - b.y).abs() < 1e-6 && (a.x - b.x).abs() > 1e-6 {
+                pieces.push(Piece {
+                    wire: *wire,
+                    index,
+                    horizontal: true,
+                    at: a.y,
+                    lo: a.x.min(b.x),
+                    hi: a.x.max(b.x),
+                });
+            } else if (a.x - b.x).abs() < 1e-6 && (a.y - b.y).abs() > 1e-6 {
+                pieces.push(Piece {
+                    wire: *wire,
+                    index,
+                    horizontal: false,
+                    at: a.x,
+                    lo: a.y.min(b.y),
+                    hi: a.y.max(b.y),
+                });
+            }
+        }
+    }
+    let mut out = HashMap::new();
+    for p in &pieces {
+        let mut mates: Vec<&Piece> = pieces
+            .iter()
+            .filter(|q| {
+                q.horizontal == p.horizontal
+                    && (q.at - p.at).abs() < LANE_MM * 0.5
+                    && q.lo < p.hi - 0.5
+                    && p.lo < q.hi - 0.5
+            })
+            .collect();
+        if mates.len() < 2 {
+            continue;
+        }
+        mates.sort_by_key(|q| (q.wire, q.index));
+        let rank = mates
+            .iter()
+            .position(|q| q.wire == p.wire && q.index == p.index)
+            .unwrap_or(0);
+        out.insert(
+            (p.wire, p.index),
+            (rank as f64 - (mates.len() as f64 - 1.0) / 2.0) * LANE_MM,
+        );
+    }
+    out
+}
+
+/// The wire drawn with its shared stretches moved aside; the pieces stay joined.
+fn shifted(pts: &[Point], wire: u64, shifts: &HashMap<(u64, usize), f64>) -> Vec<Point> {
+    let mut out: Vec<Point> = Vec::new();
+    for (i, w) in pts.windows(2).enumerate() {
+        let d = shifts.get(&(wire, i)).copied().unwrap_or(0.0);
+        let (a, b) = (w[0], w[1]);
+        let (a, b) = if (a.y - b.y).abs() < 1e-6 {
+            (Point::new(a.x, a.y + d), Point::new(b.x, b.y + d))
+        } else {
+            (Point::new(a.x + d, a.y), Point::new(b.x + d, b.y))
+        };
+        out.push(a);
+        out.push(b);
+    }
+    out
+}
 const GUESS: Rgb<u8> = Rgb([230, 120, 0]);
 const BAD: Rgb<u8> = Rgb([210, 0, 0]);
 const LABEL: Rgb<u8> = Rgb([20, 20, 20]);
@@ -128,9 +226,31 @@ pub fn cabinet_png(project: &Project, id: StructureId) -> Option<(Vec<u8>, f64)>
         c.text(Point::new(f.x + 1.5, f.y + 1.5), &tag, 1, LABEL);
     }
     let routed = novo_routing::model::route_project(project);
-    for route in routed.routes.values() {
-        let pts: Vec<Point> = route.points.iter().map(|p| Point::new(p.x, p.y)).collect();
-        c.poly(&pts, false, WIRE);
+    let netlist = project.netlist();
+    let class_of: HashMap<u64, EmcClass> = novo_emc::project::input_of(project, &netlist)
+        .runs
+        .iter()
+        .map(|r| (r.id, r.class))
+        .collect();
+    let paths: Vec<(u64, Vec<Point>)> = routed
+        .routes
+        .iter()
+        .map(|(id, r)| (*id, r.points.iter().map(|p| Point::new(p.x, p.y)).collect()))
+        .collect();
+    let shifts = lane_shifts(&paths);
+    let mut seen: BTreeSet<EmcClass> = BTreeSet::new();
+    for (id, pts) in &paths {
+        let class = class_of.get(id).copied().unwrap_or(EmcClass::Control);
+        seen.insert(class);
+        c.poly(&shifted(pts, *id, &shifts), false, class_color(class));
+    }
+    // Legend: one swatch and name per wire function drawn.
+    let mut ly = ph - 5.0 * seen.len() as f64 - 3.0;
+    fill(&mut c, 1.0, ly - 2.0, 34.0, ph - ly + 1.0, PLATE);
+    for class in &seen {
+        fill(&mut c, 3.0, ly, 4.0, 2.5, class_color(*class));
+        c.text(Point::new(9.0, ly - 0.5), class.label(), 1, LABEL);
+        ly += 5.0;
     }
     let mut png = Vec::new();
     image::DynamicImage::ImageRgb8(c.img)

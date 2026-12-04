@@ -22,6 +22,7 @@ novo-numbering.workspace = true
 novo-cables.workspace = true
 novo-layout.workspace = true
 novo-routing.workspace = true
+novo-emc.workspace = true
 novo-thermal.workspace = true
 novo-sim.workspace = true
 novo-storage.workspace = true

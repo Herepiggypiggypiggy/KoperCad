@@ -2933,6 +2933,7 @@ dependencies = [
  "novo-checks",
  "novo-core",
  "novo-editor",
+ "novo-emc",
  "novo-layout",
  "novo-numbering",
  "novo-parts",
