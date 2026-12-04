@@ -3,16 +3,16 @@
 
 use eframe::egui;
 
-use super::commissioning::Tab;
-use super::gate1_tests::Drive;
-use super::rail::{self, MAX_PER_ZONE};
-use super::rail_reports::{
+use crate::actions::Action;
+use crate::app::commissioning::Tab;
+use crate::app::gate1_tests::Drive;
+use crate::app::rail::reports::{
     COMMISSIONING_ASSISTS, COMMISSIONING_PANELS, COMMISSIONING_TOOLS, EXPORT_FLYOUT,
     REPORTS_ASSISTS, REPORTS_PANELS, REPORTS_TOOLS,
 };
-use super::rail_schematic::look;
-use super::workspace::Workspace;
-use crate::actions::Action;
+use crate::app::rail::schematic::look;
+use crate::app::rail::{self, MAX_PER_ZONE};
+use crate::app::workspace::Workspace;
 
 fn example(size: egui::Vec2, workspace: Workspace) -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();

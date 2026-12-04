@@ -810,6 +810,10 @@ const BENCH: &[(&str, &str)] = &[
         include_str!("../eval/bench/edit-remove-stop-keep-rung.json"),
     ),
     (
+        "edit-contactor-with-far-contact",
+        include_str!("../eval/bench/edit-contactor-with-far-contact.json"),
+    ),
+    (
         "edit-swap-start-button",
         include_str!("../eval/bench/edit-swap-start-button.json"),
     ),

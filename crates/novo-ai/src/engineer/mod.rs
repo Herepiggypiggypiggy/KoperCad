@@ -34,6 +34,7 @@ pub mod snapshot;
 pub mod studies;
 pub mod supply;
 pub mod verify;
+pub mod xrefs;
 
 pub use host::{
     ChangeSetOutcome, EngineerHost, LogEntry, PlanItem, Question, Resources, Step, commit,

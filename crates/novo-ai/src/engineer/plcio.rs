@@ -56,11 +56,25 @@ pub fn plc_io(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, St
     if let Some(l) = text_of(&args["card_letter"]) {
         options.card_letter = l.trim_start_matches('-').to_string();
     }
-    if let Some(n) = args["digital_per_card"].as_u64() {
-        options.digital_per_card = u16::try_from(n).unwrap_or(16);
+    let size = |key: &str, ok: &[u16]| -> Result<Option<u16>, String> {
+        let v = &args[key];
+        if v.is_null() {
+            return Ok(None);
+        }
+        v.as_u64()
+            .and_then(|n| u16::try_from(n).ok())
+            .filter(|n| ok.contains(n))
+            .map(Some)
+            .ok_or_else(|| {
+                let list: Vec<String> = ok.iter().map(u16::to_string).collect();
+                format!("{key} must be one of {}", list.join(", "))
+            })
+    };
+    if let Some(n) = size("digital_per_card", &[8, 16, 32])? {
+        options.digital_per_card = n;
     }
-    if let Some(n) = args["analog_per_card"].as_u64() {
-        options.analog_per_card = u16::try_from(n).unwrap_or(4);
+    if let Some(n) = size("analog_per_card", &[2, 4, 8])? {
+        options.analog_per_card = n;
     }
     if let Some(k) = args["keep_addresses"].as_bool() {
         options.keep_addresses = k;
@@ -178,5 +192,28 @@ mod tests {
             .unwrap_err();
         assert!(e.contains("not a PLC address"), "{e}");
         assert_eq!(h.draft().pages().count(), 0);
+    }
+
+    #[test]
+    fn a_card_size_outside_the_list_is_refused_not_a_panic() {
+        for (key, value) in [
+            ("digital_per_card", json!(0)),
+            ("digital_per_card", json!(3)),
+            ("digital_per_card", json!("16")),
+            ("analog_per_card", json!(0)),
+            ("analog_per_card", json!(3)),
+        ] {
+            let mut h = host();
+            let mut args = signals();
+            args[key] = value;
+            let e = h.apply("plc_io", &args).unwrap_err();
+            assert!(e.contains(key) && e.contains("must be one of"), "{e}");
+            assert_eq!(h.draft().symbols().count(), 0);
+        }
+        let mut h = host();
+        let mut args = signals();
+        args["digital_per_card"] = json!(8);
+        args["analog_per_card"] = json!(2);
+        h.apply("plc_io", &args).unwrap();
     }
 }

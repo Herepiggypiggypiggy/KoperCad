@@ -9,7 +9,7 @@ use super::layout::{Rect, drawing_area, name_of, symbol_rect, title_block};
 use novo_core::{Endpoint, Page, PageKind, Project, SymbolInstance};
 use novo_symbols::Library;
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Grid of the free-space search, in mm.
 const CELL: f64 = 5.0;
@@ -365,6 +365,21 @@ pub fn page_map(project: &Project, library: &Library, page: &Page) -> Value {
         .iter()
         .map(rect_json)
         .collect();
+    // devices of this page that are also drawn on other pages: deleting one takes those along
+    let here: BTreeSet<novo_core::DeviceId> =
+        symbols.iter().filter_map(|(s, _)| s.device()).collect();
+    let mut linked: Vec<Value> = Vec::new();
+    for device in here {
+        let own: Vec<novo_core::SymbolId> = symbols
+            .iter()
+            .filter(|(s, _)| s.device() == Some(device))
+            .map(|(s, _)| s.id)
+            .collect();
+        let elsewhere = super::xrefs::drawn_elsewhere(project, device, &own);
+        if let (false, Some(d)) = (elsewhere.is_empty(), project.device(device)) {
+            linked.push(json!({"device": d.tag.to_string(), "also_drawn_at": elsewhere}));
+        }
+    }
     let wires = project.wires().filter(|w| w.page == page.id).count();
     let numbered = project
         .wires()
@@ -383,9 +398,12 @@ pub fn page_map(project: &Project, library: &Library, page: &Page) -> Value {
         "columns_x": alignments(&centres_x),
         "rows_y": alignments(&centres_y),
         "free_regions": free,
+        "linked_elsewhere": linked,
         "part_details": parts,
         "note": "free_regions are clear of parts, wires and the title block with 6 mm margin; \
-                 put new parts there or call make_room first. Pin x, y are absolute page mm.",
+                 put new parts there or call make_room first. Pin x, y are absolute page mm. \
+                 linked_elsewhere names devices that are also drawn on other pages (cross references): \
+                 deleting one removes those too.",
     })
 }
 

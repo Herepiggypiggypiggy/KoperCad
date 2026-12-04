@@ -303,10 +303,6 @@ mod project_rules;
 mod project_settings;
 mod protection;
 mod rail;
-mod rail_3d;
-mod rail_cabinet;
-mod rail_reports;
-mod rail_schematic;
 mod reports;
 mod reports_queries;
 mod reports_view;
@@ -548,12 +544,6 @@ mod print_preview_tests;
 mod problem_census_wiring_tests;
 #[cfg(test)]
 mod protection_tests;
-#[cfg(test)]
-mod rail_reports_tests;
-#[cfg(test)]
-mod rail_tests;
-#[cfg(test)]
-mod rail_workspaces_tests;
 #[cfg(test)]
 mod read_only_tests;
 #[cfg(test)]
