@@ -19,7 +19,7 @@ use novo_view3d::emc::{self, Class, EmcLayers, Hotspot, Level, Picture, Provenan
 use novo_view3d::scene::{ItemKind, Scene};
 use novo_view3d::widget::View3d;
 
-use super::emc_stub::{self, DeviceIn, EndIn, Family, WireIn};
+use crate::app::emc::stub::{self as emc_stub, DeviceIn, EndIn, Family, WireIn};
 
 /// Panel width.
 const WIDTH: f32 = 340.0;
@@ -31,12 +31,12 @@ type Key = (StructureId, u64, u64);
 /// A fix being previewed, as the views see it: the project as it would be
 /// after the fix, drawn in place of the real one while `after` is on.
 pub(crate) struct WhatIfView {
-    pub(super) id: u64,
-    pub(super) project: Arc<Project>,
-    pub(super) hint: String,
+    pub(in crate::app) id: u64,
+    pub(in crate::app) project: Arc<Project>,
+    pub(in crate::app) hint: String,
     /// One line: findings before and after, what it clears.
-    pub(super) summary: String,
-    pub(super) after: bool,
+    pub(in crate::app) summary: String,
+    pub(in crate::app) after: bool,
 }
 
 /// What the person asked for on the what-if banner.
@@ -50,26 +50,26 @@ pub(crate) enum WhatIfAction {
 /// What the 3D view keeps of the EMC view between frames.
 #[derive(Default)]
 pub(crate) struct EmcState {
-    pub(super) on: bool,
-    pub(super) layers: EmcLayers,
-    pub(super) selected: Option<u32>,
+    pub(in crate::app) on: bool,
+    pub(in crate::app) layers: EmcLayers,
+    pub(in crate::app) selected: Option<u32>,
     picture: Option<(Key, Arc<Picture>)>,
     overlays: Vec<Overlay>,
     overlay_key: Option<(Key, EmcLayers, Option<u32>, bool)>,
     tinted: Option<((Key, EmcLayers, bool), Arc<Scene>)>,
     /// Wires the plate view leaves out because no duct reaches both ends.
-    pub(super) left_out: usize,
+    pub(in crate::app) left_out: usize,
     /// The exposure map of the picture, made once per picture.
     field: Option<(Key, Arc<emc::Field>)>,
     /// The fix being previewed (set by the app each frame).
-    pub(super) whatif: Option<WhatIfView>,
+    pub(in crate::app) whatif: Option<WhatIfView>,
     /// What the banner asked for; the app takes it.
-    pub(super) whatif_action: Option<WhatIfAction>,
+    pub(in crate::app) whatif_action: Option<WhatIfAction>,
     /// Controls the lessons point at, set by the panel and read by the
     /// workspace that drew it: (anchor, where, label, clicked this frame).
-    pub(super) marks: Vec<(&'static str, egui::Rect, &'static str, bool)>,
+    pub(in crate::app) marks: Vec<(&'static str, egui::Rect, &'static str, bool)>,
     /// The chip a lesson step points at, scrolled into view once when set.
-    pub(super) reveal: Option<&'static str>,
+    pub(in crate::app) reveal: Option<&'static str>,
 }
 
 impl EmcState {
@@ -195,11 +195,11 @@ fn inputs(project: &Project, scene: &Scene) -> (Vec<DeviceIn>, Vec<WireIn>) {
 impl EmcState {
     /// The picture of the mounting plate for the Cabinet's 2D view, from the
     /// routes the Cabinet already computed and the placements of the plate.
-    pub(super) fn sync_plate(
+    pub(in crate::app) fn sync_plate(
         &mut self,
         project: &Project,
         id: StructureId,
-        routes: impl FnOnce() -> Vec<super::cabinet_routes::RouteLine>,
+        routes: impl FnOnce() -> Vec<crate::app::cabinet_routes::RouteLine>,
     ) {
         let (copy, salt, project) = self.shown(project);
         let project = copy.as_deref().unwrap_or(project);
@@ -243,7 +243,7 @@ impl EmcState {
             .collect();
         let size = [layout.plate.width as f32, layout.plate.height as f32];
         let drawn = wires.iter().map(|w| w.id).collect();
-        let pic = super::emc_adapter::from_project(project, id, size, &drawn)
+        let pic = crate::app::emc::adapter::from_project(project, id, size, &drawn)
             .unwrap_or_else(|| emc_stub::build(size, &devices, &wires));
         if let Some(sel) = self.selected
             && pic.hotspot(sel).is_none()
@@ -255,7 +255,7 @@ impl EmcState {
 
     /// Brings the picture and the overlays up to date. True when the overlays
     /// changed, so the host redraws them.
-    pub(super) fn sync(
+    pub(in crate::app) fn sync(
         &mut self,
         project: &Project,
         id: StructureId,
@@ -276,7 +276,7 @@ impl EmcState {
             let (devices, wires) = inputs(project, scene);
             let size = [scene.frame.width, scene.frame.height];
             let drawn = wires.iter().map(|w| w.id).collect();
-            let pic = super::emc_adapter::from_project(project, id, size, &drawn)
+            let pic = crate::app::emc::adapter::from_project(project, id, size, &drawn)
                 .unwrap_or_else(|| emc_stub::build(size, &devices, &wires));
             if let Some(sel) = self.selected
                 && pic.hotspot(sel).is_none()
@@ -295,12 +295,12 @@ impl EmcState {
         true
     }
 
-    pub(super) fn overlays(&self) -> &[Overlay] {
+    pub(in crate::app) fn overlays(&self) -> &[Overlay] {
         &self.overlays
     }
 
     /// The exposure map of the current picture, made once per picture.
-    pub(super) fn exposure(&mut self) -> Option<Arc<emc::Field>> {
+    pub(in crate::app) fn exposure(&mut self) -> Option<Arc<emc::Field>> {
         let (key, pic) = self.picture.as_ref()?;
         if self.field.as_ref().map(|f| f.0) != Some(*key) {
             self.field = Some((*key, Arc::new(emc::field::exposure(pic))));
@@ -308,13 +308,13 @@ impl EmcState {
         self.field.as_ref().map(|f| f.1.clone())
     }
 
-    pub(super) fn picture(&self) -> Option<&Arc<Picture>> {
+    pub(in crate::app) fn picture(&self) -> Option<&Arc<Picture>> {
         self.picture.as_ref().map(|p| &p.1)
     }
 
     /// The scene with wires and devices in their EMC colours, when the view
     /// is on and the Classes layer too.
-    pub(super) fn tinted(&mut self, scene: &Arc<Scene>, dark: bool) -> Option<Arc<Scene>> {
+    pub(in crate::app) fn tinted(&mut self, scene: &Arc<Scene>, dark: bool) -> Option<Arc<Scene>> {
         if !self.on || !self.layers.classes {
             return None;
         }
@@ -329,7 +329,7 @@ impl EmcState {
 }
 
 /// Black or white text, whichever reads on `bg`.
-pub(super) fn text_on(bg: [u8; 3]) -> egui::Color32 {
+pub(in crate::app) fn text_on(bg: [u8; 3]) -> egui::Color32 {
     let lin = |v: u8| {
         let s = f32::from(v) / 255.0;
         if s <= 0.04045 {
@@ -347,7 +347,7 @@ pub(super) fn text_on(bg: [u8; 3]) -> egui::Color32 {
 }
 
 /// Numbered badges on the markers; a click picks one. Returns the picked id.
-pub(super) fn paint_badges(
+pub(in crate::app) fn paint_badges(
     ui: &egui::Ui,
     view: &View3d,
     rect: egui::Rect,
@@ -445,7 +445,7 @@ const SHORT_CANVAS: f32 = 700.0;
 /// The legend: what each colour on screen means, for the layers that are on.
 /// A panel of its own at the bottom left, fitted to its content, so it is
 /// never scrolled out of reach.
-pub(super) fn legend(ctx: &egui::Context, view: egui::Rect, state: &EmcState, dark: bool) {
+pub(in crate::app) fn legend(ctx: &egui::Context, view: egui::Rect, state: &EmcState, dark: bool) {
     let Some(pic) = state.picture() else {
         return;
     };
@@ -458,17 +458,17 @@ pub(super) fn legend(ctx: &egui::Context, view: egui::Rect, state: &EmcState, da
         ctx.data_mut(|d| d.insert_temp(seen, true));
         let mut fold = egui::collapsing_header::CollapsingState::load_with_default_open(
             ctx,
-            super::panel::id("view3d_emc_legend").with("collapsing"),
+            crate::app::panel::id("view3d_emc_legend").with("collapsing"),
             false,
         );
         fold.set_open(false);
         fold.store(ctx);
     }
-    super::panel::Panel::new(
+    crate::app::panel::Panel::new(
         "view3d_emc_legend",
         "Legend",
         view,
-        super::panel::Side::BottomLeft,
+        crate::app::panel::Side::BottomLeft,
         250.0,
     )
     .fit()
@@ -512,7 +512,7 @@ pub(super) fn legend(ctx: &egui::Context, view: egui::Rect, state: &EmcState, da
                 Some((lo, mid, hi)) => {
                     heading(ui, "Exposure map (model)");
                     ramp_bar(ui, &st, lo, Some(mid), hi);
-                    super::window_help::mark(
+                    crate::app::window_help::mark(
                         ui,
                         "Magnetic field of the drawn currents: a model, order of magnitude. The planning value is at the tick.",
                     );
@@ -629,7 +629,7 @@ fn ramp_bar(ui: &mut egui::Ui, st: &Style, from: &str, mid: Option<&str>, to: &s
 }
 
 /// The EMC panel: honesty line, layers, the hot spots and the picked one.
-pub(super) fn panel(
+pub(in crate::app) fn panel(
     ctx: &egui::Context,
     view: egui::Rect,
     top: f32,
@@ -641,7 +641,7 @@ pub(super) fn panel(
     };
     let pal = crate::theme::ui_palette();
     let mut close = false;
-    super::panel::Panel::new("view3d_emc_panel", "EMC", view, super::panel::Side::Right, WIDTH)
+    crate::app::panel::Panel::new("view3d_emc_panel", "EMC", view, crate::app::panel::Side::Right, WIDTH)
         .top(top)
         .height(720.0)
         .above_card()
@@ -650,7 +650,7 @@ pub(super) fn panel(
         .show(ctx, |ui| {
             // Stays clear of the lesson card in the corner, so its chips and
             // cards are never under it.
-            let corner = super::panel::reserved_bottom_right(ctx);
+            let corner = crate::app::panel::reserved_bottom_right(ctx);
             egui::ScrollArea::vertical()
                 .max_height(
                     (view.height() - top - 70.0 - corner).max(120.0),
@@ -678,7 +678,7 @@ pub(super) fn panel(
                 if layers_halos_on(&state.layers) {
                     notes.push("Keep-clear: a soft band round a run; keep sensitive wires out.".to_owned());
                 }
-                super::window_help::mark(ui, &notes.join("\n\n"));
+                crate::app::window_help::mark(ui, &notes.join("\n\n"));
             });
             whatif_banner(ui, state);
             ui.add_space(4.0);
@@ -700,7 +700,7 @@ pub(super) fn panel(
                 ui.separator();
             }
             if pic.hotspots.is_empty() {
-                super::dialog_ui::explained(ui, "No finding: a design aid, not a test result", "No finding: no noisy run lies beside a sensitive one and no noisy part stands close to a sensitive one. This is a design aid, not a test result.");
+                crate::app::dialog_ui::explained(ui, "No finding: a design aid, not a test result", "No finding: no noisy run lies beside a sensitive one and no noisy part stands close to a sensitive one. This is a design aid, not a test result.");
             } else {
                 let worst = pic.worst();
                 ui.label(
@@ -954,7 +954,7 @@ fn card(ui: &mut egui::Ui, h: &Hotspot, pic: &Picture, tag_of: &dyn Fn(u64) -> S
         ui.add_space(2.0);
         ui.label(egui::RichText::new("What would help").strong());
         if h.fixes.iter().any(|f| !f.applicable) {
-            super::window_help::mark(
+            crate::app::window_help::mark(
                 ui,
                 if pic.provenance == Provenance::Engine {
                     "These buttons do not change the project. Apply a fix from Check > EMC check."

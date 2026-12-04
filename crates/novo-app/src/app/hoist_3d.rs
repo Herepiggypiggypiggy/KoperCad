@@ -3,8 +3,8 @@
 //! the Hoist run window (hook height, the conditions it reports, the heights of the bound limit
 //! switches); the crane around them is a generic picture, see `CRANE_PICTURE_LEAVES_OUT`.
 
-use super::crane_model_state::{ModelSlot, Status};
-use super::crane_setup::CraneSetup;
+use super::crane::setup::CraneSetup;
+use super::crane::state::{ModelSlot, Status};
 use super::hoist_run::conditions;
 use super::{Level, NovoApp};
 use eframe::egui;
@@ -624,7 +624,7 @@ impl NovoApp {
                             g.pending_preset = Some(preset);
                         }
                     }
-                    super::crane_model_ui::bar(ui, &mut g.model);
+                    super::crane::ui::bar(ui, &mut g.model);
                 });
                 let (bridge_end, trolley_end) = g.travel_ends();
                 g.bridge_m = g.bridge_m.clamp(0.0, bridge_end);

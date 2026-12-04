@@ -3,8 +3,8 @@
 
 use novo_parts::MacroLibrary;
 
-use super::gate1_tests::Drive;
-use super::macro_browser::MacroBrowser;
+use crate::app::gate1_tests::Drive;
+use crate::app::macros::browser::MacroBrowser;
 
 fn drive() -> (tempfile::TempDir, Drive) {
     let dir = tempfile::tempdir().unwrap();
@@ -23,8 +23,8 @@ fn total() -> usize {
 fn the_command_opens_the_browser_without_a_project_and_installs_the_starters() {
     let (_dir, mut d) = drive();
     let ctx = d.ctx.clone();
-    assert!(super::workbench::app_runs("macro.browser"));
-    assert!(super::workbench::app_runs("macro.import"));
+    assert!(crate::app::workbench::app_runs("macro.browser"));
+    assert!(crate::app::workbench::app_runs("macro.import"));
     assert!(novo_workflow::commands::get("macro.browser").is_some());
     assert!(d.app.document().is_none());
     d.app.run_command(&ctx, "macro.browser", None);
@@ -92,7 +92,7 @@ fn the_place_button_opens_the_place_window_with_the_macro_name() {
 /// still found with Ctrl+K and falls back to the Macros row for a lesson.
 #[test]
 fn the_macros_window_carries_import_export_pack_and_edit_parameters() {
-    let src = include_str!("macro_browser.rs");
+    let src = include_str!("../browser.rs");
     for (id, button) in [
         ("macro.import", "\"Import...\""),
         ("macro.export_pack", "\"Export pack...\""),
@@ -104,12 +104,12 @@ fn the_macros_window_carries_import_export_pack_and_edit_parameters() {
             Some("Macros window"),
             "{id}"
         );
-        assert!(super::workbench::app_runs(id), "{id}");
+        assert!(crate::app::workbench::app_runs(id), "{id}");
         assert!(novo_workflow::menus::place(novo_workflow::commands::get(id).unwrap()).is_none());
     }
     assert!(novo_workflow::menus::MOVED.contains(&"macro.place"));
     assert_eq!(
-        super::learn_labels::anchor_fallback("macros.window").as_deref(),
+        crate::app::learn_labels::anchor_fallback("macros.window").as_deref(),
         Some("cmd.macro.browser")
     );
 }

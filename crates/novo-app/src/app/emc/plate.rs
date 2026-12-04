@@ -1,12 +1,12 @@
 //! The EMC view on the Cabinet's 2D mounting plate: the same picture as the
-//! 3D view (`emc_view`), drawn flat over the plate. Wires in their class
+//! 3D view (`emc::view`), drawn flat over the plate. Wires in their class
 //! colour, keep-clear bands, an exposure map, numbered hot spots.
 
 use eframe::egui;
 use novo_canvas::Viewport;
 use novo_view3d::emc::{self, Class, EmcLayers, Picture, field};
 
-use super::emc_view::style;
+use crate::app::emc::view::style;
 
 /// Length of one dash of a bonding outline, screen points.
 const DASH_PX: f32 = 9.0;
@@ -32,17 +32,17 @@ fn color(c: [u8; 3], a: u8) -> egui::Color32 {
 }
 
 /// What the plate view draws.
-pub(super) struct Shown<'a> {
-    pub(super) pic: &'a Picture,
+pub(in crate::app) struct Shown<'a> {
+    pub(in crate::app) pic: &'a Picture,
     /// The exposure map of `pic`.
-    pub(super) field: Option<&'a emc::Field>,
-    pub(super) layers: &'a EmcLayers,
-    pub(super) selected: Option<u32>,
+    pub(in crate::app) field: Option<&'a emc::Field>,
+    pub(in crate::app) layers: &'a EmcLayers,
+    pub(in crate::app) selected: Option<u32>,
 }
 
 /// Paints the picture over the plate. `rect` is the canvas widget's screen
 /// rectangle. Returns the hot spot whose badge was clicked.
-pub(super) fn draw(
+pub(in crate::app) fn draw(
     ui: &egui::Ui,
     rect: egui::Rect,
     view: &Viewport,
@@ -233,7 +233,8 @@ pub(super) fn draw(
             let fill = st.risk(0.55 + 0.45 * h.risk);
             let on = selected == Some(h.id);
             let text = emc::label(h);
-            let galley = painter.layout_no_wrap(text, font.clone(), super::emc_view::text_on(fill));
+            let galley =
+                painter.layout_no_wrap(text, font.clone(), crate::app::emc::view::text_on(fill));
             let size = galley.size() + egui::vec2(12.0, 6.0);
             // A badge that would sit on another one steps down, with a stalk
             // back to its point.
@@ -275,7 +276,7 @@ pub(super) fn draw(
             painter.galley(
                 chip.min + egui::vec2(6.0, 3.0),
                 galley,
-                super::emc_view::text_on(fill),
+                crate::app::emc::view::text_on(fill),
             );
             let r = ui.interact(
                 chip,
@@ -322,7 +323,7 @@ mod tests {
     #[test]
     fn wires_with_no_duct_route_are_counted_and_not_drawn() {
         use crate::app::cabinet_routes::RouteLine;
-        use crate::app::emc_view::EmcState;
+        use crate::app::emc::view::EmcState;
 
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));

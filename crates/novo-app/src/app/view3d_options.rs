@@ -11,7 +11,7 @@
 use std::collections::BTreeSet;
 
 use super::NovoApp;
-use super::emc_view::EmcState;
+use super::emc::view::EmcState;
 use super::heat::HeatState;
 use super::view3d::View3dMode;
 use super::view3d_controls::Controls;

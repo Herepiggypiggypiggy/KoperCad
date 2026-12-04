@@ -11,8 +11,8 @@ use eframe::egui;
 use novo_plc::generate::{IoList, Options, Plan, apply, plan, read_list};
 use novo_symbols::{Library, Pack};
 
-use super::plc_link::notes;
-use super::{Level, NovoApp, projects_dir};
+use super::link::notes;
+use crate::app::{Level, NovoApp, projects_dir};
 
 /// The review waiting for Enter or Esc.
 #[derive(Debug, Clone)]
@@ -25,7 +25,7 @@ pub(crate) struct ListImport {
 
 impl NovoApp {
     /// Asks for a list file and opens the review.
-    pub(super) fn plc_import_list(&mut self) {
+    pub(in crate::app) fn plc_import_list(&mut self) {
         let mut dialog = crate::dialogs::FileDialog::new()
             .set_title("Import I/O list")
             .add_filter("I/O list", &["xlsx", "csv", "tsv", "txt"]);
@@ -82,7 +82,7 @@ impl NovoApp {
 
     /// The review: the cards to add and what was left out. Enter builds,
     /// Esc leaves the project untouched.
-    pub(super) fn plc_list_dialog(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn plc_list_dialog(&mut self, ctx: &egui::Context) {
         let Some(review) = &mut self.wb.plc_list else {
             return;
         };
@@ -90,78 +90,79 @@ impl NovoApp {
             review.options.keep_addresses,
             review.options.digital_per_card,
         );
-        let modal = super::panel::modal(ctx, "plc_list", "Import I/O list", [620.0, 540.0], |ui| {
-            ui.label(egui::RichText::new(&review.name).weak());
-            ui.add_space(4.0);
-            ui.label(review.plan.summary());
-            ui.add_space(4.0);
-            ui.horizontal(|ui| {
-                ui.checkbox(
-                    &mut review.options.keep_addresses,
-                    "Keep the addresses of the list",
-                );
-                ui.label("Digital channels per card");
-                for n in [8u16, 16, 32] {
-                    ui.selectable_value(&mut review.options.digital_per_card, n, n.to_string());
-                }
-            });
-            ui.add_space(6.0);
-            egui::ScrollArea::vertical()
-                .max_height(300.0)
-                .show(ui, |ui| {
-                    egui::Grid::new("plc_list_cards")
-                        .num_columns(4)
-                        .spacing([14.0, 4.0])
-                        .show(ui, |ui| {
-                            for h in ["Card", "Channels", "Signals", "Starts"] {
-                                ui.label(egui::RichText::new(h).weak());
-                            }
-                            ui.end_row();
-                            for card in &review.plan.cards {
-                                let station = if card.station.is_empty() {
-                                    String::new()
-                                } else {
-                                    format!("  ({})", card.station)
-                                };
-                                ui.strong(format!("{}{station}", card.tag));
-                                ui.label(card.layout.to_string());
-                                ui.label(if card.spares() > 0 {
-                                    format!("{} + {} spare", card.signals(), card.spares())
-                                } else {
-                                    card.signals().to_string()
-                                });
-                                ui.label(match card.start {
-                                    Some(byte) => format!("byte {byte}, as in the list"),
-                                    None => "next free range".to_owned(),
-                                });
-                                ui.end_row();
-                            }
-                        });
-                    let dropped =
-                        |l: &Option<usize>| l.map_or(String::new(), |l| format!("row {l}: "));
-                    notes(
-                        ui,
-                        "Check",
-                        review
-                            .plan
-                            .notes
-                            .iter()
-                            .map(|n| format!("{}{}", dropped(&n.line), n.text)),
+        let modal =
+            crate::app::panel::modal(ctx, "plc_list", "Import I/O list", [620.0, 540.0], |ui| {
+                ui.label(egui::RichText::new(&review.name).weak());
+                ui.add_space(4.0);
+                ui.label(review.plan.summary());
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    ui.checkbox(
+                        &mut review.options.keep_addresses,
+                        "Keep the addresses of the list",
                     );
+                    ui.label("Digital channels per card");
+                    for n in [8u16, 16, 32] {
+                        ui.selectable_value(&mut review.options.digital_per_card, n, n.to_string());
+                    }
                 });
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                let apply = ui
-                    .add_enabled_ui(!review.plan.is_empty(), |ui| {
-                        novo_theme::widgets::primary_button(ui, "Add cards and pages (Enter)")
-                    })
-                    .inner
-                    .clicked();
-                let cancel = ui.button("Cancel (Esc)").clicked();
-                (apply, cancel)
-            })
-            .inner
-        });
+                ui.add_space(6.0);
+                egui::ScrollArea::vertical()
+                    .max_height(300.0)
+                    .show(ui, |ui| {
+                        egui::Grid::new("plc_list_cards")
+                            .num_columns(4)
+                            .spacing([14.0, 4.0])
+                            .show(ui, |ui| {
+                                for h in ["Card", "Channels", "Signals", "Starts"] {
+                                    ui.label(egui::RichText::new(h).weak());
+                                }
+                                ui.end_row();
+                                for card in &review.plan.cards {
+                                    let station = if card.station.is_empty() {
+                                        String::new()
+                                    } else {
+                                        format!("  ({})", card.station)
+                                    };
+                                    ui.strong(format!("{}{station}", card.tag));
+                                    ui.label(card.layout.to_string());
+                                    ui.label(if card.spares() > 0 {
+                                        format!("{} + {} spare", card.signals(), card.spares())
+                                    } else {
+                                        card.signals().to_string()
+                                    });
+                                    ui.label(match card.start {
+                                        Some(byte) => format!("byte {byte}, as in the list"),
+                                        None => "next free range".to_owned(),
+                                    });
+                                    ui.end_row();
+                                }
+                            });
+                        let dropped =
+                            |l: &Option<usize>| l.map_or(String::new(), |l| format!("row {l}: "));
+                        notes(
+                            ui,
+                            "Check",
+                            review
+                                .plan
+                                .notes
+                                .iter()
+                                .map(|n| format!("{}{}", dropped(&n.line), n.text)),
+                        );
+                    });
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    let apply = ui
+                        .add_enabled_ui(!review.plan.is_empty(), |ui| {
+                            novo_theme::widgets::primary_button(ui, "Add cards and pages (Enter)")
+                        })
+                        .inner
+                        .clicked();
+                    let cancel = ui.button("Cancel (Esc)").clicked();
+                    (apply, cancel)
+                })
+                .inner
+            });
         let (apply_clicked, cancel) = modal.inner;
         let after = (
             review.options.keep_addresses,
