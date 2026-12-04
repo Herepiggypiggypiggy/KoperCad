@@ -270,11 +270,11 @@ individuals, so they cannot be credited or rewarded as they deserve.
 
 In recognition of that, the developer has chosen not to accept monetisation of this program, such as
 donations or advertising. For the time being the program remains authorless: the true authors of its
-foundations are unknown. The copyright holder commits never to claim the program as their own work, never to
-monetise it, and never to prevent engineers, artists and other tinkerers from using it.
+foundations are unknown. The copyright holder cannot fairly claim the program as their own work, 
+cannot monetise it, and may never prevent engineers, artists and other tinkerers from using it.
 
-This is a commitment by the holder, not an extra condition on you. The licence stays `MIT OR Apache-2.0`:
-you may use, change and distribute the program freely, commercial use included.
+This is an opinion of the holder, not an extra condition on you. The licence stays `MIT OR Apache-2.0`:
+you may use, change and distribute the program freely, and commercial application of your designs is permitted. 
 
 ## Repository map
 
