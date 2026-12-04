@@ -2943,6 +2943,7 @@ dependencies = [
  "novo-sim",
  "novo-storage",
  "novo-symbols",
+ "novo-terminals",
  "novo-thermal",
  "novo-wiring",
  "novo-workflow",

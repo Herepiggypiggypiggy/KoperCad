@@ -9,7 +9,7 @@
 
 use super::actions::{Env, run};
 use super::link::{find_spot, pin_name_of};
-use super::resolve::{self, PinRef, text_of};
+use super::resolve::{PinRef, text_of};
 use novo_core::{DeviceKind, Tx};
 use novo_editor::edit::{self, PlaceOptions};
 use serde_json::{Value, json};
@@ -28,15 +28,12 @@ pub fn connect_via_terminal(
         .get(TERMINAL)
         .ok_or("the library has no feed-through terminal")?;
     let strip = match text_of(&args["terminal"]).filter(|t| t != "true") {
+        // a named strip is used, and made when the project has none of that name yet, so a
+        // machine can have one strip per field device group (X1 for the motors, X2 for sensors)
         Some(tag) => {
-            let tag = if tag.starts_with(['-', '=', '+']) {
-                tag
-            } else {
-                format!("-{tag}")
-            };
-            Some(resolve::device(tx.project(), &tag).map_err(|e| format!("strip: {e}"))?)
+            Some(novo_terminals::strip_by_tag(tx, &tag).map_err(|e| format!("strip: {e}"))?)
         }
-        // `true`: the project's only strip, else a new one
+        // `true`: the project's only strip, else a new one; several strips need a name
         None => {
             let strips: Vec<_> = tx
                 .project()
@@ -45,8 +42,20 @@ pub fn connect_via_terminal(
                 .map(|d| d.id)
                 .collect();
             match strips.as_slice() {
+                [] => None,
                 [one] => Some(*one),
-                _ => None,
+                many => {
+                    let names: Vec<_> = many
+                        .iter()
+                        .filter_map(|id| tx.project().device(*id))
+                        .map(|d| d.tag.to_string())
+                        .collect();
+                    return Err(format!(
+                        "terminal: true is ambiguous with {} strips ({}); give the strip, e.g. \"terminal\": \"X2\"",
+                        names.len(),
+                        names.join(", ")
+                    ));
+                }
             }
         }
     };
@@ -141,4 +150,31 @@ pub fn put_in_cabinet(
         renamed.push((tag.to_string(), new.to_string()));
     }
     Ok(renamed)
+}
+
+/// One line per terminal strip with its terminal designations in order, for the answer:
+/// `-X1: 1, 2, 3 (3 terminals); -X2: 1, 2 (2 terminals)`.
+pub fn strip_summary(project: &novo_core::Project) -> String {
+    let mut parts = Vec::new();
+    for d in project
+        .devices()
+        .filter(|d| d.kind == DeviceKind::TerminalStrip)
+    {
+        let names: Vec<String> = project
+            .terminals_of_strip(d.id)
+            .iter()
+            .map(|t| t.name.clone())
+            .collect();
+        if names.is_empty() {
+            continue;
+        }
+        parts.push(format!(
+            "{}: {} ({} terminal{})",
+            d.tag,
+            names.join(", "),
+            names.len(),
+            if names.len() == 1 { "" } else { "s" }
+        ));
+    }
+    parts.join("; ")
 }
