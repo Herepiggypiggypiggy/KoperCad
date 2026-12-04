@@ -1783,7 +1783,8 @@ impl NovoApp {
                         Some(s) => {
                             let ambient = self.sizing.request().ambient_max;
                             let h = &mut self.cabinet.heat;
-                            let fans = super::heat_sweep::fans_of(&mut h.cooling, heat_project);
+                            let fans =
+                                crate::app::heat::sweep::fans_of(&mut h.cooling, heat_project);
                             h.advice
                                 .start(heat_project, s, ambient, &h.settings, fans, &tag_of);
                         }
@@ -1815,28 +1816,32 @@ impl NovoApp {
                     }
                 }
                 if self.cabinet.heat.advice.is_open() {
-                    let rows = super::heat_sweep::three_d_rows(&self.cabinet.heat);
+                    let rows = crate::app::heat::sweep::three_d_rows(&self.cabinet.heat);
                     let heat = &mut self.cabinet.heat;
                     heat.advice
                         .observe(rows, &heat.settings.vents, project.revision());
                     let ambient = self.sizing.request().ambient_max;
                     let h = &mut self.cabinet.heat;
-                    let fans = super::heat_sweep::fans_of(&mut h.cooling, project);
+                    let fans = crate::app::heat::sweep::fans_of(&mut h.cooling, project);
                     let now_key = structure.map_or(0, |s| {
-                        super::heat_sweep::key_of(project, s, ambient, &h.settings, &fans)
+                        crate::app::heat::sweep::key_of(project, s, ambient, &h.settings, &fans)
                     });
                     let at = super::panel::right_of_left_card(
                         ui.ctx(),
                         ui.available_rect_before_wrap().min + egui::vec2(8.0, 8.0),
                     );
                     match self.cabinet.heat.advice.show(ui.ctx(), 1, now_key, at) {
-                        Some(super::heat_sweep::Ask::Again) => self.cabinet.heat.advice.request(),
-                        Some(super::heat_sweep::Ask::Add(c)) => ask = Some(Ask::CoolingPair(c)),
+                        Some(crate::app::heat::sweep::Ask::Again) => {
+                            self.cabinet.heat.advice.request()
+                        }
+                        Some(crate::app::heat::sweep::Ask::Add(c)) => {
+                            ask = Some(Ask::CoolingPair(c))
+                        }
                         None => {}
                     }
                 }
                 let now_key = self.cabinet.heat.current_scenario().map(|(_, k)| k);
-                if let Some(super::heat_layout::Ask::Apply(s, moves)) =
+                if let Some(crate::app::heat::layout::Ask::Apply(s, moves)) =
                     self.cabinet.heat.layout.show(
                         ui.ctx(),
                         now_key,
@@ -2016,10 +2021,10 @@ impl NovoApp {
                     }
                 }
                 if let Some(mode) = self.wb.modes.commissioning.as_ref() {
-                    let marks = super::commissioning_cabinet::marks(&mode.store, project, &shown);
+                    let marks = super::commissioning::cabinet::marks(&mode.store, project, &shown);
                     if !marks.is_empty() {
                         let rect = out.response.rect;
-                        let hovered = super::commissioning_cabinet::draw(
+                        let hovered = super::commissioning::cabinet::draw(
                             &ui.painter_at(rect),
                             rect,
                             &self.cabinet.view.viewport,
@@ -3520,14 +3525,14 @@ impl NovoApp {
                 // Read the project's list first, so adding to a list the 3D
                 // view has not looked at yet keeps what is already there.
                 self.sync_openings_now();
-                super::heat_sweep::add_pair(&mut self.cabinet.heat.settings, &c);
+                crate::app::heat::sweep::add_pair(&mut self.cabinet.heat.settings, &c);
                 self.sync_openings_now();
                 // The 3D view opens with the list showing the pair.
                 self.cabinet.heat.on = true;
                 self.cabinet
                     .heat
                     .advice
-                    .set_added(super::heat_sweep::added_text(&c));
+                    .set_added(crate::app::heat::sweep::added_text(&c));
                 let heat = &mut self.cabinet.heat;
                 heat.advice.record_added(&c, &heat.settings.vents);
             }

@@ -1,0 +1,3 @@
+# Group 3 handoff (2026-12-03)
+State: PR #2381 (commissioning -> app/commissioning/, odd: odd lead + Main B) head 282ed9b0; QA gate running into /mnt/project-files/qa/pr2381-282ed9b0/branch; needs clean-main baseline (main/) and guard-on-main evidence, then un-draft.
+Method that worked: git mv, perl rewrite of super:: paths (children use crate::app::, siblings via super::<short name>), pub(super)->pub(in crate::app) in children, include_str paths in the census test, remove mod lines from app/modules.rs, rustfmt directly on touched files, then clippy, test count (2682), scripts/public-items.sh --diff.

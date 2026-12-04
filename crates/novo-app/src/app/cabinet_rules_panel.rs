@@ -270,7 +270,7 @@ fn card(
         });
 
         if !shared.is_empty() {
-            super::flags_shell::inline_flag(
+            super::flags::shell::inline_flag(
                 ui,
                 false,
                 false,

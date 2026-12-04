@@ -779,13 +779,13 @@ fn conflicts_ui(ui: &mut egui::Ui, conflicts: &[Conflict], reveal: &mut Option<W
             Severity::Warning => "warning",
             Severity::Info => "info",
         };
-        let severity = super::flags_inline::severity_of(word);
+        let severity = super::flags::inline::severity_of(word);
         let detail = [c.message.clone()];
         ui.horizontal(|ui| {
             match severity {
                 Some(s) => {
-                    let tri = super::flags_inline::triangle(ui, s, false, kind);
-                    super::flags_inline::detail_popup(&tri, &detail);
+                    let tri = super::flags::inline::triangle(ui, s, false, kind);
+                    super::flags::inline::detail_popup(&tri, &detail);
                 }
                 // Information has no triangle; keep the columns aligned.
                 None => {

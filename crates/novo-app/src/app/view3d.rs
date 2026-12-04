@@ -21,14 +21,7 @@ use super::cabinet_inspector;
 
 use super::NovoApp;
 use super::heat::{self, HeatState};
-use super::heat_3d::{self, Heat3d, Place};
-use super::heat_flow;
-use super::heat_legend;
-use super::heat_numbers;
-use super::heat_openings;
-use super::heat_probe::{self, ProbeState};
-use super::heat_spots;
-use super::heat_surfaces;
+use super::heat::{carry as heat_carry, cloud as heat_cloud, modes as heat_modes};
 use super::view3d_align;
 use super::view3d_controls::{self, Controls};
 use super::view3d_flags;
@@ -46,7 +39,8 @@ use super::view3d_stats::{Build, Stats};
 use super::view3d_views::{self, ViewsAction};
 use super::view3d_wire_it;
 use super::view3d_wires::{self, WireFacts};
-use super::{heat_carry, heat_cloud, heat_modes};
+use crate::app::heat::probe::ProbeState;
+use crate::app::heat::three_d::{Heat3d, Place};
 
 /// The one view of the app.
 const VIEW_ID: u64 = 1;
@@ -116,7 +110,7 @@ pub(crate) struct View3dMode {
     vent_enclosure: Option<((StructureId, u64), Option<novo_thermal::model::Enclosure>)>,
     /// The openings as drawn, their overlays, and the air measured through
     /// them for a result (the result id and the openings it was read for).
-    pub(super) vent_markers: Vec<heat_openings::Marker>,
+    pub(super) vent_markers: Vec<crate::app::heat::openings::Marker>,
     /// Refusals of this view's edits, drawn as yellow triangles until the next input.
     pub(super) flags: view3d_flags::Transients,
     pub(super) vent_marks: Vec<novo_view3d::Overlay>,
@@ -126,22 +120,26 @@ pub(crate) struct View3dMode {
     drill: super::drill_cue::DrillCue,
     /// Whether the drill cue was drawn last frame.
     drill_shown: bool,
-    vent_flows: Option<(u64, Vec<super::heat_settings::VentSpec>, Vec<Option<f64>>)>,
+    vent_flows: Option<(
+        u64,
+        Vec<crate::app::heat::settings::VentSpec>,
+        Vec<Option<f64>>,
+    )>,
     /// The Airflow layer was switched on once for a result with openings.
     auto_flow_done: bool,
     /// An opening being slid by its label: which, where the pointer first met
     /// its wall, and how it was then.
-    vent_drag: Option<(usize, glam::Vec3, super::heat_settings::VentSpec)>,
+    vent_drag: Option<(usize, glam::Vec3, crate::app::heat::settings::VentSpec)>,
     /// Whether the door was open on the last frame: opening it from closed
     /// reframes the cabinet once so the leaf is not cut off.
     door_was_open: bool,
     /// Overlays without the moving tracers, and the lines the tracers follow.
     heat_base: Vec<novo_view3d::Overlay>,
-    heat_flow: heat_3d::Flow,
+    heat_flow: crate::app::heat::three_d::Flow,
     /// The top of the air speed scale for a result (result id, m/s).
     flow_scale: Option<(u64, f32)>,
     /// The heat-flow layer: lines the heat follows and conduction arrows.
-    heat_carry: super::heat_carry::Carry,
+    heat_carry: crate::app::heat::carry::Carry,
     /// The cloud playing with the air flow, for the result it was made for.
     cloud_move: Option<heat_modes::MovingCloud>,
     /// Play, speed, restart and the status line of the moving cloud.
@@ -209,11 +207,11 @@ pub(super) enum Pending {
 
 /// The top of the air speed scale for a result, worked out once per result
 /// and kept in `cache`.
-fn flow_scale_cached(cache: &mut Option<(u64, f32)>, sol: &super::heat_run::Solution) -> f32 {
+fn flow_scale_cached(cache: &mut Option<(u64, f32)>, sol: &crate::app::heat::run::Solution) -> f32 {
     match *cache {
         Some((id, top)) if id == sol.id => top,
         _ => {
-            let top = heat_flow::speed_scale(&sol.snapshot);
+            let top = crate::app::heat::flow::speed_scale(&sol.snapshot);
             *cache = Some((sol.id, top));
             top
         }
@@ -264,9 +262,9 @@ impl Default for View3dMode {
             vent_drag: None,
             door_was_open: false,
             heat_base: Vec::new(),
-            heat_flow: heat_3d::Flow::default(),
+            heat_flow: crate::app::heat::three_d::Flow::default(),
             flow_scale: None,
-            heat_carry: super::heat_carry::Carry::default(),
+            heat_carry: crate::app::heat::carry::Carry::default(),
             cloud_move: None,
             move_controls: heat_modes::MoveControls::default(),
             moving_mesh: None,
@@ -706,7 +704,7 @@ impl NovoApp {
                             specs
                                 .iter()
                                 .map(|v| {
-                                    heat_openings::carried_out_w(
+                                    crate::app::heat::openings::carried_out_w(
                                         &sol.snapshot,
                                         &v.footprint(e),
                                         sol.ambient,
@@ -714,7 +712,7 @@ impl NovoApp {
                                 })
                                 .sum::<Option<f64>>()
                         });
-                    heat_flow::through(specs, flows, loss, carried)
+                    crate::app::heat::flow::through(specs, flows, loss, carried)
                 });
             let section_was = mode.heat.section_on;
             let heat_jump = heat_controls(
@@ -751,7 +749,7 @@ impl NovoApp {
         };
         // Peel: the walls the camera stands outside of are left out of the maps.
         mode.heat.peeled = match (&solution, mode.heat.peel) {
-            (Some(sol), true) => heat_3d::peeled_faces(
+            (Some(sol), true) => crate::app::heat::three_d::peeled_faces(
                 &sol.snapshot,
                 Place {
                     plate_x: sol.plate[0],
@@ -872,7 +870,7 @@ impl NovoApp {
         // if they were in the list; nothing is stored.
         let previewing = preview_candidate.is_some();
         if let Some(c) = &preview_candidate {
-            vent_specs.extend(super::heat_sweep::specs_of(c));
+            vent_specs.extend(crate::app::heat::sweep::specs_of(c));
         }
         let vent_flows: Vec<Option<f64>> = match (&solution, &vent_enclosure) {
             (Some(sol), Some(e))
@@ -885,7 +883,9 @@ impl NovoApp {
                 if !up_to_date {
                     let flows = vent_specs
                         .iter()
-                        .map(|v| heat_openings::measured_m3h(&sol.snapshot, &v.footprint(e)))
+                        .map(|v| {
+                            crate::app::heat::openings::measured_m3h(&sol.snapshot, &v.footprint(e))
+                        })
                         .collect();
                     mode.vent_flows = Some((sol.id, vent_specs.clone(), flows));
                 }
@@ -898,7 +898,7 @@ impl NovoApp {
         };
         let show_openings = !vent_specs.is_empty() && (heat_on || previewing);
         let markers = match (&vent_enclosure, show_openings) {
-            (Some(e), true) => heat_openings::markers(
+            (Some(e), true) => crate::app::heat::openings::markers(
                 &vent_specs,
                 e,
                 Place {
@@ -916,7 +916,7 @@ impl NovoApp {
             _ => Vec::new(),
         };
         if markers != mode.vent_markers {
-            mode.vent_marks = heat_openings::overlays(&markers);
+            mode.vent_marks = crate::app::heat::openings::overlays(&markers);
             mode.vent_markers = markers;
             ghost_changed = true;
         }
@@ -924,7 +924,8 @@ impl NovoApp {
         // see: switch it on once for the first result, then leave it theirs.
         if !mode.auto_flow_done && solution.is_some() && !vent_specs.is_empty() {
             mode.auto_flow_done = true;
-            mode.heat.set_flow(heat_flow::FlowMode::Streamlines);
+            mode.heat
+                .set_flow(crate::app::heat::flow::FlowMode::Streamlines);
             ui.ctx().request_repaint();
         }
         // Runs: read how the picked wires were measured, then light their
@@ -1045,7 +1046,7 @@ impl NovoApp {
         if let Some(lay) = &stored {
             for (id, rect) in &whatif_moves {
                 let top = lay.depths.get(id).copied().unwrap_or(10.0);
-                ghost.extend(super::heat_whatif::move_overlays(
+                ghost.extend(crate::app::heat::whatif::move_overlays(
                     *id,
                     *rect,
                     lay.placements.iter().find(|p| p.id == *id),
@@ -1065,7 +1066,7 @@ impl NovoApp {
         let probe_changed = probe_key != mode.probe.shown || mode.probe.rev != mode.probe.shown_rev;
         mode.probe.shown = probe_key;
         mode.probe.shown_rev = mode.probe.rev;
-        let probe_marks = |sol: &super::heat_run::Solution, probe: &ProbeState| {
+        let probe_marks = |sol: &crate::app::heat::run::Solution, probe: &ProbeState| {
             let place = Place {
                 plate_x: sol.plate[0],
                 plate_y: sol.plate[1],
@@ -1073,9 +1074,9 @@ impl NovoApp {
             };
             let mut all = Vec::new();
             if let Some(at) = probe.at {
-                all.push(heat_probe::marker(place, at));
+                all.push(crate::app::heat::probe::marker(place, at));
             }
-            all.extend(heat_probe::pin_overlays(place, probe));
+            all.extend(crate::app::heat::probe::pin_overlays(place, probe));
             all
         };
         let tracing = solution.is_some()
@@ -1100,7 +1101,7 @@ impl NovoApp {
             }
         }
         // Fans turn and air crosses the openings while the view is open.
-        let spin_time = if heat_openings::moves(&mode.vent_markers) {
+        let spin_time = if crate::app::heat::openings::moves(&mode.vent_markers) {
             super::motion::clock(ui.ctx(), self.settings.reduce_motion)
         } else {
             None
@@ -1122,15 +1123,16 @@ impl NovoApp {
         }
         let animating = tracing || spin_time.is_some() || cue_running || moving_on;
         if spin_time.is_some() {
-            mode.vent_marks = heat_openings::overlays_at(&mode.vent_markers, spin_time);
+            mode.vent_marks =
+                crate::app::heat::openings::overlays_at(&mode.vent_markers, spin_time);
         } else if mode.vent_spun {
             // Back to the still picture when motion stops.
-            mode.vent_marks = heat_openings::overlays(&mode.vent_markers);
+            mode.vent_marks = crate::app::heat::openings::overlays(&mode.vent_markers);
             ghost_changed = true;
         }
         mode.vent_spun = spin_time.is_some();
         if wanted != mode.heat_shown {
-            let place = |sol: &super::heat_run::Solution| Place {
+            let place = |sol: &crate::app::heat::run::Solution| Place {
                 plate_x: sol.plate[0],
                 plate_y: sol.plate[1],
                 frame: scene.frame,
@@ -1139,11 +1141,17 @@ impl NovoApp {
                 Some(sol) if mode.heat.lines => {
                     let seeds = vent_enclosure
                         .as_ref()
-                        .map(|e| heat_openings::inlet_seeds(&mode.vent_markers, &vent_specs, e))
+                        .map(|e| {
+                            crate::app::heat::openings::inlet_seeds(
+                                &mode.vent_markers,
+                                &vent_specs,
+                                e,
+                            )
+                        })
                         .unwrap_or_default();
-                    heat_3d::flow_from(&sol.snapshot, place(sol), &seeds)
+                    crate::app::heat::three_d::flow_from(&sol.snapshot, place(sol), &seeds)
                 }
-                _ => heat_3d::Flow::default(),
+                _ => crate::app::heat::three_d::Flow::default(),
             };
             mode.heat_carry = match &solution {
                 Some(sol) if mode.heat.carry => {
@@ -1158,7 +1166,7 @@ impl NovoApp {
             let mut shown = mode.heat;
             shown.cloud = shown.cloud && !moving_on;
             mode.heat_base = solution.as_ref().map_or_else(Vec::new, |sol| {
-                heat_3d::overlays(
+                crate::app::heat::three_d::overlays(
                     &sol.snapshot,
                     sol.ambient,
                     place(sol),
@@ -1184,7 +1192,7 @@ impl NovoApp {
             if mode.heat.heat_flow.draws_air() {
                 let view = mode.heat.carry_lines;
                 let carried = view.thin(&mode.heat_carry.flow);
-                let lines = heat_3d::stream_lines_styled(
+                let lines = crate::app::heat::three_d::stream_lines_styled(
                     &carried,
                     heat_carry::RGB,
                     5,
@@ -1244,15 +1252,17 @@ impl NovoApp {
                 let time = ui.input(|i| i.time);
                 let scale = mode.flow_scale.map_or(0.1, |(_, top)| top);
                 let strength = mode.heat.flow.strength;
-                let t =
-                    heat_3d::tracers(&heat_flow::thinned(&mode.heat_flow, strength, scale), time);
+                let t = crate::app::heat::three_d::tracers(
+                    &crate::app::heat::flow::thinned(&mode.heat_flow, strength, scale),
+                    time,
+                );
                 if !t.positions.is_empty() {
                     all.push(novo_view3d::Overlay::Lines(t));
                 }
                 if mode.heat.heat_flow.draws_air() {
                     let view = mode.heat.carry_lines;
                     let carried = view.thin(&mode.heat_carry.flow);
-                    let t = heat_3d::tracers_styled(
+                    let t = crate::app::heat::three_d::tracers_styled(
                         &carried,
                         time,
                         heat_carry::TRACER_RGB,
@@ -1269,7 +1279,11 @@ impl NovoApp {
                 let changed = mc.tick(now, &mut mode.move_controls);
                 let cut = mode.heat.cloud_view;
                 if changed || mode.moving_mesh.as_ref().is_none_or(|(c, _)| *c != cut) {
-                    let range = heat_3d::range_for(&sol.snapshot, sol.ambient, mode.heat.scale);
+                    let range = crate::app::heat::three_d::range_for(
+                        &sol.snapshot,
+                        sol.ambient,
+                        mode.heat.scale,
+                    );
                     let hot_end = heat_cloud::air_hot_end(&sol.snapshot, range.lo);
                     let peak = heat_cloud::air_peak(&sol.snapshot, hot_end);
                     let at = Place {
@@ -1382,7 +1396,7 @@ impl NovoApp {
                 .flags
                 .store
                 .at(
-                    &novo_flags::Anchor::Job(super::flags_wiring::job::WIRE_IT.into()),
+                    &novo_flags::Anchor::Job(super::flags::wiring::job::WIRE_IT.into()),
                     false,
                 )
                 .first()
@@ -1470,25 +1484,26 @@ impl NovoApp {
             let heat = &mut self.cabinet.heat;
             heat.advice.poll(ui.ctx());
             if heat.advice.take_request() {
-                let fans = super::heat_sweep::fans_of(&mut heat.cooling, project);
+                let fans = crate::app::heat::sweep::fans_of(&mut heat.cooling, project);
                 heat.advice
                     .start(project, id, ambient, &heat.settings, fans, &tag_of);
             }
             if heat.advice.is_open() {
-                let fans = super::heat_sweep::fans_of(&mut heat.cooling, project);
-                let rows = super::heat_sweep::three_d_rows(heat);
+                let fans = crate::app::heat::sweep::fans_of(&mut heat.cooling, project);
+                let rows = crate::app::heat::sweep::three_d_rows(heat);
                 heat.advice
                     .observe(rows, &heat.settings.vents, project.revision());
                 let now_key =
-                    super::heat_sweep::key_of(project, id, ambient, &heat.settings, &fans);
+                    crate::app::heat::sweep::key_of(project, id, ambient, &heat.settings, &fans);
                 // At the right edge: the cabinet in the middle stays visible,
                 // so a fan that was just added can be seen without closing it.
                 let at = super::view3d_heat::advice_pos(view_rect);
                 match heat.advice.show(ui.ctx(), 2, now_key, at) {
-                    Some(super::heat_sweep::Ask::Again) => heat.advice.request(),
-                    Some(super::heat_sweep::Ask::Add(c)) => {
-                        super::heat_sweep::add_pair(&mut heat.settings, &c);
-                        heat.advice.set_added(super::heat_sweep::added_text(&c));
+                    Some(crate::app::heat::sweep::Ask::Again) => heat.advice.request(),
+                    Some(crate::app::heat::sweep::Ask::Add(c)) => {
+                        crate::app::heat::sweep::add_pair(&mut heat.settings, &c);
+                        heat.advice
+                            .set_added(crate::app::heat::sweep::added_text(&c));
                         heat.advice.record_added(&c, &heat.settings.vents);
                         heat.on = true;
                     }
@@ -1509,16 +1524,15 @@ impl NovoApp {
             heat.whatif.poll(ui.ctx());
             heat.whatif.take_request();
             if heat.whatif.take_go() {
-                let fans = super::heat_sweep::fans_of(&mut heat.cooling, project);
+                let fans = crate::app::heat::sweep::fans_of(&mut heat.cooling, project);
                 heat.whatif
                     .start(project, id, ambient, &heat.settings, fans, &tag_of);
             }
             if heat.whatif.is_open() {
-                let fans = super::heat_sweep::fans_of(&mut heat.cooling, project);
-                let now_key = heat
-                    .whatif
-                    .ambient_used()
-                    .map(|a| super::heat_sweep::key_of(project, id, a, &heat.settings, &fans));
+                let fans = crate::app::heat::sweep::fans_of(&mut heat.cooling, project);
+                let now_key = heat.whatif.ambient_used().map(|a| {
+                    crate::app::heat::sweep::key_of(project, id, a, &heat.settings, &fans)
+                });
                 let at = super::view3d_heat::whatif_pos(view_rect);
                 let room = super::view3d_heat::whatif_room(view_rect);
                 heat.whatif.left_out = any_left_out;
@@ -1542,7 +1556,7 @@ impl NovoApp {
             }
             let now_key = heat.current_scenario().map(|(_, k)| k);
             let at = super::view3d_heat::whatif_pos(view_rect);
-            if let Some(super::heat_layout::Ask::Apply(s, moves)) =
+            if let Some(crate::app::heat::layout::Ask::Apply(s, moves)) =
                 heat.layout.show(ui.ctx(), now_key, at)
             {
                 heat.layout_apply = Some((s, moves));
@@ -1628,7 +1642,7 @@ impl NovoApp {
                         plate_y: sol.plate[1],
                         frame: scene.frame,
                     };
-                    let tinted = heat_3d::tint_devices(
+                    let tinted = crate::app::heat::three_d::tint_devices(
                         scene,
                         &sol.snapshot,
                         sol.ambient,
@@ -1798,8 +1812,13 @@ impl NovoApp {
         // The openings of the Heat panel, labelled where they are: a click on a
         // label opens that opening in the Vents and fans panel.
         if !mode.vent_markers.is_empty() {
-            let action =
-                heat_openings::paint_labels(ui, &mode.view, out.rect, scene, &mode.vent_markers);
+            let action = crate::app::heat::openings::paint_labels(
+                ui,
+                &mode.view,
+                out.rect,
+                scene,
+                &mode.vent_markers,
+            );
             if let Some(i) = action.clicked {
                 self.cabinet.heat.settings.selected = Some(i);
             }
@@ -1829,7 +1848,7 @@ impl NovoApp {
                         && i == d.index
                         && i < settings.vents.len()
                     {
-                        let to = heat_openings::dragged_to(&from, start, now, e);
+                        let to = crate::app::heat::openings::dragged_to(&from, start, now, e);
                         if to != settings.vents[i] {
                             settings.checkpoint_edit();
                             settings.vents[i] = to;
@@ -1862,8 +1881,14 @@ impl NovoApp {
             {
                 super::view3d_duct_fill::paint(ui, &layer, &super::view3d_duct_fill::cues(fills));
             }
-            let mut shown = self.wb.flags.store.list(false);
-            shown.extend(mode.flags.live(ui.ctx()));
+            let mut shown = if mode.controls.flag_markers {
+                self.wb.flags.store.list(false)
+            } else {
+                Vec::new()
+            };
+            if mode.controls.flag_markers {
+                shown.extend(mode.flags.live(ui.ctx()));
+            }
             view3d_flags::paint(ui, &layer, &shown)
         };
         if let Some(hit) = flag_hit.filter(|h| !h.transient) {
@@ -2029,13 +2054,13 @@ impl NovoApp {
                 let a = mode.heat.axis;
                 (
                     a,
-                    heat_3d::slice_offset(&sol.snapshot, a, mode.heat.slice_at),
+                    crate::app::heat::three_d::slice_offset(&sol.snapshot, a, mode.heat.slice_at),
                 )
             });
             // A point belongs to the result it was read from.
             mode.probe.bind(sol.id);
             if let Some(click) = &out.clicked {
-                let hit = heat_probe::locate(&sol.snapshot, place, &click.ray, plane);
+                let hit = crate::app::heat::probe::locate(&sol.snapshot, place, &click.ray, plane);
                 if mode.probe.line_on {
                     if let Some(p) = hit {
                         mode.probe.line_click(p);
@@ -2052,13 +2077,14 @@ impl NovoApp {
             let (at, pointed) = match mode.probe.at {
                 Some(at) => (Some(at), false),
                 None => (
-                    out.hover_ray
-                        .and_then(|r| heat_probe::locate(&sol.snapshot, place, &r, plane)),
+                    out.hover_ray.and_then(|r| {
+                        crate::app::heat::probe::locate(&sol.snapshot, place, &r, plane)
+                    }),
                     true,
                 ),
             };
-            let text = heat_probe::strip_text(
-                at.map(|at| heat_probe::read(&sol.snapshot, sol.ambient, at)),
+            let text = crate::app::heat::probe::strip_text(
+                at.map(|at| crate::app::heat::probe::read(&sol.snapshot, sol.ambient, at)),
                 pointed,
             );
             if mode.probe.set_text(text) {
@@ -2078,7 +2104,7 @@ impl NovoApp {
                     plate_y: sol.plate[1],
                     frame: scene.frame,
                 };
-                super::heat_surfaces::hit(&sol.snapshot, place, &ray, &mode.heat)
+                crate::app::heat::surfaces::hit(&sol.snapshot, place, &ray, &mode.heat)
                     .map(|h| h.text())
                     .unwrap_or_default()
             }
@@ -2526,14 +2552,14 @@ fn heat_controls(
     ui: &mut egui::Ui,
     h: &mut Heat3d,
     probe: &mut ProbeState,
-    sol: &super::heat_run::Solution,
+    sol: &crate::app::heat::run::Solution,
     (top_speed, top_flux): (f32, f32),
-    through: Option<&heat_flow::Through>,
+    through: Option<&crate::app::heat::flow::Through>,
     moving: &mut heat_modes::MoveControls,
     tag_of: &dyn Fn(u64) -> String,
 ) -> Option<u64> {
     use novo_heatview::cfd::Axis;
-    let range = heat_3d::range_for(&sol.snapshot, sol.ambient, h.scale);
+    let range = crate::app::heat::three_d::range_for(&sol.snapshot, sol.ambient, h.scale);
     let mut jump = None;
     // Its own fill: the 3D canvas behind it is cleared black, which hid the
     // strip's text and the keys in the light look.
@@ -2555,14 +2581,14 @@ fn heat_controls(
                     .color(crate::theme::ui_palette().info),
             );
         }
-        let mut extra = vec![heat_numbers::NUMBERS_HELP];
+        let mut extra = vec![crate::app::heat::numbers::NUMBERS_HELP];
         if probe.line_on {
-            extra.push(heat_numbers::LINE_HELP);
+            extra.push(crate::app::heat::numbers::LINE_HELP);
         }
         if estimate {
             extra.push(novo_layout::spec::ESTIMATE_NOTICE);
         }
-        heat_legend::help(ui, h, range, top_speed, top_flux, &extra);
+        crate::app::heat::legend::help(ui, h, range, top_speed, top_flux, &extra);
         ui.checkbox(&mut h.plate, "Plate").on_hover_text(
             "Mounting plate sheet temperature from the solver, shown on both faces of the plate (estimate)",
         );
@@ -2572,13 +2598,13 @@ fn heat_controls(
         ui.checkbox(&mut h.door, "Door").on_hover_text(
             "Inner surface of the door, same method as the walls (estimate). It covers the view into the cabinet from the front, so lower its opacity or turn it off to look inside",
         );
-        super::heat_surfaces::menu(ui, h);
+        crate::app::heat::surfaces::menu(ui, h);
         if !probe.surface_text.is_empty() {
             ui.label(egui::RichText::new(probe.surface_text.as_str()).small());
         }
         if h.plate || h.walls || h.door {
             ui.add(
-                egui::Slider::new(&mut h.surface_opacity, heat_3d::SURFACE_OPACITY_RANGE)
+                egui::Slider::new(&mut h.surface_opacity, crate::app::heat::three_d::SURFACE_OPACITY_RANGE)
                     .show_value(false),
             )
             .on_hover_text("Opacity of the plate, wall and door maps; the cloud is drawn over them");
@@ -2601,7 +2627,7 @@ fn heat_controls(
             ui.label(egui::RichText::new(format!("{level:.0} °C")).small());
         }
         let mut flow_mode = h.flow;
-        if heat_flow::control(ui, &mut flow_mode) {
+        if crate::app::heat::flow::control(ui, &mut flow_mode) {
             h.flow.strength = flow_mode.strength;
             h.set_flow(flow_mode.mode);
         }
@@ -2677,9 +2703,9 @@ fn heat_controls(
         ui.checkbox(&mut probe.on, "Probe").on_hover_text(
             "Click the air to read its temperature and speed there (Esc clears the point)",
         );
-        jump = heat_spots::menu(ui, &sol.snapshot, tag_of);
-        heat_numbers::menu(ui, probe, &sol.snapshot, sol.ambient);
-        scale_menu(ui, h, heat_3d::range(&sol.snapshot, sol.ambient));
+        jump = crate::app::heat::spots::menu(ui, &sol.snapshot, tag_of);
+        crate::app::heat::numbers::menu(ui, probe, &sol.snapshot, sol.ambient);
+        scale_menu(ui, h, crate::app::heat::three_d::range(&sol.snapshot, sol.ambient));
         if h.heat_flow.draws_air() {
             // Their own row: the strip does not wrap a slider by itself and would cut it.
             ui.end_row();
@@ -2725,15 +2751,15 @@ fn heat_controls(
             }
         }
         if probe.line_on {
-            let profile = heat_numbers::profile(probe, &sol.snapshot);
-            if !heat_numbers::plot_window(ui.ctx(), profile.as_ref(), sol.ambient, estimate) {
+            let profile = crate::app::heat::numbers::profile(probe, &sol.snapshot);
+            if !crate::app::heat::numbers::plot_window(ui.ctx(), profile.as_ref(), sol.ambient, estimate) {
                 probe.line_on = false;
                 probe.clear_line();
             }
         }
         if let Some(t) = through {
             ui.end_row();
-            heat_flow::through_row(ui, t);
+            crate::app::heat::flow::through_row(ui, t);
         }
         if h.cloud && h.cloud_moves && !moving.status.is_empty() {
             ui.end_row();
@@ -2744,8 +2770,8 @@ fn heat_controls(
             lo: range.lo,
             hi: heat_cloud::air_hot_end(&sol.snapshot, range.lo),
         };
-        let wall_range = heat_surfaces::wall_range(&sol.snapshot, h);
-        heat_legend::strip(ui, h, range, cloud_range, wall_range, top_speed, top_flux);
+        let wall_range = crate::app::heat::surfaces::wall_range(&sol.snapshot, h);
+        crate::app::heat::legend::strip(ui, h, range, cloud_range, wall_range, top_speed, top_flux);
             });
         });
     jump
@@ -2847,7 +2873,7 @@ fn scale_menu(ui: &mut egui::Ui, h: &mut Heat3d, auto: novo_heatview::range::Ran
 /// The slice plane's position in millimetres along its axis, with a step to
 /// each side (one cell of the result grid).
 fn slice_position(ui: &mut egui::Ui, h: &mut Heat3d, snap: &novo_cfd::CfdSnapshot) {
-    let edges = heat_3d::slice_edges(snap, h.axis);
+    let edges = crate::app::heat::three_d::slice_edges(snap, h.axis);
     let (lo, hi) = (edges[0], edges[edges.len() - 1]);
     let mut mm = lo + f64::from(h.slice_at) * (hi - lo);
     let back = ui
@@ -2855,7 +2881,7 @@ fn slice_position(ui: &mut egui::Ui, h: &mut Heat3d, snap: &novo_cfd::CfdSnapsho
         .on_hover_text("To the centre of the previous cell")
         .clicked();
     if back {
-        mm = heat_3d::step_cell(edges, mm, -1);
+        mm = crate::app::heat::three_d::step_cell(edges, mm, -1);
     }
     let drag = ui
         .add(
@@ -2870,7 +2896,7 @@ fn slice_position(ui: &mut egui::Ui, h: &mut Heat3d, snap: &novo_cfd::CfdSnapsho
         .on_hover_text("To the centre of the next cell")
         .clicked();
     if forward {
-        mm = heat_3d::step_cell(edges, mm, 1);
+        mm = crate::app::heat::three_d::step_cell(edges, mm, 1);
     }
     if back || forward || drag.changed() {
         h.slice_at = (((mm - lo) / (hi - lo).max(1e-9)) as f32).clamp(0.0, 1.0);

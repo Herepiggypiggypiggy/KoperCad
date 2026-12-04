@@ -151,7 +151,7 @@ pub struct NovoApp {
     pub(super) crash_report: Option<PathBuf>,
     /// Lines of the user's keymap file that were skipped, with the reason.
     pub(super) keymap_notes: Vec<String>,
-    /// The What's new list is open (app/whats_new.rs).
+    /// The What's new list is open (app/whats_new/mod.rs).
     pub(super) show_whats_new: bool,
     /// Help > About the numbers is open (app/model_labels.rs).
     pub(super) show_numbers: bool,
@@ -174,6 +174,8 @@ pub struct NovoApp {
     pub(super) leaving: Option<Leaving>,
     /// The window may close: the question was answered or nothing is unsaved.
     pub(super) quitting: bool,
+    /// Frames seen by the fixed capture clock (`KOPERCAD_FIXED_CLOCK`).
+    pub(super) fixed_clock_frames: u64,
     /// Focus mode (Ctrl+Shift+F) hides everything that is not pinned.
     pub(super) focus_mode: bool,
     /// What the canvas area shows (docs/design/workspaces.md). The Cabinet

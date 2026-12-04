@@ -45,21 +45,6 @@ mod changes;
 mod checks;
 mod clipboard;
 mod commissioning;
-mod commissioning_cabinet;
-#[cfg(test)]
-mod commissioning_cabinet_tests;
-mod commissioning_flags;
-#[cfg(test)]
-mod commissioning_flags_tests;
-mod commissioning_photos;
-mod commissioning_redlines;
-mod commissioning_signature;
-#[cfg(test)]
-mod commissioning_signature_tests;
-mod commissioning_test;
-mod commissioning_viewer;
-#[cfg(test)]
-mod commissioning_viewer_tests;
 mod compare;
 mod controller_card;
 mod controller_import;
@@ -114,79 +99,9 @@ mod example_mcc;
 mod example_plc;
 mod example_pump;
 mod faults;
-mod flag_rows;
 mod flags;
-mod flags_edit;
-mod flags_inline;
-mod flags_jobs;
-mod flags_shell;
-mod flags_wiring;
 mod handover;
 mod heat;
-mod heat_3d;
-#[cfg(test)]
-mod heat_3d_tests;
-mod heat_arrows;
-mod heat_carry;
-mod heat_cloud;
-mod heat_compare;
-#[cfg(test)]
-mod heat_compare_tests;
-mod heat_cooling;
-#[cfg(test)]
-mod heat_duct_slice_tests;
-mod heat_export;
-mod heat_flow;
-#[cfg(test)]
-mod heat_flow_tests;
-mod heat_inside_fans;
-mod heat_layout;
-#[cfg(test)]
-mod heat_layout_tests;
-mod heat_legend;
-mod heat_live;
-#[cfg(test)]
-mod heat_live_tests;
-mod heat_modes;
-#[cfg(test)]
-mod heat_modes_tests;
-mod heat_numbers;
-mod heat_openings;
-mod heat_openings_store;
-mod heat_preview_air;
-#[cfg(test)]
-mod heat_preview_tests;
-mod heat_probe;
-mod heat_progress;
-#[cfg(test)]
-mod heat_progress_tests;
-mod heat_run;
-#[cfg(test)]
-mod heat_run_tests;
-mod heat_saved;
-mod heat_scale_store;
-mod heat_settings;
-mod heat_shell;
-mod heat_spots;
-mod heat_status;
-#[cfg(test)]
-mod heat_status_tests;
-mod heat_surfaces;
-mod heat_sweep;
-#[cfg(test)]
-mod heat_sweep_tests;
-#[cfg(test)]
-mod heat_tests_enclosure_lines;
-mod heat_time;
-#[cfg(test)]
-mod heat_time_tests;
-mod heat_verdict;
-mod heat_whatif;
-#[cfg(test)]
-mod heat_whatif_tests;
-mod heat_wires;
-#[cfg(test)]
-mod heat_wires_tests;
 mod hoist_3d;
 mod hoist_run;
 mod icon_gallery;
@@ -380,12 +295,6 @@ mod chrome;
 #[cfg(test)]
 mod clipboard_tests;
 #[cfg(test)]
-mod commissioning_photos_tests;
-#[cfg(test)]
-mod commissioning_tests;
-#[cfg(test)]
-mod commissioning_walk_tests;
-#[cfg(test)]
 mod compare_tests;
 mod construct;
 #[cfg(test)]
@@ -406,16 +315,6 @@ mod example_tests;
 mod faults_tests;
 #[cfg(test)]
 mod first_view_tests;
-#[cfg(test)]
-mod flags_edit_tests;
-#[cfg(test)]
-mod flags_jobs_tests;
-#[cfg(test)]
-mod flags_shell_tests;
-#[cfg(test)]
-mod flags_tests;
-#[cfg(test)]
-mod flags_wiring_tests;
 mod frame;
 #[cfg(test)]
 mod gate1_tests;
@@ -480,20 +379,8 @@ mod shortcuts_sheet_tests;
 mod small_window_tests;
 mod state;
 #[cfg(test)]
-mod tips_tests;
-#[cfg(test)]
 mod ui_gaps_tests;
-#[cfg(test)]
-mod variants_tests;
-#[cfg(test)]
-mod whats_new_tests;
 #[cfg(test)]
 mod wire_size_tests;
 #[cfg(test)]
 mod wiring_fix_tests;
-#[cfg(test)]
-mod workpack_tests;
-#[cfg(test)]
-mod workshop_tests;
-#[cfg(test)]
-mod xref_table_tests;
