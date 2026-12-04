@@ -35,16 +35,16 @@ fn the_review_comes_first_and_enter_builds_one_undo_step() {
     // Reviewing changes nothing, and Esc leaves it that way.
     assert_eq!(d.doc().undo_depth(), depth);
     assert_eq!(cards(d.doc().project()).len(), 0);
-    let review = d.app.wb.plc_list.as_ref().unwrap();
+    let review = d.app.wb.plc.list.as_ref().unwrap();
     assert_eq!(review.plan.cards.len(), 3, "{:?}", review.plan);
     d.key(egui::Key::Escape, egui::Modifiers::NONE);
-    assert!(d.app.wb.plc_list.is_none());
+    assert!(d.app.wb.plc.list.is_none());
     assert_eq!(d.doc().undo_depth(), depth);
 
     assert!(d.app.plc_import_list_from(&path));
     d.frame();
     d.key(egui::Key::Enter, egui::Modifiers::NONE);
-    assert!(d.app.wb.plc_list.is_none());
+    assert!(d.app.wb.plc.list.is_none());
     let toast = d
         .app
         .messages()
@@ -83,9 +83,9 @@ fn enter_builds_the_import_also_in_the_reports_workspace() {
     d.frame();
     assert!(d.app.plc_import_list_from(&path));
     d.frame();
-    assert!(d.app.wb.plc_list.is_some());
+    assert!(d.app.wb.plc.list.is_some());
     d.key(egui::Key::Enter, egui::Modifiers::NONE);
-    assert!(d.app.wb.plc_list.is_none(), "Enter confirms the review");
+    assert!(d.app.wb.plc.list.is_none(), "Enter confirms the review");
     assert_eq!(cards(d.doc().project()).len(), 3);
 }
 
@@ -97,7 +97,7 @@ fn a_file_that_is_not_a_list_is_refused_with_the_reason() {
     assert!(!d.app.plc_import_list_from(&path));
     let text = d.app.messages().last().unwrap().text.clone();
     assert!(text.contains("no heading row"), "{text}");
-    assert!(d.app.wb.plc_list.is_none());
+    assert!(d.app.wb.plc.list.is_none());
 }
 
 /// The printed address under a channel, by the signal text of its symbol.
@@ -166,7 +166,7 @@ fn the_address_style_is_chosen_in_the_card_dialog_and_in_one_undo_step() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "plc.add_card", None);
     d.frame();
-    let form = d.app.wb.plc_card.as_mut().expect("the dialog is open");
+    let form = d.app.wb.plc.card.as_mut().expect("the dialog is open");
     assert_eq!(form.style, AddressStyle::Iec);
     form.style = AddressStyle::Siemens;
     let depth = d.doc().undo_depth();
@@ -184,7 +184,7 @@ fn the_address_style_is_chosen_in_the_card_dialog_and_in_one_undo_step() {
     d.app.run_command(&ctx, "plc.add_card", None);
     d.frame();
     assert_eq!(
-        d.app.wb.plc_card.as_ref().unwrap().style,
+        d.app.wb.plc.card.as_ref().unwrap().style,
         AddressStyle::Rockwell
     );
 }
@@ -210,15 +210,15 @@ fn undo_waits_behind_the_review_and_works_after_it() {
         depth,
         "Ctrl+Z waits behind the review"
     );
-    assert!(d.app.wb.plc_list.is_some(), "the review stays open");
+    assert!(d.app.wb.plc.list.is_some(), "the review stays open");
     d.key(egui::Key::S, egui::Modifiers::COMMAND);
     assert!(
-        d.app.wb.plc_list.is_some(),
+        d.app.wb.plc.list.is_some(),
         "Ctrl+S does not close the review"
     );
 
     d.key(egui::Key::Escape, egui::Modifiers::NONE);
-    assert!(d.app.wb.plc_list.is_none());
+    assert!(d.app.wb.plc.list.is_none());
     d.key(egui::Key::Z, egui::Modifiers::COMMAND);
     assert!(
         d.doc().undo_depth() < depth,

@@ -166,7 +166,7 @@ impl NovoApp {
                 if !converged {
                     self.message(Level::Warning, NOT_CONVERGED);
                 }
-                self.wb.last_export = Some(w.open.clone());
+                self.wb.exports.last = Some(w.open.clone());
                 Some(w)
             }
             Err(e) => {

@@ -71,7 +71,7 @@ impl NovoApp {
         } else {
             DeviceScope::Selection
         });
-        self.wb.device_renumber = Some(DeviceRenumber {
+        self.wb.engineering.device_renumber = Some(DeviceRenumber {
             scope,
             selected,
             page: self.current_page,
@@ -97,7 +97,7 @@ impl NovoApp {
     }
 
     pub(super) fn device_renumber_dialog(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.device_renumber.take() else {
+        let Some(mut win) = self.wb.engineering.device_renumber.take() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project()) else {
@@ -197,7 +197,7 @@ bottom. Numbers used outside the scope are skipped. Terminal strips keep their t
             return;
         }
         if open && !ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
-            self.wb.device_renumber = Some(win);
+            self.wb.engineering.device_renumber = Some(win);
         }
     }
 }

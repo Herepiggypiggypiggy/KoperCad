@@ -91,7 +91,7 @@ impl NovoApp {
 
     /// Whether the pointer is on the highlighted terminal proposal.
     pub(super) fn pointer_on_proposal(&self) -> bool {
-        let Some(at) = self.wb.pointer_world else {
+        let Some(at) = self.wb.pointer.world else {
             return false;
         };
         let proposals = self.page_proposals();

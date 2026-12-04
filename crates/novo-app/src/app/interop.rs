@@ -217,7 +217,7 @@ impl NovoApp {
                 last.parent().unwrap_or(Path::new(".")).display()
             ),
         };
-        self.wb.last_export = Some(last.clone());
+        self.wb.exports.last = Some(last.clone());
         // The toast carries an "Open folder" button.
         if report.is_lossless() {
             self.raise(

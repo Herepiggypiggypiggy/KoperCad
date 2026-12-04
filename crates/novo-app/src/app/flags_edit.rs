@@ -306,7 +306,7 @@ impl NovoApp {
     /// of the canvas where the long-refusal card used to be. A click opens the
     /// popover.
     pub(super) fn flag_corner(&mut self, ctx: &egui::Context) {
-        let Some((_, canvas)) = self.wb.canvas_area else {
+        let Some((_, canvas)) = self.wb.pointer.canvas_area else {
             return;
         };
         let ids = self.wb.flags.edit.corner(&self.wb.flags.store);

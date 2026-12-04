@@ -106,8 +106,8 @@ pub(super) fn missing_as_text(rows: &[Row]) -> String {
 
 impl NovoApp {
     pub(super) fn toggle_languages(&mut self) {
-        if self.wb.languages.take().is_none() && self.is_open() {
-            self.wb.languages = Some(LanguagesWindow::default());
+        if self.wb.project.languages.take().is_none() && self.is_open() {
+            self.wb.project.languages = Some(LanguagesWindow::default());
         }
     }
 
@@ -239,7 +239,7 @@ impl NovoApp {
     }
 
     pub(super) fn languages_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.languages.take() else {
+        let Some(mut win) = self.wb.project.languages.take() else {
             return;
         };
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
@@ -493,7 +493,7 @@ impl NovoApp {
             self.message(Level::Info, "Missing texts copied");
         }
         if open {
-            self.wb.languages = Some(win);
+            self.wb.project.languages = Some(win);
         }
     }
 }

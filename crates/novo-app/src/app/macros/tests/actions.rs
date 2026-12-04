@@ -11,7 +11,7 @@ use crate::app::macros::actions::PlaceWindow;
 fn a_saved_selection_is_previewed_and_placed_with_the_next_free_tag() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -31,23 +31,32 @@ fn a_saved_selection_is_previewed_and_placed_with_the_next_free_tag() {
         .unwrap()
         .select_ids(&[AnyId::Symbol(breaker)]);
     d.app.run_command(&ctx, "macro.save", Some("Breaker"));
-    let draft = d.app.wb.macro_save.take().expect("the window opens");
+    let draft = d
+        .app
+        .wb
+        .macro_windows
+        .save
+        .take()
+        .expect("the window opens");
     assert_eq!(draft.name, "Breaker");
     d.app.submit_macro_save(draft);
-    assert!(d.app.wb.macro_save.is_none(), "saved without a complaint");
+    assert!(
+        d.app.wb.macro_windows.save.is_none(),
+        "saved without a complaint"
+    );
     assert!(dir.path().join("Macros").join("Breaker.kcmacro").is_file());
 
     // Saving the same name again says so and keeps the window.
     d.app.run_command(&ctx, "macro.save", Some("Breaker"));
-    let again = d.app.wb.macro_save.take().unwrap();
+    let again = d.app.wb.macro_windows.save.take().unwrap();
     d.app.submit_macro_save(again);
-    let refused = d.app.wb.macro_save.take().unwrap();
+    let refused = d.app.wb.macro_windows.save.take().unwrap();
     assert!(refused.error.is_some() && refused.exists);
 
     // Replace writes over it and bumps the revision.
     d.app.submit_macro_replace(refused);
     assert!(
-        d.app.wb.macro_save.is_none(),
+        d.app.wb.macro_windows.save.is_none(),
         "replaced without a complaint"
     );
     let library = MacroLibrary::new(dir.path().join("Macros"), "user");
@@ -56,9 +65,15 @@ fn a_saved_selection_is_previewed_and_placed_with_the_next_free_tag() {
     // Place: the preview names the tag it would take.
     let devices = d.doc().project().devices().count();
     d.app.run_command(&ctx, "macro.place", Some("Breaker"));
-    d.app.wb.macro_place.select("Breaker.kcmacro");
+    d.app.wb.macro_windows.place.select("Breaker.kcmacro");
     d.frame();
-    let text = d.app.wb.macro_place.preview_text().expect("a preview");
+    let text = d
+        .app
+        .wb
+        .macro_windows
+        .place
+        .preview_text()
+        .expect("a preview");
     assert!(text.starts_with("Takes -F"), "{text}");
     assert_eq!(d.doc().project().devices().count(), devices, "preview only");
 
@@ -66,7 +81,7 @@ fn a_saved_selection_is_previewed_and_placed_with_the_next_free_tag() {
     d.app.place_picked_macro();
     assert_eq!(d.doc().project().devices().count(), devices + 1);
     assert_eq!(d.doc().undo_depth(), depth + 1, "one undo step");
-    assert!(!d.app.wb.macro_place.open);
+    assert!(!d.app.wb.macro_windows.place.open);
     assert_eq!(d.app.selection().len(), 1, "the placed symbol is selected");
 }
 
@@ -74,7 +89,7 @@ fn a_saved_selection_is_previewed_and_placed_with_the_next_free_tag() {
 fn the_place_button_puts_the_circuit_on_the_pointer_like_ctrl_k() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -87,15 +102,21 @@ fn the_place_button_puts_the_circuit_on_the_pointer_like_ctrl_k() {
         .unwrap()
         .select_ids(&[AnyId::Symbol(breaker)]);
     d.app.run_command(&ctx, "macro.save", Some("Breaker"));
-    let draft = d.app.wb.macro_save.take().expect("the window opens");
+    let draft = d
+        .app
+        .wb
+        .macro_windows
+        .save
+        .take()
+        .expect("the window opens");
     d.app.submit_macro_save(draft);
     d.app.run_command(&ctx, "macro.place", Some("Breaker"));
-    d.app.wb.macro_place.select("Breaker.kcmacro");
+    d.app.wb.macro_windows.place.select("Breaker.kcmacro");
     d.frame();
     let devices = d.doc().project().devices().count();
     d.app.pick_up_picked_macro();
     assert!(
-        d.app.wb.macro_place.ghost.is_some(),
+        d.app.wb.macro_windows.place.ghost.is_some(),
         "the circuit is on the pointer"
     );
     assert_eq!(
@@ -103,7 +124,7 @@ fn the_place_button_puts_the_circuit_on_the_pointer_like_ctrl_k() {
         devices,
         "nothing placed yet"
     );
-    assert!(!d.app.wb.macro_place.open, "the window steps aside");
+    assert!(!d.app.wb.macro_windows.place.open, "the window steps aside");
 }
 
 #[test]
@@ -111,7 +132,7 @@ fn replace_overwrites_the_macro_save_refused_even_with_a_slash_in_the_name() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let library = MacroLibrary::new(dir.path().join("Macros"), "user");
-    d.app.wb.macro_place = PlaceWindow::new(Some(library.clone()));
+    d.app.wb.macro_windows.place = PlaceWindow::new(Some(library.clone()));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
@@ -125,7 +146,7 @@ fn replace_overwrites_the_macro_save_refused_even_with_a_slash_in_the_name() {
 
     // An unrelated macro in a folder, and ours with a slash in its name.
     d.app.run_command(&ctx, "macro.save", Some("sub/x"));
-    let ours = d.app.wb.macro_save.take().unwrap();
+    let ours = d.app.wb.macro_windows.save.take().unwrap();
     d.app.submit_macro_save(ours);
     let other = {
         let mut file = library.load("sub_x.kcmacro").unwrap();
@@ -137,12 +158,12 @@ fn replace_overwrites_the_macro_save_refused_even_with_a_slash_in_the_name() {
     library.save("sub", &other).unwrap();
 
     d.app.run_command(&ctx, "macro.save", Some("sub/x"));
-    let again = d.app.wb.macro_save.take().unwrap();
+    let again = d.app.wb.macro_windows.save.take().unwrap();
     d.app.submit_macro_save(again);
-    let refused = d.app.wb.macro_save.take().unwrap();
+    let refused = d.app.wb.macro_windows.save.take().unwrap();
     assert!(refused.exists);
     d.app.submit_macro_replace(refused);
-    assert!(d.app.wb.macro_save.is_none());
+    assert!(d.app.wb.macro_windows.save.is_none());
     assert_eq!(library.load("sub_x.kcmacro").unwrap().revision, 2);
     let untouched = library.load("sub/x.kcmacro").unwrap();
     assert_eq!(untouched.description, "unrelated");
@@ -154,7 +175,7 @@ fn a_device_part_is_saved_with_the_macro_and_assigned_on_placement() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let library = MacroLibrary::new(dir.path().join("Macros"), "user");
-    d.app.wb.macro_place = PlaceWindow::new(Some(library.clone()));
+    d.app.wb.macro_windows.place = PlaceWindow::new(Some(library.clone()));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
@@ -176,15 +197,15 @@ fn a_device_part_is_saved_with_the_macro_and_assigned_on_placement() {
         .unwrap()
         .select_ids(&[AnyId::Symbol(breaker)]);
     d.app.run_command(&ctx, "macro.save", Some("With part"));
-    let draft = d.app.wb.macro_save.take().unwrap();
+    let draft = d.app.wb.macro_windows.save.take().unwrap();
     d.app.submit_macro_save(draft);
     let saved = library.load("With part.kcmacro").unwrap();
     assert!(saved.extra.contains_key("parts"));
 
     d.app.run_command(&ctx, "macro.place", None);
-    d.app.wb.macro_place.select("With part.kcmacro");
+    d.app.wb.macro_windows.place.select("With part.kcmacro");
     d.frame();
-    let text = d.app.wb.macro_place.preview_text().unwrap();
+    let text = d.app.wb.macro_windows.place.preview_text().unwrap();
     assert!(text.contains("1 part assigned"), "{text}");
     d.app.place_picked_macro();
     let with_part = d
@@ -202,7 +223,7 @@ fn the_command_field_finds_a_starter_circuit_and_puts_it_on_the_pointer() {
     use novo_workflow::palette::{Mode, Target};
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -221,8 +242,8 @@ fn the_command_field_finds_a_starter_circuit_and_puts_it_on_the_pointer() {
     );
     d.app.run_target(&ctx, rows[0].target.clone());
     // The circuit follows the pointer; the form is not in the way.
-    assert!(!d.app.wb.macro_place.open);
-    assert!(d.app.wb.macro_place.ghost.is_some());
+    assert!(!d.app.wb.macro_windows.place.open);
+    assert!(d.app.wb.macro_windows.place.ghost.is_some());
     assert!(d.app.canvas.schematic_ref().unwrap().editor.pasting());
 }
 
@@ -231,7 +252,7 @@ fn a_circuit_ghost_is_placed_by_a_click_and_cancelled_by_escape() {
     use novo_workflow::palette::Target;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -242,7 +263,7 @@ fn a_circuit_ghost_is_placed_by_a_click_and_cancelled_by_escape() {
     d.frame();
     d.editor_leave();
     d.frame();
-    assert!(d.app.wb.macro_place.ghost.is_none());
+    assert!(d.app.wb.macro_windows.place.ghost.is_none());
     assert_eq!(d.doc().project().symbols().count(), 0);
     // A click places it at the click, as one undo step, and the ghost sits
     // under the pointer: what it showed is where the circuit lands.
@@ -268,7 +289,7 @@ fn a_circuit_ghost_is_placed_by_a_click_and_cancelled_by_escape() {
     );
     d.click(novo_core::Point::new(200.0, 60.0));
     d.frame();
-    assert!(d.app.wb.macro_place.ghost.is_none());
+    assert!(d.app.wb.macro_windows.place.ghost.is_none());
     let left = d
         .doc()
         .project()
@@ -287,13 +308,13 @@ fn a_circuit_ghost_is_placed_by_a_click_and_cancelled_by_escape() {
     d.frame();
     d.click(novo_core::Point::new(-500.0, -500.0));
     d.frame();
-    assert!(d.app.wb.macro_place.ghost.is_none());
+    assert!(d.app.wb.macro_windows.place.ghost.is_none());
     assert_eq!(d.doc().project().symbols().count(), 0, "nothing placed");
     // Options hands the circuit to the form.
     d.app.run_target(&ctx, target);
     d.frame();
     d.frame();
-    assert!(d.app.wb.macro_place.ghost.is_some());
+    assert!(d.app.wb.macro_windows.place.ghost.is_some());
     assert_eq!(
         d.app.macro_ghost_name().map(|(n, _)| n),
         Some("Motor starter DOL")
@@ -307,9 +328,12 @@ fn a_circuit_ghost_is_placed_by_a_click_and_cancelled_by_escape() {
     );
     // The keyboard reaches the form too: O.
     d.key(eframe::egui::Key::O, eframe::egui::Modifiers::NONE);
-    assert!(d.app.wb.macro_place.ghost.is_none(), "O opens the form");
-    assert!(d.app.wb.macro_place.open);
-    d.app.wb.macro_place.open = false;
+    assert!(
+        d.app.wb.macro_windows.place.ghost.is_none(),
+        "O opens the form"
+    );
+    assert!(d.app.wb.macro_windows.place.open);
+    d.app.wb.macro_windows.place.open = false;
     d.app.run_target(
         &ctx,
         novo_workflow::palette::Target::Macro("Motor starter DOL".into()),
@@ -317,9 +341,12 @@ fn a_circuit_ghost_is_placed_by_a_click_and_cancelled_by_escape() {
     d.frame();
     d.app.run_command(&ctx, "macro.place", None);
     d.frame();
-    assert!(d.app.wb.macro_place.ghost.is_none());
-    assert!(d.app.wb.macro_place.open, "the form opens on the circuit");
-    assert!(d.app.wb.macro_place.selected.is_some());
+    assert!(d.app.wb.macro_windows.place.ghost.is_none());
+    assert!(
+        d.app.wb.macro_windows.place.open,
+        "the form opens on the circuit"
+    );
+    assert!(d.app.wb.macro_windows.place.selected.is_some());
     assert!(!d.app.canvas.schematic_ref().unwrap().editor.pasting());
 }
 
@@ -343,7 +370,7 @@ fn only_a_macro_with_plc_channels_points_to_add_plc_card() {
 fn a_macro_never_lands_on_a_generated_page() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -356,7 +383,7 @@ fn a_macro_never_lands_on_a_generated_page() {
         .unwrap()
         .select_ids(&[AnyId::Symbol(breaker)]);
     d.app.run_command(&ctx, "macro.save", Some("Breaker"));
-    let draft = d.app.wb.macro_save.take().unwrap();
+    let draft = d.app.wb.macro_windows.save.take().unwrap();
     d.app.submit_macro_save(draft);
     let drawing = d.app.current_page.unwrap();
 
@@ -373,7 +400,7 @@ fn a_macro_never_lands_on_a_generated_page() {
     d.app.show_page(contents);
     d.frame();
     d.app.run_command(&ctx, "macro.place", Some("Breaker"));
-    d.app.wb.macro_place.select("Breaker.kcmacro");
+    d.app.wb.macro_windows.place.select("Breaker.kcmacro");
     d.frame();
     assert_eq!(d.app.macro_target_page(), Some(drawing));
     d.app.place_picked_macro();
@@ -401,7 +428,7 @@ fn a_macro_never_lands_on_a_generated_page() {
 fn a_circuit_lands_where_the_pointer_last_was_and_says_what_is_left_to_connect() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -414,14 +441,14 @@ fn a_circuit_lands_where_the_pointer_last_was_and_says_what_is_left_to_connect()
         .unwrap()
         .select_ids(&[AnyId::Symbol(breaker)]);
     d.app.run_command(&ctx, "macro.save", Some("Breaker"));
-    let draft = d.app.wb.macro_save.take().unwrap();
+    let draft = d.app.wb.macro_windows.save.take().unwrap();
     d.app.submit_macro_save(draft);
     let page = d.app.current_page.unwrap();
     // The pointer rested on the drawing, then moved to the palette.
-    d.app.wb.last_pointer = Some((page, novo_core::Point::new(200.0, 60.0)));
+    d.app.wb.pointer.last = Some((page, novo_core::Point::new(200.0, 60.0)));
     let before = d.doc().project().symbols().count();
     d.app.run_command(&ctx, "macro.place", Some("Breaker"));
-    d.app.wb.macro_place.select("Breaker.kcmacro");
+    d.app.wb.macro_windows.place.select("Breaker.kcmacro");
     d.frame();
     d.app.place_picked_macro();
     assert!(d.doc().project().symbols().count() > before, "placed");
@@ -452,7 +479,7 @@ fn a_circuit_lands_where_the_pointer_last_was_and_says_what_is_left_to_connect()
 fn a_pointer_beside_the_sheet_still_puts_the_circuit_on_the_sheet() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -465,15 +492,15 @@ fn a_pointer_beside_the_sheet_still_puts_the_circuit_on_the_sheet() {
         .unwrap()
         .select_ids(&[AnyId::Symbol(breaker)]);
     d.app.run_command(&ctx, "macro.save", Some("Breaker"));
-    let draft = d.app.wb.macro_save.take().unwrap();
+    let draft = d.app.wb.macro_windows.save.take().unwrap();
     d.app.submit_macro_save(draft);
     let page = d.app.current_page.unwrap();
     let (w, h) = d.doc().project().page(page).unwrap().format.size_mm();
     for spot in [(-300.0, -300.0), (w + 300.0, h + 300.0), (-300.0, 100.0)] {
-        d.app.wb.last_pointer = Some((page, novo_core::Point::new(spot.0, spot.1)));
+        d.app.wb.pointer.last = Some((page, novo_core::Point::new(spot.0, spot.1)));
         let before: Vec<_> = d.doc().project().symbols().map(|s| s.id).collect();
         d.app.run_command(&ctx, "macro.place", Some("Breaker"));
-        d.app.wb.macro_place.select("Breaker.kcmacro");
+        d.app.wb.macro_windows.place.select("Breaker.kcmacro");
         d.frame();
         d.app.place_picked_macro();
         let placed: Vec<_> = d
@@ -498,7 +525,7 @@ fn a_circuit_ghost_near_the_sheet_edge_is_drawn_where_it_will_land() {
     use novo_workflow::palette::Target;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -564,7 +591,7 @@ fn a_typed_circuit_with_a_repeat_places_every_copy_in_one_undo_step() {
     use novo_workflow::palette::Target;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -602,7 +629,7 @@ fn a_placed_circuit_has_every_symbol_on_the_grid() {
     use novo_workflow::palette::Target;
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -633,7 +660,7 @@ fn a_second_placement_replaces_the_parts_card_and_undo_takes_it_away() {
     let mut d = Drive::new(&dir.path().join("untitled"));
     let library = MacroLibrary::new(dir.path().join("Macros"), "user");
     library.install_standard().unwrap();
-    d.app.wb.macro_place = PlaceWindow::new(Some(library.clone()));
+    d.app.wb.macro_windows.place = PlaceWindow::new(Some(library.clone()));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
     d.frame();
@@ -648,7 +675,7 @@ fn a_second_placement_replaces_the_parts_card_and_undo_takes_it_away() {
     for _ in 0..2 {
         d.app
             .run_command(&ctx, "macro.place", Some("Motor starter DOL"));
-        d.app.wb.macro_place.select(&path);
+        d.app.wb.macro_windows.place.select(&path);
         d.frame();
         d.app.place_picked_macro();
     }
@@ -687,7 +714,7 @@ fn the_place_list_shows_unreadable_and_newer_macros_as_rows() {
 fn a_selection_with_a_terminal_says_what_to_deselect_not_a_symbol_id() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    d.app.wb.macro_place =
+    d.app.wb.macro_windows.place =
         PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
     let ctx = d.ctx.clone();
     d.app.run(&ctx, crate::actions::Action::NewProject);
@@ -702,9 +729,15 @@ fn a_selection_with_a_terminal_says_what_to_deselect_not_a_symbol_id() {
         .unwrap()
         .select_ids(&[AnyId::Symbol(breaker), AnyId::Symbol(terminal)]);
     d.app.run_command(&ctx, "macro.save", Some("All"));
-    let draft = d.app.wb.macro_save.take().unwrap();
+    let draft = d.app.wb.macro_windows.save.take().unwrap();
     d.app.submit_macro_save(draft);
-    let shown = d.app.wb.macro_save.take().expect("the window stays");
+    let shown = d
+        .app
+        .wb
+        .macro_windows
+        .save
+        .take()
+        .expect("the window stays");
     let error = shown.error.expect("says why");
     assert!(error.contains("1 terminal"), "{error}");
     assert!(error.contains("Deselect"), "{error}");

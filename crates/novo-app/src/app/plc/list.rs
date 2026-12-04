@@ -71,7 +71,7 @@ impl NovoApp {
         };
         let options = Options::default();
         let plan = plan(doc.project(), &list, &options);
-        self.wb.plc_list = Some(ListImport {
+        self.wb.plc.list = Some(ListImport {
             name,
             list,
             options,
@@ -83,7 +83,7 @@ impl NovoApp {
     /// The review: the cards to add and what was left out. Enter builds,
     /// Esc leaves the project untouched.
     pub(in crate::app) fn plc_list_dialog(&mut self, ctx: &egui::Context) {
-        let Some(review) = &mut self.wb.plc_list else {
+        let Some(review) = &mut self.wb.plc.list else {
             return;
         };
         let before = (
@@ -176,15 +176,16 @@ impl NovoApp {
         let enter = ctx.input(|i| i.key_pressed(egui::Key::Enter));
         let can_apply = self
             .wb
-            .plc_list
+            .plc
+            .list
             .as_ref()
             .is_some_and(|r| !r.plan.is_empty());
         if (apply_clicked || enter) && can_apply {
-            if let Some(review) = self.wb.plc_list.take() {
+            if let Some(review) = self.wb.plc.list.take() {
                 self.apply_plc_list(&review);
             }
         } else if cancel || modal.should_close() {
-            self.wb.plc_list = None;
+            self.wb.plc.list = None;
         }
     }
 

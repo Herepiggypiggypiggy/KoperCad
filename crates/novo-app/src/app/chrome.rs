@@ -417,7 +417,7 @@ impl NovoApp {
         // The issue pill opens it in Issues mode.
         let on_pill = ctx
             .pointer_interact_pos()
-            .is_some_and(|p| self.wb.pill_rect.contains(p));
+            .is_some_and(|p| self.wb.issue_ui.pill_rect.contains(p));
         // A menu opened from a row of the list (right-click) sits in a layer
         // of its own; choosing from it is not a click elsewhere.
         let on_popup = ctx.pointer_interact_pos().is_some_and(|p| {
@@ -428,7 +428,7 @@ impl NovoApp {
             && !opener(&toggle)
             && !on_pill
             && !on_popup
-            && !self.wb.outline_asked
+            && !self.wb.issue_ui.outline_asked
             && !self.breadcrumb_link.as_ref().is_some_and(opener);
         if escape || elsewhere {
             self.outline_open = false;

@@ -710,7 +710,7 @@ impl NovoApp {
                 }
             });
         if !hover.is_empty() {
-            self.wb.hover_preview = hover;
+            self.wb.pointer.hover_preview = hover;
         }
         jump
     }

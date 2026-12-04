@@ -492,7 +492,7 @@ impl NovoApp {
         match write_replacing(path, &bytes) {
             Ok(()) => {
                 self.message_file(format!("Exported {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

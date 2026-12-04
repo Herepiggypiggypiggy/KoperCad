@@ -153,7 +153,7 @@ impl NovoApp {
             &dir,
             &format!("{stem} {what}"),
             ext,
-            &self.wb.sheet_exports,
+            &self.wb.exports.sheets,
         ))
     }
 
@@ -167,11 +167,11 @@ impl NovoApp {
         let replaced = path.exists();
         match write_replacing(path, bytes) {
             Ok(()) => {
-                self.wb.sheet_exports.insert(path.to_owned(), hash(bytes));
+                self.wb.exports.sheets.insert(path.to_owned(), hash(bytes));
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 self.job_ok(job);
                 self.message_file(format!("{verb} {what}: {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {
@@ -516,7 +516,7 @@ impl NovoApp {
                 dir,
                 &format!("{stem} labels {kind} brother"),
                 "csv",
-                &self.wb.sheet_exports,
+                &self.wb.exports.sheets,
             );
             if let Some(p) = self.bench_write(
                 "export.labels",
@@ -580,7 +580,7 @@ impl NovoApp {
             .map(|c| novo_reports::autopilot::ready(&c.jobs, self.view3d_has_cabinet()));
         let mut open = true;
         let mut action: Option<Act> = None;
-        let mut paper = self.wb.workshop_paper;
+        let mut paper = self.wb.exports.paper;
         let stale = self.workpack_stale_note();
         let tab_before = state.tab;
         let mut tab_rects: Vec<egui::Rect> = Vec::new();
@@ -665,7 +665,7 @@ impl NovoApp {
                 Tab::CutList => {}
             }
         }
-        self.wb.workshop_paper = paper;
+        self.wb.exports.paper = paper;
         if open {
             self.wb.bench = Some(state);
         }

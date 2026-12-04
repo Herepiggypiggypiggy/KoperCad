@@ -128,7 +128,7 @@ impl NovoApp {
     /// Opens the page list, or closes the flyout that shows it.
     pub(in crate::app) fn show_pages(&mut self, toggle: bool) {
         let showing = self.outline_mode == crate::app::OutlineMode::Pages;
-        self.wb.outline_asked = true;
+        self.wb.issue_ui.outline_asked = true;
         self.outline_mode = crate::app::OutlineMode::Pages;
         if !self.outline_pinned() {
             self.outline_open = !(toggle && showing && self.outline_open);

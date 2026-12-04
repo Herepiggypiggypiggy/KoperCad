@@ -466,7 +466,7 @@ fn an_io_list_imported_next_to_the_report_pages_gets_the_next_free_page_numbers(
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../novo-plc/tests/fixtures/io-list-demo.csv");
     assert!(d.app.plc_import_list_from(&fixture));
-    let review = d.app.wb.plc_list.take().expect("the review is open");
+    let review = d.app.wb.plc.list.take().expect("the review is open");
     d.app.apply_plc_list(&review);
     d.frame();
     let names: Vec<String> = d
@@ -510,12 +510,12 @@ fn clearing_the_last_warning_says_so_once_and_opening_a_project_does_not() {
             .filter(|m| m.text == "No errors or warnings left")
             .count()
     };
-    let before = d.app.wb.last_issue_total;
+    let before = d.app.wb.issue_ui.last_total;
     assert!(before.is_some_and(|n| n > 0), "the example has a warning");
     assert_eq!(said(&d), 0);
     // The warning is fixed: the next finished check is clean.
     let revision = d.doc().project().revision();
-    d.app.wb.problems = Some((revision, Vec::new()));
+    d.app.wb.issue_ui.problems = Some((revision, Vec::new()));
     d.frame();
     assert_eq!(said(&d), 1);
     d.frame();
@@ -535,7 +535,7 @@ fn a_new_project_after_one_with_warnings_does_not_say_the_issues_were_cleared() 
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     d.frame();
-    assert!(d.app.wb.last_issue_total.is_some_and(|n| n > 0));
+    assert!(d.app.wb.issue_ui.last_total.is_some_and(|n| n > 0));
     d.app.run(&ctx, Action::NewProject);
     for _ in 0..200 {
         d.frame();
@@ -563,7 +563,7 @@ fn what_a_list_row_rests_on_is_lit_on_the_drawing_for_one_frame_only() {
     d.frame();
     let wire = d.doc().project().wires().next().unwrap().id;
     let lit = novo_canvas::model::item_id(novo_core::AnyId::Wire(wire));
-    d.app.wb.hover_preview = vec![novo_core::AnyId::Wire(wire)];
+    d.app.wb.pointer.hover_preview = vec![novo_core::AnyId::Wire(wire)];
     d.app.highlight_related();
     assert!(
         d.app

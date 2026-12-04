@@ -134,7 +134,7 @@ fn the_report_is_written_as_pdf_and_csv_and_the_command_is_known() {
         .write_commissioning_report(novo_pdf::ReportFileFormat::Pdf, &pdf)
         .expect("the PDF is written");
     assert!(std::fs::read(&pdf).unwrap().starts_with(b"%PDF"));
-    assert_eq!(d.app.wb.last_export.as_deref(), Some(pdf.as_path()));
+    assert_eq!(d.app.wb.exports.last.as_deref(), Some(pdf.as_path()));
 
     let csv = dir.path().join("Plant commissioning.csv");
     d.app
@@ -406,7 +406,13 @@ fn redlines_apply_to_the_drawing_in_one_undo_step_and_offer_a_revision() {
     assert_eq!(number(&d).as_deref(), Some("RL77"));
     let mode = d.app.wb.commissioning.as_ref().unwrap();
     assert_eq!(mode.store.open_redline_count(), 0);
-    let draft = d.app.wb.issue.as_ref().expect("the revision dialog opens");
+    let draft = d
+        .app
+        .wb
+        .revisions
+        .issue
+        .as_ref()
+        .expect("the revision dialog opens");
     assert!(draft.description.contains("RL77"), "{}", draft.description);
     // undo is off while the mode shows; back in the schematic it is one step
     d.app.run_command(&ctx, "view.schematic", None);
@@ -509,6 +515,12 @@ fn a_terminal_rename_is_marked_applied_in_one_batch_and_named_in_the_revision() 
     d.app.apply_redlines(true);
     d.frame();
     assert_eq!(d.doc().project().terminal(id).unwrap().name, "T99");
-    let draft = d.app.wb.issue.as_ref().expect("the revision dialog opens");
+    let draft = d
+        .app
+        .wb
+        .revisions
+        .issue
+        .as_ref()
+        .expect("the revision dialog opens");
     assert!(draft.description.contains("T99"), "{}", draft.description);
 }

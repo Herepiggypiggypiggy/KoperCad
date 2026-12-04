@@ -1154,7 +1154,7 @@ impl NovoApp {
             Ok(()) => {
                 self.job_ok(job::PUNCH_PDF);
                 self.message_file(format!("Exported {}", path.display()), &path);
-                self.wb.last_export = Some(path);
+                self.wb.exports.last = Some(path);
             }
             Err(e) => self.job_error(job::PUNCH_PDF, "Punch list not exported", &e, true),
         }
@@ -1224,7 +1224,7 @@ impl NovoApp {
             Ok(()) => {
                 self.job_ok(job::REPORT);
                 self.message_file(format!("Exported {}", path.display()), path);
-                self.wb.last_export = Some(path.to_owned());
+                self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
             Err(e) => {

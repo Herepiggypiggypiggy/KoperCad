@@ -184,7 +184,7 @@ ui.weak(
         if to_inputs {
             self.toggle_electrical_open();
         }
-        if to_calc && self.wb.calculations.is_none() {
+        if to_calc && self.wb.engineering.calculations.is_none() {
             self.toggle_calculations();
         }
         if let Some(format) = save {

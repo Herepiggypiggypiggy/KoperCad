@@ -562,7 +562,7 @@ impl NovoApp {
                         .symbol
                         .filter(|_| Some(place.page) == self.current_page)
                     {
-                        self.wb.hover_preview = vec![AnyId::Symbol(symbol)];
+                        self.wb.pointer.hover_preview = vec![AnyId::Symbol(symbol)];
                     }
                 }
                 InspectorAction::Rename(tag) => {

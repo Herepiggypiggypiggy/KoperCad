@@ -117,7 +117,7 @@ impl NovoApp {
             .palette
             .sync_recent_commands(self.settings.recent_actions.iter().map(String::as_str));
         let lessons = self.learn.palette_entries();
-        let macros = self.wb.macro_place.palette_entries();
+        let macros = self.wb.macro_windows.place.palette_entries();
         let addons = self.wb.addons.palette_entries();
         let result = {
             let sources = sources(self, &lessons, &macros, &addons);

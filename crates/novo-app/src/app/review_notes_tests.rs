@@ -367,7 +367,7 @@ fn the_handover_package_leaves_the_notes_out_unless_they_are_ticked() {
         "internal remarks do not go to the customer by default"
     );
     // Ticked in the question before writing: present, and only for that run.
-    d.app.wb.handover_notes = true;
+    d.app.wb.revisions.handover_notes = true;
     let with = dir.path().join("handover-with");
     assert!(d.app.export_handover_to(&with).is_some());
     assert!(
@@ -375,7 +375,7 @@ fn the_handover_package_leaves_the_notes_out_unless_they_are_ticked() {
             .unwrap()
             .starts_with(b"%PDF")
     );
-    assert!(!d.app.wb.handover_notes, "the tick is used once");
+    assert!(!d.app.wb.revisions.handover_notes, "the tick is used once");
     assert!(with.join("0 Contents.pdf").exists());
 }
 
@@ -386,13 +386,16 @@ fn the_handover_command_asks_about_the_notes_and_the_tick_starts_off() {
     d.place("mcb3", 80.0, 48.0);
     let page = d.app.current_page.unwrap();
     d.app.add_note(NoteTarget::page(page), "Internal remark");
-    d.app.wb.handover_notes = true;
+    d.app.wb.revisions.handover_notes = true;
     d.app.ask_handover();
     assert!(
-        d.app.wb.handover_ask.is_some(),
+        d.app.wb.revisions.handover.is_some(),
         "notes make it ask even with no problems"
     );
-    assert!(!d.app.wb.handover_notes, "the tick starts off every time");
+    assert!(
+        !d.app.wb.revisions.handover_notes,
+        "the tick starts off every time"
+    );
     d.frame();
 }
 

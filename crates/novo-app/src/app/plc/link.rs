@@ -63,11 +63,12 @@ impl NovoApp {
             } else {
                 format!("{stem} PLC {}", file.suffix)
             };
-            let path = ours_or_free(dir, &name, file.extension, &self.wb.sheet_exports);
+            let path = ours_or_free(dir, &name, file.extension, &self.wb.exports.sheets);
             match write_replacing(&path, &file.bytes) {
                 Ok(()) => {
                     self.wb
-                        .sheet_exports
+                        .exports
+                        .sheets
                         .insert(path.clone(), hash(&file.bytes));
                     written.push(path);
                 }
@@ -99,7 +100,7 @@ impl NovoApp {
                 _ => "",
             };
             self.message_file(format!("Exported {what}{count}{tool}"), last);
-            self.wb.last_export = Some(last.clone());
+            self.wb.exports.last = Some(last.clone());
         }
         if let Some(first) = out.warnings.first() {
             let more = out.warnings.len() - 1;
@@ -164,14 +165,14 @@ impl NovoApp {
         };
         let index = PlcIndex::build(doc.project(), functions);
         let plan = plan_import(doc.project(), &index, &file);
-        self.wb.plc_import = Some((name, plan));
+        self.wb.plc.import = Some((name, plan));
         true
     }
 
     /// The import preview: every channel that changes, and what was left
     /// alone. Enter applies, Esc leaves the project untouched.
     pub(in crate::app) fn plc_import_dialog(&mut self, ctx: &egui::Context) {
-        let Some((name, plan)) = &self.wb.plc_import else {
+        let Some((name, plan)) = &self.wb.plc.import else {
             return;
         };
         let modal =
@@ -228,15 +229,16 @@ impl NovoApp {
         let enter = ctx.input(|i| i.key_pressed(egui::Key::Enter));
         let can_apply = self
             .wb
-            .plc_import
+            .plc
+            .import
             .as_ref()
             .is_some_and(|(_, plan)| !plan.is_empty());
         if (apply || enter) && can_apply {
-            if let Some((_, plan)) = self.wb.plc_import.take() {
+            if let Some((_, plan)) = self.wb.plc.import.take() {
                 self.apply_plc_import(&plan);
             }
         } else if cancel || modal.should_close() {
-            self.wb.plc_import = None;
+            self.wb.plc.import = None;
         }
     }
 
