@@ -82,7 +82,10 @@ pub(super) fn feed_open_points(
             .filter(|s| s.symbol.0.ends_with(tail) && !s.symbol.0.ends_with(&format!("_{tail}")))
             .filter_map(|s| {
                 let pin = s.pins.iter().position(|p| p.name == pin_name)?;
-                let x = tx.project().endpoint_position(Endpoint::pin(s.id, pin as u16))?.x;
+                let x = tx
+                    .project()
+                    .endpoint_position(Endpoint::pin(s.id, pin as u16))?
+                    .x;
                 Some((x, s.id, pin as u16, s.pins[pin].direction))
             })
             .collect();
