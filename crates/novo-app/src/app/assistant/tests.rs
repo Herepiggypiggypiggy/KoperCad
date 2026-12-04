@@ -9,9 +9,9 @@ use novo_ai::engineer::{Resources, actions};
 use novo_ai::key::{ApiKey, KeyStore};
 use serde_json::{Value, json};
 
-use super::assistant::*;
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::assistant::*;
+use crate::app::gate1_tests::Drive;
 
 /// What an action would do to a copy of `project`: its one-line summary, or the reason it is refused.
 fn run_action(project: &novo_core::Project, action: &str, args: &Value) -> Result<String, String> {
@@ -88,7 +88,7 @@ fn ask(s: &mut Setup, question: &str) {
     s.d.app.wb.assistant.set_draft(question);
     let ctx = s.d.ctx.clone();
     s.d.app.assistant_test_send(&ctx);
-    for _ in super::test_wait::patient() {
+    for _ in crate::app::test_wait::patient() {
         s.d.frame();
         if !s.d.app.wb.assistant.is_running() {
             return;
@@ -532,7 +532,7 @@ fn ctrl_k_offers_to_ask_claude_when_nothing_matches_and_only_when_it_is_on() {
         repeat: false,
         modifiers: egui::Modifiers::NONE,
     }]);
-    for _ in super::test_wait::patient() {
+    for _ in crate::app::test_wait::patient() {
         s.d.frame();
         if !s.d.app.wb.assistant.is_running()
             && s.d.app.wb.assistant.transcript_text().contains("load")
@@ -577,7 +577,7 @@ fn a_ctrl_k_question_while_claude_answers_is_refused_not_doubled() {
     s.d.app.assistant_test_send(&ctx);
     assert!(s.d.app.wb.assistant.is_running());
     s.d.app.ask_claude(&ctx, "second question here".into());
-    for _ in super::test_wait::patient() {
+    for _ in crate::app::test_wait::patient() {
         s.d.frame();
         if !s.d.app.wb.assistant.is_running() {
             break;
@@ -618,7 +618,7 @@ fn a_question_queued_from_elsewhere_opens_the_window_and_is_sent_once() {
         .wb
         .assistant
         .ask_later("Explain this problem".into());
-    for _ in super::test_wait::patient() {
+    for _ in crate::app::test_wait::patient() {
         s.d.frame();
         if s.d.app.wb.assistant.transcript_text().contains("no end") {
             break;
@@ -729,9 +729,9 @@ fn a_panel_can_leave_a_question_and_only_when_claude_is_on() {
     s.script.push(200, text("The cabinet stays cool."));
     s.d.frame();
     let ctx = s.d.ctx.clone();
-    assert!(super::assistant::claude_is_on(&ctx));
-    super::assistant::ask_claude_later(&ctx, "Describe this heat result".into());
-    for _ in super::test_wait::patient() {
+    assert!(crate::app::assistant::claude_is_on(&ctx));
+    crate::app::assistant::ask_claude_later(&ctx, "Describe this heat result".into());
+    for _ in crate::app::test_wait::patient() {
         s.d.frame();
         if s.d
             .app
@@ -750,8 +750,8 @@ fn a_panel_can_leave_a_question_and_only_when_claude_is_on() {
     s.d.app.settings.ai.enabled = false;
     s.d.frame();
     let ctx = s.d.ctx.clone();
-    assert!(!super::assistant::claude_is_on(&ctx));
-    super::assistant::ask_claude_later(&ctx, "Describe this heat result".into());
+    assert!(!crate::app::assistant::claude_is_on(&ctx));
+    crate::app::assistant::ask_claude_later(&ctx, "Describe this heat result".into());
     for _ in 0..20 {
         s.d.frame();
     }
@@ -802,7 +802,7 @@ fn read_sheet(s: &mut Setup, reply: Value) {
         "nothing is sent before the person agrees"
     );
     s.d.app.datasheet_test_send(&ctx);
-    for _ in super::test_wait::patient() {
+    for _ in crate::app::test_wait::patient() {
         s.d.frame();
         if s.d.app.datasheet_test_stage() != "reading" {
             return;

@@ -5,8 +5,6 @@ mod app_menu_tests;
 mod appearance;
 mod assembly;
 mod assistant;
-#[cfg(test)]
-mod assistant_tests;
 mod autopilot;
 #[cfg(test)]
 mod autopilot_tests;
@@ -116,8 +114,6 @@ mod preferences;
 mod preferences_3d;
 mod print_preview;
 mod probe;
-#[cfg(test)]
-mod problem_census_terminals;
 mod project_rules;
 mod project_settings;
 mod protection;
@@ -222,6 +218,8 @@ mod workspace;
 mod xref;
 
 #[cfg(test)]
+mod census;
+#[cfg(test)]
 mod census_safety_tests;
 #[cfg(test)]
 mod centre_tests;
@@ -282,8 +280,6 @@ mod pages_scale_tests;
 mod potential_audit_tests;
 #[cfg(test)]
 mod print_preview_tests;
-#[cfg(test)]
-mod problem_census_wiring_tests;
 #[cfg(test)]
 mod protection_tests;
 mod queries;
