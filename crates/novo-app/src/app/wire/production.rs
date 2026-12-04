@@ -17,7 +17,7 @@ use novo_reports::{CsvOptions, Report, WireCut, wire_cut_csv, wire_cut_jobs};
 
 use crate::app::Level;
 use crate::app::NovoApp;
-use crate::app::flags_wiring::{JobRetry, job};
+use crate::app::flags::wiring::{JobRetry, job};
 use crate::app::pdf::write_replacing;
 use crate::app::sheets::{hash, ours_or_free};
 

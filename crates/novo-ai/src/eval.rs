@@ -558,11 +558,20 @@ fn check_expect(
     r: &mut RunReport,
 ) {
     let tags: Vec<String> = after.devices().map(|d| d.tag.to_string()).collect();
+    // "-M1" in a scenario means that device wherever it stands: "+FLD-M1" counts.
+    let tag_exists = |t: &String| {
+        tags.contains(t)
+            || (!t.contains('+')
+                && tags.iter().any(|x| {
+                    x.rsplit_once('-')
+                        .is_some_and(|(_, n)| t.strip_prefix('-') == Some(n))
+                }))
+    };
     for t in &e.devices_include {
         push(
             &mut r.checks,
             &format!("device {t} exists"),
-            tags.contains(t),
+            tag_exists(t),
             format!("devices: {}", tags.join(" ")),
         );
     }

@@ -94,13 +94,7 @@ mod example_mcc;
 mod example_plc;
 mod example_pump;
 mod faults;
-mod flag_rows;
 mod flags;
-mod flags_edit;
-mod flags_inline;
-mod flags_jobs;
-mod flags_shell;
-mod flags_wiring;
 mod handover;
 mod heat;
 mod heat_3d;
@@ -356,16 +350,6 @@ mod example_tests;
 mod faults_tests;
 #[cfg(test)]
 mod first_view_tests;
-#[cfg(test)]
-mod flags_edit_tests;
-#[cfg(test)]
-mod flags_jobs_tests;
-#[cfg(test)]
-mod flags_shell_tests;
-#[cfg(test)]
-mod flags_tests;
-#[cfg(test)]
-mod flags_wiring_tests;
 mod frame;
 #[cfg(test)]
 mod gate1_tests;

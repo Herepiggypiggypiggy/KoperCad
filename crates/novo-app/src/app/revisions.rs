@@ -190,7 +190,7 @@ impl NovoApp {
             self.wb.revisions.issue = Some(draft);
             return;
         }
-        if let Some(why) = super::flags_jobs::qa_forced_error("revision.issue") {
+        if let Some(why) = super::flags::jobs::qa_forced_error("revision.issue") {
             self.job_fail("revision.issue", "Revision not issued", Level::Error, why);
             return;
         }

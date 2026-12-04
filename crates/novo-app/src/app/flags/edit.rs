@@ -16,10 +16,10 @@ use novo_canvas::{Aabb, MarkTarget, vec2};
 use novo_core::{AnyId, CableId, DeviceId, PageId, Project, SymbolId, TerminalId, WireId};
 use novo_flags::{Action, Anchor, Detail, Flag, FlagDraft, FlagId, Life, Severity, Source};
 
-use super::{Level, NovoApp};
+use crate::app::{Level, NovoApp};
 
 /// The control anchor of the tool in hand (the canvas corner).
-pub(super) const TOOL_CONTROL: &str = "tool";
+pub(in crate::app) const TOOL_CONTROL: &str = "tool";
 
 /// The rule key of a refused edit.
 const RULE: &str = "edit.refused";
@@ -29,7 +29,7 @@ const MOST_ANCHORS: usize = 3;
 
 /// The transient flags the app holds.
 #[derive(Default)]
-pub(super) struct EditFlags {
+pub(in crate::app) struct EditFlags {
     /// Frames drawn so far (counted by [`NovoApp::expire_refusal`]).
     frame: u64,
     /// A refused edit, and the frame it was raised in. Goes with the next input.
@@ -84,17 +84,20 @@ fn is_physical(source: &Source) -> bool {
 
 /// Where the triangles of `flag` go on `page`: one per anchor that is drawn
 /// there, each object once (two anchors on one symbol are one triangle).
-pub(super) fn mark_targets(project: &Project, flag: &Flag, page: PageId) -> Vec<MarkTarget> {
+pub(in crate::app) fn mark_targets(
+    project: &Project,
+    flag: &Flag,
+    page: PageId,
+) -> Vec<MarkTarget> {
     let physical = is_physical(&flag.source);
     let mut out: Vec<MarkTarget> = Vec::new();
     for anchor in &flag.anchors {
         let target = match anchor {
             Anchor::Pin(raw, pin)
-                if super::flags_wiring::pin_area(project, raw, *pin)
+                if super::wiring::pin_area(project, raw, *pin)
                     .is_some_and(|(at, _)| at == page) =>
             {
-                super::flags_wiring::pin_area(project, raw, *pin)
-                    .map(|(_, area)| MarkTarget::Area(area))
+                super::wiring::pin_area(project, raw, *pin).map(|(_, area)| MarkTarget::Area(area))
             }
             Anchor::Symbol(raw) | Anchor::Pin(raw, _) => raw
                 .parse()
@@ -153,7 +156,7 @@ fn item(id: AnyId) -> MarkTarget {
 /// The title and the detail line of a refusal text: "Could not change it: the
 /// tag is taken" is a title and a reason; any other text is the reason under a
 /// short generic title.
-pub(super) fn split_refusal(level: Level, text: &str) -> (String, String) {
+pub(in crate::app) fn split_refusal(level: Level, text: &str) -> (String, String) {
     let fallback = match level {
         Level::Error => "Could not do that",
         _ => "Not done",
@@ -193,21 +196,26 @@ impl NovoApp {
     /// A refused edit: a triangle on the selection (the canvas corner when
     /// nothing is selected) that goes with the next input. Replaces the
     /// warning and error toasts of the edits. The text stays in the log.
-    pub(super) fn refuse(&mut self, level: Level, text: impl Into<String>) {
+    pub(in crate::app) fn refuse(&mut self, level: Level, text: impl Into<String>) {
         let anchors = self.refusal_anchors();
         self.refuse_at(level, text.into(), anchors);
     }
 
     /// [`Self::refuse`] with a title of its own, for a reason that has no
     /// "Head: reason" shape.
-    pub(super) fn refuse_titled(&mut self, level: Level, title: &str, reason: impl Into<String>) {
+    pub(in crate::app) fn refuse_titled(
+        &mut self,
+        level: Level,
+        title: &str,
+        reason: impl Into<String>,
+    ) {
         let anchors = self.refusal_anchors();
         self.refuse_at(level, format!("{title}: {}", reason.into()), anchors);
     }
 
     /// [`Self::refuse`] on the tool in hand (the canvas corner): for a refusal
     /// from a dialog or a menu, which has no selection to point at.
-    pub(super) fn refuse_tool(&mut self, level: Level, text: impl Into<String>) {
+    pub(in crate::app) fn refuse_tool(&mut self, level: Level, text: impl Into<String>) {
         let anchors = vec![Anchor::Control(TOOL_CONTROL.into())];
         self.refuse_at(level, text.into(), anchors);
     }
@@ -226,7 +234,7 @@ impl NovoApp {
 
     /// The flag of the refusal being shown, for tests.
     #[cfg(test)]
-    pub(super) fn refusal_flag(&self) -> Option<&novo_flags::Flag> {
+    pub(in crate::app) fn refusal_flag(&self) -> Option<&novo_flags::Flag> {
         let (id, _) = self.wb.flags.edit.transient?;
         self.wb.flags.store.get(id)
     }
@@ -251,7 +259,7 @@ impl NovoApp {
 
     /// Keeps the flag of the tool in hand in step with the editor's notice:
     /// raised when a refusal appears, gone when it does.
-    pub(super) fn sync_tool_refusal(&mut self, refused: bool, text: &str) {
+    pub(in crate::app) fn sync_tool_refusal(&mut self, refused: bool, text: &str) {
         let edit = &mut self.wb.flags.edit;
         if !refused {
             if let Some((id, _)) = edit.tool.take() {
@@ -277,7 +285,7 @@ impl NovoApp {
     /// The refused edit goes with the next key or click, unless that click is
     /// on its triangle (which opens the popover; the popover keeps it). A click
     /// counts on release, when the triangle has already seen it.
-    pub(super) fn expire_refusal(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn expire_refusal(&mut self, ctx: &egui::Context) {
         self.wb.flags.edit.frame += 1;
         let Some((id, born)) = self.wb.flags.edit.transient else {
             return;
@@ -305,7 +313,7 @@ impl NovoApp {
     /// The triangles of the refusals that point at the tool, at the top left
     /// of the canvas where the long-refusal card used to be. A click opens the
     /// popover.
-    pub(super) fn flag_corner(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn flag_corner(&mut self, ctx: &egui::Context) {
         let Some((_, canvas)) = self.wb.pointer.canvas_area else {
             return;
         };

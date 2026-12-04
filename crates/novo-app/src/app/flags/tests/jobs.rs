@@ -1,7 +1,7 @@
 //! Failed jobs as flags (lane T12) and the census of the files area.
 
-use super::Level;
-use super::flags_jobs::{DISMISS, OPEN_FOLDER, job_flag_id};
+use crate::app::Level;
+use crate::app::flags::jobs::{DISMISS, OPEN_FOLDER, job_flag_id};
 use crate::app::gate1_tests::Drive;
 use novo_flags::{Action, Anchor, Severity, Source};
 use std::path::Path;
@@ -130,7 +130,7 @@ fn every_retry_command_exists() {
         "export.change_report",
         "export.variant_pdf",
     ] {
-        let command = super::flags_jobs::retry_command(job).expect(job);
+        let command = crate::app::flags::jobs::retry_command(job).expect(job);
         assert!(
             novo_workflow::commands::get(command).is_some() || crate::app::app_runs(command),
             "{job}: {command}"
@@ -177,14 +177,14 @@ fn area_files() -> Vec<std::path::PathBuf> {
 }
 
 /// Toast sites that raise an error or a warning: `.message(Level::Error`,
-/// `.raise(super::Level::Warning` and the like, outside the tests.
+/// `.raise(crate::app::Level::Warning` and the like, outside the tests.
 fn toast_sites(source: &str) -> usize {
     let code = source.split("#[cfg(test)]").next().unwrap_or(source);
     let mut n = 0;
     for call in [".message(", ".raise("] {
         for (at, _) in code.match_indices(call) {
             let rest = code[at + call.len()..].trim_start();
-            let rest = rest.strip_prefix("super::").unwrap_or(rest);
+            let rest = rest.strip_prefix("crate::app::").unwrap_or(rest);
             if rest.starts_with("Level::Error") || rest.starts_with("Level::Warning") {
                 n += 1;
             }
@@ -197,7 +197,7 @@ fn toast_sites(source: &str) -> usize {
 /// file for this area, so lane PRs of other areas never edit the same line.
 #[test]
 fn problem_census_files() {
-    let ceiling: usize = include_str!("problem_census_files.txt")
+    let ceiling: usize = include_str!("../../problem_census_files.txt")
         .trim()
         .parse()
         .expect("the ceiling is a number");

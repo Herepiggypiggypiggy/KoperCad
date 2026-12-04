@@ -1382,7 +1382,7 @@ impl NovoApp {
                 .flags
                 .store
                 .at(
-                    &novo_flags::Anchor::Job(super::flags_wiring::job::WIRE_IT.into()),
+                    &novo_flags::Anchor::Job(super::flags::wiring::job::WIRE_IT.into()),
                     false,
                 )
                 .first()

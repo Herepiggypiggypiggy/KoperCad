@@ -1,7 +1,7 @@
 //! Problem triangles, wiring lane (T5).
 
 use crate::actions::Action;
-use crate::app::flags_wiring::{JobRetry, job};
+use crate::app::flags::wiring::{JobRetry, job};
 use crate::app::gate1_tests::Drive;
 use novo_core::{DeviceTag, Endpoint, Part, PinRef, Placement, Point, SymbolRole, Value, WireId};
 use novo_flags::{Anchor, Source};
