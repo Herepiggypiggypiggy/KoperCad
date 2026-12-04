@@ -110,10 +110,27 @@ pub fn wires_json(p: &Project) -> Value {
                     "to": endpoint_name(p, w.to),
                     "number": w.number,
                     "potentials": potentials,
+                    "carries": carries(p, &netlist, w.id),
                 })
             })
             .collect(),
     )
+}
+
+/// What the model says a wire carries: its legend name, phase, voltage when stated
+/// and whether the potential is declared on its net or carried in through
+/// switching devices. Absent when the net has no potential.
+fn carries(p: &Project, netlist: &novo_core::Netlist, wire: novo_core::WireId) -> Value {
+    use novo_checks::potential_look::wire_potential;
+    match wire_potential(p, netlist, wire) {
+        None => Value::Null,
+        Some(w) => json!({
+            "label": w.label,
+            "phase": w.phase.map(|p| p.name()),
+            "voltage_v": w.voltage,
+            "how": w.origin.word(),
+        }),
+    }
 }
 
 pub fn nets_json(p: &Project) -> Value {

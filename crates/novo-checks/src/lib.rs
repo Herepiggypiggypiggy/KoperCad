@@ -129,6 +129,7 @@ mod net_shorts;
 mod physical;
 mod pin_names;
 pub mod plant;
+pub mod potential_look;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod protection;
 pub mod safety;
