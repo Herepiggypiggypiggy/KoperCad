@@ -23,6 +23,7 @@ fn example() -> (tempfile::TempDir, Drive) {
 fn add_item(d: &mut Drive) -> u64 {
     d.app
         .wb
+        .modes
         .commissioning
         .as_mut()
         .unwrap()
@@ -52,7 +53,7 @@ fn a_photo_is_copied_beside_the_project_and_named_by_content() {
     std::fs::write(&picture, b"not really a jpeg").unwrap();
     // the same picture twice is one photo
     assert_eq!(d.app.attach_photo_files(id, &[picture.clone(), picture]), 1);
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     let photos = &mode.store.punch(id).unwrap().photos;
     assert_eq!(photos.len(), 1);
     let kept = d.app.field_photos_dir().unwrap().join(&photos[0].name);
@@ -73,7 +74,7 @@ fn photos_travel_through_a_field_results_file() {
     let picture = dir.path().join("a.png");
     std::fs::write(&picture, [1u8, 2, 3, 4, 5]).unwrap();
     d.app.attach_photo_files(id, &[picture]);
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     let mut package = FieldPackage::new(
         "Example",
         "tablet",
@@ -87,9 +88,9 @@ fn photos_travel_through_a_field_results_file() {
     // the desk: the photos folder is gone and the store is empty again
     let photos_dir = d.app.field_photos_dir().unwrap();
     std::fs::remove_dir_all(&photos_dir).unwrap();
-    d.app.wb.commissioning.as_mut().unwrap().store = CommissioningStore::new();
+    d.app.wb.modes.commissioning.as_mut().unwrap().store = CommissioningStore::new();
     d.app.import_field_results_from(&file);
-    let mode = d.app.wb.commissioning.as_ref().unwrap();
+    let mode = d.app.wb.modes.commissioning.as_ref().unwrap();
     let item = mode.store.punch_items().next().expect("the item came over");
     assert_eq!(item.photos.len(), 1);
     assert_eq!(

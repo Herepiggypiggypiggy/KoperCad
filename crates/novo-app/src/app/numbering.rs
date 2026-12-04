@@ -462,7 +462,7 @@ impl NovoApp {
             return;
         };
         self.show_page(page);
-        self.wb.pending_item = Some((page, AnyId::Wire(wire)));
+        self.wb.jump.item = Some((page, AnyId::Wire(wire)));
     }
 
     /// Saves the window's scheme and, with `numbers`, applies its plan: one

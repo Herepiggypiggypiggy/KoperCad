@@ -275,7 +275,7 @@ impl NovoApp {
             Ok(report) => {
                 self.parts_job_ok("import");
                 self.message(Level::Info, summary_line(&report));
-                self.wb.parts_bulk = Some(BulkReport {
+                self.wb.parts_ui.bulk = Some(BulkReport {
                     folder: folder.to_owned(),
                     text: report.render(),
                     rejected: report.rejected.len(),
@@ -345,7 +345,7 @@ impl NovoApp {
 
     /// Reloads the open Parts window's catalog from disk.
     fn reload_parts_catalog(&mut self) {
-        if let Some(win) = self.wb.parts.as_mut() {
+        if let Some(win) = self.wb.parts_ui.window.as_mut() {
             match Catalog::load_default() {
                 Ok(c) => {
                     win.set_catalog(c);
@@ -362,7 +362,7 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn parts_bulk_dialog(&mut self, ctx: &egui::Context) {
-        let Some(report) = &self.wb.parts_bulk else {
+        let Some(report) = &self.wb.parts_ui.bulk else {
             return;
         };
         let mut close = false;
@@ -424,7 +424,7 @@ impl NovoApp {
             }
         }
         if close || modal.should_close() {
-            self.wb.parts_bulk = None;
+            self.wb.parts_ui.bulk = None;
         }
     }
 
@@ -504,12 +504,12 @@ impl NovoApp {
             self.message(Level::Info, "Every device already has a part");
             return;
         }
-        self.wb.auto_assign = Some(AutoAssignPreview { rows, none });
+        self.wb.parts_ui.auto_assign = Some(AutoAssignPreview { rows, none });
     }
 
     /// Applies the previewed choices as one undo step.
     pub(crate) fn confirm_auto_assign(&mut self) -> bool {
-        let Some(preview) = self.wb.auto_assign.take() else {
+        let Some(preview) = self.wb.parts_ui.auto_assign.take() else {
             return false;
         };
         let Some(project) = self.backend.document().map(|d| d.project()) else {
@@ -540,7 +540,7 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn auto_assign_dialog(&mut self, ctx: &egui::Context) {
-        let Some(preview) = &mut self.wb.auto_assign else {
+        let Some(preview) = &mut self.wb.parts_ui.auto_assign else {
             return;
         };
         let palette = crate::theme::ui_palette();
@@ -712,7 +712,7 @@ impl NovoApp {
         if go {
             self.confirm_auto_assign();
         } else if cancel || modal.should_close() {
-            self.wb.auto_assign = None;
+            self.wb.parts_ui.auto_assign = None;
         }
     }
 
@@ -809,7 +809,7 @@ mod tests {
     fn auto_assign_previews_then_applies_as_one_undo_step() {
         let (_dir, mut d) = drive_with_devices();
         d.app.start_auto_assign_with(&contactor_catalog());
-        let preview = d.app.wb.auto_assign.as_ref().expect("a preview");
+        let preview = d.app.wb.parts_ui.auto_assign.as_ref().expect("a preview");
         assert_eq!(preview.rows.len(), 2);
         // Nothing is applied before Accept all.
         let project = d.app.backend.document().unwrap().project();
@@ -830,7 +830,7 @@ mod tests {
         other.letter_codes = vec!["K".into()];
         catalog.upsert(other);
         d.app.start_auto_assign_with(&catalog);
-        let preview = d.app.wb.auto_assign.as_mut().expect("a preview");
+        let preview = d.app.wb.parts_ui.auto_assign.as_mut().expect("a preview");
         assert_eq!(preview.rows.len(), 2);
         assert_eq!(preview.rows[0].alike, 1);
         // Nothing chosen yet: nothing to copy.
@@ -851,7 +851,7 @@ mod tests {
         other.letter_codes = vec!["K".into()];
         catalog.upsert(other);
         d.app.start_auto_assign_with(&catalog);
-        let preview = d.app.wb.auto_assign.as_mut().expect("a preview");
+        let preview = d.app.wb.parts_ui.auto_assign.as_mut().expect("a preview");
         // Two letter-only parts fit each contactor: nothing is ticked.
         assert_eq!(preview.chosen_count(), 0);
         assert_eq!(preview.rows[0].options.len(), 2);
@@ -914,7 +914,13 @@ mod tests {
         catalog.upsert(psu);
         d.app.start_auto_assign_with(&catalog);
         // The dialog opens with no rows and names the devices that fit nothing.
-        let preview = d.app.wb.auto_assign.as_ref().expect("the dialog explains");
+        let preview = d
+            .app
+            .wb
+            .parts_ui
+            .auto_assign
+            .as_ref()
+            .expect("the dialog explains");
         assert!(preview.rows.is_empty());
         assert!(
             preview.none.iter().any(|t| t == "-T1"),
@@ -931,10 +937,13 @@ mod tests {
         d.app.open_parts_browser();
         d.frame();
         d.frame();
-        assert!(d.app.wb.parts.is_some());
+        assert!(d.app.wb.parts_ui.window.is_some());
         d.key(egui::Key::Escape, egui::Modifiers::NONE);
         d.frame();
-        assert!(d.app.wb.parts.is_none(), "Esc closes the Parts window");
+        assert!(
+            d.app.wb.parts_ui.window.is_none(),
+            "Esc closes the Parts window"
+        );
     }
 
     #[test]
@@ -942,10 +951,10 @@ mod tests {
         let (_dir, mut d) = drive_with_devices();
         d.app.wb.queued.push("parts.browser");
         d.frame();
-        assert!(d.app.wb.parts.is_some());
+        assert!(d.app.wb.parts_ui.window.is_some());
         d.app.wb.queued.push("parts.browser");
         d.frame();
-        assert!(d.app.wb.parts.is_none());
+        assert!(d.app.wb.parts_ui.window.is_none());
     }
 
     #[test]
@@ -954,7 +963,7 @@ mod tests {
         d.app.open_parts_browser();
         d.frame();
         d.frame();
-        assert!(!d.app.wb.parts.as_ref().unwrap().device_selected);
+        assert!(!d.app.wb.parts_ui.window.as_ref().unwrap().device_selected);
     }
 
     #[test]
@@ -1053,7 +1062,7 @@ mod tests {
         let catalog = dir.path().join("parts.json");
         let mut d = Drive::new(&dir.path().join("untitled"));
         assert!(d.app.bulk_import_from(&inbox, Some(&catalog)));
-        let report = d.app.wb.parts_bulk.as_ref().expect("a result is shown");
+        let report = d.app.wb.parts_ui.bulk.as_ref().expect("a result is shown");
         assert!(report.text.contains("Total:"), "{}", report.text);
         assert!(catalog.exists());
     }

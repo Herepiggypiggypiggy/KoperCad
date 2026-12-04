@@ -172,7 +172,7 @@ fn symbol_id_of(library: &Library, part: &novo_parts::CatalogPart) -> Option<Str
 impl NovoApp {
     pub(super) fn open_place_list(&mut self) {
         if self.backend.document().is_some() && self.current_page.is_some() {
-            self.wb.place_list = Some(PlaceListWindow {
+            self.wb.sheet_windows.place_list = Some(PlaceListWindow {
                 focus: true,
                 ..PlaceListWindow::default()
             });
@@ -184,7 +184,7 @@ impl NovoApp {
         &self,
         text: &str,
     ) -> Option<(Vec<Resolved>, Result<PlaceReport, String>)> {
-        let catalog = self.wb.part_catalog.get()?;
+        let catalog = self.wb.parts_ui.catalog.get()?;
         let library = self.library()?;
         let page = self.current_page?;
         let project: &Project = self.backend.document()?.project();
@@ -209,7 +209,7 @@ impl NovoApp {
         };
         let view = self.macro_view(Some(page));
         let (Some(catalog), Some(library), Some(doc)) = (
-            self.wb.part_catalog.get(),
+            self.wb.parts_ui.catalog.get(),
             self.canvas
                 .schematic_ref()
                 .map(|v| v.editor.catalog.library()),
@@ -255,13 +255,13 @@ impl NovoApp {
     }
 
     pub(super) fn place_list_window(&mut self, ctx: &egui::Context) {
-        let Some(mut win) = self.wb.place_list.take() else {
+        let Some(mut win) = self.wb.sheet_windows.place_list.take() else {
             return;
         };
-        if let Some(note) = self.wb.part_catalog.ensure() {
+        if let Some(note) = self.wb.parts_ui.catalog.ensure() {
             self.message(Level::Warning, note);
         }
-        let revision = self.wb.part_catalog.get().map_or(0, Catalog::revision);
+        let revision = self.wb.parts_ui.catalog.get().map_or(0, Catalog::revision);
         let stale = win
             .preview
             .as_ref()
@@ -386,7 +386,7 @@ placed without one. Lines that name nothing are left out.",
             return;
         }
         if open {
-            self.wb.place_list = Some(win);
+            self.wb.sheet_windows.place_list = Some(win);
         }
     }
 }
@@ -404,14 +404,15 @@ mod tests {
         d.app.run(&ctx, Action::NewProject);
         d.frame();
         d.app.run_command(&ctx, "place.list", None);
-        let mut win = d.app.wb.place_list.take().unwrap();
+        let mut win = d.app.wb.sheet_windows.place_list.take().unwrap();
         win.set_text("Q mcb 3p x2\n");
-        d.app.wb.place_list = Some(win);
+        d.app.wb.sheet_windows.place_list = Some(win);
         d.frame();
         d.frame();
         let lines = d
             .app
             .wb
+            .sheet_windows
             .place_list
             .as_ref()
             .unwrap()
@@ -444,13 +445,13 @@ mod tests {
         d.frame();
         assert!(super::super::workbench::app_runs("place.list"));
         d.app.run_command(&ctx, "place.list", None);
-        assert!(d.app.wb.place_list.is_some());
-        let mut win = d.app.wb.place_list.take().unwrap();
+        assert!(d.app.wb.sheet_windows.place_list.is_some());
+        let mut win = d.app.wb.sheet_windows.place_list.take().unwrap();
         win.set_text("F1 mcb x3\nnonsense words here\nK1 contactor\n");
-        d.app.wb.place_list = Some(win);
+        d.app.wb.sheet_windows.place_list = Some(win);
         d.frame();
         d.frame();
-        let preview = d.app.wb.place_list.as_ref().unwrap();
+        let preview = d.app.wb.sheet_windows.place_list.as_ref().unwrap();
         assert!(preview.preview.is_some(), "the window worked the list out");
         let lines = preview.preview.as_ref().unwrap().lines.clone();
         assert_eq!(lines.len(), 3);
@@ -491,7 +492,8 @@ mod tests {
             let catalog = d
                 .app
                 .wb
-                .part_catalog
+                .parts_ui
+                .catalog
                 .get()
                 .expect("catalog loaded by the window");
             let library = d.app.library().expect("library");
@@ -502,14 +504,15 @@ mod tests {
                 .map(|p| p.order_number.clone())
                 .expect("a catalog part with a symbol")
         };
-        let mut win = d.app.wb.place_list.take().unwrap();
+        let mut win = d.app.wb.sheet_windows.place_list.take().unwrap();
         win.set_text(&format!("{order} x2"));
-        d.app.wb.place_list = Some(win);
+        d.app.wb.sheet_windows.place_list = Some(win);
         d.frame();
         d.frame();
         let lines = d
             .app
             .wb
+            .sheet_windows
             .place_list
             .as_ref()
             .unwrap()
@@ -538,13 +541,14 @@ mod tests {
         let ctx = d.ctx.clone();
         d.app.run_command(&ctx, "place.list", None);
         d.frame();
-        let mut win = d.app.wb.place_list.take().unwrap();
+        let mut win = d.app.wb.sheet_windows.place_list.take().unwrap();
         win.set_text(text);
-        d.app.wb.place_list = Some(win);
+        d.app.wb.sheet_windows.place_list = Some(win);
         d.frame();
         d.frame();
         d.app
             .wb
+            .sheet_windows
             .place_list
             .as_ref()
             .unwrap()
@@ -592,6 +596,7 @@ mod tests {
         let report = d
             .app
             .wb
+            .sheet_windows
             .place_list
             .as_ref()
             .unwrap()

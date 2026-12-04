@@ -1,2 +1,4 @@
 2026-12-02 13:40 UTC investigated: walls drawn but on the shared scale; added outer field, Faces menu, own wall scale, hover readout, Look at rear; tests green, QA running
 2026-12-02 14:40 UTC PR #2239 opened, head 3e8a4d55, QA 2230 passes at both sizes, evidence in qa/pr2239-3e8a4d55; waiting on odd lead and Main B
+2026-12-03 #2239 merged. #2334 (Peel and Section in the Faces menu; Peel off by default, Section keeps its last plane) open, CI green at d3402abb, evidence for code b1a848b1 in the tarball pr2334-b1a848b1 (scenarios 75, 1810, 1641, 50 also fail on clean main b02a5eb0, not from this PR).
+2026-12-04 Rear wall behind the plate: PR from claude/heat-rear-wall-map (solver field plate_wall, drawing, hover, own scale, Faces entry "Wall behind plate", off until asked); QA 2251 passes at both sizes, fails on clean main.

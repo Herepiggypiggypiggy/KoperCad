@@ -71,7 +71,7 @@ impl NovoApp {
         let declined_terminals = self.declined_wires();
         if tab == Drawer::Cables
             && self.wb.cable_edit.picker.open
-            && let Some(problem) = self.wb.part_catalog.ensure()
+            && let Some(problem) = self.wb.parts_ui.catalog.ensure()
         {
             self.job_flag("drawers.catalogue", true, "Parts catalogue", problem, None);
         }
@@ -236,7 +236,7 @@ impl NovoApp {
                         actions.extend(toolbar.into_iter().map(DrawerAction::Terminal));
                     }
                     Drawer::Cables => {
-                        let candidates = match self.wb.part_catalog.get() {
+                        let candidates = match self.wb.parts_ui.catalog.get() {
                             Some(catalog) if self.wb.cable_edit.picker.open => self
                                 .wb
                                 .cable_edit

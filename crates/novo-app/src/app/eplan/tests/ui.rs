@@ -46,7 +46,13 @@ fn an_eplan_parts_export_is_previewed_then_added_to_the_catalog() {
     std::fs::write(&xml, PARTS_XML).unwrap();
     let cat = dir.path().join("catalog.json");
     assert!(d.app.import_eplan_parts_from(&xml, Some(cat.clone())));
-    let preview = d.app.wb.eplan_parts.as_ref().expect("a preview opens");
+    let preview = d
+        .app
+        .wb
+        .interop
+        .eplan_parts
+        .as_ref()
+        .expect("a preview opens");
     assert_eq!(preview.parts().len(), 2);
     assert_eq!(preview.counts(), (2, 0, 0));
     // Nothing is saved before the person adds.
@@ -55,10 +61,13 @@ fn an_eplan_parts_export_is_previewed_then_added_to_the_catalog() {
     assert!(d.app.confirm_eplan_parts());
     let saved = Catalog::load(&cat).unwrap();
     assert_eq!(saved.parts().len(), 2);
-    assert!(d.app.wb.eplan_parts.is_none());
+    assert!(d.app.wb.interop.eplan_parts.is_none());
     // The same file again: everything is already there as it is.
     assert!(d.app.import_eplan_parts_from(&xml, Some(cat)));
-    assert_eq!(d.app.wb.eplan_parts.as_ref().unwrap().counts(), (0, 0, 2));
+    assert_eq!(
+        d.app.wb.interop.eplan_parts.as_ref().unwrap().counts(),
+        (0, 0, 2)
+    );
 }
 
 #[test]
@@ -74,7 +83,7 @@ fn the_delimited_eplan_export_is_read_and_rejects_are_counted() {
         d.app
             .import_eplan_parts_from(&csv, Some(dir.path().join("c.json")))
     );
-    let p = d.app.wb.eplan_parts.as_ref().unwrap();
+    let p = d.app.wb.interop.eplan_parts.as_ref().unwrap();
     assert_eq!(p.parts().len(), 1);
     assert_eq!(p.rejected(), 1);
 }
@@ -88,7 +97,7 @@ fn a_file_with_no_parts_says_so_and_opens_nothing() {
         !d.app
             .import_eplan_parts_from(&f, Some(dir.path().join("c.json")))
     );
-    assert!(d.app.wb.eplan_parts.is_none());
+    assert!(d.app.wb.interop.eplan_parts.is_none());
     assert!(d.app.messages().last().unwrap().text.contains("No parts"));
 }
 
@@ -105,12 +114,23 @@ fn the_export_command_opens_the_options_and_remembers_them() {
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "export.eplan", None);
     d.frame();
-    let form = d.app.wb.eplan_export.as_mut().expect("options open");
+    let form = d
+        .app
+        .wb
+        .interop
+        .eplan_export
+        .as_mut()
+        .expect("options open");
     form.lang = "nl_NL".into();
     d.app.wb.exports.last = None;
     let written = d.app.confirm_eplan_export();
     assert_eq!(
-        d.app.wb.eplan_export_last.as_ref().map(|f| f.lang.as_str()),
+        d.app
+            .wb
+            .interop
+            .eplan_export_last
+            .as_ref()
+            .map(|f| f.lang.as_str()),
         Some("nl_NL")
     );
     assert_eq!(
@@ -129,7 +149,10 @@ fn the_export_command_opens_the_options_and_remembers_them() {
     }
     // The next time it opens on the same choices.
     d.app.run_command(&ctx, "export.eplan", None);
-    assert_eq!(d.app.wb.eplan_export.as_ref().unwrap().lang, "nl_NL");
+    assert_eq!(
+        d.app.wb.interop.eplan_export.as_ref().unwrap().lang,
+        "nl_NL"
+    );
 }
 
 #[test]
@@ -200,7 +223,13 @@ fn a_crane_configurator_folder_is_previewed_with_its_notes_then_imported() {
     let output = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../novo-interop/tests/fixtures/crane/output");
     assert!(d.app.import_crane_from(&output));
-    let import = d.app.wb.eplan_import.as_ref().expect("a preview opens");
+    let import = d
+        .app
+        .wb
+        .interop
+        .eplan_import
+        .as_ref()
+        .expect("a preview opens");
     let text = import.plan.report().text();
     assert!(text.contains("version 2"), "{text}");
     assert!(text.contains("Exact (as the file writes it)"), "{text}");
@@ -214,7 +243,7 @@ fn a_crane_configurator_folder_is_previewed_with_its_notes_then_imported() {
 fn a_folder_without_a_project_is_refused_in_words() {
     let (dir, mut d) = open();
     assert!(!d.app.import_crane_from(dir.path()));
-    assert!(d.app.wb.eplan_import.is_none());
+    assert!(d.app.wb.interop.eplan_import.is_none());
 }
 
 /// An invented article file: junk, then zlib records with tagged fields.
@@ -242,7 +271,7 @@ fn article_file(articles: &[&[(u8, &str)]]) -> Vec<u8> {
 fn wait_for_preview(d: &mut Drive) {
     for _ in 0..200 {
         d.frame();
-        if d.app.wb.eplan_parts_job.is_none() {
+        if d.app.wb.interop.eplan_parts_job.is_none() {
             return;
         }
         std::thread::sleep(std::time::Duration::from_millis(20));
@@ -273,9 +302,15 @@ fn a_parts_database_is_read_on_a_worker_merged_by_maker_and_the_names_are_kept()
     d.app
         .start_eplan_parts_job(std::slice::from_ref(&file), Some(cat.clone()));
     // The preview is not there until the worker is done; nothing is saved.
-    assert!(d.app.wb.eplan_parts_job.is_some());
+    assert!(d.app.wb.interop.eplan_parts_job.is_some());
     wait_for_preview(&mut d);
-    let preview = d.app.wb.eplan_parts.as_mut().expect("a preview opens");
+    let preview = d
+        .app
+        .wb
+        .interop
+        .eplan_parts
+        .as_mut()
+        .expect("a preview opens");
     let makers: Vec<_> = preview
         .parts()
         .iter()
@@ -301,7 +336,7 @@ fn a_parts_database_is_read_on_a_worker_merged_by_maker_and_the_names_are_kept()
     d.app
         .start_eplan_parts_job(std::slice::from_ref(&file), Some(cat));
     wait_for_preview(&mut d);
-    let again = d.app.wb.eplan_parts.as_ref().unwrap();
+    let again = d.app.wb.interop.eplan_parts.as_ref().unwrap();
     assert_eq!(again.parts()[2].manufacturer, "Example Works");
     assert_eq!(again.counts(), (0, 0, 3));
 }
@@ -314,7 +349,7 @@ fn a_file_that_is_no_parts_database_reports_it_and_opens_nothing() {
     d.app
         .start_eplan_parts_job(std::slice::from_ref(&file), Some(dir.path().join("c.json")));
     wait_for_preview(&mut d);
-    assert!(d.app.wb.eplan_parts.is_none());
+    assert!(d.app.wb.interop.eplan_parts.is_none());
     assert!(d.app.messages().last().unwrap().text.contains("No parts"));
 }
 
@@ -351,7 +386,13 @@ fn maker_parts_xml_files_are_read_together_and_say_what_was_assumed() {
         d.app
             .import_eplan_parts_from_files(&paths, Some(cat.clone()))
     );
-    let preview = d.app.wb.eplan_parts.as_ref().expect("a preview opens");
+    let preview = d
+        .app
+        .wb
+        .interop
+        .eplan_parts
+        .as_ref()
+        .expect("a preview opens");
     assert_eq!(preview.parts().len(), 1);
     assert_eq!(preview.parts()[0].terminals.len(), 1);
     assert_eq!(preview.parts()[0].drilling.len(), 1);
