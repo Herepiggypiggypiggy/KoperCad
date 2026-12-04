@@ -6,7 +6,7 @@ use novo_core::PageKind;
 use novo_tests::distribution_board;
 
 use super::gate1_tests::Drive;
-use super::reports_view::{REPORT_COMMANDS, ReportFormat};
+use super::reports::view::{REPORT_COMMANDS, ReportFormat};
 use super::workspace::Workspace;
 use crate::actions::Action;
 

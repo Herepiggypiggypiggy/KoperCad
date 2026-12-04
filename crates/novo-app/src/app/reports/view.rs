@@ -35,9 +35,9 @@ const WIDE_MAX_COLUMN: f32 = 230.0;
 const SAVED_PX_PER_CHAR: f32 = 7.5;
 const SAVED_MAX_COLUMN: f32 = 340.0;
 
-use super::learn_ui::chip_button;
-use super::workspace::Workspace;
-use super::{Level, NovoApp};
+use crate::app::learn_ui::chip_button;
+use crate::app::workspace::Workspace;
+use crate::app::{Level, NovoApp};
 
 /// What the Reports workspace remembers while the app runs.
 #[derive(Default)]
@@ -60,11 +60,11 @@ pub(crate) struct ReportsView {
     picked: Option<AnyId>,
     /// Name of the report template the PDF button prints through; `None`
     /// is the plain report layout.
-    pub(super) template: Option<String>,
+    pub(in crate::app) template: Option<String>,
     /// The row counts of the list, worked out off the UI thread.
     counts: ListCounts,
     /// The editor of the "My reports" report.
-    pub(super) queries: super::reports_queries::QueriesEditor,
+    pub(in crate::app) queries: crate::app::reports::queries::QueriesEditor,
 }
 
 type CountAnswer = Vec<(String, usize)>;
@@ -125,7 +125,7 @@ pub(crate) const REPORT_COMMANDS: &[(&str, &str)] = &[
 
 impl ReportsView {
     /// Drops the list's row counts and any worker: another project is open.
-    pub(super) fn forget_counts(&mut self) {
+    pub(in crate::app) fn forget_counts(&mut self) {
         self.counts = ListCounts::default();
     }
 }
@@ -139,7 +139,7 @@ impl NovoApp {
     }
 
     /// The report the workspace shows: the chosen one, else the first.
-    pub(super) fn report_selected(&mut self) -> Option<String> {
+    pub(in crate::app) fn report_selected(&mut self) -> Option<String> {
         let ids: Vec<String> = {
             let (reports, project) = self.machine_reports()?;
             let live = reports.live(&project);
@@ -152,7 +152,7 @@ impl NovoApp {
     }
 
     /// The selected report's output at the project's current state.
-    pub(super) fn report_output(&mut self, id: &str) -> Option<ReportOutput> {
+    pub(in crate::app) fn report_output(&mut self, id: &str) -> Option<ReportOutput> {
         // A copy for the current choice has revisions of its own, so the
         // generation of the copy is part of the key.
         let generation = self.machine_generation();
@@ -172,7 +172,7 @@ impl NovoApp {
     }
 
     /// The left list: each report with its row count.
-    pub(super) fn reports_list(&mut self, ui: &mut egui::Ui) {
+    pub(in crate::app) fn reports_list(&mut self, ui: &mut egui::Ui) {
         let Some(selected) = self.report_selected() else {
             return;
         };
@@ -198,13 +198,13 @@ impl NovoApp {
         ui.horizontal(|ui| {
             section_label(ui, "Reports");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if super::panel_dock::reports_docked(ui.ctx()).is_none() {
-                    super::panel_dock::navigator_dock_button(
+                if crate::app::panel_dock::reports_docked(ui.ctx()).is_none() {
+                    crate::app::panel_dock::navigator_dock_button(
                         ui,
-                        super::panel_dock::REPORTS,
+                        crate::app::panel_dock::REPORTS,
                         "the Reports list",
                     );
-                    super::panel_dock::navigator_side_button(ui);
+                    crate::app::panel_dock::navigator_side_button(ui);
                 }
             });
         });
@@ -297,7 +297,7 @@ impl NovoApp {
     /// The centre: header, filter and the report's tables. When the window
     /// is crowded (the Bench output docked beside the list at 1366 px) it
     /// scrolls sideways instead of sliding its header under the list.
-    pub(super) fn reports_central(&mut self, ui: &mut egui::Ui) {
+    pub(in crate::app) fn reports_central(&mut self, ui: &mut egui::Ui) {
         const MIN_WIDTH: f32 = 920.0;
         if ui.available_width() >= MIN_WIDTH {
             self.reports_centre_content(ui);
@@ -361,7 +361,7 @@ impl NovoApp {
         }
         ui.horizontal(|ui| {
             ui.heading(&output.title);
-            super::window_help::mark(
+            crate::app::window_help::mark(
                 ui,
                 "Reports are made from the project and follow your edits. Click a row to jump to it, and add a report as a page to put it in the drawing set.",
             );
@@ -373,12 +373,12 @@ impl NovoApp {
             }
             if id == "io" {
                 ui.label("Addresses");
-                style_pick = super::plc::style::picker(ui, "io_address_style", current_style);
+                style_pick = crate::app::plc::style::picker(ui, "io_address_style", current_style);
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(8.0);
                 lesson = chip_button(ui, chip.as_ref());
-                super::window_help::mark(
+                crate::app::window_help::mark(
                     ui,
                     "Reports: every list the project makes, counted from the drawing. Pick one on the left; \
                      double-click a row to jump to what it describes. Click a column header to sort. \
@@ -469,7 +469,7 @@ impl NovoApp {
             ui.weak(set.explanation());
         }
         if id == "io"
-            && let Some(note) = super::plc::style::missing_slot_note(&output)
+            && let Some(note) = crate::app::plc::style::missing_slot_note(&output)
         {
             ui.colored_label(crate::theme::ui_palette().warning, note);
         }
@@ -646,7 +646,7 @@ impl NovoApp {
     }
 
     /// The tag of the device the clicked row describes, for the status bar.
-    pub(super) fn reports_picked(&self) -> Option<String> {
+    pub(in crate::app) fn reports_picked(&self) -> Option<String> {
         let project = self.backend.document()?.project();
         let device = novo_editor::edit::device_of(project, self.reports_view.picked?)?;
         Some(project.device(device)?.tag.to_string())
@@ -843,7 +843,7 @@ impl NovoApp {
     }
 
     /// The rows of a section that pass the filter, in the chosen order.
-    pub(super) fn row_order(&self, section: &Section) -> Vec<usize> {
+    pub(in crate::app) fn row_order(&self, section: &Section) -> Vec<usize> {
         let filter = self.reports_view.filter.trim().to_lowercase();
         let mut order: Vec<usize> = (0..section.rows.len())
             .filter(|&i| {
@@ -1043,7 +1043,7 @@ impl NovoApp {
                 .into_bytes(),
             ReportFormat::Pdf => self.report_pdf_bytes(outputs)?,
         };
-        match super::pdf::write_replacing(path, &bytes) {
+        match crate::app::pdf::write_replacing(path, &bytes) {
             Ok(()) => {
                 self.job_ok("export.report");
                 self.message_file(format!("Exported {}", path.display()), path);
@@ -1124,7 +1124,8 @@ impl NovoApp {
             );
             return None;
         };
-        let Some(template) = super::designer::retarget(&template, &output.report, &output.title)
+        let Some(template) =
+            crate::app::designer::retarget(&template, &output.report, &output.title)
         else {
             self.job_fail(
                 "report.template",
@@ -1149,7 +1150,7 @@ impl NovoApp {
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
         let dir = match file.as_deref().and_then(Path::parent) {
             Some(dir) => dir.to_owned(),
-            None => match super::projects_dir() {
+            None => match crate::app::projects_dir() {
                 Some(dir) => dir,
                 None => {
                     self.job_fail(
@@ -1162,11 +1163,11 @@ impl NovoApp {
                 }
             },
         };
-        let stem = Path::new(&super::project_file_name(&name))
+        let stem = Path::new(&crate::app::project_file_name(&name))
             .with_extension("")
             .to_string_lossy()
             .into_owned();
-        let what = super::workshop::clean(what);
+        let what = crate::app::workshop::clean(what);
         let extension = format.extension();
         (1..)
             .map(|n| {
@@ -1757,8 +1758,8 @@ struct TableLayout {
 
 #[cfg(test)]
 mod export_command_tests {
-    use super::super::gate1_tests::Drive;
     use crate::actions::Action;
+    use crate::app::gate1_tests::Drive;
 
     /// A project with devices whose report lists nothing (the I/O list of a
     /// project without a PLC) is an all-clear, and the file that says so is a

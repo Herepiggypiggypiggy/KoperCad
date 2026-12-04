@@ -1075,7 +1075,7 @@ mod tests {
     use super::*;
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
-    use crate::app::reports_view::ReportFormat;
+    use crate::app::reports::view::ReportFormat;
 
     fn app(dir: &Path) -> Drive {
         let mut d = Drive::new(&dir.join("untitled"));
