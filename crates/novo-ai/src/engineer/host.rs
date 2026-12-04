@@ -568,10 +568,10 @@ impl EngineerHost {
             }
         }
         self.refresh();
+        let checks = self.step_checks();
         ToolReply {
             text: format!(
-                "{}\nDraft now has {} steps. Nothing is applied to the real project. Call \
-                 run_checks when you have finished a part, and fix what it reports.",
+                "{}\nDraft now has {} steps. Nothing is applied to the real project.{checks}",
                 lines.join("\n"),
                 self.steps.len()
             ),

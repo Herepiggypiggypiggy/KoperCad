@@ -393,6 +393,12 @@ mod tests {
             reply.text
         );
         assert_eq!(h.steps().len(), 3); // page 1, page 2, the circuit; the last step did not run
+        assert!(
+            reply.text.contains("Design checks after this step"),
+            "{}",
+            reply.text
+        );
+        assert!(h.outcome().verified);
         let empty = h.call("propose_batch", &json!({"steps": []}));
         assert!(empty.is_error);
     }
