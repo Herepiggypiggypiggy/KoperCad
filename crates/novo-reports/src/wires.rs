@@ -109,11 +109,11 @@ impl WireList {
                     .right()
                     .on_screen(11.0),
                 Column::new("length_basis", "Length basis", 22.0).on_screen(14.0),
-                Column::new("needs_mm2", "Needs mm²", 12.0)
+                Column::new("needs_mm2", "Needs mm²", 8.0)
                     .right()
                     .on_screen(13.0)
                     .optional(),
-                Column::new("sizing", "Sizing", 24.0)
+                Column::new("sizing", "Sizing", 11.0)
                     .on_screen(14.0)
                     .optional(),
                 Column::new("torque", "Torque", 14.0)
