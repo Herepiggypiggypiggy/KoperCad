@@ -20,8 +20,8 @@ use novo_sim::program::{
 use novo_sim::{Clock, PoleState, Settled};
 use novo_theme::widgets;
 
-use super::flags_inline::note_row;
-use super::{Level, NovoApp};
+use crate::app::flags_inline::note_row;
+use crate::app::{Level, NovoApp};
 use novo_flags::Severity;
 
 const EXAMPLE: &str = "\
@@ -44,7 +44,7 @@ delay(IN := run, PT := T#3s);
 /// What the program window remembers.
 #[derive(Default)]
 pub(crate) struct PlcRun {
-    pub(super) window: bool,
+    pub(in crate::app) window: bool,
     text: String,
     path: Option<PathBuf>,
     /// The parse error of the last Run, with its place.
@@ -96,12 +96,12 @@ fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
 }
 
 impl PlcRun {
-    pub(super) fn is_running(&self) -> bool {
+    pub(in crate::app) fn is_running(&self) -> bool {
         self.running && self.looped.is_some()
     }
 
     /// The clock timer contacts count on while the program runs.
-    pub(super) fn clock(&self) -> Option<&Clock> {
+    pub(in crate::app) fn clock(&self) -> Option<&Clock> {
         self.looped
             .as_ref()
             .filter(|_| self.running)
@@ -110,7 +110,7 @@ impl PlcRun {
 
     /// Holds the input bit at `address` to `value` for the running program, or lets go (`None`).
     /// Nothing happens while no program runs; the bit is held again when one starts.
-    pub(super) fn override_input(&mut self, address: &str, value: Option<bool>) {
+    pub(in crate::app) fn override_input(&mut self, address: &str, value: Option<bool>) {
         match value {
             Some(v) => self.held.insert(address.to_owned(), v),
             None => self.held.remove(address),
@@ -118,7 +118,7 @@ impl PlcRun {
     }
 
     /// The output channels the program has on.
-    pub(super) fn outputs_on(&self) -> BTreeSet<SymbolId> {
+    pub(in crate::app) fn outputs_on(&self) -> BTreeSet<SymbolId> {
         self.looped
             .as_ref()
             .filter(|_| self.running)
@@ -127,7 +127,7 @@ impl PlcRun {
     }
 
     /// One frame: the program scans, the circuit is solved again.
-    pub(super) fn step(
+    pub(in crate::app) fn step(
         &mut self,
         project: &Project,
         netlist: &Netlist,
@@ -145,7 +145,7 @@ impl PlcRun {
 
     /// Wires the running program to the drawing again when the drawing
     /// changed, keeping the program's state.
-    pub(super) fn sync(&mut self, project: &Project, functions: &dyn novo_plc::Functions) {
+    pub(in crate::app) fn sync(&mut self, project: &Project, functions: &dyn novo_plc::Functions) {
         if !self.running || self.map_revision == Some(project.revision()) {
             return;
         }
@@ -192,7 +192,7 @@ impl PlcRun {
 
 impl NovoApp {
     /// The `sim.plc_program` command: live view on, program window open.
-    pub(super) fn open_plc_program(&mut self) {
+    pub(in crate::app) fn open_plc_program(&mut self) {
         if !self.wb.live.on {
             self.toggle_live();
         }
@@ -238,15 +238,15 @@ impl NovoApp {
     }
 
     /// The PLC program window, drawn over the live view.
-    pub(super) fn plc_window(&mut self, ctx: &egui::Context) {
+    pub(in crate::app) fn plc_window(&mut self, ctx: &egui::Context) {
         if !self.wb.live.plc.window {
             return;
         }
         let mut open = true;
         let mut action = None::<PlcAction>;
         let plc = &mut self.wb.live.plc;
-        super::panel::dialog(ctx, "PLC program", [560.0, 640.0])
-            .open(super::panel::esc(ctx, &mut open))
+        crate::app::panel::dialog(ctx, "PLC program", [560.0, 640.0])
+            .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     if ui.button("Open…").clicked() {

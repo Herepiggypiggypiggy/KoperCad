@@ -11,6 +11,12 @@ use novo_plc::{CardLayout, ChannelType, PlcIndex, Space, cards};
 
 use super::{Level, NovoApp};
 
+pub(in crate::app) mod card;
+mod link;
+pub(in crate::app) mod list;
+pub(in crate::app) mod run;
+pub(in crate::app) mod style;
+
 /// How far right of its signal a channel is drawn, in millimetres.
 const CHANNEL_OFFSET: f64 = 50.0;
 
@@ -273,4 +279,9 @@ impl NovoApp {
             Err(e) => self.message(Level::Error, format!("Could not renumber I/O: {e}")),
         }
     }
+}
+
+#[cfg(test)]
+mod tests {
+    mod list;
 }

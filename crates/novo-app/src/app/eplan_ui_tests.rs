@@ -8,7 +8,7 @@ use novo_plc::{ChannelType, Space, cards};
 use super::eplan_export::EplanExport;
 use super::eplan_import::languages_in;
 use super::gate1_tests::Drive;
-use super::plc_card::overview;
+use super::plc::card::overview;
 use crate::actions::Action;
 
 fn open() -> (tempfile::TempDir, Drive) {

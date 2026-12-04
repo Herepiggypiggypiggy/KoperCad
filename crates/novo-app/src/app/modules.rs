@@ -285,13 +285,6 @@ mod pin_offer;
 mod place_list;
 mod plate_export;
 mod plc;
-mod plc_card;
-mod plc_link;
-mod plc_list;
-#[cfg(test)]
-mod plc_list_tests;
-mod plc_run;
-mod plc_style;
 mod potentials;
 mod preferences;
 mod preferences_3d;

@@ -62,7 +62,7 @@ pub(crate) struct Workbench {
     /// The PLC tag import preview (file name and plan), waiting for Enter or Esc.
     pub(super) plc_import: Option<(String, novo_plc::link::ImportPlan)>,
     /// The I/O list review (file name, plan), waiting for Enter or Esc.
-    pub(super) plc_list: Option<super::plc_list::ListImport>,
+    pub(super) plc_list: Option<super::plc::list::ListImport>,
     /// The Preferences window is open.
     pub(super) preferences: bool,
     /// Preferences is on its 3D view page.
@@ -331,7 +331,7 @@ pub(crate) struct Workbench {
     /// The options the last EPLAN export used, offered again next time.
     pub(super) eplan_export_last: Option<super::eplan_export::EplanExport>,
     /// The Add PLC card layout dialog.
-    pub(super) plc_card: Option<super::plc_card::PlcCardForm>,
+    pub(super) plc_card: Option<super::plc::card::PlcCardForm>,
     /// Whether the PLC overview window is open.
     pub(super) plc_overview: bool,
     /// The "Get the EPLAN export script" guide, open after the files are
