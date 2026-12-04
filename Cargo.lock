@@ -2946,6 +2946,7 @@ dependencies = [
  "novo-thermal",
  "novo-wiring",
  "novo-workflow",
+ "novo-xref",
  "serde",
  "serde_json",
  "tempfile",

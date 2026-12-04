@@ -160,3 +160,37 @@ fn removing_without_healing_scores_lower_than_healing() {
         b.text()
     );
 }
+
+#[test]
+fn renaming_a_contactor_keeps_its_far_contact_and_deleting_it_does_not() {
+    let id = "bench-edit-contactor-with-far-contact";
+    let mut good = host_for(id);
+    let before = good.draft().clone();
+    run_all(
+        &mut good,
+        &[("rename_device", json!({"device": "-K1", "tag": "-K5"}))],
+    );
+    let a = edit_score(&before, good.draft(), None);
+    assert!(
+        a.total() >= min_of(id),
+        "{} (needs {})",
+        a.text(),
+        min_of(id)
+    );
+    assert!(
+        !a.notes
+            .iter()
+            .any(|n| n.contains("cross references broken")),
+        "{:?}",
+        a.notes
+    );
+    let p = good.draft();
+    let k5 = p.devices().find(|d| d.tag.to_string() == "-K5").unwrap();
+    let places = novo_ai::engineer::xrefs::drawn(p, k5.id);
+    assert!(places.iter().any(|x| x.ends_with("at 2.1")), "{places:?}");
+
+    let mut bad = host_for(id);
+    run_all(&mut bad, &[("remove_device", json!({"device": "-K1"}))]);
+    let b = edit_score(&before, bad.draft(), None);
+    assert!(a.total() > b.total() + 15, "{} vs {}", a.text(), b.text());
+}

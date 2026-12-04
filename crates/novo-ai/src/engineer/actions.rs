@@ -1322,9 +1322,36 @@ pub fn note_before(project: &Project, action: &str, args: &Value) -> Option<Stri
             }
         });
     }
-    let device = resolve::device_arg(project, args).ok()?;
-    let device = project.device(device)?;
+    let device_id = resolve::device_arg(project, args).ok()?;
+    let device = project.device(device_id)?;
     match action {
+        "remove_device" | "remove_and_heal" | "replace_device" | "rename_device" => {
+            let own: Vec<_> = project
+                .symbols()
+                .filter(|s| s.device() == Some(device_id))
+                .map(|s| s.id)
+                .collect();
+            let first = own.first().copied();
+            let own: Vec<_> = first.into_iter().collect();
+            let note = super::xrefs::also_drawn_note(project, device_id, &own);
+            if action == "rename_device" {
+                note.map(|n| {
+                    n.replace(
+                        "Removing the device takes those with it.",
+                        "They follow the new tag.",
+                    )
+                })
+            } else if action == "replace_device" {
+                note.map(|n| {
+                    n.replace(
+                        "Removing the device takes those with it.",
+                        "Check they still fit the new part.",
+                    )
+                })
+            } else {
+                note
+            }
+        }
         "set_property" => {
             let key = args["key"].as_str()?.trim();
             Some(match device.properties.get(key) {

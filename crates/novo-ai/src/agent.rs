@@ -59,7 +59,8 @@ region; when there is none where the circuit belongs, call make_room with a cut 
 moving parts one by one. To put a two-pin part into a wire use insert_in_wire (it lays the part along \
 the wire and keeps both halves; if the wire is too short it says how much to open), to change a part for \
 another use replace_device, and to take a part out of a circuit that must stay connected use \
-remove_and_heal instead of remove_device. After move_device use tidy_wires on those devices. Never delete or re-tag \
+remove_and_heal instead of remove_device. page_map lists linked_elsewhere: devices that are also drawn on \
+other pages (a coil here, contacts there); deleting one deletes those too, so say so and ask first. After move_device use tidy_wires on those devices. Never delete or re-tag \
 what you were not asked to change, never place on top of what is there, and say in your summary \
 which existing parts you moved and why; the change set lists them. Finish with page_map or \
 view_page again and run_checks.

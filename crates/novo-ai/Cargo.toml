@@ -17,6 +17,7 @@ novo-workflow.workspace = true
 novo-parts.workspace = true
 novo-checks.workspace = true
 novo-reports.workspace = true
+novo-xref.workspace = true
 novo-numbering.workspace = true
 novo-cables.workspace = true
 novo-layout.workspace = true
