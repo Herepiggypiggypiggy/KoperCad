@@ -18,7 +18,7 @@ use novo_view3d::{Overlay, OverlayLines, OverlayMesh};
 
 use super::NovoApp;
 use super::cabinet::Ask;
-use super::cabinet_rails::RailAsk;
+use super::cabinet::rails::RailAsk;
 
 /// A DIN rail's drawn width across its run, mm.
 const RAIL_WIDTH_MM: f64 = 35.0;

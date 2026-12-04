@@ -1,0 +1,35 @@
+@title 3D camera: Preferences > 3D view > Camera > Lens offers five lenses and the view takes the one picked
+@area 3D
+@sizes 1366x768 1920x1080
+# The lens is the camera's field of view. Telephoto and Ultra wide are new; picking Ultra wide changes the picture of the open cabinet.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 40
+move 700 700
+shot normal
+key ctrl+k
+wait 6
+text preferences
+wait 8
+key Enter
+wait 10
+click_text "3D view" Button
+wait 10
+expect "Normal 35"
+click_text "Normal 35°"
+wait 10
+shot lens-choices
+expect "Telephoto 12"
+expect "Narrow 20"
+expect "Wide 50"
+expect "Ultra wide 75"
+click_text "Ultra wide 75°"
+wait 20
+click_text Done
+wait 20
+move 700 700
+wait 20
+shot ultra-wide
+expect_shots_differ normal ultra-wide 2
+check_layout

@@ -5,7 +5,7 @@
 //! fill percentage, drawn with the shared 3D flag painter. The route screen
 //! carries the wires. (Lane T4 turns these into flags of the store.)
 
-use super::cabinet_routes::{DuctFill, Tone, tone};
+use super::cabinet::routes::{DuctFill, Tone, tone};
 use eframe::egui;
 
 /// Colour of a tone, `None` for a duct that keeps its own colour.

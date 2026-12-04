@@ -46,6 +46,7 @@ pub(crate) enum ViewOption {
     DuctFill,
     ConnectionPoints,
     GroundGrid,
+    FlagMarkers,
     Shadows,
     MetalFinish,
     Occlusion,
@@ -154,6 +155,14 @@ pub(crate) const ALL: &[Spec] = &[
                the cabinet's size.",
         home: Layer,
         command: "view.3d_ground_grid",
+    },
+    Spec {
+        option: ViewOption::FlagMarkers,
+        label: "Warning triangles",
+        hint: "The problem triangles drawn on parts and openings. Off hides them \
+               (for a clean picture); the problems stay in the Problems list.",
+        home: Layer,
+        command: "view.3d_flag_markers",
     },
     Spec {
         option: ViewOption::Shadows,
@@ -327,6 +336,7 @@ pub(crate) fn read(
         ViewOption::DuctFill => c.duct_fill,
         ViewOption::ConnectionPoints => c.pins,
         ViewOption::GroundGrid => c.ground_grid,
+        ViewOption::FlagMarkers => c.flag_markers,
         ViewOption::Shadows => c.shadows,
         ViewOption::MetalFinish => c.finish,
         ViewOption::Occlusion => c.ssao,
@@ -367,6 +377,7 @@ pub(crate) fn write_control(c: &mut Controls, option: ViewOption, on: bool) -> b
         ViewOption::DuctFill => c.duct_fill = on,
         ViewOption::ConnectionPoints => c.pins = on,
         ViewOption::GroundGrid => c.ground_grid = on,
+        ViewOption::FlagMarkers => c.flag_markers = on,
         ViewOption::Shadows => c.shadows = on,
         ViewOption::MetalFinish => c.finish = on,
         ViewOption::Occlusion => c.ssao = on,
@@ -390,6 +401,7 @@ pub(crate) fn read_control(c: &Controls, option: ViewOption) -> bool {
         ViewOption::DuctFill => c.duct_fill,
         ViewOption::ConnectionPoints => c.pins,
         ViewOption::GroundGrid => c.ground_grid,
+        ViewOption::FlagMarkers => c.flag_markers,
         ViewOption::Shadows => c.shadows,
         ViewOption::MetalFinish => c.finish,
         ViewOption::Occlusion => c.ssao,
@@ -427,6 +439,7 @@ impl Owners<'_> {
             | ViewOption::DuctFill
             | ViewOption::ConnectionPoints
             | ViewOption::GroundGrid
+            | ViewOption::FlagMarkers
             | ViewOption::Shadows
             | ViewOption::MetalFinish
             | ViewOption::Occlusion
@@ -547,7 +560,7 @@ mod tests {
             assert_eq!(ViewOption::from_command(s.command), Some(s.option));
         }
         // Every variant is in the table once.
-        assert_eq!(ALL.len(), 23);
+        assert_eq!(ALL.len(), 24);
     }
 
     #[test]

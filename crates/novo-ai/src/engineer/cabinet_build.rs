@@ -148,9 +148,7 @@ fn summary(project: &Project, id: StructureId) -> String {
     format!(
         "layout problems {issues}{}",
         if guessed > 0 {
-            format!(
-                "; {guessed} devices have a guessed size (no part dimensions): find parts with search_catalog and assign_catalog_part, then run build_cabinet again with rebuild true"
-            )
+            format!("; {guessed} devices have a guessed size (no part dimensions)")
         } else {
             String::new()
         }
@@ -386,11 +384,20 @@ pub fn build_cabinet(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
         }
     }
     let layout = load(tx.project(), id).ok_or("the plate could not be set")?;
-    let (plan, why, _) = plan(tx.project(), id, &layout, &rules);
+    // A fresh build (nothing on the plate yet) may be redone on a bigger plate for heat.
+    let fresh = !layout
+        .placements
+        .iter()
+        .any(|p| !layout.off_plate.contains_key(&p.id));
+    let (mut plan, why, _) = plan(tx.project(), id, &layout, &rules);
     if plan.placements.is_empty() && plan.unplaced.is_empty() {
         notes.push("every device was already placed".into());
     } else {
         model::apply_plan(tx, id, &plan).map_err(|e| e.to_string())?;
+    }
+    let may_grow = fixed.is_none() && args["keep_plate"].as_bool() != Some(true);
+    if let Some(note) = heat_replan(tx, id, &rules, fresh && may_grow, &mut plan)? {
+        notes.push(note);
     }
     let left: Vec<String> = plan
         .unplaced
@@ -425,6 +432,194 @@ pub fn build_cabinet(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<Str
             .collect::<Vec<_>>()
             .join("; ")
     ))
+}
+
+/// The heat model's verdict on a plate: devices over their limit and the tightest margin.
+struct Heat {
+    over: Vec<(String, f64)>,
+    tightest: f64,
+}
+
+impl Heat {
+    /// Fewer devices over first, then the larger margin.
+    fn better_than(&self, other: &Heat) -> bool {
+        (self.over.len(), -self.tightest) < (other.over.len(), -other.tightest)
+    }
+}
+
+/// Steady-state heat of the placed devices (the 2D planning model of novo-thermal), `None` when
+/// nothing is placed or no device has a loss or a limit to judge.
+fn heat_check(project: &Project, id: StructureId) -> Option<Heat> {
+    let bridge = novo_thermal::bridge::scenario_from_project(
+        project,
+        id,
+        &novo_thermal::bridge::BridgeOptions::default(),
+    )
+    .ok()?;
+    if bridge.report.placed == 0 {
+        return None;
+    }
+    let r = novo_thermal::simulate_steady_with(
+        &bridge.scenario,
+        novo_thermal::Options {
+            bands: false,
+            advice: false,
+        },
+    )
+    .ok()?;
+    let mut over = Vec::new();
+    let mut tightest = f64::INFINITY;
+    for d in &r.devices {
+        let Some(m) = d.margin_k else { continue };
+        tightest = tightest.min(m);
+        if m < 0.0 {
+            let tag = project
+                .device(novo_core::DeviceId::from(d.id))
+                .map_or_else(|| format!("#{}", d.id), |x| x.tag.to_string());
+            over.push((tag, m));
+        }
+    }
+    tightest.is_finite().then_some(Heat { over, tightest })
+}
+
+/// Takes every device off the plate, sets the plate (when given) and places them all again.
+fn place_fresh(
+    tx: &mut Tx<'_>,
+    id: StructureId,
+    rules: &RuleSet,
+    size: Option<(f64, f64)>,
+) -> Result<Plan, String> {
+    if let Some((w, h)) = size {
+        let margin = load(tx.project(), id).map_or(DEFAULT_MARGIN_MM, |l| l.plate.margin);
+        model::set_plate(
+            tx,
+            id,
+            MountingPlate {
+                width: w,
+                height: h,
+                margin,
+            },
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    let layout = load(tx.project(), id).ok_or("no plate")?;
+    for p in layout
+        .placements
+        .iter()
+        .filter(|p| !layout.off_plate.contains_key(&p.id))
+    {
+        model::unplace_device(tx, p.id).map_err(|e| e.to_string())?;
+    }
+    let layout = load(tx.project(), id).ok_or("no plate")?;
+    let (plan, _, _) = plan(tx.project(), id, &layout, rules);
+    model::apply_plan(tx, id, &plan).map_err(|e| e.to_string())?;
+    Ok(plan)
+}
+
+/// After a fresh build, asks the heat model whether every device is within its limit. When some
+/// are not and the plate may change, the build is tried again on up to three larger standard
+/// plates on a scratch copy (more room spreads the heat); the first that clears every device, or
+/// else the best one that is better than now, is applied. Returns the sentence for the answer.
+fn heat_replan(
+    tx: &mut Tx<'_>,
+    id: StructureId,
+    rules: &RuleSet,
+    may_replan: bool,
+    plan: &mut Plan,
+) -> Result<Option<String>, String> {
+    let Some(now) = heat_check(tx.project(), id) else {
+        return Ok(None);
+    };
+    let tags = |h: &Heat| {
+        h.over
+            .iter()
+            .map(|(t, m)| format!("{t} {m:.0} K"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    if now.over.is_empty() {
+        return Ok(Some(format!(
+            "heat model: every device within its limit, tightest margin {:.0} K (estimate)",
+            now.tightest
+        )));
+    }
+    let Some(layout) = load(tx.project(), id) else {
+        return Ok(None);
+    };
+    if !may_replan {
+        return Ok(Some(format!(
+            "heat model (estimate): over their limit: {}; the plate was fixed, so it was not enlarged",
+            tags(&now)
+        )));
+    }
+    let (cw, ch) = (layout.plate.width, layout.plate.height);
+    let landscape = cw > ch;
+    let area = cw * ch;
+    let mut best: Option<((f64, f64), Heat)> = None;
+    let mut tried = 0;
+    for (w, h) in PLATE_LADDER {
+        let (w, h) = if landscape {
+            (h.max(w), w.min(h))
+        } else {
+            (w, h)
+        };
+        if w * h <= area * 1.05 {
+            continue;
+        }
+        tried += 1;
+        if tried > 3 {
+            break;
+        }
+        let mut doc = novo_core::Document::new(tx.project().clone());
+        let ok = doc
+            .transact("heat trial", |t| {
+                place_fresh(t, id, rules, Some((w, h)))
+                    .map(|_| ())
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "heat trial".into(),
+                        reason: e,
+                    })
+            })
+            .is_ok();
+        if !ok {
+            continue;
+        }
+        let Some(h2) = heat_check(doc.project(), id) else {
+            continue;
+        };
+        let clear = h2.over.is_empty();
+        if best.as_ref().is_none_or(|(_, b)| h2.better_than(b)) {
+            best = Some(((w, h), h2));
+        }
+        if clear {
+            break;
+        }
+    }
+    match best {
+        Some((size, h2)) if h2.better_than(&now) => {
+            *plan = place_fresh(tx, id, rules, Some(size))?;
+            Ok(Some(if h2.over.is_empty() {
+                format!(
+                    "heat model (estimate): {} was over its limit on {cw:.0} x {ch:.0} mm, so the plate was enlarged to {:.0} x {:.0} mm and every device is within its limit (tightest margin {:.0} K)",
+                    tags(&now),
+                    size.0,
+                    size.1,
+                    h2.tightest
+                )
+            } else {
+                format!(
+                    "heat model (estimate): enlarged the plate to {:.0} x {:.0} mm, still over their limit: {}; a fan, a vent or a bigger enclosure is needed (heat_estimate with advice)",
+                    size.0,
+                    size.1,
+                    tags(&h2)
+                )
+            }))
+        }
+        _ => Ok(Some(format!(
+            "heat model (estimate): over their limit: {}; a bigger plate did not help, so a fan, a vent or a bigger enclosure is needed (heat_estimate with advice)",
+            tags(&now)
+        ))),
+    }
 }
 
 /// Puts the devices the surface rules send to the door (or another surface) there. Returns how
@@ -668,5 +863,49 @@ mod tests {
             let r = h.call("propose_edit", &json!({"action": a, "args": args}));
             assert!(!r.is_error, "{a}: {}", r.text);
         }
+    }
+
+    fn hot_starter() -> (Project, Resources) {
+        let (mut p, res) = starter();
+        for (d, k, v) in [
+            ("-K1", "power_loss_w", json!(120)),
+            ("-F1", "power_loss_w", json!(80)),
+            ("-F2", "max_ambient_c", json!(38)),
+            ("-F3", "max_ambient_c", json!(38)),
+        ] {
+            run(
+                &mut p,
+                &res,
+                "set_property",
+                json!({"device": d, "key": k, "value": v}),
+            )
+            .unwrap();
+        }
+        (p, res)
+    }
+
+    #[test]
+    fn the_heat_model_is_asked_and_the_answer_names_the_devices() {
+        let (mut p, res) = hot_starter();
+        let said = run(&mut p, &res, "build_cabinet", json!({})).unwrap();
+        eprintln!("{said}");
+        assert!(said.contains("heat model"), "{said}");
+    }
+
+    #[test]
+    fn a_fixed_plate_is_never_enlarged_for_heat() {
+        let (mut p, res) = hot_starter();
+        let said = run(
+            &mut p,
+            &res,
+            "build_cabinet",
+            json!({"width": 400, "height": 600}),
+        )
+        .unwrap();
+        eprintln!("{said}");
+        assert!(said.contains("heat model"), "{said}");
+        assert!(said.contains("was not enlarged"), "{said}");
+        let s = crate::engineer::cabinet::section(&p);
+        assert_eq!(s[0]["plate"]["width_mm"], 400.0);
     }
 }

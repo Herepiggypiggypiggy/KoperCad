@@ -857,7 +857,7 @@ impl NovoApp {
             // A problem of a mounting plate has no page: go to the plate.
             if let Some(draft) = super::flags::draft(&problem) {
                 let flag = novo_flags::Flag::from_draft(draft);
-                if super::cabinet_flags::is_plate_flag(&flag) {
+                if super::cabinet::flags::is_plate_flag(&flag) {
                     self.locate_on_plate(&flag);
                 }
             }

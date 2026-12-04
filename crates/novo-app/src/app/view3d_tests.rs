@@ -1085,7 +1085,7 @@ fn the_surface_panes_land_on_the_real_shell_and_the_door_pane_is_the_door() {
     let summary = {
         let project = d.app.backend.document().unwrap().project();
         let cab = project.structures().find(|s| s.enclosure).unwrap().id;
-        super::cabinet_surfaces::summarize(project, cab).unwrap()
+        super::cabinet::surfaces::summarize(project, cab).unwrap()
     };
     let names: Vec<&str> = summary
         .rows
