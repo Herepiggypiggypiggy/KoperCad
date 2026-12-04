@@ -1862,8 +1862,14 @@ impl NovoApp {
             {
                 super::view3d_duct_fill::paint(ui, &layer, &super::view3d_duct_fill::cues(fills));
             }
-            let mut shown = self.wb.flags.store.list(false);
-            shown.extend(mode.flags.live(ui.ctx()));
+            let mut shown = if mode.controls.flag_markers {
+                self.wb.flags.store.list(false)
+            } else {
+                Vec::new()
+            };
+            if mode.controls.flag_markers {
+                shown.extend(mode.flags.live(ui.ctx()));
+            }
             view3d_flags::paint(ui, &layer, &shown)
         };
         if let Some(hit) = flag_hit.filter(|h| !h.transient) {

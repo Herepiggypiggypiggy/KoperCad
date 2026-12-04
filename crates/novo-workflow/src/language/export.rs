@@ -259,6 +259,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["raster", "grid", "vloer", "grond"],
     ),
     nl(
+        "view.3d_flag_markers",
+        &["waarschuwingen tonen in 3d"],
+        &["waarschuwing", "driehoek", "vlag", "probleem"],
+    ),
+    nl(
         "app.preferences_3d",
         &["3d-weergave instellen"],
         &[
