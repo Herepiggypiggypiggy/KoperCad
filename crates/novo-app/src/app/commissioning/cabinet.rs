@@ -10,15 +10,15 @@ use novo_layout::state::CabinetLayout;
 
 /// One outlined device: its footprint in mm and what the redlines on it say.
 #[derive(Debug, PartialEq)]
-pub(super) struct CabinetMark {
+pub(in crate::app) struct CabinetMark {
     /// `(x, y, width, height)`.
-    pub(super) footprint: (f64, f64, f64, f64),
-    pub(super) text: String,
+    pub(in crate::app) footprint: (f64, f64, f64, f64),
+    pub(in crate::app) text: String,
 }
 
 /// The marks for the open redlines on the placed devices. Wires are not
 /// drawn on the plate, so their redlines have no mark here.
-pub(super) fn marks(
+pub(in crate::app) fn marks(
     store: &CommissioningStore,
     project: &Project,
     layout: &CabinetLayout,
@@ -59,7 +59,7 @@ pub(super) fn marks(
 
 /// Paints the outlines over the plate (`rect` is the canvas widget's screen
 /// rectangle) and returns the text of the one under `pointer`, if any.
-pub(super) fn draw(
+pub(in crate::app) fn draw(
     painter: &egui::Painter,
     rect: egui::Rect,
     view: &Viewport,

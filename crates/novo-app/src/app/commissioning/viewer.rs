@@ -22,16 +22,16 @@ const THUMB: f32 = 72.0;
 #[derive(Default)]
 pub(crate) struct PhotoViewer {
     /// The photos folder, set every frame by the panel.
-    pub(super) dir: Option<PathBuf>,
+    pub(in crate::app) dir: Option<PathBuf>,
     /// `None` is a file that could not be shown (missing or not PNG/JPEG).
     textures: HashMap<String, Option<egui::TextureHandle>>,
     /// The picture in the window: file name and when it was taken.
-    pub(super) open: Option<(String, String)>,
+    pub(in crate::app) open: Option<(String, String)>,
 }
 
 /// A picture as an egui image, scaled so its longest side is at most
 /// [`MAX_SIDE`]. `None` for anything the decoder cannot read.
-pub(super) fn decode(bytes: &[u8]) -> Option<egui::ColorImage> {
+pub(in crate::app) fn decode(bytes: &[u8]) -> Option<egui::ColorImage> {
     // A file from another device could claim a huge picture: refuse it by
     // its header before anything is allocated.
     let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
@@ -71,7 +71,7 @@ impl PhotoViewer {
 }
 
 /// The thumbnails of an item's pictures. A touched one opens the window.
-pub(super) fn strip(ui: &mut egui::Ui, viewer: &mut PhotoViewer, photos: &[Photo]) {
+pub(in crate::app) fn strip(ui: &mut egui::Ui, viewer: &mut PhotoViewer, photos: &[Photo]) {
     let p = Palette::of(ui);
     ui.horizontal_wrapped(|ui| {
         for photo in photos {
@@ -92,7 +92,7 @@ pub(super) fn strip(ui: &mut egui::Ui, viewer: &mut PhotoViewer, photos: &[Photo
                     .stroke(egui::Stroke::new(1.0, p.border_subtle)),
                 )
                 .on_hover_text("Open the picture");
-            super::cabinet::bar::note_ctx(
+            crate::app::cabinet::bar::note_ctx(
                 ui.ctx(),
                 "commissioning.photo_view",
                 "Photo thumbnail",
@@ -106,7 +106,7 @@ pub(super) fn strip(ui: &mut egui::Ui, viewer: &mut PhotoViewer, photos: &[Photo
 }
 
 /// The window with the picture large, while one is open.
-pub(super) fn window(ctx: &egui::Context, viewer: &mut PhotoViewer) {
+pub(in crate::app) fn window(ctx: &egui::Context, viewer: &mut PhotoViewer) {
     let Some((name, at)) = viewer.open.clone() else {
         return;
     };
@@ -121,8 +121,8 @@ pub(super) fn window(ctx: &egui::Context, viewer: &mut PhotoViewer) {
     let scale = (room.x / size.x).min(room.y / size.y).min(1.0);
     // The window opens at the picture's size and the picture follows it
     // when the window is resized.
-    super::panel::dialog(ctx, "Photo", [size.x * scale + 16.0, size.y * scale + 80.0])
-        .open(super::panel::esc(ctx, &mut open))
+    crate::app::panel::dialog(ctx, "Photo", [size.x * scale + 16.0, size.y * scale + 80.0])
+        .open(crate::app::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
             let line = 24.0;
             let room = egui::vec2(

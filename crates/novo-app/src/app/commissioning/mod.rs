@@ -8,6 +8,14 @@
 //! finger. On the drawing, passed objects get the "added" outline and failed
 //! ones the error mark.
 
+pub(super) mod cabinet;
+pub(super) mod flags;
+mod photos;
+mod redlines;
+mod signature;
+mod test;
+mod viewer;
+
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -28,14 +36,14 @@ use novo_reports::CsvOptions;
 use novo_theme::{Density, Palette, icons, space, widgets};
 use novo_xref::Place;
 
+use self::viewer::PhotoViewer;
 use super::cabinet::bar::{note_ctx, note_rect_in};
-use super::commissioning_viewer::{self as viewer, PhotoViewer};
 
+use self::flags::{self as cflags, check_anchor, item_anchor, job};
+use self::redlines::{RedlineAction, redlines_tab};
+use self::signature::SignDraft;
+use self::test::{TestAction, test_tab};
 use super::changes::shown_on;
-use super::commissioning_flags::{self as cflags, check_anchor, item_anchor, job};
-use super::commissioning_redlines::{RedlineAction, redlines_tab};
-use super::commissioning_signature::{self as signature, SignDraft};
-use super::commissioning_test::{TestAction, test_tab};
 use super::pdf::{replaceable_path, write_replacing};
 use super::revisions::iso_date;
 use super::workspace::Workspace;
@@ -87,7 +95,7 @@ pub(crate) struct CommissioningMode {
     punch_title: String,
     punch_severity: Severity,
     show_closed: bool,
-    pub(super) redline: super::commissioning_redlines::RedlineDraft,
+    pub(super) redline: self::redlines::RedlineDraft,
     /// The pages of the checks list that are unfolded.
     open_pages: HashSet<PageId>,
     /// The page the list last unfolded for, so a page change unfolds it once.
@@ -140,9 +148,9 @@ pub(crate) struct CommissioningMode {
     /// What each big tick passed, so Back can take it back.
     walked: Vec<(Target, Vec<CheckKind>)>,
     /// The Wire test tab.
-    pub(super) test: super::commissioning_test::TestState,
+    pub(super) test: self::test::TestState,
     /// The triangles of the panel (punch items, failed checks, redlines, jobs).
-    pub(super) panel_flags: super::commissioning_flags::PanelFlags,
+    pub(super) panel_flags: self::flags::PanelFlags,
 }
 
 impl CommissioningMode {
@@ -2331,4 +2339,15 @@ mod field_import_failure_tests {
         let (_, s) = field_import_failure(&FieldError::NotAFieldFile, "a.kcfield");
         assert!(s.starts_with("Not a field results file"));
     }
+}
+
+#[cfg(test)]
+mod tests {
+    mod cabinet;
+    mod flags;
+    mod general;
+    mod photos;
+    mod signature;
+    mod viewer;
+    mod walk;
 }

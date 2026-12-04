@@ -2021,10 +2021,10 @@ impl NovoApp {
                     }
                 }
                 if let Some(mode) = self.wb.modes.commissioning.as_ref() {
-                    let marks = super::commissioning_cabinet::marks(&mode.store, project, &shown);
+                    let marks = super::commissioning::cabinet::marks(&mode.store, project, &shown);
                     if !marks.is_empty() {
                         let rect = out.response.rect;
-                        let hovered = super::commissioning_cabinet::draw(
+                        let hovered = super::commissioning::cabinet::draw(
                             &ui.painter_at(rect),
                             rect,
                             &self.cabinet.view.viewport,

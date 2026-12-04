@@ -5,9 +5,9 @@ use std::io::Cursor;
 use eframe::egui;
 use novo_commissioning::{PunchItem, PunchState, Severity};
 
-use super::commissioning_viewer::decode;
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::commissioning::viewer::decode;
+use crate::app::gate1_tests::Drive;
 
 fn picture(width: u32, height: u32, format: image::ImageFormat) -> Vec<u8> {
     let img = image::RgbImage::from_fn(width, height, |x, y| {
@@ -47,7 +47,7 @@ fn a_thumbnail_opens_the_picture_in_a_window() {
     let broken = dir.path().join("broken.jpg");
     std::fs::write(&broken, b"not really a jpeg").unwrap();
     let mode = d.app.wb.modes.commissioning.as_mut().unwrap();
-    mode.tab = super::commissioning::Tab::Punch;
+    mode.tab = crate::app::commissioning::Tab::Punch;
     let id = mode.store.add_punch(PunchItem {
         id: 0,
         title: "loose ferrule".into(),

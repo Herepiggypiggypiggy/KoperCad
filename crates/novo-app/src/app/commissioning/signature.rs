@@ -9,15 +9,15 @@ use novo_theme::Palette;
 const PAD_HEIGHT: f32 = 120.0;
 
 /// A signature being taken for one punch item.
-pub(super) struct SignDraft {
-    pub(super) item: u64,
-    pub(super) name: String,
+pub(in crate::app) struct SignDraft {
+    pub(in crate::app) item: u64,
+    pub(in crate::app) name: String,
     strokes: Vec<Vec<[u16; 2]>>,
     drawing: bool,
 }
 
 impl SignDraft {
-    pub(super) fn new(item: u64, name: &str) -> Self {
+    pub(in crate::app) fn new(item: u64, name: &str) -> Self {
         SignDraft {
             item,
             name: name.to_owned(),
@@ -26,21 +26,21 @@ impl SignDraft {
         }
     }
 
-    pub(super) fn strokes(&self) -> Vec<Vec<[u16; 2]>> {
+    pub(in crate::app) fn strokes(&self) -> Vec<Vec<[u16; 2]>> {
         self.strokes.clone()
     }
 
-    pub(super) fn clear(&mut self) {
+    pub(in crate::app) fn clear(&mut self) {
         self.strokes.clear();
     }
 
-    pub(super) fn is_blank(&self) -> bool {
+    pub(in crate::app) fn is_blank(&self) -> bool {
         self.strokes.is_empty()
     }
 
     /// Adds a point to the stroke being drawn (starting one when `new`),
     /// from a position in 0..=1 across the pad.
-    pub(super) fn add_point(&mut self, x: f32, y: f32, new: bool) {
+    pub(in crate::app) fn add_point(&mut self, x: f32, y: f32, new: bool) {
         let pad = f32::from(Signature::PAD);
         let point = [
             (x.clamp(0.0, 1.0) * pad).round() as u16,
@@ -58,7 +58,7 @@ impl SignDraft {
 }
 
 /// Draws the pad and takes strokes from it.
-pub(super) fn pad(ui: &mut egui::Ui, draft: &mut SignDraft) {
+pub(in crate::app) fn pad(ui: &mut egui::Ui, draft: &mut SignDraft) {
     let p = Palette::of(ui);
     let (rect, response) = ui.allocate_exact_size(
         egui::vec2(ui.available_width(), PAD_HEIGHT),
@@ -95,7 +95,7 @@ pub(super) fn pad(ui: &mut egui::Ui, draft: &mut SignDraft) {
 }
 
 /// A saved signature, small, under the item it vouches for.
-pub(super) fn preview(ui: &mut egui::Ui, signature: &Signature) {
+pub(in crate::app) fn preview(ui: &mut egui::Ui, signature: &Signature) {
     if signature.strokes.is_empty() {
         return;
     }

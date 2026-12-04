@@ -20,21 +20,21 @@ use novo_flags::{
     Action, Anchor, Detail, Flag, FlagDraft, FlagId, Life, Severity as FlagSeverity, Source,
 };
 
-use super::flags::rows::flag_slot;
-use super::{Level, NovoApp};
+use crate::app::flags::rows::flag_slot;
+use crate::app::{Level, NovoApp};
 
 /// The panel key the popover's Open action brings up (the Punch tab).
-pub(super) const OPEN_PUNCH: &str = "commissioning.punch";
+pub(in crate::app) const OPEN_PUNCH: &str = "commissioning.punch";
 /// Every job key of this lane starts with this.
-pub(super) const JOB_PREFIX: &str = "commissioning.";
+pub(in crate::app) const JOB_PREFIX: &str = "commissioning.";
 
 /// The anchor of a punch item's row.
-pub(super) fn item_anchor(id: u64) -> Anchor {
+pub(in crate::app) fn item_anchor(id: u64) -> Anchor {
     Anchor::Control(format!("commissioning.punch.{id}"))
 }
 
 /// The anchor of a check row (the target and the check).
-pub(super) fn check_anchor(target: Target, check: CheckKind) -> Anchor {
+pub(in crate::app) fn check_anchor(target: Target, check: CheckKind) -> Anchor {
     Anchor::Control(format!(
         "commissioning.check.{}.{check:?}",
         target_key(target)
@@ -51,7 +51,7 @@ fn target_key(target: Target) -> String {
 }
 
 /// The anchor of the drawn object a target is.
-pub(super) fn target_anchor(target: Target) -> Anchor {
+pub(in crate::app) fn target_anchor(target: Target) -> Anchor {
     match target {
         Target::Wire(id) => Anchor::Wire(id.raw().to_string()),
         Target::Terminal(id) => Anchor::Terminal(id.raw().to_string()),
@@ -60,7 +60,7 @@ pub(super) fn target_anchor(target: Target) -> Anchor {
 }
 
 /// The target a flag anchor stands for, when it is one of the three kinds.
-pub(super) fn anchor_target(anchor: &Anchor) -> Option<Target> {
+pub(in crate::app) fn anchor_target(anchor: &Anchor) -> Option<Target> {
     use novo_core::{DeviceId, TerminalId, WireId};
     Some(match anchor {
         Anchor::Wire(raw) => Target::Wire(WireId(raw.parse().ok()?)),
@@ -77,7 +77,7 @@ fn label_of(all: &[TargetInfo], target: Target) -> String {
 }
 
 /// What a punch item of this severity says: `None` for Minor (no triangle).
-pub(super) fn punch_severity(s: Severity) -> Option<FlagSeverity> {
+pub(in crate::app) fn punch_severity(s: Severity) -> Option<FlagSeverity> {
     match s {
         Severity::Blocking => Some(FlagSeverity::Red),
         Severity::Major => Some(FlagSeverity::Yellow),
@@ -103,7 +103,7 @@ fn base_actions(has_target: bool) -> Vec<Action> {
 
 /// Every flag of a commissioning store: open Blocking and Major punch items, failed checks
 /// nobody has a punch item for, and open redlines. `all` gives the labels.
-pub(super) fn drafts(store: &CommissioningStore, all: &[TargetInfo]) -> Vec<FlagDraft> {
+pub(in crate::app) fn drafts(store: &CommissioningStore, all: &[TargetInfo]) -> Vec<FlagDraft> {
     let mut out = Vec::new();
     let open: Vec<&PunchItem> = store
         .punch_items()
@@ -211,27 +211,27 @@ pub(super) fn drafts(store: &CommissioningStore, all: &[TargetInfo]) -> Vec<Flag
 }
 
 /// Whether a job flag belongs to this lane.
-pub(super) fn is_commissioning_job(flag: &Flag) -> bool {
+pub(in crate::app) fn is_commissioning_job(flag: &Flag) -> bool {
     flag.source == Source::Job && job_key(flag).is_some_and(|k| k.starts_with(JOB_PREFIX))
 }
 
 /// The flag on `anchor`, if any.
-pub(super) fn at<'a>(flags: &'a [Flag], anchor: &Anchor) -> Option<&'a Flag> {
+pub(in crate::app) fn at<'a>(flags: &'a [Flag], anchor: &Anchor) -> Option<&'a Flag> {
     flags.iter().find(|f| f.anchors.contains(anchor))
 }
 
 /// What the panel keeps about flags between frames.
 #[derive(Default)]
-pub(super) struct PanelFlags {
+pub(in crate::app) struct PanelFlags {
     /// The flags of the mode and its jobs, as of this frame.
-    pub(super) flags: Vec<Flag>,
+    pub(in crate::app) flags: Vec<Flag>,
     /// A triangle that was clicked this frame, and where.
-    pub(super) clicked: Option<(FlagId, egui::Pos2)>,
+    pub(in crate::app) clicked: Option<(FlagId, egui::Pos2)>,
 }
 
 impl PanelFlags {
     /// Draws the triangle of `anchor` when there is one; a click asks for its popover.
-    pub(super) fn slot(&mut self, ui: &mut egui::Ui, anchor: &Anchor) -> bool {
+    pub(in crate::app) fn slot(&mut self, ui: &mut egui::Ui, anchor: &Anchor) -> bool {
         let Some(flag) = at(&self.flags, anchor) else {
             return false;
         };
@@ -251,7 +251,7 @@ fn job_key(flag: &Flag) -> Option<&str> {
 }
 
 /// Job keys.
-pub(super) mod job {
+pub(in crate::app) mod job {
     pub(in crate::app) const FIELD_EXPORT: &str = "commissioning.field_export";
     pub(in crate::app) const FIELD_IMPORT: &str = "commissioning.field_import";
     pub(in crate::app) const PUNCH_PDF: &str = "commissioning.punch_pdf";
@@ -266,7 +266,7 @@ pub(super) mod job {
 impl NovoApp {
     /// A commissioning job failed with `err`: a job flag on #1910's path (the top bar pill, Dismiss,
     /// Copy), plus Retry when the job can be run again from here.
-    pub(super) fn job_error(
+    pub(in crate::app) fn job_error(
         &mut self,
         job: &'static str,
         title: &'static str,
@@ -280,7 +280,7 @@ impl NovoApp {
     }
 
     /// A commissioning job went on but not fully (a redline refused): yellow.
-    pub(super) fn job_doubtful(
+    pub(in crate::app) fn job_doubtful(
         &mut self,
         job: &'static str,
         title: &'static str,
@@ -291,7 +291,7 @@ impl NovoApp {
 
     /// Puts Retry first in the actions of the job's flag.
     fn add_retry(&mut self, job: &'static str) {
-        let id = super::flags::jobs::job_flag_id(job);
+        let id = crate::app::flags::jobs::job_flag_id(job);
         let Some(f) = self.wb.flags.store.get(id).cloned() else {
             return;
         };
@@ -312,7 +312,7 @@ impl NovoApp {
     }
 
     /// Brings the store up to the commissioning data and copies what the panel draws.
-    pub(super) fn sync_commissioning_flags(&mut self) {
+    pub(in crate::app) fn sync_commissioning_flags(&mut self) {
         let choice = self.machine_variant();
         let generation = self.machine_generation();
         let (Some(mode), Some(doc)) = (
@@ -349,7 +349,7 @@ impl NovoApp {
     }
 
     /// The mode is off: its flags go with it.
-    pub(super) fn drop_commissioning_flags(&mut self) {
+    pub(in crate::app) fn drop_commissioning_flags(&mut self) {
         self.wb
             .flags
             .store
@@ -357,7 +357,7 @@ impl NovoApp {
     }
 
     /// Hands a clicked triangle to the popover.
-    pub(super) fn open_clicked_commissioning_flag(&mut self) {
+    pub(in crate::app) fn open_clicked_commissioning_flag(&mut self) {
         if let Some(mode) = self.wb.modes.commissioning.as_mut()
             && let Some(opened) = mode.panel_flags.clicked.take()
         {
@@ -366,7 +366,7 @@ impl NovoApp {
     }
 
     /// The popover's Locate for a commissioning flag: select the target and jump to it.
-    pub(super) fn locate_commissioning_flag(&mut self, flag: &Flag) {
+    pub(in crate::app) fn locate_commissioning_flag(&mut self, flag: &Flag) {
         let Some(target) = flag.anchors.iter().find_map(anchor_target) else {
             return;
         };
@@ -381,13 +381,13 @@ impl NovoApp {
             };
             let project: &novo_core::Project = choice.as_deref().unwrap_or(doc.project());
             mode.selected = Some(target);
-            mode.tab = super::commissioning::Tab::Checks;
+            mode.tab = super::Tab::Checks;
             let index = mode.index(project);
             index
                 .all()
                 .iter()
                 .find(|i| i.target == target)
-                .and_then(|info| super::commissioning::place_of(project, info, current))
+                .and_then(|info| super::place_of(project, info, current))
         };
         if let Some(place) = place {
             self.jump(place, true);
@@ -395,16 +395,16 @@ impl NovoApp {
     }
 
     /// The popover's Open: the Punch tab.
-    pub(super) fn open_commissioning_panel(&mut self, panel: &str) {
+    pub(in crate::app) fn open_commissioning_panel(&mut self, panel: &str) {
         if panel == OPEN_PUNCH
             && let Some(mode) = self.wb.modes.commissioning.as_mut()
         {
-            mode.tab = super::commissioning::Tab::Punch;
+            mode.tab = super::Tab::Punch;
         }
     }
 
     /// The popover's Retry: the job again (the file dialog opens again where there is one).
-    pub(super) fn retry_commissioning_job(&mut self, flag: &Flag) {
+    pub(in crate::app) fn retry_commissioning_job(&mut self, flag: &Flag) {
         let Some(key) = job_key(flag).map(str::to_owned) else {
             return;
         };

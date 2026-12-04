@@ -568,7 +568,7 @@ impl NovoApp {
         ctx: &egui::Context,
     ) {
         // Retry of a commissioning job is run here; Dismiss and the rest are the job path's.
-        if super::commissioning_flags::is_commissioning_job(flag) && action == Action::Retry {
+        if super::commissioning::flags::is_commissioning_job(flag) && action == Action::Retry {
             self.retry_commissioning_job(flag);
             return;
         }

@@ -18,31 +18,31 @@ use novo_commissioning::{
 use novo_core::{Project, WireId};
 use novo_theme::{Palette, icons, space, widgets};
 
-use super::cabinet::bar::note_ctx;
-use super::commissioning::{CommissioningMode, now};
-use super::commissioning_flags::job;
-use super::{Level, NovoApp};
+use super::flags::job;
+use super::{CommissioningMode, now};
+use crate::app::cabinet::bar::note_ctx;
+use crate::app::{Level, NovoApp};
 
 /// What the tab asks the app to do after the frame.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum TestAction {
+pub(in crate::app) enum TestAction {
     WritePdf,
 }
 
 /// State of the tab: the sheet kept for the revision, the wire being
 /// measured and the two fields being typed.
 #[derive(Default)]
-pub(super) struct TestState {
+pub(in crate::app) struct TestState {
     sheet: Option<(u64, Rc<TestSheet>)>,
-    pub(super) selected: Option<WireId>,
-    pub(super) continuity: String,
-    pub(super) insulation: String,
+    pub(in crate::app) selected: Option<WireId>,
+    pub(in crate::app) continuity: String,
+    pub(in crate::app) insulation: String,
     /// What the last Record did, shown under the form.
-    pub(super) last: String,
+    pub(in crate::app) last: String,
 }
 
 /// A typed number: comma or point, no negative, finite.
-pub(super) fn parse_number(text: &str) -> Option<f64> {
+pub(in crate::app) fn parse_number(text: &str) -> Option<f64> {
     let v: f64 = text.trim().replace(',', ".").parse().ok()?;
     (v.is_finite() && v >= 0.0).then_some(v)
 }
@@ -80,7 +80,7 @@ const MAX_MEGOHM: f64 = 100_000.0;
 
 impl CommissioningMode {
     /// The sheet for the project as it is now and the settings kept.
-    pub(super) fn test_sheet(&mut self, project: &Project) -> Rc<TestSheet> {
+    pub(in crate::app) fn test_sheet(&mut self, project: &Project) -> Rc<TestSheet> {
         let revision = self.cache_revision(project);
         if let Some((r, sheet)) = &self.test.sheet
             && *r == revision
@@ -101,7 +101,7 @@ impl CommissioningMode {
 
     /// Records what is typed for the selected wire. Returns false when
     /// nothing valid was typed.
-    pub(super) fn record_typed(&mut self, project: &Project, open: bool) -> bool {
+    pub(in crate::app) fn record_typed(&mut self, project: &Project, open: bool) -> bool {
         let sheet = self.test_sheet(project);
         let Some(point) = self.test.selected.and_then(|w| sheet.point(w)) else {
             return false;
@@ -169,7 +169,7 @@ impl CommissioningMode {
         true
     }
 
-    pub(super) fn select_test_wire(&mut self, project: &Project, wire: WireId) {
+    pub(in crate::app) fn select_test_wire(&mut self, project: &Project, wire: WireId) {
         self.test.selected = Some(wire);
         self.test.continuity.clear();
         self.test.insulation.clear();
@@ -182,7 +182,7 @@ impl CommissioningMode {
 
 /// A stored reading as a row says it: `open (max 0.23 ohm)` becomes
 /// `open, limit 0.23 ohm`, `0.12 ohm (max 0.23)` becomes `0.12 ohm, limit 0.23 ohm`.
-pub(super) fn reading_text(value: &str) -> String {
+pub(in crate::app) fn reading_text(value: &str) -> String {
     let Some((head, tail)) = value.split_once(" (max ") else {
         return value.to_owned();
     };
@@ -209,7 +209,7 @@ const LIST_ROWS: f32 = 6.0;
 
 /// The whole tab scrolls, so the wiring order list never shares the panel's
 /// last rows with the button below it.
-pub(super) fn test_tab(
+pub(in crate::app) fn test_tab(
     ui: &mut egui::Ui,
     mode: &mut CommissioningMode,
     project: &Project,
@@ -267,7 +267,7 @@ fn test_tab_body(
             ))
             .strong(),
         );
-        super::window_help::mark(ui, &notes.join("\n\n"));
+        crate::app::window_help::mark(ui, &notes.join("\n\n"));
     });
     if progress.not_tested > 0 {
         ui.label(
@@ -315,7 +315,7 @@ fn test_tab_body(
                         .suffix(" ohm"),
                 );
             });
-            super::window_help::mark(
+            crate::app::window_help::mark(
                 ui,
                 "Wire resistance is copper at 20 C from the drawn length, times a 1.25 margin.",
             );
@@ -346,7 +346,7 @@ fn test_tab_body(
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new(format!("#{}  {name}", point.seq)).strong());
             if !point.hint.is_empty() {
-                super::window_help::mark(ui, &point.hint);
+                crate::app::window_help::mark(ui, &point.hint);
             }
         });
         ui.label(
@@ -499,13 +499,13 @@ fn test_tab_body(
 impl NovoApp {
     /// Writes the test sheet PDF next to the project (`<project> test
     /// sheet.pdf`), replacing only a file of this program's own making.
-    pub(super) fn export_test_sheet(&mut self) -> Option<std::path::PathBuf> {
+    pub(in crate::app) fn export_test_sheet(&mut self) -> Option<std::path::PathBuf> {
         let (dir, stem) = self.export_base()?;
-        let path = super::pdf::replaceable_path(&dir.join(format!("{stem} test sheet.pdf")));
+        let path = crate::app::pdf::replaceable_path(&dir.join(format!("{stem} test sheet.pdf")));
         self.export_test_sheet_to(&path)
     }
 
-    pub(super) fn export_test_sheet_to(
+    pub(in crate::app) fn export_test_sheet_to(
         &mut self,
         path: &std::path::Path,
     ) -> Option<std::path::PathBuf> {
@@ -534,7 +534,7 @@ impl NovoApp {
         };
         let bytes = novo_pdf::export_report_pdf(&[&output], &options);
         let replaced = path.exists();
-        match super::pdf::write_replacing(path, &bytes) {
+        match crate::app::pdf::write_replacing(path, &bytes) {
             Ok(()) => {
                 self.job_ok(job::TEST_SHEET);
                 let verb = if replaced { "Replaced" } else { "Exported" };
