@@ -156,6 +156,35 @@ impl Widget for NumberField<'_> {
     }
 }
 
+/// A whole-number field: [`NumberField`] over an integer, no decimals, step 1.
+/// `value` keeps its own type (`u8`, `u32`, `i64`...) and stays inside `range`.
+pub fn integer_field<T>(
+    ui: &mut Ui,
+    value: &mut T,
+    unit: &str,
+    range: RangeInclusive<T>,
+) -> Response
+where
+    T: Copy + Into<i64> + TryFrom<i64>,
+{
+    let mut v: f64 = (*value).into() as f64;
+    let (lo, hi) = ((*range.start()).into() as f64, (*range.end()).into() as f64);
+    let response = ui.add(
+        NumberField::new(&mut v)
+            .unit(unit)
+            .range(lo..=hi)
+            .step(1.0)
+            .decimals(0),
+    );
+    if response.changed() {
+        let rounded = v.round().clamp(lo, hi) as i64;
+        if let Ok(t) = T::try_from(rounded) {
+            *value = t;
+        }
+    }
+    response
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -172,6 +201,17 @@ mod tests {
         );
         assert_eq!(number_message(11.0, &r, "").as_deref(), Some("At most 10"));
         assert!(number_message(f64::NAN, &r, "mm").is_some());
+    }
+
+    #[test]
+    fn an_integer_field_keeps_its_type_and_value_without_input() {
+        let mut percent: u32 = 100;
+        let mut margin: u8 = 10;
+        super::super::headless(crate::ThemeChoice::Dark, |ui| {
+            assert!(!integer_field(ui, &mut percent, "%", 10..=400).changed());
+            assert!(!integer_field(ui, &mut margin, "mm", 0..=40).changed());
+        });
+        assert_eq!((percent, margin), (100, 10));
     }
 
     #[test]

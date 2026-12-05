@@ -611,32 +611,16 @@ fn controls(
     wants: &mut Wants,
 ) {
     novo_theme::widgets::section_label(ui, "Plot set");
-    let current = state
-        .set
-        .and_then(|i| sets.get(i))
-        .map_or("Not saved".to_owned(), |s| s.name.clone());
-    egui::ComboBox::from_id_salt("plot_set")
-        .selected_text(current)
-        .width(240.0)
-        .show_ui(ui, |ui| {
-            if ui
-                .selectable_label(state.set.is_none(), "Not saved")
-                .clicked()
-            {
-                wants.load_set = Some(None);
-            }
-            for (i, s) in sets.iter().enumerate() {
-                if ui
-                    .selectable_label(
-                        state.set == Some(i),
-                        format!("{} ({} pages)", s.name, s.pages.len()),
-                    )
-                    .clicked()
-                {
-                    wants.load_set = Some(Some(i));
-                }
-            }
-        });
+    let mut labels = vec!["Not saved".to_owned()];
+    labels.extend(
+        sets.iter()
+            .map(|s| format!("{} ({} pages)", s.name, s.pages.len())),
+    );
+    let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+    let mut chosen = state.set.map_or(0, |i| (i + 1).min(sets.len()));
+    if novo_theme::kit::dropdown(ui, "plot_set", &mut chosen, &names) {
+        wants.load_set = Some(chosen.checked_sub(1));
+    }
     ui.horizontal(|ui| {
         ui.add(
             egui::TextEdit::singleline(&mut state.set_name)
@@ -705,36 +689,36 @@ fn controls(
     novo_theme::widgets::section_label(ui, "Paper");
     let c = &mut state.choice;
     let paper = PrintPaper::from_key(&c.paper).unwrap_or_default();
-    egui::ComboBox::from_id_salt("print_paper")
-        .selected_text(paper.name())
-        .width(240.0)
-        .show_ui(ui, |ui| {
-            for p in PrintPaper::ALL {
-                if ui.selectable_label(p == paper, p.name()).clicked() {
-                    c.paper = p.key().into();
-                }
-            }
-        });
-    ui.horizontal(|ui| {
-        let current = Orientation::from_key(&c.orientation).unwrap_or_default();
-        for o in Orientation::ALL {
-            if ui.selectable_label(o == current, o.name()).clicked() {
-                c.orientation = o.key().into();
-            }
-        }
-    });
+    let paper_names: Vec<&str> = PrintPaper::ALL.iter().map(|p| p.name()).collect();
+    let mut paper_ix = PrintPaper::ALL
+        .iter()
+        .position(|p| *p == paper)
+        .unwrap_or(0);
+    if novo_theme::kit::dropdown(ui, "print_paper", &mut paper_ix, &paper_names) {
+        c.paper = PrintPaper::ALL[paper_ix].key().into();
+    }
+    let orientation_names: Vec<&str> = Orientation::ALL.iter().map(|o| o.name()).collect();
+    let current = Orientation::from_key(&c.orientation).unwrap_or_default();
+    let mut orientation_ix = Orientation::ALL
+        .iter()
+        .position(|o| *o == current)
+        .unwrap_or(0);
+    if novo_theme::widgets::segmented(ui, &mut orientation_ix, &orientation_names) {
+        c.orientation = Orientation::ALL[orientation_ix].key().into();
+    }
     ui.add_space(4.0);
     novo_theme::widgets::section_label(ui, "Scale");
-    ui.horizontal(|ui| {
-        ui.radio_value(&mut c.fit, true, "Fit to page");
-        ui.radio_value(&mut c.fit, false, "Fixed");
-    });
+    let mut fit_ix = usize::from(!c.fit);
+    if novo_theme::widgets::segmented(ui, &mut fit_ix, &["Fit to page", "Fixed"]) {
+        c.fit = fit_ix == 0;
+    }
     ui.add_enabled_ui(!c.fit, |ui| {
         ui.horizontal(|ui| {
-            ui.add(
-                egui::DragValue::new(&mut c.percent)
-                    .range(print::MIN_PERCENT as u32..=print::MAX_PERCENT as u32)
-                    .suffix(" %"),
+            novo_theme::kit::integer_field(
+                ui,
+                &mut c.percent,
+                "%",
+                print::MIN_PERCENT as u32..=print::MAX_PERCENT as u32,
             );
             if ui
                 .small_button("100 %")
@@ -749,11 +733,7 @@ fn controls(
     novo_theme::widgets::section_label(ui, "Margins and numbers");
     ui.horizontal(|ui| {
         ui.label("Margin");
-        ui.add(
-            egui::DragValue::new(&mut c.margin_mm)
-                .range(0..=40)
-                .suffix(" mm"),
-        );
+        novo_theme::kit::integer_field(ui, &mut c.margin_mm, "mm", 0..=40);
     });
     ui.checkbox(&mut c.centre, "Centre the sheet on the paper");
     ui.checkbox(
@@ -762,8 +742,10 @@ fn controls(
     );
     ui.horizontal(|ui| {
         ui.label("Look");
-        ui.selectable_value(&mut state.colour, false, "Black on white");
-        ui.selectable_value(&mut state.colour, true, "In colour");
+        let mut look = usize::from(state.colour);
+        if novo_theme::widgets::segmented(ui, &mut look, &["Black on white", "In colour"]) {
+            state.colour = look == 1;
+        }
     });
     ui.add_space(8.0);
 }
