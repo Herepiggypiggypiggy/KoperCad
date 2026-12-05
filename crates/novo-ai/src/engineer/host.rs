@@ -225,8 +225,25 @@ impl EngineerHost {
                     .unwrap_or_default()
             ));
         }
+        // The program, not the model, picks what to clean: only bare things this draft made.
+        let args = if action == "clean_leftovers" {
+            let (picked, n) = super::leftovers::plan_args(&self.draft, &self.base);
+            if n == 0 {
+                return Ok(format!(
+                    "Nothing bare to remove.{}",
+                    super::leftovers::wired_note(&self.draft)
+                ));
+            }
+            picked
+        } else {
+            args.clone()
+        };
+        let args = &args;
         let note = actions::note_before(&self.draft, action, args);
-        let summary = actions::run_on(&mut self.draft, &self.resources.env(), action, args)?;
+        let mut summary = actions::run_on(&mut self.draft, &self.resources.env(), action, args)?;
+        if action == "clean_leftovers" {
+            summary.push_str(&super::leftovers::wired_note(&self.draft));
+        }
         self.steps.push(Step {
             action: action.to_string(),
             args: args.clone(),
