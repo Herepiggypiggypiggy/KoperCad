@@ -844,6 +844,18 @@ impl NovoApp {
         }
     }
 
+    /// Opens the Problems list at the row of problem `index` and flashes it,
+    /// without moving the drawing (a marker's "Show in list").
+    pub(super) fn show_in_problem_list(&mut self, index: usize) {
+        self.reveal_problems();
+        self.show_issues(false);
+        let revision = self
+            .backend
+            .document()
+            .map_or(0, |doc| doc.project().revision());
+        self.wb.issue_ui.flash = Some((index, std::time::Instant::now(), revision, false));
+    }
+
     pub(super) fn go_problem(&mut self, index: usize) {
         let Some(problem) = self.shown_problems().get(index).cloned() else {
             return;
