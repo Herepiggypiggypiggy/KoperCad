@@ -39,6 +39,34 @@ pub fn dropdown(
     current: &mut usize,
     options: &[&str],
 ) -> bool {
+    dropdown_sized(ui, id, current, options, 160.0).1
+}
+
+/// A dropdown over typed choices `(value, label)`; returns whether it changed.
+pub fn dropdown_of<T: PartialEq + Copy>(
+    ui: &mut Ui,
+    id: impl std::hash::Hash + std::fmt::Debug,
+    current: &mut T,
+    choices: &[(T, &str)],
+) -> bool {
+    let labels: Vec<&str> = choices.iter().map(|c| c.1).collect();
+    let mut index = choices.iter().position(|c| c.0 == *current).unwrap_or(0);
+    let changed = dropdown(ui, id, &mut index, &labels);
+    if changed && let Some(c) = choices.get(index) {
+        *current = c.0;
+    }
+    changed
+}
+
+/// Like [`dropdown`] with a chosen width, also returning the widget response
+/// (for tooltips).
+pub fn dropdown_sized(
+    ui: &mut Ui,
+    id: impl std::hash::Hash + std::fmt::Debug,
+    current: &mut usize,
+    options: &[&str],
+    width: f32,
+) -> (egui::Response, bool) {
     let id = ui.make_persistent_id(id);
     let filter_id = id.with("filter");
     let recent_id = id.with("recent");
@@ -47,7 +75,7 @@ pub fn dropdown(
     let selected = options.get(*current).copied().unwrap_or("");
     let outcome = egui::ComboBox::from_id_salt(id)
         .selected_text(selected)
-        .width(160.0)
+        .width(width)
         .show_ui(ui, |ui| {
             let mut filter: String = ui.data(|d| d.get_temp(filter_id)).unwrap_or_default();
             let recent: Vec<usize> = ui.data(|d| d.get_temp(recent_id)).unwrap_or_default();
@@ -98,7 +126,7 @@ pub fn dropdown(
         // Closed: the next opening starts with an empty search.
         ui.data_mut(|d| d.remove::<String>(filter_id));
     }
-    changed
+    (outcome.response, changed)
 }
 
 #[cfg(test)]
