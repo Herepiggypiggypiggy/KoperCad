@@ -159,25 +159,25 @@ pub(in crate::app) fn section(
         ui.label("Days per year");
         changed |= ui
             .add(
-                egui::DragValue::new(&mut f.days)
+                novo_theme::kit::NumberField::new(&mut f.days)
                     .range(1.0..=366.0)
-                    .clamp_existing_to_range(false),
+                    .decimals(4),
             )
             .changed();
         ui.label("Hours per day");
         changed |= ui
             .add(
-                egui::DragValue::new(&mut f.hours)
+                novo_theme::kit::NumberField::new(&mut f.hours)
                     .range(0.1..=24.0)
-                    .clamp_existing_to_range(false),
+                    .decimals(4),
             )
             .changed();
         ui.label("Cycle s");
         changed |= ui
             .add(
-                egui::DragValue::new(&mut f.cycle_s)
+                novo_theme::kit::NumberField::new(&mut f.cycle_s)
                     .range(0.1..=86_400.0)
-                    .clamp_existing_to_range(false),
+                    .decimals(4),
             )
             .changed();
     });
@@ -300,19 +300,13 @@ fn block_ui(ui: &mut egui::Ui, index: usize, block: &mut Block, devices: &[Strin
         ui.label("DCavg %");
         changed |= ui
             .add(
-                egui::DragValue::new(&mut block.dc_percent)
+                novo_theme::kit::NumberField::new(&mut block.dc_percent)
                     .range(0.0..=99.9)
-                    .clamp_existing_to_range(false),
+                    .decimals(4),
             )
             .changed();
         ui.label("CCF score");
-        changed |= ui
-            .add(
-                egui::DragValue::new(&mut block.ccf)
-                    .range(0..=100)
-                    .clamp_existing_to_range(false),
-            )
-            .changed();
+        changed |= novo_theme::kit::integer_field(ui, &mut block.ccf, "", 0..=100).changed();
     });
     ui.label("Channel 1");
     changed |= parts_ui(ui, ("c1", index), &mut block.channel1, devices);
