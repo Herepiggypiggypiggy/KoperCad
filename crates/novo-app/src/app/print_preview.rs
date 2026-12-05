@@ -1006,7 +1006,7 @@ fn strip_thumb(
     let size = vec2(p.paper.0 * scale, p.paper.1 * scale);
     let paper = Rect::from_min_size(Pos2::new(r.center().x - size.x / 2.0, r.min.y + 2.0), size);
     let painter = ui.painter_at(r);
-    painter.rect_filled(paper, 1.0, Color32::WHITE);
+    painter.rect_filled(paper, 1.0, novo_theme::paper::PAPER);
     // The sheet itself, small: lines and rectangles only,
     // drawn when the thumbnail is in view.
     let sheet_origin = paper.min + vec2(p.offset.0, p.offset.1) * scale;
@@ -1024,7 +1024,7 @@ fn strip_thumb(
         let map = |q: Vec2| sheet_origin + vec2(q.x, q.y) * k;
         let ink = |c: novo_canvas::Color| {
             let [r, g, b, a] = c.0;
-            Color32::from_rgba_unmultiplied(r, g, b, a)
+            novo_theme::paper::rgba(r, g, b, a)
         };
         paint_picture(&thumb, &state.sheets[i], &state.picture_tex, &map);
         let drawn = state.sheets[i]
@@ -1043,7 +1043,7 @@ fn strip_thumb(
                     let len = l.text.chars().count() as f32 * l.height * 0.55 * k;
                     thumb.line_segment(
                         [from, from + vec2(len, 0.0)],
-                        Stroke::new(1.0, Color32::from_gray(150)),
+                        Stroke::new(1.0, novo_theme::paper::INK_FAINT),
                     );
                 }
                 DrawOp::Label(_) => {}
@@ -1059,7 +1059,7 @@ fn strip_thumb(
             if selected {
                 palette.accent
             } else {
-                Color32::GRAY
+                palette.border_strong
             },
         ),
         egui::StrokeKind::Outside,
@@ -1098,7 +1098,7 @@ fn paint_picture(
         texture.id(),
         rect,
         Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
-        Color32::WHITE,
+        novo_theme::paper::PAPER,
     );
 }
 
@@ -1151,16 +1151,16 @@ fn paint_paper(
     painter.rect_filled(
         paper.translate(vec2(3.0, 3.0)),
         2.0,
-        Color32::from_black_alpha(70),
+        novo_theme::paper::SHADOW,
     );
-    painter.rect_filled(paper, 0.0, Color32::WHITE);
+    painter.rect_filled(paper, 0.0, novo_theme::paper::PAPER);
     // The printable box.
     let (bx, by, bw, bh) = placement.printable;
     let printable = Rect::from_min_size(paper.min + vec2(bx, by) * ppm, vec2(bw, bh) * ppm);
     painter.rect_stroke(
         printable,
         0.0,
-        Stroke::new(1.0, Color32::from_rgb(120, 170, 230).gamma_multiply(0.6)),
+        Stroke::new(1.0, novo_theme::paper::PRINTABLE_BOX.gamma_multiply(0.6)),
         egui::StrokeKind::Inside,
     );
 
@@ -1179,7 +1179,7 @@ fn paint_paper(
     };
     let ink = |c: novo_canvas::Color| -> Color32 {
         let [r, g, b, a] = c.0;
-        Color32::from_rgba_unmultiplied(r, g, b, a)
+        novo_theme::paper::rgba(r, g, b, a)
     };
     let _ = colour;
     paint_picture(&sheet_painter, sheet, picture, &map);
@@ -1198,7 +1198,7 @@ fn paint_paper(
         painter.rect_stroke(
             printable,
             0.0,
-            Stroke::new(2.0, Color32::from_rgb(220, 120, 30)),
+            Stroke::new(2.0, novo_theme::paper::CUT_OFF),
             egui::StrokeKind::Inside,
         );
     }
@@ -1404,7 +1404,7 @@ fn paint_tiles(ui: &mut egui::Ui, plan: &novo_layout::template::TilePlan) {
     painter.rect_filled(
         Rect::from_min_size(base, size),
         0.0,
-        Color32::from_gray(250),
+        novo_theme::paper::PAPER_TINT,
     );
     let (cw, ch) = plan.content_mm();
     for row in 0..plan.rows {
@@ -1415,15 +1415,11 @@ fn paint_tiles(ui: &mut egui::Ui, plan: &novo_layout::template::TilePlan) {
                 vec2(cw as f32, ch as f32) * scale,
             )
             .intersect(Rect::from_min_size(base, size));
-            painter.rect_filled(
-                tile,
-                0.0,
-                Color32::from_rgb(120, 170, 230).gamma_multiply(0.18),
-            );
+            painter.rect_filled(tile, 0.0, novo_theme::paper::TILE_FILL.gamma_multiply(0.18));
             painter.rect_stroke(
                 tile,
                 0.0,
-                Stroke::new(1.0, Color32::from_rgb(70, 120, 200)),
+                Stroke::new(1.0, novo_theme::paper::TILE_EDGE),
                 egui::StrokeKind::Inside,
             );
             painter.text(
@@ -1431,14 +1427,14 @@ fn paint_tiles(ui: &mut egui::Ui, plan: &novo_layout::template::TilePlan) {
                 egui::Align2::CENTER_CENTER,
                 novo_layout::template::TilePlan::name(col, row),
                 egui::FontId::proportional(13.0),
-                Color32::from_rgb(40, 80, 150),
+                novo_theme::paper::TILE_TEXT,
             );
         }
     }
     painter.rect_stroke(
         Rect::from_min_size(base, size),
         0.0,
-        Stroke::new(1.5, Color32::DARK_GRAY),
+        Stroke::new(1.5, novo_theme::paper::SHEET_EDGE),
         egui::StrokeKind::Outside,
     );
 }

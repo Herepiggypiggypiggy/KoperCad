@@ -1048,13 +1048,13 @@ fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
     let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
     let painter = ui.painter_at(rect);
     // Paper is white with black ink whatever the theme.
-    painter.rect_filled(rect, 0.0, egui::Color32::WHITE);
+    painter.rect_filled(rect, 0.0, novo_theme::paper::PAPER);
     let at = |x: f64, y: f64| rect.min + egui::vec2(x as f32 * scale, y as f32 * scale);
     for line in &layout.lines {
         let w = if line.heavy { 1.6 } else { 0.8 };
         painter.line_segment(
             [at(line.from.0, line.from.1), at(line.to.0, line.to.1)],
-            egui::Stroke::new(w, egui::Color32::BLACK),
+            egui::Stroke::new(w, novo_theme::paper::INK),
         );
     }
     for tb in &layout.texts {
@@ -1070,7 +1070,7 @@ fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
             anchor,
             &tb.text,
             font,
-            egui::Color32::BLACK,
+            novo_theme::paper::INK,
         );
     }
 }

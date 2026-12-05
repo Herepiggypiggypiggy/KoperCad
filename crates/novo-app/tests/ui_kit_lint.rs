@@ -58,9 +58,9 @@ const RULES: &[Rule] = &[
             "Color32::DARK_",
             "Color32::GRAY",
         ],
-        // The two paper previews draw a sheet of paper, which is white with
-        // black ink in either theme.
-        exempt: &["theme.rs", "app/print_preview.rs", "app/designer.rs"],
+        // Colours of a sheet of paper in a preview are named in
+        // `novo_theme::paper`, not exempted here.
+        exempt: &["theme.rs"],
     },
     Rule {
         name: "raw-number-field",
