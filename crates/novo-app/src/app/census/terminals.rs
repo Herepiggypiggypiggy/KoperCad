@@ -20,7 +20,7 @@ const FILES: [&str; 13] = [
     "plc/list.rs",
     "plc/run.rs",
     "plc/style.rs",
-    "numbering.rs",
+    "numbering/mod.rs",
     "device_renumber.rs",
     "xref/mod.rs",
 ];
