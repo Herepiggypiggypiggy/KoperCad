@@ -18,6 +18,7 @@ pub mod icons;
 pub mod kit;
 mod metrics;
 mod palette;
+pub mod paper;
 pub mod presentation;
 mod style;
 pub mod table;

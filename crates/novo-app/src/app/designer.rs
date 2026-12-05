@@ -682,9 +682,9 @@ fn frame_fields(ui: &mut egui::Ui, t: &mut Template) {
         if let Some(f) = &mut t.frame {
             ui.label("margin");
             let r = ui.add(
-                egui::DragValue::new(&mut f.margin_mm)
+                novo_theme::kit::NumberField::new(&mut f.margin_mm)
                     .range(0.0..=40.0)
-                    .suffix(" mm"),
+                    .unit("mm"),
             );
             changed |= r.changed();
             ui.checkbox(&mut f.column_numbers, "Column numbers");
@@ -738,9 +738,9 @@ fn title_block_fields(ui: &mut egui::Ui, t: &mut Template) {
             }
             ui.label("width");
             let r = ui.add(
-                egui::DragValue::new(&mut block.width_mm)
+                novo_theme::kit::NumberField::new(&mut block.width_mm)
                     .range(60.0..=250.0)
-                    .suffix(" mm"),
+                    .unit("mm"),
             );
             changed |= r.changed();
         });
@@ -781,9 +781,9 @@ fn element_fields(ui: &mut egui::Ui, t: &mut Template) {
                         ui.horizontal(|ui| {
                             ui.label("size");
                             ui.add(
-                                egui::DragValue::new(text_mm)
+                                novo_theme::kit::NumberField::new(text_mm)
                                     .range(1.0..=30.0)
-                                    .suffix(" mm"),
+                                    .unit("mm"),
                             );
                             ui.checkbox(bold, "Bold");
                             ui.checkbox(every_page, "Every page");
@@ -806,7 +806,7 @@ fn element_fields(ui: &mut egui::Ui, t: &mut Template) {
                     } => {
                         ui.horizontal(|ui| {
                             for v in [x1, y1, x2, y2] {
-                                ui.add(egui::DragValue::new(v).suffix(" mm"));
+                                ui.add(novo_theme::kit::NumberField::new(v).unit("mm").width(64.0));
                             }
                             ui.checkbox(heavy, "Heavy");
                         });
@@ -861,7 +861,12 @@ fn element_fields(ui: &mut egui::Ui, t: &mut Template) {
 fn geometry(ui: &mut egui::Ui, x: &mut f64, y: &mut f64, w: &mut f64, h: &mut f64) {
     for (name, v) in [("x", x), ("y", y), ("w", w), ("h", h)] {
         ui.label(name);
-        ui.add(egui::DragValue::new(v).range(0.0..=1200.0).speed(0.5));
+        ui.add(
+            novo_theme::kit::NumberField::new(v)
+                .range(0.0..=1200.0)
+                .step(0.5)
+                .width(56.0),
+        );
     }
 }
 
@@ -894,21 +899,21 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
     ui.horizontal(|ui| {
         ui.label("text");
         ui.add(
-            egui::DragValue::new(&mut spec.text_mm)
+            novo_theme::kit::NumberField::new(&mut spec.text_mm)
                 .range(1.0..=10.0)
-                .suffix(" mm"),
+                .unit("mm"),
         );
         ui.label("row");
         ui.add(
-            egui::DragValue::new(&mut spec.row_mm)
+            novo_theme::kit::NumberField::new(&mut spec.row_mm)
                 .range(2.0..=30.0)
-                .suffix(" mm"),
+                .unit("mm"),
         );
         ui.label("header");
         ui.add(
-            egui::DragValue::new(&mut spec.header_mm)
+            novo_theme::kit::NumberField::new(&mut spec.header_mm)
                 .range(2.0..=30.0)
-                .suffix(" mm"),
+                .unit("mm"),
         );
     });
     let available = report_columns(&spec.report);
@@ -962,9 +967,9 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
                 let mut width = c.width.unwrap_or(default.map_or(10.0, |d| d.2));
                 if ui
                     .add(
-                        egui::DragValue::new(&mut width)
+                        novo_theme::kit::NumberField::new(&mut width)
                             .range(1.0..=200.0)
-                            .speed(0.5),
+                            .step(0.5),
                     )
                     .on_hover_text("Relative width")
                     .changed()
@@ -1043,13 +1048,13 @@ fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
     let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
     let painter = ui.painter_at(rect);
     // Paper is white with black ink whatever the theme.
-    painter.rect_filled(rect, 0.0, egui::Color32::WHITE);
+    painter.rect_filled(rect, 0.0, novo_theme::paper::PAPER);
     let at = |x: f64, y: f64| rect.min + egui::vec2(x as f32 * scale, y as f32 * scale);
     for line in &layout.lines {
         let w = if line.heavy { 1.6 } else { 0.8 };
         painter.line_segment(
             [at(line.from.0, line.from.1), at(line.to.0, line.to.1)],
-            egui::Stroke::new(w, egui::Color32::BLACK),
+            egui::Stroke::new(w, novo_theme::paper::INK),
         );
     }
     for tb in &layout.texts {
@@ -1065,7 +1070,7 @@ fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
             anchor,
             &tb.text,
             font,
-            egui::Color32::BLACK,
+            novo_theme::paper::INK,
         );
     }
 }
