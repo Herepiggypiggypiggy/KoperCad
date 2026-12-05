@@ -415,40 +415,35 @@ fn show_panel(
         .show(ui, |ui| {
             ui.label("Free space");
             ui.add(
-                egui::DragValue::new(&mut state.free_space)
+                novo_theme::kit::NumberField::new(&mut state.free_space)
                     .range(0.0..=80.0)
-                    .suffix(" %"),
+                    .unit("%"),
             );
             ui.end_row();
             ui.label("Ducts");
             ui.add(
-                egui::DragValue::new(&mut state.duct)
+                novo_theme::kit::NumberField::new(&mut state.duct)
                     .range(0.0..=80.0)
-                    .suffix(" %"),
+                    .unit("%"),
             );
             ui.end_row();
             ui.label("Ambient max");
             ui.add(
-                egui::DragValue::new(&mut state.ambient)
+                novo_theme::kit::NumberField::new(&mut state.ambient)
                     .range(-20.0..=70.0)
-                    .suffix(" C"),
+                    .unit("C"),
             );
             ui.end_row();
             ui.label("Inside max");
             ui.add(
-                egui::DragValue::new(&mut state.inside)
+                novo_theme::kit::NumberField::new(&mut state.inside)
                     .range(-20.0..=90.0)
-                    .suffix(" C"),
+                    .unit("C"),
             );
             ui.end_row();
         });
-    egui::ComboBox::from_id_salt("sizing_standing")
-        .selected_text(state.standing.label())
-        .show_ui(ui, |ui| {
-            for s in Standing::ALL {
-                ui.selectable_value(&mut state.standing, s, s.label());
-            }
-        });
+    let standings: Vec<(Standing, &str)> = Standing::ALL.iter().map(|s| (*s, s.label())).collect();
+    novo_theme::kit::dropdown_of(ui, "sizing_standing", &mut state.standing, &standings);
     ui.add_space(10.0);
     novo_theme::widgets::section_label(ui, "Result");
 
@@ -625,21 +620,18 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                                 )
                                 .on_hover_text("Ingress protection, for example IP55 or IP66")
                                 .changed();
-                            egui::ComboBox::from_id_salt(("enclosure_material", i))
-                                .selected_text(e.material.name())
-                                .width(90.0)
-                                .show_ui(ui, |ui| {
-                                    for m in [
-                                        Material::Steel,
-                                        Material::Stainless,
-                                        Material::Aluminium,
-                                        Material::Plastic,
-                                    ] {
-                                        changed |= ui
-                                            .selectable_value(&mut e.material, m, m.name())
-                                            .changed();
-                                    }
-                                });
+                            let materials = [
+                                (Material::Steel, Material::Steel.name()),
+                                (Material::Stainless, Material::Stainless.name()),
+                                (Material::Aluminium, Material::Aluminium.name()),
+                                (Material::Plastic, Material::Plastic.name()),
+                            ];
+                            changed |= novo_theme::kit::dropdown_of(
+                                ui,
+                                ("enclosure_material", i),
+                                &mut e.material,
+                                &materials,
+                            );
                             if novo_theme::widgets::ghost_button(ui, "Remove").clicked() {
                                 remove = Some(i);
                             }
@@ -656,13 +648,17 @@ pub(super) fn show_editor(ctx: &egui::Context, state: &mut SizingState) {
                                 ("Wall", &mut e.wall, 100.0),
                             ] {
                                 ui.weak(label);
-                                let mut drag = egui::DragValue::new(value).range(field_floor_mm(label)..=hi).speed(1.0).suffix(" mm");
-                                if label == "Wall" {
-                                    drag = drag.custom_formatter(|v, _| {
-                                        if v > 0.0 { format!("{v} mm") } else { "default".to_owned() }
-                                    });
-                                }
+                                // A wall of 0 means the program's default thickness.
+                                let default_wall = label == "Wall" && *value <= 0.0;
+                                let drag = novo_theme::kit::NumberField::new(value)
+                                    .range(field_floor_mm(label)..=hi)
+                                    .step(1.0)
+                                    .unit("mm")
+                                    .width(72.0);
                                 changed |= ui.add(drag).changed();
+                                if default_wall {
+                                    ui.weak("default");
+                                }
                             }
                         });
                         if plate_exceeds_enclosure(e) {

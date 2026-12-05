@@ -28,7 +28,7 @@ mod pill;
 mod property_row;
 mod switch;
 
-pub use dropdown::{SEARCH_FROM, dropdown, dropdown_order};
+pub use dropdown::{SEARCH_FROM, dropdown, dropdown_of, dropdown_order, dropdown_sized};
 pub use header::panel_header;
 pub use menu::{MAX_ROWS, MenuRow, context_menu, menu, overflow_start};
 pub use number_field::{NumberField, number_message};

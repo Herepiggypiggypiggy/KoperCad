@@ -258,22 +258,22 @@ pub(super) fn busbar_tab(ui: &mut egui::Ui, st: &mut BusbarState) {
             });
             ui.label("Temperature");
             ui.add(
-                egui::DragValue::new(&mut st.temp_c)
+                novo_theme::kit::NumberField::new(&mut st.temp_c)
                     .range(0.0..=200.0)
-                    .suffix(" °C"),
+                    .unit("°C"),
             );
             ui.end_row();
             ui.label("Bar width");
             ui.add(
-                egui::DragValue::new(&mut st.w_mm)
+                novo_theme::kit::NumberField::new(&mut st.w_mm)
                     .range(5.0..=400.0)
-                    .suffix(" mm"),
+                    .unit("mm"),
             );
             ui.label("Bar thickness");
             ui.add(
-                egui::DragValue::new(&mut st.t_mm)
+                novo_theme::kit::NumberField::new(&mut st.t_mm)
                     .range(1.0..=60.0)
-                    .suffix(" mm"),
+                    .unit("mm"),
             );
             ui.end_row();
             ui.label("Bars per phase");
@@ -290,42 +290,42 @@ pub(super) fn busbar_tab(ui: &mut egui::Ui, st: &mut BusbarState) {
             ui.end_row();
             ui.label("Gap between bars");
             ui.add(
-                egui::DragValue::new(&mut st.gap_mm)
+                novo_theme::kit::NumberField::new(&mut st.gap_mm)
                     .range(0.0..=100.0)
-                    .suffix(" mm"),
+                    .unit("mm"),
             );
             ui.label("Phase pitch");
             ui.add(
-                egui::DragValue::new(&mut st.pitch_mm)
+                novo_theme::kit::NumberField::new(&mut st.pitch_mm)
                     .range(20.0..=600.0)
-                    .suffix(" mm"),
+                    .unit("mm"),
             );
             ui.end_row();
             ui.label("Length");
             ui.add(
-                egui::DragValue::new(&mut st.length_m)
+                novo_theme::kit::NumberField::new(&mut st.length_m)
                     .range(0.05..=30.0)
-                    .speed(0.05)
-                    .suffix(" m"),
+                    .step(0.05)
+                    .unit("m"),
             );
             ui.label("Frequency");
             ui.add(
-                egui::DragValue::new(&mut st.hz)
+                novo_theme::kit::NumberField::new(&mut st.hz)
                     .range(0.0..=5000.0)
-                    .suffix(" Hz"),
+                    .unit("Hz"),
             );
             ui.end_row();
             ui.label("Current per phase");
             ui.add(
-                egui::DragValue::new(&mut st.amps)
+                novo_theme::kit::NumberField::new(&mut st.amps)
                     .range(1.0..=20000.0)
-                    .suffix(" A"),
+                    .unit("A"),
             );
             ui.label("Line voltage");
             ui.add(
-                egui::DragValue::new(&mut st.line_volts)
+                novo_theme::kit::NumberField::new(&mut st.line_volts)
                     .range(24.0..=1000.0)
-                    .suffix(" V"),
+                    .unit("V"),
             );
             ui.end_row();
         });
