@@ -438,6 +438,7 @@ impl NovoApp {
             return;
         };
         let left = self.selection_under_inspector(canvas, &selection);
+        self.publish_selection_rect(ctx, canvas, &selection);
         let candidates = self.inspector_candidates(device);
 
         self.sync_inspector_fields(ctx, device, &info);
@@ -613,6 +614,7 @@ impl NovoApp {
         super::panel::Panel::new("inspector", "Inspector", canvas, side, INSPECTOR_WIDTH)
             .above_card()
             .dockable()
+            .dock_by_default()
             .fixed_open()
             .closable()
             .height(560.0)
@@ -641,6 +643,7 @@ impl NovoApp {
         )
         .above_card()
         .dockable()
+        .dock_by_default()
         .fixed_open()
         .show(ctx, |ui| {
             ui.horizontal(|ui| {
@@ -863,6 +866,31 @@ impl NovoApp {
 
     /// Whether the selection sits where the inspector would open on the
     /// right, so it opens on the left instead.
+    /// Tells the window framework where the selected symbols are on screen, so a
+    /// floating panel keeps clear of them.
+    fn publish_selection_rect(&self, ctx: &egui::Context, canvas: egui::Rect, selection: &[AnyId]) {
+        super::window2::selection::clear(ctx);
+        let (Some(view), Some(doc)) = (self.canvas.schematic_ref(), self.backend.document()) else {
+            return;
+        };
+        let viewport = &view.canvas.viewport;
+        let mut bounds: Option<egui::Rect> = None;
+        for id in selection {
+            let AnyId::Symbol(s) = id else { continue };
+            let Some(s) = doc.project().symbol(*s) else {
+                continue;
+            };
+            let o = s.placement.origin;
+            let p = viewport.world_to_screen(novo_canvas::Vec2::new(o.x as f32, o.y as f32));
+            let at = canvas.min + egui::vec2(p.x, p.y);
+            let r = egui::Rect::from_center_size(at, egui::vec2(40.0, 40.0));
+            bounds = Some(bounds.map_or(r, |b| b.union(r)));
+        }
+        if let Some(b) = bounds {
+            super::window2::selection::set(ctx, b);
+        }
+    }
+
     fn selection_under_inspector(&self, canvas: egui::Rect, selection: &[AnyId]) -> bool {
         let (Some(view), Some(doc)) = (self.canvas.schematic_ref(), self.backend.document()) else {
             return false;

@@ -312,6 +312,13 @@ impl Panel {
             reserved_left(ctx)
         };
         let (pivot, start) = self.start(ctx, flyout);
+        // A panel that has not been moved never covers the selection (window
+        // framework v2 rule): it steps aside, and stays on the canvas.
+        let start = if moved || self.flyout {
+            start
+        } else {
+            clear_of_selection(ctx, id, self.canvas, start)
+        };
         // A panel hanging from the right edge stays clear of a card in the
         // bottom right corner, unless the person has moved it.
         let corner = if self.above_card && self.side == Side::Right && !moved {
@@ -484,6 +491,28 @@ impl Panel {
         }
         shown
     }
+}
+
+/// `start` shifted by what the framework rules ask of the panel's last drawn
+/// rectangle: out from under the selection, and back onto the canvas.
+fn clear_of_selection(
+    ctx: &egui::Context,
+    id: egui::Id,
+    canvas: egui::Rect,
+    start: egui::Pos2,
+) -> egui::Pos2 {
+    let (Some(selection), Some(last)) = (
+        super::window2::selection::get(ctx),
+        ctx.memory(|m| m.area_rect(id)),
+    ) else {
+        return start;
+    };
+    let aside = super::window2::rules::avoid_selection(last, selection, canvas);
+    let kept = super::window2::rules::keep_on_screen(aside, canvas);
+    if kept.size() != last.size() {
+        return start;
+    }
+    start + (kept.min - last.min)
 }
 
 /// A window narrower than this does not dock its always-present cards by

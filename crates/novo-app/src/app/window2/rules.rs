@@ -11,6 +11,7 @@ pub(in crate::app) const STRIP: f32 = 36.0;
 /// Gap kept between a floating panel and the screen edge or the selection.
 pub(in crate::app) const GAP: f32 = 12.0;
 /// Edge distance within which a floating panel snaps to the edge.
+#[allow(dead_code)] // wired by the dock and dialog migrations
 pub(in crate::app) const SNAP: f32 = 16.0;
 
 /// Keep `rect` fully on `screen` (shrinking it first when it is larger).
@@ -25,6 +26,7 @@ pub(in crate::app) fn keep_on_screen(rect: Rect, screen: Rect) -> Rect {
 }
 
 /// Snap a floating rect to the screen edges when it is within [`SNAP`].
+#[allow(dead_code)] // wired by the dock and dialog migrations
 pub(in crate::app) fn snap_to_edges(rect: Rect, screen: Rect) -> Rect {
     let mut r = rect;
     let near = |a: f32, b: f32| (a - b).abs() <= SNAP;
@@ -76,6 +78,7 @@ pub(in crate::app) fn avoid_selection(rect: Rect, selection: Rect, screen: Rect)
 }
 
 /// One docked panel's request for room.
+#[allow(dead_code)] // wired by the dock and dialog migrations
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in crate::app) struct DockRequest {
     pub side: DockSide,
@@ -87,6 +90,7 @@ pub(in crate::app) struct DockRequest {
 }
 
 /// What each dock gets: its extent, and whether it was folded to a strip.
+#[allow(dead_code)] // wired by the dock and dialog migrations
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in crate::app) struct DockGrant {
     pub side: DockSide,
@@ -97,6 +101,7 @@ pub(in crate::app) struct DockGrant {
 /// How big the canvas is after docking, and which docks have to fold so it never
 /// drops below [`CANVAS_MIN`]. Grants come back in the order of the requests.
 /// A dock that is already a strip gives back nothing more.
+#[allow(dead_code)] // wired by the dock and dialog migrations
 pub(in crate::app) fn plan_docks(screen: Vec2, requests: &[DockRequest]) -> (Vec2, Vec<DockGrant>) {
     let mut grants: Vec<DockGrant> = requests
         .iter()
@@ -132,6 +137,7 @@ pub(in crate::app) fn plan_docks(screen: Vec2, requests: &[DockRequest]) -> (Vec
 
 /// The smallest size a window may be resized to: its declared minimum, but never
 /// more than the screen leaves room for.
+#[allow(dead_code)] // wired by the dock and dialog migrations
 pub(in crate::app) fn clamp_min(min: [f32; 2], screen: Rect) -> Vec2 {
     vec2(
         min[0].min(screen.width() - 2.0 * GAP).max(1.0),
@@ -140,6 +146,7 @@ pub(in crate::app) fn clamp_min(min: [f32; 2], screen: Rect) -> Vec2 {
 }
 
 /// The position a dialog opens at: centred on the screen.
+#[allow(dead_code)] // wired by the dock and dialog migrations
 pub(in crate::app) fn centred(size: Vec2, screen: Rect) -> Pos2 {
     screen.center() - size / 2.0
 }
