@@ -38,6 +38,7 @@ pub const MIGRATIONS: &[Migration] = &[
     Migration { to: 1, run: v1 },
     Migration { to: 2, run: v2 },
     Migration { to: 3, run: v3 },
+    Migration { to: 4, run: v4 },
 ];
 
 pub(crate) const fn latest(migrations: &[Migration]) -> u32 {
@@ -124,6 +125,33 @@ pub(crate) fn restore_side_tables(conn: &Connection) -> rusqlite::Result<()> {
 /// project leaves them alone.
 fn v3(tx: &Transaction<'_>) -> rusqlite::Result<()> {
     tx.execute_batch(SIDECAR_TABLE)
+}
+
+/// Version 4: the heat set-up of an enclosure (openings, door seal, fans
+/// inside, shell) is a field of the structure record. The three `heat.*`
+/// text properties it used to live in are read into it and removed; a text
+/// that cannot be read is left alone.
+fn v4(tx: &Transaction<'_>) -> rusqlite::Result<()> {
+    let rows: Vec<(i64, String)> = {
+        let mut stmt = tx.prepare("SELECT id, data FROM records WHERE kind = 'structure'")?;
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        rows.collect::<rusqlite::Result<_>>()?
+    };
+    for (id, data) in rows {
+        let Ok(mut record) = serde_json::from_str::<novo_core::Record>(&data) else {
+            continue;
+        };
+        let novo_core::Record::Structure(s) = &mut record else {
+            continue;
+        };
+        if !s.migrate_legacy_heat() {
+            continue;
+        }
+        let json = serde_json::to_string(&record)
+            .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
+        tx.execute("UPDATE records SET data = ?1 WHERE id = ?2", (json, id))?;
+    }
+    Ok(())
 }
 
 pub(crate) fn user_version(conn: &Connection) -> rusqlite::Result<u32> {

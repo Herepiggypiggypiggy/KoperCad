@@ -860,6 +860,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2461-lesson-pill-not-checking | The issue pill does not sit on "Checking..." through the Terminal strips lesson | Terminals | 1366x768 |  | 13 | 12 |
 | 2470-jumper-bar-across-skip | A jumper between neighbouring terminals draws its bridge bar | Terminals | 1366x768 |  | 28 | - |
 | 2471-jumper-bar-across-skip-1920 | A jumper between neighbouring terminals draws its bridge bar (1920x1080) | Terminals | 1920x1080 |  | 28 | - |
+| 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
 | 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
 | 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
 | 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |

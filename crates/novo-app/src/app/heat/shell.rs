@@ -14,7 +14,7 @@
 //! are never colour alone.
 
 use eframe::egui;
-use novo_core::{Project, StructureId, Value};
+use novo_core::{Project, StructureId};
 use novo_layout::sizing::Material;
 use novo_thermal::model::Enclosure;
 use novo_thermal::shell::{
@@ -24,9 +24,6 @@ use novo_thermal::shell::{
 use serde::{Deserialize, Serialize};
 
 use crate::app::heat::settings::HeatSettings;
-
-/// The structure property that holds the shell setup.
-pub(in crate::app) const KEY: &str = "heat.shell";
 
 /// Where a value comes from, in the words the panel shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -317,7 +314,7 @@ pub(in crate::app) fn text(s: &ShellSetup) -> String {
 
 /// What the project holds for `id` as text; empty for none.
 pub(in crate::app) fn stored_text(project: &Project, id: StructureId) -> String {
-    crate::app::heat::settings::stored_structure_text(project, id, KEY)
+    crate::app::heat::model_bridge::shell_text(project, id)
 }
 
 /// The setup in `stored`; a damaged text gives the default (the file still opens).
@@ -361,8 +358,9 @@ impl crate::app::NovoApp {
             let keep_damaged = now.is_empty() && is_damaged(&held);
             if now != held && !settings.is_editing() && !keep_damaged {
                 if let Some(doc) = self.backend.document_mut() {
-                    let value = (!now.is_empty()).then(|| Value::Text(now.clone()));
-                    let _ = doc.transact("Shell setup", |tx| tx.set_property(id, KEY, value));
+                    let _ = doc.transact("Shell setup", |tx| {
+                        crate::app::heat::model_bridge::write_shell(tx, id, &now)
+                    });
                 }
                 self.cabinet.heat.settings.shell_stored = Some((id, now));
             }

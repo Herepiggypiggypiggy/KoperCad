@@ -66,6 +66,7 @@ mod entity;
 mod error;
 mod geom;
 mod graph;
+mod heat;
 mod id;
 mod json;
 mod project;
@@ -90,6 +91,11 @@ pub use entity::{
 pub use error::{ModelError, Result};
 pub use geom::{Direction, Placement, Point, Rotation};
 pub use graph::{Net, NetId, Netlist, PotentialSource};
+pub use heat::{
+    BlowDir, FilterGrade, HeatSeal, HeatSetup, HeatShell, HeatWall, InsideFan,
+    LEGACY_INSIDE_FANS_KEY, LEGACY_OPENINGS_KEY, LEGACY_SHELL_KEY, Opening, OpeningKind, SealClass,
+    ShellFinish, ShellMaterial,
+};
 pub use id::{
     AnyId, BlockDefinitionId, BlockInstanceId, CabinetPlacementId, CableId, DeviceId, DismissalId,
     EntityKind, JunctionId, PageId, PartId, PotentialId, PotentialSystemId, RailId, RevisionId,

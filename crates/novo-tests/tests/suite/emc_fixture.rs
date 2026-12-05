@@ -141,9 +141,7 @@ fn the_committed_fixture_has_findings_with_the_check_on() {
         let _ = std::fs::remove_file(&path);
         novo_storage::ProjectFile::create(&path, &c.project).expect("fixture is written");
     }
-    let project = novo_storage::ProjectFile::open(fixture_path())
-        .and_then(|f| f.load())
-        .expect("fixture opens");
+    let project = novo_storage::ProjectFile::read(fixture_path()).expect("fixture opens");
     let report = novo_emc::project::analyse_project(&project);
     assert!(
         !report.findings.is_empty(),
@@ -164,9 +162,7 @@ fn the_bonding_fixture_has_a_weak_bond_and_stated_heights() {
         let _ = std::fs::remove_file(&path);
         novo_storage::ProjectFile::create(&path, &c.project).expect("fixture is written");
     }
-    let project = novo_storage::ProjectFile::open(bonding_path())
-        .and_then(|f| f.load())
-        .expect("fixture opens");
+    let project = novo_storage::ProjectFile::read(bonding_path()).expect("fixture opens");
     let pic = novo_emc::project::picture_of(&project);
     let report = novo_emc::project::analyse_project(&project);
     assert_eq!(pic.bonds.len(), 1, "the drive on the painted plate");
@@ -189,9 +185,7 @@ fn the_shields_fixture_has_all_three_shield_ends() {
         let _ = std::fs::remove_file(&path);
         novo_storage::ProjectFile::create(&path, &c.project).expect("fixture is written");
     }
-    let project = novo_storage::ProjectFile::open(shields_path())
-        .and_then(|f| f.load())
-        .expect("fixture opens");
+    let project = novo_storage::ProjectFile::read(shields_path()).expect("fixture opens");
     let input = novo_emc::project::input_of(&project, &project.netlist());
     let ends: Vec<_> = input
         .runs

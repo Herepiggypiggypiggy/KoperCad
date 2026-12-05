@@ -198,6 +198,14 @@ impl NovoApp {
             };
             let report = layout.report();
             let heat = self.heat_summary(p, &layout, &tag);
+            let legacy_heat = [
+                novo_core::LEGACY_OPENINGS_KEY,
+                novo_core::LEGACY_INSIDE_FANS_KEY,
+                novo_core::LEGACY_SHELL_KEY,
+            ]
+            .iter()
+            .filter(|k| s.properties.contains_key(**k))
+            .count();
             cabinets.push(json!({
                 "location": s.tag.to_string(),
                 "enclosure": s.enclosure,
@@ -209,6 +217,8 @@ impl NovoApp {
                     "id": d.id, "at_mm": [d.x, d.y], "length_mm": d.length,
                     "width_mm": d.width, "vertical": d.vertical})).collect::<Vec<_>>(),
                 "heat": heat,
+                "heat_setup": s.heat,
+                "legacy_heat_properties": legacy_heat,
                 "placed": layout.placements.iter().map(|pl| json!({
                     "device": tag(pl.id), "at_mm": [pl.x, pl.y],
                     "size_mm": [pl.size.width, pl.size.height],

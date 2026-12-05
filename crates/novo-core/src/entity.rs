@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 
 use crate::geom::{Direction, Placement, Point, Rotation};
+use crate::heat::{HeatSetup, LEGACY_INSIDE_FANS_KEY, LEGACY_OPENINGS_KEY, LEGACY_SHELL_KEY};
 use crate::id::{
     AnyId, BlockDefinitionId, BlockInstanceId, CabinetPlacementId, CableId, DeviceId, DismissalId,
     JunctionId, PageId, PartId, PotentialId, PotentialSystemId, RailId, RevisionId, StructureId,
@@ -1050,8 +1051,52 @@ pub struct Structure {
     /// (cabinet layout). `None` until its size is set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plate: Option<MountingPlate>,
+    /// What the heat simulation reads from this enclosure: openings, door
+    /// seal, fans inside and the shell. Empty for a location that is not an
+    /// enclosure or has none set.
+    #[serde(default, skip_serializing_if = "HeatSetup::is_empty")]
+    pub heat: HeatSetup,
     #[serde(default)]
     pub properties: Properties,
+}
+
+impl Structure {
+    /// Moves the old `heat.*` text properties into [`Self::heat`]. Returns
+    /// whether the record changed. A text that cannot be read stays where it
+    /// is, and a set-up already held is never overwritten.
+    pub fn migrate_legacy_heat(&mut self) -> bool {
+        if !HeatSetup::has_legacy(&self.properties) {
+            return false;
+        }
+        if !self.heat.is_empty() {
+            for k in [
+                LEGACY_OPENINGS_KEY,
+                LEGACY_INSIDE_FANS_KEY,
+                LEGACY_SHELL_KEY,
+            ] {
+                self.properties.remove(k);
+            }
+            return true;
+        }
+        let Some((h, keys)) = HeatSetup::read_legacy(&self.properties) else {
+            return false;
+        };
+        self.heat = h;
+        for k in keys {
+            self.properties.remove(k);
+        }
+        true
+    }
+
+    /// The heat set-up: the object when it holds anything, else what the old
+    /// `heat.*` text properties hold (a file or revision snapshot from before
+    /// the move reads the same).
+    pub fn heat_setup(&self) -> HeatSetup {
+        if !self.heat.is_empty() {
+            return self.heat.clone();
+        }
+        HeatSetup::from_legacy(&self.properties).unwrap_or_default()
+    }
 }
 
 /// The mounting plate of an enclosure, in millimetres with the origin at its

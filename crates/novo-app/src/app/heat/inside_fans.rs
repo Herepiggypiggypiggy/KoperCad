@@ -7,14 +7,11 @@
 //! with them yet, and the panel says so behind its "?".
 
 use eframe::egui;
-use novo_core::{Project, StructureId, Value};
+use novo_core::{Project, StructureId};
 use novo_thermal::model::{BlowDirection, CirculationFan, Enclosure};
 use serde::{Deserialize, Serialize};
 
 use crate::app::heat::settings::HeatSettings;
-
-/// The structure property that holds the fans inside.
-pub(in crate::app) const KEY: &str = "heat.inside_fans";
 
 /// Which way the fan blows, seen from the front of the cabinet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -217,7 +214,7 @@ pub(in crate::app) fn text(fans: &[InsideFan]) -> String {
 
 /// What the project holds for `id` as text; empty for none.
 pub(in crate::app) fn stored_text(project: &Project, id: StructureId) -> String {
-    crate::app::heat::settings::stored_structure_text(project, id, KEY)
+    crate::app::heat::model_bridge::fans_text(project, id)
 }
 
 /// The fans in `stored`; a damaged text gives none (the file still opens).
@@ -263,8 +260,9 @@ impl crate::app::NovoApp {
             let keep_damaged = now.is_empty() && is_damaged(&held);
             if now != held && !settings.is_editing() && !keep_damaged {
                 if let Some(doc) = self.backend.document_mut() {
-                    let value = (!now.is_empty()).then(|| Value::Text(now.clone()));
-                    let _ = doc.transact("Fans inside", |tx| tx.set_property(id, KEY, value));
+                    let _ = doc.transact("Fans inside", |tx| {
+                        crate::app::heat::model_bridge::write_fans(tx, id, &now)
+                    });
                 }
                 self.cabinet.heat.settings.inside_stored = Some((id, now));
             }
