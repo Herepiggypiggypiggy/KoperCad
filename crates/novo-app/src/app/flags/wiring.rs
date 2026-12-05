@@ -95,23 +95,6 @@ pub(in crate::app) fn pin_anchors(project: &Project, p: &Problem) -> Vec<Anchor>
         .collect()
 }
 
-/// The world box a glyph sits on for a pin: a point, so the glyph lands at
-/// the wire end.
-pub(in crate::app) fn pin_area(
-    project: &Project,
-    raw: &str,
-    pin: u32,
-) -> Option<(novo_core::PageId, novo_canvas::Aabb)> {
-    use novo_canvas::{Aabb, Vec2};
-    let symbol = project.symbol(novo_core::SymbolId(raw.parse().ok()?))?;
-    let at = symbol.pin_position(u16::try_from(pin).ok()?)?;
-    let (x, y) = (at.x as f32, at.y as f32);
-    Some((
-        symbol.page,
-        Aabb::new(Vec2::new(x - 0.5, y - 0.5), Vec2::new(x + 0.5, y + 0.5)),
-    ))
-}
-
 /// The leading triangle of a list row or beside a field: 20 pt, the glyph of
 /// the flag's severity. Returns the response; the caller opens the popover.
 pub(in crate::app) fn triangle_button(ui: &mut egui::Ui, flag: &Flag) -> egui::Response {

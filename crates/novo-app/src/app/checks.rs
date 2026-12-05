@@ -815,6 +815,7 @@ impl NovoApp {
     }
 
     pub(super) fn step_problem(&mut self, forward: bool) {
+        self.reveal_problems();
         let n = self
             .shown_problems()
             .iter()

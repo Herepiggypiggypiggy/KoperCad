@@ -316,6 +316,30 @@ impl NovoApp {
                     },
                 ),
             "editor_notice": notice,
+            // How many problem triangles the page draws (quiet policy: none for unfinished work until asked).
+            "problem_marks": self
+                .canvas
+                .schematic_ref()
+                .map_or_else(
+                    || "problem marks: none".to_string(),
+                    |v| {
+                        let n = v
+                            .canvas
+                            .marks
+                            .list
+                            .iter()
+                            .filter(|m| {
+                                matches!(
+                                    m.kind,
+                                    novo_canvas::MarkKind::Warning
+                                        | novo_canvas::MarkKind::Error
+                                        | novo_canvas::MarkKind::Unchecked
+                                )
+                            })
+                            .count();
+                        format!("problem marks: {n}")
+                    },
+                ),
             "branch_dots": format!("branch dots: {branch_dots}"),
             "off_grid": off_grid,
             "contents_summary": self.contents_summary(),
