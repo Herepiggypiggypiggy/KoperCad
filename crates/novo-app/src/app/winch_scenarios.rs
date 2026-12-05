@@ -214,16 +214,9 @@ fn controls(ui: &mut egui::Ui, w: &mut WinchScenarios) -> bool {
     let mut run_now = false;
     ui.horizontal(|ui| {
         ui.label("Scenario");
-        egui::ComboBox::from_id_salt("winch_scenario")
-            .selected_text(w.id.title())
-            .width(360.0)
-            .show_ui(ui, |ui| {
-                for id in ScenarioId::ALL {
-                    if ui.selectable_value(&mut w.id, id, id.title()).clicked() {
-                        run_now = true;
-                    }
-                }
-            });
+        let titles: Vec<(ScenarioId, &str)> =
+            ScenarioId::ALL.iter().map(|id| (*id, id.title())).collect();
+        run_now |= novo_theme::kit::dropdown_of(ui, "winch_scenario", &mut w.id, &titles);
     });
     ui.weak(w.id.summary());
     ui.add_space(4.0);
@@ -236,28 +229,24 @@ fn controls(ui: &mut egui::Ui, w: &mut WinchScenarios) -> bool {
                 ui.label("Hook load");
                 run_now |= ui
                     .add(
-                        egui::DragValue::new(&mut p.load_kg)
+                        novo_theme::kit::NumberField::new(&mut p.load_kg)
                             .range(200.0..=3000.0)
-                            .suffix(" kg"),
+                            .unit("kg"),
                     )
                     .changed();
                 ui.end_row();
                 ui.label("Torque at brake release");
-                egui::ComboBox::from_id_salt("winch_pre")
-                    .selected_text(w.pre.label())
-                    .show_ui(ui, |ui| {
-                        for c in PreChoice::ALL {
-                            run_now |= ui.selectable_value(&mut w.pre, c, c.label()).changed();
-                        }
-                    });
+                let pres: Vec<(PreChoice, &str)> =
+                    PreChoice::ALL.iter().map(|c| (*c, c.label())).collect();
+                run_now |= novo_theme::kit::dropdown_of(ui, "winch_pre", &mut w.pre, &pres);
                 ui.end_row();
                 ui.label("Torque held after the brake relay opens");
                 run_now |= ui
                     .add(
-                        egui::DragValue::new(&mut p.brake_hold_s)
+                        novo_theme::kit::NumberField::new(&mut p.brake_hold_s)
                             .range(0.0..=2.0)
-                            .speed(0.02)
-                            .suffix(" s"),
+                            .step(0.02)
+                            .unit("s"),
                     )
                     .changed();
                 ui.end_row();
@@ -283,9 +272,9 @@ fn controls(ui: &mut egui::Ui, w: &mut WinchScenarios) -> bool {
                 ui.label("Load on the beam");
                 run_now |= ui
                     .add(
-                        egui::DragValue::new(&mut p.beam_kg)
+                        novo_theme::kit::NumberField::new(&mut p.beam_kg)
                             .range(1000.0..=6000.0)
-                            .suffix(" kg"),
+                            .unit("kg"),
                     )
                     .changed();
                 ui.end_row();
@@ -298,22 +287,18 @@ fn controls(ui: &mut egui::Ui, w: &mut WinchScenarios) -> bool {
                     .changed();
                 ui.end_row();
                 ui.label("Synchronisation");
-                egui::ComboBox::from_id_salt("winch_sync")
-                    .selected_text(p.sync.label())
-                    .show_ui(ui, |ui| {
-                        for c in SyncChoice::ALL {
-                            run_now |= ui.selectable_value(&mut p.sync, c, c.label()).changed();
-                        }
-                    });
+                let syncs: Vec<(SyncChoice, &str)> =
+                    SyncChoice::ALL.iter().map(|c| (*c, c.label())).collect();
+                run_now |= novo_theme::kit::dropdown_of(ui, "winch_sync", &mut p.sync, &syncs);
                 ui.end_row();
                 if w.id == ScenarioId::PairDrumError {
                     ui.label("Drum B larger than entered");
                     run_now |= ui
                         .add(
-                            egui::DragValue::new(&mut p.drum_error_pct)
+                            novo_theme::kit::NumberField::new(&mut p.drum_error_pct)
                                 .range(0.0..=5.0)
-                                .speed(0.05)
-                                .suffix(" %"),
+                                .step(0.05)
+                                .unit("%"),
                         )
                         .changed();
                     ui.end_row();
