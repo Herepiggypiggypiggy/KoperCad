@@ -2,3 +2,4 @@
 
 - 2026-12-05: quiet policy, corner placement and tests written (novo-app lib tests 2669 pass, clippy clean). PR opened from claude/project-thread-81e36i.
 - 2026-12-05: #2473 merged (quiet policy, guard scenario 188400, 7 scenarios updated). Follow-up: 3D crowd rule (wider cluster radius, 44 px, once more than 6 spots are on screen) in view3d/flags.rs; 9511 and 9512 comments say 1 of 5.
+- 2026-12-05: #2481 merged (3D crowd rule, guard 188401). Quiet-markers lane done; open ideas: Problems row link from every marker, Cabinet badge audit.

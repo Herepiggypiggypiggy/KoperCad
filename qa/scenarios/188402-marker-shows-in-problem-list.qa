@@ -1,0 +1,18 @@
+@title Markers: every marker's popover has Show in list, which opens the Problems list at its row
+@area Schematic
+@sizes 1366x768
+# Readiness plan 5.6 guard. The fixture's red triangle (a duplicate -K1) opens its popover; Show in list opens the Problems list (the F8 hint is its footer) without leaving the page. Fails when the popover has no such button.
+open qa/fixtures/chk-dup-tag.novo
+wait 40
+key F8
+wait 10
+click 338 136
+wait 10
+expect "Locate"
+expect "Show in list"
+shot popover-with-show-in-list
+click_text "Show in list" Button
+wait 10
+expect "F8 next"
+shot problem-list-at-row
+check_layout
