@@ -133,6 +133,7 @@ mod view3d;
 mod whats_new;
 mod wheel;
 mod winch_scenarios;
+mod window2;
 mod window_help;
 mod wire;
 mod workbench;
