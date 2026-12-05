@@ -1,0 +1,12 @@
+KoperCAD experimental build 2026-12-05T10:54:29Z
+
+Included:
+main fe2578e9e
+#2444 4ef4747e2 Supplies with no stated voltage: show the potential as an estimate
+#2472 818c40866 Cabinet plate: draw unsized wires at the section their load needs
+#2473 bd58c8b60 Quiet problem markers: unfinished work warns only on Save, F8 or Issues
+#2476 d0157ddc0 Heat data as model objects: HeatSetup in novo-core with storage migration
+#2477 b0a5829fb UI kit: shared controls in novo-theme, gallery and lint in warning mode
+
+Skipped:
+#2449 Routing: wires behind junctions get routed (S2 and the hold-in circuit) (merge conflict)
