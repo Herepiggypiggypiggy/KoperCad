@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use novo_core::Project;
 
 use super::tree::{CabinetItem, RowKind, TreeRow};
-use crate::app::project_tree::{self, Node, NodeKind};
+use crate::app::project_tree::{self, Filter, Node, NodeKind};
 
 fn item_of(node: &Node) -> Option<RowKind> {
     let (structure, item) = match &node.kind {
@@ -109,6 +109,32 @@ pub fn with_cabinet_items(
     }
     out.splice(at..at, loose);
     out
+}
+
+/// `rows` showing one side of the project: schematic pages only (no cabinet
+/// items) or cabinet items only (locations that hold a cabinet, their
+/// cabinet and its items). `All` leaves the rows as they are.
+pub fn apply_filter(rows: Vec<TreeRow>, filter: Filter) -> Vec<TreeRow> {
+    match filter {
+        Filter::All => rows,
+        Filter::Schematic => rows
+            .into_iter()
+            .filter(|r| !matches!(r.kind, RowKind::Item { .. }))
+            .collect(),
+        Filter::Cabinet => rows
+            .into_iter()
+            .filter(|r| {
+                matches!(
+                    r.kind,
+                    RowKind::Item { .. }
+                        | RowKind::Cabinet {
+                            enclosure: true,
+                            ..
+                        }
+                )
+            })
+            .collect(),
+    }
 }
 
 #[cfg(test)]
