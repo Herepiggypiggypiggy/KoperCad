@@ -282,45 +282,49 @@ fn controls(
     ui.horizontal(|ui| {
         ui.label("Motor");
         let current = state.motor.map(name).unwrap_or_default();
-        egui::ComboBox::from_id_salt("motor_freq_motor")
-            .selected_text(current)
-            .show_ui(ui, |ui| {
-                for &m in motors {
-                    ui.selectable_value(&mut state.motor, Some(m), name(m));
-                }
-            });
+        let owned: Vec<String> = motors.iter().map(|&m| name(m)).collect();
+        let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
+        let mut at = motors
+            .iter()
+            .position(|&m| Some(m) == state.motor)
+            .unwrap_or(0);
+        if labels.is_empty() {
+            ui.weak(current);
+        } else if novo_theme::kit::dropdown(ui, "motor_freq_motor", &mut at, &labels) {
+            state.motor = Some(motors[at]);
+        }
     });
     ui.horizontal_wrapped(|ui| {
         ui.label("Base frequency, Hz (0 = use the motor's)");
         ui.add(
-            egui::DragValue::new(&mut state.base_hz)
+            novo_theme::kit::NumberField::new(&mut state.base_hz)
                 .range(0.0..=400.0)
-                .suffix(" Hz"),
+                .unit("Hz"),
         );
         ui.add(
-            egui::DragValue::new(&mut state.boost_v)
+            novo_theme::kit::NumberField::new(&mut state.boost_v)
                 .range(0.0..=60.0)
-                .suffix(" V boost"),
+                .unit("V boost"),
         );
         ui.checkbox(&mut state.quadratic, "V/f squared (fan, pump)");
     });
     ui.horizontal_wrapped(|ui| {
         ui.add(
-            egui::DragValue::new(&mut state.limit_percent)
+            novo_theme::kit::NumberField::new(&mut state.limit_percent)
                 .range(50.0..=400.0)
-                .suffix(" % current limit"),
+                .unit("% current limit"),
         );
         ui.add(
-            egui::DragValue::new(&mut state.max_hz)
+            novo_theme::kit::NumberField::new(&mut state.max_hz)
                 .range(10.0..=400.0)
-                .suffix(" Hz top"),
+                .unit("Hz top"),
         );
         ui.checkbox(&mut state.show_continuous, "Self-ventilated limit");
         if state.show_continuous {
             ui.add(
-                egui::DragValue::new(&mut state.cooling_percent)
+                novo_theme::kit::NumberField::new(&mut state.cooling_percent)
                     .range(0.0..=100.0)
-                    .suffix(" % cooling at standstill"),
+                    .unit("% cooling at standstill"),
             );
         }
     });

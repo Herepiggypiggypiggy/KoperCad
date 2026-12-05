@@ -1051,17 +1051,17 @@ fn defaults_row(
         ui.label("Size for wires without one").on_hover_text(
             "A wire to cut counts as sized when any of its drawn pieces has a size; filling in sets every unsized drawn piece",
         );
-        egui::ComboBox::from_id_salt("bench_default_size")
-            .selected_text(
-                draft
-                    .size_mm2
-                    .map_or("choose a size".to_owned(), |s| format!("{s} mm²")),
-            )
-            .show_ui(ui, |ui| {
-                for size in SIZES_MM2 {
-                    ui.selectable_value(&mut draft.size_mm2, Some(size), format!("{size} mm²"));
-                }
-            });
+        // Entry 0 is "choose a size" (none); the sizes follow.
+        let mut labels: Vec<String> = vec!["choose a size".to_owned()];
+        labels.extend(SIZES_MM2.iter().map(|s| format!("{s} mm²")));
+        let label_refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+        let mut at = draft
+            .size_mm2
+            .and_then(|s| SIZES_MM2.iter().position(|x| *x == s))
+            .map_or(0, |i| i + 1);
+        if novo_theme::kit::dropdown(ui, "bench_default_size", &mut at, &label_refs) {
+            draft.size_mm2 = at.checked_sub(1).map(|i| SIZES_MM2[i]);
+        }
         ui.checkbox(&mut draft.fill_colours, "Colours")
             .on_hover_text(
                 "Earth wires get green-yellow, neutral and 0 V blue (IEC 60757); the rest get the colour typed here",
@@ -1204,17 +1204,19 @@ fn ferrule_tab(
             ui.end_row();
             for (i, size) in state.standard.sizes.iter_mut().enumerate() {
                 ui.add(
-                    egui::DragValue::new(&mut size.mm2)
-                        .speed(0.05)
+                    novo_theme::kit::NumberField::new(&mut size.mm2)
+                        .step(0.05)
                         .range(0.0..=300.0)
-                        .max_decimals(2),
+                        .decimals(2)
+                        .width(64.0),
                 );
                 ui.add(egui::TextEdit::singleline(&mut size.colour).desired_width(90.0));
                 ui.add(
-                    egui::DragValue::new(&mut size.length_mm)
-                        .speed(0.5)
+                    novo_theme::kit::NumberField::new(&mut size.length_mm)
+                        .step(0.5)
                         .range(0.0..=60.0)
-                        .max_decimals(1),
+                        .decimals(1)
+                        .width(64.0),
                 );
                 let mut total = size.total_mm.unwrap_or(0.0);
                 if ui
@@ -1236,14 +1238,13 @@ fn ferrule_tab(
                 {
                     size.total_mm = (total > 0.0).then_some(total);
                 }
-                egui::ComboBox::from_id_salt(("bench_crimp", i))
-                    .selected_text(size.crimp.text())
-                    .width(80.0)
-                    .show_ui(ui, |ui| {
-                        for p in novo_reports::CrimpProfile::ALL {
-                            ui.selectable_value(&mut size.crimp, p, p.text());
-                        }
-                    });
+                let crimps = novo_reports::CrimpProfile::ALL.map(|p| (p, p.text()));
+                let labels = crimps.map(|c| c.1);
+                let mut at = crimps.iter().position(|c| c.0 == size.crimp).unwrap_or(0);
+                if novo_theme::kit::dropdown_sized(ui, ("bench_crimp", i), &mut at, &labels, 80.0).1
+                {
+                    size.crimp = crimps[at].0;
+                }
                 ui.add(
                     egui::TextEdit::singleline(&mut size.die)
                         .desired_width(90.0)
@@ -1283,15 +1284,15 @@ fn ferrule_tab(
     ui.horizontal_wrapped(|ui| {
         ui.label("Spares");
         ui.add(
-            egui::DragValue::new(&mut state.standard.spare_percent)
+            novo_theme::kit::NumberField::new(&mut state.standard.spare_percent)
                 .range(0.0..=100.0)
-                .suffix(" %"),
+                .unit("%"),
         );
         ui.label("Twin ferrules up to");
         ui.add(
-            egui::DragValue::new(&mut state.standard.twin_to_mm2)
+            novo_theme::kit::NumberField::new(&mut state.standard.twin_to_mm2)
                 .range(0.0..=50.0)
-                .suffix(" mm²"),
+                .unit("mm²"),
         )
         .on_hover_text("Where two wires of one size end on one clamp. 0 turns twins off");
     });
@@ -1403,32 +1404,32 @@ fn label_tab(
     novo_theme::widgets::section_label(ui, "Label stock");
     let name = state.labels.stock.name();
     // Tall enough for every stock (sheets and the five tapes) without scrolling.
-    egui::ComboBox::from_id_salt("bench_stock")
-        .selected_text(name)
-        .width(240.0)
-        .height(420.0)
-        .show_ui(ui, |ui| {
-            for preset in stock_presets() {
-                let selected = state.labels.stock == preset;
-                if ui.selectable_label(selected, preset.name()).clicked() {
-                    state.labels.stock = preset;
-                }
-            }
-        });
+    let presets = stock_presets();
+    let owned: Vec<String> = presets.iter().map(|p| p.name().to_owned()).collect();
+    let names: Vec<&str> = owned.iter().map(String::as_str).collect();
+    let current = presets.iter().position(|p| *p == state.labels.stock);
+    if current.is_none() {
+        // A stock outside the presets keeps its name visible.
+        ui.weak(name);
+    }
+    let mut at = current.unwrap_or(0);
+    if novo_theme::kit::dropdown_sized(ui, "bench_stock", &mut at, &names, 240.0).1 {
+        state.labels.stock = presets[at].clone();
+    }
     match &mut state.labels.stock {
         LabelStock::Sheet(g) => sheet_fields(ui, g),
         LabelStock::Tape(t) => tape_fields(ui, t),
     }
     ui.horizontal_wrapped(|ui| {
         ui.label("Copies of each");
-        ui.add(egui::DragValue::new(&mut state.labels.copies).range(1..=99))
+        novo_theme::kit::count_field(ui, &mut state.labels.copies, "", 1..=99)
             .on_hover_text("1 to 99. A higher number typed here is set to 99.");
         if state.labels.copies >= 99 {
             ui.weak("99 is the most");
         }
         if matches!(state.labels.stock, LabelStock::Sheet(_)) {
             ui.label("Start at label");
-            ui.add(egui::DragValue::new(&mut state.labels.start_slot).range(1..=999))
+            novo_theme::kit::count_field(ui, &mut state.labels.start_slot, "", 1..=999)
                 .on_hover_text(
                     "Continue on a partly used sheet: the first free sticker, counted row by \
                      row. 1 to 999; a higher number is set to 999.",
@@ -1446,16 +1447,16 @@ fn label_tab(
         ui.horizontal_wrapped(|ui| {
             ui.label("Shift");
             ui.add(
-                egui::DragValue::new(&mut state.labels.offset_x)
-                    .speed(0.1)
+                novo_theme::kit::NumberField::new(&mut state.labels.offset_x)
+                    .step(0.1)
                     .range(-20.0..=20.0)
-                    .suffix(" mm across"),
+                    .unit("mm across"),
             );
             ui.add(
-                egui::DragValue::new(&mut state.labels.offset_y)
-                    .speed(0.1)
+                novo_theme::kit::NumberField::new(&mut state.labels.offset_y)
+                    .step(0.1)
                     .range(-20.0..=20.0)
-                    .suffix(" mm down"),
+                    .unit("mm down"),
             );
         });
         explain(ui, "Print at 100%, not fit to page", "Print at 100% (actual size), not fit to page. Test on plain paper and hold it against the sheet to the light.");
@@ -1534,16 +1535,16 @@ fn sheet_fields(ui: &mut egui::Ui, g: &mut SheetGrid) {
             .show(ui, |ui| {
                 let mm = |ui: &mut egui::Ui, v: &mut f64| {
                     ui.add(
-                        egui::DragValue::new(v)
-                            .speed(0.1)
+                        novo_theme::kit::NumberField::new(v)
+                            .step(0.1)
                             .range(0.0..=500.0)
-                            .suffix(" mm"),
+                            .unit("mm"),
                     );
                 };
                 ui.label("Columns");
-                ui.add(egui::DragValue::new(&mut g.cols).range(1..=50));
+                novo_theme::kit::count_field(ui, &mut g.cols, "", 1..=50);
                 ui.label("Rows");
-                ui.add(egui::DragValue::new(&mut g.rows).range(1..=100));
+                novo_theme::kit::count_field(ui, &mut g.rows, "", 1..=100);
                 ui.end_row();
                 ui.label("Label width");
                 mm(ui, &mut g.label_w);
@@ -1575,7 +1576,11 @@ fn tape_fields(ui: &mut egui::Ui, t: &mut TapeStock) {
             t.length_mm = if auto { None } else { Some(40.0) };
         }
         if let Some(len) = &mut t.length_mm {
-            ui.add(egui::DragValue::new(len).range(5.0..=300.0).suffix(" mm"));
+            ui.add(
+                novo_theme::kit::NumberField::new(len)
+                    .range(5.0..=300.0)
+                    .unit("mm"),
+            );
         }
     });
     explain(

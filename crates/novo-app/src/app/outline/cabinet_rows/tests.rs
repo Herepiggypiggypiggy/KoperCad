@@ -201,3 +201,30 @@ fn the_filter_shows_pages_only_or_cabinet_items_only() {
     )));
     assert_eq!(apply_filter(all.clone(), Filter::All), all);
 }
+
+#[test]
+fn cabinet_items_have_their_own_menus() {
+    use crate::app::outline::target_of;
+    use crate::app::outline::tree::{Item, menu};
+    let doc = mixed();
+    let all = rows(&doc, &BTreeSet::new());
+    let labels = |pred: &dyn Fn(&CabinetItem) -> bool| -> Vec<String> {
+        let row = all
+            .iter()
+            .find(|r| matches!(&r.kind, RowKind::Item { item, .. } if pred(item)))
+            .unwrap();
+        menu(doc.project(), &target_of(row).unwrap())
+            .into_iter()
+            .filter_map(|i| match i {
+                Item::Entry { label, .. } => Some(label),
+                _ => None,
+            })
+            .collect()
+    };
+    let cab = labels(&|i| matches!(i, CabinetItem::Cabinet));
+    assert_eq!(cab, ["Open cabinet", "Open in 3D", "Rename", "Properties…"]);
+    let surf = labels(&|i| matches!(i, CabinetItem::Surface(_)));
+    assert_eq!(surf, ["Show this surface", "Open in 3D"]);
+    let duct = labels(&|i| matches!(i, CabinetItem::Rail { duct: true, .. }));
+    assert_eq!(duct, ["Select this duct", "Open in 3D"]);
+}

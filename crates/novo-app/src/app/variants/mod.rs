@@ -951,15 +951,15 @@ fn option_editor(ui: &mut egui::Ui, def: &OptionDef, value: &mut Value) -> bool 
         }
         ParamKind::Choice => {
             let shown = value_text(value);
-            egui::ComboBox::from_id_salt(("option", &def.id))
-                .selected_text(shown)
-                .show_ui(ui, |ui| {
-                    for c in &def.spec.choices {
-                        if ui.selectable_label(value_text(value) == *c, c).clicked() {
-                            *value = def.check(&Value::Text(c.clone())).unwrap_or(before.clone());
-                        }
-                    }
-                });
+            let (labels, stale) = choice_labels(&def.spec.choices, &shown);
+            let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+            let mut at = choice_position(&def.spec.choices, &shown);
+            if !refs.is_empty()
+                && novo_theme::kit::dropdown(ui, ("option", &def.id), &mut at, &refs)
+                && let Some(c) = labels.get(at).filter(|_| !(stale && at == 0))
+            {
+                *value = def.check(&Value::Text(c.clone())).unwrap_or(before.clone());
+            }
         }
         ParamKind::Number => {
             let mut n = match value {
@@ -967,11 +967,11 @@ fn option_editor(ui: &mut egui::Ui, def: &OptionDef, value: &mut Value) -> bool 
                 Value::Float(f) => *f,
                 _ => 0.0,
             };
-            let mut drag = egui::DragValue::new(&mut n);
+            let mut field = novo_theme::kit::NumberField::new(&mut n).decimals(4);
             if let (Some(min), Some(max)) = (def.spec.min, def.spec.max) {
-                drag = drag.range(min..=max);
+                field = field.range(min..=max);
             }
-            ui.add(drag);
+            ui.add(field);
             *value = novo_workflow::expr::Val::Num(n).to_value();
         }
         _ => {
@@ -981,6 +981,25 @@ fn option_editor(ui: &mut egui::Ui, def: &OptionDef, value: &mut Value) -> bool 
         }
     }
     *value != before
+}
+
+/// The labels of a Choice dropdown. A stored value that is not one of the
+/// choices comes first with a note, so it is shown instead of the first
+/// choice; the flag says whether that extra entry is there.
+fn choice_labels(choices: &[String], stored: &str) -> (Vec<String>, bool) {
+    let mut labels = Vec::with_capacity(choices.len() + 1);
+    let stale = !choices.is_empty() && !choices.iter().any(|c| c == stored);
+    if stale {
+        labels.push(format!("{stored} (not in the list)"));
+    }
+    labels.extend(choices.iter().cloned());
+    (labels, stale)
+}
+
+/// The dropdown position of `stored`: its index in the choices, or 0 for a
+/// stale value, which is the extra first entry.
+fn choice_position(choices: &[String], stored: &str) -> usize {
+    choices.iter().position(|c| c == stored).unwrap_or(0)
 }
 
 fn add_option_form(
@@ -997,17 +1016,16 @@ fn add_option_form(
                 .desired_width(140.0),
         );
         ui.label("Kind");
-        egui::ComboBox::from_id_salt("new_option_kind")
-            .selected_text(match form.kind {
-                NewKind::YesNo => "Yes or no",
-                NewKind::Choice => "One of a list",
-                NewKind::Number => "Number",
-            })
-            .show_ui(ui, |ui| {
-                ui.selectable_value(&mut form.kind, NewKind::YesNo, "Yes or no");
-                ui.selectable_value(&mut form.kind, NewKind::Choice, "One of a list");
-                ui.selectable_value(&mut form.kind, NewKind::Number, "Number");
-            });
+        novo_theme::kit::dropdown_of(
+            ui,
+            "new_option_kind",
+            &mut form.kind,
+            &[
+                (NewKind::YesNo, "Yes or no"),
+                (NewKind::Choice, "One of a list"),
+                (NewKind::Number, "Number"),
+            ],
+        );
     });
     match form.kind {
         NewKind::Choice => {
@@ -1023,11 +1041,11 @@ fn add_option_form(
         NewKind::Number => {
             ui.horizontal(|ui| {
                 ui.label("Min");
-                ui.add(egui::DragValue::new(&mut form.min));
+                ui.add(novo_theme::kit::NumberField::new(&mut form.min));
                 ui.label("Max");
-                ui.add(egui::DragValue::new(&mut form.max));
+                ui.add(novo_theme::kit::NumberField::new(&mut form.max));
                 ui.label("Default");
-                ui.add(egui::DragValue::new(&mut form.default_number));
+                ui.add(novo_theme::kit::NumberField::new(&mut form.default_number));
             });
         }
         NewKind::YesNo => {}
@@ -1249,17 +1267,18 @@ fn condition_editor(
                         .find(|d| d.id == line.option)
                         .unwrap_or(&defs[0]);
                     let mut chosen = def.id.clone();
-                    egui::ComboBox::from_id_salt((key, i, "option"))
-                        .selected_text(def.label())
-                        .show_ui(ui, |ui| {
-                            // One line per option: the others are taken.
-                            for d in defs
-                                .iter()
-                                .filter(|d| d.id == def.id || !taken.contains(&d.id))
-                            {
-                                ui.selectable_value(&mut chosen, d.id.clone(), d.label());
-                            }
-                        });
+                    {
+                        // One line per option: the others are taken.
+                        let open: Vec<&OptionDef> = defs
+                            .iter()
+                            .filter(|d| d.id == def.id || !taken.contains(&d.id))
+                            .collect();
+                        let labels: Vec<&str> = open.iter().map(|d| d.label()).collect();
+                        let mut at = open.iter().position(|d| d.id == def.id).unwrap_or(0);
+                        if novo_theme::kit::dropdown(ui, (key, i, "option"), &mut at, &labels) {
+                            chosen = open[at].id.clone();
+                        }
+                    }
                     let mut def = def;
                     if let Some(d) = defs.iter().find(|d| d.id == chosen && d.id != def.id) {
                         def = d;
@@ -1268,26 +1287,25 @@ fn condition_editor(
                     }
                     let tests = tests_for(def);
                     if tests.len() > 1 {
-                        egui::ComboBox::from_id_salt((key, i, "test"))
-                            .selected_text(line.test.words())
-                            .show_ui(ui, |ui| {
-                                for t in tests {
-                                    changed |=
-                                        ui.selectable_value(&mut line.test, t, t.words()).changed();
-                                }
-                            });
+                        let choices: Vec<_> = tests.iter().map(|t| (*t, t.words())).collect();
+                        changed |= novo_theme::kit::dropdown_of(
+                            ui,
+                            (key, i, "test"),
+                            &mut line.test,
+                            &choices,
+                        );
                     } else {
                         ui.label(line.test.words());
                     }
                     match def.spec.kind {
                         ParamKind::Bool => {
                             let mut yes = line.value == Value::Bool(true);
-                            egui::ComboBox::from_id_salt((key, i, "value"))
-                                .selected_text(if yes { "yes" } else { "no" })
-                                .show_ui(ui, |ui| {
-                                    changed |= ui.selectable_value(&mut yes, true, "yes").changed();
-                                    changed |= ui.selectable_value(&mut yes, false, "no").changed();
-                                });
+                            changed |= novo_theme::kit::dropdown_of(
+                                ui,
+                                (key, i, "value"),
+                                &mut yes,
+                                &[(true, "yes"), (false, "no")],
+                            );
                             line.value = Value::Bool(yes);
                         }
                         ParamKind::Choice => {
@@ -1295,14 +1313,16 @@ fn condition_editor(
                                 Value::Text(t) => t.clone(),
                                 _ => String::new(),
                             };
-                            egui::ComboBox::from_id_salt((key, i, "value"))
-                                .selected_text(text.clone())
-                                .show_ui(ui, |ui| {
-                                    for c in &def.spec.choices {
-                                        changed |=
-                                            ui.selectable_value(&mut text, c.clone(), c).changed();
-                                    }
-                                });
+                            let (labels, stale) = choice_labels(&def.spec.choices, &text);
+                            let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+                            let mut at = choice_position(&def.spec.choices, &text);
+                            if !refs.is_empty()
+                                && novo_theme::kit::dropdown(ui, (key, i, "value"), &mut at, &refs)
+                                && let Some(c) = labels.get(at).filter(|_| !(stale && at == 0))
+                            {
+                                text = c.clone();
+                                changed = true;
+                            }
                             line.value = Value::Text(text);
                         }
                         _ => {
@@ -1314,11 +1334,13 @@ fn condition_editor(
                                 Value::Float(f) => *f,
                                 _ => 0.0,
                             });
-                            let mut drag = egui::DragValue::new(&mut n).speed(0.1);
+                            let mut field = novo_theme::kit::NumberField::new(&mut n)
+                                .step(0.1)
+                                .decimals(4);
                             if let (Some(lo), Some(hi)) = (def.spec.min, def.spec.max) {
-                                drag = drag.range(lo..=hi);
+                                field = field.range(lo..=hi);
                             }
-                            let response = ui.add(drag);
+                            let response = ui.add(field);
                             let finished = response.drag_stopped() || response.lost_focus();
                             if let Some(done) = draft.feed(n, response.changed(), finished) {
                                 line.value = novo_workflow::expr::Val::Num(done).to_value();
@@ -1425,6 +1447,20 @@ mod suite_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_stored_choice_outside_the_list_is_shown_first_and_not_replaced() {
+        let choices = vec!["400V".to_owned(), "480V".to_owned()];
+        let (labels, stale) = choice_labels(&choices, "230V");
+        assert!(stale);
+        assert_eq!(labels[0], "230V (not in the list)");
+        assert_eq!(labels.len(), 3);
+        assert_eq!(choice_position(&choices, "230V"), 0);
+        let (labels, stale) = choice_labels(&choices, "480V");
+        assert!(!stale);
+        assert_eq!(labels, choices);
+        assert_eq!(choice_position(&choices, "480V"), 1);
+    }
 
     #[test]
     fn a_drag_writes_once_when_it_ends() {

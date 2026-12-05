@@ -185,6 +185,28 @@ where
     response
 }
 
+/// A whole-number field over a `usize` (counts, rows, columns), inside `range`.
+pub fn count_field(
+    ui: &mut Ui,
+    value: &mut usize,
+    unit: &str,
+    range: RangeInclusive<usize>,
+) -> Response {
+    let mut v = *value as f64;
+    let (lo, hi) = (*range.start() as f64, *range.end() as f64);
+    let response = ui.add(
+        NumberField::new(&mut v)
+            .unit(unit)
+            .range(lo..=hi)
+            .step(1.0)
+            .decimals(0),
+    );
+    if response.changed() {
+        *value = v.round().clamp(lo, hi) as usize;
+    }
+    response
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
