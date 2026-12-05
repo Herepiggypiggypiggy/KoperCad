@@ -310,51 +310,44 @@ impl super::NovoApp {
                 };
                 ui.horizontal(|ui| {
                     ui.label("Motor");
-                    egui::ComboBox::from_id_salt("sim_motor")
-                        .selected_text(name(motor_symbol))
-                        .show_ui(ui, |ui| {
-                            for &m in &motors {
-                                ui.selectable_value(&mut state.motor, Some(m), name(m));
-                            }
-                        });
+                    let owned: Vec<String> = motors.iter().map(|&m| name(m)).collect();
+                    let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
+                    let mut at = motors.iter().position(|&m| m == motor_symbol).unwrap_or(0);
+                    if novo_theme::kit::dropdown(ui, "sim_motor", &mut at, &labels) {
+                        state.motor = Some(motors[at]);
+                    }
                 });
                 ui.horizontal(|ui| {
                     ui.label("Starter");
-                    egui::ComboBox::from_id_salt("sim_starter")
-                        .selected_text(state.starter.label())
-                        .show_ui(ui, |ui| {
-                            for s in StarterChoice::ALL {
-                                ui.selectable_value(&mut state.starter, s, s.label());
-                            }
-                        });
+                    let starters: Vec<(StarterChoice, &str)> =
+                        StarterChoice::ALL.iter().map(|s| (*s, s.label())).collect();
+                    novo_theme::kit::dropdown_of(ui, "sim_starter", &mut state.starter, &starters);
                 });
                 ui.horizontal(|ui| {
                     ui.label("Load");
-                    egui::ComboBox::from_id_salt("sim_load")
-                        .selected_text(state.load.label())
-                        .show_ui(ui, |ui| {
-                            for l in [LoadChoice::Constant, LoadChoice::Fan] {
-                                ui.selectable_value(&mut state.load, l, l.label());
-                            }
-                        });
+                    let loads: Vec<(LoadChoice, &str)> = [LoadChoice::Constant, LoadChoice::Fan]
+                        .iter()
+                        .map(|l| (*l, l.label()))
+                        .collect();
+                    novo_theme::kit::dropdown_of(ui, "sim_load", &mut state.load, &loads);
                     ui.add(
-                        egui::DragValue::new(&mut state.load_percent)
+                        novo_theme::kit::NumberField::new(&mut state.load_percent)
                             .range(0.0..=200.0)
-                            .suffix(" % of rated torque"),
+                            .unit("% of rated torque"),
                     );
                 });
                 ui.horizontal(|ui| {
                     ui.add(
-                        egui::DragValue::new(&mut state.load_inertia)
+                        novo_theme::kit::NumberField::new(&mut state.load_inertia)
                             .range(0.0..=50.0)
-                            .speed(0.05)
-                            .suffix(" × motor inertia (load)"),
+                            .step(0.05)
+                            .unit("× motor inertia (load)"),
                     );
                     ui.add(
-                        egui::DragValue::new(&mut state.ik_ka)
+                        novo_theme::kit::NumberField::new(&mut state.ik_ka)
                             .range(0.0..=100.0)
-                            .speed(0.1)
-                            .suffix(" kA supply, 0 = stiff"),
+                            .step(0.1)
+                            .unit("kA supply, 0 = stiff"),
                     );
                 });
                 let key = RunKey {
