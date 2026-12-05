@@ -26,18 +26,7 @@ mod checks;
 mod clipboard;
 mod commissioning;
 mod compare;
-mod controller_card;
-mod controller_import;
-mod controller_live;
-#[cfg(test)]
-mod controller_live_tests;
-mod controller_machine;
-#[cfg(test)]
-mod controller_machine_tests;
-mod controller_pad;
-#[cfg(test)]
-mod controller_pad_tests;
-mod controller_widgets;
+mod controller;
 mod count_words;
 mod crane;
 mod custom_device;

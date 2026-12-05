@@ -24,22 +24,22 @@ use novo_controller::gamepad::{
 };
 use novo_controller::{Action, ControlKind, Profile, Severity};
 
-use super::controller_live::{ControllerLive, HoldBy};
-use super::input_devices::InputService;
+use crate::app::controller::live::{ControllerLive, HoldBy};
+use crate::app::input_devices::InputService;
 
 /// How many lines the event log keeps.
 const LOG_LINES: usize = 6;
 
 /// What the next pad movement is waiting to fill in (the "listen" buttons of the editor).
 #[derive(Debug, Clone, PartialEq)]
-pub(super) enum Listen {
+pub(in crate::app) enum Listen {
     Axis(usize),
     Button(usize),
     Deadman,
 }
 
 /// The calibration wizard window and its engine.
-pub(super) struct Wizard {
+pub(in crate::app) struct Wizard {
     cal: Calibrator,
     pairs: Vec<(String, String)>,
     inputs: Vec<String>,
@@ -48,7 +48,7 @@ pub(super) struct Wizard {
 
 impl Wizard {
     #[cfg(test)]
-    pub(super) fn phase(&self) -> CalPhase {
+    pub(in crate::app) fn phase(&self) -> CalPhase {
         self.cal.phase()
     }
 }
@@ -58,46 +58,46 @@ impl Wizard {
 pub(crate) struct PadHost {
     service: Option<InputService>,
     /// The maps by controller instance, saved in the project.
-    pub(super) maps: BTreeMap<String, GamepadMap>,
+    pub(in crate::app) maps: BTreeMap<String, GamepadMap>,
     mappers: BTreeMap<String, PadMapper>,
     /// The pad drives the selected controller. Off: the pad is only watched (test).
-    pub(super) drive: bool,
+    pub(in crate::app) drive: bool,
     /// What the mapper asked for last frame, with the instance it was worked out for.
-    pub(super) last: Option<(String, PadOutput)>,
+    pub(in crate::app) last: Option<(String, PadOutput)>,
     /// The chosen device's state last frame, as read.
-    pub(super) input: InputState,
-    pub(super) device_name: String,
+    pub(in crate::app) input: InputState,
+    pub(in crate::app) device_name: String,
     was_connected: Option<bool>,
     log: VecDeque<String>,
     /// Pad holds set in the controller, to let go of them.
     holding: BTreeSet<(String, String)>,
     /// The instance the mapper ran for last frame.
     active: Option<String>,
-    pub(super) editor: bool,
-    pub(super) wizard: Option<Wizard>,
-    pub(super) listen: Option<(Listen, InputState)>,
+    pub(in crate::app) editor: bool,
+    pub(in crate::app) wizard: Option<Wizard>,
+    pub(in crate::app) listen: Option<(Listen, InputState)>,
     /// A map was edited; the project gets it when no pointer button is down.
-    pub(super) edit_pending: bool,
+    pub(in crate::app) edit_pending: bool,
     /// The section was drawn this frame (keeps the monitor live).
-    pub(super) seen: bool,
+    pub(in crate::app) seen: bool,
 }
 
 impl PadHost {
     /// Replace the maps (the project was read).
-    pub(super) fn set_maps(&mut self, maps: BTreeMap<String, GamepadMap>) {
+    pub(in crate::app) fn set_maps(&mut self, maps: BTreeMap<String, GamepadMap>) {
         self.maps = maps;
         self.mappers.clear();
     }
 
     /// A controller instance was removed.
-    pub(super) fn forget(&mut self, id: &str) {
+    pub(in crate::app) fn forget(&mut self, id: &str) {
         self.maps.remove(id);
         self.mappers.remove(id);
         self.holding.retain(|(i, _)| i != id);
     }
 
     /// Start reading devices (the first time the section is opened or the pad is switched on).
-    pub(super) fn ensure_service(&mut self) {
+    pub(in crate::app) fn ensure_service(&mut self) {
         if self.service.is_none() {
             let mut svc = InputService::platform();
             svc.poll();
@@ -113,13 +113,13 @@ impl PadHost {
     }
 
     /// Whether anything about the pad needs frames without other input.
-    pub(super) fn wants_frames(&self) -> bool {
+    pub(in crate::app) fn wants_frames(&self) -> bool {
         self.service.is_some() && (self.seen || self.drive || self.editor || self.wizard.is_some())
     }
 
     /// Test hook: the service in use.
     #[cfg(test)]
-    pub(super) fn set_service(&mut self, service: InputService) {
+    pub(in crate::app) fn set_service(&mut self, service: InputService) {
         self.service = Some(service);
     }
 }
@@ -140,7 +140,7 @@ impl ControllerLive {
     /// One frame of the pad: read the device, work out what the map asks of the selected
     /// controller and, when the pad drives it, apply that. `focused` is false while the window
     /// is in the background: the pad then counts as hands off (not as unplugged).
-    pub(super) fn pad_frame(&mut self, focused: bool) {
+    pub(in crate::app) fn pad_frame(&mut self, focused: bool) {
         let Some(svc) = self.pad.service.as_mut() else {
             self.pad_release_all();
             return;
@@ -239,7 +239,7 @@ impl ControllerLive {
     }
 
     /// The card is closed or the live view is off: the pad lets go of everything it holds.
-    pub(super) fn pad_card_closed(&mut self) {
+    pub(in crate::app) fn pad_card_closed(&mut self) {
         if self.pad.holding.is_empty() && self.pad.active.is_none() {
             return;
         }
@@ -248,7 +248,7 @@ impl ControllerLive {
     }
 
     /// Let go of everything the pad holds.
-    pub(super) fn pad_release_all(&mut self) {
+    pub(in crate::app) fn pad_release_all(&mut self) {
         let held: Vec<(String, String)> = self.pad.holding.iter().cloned().collect();
         for (instance, control) in held {
             self.hold(&instance, &control, HoldBy::Pad, None);
@@ -258,7 +258,7 @@ impl ControllerLive {
 
     /// The pad stops acting (card closed, drive switched off): everything released and the
     /// mapper starts afresh the next time, so a deflected stick must return to neutral first.
-    pub(super) fn pad_stop(&mut self) {
+    pub(in crate::app) fn pad_stop(&mut self) {
         self.pad_release_all();
         self.pad.mappers.clear();
         self.pad.last = None;
@@ -266,7 +266,7 @@ impl ControllerLive {
     }
 
     /// Switch driving on or off.
-    pub(super) fn pad_set_drive(&mut self, on: bool) {
+    pub(in crate::app) fn pad_set_drive(&mut self, on: bool) {
         if self.pad.drive == on {
             return;
         }
@@ -286,7 +286,7 @@ impl ControllerLive {
     }
 
     /// Fill the entry the person is listening for from the first thing the pad does.
-    pub(super) fn pad_listen(&mut self, raw: &InputState) {
+    pub(in crate::app) fn pad_listen(&mut self, raw: &InputState) {
         let Some((what, base)) = self.pad.listen.clone() else {
             return;
         };
@@ -344,7 +344,7 @@ impl ControllerLive {
 
     /// Hand the edited maps to the project once no pointer button is down (a slider drag is one
     /// undo step, not one per frame).
-    pub(super) fn pad_commit(&mut self, pointer_down: bool) {
+    pub(in crate::app) fn pad_commit(&mut self, pointer_down: bool) {
         if self.pad.edit_pending && !pointer_down {
             self.pad.edit_pending = false;
             self.changed();
@@ -353,7 +353,7 @@ impl ControllerLive {
 
     /// Opens the calibration wizard for the axes of the selected map (the four sticks when it
     /// has none).
-    pub(super) fn pad_open_wizard(&mut self) {
+    pub(in crate::app) fn pad_open_wizard(&mut self) {
         self.pad.ensure_service();
         let id = self.selected.clone().unwrap_or_default();
         let mut inputs: Vec<String> = Vec::new();
@@ -390,7 +390,7 @@ impl ControllerLive {
     }
 
     /// Writes a map suggested for the selected controller's profile.
-    pub(super) fn pad_suggest(&mut self, profile: &Profile) {
+    pub(in crate::app) fn pad_suggest(&mut self, profile: &Profile) {
         let Some(id) = self.selected.clone() else {
             return;
         };
@@ -454,13 +454,13 @@ fn bar(ui: &mut egui::Ui, value: f64, signed: bool, ticks: &[f64], width: f32) -
 }
 
 /// What the section asks the card to do.
-pub(super) enum PadAction {
+pub(in crate::app) enum PadAction {
     OpenEditor,
     OpenWizard,
 }
 
 /// The Gamepad section of the Controller card.
-pub(super) fn section(
+pub(in crate::app) fn section(
     ui: &mut egui::Ui,
     ctl: &mut ControllerLive,
     id: &str,
@@ -747,7 +747,7 @@ fn num(ui: &mut egui::Ui, value: &mut f64, range: std::ops::RangeInclusive<f64>,
 }
 
 /// The map editor window.
-pub(super) fn editor(ctx: &egui::Context, ctl: &mut ControllerLive) {
+pub(in crate::app) fn editor(ctx: &egui::Context, ctl: &mut ControllerLive) {
     if !ctl.pad.editor {
         return;
     }
@@ -800,8 +800,8 @@ pub(super) fn editor(ctx: &egui::Context, ctl: &mut ControllerLive) {
         .chain(["left_trigger".to_owned(), "right_trigger".to_owned()])
         .collect();
 
-    super::panel::dialog(ctx, "Gamepad map", [560.0, 520.0])
-        .open(super::panel::esc(ctx, &mut open))
+    crate::app::panel::dialog(ctx, "Gamepad map", [560.0, 520.0])
+        .open(crate::app::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
             ui.add(
                 egui::Label::new(
@@ -1088,7 +1088,7 @@ pub(super) fn editor(ctx: &egui::Context, ctl: &mut ControllerLive) {
 // ---- the calibration wizard ----
 
 /// The calibration window.
-pub(super) fn wizard(ctx: &egui::Context, ctl: &mut ControllerLive) {
+pub(in crate::app) fn wizard(ctx: &egui::Context, ctl: &mut ControllerLive) {
     let Some(w) = ctl.pad.wizard.as_ref() else {
         return;
     };
@@ -1112,8 +1112,8 @@ pub(super) fn wizard(ctx: &egui::Context, ctl: &mut ControllerLive) {
     let message = w.message.clone();
     let connected = raw.connected;
 
-    super::panel::dialog(ctx, "Calibrate gamepad", [420.0, 0.0])
-        .open(super::panel::esc(ctx, &mut open))
+    crate::app::panel::dialog(ctx, "Calibrate gamepad", [420.0, 0.0])
+        .open(crate::app::panel::esc(ctx, &mut open))
         .show(ctx, |ui| {
             ui.add(
                 egui::Label::new(
@@ -1234,7 +1234,7 @@ pub(super) fn wizard(ctx: &egui::Context, ctl: &mut ControllerLive) {
 impl ControllerLive {
     /// Take the calibration into the map of the selected controller and close the wizard. When
     /// an axis was not moved far enough the wizard stays open and says which.
-    pub(super) fn pad_wizard_finish(&mut self) -> bool {
+    pub(in crate::app) fn pad_wizard_finish(&mut self) -> bool {
         let Some(result) = self.pad.wizard.as_ref().map(|w| w.cal.finish()) else {
             return false;
         };
