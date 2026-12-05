@@ -839,6 +839,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 24251-undersized-wire-in-the-issues-list | Issues: a wire thinner than its run needs is listed with the section it needs | Check | both |  | 8 | - |
 | 24252-wire-list-short-circuit-undersized | Wire list: a wire that cannot take the breaker's let-through energy says undersized | Reports | both |  | 11 | - |
 | 24253-thin-protective-wire-in-the-issues-list | Issues: a protective wire thinner than its phases need is listed as an error | Check | both |  | 7 | - |
+| 24260-cabinet-plate-draws-unsized-wires-at-their-needed-section | Cabinet plate: a wire with no section is drawn at the section its load needs, marked as an estimate | Cabinet | both |  | 21 | - |
 | 2430-drive-hoist-floor | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1366x768) | Simulate | 1366x768 |  | 27 | - |
 | 2430b-drive-hoist-floor-1920 | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1920x1080) | Simulate | 1920x1080 |  | 27 | - |
 | 2431-drive-hoist-floor-property-section | Drive hoist property section: floor under the hook, rope stiffness and rope damping rows on the motor (1366x768) | Simulate | 1366x768 |  | 21 | - |
