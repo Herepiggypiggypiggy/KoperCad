@@ -1,0 +1,21 @@
+@title The Inspector opens docked in the right strip, its tag field at the top (1366x768)
+@area Windows
+@sizes 1366x768
+# Guard for window framework v2 (PR 2480): selecting a device docks the Inspector by default at this width. On main it floats over the sheet and its tag field is not under the pointer at the top of the right strip, so the typed tag below never lands.
+open_starter_example
+wait 30
+click 353 246
+wait 40
+shot selected
+check_layout
+double_click 1160 104
+wait 4
+key ctrl+a
+wait 2
+text "ZZ9"
+wait 3
+key Enter
+wait 10
+expect "ZZ9"
+shot renamed
+check_layout
