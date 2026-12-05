@@ -460,6 +460,7 @@ impl NovoApp {
             .flatten();
         let mut chosen: Option<Action> = None;
         let mut dismiss = false;
+        let mut show_in_list = false;
         let mut step: Option<FlagId> = None;
         let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
         let area = egui::Area::new(egui::Id::new("flag_popover"))
@@ -532,6 +533,10 @@ impl NovoApp {
                                 chosen = Some(action.clone());
                             }
                         }
+                        // Every finding the checks made has a row in the Problems list.
+                        if index.is_some() && ui.button("Show in list").clicked() {
+                            show_in_list = true;
+                        }
                         if flag.life == Life::Until
                             && flag.source == Source::Shell
                             && ui.button("Dismiss").clicked()
@@ -559,6 +564,10 @@ impl NovoApp {
         if let Some(action) = chosen {
             close = true;
             self.run_flag_action(&flag, index, action, ctx);
+        }
+        if show_in_list && let Some(i) = index {
+            close = true;
+            self.show_in_problem_list(i);
         }
         if dismiss {
             close = true;

@@ -22,14 +22,16 @@ impl PageView {
     pub fn label(self) -> &'static str {
         match self {
             PageView::Function => "Groups",
-            PageView::Location => "Cabinets",
+            PageView::Location => "Locations",
         }
     }
 
     pub fn hover(self) -> &'static str {
         match self {
             PageView::Function => "Page groups, with their cabinets inside",
-            PageView::Location => "Cabinets, with their page groups inside",
+            PageView::Location => {
+                "Locations: pages, page groups and each cabinet's plate, doors and rails"
+            }
         }
     }
 }
