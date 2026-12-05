@@ -1,6 +1,6 @@
 # UI kit: handoff
 
-Branch `claude/project-thread-6dk8or` (both repos list it; work is in kopercad). PR: see PROGRESS.md for the number and head SHA.
+Merged: PR 2477 (2026-12-05). Follow-up work goes in new PRs from main.
 
 State: components, gallery and lint are written and tested; the PR goes to the even/odd lead via the coordinator.
 

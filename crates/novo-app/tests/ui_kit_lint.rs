@@ -1,15 +1,16 @@
-//! UI kit lint (readiness plan M1, warning mode).
+//! UI kit lint (readiness plan M1, ratchet mode).
 //!
 //! Scans the `novo-app` sources for code that builds by hand what the UI kit
 //! (`novo_theme::kit`, `novo_theme::widgets`) and the window framework
 //! (`app/panel.rs`) already provide, and reports the counts per rule with the
-//! first few places. It does not fail the build yet: milestone M3 turns it
-//! into an error once every window is migrated.
+//! first few places. It fails the build on new violations only (ratchet); milestone M3 turns it
+//! into an error once every window is migrated (it fails on new violations only).
 //!
 //! Modes, chosen with the environment variable `KOPERCAD_UI_LINT`:
-//! - unset or `warn`: print the report, always pass (today's mode);
-//! - `ratchet`: fail when a rule's count is above `ui_kit_lint_baseline.txt`,
-//!   so no new violation can be added while the old ones are migrated;
+//! - unset or `ratchet`: fail when a rule's count is above
+//!   `ui_kit_lint_baseline.txt`, so no new violation can be added while the old
+//!   ones are migrated. Migrating code lowers the baseline in the same PR;
+//! - `warn`: print the report, always pass;
 //! - `error`: fail on any violation (the M3 mode);
 //! - `baseline`: print the current counts in the baseline file's format.
 //!
@@ -57,6 +58,8 @@ const RULES: &[Rule] = &[
             "Color32::DARK_",
             "Color32::GRAY",
         ],
+        // Colours of a sheet of paper in a preview are named in
+        // `novo_theme::paper`, not exempted here.
         exempt: &["theme.rs"],
     },
     Rule {
@@ -232,7 +235,7 @@ fn ui_kit_lint() {
 
     println!(
         "UI kit lint ({} mode)",
-        if mode.is_empty() { "warn" } else { &mode }
+        if mode.is_empty() { "ratchet" } else { &mode }
     );
     for r in ALL_RULES {
         println!("  {r}: {}  ({})", count(r), advice(r));
@@ -243,12 +246,13 @@ fn ui_kit_lint() {
 
     let base = baseline();
     let failures: Vec<String> = match mode.as_str() {
+        "warn" => Vec::new(),
         "error" => ALL_RULES
             .iter()
             .filter(|r| count(r) > 0)
             .map(|r| format!("{r}: {} violations", count(r)))
             .collect(),
-        "ratchet" => ALL_RULES
+        _ => ALL_RULES
             .iter()
             .filter(|r| count(r) > base.get(**r).copied().unwrap_or(0))
             .map(|r| {
@@ -259,7 +263,6 @@ fn ui_kit_lint() {
                 )
             })
             .collect(),
-        _ => Vec::new(),
     };
     assert!(failures.is_empty(), "UI kit lint: {failures:?}");
 }
