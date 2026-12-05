@@ -31,16 +31,23 @@ const GOLDEN: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/tests/golden/v0.1-motor-starter.novo"
 );
+/// The file the current schema (4: heat set-up in the structure record) writes.
+const GOLDEN_V4: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/tests/golden/v0.2-motor-starter.novo"
+);
 const GOLDEN_JSON: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/tests/golden/v0.1-motor-starter.json"
 );
 const SIDECAR: (&str, &str) = ("commissioning", "{\"checks\":[],\"punch\":[]}");
 
-/// The schema version KoperCAD 0.1 writes. If this fails, a migration was
-/// added: that is allowed, but the golden file must stay as it is and a
-/// golden file for the new version must be added beside it.
+/// The schema version KoperCAD 0.1 writes: `GOLDEN` stays a schema 3 file
+/// for good and must keep opening (with an upgrade and a backup). Schema 4
+/// moved the heat set-up into the structure record; `GOLDEN_V4` is the file
+/// of that version. A later migration adds a golden file beside these.
 const V0_1_SCHEMA: u32 = 3;
+const CURRENT_SCHEMA: u32 = 4;
 
 /// The project in the golden file and the id of its issued revision.
 fn golden_project() -> (Project, RevisionId) {
@@ -67,9 +74,9 @@ fn regenerate_golden() {
         return;
     }
     let (project, revision) = golden_project();
-    std::fs::create_dir_all(Path::new(GOLDEN).parent().unwrap()).unwrap();
-    let _ = std::fs::remove_file(GOLDEN);
-    let mut file = ProjectFile::create(GOLDEN, &project).unwrap();
+    std::fs::create_dir_all(Path::new(GOLDEN_V4).parent().unwrap()).unwrap();
+    let _ = std::fs::remove_file(GOLDEN_V4);
+    let mut file = ProjectFile::create(GOLDEN_V4, &project).unwrap();
     file.put_snapshot(revision, &project).unwrap();
     file.put_sidecar(SIDECAR.0, SIDECAR.1).unwrap();
     file.close().unwrap();
@@ -82,7 +89,15 @@ fn temp() -> (tempfile::TempDir, PathBuf) {
     (dir, path)
 }
 
+/// A copy of the golden file of the current schema.
 fn golden_copy() -> (tempfile::TempDir, PathBuf) {
+    let (dir, path) = temp();
+    std::fs::copy(GOLDEN_V4, &path).unwrap();
+    (dir, path)
+}
+
+/// A copy of the schema 3 golden file KoperCAD 0.1 wrote.
+fn golden_v3_copy() -> (tempfile::TempDir, PathBuf) {
     let (dir, path) = temp();
     std::fs::copy(GOLDEN, &path).unwrap();
     (dir, path)
@@ -119,10 +134,32 @@ fn set_user_version(path: &Path, version: u32) {
 #[test]
 fn the_golden_file_is_schema_v0_1_and_this_build_still_writes_it() {
     assert_eq!(user_version(Path::new(GOLDEN)), V0_1_SCHEMA);
+    assert_eq!(user_version(Path::new(GOLDEN_V4)), CURRENT_SCHEMA);
     assert_eq!(
         schema::SCHEMA_VERSION,
-        V0_1_SCHEMA,
-        "the schema moved past 0.1: keep this golden file, add one for the new version"
+        CURRENT_SCHEMA,
+        "the schema moved: keep these golden files, add one for the new version"
+    );
+}
+
+#[test]
+fn the_schema_3_golden_file_upgrades_with_a_backup_and_gives_the_pinned_json() {
+    let (dir, path) = golden_v3_copy();
+    let before = std::fs::read(&path).unwrap();
+    assert_eq!(ProjectFile::read(&path).unwrap().to_json(), expected_json());
+    assert_eq!(std::fs::read(&path).unwrap(), before, "read never writes");
+    let opened = Session::open(&path).unwrap();
+    assert_eq!(opened.project.to_json(), expected_json());
+    opened.session.close().unwrap();
+    assert_eq!(user_version(&path), CURRENT_SCHEMA);
+    let backup = dir.path().join(format!(
+        "{}.v3.bak",
+        path.file_name().unwrap().to_string_lossy()
+    ));
+    assert_eq!(user_version(&backup), V0_1_SCHEMA);
+    assert_eq!(
+        ProjectFile::read(&backup).unwrap().to_json(),
+        expected_json()
     );
 }
 
@@ -199,7 +236,7 @@ fn downgrade(path: &Path, version: u32) {
 
 #[test]
 fn schema_1_and_2_files_upgrade_keep_a_backup_and_lose_no_drawing_data() {
-    for version in [1, 2] {
+    for version in [1, 2, 3] {
         let (dir, path) = golden_copy();
         downgrade(&path, version);
         assert_eq!(user_version(&path), version);
@@ -212,7 +249,7 @@ fn schema_1_and_2_files_upgrade_keep_a_backup_and_lose_no_drawing_data() {
         let opened = Session::open(&path).unwrap();
         assert_eq!(opened.project.to_json(), expected_json(), "v{version}");
         opened.session.close().unwrap();
-        assert_eq!(user_version(&path), V0_1_SCHEMA);
+        assert_eq!(user_version(&path), CURRENT_SCHEMA);
 
         let backup = dir.path().join(format!(
             "{}.v{version}.bak",
@@ -298,7 +335,7 @@ fn the_record_rows_of_the_pinned_record_fixture_load_from_a_database() {
 #[test]
 fn a_file_from_a_newer_schema_is_refused_with_a_readable_message_and_untouched() {
     let (dir, path) = golden_copy();
-    set_user_version(&path, V0_1_SCHEMA + 1);
+    set_user_version(&path, CURRENT_SCHEMA + 1);
     let before = std::fs::read(&path).unwrap();
 
     let message = |err: StorageError| {
@@ -307,7 +344,7 @@ fn a_file_from_a_newer_schema_is_refused_with_a_readable_message_and_untouched()
     };
     let m = message(Session::open(&path).map(|_| ()).unwrap_err());
     assert!(m.contains("newer version of KoperCAD"), "{m}");
-    assert!(m.contains(&format!("format {}", V0_1_SCHEMA + 1)), "{m}");
+    assert!(m.contains(&format!("format {}", CURRENT_SCHEMA + 1)), "{m}");
     assert!(m.contains("Motor starter"), "names the file: {m}");
     message(ProjectFile::read(&path).map(|_| ()).unwrap_err());
     message(ProjectFile::open(&path).map(|_| ()).unwrap_err());
@@ -339,7 +376,7 @@ fn a_file_from_a_newer_schema_is_refused_with_a_readable_message_and_untouched()
 #[test]
 fn a_newer_file_cannot_be_replaced_by_save_or_save_as_over_it() {
     let (dir, path) = golden_copy();
-    set_user_version(&path, V0_1_SCHEMA + 1);
+    set_user_version(&path, CURRENT_SCHEMA + 1);
     let before = std::fs::read(&path).unwrap();
     // Creating a project at the newer file's path is the "save over" route
     // of an older build: it replaces the file only when it is not a project
