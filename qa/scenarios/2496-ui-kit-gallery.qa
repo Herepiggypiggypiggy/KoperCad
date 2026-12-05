@@ -21,6 +21,9 @@ check_layout
 click_text Buttons
 wait 6
 shot buttons-dark
+# Close the gallery so Preferences has the whole pane and Appearance is on screen.
+key Escape
+wait 6
 key ctrl+k
 wait 6
 text preferences
@@ -29,9 +32,18 @@ key Enter
 wait 10
 click_text Light
 wait 10
+expect "Light"
 key Escape
 wait 6
-click_text Inputs
+key ctrl+k
 wait 6
+text ui kit gallery
+wait 8
+key Enter
+wait 10
 shot inputs-light
+check_layout
+click_text Rows
+wait 6
+shot rows-light
 check_layout
