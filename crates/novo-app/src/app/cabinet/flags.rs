@@ -221,8 +221,88 @@ pub(in crate::app) struct Drawn {
     pub(in crate::app) clicked: Option<(FlagId, egui::Pos2)>,
     /// The pointer is over a triangle: the device's own tooltip stays quiet.
     pub(in crate::app) hovered: bool,
+    /// How many triangles were drawn (after merging a crowd into badges).
+    pub(in crate::app) drawn_count: usize,
     /// Screen centres of the triangles, for tests and lessons.
     pub(in crate::app) centres: Vec<(Spot, egui::Pos2)>,
+}
+
+/// What the last plate paint drew: (triangles with their badges, flags under
+/// them). The scene dump reads it for the QA guard scenarios.
+static DRAWN: std::sync::Mutex<(usize, usize)> = std::sync::Mutex::new((0, 0));
+
+/// The triangles and flags the last plate paint drew.
+pub(in crate::app) fn drawn() -> (usize, usize) {
+    DRAWN.lock().map_or((0, 0), |d| *d)
+}
+
+pub(in crate::app) fn set_drawn(triangles: usize, flags: usize) {
+    if let Ok(mut d) = DRAWN.lock() {
+        *d = (triangles, flags);
+    }
+}
+
+/// More triangles than this on a plate and neighbours merge into count
+/// badges, widening step by step through [`CROWD_RADII`] until at most this
+/// many remain (readiness plan 5.6: aggregate when crowded).
+pub(in crate::app) const CROWD_SPOTS: usize = 8;
+/// The merge radii, px, tried in turn once a plate is crowded.
+pub(in crate::app) const CROWD_RADII: [f32; 4] = [30.0, 60.0, 120.0, 220.0];
+
+/// Groups indices of `points` that lie within `radius` of an earlier group's
+/// first point, in order.
+fn group_within(points: &[egui::Pos2], radius: f32) -> Vec<Vec<usize>> {
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (i, at) in points.iter().enumerate() {
+        match groups
+            .iter_mut()
+            .find(|g| points[g[0]].distance(*at) <= radius)
+        {
+            Some(g) => g.push(i),
+            None => groups.push(vec![i]),
+        }
+    }
+    groups
+}
+
+/// The groups of triangles to draw: one per triangle while at most
+/// [`CROWD_SPOTS`] are on the plate, else neighbours merged with the first
+/// radius of [`CROWD_RADII`] that leaves few enough (the widest if none does).
+pub(in crate::app) fn merge_crowd(points: &[egui::Pos2]) -> Vec<Vec<usize>> {
+    if points.len() <= CROWD_SPOTS {
+        return (0..points.len()).map(|i| vec![i]).collect();
+    }
+    for radius in CROWD_RADII {
+        let groups = group_within(points, radius);
+        if groups.len() <= CROWD_SPOTS {
+            return groups;
+        }
+    }
+    group_within(points, CROWD_RADII[3])
+}
+
+/// One cluster out of several: the flags of all of them, red if any is.
+fn combine(parts: &[&Cluster]) -> Cluster {
+    if let [one] = parts {
+        return (*one).clone();
+    }
+    let ids: Vec<FlagId> = parts.iter().flat_map(|c| c.ids.iter().copied()).collect();
+    let red = parts.iter().any(|c| c.red);
+    let unchecked = !red && parts.iter().all(|c| c.unchecked);
+    let text = parts
+        .iter()
+        .map(|c| c.text.as_str())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let first = parts[0].name.split(" and ").next().unwrap_or("").to_owned();
+    Cluster {
+        spot: parts[0].spot,
+        name: format!("{first} and {} more", ids.len() - 1),
+        ids,
+        red,
+        unchecked,
+        text,
+    }
 }
 
 /// Paints the triangles over the plate (`rect` is the canvas widget's screen
@@ -243,6 +323,7 @@ pub(in crate::app) fn draw(
     let pal = *novo_theme::Palette::of(ui);
     let painter = ui.painter_at(rect.expand(2.0));
     let mut out = Drawn::default();
+    let mut placed: Vec<(&Cluster, egui::Pos2)> = Vec::new();
     for c in clusters {
         let at = match c.spot {
             Spot::Device(id) => {
@@ -267,6 +348,21 @@ pub(in crate::app) fn draw(
             at.x.clamp(rect.min.x + GLYPH * 0.6, rect.max.x - GLYPH * 0.6),
             at.y.clamp(rect.min.y + GLYPH * 0.6, rect.max.y - GLYPH * 0.6),
         );
+        placed.push((c, at));
+    }
+    // A crowded plate shows a few count badges, not a triangle per device.
+    let points: Vec<egui::Pos2> = placed.iter().map(|(_, at)| *at).collect();
+    let merged: Vec<(Cluster, egui::Pos2)> = merge_crowd(&points)
+        .into_iter()
+        .map(|g| {
+            let parts: Vec<&Cluster> = g.iter().map(|i| placed[*i].0).collect();
+            (combine(&parts), placed[g[0]].1)
+        })
+        .collect();
+    out.drawn_count = merged.len();
+    set_drawn(merged.len(), merged.iter().map(|(c, _)| c.ids.len()).sum());
+    for (c, at) in &merged {
+        let at = *at;
         let hit = egui::Rect::from_center_size(at, egui::vec2(HIT, HIT));
         let key = c.ids.first().map_or(0, |i| i.0);
         let response = ui.interact(
