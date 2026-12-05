@@ -508,24 +508,34 @@ pub(in crate::app) fn section(
             .find(|(i, _, _)| Some(i) == chosen.as_ref())
             .map(|(_, n, _)| n.clone())
             .unwrap_or_else(|| "Choose a device".to_owned());
-        egui::ComboBox::from_id_salt(("pad_device", id))
-            .selected_text(current)
-            .width(200.0)
-            .show_ui(ui, |ui| {
-                for (dev, name, on) in &devices {
-                    let label = if *on {
-                        name.clone()
-                    } else {
-                        format!("{name} (not connected)")
-                    };
-                    if ui
-                        .selectable_label(chosen.as_deref() == Some(dev.as_str()), label)
-                        .clicked()
-                    {
-                        pick = Some(dev.clone());
-                    }
-                }
-            });
+        // Entry 0 is the prompt while no listed device is chosen; the devices follow.
+        let has_choice = devices.iter().any(|(i, _, _)| Some(i) == chosen.as_ref());
+        let mut labels: Vec<String> = Vec::new();
+        if !has_choice {
+            labels.push(current);
+        }
+        labels.extend(devices.iter().map(|(_, name, on)| {
+            if *on {
+                name.clone()
+            } else {
+                format!("{name} (not connected)")
+            }
+        }));
+        let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+        let offset = usize::from(!has_choice);
+        let mut at = if has_choice {
+            devices
+                .iter()
+                .position(|(i, _, _)| Some(i) == chosen.as_ref())
+                .unwrap_or(0)
+        } else {
+            0
+        };
+        if novo_theme::kit::dropdown_sized(ui, ("pad_device", id), &mut at, &refs, 200.0).1
+            && at >= offset
+        {
+            pick = Some(devices[at - offset].0.clone());
+        }
         let connected = ctl.pad.input.connected;
         ui.horizontal(|ui| {
             ui.colored_label(
@@ -722,26 +732,34 @@ fn combo(
     value: &mut String,
     options: &[String],
 ) {
-    egui::ComboBox::from_id_salt(salt)
-        .selected_text(if value.is_empty() {
-            "choose…".to_owned()
+    // Entry 0 is the prompt while nothing is chosen.
+    let empty = value.is_empty() || !options.contains(value);
+    let mut labels: Vec<&str> = Vec::with_capacity(options.len() + 1);
+    if empty {
+        labels.push(if value.is_empty() {
+            "choose…"
         } else {
-            value.clone()
-        })
-        .width(96.0)
-        .show_ui(ui, |ui| {
-            for o in options {
-                ui.selectable_value(value, o.clone(), o);
-            }
+            value.as_str()
         });
+    }
+    labels.extend(options.iter().map(String::as_str));
+    let offset = usize::from(empty);
+    let mut at = if empty {
+        0
+    } else {
+        options.iter().position(|o| o == value).unwrap_or(0)
+    };
+    if novo_theme::kit::dropdown_sized(ui, salt, &mut at, &labels, 96.0).1 && at >= offset {
+        *value = options[at - offset].clone();
+    }
 }
 
 fn num(ui: &mut egui::Ui, value: &mut f64, range: std::ops::RangeInclusive<f64>, tip: &str) {
     ui.add(
-        egui::DragValue::new(value)
+        novo_theme::kit::NumberField::new(value)
             .range(range)
-            .speed(0.005)
-            .fixed_decimals(2),
+            .step(0.005)
+            .decimals(2),
     )
     .on_hover_text(tip);
 }
@@ -820,13 +838,14 @@ pub(in crate::app) fn editor(ctx: &egui::Context, ctl: &mut ControllerLive) {
                     suggest = true;
                 }
                 ui.label("When the pad is lost:");
-                egui::ComboBox::from_id_salt("pad_on_disconnect")
-                    .selected_text(map.on_disconnect.label())
-                    .show_ui(ui, |ui| {
-                        for l in LinkLoss::ALL {
-                            ui.selectable_value(&mut map.on_disconnect, l, l.label());
-                        }
-                    });
+                let losses: Vec<(LinkLoss, &str)> =
+                    LinkLoss::ALL.iter().map(|l| (*l, l.label())).collect();
+                novo_theme::kit::dropdown_of(
+                    ui,
+                    "pad_on_disconnect",
+                    &mut map.on_disconnect,
+                    &losses,
+                );
             });
             ui.checkbox(
                 &mut map.neutral_required,
@@ -864,26 +883,28 @@ pub(in crate::app) fn editor(ctx: &egui::Context, ctl: &mut ControllerLive) {
                     let mut c = d.control.clone().unwrap_or_default();
                     let mut options = vec![String::new()];
                     options.extend(deadman_controls.iter().cloned());
-                    egui::ComboBox::from_id_salt("pad_deadman_control")
-                        .selected_text(if c.is_empty() {
-                            "no control"
-                        } else {
-                            c.as_str()
-                        })
-                        .width(96.0)
-                        .show_ui(ui, |ui| {
-                            for o in &options {
-                                ui.selectable_value(
-                                    &mut c,
-                                    o.clone(),
-                                    if o.is_empty() {
-                                        "no control"
-                                    } else {
-                                        o.as_str()
-                                    },
-                                );
+                    let labels: Vec<&str> = options
+                        .iter()
+                        .map(|o| {
+                            if o.is_empty() {
+                                "no control"
+                            } else {
+                                o.as_str()
                             }
-                        });
+                        })
+                        .collect();
+                    let mut at = options.iter().position(|o| *o == c).unwrap_or(0);
+                    if novo_theme::kit::dropdown_sized(
+                        ui,
+                        "pad_deadman_control",
+                        &mut at,
+                        &labels,
+                        96.0,
+                    )
+                    .1
+                    {
+                        c = options[at].clone();
+                    }
                     d.control = (!c.is_empty()).then_some(c);
                 }
             });
@@ -990,31 +1011,40 @@ pub(in crate::app) fn editor(ctx: &egui::Context, ctl: &mut ControllerLive) {
                         }
                         ui.label("→");
                         combo(ui, "control", &mut b.control, &all_controls);
-                        egui::ComboBox::from_id_salt("action")
-                            .selected_text(b.action.label())
-                            .width(110.0)
-                            .show_ui(ui, |ui| {
-                                for a in ButtonAction::ALL {
-                                    ui.selectable_value(&mut b.action, a, a.label());
-                                }
-                            });
+                        let actions: Vec<&str> =
+                            ButtonAction::ALL.iter().map(|a| a.label()).collect();
+                        let mut at = ButtonAction::ALL
+                            .iter()
+                            .position(|a| *a == b.action)
+                            .unwrap_or(0);
+                        if novo_theme::kit::dropdown_sized(ui, "action", &mut at, &actions, 110.0).1
+                        {
+                            b.action = ButtonAction::ALL[at];
+                        }
                         if matches!(b.action, ButtonAction::Hold | ButtonAction::Set) {
                             let positions = profile
                                 .control(&b.control)
                                 .map(|c| c.position_list())
                                 .unwrap_or_default();
                             let mut p = b.position.clone().unwrap_or_default();
-                            egui::ComboBox::from_id_salt("position")
-                                .selected_text(if p.is_empty() { "first" } else { p.as_str() })
-                                .width(70.0)
-                                .show_ui(ui, |ui| {
-                                    if b.action == ButtonAction::Hold {
-                                        ui.selectable_value(&mut p, String::new(), "first");
-                                    }
-                                    for q in &positions {
-                                        ui.selectable_value(&mut p, q.clone(), q);
-                                    }
-                                });
+                            // "first" (empty) leads for Hold; Set lists only the positions.
+                            let mut values: Vec<String> = Vec::new();
+                            if b.action == ButtonAction::Hold || p.is_empty() {
+                                values.push(String::new());
+                            }
+                            values.extend(positions.iter().cloned());
+                            let labels: Vec<&str> = values
+                                .iter()
+                                .map(|v| if v.is_empty() { "first" } else { v.as_str() })
+                                .collect();
+                            let mut at = values.iter().position(|v| *v == p).unwrap_or(0);
+                            if novo_theme::kit::dropdown_sized(
+                                ui, "position", &mut at, &labels, 70.0,
+                            )
+                            .1
+                            {
+                                p = values[at].clone();
+                            }
                             b.position = (!p.is_empty()).then_some(p);
                         }
                         if b.action == ButtonAction::Hold {

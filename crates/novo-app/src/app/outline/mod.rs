@@ -2857,22 +2857,14 @@ impl NovoApp {
                             ui.end_row();
 
                             ui.label("Page group");
-                            egui::ComboBox::from_id_salt("cabinet_form_group")
-                                .selected_text(if form.group.is_empty() {
-                                    "No group".to_owned()
-                                } else {
-                                    group_name(&form.group)
-                                })
-                                .show_ui(ui, |ui| {
-                                    ui.selectable_value(&mut form.group, Vec::new(), "No group");
-                                    for g in &groups {
-                                        ui.selectable_value(
-                                            &mut form.group,
-                                            g.clone(),
-                                            group_name(g),
-                                        );
-                                    }
-                                });
+                            pick_or_none(
+                                ui,
+                                "cabinet_form_group",
+                                &mut form.group,
+                                "No group",
+                                &groups,
+                                &group_name,
+                            );
                             ui.end_row();
 
                             ui.label("");
@@ -3095,32 +3087,24 @@ impl NovoApp {
                         }
                         ui.end_row();
                         ui.label("Page group");
-                        egui::ComboBox::from_id_salt("props_group")
-                            .selected_text(if function.is_empty() {
-                                "No group".to_owned()
-                            } else {
-                                group_name(function)
-                            })
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(function, Vec::new(), "No group");
-                                for g in &groups {
-                                    ui.selectable_value(function, g.clone(), group_name(g));
-                                }
-                            });
+                        pick_or_none(
+                            ui,
+                            "props_group",
+                            function,
+                            "No group",
+                            &groups,
+                            &group_name,
+                        );
                         ui.end_row();
                         ui.label("Cabinet");
-                        egui::ComboBox::from_id_salt("props_cabinet")
-                            .selected_text(if location.is_empty() {
-                                "No cabinet".to_owned()
-                            } else {
-                                cabinet_name(location)
-                            })
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(location, Vec::new(), "No cabinet");
-                                for c in &cabinets {
-                                    ui.selectable_value(location, c.clone(), cabinet_name(c));
-                                }
-                            });
+                        pick_or_none(
+                            ui,
+                            "props_cabinet",
+                            location,
+                            "No cabinet",
+                            &cabinets,
+                            &cabinet_name,
+                        );
                         ui.end_row();
                     }
                     PropsForm::Level {
@@ -3144,26 +3128,38 @@ impl NovoApp {
                             ui.add(egui::TextEdit::singleline(description).desired_width(260.0));
                             ui.end_row();
                             ui.label("Enclosure");
-                            let current = match enclosure.and_then(|i| catalog.get(i)) {
-                                Some(e) => enclosure_text(e),
-                                None => "Keep the plate below".to_owned(),
-                            };
-                            egui::ComboBox::from_id_salt("props_enclosure")
-                                .selected_text(current)
-                                .width(250.0)
-                                .show_ui(ui, |ui| {
-                                    ui.selectable_value(enclosure, None, "Keep the plate below");
-                                    for (i, e) in catalog.iter().enumerate() {
-                                        ui.selectable_value(enclosure, Some(i), enclosure_text(e));
-                                    }
-                                });
+                            let mut owned = vec!["Keep the plate below".to_owned()];
+                            owned.extend(catalog.iter().map(enclosure_text));
+                            let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
+                            let mut at = enclosure
+                                .filter(|i| *i < catalog.len())
+                                .map_or(0, |i| i + 1);
+                            if novo_theme::kit::dropdown_sized(
+                                ui,
+                                "props_enclosure",
+                                &mut at,
+                                &labels,
+                                250.0,
+                            )
+                            .1
+                            {
+                                *enclosure = at.checked_sub(1);
+                            }
                             ui.end_row();
                             ui.label("Plate (mm)");
                             ui.horizontal(|ui| {
-                                ui.add(egui::DragValue::new(width).range(50.0..=5000.0).speed(5.0));
+                                ui.add(
+                                    novo_theme::kit::NumberField::new(width)
+                                        .range(50.0..=5000.0)
+                                        .step(5.0)
+                                        .width(72.0),
+                                );
                                 ui.label("x");
                                 ui.add(
-                                    egui::DragValue::new(height).range(50.0..=5000.0).speed(5.0),
+                                    novo_theme::kit::NumberField::new(height)
+                                        .range(50.0..=5000.0)
+                                        .step(5.0)
+                                        .width(72.0),
                                 );
                                 if !*has_plate {
                                     ui.weak("none yet");
@@ -3351,6 +3347,32 @@ pub(super) fn name_problem(text: &str) -> String {
     {
         Some(c) => format!("`{c}` is not allowed in a name: letters, digits, . and _"),
         None => "Give it a name".to_owned(),
+    }
+}
+
+/// A dropdown over `items` with a first entry for "none" (the empty path). A
+/// current value that is not among the items is shown as none.
+fn pick_or_none<T: Clone + PartialEq>(
+    ui: &mut egui::Ui,
+    id: &str,
+    current: &mut Vec<T>,
+    none_label: &str,
+    items: &[Vec<T>],
+    name: &dyn Fn(&[T]) -> String,
+) {
+    let mut owned = vec![none_label.to_owned()];
+    owned.extend(items.iter().map(|g| name(g)));
+    let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
+    let mut at = if current.is_empty() {
+        0
+    } else {
+        items.iter().position(|g| g == current).map_or(0, |i| i + 1)
+    };
+    if novo_theme::kit::dropdown(ui, id, &mut at, &labels) {
+        *current = at
+            .checked_sub(1)
+            .map(|i| items[i].clone())
+            .unwrap_or_default();
     }
 }
 
