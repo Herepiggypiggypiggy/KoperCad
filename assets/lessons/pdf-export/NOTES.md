@@ -7,7 +7,7 @@ Project: start = the finished state of wire-list-and-bom (the same drawing, lamp
 drawn pages frozen with "A", generated sheets not. documents.rs exports the finished project with novo-pdf and asserts bookmark texts, links and
 title block text.
 
-Verification: `crates/novo-app/src/app/lesson_verify_outputs.rs` (`pdf_export_every_step_works_from_its_own_start`, `..._solve_scripts_replay`,
+Verification: `crates/novo-app/src/app/lesson/verify_outputs_tests.rs` (`pdf_export_every_step_works_from_its_own_start`, `..._solve_scripts_replay`,
 `the_menu_routes_and_the_page_list_click_work`).
 
 Verified path per step

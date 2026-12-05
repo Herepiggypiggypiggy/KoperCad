@@ -1,5 +1,5 @@
 # Lesson: wire numbers and the wire list. Builder and tests: crates/novo-tests/tests/lessons/cables.rs
-# Every step is replayed headless from project.json by crates/novo-app/src/app/lesson_verify_cables.rs
+# Every step is replayed headless from project.json by crates/novo-app/src/app/lesson/verify_cables_tests.rs
 # (keys, palette text and clicks through the real app). NOTES.md has the verified path per step, the
 # remaining GAPs.
 # What exists now (docs/design/wire-numbering.md, crates/novo-numbering): a numbering scheme stored in the project,

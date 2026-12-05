@@ -10,12 +10,13 @@ use novo_layout::sizing::{EnclosureCatalog, EnclosureSize, Installation, Materia
 use novo_thermal::Status;
 use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
 
-use super::heat::{Input, drawn_peak_tags, drawn_temps, items_of};
+use crate::app::heat::{Input, drawn_peak_tags, drawn_temps, items_of};
 
-const WIRE_ROUTING: &str = include_str!("../../../../assets/lessons/wire-routing/project.json");
-const PLC_FINISHED: &str = include_str!("../../../../assets/lessons/plc-panel/finished.json");
-const COOLING: &str = include_str!("../../../../assets/lessons/cooling-what-if/project.json");
-const COOLER_LAYOUT: &str = include_str!("../../../../assets/lessons/cooler-layout/project.json");
+const WIRE_ROUTING: &str = include_str!("../../../../../assets/lessons/wire-routing/project.json");
+const PLC_FINISHED: &str = include_str!("../../../../../assets/lessons/plc-panel/finished.json");
+const COOLING: &str = include_str!("../../../../../assets/lessons/cooling-what-if/project.json");
+const COOLER_LAYOUT: &str =
+    include_str!("../../../../../assets/lessons/cooler-layout/project.json");
 
 fn open(json: &str) -> (Project, StructureId) {
     let project = Project::from_json(json).unwrap();
@@ -175,9 +176,10 @@ fn the_cooling_lessons_start_from_a_cabinet_with_a_device_over_its_limit() {
     }
 }
 
-const CABINET_LAYOUT: &str = include_str!("../../../../assets/lessons/cabinet-layout/project.json");
+const CABINET_LAYOUT: &str =
+    include_str!("../../../../../assets/lessons/cabinet-layout/project.json");
 const CABINET_LAYOUT_FINISHED: &str =
-    include_str!("../../../../assets/lessons/cabinet-layout/finished.json");
+    include_str!("../../../../../assets/lessons/cabinet-layout/finished.json");
 
 fn cells(row: &novo_reports::Row) -> Vec<String> {
     row.cells.iter().map(ToString::to_string).collect()
@@ -194,7 +196,7 @@ fn cell(section: &novo_reports::Section, row: &novo_reports::Row, key: &str) -> 
 #[test]
 fn the_wire_routing_lesson_quotes_the_routes_panel() {
     let (mut project, cab) = open(WIRE_ROUTING);
-    let o = super::cabinet::routes::overlay(&project, cab);
+    let o = crate::app::cabinet::routes::overlay(&project, cab);
     // "11 wires routed, 10 more in the project, fullest duct 10%".
     assert_eq!(
         o.summary(),
@@ -219,7 +221,7 @@ fn the_wire_routing_lesson_quotes_the_routes_panel() {
             )
         })
         .unwrap();
-    let o = super::cabinet::routes::overlay(&project, cab);
+    let o = crate::app::cabinet::routes::overlay(&project, cab);
     assert_eq!(
         o.rows[..3].iter().map(|r| r.length_mm).collect::<Vec<_>>(),
         [1114.0, 1090.0, 1066.0]

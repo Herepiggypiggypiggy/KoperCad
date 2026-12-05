@@ -2,7 +2,7 @@
 # Sample project: the pump starter after the wire-list-and-bom lesson, lamp
 # -P1 wired and with its part (project.json); builder and tests:
 # crates/novo-tests/tests/lessons/documents.rs. Verified step by step in
-# crates/novo-app/src/app/lesson_verify_outputs.rs. Reviewer notes: NOTES.md.
+# crates/novo-app/src/app/lesson/verify_outputs_tests.rs. Reviewer notes: NOTES.md.
 #
 # GAPS in the app that this lesson meets (the lesson stays draft):
 #  - choose pages: the app always exports every page (pdf.rs export_pdf_to
@@ -50,7 +50,7 @@ Zo stuur je nooit een tekening waarvan niemand het verschil met de vorige ziet: 
 id = "issue-open"
 title = "Start an issue"
 title_nl = "Begin een uitgifte"
-# verified: lesson_verify_outputs.rs pdf_export. view.command_palette is
+# verified: verify_outputs_tests.rs pdf_export. view.command_palette is
 # Ctrl+K (keymap.rs); the verb "issue" finds revision.issue "Issue revision"
 # (commands.rs), which opens the window with the next index, today's date and
 # your initials (revisions.rs open_issue_revision). Menu: File > Revisions >

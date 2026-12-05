@@ -201,15 +201,7 @@ mod icon_gallery_tests;
 #[cfg(test)]
 mod kitting_tests;
 #[cfg(test)]
-mod lesson_claims_bench_tests;
-#[cfg(test)]
-mod lesson_claims_tests;
-#[cfg(test)]
-mod lesson_verify_cables;
-#[cfg(test)]
-mod lesson_verify_outputs;
-#[cfg(test)]
-mod lesson_verify_terminals;
+mod lesson;
 mod lifecycle;
 mod messages;
 #[cfg(test)]
