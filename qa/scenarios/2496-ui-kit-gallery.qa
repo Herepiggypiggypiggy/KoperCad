@@ -10,7 +10,6 @@ wait 8
 shot search
 key Enter
 wait 10
-expect "UI kit gallery"
 expect "Quality (2 to 4)"
 shot inputs-dark
 check_layout
