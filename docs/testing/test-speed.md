@@ -178,3 +178,13 @@ one topic each and stay. Ids gain the topic segment; `cargo nextest list -p novo
 
 Lane 6 status after this PR: the only test files over 2000 lines are gone; the next largest are `learn_replay` and the heat what-if
 tests, which are slow rather than large (see the table above).
+
+## Lane 6 PR 9: novo-core optimised in dev builds
+
+`[profile.dev.package.novo-core] opt-level = 2`. Profiling the slowest tests showed they spend their time in the unoptimised data model
+(the dependencies were already optimised by PR 3): `text_conflicts::the_committed_fixture_is_the_matrix` builds the matrix
+project with thousands of edits and took 119 s alone; with novo-core at 2 it takes 17 s. Setting `novo-layout` to 3 did nothing
+for the what-if tests (their time is in `novo-thermal`, already at 3), so those are not touched.
+
+Full workspace nextest, same container, 8992 tests (main moved) all passed: wall 457 s (468 s before, with 159 fewer tests), sum of test
+times 1819 s, `text_conflicts` 231 s to about 35 s. On the Windows runner these two tests were the longest of the whole job.

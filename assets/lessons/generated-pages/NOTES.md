@@ -7,7 +7,7 @@ report needs more than one sheet (DESIGN.md section 8).
 Project: the pump starter (Gate 1 fixture) polished, with its generated pages (`crates/novo-tests/tests/lessons/documents.rs`). Start = 2 drawn
 pages + 6 generated pages (sheets 0a 0b 10 20 30 40 50a 50b). Finished = the same plus an unwired green lamp -P1.
 
-Verification: `crates/novo-app/src/app/lesson_verify_outputs.rs` (`generated_pages_every_step_works_from_its_own_start`, `..._solve_scripts_replay`,
+Verification: `crates/novo-app/src/app/lesson/verify_outputs_tests.rs` (`generated_pages_every_step_works_from_its_own_start`, `..._solve_scripts_replay`,
 `the_menu_routes_and_the_page_list_click_work`). The first drives every instruction from the start project.
 
 Verified path per step

@@ -9,8 +9,8 @@ use std::path::Path;
 use novo_core::Project;
 use novo_reports::kitting::{KitSettings, Phase, kit_plan};
 
-use super::gate1_tests::Drive;
 use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
 
 /// All the text of a PDF, page after page, with a wrapped line read as one.
 fn pdf_text(path: &Path) -> String {
@@ -128,7 +128,7 @@ fn the_workshop_pack_holds_the_files_the_workshop_lessons_name() {
 #[test]
 fn the_bench_window_says_what_is_missing_before_printing() {
     // No plate: the strip offers Open Cabinet, as the workshop-pack lesson says.
-    let gaps = super::bench::readiness(&[], false);
+    let gaps = crate::app::bench::readiness(&[], false);
     assert_eq!(gaps.len(), 1);
     assert!(gaps[0].text.starts_with("No mounting plate"));
     assert_eq!(gaps[0].fix_pair(), Some(("Open Cabinet", "view.cabinet")));

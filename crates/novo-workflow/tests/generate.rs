@@ -138,8 +138,7 @@ fn rows_become_placements_with_calculated_values() {
 #[test]
 fn generated_blocks_sit_on_the_snap_grid() {
     // The page flow works from a padded bounding box that is off the grid (the fixture's junction
-    // makes it fractional); the block's symbols must still sit a whole number of grid steps from
-    // their template position, so the pins line up with what the designer places next.
+    // makes it fractional); every placed symbol must sit on the grid itself (#2440), so the pins line up with what the designer places next.
     let sheet = SpecSheet::from_csv("Macro,Page\nstarter,A\nstarter,A\nstarter,B\n");
     let mut doc = empty();
     let (result, _) = doc
@@ -152,21 +151,12 @@ fn generated_blocks_sit_on_the_snap_grid() {
     let on_grid = |v: f64| ((v / grid) - (v / grid).round()).abs() < 1e-9;
     let mut seen = 0;
     for s in doc.project().symbols() {
-        let SymbolRole::Device { device, .. } = &s.role else {
+        let SymbolRole::Device { .. } = &s.role else {
             continue;
-        };
-        // Offsets from the block anchor (x 10) in `starter`: the breaker at 0, the motor at 30.
-        let template_x = match doc.project().device(*device).unwrap().tag.product[0]
-            .chars()
-            .next()
-        {
-            Some('Q') => 0.0,
-            Some('M') => 30.0,
-            other => panic!("unexpected device {other:?}"),
         };
         let o = s.placement.origin;
         assert!(
-            on_grid(o.x - template_x),
+            on_grid(o.x),
             "block shifted by a fraction of a grid step: x {}",
             o.x
         );

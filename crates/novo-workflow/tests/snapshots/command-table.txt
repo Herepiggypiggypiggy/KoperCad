@@ -105,6 +105,7 @@ CommandInfo { id: "edit.cut", label: "Cut", group: "Edit", keywords: [], verbs: 
 CommandInfo { id: "edit.paste", label: "Paste", group: "Edit", keywords: ["smart", "next free tags"], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_keep_tags", label: "Paste, keep the original tags", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_in_place", label: "Paste in place", group: "Edit", keywords: ["same position"], verbs: [], arguments: [], needs: Clipboard }
+CommandInfo { id: "edit.snap_to_grid", label: "Snap to grid", group: "Edit", keywords: ["align", "off grid", "repair", "straighten", "dog leg", "misaligned"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "edit.duplicate", label: "Duplicate", group: "Edit", keywords: ["copy", "clone"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit", keywords: ["macro", "block", "reuse", "template", "library"], verbs: ["save macro"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
@@ -581,6 +582,7 @@ Aliases { command: "edit.paste", verbs: [], words: ["plakken"] }
 Aliases { command: "edit.paste_keep_tags", verbs: [], words: ["plakken met originele tags"] }
 Aliases { command: "edit.paste_in_place", verbs: [], words: ["plakken op dezelfde plek"] }
 Aliases { command: "edit.duplicate", verbs: [], words: ["dupliceren", "kopie"] }
+Aliases { command: "edit.snap_to_grid", verbs: [], words: ["op raster zetten", "uitlijnen op raster"] }
 Aliases { command: "macro.save", verbs: ["macro opslaan"], words: ["opslaan als macro"] }
 Aliases { command: "macro.edit", verbs: ["macro bewerken"], words: ["bewerk macro", "macroparameters", "parameters bewerken"] }
 Aliases { command: "macro.place", verbs: ["macro plaatsen"], words: ["plaats macro", "macro"] }

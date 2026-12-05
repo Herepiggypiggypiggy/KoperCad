@@ -343,6 +343,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 188005-language-file-with-bom-loads | Languages window: a language file saved with a byte order mark loads | Reports | both |  | 14 | - |
 | 188006-save-as-onto-a-damaged-project-is-refused | Save as onto a damaged project file refuses and says why | Project | both |  | 13 | - |
 | 188007-cad-file-with-order-number-after-other-words-is-checked | Add CAD files: a file named MCADPP0003371_3D_LC1D09BD is matched to LC1D09BD | Parts | both |  | 13 | - |
+| 188010-reversing-macro-on-grid-1366x768 | Place macro: a reversing starter lands with every symbol, pin, junction and wire corner on the grid | Schematic | 1366x768 |  | 21 | - |
+| 188011-reversing-macro-on-grid-1920x1080 | Place macro: a reversing starter lands with every symbol, pin, junction and wire corner on the grid | Schematic | 1920x1080 |  | 21 | - |
+| 188012-snap-to-grid-repairs-off-grid-symbol | Edit > Snap to grid: a symbol placed on a 2.5 mm grid is put on the 4 mm grid | Schematic | both |  | 30 | - |
 | 188200-example-has-incoming-supply-strip | Example: the incoming supply strip -X0 is in the drawing, the wire list and the terminal plan | Reports | both |  | 23 | - |
 | 188300-supply-macro-has-incoming-terminals | Three-phase supply macro: L1 L2 L3 enter at terminals above the main switch | Parts | both |  | 18 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
@@ -888,7 +891,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2925b-live-operate-hold-stays-pressed-1920 | Live Operate hold stays pressed while the card text changes and the pointer drifts | Simulate | 1920x1080 |  | 26 | - |
 | 2931-cabinet-wires-lanes-potential-colours | Cabinet plate: routed wires run in their own lanes, coloured by potential and sized by cross-section | Cabinet | both |  | 23 | - |
 | 2932-cabinet-wire-hover-and-pick | Cabinet plate: hover a wire for its number, conductor and size; click keeps it picked | Cabinet | 1920x1080 |  | 28 | - |
-| 2933-cabinet-wires-drive-phases | Cabinet plate: a drive's output wires take their phase from the declared potential, not from pin names | Cabinet | 1920x1080 |  | 150 | - |
+| 2933-cabinet-wires-drive-phases | Cabinet plate: a drive's output wires take their phase from the potential the model declares, not from pin names | Cabinet | 1920x1080 |  | 33 | - |
 | 30-heat-cabinet | Cabinet heat: Simulate heat of the cabinet | Heat | both |  | 16 | 83 |
 | 300-emc-unplaced-findings-marked | Cabinet plate: EMC findings the engine gives no place (motor cable shield, pigtail) are marked at their drive and pigtail end | Cabinet | 1366x768 |  | 43 | - |
 | 301-drill-cue-still | Cabinet: Centre rails on devices shows no drill animation under the harness | Cabinet | both |  | 17 | - |

@@ -229,6 +229,11 @@ impl Editor {
                             edit::transform_interactive(tx, &m.ids, Transform::Mirror(c))?;
                         }
                     }
+                    // The move lands on the grid, whatever the parts were
+                    // standing on: the delta is a whole number of steps, so a
+                    // part that began off the grid would stay off it and its
+                    // pins would miss every wire and every facing pin.
+                    edit::snap_to_grid(tx, &m.ids, grid)?;
                     // Nothing is put on top of another device: the whole move is
                     // taken back, with the reason.
                     if let Some(reason) =

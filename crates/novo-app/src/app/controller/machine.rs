@@ -23,8 +23,8 @@ use novo_machine::drive_hoist_loop::DriveHoistModule;
 use novo_machine::hoist_loop::HoistModule;
 use novo_machine::travel_loop::TravelModule;
 
-use super::crane::setup::CraneSetup;
-use super::{drive_run, hoist_run};
+use crate::app::crane::setup::CraneSetup;
+use crate::app::{drive_run, hoist_run};
 
 fn kind_of(port: Port) -> PortKind {
     match port.class() {
@@ -62,7 +62,7 @@ fn prefix_word(prefix: &str) -> &'static str {
 
 /// The modules of the drawing's machine model and their ports. The travel axis the crane picture
 /// uses for the bridge (or the trolley) is listed as `bridge/<tag>` (`trolley/<tag>`).
-pub(super) fn catalog(project: &Project) -> MachineCatalog {
+pub(in crate::app) fn catalog(project: &Project) -> MachineCatalog {
     let setup = CraneSetup::from_properties(&project.info().properties);
     let none = BTreeSet::new();
     let mut modules = Vec::new();
@@ -93,7 +93,7 @@ pub(super) fn catalog(project: &Project) -> MachineCatalog {
 }
 
 /// The modules of the running loops, as the commands see them.
-pub(super) struct Loops<'a> {
+pub(in crate::app) struct Loops<'a> {
     pub hoists: &'a mut [HoistModule],
     pub drive_hoists: &'a mut [DriveHoistModule],
     pub winches: &'a mut [ClWinchModule],
@@ -104,7 +104,7 @@ pub(super) struct Loops<'a> {
 /// The wiring of every module that has a bound port. A bound port that the module lacks is
 /// ignored (the checks report it). Slots of the modules are filled with virtual tags for the bound
 /// ports; unbound ports keep the drawn circuit.
-pub(super) fn wirings(commands: &Commands, loops: Loops<'_>) -> Vec<Wiring> {
+pub(in crate::app) fn wirings(commands: &Commands, loops: Loops<'_>) -> Vec<Wiring> {
     let mut out = Vec::new();
     for m in loops.hoists.iter_mut() {
         let bound = commands.bound(&m.id);
@@ -140,7 +140,7 @@ pub(super) fn wirings(commands: &Commands, loops: Loops<'_>) -> Vec<Wiring> {
 }
 
 /// One line per module a controller drives, for the run windows: "radio-1/H_UP_FAST up, ...".
-pub(super) fn driver_line(drivers: &[(Port, novo_controller::SignalKey, bool)]) -> String {
+pub(in crate::app) fn driver_line(drivers: &[(Port, novo_controller::SignalKey, bool)]) -> String {
     let parts: Vec<String> = drivers
         .iter()
         .map(|(port, key, high)| {

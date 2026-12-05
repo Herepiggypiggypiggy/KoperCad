@@ -39,7 +39,7 @@ Je zoekt ze op, wijzigt de tekening en ziet een lijst meebewegen. Dat scheelt de
 id = "open-contents"
 title = "Open the contents page"
 title_nl = "Open de inhoudsopgave"
-# verified: lesson_verify_outputs.rs generated_pages. The flyout button is
+# verified: verify_outputs_tests.rs generated_pages. The flyout button is
 # labelled with the outline mode, "Pages" (app.rs outline_flyout); a window of
 # 1700 px or more keeps the list open beside the drawing. The page list is a
 # tree: groups =A1 and +CAB with the drawn pages, then the group "Contents and
@@ -83,7 +83,7 @@ title = "Back to the drawing"
 title_nl = "Terug naar de tekening"
 # verified: PageDown is nav.next_page on the canvas (keymap.rs); it steps
 # through the pages in order (workbench.rs), so from the contents it takes
-# two presses to reach page 2 (checked in lesson_verify_outputs.rs).
+# two presses to reach page 2 (checked in verify_outputs_tests.rs).
 text = "Go back to your drawing: **Control circuit** is page 2, two pages on from the contents. Page Down steps one page at a time; a click on the row in the page list works too."
 text_nl = "Ga terug naar je tekening: **Control circuit** is pagina 2, twee pagina's na de inhoudsopgave. Page Down gaat een pagina per keer verder; een klik op de regel in de paginalijst werkt ook."
 how = ["Press {key:nav.next_page} (Page Down) once: **1  Main circuit**", "Press {key:nav.next_page} again: **2  Control circuit**", "Or click **Pages**, then the row **Control circuit**"]
@@ -98,7 +98,7 @@ title = "Add a pilot lamp"
 title_nl = "Plaats een signaallamp"
 # verified: Q is tool.place (keymap.rs); the field opens in Place mode and
 # "lamp green" finds "Indicator lamp, green"; Enter picks it, a click places
-# it (lesson_verify_outputs.rs). The lamp gets the next free tag of the page
+# it (verify_outputs_tests.rs). The lamp gets the next free tag of the page
 # structure. It stays unwired on purpose: the problem pill shows a warning
 # for it; wiring is another lesson.
 text = """
@@ -164,7 +164,7 @@ title_nl = "Hoe de bladen heten"
 # sheets.rs, DESIGN.md section 8). The lamp has no part, so the bill of
 # materials gained its section "Devices without parts" and with it a second
 # sheet: 10 became 10a and 10b (checked in documents.rs and in
-# lesson_verify_outputs.rs).
+# verify_outputs_tests.rs).
 text = """
 A long list continues on another sheet, named with a letter. The lamp has no part yet, so the bill of materials grew from **10** to **10a** and **10b** in the page list.
 The letters skip i, l and o because they look like numbers, and there is never a dot: **2.4** always means page 2, column 4.

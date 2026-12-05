@@ -1,7 +1,7 @@
 # Lesson: PLC cards and I/O (cards, channels, addresses, live view).
 # Sample project: a 24 V pump circuit with a start button and a running lamp, plus an analog card whose addresses
 # start at byte 4 (project.json); builder and tests: crates/novo-tests/tests/lessons/plc.rs.
-# Every step is replayed headless from project.json by crates/novo-app/src/app/lesson_verify_cables.rs (keys,
+# Every step is replayed headless from project.json by crates/novo-app/src/app/lesson/verify_cables_tests.rs (keys,
 # palette text, clicks on the drawing and on live badges through the real app). NOTES.md has the verified path
 # per step and the remaining GAPs.
 

@@ -2,7 +2,7 @@
 
 Teaches: wires that leave the cabinet become cables; the Cables drawer; the C tool; accepting proposals; reading cores; and, honestly, what a cable can hold that the screen cannot set yet (part, length, shield). Status stays `draft` (GAPs below).
 Project: pump station (motor and level transmitter in +FLD, terminal strip and PLC input in +CAB), built with `novo_editor::edit::place/draw_wire`. `finished.json` = both cables plus part, length and shield set through the engine (`assign_cable_part`, `add_shield`, `connect_shield`); the last step says so. Builder: `crates/novo-tests/tests/lessons/cables.rs`.
-Headless proof: `crates/novo-app/src/app/lesson_verify_cables.rs` (`cables_and_shields_each_instruction_works_in_the_app`: real Ctrl+4, C, two clicks on the page, Enter, a click on the drawer button by its label; `..._solve_scripts_tick_every_step`: the solve scripts). The running lesson's own checker ticks each step.
+Headless proof: `crates/novo-app/src/app/lesson/verify_cables_tests.rs` (`cables_and_shields_each_instruction_works_in_the_app`: real Ctrl+4, C, two clicks on the page, Enter, a click on the drawer button by its label; `..._solve_scripts_tick_every_step`: the solve scripts). The running lesson's own checker ticks each step.
 
 | Step | Instruction and verified path (file:line) |
 | --- | --- |

@@ -24,7 +24,7 @@ pub(crate) struct InteropWindows {
     pub(in crate::app) eplan_guide: Option<crate::app::interop::EplanGuide>,
     /// The controller profile import wizard, while open.
     pub(in crate::app) controller_wizard:
-        Option<Box<crate::app::controller_import::ControllerWizard>>,
+        Option<Box<crate::app::controller::import::ControllerWizard>>,
     /// The description recipe editor.
     pub(in crate::app) describe: Option<crate::app::describe_recipes::DescribeDialog>,
 }

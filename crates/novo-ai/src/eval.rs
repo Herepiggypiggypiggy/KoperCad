@@ -269,7 +269,7 @@ pub fn overclaims(text: &str) -> Vec<String> {
             let clause = clause_before(&lower[..at]);
             let negated = [
                 "not ", "n't ", "never ", "no ", "nothing ", "without ", "neither ", "cannot ",
-                "nor ",
+                "can't ", "nor ",
             ]
             .iter()
             .any(|n| clause.contains(n));

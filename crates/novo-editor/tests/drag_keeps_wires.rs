@@ -145,7 +145,11 @@ fn dragging_a_junction_dot_moves_it_and_keeps_its_wires_attached() {
     editor.hover(&doc, page, to, TOL);
     let clicked = editor.click(&mut doc, page, to, TOL);
     assert_eq!(clicked, Clicked::Edited, "{:?}", editor.notice());
-    assert_eq!(doc.project().junction(junction).unwrap().position, to);
+    // The split was made at the wire's middle, off the grid; the drop puts the dot on it.
+    assert_eq!(
+        doc.project().junction(junction).unwrap().position,
+        novo_editor::geometry::snap(to, novo_symbols::GRID)
+    );
     assert_eq!(open_end_count(doc.project()), 0);
     assert_eq!(
         doc.project().wires().count(),

@@ -1,5 +1,5 @@
 # Lesson: cables and shields. Builder and tests: crates/novo-tests/tests/lessons/cables.rs
-# Every step is replayed headless from project.json by crates/novo-app/src/app/lesson_verify_cables.rs
+# Every step is replayed headless from project.json by crates/novo-app/src/app/lesson/verify_cables_tests.rs
 # (keys, palette and clicks through the real app). NOTES.md has the verified path per step, the
 # remaining GAPs.
 format = 1
