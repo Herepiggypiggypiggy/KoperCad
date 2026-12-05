@@ -840,6 +840,36 @@ mod tests {
     }
 
     #[test]
+    fn the_cabinet_picture_colours_wires_by_phase() {
+        use crate::consent::DataScope;
+        use crate::engineer::snapshot::snapshot_of;
+        use crate::engineer::{EngineerHost, Resources};
+        let mut h = EngineerHost::new(
+            Project::new("T"),
+            Vec::new(),
+            DataScope::Project,
+            Resources::new(Vec::new()),
+            Box::new(|p| snapshot_of(p, &[], DataScope::Project)),
+        );
+        h.apply("add_page", &json!({"name": "1"})).unwrap();
+        h.apply(
+            "place_macro",
+            &json!({"macro": "Motor starter DOL", "page": "1"}),
+        )
+        .unwrap();
+        h.apply("build_cabinet", &json!({})).unwrap();
+        let id = h.draft().structures().find(|s| s.enclosure).unwrap().id;
+        let (png, _) = crate::engineer::cabinet_picture::cabinet_png(h.draft(), id).unwrap();
+        let img = image::load_from_memory(&png).unwrap().to_rgb8();
+        let has = |c: novo_routing::look::Conductor| img.pixels().any(|p| p.0 == c.rgb());
+        // The three phases of the main circuit are drawn in their own colours (the same rule
+        // as the Cabinet window).
+        assert!(has(novo_routing::look::Conductor::L1), "no L1 colour");
+        assert!(has(novo_routing::look::Conductor::L2), "no L2 colour");
+        assert!(has(novo_routing::look::Conductor::L3), "no L3 colour");
+    }
+
+    #[test]
     fn replay_sequence_through_propose_edit() {
         use crate::consent::DataScope;
         use crate::engineer::snapshot::snapshot_of;

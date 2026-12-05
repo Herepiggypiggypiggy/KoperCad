@@ -6,10 +6,10 @@
 //!
 //! Not drivable headless, verified by their model effect instead: the Learn card itself (not drawn here),
 //! hover texts, and right-click menus (not used by these lessons).
-use super::gate1_tests::Drive;
+use crate::app::gate1_tests::Drive;
 use eframe::egui;
 
-pub(super) struct Lv {
+pub(in crate::app) struct Lv {
     pub d: Drive,
     _dir: tempfile::TempDir,
 }
@@ -19,7 +19,7 @@ impl Lv {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
         let ctx = d.ctx.clone();
-        d.app.run(&ctx, super::Action::NewProject);
+        d.app.run(&ctx, crate::app::Action::NewProject);
         let mut lv = Lv { d, _dir: dir };
         lv.frames(3);
         lv
@@ -189,13 +189,13 @@ impl Lv {
     pub fn read(&mut self, id: &str) {
         self.frames(2);
         assert_eq!(self.step(), id, "the lesson is at another step");
-        self.d.app.learn_move(super::learn::Move::Next);
+        self.d.app.learn_move(crate::app::learn::Move::Next);
         self.frames(1);
     }
     /// A step with a check and `pause`: ticked by the action, then Next.
     pub fn ticked_then_next(&mut self, id: &str) {
         self.ticked(id);
-        self.d.app.learn_move(super::learn::Move::Next);
+        self.d.app.learn_move(crate::app::learn::Move::Next);
         self.frames(1);
     }
     pub fn finished(&self) -> bool {
@@ -377,10 +377,10 @@ fn replay_solves(id: &str) {
             lv.solve(&step.solve);
             lv.ticked(&step.id);
             if step.pause {
-                lv.d.app.learn_move(super::learn::Move::Next);
+                lv.d.app.learn_move(crate::app::learn::Move::Next);
             }
         } else {
-            lv.d.app.learn_move(super::learn::Move::Next);
+            lv.d.app.learn_move(crate::app::learn::Move::Next);
         }
     }
     assert!(lv.finished(), "the lesson ran to its end");
@@ -400,7 +400,10 @@ fn cables_and_shields_each_instruction_works_in_the_app() {
     // open-drawer: Ctrl+4
     lv.not_yet("open-drawer");
     lv.key(egui::Key::Num4, egui::Modifiers::CTRL);
-    assert_eq!(lv.d.app.wb.drawer, Some(super::workbench::Drawer::Cables));
+    assert_eq!(
+        lv.d.app.wb.drawer,
+        Some(crate::app::workbench::Drawer::Cables)
+    );
     lv.ticked("open-drawer");
 
     // read-proposals: the tab, the button and the count the text names
@@ -567,7 +570,7 @@ fn the_number_button_is_disabled_when_there_is_nothing_to_change() {
     assert!(lv.d.app.wb.engineering.numbering.is_some());
     assert!(!lv.is_disabled("Number"), "seven nets still have no number");
     assert_eq!(
-        super::numbering::number_blocked(&novo_numbering::plan(
+        crate::app::numbering::number_blocked(&novo_numbering::plan(
             lv.project(),
             &novo_numbering::Scheme::load(lv.project()),
             novo_numbering::Mode::Fill,
@@ -580,7 +583,7 @@ fn the_number_button_is_disabled_when_there_is_nothing_to_change() {
     lv.palette("wire numbering");
     assert!(lv.is_disabled("Number"), "every net is numbered");
     assert_eq!(
-        super::numbering::number_blocked(&novo_numbering::plan(
+        crate::app::numbering::number_blocked(&novo_numbering::plan(
             lv.project(),
             &novo_numbering::Scheme::load(lv.project()),
             novo_numbering::Mode::Fill,
@@ -614,7 +617,10 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     // open-wire-list: Ctrl+K, "wire list", Enter
     lv.not_yet("open-wire-list");
     lv.palette("wire list");
-    assert_eq!(lv.d.app.workspace(), super::workspace::Workspace::Reports);
+    assert_eq!(
+        lv.d.app.workspace(),
+        crate::app::workspace::Workspace::Reports
+    );
     lv.ticked("open-wire-list");
 
     // read-list: the Wire no. column holds 1, 2 and eight empty cells
@@ -637,7 +643,10 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     // back-to-drawing: Ctrl+1
     lv.not_yet("back-to-drawing");
     lv.key(egui::Key::Num1, egui::Modifiers::CTRL);
-    assert_eq!(lv.d.app.workspace(), super::workspace::Workspace::Schematic);
+    assert_eq!(
+        lv.d.app.workspace(),
+        crate::app::workspace::Workspace::Schematic
+    );
     lv.ticked("back-to-drawing");
 
     // preview: the window and its plan
@@ -739,7 +748,7 @@ fn wire_numbers_each_instruction_works_in_the_app() {
     lv.click_label("Project");
     lv.click_label("Renumber");
     assert_eq!(lv.last(), "Wire numbers: 5 renumbered, 4 unchanged");
-    lv.d.app.learn_move(super::learn::Move::Next);
+    lv.d.app.learn_move(crate::app::learn::Move::Next);
     lv.frames(1);
     assert!(lv.d.app.wb.engineering.numbering.is_none() || lv.has_label("Close window"));
     if lv.d.app.wb.engineering.numbering.is_some() {
@@ -748,7 +757,7 @@ fn wire_numbers_each_instruction_works_in_the_app() {
 
     // the finished project is exactly this result
     let finished = novo_core::Project::from_json(include_str!(
-        "../../../../assets/lessons/wire-numbers/finished.json"
+        "../../../../../assets/lessons/wire-numbers/finished.json"
     ))
     .unwrap();
     assert_eq!(
@@ -799,14 +808,14 @@ fn plc_io_solve_scripts_tick_every_step() {
         lv.frames(2);
         assert_eq!(lv.step(), step.id);
         if step.expect.is_none() {
-            lv.d.app.learn_move(super::learn::Move::Next);
+            lv.d.app.learn_move(crate::app::learn::Move::Next);
             continue;
         }
         lv.not_yet(&step.id);
         lv.solve(&step.solve);
         lv.ticked(&step.id);
         if step.pause {
-            lv.d.app.learn_move(super::learn::Move::Next);
+            lv.d.app.learn_move(crate::app::learn::Move::Next);
         }
     }
     assert!(lv.finished());
@@ -817,7 +826,7 @@ impl Lv {
     fn click_badge_pole(&mut self) {
         let page = self.d.app.current_page().unwrap();
         let badges =
-            super::live::pole_badges(self.project(), page, &novo_sim::PoleState::all_open());
+            crate::app::live::pole_badges(self.project(), page, &novo_sim::PoleState::all_open());
         let sym = self.symbol_of("-S1");
         let b = badges
             .iter()
@@ -829,7 +838,7 @@ impl Lv {
     /// The square output badge of the DQ box, clicked where it is painted.
     fn click_badge_output(&mut self) {
         let page = self.d.app.current_page().unwrap();
-        let badges = super::live::coil_badges(
+        let badges = crate::app::live::coil_badges(
             self.project(),
             page,
             &Default::default(),
@@ -943,7 +952,7 @@ fn plc_io_each_instruction_works_in_the_app() {
 
     // the finished project is this result
     let finished = novo_core::Project::from_json(include_str!(
-        "../../../../assets/lessons/plc-io/finished.json"
+        "../../../../../assets/lessons/plc-io/finished.json"
     ))
     .unwrap();
     assert_eq!(

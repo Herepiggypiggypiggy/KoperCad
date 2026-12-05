@@ -3,6 +3,10 @@
 The id is a date and a letter; the top entry is the newest one a person has
 seen once they open the list. Add an entry when a feature PR merges. -->
 
+## 2026-12-04-a · Macros and moved parts stay on the grid, and Snap to grid repairs old drawings
+Where: Edit > Snap to grid (or Ctrl+K "snap to grid"), and every macro placement and move.
+A placed macro now lands with every symbol, connection point and wire corner on the 4 mm grid, so auto-connect works and a wire between two of its devices runs straight. Moving, nudging, pasting and duplicating put parts on the grid by their position, not only by the distance moved, so a part that stood slightly off the grid no longer stays off it. For a drawing that already has parts off the grid, Edit > Snap to grid puts the selection (or the whole page when nothing is selected) on the grid in one undo step and joins pins that now face each other.
+
 ## 2026-10-29-c · Docked panels share their edge, and the Pages column can sit on the right
 Where: the right or left edge when two panels are docked, and the arrow beside the pin in the header of the pinned Pages column and the Reports list.
 Drag the line between two docked panels to give one more room (each keeps a minimum), double click it to make them equal again. Docking or floating a panel refits the drawing into what is left of the window. The arrow in the Pages column header moves the column, and the Reports list, to the other side of the window. A title bar tells you what a double click does: "Double click to maximise" or "Double click to restore". View > Reset panel layout puts everything back.

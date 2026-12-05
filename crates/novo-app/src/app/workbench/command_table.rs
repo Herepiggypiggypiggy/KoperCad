@@ -50,6 +50,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "edit.mirror",
     "edit.delete",
     "edit.duplicate",
+    "edit.snap_to_grid",
     "edit.copy",
     "edit.cut",
     "edit.paste",

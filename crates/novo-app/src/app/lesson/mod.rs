@@ -1,0 +1,9 @@
+//! Lesson proofs: tests that replay every shipped lesson step by step through the
+//! real window and check the lesson claims against the engines. Test code only.
+//! Find the lessons in the app under Help, Learn.
+
+mod claims_bench_tests;
+mod claims_tests;
+pub(in crate::app) mod verify_cables_tests;
+mod verify_outputs_tests;
+mod verify_terminals_tests;

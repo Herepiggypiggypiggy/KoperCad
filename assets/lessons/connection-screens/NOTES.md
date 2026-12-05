@@ -8,7 +8,7 @@ terminals 5 and 7 bridged, pump cable -W1 (4 wires), two valve cables still prop
 
 ## Replay
 
-crates/novo-app/src/app/lesson_verify_terminals.rs `connection_screens_steps_work_in_the_window` starts the shipped lesson and
+crates/novo-app/src/app/lesson/verify_terminals_tests.rs `connection_screens_steps_work_in_the_window` starts the shipped lesson and
 does every step through the window: the painted "Pages" button and the painted outline row, Ctrl+4 / Ctrl+3, a click on the
 painted "Accept 2 proposed" button, a click on the cell "4" under the head "Terminal", a real double click on the terminal name,
 Ctrl+A, typed text and Enter, Alt+Left. The generated page cannot be painted headless (no graphics adapter), so its content is

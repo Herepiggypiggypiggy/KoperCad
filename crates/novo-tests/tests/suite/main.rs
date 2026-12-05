@@ -30,6 +30,7 @@ mod hostile_cabinets;
 mod hostile_files;
 mod hostile_inputs;
 mod issue_list_routes;
+mod macro_grid;
 mod plc_io_list_clean;
 mod potentials_at_source;
 mod radio_hoist_fixture;

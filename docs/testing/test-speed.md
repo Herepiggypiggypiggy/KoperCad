@@ -169,6 +169,16 @@ group, commissioning and view3d tests are unchanged) and eight topic files hold 
 `exports`, `place_all`, `table`, `inspector`, `workspace_heat`, `plate_edit`. Ids gain the topic segment.
 `cargo nextest list -p novo-app` is 2678 before and after with an exact mapping.
 
+## Lane 6 PR 8: view3d tests split by topic
+
+`app/view3d/tests.rs` (1362 lines, 50 tests) is now `app/view3d/tests/`: `mod.rs` keeps the helpers (`scene`, `has`, `press`,
+`frame_at`, ...) and six topic files hold the tests: `wires`, `door_layers`, `camera_view`, `selection_show`,
+`keys_lessons`, `heat_sim_build`. The other view3d test files (`move_tests` 828 lines, `runs_tests` 802, and smaller) are already
+one topic each and stay. Ids gain the topic segment; `cargo nextest list -p novo-app` is 2680 before and after, exact mapping.
+
+Lane 6 status after this PR: the only test files over 2000 lines are gone; the next largest are `learn_replay` and the heat what-if
+tests, which are slow rather than large (see the table above).
+
 ## Lane 6 PR 9: novo-core optimised in dev builds
 
 `[profile.dev.package.novo-core] opt-level = 2`. Profiling the slowest tests showed they spend their time in the unoptimised data model

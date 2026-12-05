@@ -204,11 +204,17 @@ impl NovoApp {
             return;
         };
         let source = self.clip_source();
+        let grid = self.canvas.schematic_ref().map_or(0.0, |v| v.editor.grid);
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
         let result = doc.transact("Paste", |tx| {
             let pasted = paste(tx, clip, page, offset, mode, &source)?;
+            // A paste at the pointer lands on the grid even when what was
+            // copied was not on it. In place it stays exactly on its original.
+            if offset != Point::ZERO {
+                edit::snap_to_grid(tx, &pasted.new_ids(), grid)?;
+            }
             let symbols: Vec<SymbolId> = pasted.copied.symbols.values().copied().collect();
             // A paste in place lies exactly on its original: settling would
             // join every pin of the copy to the pin under it.

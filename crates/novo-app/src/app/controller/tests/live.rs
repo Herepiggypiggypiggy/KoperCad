@@ -9,8 +9,8 @@ use novo_core::{Document, SymbolId};
 use novo_sim::{Direction, MotorRun, device_states};
 use novo_tests::{RadioHoist, radio_hoist, radio_hoist_with_controller};
 
-use super::controller_live::{Resolved, resolve_target};
-use super::live::LiveView;
+use crate::app::controller::live::{Resolved, resolve_target};
+use crate::app::live::LiveView;
 
 const ID: &str = "radio-1";
 
@@ -167,7 +167,7 @@ fn the_controller_is_read_from_the_project_and_saved_back_unchanged() {
     let text = live.ctl.snapshot().expect("serialises");
     let mut other = LiveView::default();
     other.ctl.set = novo_controller::ControllerSet::new();
-    let stored = super::controller_live::stored(doc.project()).to_owned();
+    let stored = crate::app::controller::live::stored(doc.project()).to_owned();
     assert!(!stored.is_empty(), "the fixture stores its controllers");
     assert_eq!(text, stored);
 }
@@ -264,7 +264,7 @@ fn every_kind_of_target_resolves_to_what_it_drives() {
 
 #[test]
 fn the_card_draws_for_the_fixture_in_the_live_view() {
-    use super::gate1_tests::Drive;
+    use crate::app::gate1_tests::Drive;
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("radio-hoist.novo");
     let mut doc = Document::default();
@@ -293,8 +293,8 @@ fn the_card_draws_for_the_fixture_in_the_live_view() {
     );
 }
 
-fn open_fixture() -> (tempfile::TempDir, super::gate1_tests::Drive) {
-    use super::gate1_tests::Drive;
+fn open_fixture() -> (tempfile::TempDir, crate::app::gate1_tests::Drive) {
+    use crate::app::gate1_tests::Drive;
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("radio-hoist.novo");
     let mut doc = Document::default();
@@ -394,7 +394,7 @@ fn two_instances_on_one_pin_are_a_conflict_the_panel_can_name() {
 
 #[test]
 fn colour_text_reads_back_and_bad_text_falls_back_to_the_presets() {
-    use super::controller_live::parse_hex;
+    use crate::app::controller::live::parse_hex;
     assert_eq!(parse_hex("#4c9aff"), Some([0x4c, 0x9a, 0xff]));
     assert_eq!(parse_hex("4c9aff"), None);
     assert_eq!(parse_hex("#4c9af"), None);
@@ -404,7 +404,7 @@ fn colour_text_reads_back_and_bad_text_falls_back_to_the_presets() {
 
 #[test]
 fn a_long_instance_name_is_cut_for_its_tab_only() {
-    use super::controller_card::tab_text;
+    use crate::app::controller::card::tab_text;
     assert_eq!(tab_text("Crane 1"), "Crane 1");
     let cut = tab_text("Radio, 3 motions, 2-step copy");
     assert!(cut.ends_with('…') && cut.chars().count() <= 16, "{cut}");

@@ -10,7 +10,7 @@
 # result is: loss 34 W, inside at the highest ambient 39 C, natural cooling is enough; with
 # ambient max 45 C: 49 C and "Needs about 34 W of cooling." The list is saved in the user's own
 # enclosure file, so the lesson says so. Heat visuals are in flux (CFD lane): numbers on the map
-# on the map are quoted only where `lesson_claims_tests` in novo-app checks them against the engines.
+# on the map are quoted only where `lesson/claims_tests.rs` in novo-app checks them against the engines.
 # Since #596 the legend also says "Total loss N W" and counts devices without loss data (drawn
 # dashed, "no data" pill).
 # Needs from the Cabinet owner: the anchors named below.
