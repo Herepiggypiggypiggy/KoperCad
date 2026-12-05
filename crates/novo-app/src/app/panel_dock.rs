@@ -1058,7 +1058,7 @@ pub(super) fn show_docked<R>(
 fn fit_title(ui: &egui::Ui, text: &str, font: &egui::FontId, room: f32) -> String {
     let width = |t: &str| {
         ui.painter()
-            .layout_no_wrap(t.to_owned(), font.clone(), egui::Color32::WHITE)
+            .layout_no_wrap(t.to_owned(), font.clone(), egui::Color32::PLACEHOLDER)
             .size()
             .x
     };

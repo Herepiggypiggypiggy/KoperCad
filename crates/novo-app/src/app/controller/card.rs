@@ -668,7 +668,7 @@ fn instance_row(ui: &mut egui::Ui, ctl: &mut ControllerLive, _actions: &mut Vec<
                     ui.painter().rect_filled(
                         rect.shrink(2.0),
                         3.0,
-                        egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]),
+                        novo_theme::data::rgb([rgb[0], rgb[1], rgb[2]]),
                     );
                     if chosen {
                         ui.painter().rect_stroke(
@@ -882,7 +882,7 @@ fn instance_dot(ui: &mut egui::Ui, rgb: [u8; 3], active: bool) {
     ui.painter().circle_filled(
         rect.center(),
         4.5,
-        egui::Color32::from_rgb(rgb[0], rgb[1], rgb[2]),
+        novo_theme::data::rgb([rgb[0], rgb[1], rgb[2]]),
     );
     if active {
         ui.painter()
