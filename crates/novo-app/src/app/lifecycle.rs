@@ -219,6 +219,7 @@ impl NovoApp {
                 self.document_replaced();
                 self.opening_file = false;
                 self.fix_current_page();
+                self.land_on_cabinet_when_only_cabinet();
                 if self.backend.is_untitled() {
                     self.project_path = None;
                 } else {

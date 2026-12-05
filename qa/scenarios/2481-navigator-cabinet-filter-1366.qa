@@ -10,11 +10,11 @@ click_text Cabinet #2
 wait 20
 shot navigator-cabinet-side
 check_layout
-click 200 171
+click_text Pages #3
 wait 20
 shot navigator-pages-side
 check_layout
-click 159 171
+click_text All
 wait 20
 shot navigator-all
 check_layout
