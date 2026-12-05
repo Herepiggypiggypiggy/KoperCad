@@ -23,10 +23,14 @@ wait 5
 click 335 235
 wait 30
 expect_scene "-K1"
+# Unfinished work is quiet while drawing (no triangle yet); F8 asks for the full picture.
+shot quiet-while-drawing
+key F8
+wait 10
 shot triangles-on-drawing
 check_layout
-# A click on a triangle opens its popover: title, source badge, the numbers, actions.
-click 467 236
+# F8 centres the first problem, so its triangle (top right of -F1) is here. A click on a triangle opens its popover: title, source badge, the numbers, actions.
+click 760 368
 wait 6
 expect "Locate"
 expect "Waive"
