@@ -214,6 +214,7 @@ impl PlaceWindow {
             } else {
                 WireNumbers::Clear
             },
+            grid: None,
         }
     }
 
@@ -1049,9 +1050,13 @@ impl NovoApp {
         path: String,
         name: String,
         definition: BlockDefinition,
-        options: PlaceOptions,
+        mut options: PlaceOptions,
         copies: usize,
     ) -> bool {
+        // The ghost is drawn as it will land: on the editor's grid.
+        if let Some(view) = self.canvas.schematic() {
+            options.grid = Some(view.editor.grid);
+        }
         let outline = self
             .backend
             .document()
@@ -1138,7 +1143,11 @@ impl NovoApp {
                     // with the origin on the grid: where the ghost was drawn.
                     let bounds = macro_place::definition_bounds(&ghost.definition);
                     let (origin, _) = ghost_landing(at, bounds, size, grid);
-                    let step = bounds.size.0 + PLACE_GAP;
+                    // Copies side by side keep the grid too.
+                    let mut step = bounds.size.0 + PLACE_GAP;
+                    if grid > 0.0 {
+                        step = (step / grid).ceil() * grid;
+                    }
                     let more: Vec<novo_core::Point> = (1..ghost.copies)
                         .map(|n| novo_core::Point::new(origin.x + step * n as f64, origin.y))
                         .collect();
@@ -1205,6 +1214,10 @@ impl NovoApp {
         // first drawing page takes it, and the canvas goes there.
         let moved = self.current_page != Some(page);
         let view = self.macro_view(Some(page));
+        // What lands is put on the editor's grid, symbols, junctions and wire
+        // corners, whatever the macro was drawn on.
+        let mut options = options;
+        options.grid = Some(view.grid);
         self.wb.macro_windows.place.anchor = None;
         let name = definition.name.clone();
         let plc_note = draws_plc_channels(&definition);

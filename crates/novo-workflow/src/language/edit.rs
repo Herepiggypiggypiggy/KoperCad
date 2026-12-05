@@ -14,6 +14,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl("edit.paste_keep_tags", &[], &["plakken met originele tags"]),
     nl("edit.paste_in_place", &[], &["plakken op dezelfde plek"]),
     nl("edit.duplicate", &[], &["dupliceren", "kopie"]),
+    nl(
+        "edit.snap_to_grid",
+        &[],
+        &["op raster zetten", "uitlijnen op raster"],
+    ),
     nl("macro.save", &["macro opslaan"], &["opslaan als macro"]),
     nl(
         "macro.edit",

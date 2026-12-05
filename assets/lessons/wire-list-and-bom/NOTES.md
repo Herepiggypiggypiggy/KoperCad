@@ -4,9 +4,9 @@ Teaches: reading the wire list (wire 4 = `=A1+CAB-X1:1` to `=A1+FLD-M1:U1`, core
 materials (Qty per article, the section "Devices without parts"), giving a device a part and watching the BOM follow, and exporting the BOM to Excel.
 
 Project: start = pump starter with the lamp -P1 wired in parallel with the coil and still without a part (own file). Finished = -P1 has part Siemens
-3SU1106-6AA40-1AA0. documents.rs asserts the report rows; `lesson_verify_outputs.rs` drives the steps.
+3SU1106-6AA40-1AA0. documents.rs asserts the report rows; `verify_outputs_tests.rs` drives the steps.
 
-Verification: `crates/novo-app/src/app/lesson_verify_outputs.rs` (`wire_list_and_bom_every_step_works_from_its_own_start`, `..._solve_scripts_replay`).
+Verification: `crates/novo-app/src/app/lesson/verify_outputs_tests.rs` (`wire_list_and_bom_every_step_works_from_its_own_start`, `..._solve_scripts_replay`).
 
 Verified path per step
 - open-wire-list / open-cable-diagram / open-bom: menu bar **Reports** > Wire list / Cable diagram / Bill of materials (commands.rs report.*, menus.rs;

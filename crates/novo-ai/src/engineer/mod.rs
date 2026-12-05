@@ -22,6 +22,7 @@ pub mod edit_wire;
 pub mod field;
 pub mod host;
 pub mod layout;
+pub mod leftovers;
 pub mod link;
 pub mod machine;
 pub mod multipage;

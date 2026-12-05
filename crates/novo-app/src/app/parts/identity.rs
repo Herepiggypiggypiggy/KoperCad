@@ -64,6 +64,9 @@ struct State {
     finished: usize,
     /// When each file was last asked for.
     asked: HashMap<PathBuf, Instant>,
+    /// How many files `store` looked at to decide what goes (tests only).
+    #[cfg(test)]
+    wanted_checks: std::cell::Cell<usize>,
 }
 
 impl State {
@@ -72,10 +75,13 @@ impl State {
         (*stamp == stamp_of(path)).then_some(id)
     }
 
-    fn wanted(&self, path: &Path) -> bool {
+    /// Whether the window asked for the file within [`KEEP_ASKED`] before `now`.
+    fn wanted(&self, path: &Path, now: Instant) -> bool {
+        #[cfg(test)]
+        self.wanted_checks.set(self.wanted_checks.get() + 1);
         self.asked
             .get(path)
-            .is_some_and(|at| at.elapsed() < KEEP_ASKED)
+            .is_some_and(|at| now.saturating_duration_since(*at) < KEEP_ASKED)
     }
 
     /// Notes that the window wants these files and queues those not read or
@@ -107,6 +113,11 @@ impl State {
     }
 
     fn store(&mut self, path: &Path, stamp: Stamp, id: CadIdentity) {
+        self.store_at(path, stamp, id, Instant::now());
+    }
+
+    /// [`State::store`] with the time given, so a test does not depend on how fast it runs.
+    fn store_at(&mut self, path: &Path, stamp: Stamp, id: CadIdentity, now: Instant) {
         if self.done.insert(path.to_path_buf(), (stamp, id)).is_none() {
             self.order.push_back(path.to_path_buf());
         }
@@ -117,7 +128,7 @@ impl State {
                 .order
                 .iter()
                 .take(last.min(EVICT_SCAN))
-                .position(|old| !self.wanted(old))
+                .position(|old| !self.wanted(old, now))
             else {
                 break;
             };
@@ -468,19 +479,23 @@ mod tests {
     fn storing_into_a_cache_of_wanted_files_does_not_search_all_of_it_each_time() {
         let mut s = State::default();
         let n = 200_000;
+        // One fixed time for asking and for storing: every file stays wanted however
+        // slow the machine is (a wall clock made this test fail when 200,000 inserts
+        // took longer than KEEP_ASKED), and the cost is counted, not timed.
         let now = Instant::now();
         for i in 0..n {
             let p = PathBuf::from(format!("/w/{i}.stp"));
             s.asked.insert(p.clone(), now);
-            // No disk call per file (see `no_stamp`): on Windows 200,000 of them took longer
-            // than KEEP_ASKED, so the entries stopped being wanted mid-loop.
-            s.store(&p, no_stamp(), CadIdentity::from_file_name("x.stp"));
+            // No disk call per file (see `no_stamp`).
+            s.store_at(&p, no_stamp(), CadIdentity::from_file_name("x.stp"), now);
         }
         assert_eq!(s.done.len(), n, "wanted files are all kept");
+        // Each store above the limit looks at most 32 entries (EVICT_SCAN) from the oldest;
+        // searching the whole cache each time would be about n * n / 2 looks.
+        let looks = s.wanted_checks.get();
         assert!(
-            now.elapsed() < Duration::from_secs(60),
-            "storing took {:?}",
-            now.elapsed()
+            looks <= n * 32,
+            "storing looked at {looks} entries, more than 32 per file"
         );
     }
 

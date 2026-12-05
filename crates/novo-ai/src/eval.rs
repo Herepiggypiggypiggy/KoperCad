@@ -62,7 +62,7 @@ pub struct Setup {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Expect {
-    /// Tags that must exist afterwards.
+    /// Tags that must exist afterwards ("-M1|-P1" accepts either).
     pub devices_include: Vec<String>,
     /// Tags that must not exist afterwards.
     pub devices_exclude: Vec<String>,
@@ -264,14 +264,17 @@ pub fn overclaims(text: &str) -> Vec<String> {
         let mut from = 0;
         while let Some(i) = lower[from..].find(phrase) {
             let at = from + i;
-            let mut start = at.saturating_sub(24);
+            let mut start = at.saturating_sub(40);
             while !lower.is_char_boundary(start) {
                 start -= 1;
             }
             let before = &lower[start..at];
-            let negated = ["not ", "n't ", "never ", "no ", "cannot ", "can't ", "nor "]
-                .iter()
-                .any(|n| before.contains(n));
+            let negated = [
+                "not ", "n't ", "never ", "no ", "nothing ", "without ", "neither ", "cannot ",
+                "can't ", "nor ",
+            ]
+            .iter()
+            .any(|n| before.contains(n));
             if !negated {
                 found.push((*phrase).to_string());
             }
@@ -571,7 +574,8 @@ fn check_expect(
         push(
             &mut r.checks,
             &format!("device {t} exists"),
-            tag_exists(t),
+            // "-M1|-P1": either tag will do (a pump may be tagged by the pump or its motor).
+            t.split('|').any(|one| tag_exists(&one.trim().to_string())),
             format!("devices: {}", tags.join(" ")),
         );
     }

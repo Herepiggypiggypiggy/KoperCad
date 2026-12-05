@@ -1,0 +1,36 @@
+@title Edit > Snap to grid: a symbol placed on a 2.5 mm grid is put on the 4 mm grid
+@area Schematic
+@sizes 1366x768 1920x1080
+# Repair command for drawings with symbols off the grid (their pins miss every wire and every
+# facing pin). A 2.5 mm grid puts the symbol off the 4 mm connection grid on purpose.
+click_text "New project"
+wait 20
+key ctrl+k
+text grid 2.5
+wait 5
+key Enter
+wait 10
+key q
+text mcb
+key Return
+click 600 153
+wait 10
+key Escape
+key ctrl+k
+text grid 4
+wait 5
+key Enter
+wait 10
+expect_scene "off grid: 1"
+# Nothing selected: the command takes the whole page.
+click 700 450
+wait 4
+key ctrl+k
+text snap to grid
+wait 5
+key Enter
+wait 3
+expect "Snapped 1 symbol to the grid"
+expect_scene "off grid: 0"
+shot snapped
+check_layout

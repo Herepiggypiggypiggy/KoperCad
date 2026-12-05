@@ -20,7 +20,7 @@ page = "Pump and valve feeder"
 # Start project: crates/novo-tests/tests/lessons/terminals.rs `terminal_strips_start`.
 # Seven devices in two locations (+CAB, +FLD), eight wires run between a cabinet device and a
 # field device and there is no terminal yet. Finished: `terminal_strips_finished`.
-# Every step is replayed through the real window by crates/novo-app/src/app/lesson_verify_terminals.rs
+# Every step is replayed through the real window by crates/novo-app/src/app/lesson/verify_terminals_tests.rs
 # `terminal_strips_steps_work_in_the_window`.
 
 [[step]]
@@ -74,7 +74,7 @@ solve = [ { command = "proposal.accept" } ]
 #   crates/novo-app/src/app/terminals.rs `accept_proposal` (accepts only a proposal in view, else
 #   scrolls it into view first); the first proposal is the first wire in drawing order
 #   (suggest.rs `suggest_terminals`), the U wire at x=40, so it becomes terminal 1.
-# verified headless: lesson_verify_terminals.rs step accept-one (Enter key event).
+# verified headless: verify_terminals_tests.rs step accept-one (Enter key event).
 
 [[step]]
 id = "next-proposal"

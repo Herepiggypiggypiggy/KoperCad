@@ -1,6 +1,6 @@
 # Cabinet track, lesson 4. Sample: wire-routing/project.json (placed plate, ducts joined).
 #
-# Checked against the engines by `lesson_claims_tests` (novo-app), on this sample: the wire list has
+# Checked against the engines by `lesson/claims_tests.rs` (novo-app), on this sample: the wire list has
 # 19 rows, 15 "routed" (966 mm for -F2 to -X1, 490 for -F1 to -K1, 572 for -K1 to -F2, 210 between
 # the buttons -S0 and -S1) and 4 "cable length" at 12000 mm for the motor wires, the cores of cable
 # -W1 whose 12 m length is stated. The wire cut export is Cabinet > Route all > Export wire cut

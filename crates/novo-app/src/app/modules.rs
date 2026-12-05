@@ -20,18 +20,7 @@ mod checks;
 mod clipboard;
 mod commissioning;
 mod compare;
-mod controller_card;
-mod controller_import;
-mod controller_live;
-#[cfg(test)]
-mod controller_live_tests;
-mod controller_machine;
-#[cfg(test)]
-mod controller_machine_tests;
-mod controller_pad;
-#[cfg(test)]
-mod controller_pad_tests;
-mod controller_widgets;
+mod controller;
 mod count_words;
 mod crane;
 mod custom_device;
@@ -120,6 +109,9 @@ mod shortcuts_sheet;
 mod sim;
 mod single_line_view;
 mod sizing;
+mod snap_grid;
+#[cfg(test)]
+mod snap_grid_tests;
 mod standards;
 mod start_screen;
 mod status_bar;
@@ -171,15 +163,7 @@ mod gate1_tests;
 #[cfg(test)]
 mod greyed_commands_tests;
 #[cfg(test)]
-mod lesson_claims_bench_tests;
-#[cfg(test)]
-mod lesson_claims_tests;
-#[cfg(test)]
-mod lesson_verify_cables;
-#[cfg(test)]
-mod lesson_verify_outputs;
-#[cfg(test)]
-mod lesson_verify_terminals;
+mod lesson;
 mod lifecycle;
 mod messages;
 #[cfg(test)]

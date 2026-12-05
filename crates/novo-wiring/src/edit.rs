@@ -30,6 +30,7 @@ mod facing;
 mod labels;
 mod parts;
 mod place;
+mod snap;
 mod strips;
 mod transform;
 
@@ -45,6 +46,7 @@ pub use self::facing::*;
 pub use self::labels::*;
 pub use self::parts::*;
 pub use self::place::*;
+pub use self::snap::*;
 use self::strips::drawn_before_the_strip;
 use self::strips::next_interruption_name;
 use self::strips::strip_exists;

@@ -3,7 +3,7 @@
 # Sample project: the pump starter with the new lamp -P1 wired and still
 # without a part (project.json); builder and tests:
 # crates/novo-tests/tests/lessons/documents.rs. Verified step by step in
-# crates/novo-app/src/app/lesson_verify_outputs.rs. Reviewer notes: NOTES.md.
+# crates/novo-app/src/app/lesson/verify_outputs_tests.rs. Reviewer notes: NOTES.md.
 #
 # GAP still open: no control assigns a part to a device (inspector.rs "Part"
 # is a read-only label, the Parts window only browses and imports). The one
@@ -48,7 +48,7 @@ Zo hoef je apparaten niet met de hand uit de tekening te tellen en bestel je noo
 id = "open-wire-list"
 title = "Open the wire list"
 title_nl = "Open de draadlijst"
-# verified: lesson_verify_outputs.rs wire_list_and_bom. The Reports menu of
+# verified: verify_outputs_tests.rs wire_list_and_bom. The Reports menu of
 # the menu bar lists Contents, Bill of materials, Device list, Wire list,
 # Terminal diagram, Cable diagram (commands.rs report.*, menus.rs); a click
 # runs the command and opens the Reports workspace on that report
@@ -217,7 +217,7 @@ title_nl = "De stuklijst is meegegaan"
 # verified: the report reads devices, terminals, cables and parts (bom.rs)
 # and is regenerated on the next change set. With no device left without a
 # part the second section disappears; the lamp is the row Siemens
-# 3SU1106-6AA40-1AA0 with Qty 1 (lesson_verify_outputs.rs).
+# 3SU1106-6AA40-1AA0 with Qty 1 (verify_outputs_tests.rs).
 text = """
 Look at the bill of materials again: the lamp is a row with order number **3SU1106-6AA40-1AA0** and **Qty** 1, and the section **Devices without parts** is gone.
 You changed no list; the part you gave the device did it.

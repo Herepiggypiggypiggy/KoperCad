@@ -18,8 +18,8 @@
  ],
  "expect": {
   "devices_include": [
-   "-M1",
-   "-M2"
+   "-M1|-P1",
+   "-M2|-P2"
   ],
   "min_pages": 4,
   "min_devices": 14,

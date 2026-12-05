@@ -618,6 +618,7 @@ pub fn place_parametric(
                 parts: Vec::new(),
                 values,
                 wire_numbers: opts.wire_numbers,
+                grid: None,
             },
         )?;
         placed.push(result);
