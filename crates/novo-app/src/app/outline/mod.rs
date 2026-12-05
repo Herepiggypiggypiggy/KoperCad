@@ -669,6 +669,7 @@ impl NovoApp {
         let plate = novo_layout::surfaces::MAIN_PLATE;
         match item {
             tree::CabinetItem::Cabinet => true,
+            tree::CabinetItem::Unplaced | tree::CabinetItem::Device(_) => false,
             tree::CabinetItem::Surface(name) => {
                 self.cabinet.surface.as_deref().unwrap_or(plate) == name.as_str()
             }
@@ -700,7 +701,9 @@ impl NovoApp {
         }
         let plate = novo_layout::surfaces::MAIN_PLATE;
         match item {
-            tree::CabinetItem::Cabinet => {}
+            tree::CabinetItem::Cabinet
+            | tree::CabinetItem::Unplaced
+            | tree::CabinetItem::Device(_) => {}
             tree::CabinetItem::Surface(name) => {
                 self.cabinet
                     .pick_surface((name != plate).then(|| name.clone()));
@@ -1240,6 +1243,8 @@ impl NovoApp {
                     tree::CabinetItem::Cabinet => icons::SQUARES_FOUR,
                     tree::CabinetItem::Surface(_) => icons::SQUARE,
                     tree::CabinetItem::Rail { .. } => icons::MINUS,
+                    tree::CabinetItem::Unplaced => icons::WARNING_CIRCLE,
+                    tree::CabinetItem::Device(_) => icons::CIRCLE,
                 },
                 crate::theme::ui_palette().text_secondary,
             ),

@@ -228,3 +228,58 @@ fn cabinet_items_have_their_own_menus() {
     let duct = labels(&|i| matches!(i, CabinetItem::Rail { duct: true, .. }));
     assert_eq!(duct, ["Select this duct", "Open in 3D"]);
 }
+
+#[test]
+fn devices_not_on_the_plate_are_listed_under_the_cabinet() {
+    let mut doc = mixed();
+    // Every device is placed: no folder.
+    assert!(!rows(&doc, &BTreeSet::new()).iter().any(|r| matches!(
+        r.kind,
+        RowKind::Item {
+            item: CabinetItem::Unplaced,
+            ..
+        }
+    )));
+    doc.transact("devices", |tx| {
+        tx.add_device(DeviceTag::parse("+A1-K1")?, "")?;
+        tx.add_device(DeviceTag::parse("+A1-K2")?, "")?;
+        Ok(())
+    })
+    .unwrap();
+    let open = rows(&doc, &BTreeSet::new());
+    let folder = open
+        .iter()
+        .find(|r| {
+            matches!(
+                r.kind,
+                RowKind::Item {
+                    item: CabinetItem::Unplaced,
+                    ..
+                }
+            )
+        })
+        .expect("the folder");
+    assert!(matches!(&folder.kind, RowKind::Item { label, .. } if label == "Not on the plate (2)"));
+    let devices: Vec<&str> = open
+        .iter()
+        .filter_map(|r| match &r.kind {
+            RowKind::Item {
+                item: CabinetItem::Device(_),
+                label,
+                ..
+            } => Some(label.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(devices.len(), 2, "{devices:?}");
+    // Folded: the devices go, the folder stays.
+    let shut = rows(&doc, &BTreeSet::from([folder.key.clone()]));
+    assert!(!shut.iter().any(|r| matches!(
+        r.kind,
+        RowKind::Item {
+            item: CabinetItem::Device(_),
+            ..
+        }
+    )));
+    assert!(shut.iter().any(|r| r.key == folder.key));
+}

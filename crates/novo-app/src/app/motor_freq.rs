@@ -281,17 +281,28 @@ fn controls(
 ) {
     ui.horizontal(|ui| {
         ui.label("Motor");
-        let current = state.motor.map(name).unwrap_or_default();
-        let owned: Vec<String> = motors.iter().map(|&m| name(m)).collect();
+        let mut owned: Vec<String> = motors.iter().map(|&m| name(m)).collect();
+        // With no motor chosen the field says "none" (entry 0, not a choice) instead of the first motor.
+        let none = state.motor.is_none() && !owned.is_empty();
+        if none {
+            owned.insert(0, "none".to_owned());
+        }
         let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
-        let mut at = motors
-            .iter()
-            .position(|&m| Some(m) == state.motor)
-            .unwrap_or(0);
+        let offset = usize::from(none);
+        let mut at = if none {
+            0
+        } else {
+            motors
+                .iter()
+                .position(|&m| Some(m) == state.motor)
+                .unwrap_or(0)
+        };
         if labels.is_empty() {
-            ui.weak(current);
-        } else if novo_theme::kit::dropdown(ui, "motor_freq_motor", &mut at, &labels) {
-            state.motor = Some(motors[at]);
+            ui.weak("none");
+        } else if novo_theme::kit::dropdown(ui, "motor_freq_motor", &mut at, &labels)
+            && at >= offset
+        {
+            state.motor = Some(motors[at - offset]);
         }
     });
     ui.horizontal_wrapped(|ui| {

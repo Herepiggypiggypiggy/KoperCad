@@ -3519,6 +3519,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "novo-tree"
+version = "0.1.0"
+dependencies = [
+ "novo-core",
+ "novo-layout",
+]
+
+[[package]]
 name = "novo-util"
 version = "0.1.0"
 
