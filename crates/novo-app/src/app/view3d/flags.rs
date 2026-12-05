@@ -35,6 +35,12 @@ pub(in crate::app) const CLUSTER_PX: f32 = 14.0;
 /// A triangle on a part sits at the top right of the part's tag label (the
 /// label is centred on the same spot), so the tag stays readable.
 pub(in crate::app) const LABEL_CORNER: egui::Vec2 = egui::vec2(17.0, -15.0);
+/// More spots than this on screen and the radius widens to [`CROWD_CLUSTER_PX`],
+/// so a busy cabinet shows a few count badges, not a field of triangles
+/// (readiness plan 5.6: aggregate in 3D).
+pub(in crate::app) const CROWD_SPOTS: usize = 6;
+/// The wider radius, px, used while the view is crowded.
+pub(in crate::app) const CROWD_CLUSTER_PX: f32 = 44.0;
 /// Opacity of a triangle behind a part.
 pub(in crate::app) const HIDDEN_ALPHA: f32 = 0.35;
 /// A refusal stays at most this long, seconds, when no input comes.
@@ -107,13 +113,10 @@ struct Spot {
 
 /// Groups the points that lie within [`CLUSTER_PX`] of an earlier group's
 /// first point. Order is kept: the first point of a group names its place.
-fn cluster(points: &[(egui::Pos2, usize)]) -> Vec<(egui::Pos2, Vec<usize>)> {
+fn cluster(points: &[(egui::Pos2, usize)], radius: f32) -> Vec<(egui::Pos2, Vec<usize>)> {
     let mut groups: Vec<(egui::Pos2, Vec<usize>)> = Vec::new();
     for (at, i) in points {
-        match groups
-            .iter_mut()
-            .find(|(g, _)| g.distance(*at) <= CLUSTER_PX)
-        {
+        match groups.iter_mut().find(|(g, _)| g.distance(*at) <= radius) {
             Some((_, list)) => {
                 if !list.contains(i) {
                     list.push(*i);
@@ -123,6 +126,16 @@ fn cluster(points: &[(egui::Pos2, usize)]) -> Vec<(egui::Pos2, Vec<usize>)> {
         }
     }
     groups
+}
+
+/// The cluster radius for these points: the usual one, or the wide one when
+/// the usual one leaves more than [`CROWD_SPOTS`] spots.
+fn cluster_radius(points: &[(egui::Pos2, usize)]) -> f32 {
+    if cluster(points, CLUSTER_PX).len() > CROWD_SPOTS {
+        CROWD_CLUSTER_PX
+    } else {
+        CLUSTER_PX
+    }
 }
 
 fn spots(layer: &Layer, flags: &[&Flag]) -> Vec<Spot> {
@@ -154,11 +167,12 @@ fn spots(layer: &Layer, flags: &[&Flag]) -> Vec<Spot> {
             facts.push((at, selected, hidden));
         }
     }
-    let mut out: Vec<Spot> = cluster(&points)
+    let radius = cluster_radius(&points);
+    let mut out: Vec<Spot> = cluster(&points, radius)
         .into_iter()
         .map(|(at, mut list)| {
             list.sort_by_key(|i| flags[*i].severity.rank());
-            let near = |(p, _, _): &&(egui::Pos2, bool, bool)| p.distance(at) <= CLUSTER_PX;
+            let near = |(p, _, _): &&(egui::Pos2, bool, bool)| p.distance(at) <= radius;
             let selected = facts.iter().filter(near).any(|f| f.1);
             // One visible flag in the group is enough to keep it unfaded.
             let hidden = !selected && facts.iter().filter(near).all(|f| f.2);
@@ -447,7 +461,7 @@ mod tests {
             (egui::pos2(300.0, 100.0), 2),
             (egui::pos2(100.0, 100.0), 0),
         ];
-        let g = cluster(&pts);
+        let g = cluster(&pts, CLUSTER_PX);
         assert_eq!(g.len(), 2);
         assert_eq!(g[0].1, vec![0, 1], "no flag twice in a group");
         assert_eq!(g[1].1, vec![2]);
@@ -456,7 +470,20 @@ mod tests {
             (egui::pos2(0.0, 0.0), 0),
             (egui::pos2(CLUSTER_PX + 0.5, 0.0), 1),
         ];
-        assert_eq!(cluster(&far).len(), 2);
+        assert_eq!(cluster(&far, CLUSTER_PX).len(), 2);
+    }
+
+    #[test]
+    fn a_crowded_view_widens_the_radius_and_a_quiet_one_does_not() {
+        // Eight triangles 30 px apart: too many spots at the usual radius.
+        let row: Vec<(egui::Pos2, usize)> = (0..8)
+            .map(|i| (egui::pos2(30.0 * i as f32, 0.0), i))
+            .collect();
+        assert_eq!(cluster_radius(&row), CROWD_CLUSTER_PX);
+        assert!(cluster(&row, CROWD_CLUSTER_PX).len() <= CROWD_SPOTS);
+        // Three far apart stay as they are.
+        assert_eq!(cluster_radius(&row[..3]), CLUSTER_PX);
+        assert_eq!(cluster(&row[..3], CLUSTER_PX).len(), 3);
     }
 
     fn ctx_with(events: Vec<egui::Event>, time: f64) -> egui::Context {
