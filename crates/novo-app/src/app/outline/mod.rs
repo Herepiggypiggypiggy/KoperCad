@@ -1889,6 +1889,10 @@ impl NovoApp {
                 self.switch_workspace(super::workspace::Workspace::Cabinet);
             }
             Act::OpenCabinetItem { structure, item } => self.open_cabinet_item(structure, &item),
+            Act::OpenIn3d(structure) => {
+                self.open_cabinet_item(structure, &tree::CabinetItem::Cabinet);
+                self.switch_workspace(super::workspace::Workspace::View3d);
+            }
             Act::ToggleView => {
                 self.page_view = if self.page_view == PageView::Location {
                     PageView::Function
@@ -2409,8 +2413,16 @@ fn target_of(row: &TreeRow) -> Option<Target> {
         RowKind::Page { page, .. } => Some(Target::Page(*page)),
         RowKind::Generated { .. } => Some(Target::GeneratedHeader),
         RowKind::Empty => Some(Target::Background),
-        // Cabinet items have no page menu yet (a later step of the tree).
-        RowKind::Item { .. } => None,
+        RowKind::Item {
+            structure,
+            location,
+            item,
+            ..
+        } => Some(Target::CabinetItem {
+            structure: *structure,
+            location: location.clone(),
+            item: item.clone(),
+        }),
     }
 }
 

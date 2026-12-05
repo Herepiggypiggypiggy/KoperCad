@@ -72,6 +72,8 @@ pub enum RowKind {
     /// or a rail or duct (see [`super::cabinet_rows`]).
     Item {
         structure: novo_core::StructureId,
+        /// The `+location` of the enclosure, for the menu.
+        location: Levels,
         item: CabinetItem,
         label: String,
     },
@@ -559,6 +561,8 @@ impl Naming {
 /// What a menu or key can do. Every row of the outline offers a subset.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Act {
+    /// Shows the enclosure in the 3D view.
+    OpenIn3d(novo_core::StructureId),
     /// Swaps the tree between locations first and page groups first.
     ToggleView,
     /// Opens the Cabinet workspace on a cabinet item: the plate, a
@@ -656,6 +660,12 @@ pub enum Target {
     },
     Page(PageId),
     GeneratedHeader,
+    /// A cabinet, surface or rail of an enclosure.
+    CabinetItem {
+        structure: novo_core::StructureId,
+        location: Levels,
+        item: CabinetItem,
+    },
 }
 
 /// One entry of a context menu.
@@ -755,6 +765,41 @@ pub fn menu(project: &Project, target: &Target) -> Vec<Item> {
             items.push(Item::Separator);
             items.push(entry("Expand all", Act::FoldAll(false)));
             items.push(entry("Collapse all", Act::FoldAll(true)));
+            items
+        }
+        Target::CabinetItem {
+            structure,
+            location,
+            item,
+        } => {
+            let open_label = match item {
+                CabinetItem::Cabinet => "Open cabinet",
+                CabinetItem::Surface(_) => "Show this surface",
+                CabinetItem::Rail { duct: true, .. } => "Select this duct",
+                CabinetItem::Rail { .. } => "Select this rail",
+            };
+            let mut items = vec![
+                entry(
+                    open_label,
+                    Act::OpenCabinetItem {
+                        structure: *structure,
+                        item: item.clone(),
+                    },
+                ),
+                entry("Open in 3D", Act::OpenIn3d(*structure)),
+            ];
+            if matches!(item, CabinetItem::Cabinet) && !location.is_empty() {
+                items.push(Item::Separator);
+                items.push(entry_keys(
+                    "Rename",
+                    Act::RenameCabinet(location.clone()),
+                    "F2",
+                ));
+                items.push(entry(
+                    "Properties…",
+                    Act::Properties(Key::Cabinet(location.clone())),
+                ));
+            }
             items
         }
         Target::GeneratedHeader => vec![

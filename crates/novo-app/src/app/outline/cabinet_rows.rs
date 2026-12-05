@@ -11,7 +11,7 @@ use novo_core::Project;
 use super::tree::{CabinetItem, RowKind, TreeRow};
 use crate::app::project_tree::{self, Filter, Node, NodeKind};
 
-fn item_of(node: &Node) -> Option<RowKind> {
+fn item_of(project: &Project, node: &Node) -> Option<RowKind> {
     let (structure, item) = match &node.kind {
         NodeKind::Cabinet { structure } => (*structure, CabinetItem::Cabinet),
         NodeKind::Surface { structure, name } => (*structure, CabinetItem::Surface(name.clone())),
@@ -28,15 +28,29 @@ fn item_of(node: &Node) -> Option<RowKind> {
         ),
         _ => return None,
     };
+    let location = project
+        .structures()
+        .find(|s| s.id == structure)
+        .map(|s| s.tag.location.clone())
+        .unwrap_or_default();
     Some(RowKind::Item {
         structure,
+        location,
         item,
         label: node.label.clone(),
     })
 }
 
-fn push(out: &mut Vec<TreeRow>, node: &Node, depth: usize, collapsed: &BTreeSet<String>) {
-    let Some(kind) = item_of(node) else { return };
+fn push(
+    project: &Project,
+    out: &mut Vec<TreeRow>,
+    node: &Node,
+    depth: usize,
+    collapsed: &BTreeSet<String>,
+) {
+    let Some(kind) = item_of(project, node) else {
+        return;
+    };
     out.push(TreeRow {
         depth,
         key: node.key.clone(),
@@ -45,7 +59,7 @@ fn push(out: &mut Vec<TreeRow>, node: &Node, depth: usize, collapsed: &BTreeSet<
     });
     if !collapsed.contains(&node.key) {
         for c in &node.children {
-            push(out, c, depth + 1, collapsed);
+            push(project, out, c, depth + 1, collapsed);
         }
     }
 }
@@ -93,7 +107,7 @@ pub fn with_cabinet_items(
             continue;
         }
         if let Some(cab) = cabinet_of(location) {
-            push(&mut out, cab, row.depth + 1, collapsed);
+            push(project, &mut out, cab, row.depth + 1, collapsed);
         }
     }
     // Enclosures with no location tag.
@@ -104,7 +118,7 @@ pub fn with_cabinet_items(
     let mut loose: Vec<TreeRow> = Vec::new();
     for n in &tree.roots {
         if matches!(n.kind, NodeKind::Cabinet { .. }) {
-            push(&mut loose, n, 0, collapsed);
+            push(project, &mut loose, n, 0, collapsed);
         }
     }
     out.splice(at..at, loose);

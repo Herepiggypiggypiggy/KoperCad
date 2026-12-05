@@ -869,6 +869,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2495-drawer-resize | Devices drawer stays open and docked under the canvas when the window is resized | Layout | both |  | 17 | - |
 | 2496-ui-kit-gallery | UI kit gallery: every kit control in dark and light, at both sizes | Layout | both |  | 45 | - |
 | 2498-cabinet-breadcrumb-names-the-surface | Cabinet: the breadcrumb names the location and the surface, not the schematic page behind it | Cabinet | both |  | 8 | - |
+| 2499-cabinet-item-menu-1366 | Navigator: right click on a cabinet surface offers Show this surface and Open in 3D | Windows | 1366x768 |  | 14 | - |
+| 2499b-cabinet-item-menu-1920 | (1920x1080) Navigator: right click on a cabinet surface offers Show this surface and Open in 3D | Windows | 1920x1080 |  | 14 | - |
 | 25-learn-predict | Predict-then-see lesson: question, answer, result | Learn | both |  | 22 | - |
 | 250-3d-heat-strip-room-short-window | 3D heat strip: the cabinet and panels stay where they are when the first result arrives (short window) | 3D | 1280x688 1366x768 |  | 17 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
