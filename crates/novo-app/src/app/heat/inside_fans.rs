@@ -349,21 +349,17 @@ fn editor(ui: &mut egui::Ui, f: &mut InsideFan, i: usize, e: &Enclosure) {
         .spacing([8.0, 4.0])
         .show(ui, |ui| {
             ui.label("Blows");
-            egui::ComboBox::from_id_salt(("inside_fan_dir", i))
-                .selected_text(f.dir.label())
-                .show_ui(ui, |ui| {
-                    for dir in Dir::ALL {
-                        ui.selectable_value(&mut f.dir, dir, dir.label());
-                    }
-                });
+            let dirs: Vec<_> = Dir::ALL.iter().map(|d| (*d, d.label())).collect();
+            crate::app::heat::pick::pick(ui, ("inside_fan_dir", i), &mut f.dir, &dirs);
             ui.end_row();
             ui.label("From the left");
             ui.add(
-                egui::DragValue::new(&mut f.x_mm)
+                novo_theme::kit::NumberField::new(&mut f.x_mm)
                     .range(0.0..=w)
-                    .speed(2.0)
-                    .max_decimals(0)
-                    .suffix(" mm"),
+                    .step(2.0)
+                    .decimals(0)
+                    .unit("mm")
+                    .width(44.0),
             )
             .on_hover_text("Centre of the fan from the left edge of the inside");
             ui.end_row();
@@ -371,11 +367,12 @@ fn editor(ui: &mut egui::Ui, f: &mut InsideFan, i: usize, e: &Enclosure) {
             let mut up = h - f.y_mm;
             if ui
                 .add(
-                    egui::DragValue::new(&mut up)
+                    novo_theme::kit::NumberField::new(&mut up)
                         .range(0.0..=h)
-                        .speed(2.0)
-                        .max_decimals(0)
-                        .suffix(" mm"),
+                        .step(2.0)
+                        .decimals(0)
+                        .unit("mm")
+                        .width(44.0),
                 )
                 .on_hover_text("Centre of the fan above the cabinet floor")
                 .changed()
@@ -385,11 +382,12 @@ fn editor(ui: &mut egui::Ui, f: &mut InsideFan, i: usize, e: &Enclosure) {
             ui.end_row();
             ui.label("Off the plate");
             ui.add(
-                egui::DragValue::new(&mut f.off_plate_mm)
+                novo_theme::kit::NumberField::new(&mut f.off_plate_mm)
                     .range(0.0..=d)
-                    .speed(1.0)
-                    .max_decimals(0)
-                    .suffix(" mm"),
+                    .step(1.0)
+                    .decimals(0)
+                    .unit("mm")
+                    .width(44.0),
             )
             .on_hover_text(
                 "Distance of the fan from the mounting plate. 0 = half the depth. A fan whose jet \
@@ -398,40 +396,44 @@ fn editor(ui: &mut egui::Ui, f: &mut InsideFan, i: usize, e: &Enclosure) {
             ui.end_row();
             ui.label("Diameter");
             ui.add(
-                egui::DragValue::new(&mut f.diameter_mm)
+                novo_theme::kit::NumberField::new(&mut f.diameter_mm)
                     .range(30.0..=w.min(h).max(30.0))
-                    .speed(1.0)
-                    .max_decimals(0)
-                    .suffix(" mm"),
+                    .step(1.0)
+                    .decimals(0)
+                    .unit("mm")
+                    .width(44.0),
             );
             ui.end_row();
-            ui.label("Flow, pressure");
-            ui.horizontal(|ui| {
-                ui.add(
-                    egui::DragValue::new(&mut f.flow_m3h)
-                        .range(1.0..=5000.0)
-                        .speed(1.0)
-                        .max_decimals(1)
-                        .suffix(" m³/h"),
-                )
-                .on_hover_text("Flow in free air, from the maker's datasheet");
-                ui.add(
-                    egui::DragValue::new(&mut f.pressure_pa)
-                        .range(1.0..=2000.0)
-                        .speed(1.0)
-                        .max_decimals(0)
-                        .suffix(" Pa"),
-                )
-                .on_hover_text("Maximum pressure: where the fan delivers nothing (shut-off)");
-            });
+            ui.label("Flow");
+            ui.add(
+                novo_theme::kit::NumberField::new(&mut f.flow_m3h)
+                    .range(1.0..=5000.0)
+                    .step(1.0)
+                    .decimals(1)
+                    .unit("m³/h")
+                    .width(44.0),
+            )
+            .on_hover_text("Flow in free air, from the maker's datasheet");
+            ui.end_row();
+            ui.label("Pressure");
+            ui.add(
+                novo_theme::kit::NumberField::new(&mut f.pressure_pa)
+                    .range(1.0..=2000.0)
+                    .step(1.0)
+                    .decimals(0)
+                    .unit("Pa")
+                    .width(44.0),
+            )
+            .on_hover_text("Maximum pressure: where the fan delivers nothing (shut-off)");
             ui.end_row();
             ui.label("Installed");
             ui.add(
-                egui::DragValue::new(&mut f.installed_pct)
+                novo_theme::kit::NumberField::new(&mut f.installed_pct)
                     .range(10.0..=150.0)
-                    .speed(1.0)
-                    .max_decimals(0)
-                    .suffix(" %"),
+                    .step(1.0)
+                    .decimals(0)
+                    .unit("%")
+                    .width(44.0),
             )
             .on_hover_text(
                 "100 % = the datasheet curve. Lower it for a guard, a filter or a tight spot: \

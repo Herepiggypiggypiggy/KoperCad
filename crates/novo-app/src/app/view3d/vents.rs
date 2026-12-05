@@ -373,26 +373,15 @@ fn help(ui: &mut egui::Ui, text: &str) {
 /// The door seal and cable entries: air that gets through a closed cabinet.
 fn seal_row(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
     ui.add_space(4.0);
+    let mut on = settings.seal.is_some();
+    let mut seal = settings.seal.unwrap_or_default();
+    let before = (on, seal);
     ui.horizontal(|ui| {
         ui.label("Door seal");
-        let mut on = settings.seal.is_some();
-        let mut seal = settings.seal.unwrap_or_default();
-        let before = (on, seal);
         ui.checkbox(&mut on, "Leaks");
         ui.add_enabled_ui(on, |ui| {
-            egui::ComboBox::from_id_salt("seal_ip")
-                .selected_text(seal.ip.label())
-                .width(70.0)
-                .show_ui(ui, |ui| {
-                    for ip in IpClass::ALL {
-                        ui.selectable_value(&mut seal.ip, ip, ip.label());
-                    }
-                });
-            ui.add(
-                egui::DragValue::new(&mut seal.glands)
-                    .range(0..=200)
-                    .suffix(" glands"),
-            );
+            let ips: Vec<_> = IpClass::ALL.iter().map(|ip| (*ip, ip.label())).collect();
+            crate::app::heat::pick::pick(ui, "seal_ip", &mut seal.ip, &ips);
         });
         help(
             ui,
@@ -400,11 +389,17 @@ fn seal_row(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
              a little air (more for a lower IP class), in low and out high. Model: typical \
              leakage per metre of seal, not measured; IEC 60529 does not give an air rate.",
         );
-        if (on, seal) != before {
-            settings.checkpoint_edit();
-            settings.seal = on.then_some(seal);
-        }
     });
+    ui.add_enabled_ui(on, |ui| {
+        ui.horizontal(|ui| {
+            ui.label("Cable glands");
+            novo_theme::kit::integer_field(ui, &mut seal.glands, "", 0..=200);
+        });
+    });
+    if (on, seal) != before {
+        settings.checkpoint_edit();
+        settings.seal = on.then_some(seal);
+    }
     if let Some(seal) = settings.seal {
         let q = gaps::total_leak_m3h(e, &seal, 4.0);
         ui.label(muted(&format!("Leaks about {q:.1} m³/h at 4 Pa (model)")));
@@ -497,23 +492,13 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
         .spacing([8.0, 4.0])
         .show(ui, |ui| {
             ui.label("Type");
-            egui::ComboBox::from_id_salt(("vent_kind", i))
-                .selected_text(v.kind.label())
-                .show_ui(ui, |ui| {
-                    for k in Kind::ALL {
-                        ui.selectable_value(&mut v.kind, k, k.label());
-                    }
-                });
+            let kinds: Vec<_> = Kind::ALL.iter().map(|k| (*k, k.label())).collect();
+            crate::app::heat::pick::pick(ui, ("vent_kind", i), &mut v.kind, &kinds);
             ui.end_row();
             ui.label("Where");
             let before = v.wall;
-            egui::ComboBox::from_id_salt(("vent_wall", i))
-                .selected_text(v.wall.label())
-                .show_ui(ui, |ui| {
-                    for wall in Wall::ALL {
-                        ui.selectable_value(&mut v.wall, wall, wall.label());
-                    }
-                });
+            let walls: Vec<_> = Wall::ALL.iter().map(|w| (*w, w.label())).collect();
+            crate::app::heat::pick::pick(ui, ("vent_wall", i), &mut v.wall, &walls);
             ui.end_row();
             if v.wall != before {
                 // A new wall starts centred, low for the door and side walls.
@@ -522,10 +507,11 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
             }
             if v.kind.is_fan() {
                 ui.label("Blows");
-                ui.horizontal(|ui| {
-                    ui.radio_value(&mut v.exhaust, false, "in");
-                    ui.radio_value(&mut v.exhaust, true, "out");
-                });
+                crate::app::heat::pick::segment(
+                    ui,
+                    &mut v.exhaust,
+                    &[(false, "in"), (true, "out")],
+                );
                 ui.end_row();
             }
             let across_label = match v.wall {
@@ -539,11 +525,12 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                         let mut up = v.height_above_floor_mm(e);
                         let r = ui
                             .add(
-                                egui::DragValue::new(&mut up)
+                                novo_theme::kit::NumberField::new(&mut up)
                                     .range(0.0..=h)
-                                    .speed(2.0)
-                                    .max_decimals(0)
-                                    .suffix(" mm"),
+                                    .step(2.0)
+                                    .decimals(0)
+                                    .unit("mm")
+                                    .width(44.0),
                             )
                             .on_hover_text("Centre of the opening above the cabinet floor");
                         if r.changed() {
@@ -552,11 +539,12 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                     }
                     _ => {
                         ui.add(
-                            egui::DragValue::new(&mut v.u_mm)
+                            novo_theme::kit::NumberField::new(&mut v.u_mm)
                                 .range(0.0..=w)
-                                .speed(2.0)
-                                .max_decimals(0)
-                                .suffix(" mm"),
+                                .step(2.0)
+                                .decimals(0)
+                                .unit("mm")
+                                .width(44.0),
                         )
                         .on_hover_text("Centre of the opening from the left edge of the inside");
                     }
@@ -575,11 +563,12 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                 let mut up = v.height_above_floor_mm(e);
                 let r = ui
                     .add(
-                        egui::DragValue::new(&mut up)
+                        novo_theme::kit::NumberField::new(&mut up)
                             .range(0.0..=h)
-                            .speed(2.0)
-                            .max_decimals(0)
-                            .suffix(" mm"),
+                            .step(2.0)
+                            .decimals(0)
+                            .unit("mm")
+                            .width(44.0),
                     )
                     .on_hover_text("Centre of the opening above the cabinet floor");
                 if r.changed() {
@@ -587,64 +576,67 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                 }
                 ui.end_row();
             }
-            let (along_max, across_max, across_label) = match v.wall {
-                Wall::Top | Wall::Bottom => (w, d, "Width × front to back"),
-                Wall::Left | Wall::Right => (h, d, "Height × front to back"),
-                Wall::Door => (w, h, "Width × height"),
+            let (along_max, across_max, along_label, across_label) = match v.wall {
+                Wall::Top | Wall::Bottom => (w, d, "Width", "Front to back"),
+                Wall::Left | Wall::Right => (h, d, "Height", "Front to back"),
+                Wall::Door => (w, h, "Width", "Height"),
             };
+            ui.label(along_label);
+            ui.add(
+                novo_theme::kit::NumberField::new(&mut v.width_mm)
+                    .range(MIN_SIZE_MM..=along_max)
+                    .step(2.0)
+                    .decimals(0)
+                    .unit("mm")
+                    .width(44.0),
+            )
+            .on_hover_text("Size along the wall, mm");
+            ui.end_row();
             ui.label(across_label);
-            ui.horizontal(|ui| {
-                ui.add(
-                    egui::DragValue::new(&mut v.width_mm)
-                        .range(MIN_SIZE_MM..=along_max)
-                        .speed(2.0)
-                        .max_decimals(0),
-                )
-                .on_hover_text("Size along the wall, mm");
-                ui.label("×");
-                ui.add(
-                    egui::DragValue::new(&mut v.height_mm)
-                        .range(MIN_SIZE_MM..=across_max)
-                        .speed(2.0)
-                        .max_decimals(0)
-                        .suffix(" mm"),
-                )
-                .on_hover_text("Size the other way, mm");
-            });
+            ui.add(
+                novo_theme::kit::NumberField::new(&mut v.height_mm)
+                    .range(MIN_SIZE_MM..=across_max)
+                    .step(2.0)
+                    .decimals(0)
+                    .unit("mm")
+                    .width(44.0),
+            )
+            .on_hover_text("Size the other way, mm");
             ui.end_row();
             if v.kind.is_fan() {
-                ui.label("Flow, pressure");
-                ui.horizontal(|ui| {
-                    ui.add(
-                        egui::DragValue::new(&mut v.flow_m3h)
-                            .range(1.0..=5000.0)
-                            .speed(1.0)
-                            .max_decimals(1)
-                            .suffix(" m³/h"),
-                    )
-                    .on_hover_text(
-                        "Flow at free air (no back pressure), from the maker's datasheet",
-                    );
-                    ui.add(
-                        egui::DragValue::new(&mut v.pressure_pa)
-                            .range(1.0..=2000.0)
-                            .speed(1.0)
-                            .max_decimals(0)
-                            .suffix(" Pa"),
-                    )
-                    .on_hover_text("Maximum pressure: where the fan delivers nothing (shut-off)");
-                });
+                ui.label("Flow");
+                ui.add(
+                    novo_theme::kit::NumberField::new(&mut v.flow_m3h)
+                        .range(1.0..=5000.0)
+                        .step(1.0)
+                        .decimals(1)
+                        .unit("m³/h")
+                        .width(44.0),
+                )
+                .on_hover_text("Flow at free air (no back pressure), from the maker's datasheet");
+                ui.end_row();
+                ui.label("Pressure");
+                ui.add(
+                    novo_theme::kit::NumberField::new(&mut v.pressure_pa)
+                        .range(1.0..=2000.0)
+                        .step(1.0)
+                        .decimals(0)
+                        .unit("Pa")
+                        .width(44.0),
+                )
+                .on_hover_text("Maximum pressure: where the fan delivers nothing (shut-off)");
                 ui.end_row();
             } else {
                 ui.label("Free area");
                 let mut pct = (v.free_fraction * 100.0).round();
                 let r = ui
                     .add(
-                        egui::DragValue::new(&mut pct)
+                        novo_theme::kit::NumberField::new(&mut pct)
                             .range(5.0..=100.0)
-                            .speed(1.0)
-                            .max_decimals(0)
-                            .suffix(" %"),
+                            .step(1.0)
+                            .decimals(0)
+                            .unit("%")
+                            .width(44.0),
                     )
                     .on_hover_text("Free share of the opening: a louvred grille is 50 to 70 %");
                 if r.changed() {
@@ -655,15 +647,9 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
             if v.kind != Kind::FilterFan {
                 ui.label("Filter mat");
                 ui.horizontal(|ui| {
-                    let now = v.filter.map_or("None", |c| c.label());
-                    egui::ComboBox::from_id_salt(("vent_filter", i))
-                        .selected_text(now)
-                        .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut v.filter, None, "None");
-                            for c in FilterClass::ALL {
-                                ui.selectable_value(&mut v.filter, Some(c), c.label());
-                            }
-                        });
+                    let mut mats = vec![(None, "None")];
+                    mats.extend(FilterClass::ALL.iter().map(|c| (Some(*c), c.label())));
+                    crate::app::heat::pick::pick(ui, ("vent_filter", i), &mut v.filter, &mats);
                     help(
                         ui,
                         "A mat in front of the opening. Its pressure drop rises with dust, \
@@ -678,11 +664,12 @@ fn editor(ui: &mut egui::Ui, v: &mut VentSpec, i: usize, e: &Enclosure) {
                         let mut pct = (v.filter_load * 100.0).round();
                         if ui
                             .add(
-                                egui::DragValue::new(&mut pct)
+                                novo_theme::kit::NumberField::new(&mut pct)
                                     .range(0.0..=150.0)
-                                    .speed(1.0)
-                                    .max_decimals(0)
-                                    .suffix(" %"),
+                                    .step(1.0)
+                                    .decimals(0)
+                                    .unit("%")
+                                    .width(44.0),
                             )
                             .on_hover_text("0 % is a new mat, 100 % is when to change it")
                             .changed()

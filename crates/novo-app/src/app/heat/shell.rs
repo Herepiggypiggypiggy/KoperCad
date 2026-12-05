@@ -455,13 +455,8 @@ pub(in crate::app) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e:
                 Material::Plastic => Mat::Plastic,
             });
             let mut chosen = current;
-            egui::ComboBox::from_id_salt("shell_material")
-                .selected_text(current.name())
-                .show_ui(ui, |ui| {
-                    for m in Mat::ALL {
-                        ui.selectable_value(&mut chosen, m, m.name());
-                    }
-                });
+            let mats: Vec<_> = Mat::ALL.iter().map(|m| (*m, m.name())).collect();
+            crate::app::heat::pick::pick(ui, "shell_material", &mut chosen, &mats);
             if chosen != current {
                 s.material = Some(chosen);
                 true
@@ -479,10 +474,11 @@ pub(in crate::app) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e:
         |ui, s| {
             let mut v = s.wall_mm.unwrap_or(e.wall_mm);
             let r = ui.add(
-                egui::DragValue::new(&mut v)
+                novo_theme::kit::NumberField::new(&mut v)
                     .range(0.5..=20.0)
-                    .speed(0.1)
-                    .suffix(" mm"),
+                    .step(0.1)
+                    .unit("mm")
+                    .width(44.0),
             );
             if r.changed() {
                 s.wall_mm = Some(v);
@@ -504,13 +500,8 @@ pub(in crate::app) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e:
                 Material::Plastic => Paint::Plastic,
             });
             let mut chosen = current;
-            egui::ComboBox::from_id_salt("shell_paint")
-                .selected_text(current.finish().name())
-                .show_ui(ui, |ui| {
-                    for p in Paint::ALL {
-                        ui.selectable_value(&mut chosen, p, p.finish().name());
-                    }
-                });
+            let paints: Vec<_> = Paint::ALL.iter().map(|p| (*p, p.finish().name())).collect();
+            crate::app::heat::pick::pick(ui, "shell_paint", &mut chosen, &paints);
             if chosen != current {
                 s.paint = Some(chosen);
                 true
@@ -527,16 +518,12 @@ pub(in crate::app) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e:
         "Insulation",
         |ui, s| {
             let r = ui.add(
-                egui::DragValue::new(&mut s.insulation_mm)
+                novo_theme::kit::NumberField::new(&mut s.insulation_mm)
                     .range(0.0..=200.0)
-                    .speed(0.5)
-                    .custom_formatter(|v, _| {
-                        if v <= 0.0 {
-                            "none".to_owned()
-                        } else {
-                            format!("{v:.0} mm")
-                        }
-                    }),
+                    .step(0.5)
+                    .decimals(0)
+                    .unit("mm")
+                    .width(44.0),
             );
             r.changed()
         },
@@ -556,10 +543,11 @@ pub(in crate::app) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e:
             let mut changed = toggled;
             if let Some(psi) = s.gasket_psi.as_mut() {
                 let r = ui.add(
-                    egui::DragValue::new(psi)
+                    novo_theme::kit::NumberField::new(psi)
                         .range(0.0..=1.0)
-                        .speed(0.005)
-                        .suffix(" W/mK"),
+                        .step(0.005)
+                        .unit("W/mK")
+                        .width(44.0),
                 );
                 changed |= r.changed();
             }
@@ -574,16 +562,12 @@ pub(in crate::app) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e:
         "Door window",
         |ui, s| {
             ui.add(
-                egui::DragValue::new(&mut s.window_pct)
+                novo_theme::kit::NumberField::new(&mut s.window_pct)
                     .range(0.0..=90.0)
-                    .speed(0.5)
-                    .custom_formatter(|v, _| {
-                        if v <= 0.0 {
-                            "none".to_owned()
-                        } else {
-                            format!("{v:.0} % of the door")
-                        }
-                    }),
+                    .step(0.5)
+                    .decimals(0)
+                    .unit("% of the door")
+                    .width(44.0),
             )
             .changed()
         },
@@ -602,7 +586,12 @@ pub(in crate::app) fn section(ui: &mut egui::Ui, settings: &mut HeatSettings, e:
             }
             let mut changed = toggled;
             if let Some(v) = s.setback_mm.as_mut() {
-                let r = ui.add(egui::DragValue::new(v).range(0.0..=100.0).suffix(" mm"));
+                let r = ui.add(
+                    novo_theme::kit::NumberField::new(v)
+                        .range(0.0..=100.0)
+                        .unit("mm")
+                        .width(44.0),
+                );
                 changed |= r.changed();
             }
             changed
