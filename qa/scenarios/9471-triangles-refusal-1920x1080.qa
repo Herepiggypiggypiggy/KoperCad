@@ -27,7 +27,7 @@ click 1100 400
 wait 4
 click 934 412
 wait 6
-double_click 1650 174
+double_click 1700 104
 wait 4
 key ctrl+a
 wait 2

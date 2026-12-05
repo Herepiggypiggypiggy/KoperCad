@@ -8,6 +8,7 @@
 //!
 //! * [`class`]: the four classes ([`WindowClass`]), a window's declaration
 //!   ([`WindowSpec`]) and the workspaces layouts are remembered for.
+//! * [`selection`]: the selection rectangle on screen that floating panels keep clear of.
 //! * [`rules`]: pure geometry for the rule book (keep on screen, never cover the
 //!   selection, canvas minimum, which docks fold to an icon strip first).
 //! * [`layout`]: the layout memory per workspace, Reset layout and recovery when
@@ -20,13 +21,20 @@
 //! needs a title, an optional icon glyph and a help text. When the kit's header
 //! lands, `header::show` becomes a thin call into it; callers do not change.
 
-#![allow(dead_code)] // The framework lands before its first caller (M1, merged behind the old UI).
-
+// Used by panels today: `rules` (keep on screen, avoid the selection) and `selection`.
+// The rest waits for its callers (layout memory, centre class, toasts, kit header);
+// the allows below come off one by one as each is wired.
+#[allow(dead_code)]
 pub(super) mod class;
+#[allow(dead_code)]
 pub(super) mod dialog;
+#[allow(dead_code)]
 pub(super) mod header;
+#[allow(dead_code)]
 pub(super) mod layout;
 pub(super) mod rules;
+pub(super) mod selection;
+#[allow(dead_code)]
 pub(super) mod toast;
 
 #[allow(unused_imports)]
