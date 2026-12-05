@@ -140,6 +140,21 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "view.ui_kit_gallery",
+        "UI kit gallery",
+        "View",
+        &[
+            "controls",
+            "widgets",
+            "components",
+            "design",
+            "kit",
+            "number field",
+            "switch",
+        ],
+        Needs::Nothing,
+    ),
+    cmd(
         "help.manual",
         "User manual",
         "View",

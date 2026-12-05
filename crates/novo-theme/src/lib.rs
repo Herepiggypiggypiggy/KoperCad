@@ -15,6 +15,7 @@ pub mod emc;
 pub mod fonts;
 pub mod heat;
 pub mod icons;
+pub mod kit;
 mod metrics;
 mod palette;
 pub mod presentation;
