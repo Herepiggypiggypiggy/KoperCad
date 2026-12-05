@@ -94,7 +94,7 @@ pub(crate) fn style(dark: bool) -> Style {
 }
 
 fn color(c: [u8; 3]) -> egui::Color32 {
-    egui::Color32::from_rgb(c[0], c[1], c[2])
+    novo_theme::data::rgb(c)
 }
 
 /// The family of a device, from the library key of its main symbol (the
@@ -340,9 +340,9 @@ pub(in crate::app) fn text_on(bg: [u8; 3]) -> egui::Color32 {
     };
     let l = 0.2126 * lin(bg[0]) + 0.7152 * lin(bg[1]) + 0.0722 * lin(bg[2]);
     if l > 0.28 {
-        egui::Color32::from_rgb(0x14, 0x14, 0x16)
+        novo_theme::data::TEXT_ON_LIGHT
     } else {
-        egui::Color32::WHITE
+        novo_theme::data::TEXT_ON_DARK
     }
 }
 
@@ -374,7 +374,7 @@ pub(in crate::app) fn paint_badges(
             continue;
         };
         let size = painter
-            .layout_no_wrap(emc::label(h), font.clone(), egui::Color32::WHITE)
+            .layout_no_wrap(emc::label(h), font.clone(), egui::Color32::PLACEHOLDER)
             .size()
             + egui::vec2(12.0, 6.0);
         // Left of its point: device tags sit to the right of a device's centre
@@ -491,7 +491,7 @@ pub(in crate::app) fn legend(ctx: &egui::Context, view: egui::Rect, state: &EmcS
             ui.horizontal(|ui| {
                 let (r, _) = ui.allocate_exact_size(egui::vec2(26.0, 10.0), egui::Sense::hover());
                 ui.painter()
-                    .rect_filled(r, 5.0, egui::Color32::from_gray(0x6B));
+                    .rect_filled(r, 5.0, novo_theme::data::UNCLASSED);
                 ui.label("Not classed");
             });
         }

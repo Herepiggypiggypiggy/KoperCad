@@ -9,6 +9,7 @@
 
 pub mod brand;
 pub mod canvas;
+pub mod data;
 mod density;
 pub mod drawn;
 pub mod emc;

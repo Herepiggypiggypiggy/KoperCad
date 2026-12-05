@@ -28,7 +28,7 @@ fn bond_word(q: emc::Quality) -> &'static str {
 }
 
 fn color(c: [u8; 3], a: u8) -> egui::Color32 {
-    egui::Color32::from_rgba_unmultiplied(c[0], c[1], c[2], a)
+    novo_theme::data::rgba([c[0], c[1], c[2]], a)
 }
 
 /// What the plate view draws.

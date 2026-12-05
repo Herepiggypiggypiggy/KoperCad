@@ -1285,7 +1285,15 @@ mod tests {
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             let (rect, _) = ui.allocate_exact_size(Vec2::new(200.0, 140.0), egui::Sense::hover());
             for symbol in lib.iter() {
-                paint_symbol(ui.painter(), rect, symbol, None, Color32::WHITE, true, true);
+                paint_symbol(
+                    ui.painter(),
+                    rect,
+                    symbol,
+                    None,
+                    novo_theme::data::OVERLAY_WHITE,
+                    true,
+                    true,
+                );
             }
         });
         out.textures_delta.clear();

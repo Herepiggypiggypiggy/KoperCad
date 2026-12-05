@@ -215,7 +215,7 @@ impl EmcSchematic {
 }
 
 fn color(c: [u8; 3]) -> egui::Color32 {
-    egui::Color32::from_rgb(c[0], c[1], c[2])
+    novo_theme::data::rgb(c)
 }
 
 fn width_of(class: Class, guessed: bool) -> f32 {
@@ -404,7 +404,8 @@ impl NovoApp {
                         ""
                     }
                 );
-                let galley = painter.layout_no_wrap(text, font.clone(), egui::Color32::WHITE);
+                let galley =
+                    painter.layout_no_wrap(text, font.clone(), novo_theme::data::OVERLAY_WHITE);
                 let pill = egui::Rect::from_center_size(mid, galley.size() + egui::vec2(8.0, 3.0));
                 if !canvas.contains_rect(pill)
                     || placed.iter().any(|r| r.intersects(pill.expand(2.0)))
