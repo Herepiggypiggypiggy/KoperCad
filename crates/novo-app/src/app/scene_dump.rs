@@ -300,6 +300,15 @@ impl NovoApp {
                 "many"
             }
         );
+        let (plate_n, plate_flags) = crate::app::cabinet::flags::drawn();
+        let flags_plate = format!(
+            "plate flags: {plate_n} badges for {plate_flags} flags ({})",
+            if plate_n <= crate::app::cabinet::flags::CROWD_SPOTS {
+                "few"
+            } else {
+                "many"
+            }
+        );
         let mut dump = json!({
             "tool": tool,
             "junctions": junctions,
@@ -327,6 +336,7 @@ impl NovoApp {
             "editor_notice": notice,
             // 3D: the triangles the last paint drew and the flags under them (crowd rule: a busy cabinet merges them into a few count badges).
             "flags_3d": flags_3d,
+            "flags_plate": flags_plate,
             // How many problem triangles the page draws (quiet policy: none for unfinished work until asked).
             "problem_marks": self
                 .canvas
