@@ -230,7 +230,10 @@ fn ui_kit_lint() {
         return;
     }
 
-    println!("UI kit lint ({} mode)", if mode.is_empty() { "warn" } else { &mode });
+    println!(
+        "UI kit lint ({} mode)",
+        if mode.is_empty() { "warn" } else { &mode }
+    );
     for r in ALL_RULES {
         println!("  {r}: {}  ({})", count(r), advice(r));
         for place in report.examples.get(r).into_iter().flatten() {
@@ -273,7 +276,11 @@ fn the_scanner_finds_each_kind_of_violation_and_honours_allow_markers() {
          ui.radio_value(&mut a, 1, \"x\");\n}\n\n#[cfg(test)]\nmod tests {\n    fn t() { Color32::RED; }\n}\n",
     )
     .unwrap();
-    fs::write(src.join("app/panel.rs"), "fn f() { egui::Window::new(\"ok\"); }\n").unwrap();
+    fs::write(
+        src.join("app/panel.rs"),
+        "fn f() { egui::Window::new(\"ok\"); }\n",
+    )
+    .unwrap();
     fs::write(src.join("app/x_tests.rs"), "fn f() { Color32::RED; }\n").unwrap();
     let mut menu = String::from("fn m(r: &R) {\n    r.context_menu(|ui| {\n");
     for _ in 0..7 {
@@ -285,7 +292,11 @@ fn the_scanner_finds_each_kind_of_violation_and_honours_allow_markers() {
     let report = scan(src);
     let n = |r: &str| report.counts.get(r).copied().unwrap_or(0);
     assert_eq!(n("raw-window"), 1);
-    assert_eq!(n("colour-literal"), 1, "one literal is allowed, the test module and test file skipped");
+    assert_eq!(
+        n("colour-literal"),
+        1,
+        "one literal is allowed, the test module and test file skipped"
+    );
     assert_eq!(n("raw-number-field"), 1);
     assert_eq!(n("radio-button"), 1);
     assert_eq!(n("button-stack-menu"), 1);
