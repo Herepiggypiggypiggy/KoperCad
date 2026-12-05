@@ -611,32 +611,16 @@ fn controls(
     wants: &mut Wants,
 ) {
     novo_theme::widgets::section_label(ui, "Plot set");
-    let current = state
-        .set
-        .and_then(|i| sets.get(i))
-        .map_or("Not saved".to_owned(), |s| s.name.clone());
-    egui::ComboBox::from_id_salt("plot_set")
-        .selected_text(current)
-        .width(240.0)
-        .show_ui(ui, |ui| {
-            if ui
-                .selectable_label(state.set.is_none(), "Not saved")
-                .clicked()
-            {
-                wants.load_set = Some(None);
-            }
-            for (i, s) in sets.iter().enumerate() {
-                if ui
-                    .selectable_label(
-                        state.set == Some(i),
-                        format!("{} ({} pages)", s.name, s.pages.len()),
-                    )
-                    .clicked()
-                {
-                    wants.load_set = Some(Some(i));
-                }
-            }
-        });
+    let mut labels = vec!["Not saved".to_owned()];
+    labels.extend(
+        sets.iter()
+            .map(|s| format!("{} ({} pages)", s.name, s.pages.len())),
+    );
+    let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+    let mut chosen = state.set.map_or(0, |i| (i + 1).min(sets.len()));
+    if novo_theme::kit::dropdown(ui, "plot_set", &mut chosen, &names) {
+        wants.load_set = Some(chosen.checked_sub(1));
+    }
     ui.horizontal(|ui| {
         ui.add(
             egui::TextEdit::singleline(&mut state.set_name)
@@ -705,36 +689,36 @@ fn controls(
     novo_theme::widgets::section_label(ui, "Paper");
     let c = &mut state.choice;
     let paper = PrintPaper::from_key(&c.paper).unwrap_or_default();
-    egui::ComboBox::from_id_salt("print_paper")
-        .selected_text(paper.name())
-        .width(240.0)
-        .show_ui(ui, |ui| {
-            for p in PrintPaper::ALL {
-                if ui.selectable_label(p == paper, p.name()).clicked() {
-                    c.paper = p.key().into();
-                }
-            }
-        });
-    ui.horizontal(|ui| {
-        let current = Orientation::from_key(&c.orientation).unwrap_or_default();
-        for o in Orientation::ALL {
-            if ui.selectable_label(o == current, o.name()).clicked() {
-                c.orientation = o.key().into();
-            }
-        }
-    });
+    let paper_names: Vec<&str> = PrintPaper::ALL.iter().map(|p| p.name()).collect();
+    let mut paper_ix = PrintPaper::ALL
+        .iter()
+        .position(|p| *p == paper)
+        .unwrap_or(0);
+    if novo_theme::kit::dropdown(ui, "print_paper", &mut paper_ix, &paper_names) {
+        c.paper = PrintPaper::ALL[paper_ix].key().into();
+    }
+    let orientation_names: Vec<&str> = Orientation::ALL.iter().map(|o| o.name()).collect();
+    let current = Orientation::from_key(&c.orientation).unwrap_or_default();
+    let mut orientation_ix = Orientation::ALL
+        .iter()
+        .position(|o| *o == current)
+        .unwrap_or(0);
+    if novo_theme::widgets::segmented(ui, &mut orientation_ix, &orientation_names) {
+        c.orientation = Orientation::ALL[orientation_ix].key().into();
+    }
     ui.add_space(4.0);
     novo_theme::widgets::section_label(ui, "Scale");
-    ui.horizontal(|ui| {
-        ui.radio_value(&mut c.fit, true, "Fit to page");
-        ui.radio_value(&mut c.fit, false, "Fixed");
-    });
+    let mut fit_ix = usize::from(!c.fit);
+    if novo_theme::widgets::segmented(ui, &mut fit_ix, &["Fit to page", "Fixed"]) {
+        c.fit = fit_ix == 0;
+    }
     ui.add_enabled_ui(!c.fit, |ui| {
         ui.horizontal(|ui| {
-            ui.add(
-                egui::DragValue::new(&mut c.percent)
-                    .range(print::MIN_PERCENT as u32..=print::MAX_PERCENT as u32)
-                    .suffix(" %"),
+            novo_theme::kit::integer_field(
+                ui,
+                &mut c.percent,
+                "%",
+                print::MIN_PERCENT as u32..=print::MAX_PERCENT as u32,
             );
             if ui
                 .small_button("100 %")
@@ -749,11 +733,7 @@ fn controls(
     novo_theme::widgets::section_label(ui, "Margins and numbers");
     ui.horizontal(|ui| {
         ui.label("Margin");
-        ui.add(
-            egui::DragValue::new(&mut c.margin_mm)
-                .range(0..=40)
-                .suffix(" mm"),
-        );
+        novo_theme::kit::integer_field(ui, &mut c.margin_mm, "mm", 0..=40);
     });
     ui.checkbox(&mut c.centre, "Centre the sheet on the paper");
     ui.checkbox(
@@ -762,8 +742,10 @@ fn controls(
     );
     ui.horizontal(|ui| {
         ui.label("Look");
-        ui.selectable_value(&mut state.colour, false, "Black on white");
-        ui.selectable_value(&mut state.colour, true, "In colour");
+        let mut look = usize::from(state.colour);
+        if novo_theme::widgets::segmented(ui, &mut look, &["Black on white", "In colour"]) {
+            state.colour = look == 1;
+        }
     });
     ui.add_space(8.0);
 }
@@ -1024,7 +1006,7 @@ fn strip_thumb(
     let size = vec2(p.paper.0 * scale, p.paper.1 * scale);
     let paper = Rect::from_min_size(Pos2::new(r.center().x - size.x / 2.0, r.min.y + 2.0), size);
     let painter = ui.painter_at(r);
-    painter.rect_filled(paper, 1.0, Color32::WHITE);
+    painter.rect_filled(paper, 1.0, novo_theme::paper::PAPER);
     // The sheet itself, small: lines and rectangles only,
     // drawn when the thumbnail is in view.
     let sheet_origin = paper.min + vec2(p.offset.0, p.offset.1) * scale;
@@ -1042,7 +1024,7 @@ fn strip_thumb(
         let map = |q: Vec2| sheet_origin + vec2(q.x, q.y) * k;
         let ink = |c: novo_canvas::Color| {
             let [r, g, b, a] = c.0;
-            Color32::from_rgba_unmultiplied(r, g, b, a)
+            novo_theme::paper::rgba(r, g, b, a)
         };
         paint_picture(&thumb, &state.sheets[i], &state.picture_tex, &map);
         let drawn = state.sheets[i]
@@ -1061,7 +1043,7 @@ fn strip_thumb(
                     let len = l.text.chars().count() as f32 * l.height * 0.55 * k;
                     thumb.line_segment(
                         [from, from + vec2(len, 0.0)],
-                        Stroke::new(1.0, Color32::from_gray(150)),
+                        Stroke::new(1.0, novo_theme::paper::INK_FAINT),
                     );
                 }
                 DrawOp::Label(_) => {}
@@ -1077,7 +1059,7 @@ fn strip_thumb(
             if selected {
                 palette.accent
             } else {
-                Color32::GRAY
+                palette.border_strong
             },
         ),
         egui::StrokeKind::Outside,
@@ -1116,7 +1098,7 @@ fn paint_picture(
         texture.id(),
         rect,
         Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
-        Color32::WHITE,
+        novo_theme::paper::PAPER,
     );
 }
 
@@ -1169,16 +1151,16 @@ fn paint_paper(
     painter.rect_filled(
         paper.translate(vec2(3.0, 3.0)),
         2.0,
-        Color32::from_black_alpha(70),
+        novo_theme::paper::SHADOW,
     );
-    painter.rect_filled(paper, 0.0, Color32::WHITE);
+    painter.rect_filled(paper, 0.0, novo_theme::paper::PAPER);
     // The printable box.
     let (bx, by, bw, bh) = placement.printable;
     let printable = Rect::from_min_size(paper.min + vec2(bx, by) * ppm, vec2(bw, bh) * ppm);
     painter.rect_stroke(
         printable,
         0.0,
-        Stroke::new(1.0, Color32::from_rgb(120, 170, 230).gamma_multiply(0.6)),
+        Stroke::new(1.0, novo_theme::paper::PRINTABLE_BOX.gamma_multiply(0.6)),
         egui::StrokeKind::Inside,
     );
 
@@ -1197,7 +1179,7 @@ fn paint_paper(
     };
     let ink = |c: novo_canvas::Color| -> Color32 {
         let [r, g, b, a] = c.0;
-        Color32::from_rgba_unmultiplied(r, g, b, a)
+        novo_theme::paper::rgba(r, g, b, a)
     };
     let _ = colour;
     paint_picture(&sheet_painter, sheet, picture, &map);
@@ -1216,7 +1198,7 @@ fn paint_paper(
         painter.rect_stroke(
             printable,
             0.0,
-            Stroke::new(2.0, Color32::from_rgb(220, 120, 30)),
+            Stroke::new(2.0, novo_theme::paper::CUT_OFF),
             egui::StrokeKind::Inside,
         );
     }
@@ -1422,7 +1404,7 @@ fn paint_tiles(ui: &mut egui::Ui, plan: &novo_layout::template::TilePlan) {
     painter.rect_filled(
         Rect::from_min_size(base, size),
         0.0,
-        Color32::from_gray(250),
+        novo_theme::paper::PAPER_TINT,
     );
     let (cw, ch) = plan.content_mm();
     for row in 0..plan.rows {
@@ -1433,15 +1415,11 @@ fn paint_tiles(ui: &mut egui::Ui, plan: &novo_layout::template::TilePlan) {
                 vec2(cw as f32, ch as f32) * scale,
             )
             .intersect(Rect::from_min_size(base, size));
-            painter.rect_filled(
-                tile,
-                0.0,
-                Color32::from_rgb(120, 170, 230).gamma_multiply(0.18),
-            );
+            painter.rect_filled(tile, 0.0, novo_theme::paper::TILE_FILL.gamma_multiply(0.18));
             painter.rect_stroke(
                 tile,
                 0.0,
-                Stroke::new(1.0, Color32::from_rgb(70, 120, 200)),
+                Stroke::new(1.0, novo_theme::paper::TILE_EDGE),
                 egui::StrokeKind::Inside,
             );
             painter.text(
@@ -1449,14 +1427,14 @@ fn paint_tiles(ui: &mut egui::Ui, plan: &novo_layout::template::TilePlan) {
                 egui::Align2::CENTER_CENTER,
                 novo_layout::template::TilePlan::name(col, row),
                 egui::FontId::proportional(13.0),
-                Color32::from_rgb(40, 80, 150),
+                novo_theme::paper::TILE_TEXT,
             );
         }
     }
     painter.rect_stroke(
         Rect::from_min_size(base, size),
         0.0,
-        Stroke::new(1.5, Color32::DARK_GRAY),
+        Stroke::new(1.5, novo_theme::paper::SHEET_EDGE),
         egui::StrokeKind::Outside,
     );
 }

@@ -281,6 +281,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "view.icon_gallery",
         "a design reference for the icon set, opened from the command field",
     ),
+    (
+        "view.ui_kit_gallery",
+        "a design reference for the controls, opened from the command field",
+    ),
     ("edit.escape", "Esc"),
     (
         "view.command_field_here",

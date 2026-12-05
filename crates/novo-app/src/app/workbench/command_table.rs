@@ -275,6 +275,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "app.preferences",
     "view.shortcuts",
     "view.icon_gallery",
+    "view.ui_kit_gallery",
     "help.show_hints",
     "help.next_lesson",
     "help.whats_new",

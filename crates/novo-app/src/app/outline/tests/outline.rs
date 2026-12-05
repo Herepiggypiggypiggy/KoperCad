@@ -478,11 +478,11 @@ fn the_example_project_is_filed_by_its_tags() {
         .ol
         .rows
         .iter()
-        .filter(|r| r.key.starts_with("g:") || r.key.contains("/c:"))
+        .filter(|r| r.key.contains("g:") || r.key.contains("c:"))
         .map(|r| r.key.clone())
         .collect();
     assert!(
-        shape.iter().any(|k| k.starts_with("g:A1")),
+        shape.iter().any(|k| k.contains("g:A1")),
         "group =A1 in the tree: {shape:?}"
     );
     assert!(
@@ -1038,4 +1038,51 @@ fn a_page_number_with_a_dot_is_refused_and_the_form_stays_open() {
         "unchanged"
     );
     assert!(d.app.ol.props.is_some(), "the form stays open");
+}
+
+#[test]
+fn a_cabinet_item_row_opens_the_cabinet_on_that_surface() {
+    use crate::app::outline::tree::{CabinetItem, RowKind};
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.app.page_view = PageView::Location;
+    d.frame();
+    d.frame();
+    let items: Vec<_> = d
+        .app
+        .ol
+        .rows
+        .iter()
+        .filter(|r| matches!(r.kind, RowKind::Item { .. }))
+        .map(|r| (r.key.clone(), r.kind.clone()))
+        .collect();
+    assert!(
+        items.iter().any(|(_, k)| matches!(
+            k,
+            RowKind::Item {
+                item: CabinetItem::Cabinet,
+                ..
+            }
+        )),
+        "the example's cabinet is in the tree: {items:?}"
+    );
+    let (key, _) = items
+        .iter()
+        .find(|(_, k)| {
+            matches!(
+                k,
+                RowKind::Item {
+                    item: CabinetItem::Surface(_),
+                    ..
+                }
+            )
+        })
+        .expect("a surface row")
+        .clone();
+    let rect = d.app.ol.rects[&key];
+    assert_ne!(d.app.workspace(), crate::app::workspace::Workspace::Cabinet);
+    click(&mut d, rect.center(), egui::PointerButton::Primary);
+    assert_eq!(d.app.workspace(), crate::app::workspace::Workspace::Cabinet);
+    assert!(d.app.cabinet.location.is_some());
 }

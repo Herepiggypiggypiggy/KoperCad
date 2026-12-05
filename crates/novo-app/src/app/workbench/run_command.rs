@@ -724,6 +724,7 @@ impl NovoApp {
             }
             "view.shortcuts" => self.toggle_shortcuts(),
             "view.icon_gallery" => self.toggle_icon_gallery(),
+            "view.ui_kit_gallery" => self.toggle_ui_kit_gallery(),
             "help.show_hints" => self.show_hints_again(),
             "help.whats_new" => self.show_whats_new = true,
             "help.next_lesson" => self.learn_run_command(id, None),

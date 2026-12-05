@@ -18,22 +18,6 @@ pub(super) enum PageView {
     Location,
 }
 
-impl PageView {
-    pub fn label(self) -> &'static str {
-        match self {
-            PageView::Function => "Groups",
-            PageView::Location => "Cabinets",
-        }
-    }
-
-    pub fn hover(self) -> &'static str {
-        match self {
-            PageView::Function => "Page groups, with their cabinets inside",
-            PageView::Location => "Cabinets, with their page groups inside",
-        }
-    }
-}
-
 /// The creation form's fields.
 #[derive(Debug, Clone)]
 pub(super) struct PageForm {

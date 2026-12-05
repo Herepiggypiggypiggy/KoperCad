@@ -23,10 +23,14 @@ wait 5
 click 752 289
 wait 30
 expect_scene "-K1"
+# Unfinished work is quiet while drawing; F8 asks for the full picture.
+shot quiet-while-drawing
+key F8
+wait 10
 shot triangles-on-drawing
 check_layout
 # A click on a triangle opens its popover: title, source badge, the numbers, actions.
-click 933 292
+click 1160 524
 wait 6
 expect "Locate"
 expect "Waive"

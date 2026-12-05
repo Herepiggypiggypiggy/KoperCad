@@ -68,6 +68,21 @@ pub enum RowKind {
     },
     /// Placeholder under a group or cabinet that has no page.
     Empty,
+    /// An item of an enclosure's cabinet: the cabinet itself, a surface
+    /// or a rail or duct (see [`super::cabinet_rows`]).
+    Item {
+        structure: novo_core::StructureId,
+        item: CabinetItem,
+        label: String,
+    },
+}
+
+/// Which cabinet item an [`RowKind::Item`] row is.
+#[derive(Debug, Clone, PartialEq)]
+pub enum CabinetItem {
+    Cabinet,
+    Surface(String),
+    Rail { rail: novo_core::RailId, duct: bool },
 }
 
 /// One visible row.
@@ -544,6 +559,14 @@ impl Naming {
 /// What a menu or key can do. Every row of the outline offers a subset.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Act {
+    /// Swaps the tree between locations first and page groups first.
+    ToggleView,
+    /// Opens the Cabinet workspace on a cabinet item: the plate, a
+    /// surface, or a rail selected on the plate.
+    OpenCabinetItem {
+        structure: novo_core::StructureId,
+        item: CabinetItem,
+    },
     /// A page in `structure`, after `after` when given (else last).
     NewPage {
         structure: DeviceTag,
@@ -1536,6 +1559,7 @@ mod tests {
                     RowKind::Generated { pages } => format!("generated ({pages})"),
                     RowKind::Page { label, .. } => format!("page {label}"),
                     RowKind::Empty => "empty".into(),
+                    RowKind::Item { label, .. } => format!("item {label}"),
                 };
                 format!("{}{text}", "  ".repeat(r.depth))
             })

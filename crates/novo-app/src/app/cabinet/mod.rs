@@ -2300,7 +2300,10 @@ impl NovoApp {
                             open,
                         )
                     }
-                    _ => Default::default(),
+                    _ => {
+                        self::flags::set_drawn(0, 0);
+                        Default::default()
+                    }
                 };
                 if let Some(opened) = drawn.clicked {
                     self.wb.flags.open = Some(opened);

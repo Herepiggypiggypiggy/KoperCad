@@ -212,6 +212,8 @@ pub struct NovoApp {
     pub(super) page_filter: String,
     /// Whether the outline files pages by page group or by panel.
     pub(super) page_view: PageView,
+    /// Which side of the project the Navigator tree shows.
+    pub(super) tree_filter: super::project_tree::Filter,
     /// The outline's tree: folds, selection, name boxes and its windows.
     pub(super) ol: outline::OutlineState,
     /// Window width last frame, which decides whether the outline pins.

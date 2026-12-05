@@ -348,6 +348,11 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 188012-snap-to-grid-repairs-off-grid-symbol | Edit > Snap to grid: a symbol placed on a 2.5 mm grid is put on the 4 mm grid | Schematic | both |  | 30 | - |
 | 188200-example-has-incoming-supply-strip | Example: the incoming supply strip -X0 is in the drawing, the wire list and the terminal plan | Reports | both |  | 23 | - |
 | 188300-supply-macro-has-incoming-terminals | Three-phase supply macro: L1 L2 L3 enter at terminals above the main switch | Parts | both |  | 18 | - |
+| 188400-quiet-markers-guard | Quiet markers: no triangle for unfinished work until F8 asks for it | Schematic | both |  | 22 | - |
+| 188401-3d-crowd-badges-guard | 3D crowd rule: a crowded cabinet shows a few count badges, not a field of triangles | 3D | both |  | 11 | - |
+| 188402-marker-shows-in-problem-list | Markers: every marker's popover has Show in list, which opens the Problems list at its row | Schematic | 1366x768 |  | 14 | - |
+| 188403-marker-shows-in-problem-list-1920x1080 | Markers: every marker's popover has Show in list, which opens the Problems list at its row | Schematic | 1920x1080 |  | 14 | - |
+| 188404-cabinet-crowd-badges-guard | Cabinet plate: a crowded plate shows a few count badges, not a triangle per device | Cabinet | both |  | 9 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
 | 18901-enclosure-spec-small-depth | Chosen enclosure, small box: depth error, no resonance note | Check | both |  | 22 | 20 |
@@ -430,7 +435,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20115-recovered-copy-names-the-repaired-plate | Recover a damaged project: the report names the cabinet whose plate was repaired | Cabinet | both |  | 10 | - |
 | 20130-library-gaps-palette | New library folders, search words and wrapped tile names in the Place palette | Schematic | both |  | 33 | - |
 | 20140-reopen-state | Reopen keeps zoom, F2 refuses several objects, read-only Save says why, File menu order | Journeys | both |  | 48 | - |
-| 2015-quiet-autowire-1920 | Placing proposes wires, triangles do not block wiring, cable takes all cores | Schematic | 1920x1080 |  | 40 | - |
+| 2015-quiet-autowire-1920 | Placing proposes wires, triangles do not block wiring, cable takes all cores | Schematic | 1920x1080 |  | 42 | - |
 | 20160-pages-and-coil-click | Pages: new page after this sorts in place, structure filter, Properties refuses a dot | Schematic | 1366x768 |  | 37 | - |
 | 20161-pages-1920 | Pages at 1920x1080: new page after this sorts in place, structure filter, count matches rows | Schematic | 1920x1080 |  | 20 | - |
 | 20162-drawer-keeps-the-drawing-put | Opening and closing the devices drawer keeps the drawing where it is | Layout | both |  | 16 | 17 |
@@ -501,10 +506,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2085-assign-all-same-for-n | Assign parts to all devices: "Same for N" gives one part to every row that offers the same parts | Parts | 1366x768 |  | 32 | - |
 | 2085b-assign-all-same-for-n-1920 | Assign parts to all devices (1920x1080): "Same for N" gives one part to every row that offers the same parts | Parts | 1920x1080 |  | 32 | - |
 | 2086-issues-duplicate-tag-selects-both | Issues list: a duplicate-tag row selects both symbols, chips are plural-correct | Schematic | both |  | 16 | - |
-| 2086b-triangle-steps-through-stacked-problems | Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal | Schematic | 1366x768 |  | 23 | - |
+| 2086b-triangle-steps-through-stacked-problems | Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal | Schematic | 1366x768 |  | 25 | - |
 | 2086c-chips-one-warning | Issues list chips: "1 warning", not "1 warnings" | Schematic | both |  | 13 | - |
 | 2086d-issues-rows-say-planning-value | Issues rows for calculated numbers end in (planning value) and still fit | Check | both |  | 11 | - |
-| 2086e-triangle-steps-1920 | Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal | Schematic | 1920x1080 |  | 23 | - |
+| 2086e-triangle-steps-1920 | Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal | Schematic | 1920x1080 |  | 25 | - |
 | 209-learn-simulate-3d | Lesson walk: simulate-3d (3D view, Heat panel, Quick run, verdict, labels) | Learn | both |  | 57 | - |
 | 20900-rail-short-window | Left rail on every workspace keeps its foot reachable | Workspaces | both |  | 34 | - |
 | 20901-rail-short-window-900 | Left rail at 900x600 keeps its foot reachable | Workspaces | 900x600 |  | 43 | - |
@@ -856,10 +861,14 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2470-jumper-bar-across-skip | A jumper between neighbouring terminals draws its bridge bar | Terminals | 1366x768 |  | 28 | - |
 | 2471-jumper-bar-across-skip-1920 | A jumper between neighbouring terminals draws its bridge bar (1920x1080) | Terminals | 1920x1080 |  | 28 | - |
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
+| 2480-navigator-lists-cabinet-items-under-locations | Navigator: Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
+| 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator: Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
+| 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |
 | 2492-prefs-docked-inspector | Preferences docked beside the Inspector: every section and Done in view, Esc closes (1366x768) | Layout | 1366x768 |  | 27 | - |
 | 2493-cabinet-esc-cards | Esc closes the Place rules panel and the plate card; a letter used twice is flagged | Cabinet | both |  | 17 | 18 |
 | 2494-project-rules-esc | Esc closes the Project rules panel | Layout | both |  | 13 | - |
 | 2495-drawer-resize | Devices drawer stays open and docked under the canvas when the window is resized | Layout | both |  | 17 | - |
+| 2496-ui-kit-gallery | UI kit gallery: every kit control in dark and light, at both sizes | Layout | both |  | 45 | - |
 | 25-learn-predict | Predict-then-see lesson: question, answer, result | Learn | both |  | 22 | - |
 | 250-3d-heat-strip-room-short-window | 3D heat strip: the cabinet and panels stay where they are when the first result arrives (short window) | 3D | 1280x688 1366x768 |  | 17 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
@@ -1215,8 +1224,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 93-lesson-narrow-window | Longest lesson step in a narrow window | Learn | 1024x600 |  | 26 | - |
 | 94-lesson-after-build-mode | A lesson started after one that left Build mode open | Learn | both |  | 32 | - |
 | 9400-triangles-red-pill-and-list | Errors: red triangle in the pill and the list, both sizes | Schematic | both |  | 9 | - |
-| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 37 | - |
-| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 37 | - |
+| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 40 | - |
+| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 40 | - |
 | 9410-cabinet-plate-triangle-1366x768 | Cabinet plate: a problem is a triangle on the plate, the pill counts it, Locate and Waive work (1366x768) | Cabinet | 1366x768 |  | 23 | - |
 | 94171-ask-claude-apply-after-refused-step | Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1366x768 | env | 34 | - |
 | 94171b-ask-claude-apply-after-refused-step | (1920) Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1920x1080 | env | 34 | - |
@@ -1256,8 +1265,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 95101b-3d-shell-spec-a-1920 | 3D shell and door follow the chosen enclosure (spec a, synthetic) | Cabinet | 1920x1080 |  | 11 | - |
 | 95102-3d-shell-spec-b | 3D shell and door follow the chosen enclosure (spec b, synthetic) | Cabinet | 1366x768 |  | 11 | - |
 | 95102b-3d-shell-spec-b-1920 | 3D shell and door follow the chosen enclosure (spec b, synthetic) | Cabinet | 1920x1080 |  | 11 | - |
-| 9511-emc-triangles-popover-1366x768 | EMC findings are triangles on the drawing, with a popover and a fix preview (1366x768) | Check | 1366x768 |  | 34 | - |
-| 9512-emc-triangles-popover-1920x1080 | EMC findings are triangles on the drawing, with a popover and a fix preview (1920x1080) | Check | 1920x1080 |  | 34 | - |
+| 9511-emc-triangles-popover-1366x768 | EMC findings are triangles on the drawing, with a popover and a fix preview (1366x768) | Check | 1366x768 |  | 32 | - |
+| 9512-emc-triangles-popover-1920x1080 | EMC findings are triangles on the drawing, with a popover and a fix preview (1920x1080) | Check | 1920x1080 |  | 32 | - |
 | 9520-cooling-follows-enclosure-record | Cooling selection follows the enclosure record: catalogue size shows its source and the estimate notice | 3D | both |  | 30 | - |
 | 9521-cooling-enclosure-record-missing-depth | Cooling selection names the missing outside depth of the enclosure record | 3D | both |  | 28 | - |
 | 9522-job-flag-failed-import-1366x768 | A failed import is a red triangle in the top bar with a popover; a success clears it (1366x768) | Files | 1366x768 |  | 48 | 23 |
