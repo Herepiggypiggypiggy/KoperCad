@@ -1,5 +1,5 @@
 raw-window=0
-colour-literal=65
+colour-literal=24
 raw-number-field=52
 radio-button=10
 raw-slider=15
