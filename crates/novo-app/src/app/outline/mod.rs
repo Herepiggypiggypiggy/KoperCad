@@ -31,6 +31,7 @@ use novo_core::{AnyId, Aspect, Command, DeviceTag, MountingPlate, PageId, PageKi
 use novo_layout::sizing::EnclosureSize;
 use novo_theme::{icons, tokens};
 
+pub(in crate::app) mod cabinet_rows;
 pub(in crate::app) mod items;
 pub(in crate::app) mod tree;
 use self::tree::{
@@ -415,12 +416,19 @@ impl NovoApp {
         if self.ol.cache.as_ref().is_none_or(|c| c.key != key) {
             let page_rows = self.page_rows();
             let tree_rows = match self.backend.document() {
-                Some(doc) => tree::build(
-                    doc.project(),
-                    &page_rows,
-                    self.page_view,
-                    &self.ol.collapsed,
-                ),
+                Some(doc) => {
+                    let rows = tree::build(
+                        doc.project(),
+                        &page_rows,
+                        self.page_view,
+                        &self.ol.collapsed,
+                    );
+                    if self.page_view == PageView::Location {
+                        cabinet_rows::with_cabinet_items(doc.project(), rows, &self.ol.collapsed)
+                    } else {
+                        rows
+                    }
+                }
                 None => Vec::new(),
             };
             self.ol.cache = Some(OutlineCache {
@@ -629,6 +637,75 @@ impl NovoApp {
             self.perform(act);
         }
         closed
+    }
+
+    /// Whether the Cabinet workspace is showing this item's cabinet, surface
+    /// or rail now: such a row reads as the current one, like a page.
+    fn item_is_shown(&self, row: &TreeRow) -> bool {
+        let RowKind::Item {
+            structure, item, ..
+        } = &row.kind
+        else {
+            return false;
+        };
+        if self.workspace() != super::workspace::Workspace::Cabinet {
+            return false;
+        }
+        let Some(doc) = self.backend.document() else {
+            return false;
+        };
+        let Some(s) = doc.project().structures().find(|s| s.id == *structure) else {
+            return false;
+        };
+        if self.cabinet.location.as_ref() != Some(&s.tag) {
+            return false;
+        }
+        let plate = novo_layout::surfaces::MAIN_PLATE;
+        match item {
+            tree::CabinetItem::Cabinet => true,
+            tree::CabinetItem::Surface(name) => {
+                self.cabinet.surface.as_deref().unwrap_or(plate) == name.as_str()
+            }
+            tree::CabinetItem::Rail { rail, .. } => self.cabinet.rails.selected == Some(rail.0),
+        }
+    }
+
+    /// Shows a cabinet item: its cabinet, on the plate, the surface or the
+    /// rail asked for. One click from the project tree to the workspace.
+    pub(super) fn open_cabinet_item(
+        &mut self,
+        structure: novo_core::StructureId,
+        item: &tree::CabinetItem,
+    ) {
+        let Some(tag) = self.backend.document().and_then(|d| {
+            d.project()
+                .structures()
+                .find(|s| s.id == structure)
+                .map(|s| s.tag.clone())
+        }) else {
+            return;
+        };
+        if self.cabinet.location.as_ref() != Some(&tag) {
+            self.cabinet.location = Some(tag);
+            self.cabinet.result = None;
+            self.cabinet.preview = None;
+            self.cabinet.surface_preview.clear();
+            self.cabinet.rails.selected = None;
+        }
+        let plate = novo_layout::surfaces::MAIN_PLATE;
+        match item {
+            tree::CabinetItem::Cabinet => {}
+            tree::CabinetItem::Surface(name) => {
+                self.cabinet
+                    .pick_surface((name != plate).then(|| name.clone()));
+                self.cabinet.rails.selected = None;
+            }
+            tree::CabinetItem::Rail { rail, .. } => {
+                self.cabinet.pick_surface(None);
+                self.cabinet.rails.selected = Some(rail.0);
+            }
+        }
+        self.switch_workspace(super::workspace::Workspace::Cabinet);
     }
 
     /// The Wires and Cables sections under the page tree: every wire by
@@ -1057,6 +1134,7 @@ impl NovoApp {
         }
         let current = matches!(&row.kind, RowKind::Page { page, sheet, .. }
             if self.current_page == Some(*page) && self.wb.sheet_windows.sheet == *sheet && self.workspace() != super::workspace::Workspace::Cabinet);
+        let current = current || self.item_is_shown(row);
         let selected = self.ol.selected.as_deref() == Some(row.key.as_str())
             || matches!(&row.kind, RowKind::Page { page, .. } if self.ol.picked.contains(page));
         let x0 = rect.left() + 4.0 + row.depth as f32 * INDENT;
@@ -1132,6 +1210,14 @@ impl NovoApp {
                 (icons::FILE_TEXT, crate::theme::ui_palette().text_secondary)
             }
             RowKind::Page { .. } => (icons::FILE_DASHED, crate::theme::ui_palette().text_tertiary),
+            RowKind::Item { item, .. } => (
+                match item {
+                    tree::CabinetItem::Cabinet => icons::SQUARES_FOUR,
+                    tree::CabinetItem::Surface(_) => icons::SQUARE,
+                    tree::CabinetItem::Rail { .. } => icons::MINUS,
+                },
+                crate::theme::ui_palette().text_secondary,
+            ),
             RowKind::Empty => ("", crate::theme::ui_palette().text_tertiary),
         };
         if !icon.is_empty() {
@@ -1203,6 +1289,7 @@ impl NovoApp {
                 }
             }
             RowKind::Empty => ("No pages yet".into(), String::new(), String::new()),
+            RowKind::Item { label, .. } => (label.clone(), String::new(), String::new()),
         };
         let is_node = matches!(row.kind, RowKind::Group { .. } | RowKind::Cabinet { .. });
         let label_color = match &row.kind {
@@ -1333,6 +1420,15 @@ impl NovoApp {
                     self.ol.picked.clear();
                     self.ol.anchor = Some(row.key.clone());
                     out.open = Some((*page, *sheet));
+                }
+                RowKind::Item {
+                    structure, item, ..
+                } => {
+                    out.acts.push(Act::OpenCabinetItem {
+                        structure: *structure,
+                        item: item.clone(),
+                    });
+                    self.ol.picked.clear();
                 }
                 _ if row.foldable => out.acts.push(Act::Fold(row.key.clone(), !folded)),
                 _ => {}
@@ -1767,6 +1863,7 @@ impl NovoApp {
                 });
                 self.switch_workspace(super::workspace::Workspace::Cabinet);
             }
+            Act::OpenCabinetItem { structure, item } => self.open_cabinet_item(structure, &item),
             Act::Fold(key, shut) => {
                 if shut {
                     self.ol.collapsed.insert(key);
@@ -2280,6 +2377,8 @@ fn target_of(row: &TreeRow) -> Option<Target> {
         RowKind::Page { page, .. } => Some(Target::Page(*page)),
         RowKind::Generated { .. } => Some(Target::GeneratedHeader),
         RowKind::Empty => Some(Target::Background),
+        // Cabinet items have no page menu yet (a later step of the tree).
+        RowKind::Item { .. } => None,
     }
 }
 

@@ -425,6 +425,19 @@ fn marks_keys_and_export_follow_the_design() {
             marks.list[*mark]
         );
     }
+    // Unfinished work is quiet: no triangle on the motor's free PE or the
+    // unwired contactor poles until the person asks (here: Save).
+    assert!(
+        marks
+            .list
+            .iter()
+            .all(|m| !matches!(m.kind, MarkKind::Warning | MarkKind::Unchecked)),
+        "unfinished work draws no triangle"
+    );
+    assert!(d.app.save_to(&file));
+    d.frame();
+    d.frame();
+    let marks = d.app.canvas.schematic_ref().unwrap().canvas.marks.clone();
     // Problems sit on their objects: the motor's PE and the unwired
     // contactor poles are warnings on those symbols.
     let problems: Vec<_> = marks

@@ -1,0 +1,51 @@
+//! The UI kit: the one set of controls every KoperCAD panel is built from
+//! (readiness plan section 5.1, milestone M1).
+//!
+//! | Need | Use |
+//! | --- | --- |
+//! | A number | [`NumberField`] |
+//! | 2 to 4 choices | [`segmented`](crate::widgets::segmented) |
+//! | 5 or more choices | [`dropdown`] |
+//! | On or off, takes effect at once | [`switch`] |
+//! | Inclusion in a list or set | `egui::Checkbox`, in lists and tables only |
+//! | A range over time or a display level | `egui::Slider`, never an engineering value |
+//! | The main action of a window | [`primary_button`](crate::widgets::primary_button) |
+//! | Where a value came from | [`provenance_pill`] |
+//! | A labelled value | [`PropertyRow`] |
+//! | Many records | [`table`](crate::table) |
+//! | Right-click actions | [`menu`] / [`context_menu`] |
+//! | A panel's top line | [`panel_header`] |
+//!
+//! The gallery window (`view.ui_kit_gallery`, Ctrl K "UI kit gallery") shows
+//! every component in both themes, and the lint test in `novo-app`
+//! (`ui_kit_lint`) reports code that builds these by hand instead.
+
+mod dropdown;
+mod header;
+mod menu;
+mod number_field;
+mod pill;
+mod property_row;
+mod switch;
+
+pub use dropdown::{SEARCH_FROM, dropdown, dropdown_order};
+pub use header::panel_header;
+pub use menu::{MAX_ROWS, MenuRow, context_menu, menu, overflow_start};
+pub use number_field::{NumberField, number_message};
+pub use pill::{Provenance, provenance_pill};
+pub use property_row::{LABEL_WIDTH, PropertyRow};
+pub use switch::switch;
+
+/// Runs `add` in a fresh headless frame in the given theme; used by the
+/// component tests.
+#[cfg(test)]
+pub(crate) fn headless(
+    theme: crate::ThemeChoice,
+    mut add: impl FnMut(&mut egui::Ui),
+) -> egui::FullOutput {
+    let ctx = egui::Context::default();
+    crate::apply_with(&ctx, theme, crate::Density::ALL[0]);
+    let mut out = ctx.run_ui(egui::RawInput::default(), |ui| add(ui));
+    out.textures_delta.clear();
+    out
+}

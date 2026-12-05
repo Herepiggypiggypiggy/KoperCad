@@ -240,7 +240,7 @@ pub(in crate::app) fn build(project: &Project) -> ProjectTree {
             .find(|s| s.enclosure && s.tag.location == *loc);
         let mut children = contents_of(loc);
         if let Some(s) = enclosure {
-            children.push(cabinet_node(project, s.id, loc));
+            children.push(cabinet_node(project, s.id, &s.tag));
         }
         roots.push(node(
             format!("loc:{}", levels_key(loc)),
@@ -251,6 +251,14 @@ pub(in crate::app) fn build(project: &Project) -> ProjectTree {
             location_label(loc),
             children,
         ));
+    }
+    // An enclosure with no +location tag has no location row to sit under:
+    // its cabinet stands at the top level.
+    for s in project
+        .structures()
+        .filter(|s| s.enclosure && s.tag.location.is_empty())
+    {
+        roots.push(cabinet_node(project, s.id, &s.tag));
     }
     // Function groups that are in no location.
     let no_location: Levels = Vec::new();
@@ -275,7 +283,7 @@ pub(in crate::app) fn build(project: &Project) -> ProjectTree {
     ProjectTree { roots }
 }
 
-fn cabinet_node(project: &Project, structure: StructureId, loc: &Levels) -> Node {
+fn cabinet_node(project: &Project, structure: StructureId, tag: &DeviceTag) -> Node {
     let mut surfaces: Vec<Node> = Vec::new();
     if let Some(summary) = summarize(project, structure) {
         let mut rails: Vec<&Rail> = project
@@ -329,7 +337,10 @@ fn cabinet_node(project: &Project, structure: StructureId, loc: &Levels) -> Node
     node(
         cabinet_key(structure),
         NodeKind::Cabinet { structure },
-        format!("Cabinet {}", location_label(loc)),
+        match location_label(&tag.location) {
+            l if l.is_empty() => format!("Cabinet {}", tag),
+            l => format!("Cabinet {l}"),
+        },
         surfaces,
     )
 }

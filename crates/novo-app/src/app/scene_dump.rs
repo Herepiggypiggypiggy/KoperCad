@@ -291,6 +291,24 @@ impl NovoApp {
                 })
                 .collect()
         });
+        let (spots_3d, flags_3d_n) = crate::app::view3d::flags::drawn();
+        let flags_3d = format!(
+            "3d flags: {spots_3d} badges for {flags_3d_n} flags ({})",
+            if spots_3d <= crate::app::view3d::flags::CROWD_SPOTS {
+                "few"
+            } else {
+                "many"
+            }
+        );
+        let (plate_n, plate_flags) = crate::app::cabinet::flags::drawn();
+        let flags_plate = format!(
+            "plate flags: {plate_n} badges for {plate_flags} flags ({})",
+            if plate_n <= crate::app::cabinet::flags::CROWD_SPOTS {
+                "few"
+            } else {
+                "many"
+            }
+        );
         let mut dump = json!({
             "tool": tool,
             "junctions": junctions,
@@ -316,6 +334,33 @@ impl NovoApp {
                     },
                 ),
             "editor_notice": notice,
+            // 3D: the triangles the last paint drew and the flags under them (crowd rule: a busy cabinet merges them into a few count badges).
+            "flags_3d": flags_3d,
+            "flags_plate": flags_plate,
+            // How many problem triangles the page draws (quiet policy: none for unfinished work until asked).
+            "problem_marks": self
+                .canvas
+                .schematic_ref()
+                .map_or_else(
+                    || "problem marks: none".to_string(),
+                    |v| {
+                        let n = v
+                            .canvas
+                            .marks
+                            .list
+                            .iter()
+                            .filter(|m| {
+                                matches!(
+                                    m.kind,
+                                    novo_canvas::MarkKind::Warning
+                                        | novo_canvas::MarkKind::Error
+                                        | novo_canvas::MarkKind::Unchecked
+                                )
+                            })
+                            .count();
+                        format!("problem marks: {n}")
+                    },
+                ),
             "branch_dots": format!("branch dots: {branch_dots}"),
             "off_grid": off_grid,
             "contents_summary": self.contents_summary(),

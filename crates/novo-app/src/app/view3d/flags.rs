@@ -35,10 +35,33 @@ pub(in crate::app) const CLUSTER_PX: f32 = 14.0;
 /// A triangle on a part sits at the top right of the part's tag label (the
 /// label is centred on the same spot), so the tag stays readable.
 pub(in crate::app) const LABEL_CORNER: egui::Vec2 = egui::vec2(17.0, -15.0);
+/// More spots than this on screen and the radius widens step by step through
+/// [`CROWD_RADII`] until at most this many remain (readiness plan 5.6:
+/// aggregate in 3D), so a busy cabinet shows a few count badges, not a field
+/// of triangles.
+pub(in crate::app) const CROWD_SPOTS: usize = 8;
+/// The radii, px, tried in turn once the usual one leaves a crowd.
+pub(in crate::app) const CROWD_RADII: [f32; 3] = [44.0, 90.0, 170.0];
 /// Opacity of a triangle behind a part.
 pub(in crate::app) const HIDDEN_ALPHA: f32 = 0.35;
 /// A refusal stays at most this long, seconds, when no input comes.
 const TRANSIENT_SECS: f64 = 8.0;
+
+/// What the last 3D paint drew: (triangles with their count badges, flags
+/// behind them). The scene dump reads it so a QA scenario can assert how many
+/// badges a crowded cabinet shows. (0, 0) while nothing is drawn.
+static DRAWN: std::sync::Mutex<(usize, usize)> = std::sync::Mutex::new((0, 0));
+
+/// The spots and flags the last 3D paint drew.
+pub(in crate::app) fn drawn() -> (usize, usize) {
+    DRAWN.lock().map_or((0, 0), |d| *d)
+}
+
+fn set_drawn(spots: usize, flags: usize) {
+    if let Ok(mut d) = DRAWN.lock() {
+        *d = (spots, flags);
+    }
+}
 
 /// What the painter needs to put a world point on the screen.
 pub(in crate::app) struct Layer<'a> {
@@ -107,13 +130,10 @@ struct Spot {
 
 /// Groups the points that lie within [`CLUSTER_PX`] of an earlier group's
 /// first point. Order is kept: the first point of a group names its place.
-fn cluster(points: &[(egui::Pos2, usize)]) -> Vec<(egui::Pos2, Vec<usize>)> {
+fn cluster(points: &[(egui::Pos2, usize)], radius: f32) -> Vec<(egui::Pos2, Vec<usize>)> {
     let mut groups: Vec<(egui::Pos2, Vec<usize>)> = Vec::new();
     for (at, i) in points {
-        match groups
-            .iter_mut()
-            .find(|(g, _)| g.distance(*at) <= CLUSTER_PX)
-        {
+        match groups.iter_mut().find(|(g, _)| g.distance(*at) <= radius) {
             Some((_, list)) => {
                 if !list.contains(i) {
                     list.push(*i);
@@ -123,6 +143,18 @@ fn cluster(points: &[(egui::Pos2, usize)]) -> Vec<(egui::Pos2, Vec<usize>)> {
         }
     }
     groups
+}
+
+/// The cluster radius for these points: the usual one, or the first wider one
+/// that leaves at most [`CROWD_SPOTS`] spots (the widest if none does).
+fn cluster_radius(points: &[(egui::Pos2, usize)]) -> f32 {
+    if cluster(points, CLUSTER_PX).len() <= CROWD_SPOTS {
+        return CLUSTER_PX;
+    }
+    CROWD_RADII
+        .into_iter()
+        .find(|r| cluster(points, *r).len() <= CROWD_SPOTS)
+        .unwrap_or(CROWD_RADII[2])
 }
 
 fn spots(layer: &Layer, flags: &[&Flag]) -> Vec<Spot> {
@@ -154,11 +186,12 @@ fn spots(layer: &Layer, flags: &[&Flag]) -> Vec<Spot> {
             facts.push((at, selected, hidden));
         }
     }
-    let mut out: Vec<Spot> = cluster(&points)
+    let radius = cluster_radius(&points);
+    let mut out: Vec<Spot> = cluster(&points, radius)
         .into_iter()
         .map(|(at, mut list)| {
             list.sort_by_key(|i| flags[*i].severity.rank());
-            let near = |(p, _, _): &&(egui::Pos2, bool, bool)| p.distance(at) <= CLUSTER_PX;
+            let near = |(p, _, _): &&(egui::Pos2, bool, bool)| p.distance(at) <= radius;
             let selected = facts.iter().filter(near).any(|f| f.1);
             // One visible flag in the group is enough to keep it unfaded.
             let hidden = !selected && facts.iter().filter(near).all(|f| f.2);
@@ -179,11 +212,14 @@ fn spots(layer: &Layer, flags: &[&Flag]) -> Vec<Spot> {
 /// was clicked, or opened with Enter.
 pub(in crate::app) fn paint(ui: &mut egui::Ui, layer: &Layer, flags: &[&Flag]) -> Option<Hit> {
     if flags.is_empty() {
+        set_drawn(0, 0);
         return None;
     }
     let pal = crate::theme::ui_palette();
     let mut hit = None;
-    for (n, spot) in spots(layer, flags).iter().enumerate() {
+    let placed = spots(layer, flags);
+    set_drawn(placed.len(), placed.iter().map(|s| s.flags.len()).sum());
+    for (n, spot) in placed.iter().enumerate() {
         let worst = flags[spot.flags[0]];
         let rect = egui::Rect::from_center_size(spot.at, egui::Vec2::splat(HIT));
         let id = egui::Id::new(("view3d.flag", worst.id.0, n));
@@ -447,7 +483,7 @@ mod tests {
             (egui::pos2(300.0, 100.0), 2),
             (egui::pos2(100.0, 100.0), 0),
         ];
-        let g = cluster(&pts);
+        let g = cluster(&pts, CLUSTER_PX);
         assert_eq!(g.len(), 2);
         assert_eq!(g[0].1, vec![0, 1], "no flag twice in a group");
         assert_eq!(g[1].1, vec![2]);
@@ -456,7 +492,21 @@ mod tests {
             (egui::pos2(0.0, 0.0), 0),
             (egui::pos2(CLUSTER_PX + 0.5, 0.0), 1),
         ];
-        assert_eq!(cluster(&far).len(), 2);
+        assert_eq!(cluster(&far, CLUSTER_PX).len(), 2);
+    }
+
+    #[test]
+    fn a_crowded_view_widens_the_radius_and_a_quiet_one_does_not() {
+        // Twenty triangles 30 px apart: too many spots at the usual radius.
+        let row: Vec<(egui::Pos2, usize)> = (0..20)
+            .map(|i| (egui::pos2(30.0 * i as f32, 0.0), i))
+            .collect();
+        let wide = cluster_radius(&row);
+        assert!(wide > CLUSTER_PX);
+        assert!(cluster(&row, wide).len() <= CROWD_SPOTS);
+        // Three far apart stay as they are.
+        assert_eq!(cluster_radius(&row[..3]), CLUSTER_PX);
+        assert_eq!(cluster(&row[..3], CLUSTER_PX).len(), 3);
     }
 
     fn ctx_with(events: Vec<egui::Event>, time: f64) -> egui::Context {

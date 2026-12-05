@@ -9,6 +9,7 @@
 pub(in crate::app) mod edit;
 pub(in crate::app) mod inline;
 pub(in crate::app) mod jobs;
+pub(in crate::app) mod quiet;
 pub(in crate::app) mod rows;
 pub(in crate::app) mod shell;
 pub(in crate::app) mod wiring;
@@ -33,7 +34,11 @@ pub(super) const FIX_EMC_PREVIEW: &str = "emc.preview";
 pub(super) struct FlagUi {
     pub(super) store: FlagStore,
     /// The problems revision the store was built from.
-    synced: Option<u64>,
+    synced: Option<(u64, bool)>,
+    /// The project revision at which the person asked for the full picture
+    /// (saved, stepped through the problems); work in progress is quiet
+    /// until then and quiet again after the next edit.
+    pub(super) revealed_at: Option<u64>,
     /// Which problem (index in the shown list) each flag came from.
     index: HashMap<FlagId, usize>,
     /// The popover that is open, and where it was asked for.
@@ -63,6 +68,7 @@ impl Default for FlagUi {
         Self {
             store: FlagStore::new(),
             synced: None,
+            revealed_at: None,
             index: HashMap::new(),
             open: None,
             emc_fix: None,
@@ -316,11 +322,16 @@ impl NovoApp {
         let Some((revision, problems)) = self.wb.issue_ui.problems.as_ref() else {
             return;
         };
-        if self.wb.flags.synced == Some(*revision) {
+        let revision = *revision;
+        let revealed = self.outline_mode == super::OutlineMode::Issues
+            || self.wb.flags.revealed_at == Some(revision);
+        if self.wb.flags.synced == Some((revision, revealed)) {
             return;
         }
-        let revision = *revision;
         let mut built = drafts(problems);
+        if !revealed {
+            built.retain(|(_, d)| !self::quiet::in_progress(d));
+        }
         if let Some(doc) = self.backend.document() {
             // Wire-end checks sit on the pin the wire lands on.
             for (i, d) in &mut built {
@@ -345,7 +356,7 @@ impl NovoApp {
                 .collect();
             flags.store.replace_source(engine, mine);
         }
-        flags.synced = Some(revision);
+        flags.synced = Some((revision, revealed));
     }
 
     /// The Cabinet's own flags (broken Place rules, covered wiring openings):
@@ -449,6 +460,7 @@ impl NovoApp {
             .flatten();
         let mut chosen: Option<Action> = None;
         let mut dismiss = false;
+        let mut show_in_list = false;
         let mut step: Option<FlagId> = None;
         let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
         let area = egui::Area::new(egui::Id::new("flag_popover"))
@@ -521,6 +533,10 @@ impl NovoApp {
                                 chosen = Some(action.clone());
                             }
                         }
+                        // Every finding the checks made has a row in the Problems list.
+                        if index.is_some() && ui.button("Show in list").clicked() {
+                            show_in_list = true;
+                        }
                         if flag.life == Life::Until
                             && flag.source == Source::Shell
                             && ui.button("Dismiss").clicked()
@@ -548,6 +564,10 @@ impl NovoApp {
         if let Some(action) = chosen {
             close = true;
             self.run_flag_action(&flag, index, action, ctx);
+        }
+        if show_in_list && let Some(i) = index {
+            close = true;
+            self.show_in_problem_list(i);
         }
         if dismiss {
             close = true;

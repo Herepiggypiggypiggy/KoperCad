@@ -171,6 +171,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["pictogrammen", "iconen", "icoonbibliotheek"],
     ),
     nl(
+        "view.ui_kit_gallery",
+        &[],
+        &[
+            "bedieningselementen",
+            "componenten",
+            "invoervelden",
+            "ontwerp",
+        ],
+    ),
+    nl(
         "help.learn",
         &["leren", "les"],
         &["leren", "training", "cursus", "uitleg"],

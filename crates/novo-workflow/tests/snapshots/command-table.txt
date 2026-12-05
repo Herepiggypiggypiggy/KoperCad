@@ -282,6 +282,7 @@ CommandInfo { id: "layout.reset", label: "Reset this workspace layout", group: "
 CommandInfo { id: "layout.reset_all", label: "Reset all workspace layouts", group: "View", keywords: ["layout", "panels", "default", "every workspace", "every size"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.numbers", label: "About the numbers", group: "View", keywords: ["estimate", "model", "planning value", "accuracy", "pfhd", "ampacity", "validated", "help"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.icon_gallery", label: "Icon gallery", group: "View", keywords: ["icons", "pictures", "symbols", "design", "glyphs", "rail"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.ui_kit_gallery", label: "UI kit gallery", group: "View", keywords: ["controls", "widgets", "components", "design", "kit", "number field", "switch"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.manual", label: "User manual", group: "View", keywords: ["help", "manual", "documentation", "docs", "guide", "handbook", "reference"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.context", label: "Help for this panel", group: "View", keywords: ["help", "f1", "this", "explain", "manual", "panel"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.whats_new", label: "What's new", group: "View", keywords: ["new", "changes", "release", "news", "help"], verbs: [], arguments: [], needs: Nothing }
@@ -508,6 +509,7 @@ Aliases { command: "help.whats_new", verbs: [], words: ["nieuw", "wat is nieuw",
 Aliases { command: "help.next_lesson", verbs: [], words: ["volgende les", "les doorgaan", "doorgaan met leren"] }
 Aliases { command: "help.numbers", verbs: [], words: ["over de getallen", "schatting", "model", "rekenwaarde"] }
 Aliases { command: "view.icon_gallery", verbs: [], words: ["pictogrammen", "iconen", "icoonbibliotheek"] }
+Aliases { command: "view.ui_kit_gallery", verbs: [], words: ["bedieningselementen", "componenten", "invoervelden", "ontwerp"] }
 Aliases { command: "help.learn", verbs: ["leren", "les"], words: ["leren", "training", "cursus", "uitleg"] }
 Aliases { command: "learn.next", verbs: [], words: ["les volgende stap", "les verder"] }
 Aliases { command: "learn.back", verbs: [], words: ["les vorige stap", "les terug"] }
