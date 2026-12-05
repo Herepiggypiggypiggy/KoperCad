@@ -292,11 +292,11 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
         widgets::section_label(ui, "Duty (for parts given by B10d)");
         ui.horizontal(|ui| {
             ui.label("Days per year");
-            ui.add(egui::DragValue::new(&mut win.days).range(1.0..=366.0));
+            ui.add(novo_theme::kit::NumberField::new(&mut win.days).range(1.0..=366.0));
             ui.label("Hours per day");
-            ui.add(egui::DragValue::new(&mut win.hours).range(0.1..=24.0));
+            ui.add(novo_theme::kit::NumberField::new(&mut win.hours).range(0.1..=24.0));
             ui.label("Cycle s");
-            ui.add(egui::DragValue::new(&mut win.cycle_s).range(0.1..=86_400.0));
+            ui.add(novo_theme::kit::NumberField::new(&mut win.cycle_s).range(0.1..=86_400.0));
         });
         ui.weak(format!("{:.0} operations per year", win.nop()));
         let nop = win.nop();
@@ -352,9 +352,9 @@ fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>) {
                 ],
             );
             ui.add(
-                egui::DragValue::new(&mut p.value)
+                novo_theme::kit::NumberField::new(&mut p.value)
                     .range(0.001..=1.0e9)
-                    .speed(1.0),
+                    .step(1.0),
             );
             if ui.button("Remove").clicked() {
                 remove = Some(i);
@@ -410,9 +410,9 @@ fn subsystem(
             });
             ui.horizontal(|ui| {
                 ui.label("DCavg %");
-                ui.add(egui::DragValue::new(&mut s.dc_percent).range(0.0..=99.9));
+                ui.add(novo_theme::kit::NumberField::new(&mut s.dc_percent).range(0.0..=99.9));
                 ui.label("CCF score");
-                ui.add(egui::DragValue::new(&mut s.ccf).range(0..=100));
+                novo_theme::kit::integer_field(ui, &mut s.ccf, "", 0..=100);
             });
             ui.label("Channel 1");
             parts(ui, ("c1", index), &mut s.channel1);

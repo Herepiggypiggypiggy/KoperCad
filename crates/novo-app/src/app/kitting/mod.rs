@@ -320,23 +320,23 @@ pub(super) fn kit_tab(
                 ui.end_row();
                 ui.label("Saw cut (kerf), mm");
                 ui.add(
-                    egui::DragValue::new(&mut s.kerf_mm)
-                        .speed(0.1)
+                    novo_theme::kit::NumberField::new(&mut s.kerf_mm)
+                        .step(0.1)
                         .range(0.0..=20.0)
-                        .max_decimals(1),
+                        .decimals(1),
                 );
                 ui.end_row();
                 ui.label("Keep offcuts from, mm");
                 ui.add(
-                    egui::DragValue::new(&mut s.min_offcut_mm)
-                        .speed(5.0)
+                    novo_theme::kit::NumberField::new(&mut s.min_offcut_mm)
+                        .step(5.0)
                         .range(0.0..=2000.0),
                 );
                 ui.end_row();
                 ui.label("Wire reel, m");
                 ui.add(
-                    egui::DragValue::new(&mut s.reel_m)
-                        .speed(1.0)
+                    novo_theme::kit::NumberField::new(&mut s.reel_m)
+                        .step(1.0)
                         .range(1.0..=2000.0),
                 );
                 ui.end_row();
@@ -344,19 +344,19 @@ pub(super) fn kit_tab(
                     "For re-cuts and mistakes: wires are packed on the reel as if this much longer",
                 );
                 ui.add(
-                    egui::DragValue::new(&mut s.wire_allowance_percent)
-                        .speed(0.5)
+                    novo_theme::kit::NumberField::new(&mut s.wire_allowance_percent)
+                        .step(0.5)
                         .range(0.0..=50.0),
                 );
                 ui.end_row();
                 ui.label("Ferrules per box");
-                ui.add(egui::DragValue::new(&mut s.pack_ferrule).range(1..=5000));
+                novo_theme::kit::integer_field(ui, &mut s.pack_ferrule, "", 1..=5000);
                 ui.end_row();
                 ui.label("Lugs per bag");
-                ui.add(egui::DragValue::new(&mut s.pack_lug).range(1..=5000));
+                novo_theme::kit::integer_field(ui, &mut s.pack_lug, "", 1..=5000);
                 ui.end_row();
                 ui.label("Screws per box");
-                ui.add(egui::DragValue::new(&mut s.pack_screw).range(1..=5000));
+                novo_theme::kit::integer_field(ui, &mut s.pack_screw, "", 1..=5000);
                 ui.end_row();
             });
         if !rail_ok || !duct_ok {
