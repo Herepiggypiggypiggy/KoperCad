@@ -175,3 +175,29 @@ fn a_schematic_only_project_gets_no_items() {
             .any(|r| matches!(r.kind, RowKind::Item { .. }))
     );
 }
+
+#[test]
+fn the_filter_shows_pages_only_or_cabinet_items_only() {
+    use crate::app::project_tree::Filter;
+    let doc = mixed();
+    let all = rows(&doc, &BTreeSet::new());
+    let pages = apply_filter(all.clone(), Filter::Schematic);
+    assert!(!pages.iter().any(|r| matches!(r.kind, RowKind::Item { .. })));
+    assert!(pages.iter().any(|r| matches!(r.kind, RowKind::Page { .. })));
+    let cab = apply_filter(all.clone(), Filter::Cabinet);
+    assert!(
+        !cab.iter()
+            .any(|r| matches!(r.kind, RowKind::Page { .. } | RowKind::Group { .. }))
+    );
+    // The enclosure location stays as the way to its cabinet; FIELD goes.
+    assert!(shape(&cab).contains(&"loc A1".to_owned()));
+    assert!(!shape(&cab).contains(&"loc FIELD".to_owned()));
+    assert!(cab.iter().any(|r| matches!(
+        r.kind,
+        RowKind::Item {
+            item: CabinetItem::Cabinet,
+            ..
+        }
+    )));
+    assert_eq!(apply_filter(all.clone(), Filter::All), all);
+}

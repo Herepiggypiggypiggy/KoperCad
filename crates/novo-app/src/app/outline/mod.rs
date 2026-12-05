@@ -153,6 +153,7 @@ type OutlineKey = (
     u64,
     usize,
     PageView,
+    super::project_tree::Filter,
     BTreeSet<String>,
 );
 
@@ -424,7 +425,12 @@ impl NovoApp {
                         &self.ol.collapsed,
                     );
                     if self.page_view == PageView::Location {
-                        cabinet_rows::with_cabinet_items(doc.project(), rows, &self.ol.collapsed)
+                        let rows = cabinet_rows::with_cabinet_items(
+                            doc.project(),
+                            rows,
+                            &self.ol.collapsed,
+                        );
+                        cabinet_rows::apply_filter(rows, self.tree_filter)
                     } else {
                         rows
                     }
@@ -961,17 +967,24 @@ impl NovoApp {
             .response
             .on_hover_text("Page, page group or cabinet, filed next to what you have open");
             {
-                let mut view = usize::from(self.page_view == PageView::Location);
-                let labels = [PageView::Function.label(), PageView::Location.label()];
-                let shown = self.page_view;
-                let picked = ui.scope(|ui| novo_theme::widgets::segmented(ui, &mut view, &labels));
-                picked.response.on_hover_text(shown.hover());
+                use super::project_tree::Filter;
+                let mut side = match self.tree_filter {
+                    Filter::All => 0,
+                    Filter::Schematic => 1,
+                    Filter::Cabinet => 2,
+                };
+                let picked = ui.scope(|ui| {
+                    novo_theme::widgets::segmented(ui, &mut side, &["All", "Pages", "Cabinet"])
+                });
+                picked.response.on_hover_text(
+                    "All: pages and cabinets under each location. Pages: schematic pages only. Cabinet: cabinets, plates, surfaces and rails only",
+                );
                 if picked.inner {
-                    self.page_view = if view == 0 {
-                        PageView::Function
-                    } else {
-                        PageView::Location
-                    };
+                    self.tree_filter = [Filter::All, Filter::Schematic, Filter::Cabinet][side];
+                    // Cabinet items live in the location-first tree.
+                    if self.tree_filter == Filter::Cabinet {
+                        self.page_view = PageView::Location;
+                    }
                 }
             }
         });
@@ -999,6 +1012,17 @@ impl NovoApp {
                     enabled: true,
                     keys: "",
                     why: "",
+                },
+                Item::Entry {
+                    label: if self.page_view == PageView::Location {
+                        "Page groups first".into()
+                    } else {
+                        "Locations first".into()
+                    },
+                    act: Act::ToggleView,
+                    enabled: self.tree_filter != super::project_tree::Filter::Cabinet,
+                    keys: "",
+                    why: "The Cabinet side is always by location",
                 },
             ];
             menu_items(ui, &items, &mut acts);
@@ -1113,6 +1137,7 @@ impl NovoApp {
             revision ^ ((pages as u64) << 48) ^ (self.ol.rows_epoch << 32),
             self.machine_generation() as usize,
             self.page_view,
+            self.tree_filter,
             self.ol.collapsed.clone(),
         )
     }
@@ -1864,6 +1889,13 @@ impl NovoApp {
                 self.switch_workspace(super::workspace::Workspace::Cabinet);
             }
             Act::OpenCabinetItem { structure, item } => self.open_cabinet_item(structure, &item),
+            Act::ToggleView => {
+                self.page_view = if self.page_view == PageView::Location {
+                    PageView::Function
+                } else {
+                    PageView::Location
+                };
+            }
             Act::Fold(key, shut) => {
                 if shut {
                     self.ol.collapsed.insert(key);

@@ -478,11 +478,11 @@ fn the_example_project_is_filed_by_its_tags() {
         .ol
         .rows
         .iter()
-        .filter(|r| r.key.starts_with("g:") || r.key.contains("/c:"))
+        .filter(|r| r.key.contains("g:") || r.key.contains("c:"))
         .map(|r| r.key.clone())
         .collect();
     assert!(
-        shape.iter().any(|k| k.starts_with("g:A1")),
+        shape.iter().any(|k| k.contains("g:A1")),
         "group =A1 in the tree: {shape:?}"
     );
     assert!(

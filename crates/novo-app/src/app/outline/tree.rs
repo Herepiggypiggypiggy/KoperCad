@@ -559,6 +559,8 @@ impl Naming {
 /// What a menu or key can do. Every row of the outline offers a subset.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Act {
+    /// Swaps the tree between locations first and page groups first.
+    ToggleView,
     /// Opens the Cabinet workspace on a cabinet item: the plate, a
     /// surface, or a rail selected on the plate.
     OpenCabinetItem {
