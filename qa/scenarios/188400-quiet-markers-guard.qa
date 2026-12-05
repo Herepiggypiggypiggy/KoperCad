@@ -1,0 +1,26 @@
+@title Quiet markers: no triangle for unfinished work until F8 asks for it
+@area Schematic
+@sizes 1366x768 1920x1080
+# Readiness plan 5.6 guard (PR 2473). Placing a motor starter leaves free pins and no parts: that is unfinished work, not a problem, so no triangle is drawn. F8 asks for the full picture and the triangles appear. Fails when unfinished work warns straight away.
+click_text "New project"
+wait 20
+key ctrl+k
+text "circuit"
+wait 5
+key Escape
+wait 3
+key q
+text mcb
+key Return
+click 800 450
+wait 10
+key Escape
+key Escape
+wait 10
+expect_scene "problem marks: 0"
+shot quiet-after-placing
+key F8
+wait 10
+expect_scene_not "problem marks: 0"
+shot triangles-after-f8
+check_layout
