@@ -5,3 +5,6 @@
 2026-12-04 15:20 UTC leads found conflicts; synced both, re-ran gates (4 h)
 2026-12-04 18:53 UTC #2418 merged; 19:56 UTC #2381 merged
 2026-12-04 20:50 UTC example PR #2448 un-drafted, head b71cc5dd
+2026-12-04 21:00 UTC took over lesson from group 1 (#2379), merged
+2026-12-04 23:00 UTC assistant and census PR #2464 opened; merged 2026-12-05 01:19 UTC
+2026-12-05 01:20 UTC final handoff written; group 3 finished

@@ -1,5 +1,5 @@
-# Group 3 handoff (2026-12-04)
-State: #2381 and #2418 merged; #2448 (example -> app/example/, even: even lead + Main A) un-drafted, head b71cc5dd, evidence qa/pr2448-db863773/ (gate built from db863773, one main-merge before). Re-sync main if it conflicts.
-Method: git mv; perl rewrite of super:: paths (children crate::app::, siblings super::<short>); pub(super)->pub(in crate::app) in children; KEEP #[cfg(test)] on test-only mods (example gallery lost it once); fix include_str!/census paths; remove mod lines from app/modules.rs; scripts/fmt.sh; clippy; novo-app test count = main; public-items --diff; gate with a shared clean-main run and guard.
-Traps: the gate takes ~1.3 h per run; 3 runs = 4 h and main moves meanwhile. Run it with Bash run_in_background (background jobs started otherwise die between turns). Disk: delete /tmp/tgt/debug/incremental when under 15 GB. Verify mount copies by file count (1327 files per gate folder).
-Resume: look for unclaimed areas in CLAIMS.md; leftover small prefixes in app/ (test_*, problem_*, assistant, xref, workpack, workbench, variants).
+# Group 3 final handoff (2026-12-05)
+State: all five PRs merged; nothing open. No area is claimed by group 3 any more.
+Method that worked: git mv; perl rewrite of super:: paths (children crate::app::, siblings super::<short>); pub(super)->pub(in crate::app) in children; keep #[cfg(test)] on test-only mods; fix include_str!/census paths (including ../ depth for tests/ and assets/); remove mod lines from app/modules.rs; scripts/fmt.sh; clippy; novo-app test count equals main; scripts/public-items.sh --diff; gate (branch, one clean main, guard).
+Traps seen: source-scan tests that read only top-level app files (languages, tips) must walk folders; main moves ~10 commits per gate run (about 1.3 h each, 3 runs), so merge main after the gate and say the evidence is one merge older; copy evidence to the mount and check the file count (1327 per folder); delete /tmp/tgt/debug/incremental when disk is under 15 GB; run the gate with Bash run_in_background.
+Resume: remaining small prefixes in app/ are lane 6's or need decisions; ask the coordinator before claiming anything.
