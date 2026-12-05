@@ -35,16 +35,33 @@ pub(in crate::app) const CLUSTER_PX: f32 = 14.0;
 /// A triangle on a part sits at the top right of the part's tag label (the
 /// label is centred on the same spot), so the tag stays readable.
 pub(in crate::app) const LABEL_CORNER: egui::Vec2 = egui::vec2(17.0, -15.0);
-/// More spots than this on screen and the radius widens to [`CROWD_CLUSTER_PX`],
-/// so a busy cabinet shows a few count badges, not a field of triangles
-/// (readiness plan 5.6: aggregate in 3D).
-pub(in crate::app) const CROWD_SPOTS: usize = 6;
-/// The wider radius, px, used while the view is crowded.
-pub(in crate::app) const CROWD_CLUSTER_PX: f32 = 44.0;
+/// More spots than this on screen and the radius widens step by step through
+/// [`CROWD_RADII`] until at most this many remain (readiness plan 5.6:
+/// aggregate in 3D), so a busy cabinet shows a few count badges, not a field
+/// of triangles.
+pub(in crate::app) const CROWD_SPOTS: usize = 8;
+/// The radii, px, tried in turn once the usual one leaves a crowd.
+pub(in crate::app) const CROWD_RADII: [f32; 3] = [44.0, 90.0, 170.0];
 /// Opacity of a triangle behind a part.
 pub(in crate::app) const HIDDEN_ALPHA: f32 = 0.35;
 /// A refusal stays at most this long, seconds, when no input comes.
 const TRANSIENT_SECS: f64 = 8.0;
+
+/// What the last 3D paint drew: (triangles with their count badges, flags
+/// behind them). The scene dump reads it so a QA scenario can assert how many
+/// badges a crowded cabinet shows. (0, 0) while nothing is drawn.
+static DRAWN: std::sync::Mutex<(usize, usize)> = std::sync::Mutex::new((0, 0));
+
+/// The spots and flags the last 3D paint drew.
+pub(in crate::app) fn drawn() -> (usize, usize) {
+    DRAWN.lock().map_or((0, 0), |d| *d)
+}
+
+fn set_drawn(spots: usize, flags: usize) {
+    if let Ok(mut d) = DRAWN.lock() {
+        *d = (spots, flags);
+    }
+}
 
 /// What the painter needs to put a world point on the screen.
 pub(in crate::app) struct Layer<'a> {
@@ -128,14 +145,16 @@ fn cluster(points: &[(egui::Pos2, usize)], radius: f32) -> Vec<(egui::Pos2, Vec<
     groups
 }
 
-/// The cluster radius for these points: the usual one, or the wide one when
-/// the usual one leaves more than [`CROWD_SPOTS`] spots.
+/// The cluster radius for these points: the usual one, or the first wider one
+/// that leaves at most [`CROWD_SPOTS`] spots (the widest if none does).
 fn cluster_radius(points: &[(egui::Pos2, usize)]) -> f32 {
-    if cluster(points, CLUSTER_PX).len() > CROWD_SPOTS {
-        CROWD_CLUSTER_PX
-    } else {
-        CLUSTER_PX
+    if cluster(points, CLUSTER_PX).len() <= CROWD_SPOTS {
+        return CLUSTER_PX;
     }
+    CROWD_RADII
+        .into_iter()
+        .find(|r| cluster(points, *r).len() <= CROWD_SPOTS)
+        .unwrap_or(CROWD_RADII[2])
 }
 
 fn spots(layer: &Layer, flags: &[&Flag]) -> Vec<Spot> {
@@ -193,11 +212,14 @@ fn spots(layer: &Layer, flags: &[&Flag]) -> Vec<Spot> {
 /// was clicked, or opened with Enter.
 pub(in crate::app) fn paint(ui: &mut egui::Ui, layer: &Layer, flags: &[&Flag]) -> Option<Hit> {
     if flags.is_empty() {
+        set_drawn(0, 0);
         return None;
     }
     let pal = crate::theme::ui_palette();
     let mut hit = None;
-    for (n, spot) in spots(layer, flags).iter().enumerate() {
+    let placed = spots(layer, flags);
+    set_drawn(placed.len(), placed.iter().map(|s| s.flags.len()).sum());
+    for (n, spot) in placed.iter().enumerate() {
         let worst = flags[spot.flags[0]];
         let rect = egui::Rect::from_center_size(spot.at, egui::Vec2::splat(HIT));
         let id = egui::Id::new(("view3d.flag", worst.id.0, n));
@@ -475,12 +497,13 @@ mod tests {
 
     #[test]
     fn a_crowded_view_widens_the_radius_and_a_quiet_one_does_not() {
-        // Eight triangles 30 px apart: too many spots at the usual radius.
-        let row: Vec<(egui::Pos2, usize)> = (0..8)
+        // Twenty triangles 30 px apart: too many spots at the usual radius.
+        let row: Vec<(egui::Pos2, usize)> = (0..20)
             .map(|i| (egui::pos2(30.0 * i as f32, 0.0), i))
             .collect();
-        assert_eq!(cluster_radius(&row), CROWD_CLUSTER_PX);
-        assert!(cluster(&row, CROWD_CLUSTER_PX).len() <= CROWD_SPOTS);
+        let wide = cluster_radius(&row);
+        assert!(wide > CLUSTER_PX);
+        assert!(cluster(&row, wide).len() <= CROWD_SPOTS);
         // Three far apart stay as they are.
         assert_eq!(cluster_radius(&row[..3]), CLUSTER_PX);
         assert_eq!(cluster(&row[..3], CLUSTER_PX).len(), 3);
