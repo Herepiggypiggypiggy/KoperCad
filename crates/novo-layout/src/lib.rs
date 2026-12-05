@@ -33,6 +33,7 @@ pub mod spec_output;
 pub mod state;
 pub mod stock;
 pub mod surface_rules;
+pub mod surface_summary;
 pub mod surfaces;
 pub mod swing;
 pub mod template;
