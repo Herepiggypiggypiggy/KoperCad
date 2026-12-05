@@ -91,6 +91,7 @@ mod print_preview;
 mod probe;
 mod project_rules;
 mod project_settings;
+mod project_tree;
 mod protection;
 mod rail;
 mod reports;
