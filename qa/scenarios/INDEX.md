@@ -350,6 +350,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 188300-supply-macro-has-incoming-terminals | Three-phase supply macro: L1 L2 L3 enter at terminals above the main switch | Parts | both |  | 18 | - |
 | 188400-quiet-markers-guard | Quiet markers: no triangle for unfinished work until F8 asks for it | Schematic | both |  | 22 | - |
 | 188401-3d-crowd-badges-guard | 3D crowd rule: a crowded cabinet shows a few count badges, not a field of triangles | 3D | both |  | 11 | - |
+| 188402-marker-shows-in-problem-list | Markers: every marker's popover has Show in list, which opens the Problems list at its row | Schematic | 1366x768 |  | 14 | - |
+| 188403-marker-shows-in-problem-list-1920x1080 | Markers: every marker's popover has Show in list, which opens the Problems list at its row | Schematic | 1920x1080 |  | 14 | - |
+| 188404-cabinet-crowd-badges-guard | Cabinet plate: a crowded plate shows a few count badges, not a triangle per device | Cabinet | both |  | 9 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
 | 18901-enclosure-spec-small-depth | Chosen enclosure, small box: depth error, no resonance note | Check | both |  | 22 | 20 |
@@ -857,14 +860,15 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2461-lesson-pill-not-checking | The issue pill does not sit on "Checking..." through the Terminal strips lesson | Terminals | 1366x768 |  | 13 | 12 |
 | 2470-jumper-bar-across-skip | A jumper between neighbouring terminals draws its bridge bar | Terminals | 1366x768 |  | 28 | - |
 | 2471-jumper-bar-across-skip-1920 | A jumper between neighbouring terminals draws its bridge bar (1920x1080) | Terminals | 1920x1080 |  | 28 | - |
-| 2480-navigator-lists-cabinet-items-under-locations | Navigator: Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
-| 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator: Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
+| 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
+| 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
 | 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |
 | 2492-prefs-docked-inspector | Preferences docked beside the Inspector: every section and Done in view, Esc closes (1366x768) | Layout | 1366x768 |  | 27 | - |
 | 2493-cabinet-esc-cards | Esc closes the Place rules panel and the plate card; a letter used twice is flagged | Cabinet | both |  | 17 | 18 |
 | 2494-project-rules-esc | Esc closes the Project rules panel | Layout | both |  | 13 | - |
 | 2495-drawer-resize | Devices drawer stays open and docked under the canvas when the window is resized | Layout | both |  | 17 | - |
 | 2496-ui-kit-gallery | UI kit gallery: every kit control in dark and light, at both sizes | Layout | both |  | 45 | - |
+| 2498-cabinet-breadcrumb-names-the-surface | Cabinet: the breadcrumb names the location and the surface, not the schematic page behind it | Cabinet | both |  | 8 | - |
 | 25-learn-predict | Predict-then-see lesson: question, answer, result | Learn | both |  | 22 | - |
 | 250-3d-heat-strip-room-short-window | 3D heat strip: the cabinet and panels stay where they are when the first result arrives (short window) | 3D | 1280x688 1366x768 |  | 17 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |

@@ -1086,3 +1086,42 @@ fn a_cabinet_item_row_opens_the_cabinet_on_that_surface() {
     assert_eq!(d.app.workspace(), crate::app::workspace::Workspace::Cabinet);
     assert!(d.app.cabinet.location.is_some());
 }
+
+#[test]
+fn a_project_with_only_a_cabinet_lands_in_cabinet_and_the_breadcrumb_follows() {
+    use crate::app::outline::tree::{CabinetSpec, add_cabinet};
+    use crate::app::workspace::Workspace;
+    let (_dir, mut d) = drive();
+    // The new project starts with a page: a project with pages lands in Schematic.
+    d.app.land_on_cabinet_when_only_cabinet();
+    assert_eq!(d.app.workspace(), Workspace::Schematic);
+    let pages: Vec<_> = d
+        .doc()
+        .project()
+        .pages_in_order()
+        .iter()
+        .map(|p| p.id)
+        .collect();
+    d.app.edit("Cabinet", |tx| {
+        for p in &pages {
+            tx.delete_page(*p)?;
+        }
+        add_cabinet(
+            tx,
+            &CabinetSpec {
+                name: "A1".into(),
+                group: Vec::new(),
+                plate: crate::app::outline::tree::DEFAULT_PLATE,
+                first_page: false,
+            },
+        )?;
+        Ok(())
+    });
+    d.app.land_on_cabinet_when_only_cabinet();
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Cabinet);
+    assert_eq!(
+        d.app.cabinet.location.as_ref().map(|l| l.to_string()),
+        Some("+A1".to_owned())
+    );
+}

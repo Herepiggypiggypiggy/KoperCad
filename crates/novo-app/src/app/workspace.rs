@@ -203,6 +203,25 @@ impl NovoApp {
         {
             self.switch_workspace(last);
         }
+        self.land_on_cabinet_when_only_cabinet();
+    }
+
+    /// A project that holds a cabinet and no schematic page opens in Cabinet
+    /// (the project tree's landing rule), not on an empty schematic.
+    pub(super) fn land_on_cabinet_when_only_cabinet(&mut self) {
+        if self.workspace != Workspace::Schematic {
+            return;
+        }
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let tree = super::project_tree::build(doc.project());
+        let Some((_, super::project_tree::Open::Cabinet { structure, .. })) = tree.landing(None)
+        else {
+            return;
+        };
+        let item = super::outline::tree::CabinetItem::Cabinet;
+        self.open_cabinet_item(structure, &item);
     }
 
     /// The segment in the top bar (docs/design/visual-redesign.md section 3.1): one icon

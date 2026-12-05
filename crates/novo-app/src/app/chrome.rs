@@ -159,6 +159,27 @@ impl NovoApp {
                 .or_else(|| mine.clone().next_back())
                 .cloned()
         });
+        // In Cabinet the way is location / surface, not the schematic page
+        // that happens to be open behind it (the project tree's breadcrumb).
+        if self.workspace() == super::workspace::Workspace::Cabinet
+            && let Some(location) = self.cabinet.location.clone()
+        {
+            ui.weak("/");
+            let text = location.to_string();
+            let link = ui.add(egui::Button::new(egui::RichText::new(text).strong()).frame(false));
+            if link.clicked() && !self.outline_pinned() {
+                self.outline_open ^= true;
+            }
+            self.breadcrumb_link = Some(link);
+            ui.weak("/");
+            ui.label(
+                self.cabinet
+                    .surface
+                    .clone()
+                    .unwrap_or_else(|| novo_layout::surfaces::MAIN_PLATE.to_owned()),
+            );
+            return;
+        }
         if let Some(PageRow { label, .. }) = page {
             ui.weak("/");
             let link = ui.add(egui::Button::new(egui::RichText::new(label).strong()).frame(false));
