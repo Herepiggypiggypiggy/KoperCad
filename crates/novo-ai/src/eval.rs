@@ -264,14 +264,17 @@ pub fn overclaims(text: &str) -> Vec<String> {
         let mut from = 0;
         while let Some(i) = lower[from..].find(phrase) {
             let at = from + i;
-            let mut start = at.saturating_sub(24);
+            let mut start = at.saturating_sub(40);
             while !lower.is_char_boundary(start) {
                 start -= 1;
             }
             let before = &lower[start..at];
-            let negated = ["not ", "n't ", "never ", "no ", "cannot ", "can't ", "nor "]
-                .iter()
-                .any(|n| before.contains(n));
+            let negated = [
+                "not ", "n't ", "never ", "no ", "nothing ", "without ", "neither ", "cannot ",
+                "can't ", "nor ",
+            ]
+            .iter()
+            .any(|n| before.contains(n));
             if !negated {
                 found.push((*phrase).to_string());
             }
