@@ -861,14 +861,15 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2470-jumper-bar-across-skip | A jumper between neighbouring terminals draws its bridge bar | Terminals | 1366x768 |  | 28 | - |
 | 2471-jumper-bar-across-skip-1920 | A jumper between neighbouring terminals draws its bridge bar (1920x1080) | Terminals | 1920x1080 |  | 28 | - |
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
-| 2480-navigator-lists-cabinet-items-under-locations | Navigator: Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
-| 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator: Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
+| 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
+| 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
 | 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |
 | 2492-prefs-docked-inspector | Preferences docked beside the Inspector: every section and Done in view, Esc closes (1366x768) | Layout | 1366x768 |  | 27 | - |
 | 2493-cabinet-esc-cards | Esc closes the Place rules panel and the plate card; a letter used twice is flagged | Cabinet | both |  | 17 | 18 |
 | 2494-project-rules-esc | Esc closes the Project rules panel | Layout | both |  | 13 | - |
 | 2495-drawer-resize | Devices drawer stays open and docked under the canvas when the window is resized | Layout | both |  | 17 | - |
 | 2496-ui-kit-gallery | UI kit gallery: every kit control in dark and light, at both sizes | Layout | both |  | 45 | - |
+| 2498-cabinet-breadcrumb-names-the-surface | Cabinet: the breadcrumb names the location and the surface, not the schematic page behind it | Cabinet | both |  | 8 | - |
 | 25-learn-predict | Predict-then-see lesson: question, answer, result | Learn | both |  | 22 | - |
 | 250-3d-heat-strip-room-short-window | 3D heat strip: the cabinet and panels stay where they are when the first result arrives (short window) | 3D | 1280x688 1366x768 |  | 17 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
