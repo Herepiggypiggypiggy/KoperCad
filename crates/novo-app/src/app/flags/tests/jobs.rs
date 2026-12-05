@@ -197,7 +197,7 @@ fn toast_sites(source: &str) -> usize {
 /// file for this area, so lane PRs of other areas never edit the same line.
 #[test]
 fn problem_census_files() {
-    let ceiling: usize = include_str!("../../problem_census_files.txt")
+    let ceiling: usize = include_str!("../../census/files.txt")
         .trim()
         .parse()
         .expect("the ceiling is a number");

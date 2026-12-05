@@ -1697,3 +1697,6 @@ super::window_help::add(
         }
     });
 }
+
+#[cfg(test)]
+mod tests;
