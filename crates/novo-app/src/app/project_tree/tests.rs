@@ -261,3 +261,27 @@ fn every_page_and_cabinet_appears_exactly_once() {
     let cabinets = keys.iter().filter(|k| k.starts_with("cab:")).count();
     assert_eq!(cabinets, 2);
 }
+
+#[test]
+fn an_enclosure_without_a_location_tag_shows_as_a_cabinet_at_the_top() {
+    let mut doc = Document::new(Project::default());
+    doc.transact("setup", |tx| {
+        let id = tx.add_structure(DeviceTag::parse("=G1")?, "", true)?;
+        tx.set_plate(id, Some(PLATE))?;
+        Ok(())
+    })
+    .unwrap();
+    let tree = build(doc.project());
+    let cabinet = find(&tree.roots, &|n| matches!(n.kind, NodeKind::Cabinet { .. }))
+        .expect("the cabinet is in the tree");
+    assert!(
+        tree.roots.iter().any(|r| r.key == cabinet.key),
+        "at the top level"
+    );
+    assert!(matches!(
+        tree.open(&cabinet.key),
+        Some(Open::Cabinet { .. })
+    ));
+    let (key, _) = tree.landing(None).expect("a project of one box opens");
+    assert_eq!(key, cabinet.key);
+}
