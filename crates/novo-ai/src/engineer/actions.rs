@@ -789,6 +789,7 @@ fn place_macro(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, S
             .map(|p| (p.name.clone(), p.default.clone()))
             .collect(),
         wire_numbers: novo_workflow::macro_place::WireNumbers::Auto,
+        grid: None,
     };
     if let Some(given) = args["parameters"].as_object() {
         for (k, v) in given {
@@ -1019,6 +1020,15 @@ fn connect(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, Strin
         Some(v) => candidates.push((v, None)),
         None => {
             candidates.push((Vec::new(), None));
+            // Parallel runs (the three phases between neighbouring breakers) each get
+            // their own lane just above or below the pins, before going round the drawing.
+            for d in [5.0, 8.0, 11.0, 14.0, 17.0, 20.0, 24.0] {
+                let up = from.at.y.min(to.at.y) - d;
+                let down = from.at.y.max(to.at.y) + d;
+                for y in [up, down] {
+                    candidates.push((vec![Point::new(from.at.x, y), Point::new(to.at.x, y)], None));
+                }
+            }
             let right = novo_workflow::macro_place::free_origin(tx.project(), from.page, 0.0).x;
             for k in 1..=4 {
                 let x = right + 10.0 * f64::from(k);

@@ -7,7 +7,7 @@
 //! the instances and bindings, their storage in the project, how a binding target leads to a
 //! drawn pole, and the per-frame step that turns signals into poles. The live view calls
 //! [`ControllerLive::drive`] before it solves (everything that solves, lessons and tests too),
-//! and the card ([`super::controller_card`]) edits the state. Nothing here is a model change:
+//! and the card ([`crate::app::controller::card`]) edits the state. Nothing here is a model change:
 //! the data lives in the project's add-on data block (`controllers` / `project`), so it saves,
 //! copies and undoes with the project and stays in the file when the add-on is not installed.
 //! Projects written before the block existed hold it in the property `controllers.project`;
@@ -20,7 +20,7 @@
 //!   high, as when the button is held (an inverted binding gives the E-stop chain this way);
 //! - a PLC input (`%I0.1`): the bit is held for the running PLC program;
 //! - a machine port (`hoist/=A+B-M1@up`): the level goes to the machine loop of a running hoist or
-//!   drive run as a command (lane L5b, [`super::controller_machine`]).
+//!   drive run as a command (lane L5b, [`crate::app::controller::machine`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -34,19 +34,19 @@ use novo_machine::commands::{Commands, Port, PortClass};
 use novo_sim::PoleState;
 use novo_sim::pins::{PoleRef, force_pole, operate_poles, pole_of_pin, poles_of_device};
 
-use super::plc::run::PlcRun;
+use crate::app::plc::run::PlcRun;
 
 /// The add-on data block that holds the controllers (instances, bindings, the profiles in use).
-pub(super) const ADDON: &str = "controllers";
-pub(super) const BLOCK: &str = "project";
+pub(in crate::app) const ADDON: &str = "controllers";
+pub(in crate::app) const BLOCK: &str = "project";
 /// Version of the text in the block.
-pub(super) const BLOCK_FORMAT: u32 = 1;
+pub(in crate::app) const BLOCK_FORMAT: u32 = 1;
 /// Where projects from before the add-on data block kept the same text.
-pub(super) const LEGACY_PROPERTY: &str = "controllers.project";
+pub(in crate::app) const LEGACY_PROPERTY: &str = "controllers.project";
 
 /// Where a profile came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum Source {
+pub(in crate::app) enum Source {
     /// Ships with the program (generic stand-ins, never a vendor product).
     Shipped,
     /// The person's own, in the profile folder.
@@ -54,14 +54,14 @@ pub(super) enum Source {
 }
 
 /// A profile the person can add an instance of.
-pub(super) struct ProfileEntry {
-    pub(super) profile: Profile,
-    pub(super) source: Source,
+pub(in crate::app) struct ProfileEntry {
+    pub(in crate::app) profile: Profile,
+    pub(in crate::app) source: Source,
 }
 
 /// What a binding target leads to in this drawing.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) enum Resolved {
+pub(in crate::app) enum Resolved {
     Pole(PoleRef),
     Hand(Vec<PoleRef>),
     Plc(String),
@@ -73,20 +73,20 @@ pub(super) enum Resolved {
 
 /// A machine port a target reaches.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct MachineRef {
+pub(in crate::app) struct MachineRef {
     /// The module instance: the device tag of its motor.
-    pub(super) module: String,
-    pub(super) port: Port,
+    pub(in crate::app) module: String,
+    pub(in crate::app) port: Port,
     /// `hoist/=A+B-M1@up`, the spelling the catalog gives.
-    pub(super) path: String,
+    pub(in crate::app) path: String,
 }
 
 /// One line in the binding checks: what is wrong and for which signal.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct Finding {
-    pub(super) severity: Severity,
-    pub(super) key: Option<SignalKey>,
-    pub(super) text: String,
+pub(in crate::app) struct Finding {
+    pub(in crate::app) severity: Severity,
+    pub(in crate::app) key: Option<SignalKey>,
+    pub(in crate::app) text: String,
 }
 
 /// Targets resolved against one revision of the project.
@@ -100,15 +100,15 @@ struct ResolvedTargets {
 /// Everything the live view keeps about its controllers.
 #[derive(Default)]
 pub(crate) struct ControllerLive {
-    pub(super) set: ControllerSet,
-    pub(super) table: BindingTable,
+    pub(in crate::app) set: ControllerSet,
+    pub(in crate::app) table: BindingTable,
     /// The property text last read from or written to the project; `None` before the first read.
     synced: Option<String>,
     /// Set when the property text could not be read: nothing is written over it until the
     /// person discards it.
-    pub(super) damaged: Option<String>,
+    pub(in crate::app) damaged: Option<String>,
     /// What went wrong when the data was restored (a profile that changed, a missing one).
-    pub(super) notes: Vec<String>,
+    pub(in crate::app) notes: Vec<String>,
     library: Option<(Vec<ProfileEntry>, Vec<String>)>,
     resolved: Option<ResolvedTargets>,
     table_generation: u64,
@@ -123,29 +123,29 @@ pub(crate) struct ControllerLive {
     /// Whole milliseconds of the clock are fed to the engine; the rest waits for the next frame.
     frac_ms: f64,
     /// The card is open.
-    pub(super) open: bool,
+    pub(in crate::app) open: bool,
     /// The instance the card shows.
-    pub(super) selected: Option<String>,
+    pub(in crate::app) selected: Option<String>,
     /// Instances shown in a floating panel of their own, so several can be operated at once.
-    pub(super) popped: BTreeSet<String>,
+    pub(in crate::app) popped: BTreeSet<String>,
     /// The keyboard drives the selected instance (off until asked, so the canvas keys stay free).
-    pub(super) keys: bool,
+    pub(in crate::app) keys: bool,
     /// A click keeps a button or the stick held until clicked again (several motions at once).
-    pub(super) sticky: bool,
+    pub(in crate::app) sticky: bool,
     /// The structure changed since it was last written to the project.
-    pub(super) dirty: bool,
+    pub(in crate::app) dirty: bool,
     /// Findings of the last check, kept for the revision and table they were worked out for.
     findings: Option<(u64, u64, Vec<Finding>)>,
     /// Spring controls held away from rest, by instance and control.
     holds: BTreeMap<(String, String), Hold>,
     /// The last thing a control refused, in words (an interlock, an E-stop that needs a reset).
-    pub(super) refused: Option<String>,
+    pub(in crate::app) refused: Option<String>,
     /// What the signal monitor and the binding table list: instance, search words, only active,
     /// only unbound. Kept for the session (it is not part of the project), so closing and
     /// opening the card, or opening another project, leaves the person's view as it was.
-    pub(super) filter: novo_controller::SignalFilter,
+    pub(in crate::app) filter: novo_controller::SignalFilter,
     /// The gamepad: device, maps, mappers, monitor (lane C5, see `controller_pad`).
-    pub(super) pad: super::controller_pad::PadHost,
+    pub(in crate::app) pad: crate::app::controller::pad::PadHost,
 }
 
 /// What holds a spring control away from rest: the pointer and a key, each at a position.
@@ -158,7 +158,7 @@ struct Hold {
 
 /// Who is holding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum HoldBy {
+pub(in crate::app) enum HoldBy {
     Mouse,
     Key,
     /// A gamepad or joystick (lane C5), through the map of the instance.
@@ -166,7 +166,7 @@ pub(super) enum HoldBy {
 }
 
 /// Colours offered for instances; new instances take them in turn.
-pub(super) const PRESET_COLOURS: [(&str, [u8; 3]); 6] = [
+pub(in crate::app) const PRESET_COLOURS: [(&str, [u8; 3]); 6] = [
     ("Blue", [0x4c, 0x9a, 0xff]),
     ("Orange", [0xf5, 0x9e, 0x42]),
     ("Green", [0x4c, 0xc2, 0x7a]),
@@ -176,7 +176,7 @@ pub(super) const PRESET_COLOURS: [(&str, [u8; 3]); 6] = [
 ];
 
 /// `#rrggbb` to its bytes.
-pub(super) fn parse_hex(text: &str) -> Option<[u8; 3]> {
+pub(in crate::app) fn parse_hex(text: &str) -> Option<[u8; 3]> {
     let t = text.strip_prefix('#')?;
     if t.len() != 6 || !t.is_ascii() {
         return None;
@@ -186,7 +186,7 @@ pub(super) fn parse_hex(text: &str) -> Option<[u8; 3]> {
 }
 
 /// The text the project holds for the controllers, empty for none.
-pub(super) fn stored(project: &Project) -> &str {
+pub(in crate::app) fn stored(project: &Project) -> &str {
     if let Some(block) = project.info().addon_data.get(ADDON, BLOCK) {
         return block.text.as_str();
     }
@@ -210,7 +210,7 @@ fn load_library() -> (Vec<ProfileEntry>, Vec<String>) {
             None => problems.push(format!("The shipped profile {id} could not be built")),
         }
     }
-    if let Some(dir) = super::controller_import::controllers_dir()
+    if let Some(dir) = crate::app::controller::import::controllers_dir()
         && let Ok(entries) = std::fs::read_dir(&dir)
     {
         let mut files: Vec<_> = entries
@@ -248,17 +248,17 @@ fn load_library() -> (Vec<ProfileEntry>, Vec<String>) {
 
 impl ControllerLive {
     /// The profiles to choose from, read once per session (see [`Self::reload_library`]).
-    pub(super) fn profiles(&mut self) -> &[ProfileEntry] {
+    pub(in crate::app) fn profiles(&mut self) -> &[ProfileEntry] {
         &self.library.get_or_insert_with(load_library).0
     }
 
     /// Problems found while reading the profile folder.
-    pub(super) fn library_problems(&self) -> &[String] {
+    pub(in crate::app) fn library_problems(&self) -> &[String] {
         self.library.as_ref().map_or(&[], |l| l.1.as_slice())
     }
 
     /// Reads the profile folder again (after the person added a profile with the wizard).
-    pub(super) fn reload_library(&mut self) {
+    pub(in crate::app) fn reload_library(&mut self) {
         self.library = Some(load_library());
     }
 
@@ -272,7 +272,7 @@ impl ControllerLive {
 
     /// Takes the project's data when it differs from what is held (a file just opened, an undo).
     /// The held data is the truth for what the person is working on until it is written back.
-    pub(super) fn sync(&mut self, project: &Project) {
+    pub(in crate::app) fn sync(&mut self, project: &Project) {
         let text = stored(project);
         if self.synced.as_deref() == Some(text) {
             return;
@@ -334,7 +334,7 @@ impl ControllerLive {
 
     /// The text to store in the project, or empty for nothing. Controls are stored at rest: a
     /// saved project does not reopen with an E-stop pressed or a rocker held.
-    pub(super) fn snapshot(&self) -> Result<String, String> {
+    pub(in crate::app) fn snapshot(&self) -> Result<String, String> {
         let mut data = ProjectControllers::capture(&self.set, &self.table)?;
         data.gamepads = self
             .pad
@@ -359,7 +359,7 @@ impl ControllerLive {
 
     /// The text to write when the structure changed, `None` when the project already holds it or
     /// the stored data is damaged and must be discarded first.
-    pub(super) fn pending_write(&mut self) -> Option<Result<String, String>> {
+    pub(in crate::app) fn pending_write(&mut self) -> Option<Result<String, String>> {
         if !self.dirty || self.damaged.is_some() {
             return None;
         }
@@ -373,20 +373,20 @@ impl ControllerLive {
     }
 
     /// The project now holds `text` (after the write): do not reload it.
-    pub(super) fn written(&mut self, text: &str) {
+    pub(in crate::app) fn written(&mut self, text: &str) {
         self.synced = Some(text.to_owned());
         self.dirty = false;
     }
 
     /// The structure changed: bindings are resolved again and the project gets a new copy.
-    pub(super) fn changed(&mut self) {
+    pub(in crate::app) fn changed(&mut self) {
         self.dirty = true;
         self.table_generation += 1;
         self.findings = None;
     }
 
     /// Adds an instance of `profile` named after it, with an id that is free.
-    pub(super) fn add_instance(&mut self, profile: &Profile) -> Result<String, String> {
+    pub(in crate::app) fn add_instance(&mut self, profile: &Profile) -> Result<String, String> {
         let base = novo_controller::import::slug(&profile.controller.id);
         let base = if base.is_empty() {
             "controller".to_owned()
@@ -419,7 +419,7 @@ impl ControllerLive {
     }
 
     /// Removes an instance and every binding of its signals.
-    pub(super) fn remove_instance(&mut self, id: &str) {
+    pub(in crate::app) fn remove_instance(&mut self, id: &str) {
         if self.set.remove_instance(id).is_err() {
             return;
         }
@@ -434,7 +434,7 @@ impl ControllerLive {
     }
 
     /// A new instance of the same profile, selected, with bindings of its own (none copied).
-    pub(super) fn duplicate_instance(&mut self, from: &str) -> Result<String, String> {
+    pub(in crate::app) fn duplicate_instance(&mut self, from: &str) -> Result<String, String> {
         let label = self
             .set
             .instance(from)
@@ -457,20 +457,20 @@ impl ControllerLive {
     }
 
     /// Renames what the person sees; the id stays, so bindings and scripts keep working.
-    pub(super) fn rename_instance(&mut self, id: &str, label: &str) {
+    pub(in crate::app) fn rename_instance(&mut self, id: &str, label: &str) {
         let label = label.trim();
         if !label.is_empty() && self.set.rename(id, label).is_ok() {
             self.changed();
         }
     }
 
-    pub(super) fn set_colour(&mut self, id: &str, colour: Option<&str>) {
+    pub(in crate::app) fn set_colour(&mut self, id: &str, colour: Option<&str>) {
         if self.set.set_colour(id, colour).is_ok() {
             self.changed();
         }
     }
 
-    pub(super) fn set_target_group(&mut self, id: &str, group: &str) {
+    pub(in crate::app) fn set_target_group(&mut self, id: &str, group: &str) {
         let group = group.trim();
         let group = (!group.is_empty()).then_some(group);
         if self.set.set_target_group(id, group).is_ok() {
@@ -479,7 +479,7 @@ impl ControllerLive {
     }
 
     /// The colour of an instance: its own, or one of the presets by position in the list.
-    pub(super) fn colour_of(&self, id: &str) -> [u8; 3] {
+    pub(in crate::app) fn colour_of(&self, id: &str) -> [u8; 3] {
         let index = self.set.instances().iter().position(|i| i.id == id);
         let own = self
             .set
@@ -494,7 +494,7 @@ impl ControllerLive {
 
     /// Shows the instance in a panel of its own (or back in the card). The keyboard stays with
     /// the selected instance; pressing in a panel does not move it.
-    pub(super) fn set_popped(&mut self, id: &str, on: bool) {
+    pub(in crate::app) fn set_popped(&mut self, id: &str, on: bool) {
         if on && self.set.instance(id).is_some() {
             self.popped.insert(id.to_owned());
         } else {
@@ -503,7 +503,7 @@ impl ControllerLive {
     }
 
     /// Targets this instance shares with another instance, for the owner lines in its panel.
-    pub(super) fn shared_targets(&self, id: &str) -> Vec<novo_controller::TargetOwnership> {
+    pub(in crate::app) fn shared_targets(&self, id: &str) -> Vec<novo_controller::TargetOwnership> {
         self.table
             .ownership(&self.set)
             .into_iter()
@@ -512,7 +512,7 @@ impl ControllerLive {
     }
 
     /// Discards data the project holds that could not be read.
-    pub(super) fn discard_damaged(&mut self) {
+    pub(in crate::app) fn discard_damaged(&mut self) {
         self.damaged = None;
         self.set = ControllerSet::new();
         self.table = BindingTable::new();
@@ -524,7 +524,7 @@ impl ControllerLive {
 
     /// The pointer or a key holds `control` of `instance` at `position`, or lets go (`None`).
     /// [`Self::apply_holds`] moves the engine.
-    pub(super) fn hold(
+    pub(in crate::app) fn hold(
         &mut self,
         instance: &str,
         control: &str,
@@ -545,7 +545,7 @@ impl ControllerLive {
     }
 
     /// Applies one action to an instance and keeps what the engine refused, in words.
-    pub(super) fn act(&mut self, instance: &str, action: novo_controller::Action) {
+    pub(in crate::app) fn act(&mut self, instance: &str, action: novo_controller::Action) {
         use novo_controller::Applied;
         self.refused = match self.set.act(instance, &action) {
             Ok(Applied::Blocked(b)) => Some(block_words(&b)),
@@ -555,7 +555,7 @@ impl ControllerLive {
     }
 
     /// Moves every held control to the position that holds it and lets the others go.
-    pub(super) fn apply_holds(&mut self) {
+    pub(in crate::app) fn apply_holds(&mut self) {
         use novo_controller::{Action, Applied};
         let keys: Vec<(String, String)> = self.holds.keys().cloned().collect();
         for key in keys {
@@ -595,7 +595,7 @@ impl ControllerLive {
     }
 
     /// Puts every instance back to its start state (controls at rest, link up, powered).
-    pub(super) fn reset_state(&mut self) {
+    pub(in crate::app) fn reset_state(&mut self) {
         let mut records = self.set.to_records();
         let mut lib = ProfileLibrary::new();
         for i in self.set.instances() {
@@ -625,7 +625,7 @@ impl ControllerLive {
     }
 
     /// Whether a receiver self-test or anything else needs the clock to run without input.
-    pub(super) fn wants_frames(&self) -> bool {
+    pub(in crate::app) fn wants_frames(&self) -> bool {
         self.set
             .instances()
             .iter()
@@ -633,14 +633,14 @@ impl ControllerLive {
     }
 
     /// Symbols a controller closes or opens now; their badges are not for clicking.
-    pub(super) fn driven(&self) -> &BTreeSet<SymbolId> {
+    pub(in crate::app) fn driven(&self) -> &BTreeSet<SymbolId> {
         &self.driven
     }
 
     /// Moves time on and sets the poles and PLC bits the bound signals call for, in `poles`
     /// (the live view's hand-set poles) and for the PLC program. Poles that were bound last frame
     /// and are not now go back to their rest state.
-    pub(super) fn drive(
+    pub(in crate::app) fn drive(
         &mut self,
         project: &Project,
         dt: f64,
@@ -735,7 +735,7 @@ impl ControllerLive {
     }
 
     /// What a target leads to, for the binding table (resolved against the current drawing).
-    pub(super) fn resolution(&mut self, project: &Project, target: &Target) -> Resolved {
+    pub(in crate::app) fn resolution(&mut self, project: &Project, target: &Target) -> Resolved {
         self.resolve_targets(project);
         if let Some(found) = self
             .resolved
@@ -749,7 +749,7 @@ impl ControllerLive {
 
     /// The machine model of the drawing (hoists, drive hoists, winches, travel axes with their
     /// mechanical data), kept for the revision of the project.
-    pub(super) fn catalog(&mut self, project: &Project) -> &MachineCatalog {
+    pub(in crate::app) fn catalog(&mut self, project: &Project) -> &MachineCatalog {
         let stale = self
             .catalog
             .as_ref()
@@ -757,20 +757,20 @@ impl ControllerLive {
         if stale {
             self.catalog = Some((
                 project.revision(),
-                super::controller_machine::catalog(project),
+                crate::app::controller::machine::catalog(project),
             ));
         }
         self.catalog.as_ref().map(|(_, c)| c).expect("set above")
     }
 
     /// The machine ports the bound signals command now.
-    pub(super) fn machine_commands(&self) -> &Commands {
+    pub(in crate::app) fn machine_commands(&self) -> &Commands {
         &self.commands
     }
 
     /// Which signals are bound to ports of which module, for the run windows and the table:
     /// module instance to `(port, signal, high)`.
-    pub(super) fn machine_drivers(&self) -> BTreeMap<String, Vec<(Port, SignalKey, bool)>> {
+    pub(in crate::app) fn machine_drivers(&self) -> BTreeMap<String, Vec<(Port, SignalKey, bool)>> {
         let mut out: BTreeMap<String, Vec<(Port, SignalKey, bool)>> = BTreeMap::new();
         let Some(resolved) = &self.resolved else {
             return out;
@@ -790,7 +790,7 @@ impl ControllerLive {
 
     /// The binding checks of the engine plus what only the drawing can say: a target that leads
     /// nowhere, two targets that close the same contact, a contact a coil owns.
-    pub(super) fn findings(&mut self, project: &Project) -> Vec<Finding> {
+    pub(in crate::app) fn findings(&mut self, project: &Project) -> Vec<Finding> {
         self.resolve_targets(project);
         if let Some((rev, generation, list)) = &self.findings
             && *rev == project.revision()
@@ -900,7 +900,7 @@ impl ControllerLive {
     /// Binds every signal of `instance` whose profile pin name is a pin of `device` (a tag text
     /// such as `-A1`), when that pin leads to exactly one contact not yet bound to another signal.
     /// Returns how many were bound and the pin names that found no contact.
-    pub(super) fn auto_bind(
+    pub(in crate::app) fn auto_bind(
         &mut self,
         project: &Project,
         instance: &str,
@@ -947,13 +947,13 @@ impl ControllerLive {
     }
 
     /// The bindings of `instance` to the pins of `device`, as the card lists them.
-    pub(super) fn bind(&mut self, key: SignalKey, target: Target, invert: bool) {
+    pub(in crate::app) fn bind(&mut self, key: SignalKey, target: Target, invert: bool) {
         if self.table.bind_with(key, target, invert) {
             self.changed();
         }
     }
 
-    pub(super) fn unbind(&mut self, key: &SignalKey) {
+    pub(in crate::app) fn unbind(&mut self, key: &SignalKey) {
         if self.table.targets_of(key).next().is_some() {
             self.table.unbind(key);
             self.changed();
@@ -989,9 +989,9 @@ fn coil_owns(project: &Project, pole: PoleRef) -> bool {
 }
 
 /// What `target` is in `project`.
-pub(super) fn resolve_target(project: &Project, target: &Target) -> Resolved {
+pub(in crate::app) fn resolve_target(project: &Project, target: &Target) -> Resolved {
     if matches!(target, Target::ModulePath(_)) {
-        let catalog = super::controller_machine::catalog(project);
+        let catalog = crate::app::controller::machine::catalog(project);
         return resolve_target_in(project, target, Some(&catalog));
     }
     resolve_target_in(project, target, None)
@@ -1058,13 +1058,13 @@ fn resolve_machine(text: &str, catalog: Option<&MachineCatalog>) -> Resolved {
 /// A profile for the shipped generic radio, the same one the import wizard builds. Used by tests
 /// and by the QA scenarios through the card's "Add".
 #[allow(dead_code)]
-pub(super) fn generic_profile(id: &str) -> Option<Profile> {
+pub(in crate::app) fn generic_profile(id: &str) -> Option<Profile> {
     library::build(id).and_then(|p| Profile::load(&p.profile.to_toml()).ok())
 }
 
 /// A profile from an I/O table the same way the wizard reads one (tests, scripts).
 #[allow(dead_code)]
-pub(super) fn profile_from_table(text: &str, id: &str, name: &str) -> Option<Profile> {
+pub(in crate::app) fn profile_from_table(text: &str, id: &str, name: &str) -> Option<Profile> {
     let proposal = propose(
         &Table::from_text(text),
         &WordList::builtin(),
@@ -1079,7 +1079,7 @@ pub(super) fn profile_from_table(text: &str, id: &str, name: &str) -> Option<Pro
 
 /// Every output contact of a receiver drawn in the project, as `tag:pin`: one pin per switched
 /// pole of a `controllers/` symbol (the shared common is left out).
-pub(super) fn receiver_outputs(project: &Project) -> Vec<String> {
+pub(in crate::app) fn receiver_outputs(project: &Project) -> Vec<String> {
     let mut out = Vec::new();
     for symbol in project.symbols() {
         if !symbol.symbol.0.contains("/controllers/") || symbol.pass_through.is_empty() {
@@ -1108,7 +1108,7 @@ pub(super) fn receiver_outputs(project: &Project) -> Vec<String> {
 }
 
 /// The tags of the receiver devices drawn in the project.
-pub(super) fn receivers(project: &Project) -> Vec<String> {
+pub(in crate::app) fn receivers(project: &Project) -> Vec<String> {
     let mut out: Vec<String> = project
         .symbols()
         .filter(|s| s.symbol.0.contains("/controllers/outputs_"))
@@ -1121,7 +1121,7 @@ pub(super) fn receivers(project: &Project) -> Vec<String> {
 }
 
 /// The tags of the hand devices (push buttons, switches, E-stops) drawn in the project.
-pub(super) fn hand_devices(project: &Project) -> Vec<String> {
+pub(in crate::app) fn hand_devices(project: &Project) -> Vec<String> {
     let mut out: Vec<String> = project
         .symbols()
         .filter(|s| s.symbol.0.contains("/operators/") && !s.pass_through.is_empty())

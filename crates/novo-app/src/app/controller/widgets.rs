@@ -15,15 +15,15 @@ use novo_controller::panel::{
 };
 use novo_controller::{ControlKind, Profile, step_contact};
 
-use super::controller_card::{KeyAction, KeyBinding, key_name};
-use super::controller_live::{ControllerLive, HoldBy};
+use crate::app::controller::card::{KeyAction, KeyBinding, key_name};
+use crate::app::controller::live::{ControllerLive, HoldBy};
 
 /// Width of one direction stack.
-pub(super) const STACK_W: f32 = 112.0;
+pub(in crate::app) const STACK_W: f32 = 112.0;
 /// Height of one step zone.
-pub(super) const ZONE_H: f32 = 30.0;
+pub(in crate::app) const ZONE_H: f32 = 30.0;
 /// Side of a joystick pad.
-pub(super) const PAD: f32 = 150.0;
+pub(in crate::app) const PAD: f32 = 150.0;
 /// Radius of the emergency stop mushroom.
 const MUSHROOM: f32 = 26.0;
 
@@ -36,7 +36,7 @@ struct Frame<'a> {
 }
 
 /// Draws the plan of the selected controller.
-pub(super) fn draw_panel(
+pub(in crate::app) fn draw_panel(
     ui: &mut egui::Ui,
     ctl: &mut ControllerLive,
     id: &str,
@@ -336,7 +336,7 @@ fn stick(
             } else {
                 axis.detents.first()
             };
-            name.map(|n| super::controller_card::position_label(n))
+            name.map(|n| crate::app::controller::card::position_label(n))
                 .unwrap_or_default()
         };
         PadAxis {
@@ -364,7 +364,7 @@ fn stick(
 }
 
 /// The cell of step zone `i` in a stack whose zones start at `zones`.
-pub(super) fn zone_cell(zones: Rect, i: usize) -> Rect {
+pub(in crate::app) fn zone_cell(zones: Rect, i: usize) -> Rect {
     Rect::from_min_size(
         Pos2::new(zones.left(), zones.top() + i as f32 * ZONE_H),
         Vec2::new(zones.width(), ZONE_H),
@@ -375,7 +375,7 @@ pub(super) fn zone_cell(zones: Rect, i: usize) -> Rect {
 /// Paints one step zone: a held zone in the accent colour, a zone whose contact is closed by a
 /// deeper press washed, and ticks inside for the second and further steps. Shared by the
 /// Controller card and the rockers of add-on panels, so both look the same.
-pub(super) fn paint_zone(
+pub(in crate::app) fn paint_zone(
     painter: &egui::Painter,
     cell: Rect,
     step: u8,
@@ -423,7 +423,7 @@ pub(super) fn paint_zone(
 }
 
 /// Paints the rotary knob with `n` ticks on a 270 degree arc, pointing at tick `index`.
-pub(super) fn paint_knob(painter: &egui::Painter, centre: Pos2, n: usize, index: usize) {
+pub(in crate::app) fn paint_knob(painter: &egui::Painter, centre: Pos2, n: usize, index: usize) {
     let p = crate::theme::ui_palette();
     let n = n.max(1);
     painter.circle_filled(centre, 22.0, p.control);
@@ -450,17 +450,17 @@ pub(super) fn paint_knob(painter: &egui::Painter, centre: Pos2, n: usize, index:
 }
 
 /// One axis of a pad as it is painted: where its detents sit (-1 to 1) and the names of its ends.
-pub(super) struct PadAxis {
-    pub(super) dots: Vec<f32>,
-    pub(super) minus: String,
-    pub(super) plus: String,
+pub(in crate::app) struct PadAxis {
+    pub(in crate::app) dots: Vec<f32>,
+    pub(in crate::app) minus: String,
+    pub(in crate::app) plus: String,
 }
 
 /// The margin between the edge of a pad and the travel of its knob.
 const PAD_MARGIN: f32 = 16.0;
 
 /// The half extent of the knob's travel on a pad of this rectangle.
-pub(super) fn pad_travel(rect: Rect) -> Vec2 {
+pub(in crate::app) fn pad_travel(rect: Rect) -> Vec2 {
     Vec2::new(
         rect.width() / 2.0 - PAD_MARGIN,
         rect.height() / 2.0 - PAD_MARGIN,
@@ -469,7 +469,7 @@ pub(super) fn pad_travel(rect: Rect) -> Vec2 {
 
 /// Paints a joystick pad (one axis as a strip, two as a square) with a dot per detent, the end
 /// names and the knob at `knob` (-1 to 1 on each axis).
-pub(super) fn paint_pad(
+pub(in crate::app) fn paint_pad(
     painter: &egui::Painter,
     rect: Rect,
     x: &PadAxis,
@@ -553,7 +553,7 @@ pub(super) fn paint_pad(
 
 /// A two-column grid of key caps and what they do. Shared by the Controller card's key map and
 /// the `keymap` widget of add-on panels.
-pub(super) fn key_grid(
+pub(in crate::app) fn key_grid(
     ui: &mut egui::Ui,
     id: impl std::hash::Hash + std::fmt::Debug,
     rows: &[(String, String)],
@@ -588,16 +588,16 @@ fn selector(
         paint_knob(ui.painter(), rect.center(), n, index);
         if response.clicked() {
             let next = &positions[(index + 1) % n];
-            super::controller_card::press_outcome(ctl, frame.id, control, Some(next));
+            crate::app::controller::card::press_outcome(ctl, frame.id, control, Some(next));
         }
         response.on_hover_text("Click to turn to the next position");
         ui.vertical(|ui| {
             for q in positions {
                 if ui
-                    .selectable_label(at == *q, super::controller_card::position_label(q))
+                    .selectable_label(at == *q, crate::app::controller::card::position_label(q))
                     .clicked()
                 {
-                    super::controller_card::press_outcome(ctl, frame.id, control, Some(q));
+                    crate::app::controller::card::press_outcome(ctl, frame.id, control, Some(q));
                 }
             }
         });
@@ -638,7 +638,7 @@ fn estop(ui: &mut egui::Ui, ctl: &mut ControllerLive, frame: &Frame, control: &s
         );
         painter.circle_stroke(centre, MUSHROOM - 3.0, Stroke::new(1.5, p.border_strong));
         if response.clicked() && !pressed {
-            super::controller_card::press_outcome(ctl, frame.id, control, None);
+            crate::app::controller::card::press_outcome(ctl, frame.id, control, None);
         }
         response.on_hover_text(if pressed {
             "Pressed and latched. Twist to release"
@@ -708,7 +708,7 @@ fn latch(
             if on { p.on_accent } else { p.text_secondary },
         );
         if response.clicked() {
-            super::controller_card::press_outcome(ctl, frame.id, control, None);
+            crate::app::controller::card::press_outcome(ctl, frame.id, control, None);
         }
         response.on_hover_text(if key {
             "Key switch: click to turn"
@@ -793,7 +793,7 @@ fn button(
 }
 
 /// The rows of the key map table: the keys, what they do. Shown under the Keyboard switch.
-pub(super) fn key_rows(profile: &Profile, map: &[KeyBinding]) -> Vec<(String, String)> {
+pub(in crate::app) fn key_rows(profile: &Profile, map: &[KeyBinding]) -> Vec<(String, String)> {
     let label = |control: &str| {
         profile
             .control(control)
@@ -840,7 +840,7 @@ pub(super) fn key_rows(profile: &Profile, map: &[KeyBinding]) -> Vec<(String, St
 }
 
 /// The key map as a small table.
-pub(super) fn key_map_table(ui: &mut egui::Ui, profile: &Profile, map: &[KeyBinding]) {
+pub(in crate::app) fn key_map_table(ui: &mut egui::Ui, profile: &Profile, map: &[KeyBinding]) {
     let rows = key_rows(profile, map);
     if rows.is_empty() {
         ui.weak("This controller has no keys.");
@@ -852,7 +852,7 @@ pub(super) fn key_map_table(ui: &mut egui::Ui, profile: &Profile, map: &[KeyBind
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::controller_card::key_map;
+    use crate::app::controller::card::key_map;
 
     const PENDANT: &str = r#"
 [controller]

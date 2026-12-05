@@ -474,6 +474,7 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("edit.paste_in_place", p(icons::CLIPBOARD), "Paste in place"),
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
+    row("edit.snap_to_grid", p(icons::MAGNET), "Snap"),
     row("macro.save", d(&drawn::MACRO), "Save selection as macro"),
     row("macro.place", d(&drawn::MACRO), "Place macro"),
     row("macro.edit", d(&drawn::MACRO), "Edit macro parameters"),

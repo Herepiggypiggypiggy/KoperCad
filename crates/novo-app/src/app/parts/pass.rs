@@ -482,7 +482,7 @@ mod tests {
 
     #[test]
     fn clicking_the_toast_button_shows_the_proposed_parts_in_the_drawer() {
-        let mut lv = crate::app::lesson_verify_cables::Lv::blank();
+        let mut lv = crate::app::lesson::verify_cables_tests::Lv::blank();
         let doc = lv.d.app.backend.document_mut().unwrap();
         doc.transact("Add", |tx| {
             tx.add_device(DeviceTag::parse("-K1").unwrap(), "Pump")

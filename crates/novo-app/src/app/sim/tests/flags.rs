@@ -252,12 +252,12 @@ fn problem_census_sim() {
         ("sim_chip", include_str!("../chip.rs"), 2),
         (
             "controller_card",
-            include_str!("../../controller_card.rs"),
+            include_str!("../../controller/card.rs"),
             4,
         ),
         (
             "controller_import",
-            include_str!("../../controller_import.rs"),
+            include_str!("../../controller/import.rs"),
             10,
         ),
     ];

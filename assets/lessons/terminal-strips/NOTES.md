@@ -8,7 +8,7 @@ Project: crates/novo-tests/tests/lessons/terminals.rs `terminal_strips_start` / 
 
 ## Replay
 
-crates/novo-app/src/app/lesson_verify_terminals.rs `terminal_strips_steps_work_in_the_window` starts the shipped lesson
+crates/novo-app/src/app/lesson/verify_terminals_tests.rs `terminal_strips_steps_work_in_the_window` starts the shipped lesson
 (`start_lesson`, so its own project.json opens) and carries out every step through the window: key events (Enter, Tab,
 Ctrl+3, Up), Ctrl+K with typed words (`type_command`), real pointer clicks at the screen position of the terminal body
 (`world_to_screen`), a Shift+click, right clicks and a click on the painted context-menu row (found by its painted text).

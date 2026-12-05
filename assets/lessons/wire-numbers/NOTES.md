@@ -2,7 +2,7 @@
 
 Teaches: a wire's potential comes from its net, its number is filled, fixed or typed by you. Wire list, Wire numbering window (scheme and preview), `number wires`, `number wire 100` (locks one net), `renumber wires`, and the numbers on the cable diagram. Status stays `draft` (GAPs below).
 Project: the pump station of `cables-and-shields` with both cables and two motor wires numbered 1 and 2 by hand. `finished.json` = every net numbered 1 to 8 plus 100 on the level loop; the verifier asserts the steps leave exactly these numbers. Builder: `crates/novo-tests/tests/lessons/cables.rs` (`WIRE_NUMBERS_FINISHED`).
-Headless proof: `crates/novo-app/src/app/lesson_verify_cables.rs` (`wire_numbers_each_instruction_works_in_the_app`: Ctrl+K text, Ctrl+1, clicks on the window buttons by label and on the wire; `..._solve_scripts_tick_every_step`).
+Headless proof: `crates/novo-app/src/app/lesson/verify_cables_tests.rs` (`wire_numbers_each_instruction_works_in_the_app`: Ctrl+K text, Ctrl+1, clicks on the window buttons by label and on the wire; `..._solve_scripts_tick_every_step`).
 
 | Step | Instruction and verified path (file:line) |
 | --- | --- |

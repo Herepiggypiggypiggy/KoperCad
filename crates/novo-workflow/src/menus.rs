@@ -101,6 +101,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     // Draw
     ("xref.link", at("Draw")),
     ("draw.text", at("Draw")),
+    ("edit.snap_to_grid", at("Draw")),
     ("net.select", under("Edit", "Net")),
     ("net.trace", under("Edit", "Net")),
     ("plc.add_card", at("Draw")),
@@ -500,7 +501,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
         &[
             &["tool.place", "tool.connect", "wire.mode", "tool.cable"],
             &["proposal.accept", "proposal.accept_all"],
-            &["draw.tidy", "xref.link"],
+            &["draw.tidy", "edit.snap_to_grid", "xref.link"],
         ],
     ),
     (
@@ -908,10 +909,12 @@ mod tests {
             // centre, the templates and examples in the Start centre.
             ("File", 22),
             ("Edit", 19),
+            // 14: "Snap to grid" repairs symbols that sit off the grid (#2440); it sits next
+            // to Tidy, and no rail or panel holds it.
             // 13: "Create custom device" needs a menu row. It was reachable only from the
             // palette and the empty-search button, which the feature tests found
             // undiscoverable (PRT-G-02); no rail or panel holds it.
-            ("Draw", 13),
+            ("Draw", 14),
             ("View", 81),
             ("Check", 11),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
@@ -937,7 +940,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 204, "the menus hold {total} rows");
+        assert!(total <= 205, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

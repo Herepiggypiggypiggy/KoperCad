@@ -2,7 +2,7 @@
 
 Teaches: add a PLC card, send a button (DI) and a lamp (DQ) to it, read the addresses in the I/O list, close the address gap with Renumber I/O, then try both in the live view. Status stays `draft` (GAPs below).
 Project: 24 V pump circuit, start button -S1, running lamp -H1, an analog card -K1 starting at input byte 4 (so renumbering has two moves). `finished.json` = after the steps. Builder: `crates/novo-tests/tests/lessons/plc.rs`.
-Headless proof: `crates/novo-app/src/app/lesson_verify_cables.rs` (`plc_io_each_instruction_works_in_the_app`: Ctrl+K text, clicks on the symbols, Enter on the preview, Shift+L, real clicks on the pole and output badges at their painted positions; `plc_io_solve_scripts_tick_every_step`).
+Headless proof: `crates/novo-app/src/app/lesson/verify_cables_tests.rs` (`plc_io_each_instruction_works_in_the_app`: Ctrl+K text, clicks on the symbols, Enter on the preview, Shift+L, real clicks on the pole and output badges at their painted positions; `plc_io_solve_scripts_tick_every_step`).
 
 | Step | Instruction and verified path (file:line) |
 | --- | --- |

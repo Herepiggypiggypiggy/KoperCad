@@ -215,9 +215,9 @@ mod tests {
     }
 
     #[test]
-    fn parallel_phase_wires_that_find_no_route_are_continued_by_name() {
+    fn parallel_phase_wires_between_neighbours_each_get_a_lane_of_their_own() {
         // Three starters in a row, with the supply side of each breaker wired to
-        // its neighbour: the second and third runs have no clean route.
+        // its neighbour: the three phases need separate lanes.
         let mut h = host();
         let args = json!({"page": "2", "columns": [[{"ref":"Q2","symbol":"iec/protection/motor_protection_breaker"},{"ref":"K1","symbol":"iec/contactors/main_3p"},{"ref":"M1","symbol":"iec/motors/motor_3ph"}],[{"ref":"Q3","symbol":"iec/protection/motor_protection_breaker"},{"ref":"K2","symbol":"iec/contactors/main_3p"},{"ref":"M2","symbol":"iec/motors/motor_3ph"}],[{"ref":"Q4","symbol":"iec/protection/motor_protection_breaker"},{"ref":"K3","symbol":"iec/contactors/main_3p"},{"ref":"M3","symbol":"iec/motors/motor_3ph"}]], "connections": [
             ["Q2:2","K1:1"],["Q2:4","K1:3"],["Q2:6","K1:5"],
@@ -234,7 +234,9 @@ mod tests {
             .symbols()
             .filter(|s| matches!(s.role, novo_core::SymbolRole::Interruption { .. }))
             .count();
-        assert!(ips >= 2 && ips % 2 == 0, "{ips} interruption points");
+        assert_eq!(ips, 0, "the feeds are drawn, not continued by name");
+        let found = layout::audit(h.draft(), crate::engineer::host::library());
+        assert!(found.is_empty(), "{found:?}");
     }
 
     #[test]

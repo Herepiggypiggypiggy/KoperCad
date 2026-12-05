@@ -1,0 +1,27 @@
+@title Place macro: a reversing starter lands with every symbol, pin, junction and wire corner on the grid
+@area Schematic
+@sizes 1366x768
+# User report: a macro landed slightly off the grid, so auto-connect found nothing and a wire
+# between two of its devices had a dog leg. The reversing starter was drawn with its motor 2 mm
+# off the 4 mm grid; placing it must put every part on the grid.
+click_text "New project"
+wait 20
+key ctrl+k
+text "place macro"
+wait 5
+key Enter
+wait 10
+click 1205 103
+wait 4
+text motor starter reversing
+wait 5
+click_text "Motor starter reversing" Label
+wait 10
+click_text Place Button
+wait 5
+click 500 300
+wait 20
+expect_scene "-K2"
+expect_scene "off grid: 0, symbols: 17, grid 4 mm, outside frame: 0"
+shot reversing-on-grid
+check_layout
