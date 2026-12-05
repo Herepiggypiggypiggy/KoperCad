@@ -82,7 +82,8 @@ fn is_physical(source: &Source) -> bool {
     matches!(source, Source::Issues(key) if PHYSICAL.iter().any(|k| k.key() == key))
 }
 
-/// Where the triangles of `flag` go on `page`: one per anchor that is drawn
+/// Where the triangles of `flag` go on `page` (a pin's finding sits on its
+/// symbol's top-right corner, never on the pin, where the wire is aimed): one per anchor that is drawn
 /// there, each object once (two anchors on one symbol are one triangle).
 pub(in crate::app) fn mark_targets(
     project: &Project,
@@ -93,12 +94,6 @@ pub(in crate::app) fn mark_targets(
     let mut out: Vec<MarkTarget> = Vec::new();
     for anchor in &flag.anchors {
         let target = match anchor {
-            Anchor::Pin(raw, pin)
-                if super::wiring::pin_area(project, raw, *pin)
-                    .is_some_and(|(at, _)| at == page) =>
-            {
-                super::wiring::pin_area(project, raw, *pin).map(|(_, area)| MarkTarget::Area(area))
-            }
             Anchor::Symbol(raw) | Anchor::Pin(raw, _) => raw
                 .parse()
                 .ok()
