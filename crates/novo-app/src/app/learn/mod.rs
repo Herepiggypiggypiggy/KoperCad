@@ -370,6 +370,12 @@ impl LearnState {
             files.insert((*key).to_owned(), (*text).to_owned());
         }
         let mut notes = Vec::new();
+        // A debug build run from its checkout says so when its embedded lessons are stale.
+        #[cfg(debug_assertions)]
+        if let Some(Err(e)) = embed_check::embedded_vs_source() {
+            eprintln!("KoperCAD: {e}");
+            notes.push(e);
+        }
         let env = std::env::var_os(LESSONS_ENV).map(PathBuf::from);
         for dir in [self.user_dir.clone(), env].into_iter().flatten() {
             if dir.is_dir() {
@@ -1642,6 +1648,7 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
     Some((symbol.page, (at.x, at.y)))
 }
 
+mod embed_check;
 #[cfg(test)]
 mod framework_tests;
 #[cfg(test)]

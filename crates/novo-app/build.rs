@@ -30,10 +30,6 @@ fn collect(root: &Path, dir: &Path, out: &mut Vec<(String, String)>) {
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
-            // A folder's own time changes when a file is added to or removed
-            // from it; watching the root alone missed new lessons in a
-            // subfolder, so every folder is watched too.
-            println!("cargo:rerun-if-changed={}", path.display());
             collect(root, &path, out);
         } else if matches!(
             path.extension().and_then(|e| e.to_str()),
