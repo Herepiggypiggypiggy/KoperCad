@@ -890,6 +890,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("help.numbers", p(icons::CALCULATOR), "About the numbers"),
     row("view.icon_gallery", p(icons::IMAGES_SQUARE), "Icon gallery"),
+    row(
+        "view.ui_kit_gallery",
+        p(icons::SLIDERS_HORIZONTAL),
+        "UI kit gallery",
+    ),
     row("help.manual", p(icons::BOOK_OPEN), "User manual"),
     row("help.context", p(icons::QUESTION), "Help for this panel"),
     row("help.whats_new", p(icons::SPARKLE), "What's new"),

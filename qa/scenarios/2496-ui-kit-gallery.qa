@@ -1,0 +1,38 @@
+@title UI kit gallery: every kit control in dark and light, at both sizes
+@area Layout
+# Readiness plan T1 (UI kit). Opened from the command field.
+fresh
+wait 20
+key ctrl+k
+wait 6
+text ui kit gallery
+wait 8
+shot search
+key Enter
+wait 10
+expect "UI kit gallery"
+expect "Quality (2 to 4)"
+shot inputs-dark
+check_layout
+click_text Rows
+wait 6
+expect "PROPERTY ROWS"
+shot rows-dark
+check_layout
+click_text Buttons
+wait 6
+shot buttons-dark
+key ctrl+k
+wait 6
+text preferences
+wait 8
+key Enter
+wait 10
+click_text Light
+wait 10
+key Escape
+wait 6
+click_text Inputs
+wait 6
+shot inputs-light
+check_layout

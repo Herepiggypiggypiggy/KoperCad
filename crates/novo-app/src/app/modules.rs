@@ -127,6 +127,7 @@ mod tidy;
 mod tips;
 mod title_revisions;
 mod top_bar;
+mod ui_kit_gallery;
 mod userkeymap;
 mod variants;
 mod view3d;
