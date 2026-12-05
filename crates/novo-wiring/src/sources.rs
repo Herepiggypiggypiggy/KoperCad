@@ -31,6 +31,11 @@ pub const OUTPUT_VOLTAGE_V: &str = "output_voltage_v";
 /// Key of the secondary voltage of a transformer.
 pub const SECONDARY_VOLTAGE_V: &str = "secondary_voltage_v";
 
+/// Property of a potential whose voltage is assumed, not stated; value
+/// [`ASSUMED`]. Shown as `(estimate)` where the potential is named.
+pub const VOLTAGE_BASIS: &str = "voltage_basis";
+pub const ASSUMED: &str = "assumed";
+
 /// One output pin of a source and the potential it defines.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Output {
@@ -39,6 +44,9 @@ pub struct Output {
     pub name: String,
     pub kind: PotentialKind,
     pub voltage: Option<f64>,
+    /// The name carries an assumption: a supply that states no output
+    /// voltage is named `+24V` as the usual control voltage, not as a fact.
+    pub assumed: bool,
 }
 
 /// The potentials a symbol's output pins define. `tag` is the device's
@@ -56,12 +64,13 @@ pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<
             .position(|c| c.id == id)
             .and_then(|i| u16::try_from(i).ok())
     };
-    let out = |id: &str, name: String, kind, voltage| {
+    let out = |id: &str, name: String, kind, voltage, assumed| {
         pin(id).map(|pin| Output {
             pin,
             name,
             kind,
             voltage,
+            assumed,
         })
     };
     let param = |key: &str| b.params.get(key).and_then(|v| v.as_str());
@@ -77,8 +86,14 @@ pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<
                         None => "+24V".to_owned(),
                     };
                     [
-                        out(plus, name, PotentialKind::DcPositive, voltage),
-                        out(minus, "0V".into(), PotentialKind::DcNegative, None),
+                        out(
+                            plus,
+                            name,
+                            PotentialKind::DcPositive,
+                            voltage,
+                            voltage.is_none(),
+                        ),
+                        out(minus, "0V".into(), PotentialKind::DcNegative, None, false),
                     ]
                     .into_iter()
                     .flatten()
@@ -86,7 +101,7 @@ pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<
                 }
                 (Some("ac"), pins) => pins
                     .iter()
-                    .filter_map(|id| out(id, (*id).to_owned(), PotentialKind::Line, voltage))
+                    .filter_map(|id| out(id, (*id).to_owned(), PotentialKind::Line, voltage, false))
                     .collect(),
                 _ => Vec::new(),
             }
@@ -95,7 +110,15 @@ pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<
             let tag = tag.unwrap_or("T");
             output
                 .iter()
-                .filter_map(|id| out(id, format!("{tag}-{id}"), PotentialKind::Line, voltage))
+                .filter_map(|id| {
+                    out(
+                        id,
+                        format!("{tag}-{id}"),
+                        PotentialKind::Line,
+                        voltage,
+                        false,
+                    )
+                })
                 .collect()
         }
         _ => Vec::new(),
@@ -149,6 +172,18 @@ fn tag_of(project: &Project, device: DeviceId) -> Option<String> {
         .filter(|t| !t.is_empty())
 }
 
+/// The potential an output defines, created when missing. A new potential
+/// named on an assumption says so (`voltage_basis`); one that exists
+/// already is left as it is, whoever made it.
+fn declare_potential(tx: &mut Tx<'_>, o: &Output) -> Result<PotentialId> {
+    let existed = tx.project().potentials().any(|p| p.name == o.name);
+    let id = find_or_add_potential(tx, &o.name, o.kind, o.voltage)?;
+    if o.assumed && !existed {
+        tx.set_property(id, VOLTAGE_BASIS, Some(ASSUMED.into()))?;
+    }
+    Ok(id)
+}
+
 /// Declares the outputs of one placed source symbol on its pins. Pins that
 /// already define a potential are left alone. Returns how many were set.
 pub fn declare(tx: &mut Tx<'_>, instance: SymbolId, symbol: &Symbol) -> Result<usize> {
@@ -170,7 +205,7 @@ pub fn declare(tx: &mut Tx<'_>, instance: SymbolId, symbol: &Symbol) -> Result<u
         if taken {
             continue;
         }
-        let id: PotentialId = find_or_add_potential(tx, &o.name, o.kind, o.voltage)?;
+        let id: PotentialId = declare_potential(tx, &o)?;
         tx.set_pin_feed(instance, o.pin, Some(id))?;
         set += 1;
     }
@@ -233,7 +268,7 @@ pub fn declare_all(tx: &mut Tx<'_>, catalog: &Catalog) -> Result<usize> {
             if taken {
                 continue;
             }
-            let pid = find_or_add_potential(tx, &o.name, o.kind, o.voltage)?;
+            let pid = declare_potential(tx, &o)?;
             tx.set_pin_feed(id, o.pin, Some(pid))?;
             changed += 1;
         }

@@ -170,6 +170,13 @@ fn a_power_supply_makes_24_volts_and_zero_volts() {
     assert_eq!(p.names, ["+24V"]);
     assert_eq!(p.origin, Origin::Declared);
     assert_eq!(p.voltage, None, "no output voltage stated, so none claimed");
+    assert!(p.estimate, "+24V is the usual voltage, not a stated one");
+    assert!(!b.carries(zero).unwrap().estimate, "0 V is 0 V");
+    // The wire list says so where it names the potential.
+    let list = novo_reports::Report::generate(&novo_reports::WireList, b.doc.project());
+    let text = format!("{list:?}");
+    assert!(text.contains("+24V (estimate)"), "{text}");
+    assert!(!text.contains("0V (estimate)"));
     let z = b.carries(zero).unwrap();
     assert_eq!(z.names, ["0V"]);
     assert_eq!(z.label, Some("0 V"));
@@ -206,6 +213,7 @@ fn a_stated_output_voltage_names_the_supply_potential() {
     let c = b.carries(w).unwrap();
     assert_eq!(c.names, ["+12V"]);
     assert_eq!(c.voltage, Some(12.0));
+    assert!(!c.estimate, "a stated voltage is not an estimate");
 }
 
 #[test]

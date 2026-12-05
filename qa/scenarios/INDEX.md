@@ -849,6 +849,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2440-gallery-door | Example gallery: roller door (small) | Examples | both |  | 57 | - |
 | 2441-gallery-conveyor | Example gallery: conveyor line (medium) | Examples | both |  | 57 | - |
 | 2442-gallery-filling | Example gallery: bottle filling line (large) | Examples | both |  | 57 | - |
+| 244401-wire-list-supply-voltage-estimate | Wire list: a supply with no stated voltage shows its potential as an estimate | Reports | 1366x768 |  | 9 | - |
 | 2450-door-wire-spec | Door wire lengths follow the enclosure spec | Reports | both |  | 80 | - |
 | 2451-spec-duct-routing | Wires follow the factory duct and cable entry of the enclosure spec | Reports | both |  | 36 | - |
 | 2460-cabinet-ctrl4-cables-drawer | Ctrl+3, Ctrl+4 and Ctrl+5 open the Terminals, Cables and Devices drawers in the Cabinet workspace too | Cables | 1366x768 |  | 16 | 18 |
