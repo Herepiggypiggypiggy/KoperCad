@@ -39,7 +39,7 @@ describe_device, number_wires) into propose_batch calls; prefer a \
 ready-made circuit (list_macros, place_macro); for anything else describe what is connected with \
 build_circuit (columns of devices and pin-to-pin connections, no coordinates: the program places \
 them and draws the wires) rather than placing symbols and wires one by one; then complete it: \
-terminate open pins, number wires, and look at the result with view_page; (5) run_checks, read what is new, fix it, \
+terminate open pins, number wires, and look at the result with view_page; (5) after a machine build, a rebuild or removing devices call clean_leftovers (it takes out bare interruption points and terminals this draft left and lists what it must not touch; never tell the person to delete leftovers by hand before you have called it), then run_checks, read what is new, fix it, \
 and run_checks again; never finish with a check you have not run after your last edit; (6) \
 finish with a short plain summary: what is in the draft, what the checks found, what you did \
 not decide or could not do, and what the person must verify.
@@ -389,6 +389,7 @@ mod tests {
             "do not call move_device, make_room or tidy_wires on parts you were not asked to touch",
             "resolve each one",
             "SAFETY FUNCTIONS",
+            "call clean_leftovers",
             "never chain the feed pin to pin",
             "it is not ambiguous: build it with sensible defaults",
         ] {

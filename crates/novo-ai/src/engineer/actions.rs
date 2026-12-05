@@ -121,6 +121,7 @@ fn run_action(
         "number_wires" => number_wires(tx),
         "remove_device" => remove_device(tx, args),
         "remove_wire" => remove_wire(tx, args),
+        "clean_leftovers" => super::leftovers::clean(tx, args),
         "move_device" => move_device(tx, args),
         "make_room" => super::edit_ops::make_room(tx, env.library, args),
         "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
@@ -461,6 +462,15 @@ pub fn catalogue() -> Vec<EditAction> {
             name: "remove_device",
             description: "Deletes a device with all its symbols and the wires on them.",
             schema: json!({"type": "object", "properties": {"device": device}, "required": ["device"]}),
+        },
+        EditAction {
+            name: "clean_leftovers",
+            description: "Takes out what this draft left behind: interruption points and \
+                          terminals it created that have no wire at all. Nothing the project \
+                          already had is touched, and anything still wired (a lone interruption \
+                          point, an open pin) is listed in the answer, not removed. Call it before \
+                          your final run_checks on a machine build or after removing devices.",
+            schema: json!({"type": "object", "properties": {}}),
         },
         EditAction {
             name: "remove_wire",
