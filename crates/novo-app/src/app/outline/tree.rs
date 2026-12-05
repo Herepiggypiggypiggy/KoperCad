@@ -84,7 +84,15 @@ pub enum RowKind {
 pub enum CabinetItem {
     Cabinet,
     Surface(String),
-    Rail { rail: novo_core::RailId, duct: bool },
+    Rail {
+        rail: novo_core::RailId,
+        duct: bool,
+    },
+    /// The folder of devices that belong in the cabinet but are not on the
+    /// plate yet.
+    Unplaced,
+    /// One of those devices (its raw id).
+    Device(u64),
 }
 
 /// One visible row.
@@ -777,6 +785,7 @@ pub fn menu(project: &Project, target: &Target) -> Vec<Item> {
                 CabinetItem::Surface(_) => "Show this surface",
                 CabinetItem::Rail { duct: true, .. } => "Select this duct",
                 CabinetItem::Rail { .. } => "Select this rail",
+                CabinetItem::Unplaced | CabinetItem::Device(_) => "Open cabinet",
             };
             let mut items = vec![
                 entry(

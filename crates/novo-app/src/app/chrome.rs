@@ -180,6 +180,29 @@ impl NovoApp {
             );
             return;
         }
+        // The 3D view shows one enclosure: the way is location / 3D view.
+        if self.workspace() == super::workspace::Workspace::View3d
+            && let Some(location) = self.backend.document().and_then(|d| {
+                let project = d.project();
+                super::view3d::enclosure(project, self.cabinet.location.as_ref()).and_then(|id| {
+                    project
+                        .structures()
+                        .find(|s| s.id == id)
+                        .map(|s| s.tag.to_string())
+                })
+            })
+        {
+            ui.weak("/");
+            let link =
+                ui.add(egui::Button::new(egui::RichText::new(location).strong()).frame(false));
+            if link.clicked() && !self.outline_pinned() {
+                self.outline_open ^= true;
+            }
+            self.breadcrumb_link = Some(link);
+            ui.weak("/");
+            ui.label("3D view");
+            return;
+        }
         if let Some(PageRow { label, .. }) = page {
             ui.weak("/");
             let link = ui.add(egui::Button::new(egui::RichText::new(label).strong()).frame(false));
