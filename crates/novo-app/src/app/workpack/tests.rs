@@ -403,11 +403,7 @@ fn store_vents(
         .document_mut()
         .unwrap()
         .transact("Vents", |tx| {
-            tx.set_property(
-                cab,
-                crate::app::heat::openings_store::KEY,
-                Some(Value::Text(held)),
-            )
+            crate::app::heat::model_bridge::write_openings(tx, cab, &held)
         })
         .unwrap();
 }

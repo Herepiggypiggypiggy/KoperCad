@@ -20,6 +20,7 @@ pub(in crate::app) mod inside_fans;
 pub(in crate::app) mod layout;
 pub(in crate::app) mod legend;
 pub(in crate::app) mod live;
+pub(in crate::app) mod model_bridge;
 pub(in crate::app) mod modes;
 pub(in crate::app) mod numbers;
 pub(in crate::app) mod openings;
