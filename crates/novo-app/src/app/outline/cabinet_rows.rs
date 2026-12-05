@@ -58,9 +58,72 @@ fn push(
         foldable: !node.children.is_empty(),
     });
     if !collapsed.contains(&node.key) {
+        if let NodeKind::Cabinet { structure } = node.kind {
+            push_unplaced(project, out, structure, depth + 1, collapsed);
+        }
         for c in &node.children {
             push(project, out, c, depth + 1, collapsed);
         }
+    }
+}
+
+/// The devices that belong in the cabinet but are not on its plate yet, as
+/// a folder with one row per device. Nothing when every device is placed.
+fn push_unplaced(
+    project: &Project,
+    out: &mut Vec<TreeRow>,
+    structure: novo_core::StructureId,
+    depth: usize,
+    collapsed: &BTreeSet<String>,
+) {
+    let cands = novo_layout::model::candidates(project, structure);
+    let unplaced: Vec<u64> = match novo_layout::model::load(project, structure) {
+        Some(l) => l.unplaced(&cands).into_iter().map(|c| c.id).collect(),
+        None => cands.iter().map(|c| c.id).collect(),
+    };
+    if unplaced.is_empty() {
+        return;
+    }
+    let location = project
+        .structures()
+        .find(|s| s.id == structure)
+        .map(|s| s.tag.location.clone())
+        .unwrap_or_default();
+    let key = format!("unplaced:{}", structure.0);
+    out.push(TreeRow {
+        depth,
+        key: key.clone(),
+        kind: RowKind::Item {
+            structure,
+            location: location.clone(),
+            item: CabinetItem::Unplaced,
+            label: format!("Not on the plate ({})", unplaced.len()),
+        },
+        foldable: true,
+    });
+    if collapsed.contains(&key) {
+        return;
+    }
+    for id in unplaced {
+        let label = project
+            .get::<novo_core::Device>(novo_core::DeviceId::from(id))
+            .map(|d| {
+                d.tag
+                    .device_code()
+                    .map_or_else(|| d.tag.to_string(), str::to_owned)
+            })
+            .unwrap_or_else(|| "device".to_owned());
+        out.push(TreeRow {
+            depth: depth + 1,
+            key: format!("dev:{id}"),
+            kind: RowKind::Item {
+                structure,
+                location: location.clone(),
+                item: CabinetItem::Device(id),
+                label,
+            },
+            foldable: false,
+        });
     }
 }
 
