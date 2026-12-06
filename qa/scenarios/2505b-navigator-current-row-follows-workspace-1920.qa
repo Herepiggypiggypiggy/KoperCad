@@ -1,0 +1,9 @@
+@title Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test)
+@area Windows
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_text 3D
+wait 30
+shot navigator-in-3d
+check_layout

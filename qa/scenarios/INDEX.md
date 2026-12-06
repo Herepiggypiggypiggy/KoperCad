@@ -466,8 +466,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2042-heat-margin-words-hot-spots-and-heat-up-wide | (wide) 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1920x1080 |  | 40 | - |
 | 2043-size-inside-below-ambient-and-fan-card | Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1366x768 |  | 22 | 19 |
 | 2044-size-inside-below-ambient-and-fan-card-wide | (wide) Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1920x1080 |  | 22 | - |
-| 2045-vents-fan-card-and-insulation | Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1366x768 |  | 35 | - |
-| 2046-vents-fan-card-and-insulation-wide | (wide) Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1920x1080 |  | 35 | - |
+| 2045-vents-fan-card-and-insulation | Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1366x768 |  | 37 | - |
+| 2046-vents-fan-card-and-insulation-wide | (wide) Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1920x1080 |  | 37 | - |
 | 2047-heat-panel-with-line-plot-dock | 3D Heat: the Plot along line dock leaves the Heat panel room to reach its buttons | 3D | 1366x768 |  | 33 | - |
 | 2048-heat-panel-with-line-plot-dock-wide | (wide) 3D Heat: the Plot along line dock leaves the Heat panel room to reach its buttons | 3D | 1920x1080 |  | 33 | - |
 | 2049-device-heat-limits-in-the-inspector | Cabinet inspector: load factor, max ambient, max surface and the estimate flag can be typed | Heat | 1366x768 |  | 44 | - |
@@ -880,6 +880,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2501-navigator-lists-devices-not-on-the-plate | Navigator: a cabinet with devices not on the plate lists them in a folder under the cabinet | Windows | 1366x768 |  | 6 | - |
 | 2502-not-on-the-plate-folder-place-all-1366 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1366x768 |  | 15 | - |
 | 2502b-not-on-the-plate-folder-place-all-1920 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1920x1080 |  | 14 | - |
+| 2505-navigator-current-row-follows-workspace-1366 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1366x768 |  | 8 | - |
+| 2505b-navigator-current-row-follows-workspace-1920 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1920x1080 |  | 6 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
