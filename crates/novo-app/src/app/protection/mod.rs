@@ -336,10 +336,10 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
         let before = k;
         let response = ui
             .add(
-                egui::DragValue::new(&mut k)
+                novo_theme::kit::NumberField::new(&mut k)
                     .range(0.0..=1000.0)
-                    .speed(0.1)
-                    .suffix(" kA"),
+                    .step(0.1)
+                    .unit("kA"),
             )
             .on_hover_text(
                 "Saved in the project as supply.short_circuit_ka when you let go (one undo step). Zero clears it. Also in Check > Electrical inputs.",
@@ -352,7 +352,7 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
             state.supply_dirty = true;
             state.results = None;
         }
-        if state.supply_dirty && (response.drag_stopped() || response.lost_focus()) {
+        if state.supply_dirty && novo_theme::kit::number_committed(ui, &response) {
             state.pending.push(Edit::Supply(state.supply_override));
         }
     });

@@ -2138,13 +2138,15 @@ fn punch_tab(
         );
     });
     ui.horizontal_wrapped(|ui| {
-        egui::ComboBox::from_id_salt("punch_severity")
-            .selected_text(severity_label(mode.punch_severity))
-            .show_ui(ui, |ui| {
-                for s in [Severity::Minor, Severity::Major, Severity::Blocking] {
-                    ui.selectable_value(&mut mode.punch_severity, s, severity_label(s));
-                }
-            });
+        let severities =
+            [Severity::Minor, Severity::Major, Severity::Blocking].map(|s| (s, severity_label(s)));
+        novo_theme::kit::dropdown_of_sized(
+            ui,
+            "punch_severity",
+            &mut mode.punch_severity,
+            &severities,
+            110.0,
+        );
         let can_add = !mode.punch_title.trim().is_empty();
         if ui.add_enabled(can_add, egui::Button::new("Add")).clicked() {
             mode.store.add_punch(PunchItem {

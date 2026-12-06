@@ -113,17 +113,24 @@ impl NovoApp {
                     .spacing([10.0, 6.0])
                     .show(ui, |ui| {
                         ui.label("EPLAN release");
-                        egui::ComboBox::from_id_salt("eplan_export_dialect")
-                            .selected_text(DIALECTS[form.dialect.min(DIALECTS.len() - 1)].release)
-                            .show_ui(ui, |ui| {
-                                for (i, d) in DIALECTS.iter().enumerate() {
-                                    ui.selectable_value(&mut form.dialect, i, d.release);
-                                }
-                            });
+                        let releases: Vec<(usize, &str)> = DIALECTS
+                            .iter()
+                            .enumerate()
+                            .map(|(i, d)| (i, d.release))
+                            .collect();
+                        form.dialect = form.dialect.min(DIALECTS.len() - 1);
+                        novo_theme::kit::dropdown_of_sized(
+                            ui,
+                            "eplan_export_dialect",
+                            &mut form.dialect,
+                            &releases,
+                            200.0,
+                        );
                         ui.end_row();
                         ui.label("Language of texts");
                         ui.horizontal(|ui| {
                             ui.add(egui::TextEdit::singleline(&mut form.lang).desired_width(80.0));
+                            // ui-lint: allow raw-combo-box (an action list that fills the text box)
                             egui::ComboBox::from_id_salt("eplan_export_lang")
                                 .selected_text("common")
                                 .show_ui(ui, |ui| {

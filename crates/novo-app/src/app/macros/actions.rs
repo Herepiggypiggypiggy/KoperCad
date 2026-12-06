@@ -762,10 +762,15 @@ impl NovoApp {
                                         ui.label(&parameter.name);
                                         match value {
                                             Value::Float(v) => {
-                                                ui.add(egui::DragValue::new(v).speed(0.1));
+                                                ui.add(novo_theme::kit::NumberField::new(v));
                                             }
                                             Value::Int(v) => {
-                                                ui.add(egui::DragValue::new(v));
+                                                novo_theme::kit::integer_field(
+                                                    ui,
+                                                    v,
+                                                    "",
+                                                    i64::MIN..=i64::MAX,
+                                                );
                                             }
                                             Value::Bool(v) => {
                                                 ui.checkbox(v, "");

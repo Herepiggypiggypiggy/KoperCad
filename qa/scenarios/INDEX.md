@@ -13,7 +13,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 06-fixture-aml-import | AutomationML import (hoist feeder) | Fixtures | both |  | 17 | 20 |
 | 07-autowire-pin-kind | Auto-wiring by pin kind: a motor below a coil is not wired to it | Schematic | 1366x768 |  | 20 | - |
 | 08-autopilot | Autopilot fills in the example, Ready to build meter | Reports | both |  | 27 | 23 |
-| 08b-autopilot-issues-1920 | (1920) A wire that breaks the project's house wire rules is listed in Issues | Reports | 1920x1080 |  | 43 | - |
+| 08b-autopilot-issues-1920 | (1920) A wire that breaks the project's house wire rules is listed in Issues | Reports | 1920x1080 |  | 44 | - |
 | 09-ask-claude | Ask Claude is off by default and says so | Assistant | both |  | 32 | - |
 | 10-journey-export | Journey: example project to PDF, Excel, CSV and workshop pack | Journeys | both |  | 20 | 22 |
 | 100-cabinet-emc-left-out | Cabinet plate: EMC view says how many wires with no duct route are left out | Cabinet | 1920x1080 |  | 19 | - |
@@ -533,7 +533,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21001-fixture-eplan-import | EPLAN project (PXF) import | Fixtures | both |  | 17 | - |
 | 21002-live-operate-explain | Live view: operate and explain | Schematic | 1366x768 |  | 16 | - |
 | 21003-autopilot-groups | Autopilot groups its list by protective device and follows the project's wire rules | Reports | both |  | 33 | - |
-| 21004-autopilot-issues | A wire that breaks the project's house wire rules is listed in Issues | Reports | 1366x768 |  | 43 | - |
+| 21004-autopilot-issues | A wire that breaks the project's house wire rules is listed in Issues | Reports | 1366x768 |  | 44 | - |
 | 21005-autopilot-neutral | A neutral wire that is not blue is listed in Issues under IEC 60204-1 | Reports | both |  | 13 | - |
 | 21006-live-no-supply | Live view says when no supply is defined | Schematic | both |  | 25 | - |
 | 21007-bench-cable | Bench cut list counts the motor cable once | Reports | both |  | 10 | - |
@@ -887,6 +887,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2507b-tree-schematic-only-project-1920 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1920x1080 |  | 7 | - |
 | 2508-tree-mixed-project-1366 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1366x768 |  | 14 | - |
 | 2508b-tree-mixed-project-1920 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1920x1080 |  | 12 | - |
+| 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 24 | - |
+| 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 24 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
@@ -1320,7 +1322,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9612b-crane-model-motion-travel-1920 | Crane model in motion at 1920: the bridge of your own crane travels along its rails with a travel drive | Simulate | 1920x1080 |  | 42 | - |
 | 9613-crane-model-saved | Crane model is kept in the project: file, an edited role and the bridge axis survive save and reopen | Simulate | 1366x768 |  | 49 | - |
 | 97-cabinet-emc | Cabinet plate: EMC view of the drive example (classes, keep-clear bands, hot spots, exposure map) | Cabinet | both |  | 23 | - |
-| 9701-busbar-heat-tab | Calculations: Busbar heat tab (default bar, a 600 A bar, a bar that runs away) | Calculations | both |  | 32 | - |
+| 9701-busbar-heat-tab | Calculations: Busbar heat tab (default bar, a 600 A bar, a bar that runs away) | Calculations | 1366x768 |  | 32 | - |
+| 9701b-busbar-heat-tab-1920 | Calculations: Busbar heat tab (1920, default bar, a 600 A bar, a bar that runs away) | Calculations | 1920x1080 |  | 32 | - |
 | 9730-heat-follows-enclosure-spec-small | Heat: the cabinet follows the chosen enclosure (small synthetic enclosure) | Heat | 1366x768 |  | 19 | - |
 | 9731-heat-follows-enclosure-spec-large | Heat: the cabinet follows the chosen enclosure (large synthetic enclosure) | Heat | 1366x768 |  | 19 | - |
 | 9732-heat-follows-enclosure-spec-small-1920 | Heat: the cabinet follows the chosen enclosure (small synthetic enclosure) | Heat | 1920x1080 |  | 19 | - |

@@ -602,7 +602,8 @@ impl NovoApp {
                         ui.separator();
                         ui.horizontal_wrapped(|ui| {
                             ui.label("Number");
-                            ui.add(egui::DragValue::new(number).range(1..=9999).prefix("J"));
+                            ui.label("J");
+                            novo_theme::kit::integer_field(ui, number, "", 1..=9999);
                             let joins = groups.iter().any(|(n, _)| n == number);
                             let label = if joins {
                                 format!("Join J{number}")
@@ -808,11 +809,12 @@ fn strip_toolbar_row(
         if strip.is_none() {
             return;
         }
-        ui.add(
-            egui::DragValue::new(&mut edit.spares)
-                .range(1..=100)
-                .prefix("x"),
-        )
+        {
+            let mut n = edit.spares as u32;
+            let r = novo_theme::kit::integer_field_sized(ui, &mut n, "x", 1..=100, Some(56.0));
+            edit.spares = n as usize;
+            r
+        }
         .on_hover_text("How many spare terminals Add spares adds");
         for id in EDIT_COMMANDS {
             // Level and jumper number live in the row menu and the Draw

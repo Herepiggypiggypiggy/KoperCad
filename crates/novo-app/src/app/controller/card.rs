@@ -953,27 +953,26 @@ fn filter_bar(ui: &mut egui::Ui, ctl: &mut ControllerLive) {
         .map(|i| (i.id.clone(), i.label.clone()))
         .collect();
     ui.horizontal_wrapped(|ui| {
-        let current = match &ctl.filter.scope {
-            Scope::Selected => "This controller".to_owned(),
-            Scope::All => "All controllers".to_owned(),
-            Scope::Instance(id) => labels
+        let mut choices: Vec<(Scope, String)> = vec![
+            (Scope::Selected, "This controller".to_owned()),
+            (Scope::All, "All controllers".to_owned()),
+        ];
+        choices.extend(
+            labels
                 .iter()
-                .find(|(i, _)| i == id)
-                .map_or_else(|| id.clone(), |(_, l)| l.clone()),
-        };
-        egui::ComboBox::from_id_salt("controller_filter_scope")
-            .selected_text(current)
-            .width(124.0)
-            .show_ui(ui, |ui| {
-                let scope = &mut ctl.filter.scope;
-                ui.selectable_value(scope, Scope::Selected, "This controller");
-                ui.selectable_value(scope, Scope::All, "All controllers");
-                for (id, label) in &labels {
-                    ui.selectable_value(scope, Scope::Instance(id.clone()), label);
-                }
-            })
-            .response
-            .on_hover_text("Which controllers the signals and bindings below list");
+                .map(|(id, label)| (Scope::Instance(id.clone()), label.clone())),
+        );
+        let names: Vec<&str> = choices.iter().map(|c| c.1.as_str()).collect();
+        let mut at = choices
+            .iter()
+            .position(|c| c.0 == ctl.filter.scope)
+            .unwrap_or(0);
+        let (response, changed) =
+            novo_theme::kit::dropdown_sized(ui, "controller_filter_scope", &mut at, &names, 124.0);
+        response.on_hover_text("Which controllers the signals and bindings below list");
+        if changed && let Some(c) = choices.get(at) {
+            ctl.filter.scope = c.0.clone();
+        }
         ui.add(
             egui::TextEdit::singleline(&mut ctl.filter.text)
                 .hint_text("Search signals")
@@ -1144,6 +1143,7 @@ fn bindings_block(
                                 Some(_) => palette.text_primary,
                                 None => palette.text_tertiary,
                             };
+                            // ui-lint: allow raw-combo-box (groups and disabled rows, binds on click)
                             egui::ComboBox::from_id_salt(("controller_target", &key.controller, name))
                                 .selected_text(egui::RichText::new(text).color(color))
                                 .width(120.0)
@@ -1353,14 +1353,14 @@ fn plc_row(ui: &mut egui::Ui, ctl: &mut ControllerLive, id: &str, project: &Proj
         ui.data(|d| d.get_temp(state_id)).unwrap_or_default();
     let mut bind = false;
     ui.horizontal(|ui| {
-        egui::ComboBox::from_id_salt(("controller_plc_signal", id))
-            .selected_text(signals.get(signal).cloned().unwrap_or_default())
-            .width(90.0)
-            .show_ui(ui, |ui| {
-                for (i, s) in signals.iter().enumerate() {
-                    ui.selectable_value(&mut signal, i, s);
-                }
-            });
+        let names: Vec<&str> = signals.iter().map(String::as_str).collect();
+        novo_theme::kit::dropdown_sized(
+            ui,
+            ("controller_plc_signal", id),
+            &mut signal,
+            &names,
+            90.0,
+        );
         ui.add(
             egui::TextEdit::singleline(&mut text)
                 .hint_text("%I0.1 or hoist/=A-M1@up")
