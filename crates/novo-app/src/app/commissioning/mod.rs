@@ -543,6 +543,19 @@ pub(super) fn place_of(
 }
 
 impl NovoApp {
+    /// The part being checked (a tag or wire number), for the breadcrumb.
+    pub(in crate::app) fn commissioning_target_label(&mut self) -> Option<String> {
+        let project = self.backend.document()?.project();
+        let mode = self.wb.modes.commissioning.as_mut()?;
+        let target = mode.selected?;
+        let index = mode.index(project);
+        index
+            .all()
+            .iter()
+            .find(|i| i.target == target)
+            .map(|i| i.label.clone())
+    }
+
     /// The Commissioning workspace is showing, so its panel stays beside the
     /// drawing at any window width: the walk-through needs it all the time.
     pub(super) fn commissioning_pins_panel(&self) -> bool {
