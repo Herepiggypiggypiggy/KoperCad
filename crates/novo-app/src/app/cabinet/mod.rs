@@ -98,6 +98,9 @@ pub(super) struct CabinetState {
     /// What the last All panels did, shown as a banner until closed: a toast
     /// fades, and the status bar is easy to miss after a one-click action.
     pub(super) result: Option<(String, bool)>,
+    /// Set by the project tree's "Place all" on the Not-on-the-plate folder: the next
+    /// frame of the panel runs Place all as if its button was clicked.
+    pub(super) place_all_next: bool,
     /// The panel the drawing was last fitted to.
     fitted: Option<DeviceTag>,
     /// A placed device being dragged, with where it would land.
@@ -186,6 +189,7 @@ impl CabinetState {
             surface_preview: Vec::new(),
             fit: None,
             result: None,
+            place_all_next: false,
             fitted: None,
             drag: None,
             ghost: None,
@@ -3057,6 +3061,8 @@ impl NovoApp {
         if open_issues {
             self.show_issues(true);
         }
+        let ask = ask
+            .or_else(|| std::mem::take(&mut self.cabinet.place_all_next).then_some(Ask::PlaceAll));
         if let Some(ask) = ask {
             self.cabinet_ask(ask, structure, layout, &cands);
         }

@@ -1898,6 +1898,11 @@ impl NovoApp {
                 self.open_cabinet_item(structure, &tree::CabinetItem::Cabinet);
                 self.switch_workspace(super::workspace::Workspace::View3d);
             }
+            Act::PlaceAllUnplaced(structure) => {
+                self.open_cabinet_item(structure, &tree::CabinetItem::Cabinet);
+                self.cabinet.pick_surface(None);
+                self.cabinet.place_all_next = true;
+            }
             Act::ToggleView => {
                 self.page_view = if self.page_view == PageView::Location {
                     PageView::Function
