@@ -43,6 +43,7 @@ pub(in crate::app) mod rails;
 pub(in crate::app) mod routes;
 pub(in crate::app) mod rules;
 pub(in crate::app) mod rules_panel;
+pub(in crate::app) mod side_tabs;
 pub(in crate::app) mod surface_move;
 pub(in crate::app) mod surface_size;
 pub(in crate::app) mod surfaces;
@@ -132,6 +133,8 @@ pub(super) struct CabinetState {
     /// Every wire's route is drawn over the plate, with the route table
     /// beside it (Route all).
     pub(super) routes: bool,
+    /// The tab of the right panel that was open last frame (see `side_tabs`).
+    pub(super) side_prev: Option<side_tabs::SideTab>,
     /// The wire clicked on the plate while the routes show (its run stays highlighted).
     pub(super) picked_wire: Option<u64>,
     /// What the plate drew last frame, as text for the scene dump: every wire's hover line,
@@ -206,6 +209,7 @@ impl CabinetState {
             surface_open: false,
             surface_popup: None,
             routes: false,
+            side_prev: None,
             picked_wire: None,
             wires_seen: Default::default(),
             wire_basis: String::new(),
@@ -1605,6 +1609,45 @@ impl NovoApp {
         }
         ui.separator();
 
+        self.sizing.left_out = structure
+            .map(|s| novo_layout::sizing_model::left_out(project, s))
+            .unwrap_or_default();
+        let sizing_chip = self.learn.chip("sizing");
+        let rails_chip = self.learn.chip("rails");
+        let missing_loss: Vec<(u64, String)> = structure
+            .and_then(|s| novo_layout::model::load(project, s))
+            .map(|l| {
+                l.placements
+                    .iter()
+                    .filter_map(|p| {
+                        let d =
+                            project.get::<novo_core::Device>(novo_core::DeviceId::from(p.id))?;
+                        novo_thermal::bridge::device_loss_w(project, d)
+                            .is_none()
+                            .then(|| (p.id, d.tag.to_string()))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let side = side_tabs::show(
+            ui,
+            &mut self.cabinet,
+            &mut self.sizing,
+            project,
+            structure,
+            side_tabs::SizeInput {
+                devices: &sizing_devices,
+                plate: current_plate,
+                fit: plate_offer,
+                chip: sizing_chip.as_ref(),
+                missing_loss: &missing_loss,
+            },
+        );
+        if let Some(a) = side.ask {
+            ask = Some(a);
+        }
+        let sizing_lesson = side.lesson;
+
         match shown {
             Some(shown) if self.cabinet.table => {
                 // Keys, drags and the landing box belong to the plate: none
@@ -1736,15 +1779,6 @@ impl NovoApp {
                     unplaced_panel.response.rect,
                     false,
                 );
-
-                if self.cabinet.routes
-                    && let Some(s) = structure
-                {
-                    let overlay = self.cabinet.routes_cache.get(project, s);
-                    if let Some(a) = cabinet_routes::panel(ui, overlay, s) {
-                        ask = Some(a);
-                    }
-                }
 
                 let selected: Vec<u64> = self
                     .cabinet
@@ -2995,35 +3029,6 @@ impl NovoApp {
             }
         }
 
-        self.sizing.left_out = structure
-            .map(|s| novo_layout::sizing_model::left_out(project, s))
-            .unwrap_or_default();
-        let sizing_chip = self.learn.chip("sizing");
-        let rails_chip = self.learn.chip("rails");
-        let missing_loss: Vec<(u64, String)> = structure
-            .and_then(|s| novo_layout::model::load(project, s))
-            .map(|l| {
-                l.placements
-                    .iter()
-                    .filter_map(|p| {
-                        let d =
-                            project.get::<novo_core::Device>(novo_core::DeviceId::from(p.id))?;
-                        novo_thermal::bridge::device_loss_w(project, d)
-                            .is_none()
-                            .then(|| (p.id, d.tag.to_string()))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        let sizing_lesson = super::sizing::show_window(
-            ui.ctx(),
-            &mut self.sizing,
-            &sizing_devices,
-            current_plate,
-            plate_offer,
-            sizing_chip.as_ref(),
-            &missing_loss,
-        );
         if let (Some(plate), Some(s)) = (self.sizing.apply.take(), structure) {
             ask = Some(Ask::SetPlateSize(s, plate));
         }
@@ -3052,17 +3057,6 @@ impl NovoApp {
         ) {
             ask = Some(a);
         }
-        let lists = if self.cabinet.rules.cut_open {
-            structure.and_then(|s| cabinet_rules::cut_lists(project, s))
-        } else {
-            None
-        };
-        if let Some(a) =
-            cabinet_rules::show_cut_window(ui.ctx(), &mut self.cabinet.rules, lists.as_ref())
-        {
-            ask = Some(a);
-        }
-
         let mut rail_ask = self::rails::show_window(
             ui.ctx(),
             &mut self.cabinet.rails,

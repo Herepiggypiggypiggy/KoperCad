@@ -885,6 +885,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2505b-navigator-current-row-follows-workspace-1920 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1920x1080 |  | 6 | - |
 | 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 24 | - |
 | 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 24 | - |
+| 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
+| 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |

@@ -354,11 +354,10 @@ pub(super) fn result_lines(rec: &Recommendation) -> Vec<String> {
     lines
 }
 
-/// The floating "Size the enclosure" window; the right side of the Cabinet
-/// view belongs to the inspector.
-/// Returns the lesson id when the lesson chip was clicked.
-pub(super) fn show_window(
-    ctx: &egui::Context,
+/// The Size enclosure tab of the Cabinet's right panel. Returns the lesson the
+/// chip at the bottom asked for.
+pub(super) fn show_tab(
+    ui: &mut egui::Ui,
     state: &mut SizingState,
     devices: &[SizingDevice],
     plate: Option<MountingPlate>,
@@ -366,34 +365,10 @@ pub(super) fn show_window(
     chip: Option<&(String, String)>,
     missing_loss: &[(u64, String)],
 ) -> Option<String> {
-    if !state.panel_open {
-        return None;
-    }
-    let mut open = true;
-    let mut lesson = None;
-    // Tall by default: the result and notes sit below the inputs, and a
-    // window sized to its first frame cut them off.
-    let window = super::panel::dialog(ctx, "Size the enclosure", [380.0, 620.0])
-        .scroll([false, true])
-        .open(super::panel::esc(ctx, &mut open))
-        .show(ctx, |ui| {
-            show_panel(ui, state, devices, plate, fit, missing_loss);
-            // The lesson link comes last, so the result is the first thing
-            // the window shows.
-            ui.add_space(8.0);
-            lesson = super::learn::ui::chip_button(ui, chip);
-        });
-    if let Some(w) = window {
-        super::cabinet::bar::note_rect(
-            ctx,
-            "cabinet.sizing",
-            "Size enclosure",
-            w.response.rect,
-            false,
-        );
-    }
-    state.panel_open = open;
-    lesson
+    show_panel(ui, state, devices, plate, fit, missing_loss);
+    // The lesson link comes last, so the result is the first thing the tab shows.
+    ui.add_space(8.0);
+    super::learn::ui::chip_button(ui, chip)
 }
 
 /// The content of the window. `devices` are the panel's devices from the project.

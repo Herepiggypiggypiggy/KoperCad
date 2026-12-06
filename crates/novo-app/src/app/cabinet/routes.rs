@@ -716,120 +716,91 @@ fn fits(area: egui::Rect, label: &str) -> bool {
     area.width() >= 6.0 * label.chars().count() as f32 + 6.0 && area.height() >= 14.0
 }
 
-/// The route table beside the plate: the summary, what to look at, the
-/// export buttons and every wire with its length. Returns what was clicked.
-pub(in crate::app) fn panel(
+/// The Routes tab of the Cabinet's right panel: the summary, what to look at,
+/// the export buttons and every wire with its length. Returns what was clicked.
+pub(in crate::app) fn tab_body(
     ui: &mut egui::Ui,
     overlay: &Overlay,
     plate: StructureId,
 ) -> Option<Ask> {
     let mut ask = None;
-    let panel = egui::Panel::right("cabinet_routes")
-        .default_size(340.0)
-        .size_range(260.0..=ui.available_width() * 0.6)
-        .resizable(true)
-        .show(ui, |ui| {
-            ui.add_space(6.0);
-            let help = overlay.help_text();
-            ui.horizontal(|ui| {
-                ui.strong("Routes");
-                crate::app::window_help::mark(ui, &help);
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if novo_theme::widgets::icon_button(
-                        ui,
-                        novo_theme::icons::X,
-                        "Hide the Routes panel (Route all shows it again)",
-                    )
-                    .clicked()
-                    {
-                        ask = Some(Ask::ToggleRoutes);
-                    }
-                });
-            });
-            if let Some(a) = rules_section(ui, &overlay.rules) {
-                ask = Some(a);
+    let mut body = |ui: &mut egui::Ui| {
+        ui.horizontal(|ui| crate::app::window_help::mark(ui, &overlay.help_text()));
+        if let Some(a) = rules_section(ui, &overlay.rules) {
+            ask = Some(a);
+        }
+        if let Some(a) = entry_section(ui, overlay, plate) {
+            ask = Some(a);
+        }
+        if overlay.rows.is_empty() {
+            ui.weak("No wire has both ends placed on this plate");
+            return;
+        }
+        ui.weak(overlay.summary());
+        if let Some(a) = chips_row(ui, overlay, plate) {
+            ask = Some(a);
+        }
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .button("Export wire cut")
+                .on_hover_text("Cut list for a wire machine: CSV next to the project")
+                .clicked()
+            {
+                ask = Some(Ask::ExportWireCut);
             }
-            if let Some(a) = entry_section(ui, overlay, plate) {
-                ask = Some(a);
+            if ui
+                .button("Workbook")
+                .on_hover_text("Cut list, wire stock, ferrules and duct fill as .xlsx")
+                .clicked()
+            {
+                ask = Some(Ask::ExportWireProduction);
             }
-            if overlay.rows.is_empty() {
-                ui.weak("No wire has both ends placed on this plate");
-                return;
+            if ui
+                .button("Bench output")
+                .on_hover_text("Bench cut list, ferrule table and label sheets to print")
+                .clicked()
+            {
+                ask = Some(Ask::OpenBench);
             }
-            ui.weak(overlay.summary());
-            if let Some(a) = chips_row(ui, overlay, plate) {
-                ask = Some(a);
+            if ui
+                .button("DXF plan")
+                .on_hover_text("The plate with ducts, fill and routes as a DXF drawing")
+                .clicked()
+            {
+                ask = Some(Ask::ExportWiringDxf(plate));
             }
-            ui.add_space(4.0);
-            ui.horizontal_wrapped(|ui| {
-                if ui
-                    .button("Export wire cut")
-                    .on_hover_text("Cut list for a wire machine: CSV next to the project")
-                    .clicked()
-                {
-                    ask = Some(Ask::ExportWireCut);
-                }
-                if ui
-                    .button("Workbook")
-                    .on_hover_text("Cut list, wire stock, ferrules and duct fill as .xlsx")
-                    .clicked()
-                {
-                    ask = Some(Ask::ExportWireProduction);
-                }
-                if ui
-                    .button("Bench output")
-                    .on_hover_text("Bench cut list, ferrule table and label sheets to print")
-                    .clicked()
-                {
-                    ask = Some(Ask::OpenBench);
-                }
-                if ui
-                    .button("DXF plan")
-                    .on_hover_text("The plate with ducts, fill and routes as a DXF drawing")
-                    .clicked()
-                {
-                    ask = Some(Ask::ExportWiringDxf(plate));
-                }
-            });
-            ui.add_space(4.0);
-            let row_height = ui.text_style_height(&egui::TextStyle::Body) * 2.0 + 8.0;
-            egui::ScrollArea::vertical().auto_shrink(false).show_rows(
-                ui,
-                row_height,
-                overlay.rows.len(),
-                |ui, range| {
-                    for row in &overlay.rows[range] {
-                        ui.horizontal(|ui| {
-                            ui.label(&row.label);
-                            ui.with_layout(
-                                egui::Layout::right_to_left(egui::Align::Center),
-                                |ui| {
-                                    ui.label(format!("{:.0} mm", row.length_mm));
-                                },
-                            );
-                        });
-                        ui.weak(format!(
-                            "{} · {}{}",
-                            row.ends,
-                            row.basis,
-                            if row.ducts > 0 {
-                                format!(" · {} duct(s)", row.ducts)
-                            } else {
-                                String::new()
-                            }
-                        ));
-                        ui.add_space(2.0);
-                    }
-                },
-            );
         });
-    crate::app::cabinet::bar::note_rect_in(
-        ui,
-        "cabinet.routes_panel",
-        "Routes",
-        panel.response.rect,
-        false,
-    );
+        ui.add_space(4.0);
+        let row_height = ui.text_style_height(&egui::TextStyle::Body) * 2.0 + 8.0;
+        egui::ScrollArea::vertical().auto_shrink(false).show_rows(
+            ui,
+            row_height,
+            overlay.rows.len(),
+            |ui, range| {
+                for row in &overlay.rows[range] {
+                    ui.horizontal(|ui| {
+                        ui.label(&row.label);
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.label(format!("{:.0} mm", row.length_mm));
+                        });
+                    });
+                    ui.weak(format!(
+                        "{} · {}{}",
+                        row.ends,
+                        row.basis,
+                        if row.ducts > 0 {
+                            format!(" · {} duct(s)", row.ducts)
+                        } else {
+                            String::new()
+                        }
+                    ));
+                    ui.add_space(2.0);
+                }
+            },
+        );
+    };
+    body(ui);
     ask
 }
 
@@ -1449,7 +1420,13 @@ mod tests {
         let mut left = 0.0;
         for _ in 0..3 {
             let mut output = ctx.run_ui(input.clone(), |ui| {
-                panel(ui, &overlay, StructureId(1));
+                egui::Panel::right("cabinet_side")
+                    .default_size(340.0)
+                    .size_range(260.0..=ui.available_width() * 0.6)
+                    .resizable(true)
+                    .show(ui, |ui| {
+                        tab_body(ui, &overlay, StructureId(1));
+                    });
                 left = ui.available_rect_before_wrap().right();
             });
             output.textures_delta.clear();
