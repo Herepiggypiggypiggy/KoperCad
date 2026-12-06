@@ -571,6 +571,9 @@ impl Naming {
 pub enum Act {
     /// Shows the enclosure in the 3D view.
     OpenIn3d(novo_core::StructureId),
+    /// Opens the cabinet and runs Place all there: the devices that are not on the plate
+    /// get a preview to accept.
+    PlaceAllUnplaced(novo_core::StructureId),
     /// Swaps the tree between locations first and page groups first.
     ToggleView,
     /// Opens the Cabinet workspace on a cabinet item: the plate, a
@@ -797,6 +800,10 @@ pub fn menu(project: &Project, target: &Target) -> Vec<Item> {
                 ),
                 entry("Open in 3D", Act::OpenIn3d(*structure)),
             ];
+            if matches!(item, CabinetItem::Unplaced) {
+                items.push(Item::Separator);
+                items.push(entry("Place all", Act::PlaceAllUnplaced(*structure)));
+            }
             if matches!(item, CabinetItem::Cabinet) && !location.is_empty() {
                 items.push(Item::Separator);
                 items.push(entry_keys(

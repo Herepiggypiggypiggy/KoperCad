@@ -283,3 +283,61 @@ fn devices_not_on_the_plate_are_listed_under_the_cabinet() {
     )));
     assert!(shut.iter().any(|r| r.key == folder.key));
 }
+
+#[test]
+fn the_not_on_the_plate_folder_offers_place_all() {
+    use crate::app::outline::target_of;
+    use crate::app::outline::tree::{Act, Item, menu};
+    let mut doc = mixed();
+    doc.transact("devices", |tx| {
+        tx.add_device(DeviceTag::parse("+A1-K1")?, "")?;
+        Ok(())
+    })
+    .unwrap();
+    let all = rows(&doc, &BTreeSet::new());
+    let folder = all
+        .iter()
+        .find(|r| {
+            matches!(
+                r.kind,
+                RowKind::Item {
+                    item: CabinetItem::Unplaced,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    let items = menu(doc.project(), &target_of(folder).unwrap());
+    assert!(items.iter().any(|i| matches!(
+        i,
+        Item::Entry {
+            label,
+            act: Act::PlaceAllUnplaced(_),
+            ..
+        } if label == "Place all"
+    )));
+    // A cabinet row does not offer it.
+    let cab = all
+        .iter()
+        .find(|r| {
+            matches!(
+                &r.kind,
+                RowKind::Item {
+                    item: CabinetItem::Cabinet,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    assert!(
+        !menu(doc.project(), &target_of(cab).unwrap())
+            .iter()
+            .any(|i| matches!(
+                i,
+                Item::Entry {
+                    act: Act::PlaceAllUnplaced(_),
+                    ..
+                }
+            ))
+    );
+}
