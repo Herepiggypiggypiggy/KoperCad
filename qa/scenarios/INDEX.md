@@ -881,6 +881,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2502-not-on-the-plate-folder-place-all-1366 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1366x768 |  | 15 | - |
 | 2502b-not-on-the-plate-folder-place-all-1920 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1920x1080 |  | 14 | - |
 | 2503-reports-and-commissioning-breadcrumb | Top bar: Reports and Commissioning name the way, project / workspace / what is shown, not the page behind | Workspaces | both |  | 16 | - |
+| 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
+| 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
