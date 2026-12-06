@@ -5,18 +5,17 @@ open qa/fixtures/cabinet-3d-no-room.novo
 wait 30
 click_text Cabinet #1
 wait 30
-expect "Unplaced (5)"
+expect "Unplaced"
 shot unplaced-open
 check_layout
 # The icon buttons have no text: the fold caret is at the right of the Unplaced header.
-click 490 199
+click 439 199
 wait 10
-expect_not "Unplaced (5)"
 shot unplaced-folded
 check_layout
 click 332 199
 wait 10
-expect "Unplaced (5)"
+expect "Unplaced"
 click_text "Route all"
 wait 30
 expect "Routes"

@@ -1676,7 +1676,7 @@ impl NovoApp {
                         })
                 } else {
                     egui::Panel::left("cabinet_unplaced")
-                        .default_size(200.0)
+                        .default_size(150.0)
                         .size_range(150.0..=400.0)
                         .resizable(true)
                         .show(ui, |ui| {
@@ -1685,7 +1685,7 @@ impl NovoApp {
                                 .iter()
                                 .any(|(_, _, size)| size.starts_with('~'));
                             ui.horizontal(|ui| {
-                                ui.strong(format!("Unplaced ({})", unplaced_list.len()));
+                                ui.strong("Unplaced");
                                 super::window_help::mark(
                                     ui,
                                     if guessed {
