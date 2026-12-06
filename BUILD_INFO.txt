@@ -1,0 +1,13 @@
+KoperCAD experimental build 2026-12-06T13:28:02Z
+
+Included:
+main 0787d4b3a
+#2444 4ef4747e2 Supplies with no stated voltage: show the potential as an estimate
+#2472 818c40866 Cabinet plate: draw unsized wires at the section their load needs
+#2505 05b1300cf Navigator: the current row follows the workspace
+#2509 bd3ad1e3c Cabinet: Routes, Size enclosure and Cut list as tabs of one right panel
+#2511 d6722fdb7 Keep a missing report template's name in the picker
+
+Skipped:
+#2449 Routing: wires behind junctions get routed (S2 and the hold-in circuit) (merge conflict)
+#2507 QA: project tree scenario set (cabinet-only, schematic-only, mixed) (merge conflict)
