@@ -102,7 +102,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1600-cooling-tower-shorts | Shorts in a drawn cooling tower are listed in Issues: PE on a phase, two phases bridged at a breaker | Checks | both |  | 9 | - |
 | 1601-heat-cancel-stops-and-gives-the-button-back | Heat: Cancel on a running simulation stops it and the Simulate button comes back | 3D | both |  | 14 | - |
 | 1602-3d-heat-cloud-and-slice-solids | 3D Heat: the cloud is visible at its default and the slice shows device cuts, not holes | 3D | both |  | 28 | - |
-| 1603-outline-multi-select-flyout | Several pages in the navigator on a small window: Ctrl and Shift click, drag as a block (Pages flyout) | Schematic | 1366x768 |  | 38 | - |
+| 1603-outline-multi-select-flyout | Several pages in the navigator on a small window: Ctrl and Shift click, drag as a block (Pages flyout) | Schematic | 1366x768 |  | 40 | - |
 | 1604-3d-vents-beside-whatif | 3D vents card with the Cooling what-if window open: the Heat window does not cover the card's buttons | 3D | both |  | 31 | - |
 | 161-emc-bonding-3d-1366 | 3D view: EMC Bonding layer on a painted plate, close-up of the drive at 1366x768 (weak bond outline, drive height) | 3D | 1366x768 |  | 18 | - |
 | 1610-build-banner-issues | Build mode: first step shows the design's open Issues next to the layout verdict | Cabinet | both |  | 16 | - |
@@ -466,8 +466,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2042-heat-margin-words-hot-spots-and-heat-up-wide | (wide) 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1920x1080 |  | 40 | - |
 | 2043-size-inside-below-ambient-and-fan-card | Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1366x768 |  | 22 | 19 |
 | 2044-size-inside-below-ambient-and-fan-card-wide | (wide) Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1920x1080 |  | 22 | - |
-| 2045-vents-fan-card-and-insulation | Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1366x768 |  | 35 | - |
-| 2046-vents-fan-card-and-insulation-wide | (wide) Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1920x1080 |  | 35 | - |
+| 2045-vents-fan-card-and-insulation | Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1366x768 |  | 37 | - |
+| 2046-vents-fan-card-and-insulation-wide | (wide) Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1920x1080 |  | 37 | - |
 | 2047-heat-panel-with-line-plot-dock | 3D Heat: the Plot along line dock leaves the Heat panel room to reach its buttons | 3D | 1366x768 |  | 33 | - |
 | 2048-heat-panel-with-line-plot-dock-wide | (wide) 3D Heat: the Plot along line dock leaves the Heat panel room to reach its buttons | 3D | 1920x1080 |  | 33 | - |
 | 2049-device-heat-limits-in-the-inspector | Cabinet inspector: load factor, max ambient, max surface and the estimate flag can be typed | Heat | 1366x768 |  | 44 | - |
@@ -561,7 +561,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21028-duct-ends-trim | Cabinet: drag a duct's end handle shorter, then cut it to a stock length (1366x768) | Cabinet | 1366x768 |  | 33 | - |
 | 21029-heat-no-loss-data-neutral | Heat with no loss data on any device draws no field, no numbers and says why | Cabinet | both |  | 14 | - |
 | 2103-routes-stated-outside | Cabinet Routes: a stated wire outside the entry raises the rows of the supply leads | Cabinet | 1366x768 |  | 29 | - |
-| 21030-outline-multi-select | Several pages in the navigator: Ctrl and Shift click, drag them as a block (pinned outline) | Schematic | 1920x1080 |  | 36 | - |
+| 21030-outline-multi-select | Several pages in the navigator: Ctrl and Shift click, drag them as a block (pinned outline) | Schematic | 1920x1080 |  | 38 | - |
 | 21031-duct-crossing-issues | Cabinet: ducts that cross each other are an Issues finding | Cabinet | both |  | 10 | - |
 | 21032-place-all-duct-t-junctions | Cabinet: Place all lays the row ducts against the trunk's side, no duct over another | Cabinet | both |  | 15 | - |
 | 21033-inspector-sheet-cover | Inspector: selecting a device keeps the sheet and the title block clear, and Properties opens below the menu bar | Schematic | 1366x768 |  | 17 | - |
@@ -878,6 +878,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 250-3d-heat-strip-room-short-window | 3D heat strip: the cabinet and panels stay where they are when the first result arrives (short window) | 3D | 1280x688 1366x768 |  | 17 | - |
 | 2500-3d-breadcrumb-names-the-cabinet | 3D view: the breadcrumb names the cabinet, not the schematic page behind it | 3D | both |  | 8 | - |
 | 2501-navigator-lists-devices-not-on-the-plate | Navigator: a cabinet with devices not on the plate lists them in a folder under the cabinet | Windows | 1366x768 |  | 6 | - |
+| 2503-reports-and-commissioning-breadcrumb | Top bar: Reports and Commissioning name the way, project / workspace / what is shown, not the page behind | Workspaces | both |  | 16 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
