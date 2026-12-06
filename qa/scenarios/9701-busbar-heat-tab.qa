@@ -1,5 +1,6 @@
 @title Calculations: Busbar heat tab (default bar, a 600 A bar, a bar that runs away)
 @area Calculations
+@sizes 1366x768
 open_starter_example
 wait 20
 click_text Check

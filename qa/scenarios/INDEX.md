@@ -1314,7 +1314,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9612b-crane-model-motion-travel-1920 | Crane model in motion at 1920: the bridge of your own crane travels along its rails with a travel drive | Simulate | 1920x1080 |  | 42 | - |
 | 9613-crane-model-saved | Crane model is kept in the project: file, an edited role and the bridge axis survive save and reopen | Simulate | 1366x768 |  | 49 | - |
 | 97-cabinet-emc | Cabinet plate: EMC view of the drive example (classes, keep-clear bands, hot spots, exposure map) | Cabinet | both |  | 23 | - |
-| 9701-busbar-heat-tab | Calculations: Busbar heat tab (default bar, a 600 A bar, a bar that runs away) | Calculations | both |  | 32 | - |
+| 9701-busbar-heat-tab | Calculations: Busbar heat tab (default bar, a 600 A bar, a bar that runs away) | Calculations | 1366x768 |  | 32 | - |
+| 9701b-busbar-heat-tab-1920 | Calculations: Busbar heat tab (1920, default bar, a 600 A bar, a bar that runs away) | Calculations | 1920x1080 |  | 32 | - |
 | 9730-heat-follows-enclosure-spec-small | Heat: the cabinet follows the chosen enclosure (small synthetic enclosure) | Heat | 1366x768 |  | 19 | - |
 | 9731-heat-follows-enclosure-spec-large | Heat: the cabinet follows the chosen enclosure (large synthetic enclosure) | Heat | 1366x768 |  | 19 | - |
 | 9732-heat-follows-enclosure-spec-small-1920 | Heat: the cabinet follows the chosen enclosure (small synthetic enclosure) | Heat | 1920x1080 |  | 19 | - |
