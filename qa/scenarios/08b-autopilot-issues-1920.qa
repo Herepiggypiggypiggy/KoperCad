@@ -27,7 +27,9 @@ click_text "4 mm²"
 wait 10
 click_text "IEC 60204-1" #4
 wait 5
-click_text "VT"
+# The colour list has a search box (13 codes): type the code and press Enter.
+text VT
+key Return
 wait 8
 shot house-rules-set
 key Escape

@@ -14,7 +14,8 @@ expect "model, not validated"
 expect "At most"
 expect "From cold"
 check_layout
-click_text "400 A"
+# The kit field shows the number and its unit apart: click the number of Current.
+click 262 297
 key ctrl+a
 text 600
 key Enter
@@ -22,7 +23,7 @@ wait 20
 expect "600"
 shot busbar-600A
 check_layout
-click_text "600 A"
+click 262 297
 key ctrl+a
 text 20000
 key Enter

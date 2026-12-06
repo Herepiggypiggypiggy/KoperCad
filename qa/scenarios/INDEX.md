@@ -13,7 +13,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 06-fixture-aml-import | AutomationML import (hoist feeder) | Fixtures | both |  | 17 | 20 |
 | 07-autowire-pin-kind | Auto-wiring by pin kind: a motor below a coil is not wired to it | Schematic | 1366x768 |  | 20 | - |
 | 08-autopilot | Autopilot fills in the example, Ready to build meter | Reports | both |  | 27 | 23 |
-| 08b-autopilot-issues-1920 | (1920) A wire that breaks the project's house wire rules is listed in Issues | Reports | 1920x1080 |  | 43 | - |
+| 08b-autopilot-issues-1920 | (1920) A wire that breaks the project's house wire rules is listed in Issues | Reports | 1920x1080 |  | 44 | - |
 | 09-ask-claude | Ask Claude is off by default and says so | Assistant | both |  | 32 | - |
 | 10-journey-export | Journey: example project to PDF, Excel, CSV and workshop pack | Journeys | both |  | 20 | 22 |
 | 100-cabinet-emc-left-out | Cabinet plate: EMC view says how many wires with no duct route are left out | Cabinet | 1920x1080 |  | 19 | - |
@@ -533,7 +533,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21001-fixture-eplan-import | EPLAN project (PXF) import | Fixtures | both |  | 17 | - |
 | 21002-live-operate-explain | Live view: operate and explain | Schematic | 1366x768 |  | 16 | - |
 | 21003-autopilot-groups | Autopilot groups its list by protective device and follows the project's wire rules | Reports | both |  | 33 | - |
-| 21004-autopilot-issues | A wire that breaks the project's house wire rules is listed in Issues | Reports | 1366x768 |  | 43 | - |
+| 21004-autopilot-issues | A wire that breaks the project's house wire rules is listed in Issues | Reports | 1366x768 |  | 44 | - |
 | 21005-autopilot-neutral | A neutral wire that is not blue is listed in Issues under IEC 60204-1 | Reports | both |  | 13 | - |
 | 21006-live-no-supply | Live view says when no supply is defined | Schematic | both |  | 25 | - |
 | 21007-bench-cable | Bench cut list counts the motor cable once | Reports | both |  | 10 | - |
