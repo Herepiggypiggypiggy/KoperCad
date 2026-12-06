@@ -118,6 +118,8 @@ pub(super) struct CabinetState {
     pub(super) panel_fields: self::panel::PanelFields,
     /// The table face (Ctrl+T) is shown instead of the plate.
     pub(super) table: bool,
+    /// The Unplaced list beside the plate is folded to a thin strip.
+    pub(super) unplaced_folded: bool,
     /// The plate card of the inspector is shown with nothing selected.
     pub(super) plate_card: bool,
     /// Mounting plate parts of the user's catalog, for the plate card.
@@ -200,6 +202,7 @@ impl CabinetState {
             door: DoorState::default(),
             panel_fields: Default::default(),
             table: false,
+            unplaced_folded: false,
             plate_card: false,
             maker_plates: Default::default(),
             surface: None,
@@ -1694,38 +1697,81 @@ impl NovoApp {
                             .collect()
                     })
                     .unwrap_or_default();
-                let unplaced_panel = egui::Panel::left("cabinet_unplaced")
-                    .default_size(200.0)
-                    .size_range(150.0..=400.0)
-                    .resizable(true)
-                    .show(ui, |ui| {
-                        ui.add_space(6.0);
-                        let guessed = unplaced_list
-                            .iter()
-                            .any(|(_, _, size)| size.starts_with('~'));
-                        ui.horizontal(|ui| {
-                            ui.strong("Unplaced");
-                            super::window_help::mark(
+                let folded = self.cabinet.unplaced_folded;
+                let mut fold_toggle = false;
+                let unplaced_panel = if folded {
+                    // A thin strip: the count and a button to bring the list back.
+                    egui::Panel::left("cabinet_unplaced_strip")
+                        .exact_size(34.0)
+                        .resizable(false)
+                        .show(ui, |ui| {
+                            ui.add_space(6.0);
+                            if novo_theme::widgets::icon_button(
                                 ui,
-                                if guessed {
-                                    "Drag a device onto the plate.\n\n~ Size guessed from the device type until a part is assigned."
-                                } else {
-                                    "Drag a device onto the plate."
-                                },
-                            );
-                        });
-                        ui.add_space(4.0);
-                        for (id, tag, size) in &unplaced_list {
-                            ui.dnd_drag_source(egui::Id::new(("cabinet_device", *id)), *id, |ui| {
-                                ui.label(tag.as_str());
-                                ui.weak(size.as_str());
+                                icons::CARET_RIGHT,
+                                &format!("Show Unplaced ({})", unplaced_list.len()),
+                            )
+                            .clicked()
+                            {
+                                fold_toggle = true;
+                            }
+                            ui.weak(unplaced_list.len().to_string());
+                        })
+                } else {
+                    egui::Panel::left("cabinet_unplaced")
+                        .default_size(150.0)
+                        .size_range(150.0..=400.0)
+                        .resizable(true)
+                        .show(ui, |ui| {
+                            ui.add_space(6.0);
+                            let guessed = unplaced_list
+                                .iter()
+                                .any(|(_, _, size)| size.starts_with('~'));
+                            ui.horizontal(|ui| {
+                                ui.strong("Unplaced");
+                                super::window_help::mark(
+                                    ui,
+                                    if guessed {
+                                        "Drag a device onto the plate.\n\n~ Size guessed from the device type until a part is assigned."
+                                    } else {
+                                        "Drag a device onto the plate."
+                                    },
+                                );
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        if novo_theme::widgets::icon_button(
+                                            ui,
+                                            icons::CARET_LEFT,
+                                            "Fold the Unplaced list",
+                                        )
+                                        .clicked()
+                                        {
+                                            fold_toggle = true;
+                                        }
+                                    },
+                                );
                             });
-                            ui.add_space(2.0);
-                        }
-                        if unplaced_list.is_empty() {
-                            ui.weak("Every device is placed");
-                        }
-                    });
+                            ui.add_space(4.0);
+                            for (id, tag, size) in &unplaced_list {
+                                ui.dnd_drag_source(
+                                    egui::Id::new(("cabinet_device", *id)),
+                                    *id,
+                                    |ui| {
+                                        ui.label(tag.as_str());
+                                        ui.weak(size.as_str());
+                                    },
+                                );
+                                ui.add_space(2.0);
+                            }
+                            if unplaced_list.is_empty() {
+                                ui.weak("Every device is placed");
+                            }
+                        })
+                };
+                if fold_toggle {
+                    self.cabinet.unplaced_folded ^= true;
+                }
                 cabinet_bar::note_rect_in(
                     ui,
                     "cabinet.unplaced",

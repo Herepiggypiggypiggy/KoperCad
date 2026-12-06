@@ -251,6 +251,7 @@ fn shield_row(
     let current = novo_cables::shield_connection(record, core);
     ui.horizontal(|ui| {
         ui.label(format!("{name} at the cabinet end"));
+        // ui-lint: allow raw-combo-box (binds on click, entries from several sources)
         egui::ComboBox::from_id_salt(("shield_to", record.id.raw(), core))
             .selected_text(connection_text(project, current))
             .show_ui(ui, |ui| {

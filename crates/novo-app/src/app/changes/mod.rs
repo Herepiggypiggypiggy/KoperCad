@@ -120,19 +120,14 @@ fn base_picker(
     let mut pick = None;
     ui.horizontal(|ui| {
         ui.weak("Since");
-        let shown = revisions
-            .iter()
-            .find(|(id, _)| *id == base)
-            .map_or(String::new(), |(_, t)| t.clone());
-        egui::ComboBox::from_id_salt("changes_base")
-            .selected_text(shown)
-            .show_ui(ui, |ui| {
-                for (id, text) in revisions.iter().rev() {
-                    if ui.selectable_label(*id == base, text).clicked() {
-                        pick = Some(*id);
-                    }
-                }
-            });
+        let ordered: Vec<_> = revisions.iter().rev().collect();
+        let names: Vec<&str> = ordered.iter().map(|(_, t)| t.as_str()).collect();
+        let mut at = ordered.iter().position(|(id, _)| *id == base).unwrap_or(0);
+        if novo_theme::kit::dropdown(ui, "changes_base", &mut at, &names)
+            && let Some((id, _)) = ordered.get(at)
+        {
+            pick = Some(*id);
+        }
     });
     pick
 }

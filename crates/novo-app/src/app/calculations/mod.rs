@@ -601,23 +601,17 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
 fn starters(ui: &mut egui::Ui, sheet: &CalcSheet, choice: &mut StarterChoice) {
     ui.horizontal(|ui| {
         ui.label("Protection");
-        egui::ComboBox::from_id_salt("calc_scheme")
-            .selected_text(match choice.scheme {
-                Scheme::FuseContactorRelay => "gG fuse, contactor, overload relay",
-                Scheme::MotorBreakerContactor => "motor protection breaker, contactor",
-            })
-            .show_ui(ui, |ui| {
-                ui.selectable_value(
-                    &mut choice.scheme,
-                    Scheme::FuseContactorRelay,
-                    "gG fuse, contactor, overload relay",
-                );
-                ui.selectable_value(
-                    &mut choice.scheme,
-                    Scheme::MotorBreakerContactor,
-                    "motor protection breaker, contactor",
-                );
-            });
+        let choices = [
+            (
+                Scheme::FuseContactorRelay,
+                "gG fuse, contactor, overload relay",
+            ),
+            (
+                Scheme::MotorBreakerContactor,
+                "motor protection breaker, contactor",
+            ),
+        ];
+        novo_theme::kit::dropdown_of_sized(ui, "calc_scheme", &mut choice.scheme, &choices, 280.0);
         ui.label("Coordination");
         ui.selectable_value(&mut choice.coordination, Coordination::Type1, "Type 1");
         ui.selectable_value(&mut choice.coordination, Coordination::Type2, "Type 2");

@@ -43,17 +43,28 @@ pub fn dropdown(
 }
 
 /// A dropdown over typed choices `(value, label)`; returns whether it changed.
-pub fn dropdown_of<T: PartialEq + Copy>(
+pub fn dropdown_of<T: PartialEq + Clone, S: AsRef<str>>(
     ui: &mut Ui,
     id: impl std::hash::Hash + std::fmt::Debug,
     current: &mut T,
-    choices: &[(T, &str)],
+    choices: &[(T, S)],
 ) -> bool {
-    let labels: Vec<&str> = choices.iter().map(|c| c.1).collect();
+    dropdown_of_sized(ui, id, current, choices, 160.0)
+}
+
+/// [`dropdown_of`] with a chosen width.
+pub fn dropdown_of_sized<T: PartialEq + Clone, S: AsRef<str>>(
+    ui: &mut Ui,
+    id: impl std::hash::Hash + std::fmt::Debug,
+    current: &mut T,
+    choices: &[(T, S)],
+    width: f32,
+) -> bool {
+    let labels: Vec<&str> = choices.iter().map(|c| c.1.as_ref()).collect();
     let mut index = choices.iter().position(|c| c.0 == *current).unwrap_or(0);
-    let changed = dropdown(ui, id, &mut index, &labels);
+    let changed = dropdown_sized(ui, id, &mut index, &labels, width).1;
     if changed && let Some(c) = choices.get(index) {
-        *current = c.0;
+        *current = c.0.clone();
     }
     changed
 }

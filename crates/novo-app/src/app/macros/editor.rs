@@ -183,16 +183,19 @@ impl NovoApp {
                 );
                 ui.horizontal(|ui| {
                     ui.label("Macro");
-                    egui::ComboBox::from_id_salt("macro_editor_pick")
-                        .selected_text(if ed.name.is_empty() { "Pick a macro" } else { &ed.name })
-                        .show_ui(ui, |ui| {
-                            for e in &entries {
-                                let on = ed.path.as_deref() == Some(e.path.as_str());
-                                if ui.selectable_label(on, &e.name).clicked() {
-                                    pick = Some(e.path.clone());
-                                }
-                            }
+                    let mut names: Vec<&str> = entries.iter().map(|e| e.name.as_str()).collect();
+                    let mut at = entries
+                        .iter()
+                        .position(|e| ed.path.as_deref() == Some(e.path.as_str()))
+                        .unwrap_or_else(|| {
+                            names.push("Pick a macro");
+                            names.len() - 1
                         });
+                    if novo_theme::kit::dropdown(ui, "macro_editor_pick", &mut at, &names)
+                        && let Some(e) = entries.get(at)
+                    {
+                        pick = Some(e.path.clone());
+                    }
                 });
                 if ed.read_only {
                     ui.colored_label(
@@ -224,14 +227,9 @@ impl NovoApp {
                             );
                             let mut kind = d.kind;
                             ui.add_enabled_ui(!read_only, |ui| {
-                                egui::ComboBox::from_id_salt(("macro_param_kind", i))
-                                    .selected_text(kind.label())
-                                    .width(110.0)
-                                    .show_ui(ui, |ui| {
-                                        for k in ParamKind::ALL {
-                                            ui.selectable_value(&mut kind, k, k.label());
-                                        }
-                                    });
+                                let kinds: Vec<(ParamKind, &str)> =
+                                    ParamKind::ALL.iter().map(|k| (*k, k.label())).collect();
+                                novo_theme::kit::dropdown_of_sized(ui, ("macro_param_kind", i), &mut kind, &kinds, 110.0);
                             });
                             if kind != d.kind {
                                 d.set_kind(kind);

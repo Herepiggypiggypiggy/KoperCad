@@ -96,10 +96,10 @@ impl NovoApp {
                                    speed: f64| {
                             ui.label(label);
                             let r = ui.add(
-                                egui::DragValue::new(value)
-                                    .speed(speed)
-                                    .suffix(unit)
-                                    .max_decimals(2),
+                                novo_theme::kit::NumberField::new(value)
+                                    .step(speed)
+                                    .unit(unit.trim())
+                                    .decimals(2),
                             );
                             ui.end_row();
                             r
@@ -110,7 +110,7 @@ impl NovoApp {
                             row(ui, "Scale", &mut shown.percent, " %", 0.2),
                         ];
                         for r in &responses {
-                            commit |= r.drag_stopped() || r.lost_focus();
+                            commit |= novo_theme::kit::number_committed(ui, r);
                         }
                     });
                 ui.add_space(6.0);
