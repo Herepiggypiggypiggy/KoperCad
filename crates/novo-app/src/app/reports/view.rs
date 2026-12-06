@@ -1077,12 +1077,18 @@ impl NovoApp {
         let templates = self.report_templates();
         let mut names: Vec<&str> = vec!["Plain layout"];
         names.extend(templates.iter().map(|t| t.name.as_str()));
-        let mut at = self
-            .reports_view
-            .template
+        let stored = self.reports_view.template.clone();
+        let mut at = stored
             .as_deref()
             .and_then(|n| templates.iter().position(|t| t.name == n))
             .map_or(0, |i| i + 1);
+        if let Some(name) = stored.as_deref()
+            && at == 0
+        {
+            // A stored template that is no longer in the list keeps its name.
+            names.push(name);
+            at = names.len() - 1;
+        }
         let (response, changed) =
             novo_theme::kit::dropdown_sized(ui, "reports_template", &mut at, &names, 150.0);
         response.on_hover_text("Template the PDF is printed through");
