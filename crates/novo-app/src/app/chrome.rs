@@ -203,6 +203,30 @@ impl NovoApp {
             ui.label("3D view");
             return;
         }
+        // Reports and Commissioning are not about the page open behind them:
+        // the way is project / workspace / what it shows (the report, the
+        // part being checked).
+        match self.workspace() {
+            super::workspace::Workspace::Reports => {
+                ui.weak("/");
+                ui.label(egui::RichText::new("Reports").strong());
+                if let Some(title) = self.report_title() {
+                    ui.weak("/");
+                    ui.label(title);
+                }
+                return;
+            }
+            super::workspace::Workspace::Commissioning => {
+                ui.weak("/");
+                ui.label(egui::RichText::new("Commissioning").strong());
+                if let Some(label) = self.commissioning_target_label() {
+                    ui.weak("/");
+                    ui.label(label);
+                }
+                return;
+            }
+            _ => {}
+        }
         if let Some(PageRow { label, .. }) = page {
             ui.weak("/");
             let link = ui.add(egui::Button::new(egui::RichText::new(label).strong()).frame(false));
