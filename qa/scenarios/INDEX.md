@@ -881,14 +881,18 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2502-not-on-the-plate-folder-place-all-1366 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1366x768 |  | 15 | - |
 | 2502b-not-on-the-plate-folder-place-all-1920 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1920x1080 |  | 14 | - |
 | 2503-reports-and-commissioning-breadcrumb | Top bar: Reports and Commissioning name the way, project / workspace / what is shown, not the page behind | Workspaces | both |  | 16 | - |
+| 2505-navigator-current-row-follows-workspace-1366 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1366x768 |  | 8 | - |
+| 2505b-navigator-current-row-follows-workspace-1920 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1920x1080 |  | 6 | - |
 | 2506-tree-cabinet-only-project-1366 | Project tree: a project with a cabinet and no pages opens in Cabinet, the Navigator lists the cabinet items and the breadcrumb names the plate | Windows | 1366x768 |  | 9 | - |
 | 2506b-tree-cabinet-only-project-1920 | Project tree: a project with a cabinet and no pages opens in Cabinet, the Navigator lists the cabinet items and the breadcrumb names the plate | Windows | 1920x1080 |  | 7 | - |
 | 2507-tree-schematic-only-project-1366 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1366x768 |  | 9 | - |
 | 2507b-tree-schematic-only-project-1920 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1920x1080 |  | 7 | - |
 | 2508-tree-mixed-project-1366 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1366x768 |  | 14 | - |
 | 2508b-tree-mixed-project-1920 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1920x1080 |  | 12 | - |
-| 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 24 | - |
-| 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 24 | - |
+| 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 25 | - |
+| 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |
+| 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
+| 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |

@@ -21,6 +21,7 @@ wait 30
 expect "Routes"
 shot routes-open
 check_layout
+expect "Wire rules"
 click 1896 198
 wait 10
 expect_not "Wire rules"
