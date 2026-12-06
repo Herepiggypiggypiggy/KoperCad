@@ -33,7 +33,7 @@ text 10
 wait 6
 click_text "Save to my catalog"
 wait 10
-click 58 566
+click 105 566
 wait 8
 shot new-part-refused
 expect "must be a positive number"
