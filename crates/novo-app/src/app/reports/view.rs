@@ -1074,28 +1074,24 @@ impl NovoApp {
     /// The template picker next to the PDF button: the report templates of
     /// the project, the user folder and the built-in ones.
     fn template_picker(&mut self, ui: &mut egui::Ui) {
-        let shown = self
+        let templates = self.report_templates();
+        let mut names: Vec<&str> = vec!["Plain layout"];
+        names.extend(templates.iter().map(|t| t.name.as_str()));
+        let mut at = self
             .reports_view
             .template
-            .clone()
-            .unwrap_or_else(|| "Plain layout".to_owned());
-        egui::ComboBox::from_id_salt("reports_template")
-            .selected_text(shown)
-            .width(150.0)
-            .show_ui(ui, |ui| {
-                let none = self.reports_view.template.is_none();
-                if ui.selectable_label(none, "Plain layout").clicked() {
-                    self.reports_view.template = None;
-                }
-                for t in self.report_templates() {
-                    let on = self.reports_view.template.as_deref() == Some(t.name.as_str());
-                    if ui.selectable_label(on, &t.name).clicked() {
-                        self.reports_view.template = Some(t.name);
-                    }
-                }
-            })
-            .response
-            .on_hover_text("Template the PDF is printed through");
+            .as_deref()
+            .and_then(|n| templates.iter().position(|t| t.name == n))
+            .map_or(0, |i| i + 1);
+        let (response, changed) =
+            novo_theme::kit::dropdown_sized(ui, "reports_template", &mut at, &names, 150.0);
+        response.on_hover_text("Template the PDF is printed through");
+        if changed {
+            self.reports_view.template = at
+                .checked_sub(1)
+                .and_then(|i| templates.get(i))
+                .map(|t| t.name.clone());
+        }
     }
 
     /// The PDF of the (first) report in `outputs`.
