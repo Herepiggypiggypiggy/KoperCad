@@ -167,15 +167,31 @@ pub fn integer_field<T>(
 where
     T: Copy + Into<i64> + TryFrom<i64>,
 {
+    integer_field_sized(ui, value, unit, range, None)
+}
+
+/// [`integer_field`] with a chosen width in points (`None` keeps the default).
+pub fn integer_field_sized<T>(
+    ui: &mut Ui,
+    value: &mut T,
+    unit: &str,
+    range: RangeInclusive<T>,
+    width: Option<f32>,
+) -> Response
+where
+    T: Copy + Into<i64> + TryFrom<i64>,
+{
     let mut v: f64 = (*value).into() as f64;
     let (lo, hi) = ((*range.start()).into() as f64, (*range.end()).into() as f64);
-    let response = ui.add(
-        NumberField::new(&mut v)
-            .unit(unit)
-            .range(lo..=hi)
-            .step(1.0)
-            .decimals(0),
-    );
+    let mut field = NumberField::new(&mut v)
+        .unit(unit)
+        .range(lo..=hi)
+        .step(1.0)
+        .decimals(0);
+    if let Some(w) = width {
+        field = field.width(w);
+    }
+    let response = ui.add(field);
     if response.changed() {
         let rounded = v.round().clamp(lo, hi) as i64;
         if let Ok(t) = T::try_from(rounded) {

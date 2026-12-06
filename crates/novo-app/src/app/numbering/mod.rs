@@ -509,7 +509,11 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         ui.label("Scheme");
         let kinds: Vec<(SchemeKind, &str)> =
             SchemeKind::ALL.iter().map(|k| (*k, k.label())).collect();
-        novo_theme::kit::dropdown_of(ui, "wirenum_scheme", &mut scheme.kind, &kinds);
+        let labels: Vec<&str> = kinds.iter().map(|k| k.1).collect();
+        let mut at = kinds.iter().position(|k| k.0 == scheme.kind).unwrap_or(0);
+        if novo_theme::kit::dropdown_sized(ui, "wirenum_scheme", &mut at, &labels, 110.0).1 {
+            scheme.kind = kinds[at].0;
+        }
         // One line however long the prefix is: a wrapped sample pushed the
         // Renumber row below the window's bottom edge.
         let sample = scheme.sample();
@@ -527,11 +531,11 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         ui.label("Separator");
         ui.add(egui::TextEdit::singleline(&mut scheme.separator).desired_width(32.0));
         ui.label("Start");
-        novo_theme::kit::integer_field(ui, &mut scheme.start, "", 0..=99_999);
+        novo_theme::kit::integer_field_sized(ui, &mut scheme.start, "", 0..=99_999, Some(48.0));
         ui.label("Step");
-        novo_theme::kit::integer_field(ui, &mut scheme.step, "", 1..=1000);
+        novo_theme::kit::integer_field_sized(ui, &mut scheme.step, "", 1..=1000, Some(48.0));
         ui.label("Digits");
-        novo_theme::kit::integer_field(ui, &mut scheme.digits, "", 1..=8);
+        novo_theme::kit::integer_field_sized(ui, &mut scheme.digits, "", 1..=8, Some(48.0));
     });
     ui.horizontal_wrapped(|ui| {
         ui.checkbox(&mut scheme.bare_potentials, "PE and N keep their name")
