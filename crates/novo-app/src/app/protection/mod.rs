@@ -214,17 +214,7 @@ impl ProtectionState {
     }
 }
 
-/// Series colours, muted and distinguishable on the dark plot.
-const SERIES: [Color32; 8] = [
-    Color32::from_rgb(0xC8, 0x8A, 0x5E),
-    Color32::from_rgb(0x8F, 0xA8, 0xC8),
-    Color32::from_rgb(0x7F, 0xB0, 0x86),
-    Color32::from_rgb(0xD6, 0xA5, 0x5C),
-    Color32::from_rgb(0xB6, 0x8F, 0xC8),
-    Color32::from_rgb(0x6F, 0xB8, 0xB8),
-    Color32::from_rgb(0xE0, 0x76, 0x6C),
-    Color32::from_rgb(0xC8, 0xC2, 0x6E),
-];
+use novo_theme::data::SERIES;
 
 impl NovoApp {
     /// The "Protection" window.
@@ -692,7 +682,7 @@ fn plot(
         let clamp = |t: f64| t.clamp(10f64.powi(y0), top);
         // Band: triangles between neighbouring samples that both have a
         // fastest time.
-        let fill = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 46);
+        let fill = novo_theme::data::with_alpha(*color, 46);
         let mut mesh = egui::Mesh::default();
         let mut prev: Option<(Pos2, Pos2)> = None;
         let mut upper: Vec<Pos2> = Vec::new();
@@ -719,7 +709,7 @@ fn plot(
         }
         plot_painter.add(egui::Shape::mesh(mesh));
         plot_painter.add(egui::Shape::line(upper, Stroke::new(1.6, *color)));
-        let soft = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 150);
+        let soft = novo_theme::data::with_alpha(*color, 150);
         plot_painter.add(egui::Shape::line(lower, Stroke::new(1.0, soft)));
         // Breaking capacity: a tick on the current axis.
         if d.device.icu_a.is_finite() && d.device.icu_a > lo_a && d.device.icu_a < hi_a {

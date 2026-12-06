@@ -560,7 +560,7 @@ Nothing is stored until you press Import.",
                                 let (r, _) =
                                     ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
                                 ui.painter()
-                                    .rect_filled(r, 2.0, egui::Color32::from_rgb(c[0], c[1], c[2]));
+                                    .rect_filled(r, 2.0, novo_theme::data::rgb([c[0], c[1], c[2]]));
                             }
                             let color = match h.verdict {
                                 Health::Clean => crate::theme::ui_palette().success,

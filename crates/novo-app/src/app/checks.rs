@@ -680,7 +680,7 @@ impl NovoApp {
         ui.painter().rect_filled(
             row.rect,
             ui.visuals().widgets.inactive.corner_radius,
-            egui::Color32::from_rgba_unmultiplied(pal.info.r(), pal.info.g(), pal.info.b(), alpha),
+            novo_theme::data::with_alpha(pal.info, alpha),
         );
         if !hold {
             ui.ctx().request_repaint_after(super::motion::FRAME);
