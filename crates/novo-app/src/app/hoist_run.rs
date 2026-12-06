@@ -294,18 +294,18 @@ fn pick<T: PartialEq + Copy>(
     value: &mut T,
 ) -> bool {
     let before = *value;
-    let shown = options
-        .iter()
-        .find(|(_, v)| *v == *value)
-        .map_or("custom", |(n, _)| *n);
     ui.label(label);
-    egui::ComboBox::from_id_salt((id, label))
-        .selected_text(shown)
-        .show_ui(ui, |ui| {
-            for (name, v) in options {
-                ui.selectable_value(value, *v, *name);
-            }
-        });
+    let mut names: Vec<&str> = options.iter().map(|(n, _)| *n).collect();
+    let found = options.iter().position(|(_, v)| *v == *value);
+    let mut at = found.unwrap_or_else(|| {
+        names.push("custom");
+        names.len() - 1
+    });
+    if novo_theme::kit::dropdown_sized(ui, (id, label), &mut at, &names, 160.0).1
+        && let Some((_, v)) = options.get(at)
+    {
+        *value = *v;
+    }
     ui.end_row();
     *value != before
 }

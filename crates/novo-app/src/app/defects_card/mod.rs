@@ -584,16 +584,13 @@ fn draw_card(
 
 fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
     ui.label(egui::RichText::new("Inject a defect").strong());
-    let kind = DefectKind::ALL[d.kind.min(DefectKind::ALL.len() - 1)];
     let mut chosen = d.kind;
-    egui::ComboBox::from_id_salt("defect_kind")
-        .selected_text(kind.label())
-        .width(260.0)
-        .show_ui(ui, |ui| {
-            for (i, k) in DefectKind::ALL.iter().enumerate() {
-                ui.selectable_value(&mut chosen, i, k.label());
-            }
-        });
+    let kinds: Vec<(usize, &str)> = DefectKind::ALL
+        .iter()
+        .enumerate()
+        .map(|(i, k)| (i, k.label()))
+        .collect();
+    novo_theme::kit::dropdown_of_sized(ui, "defect_kind", &mut chosen, &kinds, 260.0);
     if chosen != d.kind {
         d.kind = chosen;
         d.target.clear();
@@ -639,19 +636,16 @@ fn add_form(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project) {
 fn pick(ui: &mut egui::Ui, id: &str, label: &str, list: &[String], value: &mut String) {
     ui.horizontal(|ui| {
         ui.label(label);
-        let shown = if value.is_empty() {
-            "choose...".to_owned()
-        } else {
-            value.clone()
-        };
-        egui::ComboBox::from_id_salt(id)
-            .selected_text(shown)
-            .width(200.0)
-            .show_ui(ui, |ui| {
-                for item in list {
-                    ui.selectable_value(value, item.clone(), item);
-                }
-            });
+        let mut names: Vec<&str> = vec!["choose..."];
+        names.extend(list.iter().map(String::as_str));
+        let mut at = list.iter().position(|i| i == value).map_or(0, |i| i + 1);
+        if novo_theme::kit::dropdown_sized(ui, id, &mut at, &names, 200.0).1 {
+            *value = at
+                .checked_sub(1)
+                .and_then(|i| list.get(i))
+                .cloned()
+                .unwrap_or_default();
+        }
     });
 }
 

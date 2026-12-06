@@ -304,20 +304,26 @@ fn termination_row(
     let current = Termination::parse(stored);
     ui.horizontal(|ui| {
         ui.label(label);
-        egui::ComboBox::from_id_salt(format!("{id}_kind"))
-            .selected_text(current.as_ref().map_or("Proposed", |t| t.kind.label()))
-            .show_ui(ui, |ui| {
-                if ui.selectable_label(current.is_none(), "Proposed").clicked() {
+        let mut names: Vec<&str> = vec!["Proposed"];
+        names.extend(TerminationKind::PICKABLE.iter().map(|k| k.label()));
+        let mut at = current.as_ref().map_or(0, |t| {
+            TerminationKind::PICKABLE
+                .iter()
+                .position(|k| *k == t.kind)
+                .map_or(0, |i| i + 1)
+        });
+        if novo_theme::kit::dropdown_sized(ui, format!("{id}_kind"), &mut at, &names, 110.0).1 {
+            match at
+                .checked_sub(1)
+                .and_then(|i| TerminationKind::PICKABLE.get(i))
+            {
+                None => {
                     size.clear();
                     edits.push(wrap(String::new()));
                 }
-                for kind in TerminationKind::PICKABLE {
-                    let on = current.as_ref().is_some_and(|t| t.kind == kind);
-                    if ui.selectable_label(on, kind.label()).clicked() && !on {
-                        edits.push(wrap(Termination::new(kind, size).stored()));
-                    }
-                }
-            });
+                Some(kind) => edits.push(wrap(Termination::new(*kind, size).stored())),
+            }
+        }
         if let Some(t) = current.as_ref().filter(|t| t.kind != TerminationKind::Bare) {
             let hint = match t.kind {
                 TerminationKind::Ferrule => "A1.5-10",
@@ -501,34 +507,18 @@ impl NovoApp {
                     widgets::section_label(ui, "Current-carrying capacity");
                     ui.horizontal(|ui| {
                         ui.label("Installation");
-                        egui::ComboBox::from_id_salt("wire_method")
-                            .selected_text(
-                                METHODS
-                                    .iter()
-                                    .find(|(k, _)| *k == method)
-                                    .map_or(method.as_str(), |(_, l)| *l),
-                            )
-                            .show_ui(ui, |ui| {
-                                for (key, label) in METHODS {
-                                    if ui.selectable_label(method == key, label).clicked() {
-                                        method = key.to_owned();
-                                        edits.push(WireEdit::Method(method.clone()));
-                                    }
-                                }
-                            });
+                        let choices: Vec<(String, &str)> =
+                            METHODS.iter().map(|(k, l)| ((*k).to_owned(), *l)).collect();
+                        if novo_theme::kit::dropdown_of_sized(ui, "wire_method", &mut method, &choices, 200.0) {
+                            edits.push(WireEdit::Method(method.clone()));
+                        }
                     });
                     ui.horizontal(|ui| {
                         ui.label("Insulation");
-                        egui::ComboBox::from_id_salt("wire_insulation")
-                            .selected_text(if insulation.is_empty() { "PVC (default)" } else { insulation.as_str() })
-                            .show_ui(ui, |ui| {
-                                for (key, label) in [("", "PVC (default)"), ("XLPE", "XLPE")] {
-                                    if ui.selectable_label(insulation == key, label).clicked() {
-                                        insulation = key.to_owned();
-                                        edits.push(WireEdit::Insulation(insulation.clone()));
-                                    }
-                                }
-                            });
+                        let choices = [(String::new(), "PVC (default)"), ("XLPE".to_owned(), "XLPE")];
+                        if novo_theme::kit::dropdown_of_sized(ui, "wire_insulation", &mut insulation, &choices, 140.0) {
+                            edits.push(WireEdit::Insulation(insulation.clone()));
+                        }
                     });
                     text_row(ui, &mut edits, "Grouped circuits", "wire_grouped", &mut grouped, &shown.grouped, "1", WireEdit::Grouped, &mut fields);
                     widgets::section_label(ui, "Calculation inputs");

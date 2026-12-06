@@ -1222,14 +1222,15 @@ impl NovoApp {
 
         // 3. Model and spend.
         ui.strong("3. Model and budget");
-        egui::ComboBox::from_id_salt("ai_model")
-            .selected_text(model.label)
-            .show_ui(ui, |ui| {
-                for m in MODELS {
-                    ui.selectable_value(&mut self.settings.ai.model, m.id.to_string(), m.label)
-                        .on_hover_text(m.note);
-                }
-            });
+        let models: Vec<(String, &str)> =
+            MODELS.iter().map(|m| (m.id.to_string(), m.label)).collect();
+        novo_theme::kit::dropdown_of_sized(
+            ui,
+            "ai_model",
+            &mut self.settings.ai.model,
+            &models,
+            220.0,
+        );
         super::window_help::add(
             ui.ctx(),
             format!(
@@ -1250,10 +1251,10 @@ impl NovoApp {
         ui.horizontal(|ui| {
             ui.label("Monthly limit (USD)");
             ui.add(
-                egui::DragValue::new(&mut self.settings.ai.monthly_cap_usd)
+                novo_theme::kit::NumberField::new(&mut self.settings.ai.monthly_cap_usd)
                     .range(0.0..=10_000.0)
-                    .speed(0.5)
-                    .prefix("$"),
+                    .step(0.5)
+                    .unit("USD"),
             );
             ui.weak("0 = no limit");
         });

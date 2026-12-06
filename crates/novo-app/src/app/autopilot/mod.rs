@@ -483,14 +483,15 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules, edits: &mut Vec<(String, 
                         ui.label(class.label());
                         let current = rules.house_colour(class).map(str::to_owned);
                         let mut pick = current.clone();
-                        egui::ComboBox::from_id_salt(("house-colour", class.key()))
-                            .selected_text(pick.clone().unwrap_or_else(|| "IEC 60204-1".into()))
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut pick, None, "IEC 60204-1");
-                                for code in wire_rules::CODES {
-                                    ui.selectable_value(&mut pick, Some(code.to_owned()), code);
-                                }
-                            });
+                        let colours: Vec<(Option<String>, String)> =
+                            std::iter::once((None, "IEC 60204-1".to_owned()))
+                                .chain(
+                                    wire_rules::CODES
+                                        .iter()
+                                        .map(|c| (Some((*c).to_owned()), (*c).to_owned())),
+                                )
+                                .collect();
+                        novo_theme::kit::dropdown_of(ui, ("house-colour", class.key()), &mut pick, &colours);
                         if pick != current {
                             edits.push((class.key(), pick.map(Value::Text)));
                         }
@@ -503,17 +504,11 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules, edits: &mut Vec<(String, 
                         ui.label(label);
                         let current = rules.min_mm2(control);
                         let mut pick = current;
-                        egui::ComboBox::from_id_salt(("house-min", key))
-                            .selected_text(match pick {
-                                Some(v) => format!("{v} mm²"),
-                                None => default_min(control),
-                            })
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut pick, None, default_min(control));
-                                for v in MIN_CHOICES {
-                                    ui.selectable_value(&mut pick, Some(v), format!("{v} mm²"));
-                                }
-                            });
+                        let mins: Vec<(Option<f64>, String)> =
+                            std::iter::once((None, default_min(control)))
+                                .chain(MIN_CHOICES.iter().map(|v| (Some(*v), format!("{v} mm²"))))
+                                .collect();
+                        novo_theme::kit::dropdown_of(ui, ("house-min", key), &mut pick, &mins);
                         if pick != current {
                             edits.push((key.to_owned(), pick.map(Value::Float)));
                         }

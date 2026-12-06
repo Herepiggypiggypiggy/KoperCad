@@ -83,27 +83,24 @@ impl NovoApp {
                 novo_theme::widgets::section_label(ui, "Assumptions");
                 ui.horizontal(|ui| {
                     ui.label("Wires with no installation method:");
-                    egui::ComboBox::from_id_salt("standards_default_method")
-                        .selected_text(if method.is_empty() { "not stated" } else { method.as_str() })
-                        .show_ui(ui, |ui| {
-                            for (key, label) in [
-                                ("", "not stated"),
-                                ("B1", "B1: single cores in conduit"),
-                                ("B2", "B2: multicore in conduit"),
-                                ("C", "C: clipped or on a tray"),
-                            ] {
-                                if ui.selectable_label(method == key, label).clicked() {
-                                    new_method = key.to_owned();
-                                }
-                            }
-                        });
+                    let choices = [
+                        (String::new(), "not stated"),
+                        ("B1".to_owned(), "B1: single cores in conduit"),
+                        ("B2".to_owned(), "B2: multicore in conduit"),
+                        ("C".to_owned(), "C: clipped or on a tray"),
+                    ];
+                    let mut picked = method.clone();
+                    if novo_theme::kit::dropdown_of_sized(ui, "standards_default_method", &mut picked, &choices, 220.0) {
+                        new_method = picked;
+                    }
                     ui.label("Ambient °C:");
                     let r = ui.add(
-                        egui::DragValue::new(&mut new_ambient)
+                        novo_theme::kit::NumberField::new(&mut new_ambient)
                             .range(10.0..=60.0)
-                            .speed(0.5),
+                            .step(0.5)
+                            .width(72.0),
                     );
-                    ambient_done = r.drag_stopped() || r.lost_focus();
+                    ambient_done = novo_theme::kit::number_committed(ui, &r);
                 });
                 ui.horizontal(|ui| {
                     let inputs = ui

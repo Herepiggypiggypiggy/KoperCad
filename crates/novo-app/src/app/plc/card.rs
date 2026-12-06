@@ -257,7 +257,7 @@ impl NovoApp {
                             ChannelType::AnalogInput => "Analog inputs (AI)",
                             ChannelType::AnalogOutput => "Analog outputs (AQ)",
                         });
-                        ui.add(egui::DragValue::new(count).range(0..=1024));
+                        novo_theme::kit::integer_field(ui, count, "", 0..=1024);
                         ui.end_row();
                     }
                     ui.label("Station");
