@@ -511,6 +511,7 @@ impl NovoApp {
                     if row.clicked() {
                         go = Some(*i);
                     }
+                    // ui-lint: allow button-stack-menu (conditional rows with learning marks and tooltips)
                     row.context_menu(|ui| {
                         let go_to = ui.button("Go to");
                         self.learn_row("issues.list", "Go to", go_to.rect);

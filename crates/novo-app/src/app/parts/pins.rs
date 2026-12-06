@@ -268,7 +268,7 @@ fn editor(ui: &mut egui::Ui, state: &mut PinsState, part: &CatalogPart) -> Optio
                         ui.label(&r.name);
                         for v in &mut r.at {
                             let changed = ui
-                                .add(egui::DragValue::new(v).speed(0.1).suffix(" mm"))
+                                .add(novo_theme::kit::NumberField::new(v).step(0.1).unit("mm").width(72.0))
                                 .changed();
                             r.touched |= changed;
                         }

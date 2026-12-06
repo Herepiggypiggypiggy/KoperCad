@@ -603,25 +603,31 @@ impl NovoApp {
                                 let label = |o: &AssignOption| {
                                     format!("{} {}", o.part.manufacturer, o.part.order_number)
                                 };
-                                egui::ComboBox::from_id_salt(("auto_assign_part", row.device))
-                                    .width(230.0)
-                                    .selected_text(label(&row.options[shown]))
-                                    .show_ui(ui, |ui| {
-                                        for (at, o) in row.options.iter().enumerate() {
-                                            let text = format!(
-                                                "{}  ({}) {}",
-                                                label(o),
-                                                o.confidence.label(),
-                                                o.part.description
-                                            );
-                                            if ui
-                                                .selectable_label(row.chosen == Some(at), text)
-                                                .clicked()
-                                            {
-                                                row.chosen = Some(at);
-                                            }
-                                        }
-                                    });
+                                let texts: Vec<String> = row
+                                    .options
+                                    .iter()
+                                    .map(|o| {
+                                        format!(
+                                            "{}  ({}) {}",
+                                            label(o),
+                                            o.confidence.label(),
+                                            o.part.description
+                                        )
+                                    })
+                                    .collect();
+                                let names: Vec<&str> = texts.iter().map(String::as_str).collect();
+                                let mut at = shown;
+                                if novo_theme::kit::dropdown_sized(
+                                    ui,
+                                    ("auto_assign_part", row.device),
+                                    &mut at,
+                                    &names,
+                                    230.0,
+                                )
+                                .1
+                                {
+                                    row.chosen = Some(at);
+                                }
                                 let o = &row.options[shown];
                                 ui.horizontal(|ui| {
                                     if row.chosen.is_some()

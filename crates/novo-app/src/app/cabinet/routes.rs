@@ -734,6 +734,17 @@ pub(in crate::app) fn panel(
             ui.horizontal(|ui| {
                 ui.strong("Routes");
                 crate::app::window_help::mark(ui, &help);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if novo_theme::widgets::icon_button(
+                        ui,
+                        novo_theme::icons::X,
+                        "Hide the Routes panel (Route all shows it again)",
+                    )
+                    .clicked()
+                    {
+                        ask = Some(Ask::ToggleRoutes);
+                    }
+                });
             });
             if let Some(a) = rules_section(ui, &overlay.rules) {
                 ask = Some(a);

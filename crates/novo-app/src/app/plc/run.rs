@@ -411,7 +411,7 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop) {
             let mut v = looped.bench.runtime().input(a).as_int();
             ui.horizontal(|ui| {
                 ui.monospace(a.to_string());
-                if ui.add(egui::DragValue::new(&mut v).speed(10.0)).changed() {
+                if novo_theme::kit::integer_field(ui, &mut v, "", i64::MIN..=i64::MAX).changed() {
                     looped.bench.runtime_mut().set_input(a, Value::Int(v));
                 }
             });

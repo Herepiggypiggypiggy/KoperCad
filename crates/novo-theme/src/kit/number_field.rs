@@ -141,6 +141,8 @@ impl Widget for NumberField<'_> {
         if drag.changed() {
             response.mark_changed();
         }
+        let done = drag.drag_stopped() || drag.lost_focus();
+        ui.data_mut(|d| d.insert_temp(response.id.with("committed"), done));
         if drag.has_focus() || drag.dragged() {
             ui.painter().rect_stroke(
                 response.rect,
@@ -154,6 +156,14 @@ impl Widget for NumberField<'_> {
             None => response,
         }
     }
+}
+
+/// Whether the user finished editing the [`NumberField`] that gave `response`
+/// this frame (let go of a drag or left the text). For values that are saved
+/// once, as one undo step, instead of on every change.
+pub fn number_committed(ui: &Ui, response: &Response) -> bool {
+    ui.data(|d| d.get_temp::<bool>(response.id.with("committed")))
+        .unwrap_or(false)
 }
 
 /// A whole-number field: [`NumberField`] over an integer, no decimals, step 1.

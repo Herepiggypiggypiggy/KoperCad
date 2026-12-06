@@ -380,7 +380,7 @@ impl NovoApp {
                     ui.end_row();
                 }
                 ui.label("Pages per panel");
-                ui.add(egui::DragValue::new(&mut form.count).range(0..=99));
+                novo_theme::kit::integer_field(ui, &mut form.count, "", 0..=99);
                 ui.end_row();
                 ui.label("Title");
                 ui.add(egui::TextEdit::singleline(&mut form.title).desired_width(200.0));

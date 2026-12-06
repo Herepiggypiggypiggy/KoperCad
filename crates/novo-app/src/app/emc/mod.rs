@@ -107,16 +107,17 @@ fn number(
     let mut v = ui.data(|d| d.get_temp::<f64>(id)).unwrap_or(value);
     let r = ui
         .add(
-            egui::DragValue::new(&mut v)
-                .speed(speed)
+            novo_theme::kit::NumberField::new(&mut v)
+                .step(speed)
                 .range(range)
-                .suffix(suffix),
+                .unit(suffix.trim())
+                .width(80.0),
         )
         .on_hover_text(tip);
-    if r.dragged() || r.has_focus() {
+    if r.changed() {
         ui.data_mut(|d| d.insert_temp(id, v));
     }
-    if r.drag_stopped() || r.lost_focus() {
+    if novo_theme::kit::number_committed(ui, &r) {
         ui.data_mut(|d| d.remove_temp::<f64>(id));
         return ((v - value).abs() > 1e-9).then_some(v);
     }

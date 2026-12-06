@@ -291,28 +291,24 @@ fn test_tab_body(
             ui.checkbox(&mut settings.insulation, "Also read insulation");
             ui.horizontal(|ui| {
                 ui.label("Test voltage");
-                ui.add(
-                    egui::DragValue::new(&mut settings.insulation_volts)
-                        .range(24..=1000)
-                        .suffix(" V"),
-                );
+                novo_theme::kit::integer_field(ui, &mut settings.insulation_volts, "V", 24..=1000);
             });
             ui.horizontal(|ui| {
                 ui.label("Least insulation");
                 ui.add(
-                    egui::DragValue::new(&mut settings.min_insulation_mohm)
+                    novo_theme::kit::NumberField::new(&mut settings.min_insulation_mohm)
                         .range(0.1..=1000.0)
-                        .speed(0.1)
-                        .suffix(" Mohm"),
+                        .step(0.1)
+                        .unit("Mohm"),
                 );
             });
             ui.horizontal(|ui| {
                 ui.label("Contact allowance");
                 ui.add(
-                    egui::DragValue::new(&mut settings.contact_ohm)
+                    novo_theme::kit::NumberField::new(&mut settings.contact_ohm)
                         .range(0.0..=1.0)
-                        .speed(0.01)
-                        .suffix(" ohm"),
+                        .step(0.01)
+                        .unit("ohm"),
                 );
             });
             crate::app::window_help::mark(

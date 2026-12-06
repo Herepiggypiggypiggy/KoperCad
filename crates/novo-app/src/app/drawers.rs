@@ -158,20 +158,28 @@ impl NovoApp {
                                 let response =
                                     ui.small_button(format!("Accept {proposed} proposed"));
                                 let mut chosen = grouping;
-                                egui::ComboBox::from_id_salt("strip_grouping")
-                                    .selected_text(grouping.label())
-                                    .show_ui(ui, |ui| {
-                                        for g in [Grouping::ByClass, Grouping::Single] {
-                                            ui.selectable_value(&mut chosen, g, g.label());
-                                        }
-                                    })
-                                    .response
-                                    .on_hover_text(
-                                        "Which strip new terminals go on: one per kind of \
+                                let groupings =
+                                    [Grouping::ByClass, Grouping::Single].map(|g| (g, g.label()));
+                                let (picker, _) = {
+                                    let names: Vec<&str> = groupings.iter().map(|g| g.1).collect();
+                                    let mut at =
+                                        groupings.iter().position(|g| g.0 == chosen).unwrap_or(0);
+                                    let out = novo_theme::kit::dropdown_sized(
+                                        ui,
+                                        "strip_grouping",
+                                        &mut at,
+                                        &names,
+                                        160.0,
+                                    );
+                                    chosen = groupings[at].0;
+                                    out
+                                };
+                                picker.on_hover_text(
+                                    "Which strip new terminals go on: one per kind of \
                                          wire (power -X1, control -X2, signals -X3, PE -X4; \
                                          no potential yet counts as power) or one per \
                                          location",
-                                    );
+                                );
                                 if chosen != grouping {
                                     actions.push(DrawerAction::SetGrouping(chosen));
                                 }
