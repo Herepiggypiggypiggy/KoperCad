@@ -512,10 +512,7 @@ impl Wizard {
             .show(ui, |ui| {
                 ui.label("Hottest day outside");
                 let a = ui.add(
-                    egui::DragValue::new(&mut ambient)
-                        .speed(0.5)
-                        .range(-20.0..=70.0)
-                        .suffix(" °C"),
+                    novo_theme::kit::NumberField::new(&mut ambient).step(0.5).range(-20.0..=70.0).unit("°C"),
                 );
                 a.on_hover_text(
                     "The air temperature outside the cabinet that it has to survive. Starts at the maximum ambient of the project.",
