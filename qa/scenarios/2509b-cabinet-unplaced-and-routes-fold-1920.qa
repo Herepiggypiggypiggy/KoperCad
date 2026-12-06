@@ -1,0 +1,28 @@
+@title Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button
+@area Windows
+@sizes 1920x1080
+open qa/fixtures/cabinet-3d-no-room.novo
+wait 30
+click_text Cabinet #1
+wait 30
+expect "Unplaced"
+shot unplaced-open
+check_layout
+# The icon buttons have no text: the fold caret is at the right of the Unplaced header.
+click 439 199
+wait 10
+shot unplaced-folded
+check_layout
+click 332 199
+wait 10
+expect "Unplaced"
+click_text "Route all"
+wait 30
+expect "Routes"
+shot routes-open
+check_layout
+click 1896 198
+wait 10
+expect_not "Wire rules"
+shot routes-closed
+check_layout
