@@ -329,25 +329,28 @@ fn parts_ui(
                 .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
                 .changed();
             let bound = p.device.clone().unwrap_or_default();
-            egui::ComboBox::from_id_salt((id.0, id.1, i, "device"))
-                .selected_text(if bound.is_empty() {
-                    "no device".to_owned()
-                } else {
-                    bound.clone()
-                })
-                .width(110.0)
-                .show_ui(ui, |ui| {
-                    if ui.selectable_label(bound.is_empty(), "no device").clicked() {
-                        p.device = None;
-                        changed = true;
-                    }
-                    for d in devices {
-                        if ui.selectable_label(&bound == d, d).clicked() {
-                            p.device = Some(d.clone());
-                            changed = true;
-                        }
-                    }
-                });
+            let mut names: Vec<&str> = vec!["no device"];
+            names.extend(devices.iter().map(String::as_str));
+            let mut at = devices
+                .iter()
+                .position(|d| *d == bound)
+                .map_or(0, |n| n + 1);
+            if !bound.is_empty() && at == 0 {
+                names.push(bound.as_str());
+                at = names.len() - 1;
+            }
+            if novo_theme::kit::dropdown_sized(
+                ui,
+                (id.0, id.1, i, "device"),
+                &mut at,
+                &names,
+                110.0,
+            )
+            .1
+            {
+                p.device = at.checked_sub(1).and_then(|n| devices.get(n)).cloned();
+                changed = true;
+            }
             let mut basis = usize::from(p.basis == Basis::Mttfd);
             if widgets::segmented(ui, &mut basis, &["B10d", "MTTFd"]) {
                 p.basis = if basis == 0 {

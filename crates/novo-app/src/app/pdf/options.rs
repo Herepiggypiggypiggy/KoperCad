@@ -231,17 +231,16 @@ impl NovoApp {
                     ui.horizontal(|ui| {
                         ui.add_space(20.0);
                         ui.label("View");
-                        let shown = super::three_d::VIEWS
+                        let views: Vec<(String, &str)> = super::three_d::VIEWS
                             .iter()
-                            .find(|(k, _)| *k == c.picture_view)
-                            .map_or("As in 3D", |(_, n)| *n);
-                        egui::ComboBox::from_id_salt("pdf_picture_view")
-                            .selected_text(shown)
-                            .show_ui(ui, |ui| {
-                                for (key, name) in super::three_d::VIEWS {
-                                    ui.selectable_value(&mut c.picture_view, key.into(), name);
-                                }
-                            });
+                            .map(|(key, name)| ((*key).into(), *name))
+                            .collect();
+                        novo_theme::kit::dropdown_of(
+                            ui,
+                            "pdf_picture_view",
+                            &mut c.picture_view,
+                            &views,
+                        );
                         ui.add_enabled(
                             has_door,
                             egui::Checkbox::new(&mut c.picture_door, "Door open too"),

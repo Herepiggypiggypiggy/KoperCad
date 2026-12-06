@@ -532,18 +532,25 @@ fn editor(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered, act: &
         if st.is_dirty() {
             label.push_str(" *");
         }
-        egui::ComboBox::from_id_salt("designer_pick")
-            .selected_text(label)
-            .width(220.0)
-            .show_ui(ui, |ui| {
-                for (i, (origin, t)) in st.library.iter().enumerate() {
-                    let selected = t.name == st.draft.name;
-                    let text = format!("{}  [{}]", t.name, origin_tag(*origin));
-                    if ui.selectable_label(selected, text).clicked() {
-                        *act = Some(Act::Pick(i));
-                    }
-                }
+        let mut names: Vec<String> = st
+            .library
+            .iter()
+            .map(|(origin, t)| format!("{}  [{}]", t.name, origin_tag(*origin)))
+            .collect();
+        let mut at = st
+            .library
+            .iter()
+            .position(|(_, t)| t.name == st.draft.name)
+            .unwrap_or_else(|| {
+                names.push(label.clone());
+                names.len() - 1
             });
+        let shown: Vec<&str> = names.iter().map(String::as_str).collect();
+        if novo_theme::kit::dropdown_sized(ui, "designer_pick", &mut at, &shown, 220.0).1
+            && at < st.library.len()
+        {
+            *act = Some(Act::Pick(at));
+        }
         if ui
             .button("Duplicate")
             .on_hover_text("Make an editable copy of this template under a new name")
@@ -554,6 +561,7 @@ fn editor(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered, act: &
     });
     ui.horizontal(|ui| {
         ui.label("New table of");
+        // ui-lint: allow raw-combo-box (an action list, nothing is selected)
         egui::ComboBox::from_id_salt("designer_new")
             .selected_text("choose a report...")
             .show_ui(ui, |ui| {
@@ -874,23 +882,22 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
     let reports = report_choices();
     ui.horizontal(|ui| {
         ui.label("Report");
-        let shown = reports
+        let mut names: Vec<&str> = reports.iter().map(|(_, t)| t.as_str()).collect();
+        let mut at = reports
             .iter()
-            .find(|(id, _)| *id == spec.report)
-            .map_or(spec.report.clone(), |(_, t)| t.clone());
-        egui::ComboBox::from_id_salt("designer_report")
-            .selected_text(shown)
-            .show_ui(ui, |ui| {
-                for (id, title) in &reports {
-                    if ui.selectable_label(spec.report == *id, title).clicked()
-                        && spec.report != *id
-                    {
-                        let heading = std::mem::take(&mut spec.heading);
-                        *spec = TableSpec::new(id);
-                        spec.heading = heading;
-                    }
-                }
+            .position(|(id, _)| *id == spec.report)
+            .unwrap_or_else(|| {
+                names.push(spec.report.as_str());
+                names.len() - 1
             });
+        if novo_theme::kit::dropdown(ui, "designer_report", &mut at, &names)
+            && let Some((id, _)) = reports.get(at)
+            && spec.report != *id
+        {
+            let heading = std::mem::take(&mut spec.heading);
+            *spec = TableSpec::new(id);
+            spec.heading = heading;
+        }
     });
     ui.horizontal(|ui| {
         ui.label("Heading");
@@ -1001,6 +1008,7 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
             .filter(|(k, _, _)| !spec.columns.iter().any(|c| c.key == *k))
             .collect();
         if !missing.is_empty() {
+            // ui-lint: allow raw-combo-box (an action list, nothing is selected)
             egui::ComboBox::from_id_salt("designer_add_column")
                 .selected_text("Add column...")
                 .show_ui(ui, |ui| {

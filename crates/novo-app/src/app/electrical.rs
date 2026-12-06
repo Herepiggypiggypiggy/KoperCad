@@ -253,23 +253,12 @@ impl NovoApp {
                 grid(ui, "electrical_machine", &MACHINE, &project, &mut win, &mut commits);
                 ui.horizontal(|ui| {
                     ui.label("Emergency stop required");
-                    egui::ComboBox::from_id_salt("electrical_estop")
-                        .selected_text(match estop {
-                            Stated::Unknown => "not stated",
-                            Stated::Yes => "yes",
-                            Stated::No => "no (risk assessment says so)",
-                        })
-                        .show_ui(ui, |ui| {
-                            for (value, label) in [
-                                (Stated::Unknown, "not stated"),
-                                (Stated::Yes, "yes"),
-                                (Stated::No, "no (risk assessment says so)"),
-                            ] {
-                                if ui.selectable_label(estop == value, label).clicked() {
-                                    estop = value;
-                                }
-                            }
-                        });
+                    let choices = [
+                        (Stated::Unknown, "not stated"),
+                        (Stated::Yes, "yes"),
+                        (Stated::No, "no (risk assessment says so)"),
+                    ];
+                    novo_theme::kit::dropdown_of_sized(ui, "electrical_estop", &mut estop, &choices, 220.0);
                 });
                 ui.separator();
                 ui.horizontal(|ui| {

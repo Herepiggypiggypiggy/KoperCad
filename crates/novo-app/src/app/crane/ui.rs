@@ -112,23 +112,18 @@ impl NovoApp {
             .show(ctx, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.label("Up");
-                    egui::ComboBox::from_id_salt("crane_model_up")
-                        .selected_text(match orientation.up {
-                            UpAxis::Y => "Y",
-                            UpAxis::Z => "Z",
-                        })
-                        .show_ui(ui, |ui| {
-                            ui.selectable_value(&mut orientation.up, UpAxis::Z, "Z");
-                            ui.selectable_value(&mut orientation.up, UpAxis::Y, "Y");
-                        });
+                    novo_theme::kit::dropdown_of_sized(
+                        ui,
+                        "crane_model_up",
+                        &mut orientation.up,
+                        &[(UpAxis::Z, "Z"), (UpAxis::Y, "Y")],
+                        56.0,
+                    );
                     ui.label("Turn");
-                    egui::ComboBox::from_id_salt("crane_model_turn")
-                        .selected_text(TURNS[usize::from(orientation.turns % 4)])
-                        .show_ui(ui, |ui| {
-                            for (t, label) in TURNS.iter().enumerate() {
-                                ui.selectable_value(&mut orientation.turns, t as u8, *label);
-                            }
-                        });
+                    let turns: Vec<(u8, &str)> =
+                        TURNS.iter().enumerate().map(|(t, l)| (t as u8, *l)).collect();
+                    orientation.turns %= 4;
+                    novo_theme::kit::dropdown_of_sized(ui, "crane_model_turn", &mut orientation.turns, &turns, 100.0);
                     let changed = rows.iter().any(|r| r.role != r.guessed);
                     if ui
                         .add_enabled(changed, egui::Button::new("Guess from names"))
@@ -161,19 +156,21 @@ impl NovoApp {
                                         hover = Some(n);
                                     }
                                     let mut role = r.role;
-                                    let combo = egui::ComboBox::from_id_salt(("crane_model_role", n))
-                                        .width(96.0)
-                                        .selected_text(role.label())
-                                        .show_ui(ui, |ui| {
-                                            for choice in PartRole::ALL {
-                                                ui.selectable_value(
-                                                    &mut role,
-                                                    choice,
-                                                    choice.label(),
-                                                );
-                                            }
-                                        })
-                                        .response
+                                    let roles: Vec<(PartRole, &str)> =
+                                        PartRole::ALL.iter().map(|c| (*c, c.label())).collect();
+                                    let names: Vec<&str> = roles.iter().map(|c| c.1).collect();
+                                    let mut at = roles.iter().position(|c| c.0 == role).unwrap_or(0);
+                                    let (combo, picked) = novo_theme::kit::dropdown_sized(
+                                        ui,
+                                        ("crane_model_role", n),
+                                        &mut at,
+                                        &names,
+                                        96.0,
+                                    );
+                                    if picked {
+                                        role = roles[at].0;
+                                    }
+                                    let combo = combo
                                         .on_hover_text(format!(
                                             "Guessed from the name: {}",
                                             r.guessed.label()

@@ -705,27 +705,22 @@ fn form(ui: &mut egui::Ui, st: &mut CustomDeviceUi) {
             ui.end_row();
             ui.label("Kind");
             let mut kind = st.spec.kind;
-            egui::ComboBox::from_id_salt("custom_device_kind")
-                .selected_text(kind.label())
-                .width(300.0)
-                .show_ui(ui, |ui| {
-                    for k in Kind::ALL {
-                        ui.selectable_value(&mut kind, k, k.label());
-                    }
-                });
+            let kinds: Vec<(Kind, &str)> = Kind::ALL.iter().map(|k| (*k, k.label())).collect();
+            novo_theme::kit::dropdown_of_sized(ui, "custom_device_kind", &mut kind, &kinds, 300.0);
             ui.end_row();
             st.set_kind(kind);
             ui.label("Drawn as");
             ui.horizontal(|ui| {
                 let mut shape = st.spec.shape;
-                egui::ComboBox::from_id_salt("custom_device_shape")
-                    .selected_text(shape.label())
-                    .width(90.0)
-                    .show_ui(ui, |ui| {
-                        for s in Shape::ALL {
-                            ui.selectable_value(&mut shape, s, s.label());
-                        }
-                    });
+                let shapes: Vec<(Shape, &str)> =
+                    Shape::ALL.iter().map(|s| (*s, s.label())).collect();
+                novo_theme::kit::dropdown_of_sized(
+                    ui,
+                    "custom_device_shape",
+                    &mut shape,
+                    &shapes,
+                    90.0,
+                );
                 if shape != st.spec.shape {
                     st.set_shape(shape);
                 }
@@ -762,25 +757,22 @@ fn form(ui: &mut egui::Ui, st: &mut CustomDeviceUi) {
             let n = st.spec.pins.len();
             for (i, pin) in st.spec.pins.iter_mut().enumerate() {
                 ui.add(egui::TextEdit::singleline(&mut pin.name).desired_width(56.0));
-                egui::ComboBox::from_id_salt(("custom_device_side", i))
-                    .selected_text(pin.side.label())
-                    .width(64.0)
-                    .show_ui(ui, |ui| {
-                        for s in Side::ALL {
-                            if bar && matches!(s, Side::Left | Side::Right) {
-                                continue;
-                            }
-                            ui.selectable_value(&mut pin.side, s, s.label());
-                        }
-                    });
-                egui::ComboBox::from_id_salt(("custom_device_pin_kind", i))
-                    .selected_text(pin.kind.label())
-                    .width(88.0)
-                    .show_ui(ui, |ui| {
-                        for k in PinKind::ALL {
-                            ui.selectable_value(&mut pin.kind, k, k.label());
-                        }
-                    });
+                novo_theme::kit::dropdown_of_sized(
+                    ui,
+                    ("custom_device_side", i),
+                    &mut pin.side,
+                    &side_choices(bar),
+                    64.0,
+                );
+                let pin_kinds: Vec<(PinKind, &str)> =
+                    PinKind::ALL.iter().map(|k| (*k, k.label())).collect();
+                novo_theme::kit::dropdown_of_sized(
+                    ui,
+                    ("custom_device_pin_kind", i),
+                    &mut pin.kind,
+                    &pin_kinds,
+                    88.0,
+                );
                 ui.checkbox(&mut pin.optional, "spare").on_hover_text(
                     "May stay unconnected without a design check reporting it open.",
                 );
@@ -814,17 +806,13 @@ fn form(ui: &mut egui::Ui, st: &mut CustomDeviceUi) {
                 .desired_width(190.0),
         );
         let mut side = st.quick_side;
-        egui::ComboBox::from_id_salt("custom_device_quick_side")
-            .selected_text(side.label())
-            .width(64.0)
-            .show_ui(ui, |ui| {
-                for s in Side::ALL {
-                    if bar && matches!(s, Side::Left | Side::Right) {
-                        continue;
-                    }
-                    ui.selectable_value(&mut side, s, s.label());
-                }
-            });
+        novo_theme::kit::dropdown_of_sized(
+            ui,
+            "custom_device_quick_side",
+            &mut side,
+            &side_choices(bar),
+            64.0,
+        );
         st.quick_side = side;
         let enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
         if (ui.button("Add").clicked() || enter) && !st.quick.trim().is_empty() {
@@ -871,14 +859,20 @@ fn form(ui: &mut egui::Ui, st: &mut CustomDeviceUi) {
 }
 
 fn supply_combo(ui: &mut egui::Ui, id: &str, value: &mut Supply) {
-    egui::ComboBox::from_id_salt(id)
-        .selected_text(value.label())
-        .width(54.0)
-        .show_ui(ui, |ui| {
-            for s in [Supply::Ac, Supply::Dc] {
-                ui.selectable_value(value, s, s.label());
-            }
-        });
+    let choices = [
+        (Supply::Ac, Supply::Ac.label()),
+        (Supply::Dc, Supply::Dc.label()),
+    ];
+    novo_theme::kit::dropdown_of_sized(ui, id, value, &choices, 54.0);
+}
+
+/// The sides a pin can sit on; a bar only has top and bottom.
+fn side_choices(bar: bool) -> Vec<(Side, &'static str)> {
+    Side::ALL
+        .iter()
+        .filter(|s| !(bar && matches!(s, Side::Left | Side::Right)))
+        .map(|s| (*s, s.label()))
+        .collect()
 }
 
 #[cfg(test)]

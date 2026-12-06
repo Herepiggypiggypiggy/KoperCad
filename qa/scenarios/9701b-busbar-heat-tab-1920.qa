@@ -1,0 +1,36 @@
+@title Calculations: Busbar heat tab (1920, default bar, a 600 A bar, a bar that runs away)
+@area Calculations
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_text Check
+wait 5
+click_text Calculations
+wait 20
+click_text "Busbar heat"
+wait 20
+shot busbar-default
+expect "Hottest point"
+expect "model, not validated"
+expect "At most"
+expect "From cold"
+check_layout
+# The kit field shows the number and its unit apart: click the number of Current.
+click 262 281
+key ctrl+a
+text 600
+key Enter
+wait 20
+expect "600"
+shot busbar-600A
+check_layout
+click 262 281
+key ctrl+a
+text 20000
+key Enter
+wait 20
+shot busbar-too-much
+expect "no steady state"
+expect_not "stays under"
+expect "model, not validated"
+check_layout
