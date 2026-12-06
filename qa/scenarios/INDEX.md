@@ -881,6 +881,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2502-not-on-the-plate-folder-place-all-1366 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1366x768 |  | 15 | - |
 | 2502b-not-on-the-plate-folder-place-all-1920 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1920x1080 |  | 14 | - |
 | 2503-reports-and-commissioning-breadcrumb | Top bar: Reports and Commissioning name the way, project / workspace / what is shown, not the page behind | Workspaces | both |  | 16 | - |
+| 2505-navigator-current-row-follows-workspace-1366 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1366x768 |  | 8 | - |
+| 2505b-navigator-current-row-follows-workspace-1920 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1920x1080 |  | 6 | - |
 | 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 24 | - |
 | 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 24 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |

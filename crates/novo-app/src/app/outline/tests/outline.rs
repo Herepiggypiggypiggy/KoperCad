@@ -1125,3 +1125,60 @@ fn a_project_with_only_a_cabinet_lands_in_cabinet_and_the_breadcrumb_follows() {
         Some("+A1".to_owned())
     );
 }
+
+#[test]
+fn the_current_row_follows_the_workspace() {
+    use crate::app::outline::tree::{CabinetItem, RowKind};
+    use crate::app::workspace::Workspace;
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.app.page_view = PageView::Location;
+    d.frame();
+    d.frame();
+    let cabinet = d
+        .app
+        .ol
+        .rows
+        .iter()
+        .find(|r| {
+            matches!(
+                r.kind,
+                RowKind::Item {
+                    item: CabinetItem::Cabinet,
+                    ..
+                }
+            )
+        })
+        .cloned()
+        .expect("the cabinet row");
+    // Schematic: the page row is the current one, the cabinet row is not.
+    assert!(d.app.page_row_is_current_here());
+    assert!(!d.app.item_is_shown(&cabinet));
+    // Cabinet: the cabinet row, not a page.
+    d.app.open_cabinet_item(
+        match &cabinet.kind {
+            RowKind::Item { structure, .. } => *structure,
+            _ => unreachable!(),
+        },
+        &CabinetItem::Cabinet,
+    );
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Cabinet);
+    assert!(!d.app.page_row_is_current_here());
+    assert!(d.app.item_is_shown(&cabinet));
+    // 3D shows the same enclosure: its cabinet row is current, no page row is.
+    d.app.switch_workspace(Workspace::View3d);
+    d.frame();
+    assert!(!d.app.page_row_is_current_here());
+    assert!(d.app.item_is_shown(&cabinet), "3D shows the cabinet row");
+    // Reports are about no page.
+    d.app.switch_workspace(Workspace::Reports);
+    d.frame();
+    assert!(!d.app.page_row_is_current_here());
+    assert!(!d.app.item_is_shown(&cabinet));
+    // Commissioning walks a page.
+    d.app.switch_workspace(Workspace::Commissioning);
+    d.frame();
+    assert!(d.app.page_row_is_current_here());
+}

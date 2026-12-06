@@ -645,24 +645,42 @@ impl NovoApp {
         closed
     }
 
-    /// Whether the Cabinet workspace is showing this item's cabinet, surface
+    /// Whether a page row may read as the current one: only where the page
+    /// is what the workspace shows (the drawing, the commissioning walk). In
+    /// Cabinet, 3D and Reports the way is another row, or none.
+    pub(super) fn page_row_is_current_here(&self) -> bool {
+        use super::workspace::Workspace;
+        matches!(
+            self.workspace(),
+            Workspace::Schematic | Workspace::Commissioning
+        )
+    }
+
+    /// Whether the Cabinet or 3D workspace is showing this item's cabinet, surface
     /// or rail now: such a row reads as the current one, like a page.
-    fn item_is_shown(&self, row: &TreeRow) -> bool {
+    pub(super) fn item_is_shown(&self, row: &TreeRow) -> bool {
         let RowKind::Item {
             structure, item, ..
         } = &row.kind
         else {
             return false;
         };
-        if self.workspace() != super::workspace::Workspace::Cabinet {
-            return false;
-        }
+        let workspace = self.workspace();
         let Some(doc) = self.backend.document() else {
             return false;
         };
         let Some(s) = doc.project().structures().find(|s| s.id == *structure) else {
             return false;
         };
+        // The 3D view shows one enclosure: its cabinet row is the current one.
+        if workspace == super::workspace::Workspace::View3d {
+            return matches!(item, tree::CabinetItem::Cabinet)
+                && super::view3d::enclosure(doc.project(), self.cabinet.location.as_ref())
+                    == Some(*structure);
+        }
+        if workspace != super::workspace::Workspace::Cabinet {
+            return false;
+        }
         if self.cabinet.location.as_ref() != Some(&s.tag) {
             return false;
         }
@@ -1161,7 +1179,7 @@ impl NovoApp {
             ui.scroll_to_rect(rect, Some(egui::Align::Center));
         }
         let current = matches!(&row.kind, RowKind::Page { page, sheet, .. }
-            if self.current_page == Some(*page) && self.wb.sheet_windows.sheet == *sheet && self.workspace() != super::workspace::Workspace::Cabinet);
+            if self.current_page == Some(*page) && self.wb.sheet_windows.sheet == *sheet && self.page_row_is_current_here());
         let current = current || self.item_is_shown(row);
         let selected = self.ol.selected.as_deref() == Some(row.key.as_str())
             || matches!(&row.kind, RowKind::Page { page, .. } if self.ol.picked.contains(page));
