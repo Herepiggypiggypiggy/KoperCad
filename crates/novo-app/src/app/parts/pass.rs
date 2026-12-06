@@ -213,7 +213,12 @@ pub(in crate::app) fn pass_tab(
                             let mut picked = at;
                             let names: Vec<&str> =
                                 row.options.iter().map(|(_, t)| t.as_str()).collect();
-                            novo_theme::kit::dropdown(ui, ("pass_part", row.device), &mut picked, &names);
+                            novo_theme::kit::dropdown(
+                                ui,
+                                ("pass_part", row.device),
+                                &mut picked,
+                                &names,
+                            );
                             if picked != at {
                                 push(PassAction::Pick(row.device, row.options[picked].0.clone()));
                             }
