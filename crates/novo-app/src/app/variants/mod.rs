@@ -708,15 +708,15 @@ parameter. Pages and tags are made fresh; nothing is generated if any row has a 
                 }
                 if win.sheet.is_some() {
                     ui.horizontal(|ui| {
-                        ui.radio_value(&mut win.mode, Mode::Add, "Add new pages");
-                        ui.radio_value(
-                            &mut win.mode,
-                            Mode::Replace,
-                            "Replace pages an earlier run made",
-                        )
-                        .on_hover_text(
-                            "Removes the pages and devices generated before, then generates again",
-                        );
+                        // Replace removes the pages and devices generated before, then generates again.
+                        let mut at = usize::from(win.mode == Mode::Replace);
+                        if novo_theme::widgets::segmented(
+                            ui,
+                            &mut at,
+                            &["Add new pages", "Replace pages an earlier run made"],
+                        ) {
+                            win.mode = if at == 1 { Mode::Replace } else { Mode::Add };
+                        }
                     });
                 }
                 for name in &win.missing {

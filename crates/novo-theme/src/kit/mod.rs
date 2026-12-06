@@ -31,7 +31,9 @@ mod switch;
 pub use dropdown::{SEARCH_FROM, dropdown, dropdown_of, dropdown_order, dropdown_sized};
 pub use header::panel_header;
 pub use menu::{MAX_ROWS, MenuRow, context_menu, menu, overflow_start};
-pub use number_field::{NumberField, count_field, integer_field, number_message};
+pub use number_field::{
+    NumberField, count_field, integer_field, integer_field_sized, number_message,
+};
 pub use pill::{Provenance, provenance_pill};
 pub use property_row::{LABEL_WIDTH, PropertyRow};
 pub use switch::switch;
