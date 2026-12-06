@@ -171,6 +171,14 @@ impl NovoApp {
         Some(output)
     }
 
+    /// The title of the report the workspace shows, for the breadcrumb.
+    pub(in crate::app) fn report_title(&mut self) -> Option<String> {
+        let id = self.report_selected()?;
+        let (reports, project) = self.machine_reports()?;
+        let project: &Project = &project;
+        Some(reports.live(project).report(&id)?.title())
+    }
+
     /// The left list: each report with its row count.
     pub(in crate::app) fn reports_list(&mut self, ui: &mut egui::Ui) {
         let Some(selected) = self.report_selected() else {

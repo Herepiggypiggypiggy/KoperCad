@@ -1171,6 +1171,7 @@ impl NovoApp {
             .pending_scope
             .unwrap_or_else(|| self.settings.ai.consent.effective());
         for s in DataScope::ALL {
+            // ui-lint: allow radio-button (consent: every choice and what it sends must be readable at once)
             ui.radio_value(&mut scope, s, s.label());
             ui.indent(("scope", s.id()), |ui| {
                 ui.weak(s.describes());

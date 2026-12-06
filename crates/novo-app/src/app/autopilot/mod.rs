@@ -456,12 +456,12 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules, edits: &mut Vec<(String, 
         .show(ui, |ui| {
             super::dialog_ui::explained(ui, "Wire colours and sections", "Colours and smallest sections the Autopilot proposes. IEC 60204-1 is the default; House rules let this project use its own. Rules only change what the Autopilot proposes from now on; wires that already have a colour or size are not touched, and the ones that break the house rules are listed in Issues. Under either setting a neutral or 0 V wire that is not blue is listed too. A wire's class (power, control, neutral, ...) is worked out from its circuit; a wire whose class is a guess is not reported, and protective earth and PEN colours are not checked. Ampacity sizing stays on planning values either way.");
             ui.horizontal(|ui| {
-                for preset in [Preset::Iec60204, Preset::House] {
-                    if ui
-                        .radio(rules.preset == preset, preset.label())
-                        .clicked()
-                        && rules.preset != preset
-                    {
+                let presets = [Preset::Iec60204, Preset::House];
+                let labels = [presets[0].label(), presets[1].label()];
+                let mut at = presets.iter().position(|p| *p == rules.preset).unwrap_or(0);
+                if novo_theme::widgets::segmented(ui, &mut at, &labels) {
+                    let preset = presets[at];
+                    if rules.preset != preset {
                         let text = if preset == Preset::House { "house" } else { "iec60204" };
                         edits.push((
                             wire_rules::PRESET.to_owned(),

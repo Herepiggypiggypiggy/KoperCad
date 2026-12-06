@@ -180,10 +180,16 @@ impl NovoApp {
             .show(ctx, |ui| {
                 let c = &mut state.choice;
                 ui.strong("Pages");
-                ui.radio_value(&mut c.scope, "all".into(), "All pages");
-                ui.radio_value(&mut c.scope, "current".into(), "The page on screen");
+                const SCOPES: [&str; 3] = ["all", "current", "ranges"];
+                let mut at = SCOPES.iter().position(|s| *s == c.scope).unwrap_or(0);
+                if novo_theme::widgets::segmented(
+                    ui,
+                    &mut at,
+                    &["All pages", "The page on screen", "Pages"],
+                ) {
+                    c.scope = SCOPES[at].into();
+                }
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut c.scope, "ranges".into(), "Pages");
                     let edit = ui.add_enabled(
                         c.scope == "ranges",
                         egui::TextEdit::singleline(&mut c.ranges)
