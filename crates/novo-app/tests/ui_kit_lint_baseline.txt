@@ -1,7 +1,7 @@
 raw-window=0
 colour-literal=24
-raw-number-field=78
-radio-button=12
+raw-number-field=52
+radio-button=10
 raw-slider=15
-raw-combo-box=85
+raw-combo-box=78
 button-stack-menu=1
