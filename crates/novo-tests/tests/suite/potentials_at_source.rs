@@ -332,7 +332,11 @@ fn a_dual_rail_supply_names_plus_midpoint_and_minus() {
         (p.voltage, m.voltage, n.voltage),
         (Some(15.0), Some(0.0), Some(-15.0))
     );
-    assert_eq!(p.label, Some("DC +"));
+    // The midpoint is the 0 V reference; the minus rail is below it, not 0 V.
+    assert_eq!(
+        (p.label, m.label, n.label),
+        (Some("DC +"), Some("0 V"), Some("DC -"))
+    );
 }
 
 #[test]
