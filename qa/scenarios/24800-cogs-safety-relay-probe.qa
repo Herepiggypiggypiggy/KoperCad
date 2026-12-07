@@ -1,9 +1,0 @@
-@title Cogs: safety relay with monitored start
-@area Schematic
-@sizes 1366x768
-open qa/fixtures/cog-safety-relay.novo
-wait 30
-key shift+l
-wait 30
-shot live-rest
-tree ""

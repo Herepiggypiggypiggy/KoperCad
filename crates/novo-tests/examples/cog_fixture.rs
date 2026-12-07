@@ -24,7 +24,20 @@ fn place(
     at: (f64, f64),
     role: SymbolRole,
 ) -> Result<SymbolId> {
-    let symbol = library.get(key).unwrap_or_else(|| panic!("no symbol {key}"));
+    let symbol = library
+        .get(key)
+        .unwrap_or_else(|| panic!("no symbol {key}"));
+    place_symbol(tx, symbol, page, at, role)
+}
+
+fn place_symbol(
+    tx: &mut Tx<'_>,
+    symbol: &novo_symbols::Symbol,
+    page: novo_core::PageId,
+    at: (f64, f64),
+    role: SymbolRole,
+) -> Result<SymbolId> {
+    let key = symbol.id.as_str();
     let pins = symbol
         .connections
         .iter()
@@ -45,37 +58,80 @@ fn place(
 
 fn pin(tx: &Tx<'_>, symbol: SymbolId, name: &str) -> Endpoint {
     let s = tx.project().symbol(symbol).expect("placed");
-    Endpoint::pin(symbol, s.pin_index(name).unwrap_or_else(|| panic!("no pin {name}")))
+    Endpoint::pin(
+        symbol,
+        s.pin_index(name).unwrap_or_else(|| panic!("no pin {name}")),
+    )
 }
 
 fn build(tx: &mut Tx<'_>) -> Result<()> {
     let library = Library::builtin().expect("library");
     tx.set_info(|i| {
         i.name = "Safety relay cog".into();
-        i.properties.insert(format!("cog:{FILE}"), Value::Text(TOML.into()));
-        i.properties.insert(format!("cog:{FILE}:st"), Value::Text(ST.into()));
+        i.properties
+            .insert(format!("cog:{FILE}"), Value::Text(TOML.into()));
+        i.properties
+            .insert(format!("cog:{FILE}:st"), Value::Text(ST.into()));
     })?;
     let page = tx.add_page("Safety relay")?;
     let v24 = tx.add_potential("24V", PotentialKind::DcPositive)?;
     let v0 = tx.add_potential("0V", PotentialKind::DcNegative)?;
     let dev = |tx: &mut Tx<'_>, tag: &str, d: &str| {
         let id = tx.add_device(DeviceTag::parse(tag).expect("tag"), d)?;
-        Ok::<_, novo_core::ModelError>(SymbolRole::Device { device: id, main: true })
+        Ok::<_, novo_core::ModelError>(SymbolRole::Device {
+            device: id,
+            main: true,
+        })
     };
     let k1_role = dev(tx, "-K1", "Safety relay")?;
     let SymbolRole::Device { device: k1, .. } = k1_role else {
         unreachable!()
     };
     tx.set_property(k1, "sim.cog", Some(Value::Text(FILE.into())))?;
-    let k1s = place(tx, &library, page, "iec/safety/relay", (100.0, 80.0), k1_role)?;
+    let k1s = place(
+        tx,
+        &library,
+        page,
+        "iec/safety/relay",
+        (100.0, 80.0),
+        k1_role,
+    )?;
     let s1_role = dev(tx, "-S1", "Emergency stop")?;
-    let s1 = place(tx, &library, page, "iec/safety/emergency_stop_2ch", (130.0, 30.0), s1_role)?;
+    let s1 = place(
+        tx,
+        &library,
+        page,
+        "iec/safety/emergency_stop_2ch",
+        (130.0, 30.0),
+        s1_role,
+    )?;
     let s2_role = dev(tx, "-S2", "Start")?;
-    let s2 = place(tx, &library, page, "iec/operators/pushbutton_no", (60.0, 30.0), s2_role)?;
+    let s2 = place(
+        tx,
+        &library,
+        page,
+        "iec/operators/pushbutton_no",
+        (60.0, 30.0),
+        s2_role,
+    )?;
     let h1_role = dev(tx, "-H1", "Safety circuit on")?;
-    let h1 = place(tx, &library, page, "iec/signalling/lamp_green", (130.0, 130.0), h1_role)?;
+    let h1 = place(
+        tx,
+        &library,
+        page,
+        "iec/signalling/lamp_green",
+        (130.0, 130.0),
+        h1_role,
+    )?;
     let h2_role = dev(tx, "-H2", "Safety circuit off")?;
-    let h2 = place(tx, &library, page, "iec/signalling/lamp_red", (170.0, 130.0), h2_role)?;
+    let h2 = place(
+        tx,
+        &library,
+        page,
+        "iec/signalling/lamp_red",
+        (170.0, 130.0),
+        h2_role,
+    )?;
     let feed = |tx: &mut Tx<'_>, p, x, y| {
         place(
             tx,
@@ -110,10 +166,144 @@ fn build(tx: &mut Tx<'_>) -> Result<()> {
     Ok(())
 }
 
+const PNOZ_FILE: &str = "pnoz-x3p.cog.toml";
+const PNOZ_TOML: &str = include_str!("../../novo-app/assets/cogs/pnoz-x3p.cog.toml");
+const PNOZ_ST: &str = include_str!("../../novo-app/assets/cogs/pnoz-x3p.st");
+
+/// A PNOZ X3P-like device made with the custom device creator (every terminal of the user's
+/// model), wired to a supply, two E-stop channels, a jumpered channel, a start loop and lamps,
+/// with the cog `pnoz-x3p` assigned and carried in the project.
+fn build_pnoz(tx: &mut Tx<'_>) -> Result<()> {
+    use novo_parts::custom_device::{self as cd, DeviceSpec, Kind, PinKind, PinSpec, Side};
+    let library = Library::builtin().expect("library");
+    let mut spec = DeviceSpec::new("PNOZ X3P");
+    spec.kind = Kind::Device;
+    spec.glyph = "PNOZ".into();
+    spec.pins.clear();
+    for n in [
+        "A1", "S11", "S12", "S21", "S22", "S31", "S32", "S33", "S34", "Y30", "Y31",
+    ] {
+        spec.pins.push(PinSpec::new(n, Side::Top, PinKind::Signal));
+    }
+    for n in ["A2", "13", "14", "23", "24", "33", "34", "41", "42", "Y32"] {
+        spec.pins
+            .push(PinSpec::new(n, Side::Bottom, PinKind::Signal));
+    }
+    let symbol = spec.symbol().unwrap_or_else(|e| panic!("{e:?}"));
+    tx.set_info(|i| {
+        i.name = "PNOZ X3P cog".into();
+        i.properties
+            .insert(cd::project_key(&spec.slug()), Value::Text(spec.to_toml()));
+        i.properties
+            .insert(format!("cog:{PNOZ_FILE}"), Value::Text(PNOZ_TOML.into()));
+        i.properties
+            .insert(format!("cog:{PNOZ_FILE}:st"), Value::Text(PNOZ_ST.into()));
+    })?;
+    let page = tx.add_page("PNOZ X3P")?;
+    let v24 = tx.add_potential("24V", PotentialKind::DcPositive)?;
+    let v0 = tx.add_potential("0V", PotentialKind::DcNegative)?;
+    let dev = |tx: &mut Tx<'_>, tag: &str, d: &str| {
+        let id = tx.add_device(DeviceTag::parse(tag).expect("tag"), d)?;
+        Ok::<_, novo_core::ModelError>((
+            id,
+            SymbolRole::Device {
+                device: id,
+                main: true,
+            },
+        ))
+    };
+    let (k1, k1_role) = dev(tx, "-K1", "PNOZ X3P")?;
+    tx.set_property(k1, "sim.cog", Some(Value::Text(PNOZ_FILE.into())))?;
+    let k = place_symbol(tx, &symbol, page, (100.0, 90.0), k1_role)?;
+    let place_lib = |tx: &mut Tx<'_>, key: &str, tag: &str, d: &str, at| -> Result<SymbolId> {
+        let (_, role) = dev(tx, tag, d)?;
+        place(tx, &library, page, key, at, role)
+    };
+    let s1 = place_lib(
+        tx,
+        "iec/safety/emergency_stop_2ch",
+        "-S1",
+        "Emergency stop",
+        (60.0, 30.0),
+    )?;
+    let s2 = place_lib(
+        tx,
+        "iec/operators/pushbutton_no",
+        "-S2",
+        "Start",
+        (200.0, 30.0),
+    )?;
+    let h1 = place_lib(
+        tx,
+        "iec/signalling/lamp_green",
+        "-H1",
+        "Safety circuit on",
+        (110.0, 150.0),
+    )?;
+    let h2 = place_lib(
+        tx,
+        "iec/signalling/lamp_red",
+        "-H2",
+        "Monitoring",
+        (150.0, 150.0),
+    )?;
+    let h3 = place_lib(
+        tx,
+        "iec/signalling/lamp_white",
+        "-H3",
+        "Status output Y32",
+        (190.0, 150.0),
+    )?;
+    let feed = |tx: &mut Tx<'_>, p, x, y| {
+        place(
+            tx,
+            &library,
+            page,
+            "iec/connectivity/potential_feed",
+            (x, y),
+            SymbolRole::PotentialFeed { potential: p },
+        )
+    };
+    let f24 = feed(tx, v24, 20.0, 10.0)?;
+    let f0 = feed(tx, v0, 20.0, 190.0)?;
+    let (p24, p0) = (Endpoint::pin(f24, 0), Endpoint::pin(f0, 0));
+    for n in ["A1", "Y31"] {
+        tx.connect(p24, pin(tx, k, n))?;
+    }
+    for n in ["A2"] {
+        tx.connect(p0, pin(tx, k, n))?;
+    }
+    // Y30 is the status supply's reference.
+    tx.connect(p0, pin(tx, k, "Y30"))?;
+    tx.connect(pin(tx, k, "S11"), pin(tx, s1, "11"))?;
+    tx.connect(pin(tx, s1, "12"), pin(tx, k, "S12"))?;
+    tx.connect(pin(tx, k, "S21"), pin(tx, s1, "21"))?;
+    tx.connect(pin(tx, s1, "22"), pin(tx, k, "S22"))?;
+    tx.connect(pin(tx, k, "S31"), pin(tx, k, "S32"))?;
+    tx.connect(pin(tx, k, "S33"), pin(tx, s2, "13"))?;
+    tx.connect(pin(tx, s2, "14"), pin(tx, k, "S34"))?;
+    tx.connect(p24, pin(tx, k, "13"))?;
+    tx.connect(pin(tx, k, "14"), pin(tx, h1, "X1"))?;
+    tx.connect(p24, pin(tx, k, "41"))?;
+    tx.connect(pin(tx, k, "42"), pin(tx, h2, "X1"))?;
+    tx.connect(pin(tx, k, "Y32"), pin(tx, h3, "X1"))?;
+    for h in [h1, h2, h3] {
+        tx.connect(pin(tx, h, "X2"), p0)?;
+    }
+    Ok(())
+}
+
 fn main() {
-    let out = std::env::args().nth(1).expect("usage: cog_fixture FILE");
+    let out = std::env::args()
+        .nth(1)
+        .expect("usage: cog_fixture FILE [pnoz]");
+    let pnoz = std::env::args().nth(2).as_deref() == Some("pnoz");
     let mut doc = Document::default();
-    doc.transact("Safety relay cog", build).expect("build");
+    if pnoz {
+        doc.transact("PNOZ X3P cog", build_pnoz).expect("build");
+    } else {
+        doc.transact("Safety relay cog", build).expect("build");
+    }
     let _ = std::fs::remove_file(&out);
     novo_storage::ProjectFile::create(std::path::Path::new(&out), doc.project()).expect("save");
     eprintln!("wrote {out}");
