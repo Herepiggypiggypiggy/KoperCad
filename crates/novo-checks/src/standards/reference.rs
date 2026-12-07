@@ -253,6 +253,20 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "9.2.3.4.2 makes the emergency stop category 0 or 1, gives it priority, says resetting must not restart the machine and refers to ISO 13850 for the function. 10.7 is only placement and device type.",
     ),
     r(
+        "iec60204.estop-station",
+        "9.2.3.4.2",
+        &["10.7"],
+        Checked,
+        "Source is ISO 13850 4.4.2 (2006 edition, a newer edition exists): a device at every operating position unless the risk assessment says it is not needed. The rule needs `station` on the operating devices; placement and reach are not judged. 9.2.3.4.2 is the 60204-1 clause for the emergency stop function.",
+    ),
+    r(
+        "iec60204.estop-label",
+        "9.2.3.4.2",
+        &["10.7"],
+        Checked,
+        "Source is ISO 13850 4.4.6 (2006 edition, a newer edition exists): the label carries symbol IEC 60417-5638. The rule reads the property `label_symbol`; the printed label itself is not checked.",
+    ),
+    r(
         "iec60204.coil-return",
         "9.4.3.1.2",
         &["9.4.3.1"],

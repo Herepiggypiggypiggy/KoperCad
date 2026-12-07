@@ -17,3 +17,4 @@ Backlog (Tadjiro, 2026-12-07): the Siemens SIL 3 E-stop example (S7-1500F, doc 2
 
 2026-12-07: norms thread read IEC 62061:2005, ISO 13850:2006 and 60204-1:2018: formulas, beta steps, SFF table, PFH bands and PL to SIL confirmed; clause pointers fixed (estop-reset 9.2.3.4.2, coil-return 9.4.3.1.2, both Checked). Not modelled: 13850 4.1.1 priority and 4.4.4 device-fault rule; coil-return exception for protective device contacts. Siemens published case still on the backlog.
 2026-12-07 follow-up: coil-return exception for protective devices (overload, breaker, fuse) done; nits (no SIL wording, route banner) done. Remaining: 13850 4.1.1 priority and 4.4.4 device fault, Siemens case, Cogs relay models.
+2026-12-07: stations and label rules done. Remaining: Siemens case, Cogs relay models into safety simulation.
