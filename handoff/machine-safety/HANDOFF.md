@@ -1,0 +1,11 @@
+# Machine safety (lane D) handoff, 2026-12-07
+
+Branch claude/project-thread-dx3w5w in kopercad, two commits pushed, no PR yet (no stacked PRs: wait for lane A PR 2518, head 805b8e9, to merge, then rebase).
+
+State: engines, project checks, two rules and the Safety window fields are built and tested (novo-safety 28 tests, novo-checks safety_functions 16, standards 88). novo-app builds. Not yet run: workspace clippy, full workspace tests, real-app QA, gate, golden --check.
+
+Resume: `export CARGO_TARGET_DIR=/tmp/tgt; cargo test -p novo-safety -p novo-checks`; app build takes ~12 min cold.
+Where the user finds it: Check > Safety functions (Route, Stop function, Reset), Issues list, Standards report (rules estop-reset, control-fault) when IEC 60204-1 is selected.
+Estimates: SIL route is labelled estimate; formulas are the usual closed forms, validated by hand-computed cases in crates/novo-safety/tests/iec62061.rs, not against SISTEMA or a licensed copy.
+Traps: new SafetyFunction defaults to kind estop (needs a stop category or it raises a problem); example project function is set to kind other. `Block` literals exist in app/example, so do not add Block fields without updating it. Golden s0 now has latching=true.
+Contacts: norms thread cmsg_01TV2QyH4AYw9X2aTmgUsuhCR76eLNMqcm8t9cHPwwVJzo checks clause claims; Cogs thread for relay models.
