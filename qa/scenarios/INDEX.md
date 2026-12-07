@@ -1082,6 +1082,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 61c-text-stress-matrix-1920 | Text stress matrix: every case page, fitted and zoomed (look at the pictures for text on text) | Schematic | 1920x1080 | slow | 578 | - |
 | 62-standards-pill-note | Standards findings are labelled in the Issues list (B-12) | Reports | both |  | 20 | - |
 | 620-escape-closes-window-in-reports | Escape closes a floating window while the Reports workspace is shown | Workspaces | both |  | 27 | - |
+| 62061-safety-sil-route-and-stop | Safety functions: IEC 62061 route, stop function and reset fields are there and reachable | Check | both |  | 21 | - |
 | 621-part-picker-takes-typing | Part picker takes a part number typed straight after Choose | Parts | 1366x768 |  | 24 | - |
 | 630-ctrl-n-from-3d-shows-schematic | New project from the 3D workspace shows the 3D set-up prompt for the empty cabinet | Workspaces | both |  | 11 | - |
 | 631-search-wire-numbers-runs-a-command | Command search: "wire numbers" runs a command, not the lesson of that name | Command search | both |  | 13 | - |

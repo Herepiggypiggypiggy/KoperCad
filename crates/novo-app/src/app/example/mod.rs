@@ -459,6 +459,7 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
         value: Some(b10d),
     };
     let mut f = SafetyFunction::new("Motor stop, ordinary stop not e-stop (illustrative values)");
+    f.kind = "other".into();
     f.blocks = vec![
         Block {
             category: "1".into(),
