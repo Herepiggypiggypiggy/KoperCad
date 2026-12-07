@@ -95,3 +95,56 @@ fn a_flipped_elbow_with_the_pointer_a_little_off_the_pin_matches_the_stored_rout
     let stored = geometry::wire_points(doc.project(), second).unwrap();
     assert_eq!(preview, stored);
 }
+
+#[test]
+fn pushbutton_return_takes_the_grid_channel_toward_its_terminal() {
+    for mirror in [1.0, -1.0] {
+        for reverse in [false, true] {
+            let mut doc = Document::default();
+            let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
+            let mut editor = Editor::default();
+            editor.set_connect_mode(ConnectMode::Never);
+            editor.auto_connect = false;
+            editor.begin_place("iec/operators/pushbutton_no", None);
+            editor.click(&mut doc, page, p(40.0, 40.0), TOL);
+            editor.begin_place("iec/terminals/terminal", None);
+            editor.click(&mut doc, page, p(40.0, 84.0), TOL);
+            editor.click(&mut doc, page, p(40.0 + mirror * 8.0, 84.0), TOL);
+            editor.leave_tool();
+            let button = symbol_at(&doc, page, p(40.0, 40.0));
+            let first = symbol_at(&doc, page, p(40.0, 84.0));
+            let second = symbol_at(&doc, page, p(40.0 + mirror * 8.0, 84.0));
+            editor.begin_wire();
+            let at = pin_pos(&doc, button, "14");
+            editor.click(&mut doc, page, at, TOL);
+            let at = pin_pos(&doc, first, "1");
+            editor.click(&mut doc, page, at, TOL);
+
+            let (mut start, mut end) = (pin_pos(&doc, button, "13"), pin_pos(&doc, second, "1"));
+            if reverse {
+                std::mem::swap(&mut start, &mut end);
+            }
+            editor.begin_wire();
+            editor.click(&mut doc, page, start, TOL);
+            editor.hover(&doc, page, end, TOL);
+            let preview = editor.preview(&doc, page).wire;
+            assert!(preview.len() >= 4, "{preview:?}");
+            assert!(
+                preview
+                    .iter()
+                    .all(|q| q.approx_eq(geometry::snap(*q, novo_symbols::GRID), geometry::EPS)),
+                "{preview:?}"
+            );
+            assert!(
+                preview
+                    .iter()
+                    .all(|q| q.x >= start.x.min(end.x) && q.x <= start.x.max(end.x)),
+                "the return should run toward the terminal: {preview:?}"
+            );
+            editor.click(&mut doc, page, end, TOL);
+            let wire = doc.project().wires().last().unwrap().id;
+            assert_eq!(geometry::wire_points(doc.project(), wire).unwrap(), preview);
+            assert!(novo_editor::overlap::page_overlaps(doc.project(), page).is_empty());
+        }
+    }
+}
