@@ -1,0 +1,33 @@
+@title Calculations: Assembly heat tab (example cabinet, statements, busbars, wiring)
+@area Calculations
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+click_text Check
+wait 5
+click_text Calculations
+wait 20
+click_text "Assembly heat"
+wait 20
+shot assembly-heat-default
+expect "Assembly heat"
+expect "Total"
+expect "(estimate)"
+expect "Loss data for every source"
+expect "Enclosure surface within its limit"
+check_layout
+click_text "Heat evenly spread"
+click_text "Air circulates freely"
+click_text "Conductors sized"
+click_text "Currents above 200 A laid out"
+wait 10
+shot assembly-heat-stated
+check_layout
+click_text "Add busbars"
+wait 10
+click_text "Add wiring"
+wait 10
+shot assembly-heat-bars-and-wiring
+expect "Busbars (typed)"
+expect "Wiring (typed)"
+check_layout
