@@ -355,3 +355,32 @@ fn importing_never_replaces_a_file_or_borrows_another_cogs_program() {
     assert!(e.contains("evil.st"), "{e}");
     assert!(!dir.path().join("evil.cog.toml").exists());
 }
+
+#[test]
+fn a_reopened_project_runs_its_embedded_cog_without_a_library_and_a_hostile_file_is_a_row() {
+    let (_dir, mut d) = drive();
+    let plant = draw(&mut d);
+    d.app
+        .wb
+        .live
+        .cogs
+        .library
+        .push((FILE.into(), Cog::from_texts(FILE, TOML, ST)));
+    d.app.assign_cog(plant.relay, Some(FILE));
+    // The library is gone (a project opened on another computer) and holds a hostile file.
+    let hostile = Cog::from_texts("evil.cog.toml", "program = \"../../x.st\"", "");
+    assert!(hostile.is_err());
+    let cogs = &mut d.app.wb.live.cogs;
+    cogs.library.clear();
+    cogs.library.push(("evil.cog.toml".into(), hostile));
+    cogs.loaded = true;
+    cogs.synced = None;
+    d.app.wb.live.cogs.window = true;
+    d.frame();
+    d.frame();
+    rest(&mut d);
+    assert!(!steps(&mut d, 10), "lamp off at rest");
+    hold(&mut d, plant.start, true);
+    assert!(steps(&mut d, 10), "the embedded copy runs the device");
+    assert!(d.app.wb.live.cogs.bench_mut().issues().is_empty());
+}
