@@ -404,3 +404,19 @@ fn a_motor_for_another_supply_voltage_is_ruled_out_and_a_silent_device_is_not_ce
     assert_eq!(get("M400"), Some(Confidence::Certain));
     assert_eq!(get("MDUAL"), Some(Confidence::Certain));
 }
+
+#[test]
+fn a_frequency_in_the_rating_text_is_not_a_voltage() {
+    let (mut doc, gate) = project();
+    let m = add(&mut doc, gate.main_page, "-M8", "iec/motors/motor_3ph");
+    set(&mut doc, m, "voltage_v", Value::Float(230.0));
+    set(&mut doc, m, "power_kw", Value::Float(4.0));
+    let mut catalog = Catalog::new();
+    // "400 V 50 Hz" once read as 50 to 400 V and fitted a 230 V circuit.
+    catalog.upsert(motor("HZ", 4.0, "400 V 50 Hz"));
+    catalog.upsert(motor("OK", 4.0, "230 V AC, 50/60 Hz"));
+    let found = orders(&catalog, &doc, m);
+    let get = |o: &str| found.iter().find(|(n, _)| n == o).map(|(_, c)| *c);
+    assert_eq!(get("HZ"), None, "{found:?}");
+    assert_eq!(get("OK"), Some(Confidence::Certain));
+}

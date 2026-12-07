@@ -222,27 +222,62 @@ fn breaks_faults(role: Option<Role>) -> bool {
 }
 
 /// The lowest and highest voltage a rating text covers: `400 V`,
-/// `3 x 400 V AC`, `230/400 V`, `0.6/1 kV`, `100 to 240 V AC`.
+/// `3 x 400 V AC`, `230/400 V`, `0.6/1 kV`, `100 to 240 V AC`. Only numbers
+/// tied to a volt unit count: in `400 V 50 Hz` the 50 is a frequency.
 pub fn volt_range(text: &str) -> Option<(f64, f64)> {
     let lower = text.to_lowercase();
-    let tail = lower.rsplit('x').next().unwrap_or(&lower);
-    let kilo = tail.contains("kv");
+    let tail = lower.rsplit(" x ").next().unwrap_or(&lower);
+    let chars: Vec<char> = tail.chars().collect();
     let mut range: Option<(f64, f64)> = None;
-    let mut digits = String::new();
-    for c in tail.chars().chain(std::iter::once(' ')) {
-        if c.is_ascii_digit() || (c == '.' && !digits.is_empty()) {
-            digits.push(c);
-        } else if !digits.is_empty() {
-            if let Ok(n) = digits.parse::<f64>() {
-                range = Some(range.map_or((n, n), |(lo, hi)| (lo.min(n), hi.max(n))));
+    let mut group: Vec<f64> = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c.is_ascii_digit() {
+            let start = i;
+            while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '.') {
+                i += 1;
             }
-            digits.clear();
+            if let Ok(n) = chars[start..i].iter().collect::<String>().parse::<f64>() {
+                group.push(n);
+            }
+            continue;
         }
+        // Separators inside a group: `/`, `-`, `to`, spaces.
+        let rest: String = chars[i..].iter().collect();
+        let rest_trim = rest.trim_start();
+        let is_sep = c == '/' || c == '-' || c == ' ' || rest.starts_with("to ");
+        let unit = rest_trim
+            .strip_prefix("kv")
+            .filter(|r| !r.starts_with('a'))
+            .map(|r| (1000.0, r))
+            .or_else(|| {
+                rest_trim
+                    .strip_prefix('v')
+                    .filter(|r| !r.starts_with('a') && !r.starts_with("ar"))
+                    .map(|r| (1.0, r))
+            });
+        if !group.is_empty()
+            && let Some((k, _)) = unit
+        {
+            // A volt unit closes the group.
+            for n in group.drain(..) {
+                let v = n * k;
+                range = Some(range.map_or((v, v), |(lo, hi)| (lo.min(v), hi.max(v))));
+            }
+            // Skip past the unit letters.
+            while i < chars.len() && (chars[i] == ' ' || chars[i] == 'k' || chars[i] == 'v') {
+                i += 1;
+            }
+            continue;
+        }
+        if !group.is_empty() && !is_sep {
+            // Some other unit (Hz, A, kW): its numbers are not volts.
+            group.clear();
+        }
+        i += if rest.starts_with("to ") { 3 } else { 1 };
     }
-    range.map(|(lo, hi)| {
-        let k = if kilo { 1000.0 } else { 1.0 };
-        (lo * k, hi * k)
-    })
+    range
 }
 
 /// The highest voltage a rating text covers.
@@ -429,5 +464,15 @@ mod tests {
         assert_eq!(rated_volts("none"), None);
         assert_eq!(volt_range("230/400 V"), Some((230.0, 400.0)));
         assert_eq!(volt_range("100 to 240 V AC"), Some((100.0, 240.0)));
+        assert_eq!(volt_range("400 V 50 Hz"), Some((400.0, 400.0)));
+        assert_eq!(volt_range("50 Hz 400 V"), Some((400.0, 400.0)));
+        assert_eq!(volt_range("400V, 50/60 Hz"), Some((400.0, 400.0)));
+        assert_eq!(volt_range("24VDC"), Some((24.0, 24.0)));
+        assert_eq!(volt_range("5 kVA"), None);
+        assert_eq!(volt_range("230 V AC, 50/60 Hz"), Some((230.0, 230.0)));
+        assert_eq!(volt_range("400 V / 50 Hz"), Some((400.0, 400.0)));
+        assert_eq!(volt_range("16 A"), None);
+        assert_eq!(volt_range("24"), None);
+        assert_eq!(rated_volts("3 x 400 V 50 Hz"), Some(400.0));
     }
 }

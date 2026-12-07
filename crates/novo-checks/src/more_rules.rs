@@ -398,8 +398,17 @@ pub(crate) fn part_rating(cx: &Context<'_>, out: &mut Vec<Problem>) {
                     ProblemKind::PartRating,
                     vec![device.id.into()],
                     format!(
-                        "{} has {} {}, too small: {how}",
-                        device.tag, part.manufacturer, part.order_number
+                        "{} has {} {}, {}: {how}",
+                        device.tag,
+                        part.manufacturer,
+                        part.order_number,
+                        // Too small is a current; a voltage or a breaking
+                        // capacity does not fit.
+                        if how.contains("voltage") || how.contains("break") {
+                            "does not fit"
+                        } else {
+                            "too small"
+                        }
                     ),
                 ));
             }
