@@ -67,6 +67,11 @@ fn load(tx: &mut Tx<'_>, page: novo_core::PageId, y: f64, tag: &str) -> SymbolId
 }
 
 fn plant() -> Plant {
+    plant_with(true)
+}
+
+/// `poles`: the relay symbol draws its contacts as poles; without, it is a block symbol.
+fn plant_with(poles: bool) -> Plant {
     let mut doc = Document::default();
     let (p, _) = doc
         .transact("Draw", |tx| {
@@ -98,7 +103,9 @@ fn plant() -> Plant {
                 .iter()
                 .map(|(a, b)| vec![pin_of(a), pin_of(b)])
                 .collect();
-            tx.update::<novo_core::SymbolInstance>(k, |s| s.pass_through = groups)?;
+            if poles {
+                tx.update::<novo_core::SymbolInstance>(k, |s| s.pass_through = groups)?;
+            }
             let feed = |tx: &mut Tx<'_>, y, p| {
                 tx.place_symbol(
                     page,
@@ -265,4 +272,27 @@ fn a_start_loop_closed_before_the_channels_are_healthy_does_not_start() {
     rig.set(plant.start, true);
     rig.run(0.1);
     assert!(rig.lit(plant.lamp_main));
+}
+
+#[test]
+fn a_block_symbol_without_drawn_contacts_still_switches() {
+    // The built-in safety relay is a block: its 13-14 is no pole of the symbol.
+    let plant = plant_with(false);
+    let mut rig = Rig::new(&plant);
+    rig.run(0.2);
+    assert!(rig.bench.issues().is_empty(), "{:?}", rig.bench.issues());
+    assert!(!rig.lit(plant.lamp_main));
+    assert!(rig.lit(plant.lamp_aux), "41-42 closed at rest");
+    rig.set(plant.start, true);
+    rig.run(0.2);
+    assert!(
+        rig.lit(plant.lamp_main),
+        "13-14 closed through the cog's own link"
+    );
+    assert!(!rig.lit(plant.lamp_aux));
+    assert!(rig.lit(plant.lamp_status));
+    rig.set(plant.estop1, false);
+    rig.run(0.2);
+    assert!(!rig.lit(plant.lamp_main));
+    assert!(rig.lit(plant.lamp_aux));
 }

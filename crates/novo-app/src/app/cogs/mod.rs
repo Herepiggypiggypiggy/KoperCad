@@ -23,7 +23,13 @@ use novo_sim::cog::{COG_KEY, Cog, CogBench, CogError, list_cogs, load_cog};
 use super::{Level, NovoApp};
 
 /// The cogs that ship with the program, as `(file, program file, texts)`.
-const EXAMPLES: [(&str, &str, &str, &str); 3] = [
+const EXAMPLES: [(&str, &str, &str, &str); 5] = [
+    (
+        "safety-relay-2ch.cog.toml",
+        "safety-relay-2ch.st",
+        include_str!("../../../assets/cogs/safety-relay-2ch.cog.toml"),
+        include_str!("../../../assets/cogs/safety-relay-2ch.st"),
+    ),
     (
         "pnoz-x3p.cog.toml",
         "pnoz-x3p.st",
@@ -37,10 +43,16 @@ const EXAMPLES: [(&str, &str, &str, &str); 3] = [
         include_str!("../../../assets/cogs/on-delay-relay.st"),
     ),
     (
-        "phase-failure-relay.cog.toml",
-        "phase-failure-relay.st",
-        include_str!("../../../assets/cogs/phase-failure-relay.cog.toml"),
-        include_str!("../../../assets/cogs/phase-failure-relay.st"),
+        "phase-monitor-relay.cog.toml",
+        "phase-monitor-relay.st",
+        include_str!("../../../assets/cogs/phase-monitor-relay.cog.toml"),
+        include_str!("../../../assets/cogs/phase-monitor-relay.st"),
+    ),
+    (
+        "ats-3p.cog.toml",
+        "ats-3p.st",
+        include_str!("../../../assets/cogs/ats-3p.cog.toml"),
+        include_str!("../../../assets/cogs/ats-3p.st"),
     ),
 ];
 

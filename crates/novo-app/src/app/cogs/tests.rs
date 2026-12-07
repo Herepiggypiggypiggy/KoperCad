@@ -255,3 +255,85 @@ fn a_missing_cog_is_reported_and_the_device_stays_at_rest() {
         issues[0].text
     );
 }
+
+#[test]
+fn every_example_cog_loads() {
+    for (file, _, toml, st) in super::EXAMPLES {
+        Cog::from_texts(file, toml, st).unwrap_or_else(|e| panic!("{file}: {e}"));
+    }
+}
+
+fn example(file: &str) -> Cog {
+    let (_, _, toml, st) = super::EXAMPLES.iter().find(|e| e.0 == file).unwrap();
+    Cog::from_texts(file, toml, st).unwrap()
+}
+
+fn scan(r: &mut novo_sim::program::Runtime, seconds: f64) {
+    for _ in 0..(seconds / 0.02).round() as usize {
+        r.scan(20_000).unwrap();
+    }
+}
+
+fn bit(r: &novo_sim::program::Runtime, a: &str) -> bool {
+    r.output_bool(novo_sim::program::Address::parse(a).unwrap())
+}
+
+fn input(r: &mut novo_sim::program::Runtime, a: &str, v: bool) {
+    r.set_input_bool(novo_sim::program::Address::parse(a).unwrap(), v);
+}
+
+#[test]
+fn the_ats_example_transfers_breaks_before_it_makes_and_returns() {
+    let cog = example("ats-3p.cog.toml");
+    let mut r = cog.runtime();
+    for (a, v) in [("%IX0.0", true), ("%IX0.1", true), ("%IX0.2", true)] {
+        input(&mut r, a, v);
+    }
+    scan(&mut r, 0.2);
+    assert!(bit(&r, "%QX0.0") && !bit(&r, "%QX0.1"), "on mains");
+    input(&mut r, "%IX0.0", false);
+    scan(&mut r, 1.5);
+    assert!(
+        bit(&r, "%QX0.0"),
+        "mains loss shorter than the delay: stays"
+    );
+    scan(&mut r, 0.7);
+    assert!(
+        !bit(&r, "%QX0.0") && !bit(&r, "%QX0.1"),
+        "open between sources"
+    );
+    scan(&mut r, 0.6);
+    assert!(!bit(&r, "%QX0.0") && bit(&r, "%QX0.1"), "on the generator");
+    input(&mut r, "%IX0.0", true);
+    scan(&mut r, 4.0);
+    assert!(bit(&r, "%QX0.1"), "mains must be back for the return delay");
+    scan(&mut r, 2.0);
+    scan(&mut r, 0.6);
+    assert!(bit(&r, "%QX0.0") && !bit(&r, "%QX0.1"), "back on mains");
+    // Never both at once, at any scan of a full transfer cycle.
+    let mut r = cog.runtime();
+    for (a, v) in [("%IX0.0", true), ("%IX0.1", true), ("%IX0.2", true)] {
+        input(&mut r, a, v);
+    }
+    for step in 0..2000 {
+        input(&mut r, "%IX0.0", (step / 400) % 2 == 0);
+        scan(&mut r, 0.02);
+        assert!(!(bit(&r, "%QX0.0") && bit(&r, "%QX0.1")));
+    }
+}
+
+#[test]
+fn the_phase_monitor_example_waits_for_both_pairs_and_drops_at_once() {
+    let cog = example("phase-monitor-relay.cog.toml");
+    let mut r = cog.runtime();
+    assert!(r.set("settle", novo_sim::program::Value::Int(1_000_000)));
+    input(&mut r, "%IX0.0", true);
+    input(&mut r, "%IX0.1", true);
+    scan(&mut r, 0.9);
+    assert!(!bit(&r, "%QX0.0") && bit(&r, "%QX0.1"));
+    scan(&mut r, 0.3);
+    assert!(bit(&r, "%QX0.0") && !bit(&r, "%QX0.1"));
+    input(&mut r, "%IX0.1", false);
+    scan(&mut r, 0.04);
+    assert!(!bit(&r, "%QX0.0") && bit(&r, "%QX0.1"));
+}

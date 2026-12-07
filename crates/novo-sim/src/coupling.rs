@@ -163,7 +163,11 @@ fn rest_of(symbol: &SymbolInstance) -> Option<(Rest, Delay)> {
             return None;
         }
         Rest::Changeover
-    } else if name == "nc" || name.ends_with("_nc") || name == "emergency_stop" {
+    } else if name == "nc"
+        || name.ends_with("_nc")
+        || name == "emergency_stop"
+        || name.starts_with("emergency_stop_")
+    {
         Rest::Closed
     } else {
         Rest::Open

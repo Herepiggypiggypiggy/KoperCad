@@ -33,6 +33,14 @@ pub struct Problem {
     pub text: String,
 }
 
+/// A contact between two terminals: a pole the device's symbol draws, or, on
+/// a block symbol that draws none, a link the cog adds between the two pins.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Contact {
+    Pole(SymbolId, usize),
+    Link(Endpoint, Endpoint),
+}
+
 /// One device with its model, program state and last result.
 #[derive(Debug, Clone)]
 struct Bound {
@@ -44,8 +52,8 @@ struct Bound {
     /// Every symbol of the device; their own poles never count as an
     /// external path.
     symbols: BTreeSet<SymbolId>,
-    /// The poles each `switch_contacts` output moves.
-    poles: BTreeMap<Address, Vec<(SymbolId, usize)>>,
+    /// The contacts each `switch_contacts` output moves.
+    poles: BTreeMap<Address, Vec<Contact>>,
     /// The inputs read at the last scan.
     inputs: BTreeMap<Address, bool>,
     /// The outputs after the last scan; all off at rest.
@@ -181,10 +189,16 @@ impl Bound {
                     let mut found = Vec::new();
                     for [a, b] in pairs {
                         match pole_between(&symbols, a, b) {
-                            Some(p) => found.push(p),
-                            None => notes.push(format!(
-                                "{what}: no contact between {a} and {b} on the device"
-                            )),
+                            Some((s, g)) => found.push(Contact::Pole(s, g)),
+                            None => match (terminals.get(a), terminals.get(b)) {
+                                (Some(&(sa, pa)), Some(&(sb, pb))) => found.push(Contact::Link(
+                                    Endpoint::pin(sa, pa),
+                                    Endpoint::pin(sb, pb),
+                                )),
+                                _ => notes.push(format!(
+                                    "{what}: the device has no terminals {a} and {b}"
+                                )),
+                            },
                         }
                     }
                     poles.insert(*address, found);
@@ -233,7 +247,13 @@ impl Bound {
     }
 
     /// Reads every input off the solved circuit.
-    fn read(&mut self, project: &Project, netlist: &Netlist, settled: &Settled) {
+    fn read(
+        &mut self,
+        project: &Project,
+        netlist: &Netlist,
+        settled: &Settled,
+        links: &[(DeviceId, Endpoint, Endpoint)],
+    ) {
         let potential = |name: &str| {
             self.pin(name)
                 .and_then(|e| settled.solution.of(netlist, e).potential())
@@ -247,7 +267,13 @@ impl Bound {
                 }
                 Sense::ExternalPathsClosed { pairs } => {
                     let adj = adjacency.get_or_insert_with(|| {
-                        external_edges(project, netlist, &settled.poles, &self.symbols)
+                        external_edges(
+                            project,
+                            netlist,
+                            &settled.poles,
+                            &self.symbols,
+                            links.iter().filter(|l| l.0 != self.device),
+                        )
                     });
                     pairs.iter().all(|[a, b]| match (self.pin(a), self.pin(b)) {
                         (Some(a), Some(b)) => match (netlist.net_of(a), netlist.net_of(b)) {
@@ -324,13 +350,23 @@ fn pole_between(
 }
 
 /// Net-to-net edges of every closed pole that does not belong to `skip`.
-fn external_edges(
+fn external_edges<'a>(
     project: &Project,
     netlist: &Netlist,
     poles: &PoleState,
     skip: &BTreeSet<SymbolId>,
+    links: impl Iterator<Item = &'a (DeviceId, Endpoint, Endpoint)>,
 ) -> Vec<Vec<usize>> {
     let mut edges = vec![Vec::new(); netlist.nets().len()];
+    // Contacts other cogs have closed on block symbols.
+    for &(_, a, b) in links {
+        if let (Some(a), Some(b)) = (netlist.net_of(a), netlist.net_of(b))
+            && a != b
+        {
+            edges[a.0 as usize].push(b.0 as usize);
+            edges[b.0 as usize].push(a.0 as usize);
+        }
+    }
     for symbol in project.symbols().filter(|s| !skip.contains(&s.id)) {
         for (g, group) in symbol.pass_through.iter().enumerate() {
             if !poles.is_closed(symbol.id, g) {
@@ -497,11 +533,16 @@ impl CogBench {
                 match action {
                     Action::SwitchContacts { .. } => {
                         let closed = b.on(address);
-                        for &pole in b.poles.get(&address).into_iter().flatten() {
-                            if closed {
-                                faults.welded.insert(pole);
-                            } else {
-                                faults.stuck_open.insert(pole);
+                        for &contact in b.poles.get(&address).into_iter().flatten() {
+                            match contact {
+                                Contact::Pole(s, g) if closed => {
+                                    faults.welded.insert((s, g));
+                                }
+                                Contact::Pole(s, g) => {
+                                    faults.stuck_open.insert((s, g));
+                                }
+                                Contact::Link(a, b) if closed => faults.defects.links.push((a, b)),
+                                Contact::Link(..) => {}
                             }
                         }
                     }
@@ -541,8 +582,21 @@ impl CogBench {
         dt: f64,
     ) -> bool {
         let mut changed = false;
+        let links: Vec<(DeviceId, Endpoint, Endpoint)> = self
+            .bound
+            .iter()
+            .flat_map(|b| {
+                b.poles.iter().flat_map(move |(address, list)| {
+                    let closed = b.on(*address);
+                    list.iter().filter_map(move |c| match c {
+                        Contact::Link(x, y) if closed => Some((b.device, *x, *y)),
+                        _ => None,
+                    })
+                })
+            })
+            .collect();
         for b in &mut self.bound {
-            b.read(project, netlist, settled);
+            b.read(project, netlist, settled, &links);
             changed |= b.scan(dt);
         }
         changed
