@@ -625,7 +625,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21086-cooling-selection-1366 | Cooling selection (1366): finished run, proposal, balance, closed enclosure, scrolling, Cabinet panel | Heat | 1366x768 |  | 56 | - |
 | 21087-plc-files | PLC exports: I/O list, PLCopen, TIA, Studio 5000 and address plan written and kept | Reports | both |  | 54 | - |
 | 21088-punch-list-step-files | Punch list PDF and STEP cabinet model written and kept for inspection | Reports | both |  | 20 | - |
-| 21089-export-files-example | Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML | Reports | both |  | 47 | - |
+| 21089-export-files-example | Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML | Reports | both |  | 51 | - |
 | 2109-wire-list-torque-visible | Wire list: the Torque column is in view or its header shows at 1366 | Reports | both |  | 10 | - |
 | 21090-export-files-wiring-dxf-change-report | Wiring plan DXF and change report written and kept for inspection | Reports | both |  | 40 | - |
 | 21091-spec-sheet-file | Spec sheet workbook written and kept for inspection | Reports | both |  | 24 | - |
