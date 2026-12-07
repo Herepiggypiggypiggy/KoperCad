@@ -74,7 +74,7 @@ rules! {
         None;
     IEC_PE_SIZE = "iec60204.pe-size", Iec60204, "8.2.2",
         "Protective conductor cross-section", Error,
-        "A protective conductor is at least as large as the phase conductors it accompanies, up to 16 mm², then 16 mm², then half the phase size above 35 mm².",
+        "A protective conductor is at least as large as the phase conductors it accompanies, up to 16 mm², then 16 mm², then half the phase size above 35 mm² (Table 1).",
         "Cross-sections on the wires (or cable cores) at a device's phase and PE connections.",
         Some("The size steps (16 mm² and 35 mm²) are the usual ones for copper; confirm them for your edition and conductor material.");
     IEC_CONDUCTOR_AMPACITY = "iec60204.conductor-ampacity", Iec60204, "12.4",
@@ -98,46 +98,46 @@ rules! {
         "Wire colours and which circuit each wire is in (power or control, from the devices on its net).",
         Some("Colour choices as the edition names them; the table can be overridden per project with `standards.iec60204.colour.*`.");
     IEC_CONTROL_VOLTAGE = "iec60204.control-voltage", Iec60204, "9.1.2",
-        "Control circuit voltage", Error,
-        "Control circuit voltage stays below the limit for ac and for dc.",
-        "The voltage on the potentials of control circuits.",
-        Some("Limits: 277 V ac and 250 V dc as understood for the edition; override with `standards.iec60204.max_control_ac_v` and `max_control_dc_v`.");
+        "Control circuit voltage", Warning,
+        "Control circuit voltage is preferably no higher than 230 V ac at 50 Hz, 277 V ac at 60 Hz and 220 V dc.",
+        "The voltage on the potentials of control circuits, and `machine.frequency_hz` (50 Hz when not stated).",
+        Some("Preferred limits of the 2018 edition: 230 V ac at 50 Hz, 277 V ac at 60 Hz, 220 V dc; override with `standards.iec60204.max_control_ac_v` and `max_control_dc_v`.");
     IEC_CONTROL_SUPPLY = "iec60204.control-supply", Iec60204, "9.1.1",
         "Control circuit supply", Warning,
         "AC control circuits are fed from their own source (a control transformer), not straight from the power supply potentials.",
         "Potentials of control circuits and where else they are used.",
         None;
-    IEC_CONTROL_PROTECTION = "iec60204.control-protection", Iec60204, "7.2.3",
+    IEC_CONTROL_PROTECTION = "iec60204.control-protection", Iec60204, "7.2.4",
         "Control circuit overcurrent protection", Warning,
         "Control circuits are protected against overcurrent by a fuse or breaker between the source and the control devices.",
         "A supply feed and the devices between it and the control devices.",
         None;
-    IEC_SHORT_CIRCUIT_PROTECTION = "iec60204.short-circuit-protection", Iec60204, "7.2",
+    IEC_SHORT_CIRCUIT_PROTECTION = "iec60204.short-circuit-protection", Iec60204, "7.2.3",
         "Short-circuit protection of power circuits", Error,
         "Every power load is reached from the supply only through a fuse or breaker.",
         "A supply feed and the devices between it and each motor, drive or heater.",
         None;
-    IEC_MOTOR_OVERLOAD = "iec60204.motor-overload", Iec60204, "7.3",
+    IEC_MOTOR_OVERLOAD = "iec60204.motor-overload", Iec60204, "7.3.1",
         "Motor overload protection", Error,
-        "Every motor is protected against overload: an overload relay, a motor protection breaker, a drive, or a thermal sensor in the motor.",
-        "A supply feed, the devices between it and each motor, or the motor property `thermal_protection = true`.",
+        "Every motor above 0.5 kW is protected against overheating: an overload relay, a motor protection breaker, a drive, or a thermal sensor in the motor.",
+        "A supply feed, the devices between it and each motor, or the motor property `thermal_protection = true`; a motor stating `power_kw` of 0.5 or less is exempt.",
         None;
-    IEC_ESTOP_PRESENT = "iec60204.estop-present", Iec60204, "9.2.3.4",
+    IEC_ESTOP_PRESENT = "iec60204.estop-present", Iec60204, "9.2.3.4.2",
         "Emergency stop device present", Error,
         "The machine has an emergency stop device, unless the project states that none is required.",
         "An emergency stop or pull-cord symbol, or the project property `machine.estop_required = false`.",
         None;
-    IEC_ESTOP_CONTACT = "iec60204.estop-contact", Iec60204, "10.7",
+    IEC_ESTOP_CONTACT = "iec60204.estop-contact", Iec60204, "10.7.2",
         "Emergency stop has a break contact", Error,
         "An emergency stop device opens a normally closed contact, so a broken wire stops the machine.",
         "The library symbol of each emergency stop device.",
         None;
-    IEC_ESTOP_COLOUR = "iec60204.estop-colour", Iec60204, "10.7.3",
+    IEC_ESTOP_COLOUR = "iec60204.estop-colour", Iec60204, "10.2.1",
         "Emergency stop colours", Warning,
         "The actuator is red on a yellow background.",
         "The device or part properties `actuator_colour` and `background_colour`.",
         None;
-    IEC_STOP_CATEGORY = "iec60204.stop-category", Iec60204, "9.2.2",
+    IEC_STOP_CATEGORY = "iec60204.stop-category", Iec60204, "9.2.3.4.2",
         "Emergency stop category", Error,
         "An emergency stop works as stop category 0 or 1, never 2.",
         "The device or part property `stop_category` (0, 1 or 2).",
@@ -147,7 +147,7 @@ rules! {
         "A push-button's colour fits its function: start/on green, stop/off red, reset blue, with black, grey and white for neutral use.",
         "The device property `function` and the device or part property `actuator_colour`.",
         None;
-    IEC_INDICATOR_COLOUR = "iec60204.indicator-colour", Iec60204, "10.3",
+    IEC_INDICATOR_COLOUR = "iec60204.indicator-colour", Iec60204, "10.3.2",
         "Indicator light colours", Warning,
         "A pilot lamp's colour fits what it says: red for danger, yellow for abnormal, green for normal, blue for action required, white for neutral.",
         "The device property `function` on the lamp, and its symbol (`lamp_red` ...) or `lens_colour`.",
@@ -156,6 +156,22 @@ rules! {
         "Equipment marking data", Warning,
         "The data the equipment nameplate carries is stated: rated voltage, phases, frequency and full-load current.",
         "The project properties `machine.rated_voltage_v`, `machine.phases`, `machine.frequency_hz`, `machine.full_load_current_a`.",
+        None;
+
+    IEC_PHASE_SEQUENCE = "iec60204.phase-sequence", Iec60204, "7.8",
+        "Phase sequence protection", Warning,
+        "Where a wrong phase sequence of the supply can be dangerous or damage the machine, a phase sequence protection is fitted.",
+        "The project properties `machine.phases` (3) and `machine.phase_sequence_risk` (true/false, from the risk assessment), and a device or part with `phase_sequence_monitor = true`.",
+        None;
+    IEC_EARTH_FAULT = "iec60204.earth-fault-protection", Iec60204, "7.7",
+        "Earth-fault protection", Warning,
+        "Where additional earth-fault protection is wanted it is present, and it is a type B residual-current device when drives can put a dc component into the fault current.",
+        "The project property `machine.earth_fault_protection` (true/false); residual-current devices drawn (symbol or device property `earth_fault_protection = true`) and their `rcd_type` (AC, A, F, B).",
+        None;
+    IEC_CONTROL_INSULATION_FAULT = "iec60204.control-insulation-fault", Iec60204, "9.4.3.1",
+        "Insulation faults in control circuits", Warning,
+        "Control circuits are arranged so that an insulation fault cannot cause unintended starting, a dangerous movement or a machine that cannot be stopped: one of the four methods a) to d) is chosen, and the marks of that method are present.",
+        "The project property `machine.control_insulation_method` (a, b, c or d); for a) the 0 V, L- or neutral potential of the control devices connected to protective earth, for b) a device or part with `insulation_monitor = true` and the common conductor not on protective earth, for c) a transformer pin named CT, MID or CENTRE on protective earth.",
         None;
 
     // ----- NFPA 79 -------------------------------------------------------

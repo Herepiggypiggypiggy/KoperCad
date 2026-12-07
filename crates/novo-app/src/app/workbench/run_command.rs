@@ -30,6 +30,9 @@ impl NovoApp {
         argument: Option<&str>,
     ) {
         crate::diag::note_command(id);
+        if id.starts_with("export.") {
+            self.wb.exports.command = id.to_owned();
+        }
         self.learn_command(id);
         // The other Simulate commands open their own views: the live view
         // does not stay switched on behind them.
@@ -500,6 +503,7 @@ impl NovoApp {
             "check.calculations" => self.toggle_calculations(),
             "check.electrical_inputs" => self.toggle_electrical(),
             "check.safety" => self.toggle_safety(),
+            "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
             "check.next_problem" => self.step_problem(true),
             "check.previous_problem" => self.step_problem(false),

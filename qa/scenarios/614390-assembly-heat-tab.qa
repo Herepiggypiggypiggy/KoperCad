@@ -13,7 +13,7 @@ shot assembly-heat-default
 expect "Assembly heat"
 expect "Total"
 expect "(estimate)"
-expect "Loss data for every source"
+expect "Loss data from the makers"
 expect "Enclosure surface within its limit"
 check_layout
 click_text "Heat evenly spread"

@@ -284,6 +284,12 @@ pub fn golden() -> Golden {
             standards::set_info_property(tx, "machine.phases", Some(3i64.into()))?;
             standards::set_info_property(tx, "machine.installation_method", Some("C".into()))?;
             standards::set_info_property(tx, "machine.frequency_hz", Some(50i64.into()))?;
+            standards::set_info_property(tx, "machine.phase_sequence_risk", Some(false.into()))?;
+            standards::set_info_property(
+                tx,
+                "machine.control_insulation_method",
+                Some("d".into()),
+            )?;
             standards::set_info_property(tx, "machine.full_load_current_a", Some(5.0.into()))?;
             standards::set_info_property(tx, "supply.short_circuit_ka", Some(10.0.into()))?;
             standards::set_info_property(tx, "panel.sccr_ka", Some(65.0.into()))?;

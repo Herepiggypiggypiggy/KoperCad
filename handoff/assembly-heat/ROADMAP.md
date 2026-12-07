@@ -15,5 +15,6 @@ Next (in order)
 5. Maker ambient limit per device (key `max_ambient_c` is read already); terminal rise limit (70 K) needs maker data.
 
 Open questions
-- The conditions list (rating up to 1600 A, 80 % load share, even heat, free air, sized conductors, above 200 A layout) is from memory of the calculation route, not a read of the clause (our copy is a scan with a foreign licence stamp). Confirm each in a licensed copy.
-- The breaker fallback (0.12 V per pole) is a stand-in, not the circuit-breaker standard's table.
+- Conditions were checked against the IEC 61439-1:2020 copy by the norms thread (2026-12-07, OCR): general conditions are 10.10.4.1 a to g; 10.10.4.3 is the TR 60890 route up to 1600 A; 10.10.4.2 (single compartment) has its own 630 A limit and is not built. Our copy carries a foreign licence stamp: buy KoperVonk's own.
+- Not built: IEC TR 60890 curve route, single-compartment route 10.10.4.2 with the enclosure maker's loss capability, Annex H k4/kb current conversion, Annex K displacement factor and Table K.2, terminal 70 K check (needs maker data), adjusted limits above 35 C ambient (reported as open, not computed).
+- The breaker fallback (0.12 V per pole) is a stand-in, not the circuit-breaker standard's table; a fallback never counts as the maker data 10.10.4.1 b asks for.

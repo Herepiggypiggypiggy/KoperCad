@@ -135,7 +135,7 @@ impl NovoApp {
                     }
                 });
 ui.weak(
-                    "The report assists the engineer: the rules are a subset of the standard, not a certification. IEC 60204-1 clause numbers are unverified (no licensed copy was used) and verdicts marked planning value rest on numbers not yet checked against your licensed standard.",
+                    "The report assists the engineer: the rules are a subset of the standard, not a certification. IEC 60204-1 clause numbers were read in the 2018 edition; NFPA 79 and UL 508A clause numbers are unverified, and verdicts marked planning value rest on numbers not yet checked against your licensed standard.",
                 );
                 ui.add_space(6.0);
                 egui::ScrollArea::vertical().show(ui, |ui| {
