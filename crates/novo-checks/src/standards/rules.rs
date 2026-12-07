@@ -193,6 +193,11 @@ rules! {
         "The terminal for the external protective conductor is marked with the letters PE, and a terminal marked PE is a protective-earth terminal.",
         "Terminal names and kinds on the terminal strips.",
         None;
+    IEC_PE_PRESENT = "iec60204.pe-terminal-present", Iec60204, "5.2",
+        "External PE terminal per incoming supply", Error,
+        "Each incoming supply has an external terminal for the protective conductor in the same terminal strip, able to take the protective conductor the phase conductors call for (up to 16 mm² the phase size, then 16 mm², then half above 35 mm²).",
+        "Terminal strips with terminals that feed a line potential, their PE terminals, the cross-sections of the wires on the supply terminals and the conductor range of the PE terminal's part.",
+        None;
     IEC_MIN_SECTION = "iec60204.min-section", Iec60204, "12.2",
         "Smallest conductor cross-section", Error,
         "No copper conductor is smaller than the smallest section for its use: main and control circuits, single conductors and cable cores, inside and outside enclosures each have a floor.",

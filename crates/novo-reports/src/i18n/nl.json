@@ -3,6 +3,12 @@
   "name": "Nederlands",
   "decimal": ",",
   "entries": {
+    "Incoming supply terminal marking": "Markering van de binnenkomende voedingsklemmen",
+    "Protective-earth terminal marking": "Markering van de PE-klem",
+    "External PE terminal per incoming supply": "Externe PE-klem per binnenkomende voeding",
+    "Smallest conductor cross-section": "Kleinste geleiderdoorsnede",
+    "Voltage drop in the machine wiring": "Spanningsval in de machinebedrading",
+    "Wire size at terminal": "Draaddikte op klem",
     "+Ends": "+Einden",
     "Address": "Adres",
     "Allowed mm²": "Toegestaan mm²",

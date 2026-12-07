@@ -10,7 +10,8 @@ Done
 - Reference layer entries (`IEC_CLAUSES`), planning-value register entries, fix hints.
 
 Next
-- 5.2: an external PE terminal per incoming supply in the same compartment, sized by Table 1 (presence and size not checked yet).
+- `iec60204.pe-terminal-present` (5.2) built; the strip stands in for the compartment, the size branch has no test yet (needs terminal symbols with wires and a part range).
+- Dutch: rule titles and the Check kind are in `nl.json`; requirement texts of the standards document have no translation path yet.
 - 60445 code table (not on file) would confirm the supply codes; status stays "points elsewhere".
 - Annex B thermal PE sizing uses k 143/176 (30 C start); `wire_conductors` uses the more cautious 115/143, left unchanged on purpose.
 - Table 3 of 61439-1 (door PE by device current) and unprotected conductor lengths (Table 4) are not built.

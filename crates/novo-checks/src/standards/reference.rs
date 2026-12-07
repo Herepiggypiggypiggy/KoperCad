@@ -316,6 +316,13 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "5.2 asks for an external PE terminal per incoming supply, marked with the letters PE (IEC 60445). The rule checks the marking; presence and size of that terminal are not checked yet.",
     ),
     r(
+        "iec60204.pe-terminal-present",
+        "5.2",
+        &["Table 1"],
+        Checked,
+        "Each incoming supply needs an external PE terminal in the same compartment, sized for the copper protective conductor of Table 1. The strip stands in for the compartment.",
+    ),
+    r(
         "iec60204.min-section",
         "12.2",
         &["Table 5"],

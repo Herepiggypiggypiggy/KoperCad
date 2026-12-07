@@ -214,6 +214,9 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         "iec60204.supply-terminal-marking" => {
             "Rename the incoming supply terminal to the letter code of what it takes (L1, L2, L3, N or PE) in the terminal list."
         }
+        "iec60204.pe-terminal-present" => {
+            "Add a protective-earth terminal to the strip that takes the supply, with a part that takes the protective conductor size the finding names."
+        }
         "iec60204.pe-terminal-marking" => {
             "Name protective-earth terminals PE, and give any terminal named PE the protective-earth kind in the terminal list."
         }

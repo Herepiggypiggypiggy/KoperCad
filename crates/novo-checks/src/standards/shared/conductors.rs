@@ -270,3 +270,106 @@ pub(in crate::standards) fn pe_terminal_marking(e: &Env<'_>, s: &mut Sink, id: &
         }
     }
 }
+
+/// The smallest protective section for a phase section (Table 1 steps).
+fn pe_for_phase(phase_mm2: f64) -> f64 {
+    if phase_mm2 <= 16.0 {
+        phase_mm2
+    } else if phase_mm2 <= 35.0 {
+        16.0
+    } else {
+        phase_mm2 / 2.0
+    }
+}
+
+/// The pins of the terminal symbols a terminal sits on, as wire endpoints.
+fn terminal_pins(e: &Env<'_>, terminal: novo_core::TerminalId) -> Vec<novo_core::PinRef> {
+    let mut out = Vec::new();
+    for sym in e.project.symbols() {
+        for pin in 0..sym.pins.len() {
+            let Ok(pin) = u16::try_from(pin) else { break };
+            if sym.terminal_of_pin(pin) == Some(terminal) {
+                out.push(novo_core::PinRef::new(sym.id, pin));
+            }
+        }
+    }
+    out
+}
+
+/// Every strip that takes an incoming line supply has a PE terminal, and
+/// that terminal takes the protective conductor the phase conductors need.
+pub(in crate::standards) fn pe_terminal_present(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    let project = e.project;
+    let mut strips: BTreeMap<novo_core::DeviceId, Vec<&novo_core::Terminal>> = BTreeMap::new();
+    for t in project.terminals() {
+        strips.entry(t.strip).or_default().push(t);
+    }
+    for (strip, terminals) in strips {
+        let supply: Vec<_> = terminals
+            .iter()
+            .filter(|t| {
+                t.feed
+                    .and_then(|p| project.potential(p))
+                    .is_some_and(|p| p.kind == PotentialKind::Line)
+            })
+            .collect();
+        if supply.is_empty() {
+            continue;
+        }
+        let tag = e.tag(strip);
+        let pes: Vec<_> = terminals
+            .iter()
+            .filter(|t| t.kind == TerminalKind::ProtectiveEarth)
+            .collect();
+        if pes.is_empty() {
+            s.fail(
+                id,
+                supply.iter().map(|t| AnyId::Terminal(t.id)).collect(),
+                format!("{tag} takes an incoming supply and has no PE terminal"),
+            );
+            continue;
+        }
+        // The largest phase conductor on the supply terminals.
+        let phase = supply
+            .iter()
+            .flat_map(|t| terminal_pins(e, t.id))
+            .flat_map(|pin| project.wires_at(novo_core::Endpoint::pin(pin.symbol, pin.pin)))
+            .filter_map(|w| wire_section(e, w))
+            .fold(None, |a: Option<f64>, x| Some(a.map_or(x, |a| a.max(x))));
+        let Some(phase) = phase else {
+            s.pass_note(
+                id,
+                format!("{tag} has a PE terminal (size not judged: no phase cross-section)"),
+            );
+            continue;
+        };
+        let need = pe_for_phase(phase);
+        let widest = pes
+            .iter()
+            .filter_map(|t| {
+                terminal_pins(e, t.id)
+                    .into_iter()
+                    .find_map(|pin| crate::point_data(project, pin))
+                    .and_then(|d| d.data.wire_mm2)
+                    .map(|(_, hi)| hi)
+            })
+            .fold(None, |a: Option<f64>, x| Some(a.map_or(x, |a| a.max(x))));
+        match widest {
+            Some(hi) if hi + 1e-9 < need => s.fail(
+                id,
+                pes.iter().map(|t| AnyId::Terminal(t.id)).collect(),
+                format!(
+                    "{tag}: the PE terminal takes up to {} mm² and phase conductors of {} mm² need a {} mm² protective conductor",
+                    number(hi),
+                    number(phase),
+                    number(need)
+                ),
+            ),
+            Some(_) => s.pass_note(id, format!("{tag}: PE terminal takes {} mm²", number(need))),
+            None => s.pass_note(
+                id,
+                format!("{tag} has a PE terminal (capacity not stated by its part)"),
+            ),
+        }
+    }
+}

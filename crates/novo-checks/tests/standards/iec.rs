@@ -884,3 +884,27 @@ fn a_pe_terminal_is_marked_pe_and_only_that() {
         "is marked PE but is not a protective-earth terminal",
     );
 }
+
+#[test]
+fn a_supply_strip_needs_a_pe_terminal_that_takes_the_pe_size() {
+    let mut g = golden();
+    let l1 = g.l1;
+    let pe = g.pe;
+    strip_with(
+        &mut g,
+        "=A1+CAB-X4",
+        &[("L1", TerminalKind::Feedthrough, Some(l1))],
+    );
+    assert_fails(&g, &id("pe-terminal-present"), "has no PE terminal");
+    strip_with(
+        &mut g,
+        "=A1+CAB-X5",
+        &[
+            ("L1", TerminalKind::Feedthrough, Some(l1)),
+            ("PE", TerminalKind::ProtectiveEarth, Some(pe)),
+        ],
+    );
+    // X4 still lacks one; X5 is fine on its own.
+    let r = g.result(&id("pe-terminal-present"));
+    assert_eq!(r.open.len(), 1, "{:?}", r.open);
+}
