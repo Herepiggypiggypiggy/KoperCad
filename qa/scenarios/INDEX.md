@@ -860,6 +860,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2440-gallery-door | Example gallery: roller door (small) | Examples | both |  | 57 | - |
 | 2441-gallery-conveyor | Example gallery: conveyor line (medium) | Examples | both |  | 57 | - |
 | 2442-gallery-filling | Example gallery: bottle filling line (large) | Examples | both |  | 57 | - |
+| 2449-junction-wires-routed | Cabinet Routes: wires that end on junctions are routed (the starter's start button and hold-in circuit) | Cabinet | both |  | 19 | - |
 | 2450-door-wire-spec | Door wire lengths follow the enclosure spec | Reports | both |  | 80 | - |
 | 2451-spec-duct-routing | Wires follow the factory duct and cable entry of the enclosure spec | Reports | both |  | 36 | - |
 | 2460-cabinet-ctrl4-cables-drawer | Ctrl+3, Ctrl+4 and Ctrl+5 open the Terminals, Cables and Devices drawers in the Cabinet workspace too | Cables | 1366x768 |  | 16 | 18 |
@@ -910,6 +911,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2525-standards-conductor-and-terminal-rules | Standards check: the conductor and terminal rules (minimum section, voltage drop, supply and PE terminals) are listed | Check | both |  | 20 | - |
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both |  | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both |  | 28 | - |
+| 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
@@ -1096,6 +1098,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 62061-safety-sil-route-and-stop | Safety functions: IEC 62061 route, stop function and reset fields are there and reachable | Check | both |  | 21 | - |
 | 62062-safety-sil-route-banner-and-no-sil-wording | Safety functions: the IEC 62061 route has its own banner and says "no SIL claimed" instead of a bare "met" | Check | both |  | 16 | - |
 | 62063-standards-estop-priority-rule-listed | Standards check: IEC 60204-1 lists the emergency stop priority rule (nothing across the e-stop contact) | Check | both |  | 17 | - |
+| 62064-standards-estop-station-and-label-rules-listed | Standards check: IEC 60204-1 lists the emergency stop station and label rules | Check | both |  | 18 | - |
 | 621-part-picker-takes-typing | Part picker takes a part number typed straight after Choose | Parts | 1366x768 |  | 24 | - |
 | 630-ctrl-n-from-3d-shows-schematic | New project from the 3D workspace shows the 3D set-up prompt for the empty cabinet | Workspaces | both |  | 11 | - |
 | 631-search-wire-numbers-runs-a-command | Command search: "wire numbers" runs a command, not the lesson of that name | Command search | both |  | 13 | - |
@@ -1198,6 +1201,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 7440d-dock-stack-top-schematic-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (schematic, 1920x1080) | Windows | 1920x1080 |  | 28 | - |
 | 75-3d-heat-vents | 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed | 3D | both |  | 112 | - |
 | 7520-one-home-menu-rows | One home: the View menu has no 3D, Cabinet or heat rows that the rails carry, Edit keeps Undo | Menus | both |  | 38 | - |
+| 7521-menu-rows-are-short-and-breadcrumb-names-the-workspace | The View menu has no row longer than a sentence fragment, and the Cabinet and 3D breadcrumbs show the workspace | Menus | both |  | 16 | - |
 | 76-about-dialog | About dialog, licence and support links | Start | both |  | 19 | - |
 | 760-gallery-mcc | Example gallery: motor control centre | Examples | both |  | 54 | - |
 | 7600-3d-flag-popover-1366x768 | 3D view: click on the problem triangle of -K1 opens Locate and Waive | 3D | 1366x768 |  | 14 | - |

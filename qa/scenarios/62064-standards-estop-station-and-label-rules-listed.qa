@@ -1,0 +1,21 @@
+@title Standards check: IEC 60204-1 lists the emergency stop station and label rules
+@area Check
+# Check > Standards check with IEC 60204-1 ticked lists "Emergency stop at every operating station" and "Emergency stop label symbol" (ISO 13850 4.4.2, 4.4.6). Fails on main: no such rules.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+click 1321 72
+wait 6
+scroll 400 400 -780
+wait 4
+expect "Emergency stop at every operating station"
+expect "Emergency stop label symbol"
+shot estop-station-label
+check_layout
