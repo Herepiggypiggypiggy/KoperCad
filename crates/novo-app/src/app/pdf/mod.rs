@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use novo_checks::Summary;
 
 use super::checks::BACKGROUND_FROM;
-use super::{Level, NovoApp, projects_dir};
+use super::{Level, NovoApp};
 use crate::settings::PdfChoice;
 
 pub(in crate::app) mod options;
@@ -41,7 +41,7 @@ impl NovoApp {
         if let Some(dir) = self.wb.exports.pdf_dir.clone() {
             return Some((dir, stem));
         }
-        let Some(dir) = projects_dir() else {
+        let Some(dir) = self.default_output_dir() else {
             self.job_fail(
                 "export.pdf",
                 "PDF export failed",

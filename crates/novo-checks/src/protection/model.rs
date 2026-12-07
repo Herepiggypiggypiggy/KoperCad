@@ -137,7 +137,7 @@ fn device_type(symbol: &SymbolInstance) -> Option<DeviceType> {
     }
 }
 
-fn number(properties: &Properties, key: &str) -> Option<f64> {
+pub(crate) fn number(properties: &Properties, key: &str) -> Option<f64> {
     match properties.get(key)? {
         Value::Int(i) => Some(*i as f64),
         Value::Float(f) => Some(*f),
@@ -146,7 +146,7 @@ fn number(properties: &Properties, key: &str) -> Option<f64> {
     }
 }
 
-fn text(properties: &Properties, key: &str) -> Option<String> {
+pub(crate) fn text(properties: &Properties, key: &str) -> Option<String> {
     match properties.get(key)? {
         Value::Text(t) => Some(t.trim().to_string()),
         Value::Int(i) => Some(i.to_string()),
@@ -157,7 +157,7 @@ fn text(properties: &Properties, key: &str) -> Option<String> {
 }
 
 /// A property of a device, else of its first part that has it.
-fn lookup<T>(
+pub(crate) fn lookup<T>(
     project: &Project,
     device: DeviceId,
     read: impl Fn(&Properties) -> Option<T>,

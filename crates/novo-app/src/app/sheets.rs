@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use novo_interop::sheets::{CsvOptions, export_project, to_csv, xlsx_bytes};
 
 use super::pdf::write_replacing;
-use super::{Level, NovoApp, projects_dir};
+use super::{Level, NovoApp};
 
 impl NovoApp {
     /// Directory and file stem for exports of the open project.
@@ -24,6 +24,13 @@ impl NovoApp {
         let name = self.project_name()?;
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
         match file {
+            Some(file) if self.chosen_output_folder().is_some() => {
+                let stem = file
+                    .file_stem()
+                    .map(|s| s.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                Some((self.chosen_output_folder()?, stem))
+            }
             Some(file) => {
                 let stem = file
                     .file_stem()
@@ -32,7 +39,7 @@ impl NovoApp {
                 Some((file.parent()?.to_owned(), stem))
             }
             None => {
-                let Some(dir) = projects_dir() else {
+                let Some(dir) = self.default_output_dir() else {
                     self.job_fail(
                         "export.spreadsheet",
                         "Spreadsheet export failed",

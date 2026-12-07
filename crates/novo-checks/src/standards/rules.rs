@@ -142,6 +142,16 @@ rules! {
         "An emergency stop works as stop category 0 or 1, never 2.",
         "The device or part property `stop_category` (0, 1 or 2).",
         None;
+    IEC_ESTOP_RESET = "iec60204.estop-reset", Iec60204, "9.2.3.4.2",
+        "Emergency stop latches and resets by hand", Error,
+        "An emergency stop device stays stopped until it is reset by hand, and resetting it alone does not restart the machine (ISO 13850).",
+        "The device or part properties `latching` (true or false) and, when it has one, `reset` (manual or auto).",
+        None;
+    IEC_COIL_RETURN = "iec60204.coil-return", Iec60204, "9.4.3.1.2",
+        "Coils return on the reference conductor", Warning,
+        "One side of every coil is on the reference conductor (0 V or neutral) and the other is switched, so a single earth fault cannot start the machine or lose a stop. Contacts of a protective device directly on the contactor, with a very short link in the same enclosure, may sit in the return leg.",
+        "The potentials on the nets of each coil: the supply (L, +24 V) and the reference (N, 0 V).",
+        None;
     IEC_PUSHBUTTON_COLOUR = "iec60204.pushbutton-colour", Iec60204, "10.2.1",
         "Push-button colours", Warning,
         "A push-button's colour fits its function: start/on green, stop/off red, reset blue, with black, grey and white for neutral use.",
@@ -171,7 +181,7 @@ rules! {
     IEC_CONTROL_INSULATION_FAULT = "iec60204.control-insulation-fault", Iec60204, "9.4.3.1",
         "Insulation faults in control circuits", Warning,
         "Control circuits are arranged so that an insulation fault cannot cause unintended starting, a dangerous movement or a machine that cannot be stopped: one of the four methods a) to d) is chosen, and the marks of that method are present.",
-        "The project property `machine.control_insulation_method` (a, b, c or d); for b) a device or part with `insulation_monitor = true`, for a) a control common conductor on a protective-earth net.",
+        "The project property `machine.control_insulation_method` (a, b, c or d); for a) the 0 V, L- or neutral potential of the control devices connected to protective earth, for b) a device or part with `insulation_monitor = true` and the common conductor not on protective earth, for c) a transformer pin named CT, MID or CENTRE on protective earth.",
         None;
 
     // ----- NFPA 79 -------------------------------------------------------
