@@ -178,6 +178,11 @@ pub struct ConductorRun {
     pub current_a: f64,
     /// Identical conductors this entry stands for.
     pub conductors: u32,
+    /// 30 °C single-conductor current from the installation tables, A. With
+    /// it the run's current is checked against the annex H limit
+    /// ([`annex_h_current_a`]) for the air inside.
+    pub i30_a: Option<f64>,
+    pub grouping: Grouping,
 }
 
 /// A bare bar of the assembly.
@@ -195,6 +200,13 @@ pub struct BusbarRun {
     /// follows the annex law ([`annex_k_loss_per_m`]); without it the bar's own
     /// skin factor is used.
     pub displacement_k3: Option<f64>,
+    /// Current tabulated for this bar size at 55 °C air and 70 °C bar (K.1), A.
+    /// With it the bar current is checked against the table current times
+    /// the temperature factor ([`annex_k_k4`]).
+    pub table_current_a: Option<f64>,
+    /// Large face horizontal or a run vertical over 2 m: tabulated current
+    /// derated by [`ANNEX_K_ORIENTATION_FACTOR`].
+    pub derate_orientation: bool,
 }
 
 /// What the engineer states about the points of the calculation route that
@@ -638,9 +650,9 @@ pub fn verify(input: &Input) -> Report {
         )
     } else if input.ambient_c <= AMBIENT_RERATE_MAX_C {
         (
-            Status::Pass,
+            Status::NotStated,
             format!(
-                "Ambient {:.0} °C is above {AMBIENT_AVG_MAX_C:.0} °C average: the surface limits are cut by {:.0} K (9.2.1); device ratings follow their makers' data at this air temperature",
+                "Ambient {:.0} °C is above {AMBIENT_AVG_MAX_C:.0} °C average: the surface limits are cut by {:.0} K (9.2.1), but device and conductor re-rating at this ambient is not computed: confirm each device at the maker's rating for this air temperature (10.10.3.6)",
                 input.ambient_c,
                 input.ambient_c - AMBIENT_AVG_MAX_C
             ),
@@ -739,6 +751,53 @@ pub fn verify(input: &Input) -> Report {
         input.statements.large_currents_laid_out,
         "eddy and hysteresis loss kept small",
     ));
+    for c in &input.conductors {
+        if let Some(i30) = c.i30_a {
+            let limit = annex_h_current_a(i30, air_top_c, c.grouping);
+            checks.push(Check {
+                id: "conductor-current",
+                label: "Conductor current within the annex H value",
+                status: if c.current_a * input.diversity <= limit {
+                    Status::Pass
+                } else {
+                    Status::Fail
+                },
+                detail: format!(
+                    "{}: {:.1} A against {:.1} A (I30 {i30:.1} A, air {air_top_c:.0} °C, {:?})",
+                    c.label,
+                    c.current_a * input.diversity,
+                    limit,
+                    c.grouping
+                ),
+            });
+        }
+    }
+    for b in &input.busbars {
+        if let Some(table) = b.table_current_a {
+            let derate = if b.derate_orientation {
+                ANNEX_K_ORIENTATION_FACTOR
+            } else {
+                1.0
+            };
+            let limit = table * derate * annex_k_k4(air_top_c, b.temperature_c);
+            checks.push(Check {
+                id: "busbar-current",
+                label: "Bar current within the annex K value",
+                status: if b.current_a * input.diversity <= limit {
+                    Status::Pass
+                } else {
+                    Status::Fail
+                },
+                detail: format!(
+                    "{}: {:.0} A against {:.0} A (table {table:.0} A, air {air_top_c:.0} °C, bar {:.0} °C)",
+                    b.label,
+                    b.current_a * input.diversity,
+                    limit,
+                    b.temperature_c
+                ),
+            });
+        }
+    }
     let hottest_bar = input
         .busbars
         .iter()
@@ -879,6 +938,8 @@ mod tests {
             length_m: 1.0,
             current_a: 50.0,
             conductors: 1,
+            i30_a: None,
+            grouping: Grouping::Trunking,
         };
         close(conductor_loss_w(&run, 70.0), 5.172, 0.005);
         let three = ConductorRun {
@@ -899,6 +960,8 @@ mod tests {
             temperature_c: 80.0,
             bars: 1,
             displacement_k3: None,
+            table_current_a: None,
+            derate_orientation: false,
         };
         let rho = 1.7241e-8 * (1.0 + 0.00393 * 60.0);
         let dc = 400.0_f64.powi(2) * rho / 250e-6;
@@ -917,6 +980,8 @@ mod tests {
             temperature_c: 80.0,
             bars: 1,
             displacement_k3: None,
+            table_current_a: None,
+            derate_orientation: false,
         };
         let ac = busbar_loss_w(&run);
         run.frequency_hz = 0.0;
@@ -1127,7 +1192,7 @@ mod tests {
                 .status
         };
         assert_eq!(st(35.0), Status::Pass);
-        assert_eq!(st(42.0), Status::Pass);
+        assert_eq!(st(42.0), Status::NotStated);
         assert_eq!(st(55.0), Status::Fail);
     }
 
@@ -1143,6 +1208,8 @@ mod tests {
             temperature_c: 95.0,
             bars: 1,
             displacement_k3: None,
+            table_current_a: None,
+            derate_orientation: false,
         });
         let r = verify(&i);
         let failing: Vec<_> = r
@@ -1240,8 +1307,56 @@ mod tests {
             temperature_c: 70.0,
             bars: 3,
             displacement_k3: Some(1.0),
+            table_current_a: None,
+            derate_orientation: false,
         };
         close(busbar_loss_w(&run), 3.0 * 2.0 * 9.643, 0.01);
+    }
+
+    #[test]
+    fn annex_h_and_k_current_checks_use_the_factors() {
+        let mut i = box_2000();
+        i.ambient_c = 35.0;
+        let mut d = Device::new("x");
+        d.rated_loss_w = Some(20.0);
+        i.devices.push(d);
+        let air = verify(&i).air_top_c;
+        // Conductor: I30 = 20 A in trunking.
+        let limit = annex_h_current_a(20.0, air, Grouping::Trunking);
+        i.conductors.push(ConductorRun {
+            label: "w".into(),
+            section_mm2: 2.5,
+            length_m: 1.0,
+            current_a: limit * 0.5,
+            conductors: 3,
+            i30_a: Some(20.0),
+            grouping: Grouping::Trunking,
+        });
+        i.busbars.push(BusbarRun {
+            label: "b".into(),
+            bar: copper_bar(20.0, 10.0, 1.0),
+            current_a: 1000.0,
+            frequency_hz: 50.0,
+            temperature_c: 70.0,
+            bars: 1,
+            displacement_k3: Some(1.0),
+            table_current_a: Some(300.0),
+            derate_orientation: true,
+        });
+        let r = verify(&i);
+        let st = |id: &str| r.checks.iter().find(|c| c.id == id).unwrap().status;
+        assert_eq!(st("conductor-current"), Status::Pass);
+        assert_eq!(st("busbar-current"), Status::Fail);
+        i.conductors[0].current_a = limit * 1.1;
+        let r = verify(&i);
+        assert_eq!(
+            r.checks
+                .iter()
+                .find(|c| c.id == "conductor-current")
+                .unwrap()
+                .status,
+            Status::Fail
+        );
     }
 
     #[test]
