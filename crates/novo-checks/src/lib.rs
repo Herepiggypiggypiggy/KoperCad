@@ -45,6 +45,7 @@
 //! | [`WireNumber`](ProblemKind::WireNumber) | warning | A wire number used on two nets |
 //! | [`UntaggedDevice`](ProblemKind::UntaggedDevice) | warning | A device without a product level in its tag |
 //! | [`UnnamedTerminal`](ProblemKind::UnnamedTerminal) | warning | A terminal without a number or name |
+//! | [`DuplicatePin`](ProblemKind::DuplicatePin) | warning | One pin designation on two pins of one device (IEC 61666 4.1) |
 //! | [`SameShortTag`](ProblemKind::SameShortTag) | info | One short tag under two function or location levels |
 //! | [`DuplicatePage`](ProblemKind::DuplicatePage) | warning | Two pages with one name in one structure |
 //! | [`DanglingJunction`](ProblemKind::DanglingJunction) | warning | A junction no wire ends on |
@@ -275,6 +276,9 @@ pub enum ProblemKind {
     UntaggedDevice,
     /// A terminal without a number or name.
     UnnamedTerminal,
+    /// Two pins of one device carry the same designation, so `-K1:13` would
+    /// name two places (IEC 61666 clause 4.1).
+    DuplicatePin,
     /// One short tag under two function or location levels.
     SameShortTag,
     /// Two pages with one name in the same structure.
@@ -421,7 +425,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 82] = [
+    pub const ALL: [ProblemKind; 83] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -474,6 +478,7 @@ impl ProblemKind {
         ProblemKind::WireNumber,
         ProblemKind::UntaggedDevice,
         ProblemKind::UnnamedTerminal,
+        ProblemKind::DuplicatePin,
         ProblemKind::SameShortTag,
         ProblemKind::DuplicatePage,
         ProblemKind::DanglingJunction,
@@ -550,6 +555,7 @@ impl ProblemKind {
             | ProblemKind::WireNumber
             | ProblemKind::UntaggedDevice
             | ProblemKind::UnnamedTerminal
+            | ProblemKind::DuplicatePin
             | ProblemKind::DuplicatePage
             | ProblemKind::DanglingJunction
             | ProblemKind::UnwiredTerminal
@@ -650,6 +656,7 @@ impl ProblemKind {
             ProblemKind::WireNumber => "Wire number",
             ProblemKind::UntaggedDevice => "Device without tag",
             ProblemKind::UnnamedTerminal => "Unnamed terminal",
+            ProblemKind::DuplicatePin => "Duplicate pin designation",
             ProblemKind::SameShortTag => "Same short tag",
             ProblemKind::DuplicatePage => "Duplicate page",
             ProblemKind::DanglingJunction => "Dangling junction",
@@ -738,6 +745,7 @@ impl ProblemKind {
             ProblemKind::WireNumber => "check.wire_number",
             ProblemKind::UntaggedDevice => "check.untagged_device",
             ProblemKind::UnnamedTerminal => "check.unnamed_terminal",
+            ProblemKind::DuplicatePin => "check.duplicate_pin",
             ProblemKind::SameShortTag => "check.same_short_tag",
             ProblemKind::DuplicatePage => "check.duplicate_page",
             ProblemKind::DanglingJunction => "check.dangling_junction",
@@ -919,6 +927,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     connection_rules::wire_numbers(&cx, netlist, &mut problems);
     connection_rules::untagged_devices(&cx, &mut problems);
     connection_rules::unnamed_terminals(&cx, &mut problems);
+    connection_rules::duplicate_pins(&cx, &mut problems);
     connection_rules::same_short_tags(&cx, &mut problems);
     connection_rules::duplicate_pages(&cx, &mut problems);
     connection_rules::dangling_junctions(&cx, &mut problems);

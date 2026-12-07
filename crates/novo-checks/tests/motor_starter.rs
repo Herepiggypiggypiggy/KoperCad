@@ -242,6 +242,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::WireNumber,
         ProblemKind::UntaggedDevice,
         ProblemKind::UnnamedTerminal,
+        // Own fixture; see tests/designation.
+        ProblemKind::DuplicatePin,
         ProblemKind::SameShortTag,
         ProblemKind::DuplicatePage,
         ProblemKind::DanglingJunction,
