@@ -49,17 +49,17 @@ shot added-by-command
 click_text "2  Grille, in the right wall"
 wait 10
 # The Heat panel is one scrolling column (Run, Setup, Result): the opening's form is below Run.
-scroll 230 560 -300
+scroll 860 560 -300
 wait 10
 expect "Free area"
 click_text "1  Filter fan, in the door"
 wait 10
-scroll 230 560 -300
+scroll 860 560 -300
 wait 10
 expect "Blows"
 expect "Height above floor"
 shot fan-selected
-scroll 230 560 1200
+scroll 860 560 1200
 wait 10
 click_text "Settings for the next run"
 wait 10
@@ -90,7 +90,7 @@ wait 10
 shot operating-point
 scroll 170 560 200
 wait 10
-scroll 230 560 -900
+scroll 860 560 -900
 wait 10
 click_text "Cooling selection"
 wait 10

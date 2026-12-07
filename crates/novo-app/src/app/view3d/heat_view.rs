@@ -18,7 +18,6 @@ pub(in crate::app) const WIDTH: f32 = 330.0;
 /// below it so the cube stays usable.
 pub(in crate::app) const CUBE_SIZE: f32 = 88.0;
 const CUBE_MARGIN: f32 = 12.0;
-#[cfg(test)]
 const GAP: f32 = 8.0;
 /// What the toolbar covers from the view's top, with the strip above it.
 const TOOLBAR_CLEAR: f32 = 115.0;
@@ -39,17 +38,14 @@ pub(in crate::app) fn advice_pos(view: egui::Rect) -> egui::Pos2 {
     )
 }
 
-/// Bottom left corner of the Cooling what-if window: the right edge of the
+/// Bottom left corner of the Cooling what-if window: the left edge of the
 /// view, above the bottom. The Heat panel (Simulate and the other buttons)
 /// sits on the right under the cube and the cabinet in the middle, so a window
 /// there covered the panel it is opened from; here it only covers the Vents
 /// and fans panel, which the window itself updates. The window hangs from this
 /// corner, so it grows upwards and never past [`whatif_room`].
 pub(in crate::app) fn whatif_pos(view: egui::Rect) -> egui::Pos2 {
-    egui::pos2(
-        view.max.x - MARGIN - crate::app::heat::whatif::WINDOW_WIDTH,
-        view.max.y - MARGIN,
-    )
+    egui::pos2(view.min.x + MARGIN, view.max.y - MARGIN)
 }
 
 /// The height the what-if list may take so the whole window stays under the
@@ -114,12 +110,27 @@ pub(in crate::app) fn show(
         "view3d_heat_panel",
         "Heat",
         view,
-        crate::app::panel::Side::Left,
+        crate::app::panel::Side::Right,
         WIDTH,
     )
-    // Left side under the toolbar, full height: Setup (the openings) is long,
-    // and the view cube at the right stays free. Draggable anywhere.
-    .top(crate::app::view3d::controls::below(ctx))
+    // Starts under the view cube; the person can drag it anywhere in the view.
+    // While a lesson card holds the bottom right corner it starts at the top of
+    // the view instead (over the cube): under the cube it is left a hand's width
+    // tall in a small window, too short to reach Simulate.
+    .top(if crate::app::panel::reserved_bottom_right(ctx) > 0.0 {
+        CUBE_MARGIN
+    } else {
+        // A narrow window wraps the toolbar one row lower (the rail takes
+        // 48 pt of the width): the panel keeps clear of it.
+        CUBE_MARGIN
+            + CUBE_SIZE
+            + GAP
+            + if crate::app::view3d::controls::narrow_window(ctx) {
+                10.0
+            } else {
+                0.0
+            }
+    })
     .height(560.0)
     .above_card()
     .dockable()
@@ -490,7 +501,7 @@ mod tests {
 
     #[test]
     fn the_whatif_window_leaves_the_heat_panel_the_cube_and_the_toolbar_free() {
-        // The Heat panel is about 330 wide at the left edge.
+        // The Heat panel is about 330 wide at the right edge under the cube.
         const HEAT_PANEL: f32 = 340.0;
         // Strip, toolbar and gap above the free part of the view.
         const TOOLBAR_BOTTOM: f32 = 105.0;
@@ -504,13 +515,13 @@ mod tests {
             );
             assert!(!window.intersects(cube_rect(view)), "{w} x {h}");
             if w > 1000.0 {
-                assert!(window.min.x >= view.min.x + HEAT_PANEL, "{w} x {h}");
+                assert!(window.max.x <= view.max.x - HEAT_PANEL, "{w} x {h}");
             }
             assert!(
                 window.min.y >= view.min.y + TOOLBAR_BOTTOM - 1.0 || height <= 120.0 + 250.0,
                 "{w} x {h}: {window:?}"
             );
-            assert!(window.max.x <= view.max.x && window.max.y <= view.max.y);
+            assert!(window.min.x >= view.min.x && window.max.y <= view.max.y);
         }
     }
 
