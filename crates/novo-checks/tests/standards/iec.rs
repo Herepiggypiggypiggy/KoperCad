@@ -554,6 +554,38 @@ fn coils_have_one_side_on_the_reference_conductor() {
     assert_passes(&g, &id("coil-return"));
 }
 
+/// A second coil -K2 fed like the golden coil, whose return runs through one
+/// two-pole device (`return_key`) before it reaches 0 V.
+fn add_coil_with_return(g: &mut Golden, return_key: &str) {
+    g.edit(|tx, h| {
+        let tag = |t: &str| DeviceTag::parse(t).unwrap();
+        let k2 = tx.add_device(tag("=A1+CAB-K2"), "Second contactor")?;
+        let r = tx.add_device(tag("=A1+CAB-X9"), "Return device")?;
+        let mut d = Draw::new(tx, h.page);
+        let coil = d.sym("iec/coils/contactor", k2, true, &["A1", "A2"], &[], &[]);
+        let ret = d.two_pole(return_key, r, true, "1", "2");
+        let feed = d.feed(h.l_minus);
+        d.wire(h.s1_sym, 1, coil, 0);
+        d.wire(coil, 1, ret, 0);
+        d.wire(ret, 1, feed, 0);
+        Ok(())
+    });
+}
+
+#[test]
+fn a_contact_in_the_coil_return_fails_even_though_the_reference_reaches_it() {
+    let mut g = golden();
+    add_coil_with_return(&mut g, "iec/operators/pushbutton_nc");
+    assert_fails(&g, &id("coil-return"), "-K2");
+}
+
+#[test]
+fn a_protective_device_in_the_coil_return_is_the_allowed_exception() {
+    let mut g = golden();
+    add_coil_with_return(&mut g, "iec/protection/mcb_1p");
+    assert_passes(&g, &id("coil-return"));
+}
+
 #[test]
 fn a_coil_without_a_reference_side_fails_and_without_potentials_is_unknown() {
     let mut g = golden();
