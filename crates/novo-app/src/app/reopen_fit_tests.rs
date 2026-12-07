@@ -15,7 +15,10 @@ fn drawing_on_screen(d: &mut Drive) -> ([Vec2; 2], Vec2) {
         .map(|s| s.scene().content_bounds())
         .expect("the page has a scene");
     let vp = &view.canvas.viewport;
-    ([vp.world_to_screen(rect.min), vp.world_to_screen(rect.max)], vp.size)
+    (
+        [vp.world_to_screen(rect.min), vp.world_to_screen(rect.max)],
+        vp.size,
+    )
 }
 
 fn assert_drawing_fills_view(d: &mut Drive, what: &str) {
