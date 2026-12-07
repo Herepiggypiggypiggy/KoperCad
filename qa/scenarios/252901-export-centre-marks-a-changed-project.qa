@@ -28,6 +28,6 @@ check_layout
 click_text "Export PDF"
 wait 6
 shot centre-export-again
-expect "The project changed after this was written."
+expect "Project changed since"
 expect "Export again"
 check_layout
