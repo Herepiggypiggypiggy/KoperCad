@@ -35,7 +35,9 @@ impl SchematicView {
             .fixed_pos(at)
             .show(ctx, |ui| {
                 egui::Frame::menu(ui.style()).show(ui, |ui| {
-                    ui.set_min_width(220.0);
+                    // Rows fill the menu's width: fix it, or an area lets them
+                    // run to the window's edge.
+                    ui.set_width(240.0);
                     // A menu taller than the window scrolls instead of running off it.
                     let scroll = egui::ScrollArea::vertical()
                         .max_height((screen.height() - 16.0).max(120.0))
@@ -420,7 +422,7 @@ impl SchematicView {
                     };
                     if object {
                         ui.menu_button("More", |ui| {
-                            ui.set_min_width(220.0);
+                            ui.set_width(240.0);
                             tail(ui);
                         });
                     } else {
