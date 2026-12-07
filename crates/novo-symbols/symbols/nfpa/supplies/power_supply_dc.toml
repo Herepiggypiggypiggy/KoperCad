@@ -13,7 +13,7 @@ connections = [
   { id = "N", at = [8, 0], dir = "up", role = "n" },
   { id = "PE", at = [16, 0], dir = "up", role = "pe" },
   { id = "L+", at = [0, 24], dir = "down" },
-  { id = "M", at = [8, 24], dir = "down" },
+  { id = "L-", at = [8, 24], dir = "down" },
 ]
 
 anchors = [
@@ -36,4 +36,4 @@ graphics = [
 kind = "converter"
 input = "ac"
 output = "dc"
-ports = [["L", "N"], ["L+", "M"]]
+ports = [["L", "N"], ["L+", "L-"]]

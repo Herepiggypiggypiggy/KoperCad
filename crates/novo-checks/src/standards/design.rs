@@ -181,6 +181,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::DisplayedTag,
             ProblemKind::StructureCode,
             ProblemKind::PinNames,
+            ProblemKind::PowerConverterVoltage,
         ],
         source: "The drawing itself: symbols, wires, nets, tags and device properties.",
         assumptions: "Structural checks with no numbers: a finding is a fact about the drawing. They do not know what the machine should do, only that the drawing contradicts itself.",

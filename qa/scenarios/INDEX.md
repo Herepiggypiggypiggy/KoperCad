@@ -866,6 +866,12 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
 | 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |
 | 2486-docked-inspector-by-default-1366x768 | The Inspector opens docked in the right strip, its tag field at the top (1366x768) | Windows | 1366x768 |  | 17 | - |
+| 249001-converter-nets-issue-alert | Power converters: Issues lists "has no output voltage assigned" for a supply and a transformer that state none | Checks | both |  | 10 | - |
+| 249002-converter-nets-wire-list-names | Power converters: the wire list names every output net after its device and pin (-T1:L+, -T2:M, -T2:L-, -T3:L-) | Reports | both |  | 18 | - |
+| 249003-converter-nets-place-dual-rail | Power converters: the dual-rail supply is placed from the command field and names L+, M and L- at once | Schematic | 1366x768 |  | 18 | - |
+| 249004-converter-nets-place-centre-tap | Power converters: the centre-tapped transformer is placed from the command field and names L+, M and L- at once | Schematic | 1366x768 |  | 18 | - |
+| 249005-converter-nets-template-names-supply | Power converters: a new motor control centre names the nets of its transformer and supply, and states their voltages | Reports | both |  | 25 | - |
+| 249006-converter-nets-typed-voltage-clears-alert | Power converters: typing the output voltage in the Inspector clears the alert for that converter | Checks | 1366x768 |  | 18 | - |
 | 2492-prefs-docked-inspector | Preferences docked beside the Inspector: every section and Done in view, Esc closes (1366x768) | Layout | 1366x768 |  | 27 | - |
 | 2493-cabinet-esc-cards | Esc closes the Place rules panel and the plate card; a letter used twice is flagged | Cabinet | both |  | 17 | 18 |
 | 2494-project-rules-esc | Esc closes the Project rules panel | Layout | both |  | 13 | - |
@@ -1055,6 +1061,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 610b-motor-frequency-1920 | Motor at variable frequency at 1920: curves, readouts, model label, and the project without a motor | Simulate | 1920x1080 |  | 28 | - |
 | 611-drive-run | Drive run: the radio steps drive the frequency drive and the motor, the drawn end limit stops the axis | Simulate | 1366x768 |  | 40 | - |
 | 611b-drive-run-1920 | Drive run at 1920: the radio steps drive the frequency drive and the motor, the drawn end limit stops the axis | Simulate | 1920x1080 |  | 40 | - |
+| 614390-assembly-heat-tab | Calculations: Assembly heat tab (example cabinet, statements, busbars, wiring) | Calculations | both |  | 30 | - |
 | 61b-potential-chip-low-1920 | Potential chip menu works with the feed low on the canvas (RM-12) | Schematic | 1920x1080 |  | 20 | - |
 | 61c-text-stress-matrix-1920 | Text stress matrix: every case page, fitted and zoomed (look at the pictures for text on text) | Schematic | 1920x1080 | slow | 578 | - |
 | 62-standards-pill-note | Standards findings are labelled in the Issues list (B-12) | Reports | both |  | 20 | - |

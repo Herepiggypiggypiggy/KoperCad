@@ -305,6 +305,17 @@ impl Circuits {
             .map(|i| i.members.iter().map(|m| m.actual).collect())
             .unwrap_or_default();
         novo_editor::edit::snap_to_grid(tx, &members, novo_symbols::GRID)?;
+        // A supply or transformer of the circuit names its outputs like one drawn by hand.
+        let symbols: Vec<novo_core::SymbolId> = members
+            .iter()
+            .filter_map(|m| match m {
+                novo_core::AnyId::Symbol(s) => Some(*s),
+                _ => None,
+            })
+            .collect();
+        let catalog = novo_editor::Catalog::builtin();
+        novo_editor::sources::declare_symbols(tx, &catalog, &symbols)?;
+        novo_editor::sources::refresh(tx, &catalog)?;
         Ok(())
     }
 }

@@ -227,6 +227,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "calc.tab.busbar_impedance",
     "calc.tab.mechanical",
     "calc.tab.busbar_heat",
+    "calc.tab.assembly_heat",
     "autopilot.window",
     "autopilot.accept_all",
 ];

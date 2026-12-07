@@ -43,6 +43,9 @@ pub(crate) const WIRE_LIST_COUNT_TITLE: &str =
 #[derive(Debug, Clone, Copy, Default)]
 pub struct WireList;
 
+/// Index of the Potential column in the wire list table.
+const POTENTIAL_COLUMN: usize = 3;
+
 impl WireList {
     pub const ID: &'static str = "wires";
 }
@@ -98,7 +101,7 @@ impl WireList {
                 Column::new("number", "Wire no.", 15.0).on_screen(13.0),
                 Column::new("from", "From", 28.0).on_screen(20.0),
                 Column::new("to", "To", 28.0).on_screen(20.0),
-                Column::new("potential", "Potential", 15.0).on_screen(10.0),
+                Column::new("potential", "Potential", 15.0).on_screen(15.0),
                 Column::new("color", "Colour", 12.0)
                     .on_screen(8.0)
                     .optional(),
@@ -108,7 +111,7 @@ impl WireList {
                 Column::new("length_mm", "Route length mm", 14.0)
                     .right()
                     .on_screen(11.0),
-                Column::new("length_basis", "Length basis", 22.0).on_screen(14.0),
+                Column::new("length_basis", "Length basis", 22.0).on_screen(11.0),
                 Column::new("needs_mm2", "Needs mm²", 8.0)
                     .right()
                     .on_screen(13.0)
@@ -224,6 +227,20 @@ impl WireList {
                 ],
                 members.iter().map(|w| AnyId::from(w.id)).collect(),
             );
+        }
+        // A source pin names its net after the full device tag (`=MCC+CTL-T1:L+`): give the
+        // Potential column room on screen for the longest name instead of cutting it with dots (the printed
+        // column keeps its width: the PDF pages are fixed).
+        let longest = section
+            .rows
+            .iter()
+            .filter_map(|r| r.cells.get(POTENTIAL_COLUMN))
+            .map(|c| c.to_string().chars().count())
+            .max()
+            .unwrap_or(0);
+        if let Some(column) = section.columns.get_mut(POTENTIAL_COLUMN) {
+            let want = longest as f64 * 1.45;
+            column.screen_width = column.screen_width.map(|w| w.max(want));
         }
         // Says what the rows are, so the count can be compared with the
         // other workshop reports (see [`WIRE_LIST_COUNT_TITLE`]).
