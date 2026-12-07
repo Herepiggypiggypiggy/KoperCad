@@ -10,7 +10,7 @@ Done
 - Reference layer entries (`IEC_CLAUSES`), planning-value register entries, fix hints.
 
 Next
-- `iec60204.pe-terminal-present` (5.2) built; the strip stands in for the compartment, the size branch has no test yet (needs terminal symbols with wires and a part range).
+- `iec60204.pe-terminal-present` (5.2) built; the strip stands in for the compartment, size branch tested with a 35 mm² supply wire and PE parts of 25 and 10 mm².
 - Dutch: rule titles and the Check kind are in `nl.json`; requirement texts of the standards document have no translation path yet.
 - 60445 code table (not on file) would confirm the supply codes; status stays "points elsewhere".
 - Annex B thermal PE sizing uses k 143/176 (30 C start); `wire_conductors` uses the more cautious 115/143, left unchanged on purpose.

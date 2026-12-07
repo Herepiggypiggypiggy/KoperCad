@@ -908,3 +908,73 @@ fn a_supply_strip_needs_a_pe_terminal_that_takes_the_pe_size() {
     let r = g.result(&id("pe-terminal-present"));
     assert_eq!(r.open.len(), 1, "{:?}", r.open);
 }
+
+/// A supply strip with an L1 terminal fed by a 35 mm² wire (so the PE
+/// conductor needs 16 mm²) and a PE terminal whose part takes up to
+/// `pe_max` mm².
+fn supply_strip_with_pe_part(g: &mut Golden, strip_tag: &str, pe_max: f64) {
+    use novo_parts::{CatalogPart, DataSource, PartTerminal};
+    let (l1, pe) = (g.l1, g.pe);
+    g.edit(|tx, h| {
+        let strip = tx.add_terminal_strip(tag(strip_tag))?;
+        let mut p = CatalogPart::new("Acme", &format!("PE-{pe_max}"));
+        p.terminals = vec![PartTerminal {
+            name: "1".into(),
+            wire_mm2: Some((1.5, pe_max)),
+            ..Default::default()
+        }];
+        p.sources.insert(
+            novo_parts::CONNECTION_SOURCE_KEY.into(),
+            DataSource::MakerDatasheet,
+        );
+        let model = p.to_model(PartId::from(0));
+        let part = tx.add_part(&model.manufacturer, &model.order_number)?;
+        tx.update::<Part>(part, |x| x.properties = model.properties.clone())?;
+        let mut d = Draw::new(tx, h.page);
+        let feed = d.feed(l1);
+        let symbol = |d: &mut Draw<'_, '_>, name: &str, kind, feed_pot, part| {
+            let t = d.tx.add_terminal(strip, name).unwrap();
+            d.tx.update::<Terminal>(t, |t| {
+                t.kind = kind;
+                t.feed = feed_pot;
+                t.part = part;
+            })
+            .unwrap();
+            d.tx.place_symbol(
+                h.page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(300.0, 60.0)),
+                pins(&["1", "2"]),
+                SymbolRole::Terminal { terminals: vec![t] },
+            )
+            .unwrap()
+        };
+        let l_sym = symbol(&mut d, "L1", TerminalKind::Feedthrough, Some(l1), None);
+        let pe_sym = symbol(
+            &mut d,
+            "PE",
+            TerminalKind::ProtectiveEarth,
+            Some(pe),
+            Some(part),
+        );
+        let w = d.wire(feed, 0, l_sym, 0);
+        d.style(w, "BK", 35.0);
+        let _ = pe_sym;
+        Ok(())
+    });
+}
+
+#[test]
+fn the_pe_terminal_must_take_the_protective_conductor_the_phase_needs() {
+    // 35 mm² phase conductors need a 16 mm² protective conductor.
+    let mut g = golden();
+    supply_strip_with_pe_part(&mut g, "=A1+CAB-X6", 25.0);
+    assert_passes(&g, &id("pe-terminal-present"));
+    let mut g = golden();
+    supply_strip_with_pe_part(&mut g, "=A1+CAB-X6", 10.0);
+    assert_fails(
+        &g,
+        &id("pe-terminal-present"),
+        "the PE terminal takes up to 10 mm² and phase conductors of 35 mm² need a 16 mm² protective conductor",
+    );
+}
