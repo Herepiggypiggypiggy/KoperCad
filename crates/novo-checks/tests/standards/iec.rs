@@ -298,7 +298,7 @@ fn control_voltage_is_held_to_the_limits() {
     assert_fails(
         &g,
         &id("control-voltage"),
-        "Control circuit L+ is 400 V dc, above the limit of 250 V",
+        "Control circuit L+ is 400 V dc, above the limit of 220 V",
     );
     // The limit is a parameter, so a different edition can be entered.
     g.project_prop("standards.iec60204.max_control_dc_v", Some(500.0.into()));
@@ -336,11 +336,22 @@ fn ac_control_voltage_has_its_own_limit() {
     assert_fails(
         &g,
         &id("control-voltage"),
-        "Control circuit L1 is 400 V ac, above the limit of 277 V",
+        "Control circuit L1 is 400 V ac, above the limit of 230 V",
     );
     let l1 = g.l1;
     g.edit(|tx, _| tx.update::<Potential>(l1, |p| p.voltage = Some(230.0)));
     assert_passes(&g, &id("control-voltage"));
+    // At 60 Hz the preferred limit is 277 V.
+    g.edit(|tx, _| tx.update::<Potential>(l1, |p| p.voltage = Some(250.0)));
+    assert_fails(
+        &g,
+        &id("control-voltage"),
+        "is 250 V ac, above the limit of 230 V",
+    );
+    g.project_prop("machine.frequency_hz", Some(60i64.into()));
+    assert_passes(&g, &id("control-voltage"));
+    g.project_prop("machine.frequency_hz", Some(50i64.into()));
+    g.edit(|tx, _| tx.update::<Potential>(l1, |p| p.voltage = Some(230.0)));
     // NFPA 79 holds ac control to a lower limit.
     assert_fails(
         &g,
@@ -520,6 +531,42 @@ fn an_emergency_stop_is_category_0_or_1() {
 }
 
 #[test]
+fn an_emergency_stop_latches_and_resets_by_hand() {
+    let mut g = golden();
+    let s0 = g.s0;
+    assert_passes(&g, &id("estop-reset"));
+    g.prop(s0, "latching", false);
+    assert_fails(&g, &id("estop-reset"), "does not latch");
+    g.prop(s0, "latching", true);
+    g.prop(s0, "reset", "auto");
+    assert_fails(&g, &id("estop-reset"), "resets automatically");
+    g.prop(s0, "reset", "manual");
+    assert_passes(&g, &id("estop-reset"));
+    g.clear(s0, "latching");
+    g.clear(s0, "reset");
+    assert_unknown(&g, &id("estop-reset"), "without `latching`");
+}
+
+#[test]
+fn coils_have_one_side_on_the_reference_conductor() {
+    let g = golden();
+    // The golden control circuit switches the 24 V side and returns on 0 V.
+    assert_passes(&g, &id("coil-return"));
+}
+
+#[test]
+fn a_coil_without_a_reference_side_fails_and_without_potentials_is_unknown() {
+    let mut g = golden();
+    // The 0 V rail is no longer a reference conductor: the coil is switched
+    // on both sides as far as the check can tell.
+    g.edit(|tx, h| tx.update::<Potential>(h.l_minus, |p| p.kind = PotentialKind::Signal));
+    assert_fails(&g, &id("coil-return"), "neither side of the coil");
+    // Neither net carries a supply either: nothing to judge.
+    g.edit(|tx, h| tx.update::<Potential>(h.l_plus, |p| p.kind = PotentialKind::Signal));
+    assert_unknown(&g, &id("coil-return"), "carry no potential");
+}
+
+#[test]
 fn push_button_colours_follow_their_function() {
     let mut g = golden();
     let (s1, s2) = (g.s1, g.s2);
@@ -590,4 +637,118 @@ fn the_nameplate_lists_what_is_missing() {
     g.project_prop("panel.sccr_ka", None);
     let r = g.result(&id("nameplate"));
     assert!(!r.open[0].message.contains("short-circuit"));
+}
+
+#[test]
+fn phase_sequence_needs_a_monitor_or_a_stated_no_risk() {
+    let mut g = golden();
+    assert_passes_or_na(&g, &id("phase-sequence"));
+    g.project_prop("machine.phase_sequence_risk", None);
+    assert_unknown(&g, &id("phase-sequence"), "machine.phase_sequence_risk");
+    g.project_prop("machine.phase_sequence_risk", Some(true.into()));
+    assert_fails(&g, &id("phase-sequence"), "no phase sequence monitor");
+    // A single-phase machine has nothing to sequence.
+    g.project_prop("machine.phases", Some(1i64.into()));
+    assert_passes_or_na(&g, &id("phase-sequence"));
+}
+
+#[test]
+fn earth_fault_protection_is_judged_when_wanted() {
+    let mut g = golden();
+    // Optional: nothing drawn and nothing asked means nothing to judge.
+    assert_passes_or_na(&g, &id("earth-fault-protection"));
+    g.project_prop("machine.earth_fault_protection", Some(true.into()));
+    assert_fails(
+        &g,
+        &id("earth-fault-protection"),
+        "no residual-current device",
+    );
+    g.project_prop("machine.earth_fault_protection", Some(false.into()));
+    assert_passes_or_na(&g, &id("earth-fault-protection"));
+}
+
+/// Joins the 0 V (L-) feed of the control circuit to a protective-earth feed,
+/// the way method a) wires it.
+fn earth_the_common(g: &mut Golden) {
+    let (page, pe, l_minus) = (g.page, g.pe, g.l_minus);
+    g.edit(|tx, _| {
+        let feed_minus = tx
+            .project()
+            .symbols()
+            .find(|s| matches!(s.role, SymbolRole::PotentialFeed { potential } if potential == l_minus))
+            .map(|s| s.id)
+            .unwrap();
+        let mut d = Draw::new(tx, page);
+        let feed_pe = d.feed(pe);
+        d.wire(feed_minus, 0, feed_pe, 0);
+        Ok(())
+    });
+}
+
+#[test]
+fn control_insulation_method_is_declared_and_traced() {
+    let mut g = golden();
+    // The golden machine states method d): a dc supply with no transformer.
+    assert_passes(&g, &id("control-insulation-fault"));
+    g.project_prop("machine.control_insulation_method", None);
+    assert_unknown(
+        &g,
+        &id("control-insulation-fault"),
+        "control_insulation_method",
+    );
+    g.project_prop("machine.control_insulation_method", Some("x".into()));
+    assert_unknown(&g, &id("control-insulation-fault"), "use a, b, c or d");
+
+    // Method a): the common conductor must be on protective earth.
+    g.project_prop("machine.control_insulation_method", Some("a".into()));
+    assert_fails(
+        &g,
+        &id("control-insulation-fault"),
+        "L- is not connected to protective earth",
+    );
+    earth_the_common(&mut g);
+    assert_passes(&g, &id("control-insulation-fault"));
+
+    // Method b): unearthed with a monitor; an earthed common contradicts it.
+    g.project_prop("machine.control_insulation_method", Some("b".into()));
+    assert_fails(
+        &g,
+        &id("control-insulation-fault"),
+        "needs an insulation monitor",
+    );
+    assert_fails(
+        &g,
+        &id("control-insulation-fault"),
+        "is connected to protective earth",
+    );
+
+    // Method c): needs a transformer with a centre tap, which this machine lacks.
+    g.project_prop("machine.control_insulation_method", Some("c".into()));
+    assert_unknown(
+        &g,
+        &id("control-insulation-fault"),
+        "centre tap on protective earth",
+    );
+}
+
+#[test]
+fn control_insulation_method_b_passes_with_a_monitor_and_an_unearthed_common() {
+    let mut g = golden();
+    g.project_prop("machine.control_insulation_method", Some("b".into()));
+    let k1 = g.k1;
+    g.edit(|tx, _| {
+        set(tx, k1, "insulation_monitor", true);
+        Ok(())
+    });
+    assert_passes(&g, &id("control-insulation-fault"));
+}
+
+#[test]
+fn the_set_is_based_on_the_checked_2018_edition() {
+    assert_eq!(
+        standards::StandardSet::Iec60204.edition(),
+        "IEC 60204-1:2018 (EN IEC 60204-1:2018)"
+    );
+    let info = novo_checks::standards::reference::edition_info(standards::StandardSet::Iec60204);
+    assert!(info.checked_against.is_some());
 }

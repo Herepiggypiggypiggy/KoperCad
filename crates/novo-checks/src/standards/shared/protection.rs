@@ -10,6 +10,7 @@ pub(in crate::standards) fn protection(
     short_id: &'static str,
     control_id: &'static str,
     overload_id: &'static str,
+    exempt_kw: Option<f64>,
 ) {
     let project = e.project;
     let starts = live_sources(e);
@@ -110,6 +111,19 @@ pub(in crate::standards) fn protection(
         .collect();
     for (device, symbols) in &motors {
         let tag = e.tag(*device);
+        if let (Some(limit), Some(kw)) = (exempt_kw, device_number(e, *device, "power_kw"))
+            && kw <= limit + 1e-9
+        {
+            s.note(
+                overload_id,
+                format!(
+                    "{tag}: {} kW is within the exemption of {} kW",
+                    number(kw),
+                    number(limit)
+                ),
+            );
+            continue;
+        }
         if device_flag(e, *device, "thermal_protection") == Some(true) {
             s.pass_note(
                 overload_id,

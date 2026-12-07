@@ -14,6 +14,7 @@ impl SchematicView {
         }
         let preview = self.editor.preview(document, page);
         self.free_pin_count = preview.free_pins.len();
+        self.target_ring_px = preview.target.map(|_| PIN_TARGET_PX);
         self.snap_label = match (&preview.target, &preview.target_label) {
             (Some(at), Some(text)) if matches!(self.editor.tool(), crate::tool::Tool::Wire(_)) => {
                 Some((*at, text.clone()))
@@ -139,24 +140,67 @@ impl SchematicView {
                 self.canvas.style.proposal,
             ));
         }
+        // Rings keep a size on the screen at any zoom: at 57 % the old fixed
+        // millimetre radius was two pixels.
+        let zoom = self.canvas.viewport.zoom.max(0.01);
+        // While a wire is in progress these are the pins it can land on: lit
+        // stronger than the rings that only show where a wire could start.
+        let landing = self.editor.wire_step().is_some_and(|step| step >= 1);
+        let (free_alpha, free_width) = if landing { (220, 2.0) } else { (140, 1.5) };
         for at in &preview.free_pins {
             // A ring on every pin that can still take a wire.
             items.push(Item::new(layer).unselectable().with(Primitive::stroked(
-                Shape::circle(model::vec(*at), 0.9),
-                Stroke::screen(1.5, opacity(self.canvas.style.hover.color, 140)),
+                Shape::circle(model::vec(*at), ring_mm(PIN_RING_PX, zoom, 0.9)),
+                Stroke::screen(
+                    free_width,
+                    opacity(self.canvas.style.hover.color, free_alpha),
+                ),
             )));
         }
         if let Some(t) = preview.target {
+            // The pin (or wire, or junction) the pointer is on grows and fills.
+            let radius = ring_mm(PIN_TARGET_PX, zoom, 1.2);
             items.push(Item::new(layer).unselectable().with(Primitive::stroked(
-                Shape::circle(model::vec(t), 1.2),
+                Shape::circle(model::vec(t), radius),
                 Stroke::screen(2.0, self.canvas.style.hover.color),
             )));
+            let mut dot = Primitive::stroked(
+                Shape::circle(model::vec(t), radius * 0.45),
+                Stroke::screen(1.0, opacity(self.canvas.style.hover.color, 200)),
+            );
+            dot.fill = Some(opacity(self.canvas.style.hover.color, 120));
+            items.push(Item::new(layer).unselectable().with(dot));
         }
         for (i, item) in items.into_iter().enumerate() {
             let id = ItemId(PREVIEW_BASE - i as u64);
             scene.scene_mut().insert(id, item);
             self.previews.push(id);
         }
+    }
+
+    /// A ring that opens and fades where a wire has just been connected.
+    pub(super) fn paint_connect_flash(&mut self, ui: &egui::Ui) {
+        let Some((world, since)) = self.connect_flash else {
+            return;
+        };
+        let t = since.elapsed().as_secs_f32() / CONNECT_FLASH.as_secs_f32();
+        if t >= 1.0 {
+            self.connect_flash = None;
+            return;
+        }
+        let s = self.canvas.viewport.world_to_screen(world);
+        let at = self.rect.min + egui::vec2(s.x, s.y);
+        let [r, g, b, _] = self.canvas.style.hover.color.0;
+        // Reduced motion: a ring that stays the same size and just goes.
+        let (radius, alpha) = if self.reduce_motion {
+            (PIN_TARGET_PX, 1.0 - t * t)
+        } else {
+            (PIN_TARGET_PX + 12.0 * t, 1.0 - t)
+        };
+        let tint = egui::Color32::from_rgba_unmultiplied(r, g, b, (alpha * 255.0) as u8);
+        ui.painter_at(self.rect)
+            .circle_stroke(at, radius, egui::Stroke::new(2.0, tint));
+        ui.ctx().request_repaint();
     }
 
     /// What the wire tool would connect to, in small text beside the snap

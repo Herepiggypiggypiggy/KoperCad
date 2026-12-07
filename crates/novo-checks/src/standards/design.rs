@@ -277,7 +277,7 @@ pub static FAMILIES: &[Family] = &[
         what: "The clause rules of the standards chosen in Standards check; each is detailed in its own section of this document.",
         kinds: &[ProblemKind::Standard],
         source: "See the standards sections below.",
-        assumptions: "A subset of each standard, with clause numbers that are pointers only: IEC 60204-1 clause numbers are unverified (no licensed copy was used) and the tables are planning values.",
+        assumptions: "A subset of each standard, with clause numbers that are pointers only: IEC 60204-1 clause numbers were read in the 2018 edition, NFPA 79 and UL 508A clause numbers are unverified, and the ampacity tables are planning values.",
         reliance: Reliance::Planning,
         fix: "See the standards sections below.",
     },

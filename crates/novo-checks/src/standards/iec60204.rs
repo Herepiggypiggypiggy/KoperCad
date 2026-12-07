@@ -3,7 +3,7 @@
 
 use super::rules::*;
 use super::shared::{self, Scheme};
-use super::{Env, Sink, StandardSet};
+use super::{Env, Sink, StandardSet, keys};
 
 pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
     let set = StandardSet::Iec60204;
@@ -23,8 +23,17 @@ pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
         IEC_NEUTRAL_COLOUR,
         IEC_CONDUCTOR_COLOUR,
     );
-    // 277 V ac and 250 V dc as understood for the edition; both overridable.
-    shared::control_voltage(e, s, set, IEC_CONTROL_VOLTAGE, 277.0, Some(250.0));
+    // Preferred limits of 9.1.2: 230 V ac at 50 Hz, 277 V ac at 60 Hz, 220 V dc.
+    let ac = if e
+        .params
+        .number(keys::FREQUENCY_HZ)
+        .is_some_and(|f| f > 55.0)
+    {
+        277.0
+    } else {
+        230.0
+    };
+    shared::control_voltage(e, s, set, IEC_CONTROL_VOLTAGE, ac, Some(220.0));
     shared::control_supply(e, s, IEC_CONTROL_SUPPLY);
     shared::protection(
         e,
@@ -32,6 +41,7 @@ pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
         IEC_SHORT_CIRCUIT_PROTECTION,
         IEC_CONTROL_PROTECTION,
         IEC_MOTOR_OVERLOAD,
+        Some(0.5),
     );
     shared::estop(
         e,
@@ -41,7 +51,12 @@ pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
         IEC_ESTOP_COLOUR,
         IEC_STOP_CATEGORY,
     );
+    shared::estop_reset(e, s, IEC_ESTOP_RESET);
+    shared::coil_return(e, s, IEC_COIL_RETURN);
     shared::pushbutton_colours(e, s, IEC_PUSHBUTTON_COLOUR);
     shared::indicator_colours(e, s, IEC_INDICATOR_COLOUR);
     shared::nameplate(e, s, IEC_NAMEPLATE, false);
+    shared::phase_sequence(e, s, IEC_PHASE_SEQUENCE);
+    shared::earth_fault(e, s, IEC_EARTH_FAULT);
+    shared::control_insulation(e, s, IEC_CONTROL_INSULATION_FAULT);
 }

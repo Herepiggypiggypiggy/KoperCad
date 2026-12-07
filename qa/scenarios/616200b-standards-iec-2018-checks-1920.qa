@@ -1,0 +1,32 @@
+@title IEC 60204-1 checks follow the 2018 edition and the new inputs
+@area Reports
+@sizes 1920x1080
+# Lane A norms rebase. Tick IEC 60204-1: the edition named is 2018, the three new rules are listed, and the three new
+# machine inputs are in Electrical inputs. On main (2016 label, no new rules) this scenario fails.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+shot standards-iec-2018
+check_layout
+expect "IEC 60204-1:2018"
+expect "clause numbers were read in the 2018 edition"
+expect_not "no licensed copy was used"
+expect "Phase sequence protection"
+expect "Earth-fault protection"
+expect "Insulation faults in control circuits"
+click_text "Electrical inputs..." #1
+wait 10
+scroll 1650 800 -2500
+wait 6
+shot electrical-inputs-new-rows
+check_layout
+expect "Wrong phase sequence is a risk"
+expect "Earth-fault protection wanted"
+expect "Control circuit insulation fault method"
