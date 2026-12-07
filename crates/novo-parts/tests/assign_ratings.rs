@@ -305,3 +305,48 @@ fn six_amp_breakers_are_not_certain_for_sixteen_amp_channels() {
         );
     }
 }
+
+fn breaker(order: &str, amps: f64, volts: &str, breaking: Option<f64>) -> CatalogPart {
+    let mut p = CatalogPart::new("Acme", order);
+    p.description = format!("Miniature circuit breaker 3P C{amps}");
+    p.keywords = vec!["mcb".into()];
+    p.letter_codes = vec!["Q".into()];
+    p.data.insert("rated_current_a".into(), Value::Float(amps));
+    p.data
+        .insert("rated_voltage".into(), Value::Text(volts.into()));
+    if let Some(ka) = breaking {
+        p.data.insert("breaking_ka".into(), Value::Float(ka));
+    }
+    p
+}
+
+#[test]
+fn a_breaker_rated_below_the_circuit_voltage_is_ruled_out() {
+    let (mut doc, gate) = project();
+    let q = add(&mut doc, gate.main_page, "-Q1", "iec/protection/mcb_3p");
+    set(&mut doc, q, "current_a", Value::Float(16.0));
+    set(&mut doc, q, "voltage_v", Value::Float(400.0));
+    let mut catalog = Catalog::new();
+    catalog.upsert(breaker("LOW", 16.0, "230 V", None));
+    catalog.upsert(breaker("OK", 16.0, "230/400 V", None));
+    let found = orders(&catalog, &doc, q);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].0, "OK");
+}
+
+#[test]
+fn a_breaker_that_cannot_break_the_fault_is_ruled_out_and_a_silent_one_is_not_certain() {
+    let (mut doc, gate) = project();
+    let q = add(&mut doc, gate.main_page, "-Q1", "iec/protection/mcb_3p");
+    set(&mut doc, q, "current_a", Value::Float(16.0));
+    set(&mut doc, q, "ik_ka", Value::Float(10.0));
+    let mut catalog = Catalog::new();
+    catalog.upsert(breaker("SMALL", 16.0, "400 V", Some(6.0)));
+    catalog.upsert(breaker("BIG", 16.0, "400 V", Some(10.0)));
+    catalog.upsert(breaker("SILENT", 16.0, "400 V", None));
+    let found = orders(&catalog, &doc, q);
+    let get = |o: &str| found.iter().find(|(n, _)| n == o).map(|(_, c)| *c);
+    assert_eq!(get("SMALL"), None);
+    assert_eq!(get("BIG"), Some(Confidence::Certain));
+    assert_ne!(get("SILENT"), Some(Confidence::Certain));
+}
