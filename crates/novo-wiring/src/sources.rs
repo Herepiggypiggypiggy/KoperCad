@@ -10,7 +10,7 @@
 //! | converter ac to ac (frequency drive) | `U V W` | `U`, `V`, `W` (line, the three drive phases) |
 //! | converter ac or dc to dc (power supply) | `L+ L-` | `-T1:L+` (DC plus), `-T1:L-` (DC minus) |
 //! | converter to dual rail DC (centre tap) | `L+ M L-` | `-T2:L+`, `-T2:M` (0 V), `-T2:L-` (minus the rail voltage) |
-//! | transformer | secondary `L+ L-` | `-T3:L+`, `-T3:L-` (line) |
+//! | transformer | secondary `L+ L-` | `-T3:L+` (line), `-T3:L-` (neutral, the return) |
 //! | transformer with centre tap | `L+ M L-` | `-T4:L+`, `-T4:M` (neutral), `-T4:L-` (line) |
 //! | converter that `carries` (soft starter) | `2T1 4T2 6T3` | none: L1, L2, L3 pass through |
 //!
@@ -142,6 +142,16 @@ pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<
                 out(plus, PotentialKind::Line, voltage.map(|v| v / 2.0)),
                 out(mid, PotentialKind::Neutral, voltage.map(|_| 0.0)),
                 out(minus, PotentialKind::Line, voltage.map(|v| v / 2.0)),
+            ]
+            .into_iter()
+            .flatten()
+            .collect(),
+            // A single-phase secondary: L+ is the live side, L- the return the
+            // loads and a supply's N pin hang on, so it is a neutral, not a
+            // second live conductor.
+            [plus, minus] if *output == ["L+", "L-"] => [
+                out(plus, PotentialKind::Line, voltage),
+                out(minus, PotentialKind::Neutral, voltage.map(|_| 0.0)),
             ]
             .into_iter()
             .flatten()

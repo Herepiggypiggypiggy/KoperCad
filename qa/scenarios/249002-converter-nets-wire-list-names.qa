@@ -1,0 +1,22 @@
+@title Power converters: the wire list names every output net after its device and pin (-T1:L+, -T2:M, -T2:L-, -T3:L-)
+@area Reports
+@sizes 1366x768
+# IEC 61666: object designation, a colon, the terminal marking. The names do not depend on a part. Guard: fails on a program that names the nets +24V and 0V or leaves them unnamed.
+open qa/fixtures/converter-nets.kopercad
+wait 30
+click_text Reports
+wait 10
+click_text "Wire list"
+wait 10
+shot wire-list
+expect "-T1:L+"
+expect "-T1:L-"
+expect "-T2:L+"
+expect "-T2:M"
+expect "-T2:L-"
+expect "-T3:L+"
+expect "-T3:M"
+expect "-T3:L-"
+expect "-T4:L+"
+expect_not "+24V"
+check_layout
