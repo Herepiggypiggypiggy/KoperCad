@@ -61,7 +61,10 @@ pub(super) fn wire_colour(e: &Env<'_>, wire: WireId) -> Read {
 }
 
 mod basics;
+mod conductors;
 mod control;
+mod machine;
+mod machine_safety;
 mod motor;
 mod nameplate;
 mod operator;
@@ -70,7 +73,10 @@ mod supply;
 mod wire_rating;
 
 pub(super) use basics::*;
+pub(super) use conductors::*;
 pub(super) use control::*;
+pub(super) use machine::*;
+pub(super) use machine_safety::*;
 pub(super) use motor::*;
 pub(super) use nameplate::*;
 pub(super) use operator::*;

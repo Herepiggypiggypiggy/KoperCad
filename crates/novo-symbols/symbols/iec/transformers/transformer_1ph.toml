@@ -11,8 +11,8 @@ aliases = ["tr1"]
 connections = [
   { id = "1.1", at = [0, 0], dir = "up" },
   { id = "1.2", at = [8, 0], dir = "up" },
-  { id = "2.1", at = [0, 32], dir = "down" },
-  { id = "2.2", at = [8, 32], dir = "down" },
+  { id = "L+", at = [0, 32], dir = "down" },
+  { id = "L-", at = [8, 32], dir = "down" },
 ]
 
 anchors = [
@@ -30,4 +30,4 @@ graphics = [
 
 [behavior]
 kind = "transformer"
-ports = [["1.1", "1.2"], ["2.1", "2.2"]]
+ports = [["1.1", "1.2"], ["L+", "L-"]]

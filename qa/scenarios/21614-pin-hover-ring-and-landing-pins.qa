@@ -1,0 +1,29 @@
+@title Hovering a pin shows a ring of a fixed size on the screen and a wire in hand lights the pins it can land on
+@area Schematic
+@sizes 1366x768
+# Readiness plan T5: pins grow when hovered and the landing pins light while wiring (57 % zoom: 2 px before).
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 930 480
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+move 700 300
+wait 6
+expect_scene "pin ring none px"
+move 927 478
+wait 8
+shot hover-ring
+expect_scene "pin ring 7 px"
+check_layout
+click 927 478
+wait 8
+shot landing-pins
+expect_scene wire_in_progress
+expect_scene "landing pins 2"
+check_layout

@@ -328,6 +328,20 @@ fn right_click_on_a_free_pin_opens_its_device_menu_not_the_canvas_menu() {
     h.click(at.x, at.y, egui::PointerButton::Secondary);
     let menu = h.view.menu.as_ref().expect("a context menu opened");
     assert!(!menu.empty, "the pin belongs to the part: its own menu");
+    assert!(
+        menu.connect.is_some(),
+        "the pin under the pointer is offered"
+    );
+    // Kit rows, grouped: Connect from here, Rename, Properties, Choose part,
+    // Go to partner, Rotate, Delete and More, not a stack of 26 buttons.
+    h.frame(Vec::new());
+    let menu = h.view.menu.as_ref().expect("still open");
+    eprintln!("pin menu height {}", menu.size.y);
+    assert!(
+        menu.size.y < 12.0 * 30.0 + 40.0,
+        "the pin menu shows at most twelve rows, was {} px tall",
+        menu.size.y
+    );
 }
 
 #[test]
@@ -1301,4 +1315,45 @@ fn a_single_click_on_a_symbol_selects_it() {
     h.click(x, y, egui::PointerButton::Primary);
     h.frame(Vec::new());
     assert_eq!(h.view.selection(), [AnyId::Symbol(sym)]);
+}
+
+#[test]
+fn pin_rings_keep_their_size_on_the_screen_at_any_zoom() {
+    // 57 % zoom is 0.57 px per mm here: the ring is as big in pixels as at 100 %.
+    for zoom in [0.57_f32, 1.0, 2.0] {
+        let px = ring_mm(PIN_TARGET_PX, zoom, 1.2) * zoom;
+        assert!(px >= PIN_TARGET_PX - 0.01, "zoom {zoom}: {px} px");
+    }
+    // Zoomed far in the drawn pin's own size is the floor.
+    assert!((ring_mm(PIN_TARGET_PX, 50.0, 1.2) - 1.2).abs() < 1e-6);
+}
+
+#[test]
+fn a_connected_wire_flashes_once_where_it_ended() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 120.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let origins: Vec<_> = h
+        .doc
+        .project()
+        .symbols()
+        .map(|s| s.placement.origin)
+        .collect();
+    let a = pin_at(&h.doc, origins[0], "A2");
+    let b = pin_at(&h.doc, origins[1], "A1");
+    h.view.editor.begin_wire();
+    h.click(a.x, a.y, egui::PointerButton::Primary);
+    h.frame(Vec::new());
+    assert!(
+        h.view.connect_flash.is_none(),
+        "starting a wire is not a connection"
+    );
+    h.click(b.x, b.y, egui::PointerButton::Primary);
+    h.frame(Vec::new());
+    assert_eq!(h.doc.project().wires().count(), 1);
+    assert!(h.view.connect_flash.is_some(), "the finished wire flashes");
 }

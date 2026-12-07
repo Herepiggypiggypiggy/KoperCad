@@ -273,3 +273,105 @@ fn a_function_with_no_blocks_says_so() {
         "{messages:?}"
     );
 }
+
+// ---- IEC 62061 route and stop side (lane D) ----
+
+fn messages(doc: &Document, kind: ProblemKind) -> Vec<String> {
+    check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == kind)
+        .map(|p| p.message)
+        .collect()
+}
+
+fn bound_function() -> SafetyFunction {
+    let mut f = SafetyFunction::new("E-stop");
+    bound(&mut f, Role::Sensor, "-S1");
+    bound(&mut f, Role::Logic, "-K1");
+    bound(&mut f, Role::Actuator, "-K1");
+    f.stop_category = Some(0);
+    f
+}
+
+#[test]
+fn the_sil_route_rates_and_reports_against_the_required_sil() {
+    let mut doc = project_with_devices();
+    let mut f = bound_function();
+    f.route = "sil".into();
+    f.required_sil = Some(3);
+    store(&mut doc, &[f.clone()]);
+    let r = rate(doc.project(), &f);
+    assert!(r.sil_route);
+    let total = r.sil_total.as_ref().expect("rated");
+    assert!(total.pfh > 0.0);
+    assert_eq!(r.met(), Some(total.sil >= r.required_sil));
+    // Category 3 blocks with 90 percent DC: one block per role, each rated.
+    assert!(r.sil_blocks.iter().all(|b| b.is_some()));
+    // Requiring SIL 3 of one-channel-per-role data is not met by every part
+    // list, so the message names the route and says estimate when it fails.
+    for m in messages(&doc, ProblemKind::SafetyLevelNotMet) {
+        assert!(m.contains("IEC 62061") && m.contains("estimate"), "{m}");
+    }
+}
+
+#[test]
+fn a_tougher_required_sil_cannot_be_easier_to_meet() {
+    let mut doc = project_with_devices();
+    let mut f = bound_function();
+    f.route = "sil".into();
+    f.required_sil = Some(0);
+    store(&mut doc, &[f.clone()]);
+    assert_eq!(rate(doc.project(), &f).met(), Some(true));
+    f.required_sil = Some(3);
+    f.blocks[1].category = "B".into();
+    f.blocks[1].dc_percent = 0.0;
+    store(&mut doc, &[f.clone()]);
+    assert_eq!(rate(doc.project(), &f).met(), Some(false));
+    assert!(
+        messages(&doc, ProblemKind::SafetyLevelNotMet)
+            .iter()
+            .any(|m| m.contains("requires SIL 3"))
+    );
+}
+
+#[test]
+fn stop_side_problems_are_raised_for_emergency_stops() {
+    let mut doc = project_with_devices();
+    let mut f = bound_function();
+    f.stop_category = Some(2);
+    f.reset = "auto".into();
+    f.latching = false;
+    store(&mut doc, &[f]);
+    let m = messages(&doc, ProblemKind::SafetyBinding).join("|");
+    assert!(m.contains("never 2"), "{m}");
+    assert!(m.contains("reset by hand"), "{m}");
+    assert!(m.contains("latching"), "{m}");
+}
+
+#[test]
+fn a_correct_emergency_stop_raises_no_stop_problem_and_other_functions_none() {
+    let mut doc = project_with_devices();
+    let f = bound_function();
+    let mut g = SafetyFunction::new("Other");
+    g.kind = "other".into();
+    g.stop_category = None;
+    store(&mut doc, &[f, g]);
+    let m = messages(&doc, ProblemKind::SafetyBinding).join("|");
+    assert!(!m.contains("stop category"), "{m}");
+    assert!(!m.contains("reset"), "{m}");
+}
+
+#[test]
+fn old_stored_functions_without_the_new_fields_still_read() {
+    let mut doc = project_with_devices();
+    let json = r#"[{"name":"Old","severity":"S2","frequency":"F1","avoidance":"P1","days":220.0,"hours":16.0,"cycle_s":600.0,"blocks":[]}]"#;
+    doc.transact("old", |tx| {
+        set_info_property(tx, FUNCTIONS_KEY, Some(Value::Text(json.into())))
+    })
+    .unwrap();
+    let list = functions(doc.project());
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0].route, "pl");
+    assert_eq!(list[0].kind, "other");
+    assert!(list[0].latching);
+}

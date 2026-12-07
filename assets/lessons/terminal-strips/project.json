@@ -123,21 +123,27 @@
       "name": "U",
       "kind": "line",
       "voltage": null,
-      "properties": {}
+      "properties": {
+        "source.pin": "21:4"
+      }
     },
     {
       "id": 23,
       "name": "V",
       "kind": "line",
       "voltage": null,
-      "properties": {}
+      "properties": {
+        "source.pin": "21:5"
+      }
     },
     {
       "id": 24,
       "name": "W",
       "kind": "line",
       "voltage": null,
-      "properties": {}
+      "properties": {
+        "source.pin": "21:6"
+      }
     }
   ],
   "pages": [

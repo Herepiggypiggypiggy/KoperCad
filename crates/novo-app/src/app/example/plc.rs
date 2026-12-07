@@ -495,6 +495,7 @@ fn supply_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
         &format!("{CAB}-G1"),
     );
     kit.describe(&format!("{CAB}-G1"), "24 V DC power supply");
+    kit.props(&format!("{CAB}-G1"), &[("output_voltage_v", 24.0)]);
     kit.wire_mm2((q1, "2"), (g1, "L"), 2.5);
     kit.wire_mm2((q1, "4"), (g1, "N"), 2.5);
     let fpe = kit.feed_pe(pe, (56.0, 92.0));
@@ -502,7 +503,7 @@ fn supply_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
     let f24 = kit.feed_down(p24, (40.0, 148.0));
     let f0 = kit.feed_down(p0, (48.0, 148.0));
     kit.wire((g1, "L+"), (f24, "1"));
-    kit.wire((g1, "M"), (f0, "1"));
+    kit.wire((g1, "L-"), (f0, "1"));
     // Three protected 24 V branches: the PLC, the inputs and the outputs.
     for (i, (pot, what)) in [(p24p, "PLC"), (p24i, "inputs"), (p24o, "outputs")]
         .into_iter()

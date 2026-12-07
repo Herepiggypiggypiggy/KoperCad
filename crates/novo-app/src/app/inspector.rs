@@ -58,7 +58,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 12] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 14] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("breaking_capacity_ka", "Breaking capacity", "kA", "10"),
     ("trip_curve", "Trip curve", "B C D", "C"),
@@ -76,6 +76,8 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 12] = [
     ("power_w", "Power", "W", "1500"),
     ("distance_m", "Distance from supply", "m", "400"),
     ("network", "Voltage network", "name", "Drive"),
+    ("output_voltage_v", "Output voltage", "V", "24"),
+    ("secondary_voltage_v", "Secondary voltage", "V", "48"),
 ];
 
 /// Whether a calculation input makes sense for a device with this letter
@@ -93,6 +95,9 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "let_through_i2t"
         | "setting_min_a"
         | "setting_max_a" => !contactor,
+        // What a power supply or transformer (class T) gives out; its output
+        // nets carry it.
+        "output_voltage_v" | "secondary_voltage_v" => letter.starts_with('T'),
         _ => true,
     }
 }

@@ -432,7 +432,7 @@ impl Editor {
         self.target = Some(target);
         self.cursor = Some(pick.1);
         self.notice = Some(format!(
-            "Pin {name} ({place} of {}): Tab for the next, Q to end here",
+            "Pin {name} ({place} of {}): Tab for the next, Enter or Q to end here",
             pins.len()
         ));
         true

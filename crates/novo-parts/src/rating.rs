@@ -141,8 +141,8 @@ fn amps(a: f64) -> String {
     }
 }
 
-/// How `part` is sized for `device`.
-pub fn sizing(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing {
+/// How `part` is sized for `device` on current alone.
+fn current_sizing(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing {
     if !is_rated(role) {
         return Sizing::Unchecked(String::new());
     }
@@ -203,5 +203,157 @@ pub fn sizing(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing
             Sizing::Unchecked("the device states no size, rating not checked".to_owned())
         }
         (None, None) => Sizing::Unchecked(String::new()),
+    }
+}
+
+/// The roles that switch or break the circuit: their rated voltage must be
+/// at least the circuit's, and a breaker's breaking capacity at least the
+/// prospective short-circuit current.
+fn is_switching(role: Option<Role>) -> bool {
+    matches!(
+        role,
+        Some(Role::Mcb | Role::Mpcb | Role::FuseHolder | Role::Contactor | Role::Disconnector)
+    )
+}
+
+/// The roles that must state a breaking capacity.
+fn breaks_faults(role: Option<Role>) -> bool {
+    matches!(role, Some(Role::Mcb | Role::Mpcb))
+}
+
+/// The highest voltage a rating text covers: `400 V`, `3 x 400 V AC`,
+/// `230/400 V`, `0.6/1 kV`, `100 to 240 V AC`.
+pub fn rated_volts(text: &str) -> Option<f64> {
+    let lower = text.to_lowercase();
+    let tail = lower.rsplit('x').next().unwrap_or(&lower);
+    let kilo = tail.contains("kv");
+    let mut best: Option<f64> = None;
+    let mut digits = String::new();
+    for c in tail.chars().chain(std::iter::once(' ')) {
+        if c.is_ascii_digit() || (c == '.' && !digits.is_empty()) {
+            digits.push(c);
+        } else if !digits.is_empty() {
+            if let Ok(n) = digits.parse::<f64>() {
+                best = Some(best.map_or(n, |b: f64| b.max(n)));
+            }
+            digits.clear();
+        }
+    }
+    best.map(|n| if kilo { n * 1000.0 } else { n })
+}
+
+/// " (estimate)" when the part's value for `key` is an estimate, not a
+/// maker or typed value.
+fn estimate_tag(part: &CatalogPart, key: &str) -> &'static str {
+    if part.source_of(key) == crate::DataSource::Estimated {
+        " (estimate)"
+    } else {
+        ""
+    }
+}
+
+fn part_volts(part: &CatalogPart) -> Option<(f64, &'static str)> {
+    ["rated_voltage_v", "ue_v", "rated_voltage"]
+        .iter()
+        .find_map(|k| {
+            let v = match part.data.get(*k)? {
+                Value::Text(t) => rated_volts(t),
+                v => number(v),
+            }?;
+            (v > 0.0).then_some((v, *k))
+        })
+        .map(|(v, k)| (v, estimate_tag(part, k)))
+}
+
+fn voltage_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing {
+    if !is_switching(role) {
+        return Sizing::Unchecked(String::new());
+    }
+    let Some(need) = first_number(device, &["voltage_v", "rated_voltage_v"]) else {
+        return Sizing::Unchecked(String::new());
+    };
+    match part_volts(part) {
+        None => Sizing::Unchecked("the part states no voltage rating, not checked".to_owned()),
+        Some((have, est)) if have + 1e-9 >= need => {
+            Sizing::Fits(format!("rated {have} V{est}, the circuit has {need} V"))
+        }
+        Some((have, est)) => Sizing::TooSmall(format!(
+            "rated {have} V{est}, the circuit has {need} V: the voltage is above its rating"
+        )),
+    }
+}
+
+fn breaking_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing {
+    if !breaks_faults(role) {
+        return Sizing::Unchecked(String::new());
+    }
+    let Some(ik) = first_number(device, &["ik_ka"]) else {
+        return Sizing::Unchecked(String::new());
+    };
+    let have = [
+        "breaking_capacity_ka",
+        "breaking_ka",
+        "icu_ka",
+        "icn_ka",
+        "ics_ka",
+    ]
+    .iter()
+    .find_map(|k| {
+        let v = part.data.get(*k).and_then(number).filter(|v| *v > 0.0)?;
+        Some((v, estimate_tag(part, k)))
+    });
+    match have {
+        None => Sizing::Unchecked("the part states no breaking capacity, not checked".to_owned()),
+        Some((have, est)) if have + 1e-9 >= ik => {
+            Sizing::Fits(format!("breaks {have} kA{est}, the fault is {ik} kA"))
+        }
+        Some((have, est)) => Sizing::TooSmall(format!(
+            "breaks {have} kA{est}, the fault is {ik} kA: it cannot break the short circuit"
+        )),
+    }
+}
+
+/// How `part` is sized for `device`: current, then voltage rating, then
+/// breaking capacity. One check that fails rules the part out; one that
+/// cannot be made (the part is silent where the device states a value)
+/// keeps it from being certain.
+pub fn sizing(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing {
+    let all = [
+        current_sizing(part, device, role),
+        voltage_check(part, device, role),
+        breaking_check(part, device, role),
+    ];
+    let mut fits = Vec::new();
+    let mut unchecked = Vec::new();
+    for s in all {
+        match s {
+            Sizing::TooSmall(t) => return Sizing::TooSmall(t),
+            Sizing::Fits(t) => fits.push(t),
+            Sizing::Unchecked(t) if !t.is_empty() => unchecked.push(t),
+            Sizing::Unchecked(_) => {}
+        }
+    }
+    if !unchecked.is_empty() {
+        Sizing::Unchecked(unchecked.join("; "))
+    } else if !fits.is_empty() {
+        Sizing::Fits(fits.join("; "))
+    } else {
+        Sizing::Unchecked(String::new())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn voltage_texts_are_read() {
+        assert_eq!(rated_volts("400 V"), Some(400.0));
+        assert_eq!(rated_volts("3 x 400 V AC"), Some(400.0));
+        assert_eq!(rated_volts("230/400 V"), Some(400.0));
+        assert_eq!(rated_volts("0.6/1 kV"), Some(1000.0));
+        assert_eq!(rated_volts("100 to 240 V AC"), Some(240.0));
+        assert_eq!(rated_volts("12 kV"), Some(12000.0));
+        assert_eq!(rated_volts("none"), None);
     }
 }

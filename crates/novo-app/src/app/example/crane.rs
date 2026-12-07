@@ -444,6 +444,7 @@ fn supply_page(kit: &mut Kit<'_, '_>, n: &Nets, x: &Strips, sim: bool) -> ModelR
         &format!("{CAB}-T1"),
     );
     kit.describe(&format!("{CAB}-T1"), "Control transformer 400/48 V");
+    kit.props(&format!("{CAB}-T1"), &[("secondary_voltage_v", 48.0)]);
     kit.wire_mm2((q1, "2"), (t1, "1.1"), 1.5);
     kit.wire_mm2((q1, "4"), (t1, "1.2"), 1.5);
     let q2 = kit.put(
@@ -452,8 +453,8 @@ fn supply_page(kit: &mut Kit<'_, '_>, n: &Nets, x: &Strips, sim: bool) -> ModelR
         &format!("{CAB}-Q2"),
     );
     kit.describe(&format!("{CAB}-Q2"), "48 V control breaker");
-    kit.wire_mm2((t1, "2.1"), (q2, "1"), 1.5);
-    kit.wire_mm2((t1, "2.2"), (q2, "3"), 1.5);
+    kit.wire_mm2((t1, "L+"), (q2, "1"), 1.5);
+    kit.wire_mm2((t1, "L-"), (q2, "3"), 1.5);
     let f48 = kit.feed_down(p48, (120.0, 180.0));
     let f0 = kit.feed_down(p0, (128.0, 180.0));
     kit.wire_mm2((q2, "2"), (f48, "1"), 1.5);

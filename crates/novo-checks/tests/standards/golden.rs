@@ -206,6 +206,7 @@ pub fn golden() -> Golden {
             set(tx, s0, "actuator_colour", "RD");
             set(tx, s0, "background_colour", "YE");
             set(tx, s0, "stop_category", 0i64);
+            set(tx, s0, "latching", true);
             set(tx, s1, "function", "start");
             set(tx, s1, "actuator_colour", "GN");
             set(tx, s2, "function", "stop");
@@ -246,6 +247,8 @@ pub fn golden() -> Golden {
             let pe_wire = d.wire(feed_pe, 0, m1_sym, 3);
             for w in &power_wires {
                 d.style(*w, "BK", 2.5);
+                // 3 m each: the run is short, the drop well within the limit.
+                set(d.tx, *w, "length_m", 3.0);
             }
             d.style(pe_wire, "GNYE", 2.5);
 
@@ -284,6 +287,12 @@ pub fn golden() -> Golden {
             standards::set_info_property(tx, "machine.phases", Some(3i64.into()))?;
             standards::set_info_property(tx, "machine.installation_method", Some("C".into()))?;
             standards::set_info_property(tx, "machine.frequency_hz", Some(50i64.into()))?;
+            standards::set_info_property(tx, "machine.phase_sequence_risk", Some(false.into()))?;
+            standards::set_info_property(
+                tx,
+                "machine.control_insulation_method",
+                Some("d".into()),
+            )?;
             standards::set_info_property(tx, "machine.full_load_current_a", Some(5.0.into()))?;
             standards::set_info_property(tx, "supply.short_circuit_ka", Some(10.0.into()))?;
             standards::set_info_property(tx, "panel.sccr_ka", Some(65.0.into()))?;
