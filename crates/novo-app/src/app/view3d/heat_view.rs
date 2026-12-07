@@ -18,6 +18,7 @@ pub(in crate::app) const WIDTH: f32 = 330.0;
 /// below it so the cube stays usable.
 pub(in crate::app) const CUBE_SIZE: f32 = 88.0;
 const CUBE_MARGIN: f32 = 12.0;
+#[cfg(test)]
 const GAP: f32 = 8.0;
 /// What the toolbar covers from the view's top, with the strip above it.
 const TOOLBAR_CLEAR: f32 = 115.0;

@@ -148,12 +148,6 @@ pub(in crate::app) fn below(ctx: &egui::Context) -> f32 {
     }
 }
 
-/// A window under 1000 pt wide: the toolbar is one row taller than it was
-/// before the rail.
-pub(in crate::app) fn narrow_window(ctx: &egui::Context) -> bool {
-    ctx.content_rect().width() < 1000.0
-}
-
 /// The room a floating 3D view pane takes at the top left, with its gap.
 const PANE_ROOM: f32 = 110.0;
 
