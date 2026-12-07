@@ -510,6 +510,7 @@ impl NovoApp {
         } else if !changes.is_empty() {
             self.reports_heard(&changes);
             self.mark_earthed_terminals(&changes);
+            self.sync_source_outputs(&changes);
             self.sync_plc_address_texts(&changes);
             self.fix_current_page();
         }
@@ -557,6 +558,62 @@ impl NovoApp {
             return;
         }
         if let Ok((_, extra)) = doc.amend_last("Mark PE terminals", novo_terminals::mark_earthed) {
+            self.changed_outside_canvas(&extra);
+        }
+    }
+
+    /// A power supply or transformer names its output nets after the device
+    /// (`-T1:L+`) and carries the output voltage of the device or its part.
+    /// When a tag, a typed voltage or a chosen part changes, the nets follow
+    /// in the same undo step. Does nothing, and adds no step, when none is
+    /// stale.
+    pub(in crate::app) fn sync_source_outputs(&mut self, changes: &novo_core::ChangeSet) {
+        use novo_core::AnyId;
+        let added: Vec<novo_core::SymbolId> = changes
+            .added
+            .iter()
+            .filter_map(|id| match id {
+                AnyId::Symbol(s) => Some(*s),
+                _ => None,
+            })
+            .collect();
+        let touches = !added.is_empty()
+            || changes.modified.iter().any(|id| {
+                matches!(
+                    id,
+                    AnyId::Device(_) | AnyId::Part(_) | AnyId::Symbol(_) | AnyId::Wire(_)
+                )
+            });
+        if !touches {
+            return;
+        }
+        let builtin;
+        let catalog = match self.canvas.schematic_ref() {
+            Some(view) => &view.editor.catalog,
+            None => {
+                builtin = novo_editor::Catalog::builtin();
+                &builtin
+            }
+        };
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let new_sources = added.iter().any(|&s| {
+            doc.project().symbol(s).is_some_and(|i| {
+                matches!(i.role, novo_core::SymbolRole::Device { .. })
+                    && i.feeds.is_empty()
+                    && catalog
+                        .get(&i.symbol.0)
+                        .is_some_and(|d| !novo_editor::sources::outputs(d, None, None).is_empty())
+            })
+        });
+        if !new_sources && novo_editor::sources::pending(doc.project(), catalog).is_empty() {
+            return;
+        }
+        if let Ok((_, extra)) = doc.amend_last("Update source nets", |tx| {
+            novo_editor::sources::declare_symbols(tx, catalog, &added)?;
+            novo_editor::sources::refresh(tx, catalog).map(|_| ())
+        }) {
             self.changed_outside_canvas(&extra);
         }
     }

@@ -57,7 +57,7 @@ const ENTRIES: &[(&str, &[&str])] = &[
     ("E-stop chain", &["-K1: 13, 14", "-K1: A2", "-S1: 11"]),
     (
         "Power supply 24 V",
-        &["-F1: 1, 3", "-F2: 2", "-G1: M", "terminal_pe: 1"],
+        &["-F1: 1, 3", "-F2: 2", "-G1: L-", "terminal_pe: 1"],
     ),
     (
         "Motor starter reversing",
@@ -78,7 +78,7 @@ const ENTRIES: &[(&str, &[&str])] = &[
         &[
             "-F1: 1, N",
             "-F2: 2",
-            "-G1: M",
+            "-G1: L-",
             "terminal_pe: 1",
             "terminal_pe: 1",
         ],

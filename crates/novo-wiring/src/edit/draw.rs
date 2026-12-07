@@ -338,6 +338,7 @@ pub fn draw_wire(
     feed_name::retarget(tx, page)?;
     // A caller that keeps going after a refusal (examples, scripts) must not
     // be left with the refused wire.
+    crate::sources::yield_on_net(tx, from)?;
     if let Err(refusal) = refuse_mixed_potentials(tx.project(), from, &before) {
         tx.remove(wire)?;
         return Err(refusal);

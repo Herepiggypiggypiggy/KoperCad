@@ -153,6 +153,28 @@ fn the_example_replaces_an_open_project() {
 }
 
 #[test]
+fn the_example_cabinet_has_an_assembly_heat_verification_that_names_what_is_open() {
+    use crate::app::calculations::assembly_heat::{AssemblyForm, build_input};
+    use novo_thermal::assembly::{Source, Verdict, verify};
+
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    let project = d.doc().project();
+    let input = build_input(project, &AssemblyForm::default()).expect("the example has a cabinet");
+    assert!(
+        !input.devices.is_empty(),
+        "the placed devices are heat sources"
+    );
+    let r = verify(&input);
+    assert!(r.total_w > 0.0 && r.rise_mean_k.is_finite() && r.rise_mean_k > 0.0);
+    // Nothing the engineer did not state may count as verified.
+    assert_ne!(r.verdict, Verdict::VerifiedByCalculation);
+    assert!(r.lines.iter().any(|l| l.source != Source::Missing));
+}
+
+#[test]
 fn the_example_cabinet_is_complete_and_simulates() {
     use novo_core::{RailKind, Structure};
     use novo_thermal::bridge::{BridgeOptions, scenario_from_project};

@@ -12,11 +12,11 @@ parameter = [
   { name = "secondary", default = 48, description = "Secondary voltage in V" },
 ]
 
-open = ["f1s.1,3", "f2s.2", "t1s.2.2"]
+open = ["f1s.1,3", "f2s.2", "t1s.L-"]
 
 device = [
   { id = "f1", tag = "-F1", description = "Primary fuses", mount = { kind = "din", size = [36, 90, 70], at = [15, 45], rail = "r1" } },
-  { id = "t1", tag = "-T1", description = "Control transformer {power} VA, {primary} V to {secondary} V", props = { power_va = "{power}" }, mount = { kind = "plate", size = [120, 105, 105], at = [15, 145] } },
+  { id = "t1", tag = "-T1", description = "Control transformer {power} VA, {primary} V to {secondary} V", props = { power_va = "{power}", secondary_voltage_v = "{secondary}" }, mount = { kind = "plate", size = [120, 105, 105], at = [15, 145] } },
   { id = "f2", tag = "-F2", description = "Secondary circuit breaker", mount = { kind = "din", size = [18, 90, 70], at = [60, 45], rail = "r1" } },
 ]
 
@@ -29,7 +29,7 @@ symbol = [
 wire = [
   { from = "f1s.2", to = "t1s.1.1" },
   { from = "f1s.4", to = "t1s.1.2" },
-  { from = "t1s.2.1", to = "f2s.1" },
+  { from = "t1s.L+", to = "f2s.1" },
 ]
 
 [plate]

@@ -23,6 +23,7 @@ use novo_xref::Place;
 use super::model_labels::{Model, badge};
 use super::{Level, NovoApp};
 
+pub(in crate::app) mod assembly_heat;
 pub(in crate::app) mod busbar;
 pub(in crate::app) mod mechanical;
 
@@ -42,6 +43,7 @@ pub(super) struct CalcWindow {
     impedance: super::calc_busbar::BusbarState,
     busbar: busbar::BusbarForm,
     busbar_cache: Option<(busbar::BusbarForm, busbar::BusbarReport)>,
+    assembly: assembly_heat::AssemblyForm,
     /// The licensed cable tables loaded into this window (none: built-in
     /// planning values), and why the last file was refused.
     tables: Option<TableSet>,
@@ -70,13 +72,14 @@ impl CalcWindow {
     }
 }
 
-const TABS: [&str; 6] = [
+const TABS: [&str; 7] = [
     "Circuits",
     "Motor starters",
     "Panel SCCR",
     "Busbar impedance",
     "Mechanical",
     "Busbar heat",
+    "Assembly heat",
 ];
 
 /// The warning every calculation view carries.
@@ -309,6 +312,7 @@ impl NovoApp {
                             sheet.panel.available_ka,
                             &mut copy,
                         ),
+                        6 => assembly_heat::tab(ui, project, &mut win.assembly, &mut copy),
                         _ => busbar::tab(
                             ui,
                             &mut win.busbar,
@@ -327,6 +331,7 @@ impl NovoApp {
                 ("calc.tab.busbar_impedance", "Busbar impedance tab"),
                 ("calc.tab.mechanical", "Mechanical tab"),
                 ("calc.tab.busbar_heat", "Busbar heat tab"),
+                ("calc.tab.assembly_heat", "Assembly heat tab"),
             ])
             .enumerate()
         {

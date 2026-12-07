@@ -95,6 +95,24 @@ M = "-"
 "24V" = "L+"
 "0V" = "M"
 
+[pinset.psu]            # power supply: positive then negative output
+"+" = "L+"
+"-" = "L-"
+M = "L-"
+"24V" = "L+"
+"0V" = "L-"
+
+[pinset.psu_dual]       # dual rail: L+ M L-
+"+" = "L+"
+"-" = "L-"
+"24V" = "L+"
+
+[pinset.trafo]          # transformer secondary: positive then negative
+"2.1" = "L+"
+"2.2" = "L-"
+"2U1" = "L+"
+"2U2" = "L-"
+
 # ---------------------------------------------------------------- coils
 [[entry]]
 symbol = "coils/relay"
@@ -792,7 +810,13 @@ names = ["current source", "constant current source", "stroombron", "stromquelle
 symbol = "supplies/power_supply_dc"
 letters = ["G", "T"]
 names = ["power supply", "power supply unit", "psu", "dc power supply", "24v power supply", "switch mode power supply", "ac/dc converter", "voeding", "voedingsunit", "gestabiliseerde voeding", "netvoeding 24v", "netzteil", "stromversorgung", "schaltnetzteil", "stabilisiertes netzteil"]
-pins = "supply"
+pins = "psu"
+
+[[entry]]
+symbol = "supplies/power_supply_dual"
+letters = ["G", "T"]
+names = ["dual rail power supply", "split rail power supply", "centre tapped power supply", "center tapped power supply", "bipolar power supply", "symmetrical power supply", "symmetrische voeding", "dubbele voeding", "voeding plus min", "symmetrisches netzteil", "doppelnetzteil"]
+pins = "psu_dual"
 [[entry]]
 symbol = "supplies/dc_dc_converter"
 letters = ["G", "T"]
@@ -959,11 +983,19 @@ names = ["male plug with pe 5 connection points", "male plug with pe", "power pl
 symbol = "transformers/transformer_1ph"
 letters = ["T"]
 names = ["transformer", "single phase transformer", "control transformer", "isolating transformer", "transformator", "trafo", "stuurstroomtransformator", "scheidingstransformator", "transformator 1 fase", "transformator", "steuertransformator", "trenntransformator", "einphasentransformator"]
+pins = "trafo"
+
+[[entry]]
+symbol = "transformers/transformer_1ph_ct"
+letters = ["T"]
+names = ["transformer with centre tap", "transformer with center tap", "centre tapped transformer", "center tapped transformer", "transformer centre tap", "transformator met middenaftakking", "transformator met aftakking", "transformator mit mittelanzapfung", "mittelanzapfung trafo"]
+pins = "trafo"
 
 [[entry]]
 symbol = "transformers/transformer_1ph_pe"
 letters = ["T"]
 names = ["transformer 5 connection points with pe", "transformer with pe", "control transformer with pe", "transformator met pe", "stuurtransformator met pe", "transformator mit pe", "steuertransformator mit pe"]
+pins = "trafo"
 [[entry]]
 symbol = "transformers/transformer_3ph"
 letters = ["T"]
@@ -1248,3 +1280,4 @@ names = ["redundancy module", "redundancy unit", "redundantiemodule", "redundanz
 symbol = "transformers/transformer_isolation"
 letters = ["T"]
 names = ["isolation transformer", "separating transformer", "scheidingstransformator", "trenntransformator", "medical isolation transformer"]
+pins = "trafo"

@@ -43,6 +43,15 @@ pub(crate) const WIRE_LIST_COUNT_TITLE: &str =
 #[derive(Debug, Clone, Copy, Default)]
 pub struct WireList;
 
+/// Index of the Potential column in the wire list table.
+const POTENTIAL_COLUMN: usize = 3;
+/// Index of the From and To columns.
+const FROM_COLUMN: usize = 1;
+const TO_COLUMN: usize = 2;
+
+/// The widest a printed From, To or Potential column grows for a long name, in column weights.
+const PRINT_NAME_MAX: f64 = 50.0;
+
 impl WireList {
     pub const ID: &'static str = "wires";
 }
@@ -98,7 +107,7 @@ impl WireList {
                 Column::new("number", "Wire no.", 15.0).on_screen(13.0),
                 Column::new("from", "From", 28.0).on_screen(20.0),
                 Column::new("to", "To", 28.0).on_screen(20.0),
-                Column::new("potential", "Potential", 15.0).on_screen(10.0),
+                Column::new("potential", "Potential", 15.0).on_screen(15.0),
                 Column::new("color", "Colour", 12.0)
                     .on_screen(8.0)
                     .optional(),
@@ -108,7 +117,7 @@ impl WireList {
                 Column::new("length_mm", "Route length mm", 14.0)
                     .right()
                     .on_screen(11.0),
-                Column::new("length_basis", "Length basis", 22.0).on_screen(14.0),
+                Column::new("length_basis", "Length basis", 22.0).on_screen(11.0),
                 Column::new("needs_mm2", "Needs mm²", 8.0)
                     .right()
                     .on_screen(13.0)
@@ -224,6 +233,26 @@ impl WireList {
                 ],
                 members.iter().map(|w| AnyId::from(w.id)).collect(),
             );
+        }
+        // A full device tag makes long names (`=MCC+CTL-T1:L+` for a source pin and the net it
+        // names): give those columns room for their longest text instead of cutting it with dots.
+        // On screen only the Potential column follows; on paper a name wider than its column grows
+        // it, up to `PRINT_NAME_MAX`, and the page sets what still does not fit smaller. Short
+        // names leave the page layout as it was.
+        for index in [FROM_COLUMN, TO_COLUMN, POTENTIAL_COLUMN] {
+            let longest = section
+                .rows
+                .iter()
+                .filter_map(|r| r.cells.get(index))
+                .map(|c| c.to_string().chars().count())
+                .max()
+                .unwrap_or(0) as f64;
+            if let Some(column) = section.columns.get_mut(index) {
+                if index == POTENTIAL_COLUMN {
+                    column.screen_width = column.screen_width.map(|w| w.max(longest * 1.45));
+                }
+                column.width = column.width.max((longest * 1.3).min(PRINT_NAME_MAX));
+            }
         }
         // Says what the rows are, so the count can be compared with the
         // other workshop reports (see [`WIRE_LIST_COUNT_TITLE`]).
