@@ -42,7 +42,8 @@ pub(in crate::app) const PANELS: &[&str] = &[
     "view.devices_drawer",
 ];
 /// The foot cluster until V2a moves it to the top bar.
-pub(in crate::app) const HISTORY: &[&str] = &["edit.undo", "edit.redo"];
+/// Empty: undo and redo live in the top bar only (readiness plan T3, one home).
+pub(in crate::app) const HISTORY: &[&str] = &[];
 
 /// The flyout rows of Connect.
 pub(in crate::app) const CONNECT_FLYOUT: &[&str] = &[

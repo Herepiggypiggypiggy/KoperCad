@@ -1,0 +1,15 @@
+@title Issues lists "Part too small" for a 230/400 V breaker on a 690 V circuit
+@area Parts
+@sizes 1366x768 1920x1080
+# The fixture has breaker -Q1 on 690 V with a 230/400 V part. The voltage rating rules it out; before the voltage check nothing was flagged.
+open qa/fixtures/breaker-voltage-too-low.kopercad
+wait 30
+key ctrl+k
+text "Issues"
+wait 10
+key Return
+wait 20
+expect "rated 400 V"
+expect "the voltage is above its rating"
+shot issues-breaker-voltage
+check_layout

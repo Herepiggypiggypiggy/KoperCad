@@ -3,3 +3,4 @@
 2026-12-07 15:30 UTC rules estop-reset and coil-return, Safety window fields (commit 2); handoff written.
 2026-12-07 16:00 UTC coordinator gaps closed except a published worked example (hosts blocked); clippy clean.
 2026-12-07 16:20 UTC published Siemens case moved to backlog by Tadjiro; workspace tests running.
+2026-12-07 19:30 UTC follow-up PR: SIL route banner, 'no SIL claimed' wording, coil-return rewritten to test the direct reference (a contact in the return leg now fails) with the protective-device exception; scenario 62062. Still not modelled: 13850 4.1.1 priority, 4.4.4 device fault.

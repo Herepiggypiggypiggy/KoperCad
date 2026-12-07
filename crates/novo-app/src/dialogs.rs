@@ -152,6 +152,32 @@ pub fn take_native_dialog_ran() -> bool {
     NATIVE_DIALOG_RAN.swap(false, std::sync::atomic::Ordering::Relaxed)
 }
 
+/// The folder the person chose for this project's output while an export
+/// command runs (`app/outputs.rs`): a Save dialog that names no folder of its
+/// own opens there. `None` the rest of the time, so Save as of a project is
+/// not moved.
+static OUTPUT_DIR: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
+
+/// Sets (or with `None` clears) the folder export Save dialogs start in.
+pub fn set_output_dir(dir: Option<PathBuf>) {
+    if let Ok(mut slot) = OUTPUT_DIR.lock() {
+        *slot = dir;
+    }
+}
+
+/// The folder an export's Save dialog is pointed at: the output folder,
+/// unless the call named its own folder or the output folder is gone.
+fn start_dir(own: &Option<PathBuf>, output: Option<PathBuf>) -> Option<PathBuf> {
+    if own.is_some() {
+        return None;
+    }
+    output.filter(|d| d.is_dir())
+}
+
+fn output_dir() -> Option<PathBuf> {
+    OUTPUT_DIR.lock().ok().and_then(|d| d.clone())
+}
+
 /// Same builder as `rfd::FileDialog`, for the calls this app makes.
 pub struct FileDialog {
     inner: rfd::FileDialog,
@@ -248,7 +274,10 @@ impl FileDialog {
         }
     }
 
-    pub fn save_file(self) -> Option<PathBuf> {
+    pub fn save_file(mut self) -> Option<PathBuf> {
+        if let Some(dir) = start_dir(&self.dir, output_dir()) {
+            self = self.set_directory(dir);
+        }
         match harness(
             "save file",
             &self.title,
@@ -289,7 +318,17 @@ pub fn save_elsewhere_after_failure(why: &str, suggested_name: &str) -> Option<P
 
 #[cfg(test)]
 mod tests {
-    use super::FileDialog;
+    use super::{FileDialog, start_dir};
+
+    #[test]
+    fn the_output_folder_is_the_start_folder_only_when_the_call_names_none() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = Some(dir.path().to_owned());
+        assert_eq!(start_dir(&None, out.clone()), out);
+        assert_eq!(start_dir(&Some(dir.path().join("x")), out.clone()), None);
+        assert_eq!(start_dir(&None, Some(dir.path().join("gone"))), None);
+        assert_eq!(start_dir(&None, None), None);
+    }
 
     /// Every dialog path is cancelled in tests; a native dialog would hang
     /// the Windows test run, where nothing can click it away.

@@ -257,7 +257,7 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "9.4.3.1.2",
         &["9.4.3.1"],
         Checked,
-        "Method a) of 9.4.3.1: an earthed control circuit with the common conductor bonded at the supply, all switching in the other conductor and the coil's other terminal straight on the common. Contacts of a protective device directly on the contactor may sit in the return leg when the link is very short and in the same enclosure; the rule does not model that exception.",
+        "Method a) of 9.4.3.1: an earthed control circuit with the common conductor bonded at the supply, all switching in the other conductor and the coil's other terminal straight on the common. Contacts of a protective device directly on the contactor may sit in the return leg when the link is very short and in the same enclosure; the rule accepts a protective device (overload relay, motor protection breaker, breaker, fuse) there and notes that the length and enclosure are not checked.",
     ),
     r(
         "iec60204.pushbutton-colour",

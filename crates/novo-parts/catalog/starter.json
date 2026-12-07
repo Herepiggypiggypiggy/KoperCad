@@ -6,24 +6,24 @@
       "description": "Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 24vdc", "s00"],
       "dimensions": { "width_mm": 45.0, "height_mm": 57.5, "depth_mm": 73.0 },
-      "data": { "ac3_current_a": 9.0, "power_loss_w": 2.5, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "24 V DC", "auxiliary_contacts": "1 NO", "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+      "data": { "rated_voltage": "690 V", "ac3_current_a": 9.0, "power_loss_w": 2.5, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "24 V DC", "auxiliary_contacts": "1 NO", "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "3RT2016-1AP01", "type_number": "3RT2016",
       "description": "Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 230 V AC, 1 NO",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 230vac", "s00"],
       "dimensions": { "width_mm": 45.0, "height_mm": 57.5, "depth_mm": 73.0 },
-      "data": { "ac3_current_a": 9.0, "power_loss_w": 2.3, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "230 V AC", "auxiliary_contacts": "1 NO", "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+      "data": { "rated_voltage": "690 V", "ac3_current_a": 9.0, "power_loss_w": 2.3, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "230 V AC", "auxiliary_contacts": "1 NO", "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "3RT2017-1BB41", "type_number": "3RT2017",
       "description": "Contactor S00, 3 pole, AC-3 12 A / 5.5 kW at 400 V, coil 24 V DC, 1 NO",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 24vdc", "s00"],
       "dimensions": { "width_mm": 45.0, "height_mm": 57.5, "depth_mm": 73.0 },
-      "data": { "ac3_current_a": 12.0, "power_loss_w": 2.7, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 12.0, "rated_power_kw": 5.5, "coil_voltage": "24 V DC", "auxiliary_contacts": "1 NO", "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+      "data": { "rated_voltage": "690 V", "ac3_current_a": 12.0, "power_loss_w": 2.7, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 12.0, "rated_power_kw": 5.5, "coil_voltage": "24 V DC", "auxiliary_contacts": "1 NO", "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "3RH2122-1BB40", "type_number": "3RH2122",
@@ -38,24 +38,24 @@
       "description": "Motor protection circuit breaker S00, 2.8 to 4 A",
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
       "dimensions": { "width_mm": 45.0, "height_mm": 97.0, "depth_mm": 97.0 },
-      "data": { "power_loss_w": 4.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 2.8, "setting_max_a": 4.0, "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 4.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 2.8, "setting_max_a": 4.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "3RV2011-1FA10", "type_number": "3RV2011",
       "description": "Motor protection circuit breaker S00, 3.5 to 5 A",
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
       "dimensions": { "width_mm": 45.0, "height_mm": 97.0, "depth_mm": 97.0 },
-      "data": { "power_loss_w": 5.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 3.5, "setting_max_a": 5.0, "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 5.0, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 3.5, "setting_max_a": 5.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "3RV2011-1JA10", "type_number": "3RV2011",
       "description": "Motor protection circuit breaker S00, 7 to 10 A",
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
       "dimensions": { "width_mm": 45.0, "height_mm": 97.0, "depth_mm": 97.0 },
-      "data": { "power_loss_w": 6.5, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 7.0, "setting_max_a": 10.0, "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 6.5, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 7.0, "setting_max_a": 10.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "3RU2116-1EB0", "type_number": "3RU2116",
@@ -86,32 +86,32 @@
       "description": "Cylindrical fuse holder 10 x 38 mm, 3 pole",
       "letter_codes": ["F"], "keywords": ["fuse", "fuse holder", "10x38"],
       "dimensions": { "width_mm": 54.0, "height_mm": 81.0, "depth_mm": 70.0 },
-      "data": { "power_loss_w": 4.5, "poles": 3, "fuse_size": "10 x 38", "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated" }
+      "data": { "rated_voltage": "690 V", "power_loss_w": 4.5, "poles": 3, "fuse_size": "10 x 38", "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "power_loss_w": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "5SY6106-7", "type_number": "5SY6106-7",
       "description": "Miniature circuit breaker 1 pole, C 6 A, 6 kA",
       "letter_codes": ["F", "Q"], "keywords": ["mcb", "circuit breaker", "c6"],
       "dimensions": { "width_mm": 18.0, "height_mm": 90.0, "depth_mm": 70.0 },
-      "data": { "power_loss_w": 1.5, "poles": 1, "rated_current_a": 6.0, "trip_curve": "C", "breaking_capacity_ka": 6.0, "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated" }
+      "data": { "rated_voltage": "230/400 V", "power_loss_w": 1.5, "poles": 1, "rated_current_a": 6.0, "trip_curve": "C", "breaking_capacity_ka": 6.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "power_loss_w": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "5SY6116-7", "type_number": "5SY6116-7",
       "description": "Miniature circuit breaker 1 pole, C 16 A, 6 kA",
       "letter_codes": ["F", "Q"], "keywords": ["mcb", "circuit breaker", "c16"],
       "dimensions": { "width_mm": 18.0, "height_mm": 90.0, "depth_mm": 70.0 },
-      "data": { "power_loss_w": 2.5, "poles": 1, "rated_current_a": 16.0, "trip_curve": "C", "breaking_capacity_ka": 6.0, "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated" }
+      "data": { "rated_voltage": "230/400 V", "power_loss_w": 2.5, "poles": 1, "rated_current_a": 16.0, "trip_curve": "C", "breaking_capacity_ka": 6.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "power_loss_w": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "5SY6316-7", "type_number": "5SY6316-7",
       "description": "Miniature circuit breaker 3 pole, C 16 A, 6 kA",
       "letter_codes": ["F", "Q"], "keywords": ["mcb", "circuit breaker", "c16"],
       "dimensions": { "width_mm": 53.0, "height_mm": 90.0, "depth_mm": 70.0 },
-      "data": { "power_loss_w": 7.5, "poles": 3, "rated_current_a": 16.0, "trip_curve": "C", "breaking_capacity_ka": 6.0, "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated" }
+      "data": { "rated_voltage": "230/400 V", "power_loss_w": 7.5, "poles": 3, "rated_current_a": 16.0, "trip_curve": "C", "breaking_capacity_ka": 6.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "power_loss_w": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "3SU1100-0AB40-1BA0", "type_number": "3SU1100",
@@ -180,24 +180,24 @@
       "description": "TeSys D contactor, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO + 1 NC",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 24vdc", "tesys"],
       "dimensions": { "width_mm": 45.0, "height_mm": 77.0, "depth_mm": 93.0 },
-      "data": { "ac3_current_a": 9.0, "power_loss_w": 3.0, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "24 V DC", "auxiliary_contacts": "1 NO + 1 NC", "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+      "data": { "rated_voltage": "690 V", "ac3_current_a": 9.0, "power_loss_w": 3.0, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "24 V DC", "auxiliary_contacts": "1 NO + 1 NC", "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
     },
     {
       "manufacturer": "Schneider Electric", "order_number": "LC1D09P7", "type_number": "LC1D09",
       "description": "TeSys D contactor, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 230 V AC, 1 NO + 1 NC",
       "letter_codes": ["K", "Q"], "keywords": ["contactor", "coil 230vac", "tesys"],
       "dimensions": { "width_mm": 45.0, "height_mm": 77.0, "depth_mm": 86.0 },
-      "data": { "ac3_current_a": 9.0, "power_loss_w": 2.8, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "230 V AC", "auxiliary_contacts": "1 NO + 1 NC", "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated", "max_ambient_c": "estimated" }
+      "data": { "rated_voltage": "690 V", "ac3_current_a": 9.0, "power_loss_w": 2.8, "max_ambient_c": 60.0, "poles": 3, "rated_current_a": 9.0, "rated_power_kw": 4.0, "coil_voltage": "230 V AC", "auxiliary_contacts": "1 NO + 1 NC", "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated" }
     },
     {
       "manufacturer": "Schneider Electric", "order_number": "GV2ME14", "type_number": "GV2ME14",
       "description": "TeSys GV2 motor circuit breaker, 6 to 10 A",
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker"],
       "dimensions": { "width_mm": 45.0, "height_mm": 89.0, "depth_mm": 97.0 },
-      "data": { "power_loss_w": 6.0, "poles": 3, "setting_min_a": 6.0, "setting_max_a": 10.0, "mounting": "DIN rail 35 mm" },
-      "sources": { "power_loss_w": "estimated" }
+      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 6.0, "poles": 3, "setting_min_a": 6.0, "setting_max_a": 10.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated" }
     },
     {
       "manufacturer": "Schneider Electric", "order_number": "LRD14", "type_number": "LRD14",

@@ -4,6 +4,8 @@
 pub(crate) struct ExportState {
     /// The last PDF written, for tests and the toast.
     pub(in crate::app) last: Option<std::path::PathBuf>,
+    /// The PDF export running on a worker thread, while one runs.
+    pub(in crate::app) pdf_job: Option<crate::app::pdf::PdfJob>,
     /// Hash of each spreadsheet export this session wrote, by path: only a
     /// file still identical to what we wrote is replaced by the next export.
     pub(in crate::app) sheets: std::collections::BTreeMap<std::path::PathBuf, u64>,
@@ -28,6 +30,7 @@ impl Default for ExportState {
     fn default() -> Self {
         Self {
             last: None,
+            pdf_job: None,
             sheets: Default::default(),
             paper: novo_layout::template::Paper::A4,
             pdf_options: None,
