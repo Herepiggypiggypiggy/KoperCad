@@ -156,6 +156,79 @@ pub(in crate::app) fn section(
         changed |= choice(ui, "Avoidance", &mut f.avoidance, &["P1", "P2"]);
     });
     ui.horizontal(|ui| {
+        let mut route = usize::from(f.sil_route());
+        ui.label("Route");
+        if widgets::segmented(ui, &mut route, &["ISO 13849-1", "IEC 62061"]) {
+            f.route = if route == 1 { "sil" } else { "pl" }.to_owned();
+            changed = true;
+        }
+        if f.sil_route() {
+            // "from PL" follows the risk graph; 0 to 3 is typed by the user.
+            let mut at = f.required_sil.map_or(0, |n| usize::from(n) + 1);
+            if novo_theme::kit::dropdown_sized(
+                ui,
+                ("safety_req_sil", 0, 0, "sil"),
+                &mut at,
+                &["Required SIL from risk graph", "SIL 0", "SIL 1", "SIL 2", "SIL 3"],
+                190.0,
+            )
+            .1
+            {
+                f.required_sil = at.checked_sub(1).map(|n| n as u8);
+                changed = true;
+            }
+        }
+    });
+    ui.horizontal(|ui| {
+        ui.label("Stop function");
+        let mut kind = match f.kind.as_str() {
+            "estop" => 0,
+            "protective" => 1,
+            _ => 2,
+        };
+        if widgets::segmented(ui, &mut kind, &["Emergency stop", "Protective stop", "Other"]) {
+            f.kind = ["estop", "protective", "other"][kind].to_owned();
+            changed = true;
+        }
+        let mut at = f.stop_category.map_or(0, |n| usize::from(n) + 1);
+        if novo_theme::kit::dropdown_sized(
+            ui,
+            ("safety_stop_cat", 0, 0, "cat"),
+            &mut at,
+            &["Stop category not stated", "Stop category 0", "Stop category 1", "Stop category 2"],
+            170.0,
+        )
+        .1
+        {
+            f.stop_category = at.checked_sub(1).map(|n| n as u8);
+            changed = true;
+        }
+    });
+    if f.kind != "other" || f.stop_category.is_some() {
+        ui.horizontal(|ui| {
+            if f.stop_category == Some(1) {
+                ui.label("Stop delay s");
+                let mut d = f.stop_delay_s.unwrap_or(0.0);
+                if ui
+                    .add(
+                        novo_theme::kit::NumberField::new(&mut d)
+                            .range(0.0..=3600.0)
+                            .decimals(4),
+                    )
+                    .changed()
+                {
+                    f.stop_delay_s = (d > 0.0).then_some(d);
+                    changed = true;
+                }
+            }
+            changed |= choice(ui, "Reset", &mut f.reset, &["manual", "auto"]);
+            changed |= ui.checkbox(&mut f.latching, "Latching").changed();
+            changed |= ui
+                .checkbox(&mut f.restart_on_reset, "Restarts on reset")
+                .changed();
+        });
+    }
+    ui.horizontal(|ui| {
         ui.label("Days per year");
         changed |= ui
             .add(
@@ -187,9 +260,17 @@ pub(in crate::app) fn section(
             "{} · {} · {}",
             block.role.label(),
             block.name,
-            shown
-                .and_then(|b| b.result.as_ref())
-                .map_or("not rated".to_owned(), |r| r.pl.to_string())
+            if rating.sil_route {
+                rating
+                    .sil_blocks
+                    .get(i)
+                    .and_then(|b| b.as_ref())
+                    .map_or("not rated".to_owned(), |r| r.sil.to_string())
+            } else {
+                shown
+                    .and_then(|b| b.result.as_ref())
+                    .map_or("not rated".to_owned(), |r| r.pl.to_string())
+            }
         );
         egui::CollapsingHeader::new(title)
             .id_salt(("safety_block", i))
@@ -214,6 +295,40 @@ pub(in crate::app) fn section(
             }
         }
     });
+    for why in &rating.stop {
+        ui.colored_label(crate::theme::ui_palette().warning, why);
+    }
+    if rating.sil_route {
+        match &rating.sil_total {
+            Some(t) => {
+                let ok = rating.met() == Some(true);
+                crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
+                ui.colored_label(
+                    if ok {
+                        crate::theme::ui_palette().success
+                    } else {
+                        crate::theme::ui_palette().error
+                    },
+                    format!(
+                        "Achieved {} (PFH {:.2e} /h) against required {}: {}",
+                        t.sil,
+                        t.pfh,
+                        rating.required_sil,
+                        if ok { "met" } else { "NOT met" }
+                    ),
+                );
+            }
+            None => {
+                ui.colored_label(
+                    crate::theme::ui_palette().warning,
+                    format!(
+                        "Required {}. Not rated until every part has a device and data.",
+                        rating.required_sil
+                    ),
+                );
+            }
+        }
+    } else {
     match &rating.total {
         Some(t) => {
             let ok = rating.met() == Some(true);
@@ -242,6 +357,7 @@ pub(in crate::app) fn section(
                 ),
             );
         }
+    }
     }
     crate::app::model_labels::note(ui, crate::app::model_labels::Model::Pfhd);
     ui.horizontal(|ui| {

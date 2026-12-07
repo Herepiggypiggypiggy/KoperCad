@@ -142,6 +142,16 @@ rules! {
         "An emergency stop works as stop category 0 or 1, never 2.",
         "The device or part property `stop_category` (0, 1 or 2).",
         None;
+    IEC_ESTOP_RESET = "iec60204.estop-reset", Iec60204, "9.2.5.4",
+        "Emergency stop latches and resets by hand", Error,
+        "An emergency stop device stays stopped until it is reset by hand, and resetting it alone does not restart the machine (ISO 13850).",
+        "The device or part properties `latching` (true or false) and, when it has one, `reset` (manual or auto).",
+        None;
+    IEC_CONTROL_FAULT = "iec60204.control-fault", Iec60204, "9.4",
+        "Control circuit fault behaviour", Warning,
+        "One side of every coil is on the reference conductor (0 V or neutral) and the other is switched, so a single earth fault cannot start the machine or lose a stop.",
+        "The potentials on the nets of each coil: the supply (L, +24 V) and the reference (N, 0 V).",
+        None;
     IEC_PUSHBUTTON_COLOUR = "iec60204.pushbutton-colour", Iec60204, "10.2.1",
         "Push-button colours", Warning,
         "A push-button's colour fits its function: start/on green, stop/off red, reset blue, with black, grey and white for neutral use.",
