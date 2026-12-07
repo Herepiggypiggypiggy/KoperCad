@@ -1,6 +1,5 @@
 @title Power converters: Issues lists "has no output voltage assigned" for a supply and a transformer that state none
 @area Checks
-@sizes 1366x768
 # The fixture has -T1 (24 V supply, no voltage), -T2 (dual rail, 15 V typed), -T3 (centre-tapped transformer, no voltage), -T4 (transformer, 48 V typed). Only -T1 and -T3 get the information row, in plain words with the tag. Guard: fails on a program that says nothing for a converter without a voltage.
 open qa/fixtures/converter-nets.kopercad
 wait 30

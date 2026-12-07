@@ -1,6 +1,5 @@
 @title Power converters: a new motor control centre names the nets of its transformer and supply, and states their voltages
 @area Reports
-@sizes 1366x768
 # The control supply circuit has a 48 V transformer -T1 and a 24 V supply -G1 that state their voltages. Both name their outputs after device and pin (full tag with function and location), and Issues has no "no output voltage" row. Guard: fails on a program that leaves the potential column empty.
 wait 20
 key ctrl+k
@@ -19,8 +18,11 @@ shot wire-list
 expect "-T1:L+"
 expect "-G1:L+"
 expect "-T1:L-"
-click_text "Check"
-wait 5
-shot check
+click_text Schematic
+wait 10
+click_text "11 warnings"
+wait 10
+shot problems
+expect "has no part"
 expect_not "no output voltage assigned"
 check_layout
