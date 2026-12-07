@@ -114,6 +114,108 @@ pub(in crate::standards) fn estop_priority(e: &Env<'_>, s: &mut Sink, id: &'stat
     }
 }
 
+/// An emergency stop device at every operating position (ISO 13850, 2006
+/// edition, 4.4.2). Operating devices state the position they belong to in
+/// `station` (an operator panel, pendant or control desk); every station that
+/// has operating devices has an emergency stop or pull-cord device. Stations
+/// the risk assessment leaves without one are listed in the project property
+/// `machine.estop_stations_exempt` (comma separated).
+pub(in crate::standards) fn estop_station(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    let operating = devices_of_class(e, |c| {
+        matches!(
+            c,
+            Class::Pushbutton
+                | Class::Selector
+                | Class::KeySwitch
+                | Class::Footswitch
+                | Class::EmergencyStop
+                | Class::PullCord
+        )
+    });
+    let station_of = |d: DeviceId| {
+        device_text(e, d, "station")
+            .map(|t| t.trim().to_owned())
+            .filter(|t| !t.is_empty())
+    };
+    let exempt: Vec<String> = e
+        .params
+        .text("machine.estop_stations_exempt")
+        .unwrap_or("")
+        .split(',')
+        .map(|t| t.trim().to_ascii_lowercase())
+        .filter(|t| !t.is_empty())
+        .collect();
+    let mut stations: BTreeMap<String, (bool, Vec<AnyId>)> = BTreeMap::new();
+    let mut without: Vec<AnyId> = Vec::new();
+    for (device, symbols) in &operating {
+        let is_estop = symbols
+            .iter()
+            .any(|x| matches!(class_of(x), Class::EmergencyStop | Class::PullCord));
+        match station_of(*device) {
+            Some(name) => {
+                let entry = stations.entry(name).or_default();
+                entry.0 |= is_estop;
+                entry.1.extend(at_symbols(e, *device));
+            }
+            None => without.extend(at_symbols(e, *device)),
+        }
+    }
+    for (name, (has_estop, at)) in &stations {
+        if *has_estop {
+            s.pass(id);
+        } else if exempt.contains(&name.to_ascii_lowercase()) {
+            s.pass_note(
+                id,
+                format!("Station {name} has no emergency stop; the project states it is exempt after the risk assessment"),
+            );
+        } else {
+            s.fail(
+                id,
+                at.clone(),
+                format!("Station {name} has operating devices but no emergency stop device"),
+            );
+        }
+    }
+    if !without.is_empty() {
+        s.unknown(
+            id,
+            without,
+            "Operating devices without `station` (the operator position they belong to) on the device or its part".to_owned(),
+        );
+    }
+}
+
+/// The emergency stop label carries the symbol IEC 60417-5638 (ISO 13850,
+/// 2006 edition, 4.4.6). The device or its part states it in
+/// `label_symbol` (the text names 5638, for example "IEC 60417-5638").
+pub(in crate::standards) fn estop_label(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    let mut unknown: Vec<AnyId> = Vec::new();
+    for device in
+        devices_of_class(e, |c| matches!(c, Class::EmergencyStop | Class::PullCord)).keys()
+    {
+        let tag = e.tag(*device);
+        let at = at_symbols(e, *device);
+        match device_text(e, *device, "label_symbol") {
+            Some(t) if t.contains("5638") => s.pass(id),
+            Some(t) => s.fail(
+                id,
+                at,
+                format!(
+                    "{tag} labels with \"{t}\"; an emergency stop carries the symbol IEC 60417-5638"
+                ),
+            ),
+            None => unknown.extend(at),
+        }
+    }
+    if !unknown.is_empty() {
+        s.unknown(
+            id,
+            unknown,
+            "Emergency stop devices without `label_symbol` (for example \"IEC 60417-5638\") on the device or its part".to_owned(),
+        );
+    }
+}
+
 /// A coil must not be energised, and a stop must not be lost, by an earth
 /// fault in the control circuit. The common way is to connect one side of
 /// every coil directly to the reference conductor (0 V or neutral) and
