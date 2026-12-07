@@ -501,7 +501,10 @@ pub(in crate::app) struct Finish<'a> {
 pub(in crate::app) fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResult<()> {
     crate::app::outline::tree::auto_file(tx)?;
     // Sources the examples did not draw as feeds: PLC output channels carry their card's supply.
-    novo_editor::sources::declare_all(tx, &novo_editor::Catalog::builtin())?;
+    let catalog = novo_editor::Catalog::builtin();
+    novo_editor::sources::declare_all(tx, &catalog)?;
+    // A supply gives way to the +24V and 0V feeds the example drew on its outputs.
+    novo_editor::sources::refresh(tx, &catalog)?;
     novo_numbering::number_new_wires(tx)?;
     super::give_parts_their_data(tx)?;
     let cab = super::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;

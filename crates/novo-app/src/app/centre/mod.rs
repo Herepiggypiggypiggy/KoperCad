@@ -86,6 +86,9 @@ pub(super) fn visible(
 impl NovoApp {
     /// Opens a centre with nothing picked.
     pub(super) fn open_centre(&mut self, kind: Centre) {
+        // An export toast ("Open folder") would sit under the window; the
+        // centre's own result line says the same.
+        self.dismiss_toasts();
         self.wb.shell.centre = Some(CentreWindow::new(kind));
     }
 
@@ -193,6 +196,9 @@ impl NovoApp {
             .selected
             .and_then(commands::get)
             .is_some_and(|info| self.command_unavailable(info).is_none());
+        let latest = (state.kind == Centre::Export)
+            .then(|| self.recent_outputs(1).into_iter().next())
+            .flatten();
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let go = ui
                 .add_enabled_ui(selected_ok, |ui| {
@@ -217,7 +223,153 @@ impl NovoApp {
             if widgets::ghost_button(ui, "Close").clicked() {
                 *close = true;
             }
+            if let Some(record) = &latest {
+                self.result_line(ui, record);
+            }
         });
+    }
+
+    /// The line after an export: what was written, how long ago, and the
+    /// buttons that open the folder or the file. It stays until the next
+    /// export, also when the centre is opened again.
+    fn result_line(&mut self, ui: &mut egui::Ui, record: &novo_workflow::outputs::OutputRecord) {
+        let pal = crate::theme::ui_palette();
+        let mut line = novo_workflow::outputs::result_line(record, super::outputs::now_secs());
+        if self.output_is_stale(record) {
+            line.push_str(" · project changed since");
+        }
+        if ui
+            .add(egui::Button::new("Open folder").small())
+            .on_hover_text(record.folder().display().to_string())
+            .clicked()
+        {
+            self.open_output(record.folder());
+        }
+        let width = (ui.available_width() - 8.0).max(60.0);
+        let mut job = egui::text::LayoutJob::simple(
+            line,
+            egui::TextStyle::Small.resolve(ui.style()),
+            pal.text_secondary,
+            width,
+        );
+        job.wrap.max_rows = 1;
+        job.wrap.break_anywhere = true;
+        ui.label(job)
+            .on_hover_text(record.path.display().to_string());
+    }
+
+    /// The last thing the selected command wrote, with its buttons.
+    fn last_output_of(&mut self, ui: &mut egui::Ui, id: &str) {
+        let pal = crate::theme::ui_palette();
+        let Some(record) = self
+            .recent_outputs(usize::MAX)
+            .into_iter()
+            .find(|r| r.command == id)
+        else {
+            return;
+        };
+        ui.add_space(10.0);
+        ui.label(egui::RichText::new("Last output").strong());
+        ui.label(
+            egui::RichText::new(novo_workflow::outputs::result_line(
+                &record,
+                super::outputs::now_secs(),
+            ))
+            .small()
+            .color(pal.text_secondary),
+        )
+        .on_hover_text(record.path.display().to_string());
+        let stale = self.output_is_stale(&record);
+        if stale {
+            ui.label(
+                egui::RichText::new("Project changed since")
+                    .small()
+                    .color(pal.warning),
+            );
+        }
+        ui.horizontal(|ui| {
+            if ui.add(egui::Button::new("Open folder").small()).clicked() {
+                self.open_output(record.folder());
+            }
+            if record.path.is_file() && ui.add(egui::Button::new("Open file").small()).clicked() {
+                self.open_output(&record.path);
+            }
+        });
+        if stale
+            && let Some(info) = commands::get(id)
+            && ui.add(egui::Button::new("Export again").small()).clicked()
+        {
+            self.settings.remember_action(info.id);
+            self.wb.queued.push(info.id);
+        }
+    }
+
+    /// Nothing picked in the Export centre: where output goes, and the
+    /// recent outputs of this project.
+    fn output_overview(&mut self, ui: &mut egui::Ui) {
+        let pal = crate::theme::ui_palette();
+        ui.label(egui::RichText::new("Output folder").strong());
+        let chosen = self.chosen_output_folder();
+        let shown = chosen
+            .clone()
+            .or_else(|| self.default_output_dir())
+            .map_or_else(|| "Documents".to_owned(), |p| p.display().to_string());
+        ui.label(
+            egui::RichText::new(shown.clone())
+                .small()
+                .color(pal.text_secondary),
+        )
+        .on_hover_text(if chosen.is_some() {
+            "Chosen for this project"
+        } else {
+            "The default: next to the project or in Documents"
+        });
+        ui.horizontal(|ui| {
+            if ui.add(egui::Button::new("Choose...").small()).clicked()
+                && let Some(dir) = crate::dialogs::FileDialog::new().pick_folder()
+            {
+                self.set_output_folder(Some(dir));
+            }
+            if chosen.is_some() && ui.add(egui::Button::new("Default").small()).clicked() {
+                self.set_output_folder(None);
+            }
+            if ui.add(egui::Button::new("Open").small()).clicked() {
+                self.open_output(&std::path::PathBuf::from(&shown));
+            }
+        });
+        let recent = self.recent_outputs(8);
+        if recent.is_empty() {
+            return;
+        }
+        ui.add_space(12.0);
+        ui.label(egui::RichText::new("Recent output").strong());
+        let now = super::outputs::now_secs();
+        for record in recent {
+            // Name above, time below: a long file name or the "changed since"
+            // tag never widens the window.
+            ui.vertical(|ui| {
+                let clicked = ui
+                    .add(
+                        egui::Button::new(record.name())
+                            .small()
+                            .frame(false)
+                            .truncate(),
+                    )
+                    .on_hover_text(record.path.display().to_string())
+                    .clicked();
+                let mut when = novo_workflow::outputs::ago(now, record.at);
+                if self.output_is_stale(&record) {
+                    when.push_str(" · changed since");
+                }
+                ui.add(
+                    egui::Label::new(egui::RichText::new(when).small().color(pal.text_tertiary))
+                        .truncate(),
+                );
+                if clicked {
+                    self.open_output(record.folder());
+                }
+            });
+        }
     }
 
     fn centre_tiles(
@@ -357,6 +509,13 @@ impl NovoApp {
         let pal = crate::theme::ui_palette();
         ui.add_space(4.0);
         let Some(info) = state.selected.and_then(commands::get) else {
+            if state.kind == Centre::Export {
+                egui::ScrollArea::vertical()
+                    .id_salt("output_overview")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| self.output_overview(ui));
+                return;
+            }
             ui.add_space(24.0);
             super::window_help::add(
                 ui.ctx(),
@@ -396,6 +555,9 @@ impl NovoApp {
                     .small()
                     .color(pal.text_tertiary),
             );
+        }
+        if state.kind == Centre::Export {
+            self.last_output_of(ui, info.id);
         }
         if let Some(reason) = self.command_unavailable(info) {
             ui.add_space(10.0);

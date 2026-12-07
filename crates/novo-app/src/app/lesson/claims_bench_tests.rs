@@ -51,15 +51,15 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
         "Tick-off sheet",
         "Must measure 100 mm",
         // Rail card.
-        "Holes, mm from the rail start: 10, 192.5, 375",
-        "Pitch between holes, mm: 182.5 x 2",
+        "Holes, mm from the rail start: 10, 150",
+        "Pitch between holes, mm: 140",
         "Last hole to the rail end: 10 mm",
         "Clipped on this rail, mm from its start: F1 at 0, F2 at 64, F3 at 119",
         "Holes drilled",
         "Rail fitted",
         "Checked by",
-        // A rail longer than the strip, and a duct template, are drawn smaller.
-        "Rail strip, scale 1:2.5, NOT true size. Measure from the list; the ruler below is true size",
+        // A rail that does not fit the strip at true size, and a duct template, are drawn smaller.
+        "Template, scale 1:2, NOT true size Measure from the list; the ruler below is true size",
         "Template, scale 1:5, NOT true size",
         // Device card of a device on a rail.
         "Nothing to drill: the rail holds it",

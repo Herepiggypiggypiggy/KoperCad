@@ -56,4 +56,49 @@ fn main() {
     let _ = std::fs::remove_file(&path);
     Session::create(&path, doc.project()).expect("project file");
     println!("wrote {}", path.display());
+
+    // A 3-pole breaker on a 690 V circuit with a 230/400 V part: the voltage
+    // rating rules it out (Check > Issues, "Part too small").
+    let mut doc = Document::default();
+    doc.transact("Breaker voltage", |tx| {
+        let mut b = Builder {
+            tx,
+            catalog: &catalog,
+        };
+        let opts = PlaceOptions {
+            parent: DeviceTag::parse("-Q1").ok(),
+            ..PlaceOptions::new()
+        };
+        let page = b.page("1")?;
+        b.put(
+            page,
+            "iec/protection/mcb_3p",
+            (100.0, 60.0),
+            (Rotation::R0, false),
+            &opts,
+        );
+        Ok(())
+    })
+    .expect("fixture builds");
+    let q1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == "-Q1")
+        .expect("-Q1")
+        .id;
+    for (key, value) in [("current_a", 6.0), ("voltage_v", 690.0)] {
+        doc.execute(novo_core::Command::SetProperty {
+            target: q1.into(),
+            key: key.into(),
+            value: Some(Value::Float(value)),
+        })
+        .unwrap();
+    }
+    let mcb = starter.find("Siemens", "5SY6106-7").expect("5SY6106-7");
+    let command = assign_part(doc.project(), &[q1], mcb, AssignMode::Replace).expect("assign");
+    doc.execute(command).unwrap();
+    let path = out.join("breaker-voltage-too-low.kopercad");
+    let _ = std::fs::remove_file(&path);
+    Session::create(&path, doc.project()).expect("project file");
+    println!("wrote {}", path.display());
 }

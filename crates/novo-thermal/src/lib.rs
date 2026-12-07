@@ -12,6 +12,7 @@
 //! [`simulate_steady_with_advice`].
 
 mod advice;
+pub mod assembly;
 pub mod bridge;
 pub mod busbar;
 pub mod cfd_result;

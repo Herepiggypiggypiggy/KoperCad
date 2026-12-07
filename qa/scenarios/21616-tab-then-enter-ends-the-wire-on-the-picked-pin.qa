@@ -1,0 +1,37 @@
+@title Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there
+@area Schematic
+@sizes 1366x768
+# Readiness plan T5: Tab then Enter did nothing; Enter now ends the wire on the pin Tab picked.
+click_text "New project"
+wait 20
+key q
+text contactor
+key Return
+click 930 480
+wait 10
+key Escape
+wait 6
+key q
+text contactor
+key Return
+click 700 480
+wait 10
+key Escape
+wait 6
+key Escape
+wait 6
+key w
+wait 6
+click 927 478
+wait 8
+move 700 495
+wait 8
+key Tab
+wait 8
+shot tab-picked
+expect_scene "wire_in_progress"
+key Return
+wait 10
+shot enter-ended
+expect_scene "wire bends: "
+check_layout

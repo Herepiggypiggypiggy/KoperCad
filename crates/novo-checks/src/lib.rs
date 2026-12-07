@@ -73,6 +73,7 @@
 //! | [`PointOccupied`](ProblemKind::PointOccupied) | warning | More conductors on a connection point than its part says it takes |
 //! | [`FerruleUse`](ProblemKind::FerruleUse) | warning | A ferrule missing where the part asks for one, or fitted where the part forbids it |
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
+//! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
 //! | [`Standard`](ProblemKind::Standard) | per rule | A rule of a selected standard (IEC 60204-1, NFPA 79, UL 508A) is not met; see [`standards`] |
 //! | [`DeviceCollision`](ProblemKind::DeviceCollision) | error | Two devices overlapping on a mounting plate |
@@ -121,6 +122,7 @@ mod checks;
 mod conn_points;
 mod connection_rules;
 mod contacts;
+mod converter_voltage;
 mod door;
 mod emc;
 mod house_rules;
@@ -131,10 +133,12 @@ mod pin_names;
 pub mod plant;
 pub mod potential_look;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
+pub mod assembly;
 pub mod protection;
 pub mod safety;
 pub mod single_line;
 pub mod standards;
+pub mod terminal_range;
 mod waiver;
 pub mod wire_conductors;
 pub mod wire_size;
@@ -338,6 +342,10 @@ pub enum ProblemKind {
     /// below the protection class of its place, or a load with no current
     /// (`plant`).
     PlantData,
+    /// A power supply or transformer whose output voltage is neither typed on
+    /// the device nor stated by its part, so its output nets carry no
+    /// voltage (information; `converter_voltage`).
+    PowerConverterVoltage,
     /// A device drawn in the schematic but not placed on any mounting plate,
     /// in a project where the cabinet layout has been started.
     UnplacedDevice,
@@ -413,7 +421,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 81] = [
+    pub const ALL: [ProblemKind; 82] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -495,6 +503,7 @@ impl ProblemKind {
         ProblemKind::FerruleUse,
         ProblemKind::PinNames,
         ProblemKind::PlantData,
+        ProblemKind::PowerConverterVoltage,
     ];
 
     pub fn severity(self) -> Severity {
@@ -578,6 +587,7 @@ impl ProblemKind {
             | ProblemKind::DepthUnknown
             | ProblemKind::PlugPins
             | ProblemKind::PinNames
+            | ProblemKind::PowerConverterVoltage
             | ProblemKind::AmbiguousInterruption
             | ProblemKind::SameShortTag => Severity::Info,
         }
@@ -609,6 +619,7 @@ impl ProblemKind {
             ProblemKind::ThermalWithstand => "Thermal withstand",
             ProblemKind::MotorStarter => "Motor starter",
             ProblemKind::PlantData => "Plant data",
+            ProblemKind::PowerConverterVoltage => "Converter voltage",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::UnplacedDevice => "Unplaced device",
             ProblemKind::WireWithoutDuct => "Wire without duct",
@@ -696,6 +707,7 @@ impl ProblemKind {
             ProblemKind::ThermalWithstand => "check.thermal_withstand",
             ProblemKind::MotorStarter => "check.motor_starter",
             ProblemKind::PlantData => "check.plant_data",
+            ProblemKind::PowerConverterVoltage => "check.power_converter_voltage",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::CableRating => "check.cable_rating",
             ProblemKind::UnplacedDevice => "check.unplaced_device",
@@ -932,8 +944,10 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     house_rules::structure_codes(&cx, &mut problems);
     conn_points::run(&cx, &mut problems);
     pin_names::pin_names(&cx, &mut problems);
+    converter_voltage::run(&cx, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
     wire_size::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
+    terminal_range::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     wire_conductors::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     plant::run(&cx, netlist, &mut problems);
     physical::unplaced_devices(&cx, &mut problems);

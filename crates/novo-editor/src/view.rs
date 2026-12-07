@@ -76,6 +76,16 @@ const HINT_PX: f32 = 11.0;
 const HOLD_PX: f32 = 24.0;
 /// A pin wins over the symbol body within this many screen points.
 const PIN_RADIUS: f32 = 10.0;
+/// Radius on the screen, in pixels, of the ring on a pin that can take a wire.
+const PIN_RING_PX: f32 = 4.5;
+/// Radius on the screen of the ring on the pin the pointer is on.
+const PIN_TARGET_PX: f32 = 7.0;
+
+/// Radius in millimetres of a ring that is `px` pixels on the screen at `zoom`,
+/// never smaller than `floor` (the drawn pin at high zoom).
+fn ring_mm(px: f32, zoom: f32, floor: f32) -> f32 {
+    (px / zoom.max(0.01)).max(floor)
+}
 /// A row drag switches axis only when the other distance leads by this
 /// many screen points (DESIGN.md §4).
 const ROW_HYSTERESIS_PX: f32 = 8.0;
@@ -236,9 +246,21 @@ pub struct SchematicView {
     snap_label: Option<(Point, String)>,
     /// Pins that can still take a wire, for the wire guide's words.
     free_pin_count: usize,
+    /// Radius in pixels of the ring on the pin under the pointer, if one is.
+    target_ring_px: Option<f32>,
+    /// Where a wire was just connected and when: a ring that opens and fades
+    /// ([`CONNECT_FLASH`]).
+    connect_flash: Option<(Vec2, Instant)>,
+    /// Wires on the page and whether the wire tool was on, as of the start of the
+    /// last frame, to see a wire connect.
+    wires_seen: usize,
+    wiring_seen: bool,
     /// Reduce motion: the refusal mark then appears and goes without fading.
     pub reduce_motion: bool,
 }
+
+/// How long the ring that confirms a connected wire takes to open and fade.
+const CONNECT_FLASH: Duration = Duration::from_millis(350);
 
 /// How long the mark of a refused click stays.
 const REFUSAL_SHOWN: Duration = Duration::from_millis(2500);
@@ -355,6 +377,10 @@ impl SchematicView {
             refusal: None,
             snap_label: None,
             free_pin_count: 0,
+            target_ring_px: None,
+            connect_flash: None,
+            wires_seen: 0,
+            wiring_seen: false,
             reduce_motion: false,
         }
     }
@@ -650,6 +676,13 @@ impl SchematicView {
         }
     }
 
+    /// What the pins show, for the scene dump the QA scenarios read: the radius
+    /// in pixels of the ring on the pin under the pointer, and how many pins a
+    /// wire in hand can still land on.
+    pub fn pin_feedback(&self) -> (Option<f32>, usize) {
+        (self.target_ring_px, self.free_pin_count)
+    }
+
     /// The selection as model ids.
     pub fn selection(&self) -> Vec<AnyId> {
         let Some(scene) = &self.scene else {
@@ -790,6 +823,17 @@ impl SchematicView {
             return ChangeSet::default();
         }
         self.sync(document, page);
+        // A wire was connected since the last frame by a tool that was on then:
+        // a short ring where the pointer finished it.
+        let wires_now = document.project().wires().count();
+        if wires_now > self.wires_seen
+            && self.wiring_seen
+            && let Some(at) = self.editor.cursor()
+        {
+            self.connect_flash = Some((model::vec(at), Instant::now()));
+        }
+        self.wires_seen = wires_now;
+        self.wiring_seen = self.editor.wire_step().is_some();
         self.update_preview(document, page);
 
         // The press that closes a popup only closes it: nothing on the
@@ -881,6 +925,10 @@ impl SchematicView {
                     egui::EventFilter {
                         horizontal_arrows: true,
                         vertical_arrows: true,
+                        // Tab picks the next pin while a wire is in progress: egui
+                        // must not also move focus to a menu button, which then took
+                        // the Enter that should end the wire.
+                        tab: self.editor.is_wiring(),
                         ..Default::default()
                     },
                 );
@@ -1137,6 +1185,7 @@ impl SchematicView {
         }
         self.paint_refusal(ui);
         self.paint_snap_label(ui);
+        self.paint_connect_flash(ui);
         self.paint_wire_guide(ui);
         // Pin under the pointer: the connect cursor.
         if !self.editor.tool_active() && self.editor.pin_hovered() && response.hovered() {
