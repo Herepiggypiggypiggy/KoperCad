@@ -101,8 +101,57 @@ pub(in crate::standards) fn earth_fault(e: &Env<'_>, s: &mut Sink, id: &'static 
     }
 }
 
-/// Insulation faults in control circuits: the method is chosen and its mark
-/// is drawn.
+/// Whether a net carries a potential of one of these kinds.
+fn net_has_kind(e: &Env<'_>, net: NetId, kinds: &[PotentialKind]) -> bool {
+    e.nets
+        .netlist
+        .net(net)
+        .potentials
+        .iter()
+        .filter_map(|p| e.project.potential(*p))
+        .any(|p| kinds.contains(&p.kind))
+}
+
+const EARTHED: [PotentialKind; 2] = [PotentialKind::ProtectiveEarth, PotentialKind::Pen];
+
+/// The common (return) conductors that control devices end on: nets with a
+/// 0 V or neutral potential and at least one control device.
+fn control_commons(e: &Env<'_>) -> Vec<NetId> {
+    e.nets
+        .netlist
+        .nets()
+        .iter()
+        .filter(|n| {
+            e.nets.has_control_device(n.id)
+                && net_has_kind(
+                    e,
+                    n.id,
+                    &[PotentialKind::DcNegative, PotentialKind::Neutral],
+                )
+        })
+        .map(|n| n.id)
+        .collect()
+}
+
+/// A transformer or supply with its centre-tap pin, and the net of that pin.
+fn centre_taps(e: &Env<'_>) -> Vec<(SymbolId, Option<NetId>)> {
+    e.project
+        .symbols()
+        .filter(|x| matches!(class_of(x), Class::Transformer | Class::PowerSupply))
+        .filter_map(|x| {
+            let pin = ["CT", "MID", "CENTRE", "CENTER"]
+                .iter()
+                .find_map(|n| x.pin_index(n))?;
+            Some((x.id, e.nets.netlist.net_of(Endpoint::pin(x.id, pin))))
+        })
+        .collect()
+}
+
+/// Insulation faults in control circuits (9.4.3.1): the method is chosen and
+/// the circuit is traced for it. a) the common conductor is on a protective
+/// earth net, b) it is not and an insulation monitor is drawn, c) the centre
+/// tap of the transformer is on protective earth, d) no transformer feeds
+/// the control circuit (accepted as declared).
 pub(in crate::standards) fn control_insulation(e: &Env<'_>, s: &mut Sink, id: &'static str) {
     let has_control = e
         .nets
@@ -125,23 +174,35 @@ pub(in crate::standards) fn control_insulation(e: &Env<'_>, s: &mut Sink, id: &'
         );
         return;
     };
+    let commons = control_commons(e);
     match method.as_str() {
-        "a" | "c" => {
-            let pe = e
-                .project
-                .potentials()
-                .any(|p| p.kind == PotentialKind::ProtectiveEarth);
-            if pe {
-                s.pass_note(
-                    id,
-                    format!("Method {method}) declared; a protective-earth potential exists"),
-                );
-            } else {
-                s.fail(
+        "a" => {
+            if commons.is_empty() {
+                s.unknown(
                     id,
                     e.anchor(),
-                    format!("Method {method}) earths the control circuit, but the project has no protective-earth potential"),
+                    "Method a) earths the common conductor, but no 0 V, L- or neutral potential with control devices on it is drawn, so it cannot be traced".to_owned(),
                 );
+            }
+            for net in commons {
+                if net_has_kind(e, net, &EARTHED) {
+                    s.pass_note(
+                        id,
+                        format!(
+                            "Method a): common conductor {} is on protective earth",
+                            net_label(e, net)
+                        ),
+                    );
+                } else {
+                    s.fail(
+                        id,
+                        net_marks(e, net),
+                        format!(
+                            "Method a) earths the common conductor, but {} is not connected to protective earth",
+                            net_label(e, net)
+                        ),
+                    );
+                }
             }
         }
         "b" => {
@@ -153,10 +214,44 @@ pub(in crate::standards) fn control_insulation(e: &Env<'_>, s: &mut Sink, id: &'
                     "Method b) leaves the control circuit unearthed and needs an insulation monitor (`insulation_monitor = true` on the device)".to_owned(),
                 );
             } else {
-                s.pass_note(
+                s.pass_note(id, "Method b): an insulation monitor is drawn".to_owned());
+            }
+            for net in commons {
+                if net_has_kind(e, net, &EARTHED) {
+                    s.fail(
+                        id,
+                        net_marks(e, net),
+                        format!(
+                            "Method b) leaves the control circuit unearthed, but common conductor {} is connected to protective earth",
+                            net_label(e, net)
+                        ),
+                    );
+                }
+            }
+        }
+        "c" => {
+            let taps = centre_taps(e);
+            if taps.is_empty() {
+                s.unknown(
                     id,
-                    "Method b) declared with an insulation monitor".to_owned(),
+                    e.anchor(),
+                    "Method c) needs a transformer with a centre tap on protective earth; no transformer with a pin named CT, MID or CENTRE is drawn".to_owned(),
                 );
+            }
+            for (sym, net) in taps {
+                let at = vec![AnyId::Symbol(sym)];
+                if net.is_some_and(|n| net_has_kind(e, n, &EARTHED)) {
+                    s.pass_note(
+                        id,
+                        "Method c): centre tap is on protective earth".to_owned(),
+                    );
+                } else {
+                    s.fail(
+                        id,
+                        at,
+                        "Method c) earths the centre tap, but the centre-tap pin is not connected to protective earth".to_owned(),
+                    );
+                }
             }
         }
         "d" => s.pass_note(

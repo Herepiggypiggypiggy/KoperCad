@@ -285,7 +285,7 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "9.4.3.1",
         &["9.4.3.1.2", "9.4.3.1.3", "9.4.3.1.4", "9.4.3.1.5"],
         Checked,
-        "Four methods (a to d) limit the effect of an insulation fault in control circuits; the rule asks that one is declared and that its mark is present.",
+        "Four methods (a to d) limit the effect of an insulation fault in control circuits; the rule asks that one is declared and traces the circuit for it: common conductor on protective earth (a), not on it with an insulation monitor (b), centre tap on it (c); d is accepted as declared.",
     ),
 ];
 

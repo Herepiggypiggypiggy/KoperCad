@@ -1067,6 +1067,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |
 | 616201b-standards-phase-sequence-input-raises-finding-1920 | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1920x1080 |  | 27 | - |
+| 616202-standards-earth-fault-input-raises-finding | Wanting earth-fault protection raises the IEC 60204-1 earth-fault finding | Reports | 1366x768 |  | 27 | - |
+| 616202b-standards-earth-fault-input-raises-finding-1920 | Wanting earth-fault protection raises the IEC 60204-1 earth-fault finding | Reports | 1920x1080 |  | 27 | - |
+| 616203-standards-insulation-method-a-traces-common | Control insulation method a) finds a common conductor that is not on protective earth | Reports | 1366x768 |  | 21 | - |
+| 616203b-standards-insulation-method-a-traces-common-1920 | Control insulation method a) finds a common conductor that is not on protective earth | Reports | 1920x1080 |  | 21 | - |
 | 61b-potential-chip-low-1920 | Potential chip menu works with the feed low on the canvas (RM-12) | Schematic | 1920x1080 |  | 20 | - |
 | 61c-text-stress-matrix-1920 | Text stress matrix: every case page, fitted and zoomed (look at the pictures for text on text) | Schematic | 1920x1080 | slow | 578 | - |
 | 62-standards-pill-note | Standards findings are labelled in the Issues list (B-12) | Reports | both |  | 20 | - |
