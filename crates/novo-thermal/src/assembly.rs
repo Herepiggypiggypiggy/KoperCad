@@ -190,6 +190,11 @@ pub struct BusbarRun {
     pub temperature_c: f64,
     /// Number of bars carrying the same current (phases, N).
     pub bars: u32,
+    /// Displacement factor `k3` of the bare-bar annex (K) for this bar size
+    /// and arrangement, read from the licensed table. With it the loss
+    /// follows the annex law ([`annex_k_loss_per_m`]); without it the bar's own
+    /// skin factor is used.
+    pub displacement_k3: Option<f64>,
 }
 
 /// What the engineer states about the points of the calculation route that
@@ -338,6 +343,73 @@ fn annex_h_resistivity(t_c: f64) -> f64 {
     crate::wires::COPPER_RHO_20C * (1.0 + ANNEX_H_ALPHA * (t_c - 20.0))
 }
 
+/// Air-temperature factor `k1` of the conductor annex (H.2) for the air
+/// inside the assembly, interpolated linearly between the tabulated 5 K
+/// steps from 20 to 60 °C; clamped outside.
+pub fn annex_h_k1(air_c: f64) -> f64 {
+    const T: [f64; 9] = [20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0];
+    const K: [f64; 9] = [1.12, 1.06, 1.00, 0.94, 0.87, 0.79, 0.71, 0.61, 0.50];
+    interpolate(&T, &K, air_c)
+}
+
+/// Grouping factor `k2` of the conductor annex for two loaded three-phase
+/// circuits: cables in trunking 0.8, touching in free air or on a perforated
+/// tray 0.88, spaced by at least a cable diameter 1.0.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Grouping {
+    Trunking,
+    Touching,
+    Spaced,
+}
+
+impl Grouping {
+    pub fn k2(self) -> f64 {
+        match self {
+            Grouping::Trunking => 0.8,
+            Grouping::Touching => 0.88,
+            Grouping::Spaced => 1.0,
+        }
+    }
+}
+
+/// Current a conductor may carry inside the assembly, A: `I30 k1 k2`, with
+/// `i30_a` the 30 °C single-conductor current from the installation
+/// standard (read from the licensed tables, not stored here).
+pub fn annex_h_current_a(i30_a: f64, air_c: f64, grouping: Grouping) -> f64 {
+    i30_a * annex_h_k1(air_c) * grouping.k2()
+}
+
+fn interpolate(xs: &[f64], ys: &[f64], x: f64) -> f64 {
+    let n = xs.len();
+    if x <= xs[0] {
+        return ys[0];
+    }
+    if x >= xs[n - 1] {
+        return ys[n - 1];
+    }
+    let i = xs.iter().position(|v| *v > x).unwrap_or(n - 1);
+    let f = (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+    ys[i - 1] + f * (ys[i] - ys[i - 1])
+}
+
+/// Temperature-rise limit after the ambient correction of clause 9.2.1: the
+/// tabulated limit holds for a 35 °C daily average; above that the permitted
+/// rise shrinks so that ambient plus rise stays the same.
+pub fn adjusted_limit_k(limit_k: f64, ambient_avg_c: f64) -> f64 {
+    (limit_k - (ambient_avg_c - AMBIENT_AVG_MAX_C).max(0.0)).max(0.0)
+}
+
+/// Current a tested rating converts to at another permitted rise (10.10.3.6):
+/// `I2 = I1 (dT2 / dT1)^0.61`, capped at the device's own rating when one is
+/// given. Valid for devices whose loss follows the current squared.
+pub fn rerate_current_a(i1_a: f64, rise1_k: f64, rise2_k: f64, own_rating_a: Option<f64>) -> f64 {
+    if !(i1_a > 0.0 && rise1_k > 0.0 && rise2_k > 0.0) {
+        return 0.0;
+    }
+    let i2 = i1_a * (rise2_k / rise1_k).powf(0.61);
+    own_rating_a.map_or(i2, |r| i2.min(r))
+}
+
 /// Loss of insulated conductors, W: `n I² ρ(T) L / S`.
 pub fn conductor_loss_w(run: &ConductorRun, temperature_c: f64) -> f64 {
     let ok = |v: f64| v.is_finite() && v > 0.0;
@@ -352,12 +424,45 @@ pub fn conductor_loss_w(run: &ConductorRun, temperature_c: f64) -> f64 {
         / run.section_mm2
 }
 
+/// Conductivity of copper in the bare-bar annex, m/(ohm·mm²).
+pub const ANNEX_K_KAPPA: f64 = 56.0;
+
+/// Loss per metre of one bare copper bar by the annex K law, W/m:
+/// `I² k3 / (κ A) (1 + 0.004 (Tc − 20))`, with `area_m2` in square metres.
+pub fn annex_k_loss_per_m(current_a: f64, k3: f64, area_m2: f64, bar_c: f64) -> f64 {
+    let area_mm2 = area_m2 * 1.0e6;
+    current_a * current_a * k3 / (ANNEX_K_KAPPA * area_mm2) * (1.0 + ANNEX_H_ALPHA * (bar_c - 20.0))
+}
+
+/// Temperature factor `k4` of the bare-bar annex (K.2) for the air inside and
+/// the bar's design temperature, tabulated for bars at 70 °C and 90 °C and
+/// air from 20 to 60 °C; linear in between and clamped outside. Multiply the
+/// tabulated current of K.1 by it, then recompute the loss.
+pub fn annex_k_k4(air_c: f64, bar_c: f64) -> f64 {
+    const AIR: [f64; 9] = [20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0];
+    const AT_70: [f64; 9] = [2.08, 1.94, 1.82, 1.69, 1.54, 1.35, 1.18, 1.00, 0.77];
+    const AT_90: [f64; 9] = [2.49, 2.37, 2.26, 2.14, 2.03, 1.91, 1.77, 1.62, 1.48];
+    let a = interpolate(&AIR, &AT_70, air_c);
+    let b = interpolate(&AIR, &AT_90, air_c);
+    let f = ((bar_c - 70.0) / 20.0).clamp(0.0, 1.0);
+    a + f * (b - a)
+}
+
+/// Derating of a tabulated bar current when the large face lies horizontal
+/// or the run is vertical for more than 2 m (annex K).
+pub const ANNEX_K_ORIENTATION_FACTOR: f64 = 0.8;
+
 /// Loss of bare copper bars, W: `n I² ρ(T) Fr L / A`.
 pub fn busbar_loss_w(run: &BusbarRun) -> f64 {
     let b = run.bar;
     let area = b.area_m2();
     if !(area > 0.0 && b.length_m > 0.0 && run.current_a.is_finite() && run.current_a > 0.0) {
         return 0.0;
+    }
+    if let Some(k3) = run.displacement_k3 {
+        return f64::from(run.bars.max(1))
+            * annex_k_loss_per_m(run.current_a, k3, area, run.temperature_c)
+            * b.length_m;
     }
     let fr = skin_factor(
         b.thickness_m,
@@ -533,10 +638,11 @@ pub fn verify(input: &Input) -> Report {
         )
     } else if input.ambient_c <= AMBIENT_RERATE_MAX_C {
         (
-            Status::NotStated,
+            Status::Pass,
             format!(
-                "Ambient {:.0} °C is above {AMBIENT_AVG_MAX_C:.0} °C average: the limits must be adjusted (9.2.2, 10.10.3.6)",
-                input.ambient_c
+                "Ambient {:.0} °C is above {AMBIENT_AVG_MAX_C:.0} °C average: the surface limits are cut by {:.0} K (9.2.1); device ratings follow their makers' data at this air temperature",
+                input.ambient_c,
+                input.ambient_c - AMBIENT_AVG_MAX_C
             ),
         )
     } else {
@@ -665,7 +771,10 @@ pub fn verify(input: &Input) -> Report {
             input.ambient_c
         ),
     });
-    let sl = surface_limit_k(input.surface, input.wall == Wall::Plastic);
+    let sl = adjusted_limit_k(
+        surface_limit_k(input.surface, input.wall == Wall::Plastic),
+        input.ambient_c,
+    );
     checks.push(Check {
         id: "surface",
         label: "Enclosure surface within its limit",
@@ -789,6 +898,7 @@ mod tests {
             frequency_hz: 50.0,
             temperature_c: 80.0,
             bars: 1,
+            displacement_k3: None,
         };
         let rho = 1.7241e-8 * (1.0 + 0.00393 * 60.0);
         let dc = 400.0_f64.powi(2) * rho / 250e-6;
@@ -806,6 +916,7 @@ mod tests {
             frequency_hz: 50.0,
             temperature_c: 80.0,
             bars: 1,
+            displacement_k3: None,
         };
         let ac = busbar_loss_w(&run);
         run.frequency_hz = 0.0;
@@ -1016,7 +1127,7 @@ mod tests {
                 .status
         };
         assert_eq!(st(35.0), Status::Pass);
-        assert_eq!(st(42.0), Status::NotStated);
+        assert_eq!(st(42.0), Status::Pass);
         assert_eq!(st(55.0), Status::Fail);
     }
 
@@ -1031,6 +1142,7 @@ mod tests {
             frequency_hz: 50.0,
             temperature_c: 95.0,
             bars: 1,
+            displacement_k3: None,
         });
         let r = verify(&i);
         let failing: Vec<_> = r
@@ -1054,6 +1166,82 @@ mod tests {
             .find(|c| c.id == "load-share")
             .unwrap();
         assert_eq!(c.status, Status::Pass);
+    }
+
+    #[test]
+    fn annex_h_k1_follows_the_table_and_interpolates() {
+        close(annex_h_k1(30.0), 1.00, 1e-12);
+        close(annex_h_k1(55.0), 0.61, 1e-12);
+        close(annex_h_k1(42.5), 0.83, 1e-12);
+        close(annex_h_k1(10.0), 1.12, 1e-12);
+        close(annex_h_k1(80.0), 0.50, 1e-12);
+        // 2.5 mm2 style number: I30 = 20 A in trunking at 55 C.
+        close(
+            annex_h_current_a(20.0, 55.0, Grouping::Trunking),
+            20.0 * 0.61 * 0.8,
+            1e-9,
+        );
+    }
+
+    #[test]
+    fn limits_shrink_with_the_ambient_and_rerating_follows_the_exponent() {
+        close(adjusted_limit_k(70.0, 35.0), 70.0, 1e-12);
+        close(adjusted_limit_k(70.0, 45.0), 60.0, 1e-12);
+        close(adjusted_limit_k(30.0, 70.0), 0.0, 1e-12);
+        // Half the permitted rise: current 0.5^0.61 = 0.655 of the tested one.
+        close(rerate_current_a(100.0, 40.0, 20.0, None), 65.5, 0.1);
+        close(
+            rerate_current_a(100.0, 40.0, 80.0, Some(110.0)),
+            110.0,
+            1e-9,
+        );
+    }
+
+    #[test]
+    fn a_warm_room_cuts_the_surface_limit() {
+        let mut i = box_2000();
+        i.surface = Surface::Touched;
+        i.ambient_c = 35.0;
+        let mut d = Device::new("x");
+        d.rated_loss_w = Some(300.0);
+        i.devices.push(d);
+        let rise = verify(&i).surface_rise_k;
+        assert!(rise > 0.0);
+        let limit = |t: f64| {
+            let mut j = i.clone();
+            j.ambient_c = t;
+            let r = verify(&j);
+            r.checks
+                .into_iter()
+                .find(|c| c.id == "surface")
+                .unwrap()
+                .detail
+        };
+        assert!(limit(35.0).contains("limit 30 K"));
+        assert!(limit(45.0).contains("limit 20 K"));
+    }
+
+    #[test]
+    fn annex_k_law_and_k4_table() {
+        // 20 x 10 mm, 300 A, k3 = 1.0, bar at 70 C:
+        // 90000 / (56 * 200) * (1 + 0.004*50) = 8.0357 * 1.2 W/m.
+        close(annex_k_loss_per_m(300.0, 1.0, 200e-6, 70.0), 9.643, 0.001);
+        close(annex_k_k4(55.0, 70.0), 1.00, 1e-12);
+        close(annex_k_k4(60.0, 90.0), 1.48, 1e-12);
+        close(annex_k_k4(20.0, 90.0), 2.49, 1e-12);
+        close(annex_k_k4(37.5, 70.0), (1.69 + 1.54) / 2.0, 1e-12);
+        // A bar at 80 C is halfway between the two columns.
+        close(annex_k_k4(55.0, 80.0), (1.00 + 1.62) / 2.0, 1e-12);
+        let run = BusbarRun {
+            label: "L1".into(),
+            bar: copper_bar(20.0, 10.0, 2.0),
+            current_a: 300.0,
+            frequency_hz: 50.0,
+            temperature_c: 70.0,
+            bars: 3,
+            displacement_k3: Some(1.0),
+        };
+        close(busbar_loss_w(&run), 3.0 * 2.0 * 9.643, 0.01);
     }
 
     #[test]

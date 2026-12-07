@@ -197,6 +197,7 @@ pub(in crate::app) fn build_input(project: &Project, form: &AssemblyForm) -> Res
             frequency_hz: 50.0,
             temperature_c: assembly::BUSBAR_TEMP_C,
             bars: form.bar_count.round().max(1.0) as u32,
+            displacement_k3: None,
         });
     }
     if form.with_wires {
