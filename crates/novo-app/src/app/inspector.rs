@@ -49,6 +49,17 @@ pub(super) struct DeviceInfo {
     /// `/protection/` group, how the protection study tells them apart),
     /// whatever its tag letter is.
     pub protective: bool,
+    /// An operating device (push button, selector, emergency stop): the
+    /// operator position it belongs to, and for an emergency stop also the
+    /// label symbol (`None` for other operating devices).
+    pub operator: Option<OperatorInfo>,
+}
+
+/// The operator checks' data of an operating device (ISO 13850 4.4.2, 4.4.6).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(super) struct OperatorInfo {
+    pub station: String,
+    pub label_symbol: Option<String>,
 }
 
 /// One entry of [`DEVICE_INPUTS`]: key, label, unit, typical entry.
@@ -211,6 +222,8 @@ enum InspectorAction {
     SetInput(&'static str, String),
     /// A mechanical load entry (`mech_*`): property key and the text typed.
     SetMech(&'static str, String),
+    /// An operator field (`station`, `label_symbol`): property key and the text typed; empty clears it.
+    SetOperator(&'static str, String),
 }
 
 /// The one device the selection draws, if it draws exactly one.
@@ -353,6 +366,17 @@ pub(super) fn device_info(
             .symbols()
             .filter(|s| s.device() == Some(device))
             .any(|s| s.symbol.0.contains("/protection/")),
+        operator: {
+            let (operating, estop) = novo_parts::operator_roles(project, device);
+            let text = |key: &str| match d.properties.get(key) {
+                Some(v) => value_text(v),
+                None => String::new(),
+            };
+            operating.then(|| OperatorInfo {
+                station: text(novo_parts::STATION_KEY),
+                label_symbol: estop.then(|| text(novo_parts::LABEL_SYMBOL_KEY)),
+            })
+        },
     })
 }
 
@@ -593,6 +617,9 @@ impl NovoApp {
                 InspectorAction::AssignPart(key) => self.assign_device_part(device, &key),
                 InspectorAction::SetInput(key, text) => self.set_device_input(device, key, &text),
                 InspectorAction::SetMech(key, text) => self.set_mech_input(device, key, &text),
+                InspectorAction::SetOperator(key, text) => {
+                    self.set_operator_field(device, key, &text)
+                }
             }
         }
     }
@@ -728,6 +755,23 @@ impl NovoApp {
                 }
             }
         };
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let label = format!("Set {key} of {}", old.tag);
+        match doc.transact(label, |tx| tx.set_property(device, key, value)) {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
+    /// Writes `station` or `label_symbol` on an operating device: one undo step. Empty clears it.
+    pub(super) fn set_operator_field(&mut self, device: DeviceId, key: &str, text: &str) {
+        let text = text.trim();
+        let value = (!text.is_empty()).then(|| Value::Text(text.to_owned()));
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -937,6 +981,7 @@ fn inspector_body(
     // Part: one line, name left, the action right.
     part_row(ui, info, candidates, state, actions);
     relations_section(ui, info, actions);
+    operator_section(ui, info, actions);
     calc_inputs_section(ui, info, actions);
     mech_load_section(ui, info, actions);
     travel_drive_section(ui, info, actions);
@@ -1571,6 +1616,70 @@ fn split_aside(label: &str) -> (&str, &str) {
     }
 }
 
+/// Operating devices: the operator position they sit at and, for an
+/// emergency stop, its label symbol. The standards check reads both.
+fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
+    let Some(operator) = &info.operator else {
+        return;
+    };
+    let mut rows: Vec<(&'static str, &str, &str, &str)> = vec![(
+        novo_parts::STATION_KEY,
+        "Station",
+        &operator.station,
+        "Panel, pendant, desk",
+    )];
+    if let Some(label) = &operator.label_symbol {
+        rows.push((
+            novo_parts::LABEL_SYMBOL_KEY,
+            "Label symbol",
+            label,
+            "IEC 60417-5638",
+        ));
+    }
+    let set = rows.iter().filter(|r| !r.2.is_empty()).count();
+    widgets::collapsing_section(
+        ui,
+        "inspector_operator",
+        "Operator",
+        &if set == 0 {
+            String::new()
+        } else {
+            format!("{set} set")
+        },
+        true,
+        |ui| {
+            for (key, label, shown, hint) in rows {
+                let id = egui::Id::new(("inspector_operator", key));
+                let focused = ui.memory(|m| m.has_focus(id));
+                let mut text = if focused {
+                    ui.data(|d| d.get_temp::<String>(id))
+                        .unwrap_or_else(|| shown.to_owned())
+                } else {
+                    shown.to_owned()
+                };
+                let r = labelled_edit(ui, label, "", |ui| {
+                    ui.add(
+                        egui::TextEdit::singleline(&mut text)
+                            .id(id)
+                            .hint_text(hint)
+                            .desired_width(f32::INFINITY),
+                    )
+                    .on_hover_text(key)
+                });
+                if r.has_focus() {
+                    ui.data_mut(|d| d.insert_temp(id, text.clone()));
+                }
+                if lost_focus_once(ui, &r) {
+                    ui.data_mut(|d| d.remove::<String>(id));
+                    if text.trim() != shown.trim() {
+                        actions.push(InspectorAction::SetOperator(key, text.clone()));
+                    }
+                }
+            }
+        },
+    );
+}
+
 fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
     let letter = DeviceTag::parse(&info.tag)
         .map(|t| t.letter_code().to_owned())
@@ -1727,6 +1836,7 @@ mod tests {
                 .map(|_| (String::new(), false))
                 .collect(),
             protective: false,
+            operator: None,
         };
         let keys = |info: &DeviceInfo| -> Vec<&str> {
             visible_inputs(info, "KM")
