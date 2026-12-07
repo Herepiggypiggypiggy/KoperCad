@@ -423,7 +423,15 @@ pub(in crate::app) fn section(
             }
         }
     }
-    crate::app::model_labels::note(ui, crate::app::model_labels::Model::Pfhd);
+    if rating.sil_route {
+        crate::app::dialog_ui::explained(
+            ui,
+            "Model, not a measurement",
+            novo_safety::SIL_DISCLAIMER,
+        );
+    } else {
+        crate::app::model_labels::note(ui, crate::app::model_labels::Model::Pfhd);
+    }
     ui.horizontal(|ui| {
         if ui.button("Copy function as text").clicked() {
             *copy = Some(rating_text(&rating));
