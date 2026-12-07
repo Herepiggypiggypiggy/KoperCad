@@ -49,8 +49,47 @@ impl PageScene {
             })
             .collect();
         let mut item = Item::new(self.layers.wires).with_snap(SnapPoint::connection(p));
-        item.primitives = junction_glyph(JunctionGlyph::from_directions(dirs), p, &self.style);
+        let glyph = JunctionGlyph::from_directions(dirs);
+        item.primitives = junction_glyph(glyph, p, &self.style);
+        // A true junction keeps a readable solid dot at any zoom.
+        if matches!(glyph, JunctionGlyph::Dot | JunctionGlyph::Tee { .. })
+            && self.style.junction_min_px > 0.0
+        {
+            item.handles.push(Handle::dot(
+                p,
+                self.style.junction_min_px,
+                self.style.joint_color,
+            ));
+        }
         self.put(id.into(), item);
+    }
+
+    /// How many screen-size end markers the page shows: junction dots, dots where a wire lands
+    /// on a pin, and rings on open ends. Counted from the scene's own handles, for the scene
+    /// dump and tests.
+    pub fn end_marker_counts(&self, project: &Project) -> (usize, usize, usize) {
+        let contents = project.page_contents(self.page);
+        let junction_dots = contents
+            .junctions
+            .iter()
+            .filter_map(|&j| self.scene.get(item_id(j)))
+            .flat_map(|item| item.handles.iter())
+            .filter(|h| h.round && !h.ring && h.half == self.style.junction_min_px)
+            .count();
+        let (mut pin_dots, mut open_ends) = (0, 0);
+        for w in project.wires().filter(|w| w.page == self.page) {
+            let Some(item) = self.scene.get(item_id(w.id)) else {
+                continue;
+            };
+            for h in &item.handles {
+                if h.ring {
+                    open_ends += 1;
+                } else if h.round && h.half == self.style.pin_joint_min_px {
+                    pin_dots += 1;
+                }
+            }
+        }
+        (junction_dots, pin_dots, open_ends)
     }
 
     /// How many branch dots the page draws where wires part after a shared stretch (each point
@@ -208,6 +247,13 @@ impl PageScene {
                     Shape::circle(p, self.style.pin_joint_radius),
                     self.style.pin_joint_color,
                 ));
+                if self.style.pin_joint_min_px > 0.0 {
+                    item.handles.push(Handle::dot(
+                        p,
+                        self.style.pin_joint_min_px,
+                        self.style.pin_joint_color,
+                    ));
+                }
             }
         }
         // Where two wires from one pin part, a dot marks the branch like a junction does.
