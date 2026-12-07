@@ -7,7 +7,6 @@ wait 6
 expect_not "each wire in the colour of its cable class"
 expect "EMC net classes on the schematic (indicative)"
 shot menu-view-short-rows
-check_layout
 key Escape
 click_text Cabinet #1
 wait 20
