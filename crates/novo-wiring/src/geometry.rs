@@ -108,11 +108,11 @@ fn route_plain(
     let b_vert = to.map(is_vertical);
     match (a_vert, b_vert) {
         (Some(true), Some(true)) => {
-            let mid = (a.y + b.y) / 2.0 + shift;
+            let mid = grid_line((a.y + b.y) / 2.0) + shift;
             vec![Point::new(a.x, mid), Point::new(b.x, mid)]
         }
         (Some(false), Some(false)) => {
-            let mid = (a.x + b.x) / 2.0 + shift;
+            let mid = grid_line((a.x + b.x) / 2.0) + shift;
             vec![Point::new(mid, a.y), Point::new(mid, b.y)]
         }
         // Leave `a` vertically, or arrive at `b` horizontally.
@@ -132,11 +132,15 @@ fn route_plain(
 
 /// How far a wire runs straight out of a pin before it turns, when it has to
 /// go around the symbol, in mm.
-pub(crate) const STUB: f64 = 5.0;
+pub(crate) const STUB: f64 = novo_symbols::GRID;
 
 /// How far from the pins a detour's side leg runs when the pins leave no room
 /// between them, in mm.
-const CHANNEL: f64 = 10.0;
+const CHANNEL: f64 = 2.0 * novo_symbols::GRID;
+
+fn grid_line(value: f64) -> f64 {
+    (value / novo_symbols::GRID).round() * novo_symbols::GRID
+}
 
 fn sign(v: f64) -> i32 {
     if v > EPS {
@@ -182,8 +186,8 @@ pub(crate) fn detour(
             // A side leg between the pins when they are far enough apart,
             // else beside both.
             let side = if sx == 0 { 1 } else { sx };
-            let x = if (b.x - a.x).abs() >= 2.0 * CHANNEL {
-                (a.x + b.x) / 2.0
+            let x = if (b.x - a.x).abs() >= 2.0 * STUB {
+                grid_line((a.x + b.x) / 2.0)
             } else {
                 a.x + f64::from(side) * CHANNEL
             } + shift;
@@ -198,8 +202,8 @@ pub(crate) fn detour(
                 return None;
             }
             let side = if sy == 0 { 1 } else { sy };
-            let y = if (b.y - a.y).abs() >= 2.0 * CHANNEL {
-                (a.y + b.y) / 2.0
+            let y = if (b.y - a.y).abs() >= 2.0 * STUB {
+                grid_line((a.y + b.y) / 2.0)
             } else {
                 a.y + f64::from(side) * CHANNEL
             } + shift;
@@ -524,6 +528,26 @@ mod tests {
     }
 
     #[test]
+    fn automatic_crossovers_and_detours_stay_on_the_symbol_grid() {
+        let grid = novo_symbols::GRID;
+        for (a, from, b, to) in [
+            (p(0.0, 0.0), Direction::Down, p(8.0, 20.0), Direction::Up),
+            (p(0.0, 0.0), Direction::Right, p(20.0, 8.0), Direction::Left),
+            (p(0.0, 0.0), Direction::Up, p(8.0, 44.0), Direction::Up),
+            (p(0.0, 0.0), Direction::Left, p(44.0, 8.0), Direction::Left),
+        ] {
+            for shift in [-grid, 0.0, grid] {
+                let bends = route_offset(a, Some(from), b, Some(to), shift);
+                assert!(!bends.is_empty());
+                assert!(
+                    bends.iter().all(|q| q.approx_eq(snap(*q, grid), EPS)),
+                    "{bends:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn vertical_to_horizontal_gets_an_l_route() {
         let bends = route(
             p(0.0, 0.0),
@@ -580,7 +604,7 @@ mod tests {
             p(60.0, -40.0),
             Some(Direction::Up),
         );
-        assert_eq!(bends[1], p(30.0, STUB));
+        assert_eq!(bends[1], p(32.0, STUB));
         assert!(bends.iter().all(|b| b.y >= -40.0 - STUB && b.y <= STUB));
     }
 
