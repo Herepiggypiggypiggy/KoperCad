@@ -14,7 +14,7 @@ use novo_core::{DeviceId, Endpoint, Netlist, PotentialId, Project, SymbolId, Val
 
 use super::model::Cog;
 use super::spec::{Action, Param, Sense};
-use crate::program::{Address, Runtime, Value as Plc};
+use crate::program::{Address, DataType, Runtime, Value as Plc, VarType};
 use crate::{Faults, PoleState, Settled, settle_faulted};
 
 /// The device property that names the model file.
@@ -115,10 +115,21 @@ fn params_key(params: &BTreeMap<String, Param>) -> String {
 
 fn apply_params(runtime: &mut Runtime, params: &BTreeMap<String, Param>) {
     for (name, value) in params {
-        // A parameter is a variable the program declares, so setting can only
-        // fail when the value does not fit its type: the program keeps its own.
+        // A parameter is a variable the program declares; a number for a TIME
+        // variable is in seconds. When the value does not fit its type the
+        // program keeps its own initial value.
+        let is_time = runtime.program().slot(name).is_some_and(|slot| {
+            matches!(
+                runtime.program().vars[slot].ty,
+                VarType::Elem(DataType::Time)
+            )
+        });
         let _ = match *value {
             Param::Bool(b) => runtime.set(name, Plc::Bool(b)),
+            Param::Number(n) if is_time => runtime.set(
+                name,
+                Plc::Int((n.clamp(0.0, 86_400.0) * 1e6).round() as i64),
+            ),
             Param::Number(n) => {
                 runtime.set(name, Plc::Real(n)) || runtime.set(name, Plc::Int(n.round() as i64))
             }
