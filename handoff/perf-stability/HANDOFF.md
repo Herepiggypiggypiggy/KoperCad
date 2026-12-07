@@ -1,6 +1,6 @@
 # T15 Performance and stability: handoff (2026-12-07)
-Branch claude/project-thread-r1bxec, one PR "Speed budgets in CI, soak test, dirty-flag audit". Head SHA in PROGRESS.md.
-Changed: crates/novo-tests/examples/scale_bench.rs (budgets: edit/undo 50, autosave 250, "3d scenes" 2500 placed before "3d scene": first prefix match wins), crates/novo-tests/tests/soak.rs, crates/novo-core/tests/dirty_flag.rs (tests only, no API change), .github/workflows/perf.yml, docs/PERFORMANCE.md.
-Resume: `scripts/scale-bench.sh --size large --budget`; `cargo test -p novo-tests --test soak`; long: see docs/PERFORMANCE.md.
-Traps: compare project JSON without next_id after undo. Release build of novo-tests takes ~20 min cold.
-Not done: moving PDF-all-pages and all-cabinet 3D build to workers; GUI soak.
+PR 1 (#2528, budgets in CI, soak, dirty audit) merged. PR 2: PDF export of big projects on a worker thread (branch claude/project-thread-r1bxec, head in PROGRESS.md).
+PR 2 changes: crates/novo-app/src/app/pdf/mod.rs (export_pdf_command, poll_pdf_export, finish_pdf_export, PdfJob), workbench/exports.rs (pdf_job), lifecycle.rs tick polls, run_command.rs "export.pdf", checks.rs BACKGROUND_FROM pub(super), pdf_background_tests.rs.
+Resume: `cargo test -p novo-app --lib pdf_background`; `scripts/scale-bench.sh --size large --budget`; soak per docs/PERFORMANCE.md.
+Traps: pdf_export lesson tests (`verify_outputs_tests::pdf_export_*`, "lesson pdf-export did not start") fail locally on clean main too and pass in CI: not this change.
+Next: 3D scene build per revision off the window thread; options dialog and print preview PDF paths; GUI soak and real-GPU frame budget on the Windows runner.
