@@ -1,0 +1,20 @@
+@title Standards check: IEC 60204-1 lists the emergency stop priority rule (nothing across the e-stop contact)
+@area Check
+# Check > Standards check with IEC 60204-1 ticked lists "Emergency stop is not bypassed" (ISO 13850 4.1.1). Fails on main: no such rule.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Standards check
+wait 4
+key Enter
+wait 10
+click_text "IEC 60204-1" #1
+wait 10
+click 1321 72
+wait 6
+scroll 400 400 -700
+wait 4
+expect "Emergency stop is not bypassed"
+shot estop-priority
+check_layout
