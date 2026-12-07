@@ -13,6 +13,12 @@ pub(crate) struct ExportState {
     pub(in crate::app) pdf_options: Option<crate::app::pdf::options::PdfOptionsState>,
     /// The print preview and plot sets window (File > Export print > Print preview and plot sets...), while open.
     pub(in crate::app) print_preview: Option<Box<crate::app::print_preview::PrintPreview>>,
+    /// The export command that ran last: a file reported after it is
+    /// recorded as its output, even when a dialog finishes the job later.
+    pub(in crate::app) command: String,
+    /// Test hook: what the last "Open" button would have opened.
+    #[cfg(test)]
+    pub(in crate::app) opened: Option<std::path::PathBuf>,
     /// Test hook: the folder PDFs go to instead of `<Documents>\KoperCAD`.
     #[cfg(test)]
     pub(in crate::app) pdf_dir: Option<std::path::PathBuf>,
@@ -26,6 +32,9 @@ impl Default for ExportState {
             paper: novo_layout::template::Paper::A4,
             pdf_options: None,
             print_preview: None,
+            command: String::new(),
+            #[cfg(test)]
+            opened: None,
             #[cfg(test)]
             pdf_dir: None,
         }

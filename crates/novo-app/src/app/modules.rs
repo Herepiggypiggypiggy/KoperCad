@@ -72,6 +72,7 @@ mod net_trace;
 mod numbering;
 mod onboarding;
 mod outline;
+mod outputs;
 mod pages;
 mod panel;
 mod panel_dock;
