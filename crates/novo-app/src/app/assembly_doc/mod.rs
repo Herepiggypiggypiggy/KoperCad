@@ -260,7 +260,7 @@ fn field_row(
     f: &'static Field,
     edits: &mut Vec<Edit>,
 ) {
-    ui.label(f.label);
+    let label = ui.label(f.label);
     let buf = win.bufs.entry(f.key).or_default();
     let hint = a.ratings.text(f.key);
     let hint = if buf.is_empty() { hint } else { String::new() };
@@ -268,6 +268,8 @@ fn field_row(
         [240.0, 22.0],
         egui::TextEdit::singleline(buf).hint_text(hint),
     );
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::TextEdit, true, f.label));
+    let _ = label;
     if r.lost_focus() {
         let now = buf.trim().to_owned();
         let before = a.ratings.entered(f.key).unwrap_or("");
@@ -312,7 +314,10 @@ fn record_form(
         .spacing([10.0, 4.0])
         .show(ui, |ui| {
             ui.label("Name");
-            ui.add_sized([250.0, 22.0], egui::TextEdit::singleline(&mut form.by));
+            ui.add_sized([250.0, 22.0], egui::TextEdit::singleline(&mut form.by))
+                .widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::WidgetType::TextEdit, true, "Record name")
+                });
             ui.end_row();
             ui.label("Date");
             ui.add_sized([120.0, 22.0], egui::TextEdit::singleline(&mut form.date));
@@ -322,15 +327,24 @@ fn record_form(
                 ui.add_sized(
                     [250.0, 22.0],
                     egui::TextEdit::singleline(&mut form.reference),
-                );
+                )
+                .widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::WidgetType::TextEdit, true, "Record reference")
+                });
                 ui.end_row();
             } else {
                 ui.label("Value");
-                ui.add_sized([120.0, 22.0], egui::TextEdit::singleline(&mut form.value));
+                ui.add_sized([120.0, 22.0], egui::TextEdit::singleline(&mut form.value))
+                    .widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::WidgetType::TextEdit, true, "Record value")
+                    });
                 ui.end_row();
             }
             ui.label("Note");
-            ui.add_sized([250.0, 22.0], egui::TextEdit::singleline(&mut form.note));
+            ui.add_sized([250.0, 22.0], egui::TextEdit::singleline(&mut form.note))
+                .widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::WidgetType::TextEdit, true, "Record note")
+                });
             ui.end_row();
         });
     ui.horizontal(|ui| {
