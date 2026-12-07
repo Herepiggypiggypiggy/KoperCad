@@ -350,3 +350,25 @@ fn a_breaker_that_cannot_break_the_fault_is_ruled_out_and_a_silent_one_is_not_ce
     assert_eq!(get("BIG"), Some(Confidence::Certain));
     assert_ne!(get("SILENT"), Some(Confidence::Certain));
 }
+
+#[test]
+fn an_estimated_rating_says_estimate_in_the_reason() {
+    let (mut doc, gate) = project();
+    let q = add(&mut doc, gate.main_page, "-Q1", "iec/protection/mcb_3p");
+    set(&mut doc, q, "current_a", Value::Float(16.0));
+    set(&mut doc, q, "voltage_v", Value::Float(400.0));
+    set(&mut doc, q, "ik_ka", Value::Float(6.0));
+    let mut part = breaker("EST", 16.0, "400 V", Some(10.0));
+    part.sources
+        .insert("rated_voltage".into(), novo_parts::DataSource::Estimated);
+    part.sources
+        .insert("breaking_ka".into(), novo_parts::DataSource::Estimated);
+    let device = doc.project().device(q).unwrap();
+    match novo_parts::rating::sizing(&part, device, Some(novo_parts::Role::Mcb)) {
+        Sizing::Fits(t) => assert!(
+            t.contains("400 V (estimate)") && t.contains("10 kA (estimate)"),
+            "{t}"
+        ),
+        other => panic!("{other:?}"),
+    }
+}

@@ -242,14 +242,27 @@ pub fn rated_volts(text: &str) -> Option<f64> {
     best.map(|n| if kilo { n * 1000.0 } else { n })
 }
 
-fn part_volts(part: &CatalogPart) -> Option<f64> {
+/// " (estimate)" when the part's value for `key` is an estimate, not a
+/// maker or typed value.
+fn estimate_tag(part: &CatalogPart, key: &str) -> &'static str {
+    if part.source_of(key) == crate::DataSource::Estimated {
+        " (estimate)"
+    } else {
+        ""
+    }
+}
+
+fn part_volts(part: &CatalogPart) -> Option<(f64, &'static str)> {
     ["rated_voltage_v", "ue_v", "rated_voltage"]
         .iter()
-        .find_map(|k| match part.data.get(*k)? {
-            Value::Text(t) => rated_volts(t),
-            v => number(v),
+        .find_map(|k| {
+            let v = match part.data.get(*k)? {
+                Value::Text(t) => rated_volts(t),
+                v => number(v),
+            }?;
+            (v > 0.0).then_some((v, *k))
         })
-        .filter(|v| *v > 0.0)
+        .map(|(v, k)| (v, estimate_tag(part, k)))
 }
 
 fn voltage_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing {
@@ -261,11 +274,11 @@ fn voltage_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Siz
     };
     match part_volts(part) {
         None => Sizing::Unchecked("the part states no voltage rating, not checked".to_owned()),
-        Some(have) if have + 1e-9 >= need => {
-            Sizing::Fits(format!("rated {have} V, the circuit has {need} V"))
+        Some((have, est)) if have + 1e-9 >= need => {
+            Sizing::Fits(format!("rated {have} V{est}, the circuit has {need} V"))
         }
-        Some(have) => Sizing::TooSmall(format!(
-            "rated {have} V, the circuit has {need} V: the voltage is above its rating"
+        Some((have, est)) => Sizing::TooSmall(format!(
+            "rated {have} V{est}, the circuit has {need} V: the voltage is above its rating"
         )),
     }
 }
@@ -285,15 +298,17 @@ fn breaking_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Si
         "ics_ka",
     ]
     .iter()
-    .find_map(|k| part.data.get(*k).and_then(number))
-    .filter(|v| *v > 0.0);
+    .find_map(|k| {
+        let v = part.data.get(*k).and_then(number).filter(|v| *v > 0.0)?;
+        Some((v, estimate_tag(part, k)))
+    });
     match have {
         None => Sizing::Unchecked("the part states no breaking capacity, not checked".to_owned()),
-        Some(have) if have + 1e-9 >= ik => {
-            Sizing::Fits(format!("breaks {have} kA, the fault is {ik} kA"))
+        Some((have, est)) if have + 1e-9 >= ik => {
+            Sizing::Fits(format!("breaks {have} kA{est}, the fault is {ik} kA"))
         }
-        Some(have) => Sizing::TooSmall(format!(
-            "breaks {have} kA, the fault is {ik} kA: it cannot break the short circuit"
+        Some((have, est)) => Sizing::TooSmall(format!(
+            "breaks {have} kA{est}, the fault is {ik} kA: it cannot break the short circuit"
         )),
     }
 }

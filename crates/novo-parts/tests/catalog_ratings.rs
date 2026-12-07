@@ -1,7 +1,6 @@
 //! Every built-in part that is chosen by size has to state the size, or
 //! "Certain" can never be reached for it and no check stands behind it.
 
-
 use novo_parts::rating::{is_rated, limit, rated_volts};
 use novo_parts::{Catalog, Role, part_role};
 
@@ -49,12 +48,21 @@ fn every_breaker_states_a_breaking_capacity() {
     let mut silent = Vec::new();
     for part in catalog.parts() {
         if matches!(part_role(part), Some(Role::Mcb | Role::Mpcb))
-            && !["breaking_capacity_ka", "breaking_ka", "icu_ka", "icn_ka", "ics_ka"]
-                .iter()
-                .any(|k| part.data.contains_key(*k))
+            && ![
+                "breaking_capacity_ka",
+                "breaking_ka",
+                "icu_ka",
+                "icn_ka",
+                "ics_ka",
+            ]
+            .iter()
+            .any(|k| part.data.contains_key(*k))
         {
             silent.push(part.order_number.clone());
         }
     }
-    assert!(silent.is_empty(), "breakers with no breaking capacity: {silent:?}");
+    assert!(
+        silent.is_empty(),
+        "breakers with no breaking capacity: {silent:?}"
+    );
 }
