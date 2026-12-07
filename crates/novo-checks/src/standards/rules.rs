@@ -147,6 +147,11 @@ rules! {
         "An emergency stop device stays stopped until it is reset by hand, and resetting it alone does not restart the machine (ISO 13850).",
         "The device or part properties `latching` (true or false) and, when it has one, `reset` (manual or auto).",
         None;
+    IEC_ESTOP_PRIORITY = "iec60204.estop-priority", Iec60204, "9.2.3.4.2",
+        "Emergency stop is not bypassed", Error,
+        "An emergency stop takes precedence over every other function: no other contact, button or emergency stop device sits across its contact and so overrides it (ISO 13850, 2006 edition, 4.1.1).",
+        "The nets on both sides of each two-terminal emergency stop contact and the switching elements wired to both.",
+        None;
     IEC_COIL_RETURN = "iec60204.coil-return", Iec60204, "9.4.3.1.2",
         "Coils return on the reference conductor", Warning,
         "One side of every coil is on the reference conductor (0 V or neutral) and the other is switched, so a single earth fault cannot start the machine or lose a stop. Contacts of a protective device directly on the contactor, with a very short link in the same enclosure, may sit in the return leg.",
