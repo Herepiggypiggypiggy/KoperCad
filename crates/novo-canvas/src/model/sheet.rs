@@ -121,6 +121,22 @@ fn fit_text(text: &str, width: f32, height: f32, bold: bool) -> String {
     out
 }
 
+/// The smallest share of the table text height that a long name is shrunk to.
+const SHRINK_FLOOR: f32 = 0.5;
+
+/// The character height for a cell. A name that cannot be broken at a space (a net name such as
+/// `=MCC+CTL-T1:L+`) and is wider than its box is set smaller, down to [`SHRINK_FLOOR`] of the
+/// table height, so it reads in full; only a name still too wide after that is cut by
+/// [`fit_text`]. Text with spaces and text that fits keep `height`.
+fn shrunk_height(text: &str, width: f32, height: f32, bold: bool) -> f32 {
+    let advance = crate::text::advance(bold) * height;
+    let chars = text.chars().count() as f32;
+    if advance <= 0.0 || text.contains(char::is_whitespace) || chars * advance <= width {
+        return height;
+    }
+    (height * width / (chars * advance) * 0.97).max(height * SHRINK_FLOOR)
+}
+
 /// A drawing shown under a page, already in page millimetres (y down). It
 /// is reference only: never selected, snapped to or printed by the page
 /// exporters, which do not set one.
@@ -248,10 +264,11 @@ impl PageScene {
                     f if f > 0.75 => Anchor::CenterRight,
                     _ => Anchor::Center,
                 };
-                let text = fit_text(&t.text, t.size.x, t.height, t.bold);
+                let height = shrunk_height(&t.text, t.size.x, t.height, t.bold);
+                let text = fit_text(&t.text, t.size.x, height, t.bold);
                 if !text.is_empty() {
                     item.labels.push(
-                        Label::new(pos, text, t.height)
+                        Label::new(pos, text, height)
                             .anchored(anchor)
                             .colored(self.style.tag_color)
                             .bolded(t.bold)
@@ -434,5 +451,33 @@ impl PageScene {
         for (i, r) in rows.iter().take(shown).enumerate() {
             put(shown - i, [&r.index, &r.date, &r.author, &r.description]);
         }
+    }
+}
+
+#[cfg(test)]
+mod shrink_tests {
+    use super::*;
+
+    #[test]
+    fn a_long_name_without_spaces_is_set_smaller_not_cut() {
+        let name = "=MCC+CTL-T1:L+";
+        let advance = crate::text::advance(false) * 2.5;
+        let width = advance * name.chars().count() as f32 * 0.7;
+        assert!(fit_text(name, width, 2.5, false).ends_with('…'));
+        let height = shrunk_height(name, width, 2.5, false);
+        assert!((2.5 * SHRINK_FLOOR..2.5).contains(&height), "{height}");
+        assert_eq!(fit_text(name, width, height, false), name);
+    }
+
+    #[test]
+    fn text_with_spaces_and_text_that_fits_keep_their_height() {
+        assert_eq!(shrunk_height("Route length mm", 5.0, 2.5, true), 2.5);
+        assert_eq!(shrunk_height("-K1", 30.0, 2.5, false), 2.5);
+    }
+
+    #[test]
+    fn a_name_far_too_long_stops_at_the_floor_and_is_cut() {
+        let height = shrunk_height("=VERYLONGPLANT+VERYLONGCABINET-T1:L+", 6.0, 2.5, false);
+        assert_eq!(height, 2.5 * SHRINK_FLOOR);
     }
 }
