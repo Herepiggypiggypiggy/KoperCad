@@ -155,6 +155,10 @@ pub struct Settings {
     /// project file's path (`pdf::owner_tag`), so two projects keep their
     /// own sets. Per user, not in the project file.
     pub plot_sets: BTreeMap<String, Vec<PlotSetChoice>>,
+    /// What the program wrote for each project and the output folder the
+    /// person chose (`app/outputs.rs`, the Export centre), by the same
+    /// project tag as `plot_sets`. Per user, not in the project file.
+    pub outputs: BTreeMap<String, novo_workflow::outputs::OutputLog>,
     /// A folder of the person's own symbols (`*.toml`, ids relative to the
     /// folder), offered beside the built-in pack. Per user, not in the
     /// project.

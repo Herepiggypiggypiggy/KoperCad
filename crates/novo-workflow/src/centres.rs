@@ -190,6 +190,11 @@ pub const PROJECT_SECTIONS: &[Section] = &[
         about: "Pages and devices made from a spec sheet.",
         ids: &["project.generate"],
     },
+    Section {
+        name: "Assembly",
+        about: "The records a panel builder owes: rating plate, design and routine verification.",
+        ids: &["check.assembly"],
+    },
 ];
 
 /// The command that opens the Numbering centre.
@@ -459,6 +464,7 @@ pub fn describe(id: &str) -> &'static str {
         "project.standard" => "The drawing standard: sheet, title block, tag and wire style.",
         "project.rules" => "The rules for wire numbers, tags and numbering of this project.",
         "project.languages" => "The languages the reports and lists are written in.",
+        "check.assembly" => "Rating plate, design and routine verification (IEC 61439).",
         "project.options" => "Machine options and variants, and what each one draws.",
         "project.untie" => "Makes the selected items appear whatever the options are.",
         "parts.browser" => "Search, compare and import parts of the makers' catalogs.",
@@ -564,7 +570,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Project), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 6);
+        assert_eq!(seen.len(), 7);
         for id in ["project.variant", "project.option", "project.tie"] {
             assert!(!seen.contains(id), "{id} takes a name, it is not a tile");
         }

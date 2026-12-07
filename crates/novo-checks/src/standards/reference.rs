@@ -246,6 +246,20 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "Was 9.2.2, which only defines the categories. 9.2.3.4.2 says an emergency stop is category 0 or 1.",
     ),
     r(
+        "iec60204.estop-reset",
+        "9.2.3.4.2",
+        &["10.7"],
+        Checked,
+        "9.2.3.4.2 makes the emergency stop category 0 or 1, gives it priority, says resetting must not restart the machine and refers to ISO 13850 for the function. 10.7 is only placement and device type.",
+    ),
+    r(
+        "iec60204.coil-return",
+        "9.4.3.1.2",
+        &["9.4.3.1"],
+        Checked,
+        "Method a) of 9.4.3.1: an earthed control circuit with the common conductor bonded at the supply, all switching in the other conductor and the coil's other terminal straight on the common. Contacts of a protective device directly on the contactor may sit in the return leg when the link is very short and in the same enclosure; the rule does not model that exception.",
+    ),
+    r(
         "iec60204.pushbutton-colour",
         "10.2.1",
         &[],
@@ -285,7 +299,7 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "9.4.3.1",
         &["9.4.3.1.2", "9.4.3.1.3", "9.4.3.1.4", "9.4.3.1.5"],
         Checked,
-        "Four methods (a to d) limit the effect of an insulation fault in control circuits; the rule asks that one is declared and that its mark is present.",
+        "Four methods (a to d) limit the effect of an insulation fault in control circuits; the rule asks that one is declared and traces the circuit for it: common conductor on protective earth (a), not on it with an insulation monitor (b), centre tap on it (c); d is accepted as declared.",
     ),
 ];
 

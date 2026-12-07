@@ -6,7 +6,7 @@ Already true on main (verified 2026-12-07): pin pick radius is 10 px on screen a
 
 Items, one PR each, in order:
 1. Pin context menu on kit rows: Connect from here first, Rename, Properties, Choose part, Go to partner, Rotate, Delete, rest under More. (PR 1)
-2. Hover grow and highlight on a pin, valid-target highlight while dragging, connect flash.
+2. (PR 2) Pin rings keep a screen size at any zoom, landing pins lit while a wire is in progress, connect flash.
 3. Keyboard flow: W, click, click, Enter finishes; Esc cancels the segment, second Esc leaves the tool; Tab cycles candidate pins. One test per rule.
 4. End markers: junction dot, connected end and open end clearly different at 57, 100 and 200 % zoom.
 5. Cross-page wires: end marker with target page and column, double-click jumps there and back, "Go to other end" in the wire menu.
