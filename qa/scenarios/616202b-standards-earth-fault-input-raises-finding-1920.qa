@@ -2,7 +2,7 @@
 @area Reports
 @sizes 1920x1080
 # With IEC 60204-1 ticked and no residual-current device drawn, answering "yes" to "Earth-fault protection wanted" in
-# Electrical inputs raises a finding naming 7.7; answering "no" removes it. Needs the earth-fault rule: fails on main.
+# Electrical inputs raises a finding naming 7.7; answering "no" removes it. The rule itself is already on main, so this is the app walk of it, not a guard.
 open_starter_example
 wait 20
 key ctrl+k
