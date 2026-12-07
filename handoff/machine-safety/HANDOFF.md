@@ -12,3 +12,5 @@ Contacts: norms thread cmsg_01TV2QyH4AYw9X2aTmgUsuhCR76eLNMqcm8t9cHPwwVJzo check
 
 Update 2026-12-07 (later): control-fault failing/unknown tests, SIL route in copy-as-text and PDF report and sheets (own disclaimer), fix hints for the two rules, two independent SIL cross-checks (exact 1oo2 average, beta-times-lambda). Clippy clean on safety, checks, reports, app; lib and standards tests pass.
 Still open: a PUBLISHED worked example. Web hosts (manualsdir.com for the Beckhoff TwinSAFE manual, ez.analog.com) were not reachable from the cloud session; the Beckhoff relay-pair examples (beta 10 percent, PFH = beta*(PFH1+PFH2)/2 style) are the lead. Needs an allowed host or a PDF on the mount.
+
+Backlog (Tadjiro, 2026-12-07): the Siemens SIL 3 E-stop example (S7-1500F, doc 21064024, detection PFHD 1.19e-10, reaction two contactors 7.30e-9, CCF 0.1, 175000 h) is a LATER check; he has no Siemens account now. Do not wait on it. Add it as a test when the PDF is on the mount under research/, and look for other published cases meanwhile.
