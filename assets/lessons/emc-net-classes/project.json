@@ -250,35 +250,45 @@
       "name": "U",
       "kind": "line",
       "voltage": null,
-      "properties": {}
+      "properties": {
+        "source.pin": "108:4"
+      }
     },
     {
       "id": 110,
       "name": "V",
       "kind": "line",
       "voltage": null,
-      "properties": {}
+      "properties": {
+        "source.pin": "108:5"
+      }
     },
     {
       "id": 111,
       "name": "W",
       "kind": "line",
       "voltage": null,
-      "properties": {}
+      "properties": {
+        "source.pin": "108:6"
+      }
     },
     {
       "id": 131,
-      "name": "+24V",
+      "name": "=A1+CAB-G1:L+",
       "kind": "dc_positive",
       "voltage": null,
-      "properties": {}
+      "properties": {
+        "source.pin": "130:3"
+      }
     },
     {
       "id": 132,
-      "name": "0V",
+      "name": "=A1+CAB-G1:L-",
       "kind": "dc_negative",
       "voltage": null,
-      "properties": {}
+      "properties": {
+        "source.pin": "130:4"
+      }
     }
   ],
   "pages": [
@@ -2126,7 +2136,7 @@
           "direction": "down"
         },
         {
-          "name": "M",
+          "name": "L-",
           "offset": {
             "x": 8.0,
             "y": 24.0

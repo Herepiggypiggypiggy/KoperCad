@@ -110,6 +110,7 @@ pub(in crate::app) fn supply_page(
         &format!("{cab}-G1"),
     );
     kit.describe(&format!("{cab}-G1"), "24 V DC power supply");
+    kit.props(&format!("{cab}-G1"), &[("output_voltage_v", 24.0)]);
     kit.wire_mm2((q10, "2"), (g1, "L"), 1.5);
     kit.wire_mm2((q10, "4"), (g1, "N"), 1.5);
     let fpe = kit.feed_pe(p.pe, (136.0, 92.0));
@@ -117,7 +118,7 @@ pub(in crate::app) fn supply_page(
     let f24 = kit.feed_down(p.p24, (120.0, 148.0));
     let f0 = kit.feed_down(p.p0, (128.0, 148.0));
     kit.wire((g1, "L+"), (f24, "1"));
-    kit.wire((g1, "M"), (f0, "1"));
+    kit.wire((g1, "L-"), (f0, "1"));
     kit.cable(
         &format!("{plant}-W0"),
         &["PE", "N", "L3", "L2", "L1"],

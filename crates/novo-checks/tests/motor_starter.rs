@@ -271,6 +271,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::FerruleUse,
         // Own fixture; see tests/pin_names.
         ProblemKind::PinNames,
+        // Own fixture; see tests/converter_voltage.
+        ProblemKind::PowerConverterVoltage,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         // Only reported once the project turns the EMC check on; see tests/emc_checks.

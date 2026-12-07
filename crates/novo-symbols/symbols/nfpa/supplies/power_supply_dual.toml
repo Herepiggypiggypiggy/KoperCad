@@ -1,0 +1,41 @@
+format = 1
+id = "nfpa/supplies/power_supply_dual"
+name = "Power supply, dual rail"
+description = "AC/DC power supply with a centre-tapped output: positive L+, midpoint M and negative L-, such as a plus and minus 15 V supply for analogue electronics. PE is drawn by the user on the input side."
+standard = "NFPA 79 / ANSI Y32.2"
+category = "supplies"
+function = "converter.ac_dc.dual"
+keywords = ["power supply", "psu", "dual rail", "split rail", "centre tap", "center tap", "+-15v", "plus minus", "bipolar"]
+aliases = ["psu3", "gdual"]
+
+connections = [
+  { id = "L", at = [0, 0], dir = "up" },
+  { id = "N", at = [8, 0], dir = "up", role = "n" },
+  { id = "PE", at = [16, 0], dir = "up", role = "pe" },
+  { id = "L+", at = [0, 24], dir = "down" },
+  { id = "M", at = [8, 24], dir = "down" },
+  { id = "L-", at = [16, 24], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 12], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "line", from = [0, 20], to = [0, 24] },
+  { kind = "line", from = [8, 20], to = [8, 24] },
+  { kind = "line", from = [16, 20], to = [16, 24] },
+  { kind = "rect", at = [-4, 4], size = [24, 16] },
+  { kind = "line", from = [-4, 20], to = [20, 4] },
+  { kind = "text", at = [2, 8], text = "~", size = 3.5 },
+  { kind = "text", at = [14, 16], text = "=", size = 3.5 },
+]
+
+[behavior]
+kind = "converter"
+input = "ac"
+output = "dc"
+ports = [["L", "N"], ["L+", "M", "L-"]]

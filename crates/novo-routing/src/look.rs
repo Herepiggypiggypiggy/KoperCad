@@ -22,6 +22,8 @@ pub enum Conductor {
     Earth,
     DcPlus,
     DcMinus,
+    /// The minus rail of a dual supply: below the 0 V reference, so not drawn or named 0 V.
+    DcBelowZero,
     /// A wire on no supply potential.
     Signal,
 }
@@ -38,6 +40,7 @@ impl Conductor {
             Conductor::Earth => "PE",
             Conductor::DcPlus => "DC +",
             Conductor::DcMinus => "0 V",
+            Conductor::DcBelowZero => "DC -",
             Conductor::Signal => "Signal",
         }
     }
@@ -53,6 +56,7 @@ impl Conductor {
             Conductor::Earth => [0, 150, 60],
             Conductor::DcPlus => [210, 40, 40],
             Conductor::DcMinus => [0, 0, 0],
+            Conductor::DcBelowZero => [40, 50, 120],
             Conductor::Signal => [60, 110, 200],
         }
     }
