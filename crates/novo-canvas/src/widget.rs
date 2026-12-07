@@ -436,13 +436,11 @@ const BAND_HIGHLIGHT_MAX: usize = 2000;
 pub const REVEAL_WAIT_FRAMES: u8 = 30;
 
 /// Screen points kept around the drawing when fitting to it.
-const FIT_CONTENT_MARGIN: f32 = 40.0;
+const FIT_CONTENT_MARGIN: f32 = 64.0;
 /// Within this much closer than the whole sheet, a fit shows the sheet, not
 /// the drawing: a fit that cuts the sheet's foot hides the title block and
-/// the revision row for a drawing at most 1.3 times as large (it was 2:
-/// a drawing two thirds of the sheet high stayed at sheet size and its
-/// symbols stayed small).
-const FIT_SHEET_ALWAYS: f32 = 1.3;
+/// the revision row for a drawing at most twice as large.
+const FIT_SHEET_ALWAYS: f32 = 2.0;
 /// The most a fit to content zooms in, in screen points per mm: 2.5 mm
 /// text is then 15 points.
 const FIT_CONTENT_MAX_ZOOM: f32 = 6.0;
@@ -2449,9 +2447,9 @@ mod tests {
 
     #[test]
     fn a_tall_narrow_column_shows_the_whole_sheet_with_its_title_block() {
-        // 62 x 240: nearly the sheet's height, so a close fit is hardly closer
+        // 62 x 187: nearly the sheet's height, so a close fit is hardly closer
         // than the sheet, and it would cut off the foot with the title block.
-        let scene = column_scene(16.0, 256.0);
+        let scene = column_scene(16.0, 203.0);
         let mut view = CanvasView::new();
         view.viewport.size = Vec2::new(1600.0, 836.0);
         view.fit_scene(&scene, Fit::Content);
