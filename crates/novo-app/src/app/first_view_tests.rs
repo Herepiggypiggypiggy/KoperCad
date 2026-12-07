@@ -1,4 +1,4 @@
-//! The first view of a project: the sheet is in view, not a corner of it.
+//! The first view of a project: the drawing is large and whole in view.
 
 use eframe::egui;
 
@@ -6,7 +6,7 @@ use super::gate1_tests::Drive;
 use crate::actions::Action;
 
 #[test]
-fn the_example_opens_with_the_whole_sheet_in_view_at_1366() {
+fn the_example_opens_with_the_drawing_large_and_whole_at_1366() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
@@ -15,23 +15,22 @@ fn the_example_opens_with_the_whole_sheet_in_view_at_1366() {
         d.frame_sized(egui::vec2(1366.0, 768.0), Vec::new());
     }
     let view = d.app.canvas.schematic().unwrap();
-    let sheet = view.scene().unwrap().scene().bounds();
+    let content = view.scene().unwrap().scene().content_bounds();
     let vp = &view.canvas.viewport;
-    let (lo, hi) = (vp.world_to_screen(sheet.min), vp.world_to_screen(sheet.max));
-    assert!(
-        lo.x >= 0.0 && hi.x <= vp.size.x,
-        "the sheet spans {}..{} of {}",
-        lo.x,
-        hi.x,
-        vp.size.x
+    let (lo, hi) = (
+        vp.world_to_screen(content.min),
+        vp.world_to_screen(content.max),
     );
-    // The foot too: the title block and the revision row are in it.
+    // The drawing is whole in view and fills the canvas, not a sixth of the sheet.
     assert!(
-        lo.y >= 0.0 && hi.y <= vp.size.y,
-        "the sheet spans {}..{} of {} down",
-        lo.y,
-        hi.y,
-        vp.size.y
+        lo.x >= 0.0 && lo.y >= 0.0 && hi.x <= vp.size.x && hi.y <= vp.size.y,
+        "the drawing spans {lo:?}..{hi:?} of {:?}",
+        vp.size
+    );
+    assert!(
+        (hi.y - lo.y) > vp.size.y * 0.6 || (hi.x - lo.x) > vp.size.x * 0.6,
+        "the drawing spans only {lo:?}..{hi:?} of {:?}",
+        vp.size
     );
 }
 
