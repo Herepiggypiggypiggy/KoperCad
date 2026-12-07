@@ -939,6 +939,8 @@ pub fn menu_item(
         Sense::hover()
     };
     let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), height), sense);
+    // The painted label is read by assistive tools and the QA harness through this.
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
     if enabled && response.hovered() {
         ui.painter()
             .rect_filled(rect, CornerRadius::same(radius::CONTROL), p.hover);

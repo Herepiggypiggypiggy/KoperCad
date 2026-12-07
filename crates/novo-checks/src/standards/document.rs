@@ -146,8 +146,8 @@ pub struct ComplianceDocument {
 
 /// Stated at the top of every document, in a box of their own.
 pub const LIMITS: &[&str] = &[
-    "IEC 60204-1 clause numbers in this report are pointers written without a licensed copy of the standard. They are unverified: read each clause in your own copy before relying on a verdict.",
-    "Ampacity tables, protective conductor sizes, colours, voltage limits and motor protection percentages are planning values, not read from the licensed standards. Verdicts that use them are marked.",
+    "IEC 60204-1 clause numbers in this report are pointers that were read in the 2018 edition; each is marked checked or corrected. NFPA 79 and UL 508A clause numbers are unverified. Read each clause in your own copy before relying on a verdict.",
+    "Ampacity tables and motor protection percentages are planning values, not read from the licensed standards; protective conductor sizes, colours and control voltage limits of IEC 60204-1 were checked against the 2018 edition. Verdicts that use planning values are marked.",
     "Functional safety figures are a calculation aid: PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1.",
     "Heat, short-circuit and selectivity results are models and estimates, not measurements.",
     "EMC results (when the EMC check is on) are rule-based and analytic design aids with planning distances; emission and immunity margins are not computed and nothing here shows compliance.",
@@ -254,6 +254,15 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         }
         "iec60204.indicator-colour" | "nfpa79.indicator-colour" => {
             "Set the lamp colour on the indicator to one that fits its function."
+        }
+        "iec60204.phase-sequence" => {
+            "State in Check > Electrical inputs whether a wrong phase sequence is a risk (`machine.phase_sequence_risk`), or draw a phase sequence relay and set `phase_sequence_monitor = true` on it."
+        }
+        "iec60204.earth-fault-protection" => {
+            "Draw a residual-current device on the supply side, or set `machine.earth_fault_protection = false` when none is wanted. With drives, set the device's `rcd_type` to B."
+        }
+        "iec60204.control-insulation-fault" => {
+            "Choose the control circuit method (a, b, c or d) in Check > Electrical inputs (`machine.control_insulation_method`); for method b draw an insulation monitor and set `insulation_monitor = true` on it."
         }
         "iec60204.nameplate" | "nfpa79.nameplate" | "ul508a.nameplate" => {
             "Fill in the machine data in Check > Electrical inputs: rated voltage, phases, frequency and full-load current."
@@ -514,13 +523,22 @@ pub fn to_html(doc: &ComplianceDocument, date: &str) -> String {
             let planning = r.rests_on_planning_values()
                 && matches!(r.verdict, Verdict::Pass | Verdict::Fail | Verdict::Partial);
             h.push_str(&format!(
-                "<div class=\"req {}\"><div class=\"head\"><h3>{} {}{}</h3><span class=\"v\">{}</span></div><p class=\"clause\">Clause {} &middot; rule {}</p><p>{}</p>",
+                "<div class=\"req {}\"><div class=\"head\"><h3>{} {}{}</h3><span class=\"v\">{}</span></div><p class=\"clause\">Clause {}{} &middot; rule {}</p><p>{}</p>",
                 r.verdict.class(),
                 esc(s.set.short()),
                 esc(r.title),
                 if planning { " <span class=\"tag\">planning value</span>" } else { "" },
                 r.verdict.label(),
                 esc(r.clause),
+                super::reference::clause_ref(r.id).map_or_else(String::new, |c| format!(
+                    " ({} against the edition{})",
+                    c.status.label().to_lowercase(),
+                    if c.also.is_empty() {
+                        String::new()
+                    } else {
+                        format!("; see also {}", esc(&c.also.join(", ")))
+                    }
+                )),
                 esc(r.id),
                 esc(r.requirement)
             ));
@@ -594,7 +612,7 @@ pub fn to_html(doc: &ComplianceDocument, date: &str) -> String {
             h.push_str("</div>");
         }
     }
-    h.push_str("<h2>Basis of the numbers</h2><p>These values and methods were not checked against the licensed text of the standard. A verdict that uses one is marked above. To record that you have confirmed a value, set the project value (<code>standards.&lt;set&gt;.&lt;name&gt;</code>); the report then lists it as yours.</p><table class=\"sum\"><tr><th>Item</th><th>Kind</th><th>What</th><th>How it was checked</th><th>Used by</th></tr>");
+    h.push_str("<h2>Basis of the numbers</h2><p>Values marked Checked were read in the edition named above; the others were not checked against the licensed text of the standard, and a verdict that uses one of those is marked above. To record that you have confirmed a value, set the project value (<code>standards.&lt;set&gt;.&lt;name&gt;</code>); the report then lists it as yours.</p><table class=\"sum\"><tr><th>Item</th><th>Kind</th><th>What</th><th>How it was checked</th><th>Used by</th></tr>");
     for b in &doc.basis {
         h.push_str(&format!(
             "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",

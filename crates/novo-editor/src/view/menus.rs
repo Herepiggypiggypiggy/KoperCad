@@ -35,7 +35,9 @@ impl SchematicView {
             .fixed_pos(at)
             .show(ctx, |ui| {
                 egui::Frame::menu(ui.style()).show(ui, |ui| {
-                    ui.set_min_width(220.0);
+                    // Rows fill the menu's width: fix it, or an area lets them
+                    // run to the window's edge.
+                    ui.set_width(240.0);
                     // A menu taller than the window scrolls instead of running off it.
                     let scroll = egui::ScrollArea::vertical()
                         .max_height((screen.height() - 16.0).max(120.0))
@@ -46,7 +48,7 @@ impl SchematicView {
                     // on empty canvas, repeat-last-tool.
                     if menu.empty {
                         if let Some(label) = &repeat
-                            && ui.button(label.as_str()).clicked()
+                            && kit_row(ui, label.as_str(), None)
                         {
                             chosen = Some(MenuChoice::Repeat);
                         }
@@ -98,7 +100,7 @@ impl SchematicView {
                             chosen = Some(MenuChoice::Command("notes.add"));
                         }
                         ui.menu_button("Page", |ui| {
-                            if ui.button("New page after this").clicked() {
+                            if kit_row(ui, "New page after this", None) {
                                 chosen = Some(MenuChoice::NewPage);
                                 ui.close();
                             }
@@ -109,7 +111,7 @@ impl SchematicView {
                                 ("Move page up", "page.move_up"),
                                 ("Move page down", "page.move_down"),
                             ] {
-                                if ui.button(label).clicked() {
+                                if kit_row(ui, label, None) {
                                     chosen = Some(MenuChoice::Command(id));
                                     ui.close();
                                 }
@@ -118,21 +120,16 @@ impl SchematicView {
                         return;
                     }
                     if let Some(pin) = menu.connect
-                        && ui.button("Connect from here").clicked()
+                        && kit_row(ui, "Connect from here", None)
                     {
                         chosen = Some(MenuChoice::ConnectFrom(pin.0, pin.1));
                     }
                     let p = &menu.potentials;
                     if let Some(carried) = &p.carried {
-                        ui.add_enabled(false, egui::Button::new(carried.as_str()));
+                        novo_theme::widgets::menu_item(ui, None, carried.as_str(), None, false);
                     }
                     for (i, s) in p.declare.iter().enumerate() {
-                        let text = if i == 0 {
-                            egui::RichText::new(&s.label).strong()
-                        } else {
-                            egui::RichText::new(&s.label)
-                        };
-                        if ui.button(text).clicked() {
+                        if kit_row(ui, &s.label, None) {
                             chosen = Some(MenuChoice::Potential(i));
                         }
                     }
@@ -180,36 +177,28 @@ impl SchematicView {
                         if !feed.others.is_empty() {
                             ui.menu_button("Other…  ▸", |ui| {
                                 for (i, spec) in feed.others.iter().enumerate() {
-                                    if ui.button(&spec.name).clicked() {
+                                    if kit_row(ui, &spec.name, None) {
                                         chosen = Some(MenuChoice::Other(i));
                                         ui.close();
                                     }
                                 }
                             });
                         }
-                        if ui
-                            .button("Show where it goes")
-                            .on_hover_text("Lights up what carries it on this page")
-                            .clicked()
+                        if kit_row(ui, "Show where it goes", Some("Lights up what carries it on this page"))
                         {
                             chosen = Some(MenuChoice::ShowWhere);
                         }
-                        if ui
-                            .button("Select where it goes")
-                            .on_hover_text(
-                                "Selects what carries it on this page, to act on together",
-                            )
-                            .clicked()
-                        {
+                        if kit_row(
+                            ui,
+                            "Select where it goes",
+                            Some("Selects what carries it on this page, to act on together"),
+                        ) {
                             chosen = Some(MenuChoice::SelectWhere);
                         }
                         if menu_row(ui, &self.shortcuts, "Rename", "edit.rename") {
                             chosen = Some(MenuChoice::RenameLabel);
                         }
-                        if ui
-                            .button("Number automatically")
-                            .on_hover_text("L1, L2, L3 ... from left to right")
-                            .clicked()
+                        if kit_row(ui, "Number automatically", Some("L1, L2, L3 ... from left to right"))
                         {
                             chosen = Some(MenuChoice::Command("interruption.renumber"));
                         }
@@ -224,7 +213,7 @@ impl SchematicView {
                                 }
                             }
                         });
-                        if w.overridden && ui.button("Remove override").clicked() {
+                        if w.overridden && kit_row(ui, "Remove override", None) {
                             chosen = Some(MenuChoice::WireOverride(usize::MAX));
                         }
                         ui.separator();
@@ -244,7 +233,7 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("terminal.toggle_pe"));
                         }
-                        if pe.overridden && ui.button("Reset PE override").clicked() {
+                        if pe.overridden && kit_row(ui, "Reset PE override", None) {
                             chosen = Some(MenuChoice::Command("terminal.reset_pe"));
                         }
                         ui.separator();
@@ -253,17 +242,11 @@ impl SchematicView {
                         if menu_row(ui, &self.shortcuts, "Rename", "edit.rename") {
                             chosen = Some(MenuChoice::Rename);
                         }
-                        if ui
-                            .button("Properties…")
-                            .on_hover_text("Double-click the device does the same")
-                            .clicked()
+                        if kit_row(ui, "Properties…", Some("Double-click the device does the same"))
                         {
                             chosen = Some(MenuChoice::Command("edit.properties"));
                         }
-                        if ui
-                            .button("Choose part…")
-                            .on_hover_text("Opens the parts browser for this device")
-                            .clicked()
+                        if kit_row(ui, "Choose part…", Some("Opens the parts browser for this device"))
                         {
                             chosen = Some(MenuChoice::Command("parts.browser"));
                         }
@@ -271,11 +254,27 @@ impl SchematicView {
                             chosen = Some(MenuChoice::Command("nav.partner"));
                         }
                     }
+                    // On a device or a pin the few actions that are asked for come
+                    // first; the rest sit under More. Anything else (wires, feeds,
+                    // terminals alone) lists its rows directly.
+                    let object = menu.device.is_some() || menu.connect.is_some();
+                    if object {
+                        for (label, id, choice) in [
+                            ("Rotate", "edit.rotate", MenuChoice::Key(EditorKey::Rotate)),
+                            ("Delete", "edit.delete", MenuChoice::Key(EditorKey::Delete)),
+                        ] {
+                            if menu_row(ui, &self.shortcuts, label, id) {
+                                chosen = Some(choice);
+                            }
+                        }
+                        ui.separator();
+                    }
+                    let mut tail = |ui: &mut egui::Ui| {
                     if menu.device.is_some() {
-                        if ui.button("Show in Cabinet").clicked() {
+                        if kit_row(ui, "Show in Cabinet", None) {
                             chosen = Some(MenuChoice::Command("nav.show_cabinet"));
                         }
-                        if ui.button("Show in 3D").clicked() {
+                        if kit_row(ui, "Show in 3D", None) {
                             chosen = Some(MenuChoice::Command("nav.show_3d"));
                         }
                     }
@@ -283,17 +282,17 @@ impl SchematicView {
                         if menu_row(ui, &self.shortcuts, "Rename", "edit.rename") {
                             chosen = Some(MenuChoice::RenameLabel);
                         }
-                        if ui.button("Number automatically").clicked() {
+                        if kit_row(ui, "Number automatically", None) {
                             chosen = Some(MenuChoice::Command("interruption.renumber"));
                         }
                         ui.separator();
                     }
                     if menu.terminals > 0 {
                         if menu.terminals > 1 {
-                            if ui.button("Connect terminals").clicked() {
+                            if kit_row(ui, "Connect terminals", None) {
                                 chosen = Some(MenuChoice::Command("terminal.connect"));
                             }
-                            if ui.button("Disconnect terminals").clicked() {
+                            if kit_row(ui, "Disconnect terminals", None) {
                                 chosen = Some(MenuChoice::Command("terminal.disconnect"));
                             }
                         }
@@ -322,15 +321,12 @@ impl SchematicView {
                             Some(key) => format!("{}   {key}", action.label()),
                             None => action.label().to_owned(),
                         };
-                        if ui.button(text).clicked() {
+                        if kit_row(ui, &text, None) {
                             chosen = Some(MenuChoice::Command(id));
                         }
                     }
                     if !menu.wires.is_empty() {
-                        if ui
-                            .button("Re-route")
-                            .on_hover_text("A fresh orthogonal route for the selected wires")
-                            .clicked()
+                        if kit_row(ui, "Re-route", Some("A fresh orthogonal route for the selected wires"))
                         {
                             chosen = Some(MenuChoice::Command("draw.tidy"));
                         }
@@ -339,16 +335,13 @@ impl SchematicView {
                                 ("Set wire number…", "wires.set_number"),
                                 ("Unlock wire number", "wires.unlock_number"),
                             ] {
-                                if ui.button(label).clicked() {
+                                if kit_row(ui, label, None) {
                                     chosen = Some(MenuChoice::Command(id));
                                     ui.close();
                                 }
                             }
                         });
-                        if ui
-                            .button("Make cable")
-                            .on_hover_text("The selected wires become the cores of one cable")
-                            .clicked()
+                        if kit_row(ui, "Make cable", Some("The selected wires become the cores of one cable"))
                         {
                             chosen = Some(MenuChoice::MakeCable);
                         }
@@ -356,17 +349,11 @@ impl SchematicView {
                     // A selection of terminals already has a tall menu; its nets are
                     // one right-click away on the wire, and in Edit > Net.
                     if !menu.wires.is_empty() || menu.symbols > menu.terminals {
-                        if ui
-                            .button("Select net")
-                            .on_hover_text("Every wire of this net on the page")
-                            .clicked()
+                        if kit_row(ui, "Select net", Some("Every wire of this net on the page"))
                         {
                             chosen = Some(MenuChoice::Command("net.select"));
                         }
-                        if ui
-                            .button("Pages and devices on this net")
-                            .on_hover_text("A list with a jump to each device and page")
-                            .clicked()
+                        if kit_row(ui, "Pages and devices on this net", Some("A list with a jump to each device and page"))
                         {
                             chosen = Some(MenuChoice::Command("net.trace"));
                         }
@@ -381,44 +368,40 @@ impl SchematicView {
                             chosen = Some(MenuChoice::Command(id));
                         }
                     }
-                    // A selection of terminals already has a tall menu, so there the
-                    // two short rows share a line.
-                    let fault_row = !menu.wires.is_empty() || menu.symbols > 0;
+                                    let fault_row = !menu.wires.is_empty() || menu.symbols > 0;
                     let mut rows = |ui: &mut egui::Ui| {
-                        if menu.symbols > 0 && ui.button("Save as macro").clicked() {
+                        if menu.symbols > 0 && kit_row(ui, "Save as macro", None) {
                             chosen = Some(MenuChoice::Command("macro.save"));
                         }
                         if menu.symbols == 1
                             && menu.terminals == 0
-                            && ui
-                                .button("Send to PLC")
-                                .on_hover_text(
+                            && kit_row(
+                                ui,
+                                "Send to PLC",
+                                Some(
                                     "Draws the next free PLC channel of the right type beside the \
                                      contact, sensor or coil and connects it. Needs a PLC card \
                                      first (Draw > Add PLC card)",
-                                )
-                                .clicked()
+                                ),
+                            )
                         {
                             chosen = Some(MenuChoice::Command("plc.to_plc"));
                         }
                         if fault_row
-                            && ui
-                                .button("Add fault...")
-                                .on_hover_text(
+                            && kit_row(
+                                ui,
+                                "Add fault...",
+                                Some(
                                     "Open circuit, short between phases, to neutral or to earth, stuck \
                                      contact: added to the fault list, run in Simulate > Fault \
                                      scenarios",
-                                )
-                                .clicked()
+                                ),
+                            )
                         {
                             chosen = Some(MenuChoice::Command("sim.add_fault"));
                         }
                     };
-                    if menu.terminals > 0 {
-                        ui.horizontal(|ui| rows(ui));
-                    } else {
-                        rows(ui);
-                    }
+                    rows(ui);
                     if menu_row(ui, &self.shortcuts, "Add review note…", "notes.add") {
                         chosen = Some(MenuChoice::Command("notes.add"));
                     }
@@ -429,9 +412,21 @@ impl SchematicView {
                         ("Mirror", "edit.mirror", MenuChoice::Key(EditorKey::Mirror)),
                         ("Delete", "edit.delete", MenuChoice::Key(EditorKey::Delete)),
                     ] {
+                        if object && matches!(id, "edit.rotate" | "edit.delete") {
+                            continue;
+                        }
                         if menu_row(ui, &self.shortcuts, label, id) {
                             chosen = Some(choice);
                         }
+                    }
+                    };
+                    if object {
+                        ui.menu_button("More", |ui| {
+                            ui.set_width(240.0);
+                            tail(ui);
+                        });
+                    } else {
+                        tail(ui);
                     }
                     });
                     full_h = scroll.content_size.y;
@@ -565,13 +560,22 @@ pub(super) fn menu_row(
     label: &str,
     id: &str,
 ) -> bool {
-    let mut button = egui::Button::new(label);
-    match keys.get(id) {
-        Some(key) => button = button.shortcut_text(key.as_str()),
-        None if id.is_empty() => button = button.shortcut_text("M"),
-        None => {}
-    }
-    ui.add(button).clicked()
+    let shortcut = match keys.get(id) {
+        Some(key) => Some(key.as_str()),
+        None if id.is_empty() => Some("M"),
+        None => None,
+    };
+    novo_theme::widgets::menu_item(ui, None, label, shortcut, true).clicked()
+}
+
+/// A context-menu row with no key: the kit's menu row, not a bordered button.
+fn kit_row(ui: &mut egui::Ui, label: &str, hover: Option<&str>) -> bool {
+    let response = novo_theme::widgets::menu_item(ui, None, label, None, true);
+    let response = match hover {
+        Some(text) => response.on_hover_text(text),
+        None => response,
+    };
+    response.clicked()
 }
 
 #[derive(Clone, Copy)]

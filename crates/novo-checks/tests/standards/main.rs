@@ -42,6 +42,17 @@ fn the_golden_machine_meets_every_rule_with_nothing_unknown() {
     let _ = standards::RULES.len();
 }
 
+/// Asserts a rule found nothing wrong and nothing it could not judge.
+pub fn assert_passes_or_na(g: &Golden, id: &str) {
+    let r = g.result(id);
+    assert!(
+        matches!(r.status, RuleStatus::Pass | RuleStatus::NotApplicable),
+        "{id}: {:?} {:?}",
+        r.open.iter().map(|p| &p.message).collect::<Vec<_>>(),
+        r.unknown.iter().map(|u| &u.why).collect::<Vec<_>>()
+    );
+}
+
 /// Asserts a rule has an open finding whose message contains `needle`.
 pub fn assert_fails(g: &Golden, id: &str, needle: &str) {
     let r = g.result(id);
