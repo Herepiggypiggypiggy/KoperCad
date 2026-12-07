@@ -5,7 +5,7 @@ Scope: assembly documentation and design verification records for IEC 61439-1/-2
 ## Done
 - `novo-checks::assembly` (no new crate): ratings and plate fields, peak factor and Icw/Icc assessment with the 10 kA / 17 kA exemption, breaker rows and rules (Ics, Ics/Icu ratio, Icm, Icw, category), design verification (12 items, record + calculated evidence + status), routine verification (9 items per unit, dielectric test values), store in project properties `assembly.*`.
 - `novo-reports::assembly_doc`: the PDF/Excel sheet.
-- App: Check > Assembly (IEC 61439), command `check.assembly`, tabs Ratings, Design, Routine, Devices, Export PDF.
+- App: File > Project settings > Assembly (IEC 61439) and Ctrl+K, command `check.assembly`, tabs Ratings, Design, Routine, Devices, Export PDF.
 
 ## Next
 1. Lane F (assembly heat): feed `analysis::TempRise` into `analyse` from the heat result so 10.10 gets calculated evidence (hook exists, app passes `None`).

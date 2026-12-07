@@ -516,7 +516,6 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
                 "check.calculations",
                 "check.electrical_inputs",
                 "check.safety",
-                "check.assembly",
             ],
             &["check.next_problem", "check.previous_problem"],
             &["notes.panel", "notes.add", "notes.next"],

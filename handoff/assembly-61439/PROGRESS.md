@@ -1,1 +1,2 @@
 2026-12-07 UTC  Lane C started: engine, report, window and tests written on claude/project-thread-7k8c49; QA scenario 61439 run pending.
+2026-12-07 12:00 UTC  Full tests green (app, checks, reports, workflow, xref); Check menu budget test forced the entry into the Project settings centre. Lane F message: novo_thermal::assembly Verdict can feed the 10.10 hook (TempRise) once their PR merges: follow-up PR.

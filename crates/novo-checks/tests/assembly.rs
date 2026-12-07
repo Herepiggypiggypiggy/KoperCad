@@ -33,11 +33,15 @@ fn starter(supply_ka: f64, fuse_icu_ka: f64) -> Document {
                 .insert("rated_current_a".into(), Value::Float(25.0));
             d.properties
                 .insert("breaking_capacity_ka".into(), Value::Float(fuse_icu_ka));
-            d.properties.insert("power_loss_w".into(), Value::Float(6.0));
+            d.properties
+                .insert("power_loss_w".into(), Value::Float(6.0));
         })
     })
     .unwrap();
-    info(&mut doc, &[("supply.short_circuit_ka", Value::Float(supply_ka))]);
+    info(
+        &mut doc,
+        &[("supply.short_circuit_ka", Value::Float(supply_ka))],
+    );
     doc
 }
 
@@ -91,7 +95,10 @@ fn a_device_below_the_current_fails_10_6_and_a_record_does_not_outvote_it() {
 #[test]
 fn records_round_trip_through_the_project_and_complete_an_item() {
     let mut doc = starter(6.0, 100.0);
-    assert_eq!(status_of(&analyse(doc.project(), None), "protection"), Status::Open);
+    assert_eq!(
+        status_of(&analyse(doc.project(), None), "protection"),
+        Status::Open
+    );
     let rec = Record {
         route: Some(Route::Test),
         by: "A. B.".into(),
@@ -159,7 +166,10 @@ fn routine_units_are_found_and_the_plate_reports_what_is_missing() {
     );
     assert_eq!(store::routine_units(doc.project()), vec!["0001"]);
     let rows = routine_rows(doc.project(), "0001");
-    assert!(rows.iter().any(|(i, r)| i.id == "dielectric" && r.is_some()));
+    assert!(
+        rows.iter()
+            .any(|(i, r)| i.id == "dielectric" && r.is_some())
+    );
     let a = analyse(doc.project(), None);
     assert!(!a.plate.complete());
     assert!(a.plate.missing.contains(&"Serial number"));

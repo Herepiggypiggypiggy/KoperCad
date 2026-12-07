@@ -2,7 +2,7 @@
 
 Branch `claude/project-thread-7k8c49` (repo kopercad). Code: `crates/novo-checks/src/assembly/`, `crates/novo-reports/src/assembly_doc.rs`, `crates/novo-app/src/app/assembly_doc/`. Tests: `crates/novo-checks/tests/assembly.rs`, unit tests in each module, `app/assembly_doc/tests.rs`, QA scenario `qa/scenarios/61439-assembly-window.qa`.
 
-Where the user finds it: Check menu > Assembly (IEC 61439), or Ctrl+K "Assembly".
+Where the user finds it: File > Project settings > Assembly (IEC 61439), or Ctrl+K "Assembly". (The Check menu is capped at 11 rows by `menu_rows_stay_inside_the_budget`; do not add a row there without raising the ceiling.)
 
 Data: project info properties `assembly.<field>` (ratings), `assembly.design.<item>` and `assembly.routine.<unit>.<item>` (records, `route|by|date|reference|result|value|note`). Device properties read: `ics_ka`, `icm_ka`, `icw_ka`, `utilisation_category`, `ik_ka` (point current), `power_loss_w`; supply current is `supply.short_circuit_ka` (Protection window).
 

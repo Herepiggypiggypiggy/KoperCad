@@ -1,4 +1,4 @@
-//! "Assembly (IEC 61439)" (Check menu, `check.assembly`): the documents and
+//! "Assembly (IEC 61439)" (File > Project settings centre and Ctrl+K, `check.assembly`): the documents and
 //! records a panel builder owes besides the drawing. Four tabs:
 //!
 //! * **Ratings**: the rated values and the rating plate (clause 6), what the
