@@ -499,3 +499,34 @@ fn rule_lines_over_a_base_replace_its_rules() {
     assert_eq!(over.gap, base.gap);
     assert!(RuleSet::parse_over(&base, "gap abc").is_err());
 }
+
+/// Place all for two devices cuts the rails to the job, not to the width
+/// of the plate (ducts keep their full run to the trunk) (readiness plan, T10).
+#[test]
+fn two_devices_get_short_rails_not_full_width_ones() {
+    use novo_layout::plan::Candidate;
+    use novo_layout::rules::{RuleSet, Spec, place_all_around};
+    use novo_layout::{Plate, Size};
+    let plate = Plate {
+        width: 600.0,
+        height: 800.0,
+        margin: 10.0,
+    };
+    let specs: Vec<Spec> = ["K1", "Q1"]
+        .iter()
+        .enumerate()
+        .map(|(i, key)| {
+            Spec::from_candidate(&Candidate {
+                id: i as u64 + 1,
+                size: Size::from_part(Some(45.0), Some(90.0)),
+                sort_key: (*key).to_owned(),
+            })
+        })
+        .collect();
+    let (plan, _) = place_all_around(&plate, &specs, &RuleSet::standard(), 1, 0.0, &[]);
+    assert!(plan.unplaced.is_empty());
+    for r in &plan.rails {
+        assert!(r.length <= 70.0, "rail {} is {} mm long", r.id, r.length);
+        assert!(r.length >= 45.0 + 2.0 * novo_layout::stock::RAIL_END_MM - 1e-9);
+    }
+}

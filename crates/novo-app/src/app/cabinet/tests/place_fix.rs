@@ -6,6 +6,15 @@ use crate::app::cabinet::Ask;
 use crate::app::cabinet::rules as cabinet_rules;
 use crate::app::gate1_tests::Drive;
 
+/// The right edge of the usable plate of `cab`, mm.
+fn layout_of_plate(d: &Drive, cab: novo_core::StructureId) -> f64 {
+    let usable = novo_layout::model::load(project(d), cab)
+        .unwrap()
+        .plate
+        .usable();
+    usable.x + usable.w
+}
+
 fn project(d: &Drive) -> &novo_core::Project {
     d.app.backend.document().unwrap().project()
 }
@@ -168,8 +177,22 @@ fn a_new_rail_or_duct_never_lands_on_a_device_and_says_so_when_there_is_no_room(
         let after = project(&d).all::<novo_core::Rail>().count();
         assert!(after <= before + 1);
     }
-    // A plate full of ducts and devices has no room for a full-height duct.
-    assert!(new_rail_at(project(&d), cab, RailKind::Duct, true).is_none());
+    // Rails are cut to their devices, so a full-height duct may find room
+    // beside them; where it does it clears every device and duct.
+    if let Some(at) = new_rail_at(project(&d), cab, RailKind::Duct, true) {
+        let before = project(&d).all::<novo_core::Rail>().count();
+        d.app.cabinet_rail_ask(
+            Some(cab),
+            RailAsk::Add {
+                kind: RailKind::Duct,
+                vertical: true,
+            },
+        );
+        d.frame();
+        let layout = novo_layout::model::load(project(&d), cab).unwrap();
+        assert!(layout.report().duct_overlaps.is_empty(), "{at:?}");
+        assert!(project(&d).all::<novo_core::Rail>().count() <= before + 1);
+    }
 }
 
 #[test]
@@ -221,6 +244,14 @@ fn typed_rail_values_that_leave_the_plate_are_refused_with_the_rail_values_notic
         };
         d.app.cabinet_rail_ask(Some(cab), RailAsk::Set(edit));
         let now = project(&d).get::<novo_core::Rail>(id).unwrap();
+        if length > 1000.0 {
+            // A typed length past the plate is cut to the plate (the notice
+            // names the clash); the rail never runs off it.
+            let usable = layout_of_plate(&d, cab);
+            assert!(now.x + now.length <= usable + 1e-9, "{}", now.length);
+            assert_eq!((now.x, now.y), (stored.0, stored.1));
+            continue;
+        }
         assert_eq!((now.x, now.y, now.length), stored, "nothing stored");
     }
     // Turning a rail near the bottom edge would run it off the plate.

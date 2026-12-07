@@ -1554,11 +1554,21 @@ fn emit(
         let rail = first_rail_id + n as u64;
         // The rail runs through the middle of the row, behind its devices,
         // which are centred on it.
+        // The rail is cut to what its devices use plus the end allowance at
+        // both ends (what the cut list would buy), not run the full width of
+        // the plate for two devices. A device dropped past its end makes it
+        // longer (`mount::snap_to_rail_extending`).
+        let used = row
+            .items
+            .iter()
+            .map(|(i, at)| at + specs[*i].size.width)
+            .fold(0.0, f64::max);
+        let length = crate::stock::round_up(used + 2.0 * crate::stock::RAIL_END_MM).min(usable.w);
         plan.rails.push(Rail {
             id: rail,
             x: usable.x,
             y: *y + row.height / 2.0,
-            length: usable.w,
+            length,
             vertical: false,
         });
         for (i, at) in &row.items {

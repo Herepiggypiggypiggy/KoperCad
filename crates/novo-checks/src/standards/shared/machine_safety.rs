@@ -40,6 +40,80 @@ pub(in crate::standards) fn estop_reset(e: &Env<'_>, s: &mut Sink, id: &'static 
     }
 }
 
+/// An emergency stop takes precedence over every other function (ISO 13850
+/// 4.1.1; IEC 60204-1 9.2.3.4.2): no other switching element, such as a start
+/// or reset button, a contact or a second emergency stop, sits across the
+/// contact of an emergency stop device and so overrides it. Only two-terminal
+/// elements across the contact are judged; the rest of the circuit is not.
+pub(in crate::standards) fn estop_priority(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    let switching = |c: Class| {
+        matches!(
+            c,
+            Class::Contact
+                | Class::Pushbutton
+                | Class::Selector
+                | Class::KeySwitch
+                | Class::Footswitch
+                | Class::EmergencyStop
+                | Class::PullCord
+        )
+    };
+    let nets_of = |sym: &SymbolInstance| -> Vec<NetId> {
+        (0..sym.pins.len())
+            .filter_map(|i| u16::try_from(i).ok())
+            .filter_map(|i| e.nets.netlist.net_of(Endpoint::pin(sym.id, i)))
+            .collect()
+    };
+    for (device, symbols) in
+        devices_of_class(e, |c| matches!(c, Class::EmergencyStop | Class::PullCord))
+    {
+        let tag = e.tag(device);
+        for sym in symbols {
+            let mine = nets_of(sym);
+            if sym.pins.len() != 2 || mine.len() != 2 || mine[0] == mine[1] {
+                continue;
+            }
+            let mut bypass: Vec<String> = Vec::new();
+            for end in &e.nets.netlist.net(mine[0]).endpoints {
+                let Endpoint::Pin { symbol, .. } = end else {
+                    continue;
+                };
+                if *symbol == sym.id {
+                    continue;
+                }
+                let Some(other) = e.project.symbol(*symbol) else {
+                    continue;
+                };
+                if other.pins.len() != 2 || !switching(class_of(other)) {
+                    continue;
+                }
+                let theirs = nets_of(other);
+                if theirs.len() == 2 && theirs.contains(&mine[0]) && theirs.contains(&mine[1]) {
+                    let name = other
+                        .device()
+                        .map(|d| e.tag(d))
+                        .unwrap_or_else(|| "a device".to_owned());
+                    if !bypass.contains(&name) {
+                        bypass.push(name);
+                    }
+                }
+            }
+            if bypass.is_empty() {
+                s.pass(id);
+            } else {
+                s.fail(
+                    id,
+                    vec![AnyId::Symbol(sym.id)],
+                    format!(
+                        "{tag} is bypassed by {}: a start or reset command across the emergency stop contact would override it",
+                        bypass.join(", ")
+                    ),
+                );
+            }
+        }
+    }
+}
+
 /// A coil must not be energised, and a stop must not be lost, by an earth
 /// fault in the control circuit. The common way is to connect one side of
 /// every coil directly to the reference conductor (0 V or neutral) and
