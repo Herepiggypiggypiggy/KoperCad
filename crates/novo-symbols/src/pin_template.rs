@@ -303,11 +303,26 @@ fn build() -> Vec<PinTemplate> {
         t(
             "converter.ac_dc",
             "power supply",
-            &["converter.ac_dc"],
+            &["converter.ac_dc", "converter.ac_dc.dual"],
             vec![
-                PinSet::new("single phase in, DC out", &["L", "N", "L+", "M"], &["PE"]),
+                PinSet::new("single phase in, DC out", &["L", "N", "L+", "L-"], &["PE"]),
                 PinSet::new(
                     "three phase in, DC out",
+                    &["L1", "L2", "L3", "L+", "L-"],
+                    &["N", "PE"],
+                ),
+                PinSet::new(
+                    "single phase in, dual rail out",
+                    &["L", "N", "L+", "M", "L-"],
+                    &["PE"],
+                ),
+                PinSet::new(
+                    "single phase in, DC out (M)",
+                    &["L", "N", "L+", "M"],
+                    &["PE"],
+                ),
+                PinSet::new(
+                    "three phase in, DC out (M)",
                     &["L1", "L2", "L3", "L+", "M"],
                     &["N", "PE"],
                 ),
@@ -316,8 +331,19 @@ fn build() -> Vec<PinTemplate> {
         t(
             "transformer.1ph",
             "single-phase transformer",
-            &["transformer.1ph"],
+            &["transformer.1ph", "transformer.1ph.ct"],
             vec![
+                PinSet::new(
+                    "primary 1.1, secondary L+ L-",
+                    &["1.1", "1.2", "L+", "L-"],
+                    &["PE"],
+                ),
+                PinSet::new(
+                    "primary 1U, secondary L+ L-",
+                    &["1U1", "1U2", "L+", "L-"],
+                    &["PE"],
+                ),
+                PinSet::new("centre tap", &["1.1", "1.2", "L+", "M", "L-"], &["PE"]),
                 PinSet::new(
                     "primary 1U, secondary 2U",
                     &["1U1", "1U2", "2U1", "2U2"],

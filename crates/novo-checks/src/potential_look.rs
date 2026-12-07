@@ -28,10 +28,10 @@ impl Phase {
 }
 
 /// The phase a line potential's name stands for: `L1`, `L2`, `L3`, a drive
-/// output `U`, `V`, `W`, or either behind a source tag (`T1-L2`, `T1-2V`).
+/// output `U`, `V`, `W`, or either behind a source tag (`T1-L2`, `-T1:2V`).
 /// Anything else (`T1-2U1`, `24V AC`) is a line without a phase.
 pub fn phase_of(name: &str) -> Option<Phase> {
-    let last = name.rsplit('-').next()?.trim();
+    let last = name.rsplit(['-', ':']).next()?.trim();
     let last = last.trim_start_matches(|c: char| c.is_ascii_digit());
     match last.to_ascii_uppercase().as_str() {
         "L1" | "U" => Some(Phase::L1),

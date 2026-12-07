@@ -326,6 +326,7 @@ fn supply_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
         &format!("{CAB}-G1"),
     );
     kit.describe(&format!("{CAB}-G1"), "24 V DC power supply");
+    kit.props(&format!("{CAB}-G1"), &[("output_voltage_v", 24.0)]);
     kit.wire_mm2((q10, "2"), (g1, "L"), 1.5);
     kit.wire_mm2((q10, "4"), (g1, "N"), 1.5);
     let fpe = kit.feed_pe(pe, (136.0, 92.0));
@@ -333,7 +334,7 @@ fn supply_page(kit: &mut Kit<'_, '_>, s: &Shared) -> ModelResult<()> {
     let f24 = kit.feed_down(p24, (120.0, 148.0));
     let f0 = kit.feed_down(p0, (128.0, 148.0));
     kit.wire((g1, "L+"), (f24, "1"));
-    kit.wire((g1, "M"), (f0, "1"));
+    kit.wire((g1, "L-"), (f0, "1"));
     kit.cable(
         "=PMP-W0",
         &["PE", "N", "L3", "L2", "L1"],

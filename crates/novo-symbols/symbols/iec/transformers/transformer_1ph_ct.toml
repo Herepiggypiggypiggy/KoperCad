@@ -1,0 +1,35 @@
+format = 1
+id = "iec/transformers/transformer_1ph_ct"
+name = "Single-phase transformer, centre tap"
+description = "Single-phase transformer with a centre-tapped secondary: L+, midpoint M and L-. PE is drawn by the user."
+standard = "IEC 60617"
+category = "transformers"
+function = "transformer.1ph.ct"
+keywords = ["transformer", "centre tap", "center tap", "split secondary", "dual rail", "1 phase"]
+aliases = ["tr1ct"]
+
+connections = [
+  { id = "1.1", at = [0, 0], dir = "up" },
+  { id = "1.2", at = [8, 0], dir = "up" },
+  { id = "L+", at = [0, 32], dir = "down" },
+  { id = "M", at = [8, 32], dir = "down" },
+  { id = "L-", at = [16, 32], dir = "down" },
+]
+
+anchors = [
+  { role = "tag", at = [-3, 16], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 9] },
+  { kind = "line", from = [8, 0], to = [8, 9] },
+  { kind = "circle", center = [4, 12], r = 5 },
+  { kind = "circle", center = [4, 20], r = 5 },
+  { kind = "line", from = [0, 23], to = [0, 32] },
+  { kind = "line", from = [8, 25], to = [8, 32] },
+  { kind = "polyline", points = [[16, 32], [16, 23], [8, 23]] },
+]
+
+[behavior]
+kind = "transformer"
+ports = [["1.1", "1.2"], ["L+", "M", "L-"]]

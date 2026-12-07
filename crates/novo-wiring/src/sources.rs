@@ -8,14 +8,23 @@
 //! | Symbol | Output pins | Potentials declared |
 //! | --- | --- | --- |
 //! | converter ac to ac (frequency drive) | `U V W` | `U`, `V`, `W` (line, the three drive phases) |
-//! | converter ac or dc to dc (power supply) | `L+ M` | `+24V` (DC plus), `0V` (DC minus) |
-//! | transformer | secondary | `T1-2U1`, `T1-2U2` ... (line; the tag keeps a secondary its own) |
+//! | converter ac or dc to dc (power supply) | `L+ L-` | `-T1:L+` (DC plus), `-T1:L-` (DC minus) |
+//! | converter to dual rail DC (centre tap) | `L+ M L-` | `-T2:L+`, `-T2:M` (0 V), `-T2:L-` (minus the rail voltage) |
+//! | transformer | secondary `L+ L-` | `-T3:L+`, `-T3:L-` (line) |
+//! | transformer with centre tap | `L+ M L-` | `-T4:L+`, `-T4:M` (neutral), `-T4:L-` (line) |
 //! | converter that `carries` (soft starter) | `2T1 4T2 6T3` | none: L1, L2, L3 pass through |
 //!
-//! A DC output is named `+24V` unless the device or its part states
-//! `output_voltage_v`, then `+12V` and so on. The voltage of a transformer
-//! secondary comes from `secondary_voltage_v` when stated; nothing is
-//! assumed otherwise, and a potential without a voltage says so.
+//! Every output is named after the device and the functional pin it leaves
+//! on (IEC 60445 for the conductor, IEC 61666 for the terminal of the
+//! object): `-T1:L+`, `-T2:M`. The name never depends on the part chosen:
+//! the symbol's pins are functional, so changing the manufacturer part moves
+//! no net. The voltage comes from what the user typed on the device
+//! (`output_voltage_v`, `secondary_voltage_v`), else from the part; nothing
+//! is assumed otherwise, the potential has no voltage, and the design check
+//! `PowerConverterVoltage` says so (information). For a dual rail the
+//! stated output voltage is per rail (`+15` on `L+`, `-15` on `L-`); for a
+//! centre-tapped transformer the secondary voltage is across `L+` to `L-`,
+//! half of it on each side of the tap.
 
 use novo_core::{
     Device, DeviceId, Endpoint, PotentialId, PotentialKind, Project, Result, SymbolId, SymbolRole,
@@ -31,6 +40,32 @@ pub const OUTPUT_VOLTAGE_V: &str = "output_voltage_v";
 /// Key of the secondary voltage of a transformer.
 pub const SECONDARY_VOLTAGE_V: &str = "secondary_voltage_v";
 
+/// The potential property that says which source pin owns the potential
+/// (`<symbol id>:<pin>`); only an owned potential follows the device when its
+/// tag or output voltage changes later.
+pub const OWNER: &str = "source.pin";
+
+fn owner_key(instance: SymbolId, pin: u16) -> String {
+    format!("{}:{pin}", instance.raw())
+}
+
+/// Marks `potential` as the output of `pin` on `instance`, unless some
+/// source already owns it.
+fn claim(tx: &mut Tx<'_>, potential: PotentialId, instance: SymbolId, pin: u16) -> Result<()> {
+    let owned = tx
+        .project()
+        .potential(potential)
+        .is_some_and(|p| p.properties.contains_key(OWNER));
+    if owned {
+        return Ok(());
+    }
+    tx.set_property(
+        potential,
+        OWNER,
+        Some(Value::from(owner_key(instance, pin).as_str())),
+    )
+}
+
 /// One output pin of a source and the potential it defines.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Output {
@@ -41,8 +76,9 @@ pub struct Output {
     pub voltage: Option<f64>,
 }
 
-/// The potentials a symbol's output pins define. `tag` is the device's
-/// product code (`T1`), `voltage` what the device states for its output.
+/// The potentials a symbol's output pins define. `tag` is the device's full
+/// tag (`-T1`, `+MCC-T1`), `voltage` what the device states for its output.
+/// With no tag the output is named by the pin alone.
 pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<Output> {
     let b = &symbol.behavior;
     let ports = b.ports();
@@ -56,10 +92,11 @@ pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<
             .position(|c| c.id == id)
             .and_then(|i| u16::try_from(i).ok())
     };
-    let out = |id: &str, name: String, kind, voltage| {
+    let name_of = |id: &str| output_name(tag, id);
+    let out = |id: &str, kind, voltage| {
         pin(id).map(|pin| Output {
             pin,
-            name,
+            name: name_of(id),
             kind,
             voltage,
         })
@@ -71,42 +108,78 @@ pub fn outputs(symbol: &Symbol, tag: Option<&str>, voltage: Option<f64>) -> Vec<
                 return Vec::new();
             }
             match (param("output"), output.as_slice()) {
-                (Some("dc"), [plus, minus]) => {
-                    let name = match voltage {
-                        Some(v) => format!("+{}V", trimmed(v)),
-                        None => "+24V".to_owned(),
-                    };
-                    [
-                        out(plus, name, PotentialKind::DcPositive, voltage),
-                        out(minus, "0V".into(), PotentialKind::DcNegative, None),
-                    ]
-                    .into_iter()
-                    .flatten()
-                    .collect()
-                }
+                (Some("dc"), [plus, minus]) => [
+                    out(plus, PotentialKind::DcPositive, voltage),
+                    out(minus, PotentialKind::DcNegative, None),
+                ]
+                .into_iter()
+                .flatten()
+                .collect(),
+                (Some("dc"), [plus, mid, minus]) if is_centre_tap(output) => [
+                    out(plus, PotentialKind::DcPositive, voltage),
+                    out(mid, PotentialKind::DcNegative, voltage.map(|_| 0.0)),
+                    out(minus, PotentialKind::DcNegative, voltage.map(|v| -v)),
+                ]
+                .into_iter()
+                .flatten()
+                .collect(),
                 (Some("ac"), pins) => pins
                     .iter()
-                    .filter_map(|id| out(id, (*id).to_owned(), PotentialKind::Line, voltage))
+                    .filter_map(|id| {
+                        pin(id).map(|pin| Output {
+                            pin,
+                            name: (*id).to_owned(),
+                            kind: PotentialKind::Line,
+                            voltage,
+                        })
+                    })
                     .collect(),
                 _ => Vec::new(),
             }
         }
-        "transformer" => {
-            let tag = tag.unwrap_or("T");
-            output
+        "transformer" => match output.as_slice() {
+            [plus, mid, minus] if is_centre_tap(output) => [
+                out(plus, PotentialKind::Line, voltage.map(|v| v / 2.0)),
+                out(mid, PotentialKind::Neutral, voltage.map(|_| 0.0)),
+                out(minus, PotentialKind::Line, voltage.map(|v| v / 2.0)),
+            ]
+            .into_iter()
+            .flatten()
+            .collect(),
+            pins => pins
                 .iter()
-                .filter_map(|id| out(id, format!("{tag}-{id}"), PotentialKind::Line, voltage))
-                .collect()
-        }
+                .filter_map(|id| out(id, PotentialKind::Line, voltage))
+                .collect(),
+        },
         _ => Vec::new(),
     }
 }
 
-fn trimmed(v: f64) -> String {
-    if (v - v.round()).abs() < 1e-9 {
-        format!("{}", v.round() as i64)
-    } else {
-        format!("{v}")
+/// The three output pins of a centre-tapped source, in this order.
+fn is_centre_tap(output: &[&str]) -> bool {
+    output == ["L+", "M", "L-"]
+}
+
+/// The name of the net a source's output pin starts: `-T1:L+`.
+pub fn output_name(tag: Option<&str>, pin: &str) -> String {
+    match tag {
+        Some(t) if !t.is_empty() => format!("{t}:{pin}"),
+        _ => pin.to_owned(),
+    }
+}
+
+/// Whether the symbol is a source whose output voltage is a data point the
+/// design should state: a power supply or a transformer, not a drive (its
+/// output follows the motor).
+pub fn needs_output_voltage(symbol: &Symbol) -> bool {
+    let b = &symbol.behavior;
+    match b.kind.as_str() {
+        "converter" => {
+            b.params.get("carries").and_then(|v| v.as_bool()) != Some(true)
+                && b.params.get("output").and_then(|v| v.as_str()) == Some("dc")
+        }
+        "transformer" => matches!(&b.ports()[..], [_, out] if out.len() >= 2),
+        _ => false,
     }
 }
 
@@ -129,7 +202,9 @@ fn stated(project: &Project, device: &Device, key: &str) -> Option<f64> {
     })
 }
 
-fn voltage_of(project: &Project, device: DeviceId, symbol: &Symbol) -> Option<f64> {
+/// The output voltage of a source device: what the user typed on the device
+/// (conversion data), else what its part states. `None` when neither does.
+pub fn voltage_of(project: &Project, device: DeviceId, symbol: &Symbol) -> Option<f64> {
     let d = project.device(device)?;
     let key = if symbol.behavior.kind == "transformer" {
         SECONDARY_VOLTAGE_V
@@ -139,14 +214,13 @@ fn voltage_of(project: &Project, device: DeviceId, symbol: &Symbol) -> Option<f6
     stated(project, d, key)
 }
 
-fn tag_of(project: &Project, device: DeviceId) -> Option<String> {
-    project
-        .device(device)?
-        .tag
-        .product
-        .last()
-        .cloned()
-        .filter(|t| !t.is_empty())
+/// The full tag of a device (`-T1`, `+MCC-T1`); `None` while it has none.
+pub fn tag_of(project: &Project, device: DeviceId) -> Option<String> {
+    let tag = &project.device(device)?.tag;
+    if tag.product.iter().all(|t| t.is_empty()) {
+        return None;
+    }
+    Some(tag.to_string())
 }
 
 /// Declares the outputs of one placed source symbol on its pins. Pins that
@@ -171,6 +245,7 @@ pub fn declare(tx: &mut Tx<'_>, instance: SymbolId, symbol: &Symbol) -> Result<u
             continue;
         }
         let id: PotentialId = find_or_add_potential(tx, &o.name, o.kind, o.voltage)?;
+        claim(tx, id, instance, o.pin)?;
         tx.set_pin_feed(instance, o.pin, Some(id))?;
         set += 1;
     }
@@ -184,8 +259,15 @@ pub fn declare(tx: &mut Tx<'_>, instance: SymbolId, symbol: &Symbol) -> Result<u
 /// is. Returns how many pins and poles were changed.
 pub fn declare_all(tx: &mut Tx<'_>, catalog: &Catalog) -> Result<usize> {
     let ids: Vec<SymbolId> = tx.project().symbols().map(|s| s.id).collect();
+    Ok(declare_symbols(tx, catalog, &ids)? + declare_plc_outputs(tx, catalog)?)
+}
+
+/// [`declare_all`] for the given symbols only: what a macro, a circuit or a
+/// paste brings in, so a power supply placed that way names its outputs as
+/// one drawn by hand does. Returns how many pins and poles were changed.
+pub fn declare_symbols(tx: &mut Tx<'_>, catalog: &Catalog, ids: &[SymbolId]) -> Result<usize> {
     let mut changed = 0;
-    for id in ids {
+    for &id in ids {
         let Some(inst) = tx.project().symbol(id) else {
             continue;
         };
@@ -234,11 +316,12 @@ pub fn declare_all(tx: &mut Tx<'_>, catalog: &Catalog) -> Result<usize> {
                 continue;
             }
             let pid = find_or_add_potential(tx, &o.name, o.kind, o.voltage)?;
+            claim(tx, pid, id, o.pin)?;
             tx.set_pin_feed(id, o.pin, Some(pid))?;
             changed += 1;
         }
     }
-    Ok(changed + declare_plc_outputs(tx, catalog)?)
+    Ok(changed)
 }
 
 /// A digital PLC output channel sources the output supply of its card: the
@@ -295,4 +378,168 @@ pub fn declare_plc_outputs(tx: &mut Tx<'_>, catalog: &Catalog) -> Result<usize> 
         changed += 1;
     }
     Ok(changed)
+}
+
+/// One owned source potential whose name or voltage no longer matches its
+/// device: the tag was renumbered, or a voltage was typed or a part chosen.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Stale {
+    pub potential: PotentialId,
+    pub name: String,
+    pub voltage: Option<f64>,
+}
+
+/// What [`refresh`] would change.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Pending {
+    /// Owned source potentials to rename or give a voltage.
+    pub stale: Vec<Stale>,
+    /// Source pins whose own output name gives way to a feed the user drew
+    /// on the same net (`+24V` on a supply's `L+`): a source declares what
+    /// nobody said, it never fights what somebody did.
+    pub yields: Vec<(SymbolId, u16)>,
+}
+
+impl Pending {
+    pub fn is_empty(&self) -> bool {
+        self.stale.is_empty() && self.yields.is_empty()
+    }
+}
+
+fn owned_by(project: &Project, potential: PotentialId, instance: SymbolId, pin: u16) -> bool {
+    matches!(
+        project.potential(potential).and_then(|p| p.properties.get(OWNER)),
+        Some(Value::Text(k)) if *k == owner_key(instance, pin)
+    )
+}
+
+/// The owned source potentials that no longer match their device, and the
+/// source pins that give way to a feed drawn on their net. Cheap when
+/// nothing is stale; reads the model only.
+pub fn pending(project: &Project, catalog: &Catalog) -> Pending {
+    let mut out = Pending::default();
+    let mut netlist = None;
+    for inst in project.symbols() {
+        let SymbolRole::Device { device, .. } = inst.role else {
+            continue;
+        };
+        if inst.feeds.is_empty() {
+            continue;
+        }
+        let Some(symbol) = catalog.get(&inst.symbol.0) else {
+            continue;
+        };
+        let tag = tag_of(project, device);
+        let voltage = voltage_of(project, device, symbol);
+        for o in outputs(symbol, tag.as_deref(), voltage) {
+            let Some(feed) = inst.feeds.iter().find(|f| f.pin == o.pin) else {
+                continue;
+            };
+            let Some(p) = project.potential(feed.potential) else {
+                continue;
+            };
+            if !owned_by(project, p.id, inst.id, o.pin) {
+                continue;
+            }
+            let netlist = netlist.get_or_insert_with(|| project.netlist());
+            let yields = netlist
+                .net_of(Endpoint::Pin {
+                    symbol: inst.id,
+                    pin: o.pin,
+                })
+                .is_some_and(|n| {
+                    netlist.net(n).defined.iter().any(|q| {
+                        *q != p.id
+                            && project.potential(*q).is_some_and(|q| {
+                                q.kind == p.kind && !q.properties.contains_key(OWNER)
+                            })
+                    })
+                });
+            if yields {
+                out.yields.push((inst.id, o.pin));
+                continue;
+            }
+            if out.stale.iter().any(|s| s.potential == p.id) {
+                continue;
+            }
+            let renamed = p.name != o.name
+                && !project
+                    .potentials()
+                    .any(|q| q.id != p.id && q.name == o.name);
+            let name = if renamed {
+                o.name.clone()
+            } else {
+                p.name.clone()
+            };
+            // A voltage typed on the potential itself stays when the device
+            // states none.
+            let voltage = o.voltage.or(p.voltage);
+            if name != p.name || p.voltage != voltage {
+                out.stale.push(Stale {
+                    potential: p.id,
+                    name,
+                    voltage,
+                });
+            }
+        }
+    }
+    out
+}
+
+/// Brings the owned source potentials up to date with their devices and
+/// lets a source give way to a feed drawn on its net (see [`pending`]).
+/// Returns how many things were changed.
+pub fn refresh(tx: &mut Tx<'_>, catalog: &Catalog) -> Result<usize> {
+    let todo = pending(tx.project(), catalog);
+    for f in &todo.stale {
+        tx.update::<novo_core::Potential>(f.potential, |p| {
+            p.name = f.name.clone();
+            p.voltage = f.voltage;
+        })?;
+    }
+    for &(symbol, pin) in &todo.yields {
+        tx.set_pin_feed(symbol, pin, None)?;
+    }
+    Ok(todo.stale.len() + todo.yields.len())
+}
+
+/// A wire just joined the net at `end`: a source on it gives way to a feed
+/// the user drew there when both are the same kind of potential, so drawing
+/// a `+24V` feed to a supply's `L+` is never refused or read as a short.
+/// Returns how many source pins gave way.
+pub fn yield_on_net(tx: &mut Tx<'_>, end: Endpoint) -> Result<usize> {
+    let project = tx.project();
+    let netlist = project.netlist();
+    let Some(net) = netlist.net_of(end).map(|n| netlist.net(n)) else {
+        return Ok(0);
+    };
+    let mut gone: Vec<(SymbolId, u16)> = Vec::new();
+    for inst in project.symbols() {
+        for feed in &inst.feeds {
+            if !owned_by(project, feed.potential, inst.id, feed.pin) {
+                continue;
+            }
+            let at = Endpoint::Pin {
+                symbol: inst.id,
+                pin: feed.pin,
+            };
+            if netlist.net_of(at).map(|n| netlist.net(n).id) != Some(net.id) {
+                continue;
+            }
+            let kind = project.potential(feed.potential).map(|p| p.kind);
+            let other = net.defined.iter().any(|q| {
+                *q != feed.potential
+                    && project
+                        .potential(*q)
+                        .is_some_and(|q| Some(q.kind) == kind && !q.properties.contains_key(OWNER))
+            });
+            if other {
+                gone.push((inst.id, feed.pin));
+            }
+        }
+    }
+    for &(symbol, pin) in &gone {
+        tx.set_pin_feed(symbol, pin, None)?;
+    }
+    Ok(gone.len())
 }

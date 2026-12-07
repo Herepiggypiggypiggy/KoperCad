@@ -188,6 +188,7 @@ pub fn draw_wire_exact(
     }
     crate::edit::join_coincident(tx, page)?;
     crate::feed_name::retarget(tx, page)?;
+    crate::sources::yield_on_net(tx, from)?;
     if let Err(refusal) = crate::edit::refuse_mixed_potentials(tx.project(), from, &before) {
         tx.remove(wire)?;
         return Err(refusal);
