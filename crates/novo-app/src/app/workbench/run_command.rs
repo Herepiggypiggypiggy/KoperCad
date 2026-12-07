@@ -556,9 +556,7 @@ impl NovoApp {
                 };
                 self.set_wiring_mode(mode, false);
             }
-            "export.pdf" => {
-                self.export_pdf();
-            }
+            "export.pdf" => self.export_pdf_command(),
             "export.print_preview" => self.open_print_preview(),
             "export.pdf_options" => self.open_pdf_options(),
             "export.change_report" => {

@@ -82,6 +82,8 @@ mod panel_windows_tests;
 mod part_picker;
 mod parts;
 mod pdf;
+#[cfg(test)]
+mod pdf_background_tests;
 mod pin_offer;
 mod place_list;
 mod plate_export;
