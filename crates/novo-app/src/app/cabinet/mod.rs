@@ -1775,7 +1775,11 @@ impl NovoApp {
                             ui.add_space(4.0);
                             // The list scrolls, so the field section below it
                             // stays on screen with 60 devices waiting.
-                            let reserve = if field_list.is_empty() { 0.0 } else { 56.0 };
+                            let reserve = if field_list.is_empty() {
+                                0.0
+                            } else {
+                                48.0 + 22.0 * field_list.len().min(4) as f32
+                            };
                             egui::ScrollArea::vertical()
                                 .id_salt("cabinet_unplaced_scroll")
                                 .max_height((ui.available_height() - reserve).max(80.0))
