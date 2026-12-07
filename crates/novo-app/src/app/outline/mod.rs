@@ -2839,8 +2839,12 @@ impl NovoApp {
         if let Some(path) = dropped {
             form.step.start(ctx, path, hint.clone());
         }
-        let modal =
-            super::panel::modal_fill(ctx, "cabinet_form", "New cabinet", [680.0, 600.0], |ui| {
+        let modal = super::panel::modal_fill(
+            ctx,
+            "cabinet_form",
+            "New cabinet",
+            [680.0, 600.0],
+            |ui| {
                 super::panel::fill_above(ui, 48.0, |ui| {
                     ui.add_space(6.0);
                     egui::Grid::new("cabinet_form_grid")
@@ -2899,6 +2903,19 @@ impl NovoApp {
                     if super::enclosure_pick::show(ui, &mut form.picker, &form.choices) {
                         form.step.clear();
                     }
+                    if form.choices.is_empty()
+                        && ui
+                            .button("Add starter sizes")
+                            .on_hover_text(
+                                "Common steel, polyester and stainless sizes (generic, no maker data)",
+                            )
+                            .clicked()
+                    {
+                        self.sizing.add_starter();
+                        let parts = novo_parts::Catalog::load_default().ok();
+                        form.choices =
+                            super::enclosure_pick::all(parts.as_ref(), &self.sizing.catalog.items);
+                    }
                     let picked = form
                         .picker
                         .picked
@@ -2948,7 +2965,8 @@ impl NovoApp {
                     (ok, cancel)
                 })
                 .inner
-            });
+            },
+        );
         if open_list {
             self.sizing.editor_open = true;
         }

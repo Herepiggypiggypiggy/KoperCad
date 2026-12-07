@@ -25,13 +25,13 @@ use novo_tests::{Big, BigSpec, big_project};
 const BUDGETS: &[(&str, f64)] = &[
     ("open file", 3000.0),
     ("save full", 5000.0),
-    ("autosave", 500.0),
+    ("autosave", 250.0),
     ("page scene (one page", 100.0),
     ("page scene + tessellate (one page", 100.0),
     ("page scene + tessellate (every page", 1000.0),
     ("search", 100.0),
-    ("edit one symbol", 100.0),
-    ("undo edit", 100.0),
+    ("edit one symbol", 50.0),
+    ("undo edit", 50.0),
     // SCALE-2: every other step has a limit too, about four times the
     // figure measured at 600 pages (RESULTS in handoff/scale-2).
     ("generate", 1000.0),
@@ -47,8 +47,10 @@ const BUDGETS: &[(&str, f64)] = &[
     ("xref index", 200.0),
     ("pdf export", 1500.0),
     ("route all", 300.0),
+    // All cabinets at once scales with their count (29 at 600 pages, 43 ms each);
+    // one cabinet is what the 3D view builds on demand and keeps its 300 ms above.
+    ("3d scenes", 2500.0),
     ("3d scene", 300.0),
-    ("3d scenes", 300.0),
 ];
 
 struct Row {

@@ -741,9 +741,11 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21601-docked-panel-keeps-the-zoom | Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1366x768 |  | 21 | - |
 | 21602-docked-panel-keeps-the-zoom-1920 | (1920) Opening a docked panel (Preferences) after drawing leaves the zoom and the drawing where they were | Schematic | 1920x1080 |  | 21 | - |
 | 2161-plate-export-hostile-name | Plate drawing PDF: a project name with characters Windows cannot store still exports to a safe file name | Cabinet | both |  | 11 | - |
-| 21611-pin-menu-connect-from-here | Right click on a pin offers Connect from here, which starts a wire at that pin | Schematic | 1366x768 |  | 21 | - |
-| 21612-pin-menu-connect-from-here-1920 | (1920) Right click on a pin offers Connect from here, which starts a wire at that pin | Schematic | 1920x1080 |  | 21 | - |
+| 21611-pin-menu-connect-from-here | Right click on a pin offers Connect from here, which starts a wire at that pin | Schematic | 1366x768 |  | 23 | - |
+| 21612-pin-menu-connect-from-here-1920 | (1920) Right click on a pin offers Connect from here, which starts a wire at that pin | Schematic | 1920x1080 |  | 23 | - |
 | 21613-long-wire-menu-fits-the-window-1920 | (1920) The long wire right-click menu moves up to fit the window and Delete wire removes the wire | Schematic | 1920x1080 |  | 22 | - |
+| 21614-pin-hover-ring-and-landing-pins | Hovering a pin shows a ring of a fixed size on the screen and a wire in hand lights the pins it can land on | Schematic | 1366x768 |  | 25 | - |
+| 21615-pin-hover-ring-and-landing-pins-1920 | (1920) Hovering a pin shows a ring of a fixed size on the screen and a wire in hand lights the pins it can land on | Schematic | 1920x1080 |  | 25 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |
@@ -900,7 +902,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |
 | 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
 | 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
+| 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both |  | 27 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
+| 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both |  | 33 | 21 |
@@ -1062,12 +1066,19 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 610b-motor-frequency-1920 | Motor at variable frequency at 1920: curves, readouts, model label, and the project without a motor | Simulate | 1920x1080 |  | 28 | - |
 | 611-drive-run | Drive run: the radio steps drive the frequency drive and the motor, the drawn end limit stops the axis | Simulate | 1366x768 |  | 40 | - |
 | 611b-drive-run-1920 | Drive run at 1920: the radio steps drive the frequency drive and the motor, the drawn end limit stops the axis | Simulate | 1920x1080 |  | 40 | - |
+| 61439-assembly-window | Assembly (IEC 61439): ratings, design record, routine record and short-circuit tabs, and the PDF sheet | Check | both |  | 41 | - |
 | 614390-assembly-heat-tab | Calculations: Assembly heat tab (example cabinet, statements, busbars, wiring) | Calculations | both |  | 30 | - |
 | 614391-assembly-heat-warm-room | Calculations: Assembly heat in a 45 C room cuts the surface limit | Calculations | 1366x768 |  | 16 | - |
+| 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 |  | 19 | - |
+| 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 60 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |
 | 616201b-standards-phase-sequence-input-raises-finding-1920 | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1920x1080 |  | 27 | - |
+| 616202-standards-earth-fault-input-raises-finding | Wanting earth-fault protection raises the IEC 60204-1 earth-fault finding | Reports | 1366x768 |  | 27 | - |
+| 616202b-standards-earth-fault-input-raises-finding-1920 | Wanting earth-fault protection raises the IEC 60204-1 earth-fault finding | Reports | 1920x1080 |  | 27 | - |
+| 616203-standards-insulation-method-a-traces-common | Control insulation method a) finds a common conductor that is not on protective earth | Reports | 1366x768 |  | 21 | - |
+| 616203b-standards-insulation-method-a-traces-common-1920 | Control insulation method a) finds a common conductor that is not on protective earth | Reports | 1920x1080 |  | 21 | - |
 | 61b-potential-chip-low-1920 | Potential chip menu works with the feed low on the canvas (RM-12) | Schematic | 1920x1080 |  | 20 | - |
 | 61c-text-stress-matrix-1920 | Text stress matrix: every case page, fitted and zoomed (look at the pictures for text on text) | Schematic | 1920x1080 | slow | 578 | - |
 | 62-standards-pill-note | Standards findings are labelled in the Issues list (B-12) | Reports | both |  | 20 | - |

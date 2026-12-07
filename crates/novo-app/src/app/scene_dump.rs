@@ -321,6 +321,13 @@ impl NovoApp {
         );
         let mut dump = json!({
             "tool": tool,
+            "pin_feedback": self.canvas.schematic_ref().map(|v| {
+                let (ring, landing) = v.pin_feedback();
+                format!(
+                    "pin ring {} px, landing pins {landing}",
+                    ring.map_or_else(|| "none".to_owned(), |r| format!("{r:.0}"))
+                )
+            }),
             "junctions": junctions,
             "wire_bends": wire_bends,
             "wire_potentials": wire_potentials,
