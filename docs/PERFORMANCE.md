@@ -23,7 +23,9 @@ The soak drives the model, storage and autosave. It does not drive the window: t
 
 ## Background execution
 Already off the window thread: design checks (`app/checks.rs`), heat and CFD runs with cancel (`app/heat/*`, `novo-cfd` scheduler), parts import and health, interop imports, Ask Claude, drive and crane loads, busbar calc.
-Still on the window thread and measurable at 600 pages: PDF export of all pages (0.6 s), building the 3D scene of every cabinet at once (1.3 s; one cabinet 45 ms is what the view builds), report builds (up to 90 ms each). None freezes the window for a second in normal use; the first two are the next candidates to move to a worker with a progress pill. Not done in this change.
+File > Export PDF (command `export.pdf`) now writes on a worker thread when the project has more than 1,500 symbols and wires (the same threshold as the design check); a toast says it started and another when the file is written. Small projects write on the spot as before, so the saved-file, replace and message rules did not change. Other PDF paths (options dialog, print preview, single page) still write on the window thread.
+
+Still on the window thread and measurable at 600 pages: the 3D scene of the cabinet shown (45 ms, built once per project revision; the "3d scenes (all cabinets)" benchmark row is a stress sum over 29 cabinets, 1.3 s, and no app path builds them all at once), report builds (up to 90 ms each), the PDF through the options dialog and print preview. Candidates for the next step: the 3D scene build per revision, and the PDF options path.
 
 ## Crash capture
 Exists already in `novo-app/src/diag.rs`: rolling log, panic hook writing a crash report, report text for testers, all under `%LOCALAPPDATA%\KoperCAD\logs`, nothing sent, no admin rights.
