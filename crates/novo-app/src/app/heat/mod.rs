@@ -1244,78 +1244,78 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
     } else {
         if bar {
             let simulate = ui
-            .button("Simulate")
-            .on_hover_text("Simulate the heat and airflow of this cabinet");
-        super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
-        if simulate.clicked() {
-            state.request_run();
-        }
+                .button("Simulate")
+                .on_hover_text("Simulate the heat and airflow of this cabinet");
+            super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
+            if simulate.clicked() {
+                state.request_run();
+            }
         }
         if extras {
-        let advice = ui
+            let advice = ui
             .add_enabled(!state.advice.running(), egui::Button::new("Cooling advice"))
             .on_hover_text(
                 "Try where a pair of vents or fans goes and how big, and show the best few with before and after temperatures",
             );
-        super::cabinet::bar::note_ctx(
-            ui.ctx(),
-            "heat.cooling_advice",
-            "Cooling advice button",
-            &advice,
-        );
-        if advice.clicked() {
-            state.advice.request();
-        }
-        let cooler = ui
+            super::cabinet::bar::note_ctx(
+                ui.ctx(),
+                "heat.cooling_advice",
+                "Cooling advice button",
+                &advice,
+            );
+            if advice.clicked() {
+                state.advice.request();
+            }
+            let cooler = ui
             .add_enabled(!state.layout.running(), egui::Button::new("Cooler layout"))
             .on_hover_text(
                 "Try moving the hottest devices, and the ones that suffer, to other places on their rails",
             );
-        super::cabinet::bar::note_ctx(
-            ui.ctx(),
-            "heat.cooler_layout",
-            "Cooler layout button",
-            &cooler,
-        );
-        if cooler.clicked() {
-            state.layout.request();
-        }
-        let whatif = ui
+            super::cabinet::bar::note_ctx(
+                ui.ctx(),
+                "heat.cooler_layout",
+                "Cooler layout button",
+                &cooler,
+            );
+            if cooler.clicked() {
+                state.layout.request();
+            }
+            let whatif = ui
             .add_enabled(!state.whatif.running(), egui::Button::new("Cooling what-if"))
             .on_hover_text(
                 "Name the hottest day and the duty, and see the fixes ranked: moving devices, vents, fans, a bigger enclosure, with a before and after table and a 3D preview",
             );
-        super::cabinet::bar::note_ctx(
-            ui.ctx(),
-            "heat.cooling_whatif",
-            "Cooling what-if button",
-            &whatif,
-        );
-        if whatif.clicked() {
-            state.advice.close();
-            state.whatif.request();
-        }
-        heat_up_controls(ui, state);
-        compare_controls(ui, state);
-        if state.solution.is_some() {
-            let export = ui.button("ParaView").on_hover_text(
+            super::cabinet::bar::note_ctx(
+                ui.ctx(),
+                "heat.cooling_whatif",
+                "Cooling what-if button",
+                &whatif,
+            );
+            if whatif.clicked() {
+                state.advice.close();
+                state.whatif.request();
+            }
+            heat_up_controls(ui, state);
+            compare_controls(ui, state);
+            if state.solution.is_some() {
+                let export = ui.button("ParaView").on_hover_text(
                 "Save this result as a ParaView file (.vtr, or .pvd for a heat-up) and open it in ParaView if it is installed. A model result: the file says so",
             );
-            if export.clicked() {
-                state.app_commands.push("heat.open_paraview");
+                if export.clicked() {
+                    state.app_commands.push("heat.open_paraview");
+                }
             }
-        }
-        if let Some(sol) = &state.solution {
-            let p = &sol.snapshot.progress;
-            let validated = sol.snapshot.accuracy.validated;
-            // Own row: wrapped beside the buttons it split in the middle.
-            ui.end_row();
-            ui.label(
-                egui::RichText::new(status_label(p, validated))
-                    .small()
-                    .color(crate::theme::ui_palette().text_secondary),
-            );
-        }
+            if let Some(sol) = &state.solution {
+                let p = &sol.snapshot.progress;
+                let validated = sol.snapshot.accuracy.validated;
+                // Own row: wrapped beside the buttons it split in the middle.
+                ui.end_row();
+                ui.label(
+                    egui::RichText::new(status_label(p, validated))
+                        .small()
+                        .color(crate::theme::ui_palette().text_secondary),
+                );
+            }
         }
     }
     if !bar {

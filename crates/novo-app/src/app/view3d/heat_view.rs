@@ -131,7 +131,8 @@ pub(in crate::app) fn show(
                 0.0
             }
     })
-    .height(560.0)
+    // As tall as the view allows (the panel caps it to the canvas).
+    .height(view.height())
     .above_card()
     .dockable()
     .own_scroll()
@@ -150,6 +151,9 @@ pub(in crate::app) fn show(
         let running = state.running();
         // Run comes first: Simulate and Quality are in reach at once, and Setup
         // (long) follows under them.
+        let mut result_rect = egui::Rect::NOTHING;
+        let mut setup_rect = egui::Rect::NOTHING;
+        let mut cooling_id = egui::Id::NULL;
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
@@ -165,35 +169,53 @@ pub(in crate::app) fn show(
                 next.show(ui, |ui| {
                     ui.add_enabled_ui(!running, |ui| turbulence_row(ui, state));
                 });
+                // What the run says stays under Run, as before the panels were one:
+                // the verdict and the Cooling selection are seen while Setup is open.
+                result_rect = ui
+                    .scope(|ui| {
+                        if let Some(sol) = state.solution() {
+                            jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
+                            let running = state.running();
+                            crate::app::heat::cooling::show(
+                                ui,
+                                &sol,
+                                &mut state.cooling,
+                                stale,
+                                running,
+                            );
+                        } else if let Some(saved) = state.saved.clone() {
+                            let out_of_date = state
+                                .live
+                                .current_scenario_key()
+                                .is_some_and(|k| k != saved.scenario_key);
+                            crate::app::heat::saved::show(ui, &saved, out_of_date);
+                        } else {
+                            ui.label(
+                                egui::RichText::new("No result yet")
+                                    .small()
+                                    .color(t::TEXT_MUTED),
+                            );
+                        }
+                    })
+                    .response
+                    .rect;
                 // Then the other sections of the simulation panel contract.
+                cooling_id = ui.make_persistent_id("heat_cooling");
                 sim_section(ui, SimSection::Setup, true, |ui| {
-                            crate::app::view3d::vents::setup(ui, &mut state.settings, enclosure, shown);
+                    setup_rect = ui
+                        .scope(|ui| {
+                            crate::app::view3d::vents::setup(
+                                ui,
+                                &mut state.settings,
+                                enclosure,
+                                shown,
+                            )
+                        })
+                        .response
+                        .rect;
                 });
                 sim_section(ui, SimSection::Result, true, |ui| {
-            ui.horizontal_wrapped(|ui| heat::result_actions(ui, state));
-                    if let Some(sol) = state.solution() {
-                        jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
-                        let running = state.running();
-                        crate::app::heat::cooling::show(
-                            ui,
-                            &sol,
-                            &mut state.cooling,
-                            stale,
-                            running,
-                        );
-                    } else if let Some(saved) = state.saved.clone() {
-                        let out_of_date = state
-                            .live
-                            .current_scenario_key()
-                            .is_some_and(|k| k != saved.scenario_key);
-                        crate::app::heat::saved::show(ui, &saved, out_of_date);
-                    } else {
-                        ui.label(
-                            egui::RichText::new("No result yet")
-                                .small()
-                                .color(t::TEXT_MUTED),
-                        );
-                    }
+                    ui.horizontal_wrapped(|ui| heat::result_actions(ui, state));
                     if let Some(sol) = state.solution() {
                         egui::CollapsingHeader::new("Wire heat in the ducts")
                             .id_salt("view3d_heat_wires")
@@ -230,6 +252,37 @@ pub(in crate::app) fn show(
                     ui.horizontal_wrapped(|ui| heat::display_controls(ui, state));
                 });
             });
+        // Moving on closes the open opening's form: a click in this panel
+        // on Result (not on a popup) puts the form away, so Result and the
+        // sections below stay within reach.
+        let panel = ui.max_rect();
+        let click = ui.input(|i| {
+            i.pointer
+                .primary_clicked()
+                .then(|| i.pointer.interact_pos())
+                .flatten()
+        });
+        if let Some(at) = click
+            && panel.contains(at)
+            && result_rect.contains(at)
+            && !crate::app::panel::popup_was_open_at_frame_start(ui.ctx())
+        {
+            state.settings.selected = None;
+        }
+        // The same the other way: working in Setup folds the Cooling selection
+        // away, so the proposal and the opening's form get the room.
+        if let Some(at) = click
+            && setup_rect.contains(at)
+            && !crate::app::panel::popup_was_open_at_frame_start(ui.ctx())
+        {
+            let mut fold = egui::collapsing_header::CollapsingState::load_with_default_open(
+                ui.ctx(),
+                cooling_id,
+                false,
+            );
+            fold.set_open(false);
+            fold.store(ui.ctx());
+        }
         crate::app::window_help::add(ui.ctx(), about(state));
     });
     jump
