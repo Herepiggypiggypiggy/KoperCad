@@ -1722,6 +1722,48 @@ fn three_wires_on_two_sides_keep_their_dot() {
             .any(|p| matches!(p.shape, Shape::Circle { .. })),
         "a three-wire node must show its dot"
     );
+    // At 57 % zoom the dot in mm is under a pixel: a solid dot of a fixed screen size
+    // keeps the node readable, and it is bigger than the connected end's.
+    let dot = node
+        .handles
+        .iter()
+        .find(|h| h.round && !h.ring)
+        .expect("a screen-size junction dot");
+    assert_eq!(dot.half, ps.style.junction_min_px);
+    assert!(ps.style.junction_min_px > ps.style.pin_joint_min_px);
+}
+
+#[test]
+fn a_wire_landing_on_a_pin_shows_a_small_screen_size_dot() {
+    let mut doc = Document::default();
+    let ((page, w), _) = doc
+        .transact("end", |tx| {
+            let page = tx.add_page("1")?;
+            let a = tx.place_symbol(
+                page,
+                "iec/x",
+                MPlacement::at(Point::new(60.0, 50.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::Unassigned,
+            )?;
+            let w = tx.connect(
+                Endpoint::pin(a, 0),
+                Endpoint::Free {
+                    at: Point::new(90.0, 50.0),
+                },
+            )?;
+            Ok((page, w))
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let handles = &ps.scene().get(item_id(w)).unwrap().handles;
+    // One round dot on the connected end, one ring on the open end: told apart by shape.
+    let dots = handles.iter().filter(|h| h.round && !h.ring).count();
+    let rings = handles.iter().filter(|h| h.ring).count();
+    assert_eq!((dots, rings), (1, 1));
+    let dot = handles.iter().find(|h| h.round && !h.ring).unwrap();
+    assert_eq!(dot.half, ps.style.pin_joint_min_px);
+    assert!(ps.style.wire_end_cap_px > ps.style.junction_min_px);
 }
 
 #[test]
@@ -2230,7 +2272,7 @@ fn corners_are_drawn_and_a_focused_run_lights_its_corners() {
     let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
     let handles = |ps: &PageScene| {
         let mut h = ps.scene().get(item_id(wire)).unwrap().handles.clone();
-        h.retain(|h| !h.ring);
+        h.retain(|h| !h.ring && !h.round);
         h
     };
     let prims = |ps: &PageScene| ps.scene().get(item_id(wire)).unwrap().primitives.len();

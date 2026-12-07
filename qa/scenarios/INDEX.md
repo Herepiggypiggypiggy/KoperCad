@@ -625,7 +625,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21086-cooling-selection-1366 | Cooling selection (1366): finished run, proposal, balance, closed enclosure, scrolling, Cabinet panel | Heat | 1366x768 |  | 56 | - |
 | 21087-plc-files | PLC exports: I/O list, PLCopen, TIA, Studio 5000 and address plan written and kept | Reports | both |  | 54 | - |
 | 21088-punch-list-step-files | Punch list PDF and STEP cabinet model written and kept for inspection | Reports | both |  | 20 | - |
-| 21089-export-files-example | Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML | Reports | both |  | 47 | - |
+| 21089-export-files-example | Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML | Reports | both |  | 51 | - |
 | 2109-wire-list-torque-visible | Wire list: the Torque column is in view or its header shows at 1366 | Reports | both |  | 10 | - |
 | 21090-export-files-wiring-dxf-change-report | Wiring plan DXF and change report written and kept for inspection | Reports | both |  | 40 | - |
 | 21091-spec-sheet-file | Spec sheet workbook written and kept for inspection | Reports | both |  | 24 | - |
@@ -748,8 +748,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21615-pin-hover-ring-and-landing-pins-1920 | (1920) Hovering a pin shows a ring of a fixed size on the screen and a wire in hand lights the pins it can land on | Schematic | 1920x1080 |  | 25 | - |
 | 21616-tab-then-enter-ends-the-wire-on-the-picked-pin | Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1366x768 |  | 33 | - |
 | 21617-tab-then-enter-ends-the-wire-on-the-picked-pin-1920 | (1920) Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1920x1080 |  | 33 | - |
-| 21621-interruption-menu-goes-to-other-end | Right click on an interruption point offers Go to other end | Schematic | 1366x768 |  | 17 | - |
-| 21622-interruption-menu-goes-to-other-end-1920 | Right click on an interruption point offers Go to other end | Schematic | 1920x1080 |  | 17 | - |
+| 21618-wire-end-markers-keep-a-screen-size | Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1366x768 |  | 10 | - |
+| 21619-wire-end-markers-keep-a-screen-size-1920 | (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1920x1080 |  | 10 | - |
+| 21621-interruption-menu-goes-to-other-end | Right click on an interruption point offers Go to other end | Schematic | 1366x768 |  | 19 | - |
+| 21622-interruption-menu-goes-to-other-end-1920 | Right click on an interruption point offers Go to other end | Schematic | 1920x1080 |  | 19 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |
@@ -906,10 +908,13 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |
 | 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
 | 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
+| 2523-breaker-voltage-too-low-issue | Issues lists "Part too small" for a 230/400 V breaker on a 690 V circuit | Parts | both |  | 11 | - |
+| 2525-standards-conductor-and-terminal-rules | Standards check: the conductor and terminal rules (minimum section, voltage drop, supply and PE terminals) are listed | Check | both |  | 20 | - |
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both |  | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both |  | 28 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
+| 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both |  | 33 | 21 |
@@ -1073,6 +1078,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 611b-drive-run-1920 | Drive run at 1920: the radio steps drive the frequency drive and the motor, the drawn end limit stops the axis | Simulate | 1920x1080 |  | 40 | - |
 | 61439-assembly-window | Assembly (IEC 61439): ratings, design record, routine record and short-circuit tabs, and the PDF sheet | Check | both |  | 41 | - |
 | 614390-assembly-heat-tab | Calculations: Assembly heat tab (example cabinet, statements, busbars, wiring) | Calculations | both |  | 30 | - |
+| 614391-assembly-heat-warm-room | Calculations: Assembly heat in a 45 C room cuts the surface limit | Calculations | 1366x768 |  | 16 | - |
+| 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 |  | 19 | - |
 | 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 60 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
@@ -1087,6 +1094,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 62-standards-pill-note | Standards findings are labelled in the Issues list (B-12) | Reports | both |  | 20 | - |
 | 620-escape-closes-window-in-reports | Escape closes a floating window while the Reports workspace is shown | Workspaces | both |  | 27 | - |
 | 62061-safety-sil-route-and-stop | Safety functions: IEC 62061 route, stop function and reset fields are there and reachable | Check | both |  | 21 | - |
+| 62062-safety-sil-route-banner-and-no-sil-wording | Safety functions: the IEC 62061 route has its own banner and says "no SIL claimed" instead of a bare "met" | Check | both |  | 16 | - |
+| 62063-standards-estop-priority-rule-listed | Standards check: IEC 60204-1 lists the emergency stop priority rule (nothing across the e-stop contact) | Check | both |  | 17 | - |
 | 621-part-picker-takes-typing | Part picker takes a part number typed straight after Choose | Parts | 1366x768 |  | 24 | - |
 | 630-ctrl-n-from-3d-shows-schematic | New project from the 3D workspace shows the 3D set-up prompt for the empty cabinet | Workspaces | both |  | 11 | - |
 | 631-search-wire-numbers-runs-a-command | Command search: "wire numbers" runs a command, not the lesson of that name | Command search | both |  | 13 | - |

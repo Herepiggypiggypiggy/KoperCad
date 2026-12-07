@@ -196,6 +196,13 @@ pub struct ModelStyle {
     /// Radius of that ring on screen, in points: it keeps its size at every
     /// zoom ([`Handle::ring`]).
     pub wire_end_cap_px: f32,
+    /// Smallest radius on screen, in points, of a junction dot: the dot is
+    /// drawn at its size in mm, and at 57 % zoom that is under one pixel, so a
+    /// solid copper dot of at least this size is drawn over it ([`Handle::dot`]);
+    /// `0.0` draws none (print).
+    pub junction_min_px: f32,
+    /// The same for the dot where a wire lands on a pin (a connected end).
+    pub pin_joint_min_px: f32,
     pub tag_height: f32,
     pub tag_color: Color,
     pub wire_number_height: f32,
@@ -234,6 +241,8 @@ impl Default for ModelStyle {
             focus_color: Color::rgb(255, 150, 30),
             wire_end_radius: 0.9,
             wire_end_cap_px: 4.0,
+            junction_min_px: 2.8,
+            pin_joint_min_px: 1.8,
             tag_height: 2.5,
             tag_color: Color::rgb(20, 24, 32),
             wire_number_height: 2.0,

@@ -212,10 +212,27 @@ impl NovoApp {
         super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.colored_label(crate::theme::ui_palette().warning, DISCLAIMER);
+                // The banner follows the route of the selected function.
+                let sil = win
+                    .bound
+                    .list
+                    .get(win.bound.selected)
+                    .is_some_and(|f| f.sil_route());
+                ui.colored_label(
+                    crate::theme::ui_palette().warning,
+                    if sil {
+                        novo_safety::SIL_DISCLAIMER
+                    } else {
+                        DISCLAIMER
+                    },
+                );
                 super::dialog_ui::hint(
                     ui,
-                    "ISO 13849-1. Project safety functions are kept in the project; the free calculator below is kept in the project too.",
+                    if sil {
+                        "IEC 62061 route for the selected function. Project safety functions are kept in the project; the free calculator below is ISO 13849-1."
+                    } else {
+                        "ISO 13849-1. Project safety functions are kept in the project; the free calculator below is kept in the project too."
+                    },
                 );
                 ui.separator();
                 functions::section(ui, &project, &mut win.bound, &mut copy, &mut export);
