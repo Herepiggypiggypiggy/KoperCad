@@ -146,8 +146,8 @@ pub struct ComplianceDocument {
 
 /// Stated at the top of every document, in a box of their own.
 pub const LIMITS: &[&str] = &[
-    "IEC 60204-1 clause numbers in this report are pointers written without a licensed copy of the standard. They are unverified: read each clause in your own copy before relying on a verdict.",
-    "Ampacity tables, protective conductor sizes, colours, voltage limits and motor protection percentages are planning values, not read from the licensed standards. Verdicts that use them are marked.",
+    "IEC 60204-1 clause numbers in this report are pointers that were read in the 2018 edition; each is marked checked or corrected. NFPA 79 and UL 508A clause numbers are unverified. Read each clause in your own copy before relying on a verdict.",
+    "Ampacity tables and motor protection percentages are planning values, not read from the licensed standards; protective conductor sizes, colours and control voltage limits of IEC 60204-1 were checked against the 2018 edition. Verdicts that use planning values are marked.",
     "Functional safety figures are a calculation aid: PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1.",
     "Heat, short-circuit and selectivity results are models and estimates, not measurements.",
     "EMC results (when the EMC check is on) are rule-based and analytic design aids with planning distances; emission and immunity margins are not computed and nothing here shows compliance.",
