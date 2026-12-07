@@ -220,6 +220,8 @@ pub const RECENT_SHOWN: usize = 5;
 
 const EXACT: i32 = 100_000;
 /// Added to a command's match on its own label.
+/// Added when the label begins with the typed word.
+const LABEL_START_BONUS: i32 = 60;
 const LABEL_BONUS: i32 = 50;
 /// A command whose label has the typed word as a whole word (`heat` in
 /// "Simulate heat of the cabinet") outranks a part that only starts with it
@@ -1359,11 +1361,19 @@ fn command_rows(
                 .label
                 .split(|c: char| !c.is_alphanumeric())
                 .any(|w| w.eq_ignore_ascii_case(query));
-        let by_label = fuzzy::score(query, info.label)
-            .map(|s| s + LABEL_BONUS + if whole_word { WHOLE_WORD_BONUS } else { 0 });
+        // A label that begins with the typed word leads one that has it later
+        // (`new` is New project before What's new).
+        let starts = query.len() >= 3 && info.label.to_lowercase().starts_with(&lower_query);
+        let by_label = fuzzy::score(query, info.label).map(|s| {
+            s + LABEL_BONUS
+                + if whole_word { WHOLE_WORD_BONUS } else { 0 }
+                + if starts { LABEL_START_BONUS } else { 0 }
+        });
         let by_hint = fuzzy::best_score(query, hints).map(|s| {
             let s = if names_part { s.min(KEYWORD_CAP) } else { s };
-            if label_owns_word && !whole_word {
+            if (label_owns_word && !whole_word)
+                || (query.len() >= 3 && label_starts_query && !starts)
+            {
                 s.min(KEYWORD_BELOW_LABELS)
             } else {
                 s
