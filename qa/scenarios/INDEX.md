@@ -746,6 +746,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21613-long-wire-menu-fits-the-window-1920 | (1920) The long wire right-click menu moves up to fit the window and Delete wire removes the wire | Schematic | 1920x1080 |  | 22 | - |
 | 21614-pin-hover-ring-and-landing-pins | Hovering a pin shows a ring of a fixed size on the screen and a wire in hand lights the pins it can land on | Schematic | 1366x768 |  | 25 | - |
 | 21615-pin-hover-ring-and-landing-pins-1920 | (1920) Hovering a pin shows a ring of a fixed size on the screen and a wire in hand lights the pins it can land on | Schematic | 1920x1080 |  | 25 | - |
+| 21616-tab-then-enter-ends-the-wire-on-the-picked-pin | Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1366x768 |  | 33 | - |
+| 21617-tab-then-enter-ends-the-wire-on-the-picked-pin-1920 | (1920) Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1920x1080 |  | 33 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |

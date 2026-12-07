@@ -925,6 +925,10 @@ impl SchematicView {
                     egui::EventFilter {
                         horizontal_arrows: true,
                         vertical_arrows: true,
+                        // Tab picks the next pin while a wire is in progress: egui
+                        // must not also move focus to a menu button, which then took
+                        // the Enter that should end the wire.
+                        tab: self.editor.is_wiring(),
                         ..Default::default()
                     },
                 );
