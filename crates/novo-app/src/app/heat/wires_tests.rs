@@ -141,3 +141,28 @@ fn write_wire_heat_fixture() {
     let _ = std::fs::remove_file(&path);
     backend.save(&path).unwrap();
 }
+
+#[test]
+fn the_verification_gets_every_power_wire_whole_with_its_30_c_current() {
+    let (p, cab) = example(2.5);
+    let (runs, left_out) = cabinet_wire_runs(&p, cab);
+    // Three power wires lie along a duct; a fourth only touches one and is
+    // counted whole here.
+    assert!(runs.len() >= 3, "the power wires: {runs:?}");
+    // The control and signal wires of the example have no run current.
+    assert!(left_out >= 1, "{left_out}");
+    for r in &runs {
+        assert_eq!(r.section_mm2, 2.5);
+        assert!(r.length_m > 0.05 && r.length_m < 5.0, "{r:?}");
+        assert!((r.current_a - 4.578).abs() < 0.01, "{r:?}");
+        // The planning table's 30 C current for 2.5 mm2 in trunking.
+        assert!(r.i30_a.is_some_and(|a| (10.0..40.0).contains(&a)), "{r:?}");
+    }
+    // The whole routed length is at least what lies in the ducts.
+    let in_ducts = wire_heat(&p, cab).total_w();
+    let whole: f64 = runs
+        .iter()
+        .map(|r| novo_thermal::assembly::conductor_loss_w(r, 70.0))
+        .sum();
+    assert!(whole >= in_ducts * 0.5, "{whole} vs {in_ducts}");
+}

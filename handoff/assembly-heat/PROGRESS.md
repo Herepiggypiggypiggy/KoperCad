@@ -4,3 +4,4 @@
 2026-12-07 16:35 UTC PRs 2516 and 2521 merged; evidence deleted from the mount; heat UI now owned by the Phase 2 heat panel thread.
 2026-12-07 17:10 UTC round 2 PR: annex H k1/k2, 9.2.1 limit correction, 10.10.3.6 rerate, annex K law and k4.
 2026-12-07 19:10 UTC review fix: ambient open, annex H/K helpers wired into checks, UI fields, guards 614391 and 614392.
+2026-12-07 21:10 UTC PR D: project wires, device re-rating, computed ambient verdict.

@@ -73,6 +73,10 @@ pub const CALCULATION_MAX_RATED_A: f64 = 1600.0;
 /// calculation route.
 pub const MAX_LOAD_SHARE: f64 = 0.8;
 
+/// Temperature-rise limit of terminals for external insulated conductors, K
+/// (Table 6), the part the re-rating of a device is judged on.
+pub const TERMINAL_RISE_LIMIT_K: f64 = 70.0;
+
 /// Surface classes of Table 6 for the enclosure shell.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Surface {
@@ -150,6 +154,10 @@ pub struct Device {
     pub fixed_loss: bool,
     /// Forced-ventilated electronics: exempt from the 80 % rule (10.10.4.1 e).
     pub forced_ventilated: bool,
+    /// Temperature rise of its hottest limited part (terminals) measured at
+    /// the rated current at 35 °C ambient, K, from the maker or a test. With
+    /// it the device is re-rated above 35 °C by clause 10.10.3.6.
+    pub tested_rise_k: Option<f64>,
 }
 
 impl Device {
@@ -165,6 +173,7 @@ impl Device {
             max_ambient_c: None,
             fixed_loss: false,
             forced_ventilated: false,
+            tested_rise_k: None,
         }
     }
 }
@@ -640,6 +649,21 @@ pub fn verify(input: &Input) -> Report {
             "All device figures are maker data, the rest computed".to_owned()
         },
     });
+    // Above 35 C every device with a rating needs its tested rise and every
+    // conductor run its I30: then both are re-rated by their checks below.
+    let unrated: Vec<String> = input
+        .devices
+        .iter()
+        .filter(|d| d.rated_current_a.is_some() && d.tested_rise_k.is_none() && !d.fixed_loss)
+        .map(|d| d.label.clone())
+        .chain(
+            input
+                .conductors
+                .iter()
+                .filter(|c| c.i30_a.is_none())
+                .map(|c| c.label.clone()),
+        )
+        .collect();
     let (ambient_status, ambient_detail) = if input.ambient_c <= AMBIENT_AVG_MAX_C {
         (
             Status::Pass,
@@ -649,14 +673,26 @@ pub fn verify(input: &Input) -> Report {
             ),
         )
     } else if input.ambient_c <= AMBIENT_RERATE_MAX_C {
-        (
-            Status::NotStated,
-            format!(
-                "Ambient {:.0} °C is above {AMBIENT_AVG_MAX_C:.0} °C average: the surface limits are cut by {:.0} K (9.2.1), but device and conductor re-rating at this ambient is not computed: confirm each device at the maker's rating for this air temperature (10.10.3.6)",
-                input.ambient_c,
-                input.ambient_c - AMBIENT_AVG_MAX_C
-            ),
-        )
+        if unrated.is_empty() {
+            (
+                Status::Pass,
+                format!(
+                    "Ambient {:.0} °C is above {AMBIENT_AVG_MAX_C:.0} °C average: the surface limits are cut by {:.0} K (9.2.1); devices are re-rated (10.10.3.6) and conductors use the air factor, see the checks below",
+                    input.ambient_c,
+                    input.ambient_c - AMBIENT_AVG_MAX_C
+                ),
+            )
+        } else {
+            (
+                Status::NotStated,
+                format!(
+                    "Ambient {:.0} °C is above {AMBIENT_AVG_MAX_C:.0} °C average: the surface limits are cut by {:.0} K (9.2.1); not re-rated for lack of a tested rise or I30: {}",
+                    input.ambient_c,
+                    input.ambient_c - AMBIENT_AVG_MAX_C,
+                    unrated.join(", ")
+                ),
+            )
+        }
     } else {
         (
             Status::Fail,
@@ -751,6 +787,28 @@ pub fn verify(input: &Input) -> Report {
         input.statements.large_currents_laid_out,
         "eddy and hysteresis loss kept small",
     ));
+    for d in &input.devices {
+        if let (Some(rated), Some(rise1)) = (d.rated_current_a, d.tested_rise_k)
+            && !d.fixed_loss
+        {
+            let rise2 = adjusted_limit_k(TERMINAL_RISE_LIMIT_K, input.ambient_c);
+            let i2 = rerate_current_a(rated, rise1, rise2, Some(rated));
+            let load = rated * d.load_share.unwrap_or(1.0) * input.diversity;
+            checks.push(Check {
+                id: "device-rerate",
+                label: "Device current within its re-rated value (10.10.3.6)",
+                status: if load <= i2 + 1.0e-9 {
+                    Status::Pass
+                } else {
+                    Status::Fail
+                },
+                detail: format!(
+                    "{}: {load:.1} A against {i2:.1} A (rating {rated:.0} A, tested rise {rise1:.0} K, permitted {rise2:.0} K)",
+                    d.label
+                ),
+            });
+        }
+    }
     for c in &input.conductors {
         if let Some(i30) = c.i30_a {
             let limit = annex_h_current_a(i30, air_top_c, c.grouping);
@@ -1182,7 +1240,10 @@ mod tests {
     #[test]
     fn ambient_above_35_needs_rerating_and_above_50_fails() {
         let st = |t: f64| {
+            let mut d = Device::new("QF");
+            d.rated_current_a = Some(63.0);
             let mut i = box_2000();
+            i.devices.push(d);
             i.ambient_c = t;
             verify(&i)
                 .checks
@@ -1357,6 +1418,37 @@ mod tests {
                 .status,
             Status::Fail
         );
+    }
+
+    #[test]
+    fn devices_are_rerated_above_35_c_and_the_ambient_check_becomes_computed() {
+        let mut i = box_2000();
+        i.ambient_c = 45.0;
+        let mut d = Device::new("QF1");
+        d.rated_loss_w = Some(10.0);
+        d.rated_current_a = Some(100.0);
+        d.load_share = Some(0.78);
+        i.devices.push(d);
+        let st = |i: &Input, id: &str| {
+            verify(i)
+                .checks
+                .into_iter()
+                .find(|c| c.id == id)
+                .unwrap()
+                .status
+        };
+        // No tested rise: the ambient check stays open.
+        assert_eq!(st(&i, "ambient"), Status::NotStated);
+        // Tested rise 60 K at 100 A; permitted at 45 C is 60 K: I2 = 100 A, 78 A passes.
+        i.devices[0].tested_rise_k = Some(60.0);
+        assert_eq!(st(&i, "ambient"), Status::Pass);
+        assert_eq!(st(&i, "device-rerate"), Status::Pass);
+        // Tested rise 30 K: 60/30 = 2 -> 100 * 2^0.61 capped at the rating 100 A: passes.
+        // Tested rise 70 K: (60/70)^0.61 = 0.911 -> 91.1 A; 78 A passes, 95 A fails.
+        i.devices[0].tested_rise_k = Some(70.0);
+        assert_eq!(st(&i, "device-rerate"), Status::Pass);
+        i.devices[0].load_share = Some(0.95);
+        assert_eq!(st(&i, "device-rerate"), Status::Fail);
     }
 
     #[test]

@@ -111,6 +111,7 @@ struct Carry {
     section_mm2: Option<f64>,
     temperature_c: f64,
     conductors: u32,
+    insulation: novo_checks::calc::Insulation,
 }
 
 /// Current, cross-section and temperature of every wire the single-line
@@ -130,6 +131,7 @@ fn carried(diagram: &SingleLine) -> BTreeMap<WireId, Carry> {
                 temperature_c: seg.insulation.max_temperature(),
                 // Out and back, or the three phases of a balanced run.
                 conductors: if link.three_phase { 3 } else { 2 },
+                insulation: seg.insulation,
             };
             out.entry(seg.wire)
                 .and_modify(|old| {
@@ -239,6 +241,65 @@ pub(in crate::app) fn wire_heat(project: &Project, structure: StructureId) -> Wi
         ));
     }
     WireHeat { by_duct, notes }
+}
+
+/// Every power wire that runs in the ducts of `structure`, over its whole
+/// routed length, as conductors for the assembly heat verification (clause
+/// 10.10 style). Same sources as [`wire_heat`]: current and section from the
+/// single-line diagram, length from the routing engine. Wires with no known
+/// current or section are left out and counted in the second value.
+pub(in crate::app) fn cabinet_wire_runs(
+    project: &Project,
+    structure: StructureId,
+) -> (Vec<novo_thermal::assembly::ConductorRun>, usize) {
+    let ducts = novo_routing::model::ducts(project, structure);
+    if ducts.is_empty() {
+        return (Vec::new(), 0);
+    }
+    let netlist = project.netlist();
+    let diagram = single_line(project, &netlist, &TableSet::builtin(), &BTreeMap::new());
+    let carry = carried(&diagram);
+    let routed = novo_routing::model::route_project(project);
+    let listed: Vec<u64> = ducts.iter().map(|d| d.id).collect();
+    let (factor, _) = current_factor(project);
+    let tables = TableSet::builtin();
+    let (mut runs, mut left_out) = (Vec::new(), 0usize);
+    for (wire_id, route) in &routed.routes {
+        if !route.ducts.iter().any(|d| listed.contains(d)) {
+            continue;
+        }
+        let Some(c) = carry.get(&WireId::from(*wire_id)) else {
+            left_out += 1;
+            continue;
+        };
+        let Some(section) = c.section_mm2 else {
+            left_out += 1;
+            continue;
+        };
+        let mm: f64 = route.points.windows(2).map(|p| p[0].manhattan(&p[1])).sum();
+        runs.push(novo_thermal::assembly::ConductorRun {
+            label: format!("Wire {wire_id}"),
+            section_mm2: section,
+            length_m: mm / 1000.0,
+            current_a: c.current_a * factor,
+            conductors: c.conductors,
+            // The 30 C current of the size in trunking (method B1) from the
+            // built-in planning tables; the user's licensed tables replace
+            // these in the Calculations window, not here.
+            i30_a: tables.ampacity(
+                section,
+                c.insulation,
+                novo_checks::calc::cable::Method::B1,
+                if c.conductors >= 3 {
+                    novo_checks::calc::cable::Loaded::Three
+                } else {
+                    novo_checks::calc::cable::Loaded::Two
+                },
+            ),
+            grouping: novo_thermal::assembly::Grouping::Trunking,
+        });
+    }
+    (runs, left_out)
 }
 
 #[cfg(test)]
