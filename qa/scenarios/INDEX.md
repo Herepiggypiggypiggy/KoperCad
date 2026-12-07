@@ -625,7 +625,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21086-cooling-selection-1366 | Cooling selection (1366): finished run, proposal, balance, closed enclosure, scrolling, Cabinet panel | Heat | 1366x768 |  | 56 | - |
 | 21087-plc-files | PLC exports: I/O list, PLCopen, TIA, Studio 5000 and address plan written and kept | Reports | both |  | 54 | - |
 | 21088-punch-list-step-files | Punch list PDF and STEP cabinet model written and kept for inspection | Reports | both |  | 20 | - |
-| 21089-export-files-example | Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML | Reports | both |  | 47 | - |
+| 21089-export-files-example | Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML | Reports | both |  | 51 | - |
 | 2109-wire-list-torque-visible | Wire list: the Torque column is in view or its header shows at 1366 | Reports | both |  | 10 | - |
 | 21090-export-files-wiring-dxf-change-report | Wiring plan DXF and change report written and kept for inspection | Reports | both |  | 40 | - |
 | 21091-spec-sheet-file | Spec sheet workbook written and kept for inspection | Reports | both |  | 24 | - |
@@ -912,6 +912,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both |  | 28 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
+| 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both |  | 33 | 21 |
@@ -1092,6 +1093,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 620-escape-closes-window-in-reports | Escape closes a floating window while the Reports workspace is shown | Workspaces | both |  | 27 | - |
 | 62061-safety-sil-route-and-stop | Safety functions: IEC 62061 route, stop function and reset fields are there and reachable | Check | both |  | 21 | - |
 | 62062-safety-sil-route-banner-and-no-sil-wording | Safety functions: the IEC 62061 route has its own banner and says "no SIL claimed" instead of a bare "met" | Check | both |  | 16 | - |
+| 62063-standards-estop-priority-rule-listed | Standards check: IEC 60204-1 lists the emergency stop priority rule (nothing across the e-stop contact) | Check | both |  | 17 | - |
 | 62064-standards-estop-station-and-label-rules-listed | Standards check: IEC 60204-1 lists the emergency stop station and label rules | Check | both |  | 18 | - |
 | 621-part-picker-takes-typing | Part picker takes a part number typed straight after Choose | Parts | 1366x768 |  | 24 | - |
 | 630-ctrl-n-from-3d-shows-schematic | New project from the 3D workspace shows the 3D set-up prompt for the empty cabinet | Workspaces | both |  | 11 | - |

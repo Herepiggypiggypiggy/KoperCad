@@ -267,6 +267,13 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "Source is ISO 13850 4.4.6 (2006 edition, a newer edition exists): the label carries symbol IEC 60417-5638. The rule reads the property `label_symbol`; the printed label itself is not checked.",
     ),
     r(
+        "iec60204.estop-priority",
+        "9.2.3.4.2",
+        &["10.7"],
+        Checked,
+        "9.2.3.4.2 gives the emergency stop priority; ISO 13850 4.1.1 (2006 edition, a newer edition exists) says it overrides all other functions and modes in every operating mode and that a start command has no effect until the manual reset. The rule only finds a two-terminal switching element drawn across the emergency stop contact; software or safety-relay logic is not judged.",
+    ),
+    r(
         "iec60204.coil-return",
         "9.4.3.1.2",
         &["9.4.3.1"],
