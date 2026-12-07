@@ -1,0 +1,11 @@
+@title Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic
+@area Windows
+@sizes 1920x1080
+open qa/fixtures/chk-golden.kopercad
+wait 30
+# No cabinet: the project stays in Schematic.
+expect_not "Place all"
+shot schematic-only-landing
+check_layout
+shot schematic-only-navigator
+check_layout
