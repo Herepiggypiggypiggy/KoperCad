@@ -249,6 +249,12 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         "iec60204.stop-category" | "nfpa79.stop-category" => {
             "State the stop category (0, 1 or 2) in `stop_category` on the stop device."
         }
+        "iec60204.estop-reset" => {
+            "Set `latching = true` on the emergency stop device (or its part) and, if it has a reset, `reset = manual`; fit a latching, manually reset device."
+        }
+        "iec60204.coil-return" => {
+            "Connect one side of each coil to the reference conductor (0 V or neutral) and switch the other side; assign the supply and reference potentials to the coil nets."
+        }
         "iec60204.pushbutton-colour" | "nfpa79.pushbutton-colour" => {
             "Set `actuator_colour` on the pushbutton to a colour the standard allows for its function (`function`)."
         }

@@ -5,7 +5,7 @@ use crate::pl::PerformanceLevel;
 
 pub const HOURS_PER_YEAR: f64 = 8760.0;
 /// Proof test / mission time T_M in hours (20 years, ISO 13849-1).
-const MISSION_H: f64 = 175_200.0;
+pub(crate) const MISSION_H: f64 = 175_200.0;
 /// Mean repair/diagnostic reaction time used in the model (hours).
 const MTTR_H: f64 = 8.0;
 /// Common cause factor with a passed CCF score.

@@ -206,6 +206,7 @@ pub fn golden() -> Golden {
             set(tx, s0, "actuator_colour", "RD");
             set(tx, s0, "background_colour", "YE");
             set(tx, s0, "stop_category", 0i64);
+            set(tx, s0, "latching", true);
             set(tx, s1, "function", "start");
             set(tx, s1, "actuator_colour", "GN");
             set(tx, s2, "function", "stop");
