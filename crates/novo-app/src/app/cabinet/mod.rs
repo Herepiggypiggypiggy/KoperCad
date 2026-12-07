@@ -235,13 +235,15 @@ pub(super) fn rail_landing(
     size: (f64, f64),
     at: (f64, f64),
 ) -> (f64, f64) {
-    novo_layout::mount::snap_to_rail(
+    let usable = layout.plate.usable();
+    novo_layout::mount::snap_to_rail_extending(
         &layout.rails,
         &layout.placements,
         device,
         size,
         at,
         novo_layout::mount::SNAP_GAP_MM,
+        Some((usable.x + usable.w, usable.y + usable.h)),
     )
     .map_or(at, |m| m.at)
 }
