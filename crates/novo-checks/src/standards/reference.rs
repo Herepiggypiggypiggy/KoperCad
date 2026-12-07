@@ -122,7 +122,7 @@ const fn r(
     }
 }
 
-use Status::{Checked, Corrected, PointsElsewhere, Unchecked};
+use Status::{Checked, Corrected, PointsElsewhere};
 
 /// Every IEC 60204-1 rule, checked against the 2018 edition.
 pub static IEC_CLAUSES: &[ClauseRef] = &[
