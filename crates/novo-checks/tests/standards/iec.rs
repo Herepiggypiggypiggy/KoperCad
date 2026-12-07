@@ -544,6 +544,18 @@ fn coils_have_one_side_on_the_reference_conductor() {
 }
 
 #[test]
+fn a_coil_without_a_reference_side_fails_and_without_potentials_is_unknown() {
+    let mut g = golden();
+    // The 0 V rail is no longer a reference conductor: the coil is switched
+    // on both sides as far as the check can tell.
+    g.edit(|tx, h| tx.update::<Potential>(h.l_minus, |p| p.kind = PotentialKind::Signal));
+    assert_fails(&g, &id("control-fault"), "neither side of the coil");
+    // Neither net carries a supply either: nothing to judge.
+    g.edit(|tx, h| tx.update::<Potential>(h.l_plus, |p| p.kind = PotentialKind::Signal));
+    assert_unknown(&g, &id("control-fault"), "carry no potential");
+}
+
+#[test]
 fn push_button_colours_follow_their_function() {
     let mut g = golden();
     let (s1, s2) = (g.s1, g.s2);

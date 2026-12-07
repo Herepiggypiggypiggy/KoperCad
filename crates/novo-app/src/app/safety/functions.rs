@@ -47,9 +47,43 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
     use std::fmt::Write as _;
     let mut out = format!(
         "Safety function \"{}\": required {}\n",
-        rating.name, rating.required
+        rating.name,
+        if rating.sil_route {
+            rating.required_sil.to_string()
+        } else {
+            rating.required.to_string()
+        }
     );
-    for b in &rating.blocks {
+    if rating.sil_route {
+        out.push_str("  Route: IEC 62061 (estimate)\n");
+    }
+    for why in &rating.stop {
+        let _ = writeln!(out, "  Stop: {why}");
+    }
+    for (b, sil) in rating.blocks.iter().zip(&rating.sil_blocks) {
+        if rating.sil_route {
+            match sil {
+                Some(r) => {
+                    let _ = writeln!(
+                        out,
+                        "  {} {}: PFH {:.2e} /h, {} (SFF {:.0} %, HFT {})",
+                        b.role.label(),
+                        b.name,
+                        r.pfh,
+                        r.sil,
+                        r.sff_percent,
+                        r.hft
+                    );
+                }
+                None => {
+                    let _ = writeln!(out, "  {} {}: not rated", b.role.label(), b.name);
+                }
+            }
+            for text in &b.binding {
+                let _ = writeln!(out, "    {text}");
+            }
+            continue;
+        }
         match &b.result {
             Some(r) => {
                 let _ = writeln!(
@@ -68,6 +102,21 @@ pub(in crate::app) fn rating_text(rating: &Rating) -> String {
         for text in &b.binding {
             let _ = writeln!(out, "    {text}");
         }
+    }
+    if let Some(t) = rating.sil_total.as_ref().filter(|_| rating.sil_route) {
+        let _ = writeln!(
+            out,
+            "  Total PFH {:.2e} /h, achieved {}: {}",
+            t.pfh,
+            t.sil,
+            if rating.met() == Some(true) {
+                "met"
+            } else {
+                "NOT met"
+            }
+        );
+        let _ = writeln!(out, "{}", novo_safety::SIL_DISCLAIMER);
+        return out;
     }
     match &rating.total {
         Some(t) => {
