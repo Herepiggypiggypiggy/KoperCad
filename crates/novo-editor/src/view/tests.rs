@@ -328,6 +328,20 @@ fn right_click_on_a_free_pin_opens_its_device_menu_not_the_canvas_menu() {
     h.click(at.x, at.y, egui::PointerButton::Secondary);
     let menu = h.view.menu.as_ref().expect("a context menu opened");
     assert!(!menu.empty, "the pin belongs to the part: its own menu");
+    assert!(
+        menu.connect.is_some(),
+        "the pin under the pointer is offered"
+    );
+    // Kit rows, grouped: Connect from here, Rename, Properties, Choose part,
+    // Go to partner, Rotate, Delete and More, not a stack of 26 buttons.
+    h.frame(Vec::new());
+    let menu = h.view.menu.as_ref().expect("still open");
+    eprintln!("pin menu height {}", menu.size.y);
+    assert!(
+        menu.size.y < 12.0 * 30.0 + 40.0,
+        "the pin menu shows at most twelve rows, was {} px tall",
+        menu.size.y
+    );
 }
 
 #[test]
