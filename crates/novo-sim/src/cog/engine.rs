@@ -548,9 +548,39 @@ impl CogBench {
         changed
     }
 
-    /// One step for the circuit: solves with the outputs in force, lets
-    /// every model scan on what that solution shows and, when an output
-    /// moved, solves again. Returns the final solution.
+    /// Solves the circuit with the outputs now in force (contacts where the
+    /// cogs put them, driven terminals fed). `held` is the energized set of
+    /// the last solution.
+    #[allow(clippy::too_many_arguments)]
+    pub fn resolve(
+        &self,
+        project: &Project,
+        netlist: &Netlist,
+        manual: &PoleState,
+        forced: &BTreeSet<SymbolId>,
+        held: &BTreeSet<SymbolId>,
+        clock: &mut crate::Clock,
+        base: &Faults,
+    ) -> Settled {
+        let solve =
+            |held: &BTreeSet<SymbolId>, clock: &mut crate::Clock, seen: Option<&Settled>| {
+                let mut faults = base.clone();
+                self.overlay(&mut faults, seen.map(|s| (netlist, s)));
+                settle_faulted(project, netlist, manual, forced, held, clock, &faults)
+            };
+        let first = solve(held, clock, None);
+        // A driven terminal takes the potential its source pin carries, which
+        // the first solution shows.
+        if self.bound.iter().any(|b| b.live) {
+            solve(&first.energized, clock, Some(&first))
+        } else {
+            first
+        }
+    }
+
+    /// One step for the circuit: [`resolve`](Self::resolve), then every cog
+    /// scans on what that solution shows and, when an output moved, the
+    /// circuit is solved again. Returns the final solution.
     #[allow(clippy::too_many_arguments)]
     pub fn run(
         &mut self,
@@ -563,21 +593,7 @@ impl CogBench {
         base: &Faults,
         dt: f64,
     ) -> Settled {
-        let solve = |this: &CogBench,
-                     held: &BTreeSet<SymbolId>,
-                     clock: &mut crate::Clock,
-                     seen: Option<&Settled>| {
-            let mut faults = base.clone();
-            this.overlay(&mut faults, seen.map(|s| (netlist, s)));
-            settle_faulted(project, netlist, manual, forced, held, clock, &faults)
-        };
-        let first = solve(self, held, clock, None);
-        // Driven potentials come from the first solution's terminals.
-        let first = if self.bound.iter().any(|b| b.live) {
-            solve(self, &first.energized.clone(), clock, Some(&first))
-        } else {
-            first
-        };
+        let first = self.resolve(project, netlist, manual, forced, held, clock, base);
         self.step_on(project, netlist, first, manual, forced, clock, base, dt)
     }
 

@@ -1,0 +1,469 @@
+//! Cogs: device behaviour for the live view (`sim.cogs`, Simulate > Cogs).
+//!
+//! A cog is a `.cog.toml` file and a Structured Text program that say how a
+//! device behaves: which terminals it senses, which contacts it switches,
+//! which terminal it drives. Devices that share behaviour share one file.
+//! The engine is `novo_sim::cog`; this module is the window (the library
+//! folder, assigning a cog to the selected device, a monitor of what each
+//! cog senses and does) and the glue that lets the live view run them.
+//!
+//! Cog files are shared between people, so they are untrusted: the engine
+//! runs them in the sandboxed interpreter with a tight watchdog and refuses
+//! anything outside the cog's own folder. The project keeps a copy of every
+//! cog it uses (project properties `cog:<file>` and `cog:<file>:st`), so a
+//! project opens and runs on another computer without the library folder.
+//! Credit: the idea of cogs came from the GitHub user thetooth.
+
+use std::path::{Path, PathBuf};
+
+use eframe::egui;
+use novo_core::{DeviceId, Project, Value};
+use novo_sim::cog::{COG_KEY, Cog, CogBench, CogError, list_cogs, load_cog};
+
+use super::{Level, NovoApp};
+
+/// The cogs that ship with the program, as `(file, program file, texts)`.
+const EXAMPLES: [(&str, &str, &str, &str); 3] = [
+    (
+        "pnoz-x3p.cog.toml",
+        "pnoz-x3p.st",
+        include_str!("../../../assets/cogs/pnoz-x3p.cog.toml"),
+        include_str!("../../../assets/cogs/pnoz-x3p.st"),
+    ),
+    (
+        "on-delay-relay.cog.toml",
+        "on-delay-relay.st",
+        include_str!("../../../assets/cogs/on-delay-relay.cog.toml"),
+        include_str!("../../../assets/cogs/on-delay-relay.st"),
+    ),
+    (
+        "phase-failure-relay.cog.toml",
+        "phase-failure-relay.st",
+        include_str!("../../../assets/cogs/phase-failure-relay.cog.toml"),
+        include_str!("../../../assets/cogs/phase-failure-relay.st"),
+    ),
+];
+
+/// The folder the person's own cogs live in.
+pub(super) fn cog_folder() -> Option<PathBuf> {
+    novo_storage::profile::data_dir().map(|d| d.join("KoperCAD").join("cogs"))
+}
+
+fn toml_key(file: &str) -> String {
+    format!("cog:{file}")
+}
+
+fn st_key(file: &str) -> String {
+    format!("cog:{file}:st")
+}
+
+/// A cog the project carries a copy of.
+fn embedded(project: &Project, file: &str) -> Option<Result<Cog, CogError>> {
+    let props = &project.info().properties;
+    let (Some(Value::Text(toml)), Some(Value::Text(st))) =
+        (props.get(&toml_key(file)), props.get(&st_key(file)))
+    else {
+        return None;
+    };
+    Some(Cog::from_texts(file, toml, st))
+}
+
+/// What the live view keeps about cogs.
+#[derive(Default)]
+pub(crate) struct CogsLive {
+    pub(super) window: bool,
+    bench: CogBench,
+    folder: Option<PathBuf>,
+    library: Vec<(String, Result<Cog, CogError>)>,
+    loaded: bool,
+    /// The project revision the bench was bound for.
+    synced: Option<u64>,
+    /// What the last import or example write said.
+    note: String,
+}
+
+impl CogsLive {
+    /// Reads the library folder again.
+    pub(super) fn reload(&mut self) {
+        self.folder = cog_folder();
+        self.library = self.folder.as_deref().map(list_cogs).unwrap_or_default();
+        self.loaded = true;
+        // Devices that name a library cog bind to the new text.
+        self.synced = None;
+    }
+
+    /// Binds the bench to the project when it changed. True when any device
+    /// runs a cog.
+    pub(crate) fn sync(&mut self, project: &Project) -> bool {
+        if !self.loaded {
+            self.reload();
+        }
+        if self.synced != Some(project.revision()) {
+            let library = &self.library;
+            self.bench
+                .sync(project, &|file| match embedded(project, file).or_else(|| {
+                    library
+                        .iter()
+                        .find(|(n, _)| n == file)
+                        .map(|(_, r)| r.clone())
+                }) {
+                    Some(Ok(cog)) => Ok(cog),
+                    Some(Err(e)) => Err(e.to_string()),
+                    None => Err("not found in the project or the cogs folder".into()),
+                });
+            self.synced = Some(project.revision());
+        }
+        !self.bench.is_empty()
+    }
+
+    pub(crate) fn bench_mut(&mut self) -> &mut CogBench {
+        &mut self.bench
+    }
+
+    /// Back to rest: program state and outputs cleared.
+    pub(crate) fn reset(&mut self) {
+        self.bench.reset();
+    }
+
+    /// Whether any device runs a cog (the live view then keeps repainting).
+    pub(crate) fn running(&self) -> bool {
+        !self.bench.is_empty()
+    }
+}
+
+/// The device the selection belongs to.
+fn selected_device(app: &NovoApp) -> Option<DeviceId> {
+    let symbol = app.selected_symbol()?;
+    app.backend.document()?.project().symbol(symbol)?.device()
+}
+
+/// Writes a cog (and its program) into `folder`.
+fn write_cog(folder: &Path, cog: &Cog) -> Result<(), String> {
+    std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
+    let program = folder.join(&cog.spec.program);
+    if let Some(parent) = program.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    std::fs::write(&program, &cog.st).map_err(|e| e.to_string())?;
+    std::fs::write(folder.join(&cog.name), &cog.toml).map_err(|e| e.to_string())
+}
+
+impl NovoApp {
+    /// `sim.cogs`: the window opens; the live view starts when a cog is run.
+    pub(in crate::app) fn open_cogs(&mut self) {
+        let cogs = &mut self.wb.live.cogs;
+        cogs.reload();
+        cogs.window = true;
+    }
+
+    /// Adds the cogs that ship with the program to the library folder.
+    fn cogs_add_examples(&mut self) {
+        let Some(folder) = cog_folder() else {
+            self.wb.live.cogs.note = "No folder for cogs on this computer".into();
+            return;
+        };
+        let mut written = 0;
+        for (file, _, toml, st) in EXAMPLES {
+            if let Ok(cog) = Cog::from_texts(file, toml, st) {
+                match write_cog(&folder, &cog) {
+                    Ok(()) => written += 1,
+                    Err(e) => {
+                        self.wb.live.cogs.note = format!("{file}: {e}");
+                        return;
+                    }
+                }
+            }
+        }
+        self.wb.live.cogs.note = format!("{written} example cogs added");
+        self.wb.live.cogs.reload();
+    }
+
+    /// Picks a `.cog.toml` and copies it with its program into the library.
+    fn cogs_import(&mut self) {
+        let Some(path) = crate::dialogs::FileDialog::new()
+            .add_filter("Cog", &["toml"])
+            .pick_file()
+        else {
+            return;
+        };
+        let (Some(folder), Some(file)) = (
+            path.parent(),
+            path.file_name().map(|n| n.to_string_lossy().into_owned()),
+        ) else {
+            return;
+        };
+        let note = match load_cog(folder, &file) {
+            Ok(cog) => match cog_folder().map(|lib| write_cog(&lib, &cog)) {
+                Some(Ok(())) => format!("{file} added"),
+                Some(Err(e)) => format!("{file}: {e}"),
+                None => "No folder for cogs on this computer".into(),
+            },
+            Err(e) => format!("{file}: {e}"),
+        };
+        let cogs = &mut self.wb.live.cogs;
+        cogs.note = note;
+        cogs.reload();
+    }
+
+    /// Gives `device` the cog `file`, or none. The project keeps a copy.
+    pub(in crate::app) fn assign_cog(&mut self, device: DeviceId, file: Option<&str>) {
+        let copy = file.and_then(|f| {
+            let project = self.backend.document()?.project();
+            embedded(project, f).and_then(Result::ok).or_else(|| {
+                self.wb
+                    .live
+                    .cogs
+                    .library
+                    .iter()
+                    .find(|(n, _)| n == f)
+                    .and_then(|(_, r)| r.clone().ok())
+            })
+        });
+        if file.is_some() && copy.is_none() {
+            self.message(Level::Warning, "That cog cannot be used");
+            return;
+        }
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let label = match file {
+            Some(_) => "Assign cog",
+            None => "Remove cog",
+        };
+        let name = file.map(str::to_owned);
+        let result = doc.transact(label.to_owned(), |tx| {
+            if let Some(cog) = &copy {
+                tx.set_info(|i| {
+                    i.properties
+                        .insert(toml_key(&cog.name), Value::Text(cog.toml.clone()));
+                    i.properties
+                        .insert(st_key(&cog.name), Value::Text(cog.st.clone()));
+                })?;
+            }
+            tx.set_property(device, COG_KEY, name.map(Value::Text))
+        });
+        match result {
+            Ok(((), changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.wb.live.invalidate();
+            }
+            Err(e) => self.message(Level::Error, e.to_string()),
+        }
+    }
+
+    /// The Cogs window.
+    pub(in crate::app) fn cogs_window(&mut self, ctx: &egui::Context) {
+        if !self.wb.live.cogs.window {
+            return;
+        }
+        let selected = selected_device(self);
+        let (tag_of, current_of) = match self.backend.document() {
+            Some(doc) => {
+                let project = doc.project();
+                let tag = selected
+                    .and_then(|d| project.device(d))
+                    .map(|d| d.tag.to_string());
+                let current = selected.and_then(|d| project.device(d)).and_then(|d| {
+                    match d.properties.get(COG_KEY) {
+                        Some(Value::Text(t)) => Some(t.clone()),
+                        _ => None,
+                    }
+                });
+                (tag, current)
+            }
+            None => (None, None),
+        };
+        let tags: std::collections::BTreeMap<DeviceId, String> = self
+            .backend
+            .document()
+            .map(|doc| {
+                doc.project()
+                    .devices()
+                    .map(|d| (d.id, d.tag.to_string()))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let live_on = self.wb.live.on;
+        let mut open = true;
+        let mut do_examples = false;
+        let mut do_import = false;
+        let mut do_folder = false;
+        let mut do_live = false;
+        let mut assign: Option<Option<String>> = None;
+        let cogs = &self.wb.live.cogs;
+        let folder_text = cogs
+            .folder
+            .as_ref()
+            .map(|p| p.display().to_string())
+            .unwrap_or_default();
+        super::panel::dialog(ctx, "Cogs", [620.0, 600.0])
+            .id(super::panel::keep_id(ctx, egui::Id::new("cogs_window")))
+            .open(super::panel::esc(ctx, &mut open))
+            .show(ctx, |ui| {
+                super::window_help::add(
+                    ui.ctx(),
+                    "A cog says how a device behaves in the live view: a .cog.toml file binds its terminals to a Structured Text program. Devices that share behaviour share one file. Select a device, press Use on a cog, then run live.",
+                );
+                ui.horizontal(|ui| {
+                    if ui.button("Import…").clicked() {
+                        do_import = true;
+                    }
+                    if ui.button("Add examples").clicked() {
+                        do_examples = true;
+                    }
+                    if ui.button("Open folder").clicked() {
+                        do_folder = true;
+                    }
+                    if !live_on && ui.button("Run live").clicked() {
+                        do_live = true;
+                    }
+                });
+                ui.weak(&folder_text);
+                if !cogs.note.is_empty() {
+                    ui.label(&cogs.note);
+                }
+                ui.separator();
+                match (&tag_of, &current_of) {
+                    (Some(tag), Some(file)) => {
+                        ui.horizontal(|ui| {
+                            ui.label(format!("{tag}: Cog: {}", cog_title(file)));
+                            if ui.button("Remove").clicked() {
+                                assign = Some(None);
+                            }
+                        });
+                    }
+                    (Some(tag), None) => {
+                        ui.label(format!("{tag}: no cog"));
+                    }
+                    _ => {
+                        ui.weak("Select a device");
+                    }
+                }
+                ui.add_space(4.0);
+                egui::ScrollArea::vertical()
+                    .id_salt("cogs_library")
+                    .max_height(170.0)
+                    .show(ui, |ui| {
+                        if cogs.library.is_empty() {
+                            ui.weak("No cogs yet: Add examples or Import");
+                        }
+                        for (file, result) in &cogs.library {
+                            ui.horizontal(|ui| {
+                                ui.label(cog_title(file));
+                                match result {
+                                    Ok(_) => {
+                                        if ui
+                                            .add_enabled(
+                                                selected.is_some(),
+                                                egui::Button::new("Use"),
+                                            )
+                                            .clicked()
+                                        {
+                                            assign = Some(Some(file.clone()));
+                                        }
+                                    }
+                                    Err(e) => {
+                                        ui.colored_label(ui.visuals().error_fg_color, e.to_string());
+                                    }
+                                }
+                            });
+                        }
+                    });
+                ui.separator();
+                monitor(ui, cogs, &tags);
+            });
+        if !open {
+            self.wb.live.cogs.window = false;
+        }
+        if do_examples {
+            self.cogs_add_examples();
+        }
+        if do_import {
+            self.cogs_import();
+        }
+        if do_folder && let Some(folder) = cog_folder() {
+            let _ = std::fs::create_dir_all(&folder);
+            let _ = open_folder(&folder);
+        }
+        if do_live && !self.wb.live.on {
+            self.toggle_live();
+        }
+        if let (Some(change), Some(device)) = (assign, selected) {
+            self.assign_cog(device, change.as_deref());
+        }
+    }
+}
+
+/// `pnoz-x3p.cog.toml` shown as `pnoz-x3p`.
+fn cog_title(file: &str) -> &str {
+    file.strip_suffix(".cog.toml").unwrap_or(file)
+}
+
+fn open_folder(path: &Path) -> std::io::Result<()> {
+    #[cfg(windows)]
+    let program = "explorer";
+    #[cfg(target_os = "macos")]
+    let program = "open";
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let program = "xdg-open";
+    std::process::Command::new(program)
+        .arg(path)
+        .spawn()
+        .map(|_| ())
+}
+
+/// What every running cog senses and does, and what is wrong with it.
+fn monitor(
+    ui: &mut egui::Ui,
+    cogs: &CogsLive,
+    tags: &std::collections::BTreeMap<DeviceId, String>,
+) {
+    let bench = &cogs.bench;
+    let issues = bench.issues();
+    for issue in &issues {
+        let tag = tags.get(&issue.device).map(String::as_str).unwrap_or("?");
+        ui.colored_label(
+            ui.visuals().error_fg_color,
+            format!("{tag}: {}", issue.text),
+        );
+    }
+    let devices: Vec<DeviceId> = bench.devices().collect();
+    if devices.is_empty() && issues.is_empty() {
+        ui.weak("No device runs a cog");
+        return;
+    }
+    egui::ScrollArea::vertical()
+        .id_salt("cogs_monitor")
+        .show(ui, |ui| {
+            for device in devices {
+                let Some(m) = bench.monitor(device) else {
+                    continue;
+                };
+                let tag = tags.get(&device).map(String::as_str).unwrap_or("?");
+                ui.label(
+                    egui::RichText::new(format!("{tag}  Cog: {}", cog_title(&m.model))).strong(),
+                );
+                let bits = |list: &[(novo_sim::program::Address, bool)]| {
+                    list.iter()
+                        .map(|(a, v)| format!("{a} {}", if *v { "1" } else { "0" }))
+                        .collect::<Vec<_>>()
+                        .join("   ")
+                };
+                ui.label(format!("in   {}", bits(&m.inputs)));
+                ui.label(format!("out  {}", bits(&m.outputs)));
+                if !m.variables.is_empty() {
+                    ui.weak(
+                        m.variables
+                            .iter()
+                            .map(|(n, v)| format!("{n} = {v}"))
+                            .collect::<Vec<_>>()
+                            .join("   "),
+                    );
+                }
+                ui.add_space(4.0);
+            }
+        });
+}
+
+#[cfg(test)]
+mod tests;

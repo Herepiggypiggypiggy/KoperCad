@@ -1,0 +1,18 @@
+# A phase failure relay with a fault output: the relay 15-18 closes while all three phases are
+# present for 1 s; the fault terminal F is driven from the supply on A1 when a phase is missing.
+[behavior]
+kind = "plc_program"
+program = "phase-failure-relay.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["L1", "N"] }
+"%IX0.1" = { sense = "powered", terminals = ["L2", "N"] }
+"%IX0.2" = { sense = "powered", terminals = ["L3", "N"] }
+"%IX0.3" = { sense = "powered", terminals = ["A1", "N"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["15", "18"]], rest = "open" }
+"%QX0.1" = { action = "drive_potential", terminal = "F", source = "A1", reference = "N" }
+
+[behavior.params]
+settle = 1
