@@ -122,7 +122,7 @@ const fn r(
     }
 }
 
-use Status::{Checked, Corrected, PointsElsewhere};
+use Status::{Checked, Corrected, PointsElsewhere, Unchecked};
 
 /// Every IEC 60204-1 rule, checked against the 2018 edition.
 pub static IEC_CLAUSES: &[ClauseRef] = &[
@@ -244,6 +244,20 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         &["9.2.2"],
         Corrected,
         "Was 9.2.2, which only defines the categories. 9.2.3.4.2 says an emergency stop is category 0 or 1.",
+    ),
+    r(
+        "iec60204.estop-reset",
+        "9.2.5.4",
+        &[],
+        Unchecked,
+        "Latching and manual reset of an emergency stop follow ISO 13850 and the 60204-1 emergency stop clauses; the exact sub-clause was not read in the 2018 edition.",
+    ),
+    r(
+        "iec60204.coil-return",
+        "9.4.3.1",
+        &[],
+        Unchecked,
+        "The practical layout of method a) of the control circuit insulation fault clause: the coil return on the reference conductor, the switching on the other side. Not read in the 2018 edition.",
     ),
     r(
         "iec60204.pushbutton-colour",

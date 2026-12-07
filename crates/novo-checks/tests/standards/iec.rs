@@ -531,6 +531,30 @@ fn an_emergency_stop_is_category_0_or_1() {
 }
 
 #[test]
+fn an_emergency_stop_latches_and_resets_by_hand() {
+    let mut g = golden();
+    let s0 = g.s0;
+    assert_passes(&g, &id("estop-reset"));
+    g.prop(s0, "latching", false);
+    assert_fails(&g, &id("estop-reset"), "does not latch");
+    g.prop(s0, "latching", true);
+    g.prop(s0, "reset", "auto");
+    assert_fails(&g, &id("estop-reset"), "resets automatically");
+    g.prop(s0, "reset", "manual");
+    assert_passes(&g, &id("estop-reset"));
+    g.clear(s0, "latching");
+    g.clear(s0, "reset");
+    assert_unknown(&g, &id("estop-reset"), "without `latching`");
+}
+
+#[test]
+fn coils_have_one_side_on_the_reference_conductor() {
+    let g = golden();
+    // The golden control circuit switches the 24 V side and returns on 0 V.
+    assert_passes(&g, &id("coil-return"));
+}
+
+#[test]
 fn push_button_colours_follow_their_function() {
     let mut g = golden();
     let (s1, s2) = (g.s1, g.s2);
