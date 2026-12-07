@@ -863,6 +863,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
 | 247601-simulate-motor-start-kit-controls | Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside | Simulate | both |  | 13 | - |
 | 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
+| 24800-cogs-safety-relay | Cogs: safety relay with monitored start | Schematic | 1366x768 |  | 39 | - |
+| 24801-cogs-assign-to-device | Cogs: add the examples and use one on the selected device | Schematic | 1366x768 |  | 35 | - |
+| 24802-cogs-pnoz-x3p-user-sample | Cogs: the PNOZ X3P sample from the feedback, dual channel, monitored start, status output | Schematic | 1366x768 |  | 24 | - |
 | 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
 | 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |
 | 2486-docked-inspector-by-default-1366x768 | The Inspector opens docked in the right strip, its tag field at the top (1366x768) | Windows | 1366x768 |  | 17 | - |
@@ -883,8 +886,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2503-reports-and-commissioning-breadcrumb | Top bar: Reports and Commissioning name the way, project / workspace / what is shown, not the page behind | Workspaces | both |  | 16 | - |
 | 2505-navigator-current-row-follows-workspace-1366 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1366x768 |  | 8 | - |
 | 2505b-navigator-current-row-follows-workspace-1920 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1920x1080 |  | 6 | - |
-| 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 24 | - |
-| 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 24 | - |
+| 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 25 | - |
+| 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |
 | 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
 | 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |

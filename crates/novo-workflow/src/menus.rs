@@ -928,7 +928,9 @@ mod tests {
             ("Reports", 18),
             // 25: one Simulate row merged in parallel with the ratchet (#1734) and was
             // counted by no PR; it stays until the rail move lands.
-            ("Simulate", 25),
+            // 26: "Cogs: device behaviour" (custom device models) needs a menu row; no rail or
+            // panel holds it.
+            ("Simulate", 26),
             ("Help", 15),
         ];
         let mut total = 0;
@@ -946,7 +948,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 205, "the menus hold {total} rows");
+        assert!(total <= 206, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File
