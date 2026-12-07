@@ -14,6 +14,9 @@ pub const MOUNT_REACH_MM: f64 = 15.0;
 /// How close a device's side gets to the end of its rail or to a neighbour
 /// before it lines up with it, mm.
 pub const ALONG_SNAP_MM: f64 = 6.0;
+/// How far past the end of a full rail a device may be dropped and still be
+/// taken onto it, making the rail longer, mm.
+pub const EXTEND_REACH_MM: f64 = 30.0;
 
 /// The top edge (or left edge, on a vertical rail) of a device of the given
 /// extent across the rail run, when the rail's line is at `line`.
@@ -29,6 +32,10 @@ pub struct Mount {
     pub at: (f64, f64),
     /// Distance from the rail's start to the device's near edge along the run.
     pub offset: f64,
+    /// The length the rail must be cut to for the device to stand on it, when
+    /// the device lies past the rail's end (see [`snap_to_rail_extending`]);
+    /// `None` when the rail already holds it.
+    pub grow_to: Option<f64>,
 }
 
 /// Snaps the footprint `size` (width, height as it lies on the plate) with
@@ -46,7 +53,31 @@ pub fn snap_to_rail(
     at: (f64, f64),
     gap: f64,
 ) -> Option<Mount> {
+    snap_to_rail_extending(rails, others, device, size, at, gap, None)
+}
+
+/// [`snap_to_rail`] that lets a rail grow. When the room left on the rail
+/// is taken by its neighbours and the device is dragged past the rail's end,
+/// it stands past the end instead of being pulled back onto a neighbour, and
+/// [`Mount::grow_to`] says how long the rail then has to be (the devices plus
+/// the end allowance at the end, in cut steps). `limit` is the farthest point
+/// along the run the rail may reach (the plate's usable edge); `None` never
+/// grows a rail.
+pub fn snap_to_rail_extending(
+    rails: &[Rail],
+    others: &[Placement],
+    device: u64,
+    size: (f64, f64),
+    at: (f64, f64),
+    gap: f64,
+    limit: Option<(f64, f64)>,
+) -> Option<Mount> {
     let (w, h) = size;
+    let extra_reach = if limit.is_some() {
+        EXTEND_REACH_MM
+    } else {
+        0.0
+    };
     let mut best: Option<(f64, Mount)> = None;
     for r in rails {
         // Across the run the device is centred on the line; along it, the
@@ -60,14 +91,57 @@ pub fn snap_to_rail(
         let off_line = (across_at + across_extent / 2.0 - line).abs();
         if off_line > MOUNT_REACH_MM
             || along_at + along_extent <= start
-            || along_at >= start + r.length
+            || along_at >= start + r.length + extra_reach
         {
             continue;
         }
         let mut along = along_at;
+        let mut grow_to = None;
         // Stand on the rail: inside its run when the device is shorter than it.
         if along_extent <= r.length {
-            along = along.clamp(start, start + r.length - along_extent);
+            let inside = along.clamp(start, start + r.length - along_extent);
+            let room = |a: f64| {
+                !others
+                    .iter()
+                    .filter(|p| p.id != device && on_same_line(p, r))
+                    .any(|p| {
+                        let f = p.footprint();
+                        let (lo, hi) = if r.vertical {
+                            (f.y, f.bottom())
+                        } else {
+                            (f.x, f.right())
+                        };
+                        a < hi + gap - 1e-9 && a + along_extent > lo - gap + 1e-9
+                    })
+            };
+            // Past the end with no room left inside: the rail grows, as far
+            // as the plate allows.
+            let end_limit = limit.map(|(x, y)| if r.vertical { y } else { x });
+            let wants_more = along_at > inside + 0.5;
+            if wants_more
+                && !room(inside)
+                && let Some(end_limit) = end_limit
+            {
+                let beyond = others
+                    .iter()
+                    .filter(|p| p.id != device && on_same_line(p, r))
+                    .map(|p| {
+                        let f = p.footprint();
+                        if r.vertical { f.bottom() } else { f.right() }
+                    })
+                    .fold(start + r.length - along_extent, f64::max);
+                let a = along_at.max(beyond + gap);
+                let new_end = a + along_extent;
+                let new_len = crate::stock::round_up(new_end + crate::stock::RAIL_END_MM - start);
+                if start + new_len <= end_limit + 1e-9 && room(a) {
+                    along = a;
+                    grow_to = Some(new_len.max(r.length));
+                } else {
+                    along = inside;
+                }
+            } else {
+                along = inside;
+            }
         }
         let mut targets = vec![start];
         for p in others.iter().filter(|p| p.id != device) {
@@ -90,6 +164,12 @@ pub fn snap_to_rail(
         {
             along = t;
         }
+        if grow_to.is_some() {
+            // A neighbour snap may have moved the device a little.
+            let len =
+                crate::stock::round_up(along + along_extent + crate::stock::RAIL_END_MM - start);
+            grow_to = Some(len.max(r.length));
+        }
         let across = rail_mount_top(line, across_extent);
         let mount = Mount {
             rail: r.id,
@@ -99,6 +179,7 @@ pub fn snap_to_rail(
                 (along, across)
             },
             offset: along - start,
+            grow_to,
         };
         if best.is_none_or(|(d, _)| off_line < d) {
             best = Some((off_line, mount));
@@ -292,5 +373,76 @@ mod tests {
         assert_eq!(off_the_line(&q, &rail()), Some(45.0));
         let far = placed(3, 500.0, 355.0, 45.0, 90.0, Some(7));
         assert_eq!(off_the_line(&far, &rail()), None);
+    }
+
+    fn short_rail() -> Rail {
+        Rail {
+            length: 100.0,
+            ..rail()
+        }
+    }
+
+    /// Two 45 mm devices fill a 100 mm rail starting at x 50.
+    fn full_rail() -> Vec<Placement> {
+        vec![
+            placed(1, 50.0, 355.0, 45.0, 90.0, Some(7)),
+            placed(2, 100.0, 355.0, 45.0, 90.0, Some(7)),
+        ]
+    }
+
+    #[test]
+    fn a_device_dragged_past_the_end_of_a_full_rail_makes_the_rail_longer() {
+        let m = snap_to_rail_extending(
+            &[short_rail()],
+            &full_rail(),
+            3,
+            (45.0, 90.0),
+            (160.0, 360.0),
+            SNAP_GAP_MM,
+            Some((500.0, 700.0)),
+        )
+        .unwrap();
+        assert_eq!(m.rail, 7);
+        assert_eq!(m.at, (160.0, 355.0));
+        // Its right edge is 205; the rail starts at 50 and keeps 10 mm past
+        // the device, in 5 mm steps.
+        assert_eq!(m.grow_to, Some(165.0));
+        assert_eq!(
+            mounted_on(
+                &[Rail {
+                    length: 165.0,
+                    ..short_rail()
+                }],
+                (45.0, 90.0),
+                m.at
+            )
+            .map(|r| r.0),
+            Some(7)
+        );
+    }
+
+    #[test]
+    fn a_rail_never_grows_past_the_plate_or_when_there_is_room_or_without_a_limit() {
+        let drag = |limit: Option<(f64, f64)>, placed: &[Placement], x: f64| {
+            snap_to_rail_extending(
+                &[short_rail()],
+                placed,
+                3,
+                (45.0, 90.0),
+                (x, 360.0),
+                SNAP_GAP_MM,
+                limit,
+            )
+        };
+        // The plate ends at 200: a device ending at 205 does not fit.
+        let m = drag(Some((200.0, 700.0)), &full_rail(), 160.0).unwrap();
+        assert_eq!(m.grow_to, None);
+        // No limit given: the plain snap, as before (nothing past the end).
+        assert!(drag(None, &full_rail(), 160.0).is_none());
+        // Room left on the rail: it stays inside and the rail keeps its length.
+        let one = [placed(1, 50.0, 355.0, 45.0, 90.0, Some(7))];
+        let m = drag(Some((500.0, 700.0)), &one, 160.0).unwrap();
+        assert_eq!(m.grow_to, None);
+        assert!(m.at.0 + 45.0 <= 150.0 + 1e-9);
     }
 }

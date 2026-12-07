@@ -253,6 +253,13 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "9.2.3.4.2 makes the emergency stop category 0 or 1, gives it priority, says resetting must not restart the machine and refers to ISO 13850 for the function. 10.7 is only placement and device type.",
     ),
     r(
+        "iec60204.estop-priority",
+        "9.2.3.4.2",
+        &["10.7"],
+        Checked,
+        "9.2.3.4.2 gives the emergency stop priority; ISO 13850 4.1.1 (2006 edition, a newer edition exists) says it overrides all other functions and modes in every operating mode and that a start command has no effect until the manual reset. The rule only finds a two-terminal switching element drawn across the emergency stop contact; software or safety-relay logic is not judged.",
+    ),
+    r(
         "iec60204.coil-return",
         "9.4.3.1.2",
         &["9.4.3.1"],
@@ -300,6 +307,41 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         &["9.4.3.1.2", "9.4.3.1.3", "9.4.3.1.4", "9.4.3.1.5"],
         Checked,
         "Four methods (a to d) limit the effect of an insulation fault in control circuits; the rule asks that one is declared and traces the circuit for it: common conductor on protective earth (a), not on it with an insulation monitor (b), centre tap on it (c); d is accepted as declared.",
+    ),
+    r(
+        "iec60204.supply-terminal-marking",
+        "5.1",
+        &["13.1"],
+        PointsElsewhere,
+        "Clause 5.1 asks for incoming supply terminals to be clearly marked per IEC 60445. The letter codes themselves are in 60445, which is not on file.",
+    ),
+    r(
+        "iec60204.pe-terminal-marking",
+        "5.2",
+        &["13.2.2"],
+        Checked,
+        "5.2 asks for an external PE terminal per incoming supply, marked with the letters PE (IEC 60445). The rule checks the marking; presence and size of that terminal are not checked yet.",
+    ),
+    r(
+        "iec60204.pe-terminal-present",
+        "5.2",
+        &["Table 1"],
+        Checked,
+        "Each incoming supply needs an external PE terminal in the same compartment, sized for the copper protective conductor of Table 1. The strip stands in for the compartment.",
+    ),
+    r(
+        "iec60204.min-section",
+        "12.2",
+        &["Table 5"],
+        Checked,
+        "Table 5 gives the copper floors by kind (single-core flexible or solid, multicore), use (main, control, data) and place (inside or outside an enclosure). Data circuits (0.08 mm²) are not judged.",
+    ),
+    r(
+        "iec60204.voltage-drop",
+        "12.5",
+        &[],
+        Checked,
+        "Main-circuit cable drop from the supply to the load at most 5 % of nominal voltage in normal operation; starting is not covered for main circuits.",
     ),
 ];
 

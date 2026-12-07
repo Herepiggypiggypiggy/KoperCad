@@ -86,6 +86,9 @@ pub(super) fn visible(
 impl NovoApp {
     /// Opens a centre with nothing picked.
     pub(super) fn open_centre(&mut self, kind: Centre) {
+        // An export toast ("Open folder") would sit under the window; the
+        // centre's own result line says the same.
+        self.dismiss_toasts();
         self.wb.shell.centre = Some(CentreWindow::new(kind));
     }
 
@@ -279,7 +282,7 @@ impl NovoApp {
         let stale = self.output_is_stale(&record);
         if stale {
             ui.label(
-                egui::RichText::new("The project changed after this was written.")
+                egui::RichText::new("Project changed since")
                     .small()
                     .color(pal.warning),
             );

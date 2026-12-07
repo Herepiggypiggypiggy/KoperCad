@@ -1,0 +1,14 @@
+@title (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in
+@area Schematic
+@sizes 1920x1080
+# Readiness plan T5: at 57 % zoom the junction dot (0.7 mm) was under a pixel, so a junction, a connected end and an open end looked alike.
+open_starter_example
+wait 30
+expect_scene "end markers: junction dots"
+expect_scene_not "pin dots 0,"
+shot fit-zoom
+check_layout
+scroll 960 540 -3 line ctrl
+wait 10
+shot zoomed-in
+check_layout

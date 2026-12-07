@@ -13,6 +13,11 @@ pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
     shared::supply_disconnect(e, s, set, IEC_SUPPLY_DISCONNECT, IEC_DISCONNECT_LOCKABLE);
     shared::earth_connection(e, s, IEC_PE_CONNECTION);
     shared::pe_size_metric(e, s, IEC_PE_SIZE);
+    shared::supply_terminal_marking(e, s, IEC_SUPPLY_MARKING);
+    shared::pe_terminal_marking(e, s, IEC_PE_MARKING);
+    shared::pe_terminal_present(e, s, IEC_PE_PRESENT);
+    shared::min_section(e, s, set, IEC_MIN_SECTION);
+    shared::voltage_drop(e, s, set, IEC_VOLTAGE_DROP);
     shared::ampacity_rule(e, s, set, IEC_CONDUCTOR_AMPACITY, shared::Tables::Iec);
     let scheme = Scheme::iec60204(e);
     shared::colours(
@@ -52,6 +57,7 @@ pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
         IEC_STOP_CATEGORY,
     );
     shared::estop_reset(e, s, IEC_ESTOP_RESET);
+    shared::estop_priority(e, s, IEC_ESTOP_PRIORITY);
     shared::coil_return(e, s, IEC_COIL_RETURN);
     shared::pushbutton_colours(e, s, IEC_PUSHBUTTON_COLOUR);
     shared::indicator_colours(e, s, IEC_INDICATOR_COLOUR);

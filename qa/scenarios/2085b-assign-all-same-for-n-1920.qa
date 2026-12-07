@@ -10,9 +10,9 @@ text "Push button NO"
 wait 10
 key Return
 wait 20
-click 400 300
+click 700 300
 wait 10
-click 600 300
+click 900 300
 wait 10
 key Escape
 key ctrl+k
@@ -23,7 +23,7 @@ wait 20
 expect "Pick one"
 expect "Assign 0 parts"
 shot before-same
-click 591 409
+click 591 404
 wait 5
 expect "Same for 1"
 expect "Assign 1 part"
