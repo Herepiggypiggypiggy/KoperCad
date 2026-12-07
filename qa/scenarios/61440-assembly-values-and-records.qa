@@ -1,0 +1,63 @@
+@title Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports
+@area Check
+# The starter example has a prospective current of 6 kA. An Icw of 4 kA is below it, so 10.11 fails and says so; a Ui below Un is a problem on the Ratings tab; a record saved on an item shows as Recorded, and undo removes it.
+open_starter_example
+wait 20
+key ctrl+k
+text Assembly
+wait 5
+key Return
+wait 15
+click_text "Rated operational voltage Un" #2
+text 400
+key Tab
+wait 4
+click_text "Rated insulation voltage Ui" #2
+text 300
+key Tab
+wait 4
+click_text "Rated short-time withstand Icw" #2
+text 4
+key Tab
+wait 6
+shot ratings-typed
+expect "Ui is below Un"
+check_layout
+click_text "Design"
+wait 6
+expect "Failed"
+expect "assembly is rated 4 kA"
+shot design-failed
+click_text "Degree of protection (IP)"
+wait 4
+click_text "Record name"
+text A. Tester
+click_text "Record reference"
+text IP report 7
+click_text "Save record"
+wait 8
+expect "1 recorded or not applicable"
+shot design-recorded
+check_layout
+key ctrl+z
+wait 8
+expect_not "1 recorded or not applicable"
+expect "0 recorded or not applicable"
+shot design-undone
+click_text "Routine"
+wait 6
+click_text "Dielectric properties"
+wait 4
+click_text "Record name"
+text J. Tester
+click_text "Record value"
+text 0.5
+click_text "Save record"
+wait 8
+expect "1 of 9 items done"
+shot routine-recorded
+check_layout
+click_text "Export PDF"
+wait 15
+expect_file "~/Documents/KoperCAD/*assembly 61439.pdf" 1500
+keep_file "~/Documents/KoperCAD/*assembly 61439.pdf"

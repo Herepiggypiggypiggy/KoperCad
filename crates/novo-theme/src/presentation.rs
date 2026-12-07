@@ -1024,6 +1024,11 @@ pub const TABLE: &[Presentation] = &[
         "Electrical inputs",
     ),
     row("check.safety", d(&drawn::ESTOP), "Safety functions"),
+    row(
+        "check.assembly",
+        p(icons::CLIPBOARD_TEXT),
+        "Assembly (IEC 61439)",
+    ),
     row("check.next_problem", p(icons::CARET_DOWN), "Next problem"),
     row(
         "check.previous_problem",

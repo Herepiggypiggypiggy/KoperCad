@@ -667,9 +667,28 @@ fn earth_fault_protection_is_judged_when_wanted() {
     assert_passes_or_na(&g, &id("earth-fault-protection"));
 }
 
+/// Joins the 0 V (L-) feed of the control circuit to a protective-earth feed,
+/// the way method a) wires it.
+fn earth_the_common(g: &mut Golden) {
+    let (page, pe, l_minus) = (g.page, g.pe, g.l_minus);
+    g.edit(|tx, _| {
+        let feed_minus = tx
+            .project()
+            .symbols()
+            .find(|s| matches!(s.role, SymbolRole::PotentialFeed { potential } if potential == l_minus))
+            .map(|s| s.id)
+            .unwrap();
+        let mut d = Draw::new(tx, page);
+        let feed_pe = d.feed(pe);
+        d.wire(feed_minus, 0, feed_pe, 0);
+        Ok(())
+    });
+}
+
 #[test]
-fn control_insulation_method_is_declared_and_marked() {
+fn control_insulation_method_is_declared_and_traced() {
     let mut g = golden();
+    // The golden machine states method d): a dc supply with no transformer.
     assert_passes(&g, &id("control-insulation-fault"));
     g.project_prop("machine.control_insulation_method", None);
     assert_unknown(
@@ -677,15 +696,50 @@ fn control_insulation_method_is_declared_and_marked() {
         &id("control-insulation-fault"),
         "control_insulation_method",
     );
+    g.project_prop("machine.control_insulation_method", Some("x".into()));
+    assert_unknown(&g, &id("control-insulation-fault"), "use a, b, c or d");
+
+    // Method a): the common conductor must be on protective earth.
+    g.project_prop("machine.control_insulation_method", Some("a".into()));
+    assert_fails(
+        &g,
+        &id("control-insulation-fault"),
+        "L- is not connected to protective earth",
+    );
+    earth_the_common(&mut g);
+    assert_passes(&g, &id("control-insulation-fault"));
+
+    // Method b): unearthed with a monitor; an earthed common contradicts it.
     g.project_prop("machine.control_insulation_method", Some("b".into()));
     assert_fails(
         &g,
         &id("control-insulation-fault"),
         "needs an insulation monitor",
     );
-    g.project_prop("machine.control_insulation_method", Some("x".into()));
-    assert_unknown(&g, &id("control-insulation-fault"), "use a, b, c or d");
-    g.project_prop("machine.control_insulation_method", Some("d".into()));
+    assert_fails(
+        &g,
+        &id("control-insulation-fault"),
+        "is connected to protective earth",
+    );
+
+    // Method c): needs a transformer with a centre tap, which this machine lacks.
+    g.project_prop("machine.control_insulation_method", Some("c".into()));
+    assert_unknown(
+        &g,
+        &id("control-insulation-fault"),
+        "centre tap on protective earth",
+    );
+}
+
+#[test]
+fn control_insulation_method_b_passes_with_a_monitor_and_an_unearthed_common() {
+    let mut g = golden();
+    g.project_prop("machine.control_insulation_method", Some("b".into()));
+    let k1 = g.k1;
+    g.edit(|tx, _| {
+        set(tx, k1, "insulation_monitor", true);
+        Ok(())
+    });
     assert_passes(&g, &id("control-insulation-fault"));
 }
 

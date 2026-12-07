@@ -181,7 +181,7 @@ rules! {
     IEC_CONTROL_INSULATION_FAULT = "iec60204.control-insulation-fault", Iec60204, "9.4.3.1",
         "Insulation faults in control circuits", Warning,
         "Control circuits are arranged so that an insulation fault cannot cause unintended starting, a dangerous movement or a machine that cannot be stopped: one of the four methods a) to d) is chosen, and the marks of that method are present.",
-        "The project property `machine.control_insulation_method` (a, b, c or d); for b) a device or part with `insulation_monitor = true`, for a) a control common conductor on a protective-earth net.",
+        "The project property `machine.control_insulation_method` (a, b, c or d); for a) the 0 V, L- or neutral potential of the control devices connected to protective earth, for b) a device or part with `insulation_monitor = true` and the common conductor not on protective earth, for c) a transformer pin named CT, MID or CENTRE on protective earth.",
         None;
 
     // ----- NFPA 79 -------------------------------------------------------
