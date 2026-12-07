@@ -57,6 +57,9 @@ pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
         IEC_STOP_CATEGORY,
     );
     shared::estop_reset(e, s, IEC_ESTOP_RESET);
+    shared::estop_station(e, s, IEC_ESTOP_STATION);
+    shared::estop_label(e, s, IEC_ESTOP_LABEL);
+    shared::estop_priority(e, s, IEC_ESTOP_PRIORITY);
     shared::coil_return(e, s, IEC_COIL_RETURN);
     shared::pushbutton_colours(e, s, IEC_PUSHBUTTON_COLOUR);
     shared::indicator_colours(e, s, IEC_INDICATOR_COLOUR);

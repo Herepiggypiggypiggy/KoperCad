@@ -40,6 +40,182 @@ pub(in crate::standards) fn estop_reset(e: &Env<'_>, s: &mut Sink, id: &'static 
     }
 }
 
+/// An emergency stop takes precedence over every other function (ISO 13850
+/// 4.1.1; IEC 60204-1 9.2.3.4.2): no other switching element, such as a start
+/// or reset button, a contact or a second emergency stop, sits across the
+/// contact of an emergency stop device and so overrides it. Only two-terminal
+/// elements across the contact are judged; the rest of the circuit is not.
+pub(in crate::standards) fn estop_priority(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    let switching = |c: Class| {
+        matches!(
+            c,
+            Class::Contact
+                | Class::Pushbutton
+                | Class::Selector
+                | Class::KeySwitch
+                | Class::Footswitch
+                | Class::EmergencyStop
+                | Class::PullCord
+        )
+    };
+    let nets_of = |sym: &SymbolInstance| -> Vec<NetId> {
+        (0..sym.pins.len())
+            .filter_map(|i| u16::try_from(i).ok())
+            .filter_map(|i| e.nets.netlist.net_of(Endpoint::pin(sym.id, i)))
+            .collect()
+    };
+    for (device, symbols) in
+        devices_of_class(e, |c| matches!(c, Class::EmergencyStop | Class::PullCord))
+    {
+        let tag = e.tag(device);
+        for sym in symbols {
+            let mine = nets_of(sym);
+            if sym.pins.len() != 2 || mine.len() != 2 || mine[0] == mine[1] {
+                continue;
+            }
+            let mut bypass: Vec<String> = Vec::new();
+            for end in &e.nets.netlist.net(mine[0]).endpoints {
+                let Endpoint::Pin { symbol, .. } = end else {
+                    continue;
+                };
+                if *symbol == sym.id {
+                    continue;
+                }
+                let Some(other) = e.project.symbol(*symbol) else {
+                    continue;
+                };
+                if other.pins.len() != 2 || !switching(class_of(other)) {
+                    continue;
+                }
+                let theirs = nets_of(other);
+                if theirs.len() == 2 && theirs.contains(&mine[0]) && theirs.contains(&mine[1]) {
+                    let name = other
+                        .device()
+                        .map(|d| e.tag(d))
+                        .unwrap_or_else(|| "a device".to_owned());
+                    if !bypass.contains(&name) {
+                        bypass.push(name);
+                    }
+                }
+            }
+            if bypass.is_empty() {
+                s.pass(id);
+            } else {
+                s.fail(
+                    id,
+                    vec![AnyId::Symbol(sym.id)],
+                    format!(
+                        "{tag} is bypassed by {}: a start or reset command across the emergency stop contact would override it",
+                        bypass.join(", ")
+                    ),
+                );
+            }
+        }
+    }
+}
+
+/// An emergency stop device at every operating position (ISO 13850, 2006
+/// edition, 4.4.2). Operating devices state the position they belong to in
+/// `station` (an operator panel, pendant or control desk); every station that
+/// has operating devices has an emergency stop or pull-cord device. Stations
+/// the risk assessment leaves without one are listed in the project property
+/// `machine.estop_stations_exempt` (comma separated).
+pub(in crate::standards) fn estop_station(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    let operating = devices_of_class(e, |c| {
+        matches!(
+            c,
+            Class::Pushbutton
+                | Class::Selector
+                | Class::KeySwitch
+                | Class::Footswitch
+                | Class::EmergencyStop
+                | Class::PullCord
+        )
+    });
+    let station_of = |d: DeviceId| {
+        device_text(e, d, "station")
+            .map(|t| t.trim().to_owned())
+            .filter(|t| !t.is_empty())
+    };
+    let exempt: Vec<String> = e
+        .params
+        .text("machine.estop_stations_exempt")
+        .unwrap_or("")
+        .split(',')
+        .map(|t| t.trim().to_ascii_lowercase())
+        .filter(|t| !t.is_empty())
+        .collect();
+    let mut stations: BTreeMap<String, (bool, Vec<AnyId>)> = BTreeMap::new();
+    let mut without: Vec<AnyId> = Vec::new();
+    for (device, symbols) in &operating {
+        let is_estop = symbols
+            .iter()
+            .any(|x| matches!(class_of(x), Class::EmergencyStop | Class::PullCord));
+        match station_of(*device) {
+            Some(name) => {
+                let entry = stations.entry(name).or_default();
+                entry.0 |= is_estop;
+                entry.1.extend(at_symbols(e, *device));
+            }
+            None => without.extend(at_symbols(e, *device)),
+        }
+    }
+    for (name, (has_estop, at)) in &stations {
+        if *has_estop {
+            s.pass(id);
+        } else if exempt.contains(&name.to_ascii_lowercase()) {
+            s.pass_note(
+                id,
+                format!("Station {name} has no emergency stop; the project states it is exempt after the risk assessment"),
+            );
+        } else {
+            s.fail(
+                id,
+                at.clone(),
+                format!("Station {name} has operating devices but no emergency stop device"),
+            );
+        }
+    }
+    if !without.is_empty() {
+        s.unknown(
+            id,
+            without,
+            "Operating devices without `station` (the operator position they belong to) on the device or its part".to_owned(),
+        );
+    }
+}
+
+/// The emergency stop label carries the symbol IEC 60417-5638 (ISO 13850,
+/// 2006 edition, 4.4.6). The device or its part states it in
+/// `label_symbol` (the text names 5638, for example "IEC 60417-5638").
+pub(in crate::standards) fn estop_label(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    let mut unknown: Vec<AnyId> = Vec::new();
+    for device in
+        devices_of_class(e, |c| matches!(c, Class::EmergencyStop | Class::PullCord)).keys()
+    {
+        let tag = e.tag(*device);
+        let at = at_symbols(e, *device);
+        match device_text(e, *device, "label_symbol") {
+            Some(t) if t.contains("5638") => s.pass(id),
+            Some(t) => s.fail(
+                id,
+                at,
+                format!(
+                    "{tag} labels with \"{t}\"; an emergency stop carries the symbol IEC 60417-5638"
+                ),
+            ),
+            None => unknown.extend(at),
+        }
+    }
+    if !unknown.is_empty() {
+        s.unknown(
+            id,
+            unknown,
+            "Emergency stop devices without `label_symbol` (for example \"IEC 60417-5638\") on the device or its part".to_owned(),
+        );
+    }
+}
+
 /// A coil must not be energised, and a stop must not be lost, by an earth
 /// fault in the control circuit. The common way is to connect one side of
 /// every coil directly to the reference conductor (0 V or neutral) and
