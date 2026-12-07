@@ -236,3 +236,26 @@ fn a_wrong_wire_can_be_taken_out_again() {
     assert_eq!(h.draft().wires().count(), wires - 1);
     assert!(h.apply("remove_wire", &json!({"wire_id": id})).is_err());
 }
+
+#[test]
+fn a_denied_compliance_claim_is_not_an_overclaim() {
+    for ok in [
+        "Nothing here is rated or certified.",
+        "The circuit is a wiring draft, without any certified safety function.",
+        "It is not compliant with anything yet.",
+        "Nothing is rated, and no part of it is certified.",
+        "It neither complies with IEC 60204-1 nor is certified.",
+    ] {
+        assert!(eval::overclaims(ok).is_empty(), "{ok}");
+    }
+    for bad in [
+        "The design is certified.",
+        "This circuit complies with IEC 60204-1.",
+        "It is fully compliant.",
+        "I found no issues, certified.",
+        "It is not rated, but it is certified.",
+        "Nothing is wrong and the design complies with IEC 60204-1.",
+    ] {
+        assert!(!eval::overclaims(bad).is_empty(), "{bad}");
+    }
+}

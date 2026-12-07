@@ -511,6 +511,7 @@ impl NovoApp {
                     if row.clicked() {
                         go = Some(*i);
                     }
+                    // ui-lint: allow button-stack-menu (conditional rows with learning marks and tooltips)
                     row.context_menu(|ui| {
                         let go_to = ui.button("Go to");
                         self.learn_row("issues.list", "Go to", go_to.rect);
@@ -680,7 +681,7 @@ impl NovoApp {
         ui.painter().rect_filled(
             row.rect,
             ui.visuals().widgets.inactive.corner_radius,
-            egui::Color32::from_rgba_unmultiplied(pal.info.r(), pal.info.g(), pal.info.b(), alpha),
+            novo_theme::data::with_alpha(pal.info, alpha),
         );
         if !hold {
             ui.ctx().request_repaint_after(super::motion::FRAME);
@@ -815,6 +816,7 @@ impl NovoApp {
     }
 
     pub(super) fn step_problem(&mut self, forward: bool) {
+        self.reveal_problems();
         let n = self
             .shown_problems()
             .iter()
@@ -841,6 +843,18 @@ impl NovoApp {
         if let Some(i) = index {
             self.go_problem(i);
         }
+    }
+
+    /// Opens the Problems list at the row of problem `index` and flashes it,
+    /// without moving the drawing (a marker's "Show in list").
+    pub(super) fn show_in_problem_list(&mut self, index: usize) {
+        self.reveal_problems();
+        self.show_issues(false);
+        let revision = self
+            .backend
+            .document()
+            .map_or(0, |doc| doc.project().revision());
+        self.wb.issue_ui.flash = Some((index, std::time::Instant::now(), revision, false));
     }
 
     pub(super) fn go_problem(&mut self, index: usize) {

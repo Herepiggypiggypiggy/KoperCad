@@ -13,7 +13,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 06-fixture-aml-import | AutomationML import (hoist feeder) | Fixtures | both |  | 17 | 20 |
 | 07-autowire-pin-kind | Auto-wiring by pin kind: a motor below a coil is not wired to it | Schematic | 1366x768 |  | 20 | - |
 | 08-autopilot | Autopilot fills in the example, Ready to build meter | Reports | both |  | 27 | 23 |
-| 08b-autopilot-issues-1920 | (1920) A wire that breaks the project's house wire rules is listed in Issues | Reports | 1920x1080 |  | 43 | - |
+| 08b-autopilot-issues-1920 | (1920) A wire that breaks the project's house wire rules is listed in Issues | Reports | 1920x1080 |  | 44 | - |
 | 09-ask-claude | Ask Claude is off by default and says so | Assistant | both |  | 32 | - |
 | 10-journey-export | Journey: example project to PDF, Excel, CSV and workshop pack | Journeys | both |  | 20 | 22 |
 | 100-cabinet-emc-left-out | Cabinet plate: EMC view says how many wires with no duct route are left out | Cabinet | 1920x1080 |  | 19 | - |
@@ -102,7 +102,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1600-cooling-tower-shorts | Shorts in a drawn cooling tower are listed in Issues: PE on a phase, two phases bridged at a breaker | Checks | both |  | 9 | - |
 | 1601-heat-cancel-stops-and-gives-the-button-back | Heat: Cancel on a running simulation stops it and the Simulate button comes back | 3D | both |  | 14 | - |
 | 1602-3d-heat-cloud-and-slice-solids | 3D Heat: the cloud is visible at its default and the slice shows device cuts, not holes | 3D | both |  | 28 | - |
-| 1603-outline-multi-select-flyout | Several pages in the navigator on a small window: Ctrl and Shift click, drag as a block (Pages flyout) | Schematic | 1366x768 |  | 38 | - |
+| 1603-outline-multi-select-flyout | Several pages in the navigator on a small window: Ctrl and Shift click, drag as a block (Pages flyout) | Schematic | 1366x768 |  | 40 | - |
 | 1604-3d-vents-beside-whatif | 3D vents card with the Cooling what-if window open: the Heat window does not cover the card's buttons | 3D | both |  | 31 | - |
 | 161-emc-bonding-3d-1366 | 3D view: EMC Bonding layer on a painted plate, close-up of the drive at 1366x768 (weak bond outline, drive height) | 3D | 1366x768 |  | 18 | - |
 | 1610-build-banner-issues | Build mode: first step shows the design's open Issues next to the layout verdict | Cabinet | both |  | 16 | - |
@@ -343,8 +343,16 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 188005-language-file-with-bom-loads | Languages window: a language file saved with a byte order mark loads | Reports | both |  | 14 | - |
 | 188006-save-as-onto-a-damaged-project-is-refused | Save as onto a damaged project file refuses and says why | Project | both |  | 13 | - |
 | 188007-cad-file-with-order-number-after-other-words-is-checked | Add CAD files: a file named MCADPP0003371_3D_LC1D09BD is matched to LC1D09BD | Parts | both |  | 13 | - |
+| 188010-reversing-macro-on-grid-1366x768 | Place macro: a reversing starter lands with every symbol, pin, junction and wire corner on the grid | Schematic | 1366x768 |  | 21 | - |
+| 188011-reversing-macro-on-grid-1920x1080 | Place macro: a reversing starter lands with every symbol, pin, junction and wire corner on the grid | Schematic | 1920x1080 |  | 21 | - |
+| 188012-snap-to-grid-repairs-off-grid-symbol | Edit > Snap to grid: a symbol placed on a 2.5 mm grid is put on the 4 mm grid | Schematic | both |  | 30 | - |
 | 188200-example-has-incoming-supply-strip | Example: the incoming supply strip -X0 is in the drawing, the wire list and the terminal plan | Reports | both |  | 23 | - |
 | 188300-supply-macro-has-incoming-terminals | Three-phase supply macro: L1 L2 L3 enter at terminals above the main switch | Parts | both |  | 18 | - |
+| 188400-quiet-markers-guard | Quiet markers: no triangle for unfinished work until F8 asks for it | Schematic | both |  | 22 | - |
+| 188401-3d-crowd-badges-guard | 3D crowd rule: a crowded cabinet shows a few count badges, not a field of triangles | 3D | both |  | 11 | - |
+| 188402-marker-shows-in-problem-list | Markers: every marker's popover has Show in list, which opens the Problems list at its row | Schematic | 1366x768 |  | 14 | - |
+| 188403-marker-shows-in-problem-list-1920x1080 | Markers: every marker's popover has Show in list, which opens the Problems list at its row | Schematic | 1920x1080 |  | 14 | - |
+| 188404-cabinet-crowd-badges-guard | Cabinet plate: a crowded plate shows a few count badges, not a triangle per device | Cabinet | both |  | 9 | - |
 | 189-workpack-vent-cards | Work cards: the Heat panel's grilles become cut-out cards | 3D | both |  | 19 | - |
 | 18900-enclosure-spec-wide-emc | Chosen enclosure, big box: EMC-22 flags the low cavity resonance | Check | both |  | 24 | - |
 | 18901-enclosure-spec-small-depth | Chosen enclosure, small box: depth error, no resonance note | Check | both |  | 22 | 20 |
@@ -427,7 +435,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 20115-recovered-copy-names-the-repaired-plate | Recover a damaged project: the report names the cabinet whose plate was repaired | Cabinet | both |  | 10 | - |
 | 20130-library-gaps-palette | New library folders, search words and wrapped tile names in the Place palette | Schematic | both |  | 33 | - |
 | 20140-reopen-state | Reopen keeps zoom, F2 refuses several objects, read-only Save says why, File menu order | Journeys | both |  | 48 | - |
-| 2015-quiet-autowire-1920 | Placing proposes wires, triangles do not block wiring, cable takes all cores | Schematic | 1920x1080 |  | 40 | - |
+| 2015-quiet-autowire-1920 | Placing proposes wires, triangles do not block wiring, cable takes all cores | Schematic | 1920x1080 |  | 42 | - |
 | 20160-pages-and-coil-click | Pages: new page after this sorts in place, structure filter, Properties refuses a dot | Schematic | 1366x768 |  | 37 | - |
 | 20161-pages-1920 | Pages at 1920x1080: new page after this sorts in place, structure filter, count matches rows | Schematic | 1920x1080 |  | 20 | - |
 | 20162-drawer-keeps-the-drawing-put | Opening and closing the devices drawer keeps the drawing where it is | Layout | both |  | 16 | 17 |
@@ -458,8 +466,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2042-heat-margin-words-hot-spots-and-heat-up-wide | (wide) 3D Heat: Hot spots rows and a Heat-up frame word the margin the way the number reads | Heat | 1920x1080 |  | 40 | - |
 | 2043-size-inside-below-ambient-and-fan-card | Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1366x768 |  | 22 | 19 |
 | 2044-size-inside-below-ambient-and-fan-card-wide | (wide) Size the enclosure: an inside limit below the ambient says no cooling can reach it | Cabinet | 1920x1080 |  | 22 | - |
-| 2045-vents-fan-card-and-insulation | Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1366x768 |  | 35 | - |
-| 2046-vents-fan-card-and-insulation-wide | (wide) Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1920x1080 |  | 35 | - |
+| 2045-vents-fan-card-and-insulation | Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1366x768 |  | 37 | - |
+| 2046-vents-fan-card-and-insulation-wide | (wide) Vents and fans: the fan card has no explanatory sentence and insulation reads "20 mm" once | 3D | 1920x1080 |  | 37 | - |
 | 2047-heat-panel-with-line-plot-dock | 3D Heat: the Plot along line dock leaves the Heat panel room to reach its buttons | 3D | 1366x768 |  | 33 | - |
 | 2048-heat-panel-with-line-plot-dock-wide | (wide) 3D Heat: the Plot along line dock leaves the Heat panel room to reach its buttons | 3D | 1920x1080 |  | 33 | - |
 | 2049-device-heat-limits-in-the-inspector | Cabinet inspector: load factor, max ambient, max surface and the estimate flag can be typed | Heat | 1366x768 |  | 44 | - |
@@ -498,10 +506,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2085-assign-all-same-for-n | Assign parts to all devices: "Same for N" gives one part to every row that offers the same parts | Parts | 1366x768 |  | 32 | - |
 | 2085b-assign-all-same-for-n-1920 | Assign parts to all devices (1920x1080): "Same for N" gives one part to every row that offers the same parts | Parts | 1920x1080 |  | 32 | - |
 | 2086-issues-duplicate-tag-selects-both | Issues list: a duplicate-tag row selects both symbols, chips are plural-correct | Schematic | both |  | 16 | - |
-| 2086b-triangle-steps-through-stacked-problems | Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal | Schematic | 1366x768 |  | 23 | - |
+| 2086b-triangle-steps-through-stacked-problems | Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal | Schematic | 1366x768 |  | 25 | - |
 | 2086c-chips-one-warning | Issues list chips: "1 warning", not "1 warnings" | Schematic | both |  | 13 | - |
 | 2086d-issues-rows-say-planning-value | Issues rows for calculated numbers end in (planning value) and still fit | Check | both |  | 11 | - |
-| 2086e-triangle-steps-1920 | Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal | Schematic | 1920x1080 |  | 23 | - |
+| 2086e-triangle-steps-1920 | Triangle on a duplicate tag: popover steps 1 of 2, one warning per unwired terminal | Schematic | 1920x1080 |  | 25 | - |
 | 209-learn-simulate-3d | Lesson walk: simulate-3d (3D view, Heat panel, Quick run, verdict, labels) | Learn | both |  | 57 | - |
 | 20900-rail-short-window | Left rail on every workspace keeps its foot reachable | Workspaces | both |  | 34 | - |
 | 20901-rail-short-window-900 | Left rail at 900x600 keeps its foot reachable | Workspaces | 900x600 |  | 43 | - |
@@ -525,7 +533,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21001-fixture-eplan-import | EPLAN project (PXF) import | Fixtures | both |  | 17 | - |
 | 21002-live-operate-explain | Live view: operate and explain | Schematic | 1366x768 |  | 16 | - |
 | 21003-autopilot-groups | Autopilot groups its list by protective device and follows the project's wire rules | Reports | both |  | 33 | - |
-| 21004-autopilot-issues | A wire that breaks the project's house wire rules is listed in Issues | Reports | 1366x768 |  | 43 | - |
+| 21004-autopilot-issues | A wire that breaks the project's house wire rules is listed in Issues | Reports | 1366x768 |  | 44 | - |
 | 21005-autopilot-neutral | A neutral wire that is not blue is listed in Issues under IEC 60204-1 | Reports | both |  | 13 | - |
 | 21006-live-no-supply | Live view says when no supply is defined | Schematic | both |  | 25 | - |
 | 21007-bench-cable | Bench cut list counts the motor cable once | Reports | both |  | 10 | - |
@@ -553,7 +561,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21028-duct-ends-trim | Cabinet: drag a duct's end handle shorter, then cut it to a stock length (1366x768) | Cabinet | 1366x768 |  | 33 | - |
 | 21029-heat-no-loss-data-neutral | Heat with no loss data on any device draws no field, no numbers and says why | Cabinet | both |  | 14 | - |
 | 2103-routes-stated-outside | Cabinet Routes: a stated wire outside the entry raises the rows of the supply leads | Cabinet | 1366x768 |  | 29 | - |
-| 21030-outline-multi-select | Several pages in the navigator: Ctrl and Shift click, drag them as a block (pinned outline) | Schematic | 1920x1080 |  | 36 | - |
+| 21030-outline-multi-select | Several pages in the navigator: Ctrl and Shift click, drag them as a block (pinned outline) | Schematic | 1920x1080 |  | 38 | - |
 | 21031-duct-crossing-issues | Cabinet: ducts that cross each other are an Issues finding | Cabinet | both |  | 10 | - |
 | 21032-place-all-duct-t-junctions | Cabinet: Place all lays the row ducts against the trunk's side, no duct over another | Cabinet | both |  | 15 | - |
 | 21033-inspector-sheet-cover | Inspector: selecting a device keeps the sheet and the title block clear, and Properties opens below the menu bar | Schematic | 1366x768 |  | 17 | - |
@@ -835,6 +843,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 24250-wire-list-needs-section-column | Wire list: the Needs mm² and Sizing columns are in view | Reports | both |  | 13 | - |
 | 24251-undersized-wire-in-the-issues-list | Issues: a wire thinner than its run needs is listed with the section it needs | Check | both |  | 8 | - |
 | 24252-wire-list-short-circuit-undersized | Wire list: a wire that cannot take the breaker's let-through energy says undersized | Reports | both |  | 11 | - |
+| 24253-thin-protective-wire-in-the-issues-list | Issues: a protective wire thinner than its phases need is listed as an error | Check | both |  | 7 | - |
 | 2430-drive-hoist-floor | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1366x768) | Simulate | 1366x768 |  | 27 | - |
 | 2430b-drive-hoist-floor-1920 | Drive hoist on the floor: the first lift takes up the rope and the run reports the snatch of the load (1920x1080) | Simulate | 1920x1080 |  | 27 | - |
 | 2431-drive-hoist-floor-property-section | Drive hoist property section: floor under the hook, rope stiffness and rope damping rows on the motor (1366x768) | Simulate | 1366x768 |  | 21 | - |
@@ -852,12 +861,39 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2461-lesson-pill-not-checking | The issue pill does not sit on "Checking..." through the Terminal strips lesson | Terminals | 1366x768 |  | 13 | 12 |
 | 2470-jumper-bar-across-skip | A jumper between neighbouring terminals draws its bridge bar | Terminals | 1366x768 |  | 28 | - |
 | 2471-jumper-bar-across-skip-1920 | A jumper between neighbouring terminals draws its bridge bar (1920x1080) | Terminals | 1920x1080 |  | 28 | - |
+| 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
+| 247601-simulate-motor-start-kit-controls | Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside | Simulate | both |  | 13 | - |
+| 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
+| 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
+| 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |
+| 2486-docked-inspector-by-default-1366x768 | The Inspector opens docked in the right strip, its tag field at the top (1366x768) | Windows | 1366x768 |  | 17 | - |
 | 2492-prefs-docked-inspector | Preferences docked beside the Inspector: every section and Done in view, Esc closes (1366x768) | Layout | 1366x768 |  | 27 | - |
 | 2493-cabinet-esc-cards | Esc closes the Place rules panel and the plate card; a letter used twice is flagged | Cabinet | both |  | 17 | 18 |
 | 2494-project-rules-esc | Esc closes the Project rules panel | Layout | both |  | 13 | - |
 | 2495-drawer-resize | Devices drawer stays open and docked under the canvas when the window is resized | Layout | both |  | 17 | - |
+| 2496-ui-kit-gallery | UI kit gallery: every kit control in dark and light, at both sizes | Layout | both |  | 45 | - |
+| 2498-cabinet-breadcrumb-names-the-surface | Cabinet: the breadcrumb names the location and the surface, not the schematic page behind it | Cabinet | both |  | 8 | - |
+| 2499-cabinet-item-menu-1366 | Navigator: right click on a cabinet surface offers Show this surface and Open in 3D | Windows | 1366x768 |  | 14 | - |
+| 2499b-cabinet-item-menu-1920 | (1920x1080) Navigator: right click on a cabinet surface offers Show this surface and Open in 3D | Windows | 1920x1080 |  | 14 | - |
 | 25-learn-predict | Predict-then-see lesson: question, answer, result | Learn | both |  | 22 | - |
 | 250-3d-heat-strip-room-short-window | 3D heat strip: the cabinet and panels stay where they are when the first result arrives (short window) | 3D | 1280x688 1366x768 |  | 17 | - |
+| 2500-3d-breadcrumb-names-the-cabinet | 3D view: the breadcrumb names the cabinet, not the schematic page behind it | 3D | both |  | 8 | - |
+| 2501-navigator-lists-devices-not-on-the-plate | Navigator: a cabinet with devices not on the plate lists them in a folder under the cabinet | Windows | 1366x768 |  | 6 | - |
+| 2502-not-on-the-plate-folder-place-all-1366 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1366x768 |  | 15 | - |
+| 2502b-not-on-the-plate-folder-place-all-1920 | Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan | Windows | 1920x1080 |  | 14 | - |
+| 2503-reports-and-commissioning-breadcrumb | Top bar: Reports and Commissioning name the way, project / workspace / what is shown, not the page behind | Workspaces | both |  | 16 | - |
+| 2505-navigator-current-row-follows-workspace-1366 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1366x768 |  | 8 | - |
+| 2505b-navigator-current-row-follows-workspace-1920 | Navigator: in 3D the cabinet row is the current one, in Reports no page row is (picture; the logic is a unit test) | Windows | 1920x1080 |  | 6 | - |
+| 2506-tree-cabinet-only-project-1366 | Project tree: a project with a cabinet and no pages opens in Cabinet, the Navigator lists the cabinet items and the breadcrumb names the plate | Windows | 1366x768 |  | 9 | - |
+| 2506b-tree-cabinet-only-project-1920 | Project tree: a project with a cabinet and no pages opens in Cabinet, the Navigator lists the cabinet items and the breadcrumb names the plate | Windows | 1920x1080 |  | 7 | - |
+| 2507-tree-schematic-only-project-1366 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1366x768 |  | 9 | - |
+| 2507b-tree-schematic-only-project-1920 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1920x1080 |  | 7 | - |
+| 2508-tree-mixed-project-1366 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1366x768 |  | 14 | - |
+| 2508b-tree-mixed-project-1920 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1920x1080 |  | 12 | - |
+| 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 25 | - |
+| 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |
+| 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
+| 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
@@ -1211,8 +1247,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 93-lesson-narrow-window | Longest lesson step in a narrow window | Learn | 1024x600 |  | 26 | - |
 | 94-lesson-after-build-mode | A lesson started after one that left Build mode open | Learn | both |  | 32 | - |
 | 9400-triangles-red-pill-and-list | Errors: red triangle in the pill and the list, both sizes | Schematic | both |  | 9 | - |
-| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 37 | - |
-| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 37 | - |
+| 9401-triangles-on-drawing-1366x768 | Schematic warnings are hollow triangles on the symbol (1366x768) | Schematic | 1366x768 |  | 40 | - |
+| 9402-triangles-on-drawing-1920x1080 | Schematic warnings are hollow triangles on the symbol (1920x1080) | Schematic | 1920x1080 |  | 40 | - |
 | 9410-cabinet-plate-triangle-1366x768 | Cabinet plate: a problem is a triangle on the plate, the pill counts it, Locate and Waive work (1366x768) | Cabinet | 1366x768 |  | 23 | - |
 | 94171-ask-claude-apply-after-refused-step | Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1366x768 | env | 34 | - |
 | 94171b-ask-claude-apply-after-refused-step | (1920) Ask Claude: a change set applies even after a refused step in the draft | Assistant | 1920x1080 | env | 34 | - |
@@ -1252,8 +1288,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 95101b-3d-shell-spec-a-1920 | 3D shell and door follow the chosen enclosure (spec a, synthetic) | Cabinet | 1920x1080 |  | 11 | - |
 | 95102-3d-shell-spec-b | 3D shell and door follow the chosen enclosure (spec b, synthetic) | Cabinet | 1366x768 |  | 11 | - |
 | 95102b-3d-shell-spec-b-1920 | 3D shell and door follow the chosen enclosure (spec b, synthetic) | Cabinet | 1920x1080 |  | 11 | - |
-| 9511-emc-triangles-popover-1366x768 | EMC findings are triangles on the drawing, with a popover and a fix preview (1366x768) | Check | 1366x768 |  | 34 | - |
-| 9512-emc-triangles-popover-1920x1080 | EMC findings are triangles on the drawing, with a popover and a fix preview (1920x1080) | Check | 1920x1080 |  | 34 | - |
+| 9511-emc-triangles-popover-1366x768 | EMC findings are triangles on the drawing, with a popover and a fix preview (1366x768) | Check | 1366x768 |  | 32 | - |
+| 9512-emc-triangles-popover-1920x1080 | EMC findings are triangles on the drawing, with a popover and a fix preview (1920x1080) | Check | 1920x1080 |  | 32 | - |
 | 9520-cooling-follows-enclosure-record | Cooling selection follows the enclosure record: catalogue size shows its source and the estimate notice | 3D | both |  | 30 | - |
 | 9521-cooling-enclosure-record-missing-depth | Cooling selection names the missing outside depth of the enclosure record | 3D | both |  | 28 | - |
 | 9522-job-flag-failed-import-1366x768 | A failed import is a red triangle in the top bar with a popover; a success clears it (1366x768) | Files | 1366x768 |  | 48 | 23 |
@@ -1291,7 +1327,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9612b-crane-model-motion-travel-1920 | Crane model in motion at 1920: the bridge of your own crane travels along its rails with a travel drive | Simulate | 1920x1080 |  | 42 | - |
 | 9613-crane-model-saved | Crane model is kept in the project: file, an edited role and the bridge axis survive save and reopen | Simulate | 1366x768 |  | 49 | - |
 | 97-cabinet-emc | Cabinet plate: EMC view of the drive example (classes, keep-clear bands, hot spots, exposure map) | Cabinet | both |  | 23 | - |
-| 9701-busbar-heat-tab | Calculations: Busbar heat tab (default bar, a 600 A bar, a bar that runs away) | Calculations | both |  | 32 | - |
+| 9701-busbar-heat-tab | Calculations: Busbar heat tab (default bar, a 600 A bar, a bar that runs away) | Calculations | 1366x768 |  | 32 | - |
+| 9701b-busbar-heat-tab-1920 | Calculations: Busbar heat tab (1920, default bar, a 600 A bar, a bar that runs away) | Calculations | 1920x1080 |  | 32 | - |
 | 9730-heat-follows-enclosure-spec-small | Heat: the cabinet follows the chosen enclosure (small synthetic enclosure) | Heat | 1366x768 |  | 19 | - |
 | 9731-heat-follows-enclosure-spec-large | Heat: the cabinet follows the chosen enclosure (large synthetic enclosure) | Heat | 1366x768 |  | 19 | - |
 | 9732-heat-follows-enclosure-spec-small-1920 | Heat: the cabinet follows the chosen enclosure (small synthetic enclosure) | Heat | 1920x1080 |  | 19 | - |

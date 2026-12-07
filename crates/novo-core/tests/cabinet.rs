@@ -377,3 +377,73 @@ fn moving_a_duct_moves_the_devices_on_it_and_deleting_it_leaves_them() {
     assert!(placements(&c.doc).iter().all(|p| p.rail.is_none()));
     assert_eq!(placements(&c.doc).len(), 2);
 }
+
+#[test]
+fn heat_setup_is_model_data_with_undo_and_the_old_properties_migrate() {
+    let mut doc = Document::default();
+    doc.execute(Command::AddStructure {
+        tag: DeviceTag::parse("+CAB1").unwrap(),
+        description: String::new(),
+        enclosure: true,
+    })
+    .unwrap();
+    let id = doc.project().structures().next().unwrap().id;
+    let heat = HeatSetup {
+        openings: vec![Opening {
+            kind: OpeningKind::FilterFan,
+            wall: HeatWall::Door,
+            u_mm: f64::NAN,
+            ..Opening::default()
+        }],
+        seal: Some(HeatSeal {
+            ip: SealClass::Ip65,
+            glands: 3,
+        }),
+        ..HeatSetup::default()
+    };
+    doc.execute(Command::SetHeatSetup {
+        structure: id,
+        heat: heat.clone(),
+    })
+    .unwrap();
+    let got = doc.project().get::<Structure>(id).unwrap().heat_setup();
+    assert_eq!(got.openings[0].u_mm, 0.0, "NaN is replaced");
+    assert_eq!(got.seal, heat.seal);
+    // One ordinary undo step, and it survives a JSON round trip.
+    let again = Project::from_json(&doc.project().to_json()).unwrap();
+    assert_eq!(again.get::<Structure>(id).unwrap().heat, got);
+    doc.undo().unwrap();
+    assert!(doc.project().get::<Structure>(id).unwrap().heat.is_empty());
+
+    // A structure that holds only the old text reads the same and migrates.
+    let mut s = doc.project().get::<Structure>(id).unwrap().clone();
+    s.properties.insert(
+        LEGACY_OPENINGS_KEY.into(),
+        Value::Text(r#"[{"kind":"Fan","wall":"Top"}]"#.into()),
+    );
+    assert_eq!(s.heat_setup().openings[0].kind, OpeningKind::Fan);
+    assert!(s.migrate_legacy_heat());
+    assert!(s.properties.is_empty() && s.heat.openings.len() == 1);
+    assert!(!s.migrate_legacy_heat());
+
+    // Not an enclosure: refused.
+    doc.execute(Command::AddStructure {
+        tag: DeviceTag::parse("=A1").unwrap(),
+        description: String::new(),
+        enclosure: false,
+    })
+    .unwrap();
+    let plain = doc
+        .project()
+        .structures()
+        .find(|s| !s.enclosure)
+        .unwrap()
+        .id;
+    assert!(
+        doc.execute(Command::SetHeatSetup {
+            structure: plain,
+            heat
+        })
+        .is_err()
+    );
+}

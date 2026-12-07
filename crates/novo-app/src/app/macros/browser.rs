@@ -583,6 +583,7 @@ impl NovoApp {
                             let mut folders = lib.folders();
                             folders.insert(0, String::new());
                             ui.add_enabled_ui(!read_only, |ui| {
+                            // ui-lint: allow raw-combo-box (an action list, nothing is selected)
                             egui::ComboBox::from_id_salt("macro_move")
                                 .selected_text("Move to...")
                                 .show_ui(ui, |ui| {

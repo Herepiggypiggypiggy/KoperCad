@@ -121,6 +121,7 @@ fn run_action(
         "number_wires" => number_wires(tx),
         "remove_device" => remove_device(tx, args),
         "remove_wire" => remove_wire(tx, args),
+        "clean_leftovers" => super::leftovers::clean(tx, args),
         "move_device" => move_device(tx, args),
         "make_room" => super::edit_ops::make_room(tx, env.library, args),
         "tidy_wires" => super::edit_ops::tidy_wires(tx, args),
@@ -463,6 +464,15 @@ pub fn catalogue() -> Vec<EditAction> {
             schema: json!({"type": "object", "properties": {"device": device}, "required": ["device"]}),
         },
         EditAction {
+            name: "clean_leftovers",
+            description: "Takes out what this draft left behind: interruption points and \
+                          terminals it created that have no wire at all. Nothing the project \
+                          already had is touched, and anything still wired (a lone interruption \
+                          point, an open pin) is listed in the answer, not removed. Call it before \
+                          your final run_checks on a machine build or after removing devices.",
+            schema: json!({"type": "object", "properties": {}}),
+        },
+        EditAction {
             name: "remove_wire",
             description: "Takes one wire out: the wire between pin from and pin to (tag:pin), or the one \
                           wire at pin from, or wire_id from section wires. Use it to undo a wrong \
@@ -789,6 +799,7 @@ fn place_macro(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, S
             .map(|p| (p.name.clone(), p.default.clone()))
             .collect(),
         wire_numbers: novo_workflow::macro_place::WireNumbers::Auto,
+        grid: None,
     };
     if let Some(given) = args["parameters"].as_object() {
         for (k, v) in given {
@@ -1019,6 +1030,15 @@ fn connect(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, Strin
         Some(v) => candidates.push((v, None)),
         None => {
             candidates.push((Vec::new(), None));
+            // Parallel runs (the three phases between neighbouring breakers) each get
+            // their own lane just above or below the pins, before going round the drawing.
+            for d in [5.0, 8.0, 11.0, 14.0, 17.0, 20.0, 24.0] {
+                let up = from.at.y.min(to.at.y) - d;
+                let down = from.at.y.max(to.at.y) + d;
+                for y in [up, down] {
+                    candidates.push((vec![Point::new(from.at.x, y), Point::new(to.at.x, y)], None));
+                }
+            }
             let right = novo_workflow::macro_place::free_origin(tx.project(), from.page, 0.0).x;
             for k in 1..=4 {
                 let x = right + 10.0 * f64::from(k);
@@ -1037,6 +1057,13 @@ fn connect(tx: &mut Tx<'_>, env: &Env<'_>, args: &Value) -> Result<String, Strin
         }
     }
     let Some((corners, channel)) = routed else {
+        // No route of our own and the person gave none: continue the wire with two
+        // interruption points of one name instead of failing (same as between pages).
+        if args["via"].is_null() {
+            return super::link::connect_across(tx, env, from, to, args).map(|said| {
+                format!("{said} (no clean route on the page, so the wire is continued by name)")
+            });
+        }
         return Err(
             "no clean route: every route tried would run along another wire. Give via \
                     points ([[x, y], ...] in mm) that go through free space, or move one of the \

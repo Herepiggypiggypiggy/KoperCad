@@ -31,6 +31,7 @@ use novo_core::{AnyId, Aspect, Command, DeviceTag, MountingPlate, PageId, PageKi
 use novo_layout::sizing::EnclosureSize;
 use novo_theme::{icons, tokens};
 
+pub(in crate::app) mod cabinet_rows;
 pub(in crate::app) mod items;
 pub(in crate::app) mod tree;
 use self::tree::{
@@ -152,6 +153,7 @@ type OutlineKey = (
     u64,
     usize,
     PageView,
+    super::project_tree::Filter,
     BTreeSet<String>,
 );
 
@@ -415,12 +417,24 @@ impl NovoApp {
         if self.ol.cache.as_ref().is_none_or(|c| c.key != key) {
             let page_rows = self.page_rows();
             let tree_rows = match self.backend.document() {
-                Some(doc) => tree::build(
-                    doc.project(),
-                    &page_rows,
-                    self.page_view,
-                    &self.ol.collapsed,
-                ),
+                Some(doc) => {
+                    let rows = tree::build(
+                        doc.project(),
+                        &page_rows,
+                        self.page_view,
+                        &self.ol.collapsed,
+                    );
+                    if self.page_view == PageView::Location {
+                        let rows = cabinet_rows::with_cabinet_items(
+                            doc.project(),
+                            rows,
+                            &self.ol.collapsed,
+                        );
+                        cabinet_rows::apply_filter(rows, self.tree_filter)
+                    } else {
+                        rows
+                    }
+                }
                 None => Vec::new(),
             };
             self.ol.cache = Some(OutlineCache {
@@ -629,6 +643,96 @@ impl NovoApp {
             self.perform(act);
         }
         closed
+    }
+
+    /// Whether a page row may read as the current one: only where the page
+    /// is what the workspace shows (the drawing, the commissioning walk). In
+    /// Cabinet, 3D and Reports the way is another row, or none.
+    pub(super) fn page_row_is_current_here(&self) -> bool {
+        use super::workspace::Workspace;
+        matches!(
+            self.workspace(),
+            Workspace::Schematic | Workspace::Commissioning
+        )
+    }
+
+    /// Whether the Cabinet or 3D workspace is showing this item's cabinet, surface
+    /// or rail now: such a row reads as the current one, like a page.
+    pub(super) fn item_is_shown(&self, row: &TreeRow) -> bool {
+        let RowKind::Item {
+            structure, item, ..
+        } = &row.kind
+        else {
+            return false;
+        };
+        let workspace = self.workspace();
+        let Some(doc) = self.backend.document() else {
+            return false;
+        };
+        let Some(s) = doc.project().structures().find(|s| s.id == *structure) else {
+            return false;
+        };
+        // The 3D view shows one enclosure: its cabinet row is the current one.
+        if workspace == super::workspace::Workspace::View3d {
+            return matches!(item, tree::CabinetItem::Cabinet)
+                && super::view3d::enclosure(doc.project(), self.cabinet.location.as_ref())
+                    == Some(*structure);
+        }
+        if workspace != super::workspace::Workspace::Cabinet {
+            return false;
+        }
+        if self.cabinet.location.as_ref() != Some(&s.tag) {
+            return false;
+        }
+        let plate = novo_layout::surfaces::MAIN_PLATE;
+        match item {
+            tree::CabinetItem::Cabinet => true,
+            tree::CabinetItem::Unplaced | tree::CabinetItem::Device(_) => false,
+            tree::CabinetItem::Surface(name) => {
+                self.cabinet.surface.as_deref().unwrap_or(plate) == name.as_str()
+            }
+            tree::CabinetItem::Rail { rail, .. } => self.cabinet.rails.selected == Some(rail.0),
+        }
+    }
+
+    /// Shows a cabinet item: its cabinet, on the plate, the surface or the
+    /// rail asked for. One click from the project tree to the workspace.
+    pub(super) fn open_cabinet_item(
+        &mut self,
+        structure: novo_core::StructureId,
+        item: &tree::CabinetItem,
+    ) {
+        let Some(tag) = self.backend.document().and_then(|d| {
+            d.project()
+                .structures()
+                .find(|s| s.id == structure)
+                .map(|s| s.tag.clone())
+        }) else {
+            return;
+        };
+        if self.cabinet.location.as_ref() != Some(&tag) {
+            self.cabinet.location = Some(tag);
+            self.cabinet.result = None;
+            self.cabinet.preview = None;
+            self.cabinet.surface_preview.clear();
+            self.cabinet.rails.selected = None;
+        }
+        let plate = novo_layout::surfaces::MAIN_PLATE;
+        match item {
+            tree::CabinetItem::Cabinet
+            | tree::CabinetItem::Unplaced
+            | tree::CabinetItem::Device(_) => {}
+            tree::CabinetItem::Surface(name) => {
+                self.cabinet
+                    .pick_surface((name != plate).then(|| name.clone()));
+                self.cabinet.rails.selected = None;
+            }
+            tree::CabinetItem::Rail { rail, .. } => {
+                self.cabinet.pick_surface(None);
+                self.cabinet.rails.selected = Some(rail.0);
+            }
+        }
+        self.switch_workspace(super::workspace::Workspace::Cabinet);
     }
 
     /// The Wires and Cables sections under the page tree: every wire by
@@ -884,17 +988,24 @@ impl NovoApp {
             .response
             .on_hover_text("Page, page group or cabinet, filed next to what you have open");
             {
-                let mut view = usize::from(self.page_view == PageView::Location);
-                let labels = [PageView::Function.label(), PageView::Location.label()];
-                let shown = self.page_view;
-                let picked = ui.scope(|ui| novo_theme::widgets::segmented(ui, &mut view, &labels));
-                picked.response.on_hover_text(shown.hover());
+                use super::project_tree::Filter;
+                let mut side = match self.tree_filter {
+                    Filter::All => 0,
+                    Filter::Schematic => 1,
+                    Filter::Cabinet => 2,
+                };
+                let picked = ui.scope(|ui| {
+                    novo_theme::widgets::segmented(ui, &mut side, &["All", "Pages", "Cabinet"])
+                });
+                picked.response.on_hover_text(
+                    "All: pages and cabinets under each location. Pages: schematic pages only. Cabinet: cabinets, plates, surfaces and rails only",
+                );
                 if picked.inner {
-                    self.page_view = if view == 0 {
-                        PageView::Function
-                    } else {
-                        PageView::Location
-                    };
+                    self.tree_filter = [Filter::All, Filter::Schematic, Filter::Cabinet][side];
+                    // Cabinet items live in the location-first tree.
+                    if self.tree_filter == Filter::Cabinet {
+                        self.page_view = PageView::Location;
+                    }
                 }
             }
         });
@@ -922,6 +1033,17 @@ impl NovoApp {
                     enabled: true,
                     keys: "",
                     why: "",
+                },
+                Item::Entry {
+                    label: if self.page_view == PageView::Location {
+                        "Page groups first".into()
+                    } else {
+                        "Locations first".into()
+                    },
+                    act: Act::ToggleView,
+                    enabled: self.tree_filter != super::project_tree::Filter::Cabinet,
+                    keys: "",
+                    why: "The Cabinet side is always by location",
                 },
             ];
             menu_items(ui, &items, &mut acts);
@@ -1036,6 +1158,7 @@ impl NovoApp {
             revision ^ ((pages as u64) << 48) ^ (self.ol.rows_epoch << 32),
             self.machine_generation() as usize,
             self.page_view,
+            self.tree_filter,
             self.ol.collapsed.clone(),
         )
     }
@@ -1056,7 +1179,8 @@ impl NovoApp {
             ui.scroll_to_rect(rect, Some(egui::Align::Center));
         }
         let current = matches!(&row.kind, RowKind::Page { page, sheet, .. }
-            if self.current_page == Some(*page) && self.wb.sheet_windows.sheet == *sheet && self.workspace() != super::workspace::Workspace::Cabinet);
+            if self.current_page == Some(*page) && self.wb.sheet_windows.sheet == *sheet && self.page_row_is_current_here());
+        let current = current || self.item_is_shown(row);
         let selected = self.ol.selected.as_deref() == Some(row.key.as_str())
             || matches!(&row.kind, RowKind::Page { page, .. } if self.ol.picked.contains(page));
         let x0 = rect.left() + 4.0 + row.depth as f32 * INDENT;
@@ -1132,6 +1256,16 @@ impl NovoApp {
                 (icons::FILE_TEXT, crate::theme::ui_palette().text_secondary)
             }
             RowKind::Page { .. } => (icons::FILE_DASHED, crate::theme::ui_palette().text_tertiary),
+            RowKind::Item { item, .. } => (
+                match item {
+                    tree::CabinetItem::Cabinet => icons::SQUARES_FOUR,
+                    tree::CabinetItem::Surface(_) => icons::SQUARE,
+                    tree::CabinetItem::Rail { .. } => icons::MINUS,
+                    tree::CabinetItem::Unplaced => icons::WARNING_CIRCLE,
+                    tree::CabinetItem::Device(_) => icons::CIRCLE,
+                },
+                crate::theme::ui_palette().text_secondary,
+            ),
             RowKind::Empty => ("", crate::theme::ui_palette().text_tertiary),
         };
         if !icon.is_empty() {
@@ -1203,6 +1337,7 @@ impl NovoApp {
                 }
             }
             RowKind::Empty => ("No pages yet".into(), String::new(), String::new()),
+            RowKind::Item { label, .. } => (label.clone(), String::new(), String::new()),
         };
         let is_node = matches!(row.kind, RowKind::Group { .. } | RowKind::Cabinet { .. });
         let label_color = match &row.kind {
@@ -1333,6 +1468,15 @@ impl NovoApp {
                     self.ol.picked.clear();
                     self.ol.anchor = Some(row.key.clone());
                     out.open = Some((*page, *sheet));
+                }
+                RowKind::Item {
+                    structure, item, ..
+                } => {
+                    out.acts.push(Act::OpenCabinetItem {
+                        structure: *structure,
+                        item: item.clone(),
+                    });
+                    self.ol.picked.clear();
                 }
                 _ if row.foldable => out.acts.push(Act::Fold(row.key.clone(), !folded)),
                 _ => {}
@@ -1766,6 +1910,23 @@ impl NovoApp {
                     ..Default::default()
                 });
                 self.switch_workspace(super::workspace::Workspace::Cabinet);
+            }
+            Act::OpenCabinetItem { structure, item } => self.open_cabinet_item(structure, &item),
+            Act::OpenIn3d(structure) => {
+                self.open_cabinet_item(structure, &tree::CabinetItem::Cabinet);
+                self.switch_workspace(super::workspace::Workspace::View3d);
+            }
+            Act::PlaceAllUnplaced(structure) => {
+                self.open_cabinet_item(structure, &tree::CabinetItem::Cabinet);
+                self.cabinet.pick_surface(None);
+                self.cabinet.place_all_next = true;
+            }
+            Act::ToggleView => {
+                self.page_view = if self.page_view == PageView::Location {
+                    PageView::Function
+                } else {
+                    PageView::Location
+                };
             }
             Act::Fold(key, shut) => {
                 if shut {
@@ -2280,6 +2441,16 @@ fn target_of(row: &TreeRow) -> Option<Target> {
         RowKind::Page { page, .. } => Some(Target::Page(*page)),
         RowKind::Generated { .. } => Some(Target::GeneratedHeader),
         RowKind::Empty => Some(Target::Background),
+        RowKind::Item {
+            structure,
+            location,
+            item,
+            ..
+        } => Some(Target::CabinetItem {
+            structure: *structure,
+            location: location.clone(),
+            item: item.clone(),
+        }),
     }
 }
 
@@ -2709,22 +2880,14 @@ impl NovoApp {
                             ui.end_row();
 
                             ui.label("Page group");
-                            egui::ComboBox::from_id_salt("cabinet_form_group")
-                                .selected_text(if form.group.is_empty() {
-                                    "No group".to_owned()
-                                } else {
-                                    group_name(&form.group)
-                                })
-                                .show_ui(ui, |ui| {
-                                    ui.selectable_value(&mut form.group, Vec::new(), "No group");
-                                    for g in &groups {
-                                        ui.selectable_value(
-                                            &mut form.group,
-                                            g.clone(),
-                                            group_name(g),
-                                        );
-                                    }
-                                });
+                            pick_or_none(
+                                ui,
+                                "cabinet_form_group",
+                                &mut form.group,
+                                "No group",
+                                &groups,
+                                &group_name,
+                            );
                             ui.end_row();
 
                             ui.label("");
@@ -2947,32 +3110,24 @@ impl NovoApp {
                         }
                         ui.end_row();
                         ui.label("Page group");
-                        egui::ComboBox::from_id_salt("props_group")
-                            .selected_text(if function.is_empty() {
-                                "No group".to_owned()
-                            } else {
-                                group_name(function)
-                            })
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(function, Vec::new(), "No group");
-                                for g in &groups {
-                                    ui.selectable_value(function, g.clone(), group_name(g));
-                                }
-                            });
+                        pick_or_none(
+                            ui,
+                            "props_group",
+                            function,
+                            "No group",
+                            &groups,
+                            &group_name,
+                        );
                         ui.end_row();
                         ui.label("Cabinet");
-                        egui::ComboBox::from_id_salt("props_cabinet")
-                            .selected_text(if location.is_empty() {
-                                "No cabinet".to_owned()
-                            } else {
-                                cabinet_name(location)
-                            })
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(location, Vec::new(), "No cabinet");
-                                for c in &cabinets {
-                                    ui.selectable_value(location, c.clone(), cabinet_name(c));
-                                }
-                            });
+                        pick_or_none(
+                            ui,
+                            "props_cabinet",
+                            location,
+                            "No cabinet",
+                            &cabinets,
+                            &cabinet_name,
+                        );
                         ui.end_row();
                     }
                     PropsForm::Level {
@@ -2996,26 +3151,38 @@ impl NovoApp {
                             ui.add(egui::TextEdit::singleline(description).desired_width(260.0));
                             ui.end_row();
                             ui.label("Enclosure");
-                            let current = match enclosure.and_then(|i| catalog.get(i)) {
-                                Some(e) => enclosure_text(e),
-                                None => "Keep the plate below".to_owned(),
-                            };
-                            egui::ComboBox::from_id_salt("props_enclosure")
-                                .selected_text(current)
-                                .width(250.0)
-                                .show_ui(ui, |ui| {
-                                    ui.selectable_value(enclosure, None, "Keep the plate below");
-                                    for (i, e) in catalog.iter().enumerate() {
-                                        ui.selectable_value(enclosure, Some(i), enclosure_text(e));
-                                    }
-                                });
+                            let mut owned = vec!["Keep the plate below".to_owned()];
+                            owned.extend(catalog.iter().map(enclosure_text));
+                            let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
+                            let mut at = enclosure
+                                .filter(|i| *i < catalog.len())
+                                .map_or(0, |i| i + 1);
+                            if novo_theme::kit::dropdown_sized(
+                                ui,
+                                "props_enclosure",
+                                &mut at,
+                                &labels,
+                                250.0,
+                            )
+                            .1
+                            {
+                                *enclosure = at.checked_sub(1);
+                            }
                             ui.end_row();
                             ui.label("Plate (mm)");
                             ui.horizontal(|ui| {
-                                ui.add(egui::DragValue::new(width).range(50.0..=5000.0).speed(5.0));
+                                ui.add(
+                                    novo_theme::kit::NumberField::new(width)
+                                        .range(50.0..=5000.0)
+                                        .step(5.0)
+                                        .width(72.0),
+                                );
                                 ui.label("x");
                                 ui.add(
-                                    egui::DragValue::new(height).range(50.0..=5000.0).speed(5.0),
+                                    novo_theme::kit::NumberField::new(height)
+                                        .range(50.0..=5000.0)
+                                        .step(5.0)
+                                        .width(72.0),
                                 );
                                 if !*has_plate {
                                     ui.weak("none yet");
@@ -3203,6 +3370,32 @@ pub(super) fn name_problem(text: &str) -> String {
     {
         Some(c) => format!("`{c}` is not allowed in a name: letters, digits, . and _"),
         None => "Give it a name".to_owned(),
+    }
+}
+
+/// A dropdown over `items` with a first entry for "none" (the empty path). A
+/// current value that is not among the items is shown as none.
+fn pick_or_none<T: Clone + PartialEq>(
+    ui: &mut egui::Ui,
+    id: &str,
+    current: &mut Vec<T>,
+    none_label: &str,
+    items: &[Vec<T>],
+    name: &dyn Fn(&[T]) -> String,
+) {
+    let mut owned = vec![none_label.to_owned()];
+    owned.extend(items.iter().map(|g| name(g)));
+    let labels: Vec<&str> = owned.iter().map(String::as_str).collect();
+    let mut at = if current.is_empty() {
+        0
+    } else {
+        items.iter().position(|g| g == current).map_or(0, |i| i + 1)
+    };
+    if novo_theme::kit::dropdown(ui, id, &mut at, &labels) {
+        *current = at
+            .checked_sub(1)
+            .map(|i| items[i].clone())
+            .unwrap_or_default();
     }
 }
 

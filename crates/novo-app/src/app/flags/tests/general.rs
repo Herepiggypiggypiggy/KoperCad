@@ -121,6 +121,18 @@ fn a_drawn_problem_gets_a_triangle_with_a_key_and_a_popover() {
         .unwrap();
     d.frame();
     d.frame();
+    // Unfinished work is quiet: free points warn only once asked for.
+    let is_triangle = |m: &&novo_canvas::Mark| {
+        matches!(
+            m.kind,
+            MarkKind::Warning | MarkKind::Error | MarkKind::Unchecked
+        )
+    };
+    let marks = &d.app.canvas.schematic_ref().unwrap().canvas.marks.list;
+    assert!(marks.iter().find(is_triangle).is_none());
+    d.app.reveal_problems();
+    d.frame();
+    d.frame();
     let marks = &d.app.canvas.schematic_ref().unwrap().canvas.marks.list;
     let triangles: Vec<_> = marks
         .iter()
@@ -132,6 +144,12 @@ fn a_drawn_problem_gets_a_triangle_with_a_key_and_a_popover() {
         })
         .collect();
     assert!(!triangles.is_empty(), "the free points are flagged");
+    // On the symbol's corner, not on a pin.
+    assert!(
+        triangles
+            .iter()
+            .all(|m| matches!(m.target, novo_canvas::MarkTarget::Item(_)))
+    );
     // The reason shows only in the popover: a mark carries no hover text.
     assert!(triangles.iter().all(|m| m.key != 0 && m.text.is_empty()));
     let id = novo_flags::FlagId(triangles[0].key);

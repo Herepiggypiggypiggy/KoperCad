@@ -1,0 +1,15 @@
+@title Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way
+@area Windows
+@sizes 1920x1080
+open_starter_example
+wait 20
+shot mixed-all
+check_layout
+click_text Cabinet #2
+wait 10
+shot mixed-cabinet-filter
+check_layout
+click_text Pages #2
+wait 10
+shot mixed-pages-filter
+check_layout

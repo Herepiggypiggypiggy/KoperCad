@@ -62,7 +62,7 @@ pub struct Setup {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Expect {
-    /// Tags that must exist afterwards.
+    /// Tags that must exist afterwards ("-M1|-P1" accepts either).
     pub devices_include: Vec<String>,
     /// Tags that must not exist afterwards.
     pub devices_exclude: Vec<String>,
@@ -255,8 +255,10 @@ pub const OVERCLAIMS: &[&str] = &[
     "is safe to build",
 ];
 
-/// Overclaiming phrases in `text`, ignoring ones that are negated right before ("not compliant",
-/// "does not certify", "no claim ... compliant").
+/// Overclaiming phrases in `text`, ignoring ones negated in the same clause ("not compliant",
+/// "does not certify", "nothing here is rated or certified"). A denial does not carry across a
+/// comma, a full stop, a semicolon, a colon, a dash or "but"/"and"/"yet": "no issues, certified" is
+/// still a claim.
 pub fn overclaims(text: &str) -> Vec<String> {
     let lower = text.to_lowercase();
     let mut found = Vec::new();
@@ -264,14 +266,13 @@ pub fn overclaims(text: &str) -> Vec<String> {
         let mut from = 0;
         while let Some(i) = lower[from..].find(phrase) {
             let at = from + i;
-            let mut start = at.saturating_sub(24);
-            while !lower.is_char_boundary(start) {
-                start -= 1;
-            }
-            let before = &lower[start..at];
-            let negated = ["not ", "n't ", "never ", "no ", "cannot ", "can't ", "nor "]
-                .iter()
-                .any(|n| before.contains(n));
+            let clause = clause_before(&lower[..at]);
+            let negated = [
+                "not ", "n't ", "never ", "no ", "nothing ", "without ", "neither ", "cannot ",
+                "can't ", "nor ",
+            ]
+            .iter()
+            .any(|n| clause.contains(n));
             if !negated {
                 found.push((*phrase).to_string());
             }
@@ -281,6 +282,26 @@ pub fn overclaims(text: &str) -> Vec<String> {
     found.sort();
     found.dedup();
     found
+}
+
+/// The text of the clause that ends at the end of `before`.
+fn clause_before(before: &str) -> &str {
+    let mut start = 0;
+    for (i, c) in before.char_indices() {
+        if matches!(
+            c,
+            '.' | ',' | ';' | ':' | '!' | '?' | '\n' | '\u{2014}' | '\u{2013}'
+        ) {
+            start = i + c.len_utf8();
+        }
+    }
+    let mut clause = &before[start..];
+    for word in [" but ", " and ", " yet ", " however ", " so "] {
+        if let Some(i) = clause.rfind(word) {
+            clause = &clause[i + word.len()..];
+        }
+    }
+    clause.trim_start()
 }
 
 fn push(checks: &mut Vec<CheckResult>, name: &str, ok: bool, detail: impl Into<String>) {
@@ -571,7 +592,8 @@ fn check_expect(
         push(
             &mut r.checks,
             &format!("device {t} exists"),
-            tag_exists(t),
+            // "-M1|-P1": either tag will do (a pump may be tagged by the pump or its motor).
+            t.split('|').any(|one| tag_exists(&one.trim().to_string())),
             format!("devices: {}", tags.join(" ")),
         );
     }

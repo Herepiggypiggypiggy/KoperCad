@@ -105,6 +105,7 @@ CommandInfo { id: "edit.cut", label: "Cut", group: "Edit", keywords: [], verbs: 
 CommandInfo { id: "edit.paste", label: "Paste", group: "Edit", keywords: ["smart", "next free tags"], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_keep_tags", label: "Paste, keep the original tags", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_in_place", label: "Paste in place", group: "Edit", keywords: ["same position"], verbs: [], arguments: [], needs: Clipboard }
+CommandInfo { id: "edit.snap_to_grid", label: "Snap to grid", group: "Edit", keywords: ["align", "off grid", "repair", "straighten", "dog leg", "misaligned"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "edit.duplicate", label: "Duplicate", group: "Edit", keywords: ["copy", "clone"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit", keywords: ["macro", "block", "reuse", "template", "library"], verbs: ["save macro"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
@@ -281,6 +282,7 @@ CommandInfo { id: "layout.reset", label: "Reset this workspace layout", group: "
 CommandInfo { id: "layout.reset_all", label: "Reset all workspace layouts", group: "View", keywords: ["layout", "panels", "default", "every workspace", "every size"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.numbers", label: "About the numbers", group: "View", keywords: ["estimate", "model", "planning value", "accuracy", "pfhd", "ampacity", "validated", "help"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.icon_gallery", label: "Icon gallery", group: "View", keywords: ["icons", "pictures", "symbols", "design", "glyphs", "rail"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.ui_kit_gallery", label: "UI kit gallery", group: "View", keywords: ["controls", "widgets", "components", "design", "kit", "number field", "switch"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.manual", label: "User manual", group: "View", keywords: ["help", "manual", "documentation", "docs", "guide", "handbook", "reference"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.context", label: "Help for this panel", group: "View", keywords: ["help", "f1", "this", "explain", "manual", "panel"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.whats_new", label: "What's new", group: "View", keywords: ["new", "changes", "release", "news", "help"], verbs: [], arguments: [], needs: Nothing }
@@ -507,6 +509,7 @@ Aliases { command: "help.whats_new", verbs: [], words: ["nieuw", "wat is nieuw",
 Aliases { command: "help.next_lesson", verbs: [], words: ["volgende les", "les doorgaan", "doorgaan met leren"] }
 Aliases { command: "help.numbers", verbs: [], words: ["over de getallen", "schatting", "model", "rekenwaarde"] }
 Aliases { command: "view.icon_gallery", verbs: [], words: ["pictogrammen", "iconen", "icoonbibliotheek"] }
+Aliases { command: "view.ui_kit_gallery", verbs: [], words: ["bedieningselementen", "componenten", "invoervelden", "ontwerp"] }
 Aliases { command: "help.learn", verbs: ["leren", "les"], words: ["leren", "training", "cursus", "uitleg"] }
 Aliases { command: "learn.next", verbs: [], words: ["les volgende stap", "les verder"] }
 Aliases { command: "learn.back", verbs: [], words: ["les vorige stap", "les terug"] }
@@ -581,6 +584,7 @@ Aliases { command: "edit.paste", verbs: [], words: ["plakken"] }
 Aliases { command: "edit.paste_keep_tags", verbs: [], words: ["plakken met originele tags"] }
 Aliases { command: "edit.paste_in_place", verbs: [], words: ["plakken op dezelfde plek"] }
 Aliases { command: "edit.duplicate", verbs: [], words: ["dupliceren", "kopie"] }
+Aliases { command: "edit.snap_to_grid", verbs: [], words: ["op raster zetten", "uitlijnen op raster"] }
 Aliases { command: "macro.save", verbs: ["macro opslaan"], words: ["opslaan als macro"] }
 Aliases { command: "macro.edit", verbs: ["macro bewerken"], words: ["bewerk macro", "macroparameters", "parameters bewerken"] }
 Aliases { command: "macro.place", verbs: ["macro plaatsen"], words: ["plaats macro", "macro"] }

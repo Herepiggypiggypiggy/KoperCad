@@ -7,9 +7,9 @@
 use eframe::egui;
 
 use super::preferences::{choice, section};
-use super::view3d_controls::Controls;
-use super::view3d_options::{ALL, ViewOption, read_control};
-use super::view3d_prefs::STARTABLE;
+use crate::app::view3d::controls::Controls;
+use crate::app::view3d::options::{ALL, ViewOption, read_control};
+use crate::app::view3d::prefs::STARTABLE;
 use crate::settings::{LENSES, START_VIEWS, View3dPrefs};
 
 /// What the startable options are right now, for "Use what is on now".
@@ -41,7 +41,7 @@ fn default_of(option: ViewOption) -> bool {
 
 /// Whether the option is on at start under `prefs`.
 fn at_start(prefs: &View3dPrefs, option: ViewOption) -> bool {
-    super::view3d_prefs::on_at_start(prefs, option, default_of(option))
+    crate::app::view3d::prefs::on_at_start(prefs, option, default_of(option))
 }
 
 /// Records the choice for one option; a choice equal to the default is not
@@ -111,13 +111,11 @@ pub(super) fn page(
                 format!("{name} {deg:.0}\u{b0}")
             })
     };
-    egui::ComboBox::from_id_salt("lens_pref")
-        .selected_text(lens_text(lens))
-        .show_ui(ui, |ui| {
-            for (id, _, _) in LENSES {
-                ui.selectable_value(&mut lens, id, lens_text(id));
-            }
-        });
+    let lenses: Vec<(&'static str, String)> = LENSES
+        .iter()
+        .map(|(id, _, _)| (*id, lens_text(id)))
+        .collect();
+    novo_theme::kit::dropdown_of(ui, "lens_pref", &mut lens, &lenses);
     ui.add_space(8.0);
     prefs.lens = if lens == "normal" { "" } else { lens }.into();
     let mut first: &'static str = START_VIEWS

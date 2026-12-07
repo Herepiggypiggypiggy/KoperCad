@@ -660,9 +660,9 @@ pub(super) fn advance(
     active.acc += frame_dt.clamp(0.0, 0.1);
     // Machine ports bound to controller signals command the modules (lane L5b).
     let commands = live.ctl.machine_commands().clone();
-    let wirings = super::controller_machine::wirings(
+    let wirings = super::controller::machine::wirings(
         &commands,
-        super::controller_machine::Loops {
+        super::controller::machine::Loops {
             hoists: &mut [],
             drive_hoists: &mut active.hl.modules,
             winches: &mut active.cw.modules,
@@ -844,33 +844,40 @@ fn duty_cycle_form(
     let running = duty.job.is_some();
     ui.add_enabled_ui(!running, |ui| {
         if hoists.len() > 1 {
-            egui::ComboBox::from_label("Hoist")
-                .selected_text(&hoists[duty.choice].0)
-                .show_ui(ui, |ui| {
-                    for (i, (tag, _)) in hoists.iter().enumerate() {
-                        ui.selectable_value(&mut duty.choice, i, tag);
-                    }
-                });
+            ui.horizontal(|ui| {
+                ui.label("Hoist");
+                let tags: Vec<&str> = hoists.iter().map(|h| h.0.as_str()).collect();
+                novo_theme::kit::dropdown(ui, "duty_hoist", &mut duty.choice, &tags);
+            });
         }
         egui::Grid::new("duty_form").num_columns(2).show(ui, |ui| {
             ui.label("Travel per stroke (m)");
             ui.add(
-                egui::DragValue::new(&mut duty.travel_m)
+                novo_theme::kit::NumberField::new(&mut duty.travel_m)
                     .range(0.1..=100.0)
-                    .speed(0.1),
+                    .step(0.1)
+                    .decimals(4),
             );
             ui.end_row();
             ui.label("Speed step (1 = slowest)");
-            ui.add(egui::DragValue::new(&mut duty.step).range(1..=4));
+            novo_theme::kit::count_field(ui, &mut duty.step, "", 1..=4);
             ui.end_row();
             ui.label("Pause at the top (s)");
-            ui.add(egui::DragValue::new(&mut duty.pause_top_s).range(0.0..=3600.0));
+            ui.add(
+                novo_theme::kit::NumberField::new(&mut duty.pause_top_s)
+                    .range(0.0..=3600.0)
+                    .decimals(4),
+            );
             ui.end_row();
             ui.label("Pause at the bottom (s)");
-            ui.add(egui::DragValue::new(&mut duty.pause_bottom_s).range(0.0..=3600.0));
+            ui.add(
+                novo_theme::kit::NumberField::new(&mut duty.pause_bottom_s)
+                    .range(0.0..=3600.0)
+                    .decimals(4),
+            );
             ui.end_row();
             ui.label("Cycles (up and down)");
-            ui.add(egui::DragValue::new(&mut duty.cycles).range(1..=5000));
+            novo_theme::kit::integer_field(ui, &mut duty.cycles, "", 1..=5000);
             ui.end_row();
         });
         ui.checkbox(
@@ -1100,7 +1107,7 @@ impl NovoApp {
                                 if let Some(list) = drivers.get(tag) {
                                     ui.weak(format!(
                                         "Controller: {}",
-                                        super::controller_machine::driver_line(list)
+                                        super::controller::machine::driver_line(list)
                                     ));
                                 }
                             });

@@ -10,6 +10,7 @@ novo-util.workspace = true
 novo-core.workspace = true
 novo-numbering.workspace = true
 novo-symbols.workspace = true
+novo-wiring.workspace = true
 thiserror.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -543,6 +543,19 @@ pub(super) fn place_of(
 }
 
 impl NovoApp {
+    /// The part being checked (a tag or wire number), for the breadcrumb.
+    pub(in crate::app) fn commissioning_target_label(&mut self) -> Option<String> {
+        let project = self.backend.document()?.project();
+        let mode = self.wb.modes.commissioning.as_mut()?;
+        let target = mode.selected?;
+        let index = mode.index(project);
+        index
+            .all()
+            .iter()
+            .find(|i| i.target == target)
+            .map(|i| i.label.clone())
+    }
+
     /// The Commissioning workspace is showing, so its panel stays beside the
     /// drawing at any window width: the walk-through needs it all the time.
     pub(super) fn commissioning_pins_panel(&self) -> bool {
@@ -2125,13 +2138,15 @@ fn punch_tab(
         );
     });
     ui.horizontal_wrapped(|ui| {
-        egui::ComboBox::from_id_salt("punch_severity")
-            .selected_text(severity_label(mode.punch_severity))
-            .show_ui(ui, |ui| {
-                for s in [Severity::Minor, Severity::Major, Severity::Blocking] {
-                    ui.selectable_value(&mut mode.punch_severity, s, severity_label(s));
-                }
-            });
+        let severities =
+            [Severity::Minor, Severity::Major, Severity::Blocking].map(|s| (s, severity_label(s)));
+        novo_theme::kit::dropdown_of_sized(
+            ui,
+            "punch_severity",
+            &mut mode.punch_severity,
+            &severities,
+            110.0,
+        );
         let can_add = !mode.punch_title.trim().is_empty();
         if ui.add_enabled(can_add, egui::Button::new("Add")).clicked() {
             mode.store.add_punch(PunchItem {

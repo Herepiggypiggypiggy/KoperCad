@@ -15,7 +15,7 @@ click_text "Import CSV..."
 wait 20
 key Escape
 wait 10
-click 1167 221
+click 1160 321
 key ctrl+a
 text 50
 key Enter

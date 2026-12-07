@@ -28,7 +28,7 @@ fn bond_word(q: emc::Quality) -> &'static str {
 }
 
 fn color(c: [u8; 3], a: u8) -> egui::Color32 {
-    egui::Color32::from_rgba_unmultiplied(c[0], c[1], c[2], a)
+    novo_theme::data::rgba([c[0], c[1], c[2]], a)
 }
 
 /// What the plate view draws.
@@ -410,8 +410,14 @@ mod tests {
     fn the_plate_picture_of_a_painted_plate_has_a_bond_to_draw() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../qa/fixtures/emc-cabinet-bonding.novo");
+        // A copy: opening upgrades an old file in place, and the fixture stays as committed.
+        let path = dir.path().join("bonding.novo");
+        std::fs::copy(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../qa/fixtures/emc-cabinet-bonding.novo"),
+            &path,
+        )
+        .unwrap();
         d.app.open_path_as(&path, false);
         d.frame();
         d.app
@@ -429,8 +435,14 @@ mod tests {
     fn the_plate_picture_carries_all_three_shield_ends() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../qa/fixtures/emc-cabinet-shields.novo");
+        // A copy: opening upgrades an old file in place, and the fixture stays as committed.
+        let path = dir.path().join("shields.novo");
+        std::fs::copy(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../qa/fixtures/emc-cabinet-shields.novo"),
+            &path,
+        )
+        .unwrap();
         d.app.open_path_as(&path, false);
         d.frame();
         d.app

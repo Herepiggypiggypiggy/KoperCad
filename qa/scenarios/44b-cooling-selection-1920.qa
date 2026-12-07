@@ -24,7 +24,7 @@ click_text "Cooling selection"
 wait 10
 shot natural
 check_layout
-click_text "40.0 °C"
+click_text "40.0" SpinButton
 key ctrl+a
 text 35
 key Enter

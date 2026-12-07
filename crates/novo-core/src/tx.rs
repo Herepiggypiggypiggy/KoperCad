@@ -11,6 +11,7 @@ use crate::entity::{
 };
 use crate::error::{ModelError, Result};
 use crate::geom::{Placement, Point};
+use crate::heat::{HeatSetup, LEGACY_INSIDE_FANS_KEY, LEGACY_OPENINGS_KEY, LEGACY_SHELL_KEY};
 use crate::id::{
     AnyId, CabinetPlacementId, CableId, DeviceId, DismissalId, JunctionId, PageId, PartId,
     PotentialId, PotentialSystemId, RailId, RevisionId, StructureId, SymbolId, TerminalId, TextId,
@@ -1067,7 +1068,36 @@ impl<'p> Tx<'p> {
             description,
             enclosure,
             plate: None,
+            heat: Default::default(),
             properties: Default::default(),
+        })
+    }
+
+    /// Sets the heat set-up of an enclosure (one undo step). Numbers that are
+    /// not finite are replaced; the old `heat.*` text properties are removed,
+    /// so the object is the only copy.
+    pub fn set_heat_setup(&mut self, structure: StructureId, mut heat: HeatSetup) -> Result<()> {
+        let enclosure = self
+            .project
+            .get::<Structure>(structure)
+            .ok_or(ModelError::NotFound(structure.into()))?
+            .enclosure;
+        if !enclosure && !heat.is_empty() {
+            return Err(ModelError::Refused {
+                what: "Set heat setup".into(),
+                reason: "it is not an enclosure".into(),
+            });
+        }
+        heat.sanitize();
+        self.update::<Structure>(structure, |s| {
+            s.heat = heat;
+            for k in [
+                LEGACY_OPENINGS_KEY,
+                LEGACY_INSIDE_FANS_KEY,
+                LEGACY_SHELL_KEY,
+            ] {
+                s.properties.remove(k);
+            }
         })
     }
 

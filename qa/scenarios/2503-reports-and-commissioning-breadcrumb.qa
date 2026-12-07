@@ -1,0 +1,20 @@
+@title Top bar: Reports and Commissioning name the way, project / workspace / what is shown, not the page behind
+@area Workspaces
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+click_text Reports #2
+wait 20
+# The page that is open behind the workspace ("1 Main circuit") is no longer the way.
+expect_not "1 Main circuit"
+shot reports-breadcrumb
+check_layout
+click_text Commissioning
+wait 20
+expect_not "1 Main circuit"
+shot commissioning-breadcrumb
+check_layout
+click_text Schematic
+wait 20
+expect "1 Main circuit"
+shot back-to-schematic

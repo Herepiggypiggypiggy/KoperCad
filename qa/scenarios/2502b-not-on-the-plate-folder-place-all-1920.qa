@@ -1,0 +1,18 @@
+@title Navigator: right click on the Not on the plate folder offers Place all, which opens the cabinet and shows the plan
+@area Windows
+@sizes 1920x1080
+open qa/fixtures/cabinet-3d-no-room.novo
+wait 30
+# The navigator is pinned open at this size.
+wait 20
+shot navigator-unplaced
+click 170 437 right
+wait 10
+expect "Place all"
+shot folder-menu
+check_layout
+click_text "Place all"
+wait 30
+expect "Preview:"
+shot after-place-all
+check_layout

@@ -9,14 +9,17 @@
 
 pub mod brand;
 pub mod canvas;
+pub mod data;
 mod density;
 pub mod drawn;
 pub mod emc;
 pub mod fonts;
 pub mod heat;
 pub mod icons;
+pub mod kit;
 mod metrics;
 mod palette;
+pub mod paper;
 pub mod presentation;
 mod style;
 pub mod table;

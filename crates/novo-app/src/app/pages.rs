@@ -18,22 +18,6 @@ pub(super) enum PageView {
     Location,
 }
 
-impl PageView {
-    pub fn label(self) -> &'static str {
-        match self {
-            PageView::Function => "Groups",
-            PageView::Location => "Cabinets",
-        }
-    }
-
-    pub fn hover(self) -> &'static str {
-        match self {
-            PageView::Function => "Page groups, with their cabinets inside",
-            PageView::Location => "Cabinets, with their page groups inside",
-        }
-    }
-}
-
 /// The creation form's fields.
 #[derive(Debug, Clone)]
 pub(super) struct PageForm {
@@ -396,7 +380,7 @@ impl NovoApp {
                     ui.end_row();
                 }
                 ui.label("Pages per panel");
-                ui.add(egui::DragValue::new(&mut form.count).range(0..=99));
+                novo_theme::kit::integer_field(ui, &mut form.count, "", 0..=99);
                 ui.end_row();
                 ui.label("Title");
                 ui.add(egui::TextEdit::singleline(&mut form.title).desired_width(200.0));

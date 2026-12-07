@@ -128,6 +128,19 @@ pub struct PlaceOptions {
     /// Parameter values; unset ones take the definition's defaults.
     pub values: Vec<(String, Value)>,
     pub wire_numbers: WireNumbers,
+    /// The grid the placed symbols, junctions and wire corners are put on, in
+    /// mm. `None` is the connection grid ([`novo_symbols::GRID`]), on which
+    /// every library pin lies, so the pins of a placed macro line up with
+    /// each other and with the pins already on the page whatever the macro
+    /// was drawn on. `Some(0.0)` leaves the macro as it was drawn.
+    pub grid: Option<f64>,
+}
+
+impl PlaceOptions {
+    /// The grid a placement snaps to, in mm (zero: none).
+    pub fn snap_grid(&self) -> f64 {
+        self.grid.unwrap_or(novo_symbols::GRID)
+    }
 }
 
 /// What a placement did or would do.
@@ -186,6 +199,7 @@ pub fn place_macro(
         None => (tx.adopt_block_definition(definition)?, false),
     };
     let instance = tx.place_block(id, page, origin, options.values.clone())?;
+    snap_placed(tx, instance, options.snap_grid())?;
     let mut report = Report {
         reused_definition,
         ..Report::default()
@@ -198,6 +212,24 @@ pub fn place_macro(
         instance,
         report,
     })
+}
+
+/// Puts what a placed block drew on `grid`: a macro drawn off the grid (by hand,
+/// or on an older grid) would otherwise land with pins that miss each other and
+/// the page's wires. The placed objects move by their own corrections and the
+/// wires follow ([`novo_wiring::edit::snap_to_grid`]), so a macro that was drawn
+/// on the grid is not touched.
+fn snap_placed(tx: &mut Tx<'_>, instance: BlockInstanceId, grid: f64) -> Result<()> {
+    if grid <= 0.0 {
+        return Ok(());
+    }
+    let ids: Vec<AnyId> = tx
+        .project()
+        .block_instance(instance)
+        .map(|i| i.members.iter().map(|m| m.actual).collect())
+        .unwrap_or_default();
+    novo_wiring::edit::snap_to_grid(tx, &ids, grid)?;
+    Ok(())
 }
 
 /// What [`place_macro`] would do, computed on a copy of the project; the

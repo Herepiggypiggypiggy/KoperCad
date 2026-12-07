@@ -392,5 +392,11 @@ pub(super) fn move_ghosts(
             }
         }
     }
+    // Drawn where the drop will leave them: on the grid.
+    if grid > 0.0 {
+        for g in &mut ghosts {
+            g.placement.origin = snap(g.placement.origin, grid);
+        }
+    }
     ghosts
 }

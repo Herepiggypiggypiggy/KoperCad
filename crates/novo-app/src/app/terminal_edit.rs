@@ -572,7 +572,7 @@ impl NovoApp {
                         );
                         ui.horizontal_wrapped(|ui| {
                             ui.label("Level");
-                            ui.add(egui::DragValue::new(level).range(1..=8));
+                            novo_theme::kit::integer_field(ui, level, "", 1..=8);
                             if novo_theme::widgets::primary_button(ui, "Set level").clicked() {
                                 apply = Some(Apply::Level(*level));
                             }
@@ -602,7 +602,8 @@ impl NovoApp {
                         ui.separator();
                         ui.horizontal_wrapped(|ui| {
                             ui.label("Number");
-                            ui.add(egui::DragValue::new(number).range(1..=9999).prefix("J"));
+                            ui.label("J");
+                            novo_theme::kit::integer_field(ui, number, "", 1..=9999);
                             let joins = groups.iter().any(|(n, _)| n == number);
                             let label = if joins {
                                 format!("Join J{number}")
@@ -626,25 +627,29 @@ impl NovoApp {
                             let style = novo_terminals::strip_style(project, strip, kind);
                             ui.horizontal_wrapped(|ui| {
                                 ui.label(novo_terminals::kind_label(kind));
-                                egui::ComboBox::from_id_salt(("strip_style", kind as u8))
-                                    .selected_text(style.symbol.0.clone())
-                                    .show_ui(ui, |ui| {
-                                        for k in KINDS {
-                                            let key = novo_terminals::default_symbol(k);
-                                            if ui
-                                                .selectable_label(style.symbol.0 == key, key)
-                                                .clicked()
-                                            {
-                                                apply = Some(Apply::Style(
-                                                    kind,
-                                                    Style {
-                                                        symbol: novo_core::SymbolKey(key.into()),
-                                                        part: style.part,
-                                                    },
-                                                ));
-                                            }
-                                        }
-                                    });
+                                let keys: Vec<&str> = KINDS
+                                    .iter()
+                                    .map(|k| novo_terminals::default_symbol(*k))
+                                    .collect();
+                                let mut at =
+                                    keys.iter().position(|k| *k == style.symbol.0).unwrap_or(0);
+                                if !keys.iter().any(|k| *k == style.symbol.0) {
+                                    ui.weak(style.symbol.0.clone());
+                                }
+                                if novo_theme::kit::dropdown(
+                                    ui,
+                                    ("strip_style", kind as u8),
+                                    &mut at,
+                                    &keys,
+                                ) {
+                                    apply = Some(Apply::Style(
+                                        kind,
+                                        Style {
+                                            symbol: novo_core::SymbolKey(keys[at].into()),
+                                            part: style.part,
+                                        },
+                                    ));
+                                }
                             });
                         }
                         let overrides = novo_terminals::overrides(project, strip);
@@ -784,25 +789,32 @@ fn strip_toolbar_row(
                 .unwrap_or_default()
         };
         let shown = strip.map(tag).unwrap_or_else(|| "no strip".into());
-        egui::ComboBox::from_id_salt("terminal_strip_picker")
-            .selected_text(shown)
-            .show_ui(ui, |ui| {
-                for s in novo_terminals::strips(project) {
-                    if ui.selectable_label(Some(s) == strip, tag(s)).clicked() {
-                        out.push(ToolbarAction::Pick(s));
-                    }
-                }
-            })
-            .response
-            .on_hover_text("Choose the strip to show and edit");
+        let all = novo_terminals::strips(project);
+        let mut labels: Vec<String> = Vec::new();
+        if strip.is_none() {
+            labels.push(shown);
+        }
+        labels.extend(all.iter().map(|s| tag(*s)));
+        let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
+        let offset = usize::from(strip.is_none());
+        let mut at = strip
+            .and_then(|s| all.iter().position(|x| *x == s))
+            .unwrap_or(0);
+        let (response, changed) =
+            novo_theme::kit::dropdown_sized(ui, "terminal_strip_picker", &mut at, &refs, 160.0);
+        response.on_hover_text("Choose the strip to show and edit");
+        if changed && at >= offset {
+            out.push(ToolbarAction::Pick(all[at - offset]));
+        }
         if strip.is_none() {
             return;
         }
-        ui.add(
-            egui::DragValue::new(&mut edit.spares)
-                .range(1..=100)
-                .prefix("x"),
-        )
+        {
+            let mut n = edit.spares as u32;
+            let r = novo_theme::kit::integer_field_sized(ui, &mut n, "x", 1..=100, Some(56.0));
+            edit.spares = n as usize;
+            r
+        }
         .on_hover_text("How many spare terminals Add spares adds");
         for id in EDIT_COMMANDS {
             // Level and jumper number live in the row menu and the Draw

@@ -47,6 +47,7 @@ novo-symbols = { path = "crates/novo-symbols" }
 novo-terminals = { path = "crates/novo-terminals" }
 novo-tests = { path = "crates/novo-tests" }
 novo-theme = { path = "crates/novo-theme" }
+novo-tree = { path = "crates/novo-tree" }
 novo-util = { path = "crates/novo-util" }
 novo-view3d = { path = "crates/novo-view3d" }
 novo-wiring = { path = "crates/novo-wiring" }
@@ -137,4 +138,10 @@ opt-level = 3
 # optimised (STATUS_ACCESS_VIOLATION from `Caller::get_export`); the host no longer calls it and
 # novo-addons `host` guards it (handoff/addon-crash/).
 [profile.dev.package."*"]
+opt-level = 2
+
+# The data model is hot in nearly every test (building a project of thousands of
+# edits): unoptimised, the two text-conflict matrix tests took 120 s each, with
+# novo-core at 2 they take 17 s (docs/testing/test-speed.md).
+[profile.dev.package.novo-core]
 opt-level = 2

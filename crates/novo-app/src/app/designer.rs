@@ -532,18 +532,25 @@ fn editor(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered, act: &
         if st.is_dirty() {
             label.push_str(" *");
         }
-        egui::ComboBox::from_id_salt("designer_pick")
-            .selected_text(label)
-            .width(220.0)
-            .show_ui(ui, |ui| {
-                for (i, (origin, t)) in st.library.iter().enumerate() {
-                    let selected = t.name == st.draft.name;
-                    let text = format!("{}  [{}]", t.name, origin_tag(*origin));
-                    if ui.selectable_label(selected, text).clicked() {
-                        *act = Some(Act::Pick(i));
-                    }
-                }
+        let mut names: Vec<String> = st
+            .library
+            .iter()
+            .map(|(origin, t)| format!("{}  [{}]", t.name, origin_tag(*origin)))
+            .collect();
+        let mut at = st
+            .library
+            .iter()
+            .position(|(_, t)| t.name == st.draft.name)
+            .unwrap_or_else(|| {
+                names.push(label.clone());
+                names.len() - 1
             });
+        let shown: Vec<&str> = names.iter().map(String::as_str).collect();
+        if novo_theme::kit::dropdown_sized(ui, "designer_pick", &mut at, &shown, 220.0).1
+            && at < st.library.len()
+        {
+            *act = Some(Act::Pick(at));
+        }
         if ui
             .button("Duplicate")
             .on_hover_text("Make an editable copy of this template under a new name")
@@ -554,6 +561,7 @@ fn editor(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered, act: &
     });
     ui.horizontal(|ui| {
         ui.label("New table of");
+        // ui-lint: allow raw-combo-box (an action list, nothing is selected)
         egui::ComboBox::from_id_salt("designer_new")
             .selected_text("choose a report...")
             .show_ui(ui, |ui| {
@@ -682,9 +690,9 @@ fn frame_fields(ui: &mut egui::Ui, t: &mut Template) {
         if let Some(f) = &mut t.frame {
             ui.label("margin");
             let r = ui.add(
-                egui::DragValue::new(&mut f.margin_mm)
+                novo_theme::kit::NumberField::new(&mut f.margin_mm)
                     .range(0.0..=40.0)
-                    .suffix(" mm"),
+                    .unit("mm"),
             );
             changed |= r.changed();
             ui.checkbox(&mut f.column_numbers, "Column numbers");
@@ -738,9 +746,9 @@ fn title_block_fields(ui: &mut egui::Ui, t: &mut Template) {
             }
             ui.label("width");
             let r = ui.add(
-                egui::DragValue::new(&mut block.width_mm)
+                novo_theme::kit::NumberField::new(&mut block.width_mm)
                     .range(60.0..=250.0)
-                    .suffix(" mm"),
+                    .unit("mm"),
             );
             changed |= r.changed();
         });
@@ -781,9 +789,9 @@ fn element_fields(ui: &mut egui::Ui, t: &mut Template) {
                         ui.horizontal(|ui| {
                             ui.label("size");
                             ui.add(
-                                egui::DragValue::new(text_mm)
+                                novo_theme::kit::NumberField::new(text_mm)
                                     .range(1.0..=30.0)
-                                    .suffix(" mm"),
+                                    .unit("mm"),
                             );
                             ui.checkbox(bold, "Bold");
                             ui.checkbox(every_page, "Every page");
@@ -806,7 +814,7 @@ fn element_fields(ui: &mut egui::Ui, t: &mut Template) {
                     } => {
                         ui.horizontal(|ui| {
                             for v in [x1, y1, x2, y2] {
-                                ui.add(egui::DragValue::new(v).suffix(" mm"));
+                                ui.add(novo_theme::kit::NumberField::new(v).unit("mm").width(64.0));
                             }
                             ui.checkbox(heavy, "Heavy");
                         });
@@ -861,7 +869,12 @@ fn element_fields(ui: &mut egui::Ui, t: &mut Template) {
 fn geometry(ui: &mut egui::Ui, x: &mut f64, y: &mut f64, w: &mut f64, h: &mut f64) {
     for (name, v) in [("x", x), ("y", y), ("w", w), ("h", h)] {
         ui.label(name);
-        ui.add(egui::DragValue::new(v).range(0.0..=1200.0).speed(0.5));
+        ui.add(
+            novo_theme::kit::NumberField::new(v)
+                .range(0.0..=1200.0)
+                .step(0.5)
+                .width(56.0),
+        );
     }
 }
 
@@ -869,23 +882,22 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
     let reports = report_choices();
     ui.horizontal(|ui| {
         ui.label("Report");
-        let shown = reports
+        let mut names: Vec<&str> = reports.iter().map(|(_, t)| t.as_str()).collect();
+        let mut at = reports
             .iter()
-            .find(|(id, _)| *id == spec.report)
-            .map_or(spec.report.clone(), |(_, t)| t.clone());
-        egui::ComboBox::from_id_salt("designer_report")
-            .selected_text(shown)
-            .show_ui(ui, |ui| {
-                for (id, title) in &reports {
-                    if ui.selectable_label(spec.report == *id, title).clicked()
-                        && spec.report != *id
-                    {
-                        let heading = std::mem::take(&mut spec.heading);
-                        *spec = TableSpec::new(id);
-                        spec.heading = heading;
-                    }
-                }
+            .position(|(id, _)| *id == spec.report)
+            .unwrap_or_else(|| {
+                names.push(spec.report.as_str());
+                names.len() - 1
             });
+        if novo_theme::kit::dropdown(ui, "designer_report", &mut at, &names)
+            && let Some((id, _)) = reports.get(at)
+            && spec.report != *id
+        {
+            let heading = std::mem::take(&mut spec.heading);
+            *spec = TableSpec::new(id);
+            spec.heading = heading;
+        }
     });
     ui.horizontal(|ui| {
         ui.label("Heading");
@@ -894,21 +906,21 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
     ui.horizontal(|ui| {
         ui.label("text");
         ui.add(
-            egui::DragValue::new(&mut spec.text_mm)
+            novo_theme::kit::NumberField::new(&mut spec.text_mm)
                 .range(1.0..=10.0)
-                .suffix(" mm"),
+                .unit("mm"),
         );
         ui.label("row");
         ui.add(
-            egui::DragValue::new(&mut spec.row_mm)
+            novo_theme::kit::NumberField::new(&mut spec.row_mm)
                 .range(2.0..=30.0)
-                .suffix(" mm"),
+                .unit("mm"),
         );
         ui.label("header");
         ui.add(
-            egui::DragValue::new(&mut spec.header_mm)
+            novo_theme::kit::NumberField::new(&mut spec.header_mm)
                 .range(2.0..=30.0)
-                .suffix(" mm"),
+                .unit("mm"),
         );
     });
     let available = report_columns(&spec.report);
@@ -962,9 +974,9 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
                 let mut width = c.width.unwrap_or(default.map_or(10.0, |d| d.2));
                 if ui
                     .add(
-                        egui::DragValue::new(&mut width)
+                        novo_theme::kit::NumberField::new(&mut width)
                             .range(1.0..=200.0)
-                            .speed(0.5),
+                            .step(0.5),
                     )
                     .on_hover_text("Relative width")
                     .changed()
@@ -996,6 +1008,7 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
             .filter(|(k, _, _)| !spec.columns.iter().any(|c| c.key == *k))
             .collect();
         if !missing.is_empty() {
+            // ui-lint: allow raw-combo-box (an action list, nothing is selected)
             egui::ComboBox::from_id_salt("designer_add_column")
                 .selected_text("Add column...")
                 .show_ui(ui, |ui| {
@@ -1043,13 +1056,13 @@ fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
     let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
     let painter = ui.painter_at(rect);
     // Paper is white with black ink whatever the theme.
-    painter.rect_filled(rect, 0.0, egui::Color32::WHITE);
+    painter.rect_filled(rect, 0.0, novo_theme::paper::PAPER);
     let at = |x: f64, y: f64| rect.min + egui::vec2(x as f32 * scale, y as f32 * scale);
     for line in &layout.lines {
         let w = if line.heavy { 1.6 } else { 0.8 };
         painter.line_segment(
             [at(line.from.0, line.from.1), at(line.to.0, line.to.1)],
-            egui::Stroke::new(w, egui::Color32::BLACK),
+            egui::Stroke::new(w, novo_theme::paper::INK),
         );
     }
     for tb in &layout.texts {
@@ -1065,7 +1078,7 @@ fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
             anchor,
             &tb.text,
             font,
-            egui::Color32::BLACK,
+            novo_theme::paper::INK,
         );
     }
 }

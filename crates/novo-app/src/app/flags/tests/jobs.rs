@@ -172,6 +172,10 @@ fn area_files() -> Vec<std::path::PathBuf> {
                 && (named.contains(&stem) || prefixed.iter().any(|p| stem.starts_with(p)))
         })
         .collect();
+    // An area that became a folder keeps its code in `<area>/mod.rs`.
+    for stem in ["handover", "changes", "compare", "review_notes"] {
+        out.push(dir.join(stem).join("mod.rs"));
+    }
     out.sort();
     out
 }
@@ -197,7 +201,7 @@ fn toast_sites(source: &str) -> usize {
 /// file for this area, so lane PRs of other areas never edit the same line.
 #[test]
 fn problem_census_files() {
-    let ceiling: usize = include_str!("../../problem_census_files.txt")
+    let ceiling: usize = include_str!("../../census/files.txt")
         .trim()
         .parse()
         .expect("the ceiling is a number");

@@ -16,9 +16,7 @@ shot emc-triangles
 check_layout
 click 191 158
 wait 6
-# The EMC triangle on -T1 stacks six problems (1 of 6 is the motor cable shield): step to "Sensitive device near drive".
-click_text "›"
-wait 6
+# The EMC triangle on -T1 stacks five problems (the unwired-pin one is quiet until asked for) (1 of 5 is the motor cable shield): step to "Sensitive device near drive".
 click_text "›"
 wait 6
 click_text "›"

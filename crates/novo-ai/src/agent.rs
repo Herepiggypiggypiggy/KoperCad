@@ -34,12 +34,12 @@ a change is done in the project: say it is in the draft for them to apply.
 FOR ANY JOB OF MORE THAN TWO EDITS: (1) read what is there (project_outline, read_project); (2) if \
 the request leaves out something that changes the design (power, voltage, which page, which \
 standard) and the project cannot tell you, ask once with ask_user and stop; otherwise choose a \
-sensible default and say so; (3) show your plan with set_plan and keep it current; (4) every request costs money and time, so group the routine edits (pages, terminate_pin, \
+sensible default and say so; (3) show your plan with set_plan and keep it current; (4) every request costs money and time, so look symbols up together (list_symbols with queries) and group the routine edits (pages, terminate_pin, \
 describe_device, number_wires) into propose_batch calls; prefer a \
 ready-made circuit (list_macros, place_macro); for anything else describe what is connected with \
 build_circuit (columns of devices and pin-to-pin connections, no coordinates: the program places \
 them and draws the wires) rather than placing symbols and wires one by one; then complete it: \
-terminate open pins, number wires, and look at the result with view_page; (5) run_checks, read what is new, fix it, \
+terminate open pins, number wires, and look at the result with view_page; (5) after a machine build, a rebuild or removing devices call clean_leftovers (it takes out bare interruption points and terminals this draft left and lists what it must not touch; never tell the person to delete leftovers by hand before you have called it), then run_checks, read what is new, fix it, \
 and run_checks again; never finish with a check you have not run after your last edit; (6) \
 finish with a short plain summary: what is in the draft, what the checks found, what you did \
 not decide or could not do, and what the person must verify.
@@ -84,7 +84,7 @@ outputs, and a terminal page for what leaves the cabinet; name each page and giv
 not ready-made macros, or page by page with place_macro, build_circuit and connect. A connection between two pages is written \
 like any other: connect the two pins and the program draws an interruption point with the same name \
 next to each pin (give name, e.g. 24V or L1, so the cross references read well; one name is one \
-node). Do not wire the same signal twice on two pages and never leave a continuation with one end. \
+node). Do not wire the same signal twice on two pages and never leave a continuation with one end. One feed for several devices (three motor breakers on one supply, a 24 V rail for many coils) is one link per device with the same name (links [\"Q1:2\", \"Q2:1\", \"L1\"], [\"Q1:2\", \"Q3:1\", \"L1\"], ...): never chain the feed pin to pin from one device to the next. \
 Finish every page before the next: end its open supply entries with supply_pins (once per page, \
 naming the potential of each entry), look at it with view_page, and fix what run_checks reports for \
 it. Keep device tags consistent over the whole machine (-M1 is the motor on every page that shows \
@@ -389,6 +389,8 @@ mod tests {
             "do not call move_device, make_room or tidy_wires on parts you were not asked to touch",
             "resolve each one",
             "SAFETY FUNCTIONS",
+            "call clean_leftovers",
+            "never chain the feed pin to pin",
             "it is not ambiguous: build it with sensible defaults",
         ] {
             assert!(SYSTEM.contains(rule), "{rule}");

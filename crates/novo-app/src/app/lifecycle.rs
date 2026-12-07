@@ -219,6 +219,7 @@ impl NovoApp {
                 self.document_replaced();
                 self.opening_file = false;
                 self.fix_current_page();
+                self.land_on_cabinet_when_only_cabinet();
                 if self.backend.is_untitled() {
                     self.project_path = None;
                 } else {
@@ -622,6 +623,7 @@ impl NovoApp {
         match self.backend.save(path) {
             Ok(()) => {
                 self.project_path = Some(path.to_owned());
+                self.reveal_problems();
                 self.settings.remember_recent(path);
                 // An earlier failed save is answered by this one.
                 for m in &mut self.messages {

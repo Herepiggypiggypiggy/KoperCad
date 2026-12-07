@@ -119,25 +119,36 @@ impl NovoApp {
                     "conflicts": a.describe(),
                 })
             });
-        // Whether the symbols of the page sit on the grid of the editor (the origin, which is
-        // what the Place tools snap), as one token for `expect_scene`.
+        // Whether what the page draws sits on the grid of the editor: the origin of each symbol
+        // and each of its pins (what auto-connect and a straight wire need), the junctions and
+        // the corners of the wires, as one token for `expect_scene`.
         let grid = self.canvas.schematic_ref().map_or(0.0, |v| v.editor.grid);
-        let off_grid: Vec<String> = p
-            .symbols()
-            .filter(|s| Some(s.page) == page)
-            .filter(|s| {
-                grid > 0.0
-                    && [s.placement.origin.x, s.placement.origin.y]
-                        .iter()
-                        .any(|c| ((c / grid).round() * grid - c).abs() > 1e-6)
-            })
-            .map(|s| {
-                format!(
+        let off = |at: novo_core::Point| {
+            grid > 0.0
+                && [at.x, at.y]
+                    .iter()
+                    .any(|c| ((c / grid).round() * grid - c).abs() > 1e-6)
+        };
+        let mut off_grid: Vec<String> = Vec::new();
+        for s in p.symbols().filter(|s| Some(s.page) == page) {
+            let pin_off = (0..s.pins.len()).any(|i| s.pin_position(i as u16).is_some_and(off));
+            if off(s.placement.origin) || pin_off {
+                off_grid.push(format!(
                     "{}@{:.1},{:.1}",
                     s.symbol.0, s.placement.origin.x, s.placement.origin.y
-                )
-            })
-            .collect();
+                ));
+            }
+        }
+        for j in p.junctions().filter(|j| Some(j.page) == page) {
+            if off(j.position) {
+                off_grid.push(format!("junction@{:.1},{:.1}", j.position.x, j.position.y));
+            }
+        }
+        for w in p.wires().filter(|w| Some(w.page) == page) {
+            if let Some(c) = w.route.iter().find(|c| off(**c)) {
+                off_grid.push(format!("wire corner@{:.1},{:.1}", c.x, c.y));
+            }
+        }
         // Symbols whose drawing starts on the ruler, outside the frame (the frame's inner edge is
         // 10 mm from the sheet's corner).
         let outside_frame = self.library().map_or(0, |library| {
@@ -187,6 +198,14 @@ impl NovoApp {
             };
             let report = layout.report();
             let heat = self.heat_summary(p, &layout, &tag);
+            let legacy_heat = [
+                novo_core::LEGACY_OPENINGS_KEY,
+                novo_core::LEGACY_INSIDE_FANS_KEY,
+                novo_core::LEGACY_SHELL_KEY,
+            ]
+            .iter()
+            .filter(|k| s.properties.contains_key(**k))
+            .count();
             cabinets.push(json!({
                 "location": s.tag.to_string(),
                 "enclosure": s.enclosure,
@@ -198,6 +217,8 @@ impl NovoApp {
                     "id": d.id, "at_mm": [d.x, d.y], "length_mm": d.length,
                     "width_mm": d.width, "vertical": d.vertical})).collect::<Vec<_>>(),
                 "heat": heat,
+                "heat_setup": s.heat,
+                "legacy_heat_properties": legacy_heat,
                 "placed": layout.placements.iter().map(|pl| json!({
                     "device": tag(pl.id), "at_mm": [pl.x, pl.y],
                     "size_mm": [pl.size.width, pl.size.height],
@@ -280,6 +301,24 @@ impl NovoApp {
                 })
                 .collect()
         });
+        let (spots_3d, flags_3d_n) = crate::app::view3d::flags::drawn();
+        let flags_3d = format!(
+            "3d flags: {spots_3d} badges for {flags_3d_n} flags ({})",
+            if spots_3d <= crate::app::view3d::flags::CROWD_SPOTS {
+                "few"
+            } else {
+                "many"
+            }
+        );
+        let (plate_n, plate_flags) = crate::app::cabinet::flags::drawn();
+        let flags_plate = format!(
+            "plate flags: {plate_n} badges for {plate_flags} flags ({})",
+            if plate_n <= crate::app::cabinet::flags::CROWD_SPOTS {
+                "few"
+            } else {
+                "many"
+            }
+        );
         let mut dump = json!({
             "tool": tool,
             "junctions": junctions,
@@ -305,6 +344,33 @@ impl NovoApp {
                     },
                 ),
             "editor_notice": notice,
+            // 3D: the triangles the last paint drew and the flags under them (crowd rule: a busy cabinet merges them into a few count badges).
+            "flags_3d": flags_3d,
+            "flags_plate": flags_plate,
+            // How many problem triangles the page draws (quiet policy: none for unfinished work until asked).
+            "problem_marks": self
+                .canvas
+                .schematic_ref()
+                .map_or_else(
+                    || "problem marks: none".to_string(),
+                    |v| {
+                        let n = v
+                            .canvas
+                            .marks
+                            .list
+                            .iter()
+                            .filter(|m| {
+                                matches!(
+                                    m.kind,
+                                    novo_canvas::MarkKind::Warning
+                                        | novo_canvas::MarkKind::Error
+                                        | novo_canvas::MarkKind::Unchecked
+                                )
+                            })
+                            .count();
+                        format!("problem marks: {n}")
+                    },
+                ),
             "branch_dots": format!("branch dots: {branch_dots}"),
             "off_grid": off_grid,
             "contents_summary": self.contents_summary(),

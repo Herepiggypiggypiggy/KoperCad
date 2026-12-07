@@ -4,26 +4,29 @@
 # Ctrl+click adds a page to the selection or takes it out, Shift+click selects the range from the last click, and dragging one selected page drags them all: a badge shows the count and a line shows where the block lands. The outline shows "N pages selected". The outline is pinned at this size; the 1366x768 flyout version is 1603. Pictures: Ctrl selection, Shift range, mid-drag with the drop line, the new order, undo in one step, Ctrl+A, Esc.
 open_starter_example
 wait 20
-click 150 396 ctrl
+# The generated pages are at the foot of the tree (painted rows, so coordinates): 10a at y 858, 20 at 916, 30 at 945, 40a at 974, 40b at 1003.
+click 150 858 ctrl
 wait 6
-click 150 454 ctrl
+click 150 945 ctrl
 wait 6
 expect "2 pages selected"
 shot ctrl-selected-10-and-30
-click 100 396
-wait 4
-click 100 454 shift
+key Escape
+wait 6
+click 150 858 ctrl
+wait 6
+click 150 945 shift
 wait 6
 expect "3 pages selected"
 shot shift-range-10-to-30
-mouse_down 120 425
-move 120 438
-move 120 458
-move 120 478
-move 120 490
+mouse_down 120 916
+move 120 930
+move 120 960
+move 120 990
+move 120 1012
 wait 6
 shot dragging-block-with-drop-line
-mouse_up 120 490
+mouse_up 120 1012
 wait 10
 shot block-moved-below-40
 key ctrl+z

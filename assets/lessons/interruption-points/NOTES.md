@@ -8,7 +8,7 @@ Project: terminals.rs `interruption_points_start`: page 1 -F1/-S0/-S1 with -S1:1
 
 ## Replay
 
-crates/novo-app/src/app/lesson_verify_terminals.rs `interruption_points_steps_work_in_the_window`: real key events (Q tap with
+crates/novo-app/src/app/lesson/verify_terminals_tests.rs `interruption_points_steps_work_in_the_window`: real key events (Q tap with
 release, typed text, Enter, Esc, PageDown, R, G, Shift+G), real clicks at world positions, a real double click on the
 name label (found with the canvas's own pick, so the position is where the canvas picks it), Ctrl+A, the command field.
 Asserted per step: IP1 at (40,120) and +1 wire; PageDown shows "Contactor coil"; Q alone does not arm the tool; R, R gives
@@ -55,7 +55,7 @@ back; "number interruption" renames both to 1; the coil's contact image reads "1
 The `how`, `how_nl` and `demo` lists are in lesson.toml (reading steps have none).
 
 ## Where the person ends (jump, renumber, back)
-Checked by lesson_verify_terminals.rs `interruption_points_steps_work_in_the_window` (keys) and
+Checked by verify_terminals_tests.rs `interruption_points_steps_work_in_the_window` (keys) and
 `interruption_points_solves_end_on_the_pages_the_text_names` (the lesson's own solve commands): jump ends on page 1
 "Start signal", renumber leaves the view on page 1 with the point selected, back ends on page 2 "Contactor coil".
 A solve-only replay cannot reach this because same-name has no rename solve op (`xref.link` does not pair

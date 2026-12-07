@@ -512,10 +512,7 @@ impl Wizard {
             .show(ui, |ui| {
                 ui.label("Hottest day outside");
                 let a = ui.add(
-                    egui::DragValue::new(&mut ambient)
-                        .speed(0.5)
-                        .range(-20.0..=70.0)
-                        .suffix(" °C"),
+                    novo_theme::kit::NumberField::new(&mut ambient).step(0.5).range(-20.0..=70.0).unit("°C"),
                 );
                 a.on_hover_text(
                     "The air temperature outside the cabinet that it has to survive. Starts at the maximum ambient of the project.",
@@ -1060,7 +1057,7 @@ pub(in crate::app) fn move_overlays(
 ) -> Vec<novo_view3d::Overlay> {
     use novo_view3d::scene::{ItemId, ItemKind};
     use novo_view3d::{Overlay, OverlayLines};
-    let land = crate::app::view3d_move::Landing {
+    let land = crate::app::view3d::moves::Landing {
         item: ItemId::new(ItemKind::Device, id),
         at: (to.x, to.y),
         rect: to,
@@ -1070,7 +1067,7 @@ pub(in crate::app) fn move_overlays(
         follower: false,
         blockers: Vec::new(),
     };
-    let mut out = crate::app::view3d_move::ghost(&land, frame, top_mm);
+    let mut out = crate::app::view3d::moves::ghost(&land, frame, top_mm);
     if let Some(p) = now {
         let (w, h) = if p.rotated {
             (p.size.height, p.size.width)

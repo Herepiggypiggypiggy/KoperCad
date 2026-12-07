@@ -8,11 +8,13 @@ Done
 - 3D cabinet: a wire with no section is drawn at the section it needs.
 
 Next, in order
-1. A design-check problem per undersized wire (Check list), so it is flagged beside the other cable findings.
+1. DONE (#2436): a design-check problem per undersized wire (Check list).
 2. Phase colours L1/L2/L3 and DC black: sibling thread (real phase potentials); sizing exposes the run, not the colour.
 3. Width from current in the 2D Cabinet window (the Cabinet window draws no wire thickness yet).
-4. Short-circuit withstand (k²S² ≥ I²t) from the protective device let-through.
-5. Neutral and PE sizing.
+4. DONE (#2441): short-circuit withstand (k²S² ≥ I²t) from the protective device let-through.
+5. DONE (#2443): neutral and PE per-wire sizing, Check-list errors and wire list Sizing column.
+
+Still open: feed sections to the 2D Cabinet look (#2423, `novo_routing::look`); a motor protection setting tighter than the breaker rating.
 
 Open questions
 - Motor circuits: design current uses the breaker's rating (top of adjustable range), consistent with the existing Ib ≤ In ≤ Iz check. A motor protection setting would be tighter.

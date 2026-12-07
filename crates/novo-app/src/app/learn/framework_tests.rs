@@ -1448,7 +1448,7 @@ fn every_anchor_the_shell_registers_is_in_the_list() {
                 continue;
             }
             let name = path.file_name().unwrap().to_string_lossy().into_owned();
-            if !name.ends_with(".rs") || name.contains("_tests") {
+            if !name.ends_with(".rs") || name.contains("_tests") || name == "tests.rs" {
                 continue;
             }
             let text = std::fs::read_to_string(&path).unwrap();

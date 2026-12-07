@@ -620,99 +620,96 @@ fn summary(ui: &mut egui::Ui, plan: &CutPlan) {
     }
 }
 
-/// The floating "Rails and ducts" cut list. Returns the rail lengths to set
-/// when the person asks to trim the rails.
-pub(in crate::app) fn show_cut_window(
-    ctx: &egui::Context,
-    state: &mut RulesState,
-    lists: Option<&CutLists>,
-) -> Option<Ask> {
-    if !state.cut_open {
-        return None;
-    }
-    let mut open = true;
+/// The Cut list tab of the Cabinet's right panel: stock bars for the rails and
+/// ducts on the plate, and the button that shortens the rails to match.
+pub(in crate::app) fn show_cut_tab(ui: &mut egui::Ui, lists: Option<&CutLists>) -> Option<Ask> {
     let mut ask = None;
-    crate::app::panel::dialog(ctx, "Cut list: rails and ducts", [460.0, 0.0])
-        .open(crate::app::panel::esc(ctx, &mut open))
-        .show(ctx, |ui| {
-            let Some(lists) = lists else {
-                ui.label("Nothing to cut: no mounting plate yet.");
-                crate::app::window_help::add(ui.ctx(), "This panel has no mounting plate yet.");
-                return;
+    let mut body = |ui: &mut egui::Ui| {
+        let Some(lists) = lists else {
+            ui.label("Nothing to cut: no mounting plate yet.");
+            crate::app::window_help::mark(ui, "This panel has no mounting plate yet.");
+            return;
+        };
+        crate::app::dialog_ui::explained(
+            ui,
+            "Stock bars",
+            "Stock bars of 2000 mm, 2 mm saw cut. Rails are cut shorter than the plate only when that saves a bar.",
+        );
+        ui.add_space(4.0);
+        if let Some((plan, pieces)) = &lists.rails {
+            ui.strong("DIN rail");
+            summary(ui, plan);
+            let label = |id: u64| {
+                lists
+                    .marks
+                    .get(&id)
+                    .cloned()
+                    .unwrap_or_else(|| format!("Rail {id}"))
             };
-            crate::app::dialog_ui::explained(ui, "Stock bars", "Stock bars of 2000 mm, 2 mm saw cut. Rails are cut shorter than the plate only when that saves a bar.");
-            ui.add_space(4.0);
-            if let Some((plan, pieces)) = &lists.rails {
-                ui.strong("DIN rail");
-                summary(ui, plan);
-                let label = |id: u64| {
-                    lists
-                        .marks
-                        .get(&id)
-                        .cloned()
-                        .unwrap_or_else(|| format!("Rail {id}"))
-                };
-                for (n, bar) in plan.bars.iter().enumerate() {
-                    ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));
-                }
-                if !lists.tight.is_empty() {
-                    let names: Vec<String> = lists.tight.iter().map(|id| label(*id)).collect();
-                    ui.label(format!(
-                        "{} {} shorter than its devices plus 10 mm at each end",
-                        names.join(", "),
-                        if names.len() == 1 { "is" } else { "are" }
-                    ));
-                }
-                let changes: Vec<(u64, f64)> = plan
-                    .lengths
-                    .iter()
-                    .filter(|(id, len)| {
-                        pieces
-                            .iter()
-                            .find(|p| p.id == *id)
-                            .is_some_and(|p| (p.max - len).abs() > 0.5)
-                    })
-                    .copied()
-                    .collect();
-                let label = if changes.is_empty() {
-                    "Apply lengths".to_owned()
+            for (n, bar) in plan.bars.iter().enumerate() {
+                ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));
+            }
+            if !lists.tight.is_empty() {
+                let names: Vec<String> = lists.tight.iter().map(|id| label(*id)).collect();
+                ui.label(format!(
+                    "{} {} shorter than its devices plus 10 mm at each end",
+                    names.join(", "),
+                    if names.len() == 1 { "is" } else { "are" }
+                ));
+            }
+            let changes: Vec<(u64, f64)> = plan
+                .lengths
+                .iter()
+                .filter(|(id, len)| {
+                    pieces
+                        .iter()
+                        .find(|p| p.id == *id)
+                        .is_some_and(|p| (p.max - len).abs() > 0.5)
+                })
+                .copied()
+                .collect();
+            let label = if changes.is_empty() {
+                "Apply lengths".to_owned()
+            } else {
+                format!("Apply lengths ({} rails)", changes.len())
+            };
+            if ui
+                .add_enabled(!changes.is_empty(), egui::Button::new(label))
+                .on_hover_text(if changes.is_empty() {
+                    "The rails already have these lengths"
                 } else {
-                    format!("Apply lengths ({} rails)", changes.len())
-                };
-                if ui
-                    .add_enabled(!changes.is_empty(), egui::Button::new(label))
-                    .on_hover_text(if changes.is_empty() {
-                        "The rails already have these lengths"
-                    } else {
-                        "Shortens the rails on the plate to the lengths above; one undo step"
-                    })
-                    .clicked()
-                {
-                    ask = Some(Ask::SetRailLengths(changes));
-                }
-                ui.add_space(6.0);
+                    "Shortens the rails on the plate to the lengths above; one undo step"
+                })
+                .clicked()
+            {
+                ask = Some(Ask::SetRailLengths(changes));
             }
-            for (w, h, plan) in &lists.ducts {
-                ui.strong(format!("Duct {w:.0} x {h:.0}"));
-                summary(ui, plan);
-                // The mark of the drawing; where the wire production report
-                // calls the same duct something else, that name follows.
-                let label = |id: u64| match (lists.marks.get(&id), lists.duct_names.get(&id)) {
-                    (Some(mark), Some(wire)) if mark != wire => format!("{mark} (wires: {wire})"),
-                    (Some(mark), _) => mark.clone(),
-                    (None, Some(wire)) => wire.clone(),
-                    (None, None) => "duct ?".to_owned(),
-                };
-                for (n, bar) in plan.bars.iter().enumerate() {
-                    ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));
-                }
-                ui.add_space(6.0);
+            ui.add_space(6.0);
+        }
+        for (w, h, plan) in &lists.ducts {
+            ui.strong(format!("Duct {w:.0} x {h:.0}"));
+            summary(ui, plan);
+            // The mark of the drawing; where the wire production report
+            // calls the same duct something else, that name follows.
+            let label = |id: u64| match (lists.marks.get(&id), lists.duct_names.get(&id)) {
+                (Some(mark), Some(wire)) if mark != wire => format!("{mark} (wires: {wire})"),
+                (Some(mark), _) => mark.clone(),
+                (None, Some(wire)) => wire.clone(),
+                (None, None) => "duct ?".to_owned(),
+            };
+            for (n, bar) in plan.bars.iter().enumerate() {
+                ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));
             }
-            if lists.rails.is_none() && lists.ducts.is_empty() {
-                ui.label("Nothing to cut: no rails or ducts on the plate yet.");
-                crate::app::window_help::add(ui.ctx(), "No rails or ducts on the plate yet. Place all adds them.");
-            }
-        });
-    state.cut_open = open;
+            ui.add_space(6.0);
+        }
+        if lists.rails.is_none() && lists.ducts.is_empty() {
+            ui.label("Nothing to cut: no rails or ducts on the plate yet.");
+            crate::app::window_help::mark(
+                ui,
+                "No rails or ducts on the plate yet. Place all adds them.",
+            );
+        }
+    };
+    body(ui);
     ask
 }

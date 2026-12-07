@@ -3,6 +3,9 @@
 @sizes 1366x768
 open qa/fixtures/chk-dup-tag.novo
 wait 40
+# Unfinished work is quiet; F8 asks for the full picture (the view already shows the spot).
+key F8
+wait 10
 shot probe
 # The error and the warning of the first -K1 sit on one spot (1366x768).
 click 338 136

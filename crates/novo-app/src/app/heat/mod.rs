@@ -20,10 +20,12 @@ pub(in crate::app) mod inside_fans;
 pub(in crate::app) mod layout;
 pub(in crate::app) mod legend;
 pub(in crate::app) mod live;
+pub(in crate::app) mod model_bridge;
 pub(in crate::app) mod modes;
 pub(in crate::app) mod numbers;
 pub(in crate::app) mod openings;
 pub(in crate::app) mod openings_store;
+pub(in crate::app) mod pick;
 pub(in crate::app) mod preview_air;
 pub(in crate::app) mod probe;
 pub(in crate::app) mod progress;
@@ -1301,13 +1303,19 @@ fn heat_up_controls(ui: &mut egui::Ui, state: &mut HeatState) {
     if b.clicked() {
         state.request_transient();
     }
-    ui.add(
-        egui::DragValue::new(&mut state.time.minutes)
-            .range(1.0..=1440.0)
-            .speed(1.0)
-            .suffix(" min"),
-    )
-    .on_hover_text("How long the heat-up lasts");
+    let mut minutes = f64::from(state.time.minutes);
+    if ui
+        .add(
+            novo_theme::kit::NumberField::new(&mut minutes)
+                .range(1.0..=1440.0)
+                .step(1.0)
+                .unit("min"),
+        )
+        .on_hover_text("How long the heat-up lasts")
+        .changed()
+    {
+        state.time.minutes = minutes as f32;
+    }
     crate::app::heat::time::strip(ui, &mut state.time);
 }
 

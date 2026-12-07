@@ -211,13 +211,14 @@ pub(in crate::app) fn pass_tab(
                         }
                         Some(at) => {
                             let mut picked = at;
-                            egui::ComboBox::from_id_salt(("pass_part", row.device))
-                                .selected_text(&row.options[at].1)
-                                .show_ui(ui, |ui| {
-                                    for (i, (_, title)) in row.options.iter().enumerate() {
-                                        ui.selectable_value(&mut picked, i, title);
-                                    }
-                                });
+                            let names: Vec<&str> =
+                                row.options.iter().map(|(_, t)| t.as_str()).collect();
+                            novo_theme::kit::dropdown(
+                                ui,
+                                ("pass_part", row.device),
+                                &mut picked,
+                                &names,
+                            );
                             if picked != at {
                                 push(PassAction::Pick(row.device, row.options[picked].0.clone()));
                             }
@@ -482,7 +483,7 @@ mod tests {
 
     #[test]
     fn clicking_the_toast_button_shows_the_proposed_parts_in_the_drawer() {
-        let mut lv = crate::app::lesson_verify_cables::Lv::blank();
+        let mut lv = crate::app::lesson::verify_cables_tests::Lv::blank();
         let doc = lv.d.app.backend.document_mut().unwrap();
         doc.transact("Add", |tx| {
             tx.add_device(DeviceTag::parse("-K1").unwrap(), "Pump")

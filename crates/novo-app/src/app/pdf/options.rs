@@ -180,10 +180,16 @@ impl NovoApp {
             .show(ctx, |ui| {
                 let c = &mut state.choice;
                 ui.strong("Pages");
-                ui.radio_value(&mut c.scope, "all".into(), "All pages");
-                ui.radio_value(&mut c.scope, "current".into(), "The page on screen");
+                const SCOPES: [&str; 3] = ["all", "current", "ranges"];
+                let mut at = SCOPES.iter().position(|s| *s == c.scope).unwrap_or(0);
+                if novo_theme::widgets::segmented(
+                    ui,
+                    &mut at,
+                    &["All pages", "The page on screen", "Pages"],
+                ) {
+                    c.scope = SCOPES[at].into();
+                }
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut c.scope, "ranges".into(), "Pages");
                     let edit = ui.add_enabled(
                         c.scope == "ranges",
                         egui::TextEdit::singleline(&mut c.ranges)
@@ -225,17 +231,16 @@ impl NovoApp {
                     ui.horizontal(|ui| {
                         ui.add_space(20.0);
                         ui.label("View");
-                        let shown = super::three_d::VIEWS
+                        let views: Vec<(String, &str)> = super::three_d::VIEWS
                             .iter()
-                            .find(|(k, _)| *k == c.picture_view)
-                            .map_or("As in 3D", |(_, n)| *n);
-                        egui::ComboBox::from_id_salt("pdf_picture_view")
-                            .selected_text(shown)
-                            .show_ui(ui, |ui| {
-                                for (key, name) in super::three_d::VIEWS {
-                                    ui.selectable_value(&mut c.picture_view, key.into(), name);
-                                }
-                            });
+                            .map(|(key, name)| ((*key).into(), *name))
+                            .collect();
+                        novo_theme::kit::dropdown_of(
+                            ui,
+                            "pdf_picture_view",
+                            &mut c.picture_view,
+                            &views,
+                        );
                         ui.add_enabled(
                             has_door,
                             egui::Checkbox::new(&mut c.picture_door, "Door open too"),

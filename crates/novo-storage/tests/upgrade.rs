@@ -188,3 +188,51 @@ fn files_from_a_newer_version_are_refused_and_left_alone() {
     ));
     assert_eq!(std::fs::read(&path).unwrap(), before);
 }
+
+#[test]
+fn a_version_3_file_moves_the_heat_texts_into_the_structure() {
+    let mut doc = Document::default();
+    doc.transact("Cabinet", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB1")?, "", true)?;
+        tx.set_property(
+            cab,
+            LEGACY_OPENINGS_KEY,
+            Some(Value::Text(
+                r#"{"vents":[{"kind":"Fan","wall":"Top","flow_m3h":300}],"seal":{"ip":"Ip65","glands":4}}"#.into(),
+            )),
+        )?;
+        tx.set_property(
+            cab,
+            LEGACY_SHELL_KEY,
+            Some(Value::Text(r#"{"insulation_mm":25}"#.into())),
+        )?;
+        // Unreadable text stays where it is.
+        tx.set_property(cab, LEGACY_INSIDE_FANS_KEY, Some(Value::Text("{bad".into())))?;
+        tx.set_property(cab, "note", Some(Value::Text("keep".into())))?;
+        Ok(())
+    })
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("cab.kopercad");
+    ProjectFile::create(&path, doc.project())
+        .unwrap()
+        .close()
+        .unwrap();
+    rusqlite::Connection::open(&path)
+        .unwrap()
+        .execute_batch("PRAGMA user_version = 3;")
+        .unwrap();
+
+    let opened = Session::open(&path).unwrap();
+    let s = opened.project.structures().next().unwrap().clone();
+    opened.session.close().unwrap();
+    assert_eq!(s.heat.openings.len(), 1);
+    assert_eq!(s.heat.openings[0].flow_m3h, 300.0);
+    assert_eq!(s.heat.seal.unwrap().glands, 4);
+    assert_eq!(s.heat.shell.insulation_mm, 25.0);
+    assert!(!s.properties.contains_key(LEGACY_OPENINGS_KEY));
+    assert!(!s.properties.contains_key(LEGACY_SHELL_KEY));
+    assert!(s.properties.contains_key(LEGACY_INSIDE_FANS_KEY));
+    assert!(s.properties.contains_key("note"));
+    assert!(dir.path().join("cab.kopercad.v3.bak").exists());
+}

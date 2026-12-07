@@ -35,22 +35,19 @@ fn choice(
     let now = current(project, key);
     ui.horizontal(|ui| {
         ui.label(label);
-        egui::ComboBox::from_id_salt(id)
-            .selected_text(if now.is_empty() {
-                "not stated"
-            } else {
-                now.as_str()
-            })
-            .show_ui(ui, |ui| {
-                if ui.selectable_label(now.is_empty(), "not stated").clicked() {
-                    commits.push((key, label, None));
-                }
-                for option in options {
-                    if ui.selectable_label(now == *option, *option).clicked() {
-                        commits.push((key, label, Some(Value::Text((*option).to_owned()))));
-                    }
-                }
-            });
+        let mut names: Vec<&str> = vec!["not stated"];
+        names.extend(options.iter().copied());
+        let mut at = if now.is_empty() {
+            0
+        } else {
+            options.iter().position(|o| now == *o).map_or(0, |i| i + 1)
+        };
+        if novo_theme::kit::dropdown(ui, id, &mut at, &names) {
+            match at.checked_sub(1).and_then(|i| options.get(i)) {
+                None => commits.push((key, label, None)),
+                Some(option) => commits.push((key, label, Some(Value::Text((*option).to_owned())))),
+            }
+        }
     });
 }
 

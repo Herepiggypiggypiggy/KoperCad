@@ -297,7 +297,14 @@ impl Circuits {
                 id
             }
         };
-        tx.place_block(id, page, at, Vec::new())?;
+        let instance = tx.place_block(id, page, at, Vec::new())?;
+        // Whatever the circuit was drawn on, it lands on the grid.
+        let members: Vec<novo_core::AnyId> = tx
+            .project()
+            .block_instance(instance)
+            .map(|i| i.members.iter().map(|m| m.actual).collect())
+            .unwrap_or_default();
+        novo_editor::edit::snap_to_grid(tx, &members, novo_symbols::GRID)?;
         Ok(())
     }
 }

@@ -159,6 +159,74 @@ impl NovoApp {
                 .or_else(|| mine.clone().next_back())
                 .cloned()
         });
+        // In Cabinet the way is location / surface, not the schematic page
+        // that happens to be open behind it (the project tree's breadcrumb).
+        if self.workspace() == super::workspace::Workspace::Cabinet
+            && let Some(location) = self.cabinet.location.clone()
+        {
+            ui.weak("/");
+            let text = location.to_string();
+            let link = ui.add(egui::Button::new(egui::RichText::new(text).strong()).frame(false));
+            if link.clicked() && !self.outline_pinned() {
+                self.outline_open ^= true;
+            }
+            self.breadcrumb_link = Some(link);
+            ui.weak("/");
+            ui.label(
+                self.cabinet
+                    .surface
+                    .clone()
+                    .unwrap_or_else(|| novo_layout::surfaces::MAIN_PLATE.to_owned()),
+            );
+            return;
+        }
+        // The 3D view shows one enclosure: the way is location / 3D view.
+        if self.workspace() == super::workspace::Workspace::View3d
+            && let Some(location) = self.backend.document().and_then(|d| {
+                let project = d.project();
+                super::view3d::enclosure(project, self.cabinet.location.as_ref()).and_then(|id| {
+                    project
+                        .structures()
+                        .find(|s| s.id == id)
+                        .map(|s| s.tag.to_string())
+                })
+            })
+        {
+            ui.weak("/");
+            let link =
+                ui.add(egui::Button::new(egui::RichText::new(location).strong()).frame(false));
+            if link.clicked() && !self.outline_pinned() {
+                self.outline_open ^= true;
+            }
+            self.breadcrumb_link = Some(link);
+            ui.weak("/");
+            ui.label("3D view");
+            return;
+        }
+        // Reports and Commissioning are not about the page open behind them:
+        // the way is project / workspace / what it shows (the report, the
+        // part being checked).
+        match self.workspace() {
+            super::workspace::Workspace::Reports => {
+                ui.weak("/");
+                ui.label(egui::RichText::new("Reports").strong());
+                if let Some(title) = self.report_title() {
+                    ui.weak("/");
+                    ui.label(title);
+                }
+                return;
+            }
+            super::workspace::Workspace::Commissioning => {
+                ui.weak("/");
+                ui.label(egui::RichText::new("Commissioning").strong());
+                if let Some(label) = self.commissioning_target_label() {
+                    ui.weak("/");
+                    ui.label(label);
+                }
+                return;
+            }
+            _ => {}
+        }
         if let Some(PageRow { label, .. }) = page {
             ui.weak("/");
             let link = ui.add(egui::Button::new(egui::RichText::new(label).strong()).frame(false));

@@ -43,6 +43,7 @@ pub(in crate::app) mod rails;
 pub(in crate::app) mod routes;
 pub(in crate::app) mod rules;
 pub(in crate::app) mod rules_panel;
+pub(in crate::app) mod side_tabs;
 pub(in crate::app) mod surface_move;
 pub(in crate::app) mod surface_size;
 pub(in crate::app) mod surfaces;
@@ -98,6 +99,9 @@ pub(super) struct CabinetState {
     /// What the last All panels did, shown as a banner until closed: a toast
     /// fades, and the status bar is easy to miss after a one-click action.
     pub(super) result: Option<(String, bool)>,
+    /// Set by the project tree's "Place all" on the Not-on-the-plate folder: the next
+    /// frame of the panel runs Place all as if its button was clicked.
+    pub(super) place_all_next: bool,
     /// The panel the drawing was last fitted to.
     fitted: Option<DeviceTag>,
     /// A placed device being dragged, with where it would land.
@@ -114,6 +118,8 @@ pub(super) struct CabinetState {
     pub(super) panel_fields: self::panel::PanelFields,
     /// The table face (Ctrl+T) is shown instead of the plate.
     pub(super) table: bool,
+    /// The Unplaced list beside the plate is folded to a thin strip.
+    pub(super) unplaced_folded: bool,
     /// The plate card of the inspector is shown with nothing selected.
     pub(super) plate_card: bool,
     /// Mounting plate parts of the user's catalog, for the plate card.
@@ -127,6 +133,8 @@ pub(super) struct CabinetState {
     /// Every wire's route is drawn over the plate, with the route table
     /// beside it (Route all).
     pub(super) routes: bool,
+    /// The tab of the right panel that was open last frame (see `side_tabs`).
+    pub(super) side_prev: Option<side_tabs::SideTab>,
     /// The wire clicked on the plate while the routes show (its run stays highlighted).
     pub(super) picked_wire: Option<u64>,
     /// What the plate drew last frame, as text for the scene dump: every wire's hover line,
@@ -186,6 +194,7 @@ impl CabinetState {
             surface_preview: Vec::new(),
             fit: None,
             result: None,
+            place_all_next: false,
             fitted: None,
             drag: None,
             ghost: None,
@@ -193,12 +202,14 @@ impl CabinetState {
             door: DoorState::default(),
             panel_fields: Default::default(),
             table: false,
+            unplaced_folded: false,
             plate_card: false,
             maker_plates: Default::default(),
             surface: None,
             surface_open: false,
             surface_popup: None,
             routes: false,
+            side_prev: None,
             picked_wire: None,
             wires_seen: Default::default(),
             wire_basis: String::new(),
@@ -295,7 +306,7 @@ pub(super) enum Ask {
     /// Move several devices together to these top lefts: one undo step.
     MoveGroup(Vec<(u64, f64, f64)>),
     /// Align or spread the selected devices.
-    Arrange(super::view3d_align::Op),
+    Arrange(crate::app::view3d::align::Op),
     Rotate(Vec<u64>),
     Remove(Vec<u64>),
     SetEnclosure(novo_layout::enclosure::Enclosure),
@@ -1598,6 +1609,45 @@ impl NovoApp {
         }
         ui.separator();
 
+        self.sizing.left_out = structure
+            .map(|s| novo_layout::sizing_model::left_out(project, s))
+            .unwrap_or_default();
+        let sizing_chip = self.learn.chip("sizing");
+        let rails_chip = self.learn.chip("rails");
+        let missing_loss: Vec<(u64, String)> = structure
+            .and_then(|s| novo_layout::model::load(project, s))
+            .map(|l| {
+                l.placements
+                    .iter()
+                    .filter_map(|p| {
+                        let d =
+                            project.get::<novo_core::Device>(novo_core::DeviceId::from(p.id))?;
+                        novo_thermal::bridge::device_loss_w(project, d)
+                            .is_none()
+                            .then(|| (p.id, d.tag.to_string()))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let side = side_tabs::show(
+            ui,
+            &mut self.cabinet,
+            &mut self.sizing,
+            project,
+            structure,
+            side_tabs::SizeInput {
+                devices: &sizing_devices,
+                plate: current_plate,
+                fit: plate_offer,
+                chip: sizing_chip.as_ref(),
+                missing_loss: &missing_loss,
+            },
+        );
+        if let Some(a) = side.ask {
+            ask = Some(a);
+        }
+        let sizing_lesson = side.lesson;
+
         match shown {
             Some(shown) if self.cabinet.table => {
                 // Keys, drags and the landing box belong to the plate: none
@@ -1647,38 +1697,81 @@ impl NovoApp {
                             .collect()
                     })
                     .unwrap_or_default();
-                let unplaced_panel = egui::Panel::left("cabinet_unplaced")
-                    .default_size(200.0)
-                    .size_range(150.0..=400.0)
-                    .resizable(true)
-                    .show(ui, |ui| {
-                        ui.add_space(6.0);
-                        let guessed = unplaced_list
-                            .iter()
-                            .any(|(_, _, size)| size.starts_with('~'));
-                        ui.horizontal(|ui| {
-                            ui.strong("Unplaced");
-                            super::window_help::mark(
+                let folded = self.cabinet.unplaced_folded;
+                let mut fold_toggle = false;
+                let unplaced_panel = if folded {
+                    // A thin strip: the count and a button to bring the list back.
+                    egui::Panel::left("cabinet_unplaced_strip")
+                        .exact_size(34.0)
+                        .resizable(false)
+                        .show(ui, |ui| {
+                            ui.add_space(6.0);
+                            if novo_theme::widgets::icon_button(
                                 ui,
-                                if guessed {
-                                    "Drag a device onto the plate.\n\n~ Size guessed from the device type until a part is assigned."
-                                } else {
-                                    "Drag a device onto the plate."
-                                },
-                            );
-                        });
-                        ui.add_space(4.0);
-                        for (id, tag, size) in &unplaced_list {
-                            ui.dnd_drag_source(egui::Id::new(("cabinet_device", *id)), *id, |ui| {
-                                ui.label(tag.as_str());
-                                ui.weak(size.as_str());
+                                icons::CARET_RIGHT,
+                                &format!("Show Unplaced ({})", unplaced_list.len()),
+                            )
+                            .clicked()
+                            {
+                                fold_toggle = true;
+                            }
+                            ui.weak(unplaced_list.len().to_string());
+                        })
+                } else {
+                    egui::Panel::left("cabinet_unplaced")
+                        .default_size(150.0)
+                        .size_range(150.0..=400.0)
+                        .resizable(true)
+                        .show(ui, |ui| {
+                            ui.add_space(6.0);
+                            let guessed = unplaced_list
+                                .iter()
+                                .any(|(_, _, size)| size.starts_with('~'));
+                            ui.horizontal(|ui| {
+                                ui.strong("Unplaced");
+                                super::window_help::mark(
+                                    ui,
+                                    if guessed {
+                                        "Drag a device onto the plate.\n\n~ Size guessed from the device type until a part is assigned."
+                                    } else {
+                                        "Drag a device onto the plate."
+                                    },
+                                );
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        if novo_theme::widgets::icon_button(
+                                            ui,
+                                            icons::CARET_LEFT,
+                                            "Fold the Unplaced list",
+                                        )
+                                        .clicked()
+                                        {
+                                            fold_toggle = true;
+                                        }
+                                    },
+                                );
                             });
-                            ui.add_space(2.0);
-                        }
-                        if unplaced_list.is_empty() {
-                            ui.weak("Every device is placed");
-                        }
-                    });
+                            ui.add_space(4.0);
+                            for (id, tag, size) in &unplaced_list {
+                                ui.dnd_drag_source(
+                                    egui::Id::new(("cabinet_device", *id)),
+                                    *id,
+                                    |ui| {
+                                        ui.label(tag.as_str());
+                                        ui.weak(size.as_str());
+                                    },
+                                );
+                                ui.add_space(2.0);
+                            }
+                            if unplaced_list.is_empty() {
+                                ui.weak("Every device is placed");
+                            }
+                        })
+                };
+                if fold_toggle {
+                    self.cabinet.unplaced_folded ^= true;
+                }
                 cabinet_bar::note_rect_in(
                     ui,
                     "cabinet.unplaced",
@@ -1686,15 +1779,6 @@ impl NovoApp {
                     unplaced_panel.response.rect,
                     false,
                 );
-
-                if self.cabinet.routes
-                    && let Some(s) = structure
-                {
-                    let overlay = self.cabinet.routes_cache.get(project, s);
-                    if let Some(a) = cabinet_routes::panel(ui, overlay, s) {
-                        ask = Some(a);
-                    }
-                }
 
                 let selected: Vec<u64> = self
                     .cabinet
@@ -2300,7 +2384,10 @@ impl NovoApp {
                             open,
                         )
                     }
-                    _ => Default::default(),
+                    _ => {
+                        self::flags::set_drawn(0, 0);
+                        Default::default()
+                    }
                 };
                 if let Some(opened) = drawn.clicked {
                     self.wb.flags.open = Some(opened);
@@ -2942,35 +3029,6 @@ impl NovoApp {
             }
         }
 
-        self.sizing.left_out = structure
-            .map(|s| novo_layout::sizing_model::left_out(project, s))
-            .unwrap_or_default();
-        let sizing_chip = self.learn.chip("sizing");
-        let rails_chip = self.learn.chip("rails");
-        let missing_loss: Vec<(u64, String)> = structure
-            .and_then(|s| novo_layout::model::load(project, s))
-            .map(|l| {
-                l.placements
-                    .iter()
-                    .filter_map(|p| {
-                        let d =
-                            project.get::<novo_core::Device>(novo_core::DeviceId::from(p.id))?;
-                        novo_thermal::bridge::device_loss_w(project, d)
-                            .is_none()
-                            .then(|| (p.id, d.tag.to_string()))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        let sizing_lesson = super::sizing::show_window(
-            ui.ctx(),
-            &mut self.sizing,
-            &sizing_devices,
-            current_plate,
-            plate_offer,
-            sizing_chip.as_ref(),
-            &missing_loss,
-        );
         if let (Some(plate), Some(s)) = (self.sizing.apply.take(), structure) {
             ask = Some(Ask::SetPlateSize(s, plate));
         }
@@ -2999,17 +3057,6 @@ impl NovoApp {
         ) {
             ask = Some(a);
         }
-        let lists = if self.cabinet.rules.cut_open {
-            structure.and_then(|s| cabinet_rules::cut_lists(project, s))
-        } else {
-            None
-        };
-        if let Some(a) =
-            cabinet_rules::show_cut_window(ui.ctx(), &mut self.cabinet.rules, lists.as_ref())
-        {
-            ask = Some(a);
-        }
-
         let mut rail_ask = self::rails::show_window(
             ui.ctx(),
             &mut self.cabinet.rails,
@@ -3054,6 +3101,8 @@ impl NovoApp {
         if open_issues {
             self.show_issues(true);
         }
+        let ask = ask
+            .or_else(|| std::mem::take(&mut self.cabinet.place_all_next).then_some(Ask::PlaceAll));
         if let Some(ask) = ask {
             self.cabinet_ask(ask, structure, layout, &cands);
         }
@@ -3518,9 +3567,9 @@ impl NovoApp {
                 let picked = self.cabinet_selected();
                 let edit = layout
                     .as_ref()
-                    .and_then(|l| super::view3d_align::arrange_devices(l, &picked, op));
+                    .and_then(|l| crate::app::view3d::align::arrange_devices(l, &picked, op));
                 match edit {
-                    Some(super::view3d_move::Edit::Group { devices, .. }) => {
+                    Some(crate::app::view3d::moves::Edit::Group { devices, .. }) => {
                         self.view3d_move_group(structure, devices, Vec::new());
                     }
                     _ => {

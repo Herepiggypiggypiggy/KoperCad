@@ -241,7 +241,7 @@ impl NovoApp {
         if let Some((a, b)) = scene.drag {
             // The wire to draw, as a dashed ghost with a dark edge so it
             // shows on any page colour.
-            let shadow = Stroke::new(5.0, Color32::from_black_alpha(140));
+            let shadow = Stroke::new(5.0, novo_theme::data::black_alpha(140));
             let stroke = Stroke::new(2.5, crate::theme::ui_palette().accent_hover);
             painter.extend(egui::Shape::dashed_line(&[a, b], shadow, 9.0, 6.0));
             painter.extend(egui::Shape::dashed_line(&[a, b], stroke, 9.0, 6.0));
@@ -424,19 +424,25 @@ fn paint_arrow(painter: &egui::Painter, at: Pos2) {
         ]
     };
     let shadow = egui::vec2(1.5, 2.0);
-    let soft = Color32::from_black_alpha(90);
+    let soft = novo_theme::data::black_alpha(90);
     painter.add(egui::Shape::convex_polygon(
         head(shadow),
         soft,
         Stroke::NONE,
     ));
     painter.line_segment(tail(shadow), Stroke::new(3.5, soft));
-    painter.line_segment(tail(egui::Vec2::ZERO), Stroke::new(4.0, Color32::BLACK));
-    painter.line_segment(tail(egui::Vec2::ZERO), Stroke::new(2.0, Color32::WHITE));
+    painter.line_segment(
+        tail(egui::Vec2::ZERO),
+        Stroke::new(4.0, novo_theme::data::OVERLAY_BLACK),
+    );
+    painter.line_segment(
+        tail(egui::Vec2::ZERO),
+        Stroke::new(2.0, novo_theme::data::OVERLAY_WHITE),
+    );
     painter.add(egui::Shape::convex_polygon(
         head(egui::Vec2::ZERO),
-        Color32::WHITE,
-        Stroke::new(1.2, Color32::BLACK),
+        novo_theme::data::OVERLAY_WHITE,
+        Stroke::new(1.2, novo_theme::data::OVERLAY_BLACK),
     ));
 }
 
@@ -455,7 +461,11 @@ fn paint_marker(
     } else {
         crate::theme::ui_palette().accent_hover
     };
-    painter.circle_stroke(at, 11.0, Stroke::new(4.5, Color32::from_black_alpha(140)));
+    painter.circle_stroke(
+        at,
+        11.0,
+        Stroke::new(4.5, novo_theme::data::black_alpha(140)),
+    );
     painter.circle_stroke(at, 11.0, Stroke::new(2.5, colour));
     // The badge sits up and to the left; at the page edge it flips inwards.
     let flip = |v: f32, lo: f32, hi: f32| {
@@ -470,13 +480,17 @@ fn paint_marker(
     let dx = flip(at.x, canvas.left(), canvas.right());
     let badge = at + egui::vec2(-16.0 * dx, -16.0);
     painter.circle_filled(badge, 10.0, colour);
-    painter.circle_stroke(badge, 10.0, Stroke::new(1.5, Color32::BLACK));
+    painter.circle_stroke(
+        badge,
+        10.0,
+        Stroke::new(1.5, novo_theme::data::OVERLAY_BLACK),
+    );
     painter.text(
         badge,
         egui::Align2::CENTER_CENTER,
         number.to_string(),
         egui::FontId::proportional(14.0),
-        Color32::BLACK,
+        novo_theme::data::OVERLAY_BLACK,
     );
     let (anchor, x) = if dx > 0.0 {
         (egui::Align2::RIGHT_CENTER, badge.x - 14.0)
@@ -489,7 +503,7 @@ fn paint_marker(
         anchor,
         label,
         egui::FontId::proportional(14.0),
-        Color32::BLACK,
+        novo_theme::data::OVERLAY_BLACK,
     );
     painter.text(
         text_pos,
@@ -503,7 +517,7 @@ fn paint_marker(
 /// A little mouse with the button that is pressed filled in.
 fn paint_mouse(painter: &egui::Painter, at: Pos2, right: bool, fade: Color32) {
     let body = egui::Rect::from_center_size(at, egui::vec2(14.0, 20.0));
-    painter.rect_filled(body, 6.0, Color32::from_black_alpha(160));
+    painter.rect_filled(body, 6.0, novo_theme::data::black_alpha(160));
     let half = if right {
         egui::Rect::from_min_max(egui::pos2(at.x, body.top()), egui::pos2(body.right(), at.y))
     } else {
@@ -513,11 +527,11 @@ fn paint_mouse(painter: &egui::Painter, at: Pos2, right: bool, fade: Color32) {
     painter.rect_stroke(
         body,
         6.0,
-        Stroke::new(1.5, Color32::WHITE),
+        Stroke::new(1.5, novo_theme::data::OVERLAY_WHITE),
         egui::StrokeKind::Inside,
     );
     painter.line_segment(
         [egui::pos2(at.x, body.top()), egui::pos2(at.x, at.y)],
-        Stroke::new(1.0, Color32::WHITE),
+        Stroke::new(1.0, novo_theme::data::OVERLAY_WHITE),
     );
 }

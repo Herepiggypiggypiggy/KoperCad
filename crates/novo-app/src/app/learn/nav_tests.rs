@@ -2,7 +2,7 @@
 //! off the lesson card, and a list button that leads back to the lessons.
 //! Names come from the accessibility tree, icon glyphs dropped.
 
-use crate::app::lesson_verify_cables::Lv;
+use crate::app::lesson::verify_cables_tests::Lv;
 
 fn plain(label: &str) -> String {
     label

@@ -31,6 +31,8 @@ impl NovoApp {
         };
         match doc.transact("Duplicate", |tx| {
             let copy = duplicate(tx, &selection, page, Point::new(dx, 0.0), TagMode::NextFree)?;
+            // The copy is on the grid even when its original was not.
+            novo_editor::edit::snap_to_grid(tx, &copy.new_ids(), grid)?;
             // The copy keeps to the sheet like any placed symbol: not past the frame, not on
             // the title block (the whole edit is rolled back with the reason).
             let symbols: Vec<_> = copy

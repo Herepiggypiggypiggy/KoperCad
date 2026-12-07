@@ -190,7 +190,12 @@ fn drag(
     unit: &str,
 ) {
     ui.label(label);
-    ui.add(egui::DragValue::new(v).range(range).suffix(unit).speed(1.0));
+    ui.add(
+        novo_theme::kit::NumberField::new(v)
+            .range(range)
+            .unit(unit)
+            .step(1.0),
+    );
 }
 
 pub(in crate::app) fn tab(
@@ -259,7 +264,12 @@ pub(in crate::app) fn tab(
                 form.end_c[k] = on.then_some(form.ambient_c + 20.0);
             }
             if let Some(c) = &mut form.end_c[k] {
-                ui.add(egui::DragValue::new(c).range(-20.0..=200.0).suffix(" °C"));
+                ui.add(
+                    novo_theme::kit::NumberField::new(c)
+                        .range(-20.0..=200.0)
+                        .unit("°C")
+                        .width(72.0),
+                );
             }
         }
     });

@@ -1,0 +1,17 @@
+@title Old (v3) project with Vents and fans set opens with them as model data
+@area Heat
+# The fixture is a schema 3 file whose vents were saved as a heat.openings text property. After the move into the model they are the enclosure's heat setup: the scene dump carries them and no old property is left. On a build from before the move the dump has neither, so this scenario fails there.
+open qa/fixtures/cabinet-vents-at-limit.novo
+wait 30
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+try click_text Cancel
+wait 20
+expect "Vents and fans"
+expect "Filter fan"
+shot vents-from-v3
+expect_scene FilterFan
+expect_scene legacy_heat_properties
+check_layout

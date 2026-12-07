@@ -21,7 +21,7 @@ page = "Start signal"
 # the start button's lower pin is open), page 2 "Contactor coil" (coil -K1 with its N feed), page 3
 # "Indicator lamps" (a make contact -K1 13/14 to -H1 and a break contact -K1 21/22 to -H2).
 # Finished: `interruption_points_finished`.
-# Every step is replayed through the real window by crates/novo-app/src/app/lesson_verify_terminals.rs
+# Every step is replayed through the real window by crates/novo-app/src/app/lesson/verify_terminals_tests.rs
 # `interruption_points_steps_work_in_the_window`.
 # A `point` on ANOTHER page makes the runner switch the view when the step opens, which ticks a
 # `page` check at once; steps that change page therefore carry no `point`.

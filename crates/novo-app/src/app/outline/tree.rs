@@ -68,6 +68,31 @@ pub enum RowKind {
     },
     /// Placeholder under a group or cabinet that has no page.
     Empty,
+    /// An item of an enclosure's cabinet: the cabinet itself, a surface
+    /// or a rail or duct (see [`super::cabinet_rows`]).
+    Item {
+        structure: novo_core::StructureId,
+        /// The `+location` of the enclosure, for the menu.
+        location: Levels,
+        item: CabinetItem,
+        label: String,
+    },
+}
+
+/// Which cabinet item an [`RowKind::Item`] row is.
+#[derive(Debug, Clone, PartialEq)]
+pub enum CabinetItem {
+    Cabinet,
+    Surface(String),
+    Rail {
+        rail: novo_core::RailId,
+        duct: bool,
+    },
+    /// The folder of devices that belong in the cabinet but are not on the
+    /// plate yet.
+    Unplaced,
+    /// One of those devices (its raw id).
+    Device(u64),
 }
 
 /// One visible row.
@@ -544,6 +569,19 @@ impl Naming {
 /// What a menu or key can do. Every row of the outline offers a subset.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Act {
+    /// Shows the enclosure in the 3D view.
+    OpenIn3d(novo_core::StructureId),
+    /// Opens the cabinet and runs Place all there: the devices that are not on the plate
+    /// get a preview to accept.
+    PlaceAllUnplaced(novo_core::StructureId),
+    /// Swaps the tree between locations first and page groups first.
+    ToggleView,
+    /// Opens the Cabinet workspace on a cabinet item: the plate, a
+    /// surface, or a rail selected on the plate.
+    OpenCabinetItem {
+        structure: novo_core::StructureId,
+        item: CabinetItem,
+    },
     /// A page in `structure`, after `after` when given (else last).
     NewPage {
         structure: DeviceTag,
@@ -633,6 +671,12 @@ pub enum Target {
     },
     Page(PageId),
     GeneratedHeader,
+    /// A cabinet, surface or rail of an enclosure.
+    CabinetItem {
+        structure: novo_core::StructureId,
+        location: Levels,
+        item: CabinetItem,
+    },
 }
 
 /// One entry of a context menu.
@@ -732,6 +776,46 @@ pub fn menu(project: &Project, target: &Target) -> Vec<Item> {
             items.push(Item::Separator);
             items.push(entry("Expand all", Act::FoldAll(false)));
             items.push(entry("Collapse all", Act::FoldAll(true)));
+            items
+        }
+        Target::CabinetItem {
+            structure,
+            location,
+            item,
+        } => {
+            let open_label = match item {
+                CabinetItem::Cabinet => "Open cabinet",
+                CabinetItem::Surface(_) => "Show this surface",
+                CabinetItem::Rail { duct: true, .. } => "Select this duct",
+                CabinetItem::Rail { .. } => "Select this rail",
+                CabinetItem::Unplaced | CabinetItem::Device(_) => "Open cabinet",
+            };
+            let mut items = vec![
+                entry(
+                    open_label,
+                    Act::OpenCabinetItem {
+                        structure: *structure,
+                        item: item.clone(),
+                    },
+                ),
+                entry("Open in 3D", Act::OpenIn3d(*structure)),
+            ];
+            if matches!(item, CabinetItem::Unplaced) {
+                items.push(Item::Separator);
+                items.push(entry("Place all", Act::PlaceAllUnplaced(*structure)));
+            }
+            if matches!(item, CabinetItem::Cabinet) && !location.is_empty() {
+                items.push(Item::Separator);
+                items.push(entry_keys(
+                    "Rename",
+                    Act::RenameCabinet(location.clone()),
+                    "F2",
+                ));
+                items.push(entry(
+                    "Properties…",
+                    Act::Properties(Key::Cabinet(location.clone())),
+                ));
+            }
             items
         }
         Target::GeneratedHeader => vec![
@@ -1536,6 +1620,7 @@ mod tests {
                     RowKind::Generated { pages } => format!("generated ({pages})"),
                     RowKind::Page { label, .. } => format!("page {label}"),
                     RowKind::Empty => "empty".into(),
+                    RowKind::Item { label, .. } => format!("item {label}"),
                 };
                 format!("{}{text}", "  ".repeat(r.depth))
             })

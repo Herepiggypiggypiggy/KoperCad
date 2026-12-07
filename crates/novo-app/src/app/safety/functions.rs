@@ -159,25 +159,25 @@ pub(in crate::app) fn section(
         ui.label("Days per year");
         changed |= ui
             .add(
-                egui::DragValue::new(&mut f.days)
+                novo_theme::kit::NumberField::new(&mut f.days)
                     .range(1.0..=366.0)
-                    .clamp_existing_to_range(false),
+                    .decimals(4),
             )
             .changed();
         ui.label("Hours per day");
         changed |= ui
             .add(
-                egui::DragValue::new(&mut f.hours)
+                novo_theme::kit::NumberField::new(&mut f.hours)
                     .range(0.1..=24.0)
-                    .clamp_existing_to_range(false),
+                    .decimals(4),
             )
             .changed();
         ui.label("Cycle s");
         changed |= ui
             .add(
-                egui::DragValue::new(&mut f.cycle_s)
+                novo_theme::kit::NumberField::new(&mut f.cycle_s)
                     .range(0.1..=86_400.0)
-                    .clamp_existing_to_range(false),
+                    .decimals(4),
             )
             .changed();
     });
@@ -300,19 +300,13 @@ fn block_ui(ui: &mut egui::Ui, index: usize, block: &mut Block, devices: &[Strin
         ui.label("DCavg %");
         changed |= ui
             .add(
-                egui::DragValue::new(&mut block.dc_percent)
+                novo_theme::kit::NumberField::new(&mut block.dc_percent)
                     .range(0.0..=99.9)
-                    .clamp_existing_to_range(false),
+                    .decimals(4),
             )
             .changed();
         ui.label("CCF score");
-        changed |= ui
-            .add(
-                egui::DragValue::new(&mut block.ccf)
-                    .range(0..=100)
-                    .clamp_existing_to_range(false),
-            )
-            .changed();
+        changed |= novo_theme::kit::integer_field(ui, &mut block.ccf, "", 0..=100).changed();
     });
     ui.label("Channel 1");
     changed |= parts_ui(ui, ("c1", index), &mut block.channel1, devices);
@@ -335,25 +329,28 @@ fn parts_ui(
                 .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
                 .changed();
             let bound = p.device.clone().unwrap_or_default();
-            egui::ComboBox::from_id_salt((id.0, id.1, i, "device"))
-                .selected_text(if bound.is_empty() {
-                    "no device".to_owned()
-                } else {
-                    bound.clone()
-                })
-                .width(110.0)
-                .show_ui(ui, |ui| {
-                    if ui.selectable_label(bound.is_empty(), "no device").clicked() {
-                        p.device = None;
-                        changed = true;
-                    }
-                    for d in devices {
-                        if ui.selectable_label(&bound == d, d).clicked() {
-                            p.device = Some(d.clone());
-                            changed = true;
-                        }
-                    }
-                });
+            let mut names: Vec<&str> = vec!["no device"];
+            names.extend(devices.iter().map(String::as_str));
+            let mut at = devices
+                .iter()
+                .position(|d| *d == bound)
+                .map_or(0, |n| n + 1);
+            if !bound.is_empty() && at == 0 {
+                names.push(bound.as_str());
+                at = names.len() - 1;
+            }
+            if novo_theme::kit::dropdown_sized(
+                ui,
+                (id.0, id.1, i, "device"),
+                &mut at,
+                &names,
+                110.0,
+            )
+            .1
+            {
+                p.device = at.checked_sub(1).and_then(|n| devices.get(n)).cloned();
+                changed = true;
+            }
             let mut basis = usize::from(p.basis == Basis::Mttfd);
             if widgets::segmented(ui, &mut basis, &["B10d", "MTTFd"]) {
                 p.basis = if basis == 0 {

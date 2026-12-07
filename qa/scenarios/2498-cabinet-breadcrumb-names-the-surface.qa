@@ -1,0 +1,10 @@
+@title Cabinet: the breadcrumb names the location and the surface, not the schematic page behind it
+@area Cabinet
+open_starter_example
+wait 20
+expect "1 Main circuit"
+click_text Cabinet #1
+wait 30
+shot cabinet-breadcrumb
+expect_not "1 Main circuit"
+check_layout
