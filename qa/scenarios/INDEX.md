@@ -905,6 +905,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
 | 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both |  | 27 | - |
+| 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both |  | 28 | - |
+| 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both |  | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 |  | 34 | - |
@@ -1185,7 +1187,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 7440c-dock-stack-top-cabinet-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (cabinet, 1920x1080) | Windows | 1920x1080 |  | 30 | - |
 | 7440d-dock-stack-top-schematic-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (schematic, 1920x1080) | Windows | 1920x1080 |  | 28 | - |
 | 75-3d-heat-vents | 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed | 3D | both |  | 112 | - |
-| 7520-one-home-menu-rows | One home: the View menu has no 3D, Cabinet or heat rows that the rails carry, Edit keeps Undo | Menus | both |  | 39 | - |
+| 7520-one-home-menu-rows | One home: the View menu has no 3D, Cabinet or heat rows that the rails carry, Edit keeps Undo | Menus | both |  | 38 | - |
 | 76-about-dialog | About dialog, licence and support links | Start | both |  | 19 | - |
 | 760-gallery-mcc | Example gallery: motor control centre | Examples | both |  | 54 | - |
 | 7600-3d-flag-popover-1366x768 | 3D view: click on the problem triangle of -K1 opens Locate and Waive | 3D | 1366x768 |  | 14 | - |
