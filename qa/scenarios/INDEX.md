@@ -1183,7 +1183,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 7440c-dock-stack-top-cabinet-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (cabinet, 1920x1080) | Windows | 1920x1080 |  | 30 | - |
 | 7440d-dock-stack-top-schematic-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (schematic, 1920x1080) | Windows | 1920x1080 |  | 28 | - |
 | 75-3d-heat-vents | 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed | 3D | both |  | 112 | - |
-| 7520-one-home-menu-rows | One home: the View menu has no 3D align submenu (the 3D rail carries it), Edit keeps Undo | Menus | both |  | 14 | - |
+| 7520-one-home-menu-rows | One home: the View menu has no 3D, Cabinet or heat rows that the rails carry, Edit keeps Undo | Menus | both |  | 39 | - |
 | 76-about-dialog | About dialog, licence and support links | Start | both |  | 19 | - |
 | 760-gallery-mcc | Example gallery: motor control centre | Examples | both |  | 54 | - |
 | 7600-3d-flag-popover-1366x768 | 3D view: click on the problem triangle of -K1 opens Locate and Waive | 3D | 1366x768 |  | 14 | - |
