@@ -9,3 +9,6 @@ Where the user finds it: Check > Safety functions (Route, Stop function, Reset),
 Estimates: SIL route is labelled estimate; formulas are the usual closed forms, validated by hand-computed cases in crates/novo-safety/tests/iec62061.rs, not against SISTEMA or a licensed copy.
 Traps: new SafetyFunction defaults to kind estop (needs a stop category or it raises a problem); example project function is set to kind other. `Block` literals exist in app/example, so do not add Block fields without updating it. Golden s0 now has latching=true.
 Contacts: norms thread cmsg_01TV2QyH4AYw9X2aTmgUsuhCR76eLNMqcm8t9cHPwwVJzo checks clause claims; Cogs thread for relay models.
+
+Update 2026-12-07 (later): control-fault failing/unknown tests, SIL route in copy-as-text and PDF report and sheets (own disclaimer), fix hints for the two rules, two independent SIL cross-checks (exact 1oo2 average, beta-times-lambda). Clippy clean on safety, checks, reports, app; lib and standards tests pass.
+Still open: a PUBLISHED worked example. Web hosts (manualsdir.com for the Beckhoff TwinSAFE manual, ez.analog.com) were not reachable from the cloud session; the Beckhoff relay-pair examples (beta 10 percent, PFH = beta*(PFH1+PFH2)/2 style) are the lead. Needs an allowed host or a PDF on the mount.

@@ -157,3 +157,34 @@ fn stop_rules() {
     g.category = Some(StopCategory::C2);
     assert!(stop_findings(&g).is_empty());
 }
+
+/// Independent check without the closed form: the average probability of a
+/// 1oo2 pair failing dangerously within a proof test interval, integrated
+/// from the exact unavailability `(1 - e^(-l t))^2`, is `(1 - e^(-l T))^2 / T`
+/// per hour. With beta = 0 (score 90 gives 1 percent, so it is added back)
+/// architecture B must agree for small `l T`.
+#[test]
+fn architecture_b_agrees_with_the_exact_one_out_of_two_average() {
+    let l = 1e-6;
+    let t = 8760.0;
+    let mut s = sub(Arch::B, l, 0.0, 90);
+    s.t1_h = t;
+    let r = s.calculate();
+    let exact = (1.0 - (-l * t).exp()).powi(2) / t;
+    // Remove the common cause part (beta * lambda) and the (1-beta)^2 factor.
+    let beta = r.beta;
+    let redundant = (r.pfh - beta * l) / (1.0 - beta).powi(2);
+    assert!(near(redundant, exact, 0.01), "{redundant} vs {exact}");
+}
+
+/// The dominant term for a well tested pair is the common cause share, the
+/// shape that the usual relay-pair examples use: PFH close to beta * lambda.
+#[test]
+fn a_relay_pair_with_ten_percent_beta_is_beta_times_lambda() {
+    let l = 1e-8;
+    let mut s = sub(Arch::B, l, 0.0, 10); // score 10 gives beta 10 percent
+    s.t1_h = 1.0;
+    let r = s.calculate();
+    assert_eq!(r.beta, 0.10);
+    assert!(near(r.pfh, 0.10 * l, 0.001), "{}", r.pfh);
+}

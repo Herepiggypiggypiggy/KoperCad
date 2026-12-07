@@ -29,3 +29,6 @@ pub use subsystem::{
 
 /// Disclaimer to show wherever a result is displayed.
 pub const DISCLAIMER: &str = "Calculation aid only, not a certification. PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1.";
+
+/// Disclaimer for results of the IEC 62061 route.
+pub const SIL_DISCLAIMER: &str = "Calculation aid only, not a certification. PFH and SIL are estimates from closed-form formulas and tables to be confirmed in a licensed IEC 62061; this is not SISTEMA.";
