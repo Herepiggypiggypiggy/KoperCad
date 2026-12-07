@@ -752,3 +752,135 @@ fn the_set_is_based_on_the_checked_2018_edition() {
     let info = novo_checks::standards::reference::edition_info(standards::StandardSet::Iec60204);
     assert!(info.checked_against.is_some());
 }
+
+#[test]
+fn no_conductor_is_thinner_than_the_smallest_section() {
+    let mut g = golden();
+    // The motor wires leave the cabinet: the outside floor is 1 mm². The
+    // first power wire (feed to switch) and the control wires stay inside.
+    let (outside, inside, control) = (g.power_wires[4], g.power_wires[1], g.control_wires[1]);
+    assert_passes(&g, &id("min-section"));
+    g.style(outside, Some("BK"), Some(0.75));
+    assert_fails(
+        &g,
+        &id("min-section"),
+        "is 0.75 mm²; the smallest section for this use is 1 mm²",
+    );
+    g.style(outside, Some("BK"), Some(1.0));
+    assert_passes(&g, &id("min-section"));
+    // Inside the enclosure 0.75 mm² is allowed for a main conductor.
+    g.style(inside, Some("BK"), Some(0.75));
+    assert_passes(&g, &id("min-section"));
+    g.style(inside, Some("BK"), Some(0.5));
+    assert_fails(
+        &g,
+        &id("min-section"),
+        "the smallest section for this use is 0.75 mm²",
+    );
+    g.style(inside, Some("BK"), Some(0.75));
+    // Control inside the enclosure: 0.2 mm².
+    g.style(control, Some("BU"), Some(0.25));
+    assert_passes(&g, &id("min-section"));
+    g.style(control, Some("BU"), Some(0.14));
+    assert_fails(&g, &id("min-section"), "0.14 mm²");
+    // The floor can be overridden per project.
+    g.project_prop(
+        "standards.iec60204.min_mm2_control_inside",
+        Some(0.1.into()),
+    );
+    assert_passes(&g, &id("min-section"));
+}
+
+#[test]
+fn a_wire_without_a_section_is_unknown_for_the_minimum() {
+    let mut g = golden();
+    let w0 = g.power_wires[0];
+    g.style(w0, Some("BK"), None);
+    assert_unknown(&g, &id("min-section"), "without a cross-section");
+}
+
+#[test]
+fn the_machine_drop_limit_applies_to_the_whole_run() {
+    let mut g = golden();
+    assert_passes(&g, &id("voltage-drop"));
+    // 2.5 mm² over 150 m at 10 A is far beyond 5 % of 400 V.
+    let power = g.power_wires.clone();
+    for w in &power {
+        g.prop(*w, "length_m", 150.0);
+    }
+    assert_fails(&g, &id("voltage-drop"), "against the limit of 5 %");
+    // A project that states a looser limit is judged by it.
+    g.project_prop("standards.iec60204.max_drop_pct", Some(60.0.into()));
+    assert_passes(&g, &id("voltage-drop"));
+}
+
+fn strip_with(
+    g: &mut Golden,
+    strip_tag: &str,
+    names: &[(&str, TerminalKind, Option<PotentialId>)],
+) -> Vec<TerminalId> {
+    let names: Vec<_> = names.iter().map(|n| (n.0.to_owned(), n.1, n.2)).collect();
+    g.edit(|tx, _| {
+        let strip = tx.add_terminal_strip(tag(strip_tag))?;
+        let mut out = Vec::new();
+        for (name, kind, feed) in names {
+            let t = tx.add_terminal(strip, &name)?;
+            tx.update::<Terminal>(t, |t| {
+                t.kind = kind;
+                t.feed = feed;
+            })?;
+            out.push(t);
+        }
+        Ok(out)
+    })
+}
+
+#[test]
+fn incoming_supply_terminals_carry_the_letter_code_of_the_conductor() {
+    let mut g = golden();
+    let l1 = g.l1;
+    let pe = g.pe;
+    strip_with(
+        &mut g,
+        "=A1+CAB-X1",
+        &[
+            ("L1", TerminalKind::Feedthrough, Some(l1)),
+            ("PE", TerminalKind::ProtectiveEarth, Some(pe)),
+        ],
+    );
+    assert_passes(&g, &id("supply-terminal-marking"));
+    assert_passes(&g, &id("pe-terminal-marking"));
+    strip_with(
+        &mut g,
+        "=A1+CAB-X2",
+        &[("R", TerminalKind::Feedthrough, Some(l1))],
+    );
+    assert_fails(
+        &g,
+        &id("supply-terminal-marking"),
+        "takes the incoming line conductor and is marked \"R\"",
+    );
+}
+
+#[test]
+fn a_pe_terminal_is_marked_pe_and_only_that() {
+    let mut g = golden();
+    strip_with(
+        &mut g,
+        "=A1+CAB-X3",
+        &[
+            ("GND", TerminalKind::ProtectiveEarth, None),
+            ("PE", TerminalKind::Feedthrough, None),
+        ],
+    );
+    assert_fails(
+        &g,
+        &id("pe-terminal-marking"),
+        "is a protective-earth terminal and is not marked PE",
+    );
+    assert_fails(
+        &g,
+        &id("pe-terminal-marking"),
+        "is marked PE but is not a protective-earth terminal",
+    );
+}

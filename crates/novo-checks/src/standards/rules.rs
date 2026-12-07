@@ -183,6 +183,26 @@ rules! {
         "Control circuits are arranged so that an insulation fault cannot cause unintended starting, a dangerous movement or a machine that cannot be stopped: one of the four methods a) to d) is chosen, and the marks of that method are present.",
         "The project property `machine.control_insulation_method` (a, b, c or d); for a) the 0 V, L- or neutral potential of the control devices connected to protective earth, for b) a device or part with `insulation_monitor = true` and the common conductor not on protective earth, for c) a transformer pin named CT, MID or CENTRE on protective earth.",
         None;
+    IEC_SUPPLY_MARKING = "iec60204.supply-terminal-marking", Iec60204, "5.1",
+        "Incoming supply terminal marking", Warning,
+        "Terminals for the incoming supply are clearly marked with the letter code of the conductor they take: L1, L2, L3, N and PE.",
+        "Terminals that feed a supply potential (the terminal's feed) and the kind of that potential.",
+        Some("Clause 5.1 asks for marking per IEC 60445; the letter codes used (L1 L2 L3 N PE; L+, L- or M for dc) are the usual ones, as the 60445 table itself is not on file.");
+    IEC_PE_MARKING = "iec60204.pe-terminal-marking", Iec60204, "5.2",
+        "Protective-earth terminal marking", Warning,
+        "The terminal for the external protective conductor is marked with the letters PE, and a terminal marked PE is a protective-earth terminal.",
+        "Terminal names and kinds on the terminal strips.",
+        None;
+    IEC_MIN_SECTION = "iec60204.min-section", Iec60204, "12.2",
+        "Smallest conductor cross-section", Error,
+        "No copper conductor is smaller than the smallest section for its use: main and control circuits, single conductors and cable cores, inside and outside enclosures each have a floor.",
+        "Cross-sections on wires (or cable cores), the circuit each wire is in (main or control, from the devices on its net) and the location tag of the devices at its ends (both ends at one location means inside an enclosure).",
+        Some("Floors used, mm²: inside an enclosure 0.75 main and 0.2 control; outside 1.0 main (solid conductors need 1.5, not told apart here) and 1.0 control; cores of a multicore cable 0.75 main and 0.2 control. Copper only; aluminium needs 16 mm². Override with `standards.iec60204.min_mm2_power_inside`, `_power_outside`, `_power_multicore`, `_control_inside`, `_control_outside` and `_control_multicore`.");
+    IEC_VOLTAGE_DROP = "iec60204.voltage-drop", Iec60204, "12.5",
+        "Voltage drop in the machine wiring", Error,
+        "In the main circuits, the voltage drop from the supply to each load stays within 5 % of the nominal voltage in normal operation; this machine limit is used instead of the building limit.",
+        "Lengths, cross-sections and load currents of the power wires in the single-line model; the supply voltage.",
+        Some("Limit 5 % of the nominal voltage, as read in the 2018 edition; override with `standards.iec60204.max_drop_pct`. The calculation counts the running current: starting is not covered for main circuits, and control circuits are judged against the devices' own minimum voltage, not by this rule.");
 
     // ----- NFPA 79 -------------------------------------------------------
     NFPA_SUPPLY_DISCONNECT = "nfpa79.supply-disconnect", Nfpa79, "5.3",

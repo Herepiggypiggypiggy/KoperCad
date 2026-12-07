@@ -246,6 +246,11 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
     let stated = number(&project.info().properties, VOLTAGE_DROP_PCT).filter(|l| *l > 0.0);
     let limit = stated.unwrap_or(crate::calc::drop::DEFAULT_LIMIT_PERCENT);
+    // Under the machine standard the cumulative rule `iec60204.voltage-drop`
+    // judges the drop with its own limit; a limit the user stated here still
+    // applies per wire, and so does the tighter limit of 24 V dc control.
+    let machine_rule = stated.is_none()
+        && crate::standards::selected(project).contains(&crate::standards::StandardSet::Iec60204);
     for wire in project.wires() {
         let (Some(length), Some(section)) =
             (wire_length(project, wire), wire_section(project, wire))
@@ -321,6 +326,9 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         run.temperature_c = wire_insulation(project, wire).max_temperature();
         // A limit the user stated is used as it is; unstated, a 24 V DC
         // control wire gets the tighter control limit.
+        if machine_rule && !dc_control {
+            continue;
+        }
         let limit = match stated {
             None if dc_control => crate::calc::drop::DC_CONTROL_LIMIT_PERCENT,
             _ => limit,

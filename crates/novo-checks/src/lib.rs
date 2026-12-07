@@ -138,6 +138,7 @@ pub mod protection;
 pub mod safety;
 pub mod single_line;
 pub mod standards;
+pub mod terminal_range;
 mod waiver;
 pub mod wire_conductors;
 pub mod wire_size;
@@ -946,6 +947,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     converter_voltage::run(&cx, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
     wire_size::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
+    terminal_range::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     wire_conductors::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     plant::run(&cx, netlist, &mut problems);
     physical::unplaced_devices(&cx, &mut problems);

@@ -211,6 +211,18 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         "iec60204.pe-size" | "nfpa79.ground-size" | "ul508a.ground-size" => {
             "Select the protective or grounding wire and set its cross-section in the Inspector (or the cable core), at least the size the finding names."
         }
+        "iec60204.supply-terminal-marking" => {
+            "Rename the incoming supply terminal to the letter code of what it takes (L1, L2, L3, N or PE) in the terminal list."
+        }
+        "iec60204.pe-terminal-marking" => {
+            "Name protective-earth terminals PE, and give any terminal named PE the protective-earth kind in the terminal list."
+        }
+        "iec60204.min-section" => {
+            "Select the wires named in the finding and set a cross-section at least the smallest the finding names."
+        }
+        "iec60204.voltage-drop" => {
+            "Open the Calculations tab, find the run named in the finding and raise its cross-section or shorten its length until the drop is within the limit."
+        }
         "iec60204.pe-colour" => {
             "Select the wire and set its colour to green-yellow; use that colour on protective earth only."
         }
