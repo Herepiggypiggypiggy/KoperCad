@@ -917,7 +917,7 @@ fn supply_strip_with_pe_part(g: &mut Golden, strip_tag: &str, pe_max: f64) {
     let (l1, pe) = (g.l1, g.pe);
     g.edit(|tx, h| {
         let strip = tx.add_terminal_strip(tag(strip_tag))?;
-        let mut p = CatalogPart::new("Acme", &format!("PE-{pe_max}"));
+        let mut p = CatalogPart::new("Acme", format!("PE-{pe_max}"));
         p.terminals = vec![PartTerminal {
             name: "1".into(),
             wire_mm2: Some((1.5, pe_max)),
