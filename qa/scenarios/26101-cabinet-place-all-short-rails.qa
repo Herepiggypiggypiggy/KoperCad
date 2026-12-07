@@ -24,4 +24,8 @@ wait 6
 key Enter
 wait 30
 shot cut-list
+# The cut list names the rail lengths: R1 holds three devices (160 mm) and R2 one (65 mm). On a build where
+# Place all runs every rail the full plate width these read 535 mm.
+expect "R1 160"
+expect "R2 65"
 check_layout
