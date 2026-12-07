@@ -160,6 +160,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("calc.tab.busbar_impedance", "Busbar impedance tab"),
     ("calc.tab.mechanical", "Mechanical tab"),
     ("calc.tab.busbar_heat", "Busbar heat tab"),
+    ("calc.tab.assembly_heat", "Assembly heat tab"),
     ("autopilot.window", "Autopilot"),
     ("autopilot.accept_all", "Accept all button"),
 ];

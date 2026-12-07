@@ -1,0 +1,908 @@
+//! Assembly temperature-rise verification by calculation, in the spirit of
+//! IEC 61439-1 (clause 10.10, limits of clause 9.2, loss data of the
+//! conductor and busbar annexes). Pure numbers, no project types: the caller
+//! lists the heat sources and the enclosure, this module adds them up, turns
+//! the total into a temperature rise and says what it can and cannot claim.
+//!
+//! # What is exact, what is a model
+//!
+//! * Conductor and busbar losses are `I² ρ(T) L / S` with the copper
+//!   resistivity of IEC 60228 at the conductor temperature (and the skin
+//!   factor of [`crate::busbar::skin_factor`] for bars). Exact for the typed
+//!   numbers. The standard's annex tables are *not* reproduced here: those
+//!   tables are measured or conventional values and agree with this physics
+//!   only to within the table's own rounding, which this module does not
+//!   claim to match.
+//! * A device loss is the maker's figure scaled with the square of the load
+//!   (`P = P_rated (I / I_n)²`). The maker figure always wins. Without one, a
+//!   circuit-breaker gets a **planning stand-in** (a fixed voltage drop per
+//!   pole at rated current, [`FALLBACK_BREAKER_DROP_V`]), shaped like the
+//!   fallback values the circuit-breaker standard gives but not copied from
+//!   it. Anything else without a figure is listed as missing and the
+//!   verification stays incomplete.
+//! * The enclosure follows the surface-factor method the app already uses
+//!   (`novo_layout::sizing`): mean air rise `P / (k Ae)`. The rise at the top
+//!   is that times an assumed factor ([`DEFAULT_TOP_FACTOR`]), the outer
+//!   surface rise is the share of the mean rise that falls over the outer
+//!   film ([`crate::shell::INNER_FILM_SHARE`]). Both are assumptions, shown
+//!   as such.
+//! * The limits of Table 6 for operating means and touched surfaces are
+//!   typed here as numbers (kelvin), not as text of the standard.
+//!
+//! Every report is an **estimate** and a calculation aid, never a
+//! certificate: it cannot replace a test, a verification by comparison with a
+//! tested reference design, or the engineer's reading of the standard.
+
+use crate::busbar::{Bar, Material, skin_factor};
+use crate::shell::INNER_FILM_SHARE;
+use crate::wires::copper_resistivity;
+use novo_layout::sizing::{Installation, Material as Wall};
+
+/// Voltage drop per pole at rated current used as the planning stand-in for
+/// a circuit-breaker with no maker loss figure, V. A model.
+pub const FALLBACK_BREAKER_DROP_V: f64 = 0.12;
+/// Conductor temperature the conductor loss is taken at, °C: the upper end
+/// (insulation at its operating limit), so the loss is not underestimated.
+pub const CONDUCTOR_TEMP_C: f64 = 70.0;
+/// Default bar temperature for the busbar loss, °C.
+pub const BUSBAR_TEMP_C: f64 = 80.0;
+/// Ratio of the rise at the top of the enclosure to the mean air rise. An
+/// assumption in the usual 1.0 to 1.5 range: tall closed boxes stratify more.
+pub const DEFAULT_TOP_FACTOR: f64 = 1.35;
+/// Air temperature inside at which a device is assumed to still work when its
+/// maker names no limit, °C. The inside temperature the conductor tables
+/// assume; an assumption.
+pub const ASSUMED_DEVICE_AMBIENT_C: f64 = 55.0;
+/// Highest ambient for normal service, °C (24 h average is lower, 35 °C).
+pub const AMBIENT_MAX_C: f64 = 40.0;
+/// Largest assembly rated current the calculation route is meant for, A.
+pub const CALCULATION_MAX_RATED_A: f64 = 1600.0;
+/// Largest share of a device's rating the circuit may carry, for the
+/// calculation route.
+pub const MAX_LOAD_SHARE: f64 = 0.8;
+
+/// Surface classes of Table 6 for the enclosure shell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Surface {
+    /// A part the operator touches in normal service.
+    Touched,
+    /// Exposed, but not touched in normal service.
+    NotTouched,
+}
+
+/// Temperature-rise limit in kelvin for an enclosure surface. Metal or
+/// insulating, touched or not.
+pub fn surface_limit_k(surface: Surface, insulating: bool) -> f64 {
+    match (surface, insulating) {
+        (Surface::Touched, false) => 30.0,
+        (Surface::Touched, true) => 40.0,
+        (Surface::NotTouched, false) => 40.0,
+        (Surface::NotTouched, true) => 50.0,
+    }
+}
+
+/// Where a heat figure comes from, best first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Source {
+    /// The maker's figure (or the user's typed one).
+    Maker,
+    /// Computed from sizes and current by physics.
+    Computed,
+    /// The planning stand-in for a breaker; replace it with maker data.
+    Fallback,
+    /// A maker figure the project itself marks as a planning estimate.
+    MakerEstimate,
+    /// No figure: counted as 0 W and the verification is incomplete.
+    Missing,
+}
+
+impl Source {
+    pub fn label(self) -> &'static str {
+        match self {
+            Source::Maker => "maker data",
+            Source::Computed => "computed",
+            Source::Fallback => "fallback (estimate)",
+            Source::MakerEstimate => "planning figure (estimate)",
+            Source::Missing => "missing",
+        }
+    }
+}
+
+/// What kind of heat source a line is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Device,
+    Conductor,
+    Busbar,
+}
+
+/// One heat source as typed.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Device {
+    pub label: String,
+    /// Loss at the rated current, W, all poles together. `None`: none known.
+    pub rated_loss_w: Option<f64>,
+    /// The loss figure is itself a planning estimate.
+    pub loss_is_estimate: bool,
+    pub rated_current_a: Option<f64>,
+    /// Number of poles, for the breaker fallback.
+    pub poles: u32,
+    /// This device is a circuit-breaker (the fallback applies to it).
+    pub is_breaker: bool,
+    /// Share of the rated current it carries, before the diversity factor.
+    /// `None`: not stated, taken at the rating (worst case) and flagged.
+    pub load_share: Option<f64>,
+    /// Highest air temperature the maker allows around it, °C.
+    pub max_ambient_c: Option<f64>,
+}
+
+impl Device {
+    pub fn new(label: &str) -> Device {
+        Device {
+            label: label.to_owned(),
+            rated_loss_w: None,
+            loss_is_estimate: false,
+            rated_current_a: None,
+            poles: 3,
+            is_breaker: false,
+            load_share: None,
+            max_ambient_c: None,
+        }
+    }
+}
+
+/// Insulated copper conductors of one run.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConductorRun {
+    pub label: String,
+    pub section_mm2: f64,
+    pub length_m: f64,
+    pub current_a: f64,
+    /// Identical conductors this entry stands for.
+    pub conductors: u32,
+}
+
+/// A bare bar of the assembly.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BusbarRun {
+    pub label: String,
+    pub bar: Bar,
+    pub current_a: f64,
+    pub frequency_hz: f64,
+    pub temperature_c: f64,
+    /// Number of bars carrying the same current (phases, N).
+    pub bars: u32,
+}
+
+/// What the engineer states about the points of the calculation route that
+/// cannot be read from the numbers. `None` is "not stated".
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Statements {
+    /// The heat is spread over the assembly without a hot corner.
+    pub even_distribution: Option<bool>,
+    /// Mechanical parts leave the air free to circulate.
+    pub air_circulation: Option<bool>,
+    /// Conductors are sized for their current with the conductor annex.
+    pub conductors_sized: Option<bool>,
+    /// Currents above 200 A are laid out against eddy and hysteresis loss.
+    pub large_currents_laid_out: Option<bool>,
+}
+
+/// Everything the verification needs.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Input {
+    /// Outside size of the enclosure, mm.
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub depth_mm: f64,
+    pub wall: Wall,
+    pub installation: Installation,
+    /// Highest ambient around the assembly, °C.
+    pub ambient_c: f64,
+    /// Rated current of the assembly, A (None: not stated).
+    pub rated_current_a: Option<f64>,
+    /// Rated diversity factor: the share of every circuit's rating that
+    /// flows at the same time. 1.0 loads everything to its rating.
+    pub diversity: f64,
+    pub top_factor: f64,
+    pub surface: Surface,
+    pub devices: Vec<Device>,
+    pub conductors: Vec<ConductorRun>,
+    pub busbars: Vec<BusbarRun>,
+    pub statements: Statements,
+}
+
+impl Input {
+    pub fn new(width_mm: f64, height_mm: f64, depth_mm: f64) -> Input {
+        Input {
+            width_mm,
+            height_mm,
+            depth_mm,
+            wall: Wall::Steel,
+            installation: Installation::FreeStanding,
+            ambient_c: 35.0,
+            rated_current_a: None,
+            diversity: 1.0,
+            top_factor: DEFAULT_TOP_FACTOR,
+            surface: Surface::NotTouched,
+            devices: Vec::new(),
+            conductors: Vec::new(),
+            busbars: Vec::new(),
+            statements: Statements::default(),
+        }
+    }
+}
+
+/// One line of the loss table.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LossLine {
+    pub label: String,
+    pub kind: Kind,
+    pub source: Source,
+    /// Heat at the verified load, W.
+    pub loss_w: f64,
+}
+
+/// Result of one check.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Status {
+    Pass,
+    Fail,
+    /// Cannot be told from the typed numbers: the engineer states it.
+    NotStated,
+}
+
+/// One check with the numbers behind it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Check {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub status: Status,
+    pub detail: String,
+}
+
+/// What the calculation can say about the assembly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Verdict {
+    /// All checks pass and every point is stated: the temperature rise is
+    /// verified by calculation (an estimate; see the module docs).
+    VerifiedByCalculation,
+    /// A check fails: redesign, cool, or verify by test.
+    Fails,
+    /// Missing loss data or unstated points: no verdict yet.
+    Incomplete,
+}
+
+impl Verdict {
+    pub fn label(self) -> &'static str {
+        match self {
+            Verdict::VerifiedByCalculation => "Verified by calculation (estimate)",
+            Verdict::Fails => "Not verified: a check fails",
+            Verdict::Incomplete => "Incomplete: data or statements missing",
+        }
+    }
+}
+
+/// The verification record's heat part.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Report {
+    pub lines: Vec<LossLine>,
+    pub devices_w: f64,
+    pub conductors_w: f64,
+    pub busbars_w: f64,
+    pub total_w: f64,
+    pub surface_m2: f64,
+    /// Mean air rise over the ambient, K.
+    pub rise_mean_k: f64,
+    /// Rise at the top, K (mean times the top factor).
+    pub rise_top_k: f64,
+    pub air_top_c: f64,
+    /// Outer shell surface rise, K.
+    pub surface_rise_k: f64,
+    /// Total loss the shell can give off at the highest air temperature the
+    /// weakest device allows, W.
+    pub allowed_loss_w: f64,
+    pub checks: Vec<Check>,
+    pub verdict: Verdict,
+    /// Names of the sources with no figure.
+    pub missing: Vec<String>,
+}
+
+/// Loss of insulated conductors, W: `n I² ρ(T) L / S`.
+pub fn conductor_loss_w(run: &ConductorRun, temperature_c: f64) -> f64 {
+    let ok = |v: f64| v.is_finite() && v > 0.0;
+    if !(ok(run.section_mm2) && ok(run.length_m) && ok(run.current_a)) {
+        return 0.0;
+    }
+    f64::from(run.conductors)
+        * run.current_a
+        * run.current_a
+        * copper_resistivity(temperature_c)
+        * run.length_m
+        / run.section_mm2
+}
+
+/// Loss of bare copper bars, W: `n I² ρ(T) Fr L / A`.
+pub fn busbar_loss_w(run: &BusbarRun) -> f64 {
+    let b = run.bar;
+    let area = b.area_m2();
+    if !(area > 0.0 && b.length_m > 0.0 && run.current_a.is_finite() && run.current_a > 0.0) {
+        return 0.0;
+    }
+    let fr = skin_factor(
+        b.thickness_m,
+        b.material.skin_depth(run.temperature_c, run.frequency_hz),
+    );
+    f64::from(run.bars.max(1))
+        * run.current_a
+        * run.current_a
+        * b.material.rho(run.temperature_c)
+        * fr
+        * b.length_m
+        / area
+}
+
+/// Planning loss of a circuit-breaker at rated current, W, all poles.
+pub fn fallback_breaker_loss_w(rated_a: f64, poles: u32) -> f64 {
+    f64::from(poles.max(1)) * FALLBACK_BREAKER_DROP_V * rated_a.max(0.0)
+}
+
+fn device_line(d: &Device, diversity: f64) -> (LossLine, f64) {
+    let ratio = (d.load_share.unwrap_or(1.0) * diversity).max(0.0);
+    let (rated, source) = match (d.rated_loss_w, d.rated_current_a) {
+        (Some(p), _) if p.is_finite() && p >= 0.0 => (
+            p,
+            if d.loss_is_estimate {
+                Source::MakerEstimate
+            } else {
+                Source::Maker
+            },
+        ),
+        (_, Some(a)) if d.is_breaker && a > 0.0 => {
+            (fallback_breaker_loss_w(a, d.poles), Source::Fallback)
+        }
+        _ => (0.0, Source::Missing),
+    };
+    (
+        LossLine {
+            label: d.label.clone(),
+            kind: Kind::Device,
+            source,
+            loss_w: rated * ratio * ratio,
+        },
+        ratio,
+    )
+}
+
+fn stated(id: &'static str, label: &'static str, value: Option<bool>, what: &str) -> Check {
+    let (status, detail) = match value {
+        Some(true) => (Status::Pass, format!("Stated: {what}")),
+        Some(false) => (Status::Fail, format!("Stated not met: {what}")),
+        None => (Status::NotStated, format!("Not stated: {what}")),
+    };
+    Check {
+        id,
+        label,
+        status,
+        detail,
+    }
+}
+
+/// Runs the verification.
+pub fn verify(input: &Input) -> Report {
+    let mut lines = Vec::new();
+    let mut max_ratio: f64 = 0.0;
+    let mut load_unstated = 0usize;
+    for d in &input.devices {
+        let (line, ratio) = device_line(d, input.diversity);
+        if d.rated_current_a.is_some() {
+            if d.load_share.is_none() {
+                load_unstated += 1;
+            } else {
+                max_ratio = max_ratio.max(ratio);
+            }
+        }
+        lines.push(line);
+    }
+    let div2 = input.diversity.max(0.0).powi(2);
+    for c in &input.conductors {
+        lines.push(LossLine {
+            label: c.label.clone(),
+            kind: Kind::Conductor,
+            source: Source::Computed,
+            loss_w: conductor_loss_w(c, CONDUCTOR_TEMP_C) * div2,
+        });
+    }
+    for b in &input.busbars {
+        lines.push(LossLine {
+            label: b.label.clone(),
+            kind: Kind::Busbar,
+            source: Source::Computed,
+            loss_w: busbar_loss_w(b) * div2,
+        });
+    }
+    let sum = |k: Kind| -> f64 {
+        lines
+            .iter()
+            .filter(|l| l.kind == k)
+            .map(|l| l.loss_w)
+            .sum::<f64>()
+            + 0.0
+    };
+    let (devices_w, conductors_w, busbars_w) =
+        (sum(Kind::Device), sum(Kind::Conductor), sum(Kind::Busbar));
+    let total_w = devices_w + conductors_w + busbars_w;
+    let missing: Vec<String> = lines
+        .iter()
+        .filter(|l| l.source == Source::Missing)
+        .map(|l| l.label.clone())
+        .collect();
+
+    let surface_m2 = novo_layout::sizing::effective_surface(
+        input.width_mm,
+        input.height_mm,
+        input.depth_mm,
+        input.installation,
+    );
+    let k = input.wall.k();
+    let rise_mean_k = if k * surface_m2 > 0.0 {
+        total_w / (k * surface_m2)
+    } else {
+        f64::INFINITY
+    };
+    let rise_top_k = rise_mean_k * input.top_factor.max(1.0);
+    let air_top_c = input.ambient_c + rise_top_k;
+    let surface_rise_k = rise_mean_k * (1.0 - INNER_FILM_SHARE);
+    let weakest = input
+        .devices
+        .iter()
+        .map(|d| d.max_ambient_c.unwrap_or(ASSUMED_DEVICE_AMBIENT_C))
+        .fold(ASSUMED_DEVICE_AMBIENT_C, f64::min);
+    let weakest = if input.devices.is_empty() {
+        ASSUMED_DEVICE_AMBIENT_C
+    } else {
+        weakest
+    };
+    let allowed_rise_top = (weakest - input.ambient_c).max(0.0);
+    let allowed_loss_w = k * surface_m2 * allowed_rise_top / input.top_factor.max(1.0);
+
+    let mut checks = Vec::new();
+    checks.push(Check {
+        id: "loss-data",
+        label: "Loss data for every source",
+        status: if missing.is_empty() {
+            Status::Pass
+        } else {
+            Status::NotStated
+        },
+        detail: if missing.is_empty() {
+            let fb = lines
+                .iter()
+                .filter(|l| matches!(l.source, Source::Fallback | Source::MakerEstimate))
+                .count();
+            if fb == 0 {
+                "All figures are maker data or computed".to_owned()
+            } else {
+                format!("{fb} figure(s) are planning estimates: replace them with maker data")
+            }
+        } else {
+            format!("No loss figure for {}", missing.join(", "))
+        },
+    });
+    checks.push(Check {
+        id: "ambient",
+        label: "Ambient within normal service",
+        status: if input.ambient_c <= AMBIENT_MAX_C {
+            Status::Pass
+        } else {
+            Status::Fail
+        },
+        detail: format!(
+            "Ambient {:.0} °C, normal service up to {AMBIENT_MAX_C:.0} °C",
+            input.ambient_c
+        ),
+    });
+    checks.push(match input.rated_current_a {
+        Some(a) if a <= CALCULATION_MAX_RATED_A => Check {
+            id: "rated-current",
+            label: "Rated current within the calculation route",
+            status: Status::Pass,
+            detail: format!("{a:.0} A, route up to {CALCULATION_MAX_RATED_A:.0} A"),
+        },
+        Some(a) => Check {
+            id: "rated-current",
+            label: "Rated current within the calculation route",
+            status: Status::Fail,
+            detail: format!(
+                "{a:.0} A is above {CALCULATION_MAX_RATED_A:.0} A: verify by test or comparison"
+            ),
+        },
+        None => Check {
+            id: "rated-current",
+            label: "Rated current within the calculation route",
+            status: Status::NotStated,
+            detail: "Rated current of the assembly not stated".to_owned(),
+        },
+    });
+    checks.push(Check {
+        id: "load-share",
+        label: "Circuits within 80 % of device rating",
+        status: if max_ratio > MAX_LOAD_SHARE + 1.0e-9 {
+            Status::Fail
+        } else if load_unstated > 0 {
+            Status::NotStated
+        } else {
+            Status::Pass
+        },
+        detail: format!(
+            "Highest stated load {:.0} % of rating (limit {:.0} %){}",
+            max_ratio * 100.0,
+            MAX_LOAD_SHARE * 100.0,
+            if load_unstated > 0 {
+                format!(
+                    "; {load_unstated} device(s) have no stated load and are taken at their rating"
+                )
+            } else {
+                String::new()
+            }
+        ),
+    });
+    checks.push(stated(
+        "even-heat",
+        "Heat evenly distributed",
+        input.statements.even_distribution,
+        "no hot corner in the assembly",
+    ));
+    checks.push(stated(
+        "air-circulation",
+        "Air circulation not impeded",
+        input.statements.air_circulation,
+        "mechanical parts leave the air free",
+    ));
+    checks.push(stated(
+        "conductors-sized",
+        "Conductors sized for their current",
+        input.statements.conductors_sized,
+        "cross-sections follow the conductor annex",
+    ));
+    checks.push(stated(
+        "large-currents",
+        "Currents above 200 A laid out",
+        input.statements.large_currents_laid_out,
+        "eddy and hysteresis loss kept small",
+    ));
+    checks.push(Check {
+        id: "air-top",
+        label: "Air at the top within the weakest device",
+        status: if air_top_c <= weakest {
+            Status::Pass
+        } else {
+            Status::Fail
+        },
+        detail: format!(
+            "Estimated {air_top_c:.1} °C (ambient {:.0} + {rise_top_k:.1} K) against {weakest:.0} °C; the weakest device without a maker limit is taken at {ASSUMED_DEVICE_AMBIENT_C:.0} °C",
+            input.ambient_c
+        ),
+    });
+    let sl = surface_limit_k(input.surface, input.wall == Wall::Plastic);
+    checks.push(Check {
+        id: "surface",
+        label: "Enclosure surface within its limit",
+        status: if surface_rise_k <= sl {
+            Status::Pass
+        } else {
+            Status::Fail
+        },
+        detail: format!("Estimated surface rise {surface_rise_k:.1} K, limit {sl:.0} K"),
+    });
+
+    let verdict = if checks.iter().any(|c| c.status == Status::Fail) {
+        Verdict::Fails
+    } else if checks.iter().any(|c| c.status == Status::NotStated) {
+        Verdict::Incomplete
+    } else {
+        Verdict::VerifiedByCalculation
+    };
+    Report {
+        lines,
+        devices_w,
+        conductors_w,
+        busbars_w,
+        total_w,
+        surface_m2,
+        rise_mean_k,
+        rise_top_k,
+        air_top_c,
+        surface_rise_k,
+        allowed_loss_w,
+        checks,
+        verdict,
+        missing,
+    }
+}
+
+/// Plain-text form of a report for pasting or for the verification record.
+pub fn report_text(input: &Input, r: &Report) -> String {
+    let mut out = String::from("Assembly temperature rise by calculation (estimate)\n");
+    out.push_str(&format!(
+        "Enclosure {:.0} x {:.0} x {:.0} mm, effective surface {:.2} m2, ambient {:.0} C, diversity {:.2}\n",
+        input.width_mm, input.height_mm, input.depth_mm, r.surface_m2, input.ambient_c, input.diversity
+    ));
+    for l in &r.lines {
+        out.push_str(&format!(
+            "  {:<24} {:>8.1} W  {}\n",
+            l.label,
+            l.loss_w,
+            l.source.label()
+        ));
+    }
+    out.push_str(&format!(
+        "Total {:.1} W (devices {:.1}, conductors {:.1}, busbars {:.1})\n",
+        r.total_w, r.devices_w, r.conductors_w, r.busbars_w
+    ));
+    out.push_str(&format!(
+        "Mean air rise {:.1} K, top {:.1} K (air {:.1} C), surface {:.1} K\n",
+        r.rise_mean_k, r.rise_top_k, r.air_top_c, r.surface_rise_k
+    ));
+    for c in &r.checks {
+        let s = match c.status {
+            Status::Pass => "pass",
+            Status::Fail => "FAIL",
+            Status::NotStated => "open",
+        };
+        out.push_str(&format!("[{s}] {}: {}\n", c.label, c.detail));
+    }
+    out.push_str(&format!("Result: {}\n", r.verdict.label()));
+    out
+}
+
+/// Copper bar helper for callers that only know width, thickness, length.
+pub fn copper_bar(width_mm: f64, thickness_mm: f64, length_m: f64) -> Bar {
+    Bar {
+        material: Material::COPPER,
+        width_m: width_mm / 1000.0,
+        thickness_m: thickness_mm / 1000.0,
+        length_m,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64, tol: f64) {
+        assert!((a - b).abs() <= tol, "{a} vs {b}");
+    }
+
+    fn box_2000() -> Input {
+        // 600 x 2000 x 400 free standing steel: Ae = 1.8*2*(0.6+0.4) + 1.4*0.24
+        Input::new(600.0, 2000.0, 400.0)
+    }
+
+    #[test]
+    fn conductor_loss_matches_hand_value() {
+        // 10 mm2, 1 m, 50 A, one conductor, copper at 70 C:
+        // R = 0.017241 * (1 + 0.00393*50) / 10 = 2.0629e-3 ohm, P = 2500 R.
+        let run = ConductorRun {
+            label: "w".into(),
+            section_mm2: 10.0,
+            length_m: 1.0,
+            current_a: 50.0,
+            conductors: 1,
+        };
+        close(conductor_loss_w(&run, 70.0), 5.157, 0.005);
+        let three = ConductorRun {
+            conductors: 3,
+            ..run
+        };
+        close(conductor_loss_w(&three, 70.0), 15.47, 0.01);
+    }
+
+    #[test]
+    fn busbar_loss_matches_hand_value() {
+        // 50 x 5 mm copper, 1 m, 400 A, 80 C: rho = 1.7241e-8 * (1 + 0.00393*60)
+        let run = BusbarRun {
+            label: "L1".into(),
+            bar: copper_bar(50.0, 5.0, 1.0),
+            current_a: 400.0,
+            frequency_hz: 50.0,
+            temperature_c: 80.0,
+            bars: 1,
+        };
+        let rho = 1.7241e-8 * (1.0 + 0.00393 * 60.0);
+        let dc = 400.0_f64.powi(2) * rho / 250e-6;
+        let p = busbar_loss_w(&run);
+        assert!(p >= dc && p < dc * 1.001, "{p} vs {dc}");
+        close(dc, 13.64, 0.02);
+    }
+
+    #[test]
+    fn busbar_skin_effect_raises_thick_bars() {
+        let mut run = BusbarRun {
+            label: "L1".into(),
+            bar: copper_bar(100.0, 30.0, 1.0),
+            current_a: 1000.0,
+            frequency_hz: 50.0,
+            temperature_c: 80.0,
+            bars: 1,
+        };
+        let ac = busbar_loss_w(&run);
+        run.frequency_hz = 0.0;
+        let dc = busbar_loss_w(&run);
+        assert!(ac > dc * 1.05);
+    }
+
+    #[test]
+    fn device_loss_scales_with_load_squared_and_maker_wins() {
+        let mut d = Device::new("QF1");
+        d.is_breaker = true;
+        d.rated_current_a = Some(100.0);
+        d.rated_loss_w = Some(30.0);
+        d.load_share = Some(0.5);
+        let (l, _) = device_line(&d, 1.0);
+        close(l.loss_w, 7.5, 1e-9);
+        assert_eq!(l.source, Source::Maker);
+        // Diversity multiplies the share: 0.5 * 0.8 = 0.4, loss 30 * 0.16.
+        let (l, _) = device_line(&d, 0.8);
+        close(l.loss_w, 4.8, 1e-9);
+    }
+
+    #[test]
+    fn breaker_fallback_is_marked_and_other_devices_are_missing() {
+        let mut q = Device::new("QF1");
+        q.is_breaker = true;
+        q.rated_current_a = Some(100.0);
+        let (l, _) = device_line(&q, 1.0);
+        assert_eq!(l.source, Source::Fallback);
+        close(l.loss_w, 3.0 * 0.12 * 100.0, 1e-9);
+        let mut k = Device::new("KM1");
+        k.rated_current_a = Some(25.0);
+        let (l, _) = device_line(&k, 1.0);
+        assert_eq!(l.source, Source::Missing);
+        assert_eq!(l.loss_w, 0.0);
+    }
+
+    #[test]
+    fn rise_follows_the_surface_factor_method() {
+        let mut i = box_2000();
+        let mut d = Device::new("load");
+        d.rated_loss_w = Some(200.0);
+        i.devices.push(d);
+        let r = verify(&i);
+        close(r.surface_m2, 3.936, 1e-9);
+        // 200 / (5.5 * 3.936) = 9.239 K
+        close(r.rise_mean_k, 9.239, 0.001);
+        close(r.rise_top_k, 9.239 * 1.35, 0.01);
+        close(r.surface_rise_k, 9.239 * 0.5, 0.001);
+        close(r.total_w, 200.0, 1e-9);
+    }
+
+    #[test]
+    fn complete_data_and_statements_verify() {
+        let mut i = box_2000();
+        i.rated_current_a = Some(400.0);
+        i.statements = Statements {
+            even_distribution: Some(true),
+            air_circulation: Some(true),
+            conductors_sized: Some(true),
+            large_currents_laid_out: Some(true),
+        };
+        let mut d = Device::new("QF1");
+        d.rated_loss_w = Some(40.0);
+        d.rated_current_a = Some(250.0);
+        d.load_share = Some(0.6);
+        i.devices.push(d);
+        let r = verify(&i);
+        assert_eq!(r.verdict, Verdict::VerifiedByCalculation, "{:?}", r.checks);
+    }
+
+    #[test]
+    fn missing_data_or_statements_leave_it_incomplete() {
+        let mut i = box_2000();
+        i.devices.push(Device::new("KM1"));
+        let r = verify(&i);
+        assert_eq!(r.verdict, Verdict::Incomplete);
+        assert_eq!(r.missing, vec!["KM1".to_owned()]);
+    }
+
+    #[test]
+    fn hot_assembly_fails_air_and_surface() {
+        let mut i = box_2000();
+        i.statements = Statements {
+            even_distribution: Some(true),
+            air_circulation: Some(true),
+            conductors_sized: Some(true),
+            large_currents_laid_out: Some(true),
+        };
+        i.rated_current_a = Some(400.0);
+        i.surface = Surface::Touched;
+        let mut d = Device::new("drive");
+        d.rated_loss_w = Some(1500.0);
+        i.devices.push(d);
+        let r = verify(&i);
+        assert_eq!(r.verdict, Verdict::Fails);
+        let failing: Vec<_> = r
+            .checks
+            .iter()
+            .filter(|c| c.status == Status::Fail)
+            .map(|c| c.id)
+            .collect();
+        assert!(failing.contains(&"air-top") && failing.contains(&"surface"));
+    }
+
+    #[test]
+    fn overloaded_device_and_big_assembly_fail() {
+        let mut i = box_2000();
+        i.rated_current_a = Some(2500.0);
+        let mut d = Device::new("QF1");
+        d.rated_loss_w = Some(10.0);
+        d.rated_current_a = Some(100.0);
+        d.load_share = Some(0.9);
+        i.devices.push(d);
+        let r = verify(&i);
+        let fails: Vec<_> = r
+            .checks
+            .iter()
+            .filter(|c| c.status == Status::Fail)
+            .map(|c| c.id)
+            .collect();
+        assert!(fails.contains(&"load-share") && fails.contains(&"rated-current"));
+    }
+
+    #[test]
+    fn allowed_loss_is_where_the_air_check_flips() {
+        let mut i = box_2000();
+        i.rated_current_a = Some(100.0);
+        let mut d = Device::new("x");
+        d.rated_loss_w = Some(1.0);
+        i.devices.push(d);
+        let base = verify(&i);
+        let w = base.allowed_loss_w;
+        i.devices[0].rated_loss_w = Some(w * 0.99);
+        let air = |i: &Input| {
+            verify(i)
+                .checks
+                .iter()
+                .find(|c| c.id == "air-top")
+                .unwrap()
+                .status
+        };
+        assert_eq!(air(&i), Status::Pass);
+        i.devices[0].rated_loss_w = Some(w * 1.01);
+        assert_eq!(air(&i), Status::Fail);
+    }
+
+    #[test]
+    fn plastic_shell_gets_the_insulating_limit() {
+        assert_eq!(surface_limit_k(Surface::Touched, false), 30.0);
+        assert_eq!(surface_limit_k(Surface::Touched, true), 40.0);
+        assert_eq!(surface_limit_k(Surface::NotTouched, false), 40.0);
+    }
+
+    #[test]
+    fn an_unstated_load_is_open_not_failed() {
+        let mut i = box_2000();
+        let mut d = Device::new("QF1");
+        d.rated_loss_w = Some(10.0);
+        d.rated_current_a = Some(100.0);
+        i.devices.push(d);
+        let c = verify(&i)
+            .checks
+            .into_iter()
+            .find(|c| c.id == "load-share")
+            .unwrap();
+        assert_eq!(c.status, Status::NotStated);
+        assert!(c.detail.contains("no stated load"));
+    }
+
+    #[test]
+    fn text_report_names_the_result() {
+        let mut i = box_2000();
+        let mut d = Device::new("load");
+        d.rated_loss_w = Some(50.0);
+        i.devices.push(d);
+        let r = verify(&i);
+        let t = report_text(&i, &r);
+        assert!(t.contains("Result:") && t.contains("estimate") && t.contains("load"));
+    }
+}
