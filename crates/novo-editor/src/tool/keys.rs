@@ -25,6 +25,11 @@ impl Editor {
                 Some((page, tolerance)) => self.finish_cable(doc, page, tolerance),
                 None => false,
             },
+            // Tab picked a pin of the part under the pointer: Enter ends the wire on
+            // it, as Q does, instead of looking for a corner that is not there.
+            EditorKey::Finish if matches!(&self.tool, Tool::Wire(w) if w.start.is_some() && w.aim.is_some()) => {
+                self.end_on_part(doc)
+            }
             EditorKey::Finish => self.finish_wire_here(doc, false),
             EditorKey::FinishOpen => self.finish_wire_here(doc, true),
             EditorKey::StartFree => self.start_free(),
