@@ -872,6 +872,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 249004-converter-nets-place-centre-tap | Power converters: the centre-tapped transformer is placed from the command field and names L+, M and L- at once | Schematic | 1366x768 |  | 18 | - |
 | 249005-converter-nets-template-names-supply | Power converters: a new motor control centre names the nets of its transformer and supply, and states their voltages | Reports | both |  | 25 | - |
 | 249006-converter-nets-typed-voltage-clears-alert | Power converters: typing the output voltage in the Inspector clears the alert for that converter | Checks | 1366x768 |  | 18 | - |
+| 249007-converter-nets-long-names-printed-wire-list | Power converters: very long net names are set in full on the wire list page, not cut with an ellipsis | Reports | 1366x768 |  | 19 | - |
 | 2492-prefs-docked-inspector | Preferences docked beside the Inspector: every section and Done in view, Esc closes (1366x768) | Layout | 1366x768 |  | 27 | - |
 | 2493-cabinet-esc-cards | Esc closes the Place rules panel and the plate card; a letter used twice is flagged | Cabinet | both |  | 17 | 18 |
 | 2494-project-rules-esc | Esc closes the Project rules panel | Layout | both |  | 13 | - |

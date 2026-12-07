@@ -4,7 +4,9 @@
 //!
 //!   cargo run -p novo-tests --example converter_nets_fixture -- qa/fixtures
 //!
-//! Writes `OUT_DIR/converter-nets.kopercad`.
+//! Writes `OUT_DIR/converter-nets.kopercad`. With `LONG_TAGS=1` the four sources carry a long
+//! full tag (`=PLANTSITE+CONTROLCABINET-T1`) and the file is `converter-nets-long.kopercad`, to see
+//! very long net names on a printed wire list.
 
 use novo_core::{DeviceTag, Document, Endpoint, PageId, Placement, Point, SymbolId, Tx};
 use novo_editor::edit::{self, PlaceOptions};
@@ -45,6 +47,14 @@ fn wire(tx: &mut Tx<'_>, page: PageId, a: (SymbolId, &str), b: (SymbolId, &str))
 fn main() {
     let out = std::path::PathBuf::from(std::env::args().nth(1).unwrap_or_else(|| ".".into()));
     std::fs::create_dir_all(&out).unwrap();
+    let long = std::env::var_os("LONG_TAGS").is_some();
+    let tag = |n: u32| {
+        if long {
+            format!("=PLANTSITE+CONTROLCABINET-T{n}")
+        } else {
+            format!("-T{n}")
+        }
+    };
     let mut doc = Document::default();
     doc.transact("Power converters", |tx| {
         let page = tx.add_page("1")?;
@@ -56,7 +66,7 @@ fn main() {
             page,
             "iec/supplies/power_supply_dc",
             (60.0, 60.0),
-            "-T1",
+            &tag(1),
         );
         let h1 = put(tx, page, dc, (60.0, 120.0), "-H1");
         wire(tx, page, (t1, "L+"), (h1, "+"));
@@ -67,7 +77,7 @@ fn main() {
             page,
             "iec/supplies/power_supply_dual",
             (160.0, 60.0),
-            "-T2",
+            &tag(2),
         );
         let d = device(tx, t2);
         tx.set_property(d, "output_voltage_v", Some(15.0.into()))?;
@@ -82,7 +92,7 @@ fn main() {
             page,
             "iec/transformers/transformer_1ph_ct",
             (280.0, 60.0),
-            "-T3",
+            &tag(3),
         );
         let h4 = put(tx, page, ac, (280.0, 120.0), "-H4");
         let h5 = put(tx, page, ac, (320.0, 120.0), "-H5");
@@ -95,7 +105,7 @@ fn main() {
             page,
             "iec/transformers/transformer_1ph",
             (400.0, 60.0),
-            "-T4",
+            &tag(4),
         );
         let d = device(tx, t4);
         tx.set_property(d, "secondary_voltage_v", Some(48.0.into()))?;
@@ -105,7 +115,11 @@ fn main() {
         Ok(())
     })
     .expect("fixture builds");
-    let path = out.join("converter-nets.kopercad");
+    let path = out.join(if long {
+        "converter-nets-long.kopercad"
+    } else {
+        "converter-nets.kopercad"
+    });
     let _ = std::fs::remove_file(&path);
     Session::create(&path, doc.project()).expect("project file");
     println!("wrote {}", path.display());
