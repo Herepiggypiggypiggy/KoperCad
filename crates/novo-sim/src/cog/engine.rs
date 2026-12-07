@@ -52,6 +52,9 @@ struct Bound {
     outputs: BTreeMap<Address, bool>,
     params_key: String,
     fault: Option<String>,
+    /// The program has scanned without a fault, so its outputs are in force;
+    /// otherwise every contact sits in its rest state and nothing is driven.
+    live: bool,
     notes: Vec<String>,
 }
 
@@ -195,6 +198,7 @@ impl Bound {
             outputs: BTreeMap::new(),
             params_key: String::new(),
             fault: None,
+            live: false,
             notes,
         }
     }
@@ -205,18 +209,16 @@ impl Bound {
             .map(|&(symbol, pin)| Endpoint::pin(symbol, pin))
     }
 
-    fn rest_closed(&self, address: Address) -> bool {
-        matches!(
-            self.model.spec.outputs.get(&address),
-            Some(Action::SwitchContacts {
-                rest_closed: true,
-                ..
-            })
-        )
-    }
-
+    /// What the output means now: for a contact, whether it is closed (the
+    /// program's bit is the contact position; `rest` is where it sits until
+    /// the program has run, and after a fault); for a driven terminal,
+    /// whether it is driven.
     fn on(&self, address: Address) -> bool {
-        self.outputs.get(&address).copied().unwrap_or(false)
+        match self.model.spec.outputs.get(&address) {
+            Some(Action::SwitchContacts { rest_closed, .. }) if !self.live => *rest_closed,
+            _ if !self.live => false,
+            _ => self.outputs.get(&address).copied().unwrap_or(false),
+        }
     }
 
     /// Reads every input off the solved circuit.
@@ -257,29 +259,40 @@ impl Bound {
             self.runtime.set_input(address, Plc::Bool(value));
         }
         let micros = (dt.clamp(0.0, MAX_SCAN) * 1e6).round() as i64;
-        let next: BTreeMap<Address, bool> = match self.runtime.scan(micros) {
+        let before: Vec<bool> = self
+            .model
+            .spec
+            .outputs
+            .keys()
+            .map(|&a| self.on(a))
+            .collect();
+        match self.runtime.scan(micros) {
             Ok(()) => {
                 self.fault = None;
-                self.model
+                self.live = true;
+                self.outputs = self
+                    .model
                     .spec
                     .outputs
                     .keys()
                     .map(|&a| (a, self.runtime.output_bool(a)))
-                    .collect()
+                    .collect();
             }
             Err(e) => {
                 // A stopped program lets go of everything.
                 self.fault = Some(e.to_string());
-                BTreeMap::new()
+                self.live = false;
+                self.outputs.clear();
             }
-        };
-        let changed = next.iter().any(|(a, v)| *v != self.on(*a))
-            || self
-                .outputs
-                .iter()
-                .any(|(a, v)| *v && !next.get(a).copied().unwrap_or(false));
-        self.outputs = next;
-        changed
+        }
+        let after: Vec<bool> = self
+            .model
+            .spec
+            .outputs
+            .keys()
+            .map(|&a| self.on(a))
+            .collect();
+        before != after
     }
 }
 
@@ -419,6 +432,7 @@ impl CogBench {
                     let mut b = Bound::bind(project, device, model, prev.runtime.clone());
                     b.inputs = prev.inputs;
                     b.outputs = prev.outputs;
+                    b.live = prev.live;
                     b.fault = prev.fault;
                     b
                 }
@@ -459,6 +473,7 @@ impl CogBench {
             b.runtime.reset();
             b.inputs.clear();
             b.outputs.clear();
+            b.live = false;
             b.fault = None;
         }
     }
@@ -470,7 +485,7 @@ impl CogBench {
             for (&address, action) in &b.model.spec.outputs {
                 match action {
                     Action::SwitchContacts { .. } => {
-                        let closed = b.on(address) != b.rest_closed(address);
+                        let closed = b.on(address);
                         for &pole in b.poles.get(&address).into_iter().flatten() {
                             if closed {
                                 faults.welded.insert(pole);
@@ -547,7 +562,7 @@ impl CogBench {
         };
         let first = solve(self, held, clock, None);
         // Driven potentials come from the first solution's terminals.
-        let first = if self.bound.iter().any(|b| b.outputs.values().any(|v| *v)) {
+        let first = if self.bound.iter().any(|b| b.live) {
             solve(self, &first.energized.clone(), clock, Some(&first))
         } else {
             first
