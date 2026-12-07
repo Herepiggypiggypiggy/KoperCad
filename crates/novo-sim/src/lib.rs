@@ -15,6 +15,7 @@
 //! closed every pin of it conducts to every other.
 
 pub mod analog;
+pub mod cog;
 mod coupling;
 mod devices;
 pub mod explain;
