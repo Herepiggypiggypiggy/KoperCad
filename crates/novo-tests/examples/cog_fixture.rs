@@ -270,9 +270,7 @@ fn build_pnoz(tx: &mut Tx<'_>) -> Result<()> {
     for n in ["A1", "Y31"] {
         tx.connect(p24, pin(tx, k, n))?;
     }
-    for n in ["A2"] {
-        tx.connect(p0, pin(tx, k, n))?;
-    }
+    tx.connect(p0, pin(tx, k, "A2"))?;
     // Y30 is the status supply's reference.
     tx.connect(p0, pin(tx, k, "Y30"))?;
     tx.connect(pin(tx, k, "S11"), pin(tx, s1, "11"))?;

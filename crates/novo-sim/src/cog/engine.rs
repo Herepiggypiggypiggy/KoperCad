@@ -22,7 +22,13 @@ pub const COG_KEY: &str = "sim.cog";
 /// Prefix of the device properties that override a model's parameters.
 pub const PARAM_PREFIX: &str = "sim.cog.param.";
 /// Most models that run at once; the rest are reported and left at rest.
-pub const MAX_RUNNING: usize = 128;
+pub const MAX_RUNNING: usize = 64;
+/// Most problems one sync keeps; the rest is counted.
+const MAX_PROBLEMS: usize = 64;
+/// Most different cog names one sync looks up.
+const MAX_LOOKUPS: usize = 32;
+/// Longest problem text kept.
+const MAX_TEXT: usize = 200;
 /// Longest controller time of one scan, seconds.
 const MAX_SCAN: f64 = 0.1;
 
@@ -75,6 +81,19 @@ pub struct CogBench {
 
 /// What `sync` asks the caller for: the model called `name`.
 pub type Lookup<'a> = &'a dyn Fn(&str) -> Result<Cog, String>;
+
+/// Text that is safe to show: control and direction characters dropped, cut short.
+pub fn clean(text: &str) -> String {
+    let mut out: String = text
+        .chars()
+        .filter(|c| !c.is_control() && !matches!(*c, '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}'))
+        .take(MAX_TEXT)
+        .collect();
+    if text.chars().count() > MAX_TEXT {
+        out.push('…');
+    }
+    out
+}
 
 fn model_name(project: &Project, device: DeviceId) -> Option<String> {
     match project.device(device)?.properties.get(COG_KEY) {
@@ -266,8 +285,8 @@ impl Bound {
                     matches!((potential(a), potential(b)), (Some(x), Some(y)) if x != y)
                 }
                 Sense::ExternalPathsClosed { pairs } => {
-                    let adj = adjacency.get_or_insert_with(|| {
-                        external_edges(
+                    let comp = adjacency.get_or_insert_with(|| {
+                        external_components(
                             project,
                             netlist,
                             &settled.poles,
@@ -277,7 +296,7 @@ impl Bound {
                     });
                     pairs.iter().all(|[a, b]| match (self.pin(a), self.pin(b)) {
                         (Some(a), Some(b)) => match (netlist.net_of(a), netlist.net_of(b)) {
-                            (Some(a), Some(b)) => reaches(adj, a.0 as usize, b.0 as usize),
+                            (Some(a), Some(b)) => comp[a.0 as usize] == comp[b.0 as usize],
                             _ => false,
                         },
                         _ => false,
@@ -349,22 +368,34 @@ fn pole_between(
     })
 }
 
-/// Net-to-net edges of every closed pole that does not belong to `skip`.
-fn external_edges<'a>(
+/// The connected components of the nets through every closed pole that does not belong
+/// to `skip`, and through the contacts other cogs closed on block symbols. One pass, linear
+/// in the size of the drawing: each group joins its nets to its first (a star), so a huge
+/// group costs no more than its size. Two nets are one path when their labels are equal.
+fn external_components<'a>(
     project: &Project,
     netlist: &Netlist,
     poles: &PoleState,
     skip: &BTreeSet<SymbolId>,
     links: impl Iterator<Item = &'a (DeviceId, Endpoint, Endpoint)>,
-) -> Vec<Vec<usize>> {
-    let mut edges = vec![Vec::new(); netlist.nets().len()];
-    // Contacts other cogs have closed on block symbols.
+) -> Vec<usize> {
+    let mut parent: Vec<usize> = (0..netlist.nets().len()).collect();
+    fn find(parent: &mut [usize], mut x: usize) -> usize {
+        while parent[x] != x {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        x
+    }
+    let join = |parent: &mut Vec<usize>, a: usize, b: usize| {
+        let (a, b) = (find(parent, a), find(parent, b));
+        if a != b {
+            parent[a] = b;
+        }
+    };
     for &(_, a, b) in links {
-        if let (Some(a), Some(b)) = (netlist.net_of(a), netlist.net_of(b))
-            && a != b
-        {
-            edges[a.0 as usize].push(b.0 as usize);
-            edges[b.0 as usize].push(a.0 as usize);
+        if let (Some(a), Some(b)) = (netlist.net_of(a), netlist.net_of(b)) {
+            join(&mut parent, a.0 as usize, b.0 as usize);
         }
     }
     for symbol in project.symbols().filter(|s| !skip.contains(&s.id)) {
@@ -372,42 +403,18 @@ fn external_edges<'a>(
             if !poles.is_closed(symbol.id, g) {
                 continue;
             }
-            let nets: Vec<usize> = group
+            let mut nets = group
                 .iter()
                 .filter_map(|&p| netlist.net_of(Endpoint::pin(symbol.id, p)))
-                .map(|n| n.0 as usize)
-                .collect();
-            for &a in &nets {
-                for &b in &nets {
-                    if a != b {
-                        edges[a].push(b);
-                    }
+                .map(|n| n.0 as usize);
+            if let Some(first) = nets.next() {
+                for other in nets {
+                    join(&mut parent, first, other);
                 }
             }
         }
     }
-    edges
-}
-
-fn reaches(edges: &[Vec<usize>], from: usize, to: usize) -> bool {
-    if from == to {
-        return true;
-    }
-    let mut seen = vec![false; edges.len()];
-    seen[from] = true;
-    let mut stack = vec![from];
-    while let Some(n) = stack.pop() {
-        for &m in &edges[n] {
-            if m == to {
-                return true;
-            }
-            if !seen[m] {
-                seen[m] = true;
-                stack.push(m);
-            }
-        }
-    }
-    false
+    (0..parent.len()).map(|i| find(&mut parent, i)).collect()
 }
 
 impl CogBench {
@@ -443,27 +450,42 @@ impl CogBench {
             .collect();
         names.sort();
         let mut cache: BTreeMap<String, Result<Cog, String>> = BTreeMap::new();
+        let mut dropped = 0usize;
+        let mut note = |problems: &mut Vec<Problem>, device: DeviceId, text: String| {
+            if problems.len() < MAX_PROBLEMS {
+                problems.push(Problem {
+                    device,
+                    text: clean(&text),
+                });
+            } else {
+                dropped += 1;
+            }
+        };
         for (device, name) in names {
             if self.bound.len() >= MAX_RUNNING {
-                self.problems.push(Problem {
+                note(
+                    &mut self.problems,
                     device,
-                    text: format!(
-                        "more than {MAX_RUNNING} device models; this one is left at rest"
-                    ),
-                });
+                    format!("more than {MAX_RUNNING} device models; this one is left at rest"),
+                );
                 continue;
             }
-            let found = cache
-                .entry(name.clone())
-                .or_insert_with(|| lookup(&name))
-                .clone();
-            let model = match found {
+            if !cache.contains_key(&name) {
+                let found = if !super::valid_file_name(&name) {
+                    Err("not a cog file name".to_owned())
+                } else if cache.len() >= MAX_LOOKUPS {
+                    Err(format!(
+                        "more than {MAX_LOOKUPS} different cogs in one project"
+                    ))
+                } else {
+                    lookup(&name)
+                };
+                cache.insert(name.clone(), found);
+            }
+            let model = match cache[&name].clone() {
                 Ok(m) => m,
                 Err(text) => {
-                    self.problems.push(Problem {
-                        device,
-                        text: format!("model {name}: {text}"),
-                    });
+                    note(&mut self.problems, device, format!("cog {name}: {text}"));
                     continue;
                 }
             };
@@ -490,13 +512,18 @@ impl CogBench {
                 }
             };
             bound.params_key = key;
-            for note in &bound.notes {
-                self.problems.push(Problem {
-                    device,
-                    text: note.clone(),
-                });
+            for text in &bound.notes {
+                note(&mut self.problems, device, text.clone());
             }
             self.bound.push(bound);
+        }
+        if dropped > 0
+            && let Some(first) = self.problems.first().map(|p| p.device)
+        {
+            self.problems.push(Problem {
+                device: first,
+                text: format!("and {dropped} more problems"),
+            });
         }
     }
 
@@ -507,7 +534,7 @@ impl CogBench {
             if let Some(f) = &b.fault {
                 all.push(Problem {
                     device: b.device,
-                    text: format!("program stopped: {f}"),
+                    text: clean(&format!("program stopped: {f}")),
                 });
             }
         }

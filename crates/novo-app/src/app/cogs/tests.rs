@@ -152,7 +152,7 @@ fn steps(d: &mut Drive, n: usize) -> bool {
     let mut lit = false;
     for _ in 0..n {
         let solved = d.app.wb.live.solved(project, 0.02);
-        lit = novo_sim::loads_on(project, &solved.netlist, &solved.settled.solution).len() > 0;
+        lit = !novo_sim::loads_on(project, &solved.netlist, &solved.settled.solution).is_empty();
     }
     lit
 }
@@ -186,17 +186,15 @@ fn assigning_a_cog_keeps_a_copy_in_the_project_and_can_be_undone() {
         Some(&Value::Text(FILE.into()))
     );
     assert!(embedded(project, FILE).is_some_and(|r| r.is_ok()));
-    assert!(project.info().properties.get(&toml_key(FILE)).is_some());
+    assert!(project.info().properties.contains_key(&toml_key(FILE)));
     d.app.assign_cog(plant.relay, None);
     let project = d.app.backend.document().unwrap().project();
-    assert!(
-        project
-            .device(plant.relay)
-            .unwrap()
-            .properties
-            .get(COG_KEY)
-            .is_none()
-    );
+    let has = project
+        .device(plant.relay)
+        .unwrap()
+        .properties
+        .contains_key(COG_KEY);
+    assert!(!has);
 }
 
 #[test]
@@ -336,4 +334,24 @@ fn the_phase_monitor_example_waits_for_both_pairs_and_drops_at_once() {
     input(&mut r, "%IX0.1", false);
     scan(&mut r, 0.04);
     assert!(!bit(&r, "%QX0.0") && bit(&r, "%QX0.1"));
+}
+
+#[test]
+fn importing_never_replaces_a_file_or_borrows_another_cogs_program() {
+    let dir = tempfile::tempdir().unwrap();
+    let cog = Cog::from_texts(FILE, TOML, ST).unwrap();
+    super::write_cog(dir.path(), &cog).unwrap();
+    // The same cog again is refused and the first stays as it was.
+    let again = Cog::from_texts(FILE, TOML, &format!("{ST}\n(* changed *)")).unwrap();
+    let e = super::write_cog(dir.path(), &again).unwrap_err();
+    assert!(e.contains("already"), "{e}");
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("pnoz-x3p.st")).unwrap(),
+        ST
+    );
+    // A cog that names the trusted cog's program is refused.
+    let hostile = Cog::from_texts("evil.cog.toml", TOML, ST).unwrap();
+    let e = super::write_cog(dir.path(), &hostile).unwrap_err();
+    assert!(e.contains("evil.st"), "{e}");
+    assert!(!dir.path().join("evil.cog.toml").exists());
 }

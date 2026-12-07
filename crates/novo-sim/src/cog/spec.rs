@@ -17,6 +17,8 @@ pub const MAX_TOML_BYTES: usize = 32 * 1024;
 pub const MAX_BINDINGS: usize = 64;
 /// Most terminal pairs in one binding.
 pub const MAX_PAIRS: usize = 16;
+/// Most terminal pairs in all the bindings of one cog.
+pub const MAX_TOTAL_PAIRS: usize = 64;
 /// Longest terminal designation.
 pub const MAX_TERMINAL: usize = 16;
 /// Longest `program=` path.
@@ -173,7 +175,15 @@ fn pairs(list: &[Vec<String>], what: &str) -> Result<Vec<[String; 2]>, CogError>
     if list.len() > MAX_PAIRS {
         return err(format!("{what}: more than {MAX_PAIRS} pairs"));
     }
-    list.iter().map(|p| two(p, what)).collect()
+    let mut out: Vec<[String; 2]> = Vec::new();
+    for p in list {
+        let pair = two(p, what)?;
+        // The same pair twice adds nothing.
+        if !out.contains(&pair) {
+            out.push(pair);
+        }
+    }
+    Ok(out)
 }
 
 fn address(text: &str, space: Space, what: &str) -> Result<Address, CogError> {
@@ -271,6 +281,20 @@ impl CogSpec {
             };
             params.insert(name.clone(), value);
         }
+        let total: usize = inputs
+            .values()
+            .map(|s| match s {
+                Sense::Powered { .. } => 1,
+                Sense::ExternalPathsClosed { pairs } => pairs.len(),
+            })
+            .chain(outputs.values().map(|a| match a {
+                Action::SwitchContacts { pairs, .. } => pairs.len(),
+                Action::DrivePotential { .. } => 1,
+            }))
+            .sum();
+        if total > MAX_TOTAL_PAIRS {
+            return err(format!("more than {MAX_TOTAL_PAIRS} terminal pairs in all"));
+        }
         Ok(CogSpec {
             program: raw.program,
             inputs,
@@ -314,7 +338,16 @@ pub fn validate_path(path: &str) -> Result<(), CogError> {
             // Windows drops these, so two names would mean one file.
             return err("program= parts may not end with a dot or a space");
         }
-        let stem = part.split('.').next().unwrap_or("").to_ascii_uppercase();
+        if part.contains('~') {
+            // 8.3 short names: one file, two spellings.
+            return err("program= may not use `~` in a name");
+        }
+        let stem = part
+            .split('.')
+            .next()
+            .unwrap_or("")
+            .trim_end()
+            .to_ascii_uppercase();
         if matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
             || (stem.len() == 4
                 && (stem.starts_with("COM") || stem.starts_with("LPT"))

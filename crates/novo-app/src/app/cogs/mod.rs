@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 
 use eframe::egui;
 use novo_core::{DeviceId, Project, Value};
-use novo_sim::cog::{COG_KEY, Cog, CogBench, CogError, list_cogs, load_cog};
+use novo_sim::cog::{COG_KEY, Cog, CogBench, CogError, clean, list_cogs, load_cog};
 
 use super::{Level, NovoApp};
 
@@ -90,6 +90,8 @@ pub(crate) struct CogsLive {
     loaded: bool,
     /// The project revision the bench was bound for.
     synced: Option<u64>,
+    /// The digest of the copy each cog has in the open project.
+    copies: std::collections::BTreeMap<String, u64>,
     /// What the last import or example write said.
     note: String,
 }
@@ -123,9 +125,34 @@ impl CogsLive {
                     Some(Err(e)) => Err(e.to_string()),
                     None => Err("not found in the project or the cogs folder".into()),
                 });
+            self.copies = self
+                .bench
+                .devices()
+                .filter_map(|d| match project.device(d)?.properties.get(COG_KEY) {
+                    Some(Value::Text(t)) => Some(t.trim().to_owned()),
+                    _ => None,
+                })
+                .filter_map(|file| {
+                    let cog = embedded(project, &file)?.ok()?;
+                    Some((file, cog.digest))
+                })
+                .collect();
             self.synced = Some(project.revision());
         }
         !self.bench.is_empty()
+    }
+
+    /// Says so when the project runs its own copy of a cog that differs from the one in your
+    /// cogs folder (a project from someone else can carry a cog of a familiar name).
+    fn provenance(&self, file: &str) -> Option<&'static str> {
+        let copy = self.copies.get(file)?;
+        let library = self.library.iter().find(|(n, _)| n == file)?;
+        match &library.1 {
+            Ok(cog) if cog.digest != *copy => {
+                Some("The project's copy differs from your cogs folder")
+            }
+            _ => None,
+        }
     }
 
     pub(crate) fn bench_mut(&mut self) -> &mut CogBench {
@@ -149,15 +176,37 @@ fn selected_device(app: &NovoApp) -> Option<DeviceId> {
     app.backend.document()?.project().symbol(symbol)?.device()
 }
 
-/// Writes a cog (and its program) into `folder`.
+/// Writes a cog (and its program) into `folder`. Never replaces a file: a cog or a program
+/// that is already there is left as it is and the cog is refused, so an imported cog cannot
+/// swap the program of one you trust.
 fn write_cog(folder: &Path, cog: &Cog) -> Result<(), String> {
-    std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
-    let program = folder.join(&cog.spec.program);
-    if let Some(parent) = program.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    use std::io::Write;
+    // One cog, one program: `<name>.cog.toml` takes `<name>.st`, never another cog's file.
+    let stem = cog.name.strip_suffix(".cog.toml").unwrap_or(&cog.name);
+    if !cog.spec.program.eq_ignore_ascii_case(&format!("{stem}.st")) {
+        return Err(format!("the program must be called {stem}.st"));
     }
-    std::fs::write(&program, &cog.st).map_err(|e| e.to_string())?;
-    std::fs::write(folder.join(&cog.name), &cog.toml).map_err(|e| e.to_string())
+    std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
+    let create = |name: &str, text: &str| -> Result<(), String> {
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(folder.join(name))
+            .map_err(|e| {
+                if e.kind() == std::io::ErrorKind::AlreadyExists {
+                    format!("{name} is already in the cogs folder")
+                } else {
+                    e.to_string()
+                }
+            })?;
+        file.write_all(text.as_bytes()).map_err(|e| e.to_string())
+    };
+    create(&cog.spec.program, &cog.st)?;
+    if let Err(e) = create(&cog.name, &cog.toml) {
+        let _ = std::fs::remove_file(folder.join(&cog.spec.program));
+        return Err(e);
+    }
+    Ok(())
 }
 
 impl NovoApp {
@@ -175,18 +224,26 @@ impl NovoApp {
             return;
         };
         let mut written = 0;
+        let mut kept = 0;
         for (file, _, toml, st) in EXAMPLES {
-            if let Ok(cog) = Cog::from_texts(file, toml, st) {
+            if folder.join(file).exists() {
+                // Yours may have been edited: it stays.
+                kept += 1;
+            } else if let Ok(cog) = Cog::from_texts(file, toml, st) {
                 match write_cog(&folder, &cog) {
                     Ok(()) => written += 1,
                     Err(e) => {
-                        self.wb.live.cogs.note = format!("{file}: {e}");
+                        self.wb.live.cogs.note = clean(&format!("{file}: {e}"));
                         return;
                     }
                 }
             }
         }
-        self.wb.live.cogs.note = format!("{written} example cogs added");
+        self.wb.live.cogs.note = if kept == 0 {
+            format!("{written} example cogs added")
+        } else {
+            format!("{written} example cogs added, {kept} already there")
+        };
         self.wb.live.cogs.reload();
     }
 
@@ -212,6 +269,7 @@ impl NovoApp {
             },
             Err(e) => format!("{file}: {e}"),
         };
+        let note = clean(&note);
         let cogs = &mut self.wb.live.cogs;
         cogs.note = note;
         cogs.reload();
@@ -343,6 +401,9 @@ impl NovoApp {
                                 assign = Some(None);
                             }
                         });
+                        if let Some(warning) = cogs.provenance(file) {
+                            ui.colored_label(ui.visuals().warn_fg_color, warning);
+                        }
                     }
                     (Some(tag), None) => {
                         ui.label(format!("{tag}: no cog"));

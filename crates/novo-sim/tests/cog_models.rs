@@ -536,3 +536,96 @@ fn symbolic_links_are_refused() {
     let _ = std::fs::remove_dir_all(dir);
     let _ = std::fs::remove_dir_all(elsewhere);
 }
+
+// ---- findings of the security review ------------------------------------
+
+#[test]
+fn empty_loops_count_as_work() {
+    let inner = "FOR j := 1 TO 1000 DO END_FOR; ".repeat(9);
+    let st = format!(
+        "VAR a AT %QX0.0 : BOOL; i : INT; j : INT; END_VAR FOR i := 1 TO 1000 DO {inner} END_FOR; a := TRUE;"
+    );
+    let cog = hostile(&st).unwrap();
+    let started = std::time::Instant::now();
+    assert!(
+        cog.runtime().scan(1000).is_err(),
+        "the budget counts loop rounds"
+    );
+    assert!(started.elapsed().as_millis() < 500);
+}
+
+#[test]
+fn names_and_memory_and_pairs_are_bounded() {
+    for bad in ["x~1.st", "CON .st", "con  .st", "a/PRN .st"] {
+        let t = with("").replace("program = \"x.st\"", &format!("program = {bad:?}"));
+        assert!(spec_err(&t).contains("program"), "{bad}");
+    }
+    let mem: String = (0..70)
+        .map(|i| format!("m{i} AT %MX{i}.0 : BOOL; "))
+        .collect();
+    assert!(
+        hostile(&format!("VAR a AT %QX0.0 : BOOL; {mem} END_VAR a := TRUE;"))
+            .unwrap_err()
+            .0
+            .contains("memory")
+    );
+    // The same pair written twice is one pair.
+    let t = with("").replace("[[\"13\",\"14\"]]", "[[\"13\",\"14\"],[\"13\",\"14\"]]");
+    let cog = Cog::from_texts(
+        "x.cog.toml",
+        &t,
+        "VAR a AT %QX0.0 : BOOL; END_VAR a := TRUE;",
+    )
+    .unwrap();
+    match &cog.spec.outputs.values().next().unwrap() {
+        novo_sim::cog::Action::SwitchContacts { pairs, .. } => assert_eq!(pairs.len(), 1),
+        _ => panic!(),
+    }
+    // Too many pairs over the whole cog.
+    let ins: String = (0..8)
+        .map(|i| {
+            let pairs: Vec<String> = (0..16).map(|k| format!("[\"a{i}{k}\",\"b\"]")).collect();
+            format!(
+                "\"%IX0.{i}\" = {{ sense = \"external_paths_closed\", pairs = [{}] }}\n",
+                pairs.join(",")
+            )
+        })
+        .collect();
+    let t = format!(
+        "[behavior]\nkind = \"plc_program\"\nprogram = \"x.st\"\n[behavior.inputs]\n{ins}[behavior.outputs]\n\"%QX0.0\" = {{ action = \"switch_contacts\", pairs = [[\"13\",\"14\"]], rest = \"open\" }}\n"
+    );
+    assert!(spec_err(&t).contains("pairs"));
+}
+
+#[test]
+fn problems_are_capped_and_texts_are_clean() {
+    let mut doc = novo_core::Document::default();
+    doc.transact("Draw", |tx| {
+        for i in 0..300 {
+            let d = tx.add_device(novo_core::DeviceTag::product(format!("K{i}")), "")?;
+            tx.set_property(
+                d,
+                novo_sim::cog::COG_KEY,
+                Some(novo_core::Value::Text(format!("n{i}\u{202e}.cog.toml"))),
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let mut bench = CogBench::new();
+    bench.sync(doc.project(), &|_| Err("bad".repeat(1000)));
+    assert!(bench.problems().len() <= 66, "{}", bench.problems().len());
+    assert!(
+        bench
+            .problems()
+            .iter()
+            .all(|p| p.text.chars().count() <= 201)
+    );
+    assert!(
+        bench
+            .problems()
+            .iter()
+            .all(|p| !p.text.contains('\u{202e}'))
+    );
+    assert!(bench.problems().last().unwrap().text.contains("more"));
+}

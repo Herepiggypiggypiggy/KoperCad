@@ -13,10 +13,10 @@ mod files;
 mod model;
 mod spec;
 
-pub use engine::{COG_KEY, CogBench, Lookup, MAX_RUNNING, Monitor, PARAM_PREFIX, Problem};
+pub use engine::{COG_KEY, CogBench, Lookup, MAX_RUNNING, Monitor, PARAM_PREFIX, Problem, clean};
 pub use files::{MAX_LISTED, list_cogs, load_cog, valid_file_name};
-pub use model::{COG_LOOP_LIMIT, COG_SCAN_BUDGET, Cog, MAX_ST_BYTES, MAX_VARS};
+pub use model::{COG_LOOP_LIMIT, COG_SCAN_BUDGET, Cog, MAX_MEMORY_BITS, MAX_ST_BYTES, MAX_VARS};
 pub use spec::{
     Action, CogError, CogSpec, MAX_BINDINGS, MAX_PAIRS, MAX_PATH, MAX_TERMINAL, MAX_TOML_BYTES,
-    Param, Sense, valid_terminal, validate_path,
+    MAX_TOTAL_PAIRS, Param, Sense, valid_terminal, validate_path,
 };

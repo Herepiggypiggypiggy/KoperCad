@@ -8,6 +8,8 @@ use crate::program::{Program, Runtime, Space, VarType};
 
 /// Most bytes of Structured Text a model may have.
 pub const MAX_ST_BYTES: usize = 64 * 1024;
+/// Most distinct `%M` addresses a program may use.
+pub const MAX_MEMORY_BITS: usize = 64;
 /// Most variables a model program may declare.
 pub const MAX_VARS: usize = 256;
 /// The longest a loop may run inside one model scan.
@@ -50,6 +52,16 @@ impl Cog {
         if program.vars.len() > MAX_VARS {
             return err(format!(
                 "the program declares more than {MAX_VARS} variables"
+            ));
+        }
+        let memory = program
+            .addresses
+            .iter()
+            .filter(|a| a.space == Space::Memory)
+            .count();
+        if memory > MAX_MEMORY_BITS {
+            return err(format!(
+                "the program uses more than {MAX_MEMORY_BITS} memory addresses"
             ));
         }
         for address in &program.addresses {

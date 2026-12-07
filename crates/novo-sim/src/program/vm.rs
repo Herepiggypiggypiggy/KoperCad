@@ -397,7 +397,8 @@ impl Runtime {
                 let mut rounds = 0u32;
                 while (step > 0 && i <= end) || (step < 0 && i >= end) {
                     rounds += 1;
-                    if rounds > self.loop_limit {
+                    self.steps += 1;
+                    if rounds > self.loop_limit || self.steps > self.scan_budget {
                         return self.fault(line, "loop ran too long (watchdog)");
                     }
                     self.store(&Target::Var(*var), Value::Int(i), line)?;
@@ -416,7 +417,8 @@ impl Runtime {
                 let mut rounds = 0u32;
                 while self.eval(cond, line)?.as_bool() {
                     rounds += 1;
-                    if rounds > self.loop_limit {
+                    self.steps += 1;
+                    if rounds > self.loop_limit || self.steps > self.scan_budget {
                         return self.fault(line, "loop ran too long (watchdog)");
                     }
                     match self.run_block(body)? {
@@ -430,7 +432,8 @@ impl Runtime {
                 let mut rounds = 0u32;
                 loop {
                     rounds += 1;
-                    if rounds > self.loop_limit {
+                    self.steps += 1;
+                    if rounds > self.loop_limit || self.steps > self.scan_budget {
                         return self.fault(line, "loop ran too long (watchdog)");
                     }
                     match self.run_block(body)? {
