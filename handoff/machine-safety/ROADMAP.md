@@ -5,12 +5,12 @@ Scope: IEC 62061 SIL route beside ISO 13849-1, stop category per safety function
 Done on branch claude/project-thread-dx3w5w (not yet a PR; waits for lane A PR 2518):
 - novo-safety: `sil.rs` (Sil, Arch A/B/C/D, beta from CCF score, PFH formulas, SFF/HFT claim limit, series combine), `stop.rs` (StopCategory, stop_findings).
 - novo-checks::safety: SafetyFunction fields route, required_sil, kind, stop_category, stop_delay_s, reset, restart_on_reset, latching (all serde default; old projects read). Rating has sil_blocks, sil_total, stop.
-- standards: iec60204.estop-reset and iec60204.control-fault (shared/machine.rs).
+- standards: iec60204.estop-reset and iec60204.coil-return (shared/machine.rs).
 - Safety window (Check > Safety functions): Route, required SIL, stop function, category, reset fields.
 
 Next, in order:
 1. After PR 2518 merges: rebase, give the two new rules clause entries in IEC_CLAUSES (reference.rs), open the PR (name where the user finds it).
-2. Negative test for control-fault (golden with the 0 V return moved into a contact).
+2. Negative test for coil-return (golden with the 0 V return moved into a contact).
 3. Copy-as-text and the PDF sheets (app/safety/report.rs, rating_text) still print the PL route only; add the SIL route.
 4. Colours: pushbutton and indicator rules exist (iec60204.pushbutton-colour, indicator-colour); add flashing and start-not-red review against 60204-1 10.2/10.3 once the 2018 copy is read.
 5. Cogs relay models (thread cmsg_01TV2QyH4AYw9X2aTmgUsuhCG4k2jKhJ5QETfBLuv2kJ7H) to feed safety-function simulation.

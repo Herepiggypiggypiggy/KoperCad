@@ -252,7 +252,7 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         "iec60204.estop-reset" => {
             "Set `latching = true` on the emergency stop device (or its part) and, if it has a reset, `reset = manual`; fit a latching, manually reset device."
         }
-        "iec60204.control-fault" => {
+        "iec60204.coil-return" => {
             "Connect one side of each coil to the reference conductor (0 V or neutral) and switch the other side; assign the supply and reference potentials to the coil nets."
         }
         "iec60204.pushbutton-colour" | "nfpa79.pushbutton-colour" => {
