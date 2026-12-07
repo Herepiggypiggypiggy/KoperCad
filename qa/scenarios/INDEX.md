@@ -744,6 +744,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21611-pin-menu-connect-from-here | Right click on a pin offers Connect from here, which starts a wire at that pin | Schematic | 1366x768 |  | 23 | - |
 | 21612-pin-menu-connect-from-here-1920 | (1920) Right click on a pin offers Connect from here, which starts a wire at that pin | Schematic | 1920x1080 |  | 23 | - |
 | 21613-long-wire-menu-fits-the-window-1920 | (1920) The long wire right-click menu moves up to fit the window and Delete wire removes the wire | Schematic | 1920x1080 |  | 22 | - |
+| 21614-pin-hover-ring-and-landing-pins | Hovering a pin shows a ring of a fixed size on the screen and a wire in hand lights the pins it can land on | Schematic | 1366x768 |  | 25 | - |
+| 21615-pin-hover-ring-and-landing-pins-1920 | (1920) Hovering a pin shows a ring of a fixed size on the screen and a wire in hand lights the pins it can land on | Schematic | 1920x1080 |  | 25 | - |
 | 21616-tab-then-enter-ends-the-wire-on-the-picked-pin | Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1366x768 |  | 33 | - |
 | 21617-tab-then-enter-ends-the-wire-on-the-picked-pin-1920 | (1920) Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1920x1080 |  | 33 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
@@ -1066,7 +1068,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 610b-motor-frequency-1920 | Motor at variable frequency at 1920: curves, readouts, model label, and the project without a motor | Simulate | 1920x1080 |  | 28 | - |
 | 611-drive-run | Drive run: the radio steps drive the frequency drive and the motor, the drawn end limit stops the axis | Simulate | 1366x768 |  | 40 | - |
 | 611b-drive-run-1920 | Drive run at 1920: the radio steps drive the frequency drive and the motor, the drawn end limit stops the axis | Simulate | 1920x1080 |  | 40 | - |
+| 61439-assembly-window | Assembly (IEC 61439): ratings, design record, routine record and short-circuit tabs, and the PDF sheet | Check | both |  | 41 | - |
 | 614390-assembly-heat-tab | Calculations: Assembly heat tab (example cabinet, statements, busbars, wiring) | Calculations | both |  | 30 | - |
+| 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 60 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |

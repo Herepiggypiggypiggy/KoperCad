@@ -2,6 +2,7 @@ mod addons;
 mod app_menu;
 mod appearance;
 mod assembly;
+mod assembly_doc;
 mod assistant;
 mod autopilot;
 mod background_panel;

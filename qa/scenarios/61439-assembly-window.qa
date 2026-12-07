@@ -1,0 +1,44 @@
+@title Assembly (IEC 61439): ratings, design record, routine record and short-circuit tabs, and the PDF sheet
+@area Check
+# The starter example has no assembly ratings yet: the plate says what it lacks, the design record shows the open items, the Short-circuit tab shows the short-circuit rating and the protective devices.
+open_starter_example
+wait 20
+key ctrl+k
+text Assembly
+wait 5
+expect "Assembly (IEC 61439)"
+shot command-field
+key Return
+wait 15
+expect "Rating plate lacks"
+expect "Rated operational voltage Un"
+shot ratings
+check_blank ratings
+check_layout
+click_text "Design"
+wait 6
+expect "Short-circuit withstand"
+expect "Temperature rise"
+expect "Open"
+shot design
+check_layout
+click_text "Short-circuit withstand"
+wait 6
+expect "Save record"
+expect "Assembly and busbars withstand"
+shot design-record
+check_layout
+click_text "Routine"
+wait 6
+expect "Dielectric properties"
+shot routine
+check_layout
+click_text "Short-circuit"
+wait 6
+expect "BUILT-IN PROTECTIVE DEVICES"
+shot devices
+check_layout
+click_text "Export PDF"
+wait 15
+expect_file "~/Documents/KoperCAD/*assembly 61439.pdf" 1500
+keep_file "~/Documents/KoperCAD/*assembly 61439.pdf"
