@@ -49,6 +49,16 @@ impl Rule {
 /// The ratios of Ics to Icu a device is rated with (percent).
 pub const ICS_RATIOS: [f64; 4] = [25.0, 50.0, 75.0, 100.0];
 
+/// Smallest short-time withstand of a category B device, kA (IEC 60947-2
+/// Table 3, own reading, check against the owned edition).
+pub fn min_icw_ka(rated_a: f64) -> f64 {
+    if rated_a > 2500.0 {
+        30.0
+    } else {
+        (12.0 * rated_a / 1000.0).max(5.0)
+    }
+}
+
 /// One device and the values to weigh.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Row {
@@ -114,6 +124,15 @@ pub fn check(rows: &[Row]) -> Vec<Finding> {
                             super::num(icu)
                         ),
                     );
+                } else if r.category.as_deref() == Some("B") && ics / icu * 100.0 < 49.0 {
+                    add(
+                        Rule::IcsRatio,
+                        Severity::Warning,
+                        format!(
+                            "Ics is {} % of Icu, category B starts at 50 %",
+                            super::num(ics / icu * 100.0)
+                        ),
+                    );
                 } else if !ICS_RATIOS
                     .iter()
                     .any(|p| (ics / icu * 100.0 - p).abs() < 1.0)
@@ -174,6 +193,15 @@ pub fn check(rows: &[Row]) -> Vec<Finding> {
                             "{where_} is {} kA, above the short-time withstand Icw {} kA: the delay cannot be relied on",
                             super::num(ik),
                             super::num(icw)
+                        ),
+                    ),
+                    (Some(_), Some(icw)) if icw < min_icw_ka(r.rated_a) => add(
+                        Rule::Icw,
+                        Severity::Warning,
+                        format!(
+                            "Icw {} kA is below the {} kA a category B device needs (the greater of 12 times In and 5 kA, 30 kA above 2500 A)",
+                            super::num(icw),
+                            super::num(min_icw_ka(r.rated_a))
                         ),
                     ),
                     (Some(_), None) => add(
@@ -330,6 +358,26 @@ mod tests {
         assert!(rules(&[r.clone()]).is_empty());
         r.category = Some("A".into());
         assert_eq!(rules(&[r]), vec![(Rule::Category, Severity::Warning)]);
+    }
+
+    #[test]
+    fn category_b_minimums() {
+        assert_eq!(min_icw_ka(100.0), 5.0);
+        assert!((min_icw_ka(630.0) - 7.56).abs() < 1e-9);
+        assert_eq!(min_icw_ka(3200.0), 30.0);
+        let mut r = row();
+        r.rated_a = 630.0;
+        r.icu_ka = Some(50.0);
+        r.ik_ka = Some(6.0);
+        r.ics_ka = Some(50.0);
+        r.delayed = true;
+        r.category = Some("B".into());
+        r.icw_ka = Some(7.0);
+        assert_eq!(rules(&[r.clone()]), vec![(Rule::Icw, Severity::Warning)]);
+        r.icw_ka = Some(8.0);
+        assert!(rules(&[r.clone()]).is_empty());
+        r.ics_ka = Some(20.0);
+        assert_eq!(rules(&[r]), vec![(Rule::IcsRatio, Severity::Warning)]);
     }
 
     #[test]

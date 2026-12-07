@@ -439,8 +439,8 @@ fn routine_tab(
         let test = routine::dielectric_test_v(ui_v)
             .map_or("above the table".to_owned(), |v| format!("{v} V"));
         ui.label(format!(
-            "Dielectric test {test}, or at least {} MΩ at 500 V (estimate)",
-            routine::min_insulation_mohm(un)
+            "Dielectric test {test}, or at least {} MΩ at 500 V where allowed (estimate)",
+            routine::MIN_INSULATION_MOHM
         ));
     }
     ui.add_space(4.0);

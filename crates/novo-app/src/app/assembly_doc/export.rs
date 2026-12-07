@@ -46,6 +46,7 @@ impl NovoApp {
                 unit: u.clone(),
                 rows: routine_rows(project, u),
                 un_v: a.ratings.number("un"),
+                ina_a: a.ratings.number("ina"),
                 project_name: &name,
             })
             .collect();

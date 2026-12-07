@@ -172,13 +172,13 @@ pub struct Item {
     pub evidence: bool,
 }
 
-/// The items of clause 10, in order.
+/// The items of clause 10, in order. Mechanical operation is verified in 10.2.8, so it is part of the first item.
 pub const ITEMS: &[Item] = &[
     Item {
         id: "materials",
         clause: "10.2",
-        title: "Strength of materials and parts",
-        asks: "Enclosure and parts withstand mechanical, thermal and corrosion stress of the stated conditions",
+        title: "Strength of materials and parts, mechanical operation",
+        asks: "Enclosure and parts withstand mechanical, thermal and corrosion stress of the stated conditions; handles, doors and withdrawable parts operate (10.2.8)",
         evidence: false,
     },
     Item {
@@ -249,13 +249,6 @@ pub const ITEMS: &[Item] = &[
         clause: "10.12",
         title: "Electromagnetic compatibility",
         asks: "Immunity and emission of the built-in electronics",
-        evidence: false,
-    },
-    Item {
-        id: "mechanical",
-        clause: "10.13",
-        title: "Mechanical operation",
-        asks: "Handles, doors and withdrawable parts operate as intended",
         evidence: false,
     },
 ];
@@ -469,10 +462,10 @@ mod tests {
     }
 
     #[test]
-    fn items_are_the_twelve_of_clause_10() {
-        assert_eq!(ITEMS.len(), 12);
+    fn items_are_the_eleven_of_clause_10() {
+        assert_eq!(ITEMS.len(), 11);
         let ids: std::collections::BTreeSet<_> = ITEMS.iter().map(|i| i.id).collect();
-        assert_eq!(ids.len(), 12);
+        assert_eq!(ids.len(), 11);
     }
 
     #[test]
@@ -481,6 +474,6 @@ mod tests {
         let s = summary(&all);
         assert!(s.contains("recorder's") && !s.to_lowercase().contains("complies"));
         let none = rows(&|_| None, &|_| None);
-        assert!(summary(&none).contains("0 of 12"));
+        assert!(summary(&none).contains("0 of 11"));
     }
 }

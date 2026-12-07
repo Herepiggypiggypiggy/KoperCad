@@ -25,8 +25,10 @@ pub const DISCLAIMER: &str = "Not a declaration of conformity. 'Calculated' line
 pub struct UnitRoutine<'a> {
     pub unit: String,
     pub rows: Vec<(&'static RoutineItem, Option<Record>)>,
-    /// Rated operational voltage, for the insulation resistance minimum.
+    /// Rated operational voltage and assembly current, for the rule that
+    /// allows the resistance measurement.
     pub un_v: Option<f64>,
+    pub ina_a: Option<f64>,
     pub project_name: &'a str,
 }
 
@@ -42,21 +44,31 @@ fn who(r: &Record) -> String {
     format!("{} {}", r.by, r.date).trim().to_string()
 }
 
-fn routine_status(item: &RoutineItem, r: Option<&Record>, un: Option<f64>) -> (String, String) {
+fn routine_status(
+    item: &RoutineItem,
+    r: Option<&Record>,
+    allowed: Option<bool>,
+) -> (String, String) {
     let Some(r) = r else {
         return ("Open".into(), String::new());
     };
     let mut note = r.note.clone();
     let mut low = false;
-    if let (Some(un), "dielectric", false) = (un, item.id, r.value.trim().is_empty()) {
-        match routine::resistance_ok(&r.value, un) {
+    if let ("dielectric", false) = (item.id, r.value.trim().is_empty()) {
+        match routine::resistance_ok(&r.value) {
+            Some(true) if allowed == Some(false) => {
+                low = true;
+                note = format!(
+                    "the resistance measurement is allowed only up to 630 A and 500 V: do the dielectric test. {note}"
+                )
+            }
             Some(true) => {}
             Some(false) => {
                 low = true;
                 note = format!(
-                    "{} measured is below {} MΩ (1000 Ω/V). {note}",
+                    "{} measured is below {} MΩ. {note}",
                     r.value,
-                    routine::min_insulation_mohm(un)
+                    routine::MIN_INSULATION_MOHM
                 )
             }
             None => note = format!("value '{}' is not a number. {note}", r.value),
@@ -269,7 +281,11 @@ pub fn assembly_report(a: &Analysis, units: &[UnitRoutine<'_>]) -> ReportOutput 
             ],
         );
         for (item, r) in &u.rows {
-            let (status, note) = routine_status(item, r.as_ref(), u.un_v);
+            let (status, note) = routine_status(
+                item,
+                r.as_ref(),
+                routine::resistance_alternative_allowed(u.ina_a, u.un_v),
+            );
             s.push(
                 vec![
                     item.clause.into(),
@@ -294,6 +310,13 @@ pub fn assembly_report(a: &Analysis, units: &[UnitRoutine<'_>]) -> ReportOutput 
         ],
     );
     notes.push(vec!["Summary".into(), summary(a).into()], Vec::new());
+    notes.push(
+        vec![
+            "10.11 also needs no verification".into(),
+            novo_checks::assembly::short_circuit::OTHER_EXEMPTIONS.into(),
+        ],
+        Vec::new(),
+    );
     notes.push(vec!["Disclaimer".into(), DISCLAIMER.into()], Vec::new());
     sections.push(notes);
 
@@ -346,6 +369,7 @@ mod tests {
             unit: "7".into(),
             rows: novo_checks::assembly::analysis::routine_rows(p, "7"),
             un_v: a.ratings.number("un"),
+            ina_a: None,
             project_name: "t",
         }];
         let r = assembly_report(&a, &units);
@@ -362,15 +386,15 @@ mod tests {
                 "notes"
             ]
         );
-        assert_eq!(r.section("design").unwrap().rows.len(), 12);
-        // 0.2 MΩ at 400 V is below the 0.4 MΩ minimum: the sheet says so.
+        assert_eq!(r.section("design").unwrap().rows.len(), 11);
+        // 0.2 MΩ is below the 1 MΩ minimum: the sheet says so.
         let routine = r.section("routine_7").unwrap().text_rows();
         let row = routine
             .iter()
             .find(|r| r[1].contains("Dielectric"))
             .unwrap();
         assert_eq!(row[2], "Value below minimum");
-        assert!(row[5].contains("below 0.4"), "{row:?}");
+        assert!(row[5].contains("below 1 MΩ"), "{row:?}");
         let notes = r.section("notes").unwrap().text_rows();
         assert!(notes.iter().any(|n| n[1].contains("Not a declaration")));
         let plate = r.section("plate").unwrap().text_rows();

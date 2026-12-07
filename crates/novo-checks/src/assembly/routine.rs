@@ -72,8 +72,8 @@ pub const ITEMS: &[Item] = &[
         id: "dielectric",
         clause: "11.9",
         title: "Dielectric properties",
-        checks: "Power-frequency test, or insulation resistance as the alternative the norm allows",
-        value: Some("MΩ or test V"),
+        checks: "Power-frequency test, or the insulation resistance measurement where the norm allows it",
+        value: Some("MΩ at 500 V"),
     },
     Item {
         id: "function",
@@ -98,24 +98,29 @@ pub fn dielectric_test_v(ui_v: f64) -> Option<f64> {
     }
 }
 
-/// Smallest insulation resistance in megohm that allows the resistance
-/// measurement in place of the dielectric test: 1000 ohm per volt of the
-/// circuit's rated voltage (11.9, own copy, check against the owned
-/// edition). The measuring voltage is at least 500 V.
-pub fn min_insulation_mohm(un_v: f64) -> f64 {
-    un_v * 1000.0 / 1.0e6
+/// Smallest insulation resistance in megohm that passes the resistance
+/// measurement taken in place of the dielectric test (11.9, own reading of
+/// the norm, check against the owned edition): measured at 500 V DC or more
+/// between circuits and exposed conductive parts.
+pub const MIN_INSULATION_MOHM: f64 = 1.0;
+
+/// Whether the resistance measurement may replace the dielectric test: only
+/// for an assembly whose incoming protection is rated up to 630 A and whose
+/// rated voltage is up to 500 V. `None` when either value is missing.
+pub fn resistance_alternative_allowed(ina_a: Option<f64>, un_v: Option<f64>) -> Option<bool> {
+    Some(ina_a? <= 630.0 && un_v? <= 500.0)
 }
 
-/// Whether a typed measured value meets the minimum resistance, `None` when
+/// Whether a typed measured value (megohm) meets the minimum, `None` when
 /// the text is not a number.
-pub fn resistance_ok(value: &str, un_v: f64) -> Option<bool> {
+pub fn resistance_ok(value: &str) -> Option<bool> {
     let v: f64 = value
         .trim()
         .trim_end_matches(|c: char| c.is_alphabetic() || c == 'Ω' || c == ' ')
         .replace(',', ".")
         .parse()
         .ok()?;
-    Some(v >= min_insulation_mohm(un_v))
+    Some(v >= MIN_INSULATION_MOHM)
 }
 
 /// One unit's routine record: the units are named by their serial number.
@@ -144,10 +149,23 @@ mod tests {
 
     #[test]
     fn resistance_minimum() {
-        assert!((min_insulation_mohm(400.0) - 0.4).abs() < 1e-12);
-        assert_eq!(resistance_ok("0,5 MΩ", 400.0), Some(true));
-        assert_eq!(resistance_ok("0.3", 400.0), Some(false));
-        assert_eq!(resistance_ok("ok", 400.0), None);
+        assert_eq!(resistance_ok("1,5 MΩ"), Some(true));
+        assert_eq!(resistance_ok("1"), Some(true));
+        assert_eq!(resistance_ok("0.3"), Some(false));
+        assert_eq!(resistance_ok("ok"), None);
+        assert_eq!(
+            resistance_alternative_allowed(Some(630.0), Some(400.0)),
+            Some(true)
+        );
+        assert_eq!(
+            resistance_alternative_allowed(Some(800.0), Some(400.0)),
+            Some(false)
+        );
+        assert_eq!(
+            resistance_alternative_allowed(Some(100.0), Some(690.0)),
+            Some(false)
+        );
+        assert_eq!(resistance_alternative_allowed(None, Some(400.0)), None);
     }
 
     #[test]

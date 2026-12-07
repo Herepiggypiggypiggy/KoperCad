@@ -66,6 +66,9 @@ pub struct Assessment {
 
 /// kA threshold below which no short-circuit verification is needed.
 pub const EXEMPT_KA: f64 = 10.0;
+/// The other cases in which 10.11 needs no verification, not decided here
+/// because the drawing does not carry the data: shown on the sheet.
+pub const OTHER_EXEMPTIONS: &str = "auxiliary circuits fed from a transformer of at most 10 kVA (1.6 kVA below 110 V secondary) with at least 4 % impedance, and converter outputs whose electronic short-circuit protection limits the cut-off to 17 kA";
 /// Cut-off peak below which no short-circuit verification is needed, kA.
 pub const EXEMPT_CUTOFF_KA: f64 = 17.0;
 
