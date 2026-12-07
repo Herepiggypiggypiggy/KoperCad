@@ -32,6 +32,7 @@
 
 pub mod analysis;
 pub mod breakers;
+pub mod heat;
 pub mod plate;
 pub mod ratings;
 pub mod routine;

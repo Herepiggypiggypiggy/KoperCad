@@ -3,7 +3,7 @@
 //! records and the plate.
 
 use novo_checks::Severity;
-use novo_checks::assembly::analysis::{TempRise, analyse, routine_rows};
+use novo_checks::assembly::analysis::{analyse, routine_rows};
 use novo_checks::assembly::store::{self, record_value};
 use novo_checks::assembly::verification::{Outcome, Record, Route, Status};
 use novo_core::{Device, Document, Value};
@@ -53,12 +53,12 @@ fn status_of(a: &novo_checks::assembly::analysis::Analysis, id: &str) -> Status 
 fn rating_below_the_prospective_current_fails_10_11() {
     let mut doc = starter(25.0, 100.0);
     info(&mut doc, &[("assembly.icw", text("20"))]);
-    let a = analyse(doc.project(), None);
+    let a = analyse(doc.project());
     assert_eq!(status_of(&a, "short_circuit"), Status::Failed);
     assert!(a.short_circuit.findings[0].1.contains("25 kA"));
 
     info(&mut doc, &[("assembly.icw", text("30"))]);
-    let a = analyse(doc.project(), None);
+    let a = analyse(doc.project());
     assert_eq!(status_of(&a, "short_circuit"), Status::Calculated);
     // 25 kA is in the 20 to 50 kA band: n is 2.1, peak 52.5 kA.
     assert_eq!(a.short_circuit.peak_ka, Some(52.5));
@@ -68,7 +68,7 @@ fn rating_below_the_prospective_current_fails_10_11() {
 #[test]
 fn a_device_below_the_current_fails_10_6_and_a_record_does_not_outvote_it() {
     let mut doc = starter(25.0, 10.0);
-    let a = analyse(doc.project(), None);
+    let a = analyse(doc.project());
     assert_eq!(status_of(&a, "devices"), Status::Failed);
     assert!(
         a.breaker_findings
@@ -88,7 +88,7 @@ fn a_device_below_the_current_fails_10_6_and_a_record_does_not_outvote_it() {
         &mut doc,
         &[("assembly.design.devices", Value::Text(rec.to_text()))],
     );
-    let a = analyse(doc.project(), None);
+    let a = analyse(doc.project());
     assert_eq!(status_of(&a, "devices"), Status::Failed);
 }
 
@@ -96,7 +96,7 @@ fn a_device_below_the_current_fails_10_6_and_a_record_does_not_outvote_it() {
 fn records_round_trip_through_the_project_and_complete_an_item() {
     let mut doc = starter(6.0, 100.0);
     assert_eq!(
-        status_of(&analyse(doc.project(), None), "protection"),
+        status_of(&analyse(doc.project()), "protection"),
         Status::Open
     );
     let rec = Record {
@@ -115,33 +115,44 @@ fn records_round_trip_through_the_project_and_complete_an_item() {
         Some(&rec)
     );
     assert_eq!(
-        status_of(&analyse(doc.project(), None), "protection"),
+        status_of(&analyse(doc.project()), "protection"),
         Status::Recorded
     );
 }
 
 #[test]
-fn temperature_evidence_comes_from_the_heat_lane_when_given() {
-    let doc = starter(6.0, 100.0);
-    let a = analyse(doc.project(), None);
+fn temperature_evidence_comes_from_the_stored_heat_result() {
+    let mut doc = starter(6.0, 100.0);
+    let a = analyse(doc.project());
     assert_eq!(status_of(&a, "temperature"), Status::Open);
     assert_eq!(a.loss_w, 6.0);
-    let hot = TempRise {
-        rise_k: 40.0,
-        limit_k: 30.0,
-        source: "test".into(),
-    };
+    let stored = |v: &str, loss: &str| format!("{v}|412|18|9|{loss}|=A+K1");
+    info(&mut doc, &[("assembly.heat", text(&stored("fails", "6")))]);
     assert_eq!(
-        status_of(&analyse(doc.project(), Some(&hot)), "temperature"),
+        status_of(&analyse(doc.project()), "temperature"),
         Status::Failed
     );
-    let ok = TempRise {
-        rise_k: 20.0,
-        ..hot
-    };
+    info(&mut doc, &[("assembly.heat", text(&stored("within", "6")))]);
     assert_eq!(
-        status_of(&analyse(doc.project(), Some(&ok)), "temperature"),
+        status_of(&analyse(doc.project()), "temperature"),
         Status::Calculated
+    );
+    info(
+        &mut doc,
+        &[("assembly.heat", text(&stored("incomplete", "6")))],
+    );
+    assert_eq!(
+        status_of(&analyse(doc.project()), "temperature"),
+        Status::Open
+    );
+    // A pass computed for other device losses is out of date, not a pass.
+    info(
+        &mut doc,
+        &[("assembly.heat", text(&stored("within", "60")))],
+    );
+    assert_eq!(
+        status_of(&analyse(doc.project()), "temperature"),
+        Status::Open
     );
 }
 
@@ -170,7 +181,7 @@ fn routine_units_are_found_and_the_plate_reports_what_is_missing() {
         rows.iter()
             .any(|(i, r)| i.id == "dielectric" && r.is_some())
     );
-    let a = analyse(doc.project(), None);
+    let a = analyse(doc.project());
     assert!(!a.plate.complete());
     assert!(a.plate.missing.contains(&"Serial number"));
 }
