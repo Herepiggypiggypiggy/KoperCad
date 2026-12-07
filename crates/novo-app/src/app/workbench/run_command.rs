@@ -29,6 +29,16 @@ impl NovoApp {
         id: &str,
         argument: Option<&str>,
     ) {
+        // An export's Save dialog opens in the project's chosen output folder
+        // while the command runs, and nothing else is moved.
+        if id.starts_with("export.") {
+            crate::dialogs::set_output_dir(self.chosen_output_folder());
+        }
+        self.run_command_inner(ctx, id, argument);
+        crate::dialogs::set_output_dir(None);
+    }
+
+    fn run_command_inner(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>) {
         crate::diag::note_command(id);
         if id.starts_with("export.") {
             self.wb.exports.command = id.to_owned();
