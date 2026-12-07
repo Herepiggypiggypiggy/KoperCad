@@ -3339,7 +3339,7 @@
       "structure": 102,
       "x": 55.0,
       "y": 85.0,
-      "length": 385.0,
+      "length": 270.0,
       "kind": "din_rail",
       "properties": {}
     },
@@ -3348,7 +3348,7 @@
       "structure": 102,
       "x": 55.0,
       "y": 217.5,
-      "length": 385.0,
+      "length": 90.0,
       "kind": "din_rail",
       "properties": {}
     },
@@ -3357,7 +3357,7 @@
       "structure": 102,
       "x": 55.0,
       "y": 365.0,
-      "length": 385.0,
+      "length": 65.0,
       "kind": "din_rail",
       "properties": {}
     },
@@ -3366,7 +3366,7 @@
       "structure": 102,
       "x": 55.0,
       "y": 495.0,
-      "length": 385.0,
+      "length": 205.0,
       "kind": "din_rail",
       "properties": {}
     },

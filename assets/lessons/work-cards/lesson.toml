@@ -126,11 +126,11 @@ title = "Read a rail card"
 title_nl = "Lees een raikaart"
 text = """
 A **rail card** shows the rail strip with its holes (numbered where the scale allows) and lists them in mm from the rail start: "Holes, mm from the rail start", the repeated pitch ("Pitch between holes, mm: 182.5 x 2") and "Last hole to the rail end".
-A note names the devices clipped on the rail, in mm from its start (the first six; all are drawn on the strip). A long rail is drawn at a stated smaller scale ("Rail strip, scale 1:2.5, NOT true size"): measure from the list.
+A note names the devices clipped on the rail, in mm from its start (the first six; all are drawn on the strip). A rail too long for the strip is drawn at a stated smaller scale ("Template, scale 1:2, NOT true size"): measure from the list.
 """
 text_nl = """
 Een **raikaart** toont de railstrook met zijn gaten (genummerd waar de schaal het toelaat) en noemt ze in mm vanaf het railbegin: "Holes, mm from the rail start", de herhaalde steek ("Pitch between holes, mm: 182.5 x 2") en "Last hole to the rail end".
-Een notitie noemt de apparaten op de rail, in mm vanaf het railbegin (de eerste zes; alle staan getekend op de strook). Een lange rail wordt op een vermelde kleinere schaal getekend ("Rail strip, scale 1:2.5, NOT true size"): meet van de lijst.
+Een notitie noemt de apparaten op de rail, in mm vanaf het railbegin (de eerste zes; alle staan getekend op de strook). Een te lange rail wordt op een vermelde kleinere schaal getekend ("Template, scale 1:2, NOT true size"): meet van de lijst.
 """
 
 [[step]]
