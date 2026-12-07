@@ -625,7 +625,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21086-cooling-selection-1366 | Cooling selection (1366): finished run, proposal, balance, closed enclosure, scrolling, Cabinet panel | Heat | 1366x768 |  | 56 | - |
 | 21087-plc-files | PLC exports: I/O list, PLCopen, TIA, Studio 5000 and address plan written and kept | Reports | both |  | 54 | - |
 | 21088-punch-list-step-files | Punch list PDF and STEP cabinet model written and kept for inspection | Reports | both |  | 20 | - |
-| 21089-export-files-example | Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML | Reports | both |  | 47 | - |
+| 21089-export-files-example | Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML | Reports | both |  | 51 | - |
 | 2109-wire-list-torque-visible | Wire list: the Torque column is in view or its header shows at 1366 | Reports | both |  | 10 | - |
 | 21090-export-files-wiring-dxf-change-report | Wiring plan DXF and change report written and kept for inspection | Reports | both |  | 40 | - |
 | 21091-spec-sheet-file | Spec sheet workbook written and kept for inspection | Reports | both |  | 24 | - |
@@ -748,6 +748,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21615-pin-hover-ring-and-landing-pins-1920 | (1920) Hovering a pin shows a ring of a fixed size on the screen and a wire in hand lights the pins it can land on | Schematic | 1920x1080 |  | 25 | - |
 | 21616-tab-then-enter-ends-the-wire-on-the-picked-pin | Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1366x768 |  | 33 | - |
 | 21617-tab-then-enter-ends-the-wire-on-the-picked-pin-1920 | (1920) Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1920x1080 |  | 33 | - |
+| 21618-wire-end-markers-keep-a-screen-size | Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1366x768 |  | 10 | - |
+| 21619-wire-end-markers-keep-a-screen-size-1920 | (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1920x1080 |  | 10 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |
@@ -905,6 +907,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
 | 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
 | 2523-breaker-voltage-too-low-issue | Issues lists "Part too small" for a 230/400 V breaker on a 690 V circuit | Parts | both |  | 11 | - |
+| 2525-standards-conductor-and-terminal-rules | Standards check: the conductor and terminal rules (minimum section, voltage drop, supply and PE terminals) are listed | Check | both |  | 20 | - |
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both |  | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both |  | 28 | - |
 | 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |

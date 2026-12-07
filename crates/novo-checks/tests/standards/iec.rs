@@ -784,3 +784,229 @@ fn the_set_is_based_on_the_checked_2018_edition() {
     let info = novo_checks::standards::reference::edition_info(standards::StandardSet::Iec60204);
     assert!(info.checked_against.is_some());
 }
+
+#[test]
+fn no_conductor_is_thinner_than_the_smallest_section() {
+    let mut g = golden();
+    // The motor wires leave the cabinet: the outside floor is 1 mm². The
+    // first power wire (feed to switch) and the control wires stay inside.
+    let (outside, inside, control) = (g.power_wires[4], g.power_wires[1], g.control_wires[1]);
+    assert_passes(&g, &id("min-section"));
+    g.style(outside, Some("BK"), Some(0.75));
+    assert_fails(
+        &g,
+        &id("min-section"),
+        "is 0.75 mm²; the smallest section for this use is 1 mm²",
+    );
+    g.style(outside, Some("BK"), Some(1.0));
+    assert_passes(&g, &id("min-section"));
+    // Inside the enclosure 0.75 mm² is allowed for a main conductor.
+    g.style(inside, Some("BK"), Some(0.75));
+    assert_passes(&g, &id("min-section"));
+    g.style(inside, Some("BK"), Some(0.5));
+    assert_fails(
+        &g,
+        &id("min-section"),
+        "the smallest section for this use is 0.75 mm²",
+    );
+    g.style(inside, Some("BK"), Some(0.75));
+    // Control inside the enclosure: 0.2 mm².
+    g.style(control, Some("BU"), Some(0.25));
+    assert_passes(&g, &id("min-section"));
+    g.style(control, Some("BU"), Some(0.14));
+    assert_fails(&g, &id("min-section"), "0.14 mm²");
+    // The floor can be overridden per project.
+    g.project_prop(
+        "standards.iec60204.min_mm2_control_inside",
+        Some(0.1.into()),
+    );
+    assert_passes(&g, &id("min-section"));
+}
+
+#[test]
+fn a_wire_without_a_section_is_unknown_for_the_minimum() {
+    let mut g = golden();
+    let w0 = g.power_wires[0];
+    g.style(w0, Some("BK"), None);
+    assert_unknown(&g, &id("min-section"), "without a cross-section");
+}
+
+#[test]
+fn the_machine_drop_limit_applies_to_the_whole_run() {
+    let mut g = golden();
+    assert_passes(&g, &id("voltage-drop"));
+    // 2.5 mm² over 150 m at 10 A is far beyond 5 % of 400 V.
+    let power = g.power_wires.clone();
+    for w in &power {
+        g.prop(*w, "length_m", 150.0);
+    }
+    assert_fails(&g, &id("voltage-drop"), "against the limit of 5 %");
+    // A project that states a looser limit is judged by it.
+    g.project_prop("standards.iec60204.max_drop_pct", Some(60.0.into()));
+    assert_passes(&g, &id("voltage-drop"));
+}
+
+fn strip_with(
+    g: &mut Golden,
+    strip_tag: &str,
+    names: &[(&str, TerminalKind, Option<PotentialId>)],
+) -> Vec<TerminalId> {
+    let names: Vec<_> = names.iter().map(|n| (n.0.to_owned(), n.1, n.2)).collect();
+    g.edit(|tx, _| {
+        let strip = tx.add_terminal_strip(tag(strip_tag))?;
+        let mut out = Vec::new();
+        for (name, kind, feed) in names {
+            let t = tx.add_terminal(strip, &name)?;
+            tx.update::<Terminal>(t, |t| {
+                t.kind = kind;
+                t.feed = feed;
+            })?;
+            out.push(t);
+        }
+        Ok(out)
+    })
+}
+
+#[test]
+fn incoming_supply_terminals_carry_the_letter_code_of_the_conductor() {
+    let mut g = golden();
+    let l1 = g.l1;
+    let pe = g.pe;
+    strip_with(
+        &mut g,
+        "=A1+CAB-X1",
+        &[
+            ("L1", TerminalKind::Feedthrough, Some(l1)),
+            ("PE", TerminalKind::ProtectiveEarth, Some(pe)),
+        ],
+    );
+    assert_passes(&g, &id("supply-terminal-marking"));
+    assert_passes(&g, &id("pe-terminal-marking"));
+    strip_with(
+        &mut g,
+        "=A1+CAB-X2",
+        &[("R", TerminalKind::Feedthrough, Some(l1))],
+    );
+    assert_fails(
+        &g,
+        &id("supply-terminal-marking"),
+        "takes the incoming line conductor and is marked \"R\"",
+    );
+}
+
+#[test]
+fn a_pe_terminal_is_marked_pe_and_only_that() {
+    let mut g = golden();
+    strip_with(
+        &mut g,
+        "=A1+CAB-X3",
+        &[
+            ("GND", TerminalKind::ProtectiveEarth, None),
+            ("PE", TerminalKind::Feedthrough, None),
+        ],
+    );
+    assert_fails(
+        &g,
+        &id("pe-terminal-marking"),
+        "is a protective-earth terminal and is not marked PE",
+    );
+    assert_fails(
+        &g,
+        &id("pe-terminal-marking"),
+        "is marked PE but is not a protective-earth terminal",
+    );
+}
+
+#[test]
+fn a_supply_strip_needs_a_pe_terminal_that_takes_the_pe_size() {
+    let mut g = golden();
+    let l1 = g.l1;
+    let pe = g.pe;
+    strip_with(
+        &mut g,
+        "=A1+CAB-X4",
+        &[("L1", TerminalKind::Feedthrough, Some(l1))],
+    );
+    assert_fails(&g, &id("pe-terminal-present"), "has no PE terminal");
+    strip_with(
+        &mut g,
+        "=A1+CAB-X5",
+        &[
+            ("L1", TerminalKind::Feedthrough, Some(l1)),
+            ("PE", TerminalKind::ProtectiveEarth, Some(pe)),
+        ],
+    );
+    // X4 still lacks one; X5 is fine on its own.
+    let r = g.result(&id("pe-terminal-present"));
+    assert_eq!(r.open.len(), 1, "{:?}", r.open);
+}
+
+/// A supply strip with an L1 terminal fed by a 35 mm² wire (so the PE
+/// conductor needs 16 mm²) and a PE terminal whose part takes up to
+/// `pe_max` mm².
+fn supply_strip_with_pe_part(g: &mut Golden, strip_tag: &str, pe_max: f64) {
+    use novo_parts::{CatalogPart, DataSource, PartTerminal};
+    let (l1, pe) = (g.l1, g.pe);
+    g.edit(|tx, h| {
+        let strip = tx.add_terminal_strip(tag(strip_tag))?;
+        let mut p = CatalogPart::new("Acme", format!("PE-{pe_max}"));
+        p.terminals = vec![PartTerminal {
+            name: "1".into(),
+            wire_mm2: Some((1.5, pe_max)),
+            ..Default::default()
+        }];
+        p.sources.insert(
+            novo_parts::CONNECTION_SOURCE_KEY.into(),
+            DataSource::MakerDatasheet,
+        );
+        let model = p.to_model(PartId::from(0));
+        let part = tx.add_part(&model.manufacturer, &model.order_number)?;
+        tx.update::<Part>(part, |x| x.properties = model.properties.clone())?;
+        let mut d = Draw::new(tx, h.page);
+        let feed = d.feed(l1);
+        let symbol = |d: &mut Draw<'_, '_>, name: &str, kind, feed_pot, part| {
+            let t = d.tx.add_terminal(strip, name).unwrap();
+            d.tx.update::<Terminal>(t, |t| {
+                t.kind = kind;
+                t.feed = feed_pot;
+                t.part = part;
+            })
+            .unwrap();
+            d.tx.place_symbol(
+                h.page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(300.0, 60.0)),
+                pins(&["1", "2"]),
+                SymbolRole::Terminal { terminals: vec![t] },
+            )
+            .unwrap()
+        };
+        let l_sym = symbol(&mut d, "L1", TerminalKind::Feedthrough, Some(l1), None);
+        let pe_sym = symbol(
+            &mut d,
+            "PE",
+            TerminalKind::ProtectiveEarth,
+            Some(pe),
+            Some(part),
+        );
+        let w = d.wire(feed, 0, l_sym, 0);
+        d.style(w, "BK", 35.0);
+        let _ = pe_sym;
+        Ok(())
+    });
+}
+
+#[test]
+fn the_pe_terminal_must_take_the_protective_conductor_the_phase_needs() {
+    // 35 mm² phase conductors need a 16 mm² protective conductor.
+    let mut g = golden();
+    supply_strip_with_pe_part(&mut g, "=A1+CAB-X6", 25.0);
+    assert_passes(&g, &id("pe-terminal-present"));
+    let mut g = golden();
+    supply_strip_with_pe_part(&mut g, "=A1+CAB-X6", 10.0);
+    assert_fails(
+        &g,
+        &id("pe-terminal-present"),
+        "the PE terminal takes up to 10 mm² and phase conductors of 35 mm² need a 16 mm² protective conductor",
+    );
+}
