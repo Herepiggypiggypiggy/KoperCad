@@ -359,68 +359,48 @@ pub(in crate::app) fn section(
             }
         }
     });
+    let warn = crate::theme::ui_palette().warning;
     for why in &rating.stop {
-        ui.colored_label(crate::theme::ui_palette().warning, why);
+        ui.colored_label(warn, why);
     }
-    if rating.sil_route {
-        match &rating.sil_total {
-            Some(t) => {
-                let ok = rating.met() == Some(true);
-                crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-                ui.colored_label(
-                    if ok {
-                        crate::theme::ui_palette().success
-                    } else {
-                        crate::theme::ui_palette().error
-                    },
-                    format!(
-                        "Achieved {} (PFH {:.2e} /h) against required {}: {}",
-                        t.sil,
-                        t.pfh,
-                        rating.required_sil,
-                        if ok { "met" } else { "NOT met" }
-                    ),
-                );
-            }
-            None => {
-                ui.colored_label(
-                    crate::theme::ui_palette().warning,
-                    format!(
-                        "Required {}. Not rated until every part has a device and data.",
-                        rating.required_sil
-                    ),
-                );
-            }
-        }
+    let (required, rated) = if rating.sil_route {
+        (
+            rating.required_sil.to_string(),
+            rating
+                .sil_total
+                .as_ref()
+                .map(|t| format!("{} (PFH {:.2e} /h)", t.sil, t.pfh)),
+        )
     } else {
-        match &rating.total {
-            Some(t) => {
-                let ok = rating.met() == Some(true);
-                crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-                ui.colored_label(
-                    if ok {
-                        crate::theme::ui_palette().success
-                    } else {
-                        crate::theme::ui_palette().error
-                    },
-                    format!(
-                        "Achieved {} (PFHd {:.2e} /h) against required {}: {}",
-                        t.pl,
-                        t.pfhd,
-                        rating.required,
-                        if ok { "met" } else { "NOT met" }
-                    ),
-                );
-            }
-            None => {
-                ui.colored_label(
-                    crate::theme::ui_palette().warning,
-                    format!(
-                        "Required {}. Not rated until every part has a device and data.",
-                        rating.required
-                    ),
-                );
-            }
+        (
+            rating.required.to_string(),
+            rating
+                .total
+                .as_ref()
+                .map(|t| format!("{} (PFHd {:.2e} /h)", t.pl, t.pfhd)),
+        )
+    };
+    match rated {
+        Some(text) => {
+            let ok = rating.met() == Some(true);
+            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
+            ui.colored_label(
+                if ok {
+                    crate::theme::ui_palette().success
+                } else {
+                    crate::theme::ui_palette().error
+                },
+                format!(
+                    "Achieved {text} against required {required}: {}",
+                    if ok { "met" } else { "NOT met" }
+                ),
+            );
+        }
+        None => {
+            ui.colored_label(
+                warn,
+                format!("Required {required}. Not rated until every part has a device and data."),
+            );
         }
     }
     if rating.sil_route {
