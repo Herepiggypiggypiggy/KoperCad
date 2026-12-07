@@ -253,6 +253,13 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "9.2.3.4.2 makes the emergency stop category 0 or 1, gives it priority, says resetting must not restart the machine and refers to ISO 13850 for the function. 10.7 is only placement and device type.",
     ),
     r(
+        "iec60204.estop-priority",
+        "9.2.3.4.2",
+        &["10.7"],
+        Checked,
+        "9.2.3.4.2 gives the emergency stop priority; ISO 13850 4.1.1 (2006 edition, a newer edition exists) says it overrides all other functions and modes in every operating mode and that a start command has no effect until the manual reset. The rule only finds a two-terminal switching element drawn across the emergency stop contact; software or safety-relay logic is not judged.",
+    ),
+    r(
         "iec60204.coil-return",
         "9.4.3.1.2",
         &["9.4.3.1"],
