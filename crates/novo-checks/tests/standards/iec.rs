@@ -298,7 +298,7 @@ fn control_voltage_is_held_to_the_limits() {
     assert_fails(
         &g,
         &id("control-voltage"),
-        "Control circuit L+ is 400 V dc, above the limit of 250 V",
+        "Control circuit L+ is 400 V dc, above the limit of 220 V",
     );
     // The limit is a parameter, so a different edition can be entered.
     g.project_prop("standards.iec60204.max_control_dc_v", Some(500.0.into()));
@@ -336,11 +336,22 @@ fn ac_control_voltage_has_its_own_limit() {
     assert_fails(
         &g,
         &id("control-voltage"),
-        "Control circuit L1 is 400 V ac, above the limit of 277 V",
+        "Control circuit L1 is 400 V ac, above the limit of 230 V",
     );
     let l1 = g.l1;
     g.edit(|tx, _| tx.update::<Potential>(l1, |p| p.voltage = Some(230.0)));
     assert_passes(&g, &id("control-voltage"));
+    // At 60 Hz the preferred limit is 277 V.
+    g.edit(|tx, _| tx.update::<Potential>(l1, |p| p.voltage = Some(250.0)));
+    assert_fails(
+        &g,
+        &id("control-voltage"),
+        "is 250 V ac, above the limit of 230 V",
+    );
+    g.project_prop("machine.frequency_hz", Some(60i64.into()));
+    assert_passes(&g, &id("control-voltage"));
+    g.project_prop("machine.frequency_hz", Some(50i64.into()));
+    g.edit(|tx, _| tx.update::<Potential>(l1, |p| p.voltage = Some(230.0)));
     // NFPA 79 holds ac control to a lower limit.
     assert_fails(
         &g,
@@ -590,4 +601,64 @@ fn the_nameplate_lists_what_is_missing() {
     g.project_prop("panel.sccr_ka", None);
     let r = g.result(&id("nameplate"));
     assert!(!r.open[0].message.contains("short-circuit"));
+}
+
+#[test]
+fn phase_sequence_needs_a_monitor_or_a_stated_no_risk() {
+    let mut g = golden();
+    assert_passes_or_na(&g, &id("phase-sequence"));
+    g.project_prop("machine.phase_sequence_risk", None);
+    assert_unknown(&g, &id("phase-sequence"), "machine.phase_sequence_risk");
+    g.project_prop("machine.phase_sequence_risk", Some(true.into()));
+    assert_fails(&g, &id("phase-sequence"), "no phase sequence monitor");
+    // A single-phase machine has nothing to sequence.
+    g.project_prop("machine.phases", Some(1i64.into()));
+    assert_passes_or_na(&g, &id("phase-sequence"));
+}
+
+#[test]
+fn earth_fault_protection_is_judged_when_wanted() {
+    let mut g = golden();
+    // Optional: nothing drawn and nothing asked means nothing to judge.
+    assert_passes_or_na(&g, &id("earth-fault-protection"));
+    g.project_prop("machine.earth_fault_protection", Some(true.into()));
+    assert_fails(
+        &g,
+        &id("earth-fault-protection"),
+        "no residual-current device",
+    );
+    g.project_prop("machine.earth_fault_protection", Some(false.into()));
+    assert_passes_or_na(&g, &id("earth-fault-protection"));
+}
+
+#[test]
+fn control_insulation_method_is_declared_and_marked() {
+    let mut g = golden();
+    assert_passes(&g, &id("control-insulation-fault"));
+    g.project_prop("machine.control_insulation_method", None);
+    assert_unknown(
+        &g,
+        &id("control-insulation-fault"),
+        "control_insulation_method",
+    );
+    g.project_prop("machine.control_insulation_method", Some("b".into()));
+    assert_fails(
+        &g,
+        &id("control-insulation-fault"),
+        "needs an insulation monitor",
+    );
+    g.project_prop("machine.control_insulation_method", Some("x".into()));
+    assert_unknown(&g, &id("control-insulation-fault"), "use a, b, c or d");
+    g.project_prop("machine.control_insulation_method", Some("d".into()));
+    assert_passes(&g, &id("control-insulation-fault"));
+}
+
+#[test]
+fn the_set_is_based_on_the_checked_2018_edition() {
+    assert_eq!(
+        standards::StandardSet::Iec60204.edition(),
+        "IEC 60204-1:2018 (EN IEC 60204-1:2018)"
+    );
+    let info = novo_checks::standards::reference::edition_info(standards::StandardSet::Iec60204);
+    assert!(info.checked_against.is_some());
 }
