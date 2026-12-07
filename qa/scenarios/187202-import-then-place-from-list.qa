@@ -1,6 +1,7 @@
 @title Parts imported from a table are found by Place from a list without a restart
 @sizes 1366x768 1920x1080
 @area Parts
+@env KOPERCAD_MENU_NAMES=1
 # N-14: the pickers read the catalog once and never again, so a part added by File > Import was
 # "not a part number or symbol" until the program was restarted. Made-up German price list.
 open_starter_example

@@ -1,5 +1,6 @@
 @title Wire list: the Needs mm² and Sizing columns are in view
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Where: Reports > Wire list. The columns say the section each power wire needs for its load and
 # whether the drawn wire is undersized; an estimate says so.
 open_starter_example

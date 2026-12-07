@@ -1,6 +1,7 @@
 @title Pages navigator flyout: drag by its title bar, resize from its corner, View > Reset panel layout
 @area Windows
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # 1366x768: the navigator floats (it pins from 1700 points). It hangs from the left edge, its title bar at y 72, its bottom right corner at (655, 733).
 open_starter_example
 wait 20

@@ -1,6 +1,7 @@
 @title Heat: a heat-up after the solver run does not replace the saved result
 @area Heat
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The saved summary is the solver run's (T1 over by 9 K, named T1), not the heat-up frame shown last (the 2D estimate says 1 K over) and not the long tag.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 30

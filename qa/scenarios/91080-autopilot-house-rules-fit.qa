@@ -1,5 +1,6 @@
 @title Autopilot: House rules lists every colour class and both smallest-size pickers inside the pane
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text Reports

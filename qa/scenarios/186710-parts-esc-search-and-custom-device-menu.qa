@@ -1,6 +1,7 @@
 @title Parts: Esc clears the search first, then closes; Draw menu lists Custom device
 @area Parts
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Found by the PRT feature tests (H-06, G-02): Esc with text in the search used to close the window.
 fresh
 click_text "New project"

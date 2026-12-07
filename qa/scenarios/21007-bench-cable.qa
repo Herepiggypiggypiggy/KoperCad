@@ -1,5 +1,6 @@
 @title Bench cut list counts the motor cable once
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # The example motor cable states 12.0 m: one line "to buy", its cores are not metres of wire. The estimated case is a unit test.
 open_starter_example
 wait 20

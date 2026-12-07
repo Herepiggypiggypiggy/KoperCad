@@ -1,5 +1,6 @@
 @title Machine options: the documents follow the switch
 @area Options
+@env KOPERCAD_MENU_NAMES=1
 # The fixture is the example motor starter plus a Cooling fan page (only with the Cooling fan option)
 # and a 480 V control transformer (only with Supply 480V). Chip in the status bar, switch from Ctrl+K,
 # reports header, Project options window with the tie buttons and the cabinet heat.

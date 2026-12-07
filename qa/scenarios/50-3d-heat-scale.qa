@@ -1,5 +1,6 @@
 @title 3D Heat: hold the colour range, then go back to Auto
 @area 3D
+@env KOPERCAD_MENU_NAMES=1
 # Scale menu in the Heat strip: Hold this range keeps the range now shown; Auto goes back to ambient to the hottest cell.
 open_starter_example
 wait 20

@@ -1,6 +1,7 @@
 @title 3D heat strip: the cabinet and panels stay where they are when the first result arrives (short window)
 @area 3D
 @sizes 1280x688 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # The Heat strip keeps its room from the moment the Heat panel opens. A shot before the first run and one after it show the cabinet and the panels in the same place.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

@@ -1,5 +1,6 @@
 @title Kitting tab on the example: wire reels, ferrules and the shopping list with the BOM
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # The example has parts and wires but no cabinet: the plan still gives reels, ferrules and one shopping list that merges the bill of materials.
 open_starter_example
 wait 20

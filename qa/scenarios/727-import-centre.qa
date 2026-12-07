@@ -1,5 +1,6 @@
 @title Import centre: tiles by purpose, search, detail pane, Import button
 @area Layout
+@env KOPERCAD_MENU_NAMES=1
 # Lane V4c (docs/design/visual-redesign.md section 6). File > Import... opens one
 # window with everything the program can bring in as a tile; picking one shows
 # what it does. Search narrows the tiles; the Import button stays grey until a

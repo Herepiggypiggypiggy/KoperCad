@@ -1,5 +1,6 @@
 @title Bench output: the body below the tabs shows its table
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Bench output: the cut list table must be visible below the tab strip, not cut off.
 open_starter_example
 wait 20

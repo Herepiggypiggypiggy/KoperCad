@@ -1,6 +1,7 @@
 @title Status chip: the heat run is in sight in 3D and the Cabinet, with every panel closed
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The chip (now a status bar slot, #1811) of the 3D view and the Cabinet reads the one heat status: not run, running with Cancel, done. It is there with the Heat panel closed, and the Cabinet shows the same words (docs/design/visual-redesign-3d.md section 4).
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

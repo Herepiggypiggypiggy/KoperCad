@@ -1,5 +1,6 @@
 @title Menu trim: rows that moved to a rail are gone from View, the rail still has them
 @area Layout
+@env KOPERCAD_MENU_NAMES=1
 # Lane V2c (docs/design/visual-redesign.md sections 5.2 and 14). View no longer
 # lists the 3D and Cabinet rows that the rails draw (Align, Spread, Rails and ducts, Cut list);
 # the heat rows are under Simulate > Heat. The 3D submenu keeps the layer switches that have no

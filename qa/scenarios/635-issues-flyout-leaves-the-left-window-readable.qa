@@ -1,5 +1,6 @@
 @title The Issues list opens beside a left-hand window, not over its edge
 @area Windows
+@env KOPERCAD_MENU_NAMES=1
 # A window hanging from the left (Bench output) steps right of the flyout while it is open; its text is not cut.
 open_starter_example
 wait 20

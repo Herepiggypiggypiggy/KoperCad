@@ -1,5 +1,6 @@
 @title Layout fixes: Autopilot dock, Reports contents list
 @area Layout
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text Reports

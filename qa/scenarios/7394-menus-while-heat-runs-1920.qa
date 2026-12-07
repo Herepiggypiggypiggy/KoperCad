@@ -1,6 +1,7 @@
 @title Menus stay open while the heat run goes, wide window
 @area Menus
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text Cabinet #1

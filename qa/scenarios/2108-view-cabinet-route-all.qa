@@ -1,5 +1,6 @@
 @title View > Cabinet: Route all wires sits beside Place all
 @area Cabinet
+@env KOPERCAD_MENU_NAMES=1
 # View menu, Cabinet submenu: Place all, Route all wires, Size the enclosure.
 open_starter_example
 wait 20

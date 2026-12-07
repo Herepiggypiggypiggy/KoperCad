@@ -1,6 +1,7 @@
 @title Properties of the selection opens docked right, folds and unfolds (1366x768)
 @area Windows
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 30
 click 358 185

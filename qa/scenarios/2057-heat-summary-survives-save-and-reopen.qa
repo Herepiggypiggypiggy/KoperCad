@@ -1,6 +1,7 @@
 @title Heat: the summary of the last result is still there after save and reopen
 @area Heat
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The field is not saved, but the verdict, each device's margin and the hot spots are: a reopened project shows them as "Saved result" where the result would be, until a new run replaces them.
 open_starter_example
 wait 30

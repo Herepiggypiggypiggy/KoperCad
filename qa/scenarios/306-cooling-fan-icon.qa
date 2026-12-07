@@ -1,6 +1,7 @@
 @title Cooling selection: a proposed fan gets a small slow fan icon (still under the harness)
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Same hot cabinet and Quick run as scenario 110. When a fan or filter fan is proposed a 16 pt fan icon sits before the sentence. It turns slowly in the live app (run with KOPERCAD_MOTION=1: the two pictures differ) and is a fixed frame under the harness and with Reduce motion.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20
