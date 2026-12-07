@@ -16,4 +16,4 @@ Next, in order:
 5. Cogs relay models (thread cmsg_01TV2QyH4AYw9X2aTmgUsuhCG4k2jKhJ5QETfBLuv2kJ7H) to feed safety-function simulation.
 6. Evidence: real-app QA at 1366x768 and 1920x1080, guard scenario failing on main, 114-run gate on head and main, golden --check, 4 to 5 verification passes.
 
-Open: IEC 62061 is not in Tadjiro's norm folder. Beta table, SFF/HFT table, PFH formulas and the PL to SIL mapping are our own copies to confirm in a licensed edition.
+Open: IEC 62061:2005 (EN, +C1) and ISO 13850:2006 (NL) ARE in Tadjiro's norm folder (norms-folder-review.md); the formulas and tables still need reading against them (ask the norms thread). Beta table, SFF/HFT table, PFH formulas and the PL to SIL mapping are our own copies to confirm in a licensed edition.

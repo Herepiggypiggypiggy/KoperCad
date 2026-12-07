@@ -142,7 +142,7 @@ rules! {
         "An emergency stop works as stop category 0 or 1, never 2.",
         "The device or part property `stop_category` (0, 1 or 2).",
         None;
-    IEC_ESTOP_RESET = "iec60204.estop-reset", Iec60204, "9.2.5.4",
+    IEC_ESTOP_RESET = "iec60204.estop-reset", Iec60204, "9.2.3.4",
         "Emergency stop latches and resets by hand", Error,
         "An emergency stop device stays stopped until it is reset by hand, and resetting it alone does not restart the machine (ISO 13850).",
         "The device or part properties `latching` (true or false) and, when it has one, `reset` (manual or auto).",

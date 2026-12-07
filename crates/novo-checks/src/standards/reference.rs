@@ -247,17 +247,17 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
     ),
     r(
         "iec60204.estop-reset",
-        "9.2.5.4",
-        &[],
+        "9.2.3.4",
+        &["10.7"],
         Unchecked,
-        "Latching and manual reset of an emergency stop follow ISO 13850 and the 60204-1 emergency stop clauses; the exact sub-clause was not read in the 2018 edition.",
+        "9.2.3.4 is the emergency stop clause and 10.7 the device. The pointer is supported by the private norm summary; the reset and latching sub-requirement itself (also ISO 13850) was not read.",
     ),
     r(
         "iec60204.coil-return",
         "9.4.3.1",
         &[],
         Unchecked,
-        "The practical layout of method a) of the control circuit insulation fault clause: the coil return on the reference conductor, the switching on the other side. Not read in the 2018 edition.",
+        "9.4.3.1 lists methods a) to d) for insulation faults in control circuits (private norm summary). That the coil return sits on the reference conductor with the switching on the other side is our reading of method a), not confirmed against the text.",
     ),
     r(
         "iec60204.pushbutton-colour",
