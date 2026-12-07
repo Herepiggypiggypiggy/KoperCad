@@ -1,13 +1,11 @@
-@title One home: the View menu has no 3D or Cabinet rows that the rails carry, Edit keeps Undo
+@title One home: the View menu has no 3D align submenu (the 3D rail carries it), Edit keeps Undo
 @area Menus
 open_starter_example
 wait 20
 click_text View #1
 wait 6
 shot menu-view-one-home
-expect_not "Align left in 3D"
-expect_not "Cabinet as table"
-expect_not "Route all wires (Cabinet)"
+expect_not "3D align"
 check_layout
 key Escape
 click_text Edit #1

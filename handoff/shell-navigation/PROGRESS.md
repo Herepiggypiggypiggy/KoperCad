@@ -2,3 +2,4 @@
 2026-12-07 16:20 UTC PR 1 pushed: 32 duplicate menu rows removed, ceilings View 53 Reports 15 Simulate 23 total 172, workflow and novo-app tests green
 2026-12-07 17:30 UTC gate on 0deb4426 failed 08-autopilot and 20041 (click Bench output...): restored Reports rows view.bench, view.build, report.designer; guard scenario 7520 added
 2026-12-07 18:45 UTC merged main a129b2f into the branch (clean); IA map and QA index current; clippy and novo-app tests green; gates rerun on the new head
+2026-12-07 21:00 UTC evidence on code 10e3153a: gate head and main pass 114/114, guard passes head and fails main, golden 14/14
