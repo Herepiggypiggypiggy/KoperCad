@@ -142,6 +142,18 @@ impl NovoApp {
             ui.weak("No project open");
             return;
         };
+        // Cabinet and 3D add the workspace word: the project name gives it room.
+        // Under 900 points the switcher beside it already names the workspace.
+        let word = self.bar_width() >= 900.0
+            && matches!(
+                self.workspace(),
+                super::workspace::Workspace::Cabinet | super::workspace::Workspace::View3d
+            );
+        let name_chars = if word {
+            name_chars.saturating_sub(9).max(5)
+        } else {
+            name_chars
+        };
         let shown = if name.chars().count() > name_chars {
             let cut: String = name.chars().take(name_chars.saturating_sub(1)).collect();
             format!("{cut}…")
@@ -164,6 +176,11 @@ impl NovoApp {
         if self.workspace() == super::workspace::Workspace::Cabinet
             && let Some(location) = self.cabinet.location.clone()
         {
+            // The way is project / workspace / location / surface.
+            if word {
+                ui.weak("/");
+                ui.label(egui::RichText::new("Cabinet").strong());
+            }
             ui.weak("/");
             let text = location.to_string();
             let link = ui.add(egui::Button::new(egui::RichText::new(text).strong()).frame(false));
@@ -192,6 +209,10 @@ impl NovoApp {
                 })
             })
         {
+            if word {
+                ui.weak("/");
+                ui.label(egui::RichText::new("3D").strong());
+            }
             ui.weak("/");
             let link =
                 ui.add(egui::Button::new(egui::RichText::new(location).strong()).frame(false));
@@ -199,8 +220,6 @@ impl NovoApp {
                 self.outline_open ^= true;
             }
             self.breadcrumb_link = Some(link);
-            ui.weak("/");
-            ui.label("3D view");
             return;
         }
         // Reports and Commissioning are not about the page open behind them:
