@@ -247,6 +247,8 @@ pub fn golden() -> Golden {
             let pe_wire = d.wire(feed_pe, 0, m1_sym, 3);
             for w in &power_wires {
                 d.style(*w, "BK", 2.5);
+                // 3 m each: the run is short, the drop well within the limit.
+                set(d.tx, *w, "length_m", 3.0);
             }
             d.style(pe_wire, "GNYE", 2.5);
 

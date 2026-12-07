@@ -365,11 +365,19 @@ pub(in crate::app) fn section(
     }
     let (required, rated) = if rating.sil_route {
         (
-            rating.required_sil.to_string(),
-            rating
-                .sil_total
-                .as_ref()
-                .map(|t| format!("{} (PFH {:.2e} /h)", t.sil, t.pfh)),
+            if rating.required_sil == novo_safety::Sil::None {
+                "none".to_owned()
+            } else {
+                rating.required_sil.to_string()
+            },
+            rating.sil_total.as_ref().map(|t| {
+                let level = if t.sil == novo_safety::Sil::None {
+                    "no SIL claimed".to_owned()
+                } else {
+                    t.sil.to_string()
+                };
+                format!("{level} (PFH {:.2e} /h)", t.pfh)
+            }),
         )
     } else {
         (

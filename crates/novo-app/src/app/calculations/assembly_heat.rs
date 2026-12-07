@@ -37,11 +37,19 @@ pub(in crate::app) struct AssemblyForm {
     pub bar_length_m: f64,
     pub bar_current_a: f64,
     pub bar_count: f64,
+    /// Displacement factor k3 and tabulated current of the bar size, both
+    /// read from the licensed annex table; 0 means not typed.
+    pub bar_k3: f64,
+    pub bar_table_a: f64,
+    pub bar_derate: bool,
     pub with_wires: bool,
     pub wire_length_m: f64,
     pub wire_section_mm2: f64,
     pub wire_current_a: f64,
     pub wire_count: f64,
+    /// 30 °C current of the wire size from the installation tables; 0 = not typed.
+    pub wire_i30_a: f64,
+    pub wire_grouping: assembly::Grouping,
 }
 
 impl Default for AssemblyForm {
@@ -61,14 +69,25 @@ impl Default for AssemblyForm {
             bar_length_m: 1.0,
             bar_current_a: 400.0,
             bar_count: 3.0,
+            bar_k3: 0.0,
+            bar_table_a: 0.0,
+            bar_derate: false,
             with_wires: false,
             wire_length_m: 20.0,
             wire_section_mm2: 2.5,
             wire_current_a: 10.0,
             wire_count: 3.0,
+            wire_i30_a: 0.0,
+            wire_grouping: assembly::Grouping::Trunking,
         }
     }
 }
+
+const GROUPINGS: [(assembly::Grouping, &str); 3] = [
+    (assembly::Grouping::Trunking, "In trunking"),
+    (assembly::Grouping::Touching, "Touching, free air"),
+    (assembly::Grouping::Spaced, "Spaced"),
+];
 
 const INSTALLATIONS: [(usize, &str); 3] = [(0, "Wall"), (1, "Wall in a row"), (2, "Free standing")];
 
@@ -197,6 +216,9 @@ pub(in crate::app) fn build_input(project: &Project, form: &AssemblyForm) -> Res
             frequency_hz: 50.0,
             temperature_c: assembly::BUSBAR_TEMP_C,
             bars: form.bar_count.round().max(1.0) as u32,
+            displacement_k3: (form.bar_k3 > 0.0).then_some(form.bar_k3),
+            table_current_a: (form.bar_table_a > 0.0).then_some(form.bar_table_a),
+            derate_orientation: form.bar_derate,
         });
     }
     if form.with_wires {
@@ -206,6 +228,8 @@ pub(in crate::app) fn build_input(project: &Project, form: &AssemblyForm) -> Res
             length_m: form.wire_length_m,
             current_a: form.wire_current_a,
             conductors: form.wire_count.round().max(1.0) as u32,
+            i30_a: (form.wire_i30_a > 0.0).then_some(form.wire_i30_a),
+            grouping: form.wire_grouping,
         });
     }
     Ok(input)
@@ -332,6 +356,16 @@ pub(in crate::app) fn tab(
                 drag(ui, "Current", &mut form.bar_current_a, 0.0..=10000.0, " A");
                 drag(ui, "Bars", &mut form.bar_count, 1.0..=4.0, "");
                 ui.end_row();
+                drag(ui, "k3 (annex table)", &mut form.bar_k3, 0.0..=3.0, "");
+                drag(
+                    ui,
+                    "Table current",
+                    &mut form.bar_table_a,
+                    0.0..=10000.0,
+                    " A",
+                );
+                ui.checkbox(&mut form.bar_derate, "Large face horizontal");
+                ui.end_row();
             });
     }
     if form.with_wires {
@@ -355,6 +389,13 @@ pub(in crate::app) fn tab(
                 drag(ui, "Current", &mut form.wire_current_a, 0.0..=1000.0, " A");
                 ui.end_row();
                 drag(ui, "Conductors", &mut form.wire_count, 1.0..=100.0, "");
+                drag(ui, "I30 (table)", &mut form.wire_i30_a, 0.0..=1000.0, " A");
+                novo_theme::kit::dropdown_of(
+                    ui,
+                    "assembly_heat_grouping",
+                    &mut form.wire_grouping,
+                    &GROUPINGS,
+                );
                 ui.end_row();
             });
     }

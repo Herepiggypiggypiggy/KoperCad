@@ -430,3 +430,77 @@ fn devices_that_do_not_fit_move_to_a_new_cabinet_with_the_same_plate() {
         .unwrap();
     assert!(none.is_none());
 }
+
+#[test]
+fn a_device_dropped_past_the_end_of_a_full_rail_makes_it_longer_in_one_undo_step() {
+    use novo_core::{CabinetPlacement, Command, RailKind};
+    let (mut p, cab) = project();
+    p.transact("rail", |tx| {
+        tx.execute(Command::AddRail {
+            structure: cab,
+            x: 10.0,
+            y: 200.0,
+            length: 100.0,
+            kind: RailKind::DinRail,
+            vertical: false,
+            width: 35.0,
+            height: 7.5,
+        })
+        .map(|_| ())
+    })
+    .unwrap();
+    // Three devices with a part: 45 x 90 mm each (the setup has two).
+    p.transact("third", |tx| {
+        let part = tx.add_part("ACME", "C2")?;
+        tx.set_property(part, "width_mm", Some(Value::Float(45.0)))?;
+        tx.set_property(part, "height_mm", Some(Value::Int(90)))?;
+        let d = tx.add_device(DeviceTag::parse("=A1+CAB1-Q2").unwrap(), "")?;
+        tx.assign_part(d, part)?;
+        Ok(())
+    })
+    .unwrap();
+    let with_part: Vec<u64> = candidates(&p, cab)
+        .into_iter()
+        .filter(|c| !c.size.guessed)
+        .map(|c| c.id)
+        .collect();
+    assert!(with_part.len() >= 3, "{with_part:?}");
+    let rail_len = |p: &Project| {
+        p.all::<novo_core::Rail>()
+            .find(|r| r.kind == RailKind::DinRail)
+            .unwrap()
+            .length
+    };
+    // Two fill the 100 mm rail (10 to 55 and 60 to 105).
+    for (id, x) in [(with_part[0], 10.0), (with_part[1], 60.0)] {
+        p.transact("fill", |tx| place_device(tx, cab, id, x, 155.0, false))
+            .unwrap();
+    }
+    assert_eq!(rail_len(&p), 100.0);
+    // The third one past the end, on the line: the rail grows to hold it.
+    let (_, drop_tx) = p
+        .transact("drop", |tx| {
+            place_device(tx, cab, with_part[2], 125.0, 155.0, false)
+        })
+        .unwrap();
+    let l = load(&p, cab).unwrap();
+    let third = l.placements.iter().find(|q| q.id == with_part[2]).unwrap();
+    let rail = l.rails.iter().find(|r| Some(r.id) == third.rail);
+    assert!(rail.is_some(), "the device is mounted on the rail");
+    assert!(
+        rail.unwrap().length >= 125.0 + 45.0 + 10.0 - 10.0,
+        "{}",
+        rail.unwrap().length
+    );
+    assert_eq!(p.all::<CabinetPlacement>().count(), 3);
+    // One undo takes the device and the extra length away together.
+    p.apply(&drop_tx.inverse()).unwrap();
+    assert_eq!(rail_len(&p), 100.0);
+    assert_eq!(p.all::<CabinetPlacement>().count(), 2);
+    // Far from the rail's end nothing grows.
+    p.transact("far", |tx| {
+        place_device(tx, cab, with_part[2], 250.0, 155.0, false)
+    })
+    .unwrap();
+    assert_eq!(rail_len(&p), 100.0);
+}

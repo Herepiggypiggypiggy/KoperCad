@@ -668,7 +668,11 @@ impl NovoApp {
                                 } else {
                                     o.reason.clone()
                                 };
-                                ui.add(egui::Label::new(egui::RichText::new(why).weak()).wrap());
+                                // One line: a wrapped reason in the last column was squeezed to a
+                                // few letters wide and made every row a tall strip, which pushed
+                                // "Same for N" out of reach. The whole reason is on hover.
+                                ui.add(egui::Label::new(egui::RichText::new(&why).weak()).truncate())
+                                    .on_hover_text(why);
                                 ui.end_row();
                             }
                             if let Some(at) = copy_from {

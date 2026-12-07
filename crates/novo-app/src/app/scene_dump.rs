@@ -177,6 +177,11 @@ impl NovoApp {
             .schematic_ref()
             .and_then(|v| v.scene())
             .map_or(0, |s| s.branch_dot_count(p));
+        let end_markers = self
+            .canvas
+            .schematic_ref()
+            .and_then(|v| v.scene())
+            .map_or((0, 0, 0), |s| s.end_marker_counts(p));
         // The editor's last message and whether the status bar shows it as a refusal (warning
         // icon and tint).
         let notice = self.canvas.schematic_ref().map_or_else(String::new, |v| {
@@ -379,6 +384,10 @@ impl NovoApp {
                     },
                 ),
             "branch_dots": format!("branch dots: {branch_dots}"),
+            "end_markers": format!(
+                "end markers: junction dots {}, pin dots {}, open ends {}",
+                end_markers.0, end_markers.1, end_markers.2
+            ),
             "off_grid": off_grid,
             "contents_summary": self.contents_summary(),
             "text_audit": text_audit,
