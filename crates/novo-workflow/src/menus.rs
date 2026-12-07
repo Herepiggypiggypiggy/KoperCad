@@ -198,6 +198,9 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("heat.add_grille", under("Simulate", "Heat")),
     ("heat.add_exhaust_fan", under("Simulate", "Heat")),
     // Reports
+    ("view.bench", at("Reports")),
+    ("view.build", at("Reports")),
+    ("report.designer", at("Reports")),
     ("report.toc", at("Reports")),
     ("report.bom", at("Reports")),
     ("report.devices", at("Reports")),
@@ -343,9 +346,6 @@ pub const MOVED: &[&str] = &[
     "heat.toggle",
     "heat.vents",
     "cabinet.routes",
-    "view.bench",
-    "view.build",
-    "report.designer",
 ];
 
 /// Whether the menu row of `id` moved to a rail ([`MOVED`]), to a centre
@@ -924,7 +924,7 @@ mod tests {
             ("Check", 11),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
             // workspace entry, not a rail or palette-only command.
-            ("Reports", 15),
+            ("Reports", 18),
             // 25: one Simulate row merged in parallel with the ratchet (#1734) and was
             // counted by no PR; it stays until the rail move lands.
             ("Simulate", 23),
@@ -945,7 +945,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 172, "the menus hold {total} rows");
+        assert!(total <= 175, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

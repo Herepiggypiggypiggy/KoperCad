@@ -146,12 +146,11 @@ fn escape_closes_it_and_the_ticks_stay() {
 }
 
 #[test]
-fn the_command_is_on_the_reports_rail_and_in_the_palette() {
+fn the_command_is_in_the_reports_menu_and_the_palette() {
     let cmd = novo_workflow::commands::get("view.build").expect("registered");
     assert!(cmd.label.contains("Build mode"));
-    // One home: the Reports rail carries it, so it has no menu row.
-    assert!(novo_workflow::menus::place(cmd).is_none());
-    assert_eq!(novo_workflow::palette::where_it_lives(cmd), "Tool rail");
+    let place = novo_workflow::menus::place(cmd).expect("reachable from a menu");
+    assert_eq!(place.menu, "Reports");
 }
 
 #[test]

@@ -4,7 +4,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 172 |
+| menu | 175 |
 | rail | 88 |
 | centre | 97 |
 | drawer toolbar | 15 |
@@ -153,9 +153,9 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `heat.open_paraview` | Open heat result in ParaView | File › Export |  |
 | `plc.import_list` | Import I/O list (pages from a signal list) | File › Import |  |
 | `plc.import_tags` | Import PLC tags | File › Import |  |
-| `report.designer` | Report designer... | Tool rail |  |
-| `view.bench` | Bench output... | Tool rail |  |
-| `view.build` | Build mode... | Tool rail |  |
+| `report.designer` | Report designer... | Reports |  |
+| `view.bench` | Bench output... | Reports |  |
+| `view.build` | Build mode... | Reports |  |
 | `nav.all_references` | Every occurrence | View › Go to | Shift+G |
 | `nav.back` | Back | View › Go to | Alt+Left |
 | `nav.forward` | Forward | View › Go to | Alt+Right |

@@ -428,7 +428,7 @@ mod tests {
     /// A command whose menu row moved must have another home to go to.
     /// One home per command (readiness plan T3): a rail, centre, drawer or
     /// panel entry replaces the menu row. The exceptions are the schematic
-    /// drawing tools, undo and redo and two report rows: their menu row
+    /// drawing tools, undo and redo and the Reports workspace rows: their menu row
     /// names the key, and the rail or top bar is only a shortcut to it.
     #[test]
     fn the_map_document_is_current() {
@@ -460,6 +460,9 @@ mod tests {
             "check.problems",
             "export.print_preview",
             "report.add_page",
+            "view.bench",
+            "view.build",
+            "report.designer",
         ];
         let doubles: Vec<_> = COMMANDS
             .iter()
