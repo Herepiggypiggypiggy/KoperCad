@@ -101,7 +101,7 @@ impl WireList {
                 Column::new("number", "Wire no.", 15.0).on_screen(13.0),
                 Column::new("from", "From", 28.0).on_screen(20.0),
                 Column::new("to", "To", 28.0).on_screen(20.0),
-                Column::new("potential", "Potential", 22.0).on_screen(15.0),
+                Column::new("potential", "Potential", 15.0).on_screen(15.0),
                 Column::new("color", "Colour", 12.0)
                     .on_screen(8.0)
                     .optional(),
@@ -229,7 +229,8 @@ impl WireList {
             );
         }
         // A source pin names its net after the full device tag (`=MCC+CTL-T1:L+`): give the
-        // Potential column room for the longest name instead of cutting it with dots.
+        // Potential column room on screen for the longest name instead of cutting it with dots (the printed
+        // column keeps its width: the PDF pages are fixed).
         let longest = section
             .rows
             .iter()
@@ -239,7 +240,6 @@ impl WireList {
             .unwrap_or(0);
         if let Some(column) = section.columns.get_mut(POTENTIAL_COLUMN) {
             let want = longest as f64 * 1.45;
-            column.width = column.width.max(want);
             column.screen_width = column.screen_width.map(|w| w.max(want));
         }
         // Says what the rows are, so the count can be compared with the
