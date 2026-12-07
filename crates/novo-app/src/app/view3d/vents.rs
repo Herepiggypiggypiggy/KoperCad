@@ -90,6 +90,7 @@ fn body(
     }
     ui.scope(|ui| {
         ui.horizontal_wrapped(|ui| {
+            ui.label(egui::RichText::new("Vents and fans").small().strong());
             ui.menu_button("Add opening", |ui| {
                 ui.set_min_width(250.0);
                 for p in VentSpec::presets(e) {
@@ -103,6 +104,56 @@ fn body(
             .on_hover_text("Grilles and fans in places that work: air in low, out high");
         });
     });
+    // What the last result says about this set-up comes first, under the Add button:
+    // the proposal and the out-of-date note must not sit below the long form.
+    if let Some(sg) = suggestion {
+        ui.add_space(4.0);
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            let specs = sg.specs(e);
+            let companion = sg.companion(e, settings);
+            ui.label(muted(&sg.sentence(e, companion.as_ref())));
+            let grilles = settings.vents.iter().filter(|v| v.kind == Kind::Grille).count();
+            if companion.is_some() && grilles > 0 {
+                ui.label(muted(if grilles == 1 {
+                    "The grille already in the cabinet is too small for this flow, so this one comes on top of it."
+                } else {
+                    "The grilles already in the cabinet are too small for this flow together, so this one comes on top of them."
+                }));
+            }
+            let held = settings.vents.iter().filter(|v| v.kind == sg.kind).count();
+            let added = held >= specs.len();
+            ui.add_enabled_ui(!added, |ui| {
+                let label = if added {
+                    "Already added".to_owned()
+                } else {
+                    format!(
+                        "Add {} to the cabinet",
+                        sg.button(specs.len(), companion.is_some())
+                    )
+                };
+                if ui
+                    .button(label)
+                    .on_hover_text(
+                        "From the Cooling selection of the Heat panel. The 3D fan uses the planning \
+                         shut-off pressure (60 Pa) and, for a filter fan, the flow after the mat.",
+                    )
+                    .clicked()
+                {
+                    for spec in specs.into_iter().chain(companion) {
+                        settings.add(spec);
+                    }
+                }
+            });
+        });
+    }
+    if stale {
+        ui.add_space(4.0);
+        ui.colored_label(pal.warning, "Result out of date");
+        crate::app::window_help::add(
+            ui.ctx(),
+            "The result shown is from before your last change: run Simulate again.",
+        );
+    }
     seal_row(ui, settings, e);
     if settings.vents.is_empty() {
         ui.add_space(4.0);
@@ -210,54 +261,6 @@ fn body(
                 a + 1,
                 b + 1
             ),
-        );
-    }
-    if let Some(sg) = suggestion {
-        ui.add_space(4.0);
-        egui::Frame::group(ui.style()).show(ui, |ui| {
-            let specs = sg.specs(e);
-            let companion = sg.companion(e, settings);
-            ui.label(muted(&sg.sentence(e, companion.as_ref())));
-            let grilles = settings.vents.iter().filter(|v| v.kind == Kind::Grille).count();
-            if companion.is_some() && grilles > 0 {
-                ui.label(muted(if grilles == 1 {
-                    "The grille already in the cabinet is too small for this flow, so this one comes on top of it."
-                } else {
-                    "The grilles already in the cabinet are too small for this flow together, so this one comes on top of them."
-                }));
-            }
-            let held = settings.vents.iter().filter(|v| v.kind == sg.kind).count();
-            let added = held >= specs.len();
-            ui.add_enabled_ui(!added, |ui| {
-                let label = if added {
-                    "Already added".to_owned()
-                } else {
-                    format!(
-                        "Add {} to the cabinet",
-                        sg.button(specs.len(), companion.is_some())
-                    )
-                };
-                if ui
-                    .button(label)
-                    .on_hover_text(
-                        "From the Cooling selection of the Heat panel. The 3D fan uses the planning \
-                         shut-off pressure (60 Pa) and, for a filter fan, the flow after the mat.",
-                    )
-                    .clicked()
-                {
-                    for spec in specs.into_iter().chain(companion) {
-                        settings.add(spec);
-                    }
-                }
-            });
-        });
-    }
-    if stale {
-        ui.add_space(4.0);
-        ui.colored_label(pal.warning, "Result out of date");
-        crate::app::window_help::add(
-            ui.ctx(),
-            "The result shown is from before your last change: run Simulate again.",
         );
     }
     if let Some(line) = balance_line(flows, settings, running) {

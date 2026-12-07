@@ -1130,7 +1130,36 @@ pub(super) fn simulate_controls(ui: &mut egui::Ui, state: &mut HeatState) {
 /// [`simulate_controls`]; `chip` says whether to add the out of date line
 /// (the 3D panel has its own sentence for it).
 pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, chip: bool) {
+    controls_part(ui, state, chip, Part::All);
+}
+
+/// Which of the run controls a caller wants: the Heat panel keeps the bar
+/// (Simulate, Cancel, progress, Auto) with Run and puts the actions on a
+/// result (advice, what-if, heat-up, compare, ParaView) in Result.
+#[derive(Clone, Copy, PartialEq)]
+pub(in crate::app) enum Part {
+    All,
+    Bar,
+    Extras,
+}
+
+/// The run bar of the Heat panel.
+pub(in crate::app) fn run_bar(ui: &mut egui::Ui, state: &mut HeatState) {
+    controls_part(ui, state, false, Part::Bar);
+}
+
+/// The actions on a result, for the Result section.
+pub(in crate::app) fn result_actions(ui: &mut egui::Ui, state: &mut HeatState) {
+    controls_part(ui, state, false, Part::Extras);
+}
+
+fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Part) {
+    let bar = part != Part::Extras;
+    let extras = part != Part::Bar;
     if state.time.running() {
+        if !bar {
+            return;
+        }
         if ui
             .button("Cancel")
             .on_hover_text("Stop the heat-up and keep the frames so far")
@@ -1151,6 +1180,9 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
                 ),
         );
     } else if state.running() {
+        if !bar {
+            return;
+        }
         let stopping = state.stopping();
         if ui
             .add_enabled(
@@ -1210,13 +1242,16 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
             }
         }
     } else {
-        let simulate = ui
+        if bar {
+            let simulate = ui
             .button("Simulate")
             .on_hover_text("Simulate the heat and airflow of this cabinet");
         super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
         if simulate.clicked() {
             state.request_run();
         }
+        }
+        if extras {
         let advice = ui
             .add_enabled(!state.advice.running(), egui::Button::new("Cooling advice"))
             .on_hover_text(
@@ -1281,6 +1316,10 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
                     .color(crate::theme::ui_palette().text_secondary),
             );
         }
+        }
+    }
+    if !bar {
+        return;
     }
     crate::app::heat::live::controls(ui, state, chip);
     if let Some(n) = &state.notice {

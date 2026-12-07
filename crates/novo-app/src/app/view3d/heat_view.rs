@@ -153,7 +153,7 @@ pub(in crate::app) fn show(
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| heat::simulate_controls_with(ui, state, false));
+                ui.horizontal_wrapped(|ui| heat::run_bar(ui, state));
                 ui.add_enabled_ui(!running, |ui| quality_row(ui, state));
                 // Closed while a run goes: the form below the fold only hid the
                 // Cancel row and could not be used anyway.
@@ -167,10 +167,10 @@ pub(in crate::app) fn show(
                 });
                 // Then the other sections of the simulation panel contract.
                 sim_section(ui, SimSection::Setup, true, |ui| {
-                    ui.label(egui::RichText::new("Vents and fans").small().strong());
-                    crate::app::view3d::vents::setup(ui, &mut state.settings, enclosure, shown);
+                            crate::app::view3d::vents::setup(ui, &mut state.settings, enclosure, shown);
                 });
                 sim_section(ui, SimSection::Result, true, |ui| {
+            ui.horizontal_wrapped(|ui| heat::result_actions(ui, state));
                     if let Some(sol) = state.solution() {
                         jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
                         let running = state.running();
