@@ -33,7 +33,7 @@ pub(super) fn standards_note(n: usize, counted: usize) -> Option<String> {
 }
 
 /// Symbols plus wires above which the design check runs on a worker thread.
-const BACKGROUND_FROM: usize = 1500;
+pub(super) const BACKGROUND_FROM: usize = 1500;
 
 /// How far past the visible Issues list a row is still built, points.
 const ISSUE_ROW_MARGIN: f32 = 120.0;

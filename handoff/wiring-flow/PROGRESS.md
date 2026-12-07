@@ -4,3 +4,4 @@
 2026-12-07 16:05 UTC PR 1 (#2530) opened: pin context menu on kit rows.
 2026-12-07 16:46 UTC #2530 merged. Evidence deleted from mount per coordinator (mount delete was blocked in this session; coordinator or cleanup thread to remove qa/pr2530-*).
 2026-12-07 17:10 UTC PR 2 code: pin ring sizes in pixels, landing pins lit while wiring, connect flash, scene dump `pin_feedback`, scenarios 21614/21615.
+2026-12-07 20:30 UTC #2530, #2534, #2537 merged. PR 4: junction dot and connected-end dot keep a screen size (novo-canvas style junction_min_px, pin_joint_min_px), scene dump `end_markers`, scenarios 21618/21619.

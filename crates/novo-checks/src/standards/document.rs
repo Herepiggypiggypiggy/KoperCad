@@ -211,6 +211,21 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         "iec60204.pe-size" | "nfpa79.ground-size" | "ul508a.ground-size" => {
             "Select the protective or grounding wire and set its cross-section in the Inspector (or the cable core), at least the size the finding names."
         }
+        "iec60204.supply-terminal-marking" => {
+            "Rename the incoming supply terminal to the letter code of what it takes (L1, L2, L3, N or PE) in the terminal list."
+        }
+        "iec60204.pe-terminal-present" => {
+            "Add a protective-earth terminal to the strip that takes the supply, with a part that takes the protective conductor size the finding names."
+        }
+        "iec60204.pe-terminal-marking" => {
+            "Name protective-earth terminals PE, and give any terminal named PE the protective-earth kind in the terminal list."
+        }
+        "iec60204.min-section" => {
+            "Select the wires named in the finding and set a cross-section at least the smallest the finding names."
+        }
+        "iec60204.voltage-drop" => {
+            "Open the Calculations tab, find the run named in the finding and raise its cross-section or shorten its length until the drop is within the limit."
+        }
         "iec60204.pe-colour" => {
             "Select the wire and set its colour to green-yellow; use that colour on protective earth only."
         }
@@ -251,6 +266,9 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         }
         "iec60204.estop-reset" => {
             "Set `latching = true` on the emergency stop device (or its part) and, if it has a reset, `reset = manual`; fit a latching, manually reset device."
+        }
+        "iec60204.estop-priority" => {
+            "Remove the contact, button or second device wired across the emergency stop contact; put start and reset commands after the emergency stop in the circuit, not around it."
         }
         "iec60204.coil-return" => {
             "Connect one side of each coil to the reference conductor (0 V or neutral) and switch the other side; assign the supply and reference potentials to the coil nets."
