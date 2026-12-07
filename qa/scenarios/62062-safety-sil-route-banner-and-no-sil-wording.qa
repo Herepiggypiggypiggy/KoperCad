@@ -1,0 +1,18 @@
+@title Safety functions: the IEC 62061 route has its own banner and says "no SIL claimed" instead of a bare "met"
+@area Check
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Safety functions
+wait 3
+key Enter
+wait 10
+expect "ISO 13849-1. Project safety functions"
+click_text "IEC 62061"
+wait 5
+expect "IEC 62061 route for the selected function"
+expect "no SIL claimed"
+expect "required none"
+shot sil-no-claim
+check_layout

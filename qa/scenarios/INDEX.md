@@ -904,6 +904,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |
 | 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
 | 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
+| 2523-breaker-voltage-too-low-issue | Issues lists "Part too small" for a 230/400 V breaker on a 690 V circuit | Parts | both |  | 11 | - |
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both |  | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both |  | 28 | - |
 | 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
@@ -1072,6 +1073,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 611b-drive-run-1920 | Drive run at 1920: the radio steps drive the frequency drive and the motor, the drawn end limit stops the axis | Simulate | 1920x1080 |  | 40 | - |
 | 61439-assembly-window | Assembly (IEC 61439): ratings, design record, routine record and short-circuit tabs, and the PDF sheet | Check | both |  | 41 | - |
 | 614390-assembly-heat-tab | Calculations: Assembly heat tab (example cabinet, statements, busbars, wiring) | Calculations | both |  | 30 | - |
+| 614391-assembly-heat-warm-room | Calculations: Assembly heat in a 45 C room cuts the surface limit | Calculations | 1366x768 |  | 16 | - |
+| 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 |  | 19 | - |
 | 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 60 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
@@ -1086,6 +1089,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 62-standards-pill-note | Standards findings are labelled in the Issues list (B-12) | Reports | both |  | 20 | - |
 | 620-escape-closes-window-in-reports | Escape closes a floating window while the Reports workspace is shown | Workspaces | both |  | 27 | - |
 | 62061-safety-sil-route-and-stop | Safety functions: IEC 62061 route, stop function and reset fields are there and reachable | Check | both |  | 21 | - |
+| 62062-safety-sil-route-banner-and-no-sil-wording | Safety functions: the IEC 62061 route has its own banner and says "no SIL claimed" instead of a bare "met" | Check | both |  | 16 | - |
 | 621-part-picker-takes-typing | Part picker takes a part number typed straight after Choose | Parts | 1366x768 |  | 24 | - |
 | 630-ctrl-n-from-3d-shows-schematic | New project from the 3D workspace shows the 3D set-up prompt for the empty cabinet | Workspaces | both |  | 11 | - |
 | 631-search-wire-numbers-runs-a-command | Command search: "wire numbers" runs a command, not the lesson of that name | Command search | both |  | 13 | - |

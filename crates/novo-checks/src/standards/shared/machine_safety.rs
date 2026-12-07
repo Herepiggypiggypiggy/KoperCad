@@ -46,18 +46,18 @@ pub(in crate::standards) fn estop_reset(e: &Env<'_>, s: &mut Sink, id: &'static 
 /// switch the other side. A coil that is switched on both sides, or whose
 /// reference side runs through a contact, can be energised by one earth fault.
 pub(in crate::standards) fn coil_return(e: &Env<'_>, s: &mut Sink, id: &'static str) {
-    let reference = |net: NetId| {
-        e.nets.netlist.net(net).potentials.iter().any(|p| {
-            e.project.potential(*p).is_some_and(|p| {
-                matches!(
-                    p.kind,
-                    PotentialKind::Neutral
-                        | PotentialKind::DcNegative
-                        | PotentialKind::ProtectiveEarth
-                )
-            })
+    let is_reference = |p: &novo_core::PotentialId| {
+        e.project.potential(*p).is_some_and(|p| {
+            matches!(
+                p.kind,
+                PotentialKind::Neutral | PotentialKind::DcNegative | PotentialKind::ProtectiveEarth
+            )
         })
     };
+    // On the reference conductor itself: the net defines it, no switched pole between.
+    let direct_reference = |net: NetId| e.nets.netlist.net(net).defined.iter().any(is_reference);
+    let carries_reference =
+        |net: NetId| e.nets.netlist.net(net).potentials.iter().any(is_reference);
     let supplied = |net: NetId| {
         e.nets.netlist.net(net).potentials.iter().any(|p| {
             e.project
@@ -80,14 +80,23 @@ pub(in crate::standards) fn coil_return(e: &Env<'_>, s: &mut Sink, id: &'static 
             if nets.iter().any(|n| e.nets.circuit(*n) == Circuit::Power) {
                 continue;
             }
-            if nets.iter().any(|n| reference(*n)) {
+            if nets.iter().any(|n| direct_reference(*n)) {
                 s.pass(id);
-            } else if nets.iter().any(|n| supplied(*n)) {
+            } else if nets.iter().any(|n| supplied(*n))
+                && protective_return(e, sym, &nets, &direct_reference)
+            {
+                s.pass_note(
+                    id,
+                    format!(
+                        "{tag}: the return leg runs through a protective device contact straight to the reference conductor; allowed when the link is very short and in the same enclosure (not checked)"
+                    ),
+                );
+            } else if nets.iter().any(|n| supplied(*n) || carries_reference(*n)) {
                 s.fail(
                     id,
                     vec![AnyId::Symbol(sym.id)],
                     format!(
-                        "{tag}: neither side of the coil is on the reference conductor (0 V or neutral); a contact in the return leg lets one earth fault energise it"
+                        "{tag}: neither side of the coil is connected straight to the reference conductor (0 V or neutral); with switching in the return leg one earth fault can energise it"
                     ),
                 );
             } else {
@@ -103,4 +112,40 @@ pub(in crate::standards) fn coil_return(e: &Env<'_>, s: &mut Sink, id: &'static 
                 .to_owned(),
         );
     }
+}
+
+/// Whether the coil's side that is not on the reference conductor ends on a
+/// protective device (overload relay, motor protection breaker, breaker, fuse)
+/// whose other side is on the reference conductor: the exception of the
+/// clause for contacts of a protective device directly on the contactor.
+fn protective_return(
+    e: &Env<'_>,
+    coil: &SymbolInstance,
+    coil_nets: &[NetId],
+    reference: &dyn Fn(NetId) -> bool,
+) -> bool {
+    coil_nets.iter().any(|net| {
+        e.nets.netlist.net(*net).endpoints.iter().any(|end| {
+            let Endpoint::Pin { symbol, .. } = end else {
+                return false;
+            };
+            if *symbol == coil.id {
+                return false;
+            }
+            let Some(other) = e.project.symbol(*symbol) else {
+                return false;
+            };
+            matches!(
+                class_of(other),
+                Class::OverloadRelay
+                    | Class::MotorProtectionBreaker
+                    | Class::MotorCircuitProtector
+                    | Class::Breaker
+                    | Class::Fuse
+            ) && (0..other.pins.len())
+                .filter_map(|i| u16::try_from(i).ok())
+                .filter_map(|i| e.nets.netlist.net_of(Endpoint::pin(other.id, i)))
+                .any(|n| n != *net && reference(n))
+        })
+    })
 }
