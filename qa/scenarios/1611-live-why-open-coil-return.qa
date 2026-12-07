@@ -12,7 +12,7 @@ wait 20
 shot live-control-page
 click_text "Why?"
 wait 10
-click 337 447
+click 841 605
 wait 10
 expect "to the other side of the supply"
 shot why-coil

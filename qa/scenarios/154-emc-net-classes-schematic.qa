@@ -34,7 +34,7 @@ click_text "Motor and drive output" #1
 wait 10
 
 # Picking a guessed wire opens its card: class, why, the buttons to set it.
-click 937 400
+click 942 400
 wait 12
 expect "Set the class"
 expect "guessed"

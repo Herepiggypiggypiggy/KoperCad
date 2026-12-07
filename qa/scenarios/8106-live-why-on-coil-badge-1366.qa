@@ -9,7 +9,7 @@ try click_text "Go to page 2 Control circuit"
 wait 20
 click_text "Why?"
 wait 10
-click 341 461
+click 847 626
 wait 10
 expect "to the other side of the supply"
 expect_not "pulled in"

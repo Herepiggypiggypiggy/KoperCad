@@ -1,0 +1,19 @@
+@title The example opens zoomed to its drawing and the Cabinet tags are all horizontal
+@area Schematic
+@sizes 1366x768
+# T6 canvas legibility: the example opened at Zoom 57% (a sixth of the sheet); the drawing now fills the canvas.
+# The scene dump lists the canvas labels, so the tag rotation is checked in data, not in pixels.
+open_starter_example
+wait 20
+expect "Main circuit"
+expect "Zoom 83%"
+expect_not "Zoom 57%"
+expect_scene "schematic view: zoom 83%"
+shot example-drawing-first
+check_blank example-drawing-first
+check_layout
+click_text Cabinet
+wait 30
+expect_scene "cabinet tags: 8 drawn, 0 rotated"
+shot cabinet-tags
+check_layout
