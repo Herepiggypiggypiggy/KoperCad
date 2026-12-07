@@ -29,7 +29,9 @@ impl NovoApp {
     /// Reports a file that was written: the toast names it and offers to
     /// open its folder.
     pub(super) fn message_file(&mut self, text: impl Into<String>, file: &Path) {
-        self.raise(Level::Info, text.into(), Some(file.to_owned()));
+        let text = text.into();
+        self.record_output(file, &text);
+        self.raise(Level::Info, text, Some(file.to_owned()));
     }
 
     /// Puts a message in the log only (no toast): a failed job shows as a flag.
