@@ -17,3 +17,5 @@ Next, in order:
 6. Evidence: real-app QA at 1366x768 and 1920x1080, guard scenario failing on main, 114-run gate on head and main, golden --check, 4 to 5 verification passes.
 
 Open: IEC 62061:2005 (EN, +C1) and ISO 13850:2006 (NL) ARE in Tadjiro's norm folder (norms-folder-review.md); the formulas and tables still need reading against them (ask the norms thread). Beta table, SFF/HFT table, PFH formulas and the PL to SIL mapping are our own copies to confirm in a licensed edition.
+
+2026-12-07: norms thread read IEC 62061:2005, ISO 13850:2006 and 60204-1:2018: formulas, beta steps, SFF table, PFH bands and PL to SIL confirmed; clause pointers fixed (estop-reset 9.2.3.4.2, coil-return 9.4.3.1.2, both Checked). Not modelled: 13850 4.1.1 priority and 4.4.4 device-fault rule; coil-return exception for protective device contacts. Siemens published case still on the backlog.

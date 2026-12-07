@@ -34,9 +34,21 @@ pub(in crate::app) fn stop_text(f: &novo_checks::safety::SafetyFunction) -> Stri
         .map_or(String::new(), |d| format!(", delay {d} s"));
     format!(
         "{kind}, {category}{delay}, {} reset, {}{}",
-        if f.reset == "auto" { "automatic" } else { "manual" },
-        if f.latching { "latching" } else { "not latching" },
-        if f.restart_on_reset { ", restarts on reset" } else { "" }
+        if f.reset == "auto" {
+            "automatic"
+        } else {
+            "manual"
+        },
+        if f.latching {
+            "latching"
+        } else {
+            "not latching"
+        },
+        if f.restart_on_reset {
+            ", restarts on reset"
+        } else {
+            ""
+        }
     )
 }
 
@@ -107,7 +119,11 @@ pub(in crate::app) fn report_input(project: &Project, name: &str) -> SafetyRepor
                         mttfd_years: b.result.as_ref().map(|r| r.mttfd_years),
                         dc: b.result.as_ref().map(|r| format!("{:?}", r.dc)),
                         pfhd: if rating.sil_route {
-                            rating.sil_blocks.get(i).and_then(|r| r.as_ref()).map(|r| r.pfh)
+                            rating
+                                .sil_blocks
+                                .get(i)
+                                .and_then(|r| r.as_ref())
+                                .map(|r| r.pfh)
                         } else {
                             b.result.as_ref().map(|r| r.pfhd)
                         },

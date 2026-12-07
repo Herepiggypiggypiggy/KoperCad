@@ -1,12 +1,15 @@
 //! IEC 62061 route: safety integrity level (SIL) from PFH, architecture and
 //! safe failure fraction.
 //!
-//! **Estimate, not a certification.** The subsystem formulas are the usual
+//! **Estimate, not a certification.** The subsystem formulas are the
 //! closed-form ones for the four basic architectures (A: 1oo1, B: 1oo2,
-//! C: 1oo1D, D: 1oo2D). Constants and tables (CCF score to beta, SFF and
-//! hardware fault tolerance to claim limit, PL to SIL mapping) are our own
-//! copies of values to confirm against a licensed edition; IEC 62061 is not
-//! yet in the project's norm folder. No norm text is reproduced here.
+//! C: 1oo1D, D: 1oo2D), valid while lambda times the test interval is much
+//! below one. The formulas (6.7.8.2.x), the CCF score to beta steps (Annex F),
+//! the SFF and fault tolerance table (6.7.6.2) and the PFH bands were checked
+//! against IEC 62061:2005 on 2026-12-07 by reading the project's licensed
+//! copy; the PL to SIL map is ISO 13849-1:2016 Table 3 (for information).
+//! The edition is from 2005; a later edition may differ. No norm text is
+//! reproduced here.
 
 use std::fmt;
 
@@ -58,8 +61,9 @@ impl Sil {
     }
 
     /// Highest SIL a subsystem may claim for its architecture constraint:
-    /// safe failure fraction in percent against hardware fault tolerance,
-    /// the table for complex (type B) elements.
+    /// safe failure fraction in percent against hardware fault tolerance
+    /// (one table in IEC 62061:2005, 6.7.6.2; SFF below 60 % with fault
+    /// tolerance 0 is not allowed, an exception exists in 6.7.7).
     pub fn claim_limit(sff_percent: f64, hft: u8) -> Self {
         let band = if sff_percent < 60.0 {
             0
@@ -150,8 +154,9 @@ pub fn beta_from_score(score: u32) -> f64 {
 }
 
 /// Dangerous failure rate per hour from B10d and operations per hour:
-/// `lambda_D = 0.1 * C / B10d` (a tenth of the components fail dangerously
-/// at B10d, so the rate is C / (B10d / 0.1) of that fraction).
+/// `lambda_D = 0.1 * C / B10d`. IEC 62061:2005 (6.7.8.2.1) gives this form
+/// with B10 for the total rate; using B10d for the dangerous rate directly
+/// is the ISO 13849 habit and a deliberate choice here.
 pub fn lambda_d_from_b10d(b10d: f64, ops_per_hour: f64) -> f64 {
     if b10d <= 0.0 {
         return f64::INFINITY;

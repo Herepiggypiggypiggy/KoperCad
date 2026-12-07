@@ -218,7 +218,13 @@ pub(in crate::app) fn section(
                 ui,
                 ("safety_req_sil", 0, 0, "sil"),
                 &mut at,
-                &["Required SIL from risk graph", "SIL 0", "SIL 1", "SIL 2", "SIL 3"],
+                &[
+                    "Required SIL from risk graph",
+                    "SIL 0",
+                    "SIL 1",
+                    "SIL 2",
+                    "SIL 3",
+                ],
                 190.0,
             )
             .1
@@ -235,7 +241,11 @@ pub(in crate::app) fn section(
             "protective" => 1,
             _ => 2,
         };
-        if widgets::segmented(ui, &mut kind, &["Emergency stop", "Protective stop", "Other"]) {
+        if widgets::segmented(
+            ui,
+            &mut kind,
+            &["Emergency stop", "Protective stop", "Other"],
+        ) {
             f.kind = ["estop", "protective", "other"][kind].to_owned();
             changed = true;
         }
@@ -244,7 +254,12 @@ pub(in crate::app) fn section(
             ui,
             ("safety_stop_cat", 0, 0, "cat"),
             &mut at,
-            &["Stop category not stated", "Stop category 0", "Stop category 1", "Stop category 2"],
+            &[
+                "Stop category not stated",
+                "Stop category 0",
+                "Stop category 1",
+                "Stop category 2",
+            ],
             170.0,
         )
         .1
@@ -378,35 +393,35 @@ pub(in crate::app) fn section(
             }
         }
     } else {
-    match &rating.total {
-        Some(t) => {
-            let ok = rating.met() == Some(true);
-            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-            ui.colored_label(
-                if ok {
-                    crate::theme::ui_palette().success
-                } else {
-                    crate::theme::ui_palette().error
-                },
-                format!(
-                    "Achieved {} (PFHd {:.2e} /h) against required {}: {}",
-                    t.pl,
-                    t.pfhd,
-                    rating.required,
-                    if ok { "met" } else { "NOT met" }
-                ),
-            );
+        match &rating.total {
+            Some(t) => {
+                let ok = rating.met() == Some(true);
+                crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
+                ui.colored_label(
+                    if ok {
+                        crate::theme::ui_palette().success
+                    } else {
+                        crate::theme::ui_palette().error
+                    },
+                    format!(
+                        "Achieved {} (PFHd {:.2e} /h) against required {}: {}",
+                        t.pl,
+                        t.pfhd,
+                        rating.required,
+                        if ok { "met" } else { "NOT met" }
+                    ),
+                );
+            }
+            None => {
+                ui.colored_label(
+                    crate::theme::ui_palette().warning,
+                    format!(
+                        "Required {}. Not rated until every part has a device and data.",
+                        rating.required
+                    ),
+                );
+            }
         }
-        None => {
-            ui.colored_label(
-                crate::theme::ui_palette().warning,
-                format!(
-                    "Required {}. Not rated until every part has a device and data.",
-                    rating.required
-                ),
-            );
-        }
-    }
     }
     crate::app::model_labels::note(ui, crate::app::model_labels::Model::Pfhd);
     ui.horizontal(|ui| {
