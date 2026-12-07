@@ -1,6 +1,6 @@
 # Shell and navigation: handoff
 
-Branch claude/project-thread-k3tdm2 (repo kopercad). PR 1 "one home per command"; see PROGRESS.md for the head SHA.
+Branch claude/nav-pr2-17966763274777 (repo kopercad), from main after #2524 merged (force push of the old branch was refused). PR 2 in review, see PROGRESS.md.
 
 Code: crates/novo-workflow/src/{menus.rs (MOVED), homes.rs (ia_map, invariant tests)}, crates/novo-app/src/app/{rail/schematic.rs HISTORY, top_bar/mod.rs undo anchors}.
 Regenerate the map: `UPDATE_IA_MAP=1 cargo test -p novo-workflow the_map_document_is_current`.
