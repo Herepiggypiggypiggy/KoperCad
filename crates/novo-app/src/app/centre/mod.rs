@@ -231,7 +231,10 @@ impl NovoApp {
     /// export, also when the centre is opened again.
     fn result_line(&mut self, ui: &mut egui::Ui, record: &novo_workflow::outputs::OutputRecord) {
         let pal = crate::theme::ui_palette();
-        let line = novo_workflow::outputs::result_line(record, super::outputs::now_secs());
+        let mut line = novo_workflow::outputs::result_line(record, super::outputs::now_secs());
+        if self.output_is_stale(record) {
+            line.push_str(" · project changed since");
+        }
         if ui
             .add(egui::Button::new("Open folder").small())
             .on_hover_text(record.folder().display().to_string())
@@ -273,6 +276,14 @@ impl NovoApp {
             .color(pal.text_secondary),
         )
         .on_hover_text(record.path.display().to_string());
+        let stale = self.output_is_stale(&record);
+        if stale {
+            ui.label(
+                egui::RichText::new("The project changed after this was written.")
+                    .small()
+                    .color(pal.warning),
+            );
+        }
         ui.horizontal(|ui| {
             if ui.add(egui::Button::new("Open folder").small()).clicked() {
                 self.open_output(record.folder());
@@ -281,6 +292,13 @@ impl NovoApp {
                 self.open_output(&record.path);
             }
         });
+        if stale
+            && let Some(info) = commands::get(id)
+            && ui.add(egui::Button::new("Export again").small()).clicked()
+        {
+            self.settings.remember_action(info.id);
+            self.wb.queued.push(info.id);
+        }
     }
 
     /// Nothing picked in the Export centre: where output goes, and the
@@ -324,15 +342,25 @@ impl NovoApp {
         ui.label(egui::RichText::new("Recent output").strong());
         let now = super::outputs::now_secs();
         for record in recent {
-            ui.horizontal(|ui| {
+            // Name above, time below: a long file name or the "changed since"
+            // tag never widens the window.
+            ui.vertical(|ui| {
                 let clicked = ui
-                    .add(egui::Button::new(record.name()).small().frame(false))
+                    .add(
+                        egui::Button::new(record.name())
+                            .small()
+                            .frame(false)
+                            .truncate(),
+                    )
                     .on_hover_text(record.path.display().to_string())
                     .clicked();
-                ui.label(
-                    egui::RichText::new(novo_workflow::outputs::ago(now, record.at))
-                        .small()
-                        .color(pal.text_tertiary),
+                let mut when = novo_workflow::outputs::ago(now, record.at);
+                if self.output_is_stale(&record) {
+                    when.push_str(" · changed since");
+                }
+                ui.add(
+                    egui::Label::new(egui::RichText::new(when).small().color(pal.text_tertiary))
+                        .truncate(),
                 );
                 if clicked {
                     self.open_output(record.folder());
