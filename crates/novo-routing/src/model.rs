@@ -275,9 +275,10 @@ pub fn wire_section_mm2(project: &Project, wire: &novo_core::Wire) -> Option<f64
 ///
 /// A junction joins three or more wires; physically they are wires from pin
 /// to pin. The pins that meet at a junction (through any chain of junctions)
-/// are joined as a daisy chain in wire id order, and each link carries the id
-/// of the wire that reaches its far pin, so ids stay unique and map back to
-/// model wires. A wire that ends open, or between two junctions only, is not
+/// are joined as the shortest spanning tree when their devices are placed (a
+/// chain in wire id order when they are not), and each link carries the id of
+/// the wire that reaches its far pin, so ids stay unique and map back to model
+/// wires. A wire that ends open, or between two junctions only, is not
 /// a connection.
 pub fn wire_connections(project: &Project) -> Vec<Connection> {
     use novo_core::{Endpoint, JunctionId};
@@ -337,20 +338,68 @@ pub fn wire_connections(project: &Project) -> Vec<Connection> {
                 .push((w.id.raw(), pin, diameter(w)));
         }
     }
+    let placements: HashMap<DeviceId, &CabinetPlacement> = project
+        .all::<CabinetPlacement>()
+        .map(|p| (p.device, p))
+        .collect();
     for (_, mut pins) in groups {
         pins.sort_by_key(|p| p.0);
-        for pair in pins.windows(2) {
-            let (a, b) = (&pair[0], &pair[1]);
+        // Where each pin sits on its plate; `None` when its device is not placed.
+        let at: Vec<Option<(StructureId, Point)>> = pins
+            .iter()
+            .map(|p| anchor_of(project, &placements, p.1).map(|(s, a)| (s, a.pos)))
+            .collect();
+        for (child, parent) in junction_tree(&at) {
             out.push(Connection {
-                id: b.0,
-                from: a.1,
-                to: b.1,
-                diameter_mm: b.2,
+                id: pins[child].0,
+                from: pins[parent].1,
+                to: pins[child].1,
+                diameter_mm: pins[child].2,
             });
         }
     }
     out.sort_by_key(|c| c.id);
     out
+}
+
+/// The links that join the pins of one junction: `(child, parent)` indices into
+/// `at`, the pins in wire id order. Pins on one plate are joined as the shortest
+/// spanning tree by straight-line (Manhattan) distance, so a junction does not
+/// send a wire across the plate when a neighbour is close. A pin whose device
+/// is not placed, or sits on another plate, is as far from everything as any
+/// pair can be, so the tree then follows wire id order for those and the result
+/// is stable. The first pin is the root, and each other pin's link carries its
+/// own wire id, so ids stay unique.
+fn junction_tree(at: &[Option<(StructureId, Point)>]) -> Vec<(usize, usize)> {
+    const FAR: f64 = 1e12;
+    let dist = |a: usize, b: usize| match (at[a], at[b]) {
+        (Some((sa, pa)), Some((sb, pb))) if sa == sb => (pa.x - pb.x).abs() + (pa.y - pb.y).abs(),
+        _ => FAR,
+    };
+    let n = at.len();
+    let mut joined = vec![false; n];
+    let mut links = Vec::new();
+    if n == 0 {
+        return links;
+    }
+    joined[0] = true;
+    while links.len() + 1 < n {
+        // Cheapest link from the tree to a pin outside it; ties go to the lowest
+        // pin outside and, for it, the nearest earlier pin (the chain in id order).
+        let mut best: Option<(f64, usize, usize)> = None;
+        for c in (0..n).filter(|&c| !joined[c]) {
+            for p in (0..n).filter(|&p| joined[p]) {
+                let d = dist(c, p);
+                if best.is_none_or(|(bd, bc, bp)| (d, c, n - p) < (bd, bc, n - bp)) {
+                    best = Some((d, c, p));
+                }
+            }
+        }
+        let Some((_, c, p)) = best else { break };
+        joined[c] = true;
+        links.push((c, p));
+    }
+    links
 }
 
 /// Property on a wire: the ducts (ids, comma separated) it should stay out of
