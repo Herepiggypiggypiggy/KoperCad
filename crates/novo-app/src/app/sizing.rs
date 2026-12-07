@@ -174,7 +174,7 @@ impl SizingState {
         }
     }
 
-    /// Adds the starter sizes (generic Rittal-class steel, polyester and
+    /// Adds the starter sizes (generic steel, polyester and
     /// stainless boxes, no maker data) to the list and saves it.
     pub(super) fn add_starter(&mut self) {
         let added = self.catalog.add_starter();
