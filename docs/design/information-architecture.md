@@ -6,13 +6,14 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | --- | --- |
 | menu | 175 |
 | rail | 88 |
-| centre | 97 |
+| centre | 98 |
 | drawer toolbar | 15 |
 | panel | 22 |
 | palette only | 14 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
+| `check.assembly` | Assembly (IEC 61439) | File › Project settings |  |
 | `check.calculations` | Calculations | Check |  |
 | `check.electrical_inputs` | Electrical inputs | Check |  |
 | `check.emc` | EMC check | Check |  |

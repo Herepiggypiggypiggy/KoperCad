@@ -322,7 +322,7 @@ pub fn census() -> Vec<(HomeKind, usize)> {
 
 /// The information-architecture map as Markdown: every command, its home,
 /// its shortcut and its palette name. `docs/design/information-architecture.md`
-/// is this text; the test `the_map_document_is_current` keeps them equal.
+/// is this text; the test `the_map_document_is_current` fails on out-of-date rows.
 pub fn ia_map() -> String {
     let keys = crate::keymap::Keymap::default();
     let mut out = String::from(
@@ -426,10 +426,10 @@ mod tests {
     }
 
     /// A command whose menu row moved must have another home to go to.
-    /// One home per command (readiness plan T3): a rail, centre, drawer or
-    /// panel entry replaces the menu row. The exceptions are the schematic
-    /// drawing tools, undo and redo and the Reports workspace rows: their menu row
-    /// names the key, and the rail or top bar is only a shortcut to it.
+    /// The map document may lag behind commands that other pull requests
+    /// add (it would make every merge fail), but it must never hold a row
+    /// that is out of date. `UPDATE_IA_MAP=1 cargo test -p novo-workflow
+    /// the_map_document` rewrites it.
     #[test]
     fn the_map_document_is_current() {
         let path = concat!(
@@ -441,9 +441,22 @@ mod tests {
             std::fs::write(path, &text).unwrap();
         }
         let on_disk = std::fs::read_to_string(path).unwrap_or_default();
-        assert_eq!(on_disk, text, "run with UPDATE_IA_MAP=1 to rewrite the map");
+        let fresh: HashSet<&str> = text.lines().filter(|l| l.starts_with("| `")).collect();
+        let stale: Vec<&str> = on_disk
+            .lines()
+            .filter(|l| l.starts_with("| `") && !fresh.contains(l))
+            .collect();
+        assert!(
+            stale.is_empty(),
+            "docs/design/information-architecture.md has out-of-date rows; run \
+             `UPDATE_IA_MAP=1 cargo test -p novo-workflow the_map_document` and commit it: {stale:?}"
+        );
     }
 
+    /// One home per command (readiness plan T3): a rail, centre, drawer or
+    /// panel entry replaces the menu row. The exceptions are the schematic
+    /// drawing tools, undo and redo and the Reports workspace rows: their menu row
+    /// names the key, and the rail or top bar is only a shortcut to it.
     #[test]
     fn no_command_has_a_menu_row_and_a_second_home() {
         let allowed = [
