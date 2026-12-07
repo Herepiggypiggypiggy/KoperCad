@@ -4,6 +4,7 @@
 //! finished result stay in `view3d::heat_controls`.
 
 use eframe::egui;
+use novo_theme::kit::SimSection;
 use novo_theme::tokens as t;
 
 use crate::app::heat::settings::{LEVELS, MODELS};
@@ -37,14 +38,17 @@ pub(in crate::app) fn advice_pos(view: egui::Rect) -> egui::Pos2 {
     )
 }
 
-/// Bottom left corner of the Cooling what-if window: the left edge of the
+/// Bottom left corner of the Cooling what-if window: the right edge of the
 /// view, above the bottom. The Heat panel (Simulate and the other buttons)
 /// sits on the right under the cube and the cabinet in the middle, so a window
 /// there covered the panel it is opened from; here it only covers the Vents
 /// and fans panel, which the window itself updates. The window hangs from this
 /// corner, so it grows upwards and never past [`whatif_room`].
 pub(in crate::app) fn whatif_pos(view: egui::Rect) -> egui::Pos2 {
-    egui::pos2(view.min.x + MARGIN, view.max.y - MARGIN)
+    egui::pos2(
+        view.max.x - MARGIN - crate::app::heat::whatif::WINDOW_WIDTH,
+        view.max.y - MARGIN,
+    )
 }
 
 /// The height the what-if list may take so the whole window stays under the
@@ -101,37 +105,24 @@ pub(in crate::app) fn show(
     state: &mut HeatState,
     stale: bool,
     tag_of: &dyn Fn(u64) -> String,
+    enclosure: Option<&novo_thermal::model::Enclosure>,
+    shown: &crate::app::view3d::vents::Shown,
 ) -> Option<u64> {
     let mut jump = None;
     crate::app::panel::Panel::new(
         "view3d_heat_panel",
         "Heat",
         view,
-        crate::app::panel::Side::Right,
+        crate::app::panel::Side::Left,
         WIDTH,
     )
-    // Starts under the view cube; the person can drag it anywhere in the view.
-    // While a lesson card holds the bottom right corner it starts at the top of
-    // the view instead (over the cube): under the cube it is left a hand's width
-    // tall in a small window, too short to reach Simulate.
-    .top(if crate::app::panel::reserved_bottom_right(ctx) > 0.0 {
-        CUBE_MARGIN
-    } else {
-        // A narrow window wraps the toolbar one row lower (the rail takes
-        // 48 pt of the width): the panel keeps clear of it.
-        CUBE_MARGIN
-            + CUBE_SIZE
-            + GAP
-            + if crate::app::view3d::controls::narrow_window(ctx) {
-                10.0
-            } else {
-                0.0
-            }
-    })
-    .height(420.0)
+    // Left side under the toolbar, full height: Setup (the openings) is long,
+    // and the view cube at the right stays free. Draggable anywhere.
+    .top(crate::app::view3d::controls::below(ctx))
+    .height(560.0)
     .above_card()
     .dockable()
-    .scroll_bar_always()
+    .own_scroll()
     .show(ctx, |ui| {
         // The same state the Cabinet strip reads: progress, stage, failure.
         let status = state.sim_status();
@@ -144,67 +135,89 @@ pub(in crate::app) fn show(
         ));
         let (text, _) = phase_line(state.running(), state.solution().is_some(), stale);
         crate::app::window_help::add(ui.ctx(), text);
-        if let Some(sol) = state.solution() {
-            jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
-            let running = state.running();
-            crate::app::heat::cooling::show(ui, &sol, &mut state.cooling, stale, running);
-        } else if let Some(saved) = state.saved.clone() {
-            let out_of_date = state
-                .live
-                .current_scenario_key()
-                .is_some_and(|k| k != saved.scenario_key);
-            crate::app::heat::saved::show(ui, &saved, out_of_date);
-        }
-        ui.horizontal_wrapped(|ui| heat::simulate_controls_with(ui, state, false));
         let running = state.running();
-        // Outside the fold: in a short panel beside a lesson card the fold sits
-        // below the scroll, and Quality is the one choice made before most runs.
-        ui.add_enabled_ui(!running, |ui| quality_row(ui, state));
-        // Kept when there is nothing to show, so the feature can be found and
-        // the fold says why it is empty.
-        if let Some(sol) = state.solution() {
-            egui::CollapsingHeader::new("Wire heat in the ducts")
-                .id_salt("view3d_heat_wires")
-                .show(ui, |ui| {
-                    let notes = wire_heat_notes(&sol.wire_notes);
-                    for n in &notes {
+        // Run comes first: Simulate and Quality are in reach at once, and Setup
+        // (long) follows under them.
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| heat::simulate_controls_with(ui, state, false));
+                ui.add_enabled_ui(!running, |ui| quality_row(ui, state));
+                // Closed while a run goes: the form below the fold only hid the
+                // Cancel row and could not be used anyway.
+                let mut next = egui::CollapsingHeader::new("Settings for the next run")
+                    .id_salt("view3d_heat_settings");
+                if running {
+                    next = next.open(Some(false));
+                }
+                next.show(ui, |ui| {
+                    ui.add_enabled_ui(!running, |ui| turbulence_row(ui, state));
+                });
+                // Then the other sections of the simulation panel contract.
+                sim_section(ui, SimSection::Setup, true, |ui| {
+                    ui.label(egui::RichText::new("Vents and fans").small().strong());
+                    crate::app::view3d::vents::setup(ui, &mut state.settings, enclosure, shown);
+                });
+                sim_section(ui, SimSection::Result, true, |ui| {
+                    if let Some(sol) = state.solution() {
+                        jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
+                        let running = state.running();
+                        crate::app::heat::cooling::show(
+                            ui,
+                            &sol,
+                            &mut state.cooling,
+                            stale,
+                            running,
+                        );
+                    } else if let Some(saved) = state.saved.clone() {
+                        let out_of_date = state
+                            .live
+                            .current_scenario_key()
+                            .is_some_and(|k| k != saved.scenario_key);
+                        crate::app::heat::saved::show(ui, &saved, out_of_date);
+                    } else {
                         ui.label(
-                            egui::RichText::new(n)
+                            egui::RichText::new("No result yet")
                                 .small()
-                                .color(crate::theme::ui_palette().text_secondary),
+                                .color(t::TEXT_MUTED),
                         );
                     }
+                    if let Some(sol) = state.solution() {
+                        egui::CollapsingHeader::new("Wire heat in the ducts")
+                            .id_salt("view3d_heat_wires")
+                            .show(ui, |ui| {
+                                for n in &wire_heat_notes(&sol.wire_notes) {
+                                    ui.label(
+                                        egui::RichText::new(n)
+                                            .small()
+                                            .color(crate::theme::ui_palette().text_secondary),
+                                    );
+                                }
+                            });
+                        egui::CollapsingHeader::new("Where each device's heat goes")
+                            .id_salt("view3d_heat_paths")
+                            .show(ui, |ui| {
+                                let rows = crate::app::heat::modes::path_rows(&sol.snapshot);
+                                crate::app::heat::modes::paths_table(ui, &rows, tag_of);
+                            });
+                    }
+                    if let Some((sol, scn)) = state
+                        .solution()
+                        .and_then(|s| state.live.scenario_for(s.scenario_key).map(|c| (s, c)))
+                    {
+                        egui::CollapsingHeader::new("Cabinet shell")
+                            .id_salt("view3d_heat_shell")
+                            .show(ui, |ui| {
+                                let report =
+                                    novo_cfd::shell_view::shell_report(&scn, &sol.snapshot);
+                                crate::app::heat::shell::result_block(ui, &report);
+                            });
+                    }
                 });
-        }
-        if let Some(sol) = state.solution() {
-            egui::CollapsingHeader::new("Where each device's heat goes")
-                .id_salt("view3d_heat_paths")
-                .show(ui, |ui| {
-                    let rows = crate::app::heat::modes::path_rows(&sol.snapshot);
-                    crate::app::heat::modes::paths_table(ui, &rows, tag_of);
+                sim_section(ui, SimSection::Display, true, |ui| {
+                    ui.horizontal_wrapped(|ui| heat::display_controls(ui, state));
                 });
-        }
-        if let Some((sol, scn)) = state
-            .solution()
-            .and_then(|s| state.live.scenario_for(s.scenario_key).map(|c| (s, c)))
-        {
-            egui::CollapsingHeader::new("Cabinet shell")
-                .id_salt("view3d_heat_shell")
-                .show(ui, |ui| {
-                    let report = novo_cfd::shell_view::shell_report(&scn, &sol.snapshot);
-                    crate::app::heat::shell::result_block(ui, &report);
-                });
-        }
-        // Closed while a run goes: the form below the fold only hid the Cancel
-        // row and could not be used anyway.
-        let mut settings_header = egui::CollapsingHeader::new("Settings for the next run")
-            .id_salt("view3d_heat_settings");
-        if running {
-            settings_header = settings_header.open(Some(false));
-        }
-        settings_header.show(ui, |ui| {
-            ui.add_enabled_ui(!running, |ui| settings(ui, state));
-        });
+            });
         crate::app::window_help::add(ui.ctx(), about(state));
     });
     jump
@@ -364,26 +377,24 @@ fn quality_row(ui: &mut egui::Ui, state: &mut HeatState) {
     });
 }
 
-fn settings(ui: &mut egui::Ui, state: &mut HeatState) {
-    let s = &mut state.settings;
-    ui.label("Turbulence");
-    for (model, name, hint) in MODELS {
-        ui.radio_value(&mut s.turbulence, model, name)
-            .on_hover_text(hint);
-    }
-    ui.add_space(4.0);
-    ui.add_space(4.0);
-    let n = s.vents.len();
-    ui.label(
-        egui::RichText::new(if n == 0 {
-            "Vents and fans: none, the enclosure is sealed. Add them in the Vents and fans panel."
-                .to_owned()
-        } else {
-            format!("Vents and fans: {n} set in the Vents and fans panel.")
-        })
-        .small()
-        .color(crate::theme::ui_palette().text_secondary),
-    );
+fn turbulence_row(ui: &mut egui::Ui, state: &mut HeatState) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Turbulence");
+        for (model, name, hint) in MODELS {
+            ui.radio_value(&mut state.settings.turbulence, model, name)
+                .on_hover_text(hint);
+        }
+    });
+}
+
+/// One section of the panel under the shared simulation header.
+fn sim_section(
+    ui: &mut egui::Ui,
+    section: SimSection,
+    default_open: bool,
+    body: impl FnOnce(&mut egui::Ui),
+) {
+    novo_theme::kit::sim_section(ui, "view3d_heat", section, default_open, body);
 }
 
 /// What the Heat panel's "?" says: the old "What is this?" fold, as text.
@@ -478,7 +489,7 @@ mod tests {
 
     #[test]
     fn the_whatif_window_leaves_the_heat_panel_the_cube_and_the_toolbar_free() {
-        // The Heat panel is about 330 wide at the right edge under the cube.
+        // The Heat panel is about 330 wide at the left edge.
         const HEAT_PANEL: f32 = 340.0;
         // Strip, toolbar and gap above the free part of the view.
         const TOOLBAR_BOTTOM: f32 = 105.0;
@@ -492,13 +503,13 @@ mod tests {
             );
             assert!(!window.intersects(cube_rect(view)), "{w} x {h}");
             if w > 1000.0 {
-                assert!(window.max.x <= view.max.x - HEAT_PANEL, "{w} x {h}");
+                assert!(window.min.x >= view.min.x + HEAT_PANEL, "{w} x {h}");
             }
             assert!(
                 window.min.y >= view.min.y + TOOLBAR_BOTTOM - 1.0 || height <= 120.0 + 250.0,
                 "{w} x {h}: {window:?}"
             );
-            assert!(window.min.x >= view.min.x && window.max.y <= view.max.y);
+            assert!(window.max.x <= view.max.x && window.max.y <= view.max.y);
         }
     }
 

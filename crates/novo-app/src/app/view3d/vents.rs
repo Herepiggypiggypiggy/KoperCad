@@ -1,7 +1,7 @@
 //! The Vents and fans panel of the 3D view: add a grille, fan or filter fan
 //! from a list of sensible places, then move and size it with millimetre
 //! values while it is drawn in the cabinet. Everything is kept inside its
-//! wall, so the opening drawn is the opening solved. Edits undo here.
+//! wall, so the opening drawn is the opening solved. Edits are project edits and undo with Edit > Undo.
 
 use eframe::egui;
 use novo_thermal::gaps::{self, Filter, FilterClass, IpClass};
@@ -19,89 +19,27 @@ pub(in crate::app) struct Shown<'a> {
     pub running: bool,
     /// There is a result and it is from before the last change.
     pub stale: bool,
-    /// The Cooling what-if window is open at the left edge.
-    pub whatif_open: bool,
     pub suggestion: Option<&'a Suggestion>,
 }
 
-/// The panel, left side of the 3D view under the toolbar. `flows` is the air
-/// measured through each opening of the shown result (empty without one).
-pub(in crate::app) fn show(
-    ctx: &egui::Context,
-    view: egui::Rect,
+/// The Setup section of the Heat panel: openings, door seal, fans inside and
+/// the shell. `flows` is the air measured through each opening of the shown
+/// result (empty without one). Edits are project edits (Edit > Undo).
+pub(in crate::app) fn setup(
+    ui: &mut egui::Ui,
     settings: &mut HeatSettings,
     enclosure: Option<&Enclosure>,
     shown: &Shown,
 ) {
-    let flows = shown.flows;
-    let (running, stale, suggestion) = (shown.running, shown.stale, shown.suggestion);
-    // The Cooling what-if window hangs at the left edge: the panel starts
-    // beside it until the person moves the panel.
-    // The window's own width (it grows past its nominal one with a scroll bar).
-    let whatif_right = crate::app::heat::whatif::drawn_rect(ctx)
-        .map_or(crate::app::heat::whatif::WINDOW_WIDTH, |r| {
-            r.max.x - view.min.x
-        })
-        .max(crate::app::heat::whatif::WINDOW_WIDTH);
-    let (view, below_whatif) = whatif_placement(ctx, view, whatif_right, shown.whatif_open);
-    crate::app::panel::Panel::new(
-        "view3d_vents",
-        "Vents and fans",
-        view,
-        crate::app::panel::Side::Left,
-        WIDTH,
-    )
-    .top(below_whatif.unwrap_or_else(|| crate::app::view3d::controls::below(ctx)))
-    // As tall as its content: the list, and the form of the one open opening.
-    .fit()
-    .dockable()
-    .show(ctx, |ui| {
-        // Past the window's bottom the list scrolls instead of being cut off.
-        let room = (view.height()
-            - below_whatif.unwrap_or_else(|| crate::app::view3d::controls::below(ctx))
-            - 64.0)
-            .max(160.0);
-        egui::ScrollArea::vertical()
-            .max_height(room)
-            .auto_shrink([false, true])
-            .show(ui, |ui| {
-                body(ui, settings, enclosure, flows, running, stale, suggestion)
-            });
-    });
-}
-
-/// Where the panel starts while the Cooling what-if window is open at the left
-/// edge: beside it when the panel then still fits left of the Heat window at
-/// the right edge, else under it (at the left edge) so the two never overlap
-/// and the Heat window cannot cover the panel's buttons. Returns the view to
-/// place in and the top offset when it goes under the window.
-fn whatif_placement(
-    ctx: &egui::Context,
-    view: egui::Rect,
-    whatif_right: f32,
-    whatif_open: bool,
-) -> (egui::Rect, Option<f32>) {
-    if !whatif_open {
-        return (view, None);
-    }
-    let beside = view.min.x + whatif_right + crate::app::panel::MARGIN;
-    let heat_left = view
-        .max
-        .x
-        .min(crate::app::panel_dock::right_strip_left(ctx).unwrap_or(f32::MAX))
-        - crate::app::panel::MARGIN
-        - crate::app::view3d::heat_view::WIDTH;
-    if beside + WIDTH + crate::app::panel::MARGIN <= heat_left {
-        return (
-            egui::Rect::from_min_max(egui::pos2(beside, view.min.y), view.max),
-            None,
-        );
-    }
-    let under = crate::app::heat::whatif::drawn_rect(ctx)
-        .map_or(crate::app::view3d::controls::below(ctx), |r| {
-            r.max.y - view.min.y + crate::app::panel::MARGIN
-        });
-    (view, Some(under))
+    body(
+        ui,
+        settings,
+        enclosure,
+        shown.flows,
+        shown.running,
+        shown.stale,
+        shown.suggestion,
+    );
 }
 
 fn body(
@@ -163,19 +101,6 @@ fn body(
             })
             .response
             .on_hover_text("Grilles and fans in places that work: air in low, out high");
-            if ui
-                .add_enabled(settings.can_undo(), egui::Button::new("Undo"))
-                .on_hover_text("Undo the last change to the openings")
-                .clicked()
-            {
-                settings.undo();
-            }
-            if ui
-                .add_enabled(settings.can_redo(), egui::Button::new("Redo"))
-                .clicked()
-            {
-                settings.redo();
-            }
         });
     });
     seal_row(ui, settings, e);
@@ -267,7 +192,7 @@ fn body(
             }
             let edited = edited.fitted(e);
             if edited != spec && remove.is_none() {
-                settings.checkpoint_edit();
+                settings.begin_edit();
                 settings.vents[i] = edited;
             }
         }
@@ -397,7 +322,7 @@ fn seal_row(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
         });
     });
     if (on, seal) != before {
-        settings.checkpoint_edit();
+        settings.begin_edit();
         settings.seal = on.then_some(seal);
     }
     if let Some(seal) = settings.seal {
@@ -918,33 +843,6 @@ fn planned_flow(kind: Kind, product: &novo_thermal::cooling::Product) -> f64 {
 mod tests {
     use super::*;
     use novo_thermal::cooling::{Kind as Cool, Product, Source};
-
-    /// The panel and the Heat window at the right edge never overlap while the
-    /// Cooling what-if window is open, at the small and the large sizes.
-    #[test]
-    fn beside_the_whatif_window_the_panel_never_meets_the_heat_window() {
-        let ctx = egui::Context::default();
-        let whatif = crate::app::heat::whatif::WINDOW_WIDTH;
-        for (w, h, beside) in [
-            (912.0, 620.0, false),
-            (1366.0, 700.0, true),
-            (1700.0, 900.0, true),
-        ] {
-            let view = egui::Rect::from_min_size(egui::pos2(48.0, 58.0), egui::vec2(w, h));
-            let (placed, under) = whatif_placement(&ctx, view, whatif, true);
-            let left = placed.min.x + crate::app::panel::MARGIN;
-            let heat_left =
-                view.max.x - crate::app::panel::MARGIN - crate::app::view3d::heat_view::WIDTH;
-            assert_eq!(under.is_none(), beside, "{w}x{h}");
-            match under {
-                None => assert!(left + WIDTH <= heat_left, "{w}x{h}"),
-                Some(top) => assert!(top > 0.0),
-            }
-        }
-        // Not open: untouched.
-        let view = egui::Rect::from_min_size(egui::pos2(48.0, 58.0), egui::vec2(912.0, 620.0));
-        assert_eq!(whatif_placement(&ctx, view, whatif, false), (view, None));
-    }
 
     #[test]
     fn a_fan_with_no_way_out_says_so_instead_of_comparing_zeros() {

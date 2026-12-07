@@ -537,7 +537,7 @@ pub(in crate::app) struct HeatSettings {
     /// Shell setup of the shown enclosure (lane H7).
     pub shell: crate::app::heat::shell::ShellSetup,
     pub(in crate::app) shell_stored: Option<(novo_core::StructureId, String)>,
-    /// A drag or a typed value is under way: it is one undo step.
+    /// A drag or a typed value is under way: it is one project undo step.
     editing: bool,
     /// What the project holds for the shown enclosure, as last read or
     /// written (see `heat_openings_store`).
@@ -546,8 +546,6 @@ pub(in crate::app) struct HeatSettings {
     pub(in crate::app) hovered: Option<usize>,
     /// A command (Ctrl+K) asked for this preset to be added; the panel does it.
     pub(in crate::app) requested: Option<usize>,
-    undo: Vec<Vec<VentSpec>>,
-    redo: Vec<Vec<VentSpec>>,
 }
 
 impl Default for HeatSettings {
@@ -568,14 +566,9 @@ impl Default for HeatSettings {
             stored: None,
             hovered: None,
             requested: None,
-            undo: Vec::new(),
-            redo: Vec::new(),
         }
     }
 }
-
-/// Most steps of undo kept for the openings.
-const UNDO_DEPTH: usize = 50;
 
 impl HeatSettings {
     /// The solver for a run (tests use the synthetic demo ladder).
@@ -611,26 +604,10 @@ impl HeatSettings {
         self.editing = true;
     }
 
-    /// Remembers the openings as they are, to come back to with `undo`. Call
-    /// before a change; a run of drags on one control is one step when the
-    /// caller only calls it on the first frame of the drag.
-    pub(in crate::app) fn checkpoint(&mut self) {
-        if self.undo.last() != Some(&self.vents) {
-            self.undo.push(self.vents.clone());
-            if self.undo.len() > UNDO_DEPTH {
-                self.undo.remove(0);
-            }
-        }
-        self.redo.clear();
-    }
-
-    /// Like `checkpoint`, but only on the first change of a drag or a typed
-    /// value, so the whole gesture undoes at once.
-    pub(in crate::app) fn checkpoint_edit(&mut self) {
-        if !self.editing {
-            self.checkpoint();
-            self.editing = true;
-        }
+    /// A drag or a typed value starts: the project write waits until
+    /// `end_edit`, so the whole gesture is one project undo step.
+    pub(in crate::app) fn begin_edit(&mut self) {
+        self.editing = true;
     }
 
     /// The gesture is over (the pointer is up and no field has focus).
@@ -653,35 +630,11 @@ impl HeatSettings {
         pairs
     }
 
-    pub(in crate::app) fn can_undo(&self) -> bool {
-        !self.undo.is_empty()
-    }
-
-    pub(in crate::app) fn can_redo(&self) -> bool {
-        !self.redo.is_empty()
-    }
-
-    pub(in crate::app) fn undo(&mut self) {
-        if let Some(before) = self.undo.pop() {
-            self.redo.push(std::mem::replace(&mut self.vents, before));
-            self.fix_selection();
-        }
-    }
-
-    pub(in crate::app) fn redo(&mut self) {
-        if let Some(after) = self.redo.pop() {
-            self.undo.push(std::mem::replace(&mut self.vents, after));
-            self.fix_selection();
-        }
-    }
-
     /// Replaces the openings with what the project holds (opened, or undone
-    /// there); the panel's own undo starts over.
+    /// there).
     pub(in crate::app) fn load(&mut self, vents: Vec<VentSpec>, seal: Option<Seal>) {
         self.vents = vents;
         self.seal = seal;
-        self.undo.clear();
-        self.redo.clear();
         self.editing = false;
         self.fix_selection();
     }
@@ -698,14 +651,12 @@ impl HeatSettings {
 
     /// Adds an opening and selects it.
     pub(in crate::app) fn add(&mut self, spec: VentSpec) {
-        self.checkpoint();
         self.vents.push(spec);
         self.selected = Some(self.vents.len() - 1);
     }
 
     pub(in crate::app) fn remove(&mut self, i: usize) {
         if i < self.vents.len() {
-            self.checkpoint();
             self.vents.remove(i);
             self.selected = None;
         }
@@ -1106,58 +1057,5 @@ mod tests {
             presets[2].spec.height_above_floor_mm(&e) < presets[3].spec.height_above_floor_mm(&e)
         );
         assert_eq!(presets[2].spec.set_direction(), Some(true));
-    }
-
-    #[test]
-    fn undo_and_redo_walk_back_and_forth_and_a_new_change_drops_the_redo() {
-        let e = enclosure();
-        let mut s = HeatSettings::default();
-        s.add(VentSpec::presets(&e)[0].spec);
-        s.add(VentSpec::presets(&e)[1].spec);
-        assert_eq!(s.vents.len(), 2);
-        s.undo();
-        assert_eq!(s.vents.len(), 1);
-        s.undo();
-        assert!(s.vents.is_empty());
-        assert!(!s.can_undo());
-        s.redo();
-        assert_eq!(s.vents.len(), 1);
-        s.add(VentSpec::presets(&e)[2].spec);
-        assert!(!s.can_redo());
-        s.remove(0);
-        assert_eq!(s.vents.len(), 1);
-        s.undo();
-        assert_eq!(s.vents.len(), 2);
-    }
-
-    #[test]
-    fn a_drag_is_one_undo_step_however_many_frames_it_changes_the_value() {
-        let e = enclosure();
-        let mut s = HeatSettings::default();
-        s.add(VentSpec::presets(&e)[0].spec);
-        s.end_edit();
-        let start = s.vents[0].u_mm;
-        for step in 1..=5 {
-            s.checkpoint_edit();
-            s.vents[0].u_mm = start + 10.0 * f64::from(step);
-        }
-        s.end_edit();
-        s.undo();
-        assert_eq!(s.vents[0].u_mm, start);
-        s.undo();
-        assert!(s.vents.is_empty());
-    }
-
-    #[test]
-    fn a_selection_past_the_end_after_undo_moves_to_the_last_opening() {
-        let e = enclosure();
-        let mut s = HeatSettings::default();
-        s.add(VentSpec::presets(&e)[0].spec);
-        s.add(VentSpec::presets(&e)[1].spec);
-        assert_eq!(s.selected, Some(1));
-        s.undo();
-        assert_eq!(s.selected, Some(0));
-        s.undo();
-        assert_eq!(s.selected, None);
     }
 }

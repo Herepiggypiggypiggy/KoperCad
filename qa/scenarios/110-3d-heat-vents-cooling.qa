@@ -35,6 +35,8 @@ expect "Cooling selection proposes"
 check_layout
 click_text "Add the filter fan and a grille to the cabinet"
 wait 20
+scroll 230 560 -900
+wait 10
 shot added
 expect "Already added"
 check_layout

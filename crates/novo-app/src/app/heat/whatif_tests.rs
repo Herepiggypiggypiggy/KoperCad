@@ -558,7 +558,9 @@ fn applying_openings_puts_them_in_the_project_list_as_one_undo_step() {
             .applied()
             .is_some_and(|t| t.contains("Added"))
     );
-    d.app.cabinet.heat.settings.undo();
+    d.app.sync_openings_now();
+    d.app.undo_redo(false);
+    d.app.sync_openings_now();
     assert!(d.app.cabinet.heat.settings.vents.is_empty());
 }
 

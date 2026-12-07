@@ -15,6 +15,7 @@
 //! | Many records | [`table`](crate::table) |
 //! | Right-click actions | [`menu`] / [`context_menu`] |
 //! | A panel's top line | [`panel_header`] |
+//! | A section of a simulation panel | [`sim_section`] |
 //!
 //! The gallery window (`view.ui_kit_gallery`, Ctrl K "UI kit gallery") shows
 //! every component in both themes, and the lint test in `novo-app`
@@ -26,6 +27,7 @@ mod menu;
 mod number_field;
 mod pill;
 mod property_row;
+mod sim_section;
 mod switch;
 
 pub use dropdown::{
@@ -38,6 +40,7 @@ pub use number_field::{
 };
 pub use pill::{Provenance, provenance_pill};
 pub use property_row::{LABEL_WIDTH, PropertyRow};
+pub use sim_section::{SimSection, sim_section};
 pub use switch::switch;
 
 /// Runs `add` in a fresh headless frame in the given theme; used by the

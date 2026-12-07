@@ -944,6 +944,13 @@ pub(super) fn toggle(ui: &mut egui::Ui, state: &mut HeatState) -> egui::Response
 /// The layer chips and simulate controls, in the strip under the bar while
 /// Heat is on.
 pub(super) fn strip(ui: &mut egui::Ui, state: &mut HeatState) {
+    display_controls(ui, state);
+    simulate_controls(ui, state);
+}
+
+/// The Display section: what the canvas draws (map, contours, flow lines,
+/// badges). The same chips in the Cabinet strip and the Heat panel.
+pub(in crate::app) fn display_controls(ui: &mut egui::Ui, state: &mut HeatState) {
     let chip = |ui: &mut egui::Ui, on: &mut bool, label: &str| {
         let r = novo_theme::widgets::filter_toggle(ui, label, *on);
         if r.clicked() {
@@ -962,7 +969,6 @@ pub(super) fn strip(ui: &mut egui::Ui, state: &mut HeatState) {
     chips = chips.union(control.response.rect);
     chips = chips.union(chip(ui, &mut state.badges, "Badges"));
     super::cabinet::bar::note_rect_in(ui, "heat.chips", "Heat chips", chips, false);
-    simulate_controls(ui, state);
 }
 
 /// Keep as A, the Δ chip and Clear A.
