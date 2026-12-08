@@ -177,6 +177,7 @@ fn place_all_names_many_left_out_devices_in_one_line() {
     assert_eq!(left_out.len(), 1, "{texts:?}");
     assert!(left_out[0].contains("devices (no room left on the plate), for example"));
     assert!(left_out[0].len() < 200, "{}", left_out[0]);
+    assert!(left_out[0].ends_with("Size enclosure picks a box that holds them"));
 
     // The offered plate is one Place all really fills; none is offered once
     // everything is placed.

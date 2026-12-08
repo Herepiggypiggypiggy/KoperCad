@@ -1,6 +1,7 @@
 @title 3D Heat: Heat flow lines have their own Lines (number) and Intensity sliders
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Tadjiro: airflow streamlines let you choose how many and how strong, heat flow lines had one setting. With Heat flow set to Carried by air, the strip now shows Lines and Intensity sliders of their own. Pictures are the evidence.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

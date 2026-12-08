@@ -372,3 +372,72 @@ fn an_estimated_rating_says_estimate_in_the_reason() {
         other => panic!("{other:?}"),
     }
 }
+
+fn motor(order: &str, kw: f64, volts: &str) -> CatalogPart {
+    let mut p = CatalogPart::new("Acme", order);
+    p.description = format!("Three-phase induction motor {kw} kW");
+    p.keywords = vec!["motor".into()];
+    p.letter_codes = vec!["M".into()];
+    p.data.insert("rated_power_kw".into(), Value::Float(kw));
+    p.data
+        .insert("rated_voltage".into(), Value::Text(volts.into()));
+    p
+}
+
+#[test]
+fn a_motor_for_another_supply_voltage_is_ruled_out_and_a_silent_device_is_not_certain() {
+    let (mut doc, gate) = project();
+    let m = add(&mut doc, gate.main_page, "-M9", "iec/motors/motor_3ph");
+    let mut catalog = Catalog::new();
+    catalog.upsert(motor("M400", 4.0, "400 V"));
+    catalog.upsert(motor("M230", 4.0, "230 V"));
+    catalog.upsert(motor("MDUAL", 4.0, "230/400 V"));
+    // Nothing stated: nothing can be compared, so nothing is certain.
+    for (_, c) in orders(&catalog, &doc, m) {
+        assert_ne!(c, Confidence::Certain);
+    }
+    set(&mut doc, m, "voltage_v", Value::Float(400.0));
+    set(&mut doc, m, "power_kw", Value::Float(4.0));
+    let found = orders(&catalog, &doc, m);
+    let get = |o: &str| found.iter().find(|(n, _)| n == o).map(|(_, c)| *c);
+    assert_eq!(get("M230"), None, "{found:?}");
+    assert_eq!(get("M400"), Some(Confidence::Certain));
+    assert_eq!(get("MDUAL"), Some(Confidence::Certain));
+}
+
+#[test]
+fn a_frequency_in_the_rating_text_is_not_a_voltage() {
+    let (mut doc, gate) = project();
+    let m = add(&mut doc, gate.main_page, "-M8", "iec/motors/motor_3ph");
+    set(&mut doc, m, "voltage_v", Value::Float(230.0));
+    set(&mut doc, m, "power_kw", Value::Float(4.0));
+    let mut catalog = Catalog::new();
+    // "400 V 50 Hz" once read as 50 to 400 V and fitted a 230 V circuit.
+    catalog.upsert(motor("HZ", 4.0, "400 V 50 Hz"));
+    catalog.upsert(motor("OK", 4.0, "230 V AC, 50/60 Hz"));
+    let found = orders(&catalog, &doc, m);
+    let get = |o: &str| found.iter().find(|(n, _)| n == o).map(|(_, c)| *c);
+    assert_eq!(get("HZ"), None, "{found:?}");
+    assert_eq!(get("OK"), Some(Confidence::Certain));
+}
+
+#[test]
+fn a_capacitor_gets_capacitors_and_a_diode_gets_diodes_certain() {
+    let (mut doc, gate) = project();
+    let c = add(&mut doc, gate.main_page, "-C9", "iec/passive/capacitor");
+    let d = add(&mut doc, gate.main_page, "-R9", "iec/passive/diode");
+    let catalog = Catalog::starter();
+    let caps = orders(&catalog, &doc, c);
+    assert!(!caps.is_empty());
+    assert!(
+        caps.iter().all(|(o, _)| o.starts_with("GEN-CAP-")),
+        "{caps:?}"
+    );
+    assert!(caps.iter().any(|(_, k)| *k == Confidence::Certain));
+    let diodes = orders(&catalog, &doc, d);
+    assert!(!diodes.is_empty());
+    assert!(
+        diodes.iter().all(|(o, _)| o.starts_with("GEN-DIODE-")),
+        "{diodes:?}"
+    );
+}

@@ -1,12 +1,12 @@
-@title View > Cabinet: Route all wires sits beside Place all
+@title Cabinet: Route all sits beside Place all (View > Cabinet no longer repeats them, one home per command)
 @area Cabinet
-# View menu, Cabinet submenu: Place all, Route all wires, Size the enclosure.
+# The View menu's Cabinet submenu dropped Place all and Route all wires when the rails became their one home (#2524).
+# Both live in the Cabinet workspace: the Place group and the Route group of the Cabinet bar.
 open_starter_example
 wait 20
-click_text View
-wait 6
-click_text "Cabinet ⏵"
-wait 6
-expect "Route all wires"
-shot view-cabinet-menu
+click_text Cabinet #1
+wait 20
+expect "Place all"
+expect "Route all"
+shot cabinet-bar-place-route
 check_layout
