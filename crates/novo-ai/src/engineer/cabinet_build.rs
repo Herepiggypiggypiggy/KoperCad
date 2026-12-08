@@ -611,10 +611,27 @@ fn door_devices(
 ) -> Result<usize, String> {
     // The same split the Cabinet window's Place all uses (novo-layout autoplan).
     let out = novo_layout::autoplan::surface_split(tx.project(), id, layout);
-    notes.extend(out.problems.iter().cloned());
     let Some(enclosure) = layout.enclosure.as_ref() else {
+        // The window's note says "Cabinet, Door"; Claude needs the tool to call instead.
+        let wanting = out.problems.iter().find_map(|p| {
+            p.contains("belong on the door")
+                .then(|| p.split_whitespace().next()?.parse::<usize>().ok())
+                .flatten()
+        });
+        notes.extend(
+            out.problems
+                .iter()
+                .filter(|p| !p.contains("belong on the door"))
+                .cloned(),
+        );
+        if let Some(n) = wanting {
+            notes.push(format!(
+                "{n} pilot devices (push buttons, lamps) belong on the door; call set_cabinet_interior with the inside size and door_hinge, then build_cabinet again"
+            ));
+        }
         return Ok(0);
     };
+    notes.extend(out.problems.iter().cloned());
     let (surfaces, _) = novo_layout::surfaces::Surfaces::from_enclosure(
         enclosure,
         &layout.plate,
@@ -841,6 +858,70 @@ mod tests {
             .count();
         assert!(on_door > 0, "nothing went to the door: {out}");
         assert!(out.contains(&format!("{on_door} on the door")), "{out}");
+    }
+
+    #[test]
+    fn without_an_enclosure_interior_the_note_names_set_cabinet_interior() {
+        use crate::consent::DataScope;
+        use crate::engineer::snapshot::snapshot_of;
+        use crate::engineer::{EngineerHost, Resources};
+        let mut h = EngineerHost::new(
+            Project::new("T"),
+            Vec::new(),
+            DataScope::Project,
+            Resources::new(Vec::new()),
+            Box::new(|p| snapshot_of(p, &[], DataScope::Project)),
+        );
+        h.apply("add_page", &json!({"name": "1"})).unwrap();
+        h.apply(
+            "place_macro",
+            &json!({"macro": "Motor starter DOL", "page": "1"}),
+        )
+        .unwrap();
+        // A plate too small for anything leaves the pilot devices unplaced, which is when the
+        // note is given.
+        let out = h
+            .apply("build_cabinet", &json!({"width": 150, "height": 150}))
+            .unwrap();
+        assert!(
+            out.contains("call set_cabinet_interior with the inside size and door_hinge, then build_cabinet again"),
+            "{out}"
+        );
+        // Only the tool-naming note, not the window's "(Cabinet, Door)" wording.
+        assert!(!out.contains("(Cabinet, Door)"), "{out}");
+    }
+
+    #[test]
+    fn the_plate_plan_never_holds_a_device_meant_for_another_surface() {
+        use crate::consent::DataScope;
+        use crate::engineer::snapshot::snapshot_of;
+        use crate::engineer::{EngineerHost, Resources};
+        let mut h = EngineerHost::new(
+            Project::new("T"),
+            Vec::new(),
+            DataScope::Project,
+            Resources::new(Vec::new()),
+            Box::new(|p| snapshot_of(p, &[], DataScope::Project)),
+        );
+        h.apply("add_page", &json!({"name": "1"})).unwrap();
+        h.apply(
+            "place_macro",
+            &json!({"macro": "Motor starter DOL", "page": "1"}),
+        )
+        .unwrap();
+        h.apply("build_cabinet", &json!({})).unwrap();
+        let id = h.draft().structures().find(|s| s.enclosure).unwrap().id;
+        h.apply(
+            "set_cabinet_interior",
+            &json!({"width": 560, "height": 760, "depth": 250, "door_hinge": "left"}),
+        )
+        .unwrap();
+        let layout = novo_layout::model::load(h.draft(), id).unwrap();
+        // The retain on plan.unplaced in plan() is a guard: the shared split already keeps
+        // the devices off_plate_devices names out of the plate specs.
+        let off = novo_layout::model::off_plate_devices(h.draft(), id);
+        let plate = novo_layout::autoplan::surface_split(h.draft(), id, &layout).plate;
+        assert!(plate.iter().all(|s| !off.contains(&s.id)));
     }
 
     #[test]
