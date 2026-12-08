@@ -236,6 +236,9 @@ pub(super) fn reset(ctx: &egui::Context) {
         d.insert_persisted(floated_id(), Vec::<String>::new());
         d.insert_persisted(folded_id(), Vec::<String>::new());
         d.insert_persisted(heights_id(), Vec::<(String, f32)>::new());
+        for slot in Slot::ALL {
+            d.remove::<bool>(sized_id(slot));
+        }
     });
     set_navigator_right(ctx, false);
 }
@@ -439,6 +442,10 @@ pub(super) fn wanted(ctx: &egui::Context, name: &str) -> Option<egui::Vec2> {
     ctx.data(|d| d.get_temp(wanted_id(name)))
 }
 
+fn sized_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_sized", slot.code()))
+}
+
 fn edge_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_edge", slot.code()))
 }
@@ -471,7 +478,8 @@ fn edge_grip(ui: &mut egui::Ui, id: egui::Id, slot: Slot, sub: egui::Rect, slot_
     if response.double_clicked() {
         // The usual size again, as a double click on the panel's own handle gives.
         ctx.data_mut(|d| {
-            d.remove::<egui::containers::panel::PanelState>(egui::Id::new(slot.name()))
+            d.remove::<egui::containers::panel::PanelState>(egui::Id::new(slot.name()));
+            d.remove::<bool>(sized_id(slot));
         });
         ctx.request_repaint();
     } else if response.dragged()
@@ -482,7 +490,10 @@ fn edge_grip(ui: &mut egui::Ui, id: egui::Id, slot: Slot, sub: egui::Rect, slot_
             Slot::Left => at.x - slot_area.left(),
             Slot::Bottom => slot_area.bottom() - at.y,
         };
-        ctx.data_mut(|d| d.insert_temp(edge_id(slot), size));
+        ctx.data_mut(|d| {
+            d.insert_temp(edge_id(slot), size);
+            d.insert_temp(sized_id(slot), true);
+        });
         ctx.request_repaint();
     }
 }
@@ -506,7 +517,12 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     }
     let need = used.x + 12.0;
     let most = SIDE_MAX.min(ctx.content_rect().width() * 0.5);
-    if need > strip_width + 2.0 && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0) {
+    // While a button is held the person may be dragging the strip's edge: content that is wider
+    // than the strip must not push it back out (it clips or scrolls instead).
+    let held = ctx.input(|i| i.pointer.any_down());
+    // A strip the person sized stays that size: wider content clips or scrolls in it.
+    let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+    if !held && !sized && need > strip_width + 2.0 && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0) {
         let asked = need.min(most);
         if asked > strip_width + 2.0 {
             ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));

@@ -57,9 +57,9 @@ fn the_right_bar_resizes_with_live_potentials_open() {
         let ctx = d.ctx.clone();
         d.app.run_command(&ctx, "sim.live", None);
         crate::app::panel_dock::set(&ctx, "live_card", Some(crate::app::panel_dock::Slot::Right));
-        let (before, after) = drag_edge(&mut d, size, 60.0);
+        let (before, after) = drag_edge(&mut d, size, 300.0);
         assert!(
-            after > before + 30.0,
+            after > before + 80.0,
             "{size:?} narrower: {before} -> {after}"
         );
         let (before, after) = drag_edge(&mut d, size, -60.0);

@@ -1,0 +1,22 @@
+@title The right bar drags narrower and wider with the Inspector docked and its fields open (1920x1080)
+@area Windows
+@sizes 1920x1080
+open_starter_example
+wait 30
+click 585 312
+wait 40
+click 1863 112
+wait 30
+expect "Siemens"
+shot both-docked
+check_layout
+drag 1574 300 1000 300 40
+wait 20
+shot wider
+check_layout
+expect_shots_differ both-docked wider 1
+drag 1401 300 1800 300 40
+wait 20
+shot narrower
+check_layout
+expect_shots_differ wider narrower 1

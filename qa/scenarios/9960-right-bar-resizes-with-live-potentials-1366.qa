@@ -22,11 +22,13 @@ wait 40
 shot both-docked
 check_layout
 # Drag the bar's left edge over the content: wider, then narrower.
-drag 1020 250 900 250
+drag 1020 250 900 250 40
 wait 20
 shot wider
 check_layout
-drag 847 250 1100 250
+expect_shots_differ both-docked wider 1
+drag 901 250 1200 250 40
 wait 20
 shot narrower
 check_layout
+expect_shots_differ wider narrower 1
