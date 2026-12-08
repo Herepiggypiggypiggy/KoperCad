@@ -320,8 +320,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 186911-pdf-3d-heat-picture | PDF 3D picture: the heat picture page after a heat run | Reports | both | env | 40 | - |
 | 1869b-wire-end-terminations-1920 | Wire ends: ring lug and sleeve text on a wire show in the Bench output crimp list | Schematic | 1920x1080 | env | 44 | - |
 | 187-workpack-hot-cabinet | Work cards: the hot cabinet fixture, build order strip and the cards | 3D | both |  | 19 | - |
-| 1870-step-health-line | Parts: Add CAD files shows the STEP model health line | Parts | 1366x768 |  | 36 | - |
-| 187001-import-panel-long-file-name-title | Import panel: a long file name is cut with an ellipsis in the title | Schematic | both |  | 11 | - |
+| 1870-step-health-line | Parts: Add CAD files shows the STEP model health line | Parts | 1366x768 | env | 36 | - |
+| 187001-import-panel-long-file-name-title | Import panel: a long file name is cut with an ellipsis in the title | Schematic | both | env | 11 | - |
 | 187002-parts-table-awg-conductor-sizes | Parts table import: AWG and kcmil conductor sizes are converted to mm² | Parts | both | env | 35 | - |
 | 187101-place-rules-text-partial-keeps-values | Place rules: Edit as text with partial or empty text keeps the other values, é keeps focus | Cabinet | both |  | 33 | - |
 | 187201-add-cad-files-refuses-an-exe | Parts: Add CAD files does not take an executable, even one named like an article | Parts | both |  | 16 | - |
