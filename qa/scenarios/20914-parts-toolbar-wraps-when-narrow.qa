@@ -13,7 +13,7 @@ wait 30
 expect "More"
 shot parts-toolbar
 check_layout
-click 913 96
+click_text "Dock at the right edge"
 wait 30
 expect "More"
 expect "New part"
