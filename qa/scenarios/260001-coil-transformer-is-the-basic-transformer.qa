@@ -1,6 +1,6 @@
 @title Transformers: tr1 from the command field places the coil-style transformer
 @area Schematic
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 # The fixture already has -T1 to -T4; the new device is -T5. Guard: fails on a program where tr1 is still the circle drawing.
 open qa/fixtures/converter-nets.kopercad
 wait 30
