@@ -192,7 +192,16 @@ pub(crate) enum Cmd {
 pub(crate) enum Example {
     /// List the example and template ids.
     List,
-    /// Build one example and save it as a project file.
+    /// Write the skeleton of a new example spec to `<dir>/<id>/` (never over an existing folder).
+    New {
+        /// Lowercase id of the example (`pump-station`).
+        id: String,
+        /// Where the spec folders live.
+        #[arg(long, default_value = "examples")]
+        dir: PathBuf,
+    },
+    /// Build one example and save it as a project file. `id` is a registry id, or a spec folder
+    /// (`examples/roller-door`): the spec is checked first and its problems listed (exit 1).
     Build {
         id: String,
         /// Output `.kopercad` file.

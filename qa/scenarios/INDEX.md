@@ -396,7 +396,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1960-new-cabinet-step-matches | New cabinet: the maker's STEP file for the picked enclosure matches, sizes become STEP values | Cabinet | both |  | 24 | - |
 | 1961-new-cabinet-step-differs | New cabinet: a STEP file of another article shows both numbers and the file's size wins | Cabinet | both |  | 18 | - |
 | 1962-new-cabinet-step-alone | New cabinet: a STEP file alone makes the enclosure, and a file that is not a STEP is refused in words | Cabinet | both |  | 24 | - |
-| 19690-3d-heat-shell-setup | 3D Heat: Shell setup in Vents and fans, model words visible without hovering | 3D | both |  | 21 | 22 |
+| 19690-3d-heat-shell-setup | 3D Heat: Shell setup in Vents and fans, model words visible without hovering | 3D | both |  | 23 | 22 |
 | 19691-3d-heat-shell-result | 3D Heat: Cabinet shell block after a run shows the heat split and face temperatures as model | 3D | 1366x768 | env | 29 | - |
 | 19691b-3d-heat-shell-result-1920 | 3D Heat (1920x1080): Cabinet shell block after a run shows the heat split and face temperatures as model | 3D | 1920x1080 | env | 29 | - |
 | 1990-crane-sim-cabinet-temperatures | Crane simulation example: the 3D view shows the mounting plate coloured by temperature after the heat run | Heat | 1366x768 | env | 35 | - |
@@ -933,6 +933,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both | env | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both | env | 28 | - |
 | 252910-centre-replaces-the-canvas-and-back-returns | Centre class: the Export centre replaces the drawing area, Back returns to it | Layout | both | env | 23 | - |
+| 2536-heat-panel-run-verdict-form-together | 3D Heat panel (2536): Run and the whole opened opening form are on screen together | 3D | both | env | 41 | - |
 | 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
 | 2541-3d-edit-on-big-project-keeps-the-window-live | 3D view of a 600-page project: an edit builds on a worker and the old picture stays | Scale | both | slow env | 30 | - |
 | 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |
@@ -946,6 +947,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2591b-convert-contacts-to-3-pole-1920 | (1920) Coil on a power feed card: Convert turns the one-pole contacts into one 3-pole device | Schematic | 1920x1080 |  | 36 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
 | 260001-coil-transformer-is-the-basic-transformer | Transformers: tr1 from the command field places the coil-style transformer | Schematic | both |  | 16 | - |
+| 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
+| 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |
+| 2607-contact-row-references-1366 | Three contacts of -K1 in a row: one tag, the coil location at one place by each | Schematic | 1366x768 |  | 8 | - |
+| 2607b-contact-row-references-1920 | Three contacts of -K1 in a row: one tag, the coil location at one place by each | Schematic | 1920x1080 |  | 8 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
@@ -1241,10 +1246,11 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 7440b-dock-stack-top-3d-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (3d, 1920x1080) | Windows | 1920x1080 |  | 40 | - |
 | 7440c-dock-stack-top-cabinet-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (cabinet, 1920x1080) | Windows | 1920x1080 |  | 30 | - |
 | 7440d-dock-stack-top-schematic-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (schematic, 1920x1080) | Windows | 1920x1080 |  | 28 | - |
-| 75-3d-heat-vents | 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed | 3D | both | env | 112 | - |
+| 75-3d-heat-vents | 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed | 3D | 1366x768 | env | 119 | - |
 | 7520-one-home-menu-rows | One home: the View menu has no 3D, Cabinet or heat rows that the rails carry, Edit keeps Undo | Menus | both | env | 38 | - |
 | 7521-menu-rows-are-short-and-breadcrumb-names-the-workspace | The View menu has no row longer than a sentence fragment, and the Cabinet and 3D breadcrumbs show the workspace | Menus | both | env | 16 | - |
 | 7530-menu-words-hidden-app-menu-has-them | Default top bar: no menu words beside the mark, the app menu behind the mark holds every area | Menus | both |  | 12 | - |
+| 75b-3d-heat-vents-1920 | 3D Heat (1920): vents and fans drawn in the cabinet, airflow coloured by speed | 3D | 1920x1080 | env | 119 | - |
 | 76-about-dialog | About dialog, licence and support links | Start | both |  | 19 | - |
 | 760-gallery-mcc | Example gallery: motor control centre | Examples | both | env | 54 | - |
 | 7600-3d-flag-popover-1366x768 | 3D view: click on the problem triangle of -K1 opens Locate and Waive | 3D | 1366x768 |  | 14 | - |
@@ -1445,4 +1451,5 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9951-navigator-cabinet-chevron-folds-1920 | Navigator (1920x1080): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1920x1080 | env | 25 | - |
 | 9960-right-bar-resizes-with-live-potentials-1366 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1366x768) | Windows | 1366x768 |  | 29 | - |
 | 9961-right-bar-resizes-with-live-potentials-1920 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1920x1080) | Windows | 1920x1080 |  | 27 | - |
+| 9962-gallery-door-derived-cabinet | Roller door spec: cabinet size is derived from the parts | Examples | both | env | 18 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |
