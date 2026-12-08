@@ -1,6 +1,7 @@
 @title Heat runs when no inside size is stored; Inside and door, Use enclosure and Power loss missing
 @area Heat
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # PR 2006. A cabinet with plate and devices but no stored inside size: Heat must not dead-end, the inside form has Apply in view and a wall field.
 open qa/fixtures/cabinet-no-inside.novo
 wait 20

@@ -266,24 +266,91 @@ pub fn wire_section_mm2(project: &Project, wire: &novo_core::Wire) -> Option<f64
     })
 }
 
-/// The connections of a project's wires: every wire with a pin at both ends
-/// (a wire ending on a junction or open is not a connection yet), the id
-/// being the raw wire id. The diameter comes from [`wire_diameter_mm`] of
-/// the wire's cross-section (its cable core's when the wire has none),
-/// `None` when it has no size. The Cabinet, the checks and the wire list
-/// route the same connections by using this.
+/// The connections of a project's wires: every wire with a pin at both ends,
+/// the id being the raw wire id, plus the connections behind junctions. The
+/// diameter comes from [`wire_diameter_mm`] of the wire's cross-section (its
+/// cable core's when the wire has none), `None` when it has no size. The
+/// Cabinet, the checks and the wire list route the same connections by using
+/// this.
+///
+/// A junction joins three or more wires; physically they are wires from pin
+/// to pin. The pins that meet at a junction (through any chain of junctions)
+/// are joined as a daisy chain in wire id order, and each link carries the id
+/// of the wire that reaches its far pin, so ids stay unique and map back to
+/// model wires. A wire that ends open, or between two junctions only, is not
+/// a connection.
 pub fn wire_connections(project: &Project) -> Vec<Connection> {
-    project
-        .wires()
-        .filter_map(|w| {
-            Some(Connection {
-                id: w.id.raw(),
-                from: w.from.as_pin()?,
-                to: w.to.as_pin()?,
-                diameter_mm: wire_diameter_mm(wire_section_mm2(project, w)),
-            })
-        })
-        .collect()
+    use novo_core::{Endpoint, JunctionId};
+    use std::collections::BTreeMap;
+
+    let diameter = |w: &novo_core::Wire| wire_diameter_mm(wire_section_mm2(project, w));
+    let mut out: Vec<Connection> = Vec::new();
+    // Junctions grouped by the wires between them; each group's pin ends.
+    let mut parent: BTreeMap<JunctionId, JunctionId> = BTreeMap::new();
+    fn find(parent: &mut BTreeMap<JunctionId, JunctionId>, j: JunctionId) -> JunctionId {
+        let p = *parent.entry(j).or_insert(j);
+        if p == j {
+            return j;
+        }
+        let root = find(parent, p);
+        parent.insert(j, root);
+        root
+    }
+    for w in project.wires() {
+        match (w.from, w.to) {
+            (Endpoint::Pin { .. }, Endpoint::Pin { .. }) => {
+                if let (Some(from), Some(to)) = (w.from.as_pin(), w.to.as_pin()) {
+                    out.push(Connection {
+                        id: w.id.raw(),
+                        from,
+                        to,
+                        diameter_mm: diameter(w),
+                    });
+                }
+            }
+            (Endpoint::Junction { junction: a }, Endpoint::Junction { junction: b }) => {
+                let (ra, rb) = (find(&mut parent, a), find(&mut parent, b));
+                if ra != rb {
+                    parent.insert(ra, rb);
+                }
+            }
+            (Endpoint::Junction { junction }, _) | (_, Endpoint::Junction { junction }) => {
+                find(&mut parent, junction);
+            }
+            _ => {}
+        }
+    }
+    // The pin ends per junction group, with the wire that reaches each.
+    let mut groups: BTreeMap<JunctionId, Vec<(u64, novo_core::PinRef, Option<f64>)>> =
+        BTreeMap::new();
+    for w in project.wires() {
+        let (pin, junction) = match (w.from, w.to) {
+            (Endpoint::Pin { .. }, Endpoint::Junction { junction }) => (w.from.as_pin(), junction),
+            (Endpoint::Junction { junction }, Endpoint::Pin { .. }) => (w.to.as_pin(), junction),
+            _ => continue,
+        };
+        if let Some(pin) = pin {
+            let root = find(&mut parent, junction);
+            groups
+                .entry(root)
+                .or_default()
+                .push((w.id.raw(), pin, diameter(w)));
+        }
+    }
+    for (_, mut pins) in groups {
+        pins.sort_by_key(|p| p.0);
+        for pair in pins.windows(2) {
+            let (a, b) = (&pair[0], &pair[1]);
+            out.push(Connection {
+                id: b.0,
+                from: a.1,
+                to: b.1,
+                diameter_mm: b.2,
+            });
+        }
+    }
+    out.sort_by_key(|c| c.id);
+    out
 }
 
 /// Property on a wire: the ducts (ids, comma separated) it should stay out of

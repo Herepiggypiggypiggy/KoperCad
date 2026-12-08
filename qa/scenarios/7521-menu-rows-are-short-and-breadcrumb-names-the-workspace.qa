@@ -1,0 +1,19 @@
+@title The View menu has no row longer than a sentence fragment, and the Cabinet and 3D breadcrumbs show the workspace
+@area Menus
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text View #1
+wait 6
+expect_not "each wire in the colour of its cable class"
+expect "EMC net classes on the schematic (indicative)"
+shot menu-view-short-rows
+key Escape
+click_text Cabinet #1
+wait 20
+shot cabinet-breadcrumb
+check_layout
+click_text 3D
+wait 30
+shot 3d-breadcrumb
+check_layout

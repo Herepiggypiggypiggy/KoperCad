@@ -1,5 +1,6 @@
 @title View > 3D and its sibling submenus open inside the window and every row is reachable
 @area 3D
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text 3D #1

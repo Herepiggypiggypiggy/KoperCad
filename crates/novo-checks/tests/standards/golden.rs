@@ -207,6 +207,10 @@ pub fn golden() -> Golden {
             set(tx, s0, "background_colour", "YE");
             set(tx, s0, "stop_category", 0i64);
             set(tx, s0, "latching", true);
+            set(tx, s0, "label_symbol", "IEC 60417-5638");
+            for d in [s0, s1, s2] {
+                set(tx, d, "station", "Panel");
+            }
             set(tx, s1, "function", "start");
             set(tx, s1, "actuator_colour", "GN");
             set(tx, s2, "function", "stop");

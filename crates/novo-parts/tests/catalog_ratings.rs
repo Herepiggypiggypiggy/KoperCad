@@ -69,3 +69,33 @@ fn every_breaker_states_a_breaking_capacity() {
         "breakers with no breaking capacity: {silent:?}"
     );
 }
+
+#[test]
+fn every_load_starter_part_states_a_readable_supply_voltage() {
+    let catalog = Catalog::starter();
+    let mut silent = Vec::new();
+    for part in catalog.parts() {
+        if novo_parts::rating::is_load(part_role(part)) {
+            let ok = [
+                "rated_voltage_v",
+                "ue_v",
+                "rated_voltage",
+                "supply_voltage_v",
+                "coil_voltage",
+            ]
+            .iter()
+            .find_map(|k| part.data.get(*k))
+            .is_some_and(|v| match v {
+                novo_core::Value::Text(t) => novo_parts::rating::volt_range(t).is_some(),
+                _ => true,
+            });
+            if !ok {
+                silent.push(part.order_number.clone());
+            }
+        }
+    }
+    assert!(
+        silent.is_empty(),
+        "loads with no readable supply voltage: {silent:?}"
+    );
+}

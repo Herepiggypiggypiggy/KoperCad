@@ -1,6 +1,7 @@
 @title Defect warning and Fast keys progress are status bar chips under Live
 @sizes 1366x768 1920x1080
 @area Live
+@env KOPERCAD_MENU_NAMES=1
 open qa/fixtures/radio-hoist.novo
 wait 20
 click_text Simulate

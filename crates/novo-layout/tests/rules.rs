@@ -499,3 +499,102 @@ fn rule_lines_over_a_base_replace_its_rules() {
     assert_eq!(over.gap, base.gap);
     assert!(RuleSet::parse_over(&base, "gap abc").is_err());
 }
+
+/// Place all for two devices cuts the rails to the job, not to the width
+/// of the plate (ducts keep their full run to the trunk) (readiness plan, T10).
+#[test]
+fn two_devices_get_short_rails_not_full_width_ones() {
+    use novo_layout::plan::Candidate;
+    use novo_layout::rules::{RuleSet, Spec, place_all_around};
+    use novo_layout::{Plate, Size};
+    let plate = Plate {
+        width: 600.0,
+        height: 800.0,
+        margin: 10.0,
+    };
+    let specs: Vec<Spec> = ["K1", "Q1"]
+        .iter()
+        .enumerate()
+        .map(|(i, key)| {
+            Spec::from_candidate(&Candidate {
+                id: i as u64 + 1,
+                size: Size::from_part(Some(45.0), Some(90.0)),
+                sort_key: (*key).to_owned(),
+            })
+        })
+        .collect();
+    let (plan, _) = place_all_around(&plate, &specs, &RuleSet::standard(), 1, 0.0, &[]);
+    assert!(plan.unplaced.is_empty());
+    for r in &plan.rails {
+        assert!(r.length <= 70.0, "rail {} is {} mm long", r.id, r.length);
+        assert!(r.length >= 45.0 + 2.0 * novo_layout::stock::RAIL_END_MM - 1e-9);
+    }
+}
+
+/// Ducts are cut to the rows they serve: two devices get ducts that reach the
+/// devices (and a little past), not the far edge of the plate.
+#[test]
+fn two_devices_get_ducts_that_reach_their_rows_not_the_plate_edge() {
+    use novo_layout::plan::Candidate;
+    use novo_layout::rules::{RuleSet, Spec, place_all_around};
+    use novo_layout::{Plate, Size};
+    let plate = Plate {
+        width: 600.0,
+        height: 800.0,
+        margin: 10.0,
+    };
+    let specs: Vec<Spec> = ["K1", "Q1"]
+        .iter()
+        .enumerate()
+        .map(|(i, key)| {
+            Spec::from_candidate(&Candidate {
+                id: i as u64 + 1,
+                size: Size::from_part(Some(45.0), Some(90.0)),
+                sort_key: (*key).to_owned(),
+            })
+        })
+        .collect();
+    let (plan, _) = place_all_around(&plate, &specs, &RuleSet::standard(), 1, 0.0, &[]);
+    let usable = plate.usable();
+    let right = plan
+        .placements
+        .iter()
+        .map(|p| p.x + 45.0)
+        .fold(0.0, f64::max);
+    let level: Vec<_> = plan.ducts.iter().filter(|d| !d.vertical).collect();
+    assert!(!level.is_empty());
+    for d in level {
+        assert!(d.x + d.length >= right, "the duct reaches the devices");
+        assert!(
+            d.x + d.length <= right + 30.0 && d.x + d.length < usable.x + usable.w - 100.0,
+            "a duct runs {} mm for two devices",
+            d.length
+        );
+    }
+}
+
+#[test]
+fn a_level_duct_closes_the_whole_width_for_planning_an_upright_one_only_itself() {
+    use novo_layout::{Duct, Plate};
+    let plate = Plate {
+        width: 600.0,
+        height: 800.0,
+        margin: 10.0,
+    };
+    let level = Duct {
+        id: 1,
+        x: 45.0,
+        y: 200.0,
+        length: 100.0,
+        width: 25.0,
+        vertical: false,
+    };
+    let b = level.planning_block(&plate);
+    assert!(b.x <= 10.0 && b.x + b.w >= 590.0);
+    assert_eq!((b.y, b.h), (level.footprint().y, level.footprint().h));
+    let upright = Duct {
+        vertical: true,
+        ..level.clone()
+    };
+    assert_eq!(upright.planning_block(&plate), upright.footprint());
+}
