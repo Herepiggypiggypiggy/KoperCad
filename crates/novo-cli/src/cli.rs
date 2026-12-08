@@ -227,6 +227,16 @@ pub(crate) enum Example {
         #[arg(long)]
         number: u32,
     },
+    /// Compare the scorecard with `examples/baseline.txt`: exits with 1 when any gate or component
+    /// group is worse than recorded. With `--update` it records the current state instead.
+    Baseline {
+        #[command(flatten)]
+        opts: ExampleOptions,
+        /// Rewrite the baseline from the current scorecard (only when cells got better or an
+        /// example was added or removed on purpose).
+        #[arg(long)]
+        update: bool,
+    },
     /// Every example and template against every gate and group, as Markdown (or JSON).
     Scorecard {
         #[command(flatten)]
@@ -242,6 +252,10 @@ pub(crate) struct ExampleOptions {
     /// The repository root, where `examples/<id>/` and `qa/scenarios` live.
     #[arg(long, default_value = ".")]
     pub repo: PathBuf,
+    /// A QA run's folder (or its results.json) from `scripts/qa.sh`, for G-visual: the example's
+    /// scenarios must have passed at both sizes with no blocking finding.
+    #[arg(long)]
+    pub evidence: Option<PathBuf>,
     /// Print JSON instead of text.
     #[arg(long)]
     pub json: bool,

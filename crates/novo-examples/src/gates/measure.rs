@@ -45,7 +45,7 @@ pub(super) fn gate(gate: Gate, spec: &ExampleSpec, p: &Project, roots: &Roots) -
         Gate::Plc => plc(p),
         Gate::Golden => super::golden::gate(spec, p, roots),
         Gate::Outputs => outputs(spec, p, roots),
-        Gate::Visual => visual(spec, roots),
+        Gate::Visual => super::visual::gate(spec, roots),
         Gate::Docs => docs(spec, roots),
     }
 }
@@ -304,44 +304,6 @@ fn outputs(spec: &ExampleSpec, p: &Project, roots: &Roots) -> Cell {
         }
         Ok(_) => Cell::new(Status::Missing, "the PDF is empty"),
         Err(e) => Cell::new(Status::Missing, format!("PDF export fails: {e:?}")),
-    }
-}
-
-fn visual(spec: &ExampleSpec, roots: &Roots) -> Cell {
-    let dir = roots.repo.join("qa").join("scenarios");
-    let key = spec.keyword.to_lowercase();
-    let mut with_key = 0;
-    let mut with_layout = 0;
-    if let Ok(entries) = std::fs::read_dir(&dir) {
-        for e in entries.filter_map(Result::ok) {
-            if e.path().extension().is_none_or(|x| x != "qa") {
-                continue;
-            }
-            let Ok(text) = std::fs::read_to_string(e.path()) else {
-                continue;
-            };
-            if text.to_lowercase().contains(&key) {
-                with_key += 1;
-                if text.contains("check_layout") {
-                    with_layout += 1;
-                }
-            }
-        }
-    }
-    // Screenshot evidence lives on the project mount per PR; a static scan can show only that a
-    // scenario exists, never that it passed, so this gate is at best partial here.
-    if with_key == 0 {
-        Cell::new(
-            Status::Missing,
-            format!("no QA scenario mentions \"{}\"", spec.keyword),
-        )
-    } else {
-        Cell::new(
-            Status::Partial,
-            format!(
-                "{with_key} scenarios mention it, {with_layout} with check_layout; evidence not measured here"
-            ),
-        )
     }
 }
 

@@ -89,8 +89,15 @@ the list complete, per example, and reports it.
 | G-visual | QA scenario screenshots at 1366x768 and 1920x1080 for each page group, cabinet, 3D and heat; `check_layout` clean; evidence on the mount at `qa/pr<N>-<sha8>/` |
 | G-docs | `README.md` present, says where the user finds it; gallery card and Start centre entry exist |
 
-CLI (planned): `kopercad-cli example list | build <id> | verify <id> | inventory <id> | scorecard |
-update-golden <id>`. `scorecard` prints the section 1 table per example and is what a PR attaches.
+CLI (built, PR 2585): `kopercad-cli example list | build <id> | verify <id> | inventory <id> |
+scorecard | update-golden <id> | scenario <id> --number N | baseline [--update]`. `scorecard` prints
+the section 1 table per example and is what a PR attaches.
+
+**Baseline ratchet.** `examples/baseline.txt` records the status of every gate and component group
+of every example. The test `the_scorecard_is_not_worse_than_the_baseline` in `novo-examples` (run by
+the normal CI test job) fails a change that makes any cell worse; a change that improves cells passes,
+and should run `kopercad-cli example baseline --update` so the better state is kept. A new example
+is not checked until it is in the baseline.
 
 ## 4. The recipe for a new example
 

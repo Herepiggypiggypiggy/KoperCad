@@ -24,6 +24,7 @@ fn find(id: &str) -> Result<ExampleSpec, Failure> {
 fn roots(opts: &ExampleOptions) -> Roots {
     Roots {
         repo: opts.repo.clone(),
+        evidence: opts.evidence.clone(),
     }
 }
 
@@ -123,6 +124,34 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
                 gates::scenario_file_name(&spec, number)
             );
             Ok(exit::OK)
+        }
+        Example::Baseline { opts, update } => {
+            let reports: Vec<ExampleReport> = novo_examples::registry()
+                .iter()
+                .map(|s| gates::run(s, &roots(&opts)))
+                .collect();
+            let path = opts.repo.join("examples").join("baseline.txt");
+            if update {
+                std::fs::create_dir_all(path.parent().expect("has a parent"))
+                    .map_err(write_error)?;
+                std::fs::write(&path, gates::baseline::render(&reports)).map_err(write_error)?;
+                writeln!(out, "wrote {}", path.display()).map_err(write_error)?;
+                return Ok(exit::OK);
+            }
+            let text = std::fs::read_to_string(&path).map_err(|e| {
+                Failure::new(exit::READ, format!("cannot read {}: {e}", path.display()))
+            })?;
+            let worse = gates::baseline::regressions(&text, &reports);
+            if worse.is_empty() {
+                writeln!(out, "scorecard: no cell is worse than the baseline")
+                    .map_err(write_error)?;
+                Ok(exit::OK)
+            } else {
+                for w in &worse {
+                    writeln!(out, "{w}").map_err(write_error)?;
+                }
+                Ok(exit::PROBLEMS)
+            }
         }
         Example::Scorecard { opts, output } => {
             let reports: Vec<ExampleReport> = novo_examples::registry()
