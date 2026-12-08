@@ -1,6 +1,7 @@
 @title Calculations: Assembly heat checks a bar against the annex K table current
 @area Calculations
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text Check

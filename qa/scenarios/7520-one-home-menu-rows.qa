@@ -1,5 +1,6 @@
 @title One home: the View menu has no 3D, Cabinet or heat rows that the rails carry, Edit keeps Undo
 @area Menus
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text View #1

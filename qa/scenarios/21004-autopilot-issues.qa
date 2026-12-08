@@ -1,6 +1,7 @@
 @title A wire that breaks the project's house wire rules is listed in Issues
 @area Reports
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Accept one protective device's group under IEC 60204-1, then state house rules; those wires break them.
 open_starter_example
 wait 20

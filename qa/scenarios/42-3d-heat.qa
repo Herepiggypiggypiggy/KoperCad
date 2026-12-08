@@ -1,5 +1,6 @@
 @title 3D view: Heat panel, Simulate, verdict and pinned hot-spot labels
 @area 3D
+@env KOPERCAD_MENU_NAMES=1
 # Heat button in the 3D toolbar opens the Heat panel; a run shows the verdict, the colours on the devices and pinned labels.
 open_starter_example
 wait 20

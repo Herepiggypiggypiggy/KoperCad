@@ -1,6 +1,7 @@
 @title Cogs: safety relay with monitored start
 @area Schematic
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # The fixture carries the cog safety-relay-2ch on -K1 (built-in block symbol: its contacts are
 # the cog's own). At rest the monitoring contact 41-42 is closed (red lamp), 13-14 is open.
 open qa/fixtures/cog-safety-relay.novo

@@ -1,5 +1,6 @@
 @title Build mode: guided assembly and wiring of a cabinet, tick off, problem, progress
 @area Cabinet
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Build mode: one step at a time with a big Done button, the progress of the cabinet,
 # a traffic light per step. The fixture is the cabinet lesson project with door cut-outs.
 open qa/fixtures/door-cutouts.novo

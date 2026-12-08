@@ -1,6 +1,7 @@
 @title Cogs: add the examples and use one on the selected device
 @area Schematic
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Select -K1, take its cog away, add the shipped examples and give it the 2-channel safety
 # relay cog again, then run live.
 open qa/fixtures/cog-safety-relay.novo

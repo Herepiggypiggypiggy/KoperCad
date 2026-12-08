@@ -1,5 +1,6 @@
 @title Export centre: tiles by purpose, search, detail pane, Export button
 @area Layout
+@env KOPERCAD_MENU_NAMES=1
 # Lane V4 (docs/design/visual-redesign.md section 6). File > Export... opens one
 # window with every format as a tile; picking one shows what it writes. Search
 # narrows the tiles; the Export button stays grey until a format is picked. The sentence "Choose a format on the left" sits behind the window "?" now, so the scenario no longer looks for it.

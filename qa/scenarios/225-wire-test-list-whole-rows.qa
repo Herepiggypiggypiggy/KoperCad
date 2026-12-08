@@ -1,5 +1,6 @@
 @title Commissioning: Wire test list shows whole rows and a visible scroll bar, the button stays reachable
 @area Commissioning
+@env KOPERCAD_MENU_NAMES=1
 # Commissioning > Test: the Wiring order list holds only whole rows (no half row cut off above the Write test sheet PDF button) and keeps its scroll bar visible; the summary line explains that Wire-it and the cut list count connections, so 27 drawn wires and 25 bench wires both stand.
 open qa/fixtures/cabinet-lesson.novo
 wait 20

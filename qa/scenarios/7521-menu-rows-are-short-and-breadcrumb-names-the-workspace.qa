@@ -1,5 +1,6 @@
 @title The View menu has no row longer than a sentence fragment, and the Cabinet and 3D breadcrumbs show the workspace
 @area Menus
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text View #1

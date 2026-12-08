@@ -1,5 +1,6 @@
 @title Parts table import: Dutch maker headers, price date, repeated order numbers, long list, palette ranking, folder picked as file
 @area Parts
+@env KOPERCAD_MENU_NAMES=1
 # Audit C-53 (palette ranking, plain error), C-54 (repeated order numbers are a visible choice) and the wider header words (made-up Dutch list).
 open_starter_example
 wait 20

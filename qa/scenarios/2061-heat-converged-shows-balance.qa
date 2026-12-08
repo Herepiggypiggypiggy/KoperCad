@@ -1,6 +1,7 @@
 @title 3D Heat: a finished run shows its heat balance under the level
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # A Quick run that settles shows "Heat balance N % off" next to the level, so the number is never hidden.
 # The Cabinet legend draws the same line only in the Cabinet view and this panel only in 3D, so the two are never on screen together.
 open qa/fixtures/cabinet-cooling-advice.novo

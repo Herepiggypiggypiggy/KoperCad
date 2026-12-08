@@ -1,6 +1,7 @@
 @title Parts table import: SE and SCHNEI are read as Schneider Electric
 @sizes 1366x768 1920x1080
 @area Parts
+@env KOPERCAD_MENU_NAMES=1
 # Two rows name the maker by a short code (real-looking order numbers, so no order-number warning); the Rows tab must show the full name and no warning.
 open_starter_example
 wait 20

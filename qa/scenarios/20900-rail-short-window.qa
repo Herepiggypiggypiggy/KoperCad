@@ -1,6 +1,7 @@
 @title Left rail on every workspace keeps its foot reachable
 @area Workspaces
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The rail scrolls above its foot (Expand) instead of running under it.
 open_starter_example
 wait 20

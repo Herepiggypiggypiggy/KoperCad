@@ -1,5 +1,6 @@
 @title Hostile: resize to tiny and huge windows with dialogs and menus open
 @area Hostile
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 key ctrl+k

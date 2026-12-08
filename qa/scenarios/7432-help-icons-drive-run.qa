@@ -1,6 +1,7 @@
 @title Help icons: Drive run carries no explanation text, the ? popup says it
 @area Simulate
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Drive run keeps one short qualifier line, its notes are behind the ? of its header (popup open in the second picture).
 open qa/fixtures/hoist-drive.novo
 wait 20

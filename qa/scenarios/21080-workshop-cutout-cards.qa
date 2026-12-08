@@ -1,5 +1,6 @@
 @title Workshop pack with door cut-outs: cut-out cards kept for inspection
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # A cabinet whose door carries cut-outs (qa/fixtures/door-cutouts.novo, made from the cabinet lesson project by the qa_fixture_from_json example): the Workshop pack also writes "1 Cut-out cards" with one card per cut-out shape; keep_file copies it next to the report.
 # The project is opened from a copy in /tmp/kopercad-qa-open-N, so the pack is written beside that copy.
 open qa/fixtures/door-cutouts.novo

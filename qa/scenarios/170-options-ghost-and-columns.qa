@@ -1,5 +1,6 @@
 @title Machine options: what the choice leaves out is ghosted, the lists name the option
 @area Options
+@env KOPERCAD_MENU_NAMES=1
 # The fixture's Cooling fan page (page 3) is only there with the Cooling fan option. With the fan off the page stays on
 # the drawing, veiled and outlined, and says why on hover; View > Layers has the switch. With the fan on the page is
 # normal and the device list and wire list carry an Option column.

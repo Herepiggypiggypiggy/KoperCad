@@ -5,3 +5,4 @@
 2026-12-07 21:00 UTC evidence on code 10e3153a: gate head and main pass 114/114, guard passes head and fails main, golden 14/14
 2026-12-07 20:10 UTC scenario 7520 restored to cover 3D selection, Cabinet and 3D submenu rows; fails on main 7b02d9d, passes on head
 2026-12-07 22:00 UTC PR 1 (#2524) merged; PR 2 built: breadcrumb workspace word, vents tooltip, EMC row, palette label-start rule + query set, scenario 7521
+2026-12-07 23:30 UTC #2545 merged; PR 3 built: menu words off by default, QA env override, scenario 7530

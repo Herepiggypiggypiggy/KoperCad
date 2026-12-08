@@ -1,6 +1,7 @@
 @title Parts database import records the file it came from
 @area Parts
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Guard for H-18: the Review queue grouped a parts-database import under "unknown file" and said the source file
 # is not named. The file name and import date are now kept with each part.
 @env KOPERCAD_QA_SLOW_READ_MS=1000

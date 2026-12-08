@@ -1,6 +1,7 @@
 @title 3D Heat: the change B - A says when A and B ran at different levels
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # A Quick run kept as A, then a Balanced run stopped part way as B: the difference includes the solver level, and the legend says so.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

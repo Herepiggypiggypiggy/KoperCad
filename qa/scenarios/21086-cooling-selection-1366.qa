@@ -1,6 +1,7 @@
 @title Cooling selection (1366): finished run, proposal, balance, closed enclosure, scrolling, Cabinet panel
 @area Heat
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Heat run of the cabinet with sized wires (Quick, so it finishes in the harness), then the Cooling selection section of the Heat panel with the run finished. The hot case holds the inside at the outside temperature: a fan is out and a cooling unit is proposed. The panel scrolls to the caveat. The same section sits in the Cabinet Temperature panel.
 open qa/fixtures/cabinet-wire-heat.novo
 wait 20

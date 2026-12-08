@@ -1,6 +1,7 @@
 @title ParaView export says to simulate first, then writes the result file
 @area Heat
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Catalog HEAT export rows had no scenario: with no result the command says why, after a run it writes the file next to the project and says it is a model.
 open qa/fixtures/cabinet-cooler-layout.novo
 wait 30

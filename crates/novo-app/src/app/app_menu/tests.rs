@@ -77,17 +77,23 @@ fn the_search_looks_across_all_areas_by_label_id_and_keyword() {
 }
 
 #[test]
-fn the_menu_words_are_shown_by_default_and_the_setting_hides_them() {
+fn the_menu_words_are_hidden_by_default_and_the_setting_shows_them() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.frame();
-    assert!(d.app.settings.show_menu_names());
-    assert!(d.app.menu_names_shown(), "wide window, default setting");
-    d.app.settings.menu_names = Some(false);
-    assert!(!d.app.menu_names_shown());
-    d.app.settings.menu_names = None;
+    assert!(!d.app.settings.show_menu_names());
+    assert!(
+        !d.app.menu_names_shown(),
+        "default setting: the app menu only"
+    );
+    d.app.settings.menu_names = Some(true);
     assert!(
         d.app.menu_names_shown(),
+        "wide window, the person chose them"
+    );
+    d.app.settings.menu_names = None;
+    assert!(
+        !d.app.menu_names_shown(),
         "no choice made: the default again"
     );
 }
@@ -110,6 +116,7 @@ fn f10_opens_the_app_menu_when_the_names_are_hidden() {
 fn f10_with_the_names_shown_moves_to_the_bar_and_opens_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.settings.menu_names = Some(true);
     d.frame();
     d.key(egui::Key::F10, egui::Modifiers::NONE);
     d.frame();

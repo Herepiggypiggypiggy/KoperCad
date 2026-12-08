@@ -1,5 +1,6 @@
 @title Parts table import (mapping, preview, add)
 @area Parts
+@env KOPERCAD_MENU_NAMES=1
 # A made-up German price list (Windows-1252, semicolons, units in headers); the native file dialog is answered by the harness.
 open_starter_example
 wait 20

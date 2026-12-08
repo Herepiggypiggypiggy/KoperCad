@@ -1,6 +1,7 @@
 @title Problem triangles T9: a parts table row that cannot be imported has a triangle with the cell detail
 @sizes 1366x768 1920x1080
 @area Parts
+@env KOPERCAD_MENU_NAMES=1
 # The row used to carry a coloured bullet and a sentence under it; now a red triangle leads the row and the detail is in its popover.
 open_starter_example
 wait 20
