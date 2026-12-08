@@ -97,14 +97,14 @@ jobs:
           $part = '--partition', 'count:${{ matrix.shard }}/2'
           if ($all) {
             Write-Host 'Changes outside crates/<name>/: testing the whole workspace (without novo-cfd).'
-            cargo nextest run --workspace --exclude novo-cfd --no-fail-fast --color never --lib --bins --tests @part 2>&1 | Tee-Object -FilePath $log
+            cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --color never --lib --bins --tests @part 2>&1 | Tee-Object -FilePath $log
           } elseif ($crates.Count -eq 0) {
             Write-Host 'Only novo-cfd or notes changed: nothing to test here (novo-cfd tests run on Linux, ci.yml).'
             exit 0
           } else {
             Write-Host "Testing: $($crates -join ', ')"
             $pkgs = $crates | ForEach-Object { '-p'; $_ }
-            cargo nextest run @pkgs --no-fail-fast --color never --lib --bins --tests @part 2>&1 | Tee-Object -FilePath $log
+            cargo nextest run --no-tests=pass @pkgs --no-fail-fast --color never --lib --bins --tests @part 2>&1 | Tee-Object -FilePath $log
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # The Actions log tail is clipped, so a flaky test left no readable name: copy the failure

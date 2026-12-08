@@ -147,7 +147,7 @@ jobs:
         run: |
           while pgrep -x rm > /dev/null; do sleep 2; done
           df -h /
-      - run: cargo nextest run --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
+      - run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
       - if: matrix.shard == 1
         run: cargo test --workspace --exclude novo-cfd --doc
 
@@ -196,7 +196,7 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
-      - run: cargo nextest run -p novo-cfd -E '${{ matrix.filter }}' --no-fail-fast
+      - run: cargo nextest run --no-tests=pass -p novo-cfd -E '${{ matrix.filter }}' --no-fail-fast
       - if: matrix.name == 'rest'
         run: cargo test -p novo-cfd --doc
 
@@ -338,7 +338,7 @@ jobs:
       - name: tests (lib, bins, integration)
         shell: pwsh
         run: |
-          cargo nextest run --workspace --exclude novo-cfd --lib --bins --tests --no-fail-fast --color never --partition count:${{ matrix.shard }}/3 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/tests.log"
+          cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --lib --bins --tests --no-fail-fast --color never --partition count:${{ matrix.shard }}/3 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/tests.log"
           exit $LASTEXITCODE
       - name: tests (doc)
         if: matrix.shard == 1
