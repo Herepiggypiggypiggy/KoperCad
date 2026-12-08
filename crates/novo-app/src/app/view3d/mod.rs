@@ -252,6 +252,7 @@ fn flow_scale_cached(cache: &mut Option<(u64, f32)>, sol: &crate::app::heat::run
 }
 
 impl View3dMode {
+    #[cfg(test)]
     /// Whether a scene build is running on the worker thread.
     pub(in crate::app) fn building_in_background(&self) -> bool {
         self.scene_job.is_some()
