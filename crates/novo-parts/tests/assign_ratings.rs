@@ -421,6 +421,51 @@ fn a_frequency_in_the_rating_text_is_not_a_voltage() {
     assert_eq!(get("OK"), Some(Confidence::Certain));
 }
 
+fn supply(order: &str, input: &str) -> CatalogPart {
+    let mut p = CatalogPart::new("Acme", order);
+    p.description = "Power supply 24 V DC, 5 A".into();
+    p.keywords = vec!["power supply".into()];
+    p.letter_codes = vec!["T".into()];
+    p.data.insert("output_voltage_v".into(), Value::Float(24.0));
+    p.data.insert("input".into(), Value::Text(input.into()));
+    p
+}
+
+#[test]
+fn a_supply_is_checked_against_its_explicit_input_voltage_only() {
+    let (mut doc, gate) = project();
+    let t = add(
+        &mut doc,
+        gate.main_page,
+        "-T7",
+        "iec/drives/frequency_converter",
+    );
+    let _ = t;
+    let psu = add(
+        &mut doc,
+        gate.main_page,
+        "-T8",
+        "iec/supplies/power_supply_dc",
+    );
+    let mut catalog = Catalog::new();
+    catalog.upsert(supply("S230", "230 V AC"));
+    catalog.upsert(supply("S400", "3 x 400 V AC"));
+    catalog.upsert(supply("SWIDE", "100 to 240 V AC"));
+    assert_eq!(
+        novo_parts::device_role(doc.project(), psu),
+        Some(novo_parts::Role::PowerSupply)
+    );
+    // voltage_v alone (the output side) is never read as the input.
+    set(&mut doc, psu, "voltage_v", Value::Float(400.0));
+    let found = orders(&catalog, &doc, psu);
+    assert!(found.iter().any(|(n, _)| n == "S230"), "{found:?}");
+    set(&mut doc, psu, "input_voltage_v", Value::Float(230.0));
+    let found = orders(&catalog, &doc, psu);
+    let get = |o: &str| found.iter().find(|(n, _)| n == o).map(|(_, c)| *c);
+    assert_eq!(get("S400"), None, "{found:?}");
+    assert!(get("S230").is_some() && get("SWIDE").is_some(), "{found:?}");
+}
+
 #[test]
 fn a_capacitor_gets_capacitors_and_a_diode_gets_diodes_certain() {
     let (mut doc, gate) = project();
