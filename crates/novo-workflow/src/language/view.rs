@@ -21,6 +21,7 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &[],
         &["onderbrekingspunten nummeren"],
     ),
+    nl("feeds.number", &[], &["voedingen nummeren"]),
     nl("wires.number", &[], &["draden nummeren", "draadnummers"]),
     nl(
         "wires.numbering",

@@ -161,44 +161,7 @@ fn cabinet(spec: &ExampleSpec, p: &Project) -> Cell {
             None => Cell::new(Status::NotApplicable, "no mounting plate in this example"),
         };
     };
-    let structure = p.structures().find(|s| s.id == id).expect("found above");
-    let tag = structure.tag.to_string();
-    let tag = tag.as_str();
-    let Some(layout) = novo_layout::model::load(p, id) else {
-        return Cell::new(Status::Missing, format!("{tag} has no mounting plate"));
-    };
-    let collisions = novo_layout::collisions(&layout.placements).len();
-    let outside = novo_layout::outside(&layout.plate, &layout.placements).len();
-    let clearance = novo_layout::clearance_violations(&layout.placements).len();
-    let duct = novo_layout::duct_overlaps(&layout.ducts, &layout.rails, &layout.placements).len();
-    let loc = Some(structure.tag.location.clone());
-    let placed: std::collections::BTreeSet<u64> = layout.placements.iter().map(|x| x.id).collect();
-    let unplaced = p
-        .devices()
-        .filter(|d| Some(&d.tag.location) == loc.as_ref())
-        .filter(|d| !matches!(d.kind, DeviceKind::TerminalStrip))
-        .filter(|d| !placed.contains(&d.id.raw()))
-        .count();
-    let (used, _) = novo_layout::fits(&layout.plate, &layout.placements);
-    let usable = layout.plate.usable().area();
-    let fill = if usable > 0.0 {
-        100.0 * used / usable
-    } else {
-        0.0
-    };
-    let cables = p.cables().count();
-    let openings = layout.openings.len();
-    let detail = format!(
-        "{} placed, {unplaced} unplaced, {collisions} collisions, {outside} outside, {clearance} clearance, {duct} duct overlaps, fill {fill:.0} % (target 35-60), {openings} cable entries for {cables} cables",
-        layout.placements.len()
-    );
-    if collisions + outside + duct > 0 {
-        Cell::new(Status::Missing, detail)
-    } else if clearance > 0 || unplaced > 0 || !(35.0..=60.0).contains(&fill) || openings == 0 {
-        Cell::new(Status::Partial, detail)
-    } else {
-        Cell::new(Status::Done, detail)
-    }
+    super::cabinet::cell(p, id)
 }
 
 fn heat(spec: &ExampleSpec, p: &Project) -> Cell {

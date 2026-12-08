@@ -32,7 +32,7 @@ impl Editor {
             }
             EditorKey::Finish => self.finish_wire_here(doc, false),
             EditorKey::FinishOpen => self.finish_wire_here(doc, true),
-            EditorKey::StartFree => self.start_free(),
+            EditorKey::StartFree => self.start_free(doc),
             EditorKey::EndOnPart => self.end_on_part(doc),
             EditorKey::NextPin => self.next_pin(doc),
             EditorKey::Rotate | EditorKey::Mirror => {

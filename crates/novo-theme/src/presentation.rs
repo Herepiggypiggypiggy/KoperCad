@@ -601,6 +601,7 @@ pub const TABLE: &[Presentation] = &[
         d(&drawn::XREF),
         "Number interruption points",
     ),
+    row("feeds.number", d(&drawn::WIRE_NUMBER), "Number feeds"),
     row("wires.autopilot", p(icons::ROBOT), "Autopilot"),
     row("wires.number", d(&drawn::WIRE_NUMBER), "Number wires"),
     row("wires.numbering", d(&drawn::WIRE_NUMBER), "Wire numbering"),

@@ -305,6 +305,7 @@ impl NovoApp {
             | "terminal.style"
             | "terminal.restore_declined" => self.terminal_edit_command(id, argument),
             "interruption.renumber" => self.renumber_interruptions(),
+            "feeds.number" => self.number_feeds(),
             "wires.autopilot" => self.open_autopilot(),
             "wires.number" => self.number_wires(),
             "wires.numbering" => self.open_numbering(

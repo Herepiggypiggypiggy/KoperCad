@@ -396,7 +396,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1960-new-cabinet-step-matches | New cabinet: the maker's STEP file for the picked enclosure matches, sizes become STEP values | Cabinet | both |  | 24 | - |
 | 1961-new-cabinet-step-differs | New cabinet: a STEP file of another article shows both numbers and the file's size wins | Cabinet | both |  | 18 | - |
 | 1962-new-cabinet-step-alone | New cabinet: a STEP file alone makes the enclosure, and a file that is not a STEP is refused in words | Cabinet | both |  | 24 | - |
-| 19690-3d-heat-shell-setup | 3D Heat: Shell setup in Vents and fans, model words visible without hovering | 3D | both |  | 21 | 22 |
+| 19690-3d-heat-shell-setup | 3D Heat: Shell setup in Vents and fans, model words visible without hovering | 3D | both |  | 23 | 22 |
 | 19691-3d-heat-shell-result | 3D Heat: Cabinet shell block after a run shows the heat split and face temperatures as model | 3D | 1366x768 | env | 29 | - |
 | 19691b-3d-heat-shell-result-1920 | 3D Heat (1920x1080): Cabinet shell block after a run shows the heat split and face temperatures as model | 3D | 1920x1080 | env | 29 | - |
 | 1990-crane-sim-cabinet-temperatures | Crane simulation example: the 3D view shows the mounting plate coloured by temperature after the heat run | Heat | 1366x768 | env | 35 | - |
@@ -731,6 +731,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21403-shortcut-sheet-lists-the-favourite-digits | Shortcut sheet lists the favourite digits 1 to 9 and finds them by search | Shell | both |  | 13 | - |
 | 21404-place-ghost-is-dropped-by-escape | Place macro: the circuit on the pointer is dropped by Esc and nothing is placed | Schematic | both |  | 26 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
+| 21500-schematic-bottom-tool-bar | Schematic: the tools sit in a bar along the bottom edge, and move left and back | Schematic | both |  | 18 | - |
 | 21501-grid-dots-visible-at-scale-15 | Grid dots stay visible at display scale 1.5: minor dot 2 px, major 3 px wide | Schematic | both | env | 5 | - |
 | 21502-grid-dots-visible-at-scale-20 | Grid dots stay visible at display scale 2: minor dot 2 px, major 4 px wide | Schematic | both | env | 5 | - |
 | 21503-grid-dots-visible-at-scale-30 | Grid dots stay visible at display scale 3: minor dot 4 px, major 6 px wide | Schematic | both | env | 5 | - |
@@ -757,6 +758,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21622-interruption-menu-goes-to-partner-1920 | Right click on an interruption point offers Go to partner | Schematic | 1920x1080 |  | 19 | - |
 | 21631-click-on-a-wire-run-shows-1-wire-in-the-status-bar | Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1366x768 |  | 37 | - |
 | 21632-click-on-a-wire-run-shows-1-wire-in-the-status-bar-1920 | (1920) Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1920x1080 |  | 37 | - |
+| 21651-two-open-ended-halves-of-a-square-join-at-their-corners | Two wires drawn by double click, meeting at their ends, join with no open end left | Schematic | 1366x768 |  | 33 | - |
+| 21652-two-open-ended-halves-of-a-square-join-at-their-corners-1920 | (1920) Two wires drawn by double click, meeting at their ends, join with no open end left | Schematic | 1920x1080 |  | 33 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |
@@ -795,6 +798,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2251-3d-heat-wall-behind-plate | 3D heat: the rear wall behind the plate can be switched on, inside and outside, and read from the Faces menu | Heat | both | env | 51 | - |
 | 2252-3d-heat-held-scale-in-project | 3D heat: a held colour scale is kept in the project, so Undo takes it back to Auto | Heat | both | env | 37 | - |
 | 226-kitting-pick-list-wording | Kitting: bought bars say to buy, rows read cleanly, and the pick list numbers are explained | Reports | both | env | 13 | - |
+| 2270-hoist-swapped-phase-wire-draws | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1366x768) | Schematic | 1366x768 | env | 32 | - |
+| 2270b-hoist-swapped-phase-wire-draws-1920 | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1920x1080) | Schematic | 1920x1080 | env | 28 | - |
+| 2271-two-phases-wire-note-offers-merge | Two defined phases on one wire: the note names both feeds and offers Merge (1366x768) | Schematic | 1366x768 | env | 33 | - |
+| 2271b-two-phases-wire-note-offers-merge-1920 | Two defined phases on one wire: the note names both feeds and offers Merge (1920x1080) | Schematic | 1920x1080 | env | 31 | - |
 | 23-learn-challenge-solved-1920 | Challenge lesson repaired by hand ends on Solved (1920x1080) | Learn | 1920x1080 |  | 26 | - |
 | 230-3d-vents-grilles-add-up | 3D vents: several small grilles count together as the way out for the proposed fan | 3D | both | env | 21 | - |
 | 231-3d-vents-at-its-limit-wording | 3D vents: a device within half a kelvin of its limit says so on the label and in the panel line | 3D | both | env | 22 | - |
@@ -926,6 +933,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both | env | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both | env | 28 | - |
 | 252910-centre-replaces-the-canvas-and-back-returns | Centre class: the Export centre replaces the drawing area, Back returns to it | Layout | both | env | 23 | - |
+| 2536-heat-panel-run-verdict-form-together | 3D Heat panel (2536): Run and the whole opened opening form are on screen together | 3D | both | env | 41 | - |
 | 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
 | 2541-3d-edit-on-big-project-keeps-the-window-live | 3D view of a 600-page project: an edit builds on a worker and the old picture stays | Scale | both | slow env | 30 | - |
 | 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |
@@ -935,10 +943,18 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2571-issues-drive-input-voltage-too-low | Issues lists "Part too small" for a 3 x 400 V drive part fed with 230 V | Parts | both |  | 10 | - |
 | 2590-contact-drag-one-device | Dragging four NC contacts places one device with four contacts | Schematic | 1366x768 |  | 22 | - |
 | 2590b-contact-drag-one-device-1920 | (1920) Dragging four NC contacts places one device with four contacts | Schematic | 1920x1080 |  | 22 | - |
+| 2591-convert-contacts-to-3-pole | Coil on a power feed card: Convert turns the one-pole contacts into one 3-pole device | Schematic | 1366x768 |  | 36 | - |
+| 2591b-convert-contacts-to-3-pole-1920 | (1920) Coil on a power feed card: Convert turns the one-pole contacts into one 3-pole device | Schematic | 1920x1080 |  | 36 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
+| 260001-coil-transformer-is-the-basic-transformer | Transformers: tr1 from the command field places the coil-style transformer | Schematic | both |  | 16 | - |
+| 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
+| 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |
+| 2607-contact-row-references-1366 | Three contacts of -K1 in a row: one tag, the coil location at one place by each | Schematic | 1366x768 |  | 8 | - |
+| 2607b-contact-row-references-1920 | Three contacts of -K1 in a row: one tag, the coil location at one place by each | Schematic | 1920x1080 |  | 8 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
+| 26110-crane-wires-stay-in-ducts | Cabinet: wires run inside the ducts, none is drawn beside them | Cabinet | both |  | 21 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |
@@ -1104,7 +1120,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 614390-assembly-heat-tab | Calculations: Assembly heat tab (example cabinet, statements, busbars, wiring) | Calculations | both | env | 30 | - |
 | 614391-assembly-heat-warm-room | Calculations: Assembly heat in a 45 C room cuts the surface limit | Calculations | 1366x768 | env | 16 | - |
 | 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 | env | 19 | - |
-| 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 60 | - |
+| 614393-assembly-heat-project-wires | Calculations: Assembly heat can take the cabinet's power wires from the project | Calculations | both | env | 12 | - |
+| 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 62 | - |
+| 61441-assembly-heat-verdict-kept | Assembly (IEC 61439): 10.10 keeps the heat calculation verdict, shows it as an estimate and undo removes it | Check | both |  | 25 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |
@@ -1115,6 +1133,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 616203b-standards-insulation-method-a-traces-common-1920 | Control insulation method a) finds a common conductor that is not on protective earth | Reports | 1920x1080 |  | 21 | - |
 | 616210-standards-installation-info-and-main-document | IEC 60204-1 lists the installation information and main document rules (17.2) and names its basis | Reports | 1366x768 |  | 20 | - |
 | 616210b-standards-installation-info-and-main-document-1920 | IEC 60204-1 lists the installation information and main document rules (17.2) and names its basis | Reports | 1920x1080 |  | 16 | - |
+| 616220-number-feeds-shift-n-four-and-five | Shift+N numbers four feeds L1 L2 L3 PE and five feeds L1 L2 L3 N PE | Schematic | both |  | 51 | - |
 | 61b-potential-chip-low-1920 | Potential chip menu works with the feed low on the canvas (RM-12) | Schematic | 1920x1080 |  | 20 | - |
 | 61c-text-stress-matrix-1920 | Text stress matrix: every case page, fitted and zoomed (look at the pictures for text on text) | Schematic | 1920x1080 | slow | 578 | - |
 | 62-standards-pill-note | Standards findings are labelled in the Issues list (B-12) | Reports | both |  | 20 | - |
@@ -1225,10 +1244,11 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 7440b-dock-stack-top-3d-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (3d, 1920x1080) | Windows | 1920x1080 |  | 40 | - |
 | 7440c-dock-stack-top-cabinet-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (cabinet, 1920x1080) | Windows | 1920x1080 |  | 30 | - |
 | 7440d-dock-stack-top-schematic-1920 | Docked windows stack from the top: windows open in the right strip, fold and unfold in place, order stays (schematic, 1920x1080) | Windows | 1920x1080 |  | 28 | - |
-| 75-3d-heat-vents | 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed | 3D | both | env | 112 | - |
+| 75-3d-heat-vents | 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed | 3D | 1366x768 | env | 119 | - |
 | 7520-one-home-menu-rows | One home: the View menu has no 3D, Cabinet or heat rows that the rails carry, Edit keeps Undo | Menus | both | env | 38 | - |
 | 7521-menu-rows-are-short-and-breadcrumb-names-the-workspace | The View menu has no row longer than a sentence fragment, and the Cabinet and 3D breadcrumbs show the workspace | Menus | both | env | 16 | - |
 | 7530-menu-words-hidden-app-menu-has-them | Default top bar: no menu words beside the mark, the app menu behind the mark holds every area | Menus | both |  | 12 | - |
+| 75b-3d-heat-vents-1920 | 3D Heat (1920): vents and fans drawn in the cabinet, airflow coloured by speed | 3D | 1920x1080 | env | 119 | - |
 | 76-about-dialog | About dialog, licence and support links | Start | both |  | 19 | - |
 | 760-gallery-mcc | Example gallery: motor control centre | Examples | both | env | 54 | - |
 | 7600-3d-flag-popover-1366x768 | 3D view: click on the problem triangle of -K1 opens Locate and Waive | 3D | 1366x768 |  | 14 | - |
@@ -1427,4 +1447,5 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9946-save-as-macro-command-before-lesson | Ctrl+K "save as macro" lists the command before the lesson | Palette | both |  | 9 | 14 |
 | 9950-navigator-cabinet-chevron-folds-1366 | Navigator (1366x768): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1366x768 | env | 25 | - |
 | 9951-navigator-cabinet-chevron-folds-1920 | Navigator (1920x1080): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1920x1080 | env | 25 | - |
+| 9962-gallery-door-derived-cabinet | Roller door spec: cabinet size is derived from the parts | Examples | both | env | 18 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |

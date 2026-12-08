@@ -241,8 +241,22 @@ pub(super) fn join_left_plan(
     }
 }
 
+/// Whether `device` already has two or more symbols side by side on one row
+/// of a page: clearing its tag there has nothing left to join, because they
+/// are one device already (a drag of contacts places them that way).
+pub(super) fn already_joined(project: &Project, device: DeviceId) -> bool {
+    let mine = project.symbols_of_device(device);
+    mine.iter().any(|a| {
+        mine.iter().any(|b| {
+            a.id != b.id
+                && a.page == b.page
+                && (a.placement.origin.y - b.placement.origin.y).abs() <= ROW_TOLERANCE
+        })
+    })
+}
+
 /// Starts of the notices that say an edit worked.
-pub(super) const SUCCESS_NOTICES: &[&str] = &["Linked to"];
+pub(super) const SUCCESS_NOTICES: &[&str] = &["Linked to", "Merge "];
 
 /// The reason shown when a line would lie over another wire.
 /// Why a wire between these two ends is refused: the two pins are already
