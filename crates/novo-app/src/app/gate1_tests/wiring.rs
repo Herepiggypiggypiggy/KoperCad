@@ -464,6 +464,63 @@ fn number_automatically_renumbers_interruption_points_in_one_undo_step() {
 }
 
 #[test]
+fn shift_n_numbers_selected_feeds_l1_l2_l3_pe_and_n_only_for_five() {
+    use novo_core::{Pin, PotentialKind, SymbolRole};
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let page = d.app.current_page().unwrap();
+    let (feeds, _) = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("feeds", |tx| {
+            let mut ids = Vec::new();
+            for i in 0..4 {
+                let pot = tx.add_potential(&format!("X{i}"), PotentialKind::Line)?;
+                ids.push(tx.place_symbol(
+                    page,
+                    novo_editor::potential::FEED_SYMBOL,
+                    novo_core::Placement::at(Point::new(40.0 + 30.0 * f64::from(i), 60.0)),
+                    vec![Pin::new("1", 0.0, 8.0)],
+                    SymbolRole::PotentialFeed { potential: pot },
+                )?);
+            }
+            Ok(ids)
+        })
+        .unwrap();
+    d.frame();
+    let name = |d: &Drive, f: SymbolId| {
+        let SymbolRole::PotentialFeed { potential } = d.doc().project().symbol(f).unwrap().role
+        else {
+            panic!()
+        };
+        d.doc().project().potential(potential).unwrap().name.clone()
+    };
+    {
+        let view = d.app.canvas.schematic().expect("editor");
+        view.canvas.selection.clear();
+        view.canvas.selection.apply(
+            feeds
+                .iter()
+                .map(|&f| novo_canvas::model::item_id(AnyId::Symbol(f))),
+            novo_canvas::SelectOp::Replace,
+        );
+    }
+    d.frame();
+    d.key(egui::Key::N, egui::Modifiers::SHIFT);
+    d.frame();
+    let got: Vec<String> = feeds.iter().map(|&f| name(&d, f)).collect();
+    assert_eq!(got, ["L1", "L2", "L3", "PE"], "four feeds: no N yet");
+    d.app.run(&ctx, Action::Undo);
+    d.frame();
+    assert_eq!(name(&d, feeds[0]), "X0", "one undo step");
+}
+
+#[test]
 fn a_pe_terminal_set_by_hand_carries_the_override_diamond() {
     use novo_canvas::MarkKind;
     use novo_core::{PeOverride, SymbolRole, TerminalKind};

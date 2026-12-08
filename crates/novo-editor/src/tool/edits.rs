@@ -484,6 +484,31 @@ impl Editor {
         })
     }
 
+    /// "Number feeds" (Shift+N, right-click a feed): names the selected
+    /// feeds L1, L2, L3, then PE, and N before PE when there are five. One
+    /// undo step. Returns how many feeds changed, or the refusal text.
+    pub fn number_feeds(
+        &mut self,
+        doc: &mut Document,
+        feeds: &[novo_core::SymbolId],
+    ) -> Result<usize, String> {
+        let symbols = FeedSymbols {
+            line: self.catalog.in_pack(FEED_SYMBOL),
+            earth: self.catalog.in_pack(FEED_PE_SYMBOL),
+        };
+        let mut outcome: Result<usize, String> = Ok(0);
+        let ran = self.run(doc, "Number feeds", |tx| {
+            outcome = potential::number_feeds(tx, feeds, &symbols)?;
+            Ok(())
+        });
+        match (&outcome, ran) {
+            (Ok(0), _) => outcome,
+            (Ok(_), true) => outcome,
+            (Ok(_), false) => Err(self.notice.clone().unwrap_or_else(|| "Refused".into())),
+            (Err(_), _) => outcome,
+        }
+    }
+
     /// Right-click wires, Override potential: each wire takes `spec` for
     /// itself, or with `None` goes back to what its net carries. One step.
     pub fn override_wire_potential(
