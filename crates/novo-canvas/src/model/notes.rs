@@ -112,6 +112,9 @@ pub(super) struct NoteSlot {
     fade: NoteFade,
     /// The note still overlaps a wire, a symbol or text at `at`.
     crossed: bool,
+    /// Drawing data (a part and rating text) that keeps off the page frame,
+    /// like a tag does; a cross reference may cross it.
+    off_frame: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -435,6 +438,7 @@ impl PageScene {
                 moved: offset.is_some(),
                 fade: note.fade,
                 crossed: false,
+                off_frame: note.anchor == NoteAnchor::Part,
             }
         } else {
             let ink = item
@@ -463,6 +467,7 @@ impl PageScene {
                 moved: offset.is_some(),
                 fade: note.fade,
                 crossed: false,
+                off_frame: note.anchor == NoteAnchor::Part,
             }
         };
         (slot.at, slot.crossed) = self.chosen_place(&slot, item, id);
@@ -608,9 +613,24 @@ impl PageScene {
             return (preferred, obstacles.blocks(&p, &l));
         }
         let height = self.style.tag_height;
+        // A part text stays inside the frame and off its lines, the way a
+        // tag does (`place_tags`).
+        let on_frame = |labels: &[Label]| {
+            slot.off_frame
+                && self.scene.sheet().is_some_and(|sheet| {
+                    labels.iter().any(|l| {
+                        let b = l.bounds().expand(crate::note_place::PAD);
+                        !(sheet.rect.contains_point(b.min) && sheet.rect.contains_point(b.max))
+                            || sheet
+                                .lines
+                                .iter()
+                                .any(|(p, q)| crate::geom::segment_intersects_aabb(*p, *q, &b))
+                    })
+                })
+        };
         for at in crate::note_place::candidates(preferred, &slot.ink, height) {
             let (p, l) = self.note_parts(slot, at, false);
-            if !obstacles.blocks(&p, &l) {
+            if !on_frame(&l) && !obstacles.blocks(&p, &l) {
                 return (at, false);
             }
         }
@@ -804,11 +824,13 @@ impl PageScene {
                         0.2
                     };
                     let y = b.max.y + gap * h;
-                    // A tag left of its symbol (right-aligned) keeps the
+                    // A tag left of its symbol (right-aligned) keeps a part
                     // note on its right edge, so it grows away from the
                     // symbol like the tag does.
                     match t.anchor {
-                        Anchor::TopRight | Anchor::CenterRight | Anchor::BottomRight => {
+                        Anchor::TopRight | Anchor::CenterRight | Anchor::BottomRight
+                            if note.anchor == NoteAnchor::Part =>
+                        {
                             (Vec2::new(b.max.x, y), Anchor::TopRight)
                         }
                         _ => (Vec2::new(b.min.x, y), Anchor::TopLeft),
