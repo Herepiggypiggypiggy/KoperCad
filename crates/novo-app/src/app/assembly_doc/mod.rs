@@ -41,10 +41,14 @@ struct Form {
     by: String,
     date: String,
     reference: String,
+    /// 0 pass, 1 fail, 2 not applicable, [`UNSET`] until chosen.
     result: usize,
     value: String,
     note: String,
 }
+
+/// No result chosen yet: no segment lit, nothing to save.
+const UNSET: usize = 3;
 
 impl Form {
     fn blank(by: &str) -> Form {
@@ -53,7 +57,7 @@ impl Form {
             by: by.to_owned(),
             date: super::revisions::today(),
             reference: String::new(),
-            result: 0,
+            result: UNSET,
             value: String::new(),
             note: String::new(),
         }
@@ -406,7 +410,12 @@ fn record_form(
             ui.end_row();
         });
     ui.horizontal(|ui| {
-        if widgets::primary_button(ui, "Save record").clicked() {
+        let can_save = form.result < UNSET;
+        if ui
+            .add_enabled_ui(can_save, |ui| widgets::primary_button(ui, "Save record"))
+            .inner
+            .clicked()
+        {
             win.last_by = form.by.clone();
             edits.push(Edit::Set(
                 key.clone(),
@@ -416,7 +425,7 @@ fn record_form(
         }
         if widgets::ghost_button(ui, "Clear record").clicked() {
             edits.push(Edit::Set(key.clone(), None, "Clear assembly verification"));
-            form.result = 0;
+            form.result = UNSET;
         }
     });
     win.form = Some(form);

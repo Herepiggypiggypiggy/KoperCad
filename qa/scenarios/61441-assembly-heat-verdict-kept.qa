@@ -14,6 +14,7 @@ wait 6
 click_text "Temperature rise"
 wait 4
 expect "no temperature rise result yet"
+expect_disabled "Save record"
 shot heat-open
 click_text "Calculate heat rise"
 wait 10
