@@ -81,7 +81,7 @@ impl NovoApp {
                 super::dialog_ui::explained(ui, "Ticked standards", "Each standard you tick adds its findings to the Issues list and to the count in the top bar.");
                 ui.add_space(6.0);
                 novo_theme::widgets::section_label(ui, "Assumptions");
-                ui.horizontal_wrapped(|ui| {
+                ui.horizontal(|ui| {
                     ui.label("Wires with no installation method:");
                     let choices = [
                         (String::new(), "not stated"),
@@ -138,15 +138,16 @@ ui.weak(
                     "The report assists the engineer: the rules are a subset of the standard, not a certification. IEC 60204-1 clause numbers were read in the 2018 edition; NFPA 79 and UL 508A clause numbers are unverified, and verdicts marked planning value rest on numbers not yet checked against your licensed standard.",
                 );
                 ui.add_space(6.0);
-                // The dialog itself scrolls, so the lines sit in it directly.
-                for (bold, text) in &lines {
-                    if *bold {
-                        ui.add_space(4.0);
-                        novo_theme::widgets::section_label(ui, text);
-                    } else {
-                        ui.label(text);
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    for (bold, text) in &lines {
+                        if *bold {
+                            ui.add_space(4.0);
+                            novo_theme::widgets::section_label(ui, text);
+                        } else {
+                            ui.label(text);
+                        }
                     }
-                }
+                });
             });
         for (id, rect, label, clicked) in marks {
             self.anchor_clicked(id, rect, label, clicked);
