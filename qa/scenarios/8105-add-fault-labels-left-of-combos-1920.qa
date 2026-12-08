@@ -5,7 +5,7 @@ open qa/fixtures/coil-open-return.novo
 wait 30
 key Escape
 wait 5
-click 675 300 right
+click 694 250 right
 wait 10
 wait 10
 shot menu

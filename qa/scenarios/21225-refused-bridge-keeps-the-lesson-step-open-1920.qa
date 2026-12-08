@@ -21,12 +21,12 @@ wait 30
 try click_text "Next"
 wait 20
 shot 01-before-select
-click 770 494
+click 903 332
 wait 6
-click 866 494 shift
+click 1036 332 shift
 wait 6
 expect "2 selected"
-click 866 494 right
+click 1036 332 right
 wait 10
 shot 02-menu
 click_text "Connect terminals"

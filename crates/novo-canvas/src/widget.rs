@@ -707,7 +707,7 @@ impl CanvasView {
         // by the drawing. Any other view is the person's own and stays.
         let target = if inside(self, &sheet) {
             sheet
-        } else if inside(self, &content) {
+        } else if inside(self, &content) && self.shows_the_drawing_fit(scene) {
             content.expand(EDGE / self.viewport.zoom.max(f32::EPSILON))
         } else {
             return;
@@ -739,6 +739,16 @@ impl CanvasView {
             before,
             after: (self.viewport.center, zoom),
         });
+    }
+
+    /// True when the view is exactly the fit to the drawing (the usual first
+    /// view), not a view of the whole sheet or one the person arranged.
+    fn shows_the_drawing_fit(&mut self, scene: &Scene) -> bool {
+        let now = (self.viewport.center, self.viewport.zoom);
+        self.fit_scene(scene, Fit::Content);
+        let fit = (self.viewport.center, self.viewport.zoom);
+        (self.viewport.center, self.viewport.zoom) = now;
+        (fit.0 - now.0).abs().max_element() * now.1 <= 1.0 && (fit.1 - now.1).abs() <= now.1 * 1e-4
     }
 
     /// Brings the scene into view: the whole of it, or on a page the
@@ -2517,6 +2527,33 @@ mod tests {
         view.make_room_for_card(&scene);
         assert!((view.viewport.center - before).length() < 0.01);
         assert!(view.card_shift.is_none());
+    }
+
+    #[test]
+    fn a_card_leaves_a_view_that_is_not_the_drawing_fit_where_it_is() {
+        // Closer than the sheet fit, so the sheet no longer fits, but not the
+        // fit to the drawing either; the drawing sits where the card would
+        // cover it. The view is the person's own and the card moves nothing.
+        let scene = column_scene(16.0, 116.0);
+        let mut view = CanvasView::new();
+        view.viewport.size = Vec2::new(1366.0, 700.0);
+        view.fit_scene(&scene, Fit::Sheet);
+        view.viewport.zoom *= 1.25;
+        let content = scene.content_bounds();
+        let at = view.viewport.world_to_screen(content.max).x;
+        view.viewport.center.x += (at - (1366.0 - 100.0)) / view.viewport.zoom;
+        let mid = view.viewport.world_to_screen(content.center()).y;
+        view.viewport.center.y += (mid - 350.0) / view.viewport.zoom;
+        let sheet = scene.sheet().map(|s| s.rect).unwrap();
+        let (lo, hi) = (
+            view.viewport.world_to_screen(sheet.min),
+            view.viewport.world_to_screen(sheet.max),
+        );
+        assert!(lo.x < 0.0 || hi.x > 1366.0, "the sheet must not fit");
+        let before = (view.viewport.center, view.viewport.zoom);
+        view.card_room = [0.0, 300.0];
+        view.make_room_for_card(&scene);
+        assert_eq!((view.viewport.center, view.viewport.zoom), before);
     }
 
     #[test]

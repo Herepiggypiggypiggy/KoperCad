@@ -8,7 +8,7 @@ key F8
 wait 10
 shot probe
 # The error and the warning of the first -K1 sit on one spot (1366x768).
-click 338 136
+click 191 168
 wait 10
 shot popover
 expect "1 of 2"

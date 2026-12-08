@@ -15,8 +15,8 @@ click 300 200
 key Home
 wait 20
 shot a-before
-click 560 640
-click 893 600 shift
+click 573 657
+click 940 612 shift
 wait 10
 shot b-two-selected
 wait 20

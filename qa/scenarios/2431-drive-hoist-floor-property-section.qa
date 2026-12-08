@@ -10,7 +10,7 @@ wait 5
 key Home
 wait 30
 shot overview
-click 392 229
+click 189 353
 wait 30
 shot motor-selected
 expect "Drive hoist"

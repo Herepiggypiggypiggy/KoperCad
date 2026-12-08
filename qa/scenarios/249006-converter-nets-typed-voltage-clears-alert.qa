@@ -4,7 +4,7 @@
 # -T1 states no voltage, so Issues lists it. Select -T1, open Calculation inputs, type 24 as Output voltage: the row for -T1 goes, the one for -T3 stays. Guard: fails on a program with no Output voltage input or an alert that does not follow it.
 open qa/fixtures/converter-nets.kopercad
 wait 30
-click 359 237
+click 166 293
 wait 10
 click 1100 310
 wait 10
