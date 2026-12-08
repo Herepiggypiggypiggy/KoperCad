@@ -47,9 +47,15 @@ key Enter
 wait 20
 expect "3  Fan"
 shot added-by-command
+# An opened form takes the panel and scrolls its row to the top: scroll back up to the rows.
+scroll 1300 450 400
+wait 10
 click_text "2  Grille, in the right wall"
 wait 10
 expect "Free area"
+# An opened form takes the panel and scrolls its row to the top: scroll back up to the rows.
+scroll 1300 450 400
+wait 10
 click_text "1  Filter fan, in the door"
 wait 10
 expect "Blows"
@@ -76,13 +82,16 @@ check_blank airflow-result
 check_layout
 wait_s 5
 shot after-run
+# The opened form fills the panel: scroll down to the operating point line under it.
+scroll 1300 450 -100
+wait 10
 expect "at free air; this run moves about"
-move 170 560
+move 1300 450
 wait 5
-scroll 170 560 -200
+scroll 1300 450 -200
 wait 10
 shot operating-point
-scroll 170 560 200
+scroll 1300 450 900
 wait 10
 click_text "Cooling selection"
 wait 10

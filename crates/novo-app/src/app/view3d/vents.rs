@@ -100,6 +100,21 @@ pub(in crate::app) fn proposal(
     }
 }
 
+/// The "Add opening" menu: presets that work (air in low, out high).
+fn add_menu(ui: &mut egui::Ui, settings: &mut HeatSettings, e: &Enclosure) {
+    ui.menu_button("Add opening", |ui| {
+        ui.set_min_width(250.0);
+        for p in VentSpec::presets(e) {
+            if ui.button(p.name).on_hover_text(p.hint).clicked() {
+                settings.add(p.spec);
+                ui.close();
+            }
+        }
+    })
+    .response
+    .on_hover_text("Grilles and fans in places that work: air in low, out high");
+}
+
 fn body(
     ui: &mut egui::Ui,
     settings: &mut HeatSettings,
@@ -148,17 +163,9 @@ fn body(
     ui.scope(|ui| {
         ui.horizontal_wrapped(|ui| {
             ui.label(egui::RichText::new("Vents and fans").small().strong());
-            ui.menu_button("Add opening", |ui| {
-                ui.set_min_width(250.0);
-                for p in VentSpec::presets(e) {
-                    if ui.button(p.name).on_hover_text(p.hint).clicked() {
-                        settings.add(p.spec);
-                        ui.close();
-                    }
-                }
-            })
-            .response
-            .on_hover_text("Grilles and fans in places that work: air in low, out high");
+            if settings.selected.is_none() {
+                add_menu(ui, settings, e);
+            }
         });
     });
     if stale {
@@ -215,6 +222,10 @@ fn body(
                 (Role::Open, _) => "direction after a run".into(),
             };
             ui.label(muted(&tag));
+            if open {
+                // The top button is hidden while a form is open, so it stays in reach here.
+                add_menu(ui, settings, e);
+            }
             if spec.is_thin_fan() {
                 ui.colored_label(crate::theme::ui_palette().warning, "⚠ thin fan");
             }
@@ -270,9 +281,11 @@ fn body(
                 .filter(|(n, _)| *n == i)
                 .unwrap_or((i, 0));
             if frames < 20 {
+                let top = block_top;
+                let bottom = ui.cursor().top();
                 let r = egui::Rect::from_min_max(
-                    egui::pos2(ui.max_rect().left(), block_top),
-                    egui::pos2(ui.max_rect().right(), ui.cursor().top()),
+                    egui::pos2(ui.max_rect().left(), top),
+                    egui::pos2(ui.max_rect().right(), bottom),
                 );
                 ui.scroll_to_rect(r, Some(egui::Align::TOP));
                 ui.ctx()

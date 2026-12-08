@@ -2581,7 +2581,7 @@ fn legend(
                         ui.label(small(m, crate::theme::ui_palette().warning));
                     }
                 }
-                crate::app::heat::cooling::show(ui, sol, cooling, stale, false, false);
+                crate::app::heat::cooling::show(ui, sol, cooling, stale, false);
                 // The headline fits the narrow panel; what it rests on is
                 // on hover here and in full in the 3D Heat panel.
                 if let Some((head, basis)) = sol.wire_notes.split_first() {
