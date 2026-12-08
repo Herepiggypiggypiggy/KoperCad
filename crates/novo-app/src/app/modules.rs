@@ -122,6 +122,7 @@ mod strip_grouping_tests;
 mod supply_feeds;
 mod symbol_folder;
 mod symbol_preview;
+mod system_open;
 mod template;
 mod terminal_edit;
 mod terminals;

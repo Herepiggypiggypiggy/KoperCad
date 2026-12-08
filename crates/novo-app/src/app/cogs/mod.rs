@@ -573,31 +573,9 @@ fn cog_title(file: &str) -> &str {
     file.strip_suffix(".cog.toml").unwrap_or(file)
 }
 
-/// Opens the folder in the system's file manager. The helper is started and then waited for on a
-/// small thread, so the finished child is reaped instead of left behind as a zombie (Unix).
+/// Opens the folder in the system's file manager.
 fn open_folder(path: &Path) -> std::io::Result<()> {
-    #[cfg(windows)]
-    let program = std::path::PathBuf::from(
-        std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into()),
-    )
-    .join("explorer.exe");
-    #[cfg(target_os = "macos")]
-    let program = "open";
-    #[cfg(not(any(windows, target_os = "macos")))]
-    let program = "xdg-open";
-    let mut command = std::process::Command::new(program);
-    command.arg(path);
-    spawn_reaped(command).map(|_| ())
-}
-
-/// Starts `command` and waits for it on a thread of its own; the handle ends when the child did.
-fn spawn_reaped(
-    mut command: std::process::Command,
-) -> std::io::Result<std::thread::JoinHandle<()>> {
-    let mut child = command.spawn()?;
-    Ok(std::thread::spawn(move || {
-        let _ = child.wait();
-    }))
+    super::system_open::open_path(path)
 }
 
 /// What every running cog senses and does, and what is wrong with it.
