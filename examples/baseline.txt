@@ -248,10 +248,10 @@ template-crane	G-cabinet	n/a
 template-crane	G-heat	n/a
 template-crane	G-sim	partial
 template-crane	G-plc	n/a
-template-crane	G-golden	missing
-template-crane	G-outputs	partial
+template-crane	G-golden	done
+template-crane	G-outputs	done
 template-crane	G-visual	partial
-template-crane	G-docs	missing
+template-crane	G-docs	done
 template-crane	1 Structure	done
 template-crane	2 Pages	done
 template-crane	3 Symbols and devices	done
@@ -263,7 +263,7 @@ template-crane	8 Cabinet	n/a
 template-crane	9 Heat and airflow	n/a
 template-crane	10 Simulation	partial
 template-crane	11 Norms and checks	partial
-template-crane	12 Outputs and teaching	missing
+template-crane	12 Outputs and teaching	done
 template-pump-station	G-build	done
 template-pump-station	G-checks	partial
 template-pump-station	G-wiring	missing
@@ -272,10 +272,10 @@ template-pump-station	G-cabinet	n/a
 template-pump-station	G-heat	n/a
 template-pump-station	G-sim	partial
 template-pump-station	G-plc	n/a
-template-pump-station	G-golden	missing
-template-pump-station	G-outputs	partial
+template-pump-station	G-golden	done
+template-pump-station	G-outputs	done
 template-pump-station	G-visual	partial
-template-pump-station	G-docs	missing
+template-pump-station	G-docs	done
 template-pump-station	1 Structure	done
 template-pump-station	2 Pages	done
 template-pump-station	3 Symbols and devices	done
@@ -287,7 +287,7 @@ template-pump-station	8 Cabinet	n/a
 template-pump-station	9 Heat and airflow	n/a
 template-pump-station	10 Simulation	partial
 template-pump-station	11 Norms and checks	partial
-template-pump-station	12 Outputs and teaching	missing
+template-pump-station	12 Outputs and teaching	done
 template-motor-control-centre	G-build	done
 template-motor-control-centre	G-checks	partial
 template-motor-control-centre	G-wiring	missing
@@ -296,10 +296,10 @@ template-motor-control-centre	G-cabinet	n/a
 template-motor-control-centre	G-heat	n/a
 template-motor-control-centre	G-sim	partial
 template-motor-control-centre	G-plc	n/a
-template-motor-control-centre	G-golden	missing
-template-motor-control-centre	G-outputs	partial
+template-motor-control-centre	G-golden	done
+template-motor-control-centre	G-outputs	done
 template-motor-control-centre	G-visual	partial
-template-motor-control-centre	G-docs	missing
+template-motor-control-centre	G-docs	done
 template-motor-control-centre	1 Structure	done
 template-motor-control-centre	2 Pages	done
 template-motor-control-centre	3 Symbols and devices	done
@@ -311,4 +311,4 @@ template-motor-control-centre	8 Cabinet	n/a
 template-motor-control-centre	9 Heat and airflow	n/a
 template-motor-control-centre	10 Simulation	partial
 template-motor-control-centre	11 Norms and checks	partial
-template-motor-control-centre	12 Outputs and teaching	missing
+template-motor-control-centre	12 Outputs and teaching	done

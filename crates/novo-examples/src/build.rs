@@ -398,7 +398,9 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
             tx.set_property(
                 cab,
                 novo_layout::entries::key(&e.name),
-                Some(novo_core::Value::Text(e.text(c.plate_width, c.plate_height))),
+                Some(novo_core::Value::Text(
+                    e.text(c.plate_width, c.plate_height),
+                )),
             )?;
         }
     }
