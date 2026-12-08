@@ -136,4 +136,55 @@ fn the_sim_gate_runs_the_walkthroughs_and_fails_a_wrong_expectation() {
         &roots(&std::env::temp_dir().join("novo-examples-sim-none")),
     );
     assert_eq!(none.gate(Gate::Sim).status, Status::Partial);
+
+/// The ratchet CI runs: no gate or component group of any shipped example may be worse than
+/// `examples/baseline.txt`. A change that improves a cell should run
+/// `kopercad-cli example baseline --update` so the better state is kept.
+#[test]
+fn the_scorecard_is_not_worse_than_the_baseline() {
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let baseline = std::fs::read_to_string(repo.join("examples/baseline.txt"))
+        .expect("examples/baseline.txt (kopercad-cli example baseline --update)");
+    let roots = Roots { repo };
+    let reports: Vec<_> = novo_examples::registry()
+        .iter()
+        .map(|s| gates::run(s, &roots))
+        .collect();
+    let worse = gates::baseline::regressions(&baseline, &reports);
+    assert!(
+        worse.is_empty(),
+        "worse than the baseline:\n{}",
+        worse.join("\n")
+    );
+}
+
+#[test]
+fn the_baseline_catches_a_cell_that_got_worse() {
+    let dir = std::env::temp_dir().join("novo-examples-baseline");
+    let reports = vec![gates::run(&spec(), &roots(&dir))];
+    let text = gates::baseline::render(&reports);
+    assert!(gates::baseline::regressions(&text, &reports).is_empty());
+    // Pretend the checks gate used to be done and the build was done: now make build look worse.
+    let better = text.replace(
+        "starter-test\tG-golden\tmissing",
+        "starter-test\tG-golden\tdone",
+    );
+    let worse = gates::baseline::regressions(&better, &reports);
+    assert_eq!(worse.len(), 1, "{worse:?}");
+    assert!(worse[0].contains("G-golden was done, is now missing"));
+}
+
+#[test]
+fn a_removed_cell_or_example_is_flagged() {
+    let dir = std::env::temp_dir().join("novo-examples-baseline-removed");
+    let reports = vec![gates::run(&spec(), &roots(&dir))];
+    let text = gates::baseline::render(&reports);
+    // The example is gone from the registry: every recorded cell is reported.
+    let gone = gates::baseline::regressions(&text, &[]);
+    assert_eq!(gone.len(), 24, "{gone:?}");
+    assert!(gone[0].contains("no longer measured"));
+    // One more recorded cell than measured is one report.
+    let extra = format!("{text}starter-test\tG-invented\tdone\n");
+    let one = gates::baseline::regressions(&extra, &reports);
+    assert_eq!(one.len(), 1, "{one:?}");
 }

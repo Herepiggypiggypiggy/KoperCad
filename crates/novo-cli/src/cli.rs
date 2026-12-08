@@ -227,6 +227,16 @@ pub(crate) enum Example {
         #[arg(long)]
         number: u32,
     },
+    /// Compare the scorecard with `examples/baseline.txt`: exits with 1 when any gate or component
+    /// group is worse than recorded. With `--update` it records the current state instead.
+    Baseline {
+        #[command(flatten)]
+        opts: ExampleOptions,
+        /// Rewrite the baseline from the current scorecard (only when cells got better or an
+        /// example was added or removed on purpose).
+        #[arg(long)]
+        update: bool,
+    },
     /// Every example and template against every gate and group, as Markdown (or JSON).
     Scorecard {
         #[command(flatten)]
