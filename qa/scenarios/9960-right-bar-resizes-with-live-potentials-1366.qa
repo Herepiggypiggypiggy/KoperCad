@@ -1,0 +1,32 @@
+@title The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1366x768)
+@area Windows
+@sizes 1366x768
+open_starter_example
+wait 30
+click 353 246
+wait 40
+click 1309 128
+wait 30
+expect "Siemens"
+key ctrl+k
+wait 4
+text live potentials
+wait 6
+key Enter
+wait 40
+shot live-open
+check_layout
+# Dock Live potentials under the Inspector, both open with content.
+click 285 90
+wait 40
+shot both-docked
+check_layout
+# Drag the bar's left edge over the content: wider, then narrower.
+drag 1020 250 900 250
+wait 20
+shot wider
+check_layout
+drag 847 250 1100 250
+wait 20
+shot narrower
+check_layout
