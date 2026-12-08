@@ -1,13 +1,60 @@
 {
-  "format": 1,
-  "name": "Emergency stop ok relay and drive command",
-  "description": "With the emergency stop released the 'emergency stop ok' relay is on; pressing the emergency stop drops it and with it the filler line contactor.",
-  "tail": 0.5,
-  "steps": [
-    {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K9", "on": true}, "note": "emergency stop released"},
-    {"t": 1.0, "do": "operate", "device": "-S0", "operated": true, "note": "emergency stop pressed"},
-    {"t": 1.5, "do": "expect", "check": {"what": "coil", "device": "-K9", "on": false}},
-    {"t": 2.0, "do": "operate", "device": "-S0", "operated": false, "note": "released again"},
-    {"t": 2.5, "do": "expect", "check": {"what": "coil", "device": "-K9", "on": true}}
-  ]
+ "format": 1,
+ "name": "Emergency stop ok relay and drive command",
+ "description": "With the emergency stop released the 'emergency stop ok' relay is on; pressing the emergency stop drops it and with it the filler line contactor.",
+ "tail": 0.5,
+ "steps": [
+  {
+   "t": 0.5,
+   "do": "expect",
+   "check": {
+    "what": "coil",
+    "device": "-K9",
+    "on": true
+   },
+   "note": "emergency stop released"
+  },
+  {
+   "t": 1.0,
+   "do": "operate",
+   "device": "-S0",
+   "operated": true,
+   "note": "emergency stop pressed"
+  },
+  {
+   "t": 0.5,
+   "do": "expect",
+   "check": {
+    "what": "coil",
+    "device": "-K5",
+    "on": false
+   },
+   "note": "no PLC output yet: the filler line contactor is out"
+  },
+  {
+   "t": 1.5,
+   "do": "expect",
+   "check": {
+    "what": "coil",
+    "device": "-K9",
+    "on": false
+   }
+  },
+  {
+   "t": 2.0,
+   "do": "operate",
+   "device": "-S0",
+   "operated": false,
+   "note": "released again"
+  },
+  {
+   "t": 2.5,
+   "do": "expect",
+   "check": {
+    "what": "coil",
+    "device": "-K9",
+    "on": true
+   }
+  }
+ ]
 }

@@ -12,4 +12,4 @@ Design: `docs/examples/PIPELINE.md`.
 - [ ] G-cabinet: fill-low, oversized, rails (needs #2592 right-sizing) and no-entries (needs cable entries E2-E4)
 - [ ] Real catalogue parts: starter catalogue has no 1.1 kW motor, 4-6.3 A MPCB, photoelectric sensor, PLC cards with channel layout; ask the parts lane or add cited catalogue entries
 - [ ] G-visual: evidence run at 1366x768 and 1920x1080 on the mount (`qa/pr<N>-<sha8>/`)
-- [ ] Engine finding for WS-19/T5: a PLC output channel declared as a source (`declare_plc_outputs`) leaves the contactor coil energised in a static solve with no program; walkthroughs therefore do not check PLC-driven coils
+- [x] PLC-driven coils stay off without a program (#2627); walkthroughs check them
