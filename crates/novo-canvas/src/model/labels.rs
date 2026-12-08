@@ -110,20 +110,65 @@ pub(super) fn repeats_pin_tag(project: &Project, sym: &SymbolInstance) -> bool {
     let SymbolRole::Device { device, .. } = &sym.role else {
         return false;
     };
-    let pin_like = matches!(
-        novo_symbols::Pack::path_of(&sym.symbol.0),
-        "connectivity/device_pin" | "import/box"
-    );
-    let pole = novo_symbols::Pack::path_of(&sym.symbol.0).ends_with("_1p");
-    project.symbols_of_device(*device).into_iter().any(|o| {
-        o.id < sym.id
-            && o.page == sym.page
-            && o.symbol == sym.symbol
-            && (pin_like
-                || (pole
+    let path = novo_symbols::Pack::path_of(&sym.symbol.0);
+    if matches!(path, "connectivity/device_pin" | "import/box") {
+        return project
+            .symbols_of_device(*device)
+            .into_iter()
+            .any(|o| o.id < sym.id && o.page == sym.page && o.symbol == sym.symbol);
+    }
+    // The first pole of a row is the leftmost (then the topmost, then the
+    // oldest): it does not depend on the order the poles were placed in, and
+    // nothing stands left of it for the tag.
+    pole_row(project, sym).is_some_and(|row| row.iter().any(|o| precedes(o, sym)))
+}
+
+/// Whether `sym` is a pole symbol: a contact (`contacts/*`) or a single-pole
+/// main contact (`*_1p`), the parts a multi-pole device is drawn from.
+fn is_pole(sym: &SymbolInstance) -> bool {
+    let path = novo_symbols::Pack::path_of(&sym.symbol.0);
+    path.ends_with("_1p") || path.starts_with("contacts/")
+}
+
+/// The other poles of `sym`'s device drawn in a row with it (same page,
+/// same symbol, close by), or `None` when `sym` is not a pole.
+fn pole_row<'p>(project: &'p Project, sym: &SymbolInstance) -> Option<Vec<&'p SymbolInstance>> {
+    let SymbolRole::Device { device, .. } = &sym.role else {
+        return None;
+    };
+    if !is_pole(sym) {
+        return None;
+    }
+    Some(
+        project
+            .symbols_of_device(*device)
+            .into_iter()
+            .filter(|o| {
+                o.id != sym.id
+                    && o.page == sym.page
+                    && o.symbol == sym.symbol
                     && (o.placement.origin.x - sym.placement.origin.x).abs() <= POLE_TAG_DX
-                    && (o.placement.origin.y - sym.placement.origin.y).abs() <= POLE_TAG_DY))
-    })
+                    && (o.placement.origin.y - sym.placement.origin.y).abs() <= POLE_TAG_DY
+            })
+            .collect(),
+    )
+}
+
+/// Whether `a` comes before `b` in a row: left, then up, then older.
+fn precedes(a: &SymbolInstance, b: &SymbolInstance) -> bool {
+    let (pa, pb) = (a.placement.origin, b.placement.origin);
+    pa.x.total_cmp(&pb.x)
+        .then(pa.y.total_cmp(&pb.y))
+        .then(a.id.cmp(&b.id))
+        .is_lt()
+}
+
+/// Whether `sym` is one of several poles of its device drawn in a row. Its
+/// notes (the cross reference) then sit right of the pole on its centre
+/// line, the same for every pole, instead of hanging under whichever pole
+/// shows the tag.
+pub(super) fn in_pole_row(project: &Project, sym: &SymbolInstance) -> bool {
+    pole_row(project, sym).is_some_and(|row| !row.is_empty())
 }
 
 impl PageScene {
