@@ -446,6 +446,34 @@ pub fn property_label(key: &str) -> (String, Option<&'static str>) {
     (humanize(stem), unit)
 }
 
+/// What a device is for the operator checks: `(operating device, emergency
+/// stop device)`, from the symbols it is drawn with (the library's
+/// `/operators/` group). Operating devices are push buttons, selectors, key
+/// switches, foot switches and the emergency stops.
+pub fn operator_roles(project: &Project, device: novo_core::DeviceId) -> (bool, bool) {
+    let mut found = (false, false);
+    for symbol in project.symbols().filter(|s| s.device() == Some(device)) {
+        let Some((_, name)) = symbol.symbol.0.split_once("/operators/") else {
+            continue;
+        };
+        let estop = name.starts_with("emergency_stop")
+            || name.starts_with("pullcord")
+            || name.starts_with("pushbutton_mushroom");
+        let operating = estop
+            || ["pushbutton", "selector", "keyswitch", "footswitch"]
+                .iter()
+                .any(|p| name.starts_with(p));
+        found = (found.0 || operating, found.1 || estop);
+    }
+    found
+}
+
+/// Device property: the operator position (panel, pendant, desk) of an
+/// operating device.
+pub const STATION_KEY: &str = "station";
+/// Device property: the label symbol of an emergency stop device.
+pub const LABEL_SYMBOL_KEY: &str = "label_symbol";
+
 /// Panel-building keys shown on every part, in this order.
 const PANEL_KEYS: &[&str] = &[
     keys::POWER_LOSS_W,
@@ -785,6 +813,22 @@ impl PropertySheet {
             for key in record.properties().keys().filter(|k| !is_internal_key(k)) {
                 keys.insert(key, ());
             }
+        }
+        // Operating devices always show the operator position, emergency stop
+        // devices also the label symbol, so the standards checks have a place
+        // to read them from (ISO 13850 4.4.2, 4.4.6).
+        let operator = |record: &Record| -> (bool, bool) {
+            match record {
+                Record::Device(d) => operator_roles(project, d.id),
+                _ => (false, false),
+            }
+        };
+        let operators: Vec<(bool, bool)> = records.iter().map(operator).collect();
+        if operators.iter().all(|o| o.0) {
+            keys.insert(STATION_KEY, ());
+        }
+        if operators.iter().all(|o| o.1) {
+            keys.insert(LABEL_SYMBOL_KEY, ());
         }
         let has_properties = records.iter().all(|r| !matches!(r, Record::Junction(_)));
         if has_properties {

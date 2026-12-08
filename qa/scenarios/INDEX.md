@@ -1102,6 +1102,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 62062-safety-sil-route-banner-and-no-sil-wording | Safety functions: the IEC 62061 route has its own banner and says "no SIL claimed" instead of a bare "met" | Check | both |  | 16 | - |
 | 62063-standards-estop-priority-rule-listed | Standards check: IEC 60204-1 lists the emergency stop priority rule (nothing across the e-stop contact) | Check | both |  | 17 | - |
 | 62064-standards-estop-station-and-label-rules-listed | Standards check: IEC 60204-1 lists the emergency stop station and label rules | Check | both |  | 18 | - |
+| 62065-sheet-station-row-on-operating-device | Inspector: a push button has an Operator section with a Station field that keeps what is typed (shown again under All properties) | Check | 1366x768 |  | 21 | - |
+| 62065b-sheet-station-row-on-operating-device-1920 | Inspector: a push button has an Operator section with a Station field that keeps what is typed (shown again under All properties) | Check | 1920x1080 |  | 21 | - |
 | 621-part-picker-takes-typing | Part picker takes a part number typed straight after Choose | Parts | 1366x768 |  | 24 | - |
 | 630-ctrl-n-from-3d-shows-schematic | New project from the 3D workspace shows the 3D set-up prompt for the empty cabinet | Workspaces | both |  | 11 | - |
 | 631-search-wire-numbers-runs-a-command | Command search: "wire numbers" runs a command, not the lesson of that name | Command search | both |  | 13 | - |
