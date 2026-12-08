@@ -17,14 +17,14 @@ click_text "Electrical inputs..." #1
 wait 10
 scroll 1650 800 -2500
 wait 6
-click 1720 949
+click 1720 933
 wait 4
 shot phase-dropdown
 click_text "yes" #1
 wait 10
 shot phase-risk-yes
 expect "no phase sequence monitor is drawn"
-click 1720 949
+click 1720 933
 wait 4
 click_text "no (risk assessment says so)" #1
 wait 10
