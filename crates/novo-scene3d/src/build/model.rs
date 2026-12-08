@@ -325,7 +325,11 @@ pub fn wires_with(
             .flatten()
             .unwrap_or(super::WIRE_DIAMETER_MM)
     };
-    let shifts = novo_routing::look::lane_shifts(&ducted, &width);
+    let shifts = novo_routing::look::lane_shifts_in(
+        &ducted,
+        &width,
+        &novo_routing::model::duct_bands(project, id),
+    );
     plan.routes
         .iter()
         .map(|r| WireInput {
