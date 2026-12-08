@@ -1,8 +1,8 @@
-//! Real previews for the Start centre (Templates and examples): each template
-//! and example is drawn once, off the UI thread, with the editor's own build
+//! Real previews for the Start centre (Templates and examples): the picked template
+//! or example is drawn once, off the UI thread, with the editor's own build
 //! code and the PDF sheet drawing, so the card and the right bar show the
 //! first page as it is, not a placeholder. The drawn sheet and the key facts
-//! are kept for the session; a card shows a spinner until its turn came.
+//! are kept for the session; the right bar shows a spinner until its turn came.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -256,19 +256,10 @@ pub(crate) const MAX_CARD: f32 = 440.0;
 /// A section's heading with the space around it.
 pub(crate) const HEADER: f32 = 34.0;
 
-/// The thumbnail of a card of width `w`.
-pub(crate) fn thumb_height(w: f32) -> f32 {
-    (w * 0.56).round()
-}
-
-/// The text block under the thumbnail: title and two lines.
-pub(crate) fn text_height(w: f32) -> f32 {
-    let (title, small) = type_sizes(w);
-    (title * 1.3 + small * 1.25 * 2.0 + 18.0).round()
-}
-
+/// The height of a card of width `w`: the icon, the title and two lines of
+/// description, growing with the card.
 pub(crate) fn card_height(w: f32) -> f32 {
-    thumb_height(w) + text_height(w)
+    (w * 0.3).clamp(66.0, 124.0).round()
 }
 
 /// Title and description sizes of a card of width `w`: bigger cards read

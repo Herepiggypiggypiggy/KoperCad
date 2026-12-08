@@ -25,7 +25,9 @@ expect "Cabinet"
 check_layout
 check_blank start-preview-picked
 expect_shots_differ start-cards-small start-preview-picked 2
-# A wide window: bigger cards, wider bar.
+# A wide window with every card back in the list: bigger cards, wider bar.
+key ctrl+a Backspace
+wait 6
 resize 2560 1100
 wait 12
 shot start-preview-wide
@@ -39,8 +41,8 @@ wait 12
 shot start-preview-1366
 check_layout
 # Double-click opens the project straight away.
-text " example"
+text "pump example"
 wait 6
-double_click 150 260
+double_click 150 215
 wait 20
 expect "Incoming supply"

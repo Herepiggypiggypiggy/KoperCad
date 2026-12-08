@@ -636,7 +636,7 @@ impl NovoApp {
 
 impl NovoApp {
     /// The Start centre's list: each template and example is a card with its
-    /// first page drawn on it. The cards are as many and as big as fill the
+    /// icon, name and sentence; the preview is in the right bar. The cards are as many and as big as fill the
     /// list at the window's size (`start_preview::grid`).
     fn start_cards(
         &mut self,
@@ -650,8 +650,9 @@ impl NovoApp {
             self.centre_tiles(ui, state, run);
             return;
         }
-        let all: Vec<&str> = state.kind.ids().collect();
-        start_preview::request(ui.ctx(), &all, state.selected);
+        if let Some(picked) = state.selected {
+            start_preview::request(ui.ctx(), &[picked], Some(picked));
+        }
         let gap = 10.0;
         let width = ui.available_width() - 10.0;
         let counts: Vec<usize> = groups.iter().map(|(_, rows)| rows.len()).collect();
@@ -706,30 +707,24 @@ impl NovoApp {
         };
         ui.painter()
             .rect(rect, 6.0, fill, stroke, egui::StrokeKind::Inside);
-        let well = egui::Rect::from_min_size(
-            rect.min + egui::vec2(6.0, 6.0),
-            egui::vec2(width - 12.0, start_preview::thumb_height(width) - 6.0),
-        );
-        ui.painter().rect_filled(well, 4.0, pal.panel);
-        thumbnail(ui, well.shrink(4.0), info.id, pal.text_tertiary);
         let (title_size, small_size) = start_preview::type_sizes(width);
         let (ink, soft) = if reason.is_none() {
             (pal.text_primary, pal.text_secondary)
         } else {
             (pal.text_tertiary, pal.text_tertiary)
         };
-        let glyph = title_size + 3.0;
-        let text_top = well.bottom() + 8.0;
+        // The icon grows with the card.
+        let glyph = (rect.height() * 0.4).round();
         presentation::glyph(info.id).paint(
             ui.painter(),
-            egui::Rect::from_min_size(
-                egui::pos2(rect.left() + 10.0, text_top),
+            egui::Rect::from_center_size(
+                egui::pos2(rect.left() + 14.0 + glyph / 2.0, rect.center().y),
                 egui::Vec2::splat(glyph),
             ),
             soft,
         );
-        let text_left = rect.left() + 10.0 + glyph + 6.0;
-        let text_width = (rect.right() - 8.0 - text_left).max(20.0);
+        let text_left = rect.left() + 14.0 + glyph + 12.0;
+        let text_width = (rect.right() - 10.0 - text_left).max(20.0);
         let mut title = egui::text::LayoutJob::simple(
             short.to_owned(),
             egui::FontId::proportional(title_size),
@@ -740,8 +735,6 @@ impl NovoApp {
         title.wrap.break_anywhere = true;
         let title = ui.painter().layout_job(title);
         let title_height = title.size().y;
-        ui.painter()
-            .galley(egui::pos2(text_left, text_top), title, ink);
         let second = match &reason {
             Some(why) => why.to_string(),
             None => centres::describe(info.id).to_owned(),
@@ -750,12 +743,16 @@ impl NovoApp {
             second,
             egui::FontId::proportional(small_size),
             soft,
-            width - 20.0,
+            text_width,
         );
         job.wrap.max_rows = 2;
         let galley = ui.painter().layout_job(job);
+        // Title and description as one block, centred in the card.
+        let block = title_height + 4.0 + galley.size().y;
+        let top = rect.center().y - block / 2.0;
+        ui.painter().galley(egui::pos2(text_left, top), title, ink);
         ui.painter().galley(
-            egui::pos2(rect.left() + 10.0, text_top + title_height + 4.0),
+            egui::pos2(text_left, top + title_height + 4.0),
             galley,
             soft,
         );
@@ -774,7 +771,7 @@ impl NovoApp {
     }
 }
 
-/// The first page of `id` drawn into `area`, a spinner while it is being
+/// The first page of `id` drawn into `area` (the right bar), a spinner while it is being
 /// drawn, or the faint mark when it could not be drawn.
 fn thumbnail(ui: &mut egui::Ui, area: egui::Rect, id: &str, faint: egui::Color32) {
     match start_preview::get(id) {
