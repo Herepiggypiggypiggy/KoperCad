@@ -209,7 +209,7 @@ mod stale {
     fn the_kept_form_survives_the_text_round_trip() {
         let f = AssemblyForm {
             ambient_c: 41.5,
-            stated: [true, false, true, false],
+            stated: [true, false, true, false, false],
             with_bars: true,
             bar_derate: true,
             wire_grouping: Grouping::Touching,
