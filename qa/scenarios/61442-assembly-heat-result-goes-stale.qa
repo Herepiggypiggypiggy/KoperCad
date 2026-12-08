@@ -1,0 +1,44 @@
+@title Assembly (IEC 61439): the kept 10.10 heat result says out of date when an input of the heat calculation changes
+@area Check
+@sizes 1366x768 1920x1080
+# Keep the heat result, then change a statement on the Calculations Assembly heat tab: the kept result no longer matches the input and 10.10 says so instead of showing a result.
+open_starter_example
+wait 20
+key ctrl+k
+text Assembly
+wait 5
+key Return
+wait 15
+click_text "Design"
+wait 6
+click_text "Temperature rise"
+wait 4
+click_text "Calculate heat rise"
+wait 10
+expect "heat calculation incomplete"
+expect_not "out of date"
+key ctrl+k
+text Assembly
+wait 5
+key Return
+wait 8
+key ctrl+k
+text Calculations
+wait 5
+key Return
+wait 20
+click_text "Assembly heat"
+wait 20
+click_text "Heat evenly spread"
+wait 10
+key ctrl+k
+text Assembly
+wait 5
+key Return
+wait 15
+click_text "Design"
+wait 6
+click_text "Temperature rise"
+wait 4
+expect "out of date"
+shot heat-stale

@@ -83,6 +83,116 @@ impl Default for AssemblyForm {
     }
 }
 
+impl AssemblyForm {
+    /// The values as `key=value;...`, kept beside a stored heat result so the
+    /// result can be compared with the inputs as they stand later.
+    pub(in crate::app) fn to_text(&self) -> String {
+        let b = |v: bool| u8::from(v);
+        let grouping = match self.wire_grouping {
+            assembly::Grouping::Trunking => "trunking",
+            assembly::Grouping::Touching => "touching",
+            assembly::Grouping::Spaced => "spaced",
+        };
+        let st = self.stated.map(|v| b(v).to_string()).join("");
+        [
+            format!("enclosure={}", self.enclosure.map_or(0, |e| e.raw())),
+            format!("ambient={}", self.ambient_c),
+            format!("diversity={}", self.diversity),
+            format!("top={}", self.top_factor),
+            format!("rated={}", self.rated_a),
+            format!("touched={}", b(self.touched)),
+            format!("install={}", self.installation),
+            format!("stated={st}"),
+            format!("bars={}", b(self.with_bars)),
+            format!("bar_w={}", self.bar_width_mm),
+            format!("bar_t={}", self.bar_thickness_mm),
+            format!("bar_l={}", self.bar_length_m),
+            format!("bar_i={}", self.bar_current_a),
+            format!("bar_n={}", self.bar_count),
+            format!("bar_k3={}", self.bar_k3),
+            format!("bar_tab={}", self.bar_table_a),
+            format!("bar_der={}", b(self.bar_derate)),
+            format!("wires={}", b(self.with_wires)),
+            format!("wire_l={}", self.wire_length_m),
+            format!("wire_s={}", self.wire_section_mm2),
+            format!("wire_i={}", self.wire_current_a),
+            format!("wire_n={}", self.wire_count),
+            format!("wire_i30={}", self.wire_i30_a),
+            format!("wire_g={grouping}"),
+        ]
+        .join(";")
+    }
+
+    /// Reads [`AssemblyForm::to_text`]; keys that are missing or unreadable
+    /// keep their default.
+    pub(in crate::app) fn from_text(text: &str) -> AssemblyForm {
+        let mut f = AssemblyForm::default();
+        for (k, v) in text.split(';').filter_map(|kv| kv.split_once('=')) {
+            let num = v.parse::<f64>().ok().filter(|x| x.is_finite());
+            let flag = v == "1";
+            match (k, num) {
+                ("enclosure", Some(n)) if n >= 1.0 => {
+                    f.enclosure = Some(StructureId::from(n as u64));
+                }
+                ("ambient", Some(n)) => f.ambient_c = n,
+                ("diversity", Some(n)) => f.diversity = n,
+                ("top", Some(n)) => f.top_factor = n,
+                ("rated", Some(n)) => f.rated_a = n,
+                ("install", Some(n)) => f.installation = n as usize,
+                ("bar_w", Some(n)) => f.bar_width_mm = n,
+                ("bar_t", Some(n)) => f.bar_thickness_mm = n,
+                ("bar_l", Some(n)) => f.bar_length_m = n,
+                ("bar_i", Some(n)) => f.bar_current_a = n,
+                ("bar_n", Some(n)) => f.bar_count = n,
+                ("bar_k3", Some(n)) => f.bar_k3 = n,
+                ("bar_tab", Some(n)) => f.bar_table_a = n,
+                ("wire_l", Some(n)) => f.wire_length_m = n,
+                ("wire_s", Some(n)) => f.wire_section_mm2 = n,
+                ("wire_i", Some(n)) => f.wire_current_a = n,
+                ("wire_n", Some(n)) => f.wire_count = n,
+                ("wire_i30", Some(n)) => f.wire_i30_a = n,
+                ("touched", _) => f.touched = flag,
+                ("bars", _) => f.with_bars = flag,
+                ("bar_der", _) => f.bar_derate = flag,
+                ("wires", _) => f.with_wires = flag,
+                ("stated", _) => {
+                    for (i, c) in v.chars().take(4).enumerate() {
+                        f.stated[i] = c == '1';
+                    }
+                }
+                ("wire_g", _) => {
+                    f.wire_grouping = match v {
+                        "touching" => assembly::Grouping::Touching,
+                        "spaced" => assembly::Grouping::Spaced,
+                        _ => assembly::Grouping::Trunking,
+                    };
+                }
+                _ => {}
+            }
+        }
+        f
+    }
+}
+
+/// Fingerprint of everything the calculation takes in: the complete input
+/// (enclosure size and wall, devices with their losses, ratings and load
+/// shares, wiring, busbars, statements, ambient, ...). FNV-1a over its debug
+/// text, so any changed number changes it.
+pub(in crate::app) fn input_hash(input: &Input) -> String {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in format!("{input:?}").bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("{h:016x}")
+}
+
+/// The fingerprint of the input the form builds from the project now, `None`
+/// when none can be built (no enclosure, no plate, ...).
+pub(in crate::app) fn current_hash(project: &Project, form: &AssemblyForm) -> Option<String> {
+    build_input(project, form).ok().map(|i| input_hash(&i))
+}
+
 const GROUPINGS: [(assembly::Grouping, &str); 3] = [
     (assembly::Grouping::Trunking, "In trunking"),
     (assembly::Grouping::Touching, "Touching, free air"),
