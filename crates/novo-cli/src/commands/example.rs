@@ -24,6 +24,7 @@ fn find(id: &str) -> Result<ExampleSpec, Failure> {
 fn roots(opts: &ExampleOptions) -> Roots {
     Roots {
         repo: opts.repo.clone(),
+        evidence: opts.evidence.clone(),
     }
 }
 
