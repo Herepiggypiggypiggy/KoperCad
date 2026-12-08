@@ -15,19 +15,16 @@ click_text "IEC 60204-1" #1
 wait 10
 click_text "Electrical inputs..." #1
 wait 10
-# The pane stacks it under the tall Standards check, so float it (the header button) and scroll inside it.
-click 1321 640
-wait 10
-scroll 380 400 -2500
+scroll 1100 640 -2500
 wait 6
-click 385 499
+click 1145 664
 wait 4
 shot earth-fault-dropdown
 click_text "yes" #1
 wait 10
 shot earth-fault-yes
 expect "no residual-current device is drawn"
-click 385 499
+click 1145 664
 wait 4
 click_text "no" #1
 wait 10

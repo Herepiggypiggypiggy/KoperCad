@@ -15,12 +15,9 @@ click_text "IEC 60204-1" #1
 wait 10
 click_text "Electrical inputs..." #1
 wait 10
-# The pane stacks it under the tall Standards check, so float it (the header button) and scroll inside it.
-click 1321 640
-wait 10
-scroll 380 400 -2500
+scroll 1100 640 -2500
 wait 6
-click 435 526
+click 1200 691
 wait 4
 shot method-dropdown
 click_text "a) earthed, transformer" #1

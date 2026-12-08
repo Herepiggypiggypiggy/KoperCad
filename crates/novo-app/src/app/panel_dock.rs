@@ -400,6 +400,8 @@ const FOLDED_WIDTH: f32 = 180.0;
 
 /// The height an unfolded pane of a side slot opens at.
 const PANE_DEFAULT_HEIGHT: f32 = 340.0;
+/// The share of a side slot that the panes beside a whole-slot pane can keep between them.
+const OTHERS_SHARE: f32 = 0.45;
 /// The most height a pane can be dragged to.
 const PANE_MAX_HEIGHT: f32 = 4000.0;
 
@@ -524,14 +526,26 @@ fn share(room: f32, asked: &[f32]) -> Vec<f32> {
     if asked.iter().sum::<f32>() <= room {
         return asked.to_vec();
     }
-    // A pane that asks for the whole slot (a chat) leaves the others their
-    // minimum and takes the rest.
+    // A pane that asks for the whole slot (a chat, a long report) takes what the
+    // others leave, but never starves them: the others share up to
+    // [`OTHERS_SHARE`] of the room, each at least [`PANE_MIN_HEIGHT`] and at
+    // most what it asked for, so a form docked beside it stays usable.
     if asked.iter().any(|h| *h >= PANE_MAX_HEIGHT) {
         let fills = asked.iter().filter(|h| **h >= PANE_MAX_HEIGHT).count() as f32;
+        let n_others = asked
+            .iter()
+            .filter(|h| **h < PANE_MAX_HEIGHT && **h > 0.0)
+            .count();
+        let each_other = if n_others == 0 {
+            0.0
+        } else {
+            (room * OTHERS_SHARE / n_others as f32).max(PANE_MIN_HEIGHT)
+        };
+        let keep = |h: f32| if h > 0.0 { h.min(each_other) } else { 0.0 };
         let others: f32 = asked
             .iter()
             .filter(|h| **h < PANE_MAX_HEIGHT)
-            .map(|h| h.min(PANE_MIN_HEIGHT))
+            .map(|h| keep(*h))
             .sum();
         let each = ((room - others) / fills).max(PANE_MIN_HEIGHT);
         return asked
@@ -540,7 +554,7 @@ fn share(room: f32, asked: &[f32]) -> Vec<f32> {
                 if *h >= PANE_MAX_HEIGHT {
                     each
                 } else {
-                    h.min(PANE_MIN_HEIGHT)
+                    keep(*h)
                 }
             })
             .collect();
@@ -1868,14 +1882,18 @@ mod tests {
         // Alone in the slot, it is laid out as tall as the slot.
         let (rects, _) = stack_layout(700.0, &[(PANE_MAX_HEIGHT, false)]);
         assert_eq!(rects[0], (0.0, 700.0), "{rects:?}");
-        // With a second pane docked, that one keeps a usable height, not a
-        // title row; the stack scrolls by the little that does not fit.
+        // With a second pane docked, that one keeps a usable height (about
+        // 45 % of the slot), not a title row, and nothing scrolls.
         let (rects, over) = stack_layout(
             700.0,
             &[(PANE_MAX_HEIGHT, false), (PANE_DEFAULT_HEIGHT, false)],
         );
-        assert!(rects[1].1 >= PANE_MIN_HEIGHT - 0.01, "{rects:?}");
-        assert!(rects[0].1 > 500.0 && over < 100.0, "{rects:?} {over}");
+        assert!(rects[1].1 >= 300.0, "{rects:?}");
+        assert!(rects[0].1 >= 350.0 && over < 1.0, "{rects:?} {over}");
+        // A form of 560 beside it (Electrical inputs under Standards check)
+        // in a 680 slot keeps at least 300, never ~100.
+        let (rects, _) = stack_layout(680.0, &[(PANE_MAX_HEIGHT, false), (560.0, false)]);
+        assert!(rects[1].1 >= 300.0, "{rects:?}");
     }
 
     #[test]
