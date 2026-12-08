@@ -197,7 +197,7 @@ fn body(
         let open = settings.selected == Some(i);
         ui.add_space(2.0);
         let block_top = ui.cursor().top();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let c = role.rgb();
             ui.label(egui::RichText::new("●").color(egui::Color32::from_rgb(c[0], c[1], c[2])));
             let title = format!(
