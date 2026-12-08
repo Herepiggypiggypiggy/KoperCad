@@ -10,11 +10,7 @@ use novo_core::{
     SymbolRole, Value,
 };
 
-fn pin(
-    tx: &mut novo_core::Tx<'_>,
-    page: novo_core::PageId,
-    device: novo_core::DeviceId,
-) -> PinRef {
+fn pin(tx: &mut novo_core::Tx<'_>, page: novo_core::PageId, device: novo_core::DeviceId) -> PinRef {
     let symbol = tx
         .place_symbol(
             page,
