@@ -295,8 +295,13 @@ impl Editor {
             .map(|d| d.tag.clone())
             .ok_or("The device no longer exists")?;
         if input.trim().is_empty() {
-            // An emptied tag joins the device on the left.
-            let (mine, partner, other) = join_left_plan(doc.project(), device)?;
+            // An emptied tag joins the device on the left; contacts that
+            // are one device already stay as they are.
+            let (mine, partner, other) = match join_left_plan(doc.project(), device) {
+                Ok(plan) => plan,
+                Err(_) if already_joined(doc.project(), device) => return Ok(()),
+                Err(why) => return Err(why),
+            };
             let tag = doc
                 .project()
                 .device(other)
@@ -433,7 +438,11 @@ impl Editor {
             .map(|d| d.tag.clone())
             .ok_or("The device no longer exists")?;
         if input.trim().is_empty() {
-            let (mine, partner, other) = join_left_plan(doc.project(), device)?;
+            let (mine, partner, other) = match join_left_plan(doc.project(), device) {
+                Ok(plan) => plan,
+                Err(_) if already_joined(doc.project(), device) => return Ok(old),
+                Err(why) => return Err(why),
+            };
             self.check_link(doc.project(), &mine, partner)?;
             return doc
                 .project()
