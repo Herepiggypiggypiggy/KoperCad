@@ -203,6 +203,11 @@ pub struct SchematicView {
     pub yield_escape: bool,
     /// The press that closed a popup, until its release.
     swallow: bool,
+    /// The last click that landed on a text label: when (egui time) and where.
+    /// A card that opens between the two clicks of a double click (the
+    /// Inspector docking on the first) can take the second press from the
+    /// canvas, so egui never reports the pair; this makes the pair count anyway.
+    text_click: Option<(f64, egui::Pos2)>,
     /// The Corners/Lines switch on the wire guide, as drawn last frame, and
     /// whether a press began on it.
     guide_pill: Option<egui::Rect>,
@@ -372,6 +377,7 @@ impl SchematicView {
             move_carries: true,
             yield_escape: false,
             swallow: false,
+            text_click: None,
             guide_pill: None,
             guide_pill_down: false,
             drag_move: false,
@@ -1270,7 +1276,33 @@ impl SchematicView {
 
         // Double click on text renames it: a device tag in place, a wire
         // number in place. Other text and bare devices fall through.
-        if response.double_clicked_by(egui::PointerButton::Primary)
+        let release = ctx.input(|i| {
+            i.events.iter().find_map(|e| match e {
+                egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed: false,
+                    ..
+                } => Some(*pos),
+                _ => None,
+            })
+        });
+        let now = ctx.input(|i| i.time);
+        let mut double = response.double_clicked_by(egui::PointerButton::Primary);
+        if double {
+            self.text_click = None;
+        } else if response.clicked_by(egui::PointerButton::Primary) {
+            self.text_click = on_text.then(|| (now, release.unwrap_or(rect.center())));
+        } else if let (Some((at, pos)), Some(up)) = (self.text_click, release)
+            && response.hovered()
+            && now - at < 0.6
+            && pos.distance(up) < 6.0
+        {
+            // The second press of the pair never reached the canvas.
+            double = true;
+            self.text_click = None;
+        }
+        if double
             && !followed
             && !self.editor.tool_active()
             && !self.popup_open()

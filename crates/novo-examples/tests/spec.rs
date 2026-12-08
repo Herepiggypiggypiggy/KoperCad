@@ -32,6 +32,21 @@ fn the_door_spec_parses_and_validates() {
 }
 
 #[test]
+fn the_pump_station_spec_parses_and_validates() {
+    let pump = spec::embedded::pump_station();
+    assert_eq!(pump.example.id, "pump-station");
+    assert_eq!(pump.example.pages.len(), 5);
+    assert_eq!(validate(&pump), vec![]);
+    // The float switch gates the run relays through an interruption point, not a second source.
+    assert!(
+        pump.drawing
+            .rungs
+            .iter()
+            .any(|r| r.from_interruption && r.from == "LVL")
+    );
+}
+
+#[test]
 fn the_skeleton_is_a_valid_spec() {
     let s = skeleton_spec("my line");
     assert_eq!(s.example.plant, "=MYL");

@@ -41,7 +41,11 @@ pub fn device_loss_w(project: &Project) -> f64 {
 }
 
 /// Studies the project.
-pub fn analyse(project: &Project) -> Analysis {
+///
+/// `heat_now` is the fingerprint of the heat calculation input as it stands
+/// now (see [`heat::HeatResult::stale`]); the app computes it, this crate does
+/// not know the heat engine.
+pub fn analyse(project: &Project, heat_now: Option<&str>) -> Analysis {
     let ratings = store::read_ratings(project);
     let study = Study::read(project, &project.netlist());
     let report = study.report(&MakerTables::default(), &Settings::default());
@@ -151,9 +155,9 @@ pub fn analyse(project: &Project) -> Analysis {
                         super::num(h.rise_top_k),
                         super::num(h.surface_rise_k)
                     );
-                    if h.stale(loss_w) {
+                    if h.stale(heat_now) {
                         return Some(Evidence::warn(format!(
-                            "heat result is out of date, device losses changed ({numbers}, estimate)"
+                            "heat result is out of date, an input changed, recalculate ({numbers}, estimate)"
                         )));
                     }
                     match h.verdict {

@@ -28,6 +28,7 @@ pub(in crate::app) const ASSISTS: &[&str] = &[
     "cabinet.rules",
     "cabinet.emc",
     "cabinet.cutlist",
+    "cabinet.entries",
 ];
 pub(in crate::app) const PANELS: &[&str] = &[
     "rail.pages",
@@ -59,6 +60,7 @@ impl NovoApp {
             "cabinet.routes" => self.cabinet.routes,
             "cabinet.rules" => self.cabinet.rules.editor_open,
             "cabinet.cutlist" => self.cabinet.rules.cut_open,
+            "cabinet.entries" => self.cabinet.entries_open,
             "cabinet.emc" => self.cabinet.emc.on,
             "heat.toggle" => self.cabinet.heat.on,
             "view.cabinet_table" => self.cabinet.table,

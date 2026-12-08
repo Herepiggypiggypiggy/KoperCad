@@ -127,6 +127,11 @@ fn text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<String>
 
 /// Trailing digit of a potential's name (`L2` is 2).
 fn phase_digit(name: &str) -> Option<u32> {
+    // A source output is named `<tag>:<pin>` (`-T1:115`): the digits are the
+    // device's number and a tap's name, never a phase.
+    if name.contains(':') {
+        return None;
+    }
     name.chars().rev().find_map(|c| c.to_digit(10))
 }
 

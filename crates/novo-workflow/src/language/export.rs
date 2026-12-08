@@ -476,6 +476,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["plaat", "montageplaat", "afmetingen"],
     ),
     nl(
+        "cabinet.entries",
+        &["kabelinvoeren tonen", "wartels"],
+        &["kabelinvoer", "wartel", "wartels", "invoer"],
+    ),
+    nl(
         "cabinet.cutlist",
         &["zaaglijst", "knippenlijst"],
         &["zaaglijst", "lengtes", "knippen"],
