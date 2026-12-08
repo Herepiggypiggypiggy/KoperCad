@@ -1,0 +1,24 @@
+@title Schematic: the tools sit in a bar along the bottom edge, and move left and back
+@area Schematic
+@sizes 1366x768 1920x1080
+# The bottom bar returns (the rail left the bottom dock in V3a). Where the user finds it: the bottom of the Schematic workspace, above the status bar; Preferences > Schematic tools; the last button of the bar moves the tools to the left rail, the foot of the rail moves them back.
+open_starter_example
+wait 30
+shot bar
+check_layout
+# Connect starts the wire tool; the status bar hint follows.
+click_text "Connect"
+wait 10
+shot wire-tool
+check_layout
+click_text "Select"
+wait 10
+# The end button moves the tools to the left rail; the rail's foot brings the bar back.
+click_text "Tools left"
+wait 10
+shot rail
+check_layout
+click_text "Tools bottom"
+wait 10
+shot bar-again
+check_layout
