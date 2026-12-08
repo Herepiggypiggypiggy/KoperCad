@@ -55,6 +55,8 @@ fn an_added_opening_is_drawn_at_once_and_the_panel_keeps_its_size() {
     let heat = area(&ctx, "view3d_heat_panel").expect("the Heat panel is open");
     assert!(heat.width() <= 380.0, "panel grew to {heat:?}");
     assert!(heat.bottom() <= size.y, "{heat:?}");
+    // It starts at the top of the view beside the view cube and uses the room down to the bottom.
+    assert!(heat.height() > 440.0, "the panel is short: {heat:?}");
 }
 
 /// With openings in the cabinet a run switches the airflow on, the fan's

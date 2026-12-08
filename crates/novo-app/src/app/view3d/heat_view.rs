@@ -106,30 +106,32 @@ pub(in crate::app) fn show(
     shown: &crate::app::view3d::vents::Shown,
 ) -> Option<u64> {
     let mut jump = None;
+    // Beside the view cube, from the top of the view: the cube stays free and
+    // the panel gets the room under it too (a short window needs it).
+    // A narrow view has no room beside the cube (the left panels would meet
+    // it): there the panel stays under the cube, as before.
+    // The window's width decides, not the view's: the view narrows and widens with the
+    // docked strip, and flipping between the two placements kept the old size.
+    let roomy = ctx.content_rect().width() >= 1100.0;
+    let beside = if roomy {
+        egui::Rect::from_min_max(
+            view.min,
+            egui::pos2(view.max.x - CUBE_SIZE - 2.0 * CUBE_MARGIN, view.max.y),
+        )
+    } else {
+        view
+    };
     crate::app::panel::Panel::new(
         "view3d_heat_panel",
         "Heat",
-        view,
+        beside,
         crate::app::panel::Side::Right,
         WIDTH,
     )
-    // Starts under the view cube; the person can drag it anywhere in the view.
-    // While a lesson card holds the bottom right corner it starts at the top of
-    // the view instead (over the cube): under the cube it is left a hand's width
-    // tall in a small window, too short to reach Simulate.
-    .top(if crate::app::panel::reserved_bottom_right(ctx) > 0.0 {
+    .top(if roomy {
         CUBE_MARGIN
     } else {
-        // A narrow window wraps the toolbar one row lower (the rail takes
-        // 48 pt of the width): the panel keeps clear of it.
-        CUBE_MARGIN
-            + CUBE_SIZE
-            + GAP
-            + if crate::app::view3d::controls::narrow_window(ctx) {
-                10.0
-            } else {
-                0.0
-            }
+        CUBE_MARGIN + CUBE_SIZE + GAP
     })
     // As tall as the view allows (the panel caps it to the canvas).
     .height(view.height())

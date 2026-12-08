@@ -169,6 +169,9 @@ fn body(
     }
     let mut remove = None;
     settings.hovered = None;
+    if settings.selected.is_none() {
+        ui.data_mut(|d| d.remove::<usize>(egui::Id::new("vents_form_scrolled_to")));
+    }
     for i in 0..settings.vents.len() {
         let spec = settings.vents[i];
         let flow = flows.get(i).copied().flatten();
@@ -206,7 +209,7 @@ fn body(
         });
         if open {
             let mut edited = spec;
-            ui.scope(|ui| {
+            let form = ui.scope(|ui| {
                 egui::Frame::group(ui.style()).show(ui, |ui| {
                     editor(ui, &mut edited, i, e);
                     if ui.button("Remove").clicked() {
@@ -214,6 +217,13 @@ fn body(
                     }
                 });
             });
+            // A newly opened form scrolls into view once, so a short panel
+            // never hides what was just opened.
+            let seen = egui::Id::new("vents_form_scrolled_to");
+            if ui.data(|d| d.get_temp::<usize>(seen)) != Some(i) {
+                ui.scroll_to_rect(form.response.rect, None);
+                ui.data_mut(|d| d.insert_temp(seen, i));
+            }
             if spec.is_thin_fan() {
                 ui.add(
                     egui::Label::new(
