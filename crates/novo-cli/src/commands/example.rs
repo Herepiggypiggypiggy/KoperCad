@@ -11,7 +11,7 @@ use crate::cli::{Example, ExampleOptions};
 use crate::{Failure, exit};
 
 fn find(id: &str) -> Result<ExampleSpec, Failure> {
-    let all = novo_app::example_registry();
+    let all = novo_examples::registry();
     all.iter().find(|s| s.id == id).cloned().ok_or_else(|| {
         let ids: Vec<_> = all.iter().map(|s| s.id).collect();
         Failure::new(
@@ -34,7 +34,7 @@ fn write_error(e: std::io::Error) -> Failure {
 pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure> {
     match command {
         Example::List => {
-            for s in novo_app::example_registry() {
+            for s in novo_examples::registry() {
                 let kind = match s.kind {
                     gates::Kind::Example => "example ",
                     gates::Kind::Template => "template",
@@ -111,16 +111,12 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
         }
         Example::Scenario { id, number } => {
             let spec = find(&id)?;
-            let label = spec
-                .command
-                .and_then(novo_app::Action::from_id)
-                .map(novo_app::Action::label)
-                .ok_or_else(|| {
-                    Failure::new(
-                        exit::USAGE,
-                        format!("{id} has no opening command, so no scenario"),
-                    )
-                })?;
+            let label = spec.palette.ok_or_else(|| {
+                Failure::new(
+                    exit::USAGE,
+                    format!("{id} has no opening command, so no scenario"),
+                )
+            })?;
             write!(out, "{}", gates::scenario(&spec, label)).map_err(write_error)?;
             eprintln!(
                 "save as qa/scenarios/{}",
@@ -129,7 +125,7 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             Ok(exit::OK)
         }
         Example::Scorecard { opts, output } => {
-            let reports: Vec<ExampleReport> = novo_app::example_registry()
+            let reports: Vec<ExampleReport> = novo_examples::registry()
                 .iter()
                 .map(|s| gates::run(s, &roots(&opts)))
                 .collect();

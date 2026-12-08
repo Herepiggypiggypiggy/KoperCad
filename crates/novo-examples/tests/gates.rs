@@ -16,6 +16,7 @@ fn spec() -> ExampleSpec {
         kind: Kind::Example,
         cabinet: None,
         command: None,
+        palette: None,
         keyword: "motor starter",
         build: starter,
     }
@@ -51,9 +52,18 @@ fn goldens_round_trip_and_a_change_is_caught() {
     assert!(names.contains(&"summary.txt".to_owned()));
     assert!(names.contains(&"bom.csv".to_owned()));
     let r = gates::run(&spec, &roots(&dir));
-    assert_eq!(r.gate(Gate::Golden).status, Status::Done, "{:?}", r.gate(Gate::Golden));
+    assert_eq!(
+        r.gate(Gate::Golden).status,
+        Status::Done,
+        "{:?}",
+        r.gate(Gate::Golden)
+    );
     // A changed golden fails the gate with the file named.
-    std::fs::write(dir.join("examples/starter-test/golden/bom.csv"), "changed\n").unwrap();
+    std::fs::write(
+        dir.join("examples/starter-test/golden/bom.csv"),
+        "changed\n",
+    )
+    .unwrap();
     let r = gates::run(&spec, &roots(&dir));
     let cell = r.gate(Gate::Golden);
     assert_eq!(cell.status, Status::Missing);
@@ -83,5 +93,8 @@ fn the_scenario_names_the_example_and_is_stable() {
     assert!(text.starts_with("@title Example gate: Motor starter (example)"));
     assert!(text.contains("text Open example: motor starter"));
     assert!(text.contains("shot starter-test-3d"));
-    assert_eq!(gates::scenario_file_name(&s, 2600), "2600-gallery-starter-test.qa");
+    assert_eq!(
+        gates::scenario_file_name(&s, 2600),
+        "2600-gallery-starter-test.qa"
+    );
 }

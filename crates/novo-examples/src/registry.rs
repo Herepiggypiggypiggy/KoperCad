@@ -1,14 +1,14 @@
-//! Every shipped example and template as a gate-runner spec (`novo_examples::gates`), so
+//! Every shipped example and template as a gate-runner spec (`gates`), so
 //! `kopercad-cli example verify | inventory | scorecard` builds them exactly as the app does.
 //!
 //! The command ids are the ones File > Templates and examples and the command palette use.
 
+use crate::gates::{ExampleSpec, Kind};
 use novo_core::Document;
-use novo_examples::gates::{ExampleSpec, Kind};
 
-use super::example::{self, EXAMPLE_NAME};
-use super::template::crane::{CRANE_TEMPLATE_NAME, CraneOptions, build_crane_template_on};
-use super::template::plants::{Plant, PlantOptions, build_plant_template_on};
+use crate::gallery::template::crane::{CRANE_TEMPLATE_NAME, CraneOptions, build_crane_template_on};
+use crate::gallery::template::plants::{Plant, PlantOptions, build_plant_template_on};
+use crate::gallery::{self as example, EXAMPLE_NAME};
 
 /// A fixed issue date, so the template cover pages (and so the project JSON) do not depend on today.
 const ISSUE_DATE: &str = "2026-01-01";
@@ -21,7 +21,7 @@ fn starter(doc: &mut Document) -> Result<(), String> {
     plain(example::build_example(doc))
 }
 fn emc(doc: &mut Document) -> Result<(), String> {
-    plain(super::emc::demo::build_emc_example(doc))
+    plain(crate::gallery::emc_demo::build_emc_example(doc))
 }
 fn mcc(doc: &mut Document) -> Result<(), String> {
     plain(example::mcc::build_mcc_example(doc))
@@ -69,14 +69,31 @@ fn mcc_template(doc: &mut Document) -> Result<(), String> {
     ))
 }
 
+fn palette(command: &str) -> Option<&'static str> {
+    Some(match command {
+        "file.example_starter" => "Open example: motor starter",
+        "file.example_emc" => "Open EMC example",
+        "file.example_mcc" => "Open example: motor control centre",
+        "file.example_crane" => "Open example: overhead crane cabinet",
+        "file.example_crane_sim" => "Open example: crane simulation",
+        "file.example_plc" => "Open example: PLC cabinet",
+        "file.example_pump" => "Open example: pump station",
+        "file.example_door" => "Open example: roller door",
+        "file.example_conveyor" => "Open example: conveyor line",
+        "file.example_filling" => "Open example: bottle filling line",
+        _ => return None,
+    })
+}
+
 /// The twelve examples and three templates, in the Start centre's order, motor starter first.
 pub fn registry() -> Vec<ExampleSpec> {
-    let ex = |id, name, cabinet, command, keyword, build| ExampleSpec {
+    let ex = |id, name, cabinet, command: Option<&'static str>, keyword, build| ExampleSpec {
         id,
         name,
         kind: Kind::Example,
         cabinet,
         command,
+        palette: command.and_then(palette),
         keyword,
         build,
     };
@@ -86,6 +103,7 @@ pub fn registry() -> Vec<ExampleSpec> {
         kind: Kind::Template,
         cabinet: None,
         command: None,
+        palette: None,
         keyword,
         build,
     };
@@ -164,7 +182,7 @@ pub fn registry() -> Vec<ExampleSpec> {
         ),
         ex(
             "emc",
-            super::emc::demo::EMC_EXAMPLE_NAME,
+            crate::gallery::emc_demo::EMC_EXAMPLE_NAME,
             None,
             Some("file.example_emc"),
             "emc example",

@@ -15,8 +15,6 @@ novo-ai.workspace = true
 novo-commissioning.workspace = true
 novo-core.workspace = true
 novo-examples.workspace = true
-# The example builders live in the app crate (headless use only: no window is opened).
-novo-app.workspace = true
 novo-interop.workspace = true
 novo-parts.workspace = true
 novo-storage.workspace = true

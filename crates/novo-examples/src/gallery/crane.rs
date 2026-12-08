@@ -13,15 +13,15 @@ use novo_core::{
 use super::kit::{Article, End, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
 /// What the project is called.
-pub(crate) const CRANE_EXAMPLE_NAME: &str = "Overhead crane cabinet (example)";
+pub const CRANE_EXAMPLE_NAME: &str = "Overhead crane cabinet (example)";
 
 const DESCRIPTION: &str = "Overhead crane control cabinet: 2-speed hoist with spring brake, \
     bridge and crab travel on frequency drives, 48 V AC control and a radio receiver with two \
     steps per motion, over six pages and a laid-out cabinet. Ratings, parts without a maker and \
     the 400 V / 10 kA supply are planning values to replace with your own.";
 
-pub(in crate::app) const CAB: &str = "=CRN+CAB";
-pub(in crate::app) const FLD: &str = "=CRN+FLD";
+pub const CAB: &str = "=CRN+CAB";
+pub const FLD: &str = "=CRN+FLD";
 
 const SWITCH: Article = Article {
     order: "SD-3P-32A",
@@ -198,7 +198,7 @@ const CABLE_VFD: Article = Article {
 };
 
 /// Draws the example into a project that has only its empty first page.
-pub(crate) fn build_crane_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+pub fn build_crane_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
         let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
         for page in empty {
@@ -289,7 +289,7 @@ struct Strips {
 
 /// The pages of the crane. With `sim` the control pages are drawn with receiver blocks that a
 /// radio can drive (`example_crane_sim`), and the end limits of the travel axes are added.
-pub(in crate::app) fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
+pub fn draw(tx: &mut Tx<'_>, sim: bool) -> ModelResult<()> {
     let mut parts = Parts::default();
     let line = |tx: &mut Tx<'_>, name: &str| tx.add_potential(name, PotentialKind::Line);
     let (l1, l2, l3) = (line(tx, "L1")?, line(tx, "L2")?, line(tx, "L3")?);

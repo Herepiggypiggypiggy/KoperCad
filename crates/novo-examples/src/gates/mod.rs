@@ -40,6 +40,9 @@ pub struct ExampleSpec {
     pub cabinet: Option<&'static str>,
     /// The command that opens it, for the docs gate (`None` when there is no entry).
     pub command: Option<&'static str>,
+    /// What to type in the command palette to open it (a prefix of its label); `None` for the
+    /// templates, which open an options window first.
+    pub palette: Option<&'static str>,
     /// A phrase that QA scenarios use for it (`roller door`), to find its screenshots.
     pub keyword: &'static str,
     /// Builds it into an empty document, deterministically.
