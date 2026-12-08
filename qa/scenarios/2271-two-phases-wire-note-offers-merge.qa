@@ -29,9 +29,11 @@ wait 3
 click 375 190
 wait 10
 shot refused-with-fixes
+check_layout
 expect "Merge L1.1 into L3.1"
 expect "Select L3.1 source"
 click_text "Merge L1.1 into L3.1"
 wait 10
 shot merged
+check_layout
 expect "draw the wire again"

@@ -30,4 +30,5 @@ wait 3
 click 781 350
 wait 10
 shot swapped-phase-drawn
+check_layout
 expect "No issues"

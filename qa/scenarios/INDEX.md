@@ -62,8 +62,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1152-save-changes-stays-modal | Save changes? is a question: it stays modal with no dock buttons (1366x768) | Windows | 1366x768 |  | 22 | - |
 | 1153-ask-claude-docks-1920 | Ask Claude opens docked in the right strip (1920x1080) | Windows | 1920x1080 |  | 19 | - |
 | 1154-outline-header-narrow | Outline header at the narrowest column: tabs, pin, dock and move buttons never overlap | Windows | both |  | 16 | - |
-| 1155-outline-header-narrow-right-1366 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1366x768 |  | 11 | - |
-| 1155b-outline-header-narrow-right-1920 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1920x1080 |  | 11 | - |
+| 1155-outline-header-narrow-right-1366 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1366x768 |  | 10 | - |
+| 1155b-outline-header-narrow-right-1920 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1920x1080 |  | 10 | - |
 | 11b-ask-claude-build-starter-1920 | (1920) Ask Claude builds a motor starter in a draft, shows plan and checks, Apply is one step | Assistant | 1920x1080 | env | 34 | - |
 | 12-journey-new-project | Journey: new project, place parts by keyboard, check, save, reopen | Journeys | both | env | 42 | 29 |
 | 120-drawing-standard-click-ticks | The Drawing standard lesson ticks on a real click of NFPA | Learn | both |  | 17 | 18 |
@@ -793,10 +793,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2251-3d-heat-wall-behind-plate | 3D heat: the rear wall behind the plate can be switched on, inside and outside, and read from the Faces menu | Heat | both | env | 51 | - |
 | 2252-3d-heat-held-scale-in-project | 3D heat: a held colour scale is kept in the project, so Undo takes it back to Auto | Heat | both | env | 37 | - |
 | 226-kitting-pick-list-wording | Kitting: bought bars say to buy, rows read cleanly, and the pick list numbers are explained | Reports | both | env | 13 | - |
-| 2270-hoist-swapped-phase-wire-draws | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1366x768) | Schematic | 1366x768 | env | 31 | - |
-| 2270b-hoist-swapped-phase-wire-draws-1920 | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1920x1080) | Schematic | 1920x1080 | env | 27 | - |
-| 2271-two-phases-wire-note-offers-merge | Two defined phases on one wire: the note names both feeds and offers Merge (1366x768) | Schematic | 1366x768 | env | 31 | - |
-| 2271b-two-phases-wire-note-offers-merge-1920 | Two defined phases on one wire: the note names both feeds and offers Merge (1920x1080) | Schematic | 1920x1080 | env | 29 | - |
+| 2270-hoist-swapped-phase-wire-draws | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1366x768) | Schematic | 1366x768 | env | 32 | - |
+| 2270b-hoist-swapped-phase-wire-draws-1920 | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1920x1080) | Schematic | 1920x1080 | env | 28 | - |
+| 2271-two-phases-wire-note-offers-merge | Two defined phases on one wire: the note names both feeds and offers Merge (1366x768) | Schematic | 1366x768 | env | 33 | - |
+| 2271b-two-phases-wire-note-offers-merge-1920 | Two defined phases on one wire: the note names both feeds and offers Merge (1920x1080) | Schematic | 1920x1080 | env | 31 | - |
 | 23-learn-challenge-solved-1920 | Challenge lesson repaired by hand ends on Solved (1920x1080) | Learn | 1920x1080 |  | 26 | - |
 | 230-3d-vents-grilles-add-up | 3D vents: several small grilles count together as the way out for the proposed fan | 3D | both | env | 21 | - |
 | 231-3d-vents-at-its-limit-wording | 3D vents: a device within half a kelvin of its limit says so on the label and in the panel line | 3D | both | env | 22 | - |
