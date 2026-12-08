@@ -27,7 +27,7 @@ wait 6
 key Enter
 wait 30
 shot crane-cut-list
-# Eight rails, each cut to its devices, fit in two stock bars; the old plan ran rails of 740 and 895 mm for one device each (three bars).
+# Eight rails, each cut to its devices, fit in two stock bars; the old plan ran rails of 740 and 895 mm for one device each (three bars). The crane box is 800 x 1200 with cooling openings from the heat sweep, not a stretched box.
 expect "2 bars of 2000 mm"
-expect "1447 mm to keep"
+expect "1012 mm to keep"
 check_layout

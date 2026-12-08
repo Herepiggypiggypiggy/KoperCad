@@ -299,29 +299,19 @@ pub(super) fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()>
     let template = layout.enclosure.expect("the enclosure was just set");
     let mut catalog = novo_layout::sizing::EnclosureCatalog::new();
     catalog.items = novo_layout::sizing::starter_sizes();
-    // The box also has to pass the heat engine: no device over its limit at the highest ambient.
-    // A box that does not cool a hot example (a drive cabinet) is the next stock size up; when
-    // none does, the smallest stays and the heat tools say what it needs.
-    let mut cool_enough = |project: &novo_core::Project| {
-        use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
-        use novo_thermal::{Options, simulate_steady_with};
-        let Ok(bridge) = scenario_from_project(project, cab, &BridgeOptions::default()) else {
-            return true;
-        };
-        let Ok(result) = simulate_steady_with(
-            &bridge.scenario,
-            Options {
-                bands: false,
-                advice: false,
-            },
-        ) else {
-            return true;
-        };
-        result
-            .devices
-            .iter()
-            .filter_map(|d| d.margin_k)
-            .all(|m| m >= 0.0)
+    // Size for fit first. A box that leaves a device over its limit gets real cooling instead of
+    // a bigger box: the Cooling what-if sweep (the one in the 3D Heat panel) finds a filter fan
+    // and an exhaust opening that bring every device inside its limit, and they are stored as the
+    // cabinet's vents and fans. When no stock size can be cooled the smallest stays and the heat
+    // tools say what it needs.
+    let mut pair: Option<Vec<crate::app::heat::settings::VentSpec>> = None;
+    let mut cooled = |project: &novo_core::Project| match cooling_for(project, cab) {
+        Cooled::Not => true,
+        Cooled::Pair(specs) => {
+            pair = Some(specs);
+            true
+        }
+        Cooled::Impossible => false,
     };
     novo_layout::fit::size_and_place_where(
         tx,
@@ -330,9 +320,93 @@ pub(super) fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()>
         &novo_layout::sizing::SizingRequest::default(),
         &RuleSet::standard(),
         &template,
-        &mut cool_enough,
+        &mut cooled,
+    )?;
+    if let Some(specs) = pair {
+        let text = crate::app::heat::openings_store::text(&specs, None);
+        crate::app::heat::model_bridge::write_openings(tx, cab, &text)?;
+    }
+    Ok(())
+}
+
+/// The margin to a device limit an example keeps in its box, K: a closed box with less gets a
+/// filter fan and an exhaust opening.
+const MIN_MARGIN_K: f64 = 2.0;
+
+/// What the heat engine says an example cabinet needs.
+enum Cooled {
+    /// Every device is inside its limit in the closed box.
+    Not,
+    /// Every device is inside its limit with this filter fan and exhaust opening.
+    Pair(Vec<crate::app::heat::settings::VentSpec>),
+    /// The sweep found nothing that brings every device inside its limit.
+    Impossible,
+}
+
+/// The heat scenario of the cabinet as stored: the bridge plus the cabinet's own vents and fans.
+pub(crate) fn heat_scenario(
+    project: &novo_core::Project,
+    cab: StructureId,
+) -> Option<novo_thermal::model::Scenario> {
+    let mut scenario = novo_thermal::bridge::scenario_from_project(
+        project,
+        cab,
+        &novo_thermal::bridge::BridgeOptions::default(),
     )
-    .map(|_| ())
+    .ok()?
+    .scenario;
+    let (vents, seal) = crate::app::heat::openings_store::parse(
+        &crate::app::heat::openings_store::stored_text(project, cab),
+    );
+    let mut settings = crate::app::heat::settings::HeatSettings::default();
+    settings.load(vents, seal);
+    settings.apply(&mut scenario);
+    Some(scenario)
+}
+
+/// The smallest margin to a device limit in the scenario, K (`None`: no device has a limit).
+pub(crate) fn worst_margin(scenario: &novo_thermal::model::Scenario) -> Option<f64> {
+    let result = novo_thermal::simulate_steady_with(
+        scenario,
+        novo_thermal::Options {
+            bands: false,
+            advice: false,
+        },
+    )
+    .ok()?;
+    result
+        .devices
+        .iter()
+        .filter_map(|d| d.margin_k)
+        .reduce(f64::min)
+}
+
+fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
+    use novo_thermal::sweep::{Settings, sweep_with};
+    let Some(bare) = heat_scenario(project, cab) else {
+        return Cooled::Not;
+    };
+    if worst_margin(&bare).is_none_or(|m| m >= MIN_MARGIN_K) {
+        return Cooled::Not;
+    }
+    let Ok(found) = sweep_with(
+        &bare,
+        &Settings::quick(),
+        &novo_thermal::sweep::Control::default(),
+    ) else {
+        return Cooled::Impossible;
+    };
+    // A fan pair is preferred over two passive grilles: a crane hall is dusty, and a filter fan
+    // keeps the box closed to dust where a grille opens it.
+    let mut ranked: Vec<_> = found.best.iter().collect();
+    ranked.sort_by_key(|o| o.candidate.pairing == novo_thermal::sweep::Pairing::VentPair);
+    for outcome in ranked {
+        // Checked again on the default grid, the one the Heat panel and the gallery test use.
+        if worst_margin(&outcome.candidate.apply(&bare)).is_some_and(|m| m >= MIN_MARGIN_K) {
+            return Cooled::Pair(crate::app::heat::sweep::specs_of(&outcome.candidate).to_vec());
+        }
+    }
+    Cooled::Impossible
 }
 
 impl NovoApp {

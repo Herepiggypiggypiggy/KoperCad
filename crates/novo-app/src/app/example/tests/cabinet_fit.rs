@@ -17,7 +17,8 @@ const MAX_OCCUPIED: f64 = 0.75;
 
 fn builders() -> Vec<(&'static str, Build)> {
     // The starter and every gallery example, so a new example is held to it from the day it is added.
-    let mut all: Vec<(&'static str, Build)> = vec![("motor starter", crate::app::example::build_example)];
+    let mut all: Vec<(&'static str, Build)> =
+        vec![("motor starter", crate::app::example::build_example)];
     all.extend(
         crate::app::example::gallery::GALLERY
             .iter()
@@ -49,7 +50,10 @@ fn every_example_cabinet_fits_its_contents() {
                 r.duct_overlaps,
                 r.overlong_rails
             );
-            eprintln!("{line}; plate {:?}", novo_layout::model::load(p, s.id).unwrap().plate);
+            eprintln!(
+                "{line}; plate {:?}",
+                novo_layout::model::load(p, s.id).unwrap().plate
+            );
             if r.defects() > 0
                 || r.overlong_rails > 0
                 || r.device_fill < MIN_DEVICE_FILL
@@ -64,4 +68,25 @@ fn every_example_cabinet_fits_its_contents() {
         "cabinets that do not fit:\n{}",
         bad.join("\n")
     );
+}
+
+/// A hot example gets cooling in a normal box instead of a stretched one: the crane's closed
+/// 800 x 1200 box leaves a device over its limit, so it carries a pair of
+/// openings (grilles or fans, as the heat sweep finds), and with them every device keeps the margin.
+#[test]
+fn the_crane_cabinet_is_cooled_by_a_fan_not_by_a_tall_box() {
+    let mut doc = Document::default();
+    crate::app::example::crane::build_crane_example(&mut doc).unwrap();
+    let p = doc.project();
+    let cab = p.structures().find(|s| s.plate.is_some()).unwrap().id;
+    let plate = novo_layout::model::load(p, cab).unwrap().plate;
+    assert!(plate.height < 1400.0, "a normal box, not {plate:?}");
+    let scenario = crate::app::example::heat_scenario(p, cab).unwrap();
+    assert!(!scenario.fans.is_empty(), "the crane has a fan");
+    let margin = crate::app::example::worst_margin(&scenario).unwrap();
+    assert!(margin >= 2.0, "margin {margin:.1} K");
+    let mut closed = scenario.clone();
+    closed.fans.clear();
+    closed.vents.clear();
+    assert!(crate::app::example::worst_margin(&closed).unwrap() < 2.0);
 }

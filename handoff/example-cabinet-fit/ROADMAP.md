@@ -8,5 +8,5 @@ Done
 - Guard test `example/tests/cabinet_fit.rs`, QA scenario 26103.
 
 Next
-- Cooling (fan, filter, cooling unit) for hot examples so the crane does not need a 600 x 1800 box: M2 machines/heat lane.
+- Done: cooling for hot examples through the heat sweep (crane). A cooling unit for what a fan cannot carry is not modelled in examples.
 - Pipeline lane P3 (example cabinet gate) reads `fit::report`.

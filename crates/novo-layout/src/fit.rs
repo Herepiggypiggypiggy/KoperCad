@@ -170,9 +170,6 @@ pub fn enclosure_of(size: &EnclosureSize, template: &Enclosure) -> (MountingPlat
     )
 }
 
-/// The share of the plate a plan must also fit without.
-const REPLAN_SLACK: f64 = 0.05;
-
 /// A stock enclosure whose plate takes every device, with the plan that places them.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Candidate {
@@ -213,20 +210,6 @@ pub fn candidates(
         .filter(|e| holds_devices(e))
         .filter_map(|e| {
             let (plate, inside) = enclosure_of(e, template);
-            // The rows must also fit with a twentieth less plate each way, so that a later Place
-            // all (around the ducts that stay) and a device or two added still have room.
-            let tight = MountingPlate {
-                width: plate.width * (1.0 - REPLAN_SLACK),
-                height: plate.height * (1.0 - REPLAN_SLACK),
-                ..plate
-            };
-            if !plan_in(project, cab, tight, inside, rules)
-                .0
-                .unplaced
-                .is_empty()
-            {
-                return None;
-            }
             let (plan, _) = plan_in(project, cab, plate, inside, rules);
             plan.unplaced.is_empty().then(|| Candidate {
                 size: e.clone(),
