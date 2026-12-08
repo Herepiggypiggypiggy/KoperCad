@@ -106,7 +106,10 @@ keys in `[behavior]` (see below).
 `{ role, at, align }` places a text that belongs to the instance, not the
 artwork. The text is vertically centred on `at`; `align` is `left`, `center`
 or `right` (default `left`). Roles: `tag` (device tag, such as `-K1`),
-`function_text`, `address` (PLC address) and `part`.
+`function_text`, `address` (PLC address) and `part`. A symbol with a `part`
+anchor (the transformers) shows its device's part and rating text in a note
+under the tag (`novo-canvas` `part_text_lines`); its position is only a
+fallback.
 
 Texts stay readable under rotation: when an instance is rotated, the editor
 moves each anchor and each artwork text with the symbol but keeps the text

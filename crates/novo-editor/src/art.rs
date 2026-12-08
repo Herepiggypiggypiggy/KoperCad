@@ -1,7 +1,7 @@
 //! Real IEC 60617 artwork on the canvas: draws placed symbols from the WS-05
 //! library instead of the canvas placeholder boxes.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use novo_canvas::model::SymbolArt;
 use novo_canvas::{Anchor, Color, Label, Primitive, Shape, Stroke, Vec2};
@@ -23,6 +23,8 @@ pub struct LibraryArt {
     shapes: HashMap<String, Vec<Primitive>>,
     labels: HashMap<String, Vec<Label>>,
     tags: HashMap<String, (Vec2, Anchor)>,
+    /// Symbols with a `part` anchor: they show part and rating text.
+    part_text: HashSet<String>,
 }
 
 impl LibraryArt {
@@ -53,12 +55,18 @@ impl LibraryArt {
                 Some((s.id.clone(), (v(a.at), anchor(a.align))))
             })
             .collect();
+        let part_text = library
+            .iter()
+            .filter(|s| s.anchors.iter().any(|a| a.role == "part"))
+            .map(|s| s.id.clone())
+            .collect();
         LibraryArt {
             stroke,
             pins,
             shapes,
             labels,
             tags,
+            part_text,
         }
     }
 }
@@ -318,6 +326,10 @@ impl SymbolArt for LibraryArt {
         let (at, anchor) = *self.tags.get(&symbol.symbol.0)?;
         let k = self.fit(symbol).map_or(1.0, |(k, _)| k);
         Some((at * k, anchor))
+    }
+
+    fn shows_part_text(&self, symbol: &SymbolInstance) -> bool {
+        self.part_text.contains(&symbol.symbol.0)
     }
 }
 

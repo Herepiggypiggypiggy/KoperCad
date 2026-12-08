@@ -790,7 +790,16 @@ impl PageScene {
                 // One line under the tag, aligned with it.
                 Some(t) => {
                     let b = t.bounds();
-                    (Vec2::new(b.min.x, b.max.y + 0.2 * h), Anchor::TopLeft)
+                    let y = b.max.y + 0.2 * h;
+                    // A tag left of its symbol (right-aligned) keeps the
+                    // note on its right edge, so it grows away from the
+                    // symbol like the tag does.
+                    match t.anchor {
+                        Anchor::TopRight | Anchor::CenterRight | Anchor::BottomRight => {
+                            (Vec2::new(b.max.x, y), Anchor::TopRight)
+                        }
+                        _ => (Vec2::new(b.min.x, y), Anchor::TopLeft),
+                    }
                 }
                 None => (
                     Vec2::new(ink.max.x + 1.0, ink.center().y),
