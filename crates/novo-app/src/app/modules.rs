@@ -17,6 +17,7 @@ mod change_report;
 mod changes;
 mod checks;
 mod clipboard;
+mod cogs;
 mod commissioning;
 mod compare;
 mod controller;

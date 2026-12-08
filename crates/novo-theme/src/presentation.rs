@@ -853,6 +853,7 @@ pub const TABLE: &[Presentation] = &[
     row("sim.live", d(&drawn::LIVE), "Simulate live potentials"),
     row("sim.why", p(icons::QUESTION), "Why is this lit or dead?"),
     row("sim.plc_program", d(&drawn::PLC), "Simulate PLC program"),
+    row("sim.cogs", p(icons::GEAR_SIX), "Cogs: device behaviour"),
     row("sim.faults", d(&drawn::FAULT), "Simulate fault scenarios"),
     row("sim.add_fault", d(&drawn::FAULT), "Add fault to selection"),
     row(

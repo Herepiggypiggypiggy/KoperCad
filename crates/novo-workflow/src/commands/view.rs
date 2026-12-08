@@ -236,7 +236,7 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     cmd(
         "view.emc_nets",
-        "EMC net classes on the schematic: each wire in the colour of its cable class (indicative)",
+        "EMC net classes on the schematic (indicative)",
         "View",
         &[
             "emc",

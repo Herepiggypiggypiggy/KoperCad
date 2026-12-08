@@ -1,6 +1,7 @@
 @title Wire list: a wire that cannot take the breaker's let-through energy says undersized
 @area Reports
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Where it is: Reports > Wire list, Sizing column (scroll right at 1366). The wires are 1.5 mm² for a breaker that
 # states a let-through energy needing 2.5 mm²; the Needs mm² column says 2.5.
 open qa/fixtures/wire-sizing-let-through.novo

@@ -101,4 +101,47 @@ fn main() {
     let _ = std::fs::remove_file(&path);
     Session::create(&path, doc.project()).expect("project file");
     println!("wrote {}", path.display());
+
+    // A 230 V motor circuit with a 400 V motor part: the supply voltage does
+    // not fit (Check > Issues, "Part too small").
+    let mut doc = Document::default();
+    doc.transact("Motor voltage", |tx| {
+        let mut b = Builder {
+            tx,
+            catalog: &catalog,
+        };
+        let opts = PlaceOptions {
+            parent: DeviceTag::parse("-M1").ok(),
+            ..PlaceOptions::new()
+        };
+        let page = b.page("1")?;
+        b.put(
+            page,
+            "iec/motors/motor_3ph",
+            (100.0, 60.0),
+            (Rotation::R0, false),
+            &opts,
+        );
+        Ok(())
+    })
+    .expect("fixture builds");
+    let m1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == "-M1")
+        .expect("-M1")
+        .id;
+    doc.execute(novo_core::Command::SetProperty {
+        target: m1.into(),
+        key: "voltage_v".into(),
+        value: Some(Value::Float(230.0)),
+    })
+    .unwrap();
+    let motor = starter.find("Generic", "GEN-MOT-4K0").expect("GEN-MOT-4K0");
+    let command = assign_part(doc.project(), &[m1], motor, AssignMode::Replace).expect("assign");
+    doc.execute(command).unwrap();
+    let path = out.join("motor-voltage-too-low.kopercad");
+    let _ = std::fs::remove_file(&path);
+    Session::create(&path, doc.project()).expect("project file");
+    println!("wrote {}", path.display());
 }

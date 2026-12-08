@@ -1,6 +1,7 @@
 @title Cabinet plate: a drive's output wires take their phase from the potential the model declares, not from pin names
 @sizes 1920x1080
 @area Cabinet
+@env KOPERCAD_MENU_NAMES=1
 # Crane sim example, Cabinet, Place all, Route all wires. The plate records how many drawn wires took their colour from the model (potential), from a pin-name guess or from nothing; the drive output wires are L1, L2 and L3.
 open_starter_example
 wait 20

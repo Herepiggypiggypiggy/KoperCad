@@ -1,6 +1,7 @@
 @title 3D view: Z slice past the cabinet ducts after a finished Quick run
 @area 3D
 @slow
+@env KOPERCAD_MENU_NAMES=1
 # Finished-run picture of the example cabinet (horizontal wire ducts, 60 mm high) with the Z slice at 62.5 mm, just past the duct tops: the slice must show no holes where the ducts stand. The picture is for a human; the hole count itself is tested in heat_duct_slice_tests. Needs a release build to finish in minutes.
 open_starter_example
 wait 20

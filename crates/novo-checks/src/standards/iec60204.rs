@@ -57,11 +57,15 @@ pub(super) fn run(e: &Env<'_>, s: &mut Sink) {
         IEC_STOP_CATEGORY,
     );
     shared::estop_reset(e, s, IEC_ESTOP_RESET);
+    shared::estop_station(e, s, IEC_ESTOP_STATION);
+    shared::estop_label(e, s, IEC_ESTOP_LABEL);
     shared::estop_priority(e, s, IEC_ESTOP_PRIORITY);
     shared::coil_return(e, s, IEC_COIL_RETURN);
     shared::pushbutton_colours(e, s, IEC_PUSHBUTTON_COLOUR);
     shared::indicator_colours(e, s, IEC_INDICATOR_COLOUR);
     shared::nameplate(e, s, IEC_NAMEPLATE, false);
+    shared::installation_data(e, s, IEC_INSTALLATION_DATA);
+    shared::main_document(e, s, IEC_MAIN_DOCUMENT);
     shared::phase_sequence(e, s, IEC_PHASE_SEQUENCE);
     shared::earth_fault(e, s, IEC_EARTH_FAULT);
     shared::control_insulation(e, s, IEC_CONTROL_INSULATION_FAULT);

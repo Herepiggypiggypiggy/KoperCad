@@ -1,6 +1,7 @@
 @title 3D heat: plate, wall and door maps colour the surfaces, and the opacity is lighter (the view from behind is covered by unit tests)
 @area Heat
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text File #1

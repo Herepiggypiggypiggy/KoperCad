@@ -1,5 +1,6 @@
 @title 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed
 @area 3D
+@env KOPERCAD_MENU_NAMES=1
 # Vents and fans panel: add a filter fan low on the door and two grilles; they show on their walls with arrows and labels before any run; a Quick run then shows the airflow from them, coloured by air speed with a legend.
 open_starter_example
 wait 20

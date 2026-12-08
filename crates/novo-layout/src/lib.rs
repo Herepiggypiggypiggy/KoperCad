@@ -6,12 +6,14 @@
 
 pub mod arrange;
 pub mod assembly;
+pub mod autoplan;
 pub mod check;
 pub mod collide;
 pub mod cutout_cards;
 pub mod drill;
 pub mod drill_plan;
 pub mod enclosure;
+pub mod entries;
 pub mod heat;
 pub mod marks;
 pub mod model;
@@ -320,6 +322,23 @@ pub struct Duct {
 }
 
 impl Duct {
+    /// The area Place all keeps rows out of for this duct: a level duct
+    /// closes the whole width of the usable plate (rows are level, and a row
+    /// beside the end of a short duct would turn the plate into columns that
+    /// break the order of the zones); an upright one is just its own area.
+    pub fn planning_block(&self, plate: &Plate) -> Rect {
+        let f = self.footprint();
+        if self.vertical {
+            return f;
+        }
+        let usable = plate.usable();
+        Rect {
+            x: usable.x.min(f.x),
+            w: usable.right().max(f.right()) - usable.x.min(f.x),
+            ..f
+        }
+    }
+
     /// The plate area the duct covers.
     pub fn footprint(&self) -> Rect {
         if self.vertical {

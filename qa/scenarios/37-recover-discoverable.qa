@@ -1,5 +1,6 @@
 @title Recovering a damaged project can be found
 @area Start
+@env KOPERCAD_MENU_NAMES=1
 # The recovery of a damaged file used to be reachable only by opening the file. It is now on the
 # start screen, in File > Open and in Ctrl+K under the words people try.
 shot start-recover

@@ -1,5 +1,6 @@
 @title Example project exports kept: page PDF, report PDF, page DXF, wire production, AutomationML
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # The example project exports a page as PDF and DXF, the table of contents report (picked in Reports), the wire production workbook and the AutomationML plant file; keep_file copies each for inspection.
 open_starter_example
 wait 20

@@ -1,6 +1,7 @@
 @title PR1903: My reports empty state, Write query then Save, wide result, Ctrl+K, Reports menu
 @area Reports
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # From QA4's run on 139dcd3a. Written without a GUI box: adjust coordinates if a click misses.
 open qa/fixtures/door-wire-spec-a.novo
 wait 20

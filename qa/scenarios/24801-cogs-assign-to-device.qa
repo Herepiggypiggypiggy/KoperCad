@@ -1,0 +1,41 @@
+@title Cogs: add the examples and use one on the selected device
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Select -K1, take its cog away, add the shipped examples and give it the 2-channel safety
+# relay cog again, then run live.
+open qa/fixtures/cog-safety-relay.novo
+wait 30
+click 547 288
+wait 10
+click_text Simulate
+wait 5
+click_text "Cogs: device behaviour"
+wait 20
+shot 1-selected
+expect "-K1: Cog: safety-relay-2ch"
+click_text Remove
+wait 10
+expect "-K1: no cog"
+expect "No device runs a cog"
+shot 2-removed
+click_text "Add examples"
+wait 20
+expect "5 example cogs added"
+expect "ats-3p"
+expect "phase-monitor-relay"
+expect "pnoz-x3p"
+shot 3-examples
+click_text Use #5
+wait 20
+expect "-K1: Cog: safety-relay-2ch"
+shot 4-used
+click_text "Run live"
+wait 40
+expect "%QX0.1 1"
+shot 5-live
+click_text Edit
+wait 5
+click_text Undo
+wait 20
+shot 6-undo-used
