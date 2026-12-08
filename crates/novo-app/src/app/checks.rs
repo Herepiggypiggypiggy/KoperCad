@@ -838,8 +838,7 @@ impl NovoApp {
         } else {
             novo_editor::edit::power_contacts_id(&first.symbol.0)
         };
-        let Some(target) = library.get(id).cloned()
-        else {
+        let Some(target) = library.get(id).cloned() else {
             return;
         };
         let Some(doc) = self.backend.document_mut() else {
@@ -850,11 +849,14 @@ impl NovoApp {
         }) {
             Ok((_, changes)) => {
                 self.changed_outside_canvas(&changes);
-                self.message(Level::Info, if overload {
-                    "Converted to a 3-pole overload relay"
-                } else {
-                    "Converted to a 3-pole power contact"
-                });
+                self.message(
+                    Level::Info,
+                    if overload {
+                        "Converted to a 3-pole overload relay"
+                    } else {
+                        "Converted to a 3-pole power contact"
+                    },
+                );
             }
             Err(e) => self.message(Level::Error, format!("Could not convert: {e}")),
         }
