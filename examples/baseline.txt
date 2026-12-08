@@ -6,7 +6,7 @@ motor-starter	G-wiring	done
 motor-starter	G-parts	partial
 motor-starter	G-cabinet	partial
 motor-starter	G-heat	partial
-motor-starter	G-sim	partial
+motor-starter	G-sim	done
 motor-starter	G-plc	n/a
 motor-starter	G-golden	missing
 motor-starter	G-outputs	partial
@@ -21,7 +21,7 @@ motor-starter	6 PLC and I/O	n/a
 motor-starter	7 Parts	partial
 motor-starter	8 Cabinet	partial
 motor-starter	9 Heat and airflow	partial
-motor-starter	10 Simulation	partial
+motor-starter	10 Simulation	done
 motor-starter	11 Norms and checks	partial
 motor-starter	12 Outputs and teaching	partial
 roller-door	G-build	done
@@ -30,7 +30,7 @@ roller-door	G-wiring	missing
 roller-door	G-parts	done
 roller-door	G-cabinet	partial
 roller-door	G-heat	partial
-roller-door	G-sim	partial
+roller-door	G-sim	done
 roller-door	G-plc	n/a
 roller-door	G-golden	missing
 roller-door	G-outputs	done
@@ -45,7 +45,7 @@ roller-door	6 PLC and I/O	n/a
 roller-door	7 Parts	done
 roller-door	8 Cabinet	partial
 roller-door	9 Heat and airflow	partial
-roller-door	10 Simulation	partial
+roller-door	10 Simulation	done
 roller-door	11 Norms and checks	done
 roller-door	12 Outputs and teaching	partial
 pump-station	G-build	done
