@@ -44,12 +44,22 @@ fn entries_become_gland_nut_and_plate_rows_marked_typical_or_part() {
     ]);
     let out = BillOfMaterials.generate(&p);
     let rows = out.section("entries").unwrap().text_rows();
-    let find = |s: &str| rows.iter().find(|r| r.iter().any(|c| c.contains(s))).unwrap();
+    let find = |s: &str| {
+        rows.iter()
+            .find(|r| r.iter().any(|c| c.contains(s)))
+            .unwrap()
+    };
     let g25 = find("Cable gland M25");
-    assert!(g25.contains(&"2".to_owned()) && g25.contains(&"typical".to_owned()), "{g25:?}");
+    assert!(
+        g25.contains(&"2".to_owned()) && g25.contains(&"typical".to_owned()),
+        "{g25:?}"
+    );
     assert!(g25.contains(&"g1, g2".to_owned()), "{g25:?}");
     let g20 = find("Cable gland M20");
-    assert!(g20.contains(&"1234.5".to_owned()) && g20.contains(&"part".to_owned()), "{g20:?}");
+    assert!(
+        g20.contains(&"1234.5".to_owned()) && g20.contains(&"part".to_owned()),
+        "{g20:?}"
+    );
     assert!(find("Lock nut M25").contains(&"2".to_owned()));
     assert!(find("Gland plate 100 x 50").contains(&"GP-1".to_owned()));
 }
@@ -62,8 +72,17 @@ fn a_stored_project_gives_the_layout_its_entries_and_the_drill_table_their_holes
     ]);
     let layout = novo_layout::model::load(&p, id).unwrap();
     assert_eq!(layout.entries.len(), 1);
-    assert!(layout.entry_problems.iter().any(|s| s.contains("entry.broken")));
+    assert!(
+        layout
+            .entry_problems
+            .iter()
+            .any(|s| s.contains("entry.broken"))
+    );
     // No enclosure interior is set: the sentence says why there is no hole.
     let t = novo_layout::drill::drill_table(&layout, &[]);
-    assert!(t.problems.iter().any(|s| s.contains("no enclosure")), "{:?}", t.problems);
+    assert!(
+        t.problems.iter().any(|s| s.contains("no enclosure")),
+        "{:?}",
+        t.problems
+    );
 }

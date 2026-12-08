@@ -462,7 +462,7 @@ pub fn drill_table(layout: &CabinetLayout, features: &[DeviceFeatures]) -> Drill
         });
     }
 
-    crate::entry_work::drill_rows(layout, &mut cutouts, &mut problems);
+    crate::entry_work::drill_rows(layout, &mut holes, &mut cutouts, &mut problems);
     problems.extend(layout.entry_problems.iter().cloned());
 
     keep_drillable(layout, &mut holes, &mut cutouts, &mut problems);

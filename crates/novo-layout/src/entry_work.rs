@@ -7,7 +7,7 @@
 //! hole on the floor, roof or a side wall when no `depth` is stated (mid-depth). Typical figures,
 //! marked "typical" in the parts list: gland size data until a part is chosen.
 
-use crate::drill::{CutoutRow, CutoutShape, Surface, mm};
+use crate::drill::{CutoutRow, CutoutShape, HoleRow, Surface, mm};
 use crate::entries::{Entry, Side, Size};
 use crate::state::CabinetLayout;
 
@@ -87,9 +87,51 @@ pub struct EntryPlate {
     pub h: f64,
     pub part: Option<String>,
     pub depth_mm: Option<f64>,
+    /// Holes the plate is delivered with, `(gland size, count)`; the unused ones need blanking
+    /// plugs.
+    pub punched: Vec<(String, u32)>,
+    /// Diameter of the screw holes that fix the plate to the wall; `None` for a plate that
+    /// is fixed some other way (`fix none`).
+    pub fix_dia_mm: Option<f64>,
 }
 
+/// Diameter of the plate fixing holes unless stated (M5 clearance, like a DIN rail's).
+pub const PLATE_FIX_DIA_MM: f64 = 5.5;
+/// Distance of a plate fixing hole from the plate edge, mm.
+pub const PLATE_FIX_INSET_MM: f64 = 10.0;
+/// Largest distance between two fixing holes along a plate edge, mm.
+pub const PLATE_FIX_PITCH_MM: f64 = 150.0;
+
 impl EntryPlate {
+    /// Fixing hole centres relative to the plate's top left: the four corners and, on a side
+    /// longer than the pitch, evenly spaced holes between them (planning rule).
+    pub fn fixing_holes(&self) -> Vec<(f64, f64)> {
+        if self.fix_dia_mm.is_none() {
+            return Vec::new();
+        }
+        let axis = |len: f64| -> Vec<f64> {
+            let span = len - 2.0 * PLATE_FIX_INSET_MM;
+            if span <= 0.0 {
+                return vec![len / 2.0];
+            }
+            let n = (span / PLATE_FIX_PITCH_MM).ceil().max(1.0) as usize;
+            (0..=n)
+                .map(|i| PLATE_FIX_INSET_MM + span * i as f64 / n as f64)
+                .collect()
+        };
+        let (xs, ys) = (axis(self.w), axis(self.h));
+        let mut out = Vec::new();
+        for (i, &x) in xs.iter().enumerate() {
+            for (j, &y) in ys.iter().enumerate() {
+                let edge = i == 0 || i + 1 == xs.len() || j == 0 || j + 1 == ys.len();
+                if edge {
+                    out.push((x, y));
+                }
+            }
+        }
+        out
+    }
+
     pub fn parse(name: &str, text: &str) -> Result<EntryPlate, String> {
         let bad = |why: &str| format!("{PLATE_PREFIX}{name}: {why}");
         let words: Vec<&str> = text.split_whitespace().collect();
@@ -120,6 +162,8 @@ impl EntryPlate {
             h,
             part: None,
             depth_mm: None,
+            punched: Vec::new(),
+            fix_dia_mm: Some(PLATE_FIX_DIA_MM),
         };
         let mut i = 5;
         while i < words.len() {
@@ -135,6 +179,27 @@ impl EntryPlate {
                             .filter(|d| *d >= 0.0)
                             .ok_or_else(|| bad("\"depth\" is a distance in mm, 0 or more"))?,
                     )
+                }
+                "fix" => {
+                    plate.fix_dia_mm =
+                        if value.eq_ignore_ascii_case("none") {
+                            None
+                        } else {
+                            Some(num(value).filter(|d| *d > 0.0).ok_or_else(|| {
+                                bad("\"fix\" is a hole diameter in mm, or \"none\"")
+                            })?)
+                        }
+                }
+                "punched" => {
+                    for part in value.split(',') {
+                        let parsed = part.split_once(':').and_then(|(size, n)| {
+                            Some((crate::entries::gland(size)?.name, n.parse::<u32>().ok()?))
+                        });
+                        let Some((size, n)) = parsed else {
+                            return Err(bad("\"punched\" is sizes and counts like M25:4,M20:2"));
+                        };
+                        plate.punched.push((size.to_owned(), n));
+                    }
                 }
                 other => return Err(bad(&format!("\"{other}\" is not understood"))),
             }
@@ -209,6 +274,7 @@ fn surface_of(layout: &CabinetLayout, name: &str) -> Option<Surface> {
 /// an entry row is `Entry <name>`, of a plate `Gland plate <name>`.
 pub fn drill_rows(
     layout: &CabinetLayout,
+    holes: &mut Vec<HoleRow>,
     cutouts: &mut Vec<CutoutRow>,
     problems: &mut Vec<String>,
 ) {
@@ -233,6 +299,18 @@ pub fn drill_rows(
             ));
             continue;
         };
+        if let Some(dia) = p.fix_dia_mm {
+            for (fx, fy) in p.fixing_holes() {
+                holes.push(HoleRow {
+                    no: 0,
+                    surface: surface.clone(),
+                    dia,
+                    x: round2(u - p.w / 2.0 + fx),
+                    y: round2(v - p.h / 2.0 + fy),
+                    source: format!("Gland plate {} fixing", p.name),
+                });
+            }
+        }
         cutouts.push(CutoutRow {
             no: 0,
             surface,
@@ -241,6 +319,25 @@ pub fn drill_rows(
             y: round2(v),
             source: format!("Gland plate {}", p.name),
         });
+    }
+    for p in &layout.entry_plates {
+        for (size, n) in unused_punched(p, &layout.entries) {
+            if n < 0 {
+                problems.push(format!(
+                    "Gland plate {} has {} {size} holes and {} entries of that size.",
+                    p.name,
+                    p.punched
+                        .iter()
+                        .find(|(s, _)| *s == size)
+                        .map_or(0, |x| x.1),
+                    p.punched
+                        .iter()
+                        .find(|(s, _)| *s == size)
+                        .map_or(0, |x| x.1) as i64
+                        - n
+                ));
+            }
+        }
     }
     let mut placed: Vec<(Surface, f64, f64, f64, &str)> = Vec::new();
     for e in &layout.entries {
@@ -315,12 +412,34 @@ pub fn drill_rows(
     }
 }
 
+/// Punched holes of a plate not taken by an entry, `(size, free)`; negative when entries of
+/// that size outnumber the holes. Entries of a size the plate has no holes for count too.
+pub fn unused_punched(p: &EntryPlate, entries: &[Entry]) -> Vec<(String, i64)> {
+    let on_plate = |size: &str| {
+        entries
+            .iter()
+            .filter(|e| {
+                e.plate.as_deref() == Some(p.name.as_str())
+                    && matches!(e.size, Size::Gland(g) if g.name == size)
+            })
+            .count() as i64
+    };
+    p.punched
+        .iter()
+        .map(|(size, n)| (size.clone(), i64::from(*n) - on_plate(size)))
+        .collect()
+}
+
 /// The kind of a row of the entries parts list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LineKind {
     Gland,
     LockNut,
     Plate,
+    /// Blanking plug for a punched hole no entry uses.
+    Plug,
+    /// Screw, nut and washer that fix a gland plate.
+    Fixing,
 }
 
 /// One row of the entries parts list.
@@ -401,6 +520,29 @@ pub fn part_lines(entries: &[Entry], plates: &[EntryPlate]) -> Vec<PartLine> {
             p.part.is_none(),
             &p.name,
         );
+        for (size, free) in unused_punched(p, entries) {
+            for _ in 0..free.max(0) {
+                add(
+                    LineKind::Plug,
+                    None,
+                    format!("Blanking plug {size}"),
+                    true,
+                    &p.name,
+                );
+            }
+        }
+        for _ in p.fixing_holes() {
+            add(
+                LineKind::Fixing,
+                None,
+                format!(
+                    "Screw, nut and washer for a {} mm hole",
+                    mm(p.fix_dia_mm.unwrap_or(0.0))
+                ),
+                true,
+                &p.name,
+            );
+        }
     }
     out
 }

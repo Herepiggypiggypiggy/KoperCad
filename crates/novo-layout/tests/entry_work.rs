@@ -112,7 +112,11 @@ fn what_cannot_be_drilled_is_a_sentence_never_a_row() {
     assert!(t.cutouts.iter().all(|c| c.source != "Entry lost"));
     assert!(t.cutouts.iter().all(|c| c.source != "Entry out"));
     assert!(t.problems.iter().any(|p| p.contains("nope is not defined")));
-    assert!(t.problems.iter().any(|p| p.contains("outside gland plate gp")));
+    assert!(
+        t.problems
+            .iter()
+            .any(|p| p.contains("outside gland plate gp"))
+    );
 
     let mut none = layout(&[("g", "bottom 100 100 M20")], &[]);
     none.enclosure = None;
@@ -133,7 +137,11 @@ fn glands_whose_lock_nuts_touch_are_reported() {
         &[],
     );
     let p = drill_table(&close, &[]).problems;
-    assert!(p.iter().any(|p| p.contains("30 mm apart") && p.contains("34.64")), "{p:?}");
+    assert!(
+        p.iter()
+            .any(|p| p.contains("30 mm apart") && p.contains("34.64")),
+        "{p:?}"
+    );
     let ok = layout(
         &[
             ("a", "bottom 100 790 M25 depth 100"),
@@ -152,7 +160,11 @@ fn the_drill_plan_says_the_rows_come_from_the_project_entries() {
     let basis: Vec<Basis> = p
         .sheets
         .iter()
-        .flat_map(|s| s.groups.iter().flat_map(|g| g.steps.iter().map(|s| s.basis)))
+        .flat_map(|s| {
+            s.groups
+                .iter()
+                .flat_map(|g| g.steps.iter().map(|s| s.basis))
+        })
         .collect();
     assert!(!basis.is_empty());
     assert!(basis.iter().all(|b| *b == Basis::Entry));
@@ -161,14 +173,21 @@ fn the_drill_plan_says_the_rows_come_from_the_project_entries() {
 #[test]
 fn on_wall_follows_the_enclosure_frames() {
     let l = layout(&[], &[]);
-    assert_eq!(on_wall(&l, novo_layout::entries::Side::Roof, 0.0, 0.0, Some(10.0)), Some(("roof", 100.0, 10.0)));
+    assert_eq!(
+        on_wall(&l, novo_layout::entries::Side::Roof, 0.0, 0.0, Some(10.0)),
+        Some(("roof", 100.0, 10.0))
+    );
 }
 
 #[test]
 fn every_gland_size_has_dimensions_and_the_nut_is_wider_than_the_hole() {
     for g in novo_layout::entries::GLANDS {
         let d = dims(g.name).unwrap_or_else(|| panic!("{} has no dimensions", g.name));
-        assert!(d.wrench_mm > g.hole_mm, "{}: nut narrower than hole", g.name);
+        assert!(
+            d.wrench_mm > g.hole_mm,
+            "{}: nut narrower than hole",
+            g.name
+        );
         assert!(d.across_corners_mm() > d.wrench_mm);
     }
 }
@@ -188,12 +207,100 @@ fn parts_lines_count_a_gland_and_a_nut_per_entry_and_merge_equal_rows() {
     let plates = [EntryPlate::parse("gp", "bottom 0 0 100 50 part GP-1").unwrap()];
     let lines = part_lines(&entries, &plates);
     let glands: Vec<_> = lines.iter().filter(|l| l.kind == LineKind::Gland).collect();
-    assert_eq!(glands.len(), 4, "M25, M25 EMC, M25 part, M20; the plain hole has none");
+    assert_eq!(
+        glands.len(),
+        4,
+        "M25, M25 EMC, M25 part, M20; the plain hole has none"
+    );
     assert!(glands.iter().filter(|l| l.typical).count() == 3);
-    let nuts: Vec<_> = lines.iter().filter(|l| l.kind == LineKind::LockNut).collect();
-    let m25 = nuts.iter().find(|l| l.description.starts_with("Lock nut M25")).unwrap();
-    assert_eq!((m25.quantity, m25.used_by.as_slice()), (3, ["g1", "g2", "g3"].map(String::from).as_slice()));
+    let nuts: Vec<_> = lines
+        .iter()
+        .filter(|l| l.kind == LineKind::LockNut)
+        .collect();
+    let m25 = nuts
+        .iter()
+        .find(|l| l.description.starts_with("Lock nut M25"))
+        .unwrap();
+    assert_eq!(
+        (m25.quantity, m25.used_by.as_slice()),
+        (3, ["g1", "g2", "g3"].map(String::from).as_slice())
+    );
     assert!(m25.description.contains("30 mm across flats"));
     let plate = lines.iter().find(|l| l.kind == LineKind::Plate).unwrap();
-    assert_eq!((plate.article.as_deref(), plate.typical), (Some("GP-1"), false));
+    assert_eq!(
+        (plate.article.as_deref(), plate.typical),
+        (Some("GP-1"), false)
+    );
+}
+
+#[test]
+fn a_gland_plate_is_fixed_with_corner_holes_in_its_wall_by_a_rule() {
+    let l = layout(&[], &[("gp", "bottom 180 770 120 60")]);
+    let t = drill_table(&l, &[]);
+    let (holes, _) = t.on(&Surface::Named("floor".into()));
+    // 120 x 60: only the four corners (spans 100 and 40 are under the pitch of 150 mm).
+    assert_eq!(holes.len(), 4, "{holes:?}");
+    assert!(
+        holes
+            .iter()
+            .all(|h| h.dia == 5.5 && h.source == "Gland plate gp fixing")
+    );
+    let xs: Vec<f64> = holes.iter().map(|h| h.x).collect();
+    assert!(xs.contains(&290.0) && xs.contains(&390.0), "{xs:?}");
+    let p = plan("P", "T", &l, &t, &HashMap::new(), false);
+    let rule = p
+        .sheets
+        .iter()
+        .flat_map(|s| {
+            s.groups
+                .iter()
+                .flat_map(|g| g.steps.iter().map(|s| s.basis))
+        })
+        .any(|b| b == Basis::Rule);
+    assert!(rule, "fixing holes are a planning rule");
+
+    let none = layout(&[], &[("gp", "bottom 180 770 120 60 fix none")]);
+    assert!(drill_table(&none, &[]).holes.is_empty());
+    let long = EntryPlate::parse("w", "bottom 0 0 400 60").unwrap();
+    assert_eq!(
+        long.fixing_holes().len(),
+        2 * 4 + 0,
+        "{:?}",
+        long.fixing_holes()
+    );
+}
+
+#[test]
+fn unused_punched_holes_need_blanking_plugs_and_too_many_entries_are_reported() {
+    let entries: Vec<Entry> = [
+        ("a", "bottom 200 790 M25 plate gp"),
+        ("b", "bottom 230 790 M25 plate gp"),
+    ]
+    .iter()
+    .map(|(n, t)| Entry::parse(n, t).unwrap())
+    .collect();
+    let plate = EntryPlate::parse("gp", "bottom 180 770 120 60 punched M25:4,M20:2").unwrap();
+    let lines = part_lines(&entries, std::slice::from_ref(&plate));
+    let plug = |s: &str| {
+        lines
+            .iter()
+            .find(|l| l.kind == LineKind::Plug && l.description.ends_with(s))
+            .map_or(0, |l| l.quantity)
+    };
+    assert_eq!((plug("M25"), plug("M20")), (2, 2));
+    let fixing = lines.iter().find(|l| l.kind == LineKind::Fixing).unwrap();
+    assert_eq!(fixing.quantity, 4);
+
+    let mut l = layout(&[], &[]);
+    l.entries = entries;
+    l.entry_plates = vec![EntryPlate::parse("gp", "bottom 180 770 120 60 punched M25:1").unwrap()];
+    let t = drill_table(&l, &[]);
+    assert!(
+        t.problems
+            .iter()
+            .any(|p| p.contains("has 1 M25 holes and 2 entries")),
+        "{:?}",
+        t.problems
+    );
+    assert!(EntryPlate::parse("gp", "bottom 0 0 1 1 punched M99:2").is_err());
 }

@@ -221,7 +221,7 @@ pub fn plan(
         .map(|o| format!("Opening {}", o.name))
         .collect();
     let basis_of = |source: &str| -> Basis {
-        if rails.iter().any(|r| r == source) {
+        if rails.iter().any(|r| r == source) || source.ends_with(" fixing") {
             Basis::Rule
         } else if openings.iter().any(|o| o == source) {
             Basis::Entered
