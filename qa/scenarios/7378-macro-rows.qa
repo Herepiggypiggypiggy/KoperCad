@@ -1,6 +1,7 @@
 @title Macro rows: one File row opens the Macros window, which carries import, export pack and edit
 @area Layout
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Lane V4l (docs/design/visual-redesign.md section 6). The File > Macros and Draw > Macros submenus (6 rows)
 # are gone: File has one Macros row; the Macros window has Import..., Export pack... and Edit parameters...;
 # Place macro is the Place tool of the rail; Save as macro is in the right-click menu of a selection.

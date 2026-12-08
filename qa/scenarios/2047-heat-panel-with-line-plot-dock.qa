@@ -1,6 +1,7 @@
 @title 3D Heat: the Plot along line dock leaves the Heat panel room to reach its buttons
 @area 3D
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # HEAT notes. At 1366x768 the docked Plot along line took the bottom 240 pt and cut the Heat panel to three rows, so Simulate, Heat-up and Cooler layout were out of reach. The bottom dock now opens lower in a short window. The pictures are the evidence.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

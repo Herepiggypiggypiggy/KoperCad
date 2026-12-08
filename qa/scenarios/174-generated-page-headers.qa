@@ -1,5 +1,6 @@
 @title Generated pages: every column header of a dense table is drawn at 1366x768
 @area Options
+@env KOPERCAD_MENU_NAMES=1
 # The Wire list page with the Option column is the densest table of the example. At a small window the canvas lifts small
 # text to the reading floor; a header must be kept inside its own cell (Route length mm used to be dropped).
 open qa/fixtures/machine-options.novo

@@ -1,6 +1,7 @@
 @title Work cards: printed, then a cooler layout is applied, the strip says the cards are out of date
 @area 3D
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # Print the cards, apply a cooling move, and the Build order strip names how many cards changed. The next print marks them CHANGED.
 open qa/fixtures/cabinet-cooler-layout.novo
 wait 30

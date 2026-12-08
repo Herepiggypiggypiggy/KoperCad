@@ -1,6 +1,7 @@
 @title Cooling advice: after adding a pair, the 3D run is put next to the 2D prediction
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The hot cabinet in 3D. Cooling advice finds a pair in the 2D model; Add puts it in Vents and fans and the Heat run goes again (Quick, coarse). When that 3D result is current the advice window adds a "Model comparison" block: per device the 2D prediction, the 3D result and the gap, labelled as two models and not a measurement. The picture is the evidence; the numbers are model numbers.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

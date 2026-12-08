@@ -1,6 +1,7 @@
 @title PDF 3D picture: the heat picture page after a heat run
 @area Reports
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # 3D > Heat > Simulate, then Export PDF with options > 3D picture of the cabinet > Heat picture too. keep_file copies the PDF.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

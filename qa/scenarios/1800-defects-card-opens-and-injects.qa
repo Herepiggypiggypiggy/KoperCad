@@ -1,6 +1,7 @@
 @title Defects and walk-throughs opens from Simulate, injects a welded contact and shows the banner
 @sizes 1366x768 1920x1080
 @area Live
+@env KOPERCAD_MENU_NAMES=1
 # Lane F1. Simulate > Defects and walk-throughs switches the live view on and opens the card; a welded
 # contact is injected on the radio hoist fixture and the red strip appears.
 open qa/fixtures/radio-hoist.novo

@@ -1,6 +1,7 @@
 @title Calculations: Busbar heat tab (1920, default bar, a 600 A bar, a bar that runs away)
 @area Calculations
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text Check

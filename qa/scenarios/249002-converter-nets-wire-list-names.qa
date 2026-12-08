@@ -1,5 +1,6 @@
 @title Power converters: the wire list names every output net after its device and pin (-T1:L+, -T2:M, -T2:L-, -T3:L-)
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # IEC 61666: object designation, a colon, the terminal marking. The names do not depend on a part. The fixture stores the names, so this reads the wire list display only (names complete, not cut); the guard against a program that does not name the nets is in 249003 to 249006, which fail on main.
 open qa/fixtures/converter-nets.kopercad
 wait 30

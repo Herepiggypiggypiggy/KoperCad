@@ -1,3 +1,4 @@
+@env KOPERCAD_MENU_NAMES=1
 # Copy of the #1887 scenario with the waits #1898 needs; #1887 owns the original. Number block 18970-18980 is #1898.
 @title Cooling advice: after adding a pair, the 3D run is put next to the 2D prediction, #1898 copy
 @area 3D

@@ -1,6 +1,7 @@
 @title Hoist in 3D keeps its axis picks in the project: picking an axis is one undo step and undo puts it back
 @area Simulate
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # The picks and the crane size are saved with the project; Edit > Undo takes the pick back.
 open qa/fixtures/travel-drive.novo
 wait 20

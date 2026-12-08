@@ -1,6 +1,7 @@
 @title Bench meter says what it counts without hovering (B-08)
 @area Reports
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The percentage is explained in a caption under the bar, not only on hover.
 open_starter_example
 wait 20

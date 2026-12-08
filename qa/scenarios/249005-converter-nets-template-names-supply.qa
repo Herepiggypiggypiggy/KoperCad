@@ -1,5 +1,6 @@
 @title Power converters: a new motor control centre names the nets of its transformer and supply, and states their voltages
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # The control supply circuit has a 48 V transformer -T1 and a 24 V supply -G1 that state their voltages. Both name their outputs after device and pin (full tag with function and location), and Issues has no "no output voltage" row. Guard: fails on a program that leaves the potential column empty.
 wait 20
 key ctrl+k

@@ -1,6 +1,7 @@
 @title User manual: Help menu, F1 and the screenshots the manual uses
 @area Help
 @env KOPERCAD_NO_BROWSER=1
+@env KOPERCAD_MENU_NAMES=1
 # Pictures first (they must not show the "Manual written" toast), then Help > User manual and F1
 # in three workspaces. The shot names are the ones scripts/build-manual.sh copies into the manual
 # at 1920x1080.

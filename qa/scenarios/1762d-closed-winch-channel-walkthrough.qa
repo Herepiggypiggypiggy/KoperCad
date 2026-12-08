@@ -1,6 +1,7 @@
 @title Walk-through with a closed-loop winch: the encoder channel B monitor opens and the run finds the lost channel
 @sizes 1366x768 1920x1080
 @area Simulate
+@env KOPERCAD_MENU_NAMES=1
 # Lane L2c. The project has one saved walk-through (press up step 1, open the coil of the encoder channel B
 # monitor, expect the finding "encoder_channel_lost"). Simulate > Defects and walk-throughs lists it.
 open qa/fixtures/closed-winch-channel.novo

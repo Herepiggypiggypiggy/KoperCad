@@ -1,6 +1,7 @@
 @title PLC rows: two Draw rows, the I/O list in the Import centre, Send to PLC on right-click
 @area Layout
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Lane V4k (docs/design/visual-redesign.md section 6). Draw > PLC (4 rows) is gone: Add PLC card and
 # PLC overview are plain Draw rows, Import I/O list is a tile of the Import centre next to Import PLC
 # tags, and Send signal to PLC is a row of the right-click menu of a selected symbol.

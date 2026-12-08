@@ -1,6 +1,7 @@
 @title Power converters: very long net names are set in full on the wire list page, not cut with an ellipsis
 @area Reports
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # The sources carry the full tag =PLANTSITE+CONTROLCABINET-T1, so their nets are named =PLANTSITE+CONTROLCABINET-T1:L+. The wire list drawn as a page (and printed) must show each name whole: the column grows and the text is set smaller before anything is cut. The picture is the check: the page's text is drawn on the canvas, which no scenario step can read, so the guard that fails on main is the tests `a_long_net_name_in_the_printed_wire_list_is_not_cut` (novo-pdf) and `shrink_tests` (novo-canvas).
 open qa/fixtures/converter-nets-long.kopercad
 wait 30

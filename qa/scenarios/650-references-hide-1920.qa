@@ -1,6 +1,7 @@
 @title Hide cross references of one coil or a whole page on screen, from View > Cross references (1920x1080)
 @area Schematic
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # View > Cross references holds the three commands. Hiding a coil's references removes its table and the coil location next to its contacts; hiding a page removes them all on that page. Both are kept in the project, undo, and show a status bar chip that brings them back. The PDF still prints them.
 open qa/fixtures/contact-mirror.kopercad
 wait 30

@@ -1,5 +1,6 @@
 @title Ferrule table shows crimp and die; cut piece labels exist
 @area Reports
+@env KOPERCAD_MENU_NAMES=1
 # Reports > Bench output > Ferrules tab has Total mm, Crimp and Die columns; Labels tab has the "Cut pieces" checkbox.
 open_starter_example
 wait 20

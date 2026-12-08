@@ -1,6 +1,7 @@
 @title 3D vents: the proposal card with a grille already in the cabinet adds only the fan
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # On the hot cabinet a grille of the default size is added by hand first. It is big enough for the proposed filter fan, so the card says nothing about a grille and its button adds the fan alone. The run started by adding it is finished before the shot, so the card is idle.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20
