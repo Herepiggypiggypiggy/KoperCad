@@ -420,3 +420,24 @@ fn a_frequency_in_the_rating_text_is_not_a_voltage() {
     assert_eq!(get("HZ"), None, "{found:?}");
     assert_eq!(get("OK"), Some(Confidence::Certain));
 }
+
+#[test]
+fn a_capacitor_gets_capacitors_and_a_diode_gets_diodes_certain() {
+    let (mut doc, gate) = project();
+    let c = add(&mut doc, gate.main_page, "-C9", "iec/passive/capacitor");
+    let d = add(&mut doc, gate.main_page, "-R9", "iec/passive/diode");
+    let catalog = Catalog::starter();
+    let caps = orders(&catalog, &doc, c);
+    assert!(!caps.is_empty());
+    assert!(
+        caps.iter().all(|(o, _)| o.starts_with("GEN-CAP-")),
+        "{caps:?}"
+    );
+    assert!(caps.iter().any(|(_, k)| *k == Confidence::Certain));
+    let diodes = orders(&catalog, &doc, d);
+    assert!(!diodes.is_empty());
+    assert!(
+        diodes.iter().all(|(o, _)| o.starts_with("GEN-DIODE-")),
+        "{diodes:?}"
+    );
+}
