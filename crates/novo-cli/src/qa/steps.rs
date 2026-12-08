@@ -945,6 +945,39 @@ impl Ctx<'_> {
                 }
                 Ok(())
             }
+            // `where TAG`: an author's aid that prints where a symbol of the open page is, in sheet
+            // millimetres (origin and pins) and in window points, for `click_sheet` and `drag_sheet`.
+            "where" => {
+                let tag = need(1, "a tag")?;
+                let r = self.srv.send(json!({"cmd": "scene"}))?;
+                let v = &r["scene"]["sheet_view"];
+                let (x0, y0, k) = (
+                    v["x0"].as_f64().unwrap_or(0.0),
+                    v["y0"].as_f64().unwrap_or(0.0),
+                    v["scale"].as_f64().unwrap_or(1.0),
+                );
+                println!("  where: sheet view x0 {x0:.1} y0 {y0:.1} scale {k:.3} px per mm");
+                let mut found = false;
+                for sym in r["scene"]["page_symbols"].as_array().into_iter().flatten() {
+                    if !sym["tag"].as_str().is_some_and(|t| t.contains(tag)) {
+                        continue;
+                    }
+                    found = true;
+                    let at = &sym["at_mm"];
+                    let (mx, my) = (at[0].as_f64().unwrap_or(0.0), at[1].as_f64().unwrap_or(0.0));
+                    println!(
+                        "  where: {tag} {} at {mx:.1},{my:.1} mm = window {:.0},{:.0}; pins mm {}",
+                        sym["symbol"].as_str().unwrap_or(""),
+                        x0 + mx * k,
+                        y0 + my * k,
+                        sym["pins_mm"]
+                    );
+                }
+                if !found {
+                    println!("  where: no symbol tagged {tag} on the open page");
+                }
+                Ok(())
+            }
             "expect_scene" => {
                 let want = need(1, "text")?;
                 let r = self.srv.send(json!({"cmd": "scene"}))?;

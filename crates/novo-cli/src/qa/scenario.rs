@@ -197,6 +197,7 @@ pub(crate) const KNOWN_VERBS: &[&str] = &[
     "open_starter_example",
     "expect",
     "expect_not",
+    "where",
     "expect_scene",
     "expect_scene_not",
     "expect_dialog",
