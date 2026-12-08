@@ -376,7 +376,7 @@ pub struct CabinetFile {
     #[serde(default = "default_front")]
     pub front_clearance_mm: f64,
     /// Named cable entries (glands and holes), placed on the plate edge once the size is derived.
-    #[serde(default, rename = "entry")]
+    #[serde(default, rename = "entry", skip_serializing_if = "Vec::is_empty")]
     pub entries: Vec<EntrySpec>,
 }
 
@@ -632,5 +632,17 @@ pub mod embedded {
             cabinet: include_str!("../../../examples/motor-control-centre/cabinet.toml"),
         })
         .expect("the embedded motor control centre spec parses (checked by a test)")
+    }
+
+    /// The EMC example.
+    pub fn emc() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/emc/example.toml"),
+            devices: include_str!("../../../examples/emc/devices.toml"),
+            drawing: include_str!("../../../examples/emc/drawing.toml"),
+            wiring: include_str!("../../../examples/emc/wiring.toml"),
+            cabinet: include_str!("../../../examples/emc/cabinet.toml"),
+        })
+        .expect("the embedded EMC spec parses (checked by a test)")
     }
 }
