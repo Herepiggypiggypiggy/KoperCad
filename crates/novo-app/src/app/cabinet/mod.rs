@@ -31,6 +31,7 @@ pub(in crate::app) mod bar;
 pub(in crate::app) mod door;
 pub(in crate::app) mod flags;
 pub(in crate::app) mod group;
+pub(in crate::app) mod heat_panel;
 pub(in crate::app) mod inspector;
 pub(in crate::app) mod maker_plate;
 pub(in crate::app) mod menu;
@@ -150,6 +151,8 @@ pub(super) struct CabinetState {
     pub(super) rules: cabinet_rules::RulesState,
     /// The Heat view over the plate.
     pub(super) heat: super::heat::HeatState,
+    /// What the Heat panel over the plate keeps between frames.
+    heat_panel: self::heat_panel::Cache,
     /// The list for adding, moving, resizing and deleting rails and ducts.
     pub(super) rails: self::rails::RailsState,
     /// The right-click menu of the plate, while open.
@@ -217,6 +220,7 @@ impl CabinetState {
             emc: Default::default(),
             rules: cabinet_rules::RulesState::new(),
             heat: super::heat::HeatState::new(),
+            heat_panel: Default::default(),
             rails: Default::default(),
             menu: None,
             plate_rect: None,
@@ -1410,16 +1414,6 @@ impl NovoApp {
                     }
                 });
             });
-        if layout.is_some() && plate_face && self.cabinet.heat.on && !has_plan {
-            // The Heat strip is a second row of its own while Heat is on: the
-            // bar above and the counts below keep their place, and a long
-            // strip wraps instead of running off the pane.
-            ui.horizontal_wrapped(|ui| {
-                ui.add_space(8.0);
-                ui.label(egui::RichText::new("Heat").strong());
-                super::heat::strip(ui, &mut self.cabinet.heat);
-            });
-        }
         if has_plan {
             let arranging = self
                 .cabinet
@@ -2064,6 +2058,20 @@ impl NovoApp {
                     })
                     .inner;
                 cabinet_bar::note_rect_in(ui, "cabinet.canvas", "Plate", out.response.rect, false);
+                if self.cabinet.heat.on
+                    && !has_plan
+                    && !on_surface
+                    && let Some(s) = structure
+                {
+                    self::heat_panel::show(
+                        ui.ctx(),
+                        &mut self.cabinet.heat_panel,
+                        &mut self.cabinet.heat,
+                        heat_project,
+                        s,
+                        out.response.rect,
+                    );
+                }
                 self.cabinet.heat.layout.paint(
                     &ui.painter_at(out.response.rect),
                     out.response.rect,

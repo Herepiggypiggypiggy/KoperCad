@@ -934,6 +934,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both | env | 28 | - |
 | 252910-centre-replaces-the-canvas-and-back-returns | Centre class: the Export centre replaces the drawing area, Back returns to it | Layout | both | env | 23 | - |
 | 2536-heat-panel-run-verdict-form-together | 3D Heat panel (2536): Run and the whole opened opening form are on screen together | 3D | both | env | 41 | - |
+| 2540-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
 | 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
 | 2541-3d-edit-on-big-project-keeps-the-window-live | 3D view of a 600-page project: an edit builds on a worker and the old picture stays | Scale | both | slow env | 30 | - |
 | 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |
@@ -1447,5 +1448,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9946-save-as-macro-command-before-lesson | Ctrl+K "save as macro" lists the command before the lesson | Palette | both |  | 9 | 14 |
 | 9950-navigator-cabinet-chevron-folds-1366 | Navigator (1366x768): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1366x768 | env | 25 | - |
 | 9951-navigator-cabinet-chevron-folds-1920 | Navigator (1920x1080): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1920x1080 | env | 25 | - |
+| 9960-right-bar-resizes-with-live-potentials-1366 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1366x768) | Windows | 1366x768 |  | 29 | - |
+| 9961-right-bar-resizes-with-live-potentials-1920 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1920x1080) | Windows | 1920x1080 |  | 27 | - |
 | 9962-gallery-door-derived-cabinet | Roller door spec: cabinet size is derived from the parts | Examples | both | env | 18 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |

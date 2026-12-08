@@ -1689,6 +1689,7 @@ impl NovoApp {
                 &tag_of,
                 vent_enclosure.as_ref(),
                 &shown,
+                false,
             ) {
                 let item = ItemId::new(ItemKind::Device, raw);
                 if scene.get(item).is_some() {
