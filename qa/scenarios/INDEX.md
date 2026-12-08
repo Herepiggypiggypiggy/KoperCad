@@ -960,6 +960,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26110-crane-wires-stay-in-ducts | Cabinet: wires run inside the ducts, none is drawn beside them | Cabinet | both |  | 21 | - |
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 29 | - |
 | 26185-live-plc-outputs-off-without-program | Live: a PLC output declared as a source leaves its coil off until a program or a force switches it on | Simulation | both | env | 20 | - |
+| 26186-live-why-plc-output-off | Live: Why? on a coil fed by an output that is off says the output is off | Simulation | 1366x768 |  | 28 | - |
+| 26186b-live-why-plc-output-off-1920 | Live (1920x1080): Why? on a coil fed by an output that is off says the output is off | Simulation | 1920x1080 |  | 28 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
 | 2634-cabinet-heat-one-panel | Cabinet heat: one panel over the plate, no second toolbar row, Vents and fans stays in the Cabinet | Heat | both | env | 10 | - |
