@@ -178,6 +178,8 @@ pub(in crate::app) fn show(
                 // the verdict and the Cooling selection are seen while Setup is open.
                 result_rect = ui
                     .scope(|ui| {
+                        // The card's fold lives under this scope's id, so ask for it here.
+                        cooling_id = ui.make_persistent_id("heat_cooling");
                         if let Some(sol) = state.solution() {
                             jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
                             let running = state.running();
@@ -211,7 +213,6 @@ pub(in crate::app) fn show(
                     .response
                     .rect;
                 // Then the other sections of the simulation panel contract.
-                cooling_id = ui.make_persistent_id("heat_cooling");
                 sim_section(ui, SimSection::Setup, true, |ui| {
                     setup_rect = ui
                         .scope(|ui| {
