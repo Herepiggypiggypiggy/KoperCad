@@ -1,8 +1,8 @@
 card = []
 
 [[article]]
-id = "CABLE-3X0.75"
-description = "Sensor cable 3x0.75 mm²"
+id = "CABLE-2X0.75"
+description = "Sensor cable 2x0.75 mm²"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
@@ -164,8 +164,8 @@ reason = "exported from a built project: replace with a catalogue part"
 [article.props]
 
 [[article]]
-id = "PHOTO-RET-PNP-NO"
-description = "Photoelectric sensor, retro-reflective, PNP, 1 NO, 5 m"
+id = "PHOTO-RET-NO"
+description = "Photoelectric sensor, retro-reflective, 2-wire DC switching output, NO, 5 m"
 size = [20.0, 50.0, 40.0]
 loss_w = 0.0
 generic = true
@@ -299,19 +299,19 @@ power_kw = 2.2
 [[device]]
 tag = "=CNV+FLD-B1"
 description = "Belt 1 full"
-article = "PHOTO-RET-PNP-NO"
+article = "PHOTO-RET-NO"
 
 
 [[device]]
 tag = "=CNV+FLD-B2"
 description = "Transfer occupied"
-article = "PHOTO-RET-PNP-NO"
+article = "PHOTO-RET-NO"
 
 
 [[device]]
 tag = "=CNV+FLD-B3"
 description = "End of line full"
-article = "PHOTO-RET-PNP-NO"
+article = "PHOTO-RET-NO"
 
 
 [[device]]
@@ -349,11 +349,17 @@ tag = "=CNV+CAB-K11"
 description = "Belt 2 start delay"
 article = "TIMER-ON-24VDC"
 
+[device.props]
+delay = 3.0
+
 
 [[device]]
 tag = "=CNV+CAB-K12"
 description = "Belt 1 start delay"
 article = "TIMER-ON-24VDC"
+
+[device.props]
+delay = 4.0
 
 
 [[device]]
@@ -416,12 +422,12 @@ article = "CABLE-4G1.5"
 
 [[cable_part]]
 tag = "=CNV-W4"
-article = "CABLE-3X0.75"
+article = "CABLE-2X0.75"
 
 [[cable_part]]
 tag = "=CNV-W5"
-article = "CABLE-3X0.75"
+article = "CABLE-2X0.75"
 
 [[cable_part]]
 tag = "=CNV-W6"
-article = "CABLE-3X0.75"
+article = "CABLE-2X0.75"

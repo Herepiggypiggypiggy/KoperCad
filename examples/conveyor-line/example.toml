@@ -37,18 +37,6 @@ name = "0V"
 kind = "dc_negative"
 
 [[potential]]
-name = "B1:OUT"
-kind = "signal"
-
-[[potential]]
-name = "B2:OUT"
-kind = "signal"
-
-[[potential]]
-name = "B3:OUT"
-kind = "signal"
-
-[[potential]]
 name = "FULL.OUT"
 kind = "signal"
 
