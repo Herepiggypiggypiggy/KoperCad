@@ -556,30 +556,35 @@ pub(in crate::app) fn tab(
                 ui.end_row();
             });
     }
-    ui.horizontal_wrapped(|ui| {
-        drag(
-            ui,
-            "Incoming groups",
-            &mut form.incoming_a,
-            0.0..=10000.0,
-            " A",
-        );
-        drag(
-            ui,
-            "Main bars group",
-            &mut form.busbar_group_a,
-            0.0..=10000.0,
-            " A",
-        );
-        drag(
-            ui,
-            "Enclosure dissipates",
-            &mut form.cap_loss_w,
-            0.0..=5000.0,
-            " W",
-        );
-        drag(ui, "at air rise", &mut form.cap_rise_k, 1.0..=60.0, " K");
-    });
+    egui::CollapsingHeader::new("Group currents and single compartment route")
+        .id_salt("assembly_heat_annex_l")
+        .default_open(false)
+        .show(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                drag(
+                    ui,
+                    "Incoming groups",
+                    &mut form.incoming_a,
+                    0.0..=10000.0,
+                    " A",
+                );
+                drag(
+                    ui,
+                    "Main bars group",
+                    &mut form.busbar_group_a,
+                    0.0..=10000.0,
+                    " A",
+                );
+                drag(
+                    ui,
+                    "Enclosure dissipates",
+                    &mut form.cap_loss_w,
+                    0.0..=5000.0,
+                    " W",
+                );
+                drag(ui, "at air rise", &mut form.cap_rise_k, 1.0..=60.0, " K");
+            });
+        });
     ui.label("Stated true for this layout:");
     ui.horizontal_wrapped(|ui| {
         for (i, name) in [
