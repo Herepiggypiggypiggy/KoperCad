@@ -11,6 +11,7 @@ key Return
 drag 700 300 782 300 12
 wait 10
 shot four-contacts
+check_layout
 expect_scene "-K1"
 expect_scene_not "-K2"
 key Escape
@@ -22,4 +23,5 @@ key Return
 drag 700 450 782 450 12 alt
 wait 10
 shot alt-separate
+check_layout
 expect_scene "-K4"
