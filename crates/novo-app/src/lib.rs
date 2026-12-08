@@ -286,6 +286,13 @@ fn recovery_dir() -> Option<std::path::PathBuf> {
     Some(base.join(DATA_DIR_NAME).join("recovery"))
 }
 
+/// The per-user folder for things the app can draw again, such as the previews of
+/// the Templates and examples screen: `%LOCALAPPDATA%\KoperCAD\cache` on Windows.
+/// Per user, never a system location. Everything in it may be deleted.
+fn cache_dir() -> Option<std::path::PathBuf> {
+    recovery_dir().and_then(|dir| dir.parent().map(|p| p.join("cache")))
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
