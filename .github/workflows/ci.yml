@@ -3,7 +3,7 @@ name: CI
 # Sized for the free Actions allowance (2000 minutes a month on a free
 # private repo; Windows minutes count double):
 # - Linux fmt, clippy and tests on every pull request and every push to main,
-#   as parallel jobs (lint, workspace tests, seven novo-cfd test shards; the
+#   as parallel jobs (lint, workspace tests, four novo-cfd test shards; the
 #   shards are skipped on pull requests that cannot affect novo-cfd).
 # - Windows (the slow, double-priced one) only on main pushes, a nightly run
 #   and manual dispatch, never per pull request. The experimental build is
@@ -73,7 +73,7 @@ jobs:
       - run: cargo check -p novo-editor --all-targets --no-default-features --features art
 
   # Which pull request files matter to the slow novo-cfd physics runs (about
-  # 10 minutes per shard with three shards, now ten). On a pull request they run only when
+  # 10 minutes per shard with the old three shards, now four). On a pull request they run only when
   # the diff touches novo-cfd or a crate it builds on (cargo tree -p novo-cfd),
   # the lockfile, toolchain or this workflow; main and manual runs always run
   # them, so nothing escapes. Most PRs are UI work and skip 30 runner minutes.
@@ -109,20 +109,20 @@ jobs:
           echo "novo-cfd tests: $cfd, controller add-on: $addon" >> "$GITHUB_STEP_SUMMARY"
 
   # All tests except novo-cfd: unit and integration tests under nextest, doc
-  # tests under `cargo test --doc` (nextest does not run those). The 9300 tests are cut in four
+  # tests under `cargo test --doc` (nextest does not run those). The 9300 tests are cut in three
   # shards by nextest (round robin over the sorted test list, so a new test is in exactly one
-  # shard). Each shard builds the workspace (about 7 minutes on 4 cores) and runs a quarter of the
-  # tests (about 3.5 minutes instead of 14). The repository is public, so extra runners cost
+  # shard). Each shard builds the workspace (about 7 minutes on 4 cores) and runs a third of the
+  # tests (about 4.5 minutes instead of 14). The repository is public, so extra runners cost
   # no allowance. `test (workspace)` below is the one result to look at.
   test:
-    name: test (workspace ${{ matrix.shard }}/4)
+    name: test (workspace ${{ matrix.shard }}/3)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3]
     steps:
       # The workspace test build fills the runner disk ("No space left on
       # device" while linking novo-cli). Remove preinstalled tooling this
@@ -147,7 +147,7 @@ jobs:
         run: |
           while pgrep -x rm > /dev/null; do sleep 2; done
           df -h /
-      - run: cargo nextest run --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/4
+      - run: cargo nextest run --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/3
       - if: matrix.shard == 1
         run: cargo test --workspace --exclude novo-cfd --doc
 
@@ -163,7 +163,7 @@ jobs:
           echo "workspace test shards: ${{ needs.test.result }}"
           [ "${{ needs.test.result }}" = success ]
 
-  # novo-cfd holds the physics validation runs (minutes each). Seven shards by test binary (the two slowest tests, 7 and 10 minutes, get one each): the
+  # novo-cfd holds the physics validation runs (minutes each). Four shards by test binary (the two slowest tests, 7 and 10 minutes, get one each): the
   # heavy validation binaries are grouped by measured time (run 48023847347: the slowest tests are
   # 1 to 5 minutes each) and the last shard runs every other test, so a new test binary is
   # always in exactly one shard. (A round-robin cut by test put four of them in one shard.)
@@ -178,20 +178,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: duct and heated cavity
-            filter: 'binary(duct_compare) | binary(flow_heated_cavity)'
-          - name: device, enclosure, cabinet
-            filter: 'binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet)'
-          - name: cavity, plate, chimney, vented
-            filter: 'binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented)'
-          - name: radiation, transient, fan
-            filter: 'binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan)'
           - name: fan cabinet
             filter: 'test(fan_cooled_cabinet_steady_agrees_with_the_march)'
           - name: fan cabinet porous duct
             filter: 'test(fan_cabinet_with_a_porous_duct_steady_agrees_with_the_march)'
+          - name: validation runs
+            filter: '(binary(duct_compare) | binary(flow_heated_cavity) | binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet) | binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented) | binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan)) & not (test(fan_cooled_cabinet_steady_agrees_with_the_march) | test(fan_cabinet_with_a_porous_duct_steady_agrees_with_the_march))'
           - name: rest
-            filter: 'not (test(fan_cooled_cabinet_steady_agrees_with_the_march) | test(fan_cabinet_with_a_porous_duct_steady_agrees_with_the_march) | binary(duct_compare) | binary(flow_heated_cavity) | binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet) | binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented) | binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan))'
+            filter: 'not (binary(duct_compare) | binary(flow_heated_cavity) | binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet) | binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented) | binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan) | test(fan_cooled_cabinet_steady_agrees_with_the_march) | test(fan_cabinet_with_a_porous_duct_steady_agrees_with_the_march))'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -288,7 +282,7 @@ jobs:
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
-  # Windows, in parallel jobs: clippy, and the tests in four nextest shards (one process per
+  # Windows, in parallel jobs: clippy, and the tests in three nextest shards (one process per
   # test, pipelined over all test binaries; `cargo test` ran the 419 binaries one after the
   # other, 24 minutes in one job). `windows-latest` below is the one result to look at.
   # novo-cfd's validation tests take over 35 minutes in a Windows debug build
@@ -313,12 +307,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
   windows-test:
-    name: windows tests ${{ matrix.shard }}/4
-    env:
-      # CI only (the shipped build keeps the MSVC linker): rust-lld links the 419 test binaries
-      # faster. A target rustflags variable replaces the ones in .cargo/config.toml, so crt-static
-      # is repeated here.
-      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static -C linker=rust-lld -C linker-flavor=lld-link
+    name: windows tests ${{ matrix.shard }}/3
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: windows-latest
@@ -326,7 +315,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -349,7 +338,7 @@ jobs:
       - name: tests (lib, bins, integration)
         shell: pwsh
         run: |
-          cargo nextest run --workspace --exclude novo-cfd --lib --bins --tests --no-fail-fast --color never --partition count:${{ matrix.shard }}/4 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/tests.log"
+          cargo nextest run --workspace --exclude novo-cfd --lib --bins --tests --no-fail-fast --color never --partition count:${{ matrix.shard }}/3 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/tests.log"
           exit $LASTEXITCODE
       - name: tests (doc)
         if: matrix.shard == 1
