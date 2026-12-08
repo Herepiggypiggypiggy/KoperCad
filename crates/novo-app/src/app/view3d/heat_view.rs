@@ -96,6 +96,7 @@ pub(in crate::app) fn phase_line(
 
 /// The panel, top right of the 3D view. `stale` is true when the shown result
 /// was made for another layout.
+#[allow(clippy::too_many_arguments)]
 pub(in crate::app) fn show(
     ctx: &egui::Context,
     view: egui::Rect,
@@ -104,6 +105,7 @@ pub(in crate::app) fn show(
     tag_of: &dyn Fn(u64) -> String,
     enclosure: Option<&novo_thermal::model::Enclosure>,
     shown: &crate::app::view3d::vents::Shown,
+    cabinet: bool,
 ) -> Option<u64> {
     let mut jump = None;
     // Beside the view cube, from the top of the view: the cube stays free and
@@ -112,7 +114,7 @@ pub(in crate::app) fn show(
     // it): there the panel stays under the cube, as before.
     // The window's width decides, not the view's: the view narrows and widens with the
     // docked strip, and flipping between the two placements kept the old size.
-    let roomy = ctx.content_rect().width() >= 1100.0;
+    let roomy = !cabinet && ctx.content_rect().width() >= 1100.0;
     let beside = if roomy {
         egui::Rect::from_min_max(
             view.min,
@@ -122,13 +124,18 @@ pub(in crate::app) fn show(
         view
     };
     crate::app::panel::Panel::new(
-        "view3d_heat_panel",
+        // The Cabinet has its own place for it: no view cube there, its own stored position.
+        if cabinet {
+            "cabinet_heat_panel"
+        } else {
+            "view3d_heat_panel"
+        },
         "Heat",
         beside,
         crate::app::panel::Side::Right,
         WIDTH,
     )
-    .top(if roomy {
+    .top(if roomy || cabinet {
         CUBE_MARGIN
     } else {
         CUBE_MARGIN + CUBE_SIZE + GAP

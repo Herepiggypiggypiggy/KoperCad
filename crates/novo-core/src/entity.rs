@@ -1117,6 +1117,10 @@ pub enum RailKind {
     #[default]
     DinRail,
     Duct,
+    /// A copper or aluminium busbar: `width` x `height` is the bar cross-section in
+    /// millimetres, the properties hold the material, bars per phase, rating and
+    /// phase (see `novo_core::busbar`).
+    Busbar,
 }
 
 /// A DIN rail or wiring duct on the mounting plate of an enclosure. It runs

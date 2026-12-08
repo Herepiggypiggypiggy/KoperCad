@@ -209,8 +209,13 @@ mod stale {
     fn the_kept_form_survives_the_text_round_trip() {
         let f = AssemblyForm {
             ambient_c: 41.5,
-            stated: [true, false, true, false],
+            stated: [true, false, true, false, true],
             with_bars: true,
+            project_wires: false,
+            incoming_a: 160.0,
+            busbar_group_a: 125.0,
+            cap_loss_w: 90.0,
+            cap_rise_k: 25.0,
             bar_derate: true,
             wire_grouping: Grouping::Touching,
             installation: 1,
@@ -218,6 +223,16 @@ mod stale {
             ..AssemblyForm::default()
         };
         assert_eq!(AssemblyForm::from_text(&f.to_text()), f);
+    }
+
+    #[test]
+    fn text_kept_by_an_older_version_with_four_flags_still_loads() {
+        let f = AssemblyForm::from_text("ambient=40;stated=1011;wires=0");
+        assert_eq!(f.stated, [true, false, true, true, false]);
+        assert_eq!(f.ambient_c, 40.0);
+        // The partitions flag is the fifth character.
+        let g = AssemblyForm::from_text("stated=00001");
+        assert_eq!(g.stated, [false, false, false, false, true]);
     }
 }
 

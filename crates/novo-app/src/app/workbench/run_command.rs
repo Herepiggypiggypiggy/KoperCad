@@ -171,8 +171,11 @@ impl NovoApp {
             "heat.vents" | "heat.add_filter_fan" | "heat.add_grille" | "heat.add_exhaust_fan"
                 if self.is_open() =>
             {
-                // The panel adds the opening: it knows the cabinet it is drawn in.
-                self.switch_workspace(Workspace::View3d);
+                // The panel adds the opening: it knows the cabinet it is drawn in. It is
+                // the same panel in the Cabinet and the 3D view: stay where you are.
+                if self.workspace() != Workspace::Cabinet {
+                    self.switch_workspace(Workspace::View3d);
+                }
                 self.cabinet.heat.on = true;
                 let preset = match id {
                     "heat.add_grille" => Some(0),
