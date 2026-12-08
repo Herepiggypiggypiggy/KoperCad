@@ -1,7 +1,6 @@
 # Handoff: M3 plant examples
 
-Branch `claude/m3-plants` (main + the M1 spec branch's four commits, merged with `-X theirs`; M1 has no PR yet).
-If M1 merges first, rebase and the M1 content drops out of this diff.
+Branch `claude/project-thread-sm7ako`, rebased on main after M1 (#2621).
 
 Resume: `export CARGO_TARGET_DIR=...; cargo build -p novo-cli; kopercad-cli example verify <id> --report`.
 Specs are embedded with `include_str!` (`spec.rs`, `embedded`): rebuild the CLI after editing TOML.

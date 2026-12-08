@@ -958,7 +958,6 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 29 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
-| 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both |  | 29 | - |
 | 26171-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 29 | - |
 | 26172-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 29 | - |
 | 26173-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 29 | - |
