@@ -61,6 +61,10 @@ pub enum NoteAnchor {
     /// Right of the symbol on its centre line, under the tag when it has
     /// one: a contact's or interruption point's single reference.
     Right,
+    /// Like `Right`, for a device's part and rating text (a transformer's
+    /// type, voltages and power): it is drawing data, so it is kept like a
+    /// tag and not dropped first as a cross reference is.
+    Part,
 }
 
 /// How far the user moved the symbol's note from where its anchor puts it.
@@ -786,11 +790,20 @@ impl PageScene {
                 Anchor::BottomLeft,
             ),
             NoteAnchor::Below => (Vec2::new(ink.min.x, ink.max.y + 1.0), Anchor::TopLeft),
-            NoteAnchor::Right => match tag {
+            NoteAnchor::Right | NoteAnchor::Part => match tag {
                 // One line under the tag, aligned with it.
                 Some(t) => {
                     let b = t.bounds();
-                    let y = b.max.y + 0.2 * h;
+                    // The part text keeps clear of its tag once the screen
+                    // lifts the tag to the text floor (the tag grows about
+                    // its anchor and would otherwise cover the note, which
+                    // the declutter then drops).
+                    let gap = if note.anchor == NoteAnchor::Part {
+                        1.0
+                    } else {
+                        0.2
+                    };
+                    let y = b.max.y + gap * h;
                     // A tag left of its symbol (right-aligned) keeps the
                     // note on its right edge, so it grows away from the
                     // symbol like the tag does.
@@ -807,9 +820,12 @@ impl PageScene {
                 ),
             },
         };
-        let label = Label::new(pos, note.lines.join("\n"), h)
-            .anchored(anchor)
-            .secondary();
+        let label = Label::new(pos, note.lines.join("\n"), h).anchored(anchor);
+        let label = if note.anchor == NoteAnchor::Part {
+            label
+        } else {
+            label.secondary()
+        };
         let label = if note.warning {
             label
                 .colored(self.note_tone(self.style.note_warning_color, note, false))

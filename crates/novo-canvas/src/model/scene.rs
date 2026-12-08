@@ -518,7 +518,7 @@ impl PageScene {
                 symbol: id,
                 lines,
                 warning: false,
-                anchor: NoteAnchor::Right,
+                anchor: NoteAnchor::Part,
                 rows: Vec::new(),
                 density: NoteDensity::default(),
                 fade: NoteFade::Clear,

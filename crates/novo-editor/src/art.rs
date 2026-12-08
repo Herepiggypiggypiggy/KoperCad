@@ -514,6 +514,32 @@ mod tests {
     use super::*;
 
     #[test]
+    fn transformers_with_a_part_anchor_ask_for_part_text() {
+        use novo_canvas::model::SymbolArt;
+        let library = Library::builtin().unwrap();
+        let art = LibraryArt::new(&library, Stroke::default());
+        let inst = |key: &str| {
+            let mut doc = novo_core::Document::default();
+            let (id, _) = doc
+                .transact("t", |tx| {
+                    let page = tx.add_page("1")?;
+                    tx.place_symbol(
+                        page,
+                        key,
+                        novo_core::Placement::at(novo_core::Point::new(0.0, 0.0)),
+                        vec![],
+                        novo_core::SymbolRole::Unassigned,
+                    )
+                })
+                .unwrap();
+            doc.project().symbol(id).unwrap().clone()
+        };
+        assert!(art.shows_part_text(&inst("iec/transformers/transformer_1ph_coil")));
+        assert!(art.shows_part_text(&inst("iec/transformers/transformer_3ph_coil")));
+        assert!(!art.shows_part_text(&inst("iec/transformers/transformer_1ph")));
+    }
+
+    #[test]
     fn every_library_symbol_has_artwork() {
         let library = Library::builtin().unwrap();
         let art = LibraryArt::new(&library, Stroke::default());
