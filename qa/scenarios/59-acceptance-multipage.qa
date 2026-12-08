@@ -10,7 +10,7 @@ text circuit breaker
 wait 6
 click_text "Miniature circuit breaker, 3-pole" Button
 wait 6
-click 450 200
+click_sheet 92 56
 wait 6
 key Escape
 expect_scene F1
@@ -28,7 +28,7 @@ text contactor
 wait 6
 click_text "Contactor main contacts, 3-pole" Button
 wait 6
-click 450 350
+click_sheet 92 124
 wait 6
 key Escape
 expect_scene K1

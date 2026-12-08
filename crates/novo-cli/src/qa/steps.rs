@@ -397,15 +397,28 @@ impl Ctx<'_> {
         // millimetres for the points, turned into window points from where the sheet is now.
         if let Some(base) = words[0].strip_suffix("_sheet") {
             let pairs = if base == "drag" { 2 } else { 1 };
-            let r = self.srv.send(json!({"cmd": "scene"}))?;
-            let v = &r["scene"]["sheet_view"];
-            let (Some(x0), Some(y0), Some(s)) = (
-                v["x0"].as_f64(),
-                v["y0"].as_f64(),
-                v["scale"].as_f64(),
-            ) else {
-                return Err(format!("{}: no sheet is on screen", words[0]));
-            };
+            // The view can still be gliding (a fit after a save, a window opening): read it until
+            // two reads, a few frames apart, agree.
+            let mut last: Option<[f64; 3]> = None;
+            let mut now = [0.0; 3];
+            for _ in 0..40 {
+                let r = self.srv.send(json!({"cmd": "scene"}))?;
+                let v = &r["scene"]["sheet_view"];
+                let (Some(x0), Some(y0), Some(s)) = (
+                    v["x0"].as_f64(),
+                    v["y0"].as_f64(),
+                    v["scale"].as_f64(),
+                ) else {
+                    return Err(format!("{}: no sheet is on screen", words[0]));
+                };
+                now = [x0, y0, s];
+                if last.is_some_and(|l| l.iter().zip(&now).all(|(a, b)| (a - b).abs() < 0.05)) {
+                    break;
+                }
+                last = Some(now);
+                self.srv.send(json!({"cmd": "wait", "frames": 4}))?;
+            }
+            let [x0, y0, s] = now;
             let mut out = words.to_vec();
             out[0] = base.to_owned();
             for p in 0..pairs {
