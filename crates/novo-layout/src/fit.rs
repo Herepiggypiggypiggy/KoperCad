@@ -58,7 +58,7 @@ pub struct FitReport {
     pub duct_overlaps: usize,
     /// Rails longer than their devices need by more than a rail end and a device gap.
     pub overlong_rails: usize,
-    /// Devices the planner could not place (only from [`size_and_place`]).
+    /// Devices that belong on the plate and have no place on it.
     pub unplaced: usize,
     /// The stock enclosure picked (only from [`size_and_place`]).
     pub enclosure: Option<String>,
@@ -78,7 +78,16 @@ impl FitReport {
 
 /// The report of the cabinet `cab` as it is stored. `None` without a mounting plate.
 pub fn report(project: &Project, cab: StructureId) -> Option<FitReport> {
-    Some(report_of(&load(project, cab)?))
+    let layout = load(project, cab)?;
+    let mut out = report_of(&layout);
+    // Devices that belong on the plate and have no place on it.
+    let off = crate::model::off_plate_devices(project, cab);
+    out.unplaced = crate::model::belonging(project, cab)
+        .into_iter()
+        .filter(|d| !off.contains(&d.id.raw()))
+        .filter(|d| !layout.placements.iter().any(|p| p.id == d.id.raw()))
+        .count();
+    Some(out)
 }
 
 fn span_of(r: &crate::Rail, placements: &[crate::Placement]) -> f64 {
@@ -294,7 +303,6 @@ pub fn size_and_place_where(
     };
     apply(tx, cab, &candidate, template)?;
     let mut out = report(tx.project(), cab).unwrap_or_default();
-    out.unplaced = candidate.plan.unplaced.len();
     out.enclosure = Some(candidate.size.name.clone());
     out.cools_naturally = Some(thermal(&candidate.size, loss, req).natural_ok);
     out.accepted = Some(accepted);

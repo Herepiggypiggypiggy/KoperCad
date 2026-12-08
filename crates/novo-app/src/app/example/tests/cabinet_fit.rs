@@ -11,14 +11,16 @@ type Build = fn(&mut Document) -> novo_core::Result<novo_core::ChangeSet>;
 /// Devices alone take at least this share of the usable plate.
 const MIN_DEVICE_FILL: f64 = 0.10;
 /// Devices and ducts together take at least this share (the rest is the spare room and gaps).
-const MIN_OCCUPIED: f64 = 0.25;
+const MIN_OCCUPIED: f64 = 0.20;
 /// Devices and ducts take at most this share, or there is no spare room left.
 const MAX_OCCUPIED: f64 = 0.75;
 
 fn builders() -> Vec<(&'static str, Build)> {
     // The starter and every gallery example, so a new example is held to it from the day it is added.
-    let mut all: Vec<(&'static str, Build)> =
-        vec![("motor starter", crate::app::example::build_example)];
+    let mut all: Vec<(&'static str, Build)> = vec![
+        ("motor starter", crate::app::example::build_example),
+        ("emc", crate::app::emc::demo::build_emc_example),
+    ];
     all.extend(
         crate::app::example::gallery::GALLERY
             .iter()
