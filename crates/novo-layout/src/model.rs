@@ -326,6 +326,10 @@ pub fn load(project: &Project, id: StructureId) -> Option<CabinetLayout> {
             .collect();
     }
     (layout.openings, layout.opening_problems) = openings_of(project, id);
+    (layout.entries, layout.entry_plates, layout.entry_problems) = entries_of(project, id);
+    for p in &layout.entry_plates {
+        layout.surface_sizes.insert(p.sheet(), (p.w, p.h));
+    }
     let known = surface_names(project, id, layout.enclosure.as_ref(), &layout.plate);
     layout
         .opening_problems
@@ -1148,6 +1152,36 @@ pub fn openings_of(project: &Project, id: StructureId) -> (Vec<Opening>, Vec<Str
         })
         .collect();
     crate::openings::parse_all(&props)
+}
+
+/// The cable entries (`entry.<name>`) and gland plates (`entryplate.<name>`) stored on a
+/// structure, and the sentences for those that could not be read. The single-entry keys
+/// (`entry.x_mm` and friends) are not entries.
+pub fn entries_of(
+    project: &Project,
+    id: StructureId,
+) -> (
+    Vec<crate::entries::Entry>,
+    Vec<crate::entry_work::EntryPlate>,
+    Vec<String>,
+) {
+    let Some(s) = structure(project, id) else {
+        return Default::default();
+    };
+    let text = |v: &Value| match v {
+        Value::Text(t) => t.clone(),
+        _ => String::new(),
+    };
+    let of = |prefix: &str| -> Vec<(String, String)> {
+        s.properties
+            .iter()
+            .filter_map(|(k, v)| Some((k.strip_prefix(prefix)?.to_string(), text(v))))
+            .collect()
+    };
+    let (entries, mut problems) = crate::entries::parse_all(&of(crate::entries::ENTRY_PREFIX));
+    let (plates, more) = crate::entry_work::parse_plates(&of(crate::entry_work::PLATE_PREFIX));
+    problems.extend(more);
+    (entries, plates, problems)
 }
 
 /// Names of the surfaces of a structure: the main plate, the standard

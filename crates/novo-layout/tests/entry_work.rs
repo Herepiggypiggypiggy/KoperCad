@@ -1,0 +1,199 @@
+//! Cable entries in the drill table and the parts lines (E3 of `docs/design/cable-entries.md`).
+
+use novo_layout::Plate;
+use novo_layout::drill::{CutoutShape, Surface, drill_table};
+use novo_layout::drill_plan::{Basis, plan};
+use novo_layout::enclosure::Enclosure;
+use novo_layout::entries::Entry;
+use novo_layout::entry_work::{EntryPlate, LineKind, dims, on_wall, part_lines};
+use novo_layout::state::CabinetLayout;
+use std::collections::HashMap;
+
+fn layout(entries: &[(&str, &str)], plates: &[(&str, &str)]) -> CabinetLayout {
+    let plate = Plate {
+        width: 600.0,
+        height: 800.0,
+        margin: 10.0,
+    };
+    let mut l = CabinetLayout::new(plate);
+    let e = Enclosure {
+        width: 800.0,
+        height: 1000.0,
+        depth: 300.0,
+        plate_setback: 0.0,
+        door: None,
+        front_clearance: None,
+        hinge_side_clearance: None,
+    };
+    let (surfaces, _) = novo_layout::surfaces::Surfaces::from_enclosure(&e, &l.plate, &[]);
+    l.surface_sizes = surfaces
+        .list
+        .iter()
+        .map(|s| (s.name.clone(), (s.width, s.height)))
+        .collect();
+    l.enclosure = Some(e);
+    l.entries = entries
+        .iter()
+        .map(|(n, t)| Entry::parse(n, t).unwrap())
+        .collect();
+    l.entry_plates = plates
+        .iter()
+        .map(|(n, t)| EntryPlate::parse(n, t).unwrap())
+        .collect();
+    for p in &l.entry_plates {
+        l.surface_sizes.insert(p.sheet(), (p.w, p.h));
+    }
+    l
+}
+
+#[test]
+fn an_entry_on_the_bottom_is_a_round_cutout_in_the_floor_at_mid_depth() {
+    // The plate is centred: 100 mm from the left wall; a bottom entry at plate x 250 is at 350.
+    let l = layout(&[("g1", "bottom 250 790 M25")], &[]);
+    let t = drill_table(&l, &[]);
+    assert!(t.problems.is_empty(), "{:?}", t.problems);
+    let (_, floor) = t.on(&Surface::Named("floor".into()));
+    assert_eq!(floor.len(), 1);
+    assert_eq!(floor[0].shape, CutoutShape::Round { dia: 25.5 });
+    assert_eq!((floor[0].x, floor[0].y), (350.0, 150.0));
+    assert_eq!(floor[0].source, "Entry g1");
+}
+
+#[test]
+fn a_stated_depth_and_the_side_walls_are_used() {
+    let l = layout(
+        &[
+            ("a", "left 0 400 PG21 depth 80"),
+            ("b", "right 600 100 hole 22"),
+        ],
+        &[],
+    );
+    let t = drill_table(&l, &[]);
+    let (_, left) = t.on(&Surface::Named("left".into()));
+    // plate_y = (1000 - 800) / 2 = 100
+    assert_eq!((left[0].x, left[0].y), (80.0, 500.0));
+    assert_eq!(left[0].shape, CutoutShape::Round { dia: 28.3 });
+    let (_, right) = t.on(&Surface::Named("right".into()));
+    assert_eq!((right[0].x, right[0].y), (150.0, 200.0));
+    assert_eq!(right[0].shape, CutoutShape::Round { dia: 22.0 });
+}
+
+#[test]
+fn a_gland_plate_is_a_rect_cutout_and_its_entries_are_holes_on_its_own_sheet() {
+    let l = layout(
+        &[
+            ("g1", "bottom 200 790 M20 plate gp"),
+            ("g2", "bottom 260 790 M20 plate gp"),
+        ],
+        &[("gp", "bottom 180 770 120 60")],
+    );
+    let t = drill_table(&l, &[]);
+    assert!(t.problems.is_empty(), "{:?}", t.problems);
+    let (_, floor) = t.on(&Surface::Named("floor".into()));
+    assert_eq!(floor.len(), 1);
+    assert_eq!(floor[0].shape, CutoutShape::Rect { w: 120.0, h: 60.0 });
+    assert_eq!(floor[0].source, "Gland plate gp");
+    let (_, sheet) = t.on(&Surface::Named("gland plate gp".into()));
+    assert_eq!(sheet.len(), 2);
+    assert_eq!((sheet[0].x, sheet[0].y), (20.0, 20.0));
+    assert_eq!((sheet[1].x, sheet[1].y), (80.0, 20.0));
+}
+
+#[test]
+fn what_cannot_be_drilled_is_a_sentence_never_a_row() {
+    let l = layout(
+        &[
+            ("lost", "bottom 10 10 M20 plate nope"),
+            ("out", "bottom 50 10 M20 plate gp"),
+        ],
+        &[("gp", "bottom 180 770 120 60")],
+    );
+    let t = drill_table(&l, &[]);
+    assert!(t.cutouts.iter().all(|c| c.source != "Entry lost"));
+    assert!(t.cutouts.iter().all(|c| c.source != "Entry out"));
+    assert!(t.problems.iter().any(|p| p.contains("nope is not defined")));
+    assert!(t.problems.iter().any(|p| p.contains("outside gland plate gp")));
+
+    let mut none = layout(&[("g", "bottom 100 100 M20")], &[]);
+    none.enclosure = None;
+    none.surface_sizes.clear();
+    let t = drill_table(&none, &[]);
+    assert!(t.cutouts.is_empty());
+    assert!(t.problems.iter().any(|p| p.contains("no enclosure")));
+}
+
+#[test]
+fn glands_whose_lock_nuts_touch_are_reported() {
+    // M25 nut: 30 mm across flats, 34.6 mm across corners.
+    let close = layout(
+        &[
+            ("a", "bottom 100 790 M25 depth 100"),
+            ("b", "bottom 130 790 M25 depth 100"),
+        ],
+        &[],
+    );
+    let p = drill_table(&close, &[]).problems;
+    assert!(p.iter().any(|p| p.contains("30 mm apart") && p.contains("34.64")), "{p:?}");
+    let ok = layout(
+        &[
+            ("a", "bottom 100 790 M25 depth 100"),
+            ("b", "bottom 140 790 M25 depth 100"),
+        ],
+        &[],
+    );
+    assert!(drill_table(&ok, &[]).problems.is_empty());
+}
+
+#[test]
+fn the_drill_plan_says_the_rows_come_from_the_project_entries() {
+    let l = layout(&[("g1", "bottom 250 790 M25")], &[]);
+    let t = drill_table(&l, &[]);
+    let p = plan("P", "T", &l, &t, &HashMap::new(), false);
+    let basis: Vec<Basis> = p
+        .sheets
+        .iter()
+        .flat_map(|s| s.groups.iter().flat_map(|g| g.steps.iter().map(|s| s.basis)))
+        .collect();
+    assert!(!basis.is_empty());
+    assert!(basis.iter().all(|b| *b == Basis::Entry));
+}
+
+#[test]
+fn on_wall_follows_the_enclosure_frames() {
+    let l = layout(&[], &[]);
+    assert_eq!(on_wall(&l, novo_layout::entries::Side::Roof, 0.0, 0.0, Some(10.0)), Some(("roof", 100.0, 10.0)));
+}
+
+#[test]
+fn every_gland_size_has_dimensions_and_the_nut_is_wider_than_the_hole() {
+    for g in novo_layout::entries::GLANDS {
+        let d = dims(g.name).unwrap_or_else(|| panic!("{} has no dimensions", g.name));
+        assert!(d.wrench_mm > g.hole_mm, "{}: nut narrower than hole", g.name);
+        assert!(d.across_corners_mm() > d.wrench_mm);
+    }
+}
+
+#[test]
+fn parts_lines_count_a_gland_and_a_nut_per_entry_and_merge_equal_rows() {
+    let entries: Vec<Entry> = [
+        ("g1", "bottom 100 790 M25"),
+        ("g2", "bottom 200 790 M25 shield"),
+        ("g3", "bottom 300 790 M25 part 1234.5"),
+        ("g4", "bottom 400 790 M20"),
+        ("h1", "left 10 10 hole 22"),
+    ]
+    .iter()
+    .map(|(n, t)| Entry::parse(n, t).unwrap())
+    .collect();
+    let plates = [EntryPlate::parse("gp", "bottom 0 0 100 50 part GP-1").unwrap()];
+    let lines = part_lines(&entries, &plates);
+    let glands: Vec<_> = lines.iter().filter(|l| l.kind == LineKind::Gland).collect();
+    assert_eq!(glands.len(), 4, "M25, M25 EMC, M25 part, M20; the plain hole has none");
+    assert!(glands.iter().filter(|l| l.typical).count() == 3);
+    let nuts: Vec<_> = lines.iter().filter(|l| l.kind == LineKind::LockNut).collect();
+    let m25 = nuts.iter().find(|l| l.description.starts_with("Lock nut M25")).unwrap();
+    assert_eq!((m25.quantity, m25.used_by.as_slice()), (3, ["g1", "g2", "g3"].map(String::from).as_slice()));
+    assert!(m25.description.contains("30 mm across flats"));
+    let plate = lines.iter().find(|l| l.kind == LineKind::Plate).unwrap();
+    assert_eq!((plate.article.as_deref(), plate.typical), (Some("GP-1"), false));
+}
