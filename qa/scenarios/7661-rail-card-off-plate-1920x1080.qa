@@ -5,9 +5,11 @@ open_starter_example
 wait 20
 click_text 3D #1
 wait 40
-click 940 525
+click 1528 123
+wait 40
+click 795 190
 wait 30
-expect "Stands"
+expect "DIN rail"
 click 153 134
 key ctrl+a
 text 99999
