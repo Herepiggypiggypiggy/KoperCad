@@ -93,6 +93,10 @@ impl NovoApp {
                     "rotation": format!("{:?}", s.placement.rotation),
                     "mirrored": s.placement.mirrored,
                     "pins": s.pins.len(),
+                    // Where each pin is on the sheet, for `click_sheet` and `drag_sheet`.
+                    "pins_mm": (0..s.pins.len())
+                        .map(|i| s.pin_position(i as u16).map(|p| [p.x, p.y]))
+                        .collect::<Vec<_>>(),
                 })
             })
             .collect();
