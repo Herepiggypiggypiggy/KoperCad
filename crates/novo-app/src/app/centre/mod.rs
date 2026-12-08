@@ -21,10 +21,27 @@ use novo_workflow::commands::{self, CommandInfo};
 
 use super::NovoApp;
 
+mod preview_cache;
+pub(super) mod start_preview;
+
+/// The window class of every centre (window framework v2): it replaces the
+/// canvas area, never floats over the drawing, and Escape closes it.
+const CLASS: super::window2::WindowClass = super::window2::WindowClass::Centre;
+
 const TILE_HEIGHT: f32 = 64.0;
 const TILE_MIN_WIDTH: f32 = 250.0;
 const DETAIL_WIDTH: f32 = 280.0;
 const FOOTER: f32 = 44.0;
+
+/// The width of the right bar. The Start centre shows a preview there, so it
+/// grows with the window; the others keep a fixed bar.
+fn detail_width(kind: Centre, total: f32) -> f32 {
+    if kind == Centre::Start {
+        (total * 0.32).clamp(300.0, 640.0)
+    } else {
+        DETAIL_WIDTH
+    }
+}
 
 /// What a centre remembers while it is open.
 #[derive(Debug, Clone)]
@@ -86,37 +103,62 @@ pub(super) fn visible(
 impl NovoApp {
     /// Opens a centre with nothing picked.
     pub(super) fn open_centre(&mut self, kind: Centre) {
+        // An export toast ("Open folder") would sit under the window; the
+        // centre's own result line says the same.
+        self.dismiss_toasts();
         self.wb.shell.centre = Some(CentreWindow::new(kind));
     }
 
-    pub(super) fn centre_window(&mut self, ctx: &egui::Context) {
+    /// Draws the open centre in the canvas area, in place of the drawing: a
+    /// back button, its title and `?`, then the tiles (window class
+    /// `Centre`, readiness plan 5.3). `true` when a centre is open and was
+    /// drawn, so the caller skips the canvas. Back and Escape close it.
+    pub(super) fn centre_canvas(&mut self, ui: &mut egui::Ui) -> bool {
         let Some(mut state) = self.wb.shell.centre.take() else {
-            return;
+            return false;
         };
         let mut run: Option<&'static str> = None;
         let mut close = false;
-        let modal = super::panel::modal_fill(
-            ctx,
-            match state.kind {
-                Centre::Export => "export_centre",
-                Centre::Import => "import_centre",
-                Centre::Start => "start_centre",
-                Centre::Project => "project_centre",
-                Centre::Numbering => "numbering_centre",
-                Centre::Parts => "parts_centre",
-            },
-            state.kind.title(),
-            [novo_theme::dialog_width::CENTRE, 640.0],
-            |ui| {
-                self.centre_body(ui, &mut state, &mut run, &mut close);
-            },
-        );
+        let pal = crate::theme::ui_palette();
+        egui::Frame::new()
+            .fill(pal.panel)
+            .inner_margin(egui::Margin::symmetric(24, 12))
+            .show(ui, |ui| {
+                ui.set_min_size(ui.available_size());
+                ui.horizontal(|ui| {
+                    if ui
+                        .add(egui::Button::new(format!("{} Back", icons::ARROW_LEFT)).small())
+                        .on_hover_text("Back to the drawing (Esc)")
+                        .clicked()
+                    {
+                        close = true;
+                    }
+                    ui.add_space(8.0);
+                    ui.label(egui::RichText::new(state.kind.title()).heading());
+                    // The one "?" of the window, from what the body said last frame.
+                    if let Some(help) = super::window_help::text(ui.ctx(), "centre") {
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            super::window_help::mark(ui, &help);
+                        });
+                    }
+                });
+                ui.separator();
+                let ctx = ui.ctx().clone();
+                super::window_help::scope(&ctx, "centre", || {
+                    self.centre_body(ui, &mut state, &mut run, &mut close);
+                });
+            });
+        let ctx = ui.ctx().clone();
+        if CLASS.esc_closes() && !close && !egui::Popup::is_any_open(&ctx) {
+            close = ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        }
         if let Some(id) = run {
             self.settings.remember_action(id);
             self.wb.queued.push(id);
-        } else if !close && !modal.should_close() {
+        } else if !close {
             self.wb.shell.centre = Some(state);
         }
+        true
     }
 
     fn centre_body(
@@ -169,7 +211,8 @@ impl NovoApp {
                 // spacing around each: counting less than they take made the
                 // window a few points wider every frame.
                 let gaps = 3.0 * ui.spacing().item_spacing.x + 1.0;
-                let list_width = (width - DETAIL_WIDTH - gaps).max(260.0);
+                let detail_width = detail_width(state.kind, width);
+                let list_width = (width - detail_width - gaps).max(260.0);
                 ui.allocate_ui_with_layout(
                     egui::vec2(list_width, height),
                     egui::Layout::top_down(egui::Align::Min),
@@ -177,12 +220,18 @@ impl NovoApp {
                         egui::ScrollArea::vertical()
                             .id_salt("centre_tiles")
                             .auto_shrink([false, false])
-                            .show(ui, |ui| self.centre_tiles(ui, state, run));
+                            .show(ui, |ui| {
+                                if state.kind == Centre::Start {
+                                    self.start_cards(ui, state, run, height);
+                                } else {
+                                    self.centre_tiles(ui, state, run);
+                                }
+                            });
                     },
                 );
                 ui.separator();
                 ui.allocate_ui_with_layout(
-                    egui::vec2(DETAIL_WIDTH, height),
+                    egui::vec2(detail_width, height),
                     egui::Layout::top_down(egui::Align::Min),
                     |ui| self.centre_detail(ui, state),
                 );
@@ -231,7 +280,10 @@ impl NovoApp {
     /// export, also when the centre is opened again.
     fn result_line(&mut self, ui: &mut egui::Ui, record: &novo_workflow::outputs::OutputRecord) {
         let pal = crate::theme::ui_palette();
-        let line = novo_workflow::outputs::result_line(record, super::outputs::now_secs());
+        let mut line = novo_workflow::outputs::result_line(record, super::outputs::now_secs());
+        if self.output_is_stale(record) {
+            line.push_str(" · project changed since");
+        }
         if ui
             .add(egui::Button::new("Open folder").small())
             .on_hover_text(record.folder().display().to_string())
@@ -273,6 +325,14 @@ impl NovoApp {
             .color(pal.text_secondary),
         )
         .on_hover_text(record.path.display().to_string());
+        let stale = self.output_is_stale(&record);
+        if stale {
+            ui.label(
+                egui::RichText::new("Project changed since")
+                    .small()
+                    .color(pal.warning),
+            );
+        }
         ui.horizontal(|ui| {
             if ui.add(egui::Button::new("Open folder").small()).clicked() {
                 self.open_output(record.folder());
@@ -281,6 +341,13 @@ impl NovoApp {
                 self.open_output(&record.path);
             }
         });
+        if stale
+            && let Some(info) = commands::get(id)
+            && ui.add(egui::Button::new("Export again").small()).clicked()
+        {
+            self.settings.remember_action(info.id);
+            self.wb.queued.push(info.id);
+        }
     }
 
     /// Nothing picked in the Export centre: where output goes, and the
@@ -324,15 +391,25 @@ impl NovoApp {
         ui.label(egui::RichText::new("Recent output").strong());
         let now = super::outputs::now_secs();
         for record in recent {
-            ui.horizontal(|ui| {
+            // Name above, time below: a long file name or the "changed since"
+            // tag never widens the window.
+            ui.vertical(|ui| {
                 let clicked = ui
-                    .add(egui::Button::new(record.name()).small().frame(false))
+                    .add(
+                        egui::Button::new(record.name())
+                            .small()
+                            .frame(false)
+                            .truncate(),
+                    )
                     .on_hover_text(record.path.display().to_string())
                     .clicked();
-                ui.label(
-                    egui::RichText::new(novo_workflow::outputs::ago(now, record.at))
-                        .small()
-                        .color(pal.text_tertiary),
+                let mut when = novo_workflow::outputs::ago(now, record.at);
+                if self.output_is_stale(&record) {
+                    when.push_str(" · changed since");
+                }
+                ui.add(
+                    egui::Label::new(egui::RichText::new(when).small().color(pal.text_tertiary))
+                        .truncate(),
                 );
                 if clicked {
                     self.open_output(record.folder());
@@ -478,6 +555,9 @@ impl NovoApp {
         let pal = crate::theme::ui_palette();
         ui.add_space(4.0);
         let Some(info) = state.selected.and_then(commands::get) else {
+            if state.kind == Centre::Start {
+                start_preview_block(ui, None);
+            }
             if state.kind == Centre::Export {
                 egui::ScrollArea::vertical()
                     .id_salt("output_overview")
@@ -500,6 +580,10 @@ impl NovoApp {
             );
             return;
         };
+        if state.kind == Centre::Start {
+            start_preview_block(ui, Some(info.id));
+            ui.add_space(8.0);
+        }
         ui.horizontal(|ui| {
             presentation::glyph(info.id).show(ui, 28.0, pal.accent);
             ui.label(
@@ -513,6 +597,9 @@ impl NovoApp {
             ui.add_space(4.0);
         }
         ui.label(egui::RichText::new(centres::describe(info.id)).color(pal.text_secondary));
+        if state.kind == Centre::Start {
+            start_facts(ui, info.id);
+        }
         if let Some(hint) = super::menu_bar::hint_for(info.id) {
             ui.add_space(6.0);
             ui.label(egui::RichText::new(hint).small().color(pal.text_secondary));
@@ -546,6 +633,209 @@ impl NovoApp {
             .color(pal.text_tertiary),
         );
     }
+}
+
+impl NovoApp {
+    /// The Start centre's list: each template and example is a card with its
+    /// icon, name and sentence; the preview is in the right bar. The cards are as many and as big as fill the
+    /// list at the window's size (`start_preview::grid`).
+    fn start_cards(
+        &mut self,
+        ui: &mut egui::Ui,
+        state: &mut CentreWindow,
+        run: &mut Option<&'static str>,
+        height: f32,
+    ) {
+        let groups = visible(state.kind, &state.query);
+        if groups.is_empty() {
+            self.centre_tiles(ui, state, run);
+            return;
+        }
+        if let Some(picked) = state.selected {
+            start_preview::request(ui.ctx(), &[picked], Some(picked));
+        }
+        let gap = 10.0;
+        let width = ui.available_width() - 10.0;
+        let counts: Vec<usize> = groups.iter().map(|(_, rows)| rows.len()).collect();
+        let (columns, card) = start_preview::grid(width, height, &counts, gap);
+        for (section, rows) in groups {
+            ui.add_space(8.0);
+            ui.label(egui::RichText::new(section.name).strong());
+            super::window_help::add(ui.ctx(), format!("{}: {}", section.name, section.about));
+            ui.add_space(4.0);
+            for line in rows.chunks(columns) {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = gap;
+                    for info in line {
+                        self.start_card(ui, state, run, info, card);
+                    }
+                });
+                ui.add_space(gap);
+            }
+        }
+    }
+
+    fn start_card(
+        &mut self,
+        ui: &mut egui::Ui,
+        state: &mut CentreWindow,
+        run: &mut Option<&'static str>,
+        info: &'static CommandInfo,
+        width: f32,
+    ) {
+        let pal = crate::theme::ui_palette();
+        let reason = self.command_unavailable(info);
+        let (rect, response) = ui.allocate_exact_size(
+            egui::vec2(width, start_preview::card_height(width)),
+            egui::Sense::click(),
+        );
+        let short = presentation::short_label(info.id).unwrap_or(info.label);
+        response.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::WidgetType::Button, reason.is_none(), short)
+        });
+        let picked = state.selected == Some(info.id);
+        let fill = if picked {
+            pal.accent_wash
+        } else if response.hovered() {
+            pal.hover
+        } else {
+            pal.control
+        };
+        let stroke = if picked {
+            egui::Stroke::new(1.5, pal.accent)
+        } else {
+            egui::Stroke::new(1.0, pal.border_subtle)
+        };
+        ui.painter()
+            .rect(rect, 6.0, fill, stroke, egui::StrokeKind::Inside);
+        let (title_size, small_size) = start_preview::type_sizes(width);
+        let (ink, soft) = if reason.is_none() {
+            (pal.text_primary, pal.text_secondary)
+        } else {
+            (pal.text_tertiary, pal.text_tertiary)
+        };
+        // The icon grows with the card.
+        let glyph = (rect.height() * 0.4).round();
+        presentation::glyph(info.id).paint(
+            ui.painter(),
+            egui::Rect::from_center_size(
+                egui::pos2(rect.left() + 14.0 + glyph / 2.0, rect.center().y),
+                egui::Vec2::splat(glyph),
+            ),
+            soft,
+        );
+        let text_left = rect.left() + 14.0 + glyph + 12.0;
+        let text_width = (rect.right() - 10.0 - text_left).max(20.0);
+        let mut title = egui::text::LayoutJob::simple(
+            short.to_owned(),
+            egui::FontId::proportional(title_size),
+            ink,
+            text_width,
+        );
+        title.wrap.max_rows = 1;
+        title.wrap.break_anywhere = true;
+        let title = ui.painter().layout_job(title);
+        let title_height = title.size().y;
+        let second = match &reason {
+            Some(why) => why.to_string(),
+            None => centres::describe(info.id).to_owned(),
+        };
+        let mut job = egui::text::LayoutJob::simple(
+            second,
+            egui::FontId::proportional(small_size),
+            soft,
+            text_width,
+        );
+        job.wrap.max_rows = 2;
+        let galley = ui.painter().layout_job(job);
+        // Title and description as one block, centred in the card.
+        let block = title_height + 4.0 + galley.size().y;
+        let top = rect.center().y - block / 2.0;
+        ui.painter().galley(egui::pos2(text_left, top), title, ink);
+        ui.painter().galley(
+            egui::pos2(text_left, top + title_height + 4.0),
+            galley,
+            soft,
+        );
+        self.anchor(&format!("cmd.{}", info.id), rect, info.label);
+        let response = match &reason {
+            Some(why) => response.on_hover_text(format!("{}: {why}", info.label)),
+            None => response.on_hover_text(info.label),
+        };
+        if response.clicked() {
+            state.selected = Some(info.id);
+            self.learn_event(novo_learn::Event::Clicked(format!("cmd.{}", info.id)));
+        }
+        if response.double_clicked() && reason.is_none() {
+            *run = Some(info.id);
+        }
+    }
+}
+
+/// The first page of `id` drawn into `area` (the right bar), a spinner while it is being
+/// drawn, or the faint mark when it could not be drawn.
+fn thumbnail(ui: &mut egui::Ui, area: egui::Rect, id: &str, faint: egui::Color32) {
+    match start_preview::get(id) {
+        Some(Some(preview)) => {
+            if let Some(sheet) = &preview.sheet {
+                start_preview::paint_sheet(&ui.painter_at(area), area, sheet);
+            }
+        }
+        Some(None) => {
+            presentation::glyph(id).paint(
+                ui.painter(),
+                egui::Rect::from_center_size(area.center(), egui::Vec2::splat(28.0)),
+                faint,
+            );
+        }
+        None => {
+            egui::Spinner::new().size(20.0).paint_at(
+                ui,
+                egui::Rect::from_center_size(area.center(), egui::Vec2::splat(20.0)),
+            );
+        }
+    }
+}
+
+/// The right bar's preview: the first page, large, in a quiet well. With
+/// nothing picked the well is empty.
+fn start_preview_block(ui: &mut egui::Ui, id: Option<&str>) {
+    let pal = crate::theme::ui_palette();
+    let width = ui.available_width();
+    let (rect, _) = ui.allocate_exact_size(
+        egui::vec2(width, (width * 0.72).round()),
+        egui::Sense::hover(),
+    );
+    ui.painter().rect_filled(rect, 6.0, pal.panel);
+    ui.painter().rect_stroke(
+        rect,
+        6.0,
+        egui::Stroke::new(1.0, pal.border_subtle),
+        egui::StrokeKind::Inside,
+    );
+    if let Some(id) = id {
+        thumbnail(ui, rect.shrink(6.0), id, pal.text_tertiary);
+    }
+}
+
+/// Pages, devices, wires and the cabinet of the picked project, as a short
+/// table under the description.
+fn start_facts(ui: &mut egui::Ui, id: &str) {
+    let pal = crate::theme::ui_palette();
+    let Some(Some(preview)) = start_preview::get(id) else {
+        return;
+    };
+    ui.add_space(8.0);
+    egui::Grid::new("start_facts")
+        .num_columns(2)
+        .spacing([14.0, 3.0])
+        .show(ui, |ui| {
+            for (name, value) in preview.facts() {
+                ui.label(egui::RichText::new(name).small().color(pal.text_tertiary));
+                ui.label(egui::RichText::new(value).color(pal.text_primary));
+                ui.end_row();
+            }
+        });
 }
 
 #[cfg(test)]

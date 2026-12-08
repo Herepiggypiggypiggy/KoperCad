@@ -3054,6 +3054,7 @@ dependencies = [
  "novo-commissioning",
  "novo-core",
  "novo-editor",
+ "novo-examples",
  "novo-interop",
  "novo-layout",
  "novo-parts",
@@ -3141,7 +3142,22 @@ dependencies = [
 name = "novo-examples"
 version = "0.1.0"
 dependencies = [
+ "novo-checks",
+ "novo-controller",
  "novo-core",
+ "novo-editor",
+ "novo-layout",
+ "novo-numbering",
+ "novo-parts",
+ "novo-pdf",
+ "novo-plc",
+ "novo-reports",
+ "novo-sim",
+ "novo-symbols",
+ "novo-terminals",
+ "novo-thermal",
+ "novo-wiring",
+ "serde_json",
 ]
 
 [[package]]
@@ -3378,6 +3394,8 @@ dependencies = [
  "novo-util",
  "serde",
  "serde_json",
+ "toml",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

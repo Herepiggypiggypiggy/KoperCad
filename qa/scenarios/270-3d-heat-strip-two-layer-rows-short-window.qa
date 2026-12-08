@@ -1,6 +1,7 @@
 @title 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place
 @area 3D
 @sizes 1280x688 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # After the first result the strip holds the temperature bar. Turning on Flow (a second bar), Shell, Heat flow and Devices adds their notes under the bars and wraps the controls. The toolbar and panels stay where they were: the strip keeps room for the notes row.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

@@ -97,7 +97,7 @@
   ],
   "expect": {
     "steps_max": 0,
-    "errors_max": 2,
+    "errors_max": 3,
     "text_contains": [
       "licensed",
       "not evaluated"

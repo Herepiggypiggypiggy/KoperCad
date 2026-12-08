@@ -137,6 +137,13 @@ impl NovoApp {
                     name.to_lowercase()
                 ))
             };
+            // Lessons point at Undo and Redo by the ids the rail used to carry.
+            let anchor = if matches!(action, Action::Undo) {
+                "dock.undo"
+            } else {
+                "dock.redo"
+            };
+            self.anchor_response(anchor, &response, name);
             if response.clicked() {
                 picked.push(action);
             }

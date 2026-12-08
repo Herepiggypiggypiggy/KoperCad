@@ -1,5 +1,6 @@
 @title Critic audit regressions (defects.md round 1 and 2)
 @area Regressions
+@env KOPERCAD_MENU_NAMES=1
 # Each check states the FIXED behaviour; a finding means the defect is still there.
 # Ids are those in audit/critic/defects.md. Visual-only defects (C-02, C-04, C-06, C-12) have a picture, no assertion.
 open_starter_example

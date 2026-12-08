@@ -235,13 +235,15 @@ pub(super) fn rail_landing(
     size: (f64, f64),
     at: (f64, f64),
 ) -> (f64, f64) {
-    novo_layout::mount::snap_to_rail(
+    let usable = layout.plate.usable();
+    novo_layout::mount::snap_to_rail_extending(
         &layout.rails,
         &layout.placements,
         device,
         size,
         at,
         novo_layout::mount::SNAP_GAP_MM,
+        Some((usable.x + usable.w, usable.y + usable.h)),
     )
     .map_or(at, |m| m.at)
 }
@@ -3292,7 +3294,13 @@ impl NovoApp {
                 },
             ));
         }
-        (!parts.is_empty()).then(|| format!("Not placed: {}", parts.join("; ")))
+        // Devices that did not fit have a way out: a bigger box.
+        let hint = if plan.unplaced.is_empty() {
+            ""
+        } else {
+            ". Size enclosure picks a box that holds them"
+        };
+        (!parts.is_empty()).then(|| format!("Not placed: {}{hint}", parts.join("; ")))
     }
 
     /// The plate the Cabinet shows, with its stored layout and the devices

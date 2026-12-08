@@ -118,10 +118,6 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("view.cabinet", under("View", "Workspace")),
     ("view.3d", under("View", "Workspace")),
     ("view.3d_door", under("View", "3D")),
-    ("view.3d_shell", under("View", "3D display")),
-    ("view.3d_wires", under("View", "3D display")),
-    ("view.3d_slotted_ducts", under("View", "3D display")),
-    ("view.3d_shadows", under("View", "3D display")),
     (
         "view.3d_assembly_next",
         under("View", "3D build and wire-it"),
@@ -130,7 +126,6 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
         "view.3d_assembly_previous",
         under("View", "3D build and wire-it"),
     ),
-    ("view.3d_wire_it", under("View", "3D build and wire-it")),
     (
         "view.3d_wire_it_next",
         under("View", "3D build and wire-it"),
@@ -143,42 +138,19 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
         "view.3d_wire_it_done",
         under("View", "3D build and wire-it"),
     ),
-    ("view.3d_finish", under("View", "3D display")),
-    ("view.3d_ssao", under("View", "3D display")),
-    ("view.3d_dimensions", under("View", "3D display")),
     ("view.3d_quality", under("View", "3D display")),
     ("view.3d_wire_runs", under("View", "3D display")),
     ("view.emc_nets", at("View")),
     ("view.3d_hints", under("View", "3D display")),
-    ("view.3d_select_devices", under("View", "3D selection")),
-    ("view.3d_select_rails", under("View", "3D selection")),
-    ("view.3d_select_ducts", under("View", "3D selection")),
     ("view.3d_duplicate", under("View", "3D selection")),
     ("view.iso", under("View", "3D views")),
     ("view.front", under("View", "3D views")),
     ("view.top", under("View", "3D views")),
     ("cabinet.door", under("View", "Cabinet")),
     // Tester feedback: the View menus list what the rails carry too.
-    ("view.3d_measure", under("View", "3D")),
-    ("view.3d_align_left", under("View", "3D align")),
-    ("view.3d_align_hcentre", under("View", "3D align")),
-    ("view.3d_align_right", under("View", "3D align")),
-    ("view.3d_align_top", under("View", "3D align")),
-    ("view.3d_align_vcentre", under("View", "3D align")),
-    ("view.3d_align_bottom", under("View", "3D align")),
-    ("view.3d_spread_h", under("View", "3D align")),
-    ("view.3d_spread_v", under("View", "3D align")),
-    ("view.3d_move", under("View", "3D")),
-    ("view.3d_section", under("View", "3D")),
-    ("view.3d_hide", under("View", "3D")),
-    ("view.3d_isolate", under("View", "3D")),
-    ("view.3d_show_all", under("View", "3D")),
-    ("cabinet.routes", under("View", "Cabinet")),
     ("view.pin_outline", under("View", "Panels")),
     ("view.reports", under("View", "Workspace")),
     ("view.commissioning", under("View", "Workspace")),
-    ("cabinet.place-all", under("View", "Cabinet")),
-    ("cabinet.size-enclosure", under("View", "Cabinet")),
     ("cabinet.enclosures", under("View", "Cabinet")),
     // Layers: what is drawn on top of the page
     ("view.toggle_marks", under("View", "Layers")),
@@ -197,10 +169,8 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("view.changes", under("View", "Layers")),
     ("view.background", under("View", "Layers")),
     ("view.background_place", under("View", "Layers")),
-    ("heat.toggle", under("Simulate", "Heat")),
     ("heat.airflow", under("Simulate", "Heat")),
     ("heat.contours", under("Simulate", "Heat")),
-    ("heat.vents", under("Simulate", "Heat")),
     // Lessons live with Help
     ("help.learn", at("Help")),
     ("ai.assistant", at("Help")),
@@ -211,6 +181,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("sim.defects", at("Simulate")),
     ("sim.why", at("Simulate")),
     ("sim.plc_program", at("Simulate")),
+    ("sim.cogs", at("Simulate")),
     ("simulate.motor-start", at("Simulate")),
     ("sim.faults", at("Simulate")),
     ("sim.hoist", at("Simulate")),
@@ -345,6 +316,37 @@ pub const MOVED: &[&str] = &[
     "view.terminals_drawer",
     "view.cables_drawer",
     "view.devices_drawer",
+    // One home (readiness plan T3): these kept a menu row beside their rail entry.
+    "view.3d_shell",
+    "view.3d_wires",
+    "view.3d_slotted_ducts",
+    "view.3d_shadows",
+    "view.3d_wire_it",
+    "view.3d_finish",
+    "view.3d_measure",
+    "view.3d_align_left",
+    "view.3d_align_hcentre",
+    "view.3d_align_right",
+    "view.3d_align_top",
+    "view.3d_align_vcentre",
+    "view.3d_align_bottom",
+    "view.3d_spread_h",
+    "view.3d_spread_v",
+    "view.3d_ssao",
+    "view.3d_dimensions",
+    "view.3d_section",
+    "view.3d_move",
+    "view.3d_select_devices",
+    "view.3d_select_rails",
+    "view.3d_select_ducts",
+    "view.3d_hide",
+    "view.3d_isolate",
+    "view.3d_show_all",
+    "cabinet.place-all",
+    "cabinet.size-enclosure",
+    "heat.toggle",
+    "heat.vents",
+    "cabinet.routes",
 ];
 
 /// Whether the menu row of `id` moved to a rail ([`MOVED`]), to a centre
@@ -554,6 +556,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
             "sim.why",
             "simulate.motor-start",
             "sim.plc_program",
+            "sim.cogs",
             "sim.faults",
             "sim.hoist",
             "sim.hoist3d",
@@ -919,14 +922,16 @@ mod tests {
             // palette and the empty-search button, which the feature tests found
             // undiscoverable (PRT-G-02); no rail or panel holds it.
             ("Draw", 14),
-            ("View", 81),
+            ("View", 53),
             ("Check", 11),
             // 18: "My reports" (the person's own saved queries) needs a menu row; it is a
             // workspace entry, not a rail or palette-only command.
             ("Reports", 18),
             // 25: one Simulate row merged in parallel with the ratchet (#1734) and was
             // counted by no PR; it stays until the rail move lands.
-            ("Simulate", 25),
+            // 24: "Cogs: device behaviour" (custom device models) needs a menu row; no rail or
+            // panel holds it.
+            ("Simulate", 24),
             ("Help", 15),
         ];
         let mut total = 0;
@@ -944,7 +949,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 205, "the menus hold {total} rows");
+        assert!(total <= 176, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

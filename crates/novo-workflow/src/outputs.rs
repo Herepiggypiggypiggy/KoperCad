@@ -13,6 +13,10 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+/// How much later than an output the project file may change before the
+/// output counts as older than the project.
+pub const STALE_GRACE_SECS: u64 = 5;
+
 /// How many records one project keeps.
 pub const MAX_RECORDS: usize = 60;
 
@@ -30,9 +34,28 @@ pub struct OutputRecord {
     pub text: String,
     /// Seconds since the Unix epoch.
     pub at: u64,
+    /// The project's edit counter when it was written, and the run of the
+    /// program it counted in (0 when unknown). The counter starts again
+    /// when a project is opened, so it is only compared inside one run.
+    #[serde(default)]
+    pub revision: u64,
+    #[serde(default)]
+    pub session: u64,
 }
 
 impl OutputRecord {
+    /// Whether the project changed after this was written, so the file no
+    /// longer shows the project. Inside the same run the edit counter
+    /// decides; for a record of an earlier run the project file's last
+    /// change (`modified`, seconds) is compared with the time it was written,
+    /// with a little room for the save that follows an export.
+    pub fn is_stale(&self, session: u64, revision: u64, modified: Option<u64>) -> bool {
+        if self.session != 0 && self.session == session {
+            return self.revision != revision;
+        }
+        modified.is_some_and(|m| m > self.at + STALE_GRACE_SECS)
+    }
+
     /// The folder to open: the path itself for a folder, else its parent.
     pub fn folder(&self) -> &Path {
         folder_of(&self.path)
@@ -73,6 +96,19 @@ impl OutputLog {
     /// the older record, so the log lists each output once with its latest
     /// time. Past [`MAX_RECORDS`] the oldest go.
     pub fn record(&mut self, command: &str, path: &Path, text: &str, at: u64) {
+        self.record_state(command, path, text, at, 0, 0);
+    }
+
+    /// [`record`](Self::record) with the project state the file shows.
+    pub fn record_state(
+        &mut self,
+        command: &str,
+        path: &Path,
+        text: &str,
+        at: u64,
+        revision: u64,
+        session: u64,
+    ) {
         self.records
             .retain(|r| !(r.command == command && r.path == path));
         self.records.push(OutputRecord {
@@ -80,6 +116,8 @@ impl OutputLog {
             path: path.to_owned(),
             text: text.to_owned(),
             at,
+            revision,
+            session,
         });
         if self.records.len() > MAX_RECORDS {
             let excess = self.records.len() - MAX_RECORDS;
@@ -167,6 +205,8 @@ mod tests {
             path: PathBuf::from("/d/job/a.pdf"),
             text: String::new(),
             at: 0,
+            revision: 0,
+            session: 0,
         };
         assert_eq!(file.folder(), Path::new("/d/job"));
         assert_eq!(file.name(), "a.pdf");
@@ -175,6 +215,23 @@ mod tests {
             ..file
         };
         assert_eq!(set.folder(), Path::new("/d/job/Handover"));
+    }
+
+    #[test]
+    fn an_output_is_stale_when_the_project_changed_after_it() {
+        let mut log = OutputLog::default();
+        log.record_state("export.pdf", Path::new("/d/a.pdf"), "", 1000, 7, 42);
+        let r = log.latest().unwrap().clone();
+        // Same run: the edit counter decides, the file time does not matter.
+        assert!(!r.is_stale(42, 7, Some(9999)));
+        assert!(r.is_stale(42, 8, None));
+        // An earlier run: the project file's time against the output's.
+        assert!(!r.is_stale(43, 0, Some(1003)));
+        assert!(r.is_stale(43, 0, Some(1006)));
+        assert!(!r.is_stale(43, 0, None));
+        // A record with no state (older settings) uses the file time too.
+        let old = OutputRecord { session: 0, ..r };
+        assert!(old.is_stale(0, 0, Some(2000)));
     }
 
     #[test]
@@ -194,6 +251,8 @@ mod tests {
             path: PathBuf::from("/d/a.pdf"),
             text: String::new(),
             at: 0,
+            revision: 0,
+            session: 0,
         };
         assert_eq!(result_line(&r, 120), "Wrote a.pdf · 2 min ago");
         let r = OutputRecord {

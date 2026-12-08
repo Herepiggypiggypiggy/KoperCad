@@ -138,8 +138,9 @@ fn place_all_then_route_all_routes_every_wire_of_the_motor_starter() {
     assert!(ducts.iter().any(|x| x.vertical), "a trunk duct came along");
     let routed = novo_routing::model::route_project(d.doc().project());
     // Wires to the field motor and the supply leads (feeds into -X0 and the control
-    // L and N) have an end off this plate; the rest route.
-    assert_eq!(routed.routes.len(), 17, "unrouted: {:?}", routed.unrouted);
+    // L and N) have an end off this plate; the rest route, the four wires behind the
+    // hold-in junctions included.
+    assert_eq!(routed.routes.len(), 21, "unrouted: {:?}", routed.unrouted);
     for (id, r) in &routed.routes {
         assert_eq!(
             r.kind,

@@ -1,0 +1,20 @@
+@title Calculations: Assembly heat in a 45 C room cuts the surface limit
+@area Calculations
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text Check
+wait 5
+click_text Calculations
+wait 20
+click_text "Assembly heat"
+wait 20
+click 350 324
+key ctrl+a
+text 45
+key Enter
+wait 20
+shot warm-room
+expect "cut by 10 K"
+check_layout

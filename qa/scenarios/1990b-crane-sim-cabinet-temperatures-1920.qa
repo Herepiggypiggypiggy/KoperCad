@@ -1,6 +1,7 @@
 @title Crane simulation example: the 3D view shows the mounting plate coloured by temperature after the heat run
 @area Heat
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 20
 click_text File #1

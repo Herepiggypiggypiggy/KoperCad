@@ -1,6 +1,7 @@
 @title Export centre: result line, recent output and output folder after an export
 @area Layout
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # T12 output centre. An export is recorded with its file; File > Export... then shows the
 # output folder, the recent outputs and a result line with "Open folder".
 open_starter_example

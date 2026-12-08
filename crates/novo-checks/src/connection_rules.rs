@@ -162,6 +162,48 @@ pub(crate) fn unnamed_terminals(cx: &Context<'_>, out: &mut Vec<Problem>) {
     }
 }
 
+/// Two pins of one device with the same designation. IEC 61666 clause 4.1
+/// asks that every terminal is identified unambiguously within its object, so
+/// `-K1:13` must name one pin. Unnamed pins are left to the pin-name checks.
+/// A symbol drawn twice for one function is reported by the contact checks.
+pub(crate) fn duplicate_pins(cx: &Context<'_>, out: &mut Vec<Problem>) {
+    let mut devices: Vec<_> = cx.by_device.iter().collect();
+    devices.sort_by_key(|(id, _)| **id);
+    for (&device, symbols) in devices {
+        let Some(dev) = cx.project.device(device) else {
+            continue;
+        };
+        let mut by_name: BTreeMap<&str, Vec<AnyId>> = BTreeMap::new();
+        for symbol in symbols {
+            // A PLC channel symbol is identified by its channel (`DI 3`), not
+            // by its pin name; every channel draws pin `1`.
+            if novo_symbols::Pack::path_of(&symbol.symbol.0).starts_with("plc/") {
+                continue;
+            }
+            for pin in &symbol.pins {
+                let name = pin.name.trim();
+                if !name.is_empty() {
+                    by_name.entry(name).or_default().push(symbol.id.into());
+                }
+            }
+        }
+        for (name, mut at) in by_name {
+            if at.len() > 1 {
+                at.sort();
+                at.dedup();
+                out.push(Problem::new(
+                    ProblemKind::DuplicatePin,
+                    at,
+                    format!(
+                        "{}: pin {name} is on more than one place; {}:{name} does not name one terminal",
+                        dev.tag, dev.tag
+                    ),
+                ));
+            }
+        }
+    }
+}
+
 /// The same short tag under two function or location levels: two different
 /// devices that read alike without their structure.
 pub(crate) fn same_short_tags(cx: &Context<'_>, out: &mut Vec<Problem>) {

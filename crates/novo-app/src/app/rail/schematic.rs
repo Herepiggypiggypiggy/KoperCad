@@ -42,7 +42,8 @@ pub(in crate::app) const PANELS: &[&str] = &[
     "view.devices_drawer",
 ];
 /// The foot cluster until V2a moves it to the top bar.
-pub(in crate::app) const HISTORY: &[&str] = &["edit.undo", "edit.redo"];
+/// Empty: undo and redo live in the top bar only (readiness plan T3, one home).
+pub(in crate::app) const HISTORY: &[&str] = &[];
 
 /// The flyout rows of Connect.
 pub(in crate::app) const CONNECT_FLYOUT: &[&str] = &[
@@ -167,6 +168,10 @@ impl NovoApp {
         if !sentence.is_empty() && sentence != label {
             tip.push('\n');
             tip.push_str(&sentence);
+        }
+        // A button that takes you to another workspace says where.
+        if let Some(place) = goes_to(id) {
+            tip.push_str(&format!("\nOpens the {place}"));
         }
         if let Some(reason) = reason {
             tip.push_str(&format!("\n{reason}"));
@@ -385,5 +390,14 @@ impl NovoApp {
             other => self.wb.queued.push(other),
         }
         ctx.request_repaint();
+    }
+}
+
+/// The workspace a rail command switches to, when it is not the one the rail
+/// belongs to (readiness plan T3: no silent switches).
+pub(in crate::app) fn goes_to(id: &str) -> Option<&'static str> {
+    match id {
+        "heat.vents" => Some("3D view"),
+        _ => None,
     }
 }

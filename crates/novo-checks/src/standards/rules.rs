@@ -147,6 +147,21 @@ rules! {
         "An emergency stop device stays stopped until it is reset by hand, and resetting it alone does not restart the machine (ISO 13850).",
         "The device or part properties `latching` (true or false) and, when it has one, `reset` (manual or auto).",
         None;
+    IEC_ESTOP_STATION = "iec60204.estop-station", Iec60204, "9.2.3.4.2",
+        "Emergency stop at every operating station", Error,
+        "Every operator station, pendant or control desk with operating devices has an emergency stop device, unless the risk assessment leaves it out (ISO 13850, 2006 edition, 4.4.2).",
+        "The device or part property `station` on operating devices, and the project property `machine.estop_stations_exempt` for stations left out.",
+        None;
+    IEC_ESTOP_LABEL = "iec60204.estop-label", Iec60204, "9.2.3.4.2",
+        "Emergency stop label symbol", Warning,
+        "The label of an emergency stop device carries the symbol IEC 60417-5638 (ISO 13850, 2006 edition, 4.4.6).",
+        "The device or part property `label_symbol`.",
+        None;
+    IEC_ESTOP_PRIORITY = "iec60204.estop-priority", Iec60204, "9.2.3.4.2",
+        "Emergency stop is not bypassed", Error,
+        "An emergency stop takes precedence over every other function: no other contact, button or emergency stop device sits across its contact and so overrides it (ISO 13850, 2006 edition, 4.1.1).",
+        "The nets on both sides of each two-terminal emergency stop contact and the switching elements wired to both.",
+        None;
     IEC_COIL_RETURN = "iec60204.coil-return", Iec60204, "9.4.3.1.2",
         "Coils return on the reference conductor", Warning,
         "One side of every coil is on the reference conductor (0 V or neutral) and the other is switched, so a single earth fault cannot start the machine or lose a stop. Contacts of a protective device directly on the contactor, with a very short link in the same enclosure, may sit in the return leg.",
@@ -168,6 +183,17 @@ rules! {
         "The project properties `machine.rated_voltage_v`, `machine.phases`, `machine.frequency_hz`, `machine.full_load_current_a`.",
         None;
 
+    IEC_INSTALLATION_DATA = "iec60204.installation-data", Iec60204, "17.2",
+        "Installation information", Warning,
+        "The documentation states what the installer needs about each incoming supply: its available short-circuit current and the system type (TN-S, TN-C-S, TN-C, TT or IT), next to the voltage, phases, frequency and full-load current of the equipment marking.",
+        "The project properties `supply.short_circuit_ka` and `plant.earthing`, both in Check > Electrical inputs.",
+        None;
+    IEC_MAIN_DOCUMENT = "iec60204.main-document", Iec60204, "17.2",
+        "Main document", Warning,
+        "When the documentation has more than one document, a main document lists the others. KoperCAD's main document is the contents page.",
+        "A generated contents page when the project has two or more pages (Reports > Add generated page > Contents).",
+        None;
+
     IEC_PHASE_SEQUENCE = "iec60204.phase-sequence", Iec60204, "7.8",
         "Phase sequence protection", Warning,
         "Where a wrong phase sequence of the supply can be dangerous or damage the machine, a phase sequence protection is fitted.",
@@ -183,6 +209,31 @@ rules! {
         "Control circuits are arranged so that an insulation fault cannot cause unintended starting, a dangerous movement or a machine that cannot be stopped: one of the four methods a) to d) is chosen, and the marks of that method are present.",
         "The project property `machine.control_insulation_method` (a, b, c or d); for a) the 0 V, L- or neutral potential of the control devices connected to protective earth, for b) a device or part with `insulation_monitor = true` and the common conductor not on protective earth, for c) a transformer pin named CT, MID or CENTRE on protective earth.",
         None;
+    IEC_SUPPLY_MARKING = "iec60204.supply-terminal-marking", Iec60204, "5.1",
+        "Incoming supply terminal marking", Warning,
+        "Terminals for the incoming supply are clearly marked with the letter code of the conductor they take: L1, L2, L3, N and PE.",
+        "Terminals that feed a supply potential (the terminal's feed) and the kind of that potential.",
+        Some("Clause 5.1 asks for marking per IEC 60445; the letter codes used (L1 L2 L3 N PE; L+, L- or M for dc) are the usual ones, as the 60445 table itself is not on file.");
+    IEC_PE_MARKING = "iec60204.pe-terminal-marking", Iec60204, "5.2",
+        "Protective-earth terminal marking", Warning,
+        "The terminal for the external protective conductor is marked with the letters PE, and a terminal marked PE is a protective-earth terminal.",
+        "Terminal names and kinds on the terminal strips.",
+        None;
+    IEC_PE_PRESENT = "iec60204.pe-terminal-present", Iec60204, "5.2",
+        "External PE terminal per incoming supply", Error,
+        "Each incoming supply has an external terminal for the protective conductor in the same terminal strip, able to take the protective conductor the phase conductors call for (up to 16 mm² the phase size, then 16 mm², then half above 35 mm²).",
+        "Terminal strips with terminals that feed a line potential, their PE terminals, the cross-sections of the wires on the supply terminals and the conductor range of the PE terminal's part.",
+        None;
+    IEC_MIN_SECTION = "iec60204.min-section", Iec60204, "12.2",
+        "Smallest conductor cross-section", Error,
+        "No copper conductor is smaller than the smallest section for its use: main and control circuits, single conductors and cable cores, inside and outside enclosures each have a floor.",
+        "Cross-sections on wires (or cable cores), the circuit each wire is in (main or control, from the devices on its net) and the location tag of the devices at its ends (both ends at one location means inside an enclosure).",
+        Some("Floors used, mm²: inside an enclosure 0.75 main and 0.2 control; outside 1.0 main (solid conductors need 1.5, not told apart here) and 1.0 control; cores of a multicore cable 0.75 main and 0.2 control. Copper only; aluminium needs 16 mm². Override with `standards.iec60204.min_mm2_power_inside`, `_power_outside`, `_power_multicore`, `_control_inside`, `_control_outside` and `_control_multicore`.");
+    IEC_VOLTAGE_DROP = "iec60204.voltage-drop", Iec60204, "12.5",
+        "Voltage drop in the machine wiring", Error,
+        "In the main circuits, the voltage drop from the supply to each load stays within 5 % of the nominal voltage in normal operation; this machine limit is used instead of the building limit.",
+        "Lengths, cross-sections and load currents of the power wires in the single-line model; the supply voltage.",
+        Some("Limit 5 % of the nominal voltage, as read in the 2018 edition; override with `standards.iec60204.max_drop_pct`. The calculation counts the running current: starting is not covered for main circuits, and control circuits are judged against the devices' own minimum voltage, not by this rule.");
 
     // ----- NFPA 79 -------------------------------------------------------
     NFPA_SUPPLY_DISCONNECT = "nfpa79.supply-disconnect", Nfpa79, "5.3",

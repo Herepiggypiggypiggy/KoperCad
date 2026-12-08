@@ -56,4 +56,135 @@ fn main() {
     let _ = std::fs::remove_file(&path);
     Session::create(&path, doc.project()).expect("project file");
     println!("wrote {}", path.display());
+
+    // A 3-pole breaker on a 690 V circuit with a 230/400 V part: the voltage
+    // rating rules it out (Check > Issues, "Part too small").
+    let mut doc = Document::default();
+    doc.transact("Breaker voltage", |tx| {
+        let mut b = Builder {
+            tx,
+            catalog: &catalog,
+        };
+        let opts = PlaceOptions {
+            parent: DeviceTag::parse("-Q1").ok(),
+            ..PlaceOptions::new()
+        };
+        let page = b.page("1")?;
+        b.put(
+            page,
+            "iec/protection/mcb_3p",
+            (100.0, 60.0),
+            (Rotation::R0, false),
+            &opts,
+        );
+        Ok(())
+    })
+    .expect("fixture builds");
+    let q1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == "-Q1")
+        .expect("-Q1")
+        .id;
+    for (key, value) in [("current_a", 6.0), ("voltage_v", 690.0)] {
+        doc.execute(novo_core::Command::SetProperty {
+            target: q1.into(),
+            key: key.into(),
+            value: Some(Value::Float(value)),
+        })
+        .unwrap();
+    }
+    let mcb = starter.find("Siemens", "5SY6106-7").expect("5SY6106-7");
+    let command = assign_part(doc.project(), &[q1], mcb, AssignMode::Replace).expect("assign");
+    doc.execute(command).unwrap();
+    let path = out.join("breaker-voltage-too-low.kopercad");
+    let _ = std::fs::remove_file(&path);
+    Session::create(&path, doc.project()).expect("project file");
+    println!("wrote {}", path.display());
+
+    // A 230 V motor circuit with a 400 V motor part: the supply voltage does
+    // not fit (Check > Issues, "Part too small").
+    let mut doc = Document::default();
+    doc.transact("Motor voltage", |tx| {
+        let mut b = Builder {
+            tx,
+            catalog: &catalog,
+        };
+        let opts = PlaceOptions {
+            parent: DeviceTag::parse("-M1").ok(),
+            ..PlaceOptions::new()
+        };
+        let page = b.page("1")?;
+        b.put(
+            page,
+            "iec/motors/motor_3ph",
+            (100.0, 60.0),
+            (Rotation::R0, false),
+            &opts,
+        );
+        Ok(())
+    })
+    .expect("fixture builds");
+    let m1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == "-M1")
+        .expect("-M1")
+        .id;
+    doc.execute(novo_core::Command::SetProperty {
+        target: m1.into(),
+        key: "voltage_v".into(),
+        value: Some(Value::Float(230.0)),
+    })
+    .unwrap();
+    let motor = starter.find("Generic", "GEN-MOT-4K0").expect("GEN-MOT-4K0");
+    let command = assign_part(doc.project(), &[m1], motor, AssignMode::Replace).expect("assign");
+    doc.execute(command).unwrap();
+    let path = out.join("motor-voltage-too-low.kopercad");
+    let _ = std::fs::remove_file(&path);
+    Session::create(&path, doc.project()).expect("project file");
+    println!("wrote {}", path.display());
+
+    // A 230 V feed on a drive part made for 3 x 400 V: the input voltage
+    // does not fit (Check > Issues, "Part too small").
+    let mut doc = Document::default();
+    doc.transact("Drive input", |tx| {
+        let mut b = Builder {
+            tx,
+            catalog: &catalog,
+        };
+        let opts = PlaceOptions {
+            parent: DeviceTag::parse("-T1").ok(),
+            ..PlaceOptions::new()
+        };
+        let page = b.page("1")?;
+        b.put(
+            page,
+            "iec/drives/frequency_converter",
+            (100.0, 60.0),
+            (Rotation::R0, false),
+            &opts,
+        );
+        Ok(())
+    })
+    .expect("fixture builds");
+    let t1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == "-T1")
+        .expect("-T1")
+        .id;
+    doc.execute(novo_core::Command::SetProperty {
+        target: t1.into(),
+        key: "input_voltage_v".into(),
+        value: Some(Value::Float(230.0)),
+    })
+    .unwrap();
+    let drive = starter.find("Generic", "GEN-VFD-1K5").expect("GEN-VFD-1K5");
+    let command = assign_part(doc.project(), &[t1], drive, AssignMode::Replace).expect("assign");
+    doc.execute(command).unwrap();
+    let path = out.join("drive-input-voltage-too-low.kopercad");
+    let _ = std::fs::remove_file(&path);
+    Session::create(&path, doc.project()).expect("project file");
+    println!("wrote {}", path.display());
 }

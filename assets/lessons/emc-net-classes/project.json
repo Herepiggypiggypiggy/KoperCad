@@ -35,6 +35,7 @@
         "poles": 3,
         "power_loss_source": "estimated",
         "power_loss_w": 4.5,
+        "rated_voltage": "690 V",
         "width_mm": 54.0
       }
     },
@@ -58,6 +59,7 @@
         "power_loss_w": 2.3,
         "rated_current_a": 9.0,
         "rated_power_kw": 4.0,
+        "rated_voltage": "690 V",
         "width_mm": 45.0
       }
     },
@@ -110,6 +112,7 @@
         "power_loss_source": "estimated",
         "power_loss_w": 1.5,
         "rated_current_a": 6.0,
+        "rated_voltage": "230/400 V",
         "trip_curve": "C",
         "width_mm": 18.0
       }
@@ -3107,19 +3110,19 @@
       "route": [
         {
           "x": 140.0,
-          "y": 69.0
+          "y": 68.0
         },
         {
-          "x": 170.0,
-          "y": 69.0
+          "x": 172.0,
+          "y": 68.0
         },
         {
-          "x": 170.0,
-          "y": 35.0
+          "x": 172.0,
+          "y": 36.0
         },
         {
           "x": 200.0,
-          "y": 35.0
+          "y": 36.0
         }
       ],
       "number": null,
@@ -3143,19 +3146,19 @@
       "route": [
         {
           "x": 148.0,
-          "y": 71.5
+          "y": 72.0
         },
         {
-          "x": 180.5,
-          "y": 71.5
+          "x": 184.0,
+          "y": 72.0
         },
         {
-          "x": 180.5,
-          "y": 32.5
+          "x": 184.0,
+          "y": 32.0
         },
         {
           "x": 208.0,
-          "y": 32.5
+          "y": 32.0
         }
       ],
       "number": null,
@@ -3179,19 +3182,11 @@
       "route": [
         {
           "x": 200.0,
-          "y": 75.0
-        },
-        {
-          "x": 160.0,
-          "y": 75.0
-        },
-        {
-          "x": 160.0,
-          "y": 95.0
+          "y": 76.0
         },
         {
           "x": 120.0,
-          "y": 95.0
+          "y": 76.0
         }
       ],
       "number": null,
@@ -3339,7 +3334,7 @@
       "structure": 102,
       "x": 55.0,
       "y": 85.0,
-      "length": 385.0,
+      "length": 270.0,
       "kind": "din_rail",
       "properties": {}
     },
@@ -3348,7 +3343,7 @@
       "structure": 102,
       "x": 55.0,
       "y": 217.5,
-      "length": 385.0,
+      "length": 90.0,
       "kind": "din_rail",
       "properties": {}
     },
@@ -3357,7 +3352,7 @@
       "structure": 102,
       "x": 55.0,
       "y": 365.0,
-      "length": 385.0,
+      "length": 65.0,
       "kind": "din_rail",
       "properties": {}
     },
@@ -3366,7 +3361,7 @@
       "structure": 102,
       "x": 55.0,
       "y": 495.0,
-      "length": 385.0,
+      "length": 205.0,
       "kind": "din_rail",
       "properties": {}
     },
@@ -3375,7 +3370,7 @@
       "structure": 102,
       "x": 45.0,
       "y": 180.0,
-      "length": 395.0,
+      "length": 277.0,
       "kind": "duct",
       "width": 25.0,
       "height": 60.0,
@@ -3388,7 +3383,7 @@
       "structure": 102,
       "x": 45.0,
       "y": 277.5,
-      "length": 395.0,
+      "length": 100.0,
       "kind": "duct",
       "width": 25.0,
       "height": 60.0,
@@ -3401,7 +3396,7 @@
       "structure": 102,
       "x": 45.0,
       "y": 430.0,
-      "length": 395.0,
+      "length": 212.39999999999998,
       "kind": "duct",
       "width": 25.0,
       "height": 60.0,

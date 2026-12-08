@@ -519,6 +519,7 @@ impl NovoApp {
     /// time for the next one even when nothing else repaints.
     pub(super) fn tick(&mut self, ctx: &egui::Context) {
         self.keep_heat_summary();
+        self.poll_pdf_export(ctx);
         let now = Instant::now();
         if let Some(depth) = self.backend.document().map(|d| d.undo_depth()) {
             self.view3d.models.observe(depth);

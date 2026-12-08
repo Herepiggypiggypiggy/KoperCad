@@ -68,3 +68,20 @@ fn the_export_centre_shows_the_result_line_and_the_recent_list_at_both_sizes() {
     d.app.open_output(dir.path());
     assert_eq!(d.app.wb.exports.opened.as_deref(), Some(dir.path()));
 }
+
+#[test]
+fn an_export_is_marked_when_the_project_changed_after_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = project(dir.path());
+    d.app.wb.exports.pdf_dir = Some(dir.path().to_owned());
+    d.app.wb.queued.push("export.pdf");
+    d.frame();
+    let record = d.app.output_log().latest().cloned().expect("recorded");
+    assert!(record.session != 0, "the run is recorded");
+    assert!(!d.app.output_is_stale(&record), "fresh after the export");
+    let older = novo_workflow::outputs::OutputRecord {
+        revision: record.revision.wrapping_add(1),
+        ..record
+    };
+    assert!(d.app.output_is_stale(&older), "the project moved on");
+}

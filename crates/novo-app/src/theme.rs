@@ -47,6 +47,7 @@ pub fn cabinet_style() -> CabinetStyle {
         clearance: color(p.grid_major),
         error: color(p.error),
         warning: color(p.warning),
+        tag: color(p.text),
         ..CabinetStyle::default()
     }
 }
