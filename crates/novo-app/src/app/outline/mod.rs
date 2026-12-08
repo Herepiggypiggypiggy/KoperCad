@@ -1459,7 +1459,15 @@ impl NovoApp {
         }
         if resp.clicked() {
             let modifiers = ui.input(|i| i.modifiers);
+            // The chevron folds every foldable row, cabinet items included;
+            // the rest of an item row opens the item.
+            let on_chevron = resp
+                .interact_pointer_pos()
+                .is_some_and(|p| p.x >= x0 - 2.0 && p.x <= x0 + 14.0);
             match &row.kind {
+                _ if row.foldable && on_chevron => {
+                    out.acts.push(Act::Fold(row.key.clone(), !folded))
+                }
                 RowKind::Page { page, .. } if modifiers.command => {
                     self.ol.toggle_picked(*page, &row.key)
                 }

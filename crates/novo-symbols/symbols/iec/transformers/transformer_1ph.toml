@@ -1,12 +1,12 @@
 format = 1
 id = "iec/transformers/transformer_1ph"
-name = "Single-phase transformer"
+name = "Single-phase transformer (circles)"
 description = "Single-phase transformer with two separate windings, such as a control transformer."
 standard = "IEC 60617"
 category = "transformers"
 function = "transformer.1ph"
 keywords = ["transformer", "control transformer", "1 phase", "isolation"]
-aliases = ["tr1"]
+aliases = ["tr1c"]
 
 connections = [
   { id = "1.1", at = [0, 0], dir = "up" },

@@ -1,0 +1,571 @@
+//! The example spec: one folder of TOML files per example (`examples/<id>/`), the single source of
+//! truth the generic builder turns into a project (design `docs/examples/PIPELINE.md`).
+//!
+//! This module is pure data: types, parsing and the skeleton `example new` writes. It checks nothing
+//! about the model (see [`crate::spec_validate`]) and draws nothing (the builder lives next to the
+//! drawing kit in `novo-app`).
+//!
+//! Files in a spec folder:
+//!
+//! - `example.toml`: identity, supply, potentials, pages and terminal strips ([`ExampleFile`])
+//! - `devices.toml`: device data and the generic articles ([`DevicesFile`])
+//! - `drawing.toml`: what is drawn on each page ([`DrawingFile`])
+//! - `wiring.toml`: wires and cables ([`WiringFile`])
+//! - `cabinet.toml`: the cabinet intent; its size is derived from the parts ([`CabinetFile`])
+
+use std::fmt;
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+
+/// The schema version this build reads. A change to the format bumps it and adds a migration note
+/// to `docs/examples/PIPELINE.md`.
+pub const SCHEMA: u32 = 1;
+
+/// A spec that could not be read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpecError {
+    /// The file the problem is in (`example.toml`).
+    pub file: &'static str,
+    pub message: String,
+}
+
+impl fmt::Display for SpecError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}: {}", self.file, self.message)
+    }
+}
+
+impl std::error::Error for SpecError {}
+
+/// `example.toml`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExampleFile {
+    pub schema: u32,
+    /// Folder name and CLI id (`door`).
+    pub id: String,
+    /// The project name.
+    pub name: String,
+    pub description: String,
+    /// The plant tag every device and cable of the example sits under (`=DOR`).
+    pub plant: String,
+    /// The cabinet location (`+CAB`); also the structure the enclosure is made on.
+    pub cabinet: String,
+    /// Supply voltage, V, stated in the project (illustrative unless the description says otherwise).
+    pub supply_v: f64,
+    pub short_circuit_ka: f64,
+    /// Cross-section given to every wire that states none, mm2.
+    #[serde(default)]
+    pub default_mm2: Option<f64>,
+    #[serde(default, rename = "potential")]
+    pub potentials: Vec<PotentialSpec>,
+    #[serde(rename = "page")]
+    pub pages: Vec<PageSpec>,
+    #[serde(default, rename = "strip")]
+    pub strips: Vec<StripSpec>,
+    /// Safety functions stated in the project (ISO 13849-1 or IEC 62061 data), exactly as the
+    /// safety window keeps them.
+    #[serde(default, rename = "safety_function")]
+    pub safety_functions: Vec<novo_checks::safety::SafetyFunction>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PotentialKind {
+    Line,
+    Neutral,
+    ProtectiveEarth,
+    DcPositive,
+    DcNegative,
+    /// A control or signal net named for what it carries (`U1:DI1`).
+    Signal,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PotentialSpec {
+    pub name: String,
+    pub kind: PotentialKind,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PageSpec {
+    /// The page name (`1`).
+    pub name: String,
+    pub title: String,
+    /// Where the page is filed (`=DOR+CAB`).
+    pub structure: String,
+}
+
+/// A terminal strip (`=DOR+CAB-X1`) of `blocks` blocks.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StripSpec {
+    pub tag: String,
+    pub blocks: usize,
+}
+
+/// `devices.toml`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DevicesFile {
+    #[serde(default, rename = "article")]
+    pub articles: Vec<ArticleSpec>,
+    #[serde(default, rename = "device")]
+    pub devices: Vec<DeviceSpec>,
+    /// The article of a cable, by cable tag (also the cables a block draws).
+    #[serde(default, rename = "cable_part")]
+    pub cable_parts: Vec<CablePartSpec>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CablePartSpec {
+    pub tag: String,
+    /// A generic article of this file.
+    #[serde(default)]
+    pub article: Option<String>,
+    /// A starter-catalogue article: `[maker, order number]`.
+    #[serde(default)]
+    pub catalog: Option<[String; 2]>,
+}
+
+/// A generic article with planning values, used where no real catalogue part is named. The spec
+/// says so (`generic = true`) and the project marks the loss as estimated.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArticleSpec {
+    /// The order number, also the id devices refer to.
+    pub id: String,
+    pub description: String,
+    /// Width, height, depth in mm; all zero for cable and other non-mounted articles.
+    #[serde(default)]
+    pub size: [f64; 3],
+    #[serde(default)]
+    pub loss_w: f64,
+    #[serde(default)]
+    pub props: std::collections::BTreeMap<String, f64>,
+    /// Must be true: a planning article is never mistaken for a maker part.
+    #[serde(default)]
+    pub generic: bool,
+    /// Why no catalogue article is used.
+    #[serde(default)]
+    pub reason: String,
+}
+
+/// Device data. The device itself is made by the symbol that carries its tag.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeviceSpec {
+    pub tag: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub props: std::collections::BTreeMap<String, f64>,
+    /// An article of this file.
+    #[serde(default)]
+    pub article: Option<String>,
+    /// A starter-catalogue article: `[maker, order number]`.
+    #[serde(default)]
+    pub catalog: Option<[String; 2]>,
+}
+
+/// `drawing.toml`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DrawingFile {
+    #[serde(default, rename = "element")]
+    pub elements: Vec<Element>,
+    #[serde(default, rename = "rung")]
+    pub rungs: Vec<Rung>,
+    #[serde(default, rename = "block")]
+    pub blocks: Vec<Block>,
+}
+
+/// One thing drawn on a page, by millimetre position. Elements with an `id` can be wired.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Element {
+    /// A library symbol of the device `tag`; the pin 0 is at `at`.
+    Symbol {
+        page: String,
+        #[serde(default)]
+        id: String,
+        symbol: String,
+        at: [f64; 2],
+        #[serde(default)]
+        tag: String,
+    },
+    /// A potential feed. `down` draws it upside down (pin at the top); `pe` uses the earth feed.
+    Feed {
+        page: String,
+        #[serde(default)]
+        id: String,
+        potential: String,
+        at: [f64; 2],
+        #[serde(default)]
+        down: bool,
+        #[serde(default)]
+        pe: bool,
+    },
+    /// A terminal of `strip` named `name`.
+    Terminal {
+        page: String,
+        #[serde(default)]
+        id: String,
+        strip: String,
+        name: String,
+        /// `terminal`, `terminal_pe` or `terminal_n`.
+        #[serde(default = "default_terminal")]
+        symbol: String,
+        at: [f64; 2],
+    },
+    Junction {
+        page: String,
+        id: String,
+        at: [f64; 2],
+    },
+    /// An interruption point called `name` with its pin at `at`: every point of that name is one
+    /// electrical node and none of them is a source (unlike a feed). `leaves_down` turns it so the
+    /// wire leaves downward (the start of a rung); otherwise the wire arrives from above.
+    Interruption {
+        page: String,
+        #[serde(default)]
+        id: String,
+        name: String,
+        at: [f64; 2],
+        #[serde(default)]
+        leaves_down: bool,
+    },
+}
+
+fn default_terminal() -> String {
+    "terminal".into()
+}
+
+impl Element {
+    pub fn page(&self) -> &str {
+        match self {
+            Element::Symbol { page, .. }
+            | Element::Feed { page, .. }
+            | Element::Terminal { page, .. }
+            | Element::Junction { page, .. }
+            | Element::Interruption { page, .. } => page,
+        }
+    }
+
+    pub fn id(&self) -> &str {
+        match self {
+            Element::Symbol { id, .. }
+            | Element::Feed { id, .. }
+            | Element::Terminal { id, .. }
+            | Element::Junction { id, .. }
+            | Element::Interruption { id, .. } => id,
+        }
+    }
+}
+
+/// A control rung: a column of two-pin elements hanging from a potential feed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rung {
+    pub page: String,
+    /// The potential the rung hangs from, or (with `from_interruption`) the interruption point.
+    pub from: String,
+    /// Start the rung at an interruption point of that name instead of a potential feed.
+    #[serde(default)]
+    pub from_interruption: bool,
+    pub x: f64,
+    pub to: String,
+    #[serde(rename = "item")]
+    pub items: Vec<RungItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum RungItem {
+    /// One two-pin symbol in series.
+    Series { symbol: String, tag: String },
+    /// A start button in parallel with the holding contact of `contactor`.
+    Hold {
+        symbol: String,
+        tag: String,
+        contactor: String,
+    },
+    /// Two symbols in parallel.
+    Either {
+        a_symbol: String,
+        a_tag: String,
+        b_symbol: String,
+        b_tag: String,
+    },
+}
+
+/// A named recipe block with its parameters (a supply page, a motor feeder).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Block {
+    /// The incoming supply page: terminals, main switch, control breaker and 24 V supply.
+    Supply {
+        page: String,
+        strip: String,
+        mm2: f64,
+    },
+}
+
+/// `wiring.toml`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WiringFile {
+    #[serde(default, rename = "wire")]
+    pub wires: Vec<WireSpec>,
+    #[serde(default, rename = "cable")]
+    pub cables: Vec<CableSpec>,
+}
+
+/// A wire between two ends, `id:pin` for a pin (the pin by name, or `#0` for the first) and `id`
+/// alone for a junction. Wires are drawn in the order listed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WireSpec {
+    pub page: String,
+    pub from: String,
+    pub to: String,
+    #[serde(default)]
+    pub mm2: Option<f64>,
+    /// Corners the wire runs through, mm.
+    #[serde(default)]
+    pub via: Vec<[f64; 2]>,
+    /// The cable this wire is a core of, in the order the wires are listed.
+    #[serde(default)]
+    pub cable: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CableSpec {
+    pub tag: String,
+    pub cores: Vec<String>,
+    pub mm2: f64,
+    pub length_m: f64,
+    pub description: String,
+    /// Cores that are the cable's screen, by core name.
+    #[serde(default)]
+    pub shields: Vec<String>,
+}
+
+/// `cabinet.toml`: the intent. The enclosure is not typed; it is the smallest listed size that holds
+/// the placed parts with the headroom below (`novo_layout::sizing::recommend`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CabinetFile {
+    /// Share of the plate kept free for later additions (0.2 is 20 %).
+    #[serde(default = "default_free_space")]
+    pub free_space: f64,
+    /// Share of the plate the ducts take.
+    #[serde(default = "default_duct")]
+    pub duct_allowance: f64,
+    /// Highest ambient outside the enclosure, degrees C.
+    #[serde(default = "default_ambient")]
+    pub ambient_max_c: f64,
+    #[serde(default = "default_inside")]
+    pub inside_max_c: f64,
+    /// Distance in front of the cabinet kept free, mm.
+    #[serde(default = "default_front")]
+    pub front_clearance_mm: f64,
+}
+
+fn default_free_space() -> f64 {
+    0.2
+}
+fn default_duct() -> f64 {
+    0.2
+}
+fn default_ambient() -> f64 {
+    35.0
+}
+fn default_inside() -> f64 {
+    40.0
+}
+fn default_front() -> f64 {
+    1000.0
+}
+
+impl Default for CabinetFile {
+    fn default() -> Self {
+        CabinetFile {
+            free_space: default_free_space(),
+            duct_allowance: default_duct(),
+            ambient_max_c: default_ambient(),
+            inside_max_c: default_inside(),
+            front_clearance_mm: default_front(),
+        }
+    }
+}
+
+/// The five file texts of a spec, as read from a folder or embedded in the program.
+#[derive(Debug, Clone, Copy)]
+pub struct SpecSources<'a> {
+    pub example: &'a str,
+    pub devices: &'a str,
+    pub drawing: &'a str,
+    pub wiring: &'a str,
+    pub cabinet: &'a str,
+}
+
+/// A parsed spec.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Spec {
+    pub example: ExampleFile,
+    pub devices: DevicesFile,
+    pub drawing: DrawingFile,
+    pub wiring: WiringFile,
+    pub cabinet: CabinetFile,
+}
+
+fn parse<T: for<'de> Deserialize<'de>>(file: &'static str, text: &str) -> Result<T, SpecError> {
+    toml::from_str(text).map_err(|e| SpecError {
+        file,
+        message: e.to_string().trim().to_owned(),
+    })
+}
+
+impl Spec {
+    /// Parses the five files. Unknown keys are errors, and so is a schema version this build does
+    /// not read.
+    pub fn parse(src: &SpecSources<'_>) -> Result<Spec, SpecError> {
+        let example: ExampleFile = parse("example.toml", src.example)?;
+        if example.schema != SCHEMA {
+            return Err(SpecError {
+                file: "example.toml",
+                message: format!(
+                    "schema {} is not readable here (this build reads schema {SCHEMA})",
+                    example.schema
+                ),
+            });
+        }
+        Ok(Spec {
+            example,
+            devices: parse("devices.toml", src.devices)?,
+            drawing: parse("drawing.toml", src.drawing)?,
+            wiring: parse("wiring.toml", src.wiring)?,
+            cabinet: parse("cabinet.toml", src.cabinet)?,
+        })
+    }
+
+    /// Reads a spec folder (`examples/door`). A missing `cabinet.toml`, `wiring.toml`,
+    /// `drawing.toml` or `devices.toml` is an error: a skeleton has all of them.
+    pub fn load(dir: &Path) -> Result<Spec, SpecError> {
+        let read = |file: &'static str| {
+            std::fs::read_to_string(dir.join(file)).map_err(|e| SpecError {
+                file,
+                message: format!("cannot read {}: {e}", dir.join(file).display()),
+            })
+        };
+        let (example, devices, drawing, wiring, cabinet) = (
+            read("example.toml")?,
+            read("devices.toml")?,
+            read("drawing.toml")?,
+            read("wiring.toml")?,
+            read("cabinet.toml")?,
+        );
+        Spec::parse(&SpecSources {
+            example: &example,
+            devices: &devices,
+            drawing: &drawing,
+            wiring: &wiring,
+            cabinet: &cabinet,
+        })
+    }
+}
+
+/// The files `kopercad-cli example new <id>` writes: a spec that parses, validates and builds an
+/// empty project with one page.
+pub fn skeleton(id: &str) -> Vec<(&'static str, String)> {
+    let plant: String = id
+        .chars()
+        .filter(char::is_ascii_alphanumeric)
+        .take(3)
+        .collect::<String>()
+        .to_uppercase();
+    let plant = if plant.is_empty() {
+        "EXA".into()
+    } else {
+        plant
+    };
+    vec![
+        (
+            "example.toml",
+            format!(
+                "schema = {SCHEMA}\nid = \"{id}\"\nname = \"{id} (example)\"\n\
+                 description = \"What this example shows. Illustration only: sizes and ratings are planning values.\"\n\
+                 plant = \"={plant}\"\ncabinet = \"+CAB\"\nsupply_v = 400.0\nshort_circuit_ka = 10.0\n\
+                 default_mm2 = 0.75\n\n\
+                 [[potential]]\nname = \"L1\"\nkind = \"line\"\n\n\
+                 [[potential]]\nname = \"PE\"\nkind = \"protective_earth\"\n\n\
+                 [[page]]\nname = \"1\"\ntitle = \"First page\"\nstructure = \"={plant}+CAB\"\n"
+            ),
+        ),
+        (
+            "devices.toml",
+            "# [[article]] generic planning articles (generic = true, with a reason);\n\
+             # [[device]] description, props and the article of each device tag.\n"
+                .into(),
+        ),
+        (
+            "drawing.toml",
+            "# [[element]] symbols, feeds, terminals and junctions by page and position;\n\
+             # [[rung]] control rungs; [[block]] recipe blocks.\n"
+                .into(),
+        ),
+        (
+            "wiring.toml",
+            "# [[wire]] page, from = \"id:pin\", to = \"id:pin\", mm2; [[cable]] tag, cores, mm2, length_m.\n"
+                .into(),
+        ),
+        (
+            "cabinet.toml",
+            "# The enclosure size is computed from the parts. Defaults: 20 % free plate, 20 % ducts.\n\
+             free_space = 0.2\nduct_allowance = 0.2\n"
+                .into(),
+        ),
+        (
+            "README.md",
+            format!(
+                "# {id}\n\nWhat it shows, who it is for, where to find it in the app (Start centre, \
+                 gallery), and the honest limits.\n"
+            ),
+        ),
+    ]
+}
+
+/// Specs shipped inside the program (the files of `examples/<id>/`, embedded at build time).
+pub mod embedded {
+    use super::{Spec, SpecSources};
+
+    /// The roller door example.
+    pub fn roller_door() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/roller-door/example.toml"),
+            devices: include_str!("../../../examples/roller-door/devices.toml"),
+            drawing: include_str!("../../../examples/roller-door/drawing.toml"),
+            wiring: include_str!("../../../examples/roller-door/wiring.toml"),
+            cabinet: include_str!("../../../examples/roller-door/cabinet.toml"),
+        })
+        .expect("the embedded roller door spec parses (checked by a test)")
+    }
+
+    /// The pump station example.
+    pub fn pump_station() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/pump-station/example.toml"),
+            devices: include_str!("../../../examples/pump-station/devices.toml"),
+            drawing: include_str!("../../../examples/pump-station/drawing.toml"),
+            wiring: include_str!("../../../examples/pump-station/wiring.toml"),
+            cabinet: include_str!("../../../examples/pump-station/cabinet.toml"),
+        })
+        .expect("the embedded pump station spec parses (checked by a test)")
+    }
+}

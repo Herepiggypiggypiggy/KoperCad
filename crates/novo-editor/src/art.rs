@@ -313,7 +313,9 @@ impl SymbolArt for LibraryArt {
             .properties
             .contains_key(novo_symbols::drawn::ART_PROPERTY)
         {
-            return None;
+            // A tapped transformer carries where its tag goes.
+            let (at, align) = novo_wiring::taps::tag_position(symbol)?;
+            return Some((v([at.x, at.y]), anchor(align)));
         }
         let (at, anchor) = *self.tags.get(&symbol.symbol.0)?;
         let k = self.fit(symbol).map_or(1.0, |(k, _)| k);

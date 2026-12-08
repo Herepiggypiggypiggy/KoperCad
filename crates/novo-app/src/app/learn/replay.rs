@@ -157,6 +157,7 @@ impl Drive {
                 self.app.wb.pointer.wheel = None;
                 self.frame();
                 self.frame();
+                self.wait_for_scene_worker();
                 // A control folded away or inside a closed menu is reached the
                 // way a learner reaches it: through the control that opens it.
                 for _ in 0..4 {
@@ -470,6 +471,21 @@ impl Drive {
             .collect()
     }
 
+    /// Lets a 3D scene build that went to the worker thread finish. A rebuild
+    /// over 25 ms goes there (a slow Windows runner reaches that on a cabinet
+    /// a Linux one builds in time), and what it brings (the build-order steps,
+    /// the strip that shows them) is not on screen until it lands.
+    fn wait_for_scene_worker(&mut self) {
+        for _ in 0..4000 {
+            if !self.app.view3d.building_in_background() {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            self.frame();
+        }
+        panic!("the 3D scene worker never finished");
+    }
+
     /// A pointer click at `at`, with the right button when `secondary`.
     pub(in crate::app) fn pointer_click(&mut self, at: egui::Pos2, secondary: bool) {
         let button = |pressed| egui::Event::PointerButton {
@@ -495,6 +511,7 @@ impl Drive {
         self.app.wb.pointer.wheel = None;
         self.frame();
         self.frame();
+        self.wait_for_scene_worker();
         let rect = self
             .app
             .learn_anchor(id)

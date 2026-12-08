@@ -1,0 +1,66 @@
+format = 1
+id = "read-an-example"
+version = 1
+status = "early"
+title = "Read a shipped example"
+summary = "Open the roller door example and see how a finished project is laid out: pages, devices, cabinet and checks."
+track = "outputs"
+order = 5
+level = "beginner"
+minutes = 5
+topics = ["example", "gallery"]
+needs = []
+next = ["design-checks"]
+project = "@example:roller-door"
+title_nl = "Lees een meegeleverd voorbeeld"
+summary_nl = "Open het voorbeeld rolpoort en zie hoe een afgerond project is opgebouwd: pagina's, apparaten, kast en controles."
+
+[[step]]
+id = "pages"
+title = "Four pages, one story"
+title_nl = "Vier pagina's, één verhaal"
+text = """
+This door example is built from a written spec, not drawn by hand. It has four pages: the incoming supply and 24 V, the reversing starter for the door motor, the position switches and safety edge, and the control for up, down and stop.
+Every project you start from the Start centre examples is laid out the same way, so you can use one as a model.
+"""
+text_nl = """
+Dit rolpoortvoorbeeld is gebouwd uit een geschreven specificatie, niet met de hand getekend. Het heeft vier pagina's: de binnenkomende voeding en 24 V, de omkeerstarter voor de poortmotor, de positieschakelaars en veiligheidslijst, en de besturing voor op, neer en stop.
+Elk voorbeeld uit het Start-centrum is zo opgebouwd, dus je kunt er een als model gebruiken.
+"""
+
+[[step]]
+id = "interlock"
+title = "Two contactors, one interlock"
+title_nl = "Twee contactors, één blokkering"
+text = "K1 turns the door one way and K2 the other. On the control page each coil is fed through the other contactor's closed contact, so both can never pull in together."
+text_nl = "K1 draait de poort de ene kant op en K2 de andere. Op de besturingspagina wordt elke spoel gevoed via het verbreekcontact van de andere contactor, zodat beide nooit tegelijk aantrekken."
+
+[[step]]
+id = "checks"
+title = "It opens clean"
+title_nl = "Het opent schoon"
+text = "A shipped example has no warnings or errors. Open the problem list to see it empty."
+text_nl = "Een meegeleverd voorbeeld heeft geen waarschuwingen of fouten. Open de probleemlijst om hem leeg te zien."
+how = [
+  "Click the pill in the top bar. The list opens.",
+]
+how_nl = [
+  "Klik op de knop in de bovenbalk. De lijst opent.",
+]
+point = { ui = "issue.pill" }
+expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
+solve = [ { command = "check.problems" } ]
+
+[[step]]
+id = "cabinet"
+title = "The cabinet is derived"
+title_nl = "De kast is afgeleid"
+text = "Nobody typed the enclosure size. It is the smallest standard size that fits the parts with room to spare. The parts are generic articles with no maker data, which the example says openly."
+text_nl = "Niemand typte de kastmaat. Het is de kleinste standaardmaat waarin de onderdelen met ruimte passen. De onderdelen zijn generieke artikelen zonder fabrikantgegevens, wat het voorbeeld eerlijk zegt."
+
+[[step]]
+id = "own"
+title = "Make your own"
+title_nl = "Maak je eigen"
+text = "An example is a folder of small text files. `kopercad-cli example new <id>` writes an empty one and `example build` turns it into a project. The steps are in docs/examples/BUILDING.md."
+text_nl = "Een voorbeeld is een map met kleine tekstbestanden. `kopercad-cli example new <id>` schrijft een lege en `example build` maakt er een project van. De stappen staan in docs/examples/BUILDING.md."

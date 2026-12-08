@@ -305,6 +305,7 @@ impl NovoApp {
             | "terminal.style"
             | "terminal.restore_declined" => self.terminal_edit_command(id, argument),
             "interruption.renumber" => self.renumber_interruptions(),
+            "feeds.number" => self.number_feeds(),
             "wires.autopilot" => self.open_autopilot(),
             "wires.number" => self.number_wires(),
             "wires.numbering" => self.open_numbering(
@@ -624,6 +625,11 @@ impl NovoApp {
                 self.switch_workspace(Workspace::Cabinet);
                 self.cabinet.table = false;
                 self.cabinet.rules.editor_open ^= true;
+            }
+            "cabinet.entries" if self.is_open() => {
+                self.switch_workspace(Workspace::Cabinet);
+                self.cabinet.table = false;
+                self.cabinet.entries_open ^= true;
             }
             "cabinet.cutlist" if self.is_open() => {
                 self.switch_workspace(Workspace::Cabinet);

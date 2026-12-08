@@ -79,17 +79,7 @@ impl AutoAssignPreview {
 /// Opens a folder in the system file manager (per user, no elevation).
 pub(crate) fn open_folder(path: &Path) -> Result<(), String> {
     std::fs::create_dir_all(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let program = if cfg!(windows) {
-        "explorer"
-    } else if cfg!(target_os = "macos") {
-        "open"
-    } else {
-        "xdg-open"
-    };
-    std::process::Command::new(program)
-        .arg(path)
-        .spawn()
-        .map(|_| ())
+    crate::app::system_open::open_path(path)
         .map_err(|e| format!("could not open {}: {e}", path.display()))
 }
 

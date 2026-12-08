@@ -93,6 +93,10 @@ impl NovoApp {
                     "rotation": format!("{:?}", s.placement.rotation),
                     "mirrored": s.placement.mirrored,
                     "pins": s.pins.len(),
+                    // Where each pin is on the sheet, for `click_sheet` and `drag_sheet`.
+                    "pins_mm": (0..s.pins.len())
+                        .map(|i| s.pin_position(i as u16).map(|p| [p.x, p.y]))
+                        .collect::<Vec<_>>(),
                 })
             })
             .collect();
@@ -111,6 +115,23 @@ impl NovoApp {
                 let a = novo_canvas::text_audit::audit(s.scene());
                 json!({
                     "labels": a.labels,
+                    // How often each device tag is drawn, as tokens for `expect_scene` (a
+                    // quote cannot be typed in a scenario): `drawn -K1 x1`.
+                    "tags_drawn": symbols
+                        .iter()
+                        .filter_map(|v| v["tag"].as_str())
+                        .collect::<std::collections::BTreeSet<_>>()
+                        .into_iter()
+                        .map(|tag| {
+                            let n = s
+                                .scene()
+                                .iter()
+                                .flat_map(|(_, it)| it.labels.iter())
+                                .filter(|l| l.text == tag)
+                                .count();
+                            format!("drawn {tag} x{n}")
+                        })
+                        .collect::<Vec<_>>(),
                     "text_on_text": a.text_on_text.len(),
                     "text_on_symbol": a.text_on_ink.len(),
                     "text_on_wire": a.text_on_wire.len(),
@@ -211,7 +232,12 @@ impl NovoApp {
             .iter()
             .filter(|k| s.properties.contains_key(**k))
             .count();
+            let (wires_drawn, wires_outside_ducts) =
+                crate::app::cabinet::routes::drawn_in_ducts(p, s.id);
             cabinets.push(json!({
+                "wires": format!(
+                    "drawn in ducts {wires_drawn}, outside ducts {wires_outside_ducts};"
+                ),
                 "location": s.tag.to_string(),
                 "enclosure": s.enclosure,
                 "plate_mm": [layout.plate.width, layout.plate.height],
@@ -407,6 +433,21 @@ impl NovoApp {
         }
         if let Some(h) = &self.cabinet.wires_seen.2 {
             dump["wire_picked_now"] = json!(h);
+        }
+        // Where the open sheet is on screen, so `click_sheet`, `move_sheet` and `drag_sheet` of the
+        // QA harness can aim at sheet millimetres and survive a moved canvas: window point =
+        // `x0 + mm_x * scale`, `y0 + mm_y * scale`. Present only while a sheet is on screen.
+        if self.workspace == super::workspace::Workspace::Schematic
+            && let (Some(view), Some((_, canvas))) =
+                (self.canvas.schematic_ref(), self.wb.pointer.canvas_area)
+        {
+            let vp = &view.canvas.viewport;
+            let origin = vp.world_to_screen(novo_canvas::Vec2::ZERO);
+            dump["sheet_view"] = json!({
+                "x0": canvas.min.x + origin.x,
+                "y0": canvas.min.y + origin.y,
+                "scale": vp.zoom,
+            });
         }
         dump
     }

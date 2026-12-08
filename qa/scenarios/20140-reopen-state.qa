@@ -9,7 +9,7 @@ text circuit breaker
 wait 6
 click_text "Miniature circuit breaker, 3-pole" Button
 wait 6
-click 450 200
+click_sheet 92 56
 wait 6
 key Escape
 key q
@@ -18,7 +18,7 @@ text circuit breaker
 wait 6
 click_text "Miniature circuit breaker, 3-pole" Button
 wait 6
-click 450 400
+click_sheet 92 148
 wait 6
 key Escape
 answer_dialog ~/Documents/KoperCAD/reopen-state.kopercad
@@ -37,7 +37,8 @@ shot reopened-same-zoom
 expect "Saved"
 expect_not "Unsaved changes"
 check_layout
-click_text File Button
+# Menu words are hidden by default (#2557): the app menu holds File and the rest.
+click_text KoperCAD Button
 wait 6
 shot file-menu-order
 key Escape

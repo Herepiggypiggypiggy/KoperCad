@@ -161,6 +161,10 @@ pub(crate) enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// The shipped examples and templates: build one, measure it against the quality gates, count
+    /// what it holds, print the scorecard (docs/examples/PIPELINE.md).
+    #[command(subcommand)]
+    Example(Example),
     /// Judge the circuits of a supply described in a JSON file: cable
     /// rating, voltage drop, breaking capacity, short-circuit withstand,
     /// disconnection and protective conductor, each Pass, Fail or Unknown.
@@ -182,6 +186,100 @@ pub(crate) enum Cmd {
         #[arg(long)]
         json: bool,
     },
+}
+
+#[derive(Debug, Subcommand)]
+pub(crate) enum Example {
+    /// List the example and template ids.
+    List,
+    /// Write the skeleton of a new example spec to `<dir>/<id>/` (never over an existing folder).
+    New {
+        /// Lowercase id of the example (`pump-station`).
+        id: String,
+        /// Where the spec folders live.
+        #[arg(long, default_value = "examples")]
+        dir: PathBuf,
+    },
+    /// Build one example and save it as a project file. `id` is a registry id, or a spec folder
+    /// (`examples/roller-door`): the spec is checked first and its problems listed (exit 1).
+    Build {
+        id: String,
+        /// Output `.kopercad` file.
+        #[arg(short, long)]
+        output: PathBuf,
+    },
+    /// Measure one example against every gate. Exits with 1 when a gate is not done, unless
+    /// `--report` is given (report mode never fails).
+    Verify {
+        id: String,
+        #[command(flatten)]
+        opts: ExampleOptions,
+    },
+    /// What one example holds per component group.
+    Inventory {
+        id: String,
+        #[command(flatten)]
+        opts: ExampleOptions,
+    },
+    /// Rewrite `examples/<id>/golden/` from the current build. Only in a pull request that is
+    /// meant to change the example's output.
+    UpdateGolden {
+        id: String,
+        #[command(flatten)]
+        opts: ExampleOptions,
+    },
+    /// Write a registered example (built by hand-written code) as spec files in `<dir>/<id>/`,
+    /// to edit as data from then on. What the spec cannot hold is listed on stderr. Never over an
+    /// existing folder.
+    Export {
+        id: String,
+        /// The folder the spec folder goes into.
+        #[arg(long, default_value = "examples")]
+        dir: std::path::PathBuf,
+    },
+    /// Print the QA scenario for an example (open, first page, cabinet, 3D, live view; layout
+    /// checked at each stop). Save it as `qa/scenarios/<number>-gallery-<id>.qa`.
+    Scenario {
+        id: String,
+        /// The scenario number; it must be unique among `qa/scenarios`.
+        #[arg(long)]
+        number: u32,
+    },
+    /// Compare the scorecard with `examples/baseline.txt`: exits with 1 when any gate or component
+    /// group is worse than recorded. With `--update` it records the current state instead.
+    Baseline {
+        #[command(flatten)]
+        opts: ExampleOptions,
+        /// Rewrite the baseline from the current scorecard (only when cells got better or an
+        /// example was added or removed on purpose).
+        #[arg(long)]
+        update: bool,
+    },
+    /// Every example and template against every gate and group, as Markdown (or JSON).
+    Scorecard {
+        #[command(flatten)]
+        opts: ExampleOptions,
+        /// Write to this file instead of standard output.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+}
+
+#[derive(Debug, clap::Args)]
+pub(crate) struct ExampleOptions {
+    /// The repository root, where `examples/<id>/` and `qa/scenarios` live.
+    #[arg(long, default_value = ".")]
+    pub repo: PathBuf,
+    /// A QA run's folder (or its results.json) from `scripts/qa.sh`, for G-visual: the example's
+    /// scenarios must have passed at both sizes with no blocking finding.
+    #[arg(long)]
+    pub evidence: Option<PathBuf>,
+    /// Print JSON instead of text.
+    #[arg(long)]
+    pub json: bool,
+    /// Report mode: print the result and exit with 0 whatever the gates say.
+    #[arg(long)]
+    pub report: bool,
 }
 
 #[derive(Debug, Subcommand)]

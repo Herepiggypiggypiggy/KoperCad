@@ -1,0 +1,37 @@
+@title Two defined phases on one wire: the note names both feeds and offers Merge (1920x1080)
+@area Schematic
+@sizes 1920x1080
+# Joining the L1.1 and L3.1 feeds is a real short: refused with the whole text, where each potential comes from,
+# and buttons to merge one into the other or to select its source. Merge is one undo step.
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 10
+text crane
+wait 8
+click_text "Open crane cabinet example"
+wait 6
+click_text "Open"
+wait 60
+click 206 278
+wait 20
+click 1400 400
+wait 3
+key w
+wait 3
+click 563 243
+wait 3
+click 614 243
+wait 10
+shot refused-with-fixes
+check_layout
+expect "Merge L1.1 into L3.1"
+expect "Select L3.1 source"
+click_text "Merge L1.1 into L3.1"
+wait 10
+shot merged
+check_layout
+expect "draw the wire again"

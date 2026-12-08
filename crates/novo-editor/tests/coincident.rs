@@ -184,7 +184,7 @@ fn near_but_not_on_stays_open_and_a_far_cap_stays_a_cap() {
 }
 
 #[test]
-fn the_pointer_sticks_to_the_grid_along_a_wire_even_near_its_ends() {
+fn the_pointer_sticks_to_the_grid_along_a_wire_and_takes_an_open_end_when_near_it() {
     let (mut doc, page, mut editor) = setup(false);
     let g = editor.grid;
     // A horizontal wire from x = 0.3 g to 6.2 g on a grid line.
@@ -194,7 +194,17 @@ fn the_pointer_sticks_to_the_grid_along_a_wire_even_near_its_ends() {
     })
     .unwrap();
     editor.begin_wire();
-    for x in [0.5, 0.9, 1.2, 3.4, 5.6, 5.9] {
+    // Near an open end the pointer takes the end itself, not the wire a little inside it
+    // (that made a junction there and left a stub of the wire).
+    for (x, end) in [(0.5, a), (0.8, a), (5.9, b), (6.0, b)] {
+        editor.hover(&doc, page, p(x * g, 4.0 * g + 0.2), g * 0.6);
+        assert_eq!(
+            editor.target(),
+            Some(Target::Endpoint(Endpoint::Free { at: end }, end)),
+            "x = {x} g"
+        );
+    }
+    for x in [1.2, 3.4, 5.4] {
         let raw = p(x * g, 4.0 * g + 0.2);
         editor.hover(&doc, page, raw, g * 0.6);
         let Some(Target::Wire(_, at)) = editor.target() else {

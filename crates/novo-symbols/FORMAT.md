@@ -313,3 +313,18 @@ instances.
    writes a page with every symbol, its connection points and tag anchor.
 
 Never rename or delete an `id` that has shipped; projects refer to it.
+
+## Transformers (coil style)
+
+The basic transformer (`tr1`, `iec/transformers/transformer_1ph_coil`) is drawn
+as two coil windings with the primary above the secondary. Variants:
+`transformer_1ph_coil_pe` (dashed screen to a `PE` pin), `transformer_1ph_coil_ct`
+(centre-tapped secondary `L+ M L-`) and `transformer_1ph_coil_taps` (primary taps
+`380`, `1.2` (400 V, the modelled tap), `415`, secondary tap `115`, screen and PE).
+The pin ids are the functional ones (`1.1 1.2 L+ L-`), so output nets such as
+`-T1:L+` are named the same as with the circle drawing; an instance prints
+whatever terminal marks of the part it renames them to. The circle drawings stay
+as `transformer_1ph`, `_ct`, `_pe` (aliases `tr1c`, `tr1ctc`) and existing projects
+keep them untouched. The library's tap pins are drawing and labelling only; a device
+whose taps were edited in the inspector (Taps) carries its own pins and drawing
+(`novo-wiring` `taps`), and every secondary tap there is a potential with its voltage.

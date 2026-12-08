@@ -41,10 +41,14 @@ struct Form {
     by: String,
     date: String,
     reference: String,
+    /// 0 pass, 1 fail, 2 not applicable, [`UNSET`] until chosen.
     result: usize,
     value: String,
     note: String,
 }
+
+/// No result chosen yet: no segment lit, nothing to save.
+const UNSET: usize = 3;
 
 impl Form {
     fn blank(by: &str) -> Form {
@@ -53,7 +57,7 @@ impl Form {
             by: by.to_owned(),
             date: super::revisions::today(),
             reference: String::new(),
-            result: 0,
+            result: UNSET,
             value: String::new(),
             note: String::new(),
         }
@@ -95,6 +99,8 @@ impl Form {
 enum Edit {
     Set(String, Option<Value>, &'static str),
     Export,
+    /// Run the assembly heat calculation and keep its verdict (10.10).
+    HeatCalc,
 }
 
 /// What the window remembers.
@@ -103,7 +109,8 @@ pub(in crate::app) struct AssemblyDocWindow {
     tab: usize,
     bufs: BTreeMap<&'static str, String>,
     loaded_rev: Option<u64>,
-    cache: Option<(u64, Analysis)>,
+    /// Project revision, the heat fingerprint it was computed with, the study.
+    cache: Option<(u64, Option<String>, Analysis)>,
     design_sel: Option<&'static str>,
     routine_sel: Option<&'static str>,
     form: Option<Form>,
@@ -127,8 +134,14 @@ impl NovoApp {
             return;
         };
         let rev = project.revision();
-        if win.cache.as_ref().is_none_or(|(r, _)| *r != rev) {
-            win.cache = Some((rev, analyse(project, None)));
+        let heat_now = heat_now(self.wb.engineering.calculations.as_ref(), project);
+        if win
+            .cache
+            .as_ref()
+            .is_none_or(|(r, h, _)| *r != rev || *h != heat_now)
+        {
+            let a = analyse(project, heat_now.as_deref());
+            win.cache = Some((rev, heat_now, a));
         }
         if win.loaded_rev != Some(rev) && ctx.memory(|m| m.focused()).is_none() {
             for f in FIELDS {
@@ -153,7 +166,7 @@ impl NovoApp {
         }
         let mut open = true;
         let mut edits: Vec<Edit> = Vec::new();
-        let analysis = win.cache.as_ref().map(|(_, a)| a.clone());
+        let analysis = win.cache.as_ref().map(|(_, _, a)| a.clone());
         let Some(analysis) = analysis else { return };
         super::window_help::scope(ctx, "Assembly (IEC 61439)", || {
             super::panel::dialog(ctx, "Assembly (IEC 61439)", [860.0, 660.0])
@@ -170,10 +183,87 @@ impl NovoApp {
                 Edit::Export => {
                     self.export_assembly_doc(&win.unit);
                 }
+                Edit::HeatCalc => self.keep_heat_result(),
             }
         }
         if open {
             self.wb.engineering.assembly_doc = Some(win);
+        }
+    }
+}
+
+/// The heat calculation form as it stands: the live one of the Calculations
+/// window when it is open, else the one kept with the stored result, else the
+/// defaults.
+fn effective_heat_form(
+    calc: Option<&crate::app::calculations::CalcWindow>,
+    project: &Project,
+) -> crate::app::calculations::assembly_heat::AssemblyForm {
+    use crate::app::calculations::assembly_heat::AssemblyForm;
+    if let Some(c) = calc {
+        return c.assembly_form().clone();
+    }
+    novo_checks::assembly::heat::read(project)
+        .map(|h| AssemblyForm::from_text(&h.form))
+        .unwrap_or_default()
+}
+
+/// Fingerprint of the heat calculation input as it stands now (`None`: no
+/// input can be built), for the stale check of the stored result.
+pub(in crate::app) fn heat_now(
+    calc: Option<&crate::app::calculations::CalcWindow>,
+    project: &Project,
+) -> Option<String> {
+    let form = effective_heat_form(calc, project);
+    crate::app::calculations::assembly_heat::current_hash(project, &form)
+}
+
+impl NovoApp {
+    /// Runs the Assembly heat calculation with the form of the Calculations
+    /// window (or its defaults) and stores the verdict as `assembly.heat`.
+    fn keep_heat_result(&mut self) {
+        use crate::app::calculations::assembly_heat as heat;
+        use novo_checks::assembly::heat::{HeatResult, KEY, Verdict as V};
+        use novo_thermal::assembly::{self, Verdict};
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        let form = effective_heat_form(self.wb.engineering.calculations.as_ref(), project);
+        let result = heat::build_input(project, &form).map(|input| {
+            let r = assembly::verify(&input);
+            let id = form
+                .enclosure
+                .or_else(|| heat::enclosures(project).first().map(|e| e.0));
+            let enclosure = heat::enclosures(project)
+                .into_iter()
+                .find(|e| Some(e.0) == id)
+                .map(|e| e.1)
+                .unwrap_or_default();
+            HeatResult {
+                verdict: match r.verdict {
+                    Verdict::VerifiedByCalculation => V::Within,
+                    Verdict::Fails => V::Fails,
+                    Verdict::Incomplete => V::Incomplete,
+                },
+                total_w: r.total_w,
+                rise_top_k: r.rise_top_k,
+                surface_rise_k: r.surface_rise_k,
+                input_hash: heat::input_hash(&input),
+                enclosure,
+                form: form.to_text(),
+            }
+        });
+        match result {
+            Ok(h) => {
+                self.edit_project("Keep assembly heat result", |tx| {
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        KEY,
+                        Some(Value::Text(h.to_text())),
+                    )
+                });
+            }
+            Err(e) => self.message(super::Level::Error, format!("No heat result: {e}")),
         }
     }
 }
@@ -348,7 +438,12 @@ fn record_form(
             ui.end_row();
         });
     ui.horizontal(|ui| {
-        if widgets::primary_button(ui, "Save record").clicked() {
+        let can_save = form.result < UNSET;
+        if ui
+            .add_enabled_ui(can_save, |ui| widgets::primary_button(ui, "Save record"))
+            .inner
+            .clicked()
+        {
             win.last_by = form.by.clone();
             edits.push(Edit::Set(
                 key.clone(),
@@ -358,7 +453,7 @@ fn record_form(
         }
         if widgets::ghost_button(ui, "Clear record").clicked() {
             edits.push(Edit::Set(key.clone(), None, "Clear assembly verification"));
-            form.result = 0;
+            form.result = UNSET;
         }
     });
     win.form = Some(form);
@@ -410,6 +505,15 @@ fn design(ui: &mut egui::Ui, win: &mut AssemblyDocWindow, a: &Analysis, edits: &
             };
             widgets::section_label(ui, &format!("{}  {}", row.item.clause, row.item.title));
             ui.label(row.item.asks);
+            if id == "temperature" {
+                let b = ui.button("Calculate heat rise and keep");
+                b.widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Calculate heat rise")
+                });
+                if b.clicked() {
+                    edits.push(Edit::HeatCalc);
+                }
+            }
             let tag = (true, String::new(), id);
             if win.form_for.as_ref() != Some(&tag) {
                 win.form = Some(

@@ -18,7 +18,9 @@ use std::path::{Path, PathBuf};
 
 use eframe::egui;
 use novo_core::{DeviceId, Project, Value};
-use novo_sim::cog::{COG_KEY, Cog, CogBench, CogError, clean, list_cogs, load_cog};
+use novo_sim::cog::{
+    COG_KEY, Cog, CogBench, CogError, clean, embedded, list_cogs, load_cog, st_key, toml_key,
+};
 
 use super::{Level, NovoApp};
 
@@ -61,25 +63,6 @@ pub(super) fn cog_folder() -> Option<PathBuf> {
     novo_storage::profile::data_dir().map(|d| d.join("KoperCAD").join("cogs"))
 }
 
-fn toml_key(file: &str) -> String {
-    format!("cog:{file}")
-}
-
-fn st_key(file: &str) -> String {
-    format!("cog:{file}:st")
-}
-
-/// A cog the project carries a copy of.
-fn embedded(project: &Project, file: &str) -> Option<Result<Cog, CogError>> {
-    let props = &project.info().properties;
-    let (Some(Value::Text(toml)), Some(Value::Text(st))) =
-        (props.get(&toml_key(file)), props.get(&st_key(file)))
-    else {
-        return None;
-    };
-    Some(Cog::from_texts(file, toml, st))
-}
-
 /// A copy runs when it is the one in the person's own cogs folder or they allowed it.
 fn trusted(
     library: &[(String, Result<Cog, CogError>)],
@@ -91,6 +74,36 @@ fn trusted(
         || library
             .iter()
             .any(|(n, r)| n == file && r.as_ref().is_ok_and(|c| trust_id(c) == trust_id(cog)))
+}
+
+/// Finds the cog a device names: the project's own copy when it is allowed, else the cogs folder.
+fn resolve(
+    library: &[(String, Result<Cog, CogError>)],
+    allowed: &std::collections::BTreeSet<String>,
+    project: &Project,
+    file: &str,
+) -> Result<Cog, String> {
+    if let Some(copy) = embedded(project, file) {
+        return match copy {
+            Ok(cog) if trusted(library, allowed, file, &cog) => Ok(cog),
+            Ok(_) => Err("came with the project: allow it in Cogs first".into()),
+            Err(e) => Err(e.to_string()),
+        };
+    }
+    match library.iter().find(|(n, _)| n == file) {
+        Some((_, Ok(cog))) => Ok(cog.clone()),
+        Some((_, Err(e))) => Err(e.to_string()),
+        None => Err("not found in the project or the cogs folder".into()),
+    }
+}
+
+/// The cogs a walkthrough run may use: the same rule as the live view (the project's copy runs
+/// only when allowed or identical to the one in the cogs folder), read from disk now.
+pub(crate) fn walkthrough_cogs(project: &Project) -> impl Fn(&str) -> Result<Cog, String> + '_ {
+    let folder = cog_folder();
+    let library = folder.as_deref().map(list_cogs).unwrap_or_default();
+    let allowed = folder.as_deref().map(read_allowed).unwrap_or_default();
+    move |file| resolve(&library, &allowed, project, file)
 }
 
 /// What the live view keeps about cogs.
@@ -167,20 +180,8 @@ impl CogsLive {
             let library = &self.library;
             let allowed = &self.allowed;
             let mut pending: Vec<(String, String, String)> = Vec::new();
-            self.bench.sync(project, &|file| {
-                if let Some(copy) = embedded(project, file) {
-                    return match copy {
-                        Ok(cog) if trusted(library, allowed, file, &cog) => Ok(cog),
-                        Ok(_) => Err("came with the project: allow it in Cogs first".into()),
-                        Err(e) => Err(e.to_string()),
-                    };
-                }
-                match library.iter().find(|(n, _)| n == file) {
-                    Some((_, Ok(cog))) => Ok(cog.clone()),
-                    Some((_, Err(e))) => Err(e.to_string()),
-                    None => Err("not found in the project or the cogs folder".into()),
-                }
-            });
+            self.bench
+                .sync(project, &|file| resolve(library, allowed, project, file));
             for device in project.devices() {
                 let Some(Value::Text(t)) = device.properties.get(COG_KEY) else {
                     continue;
@@ -573,17 +574,9 @@ fn cog_title(file: &str) -> &str {
     file.strip_suffix(".cog.toml").unwrap_or(file)
 }
 
+/// Opens the folder in the system's file manager.
 fn open_folder(path: &Path) -> std::io::Result<()> {
-    #[cfg(windows)]
-    let program = "explorer";
-    #[cfg(target_os = "macos")]
-    let program = "open";
-    #[cfg(not(any(windows, target_os = "macos")))]
-    let program = "xdg-open";
-    std::process::Command::new(program)
-        .arg(path)
-        .spawn()
-        .map(|_| ())
+    super::system_open::open_path(path)
 }
 
 /// What every running cog senses and does, and what is wrong with it.

@@ -6,6 +6,9 @@ name: Restructure gate
 #
 #   - on a pull request: add the label `restructure-gate` (it runs again on every push while labelled)
 #   - by hand: Actions > Restructure gate > Run workflow, on any branch
+#   - every night on main (03:00 UTC): the FULL gate as the safety
+#     net behind the selective per-change gate (docs/testing/selective-gate.md). A red night names the culprit
+#     range: compare with the last green run's gate.md sha.
 #
 # Results: the job summary, and the artifact `restructure-gate-qa` (gate.md with the commit sha,
 # timings.tsv, summary.md, report.md, results.json; kept 14 days). Nothing is written into the
@@ -14,6 +17,8 @@ on:
   pull_request:
     types: [labeled, opened, reopened, synchronize]
   workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'
 
 concurrency:
   group: restructure-gate-${{ github.event.pull_request.number || github.ref }}
@@ -30,7 +35,7 @@ jobs:
   # G3 (public items against the base) and G5 (golden outputs), plus the tests that prove both can fail.
   fast:
     name: G3 and G5
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -50,7 +55,7 @@ jobs:
   # G4: the restructure QA subset at 1366x768 and 1920x1080 (qa/gates/restructure.list).
   qa:
     name: G4 QA gate
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'restructure-gate')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

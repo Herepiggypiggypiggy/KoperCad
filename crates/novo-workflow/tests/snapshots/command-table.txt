@@ -146,6 +146,7 @@ CommandInfo { id: "terminal.order_down", label: "Move terminal down in strip", g
 CommandInfo { id: "terminal.style", label: "Terminal strip style", group: "Edit", keywords: ["strip", "symbol", "terminal look", "override"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.restore_declined", label: "Restore declined terminal proposals", group: "Edit", keywords: ["undo decline", "proposal", "terminals", "declined"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "interruption.renumber", label: "Number interruption points automatically", group: "Edit", keywords: ["jump", "renumber", "continuation", "off page"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "feeds.number", label: "Number feeds automatically", group: "Edit", keywords: ["feed", "potential", "supply", "L1", "L2", "L3", "PE", "N"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "wires.autopilot", label: "Autopilot: complete the wires", group: "Edit", keywords: ["autopilot", "complete", "fill in", "wire size", "cross-section", "colour", "ready to build", "propose"], verbs: ["autopilot", "complete the wires"], arguments: [], needs: Project }
 CommandInfo { id: "wires.number", label: "Number wires", group: "Edit", keywords: ["wire number", "numbering", "potential", "automatic", "fill"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "wires.numbering", label: "Wire numbering", group: "Edit", keywords: ["scheme", "wire number", "numbering", "preview"], verbs: ["wire numbering"], arguments: [], needs: Project }
@@ -302,6 +303,7 @@ CommandInfo { id: "view.grid", label: "Grid and snap", group: "View", keywords: 
 CommandInfo { id: "cabinet.emc", label: "EMC view on the plate (Cabinet)", group: "View", keywords: ["emc", "interference", "noisy wires", "keep clear", "drive"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.rules", label: "Placement rules (Cabinet)", group: "View", keywords: ["place rules", "where devices go", "zones", "rail rule"], verbs: ["placement rules"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.plate", label: "Plate setup (Cabinet)", group: "View", keywords: ["plate size", "mounting plate", "margin", "fill", "door"], verbs: ["plate setup"], arguments: [], needs: Project }
+CommandInfo { id: "cabinet.entries", label: "Cable entries and glands (Cabinet)", group: "View", keywords: ["entries", "gland", "glands", "cable entry", "gland plate", "kabelinvoer"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.cutlist", label: "Rail and duct cut list (Cabinet)", group: "View", keywords: ["cut list", "bars", "rail length", "duct length", "buy"], verbs: ["rail cut list", "duct cut list"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.rails", label: "Rails and ducts (Cabinet)", group: "View", keywords: ["rails", "rail", "duct", "trunk", "din rail", "add duct", "move duct"], verbs: ["add rail", "add duct"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.arrange_all", label: "Auto-reconfigure (Cabinet)", group: "View", keywords: ["auto reconfigure", "reconfigure", "tidy cabinet", "arrange all", "auto arrange", "clean up layout"], verbs: [], arguments: [], needs: Project }
@@ -426,6 +428,7 @@ Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('W')
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('C') }, scope: Canvas, command: "tool.cable" }
 Binding { chord: Chord { ctrl: false, shift: true, alt: false, key: Letter('T') }, scope: Canvas, command: "draw.text" }
 Binding { chord: Chord { ctrl: false, shift: true, alt: false, key: Letter('W') }, scope: Canvas, command: "wire.mode" }
+Binding { chord: Chord { ctrl: false, shift: true, alt: false, key: Letter('N') }, scope: Canvas, command: "feeds.number" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('R') }, scope: Canvas, command: "edit.rotate" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('X') }, scope: Canvas, command: "edit.mirror" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Digit(1) }, scope: PlaceFieldEmpty, command: "insert.favourite_1" }
@@ -619,6 +622,7 @@ Aliases { command: "view.fit_sheet", verbs: [], words: ["hele blad tonen", "heel
 Aliases { command: "view.schematic", verbs: [], words: ["schema"] }
 Aliases { command: "view.cabinet", verbs: [], words: ["kast", "kastindeling"] }
 Aliases { command: "interruption.renumber", verbs: [], words: ["onderbrekingspunten nummeren"] }
+Aliases { command: "feeds.number", verbs: [], words: ["voedingen nummeren"] }
 Aliases { command: "wires.number", verbs: [], words: ["draden nummeren", "draadnummers"] }
 Aliases { command: "wires.numbering", verbs: ["draadnummering"], words: ["draadnummers instellen", "nummerschema"] }
 Aliases { command: "wires.renumber", verbs: ["hernummer draden"], words: ["draden opnieuw nummeren"] }
@@ -830,6 +834,7 @@ Aliases { command: "export.sheets_csv", verbs: ["exporteer csv"], words: ["csv"]
 Aliases { command: "cabinet.place-all", verbs: ["plaats alles", "plaats alle componenten"], words: ["plaat", "indeling", "din-rail"] }
 Aliases { command: "cabinet.rules", verbs: ["plaatsingsregels", "regels voor plaatsing"], words: ["regels", "afstand", "plaatsing"] }
 Aliases { command: "cabinet.plate", verbs: ["plaat instellen", "montageplaat"], words: ["plaat", "montageplaat", "afmetingen"] }
+Aliases { command: "cabinet.entries", verbs: ["kabelinvoeren tonen", "wartels"], words: ["kabelinvoer", "wartel", "wartels", "invoer"] }
 Aliases { command: "cabinet.cutlist", verbs: ["zaaglijst", "knippenlijst"], words: ["zaaglijst", "lengtes", "knippen"] }
 Aliases { command: "cabinet.arrange_all", verbs: ["automatisch herindelen", "ruim de kast op"], words: ["herindelen", "opruimen", "indeling"] }
 Aliases { command: "cabinet.arrange_onto_rail", verbs: ["plaats op rail", "zet op de rail"], words: ["autoplaats", "rail"] }

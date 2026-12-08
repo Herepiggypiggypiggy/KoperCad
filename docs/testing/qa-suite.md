@@ -35,6 +35,8 @@ same virtual screen on Linux (Xvfb, openbox, software Vulkan). Needs on Linux:
 prints the exact line when something is missing (exit 3); without `libxkbcommon-x11-0`
 the app cannot open a window.
 
+Which scenarios a pull request must run is decided by `scripts/qa-select.sh` (`docs/testing/selective-gate.md`).
+
 ## What a run writes
 
 ```
@@ -90,6 +92,8 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `scroll X Y DY [line\|page] [ctrl\|shift\|alt]` | wheel at a point; `line` is a real wheel, the default is a trackpad (points) |
 | `mouse_down X Y [right\|middle] [ctrl\|shift\|alt]`, `mouse_up ...` | same words as `drag` |
 | `key_down KEY`, `key_up KEY` | hold or release a key across `wait`/`wait_s` steps (Q hold, Space hold); `key` stays a tap |
+| `click_sheet X Y [right\|middle\|double] [ctrl] [shift]`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2 [STEPS] ...` | the same steps with sheet millimetres (0,0 is the top left corner of the sheet) for the points, turned into window points from where the open sheet is at that moment (the step waits until the view stops gliding). Scenarios that aim at the drawing use these so a moved pane, toolbar or window does not break them; millimetres past the sheet edge reach the status bar. Fails when no sheet is on screen. Give `drag_sheet` a `STEPS` of 8 or more when it starts on a pin |
+| `where TAG` | an author's aid: prints where the symbols whose tag contains `TAG` are, in sheet millimetres (origin and pins) and in window points, with the sheet view in use (`scene` has `sheet_view` and `pins_mm` for the same) |
 | `double_click X Y` | two quick clicks at a window point |
 | `mouse_down X Y`, `mouse_up X Y` | press or release and leave it, so `move` and `shot` can capture the middle of a drag or hold a Live view pushbutton (the Operate rows' "Hold to press") for as long as the scenario needs |
 | `key ctrl+k Escape`, `text some words` | keyboard |

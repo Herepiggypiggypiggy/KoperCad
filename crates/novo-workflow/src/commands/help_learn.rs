@@ -326,6 +326,20 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         ),
         &["plate setup"],
     ),
+    cmd(
+        "cabinet.entries",
+        "Cable entries and glands (Cabinet)",
+        "View",
+        &[
+            "entries",
+            "gland",
+            "glands",
+            "cable entry",
+            "gland plate",
+            "kabelinvoer",
+        ],
+        Needs::Project,
+    ),
     verb(
         cmd(
             "cabinet.cutlist",

@@ -189,6 +189,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.door.depth",
     "cabinet.door.apply",
     "cabinet.routes_panel",
+    "cabinet.entries_panel",
     "cabinet.wire_rules",
     "cabinet.sizing",
     "cabinet.rails",
@@ -1242,6 +1243,13 @@ impl NovoApp {
             None => return Err("its sample project is missing".to_owned()),
             Some(ProjectRef::Example) => {
                 self.open_example();
+                return Ok(());
+            }
+            Some(ProjectRef::Gallery(id)) => {
+                match id.as_str() {
+                    "roller-door" => self.open_door_example(),
+                    other => return Err(format!("no shipped example `{other}`")),
+                }
                 return Ok(());
             }
             Some(ProjectRef::Blank) => self

@@ -29,6 +29,8 @@ pub(in crate::app) mod mechanical;
 
 #[cfg(test)]
 mod window_tests;
+#[cfg(test)]
+mod wrap_tests;
 
 /// What the window remembers between frames.
 #[derive(Debug, Default)]
@@ -65,6 +67,16 @@ pub(super) fn read_tables(path: &std::path::Path) -> Result<TableSet, String> {
 }
 
 impl CalcWindow {
+    /// The Assembly heat form as the user left it in this window.
+    pub(in crate::app) fn assembly_form(&self) -> &assembly_heat::AssemblyForm {
+        &self.assembly
+    }
+
+    #[cfg(test)]
+    pub(in crate::app) fn assembly_form_mut(&mut self) -> &mut assembly_heat::AssemblyForm {
+        &mut self.assembly
+    }
+
     /// The sheet last built, for tests.
     #[cfg(test)]
     pub(super) fn sheet(&self) -> Option<&CalcSheet> {
