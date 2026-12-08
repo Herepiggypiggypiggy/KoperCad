@@ -120,7 +120,7 @@
     "Panel": "Paneel",
     "Panels": "Panelen",
     "Part": "Artikel",
-    "Passed": "Goedgekeurd",
+    "Passed": "Voldoet",
     "Pending": "Open",
     "Pieces": "Stuks",
     "Pin": "Pen",
@@ -474,6 +474,7 @@
     "In (A)": "In (A)",
     "Icu (kA)": "Icu (kA)",
     "Ics (kA)": "Ics (kA)",
-    "Ik (kA)": "Ik (kA)"
+    "Ik (kA)": "Ik (kA)",
+    "{v} measured is below {m} MΩ.": "{v} gemeten is lager dan {m} MΩ."
   }
 }

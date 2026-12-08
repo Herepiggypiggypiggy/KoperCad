@@ -303,6 +303,7 @@ pub const FIXED_CELL_PATTERNS: &[&str] = &[
     " No test or assessment is needed: {w}.",
     "device losses {w} W are known; no temperature rise result yet",
     "{v} measured is below {m} MΩ. {note}",
+    "{v} measured is below {m} MΩ.",
     "Ics {a} kA is above Icu {b} kA",
     "Ics is {p} % of Icu, category B starts at 50 %",
     "Ics is {p} % of Icu, ratings come in 25, 50, 75 or 100 %: check the entry",

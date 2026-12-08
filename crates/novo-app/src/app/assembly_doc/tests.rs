@@ -224,6 +224,38 @@ mod stale {
 #[test]
 fn the_sheet_exports_in_dutch_when_the_project_prints_dutch() {
     let (dir, mut d) = drive();
+    // A study with as many fixed lines as possible: failing short-circuit and
+    // dielectric ratings, a recorded design item, routine records of a unit.
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("study", |tx| {
+            tx.set_info(|i| {
+                for (k, v) in [
+                    ("assembly.un", "400"),
+                    ("assembly.ui", "300"),
+                    ("assembly.icw", "4"),
+                    ("assembly.maker", "KoperVonk"),
+                    (
+                        "assembly.design.protection",
+                        "test|J. Jansen|2026-12-08|IP rapport 3|pass||",
+                    ),
+                    (
+                        "assembly.routine.0001.dielectric",
+                        "|J. Jansen|2026-12-08||pass|0.2 MΩ|",
+                    ),
+                    (
+                        "assembly.routine.0001.function",
+                        "|J. Jansen|2026-12-08||pass||",
+                    ),
+                    ("assembly.routine.0001.ip", "|J. Jansen|2026-12-08||fail||x"),
+                ] {
+                    i.properties.insert(k.into(), Value::Text(v.into()));
+                }
+            })
+        })
+        .unwrap();
     d.app.set_report_language("nl");
     let out = dir.path().join("assembly-nl.pdf");
     let written = d.app.write_assembly_doc(&out, "0001").expect("exported");
