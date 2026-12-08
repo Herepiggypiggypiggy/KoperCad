@@ -305,7 +305,7 @@ pub fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()> {
     let mut pair: Option<Vec<HeatOpening>> = None;
     let mut cooled = |project: &novo_core::Project| match cooling_for(project, cab) {
         Cooled::Not => true,
-        Cooled::Pair(openings) => {
+        Cooled::Pair(openings, _) => {
             pair = Some(openings);
             true
         }
@@ -343,7 +343,7 @@ enum Cooled {
     /// Every device keeps the margin in the closed box.
     Not,
     /// Every device keeps the margin with these openings (a fan pair).
-    Pair(Vec<HeatOpening>),
+    Pair(Vec<HeatOpening>, Box<novo_thermal::model::Scenario>),
     /// The sweep found nothing that gives every device the margin.
     Impossible,
 }
@@ -363,6 +363,24 @@ pub fn worst_margin(scenario: &novo_thermal::model::Scenario) -> Option<f64> {
         .iter()
         .filter_map(|d| d.margin_k)
         .reduce(f64::min)
+}
+
+/// The heat scenario of an example cabinet as it ships: the bare box, or the box with the cooling
+/// pair that `plan_cabinet` stored for it (what the Heat panel shows once it loads the vents).
+pub fn cooled_scenario(
+    project: &novo_core::Project,
+    cab: StructureId,
+) -> Option<novo_thermal::model::Scenario> {
+    match cooling_for(project, cab) {
+        Cooled::Pair(_, scenario) => Some(*scenario),
+        _ => novo_thermal::bridge::scenario_from_project(
+            project,
+            cab,
+            &novo_thermal::bridge::BridgeOptions::default(),
+        )
+        .ok()
+        .map(|b| b.scenario),
+    }
 }
 
 fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
@@ -389,10 +407,10 @@ fn cooling_for(project: &novo_core::Project, cab: StructureId) -> Cooled {
         // Checked again on the default grid, the one the Heat panel and the gallery test use.
         if worst_margin(&outcome.candidate.apply(&bare)).is_some_and(|m| m >= MIN_MARGIN_K) {
             let c = &outcome.candidate;
-            return Cooled::Pair(vec![
-                heat_opening(&c.inlet, true),
-                heat_opening(&c.outlet, false),
-            ]);
+            return Cooled::Pair(
+                vec![heat_opening(&c.inlet, true), heat_opening(&c.outlet, false)],
+                Box::new(c.apply(&bare)),
+            );
         }
     }
     Cooled::Impossible
