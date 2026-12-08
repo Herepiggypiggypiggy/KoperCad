@@ -190,6 +190,7 @@ impl Report for BillOfMaterials {
 
         let mut sections = vec![parts];
         sections.extend(enclosure_sections(project));
+        sections.extend(entry_sections(project));
         if !missing.rows.is_empty() {
             sections.push(missing);
         }
@@ -297,4 +298,46 @@ fn enclosure_sections(project: &Project) -> Vec<Section> {
         .into_iter()
         .filter(|s| !s.rows.is_empty())
         .collect()
+}
+
+/// The cable entries of every cabinet as parts (`entries` section): glands, lock nuts and gland
+/// plates, with the order number of a chosen part or "typical" for a row built from the gland
+/// size table (`novo_layout::entry_work`). Absent for a project without entries.
+fn entry_sections(project: &Project) -> Vec<Section> {
+    use novo_layout::entry_work::part_lines;
+    let mut section = Section::new(
+        "entries",
+        "Cable entries",
+        vec![
+            Column::new("tag", "Cabinet", 14.0),
+            Column::new("quantity", "Qty", 6.0).right(),
+            Column::new("order_number", "Article", 20.0),
+            Column::new("description", "Description", 70.0),
+            Column::new("source", "Source", 12.0),
+            Column::new("used_by", "Used by", 30.0),
+        ],
+    );
+    let mut cabinets: Vec<_> = project.structures().filter(|s| s.enclosure).collect();
+    cabinets.sort_by(|a, b| natural_cmp(&a.tag.to_string(), &b.tag.to_string()));
+    for st in cabinets {
+        let (entries, plates, _) = novo_layout::model::entries_of(project, st.id);
+        for l in part_lines(&entries, &plates) {
+            section.push(
+                vec![
+                    Cell::text(st.tag.to_string()),
+                    Cell::Int(i64::from(l.quantity)),
+                    Cell::text(l.article.clone().unwrap_or_default()),
+                    Cell::text(l.description.clone()),
+                    Cell::text(if l.typical { "typical" } else { "part" }),
+                    Cell::text(join_distinct(l.used_by.iter().map(String::as_str))),
+                ],
+                vec![st.id.into()],
+            );
+        }
+    }
+    if section.rows.is_empty() {
+        Vec::new()
+    } else {
+        vec![section]
+    }
 }

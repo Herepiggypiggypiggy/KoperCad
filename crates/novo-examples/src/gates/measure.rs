@@ -1,0 +1,292 @@
+//! The gate measurements. Each one reads the built project and says `done`, `partial`, `missing`
+//! or `n/a` with the numbers behind it.
+
+use std::collections::BTreeMap;
+
+use novo_core::{DeviceKind, DeviceTag, Document, PageKind, Project, StructureId};
+use novo_symbols::{Library, Pack};
+
+use super::{Cell, ExampleSpec, Gate, Roots, Status};
+
+pub(super) fn build(first: &Result<Document, String>, second: &Result<Document, String>) -> Cell {
+    match (first, second) {
+        (Ok(a), Ok(b)) => {
+            let (a, b) = (a.project().to_json(), b.project().to_json());
+            if a == b {
+                Cell::new(
+                    Status::Done,
+                    format!("two builds identical ({} bytes)", a.len()),
+                )
+            } else {
+                let line = a
+                    .lines()
+                    .zip(b.lines())
+                    .position(|(x, y)| x != y)
+                    .map_or(0, |i| i + 1);
+                Cell::new(
+                    Status::Missing,
+                    format!("two builds differ (first difference at JSON line {line})"),
+                )
+            }
+        }
+        (Err(e), _) | (_, Err(e)) => Cell::new(Status::Missing, format!("build fails: {e}")),
+    }
+}
+
+pub(super) fn gate(gate: Gate, spec: &ExampleSpec, p: &Project, roots: &Roots) -> Cell {
+    match gate {
+        Gate::Build => unreachable!("measured from two builds"),
+        Gate::Checks => checks(p),
+        Gate::Wiring => wiring(p),
+        Gate::Parts => parts(p),
+        Gate::Cabinet => cabinet(spec, p),
+        Gate::Heat => heat(spec, p),
+        Gate::Sim => sim(p),
+        Gate::Plc => plc(p),
+        Gate::Golden => super::golden::gate(spec, p, roots),
+        Gate::Outputs => outputs(spec, p, roots),
+        Gate::Visual => super::visual::gate(spec, roots),
+        Gate::Docs => docs(spec, roots),
+    }
+}
+
+fn checks(p: &Project) -> Cell {
+    use novo_checks::Severity;
+    let problems = novo_checks::check(p);
+    let count = |s: Severity| problems.iter().filter(|x| x.severity == s).count();
+    let (errors, warnings, info) = (
+        count(Severity::Error),
+        count(Severity::Warning),
+        count(Severity::Info),
+    );
+    let detail = format!("{errors} errors, {warnings} warnings, {info} info");
+    match (errors, warnings) {
+        (0, 0) => Cell::new(Status::Done, detail),
+        (0, _) => Cell::new(Status::Partial, detail),
+        _ => Cell::new(Status::Missing, detail),
+    }
+}
+
+fn wiring(p: &Project) -> Cell {
+    let wires = p.wires().count();
+    let overlaps: usize = p
+        .pages()
+        .filter(|pg| !matches!(pg.kind, PageKind::Generated { .. }))
+        .map(|pg| novo_wiring::overlap::page_overlaps(p, pg.id).len())
+        .sum();
+    let open = p.unconnected_pins().len();
+    let mut numbers: BTreeMap<&str, usize> = BTreeMap::new();
+    for w in p.wires() {
+        if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {
+            *numbers.entry(n).or_default() += 1;
+        }
+    }
+    let numbered: usize = numbers.values().sum();
+    // The same number on several wires is one net numbered once; a duplicate is the same number on
+    // wires of different nets, which the netlist tells apart.
+    let net = p.netlist();
+    let mut by_number: BTreeMap<&str, std::collections::BTreeSet<_>> = BTreeMap::new();
+    for w in p.wires() {
+        if let (Some(n), Some(id)) = (w.number.as_deref(), net.net_of_wire(w)) {
+            by_number.entry(n).or_default().insert(id);
+        }
+    }
+    let clashes = by_number.values().filter(|s| s.len() > 1).count();
+    let detail = format!(
+        "{wires} wires, {overlaps} overlaps, {open} open pins, {numbered} numbered, {clashes} clashing numbers"
+    );
+    if wires == 0 {
+        Cell::new(Status::Missing, "no wires")
+    } else if overlaps > 0 || open > 0 || clashes > 0 {
+        Cell::new(Status::Missing, detail)
+    } else if numbered < wires {
+        Cell::new(Status::Partial, detail)
+    } else {
+        Cell::new(Status::Done, detail)
+    }
+}
+
+fn parts(p: &Project) -> Cell {
+    let devices: Vec<_> = p
+        .devices()
+        .filter(|d| !matches!(d.kind, DeviceKind::TerminalStrip))
+        .collect();
+    let with = devices.iter().filter(|d| !d.parts.is_empty()).count();
+    let generic = p
+        .parts()
+        .filter(|x| x.manufacturer.trim().is_empty() || x.order_number.trim().is_empty())
+        .count();
+    let gaps = novo_reports_gaps(p);
+    let detail = format!(
+        "{with} of {} devices have a part, {} parts ({generic} without maker or order number), BOM gaps: {gaps}",
+        devices.len(),
+        p.parts().count()
+    );
+    if devices.is_empty() {
+        Cell::new(Status::Missing, "no devices")
+    } else if with == devices.len() && generic == 0 && gaps == 0 {
+        Cell::new(Status::Done, detail)
+    } else if with * 2 >= devices.len() {
+        Cell::new(Status::Partial, detail)
+    } else {
+        Cell::new(Status::Missing, detail)
+    }
+}
+
+fn novo_reports_gaps(p: &Project) -> usize {
+    use novo_reports::Report;
+    let out = novo_reports::BillOfMaterials.generate(p);
+    out.sections
+        .iter()
+        .filter(|s| s.key == "without_parts")
+        .map(|s| s.rows.len())
+        .sum()
+}
+
+/// The cabinet structure: the one the spec names, or (templates) the first with a mounting plate.
+fn cabinet_id(spec: &ExampleSpec, p: &Project) -> Option<StructureId> {
+    match spec.cabinet {
+        Some(t) => {
+            let tag = DeviceTag::parse(t).ok()?;
+            p.structures().find(|s| s.tag == tag).map(|s| s.id)
+        }
+        None => p.structures().find(|s| s.plate.is_some()).map(|s| s.id),
+    }
+}
+
+fn cabinet(spec: &ExampleSpec, p: &Project) -> Cell {
+    let Some(id) = cabinet_id(spec, p) else {
+        return match spec.cabinet {
+            Some(tag) => Cell::new(Status::Missing, format!("no structure {tag}")),
+            None => Cell::new(Status::NotApplicable, "no mounting plate in this example"),
+        };
+    };
+    super::cabinet::cell(p, id)
+}
+
+fn heat(spec: &ExampleSpec, p: &Project) -> Cell {
+    use novo_thermal::bridge::{BridgeOptions, scenario_from_project};
+    use novo_thermal::{Options, simulate_steady_with};
+    let Some(id) = cabinet_id(spec, p) else {
+        return Cell::new(Status::NotApplicable, "no panel in this example");
+    };
+    let bridge = match scenario_from_project(p, id, &BridgeOptions::default()) {
+        Ok(b) => b,
+        Err(e) => return Cell::new(Status::Missing, format!("no heat scenario: {e:?}")),
+    };
+    let result = match simulate_steady_with(
+        &bridge.scenario,
+        Options {
+            bands: false,
+            advice: false,
+        },
+    ) {
+        Ok(r) => r,
+        Err(e) => return Cell::new(Status::Missing, format!("heat run fails: {e:?}")),
+    };
+    let margins: Vec<f64> = result.devices.iter().filter_map(|d| d.margin_k).collect();
+    let tightest = margins.iter().copied().fold(f64::INFINITY, f64::min);
+    let total = result.devices.len();
+    if margins.is_empty() {
+        Cell::new(
+            Status::Partial,
+            format!("{total} devices, none has a temperature limit"),
+        )
+    } else if tightest < 0.0 {
+        Cell::new(
+            Status::Missing,
+            format!(
+                "tightest margin {tightest:.1} K over the limit ({} with limits)",
+                margins.len()
+            ),
+        )
+    } else if margins.len() < total {
+        Cell::new(
+            Status::Partial,
+            format!(
+                "tightest margin {tightest:.1} K; {} of {total} devices have a limit",
+                margins.len()
+            ),
+        )
+    } else {
+        Cell::new(
+            Status::Done,
+            format!("tightest margin {tightest:.1} K over {total} devices"),
+        )
+    }
+}
+
+fn sim(p: &Project) -> Cell {
+    use novo_sim::PoleState;
+    let net = p.netlist();
+    let _ = novo_sim::solve(p, &net, &PoleState::all_open());
+    // No example has a scenario spec (`sim.toml`) yet, so the best a measured example can be is
+    // partial: the live circuit solves.
+    Cell::new(
+        Status::Partial,
+        "circuit solves; no scenario spec with end state and invariants",
+    )
+}
+
+fn plc(p: &Project) -> Cell {
+    let index = novo_plc::PlcIndex::build(p, Library::shared(Pack::Iec));
+    if index.cards().is_empty() {
+        return Cell::new(Status::NotApplicable, "no PLC cards");
+    }
+    let rows = index.io_rows(p);
+    let spare = rows.iter().filter(|r| r.spare).count();
+    let missing = rows.iter().filter(|r| r.address.is_none()).count();
+    let mut seen = std::collections::BTreeSet::new();
+    let duplicates = rows
+        .iter()
+        .filter_map(|r| r.address.clone())
+        .filter(|a| !seen.insert(a.clone()))
+        .count();
+    let detail = format!(
+        "{} cards, {} channels ({spare} spare), {missing} without address, {duplicates} duplicate addresses",
+        index.cards().len(),
+        rows.len()
+    );
+    if missing + duplicates > 0 {
+        Cell::new(Status::Missing, detail)
+    } else {
+        Cell::new(Status::Done, detail)
+    }
+}
+
+fn outputs(spec: &ExampleSpec, p: &Project, roots: &Roots) -> Cell {
+    match novo_pdf::export_pdf(p, &novo_pdf::PdfOptions::default()) {
+        Ok(bytes) if !bytes.is_empty() => {
+            let golden = super::golden::dir(spec, roots).exists();
+            let detail = format!("drawing set exports ({} KB)", bytes.len() / 1024);
+            if golden {
+                Cell::new(Status::Done, detail)
+            } else {
+                Cell::new(Status::Partial, format!("{detail}; no golden page count"))
+            }
+        }
+        Ok(_) => Cell::new(Status::Missing, "the PDF is empty"),
+        Err(e) => Cell::new(Status::Missing, format!("PDF export fails: {e:?}")),
+    }
+}
+
+fn docs(spec: &ExampleSpec, roots: &Roots) -> Cell {
+    let readme = roots
+        .repo
+        .join("examples")
+        .join(spec.id)
+        .join("README.md")
+        .exists();
+    let entry = spec.command.is_some();
+    let detail = format!(
+        "README {}, Start centre entry {}",
+        if readme { "yes" } else { "no" },
+        spec.command
+            .map_or("no".to_owned(), |c| format!("yes ({c})"))
+    );
+    match (readme, entry) {
+        (true, true) => Cell::new(Status::Done, detail),
+        (false, false) => Cell::new(Status::Missing, detail),
+        _ => Cell::new(Status::Partial, detail),
+    }
+}
