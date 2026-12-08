@@ -480,7 +480,7 @@ fn shift_n_numbers_selected_feeds_l1_l2_l3_pe_and_n_only_for_five() {
         .transact("feeds", |tx| {
             let mut ids = Vec::new();
             for i in 0..4 {
-                let pot = tx.add_potential(&format!("X{i}"), PotentialKind::Line)?;
+                let pot = tx.add_potential(format!("X{i}"), PotentialKind::Line)?;
                 ids.push(tx.place_symbol(
                     page,
                     novo_editor::potential::FEED_SYMBOL,
