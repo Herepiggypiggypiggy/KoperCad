@@ -67,7 +67,9 @@ wait 10
 click_text Quick
 wait 10
 click_text Simulate #2
-wait_s 150
+# The software solver of a small cloud box needs about seven minutes for this run: wait for it in two steps.
+wait_s 300
+wait_s 240
 # Undo and the cooling card wait for the finished run: no "Preliminary" left.
 expect_not "Preliminary"
 shot airflow-result
