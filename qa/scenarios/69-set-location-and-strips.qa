@@ -14,8 +14,8 @@ click 300 200
 key Home
 wait 20
 shot a-before
-click 218 430
-click 433 412 shift
+click 231 455
+click 466 432 shift
 wait 10
 shot b-two-selected
 expect "Set location of 2 selected"

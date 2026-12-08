@@ -2041,6 +2041,19 @@ impl NovoApp {
         if held_now {
             self.wb.live.head_height = self.wb.live.head_height.max(head_seen);
         }
+        // The card floats over the sheet: tell the canvas how much of its edge it takes, so a
+        // drawing fitted close sits beside it, not under it.
+        if let Some(rect) = card_rect
+            && let Some(view) = self.canvas.schematic()
+        {
+            let taken = (rect.right() - canvas.left() + 12.0).max(0.0);
+            if rect.center().x < canvas.center().x {
+                view.canvas.card_room[0] = view.canvas.card_room[0].max(taken);
+            } else {
+                view.canvas.card_room[1] =
+                    view.canvas.card_room[1].max((canvas.right() - rect.left() + 12.0).max(0.0));
+            }
+        }
         for (id, rect, label) in [
             ("live.card", card_rect, "Live potentials"),
             ("live.pole", pole_rect, "Pole badge"),

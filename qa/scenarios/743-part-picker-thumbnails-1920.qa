@@ -6,7 +6,7 @@
 # shows its symbol as a small picture; others show none rather than a guess.
 open_starter_example
 wait 20
-click 580 322
+click 549 432
 wait 8
 click_text "Change..."
 wait 8

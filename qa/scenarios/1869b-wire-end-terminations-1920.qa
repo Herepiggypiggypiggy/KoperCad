@@ -10,7 +10,7 @@ wait 10
 # The Pages panel is closed so the sheet keeps its place and the Inspector has room.
 click 270 73
 wait 20
-click 464 390
+click 415 450
 wait 15
 expect "Wire ends"
 expect "Sleeve text"

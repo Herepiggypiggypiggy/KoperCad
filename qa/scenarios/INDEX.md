@@ -1096,6 +1096,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 614391-assembly-heat-warm-room | Calculations: Assembly heat in a 45 C room cuts the surface limit | Calculations | 1366x768 | env | 16 | - |
 | 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 | env | 19 | - |
 | 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 60 | - |
+| 614400-drawing-first-and-horizontal-tags | The example opens zoomed to its drawing and the Cabinet tags are all horizontal | Schematic | 1366x768 |  | 14 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |
 | 616200b-standards-iec-2018-checks-1920 | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1920x1080 |  | 27 | - |
 | 616201-standards-phase-sequence-input-raises-finding | Stating a phase sequence risk raises the IEC 60204-1 phase sequence finding | Reports | 1366x768 |  | 27 | - |

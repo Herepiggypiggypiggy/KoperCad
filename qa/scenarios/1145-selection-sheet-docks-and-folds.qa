@@ -4,7 +4,7 @@
 @env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 30
-click 358 185
+click 222 307
 wait 20
 click_text Edit
 wait 6
@@ -17,7 +17,7 @@ click 1034 412
 wait 30
 expect_not "Choose a part for all"
 shot sheet-folded
-click 1034 412
+click 1034 655
 wait 30
 expect "Choose a part for all"
 shot sheet-unfolded

@@ -1,46 +1,41 @@
-//! Acceptance A-07: a project opened from its file, and Home, show the whole
-//! page: frame and title block inside the canvas, clear of the tool dock.
+//! Acceptance A-07 (changed for T6): a project opened from its file, and Home,
+//! show the drawing large and whole (a page whose drawing nearly fills the
+//! sheet still shows the whole sheet; see `FIT_SHEET_ALWAYS`).
 
 use novo_canvas::Vec2;
 
 use super::gate1_tests::Drive;
 use crate::actions::Action;
 
-/// Screen corners of the sheet on the shown page, and the canvas size.
-fn sheet_on_screen(d: &mut Drive) -> ([Vec2; 2], Vec2) {
+/// Screen corners of the drawing on the shown page, and the canvas size.
+fn drawing_on_screen(d: &mut Drive) -> ([Vec2; 2], Vec2) {
     let view = d.app.canvas.schematic().expect("a schematic canvas");
     let rect = view
         .scene()
-        .and_then(|s| s.scene().sheet().map(|sheet| sheet.rect))
-        .expect("the page has a sheet");
+        .map(|s| s.scene().content_bounds())
+        .expect("the page has a scene");
     let vp = &view.canvas.viewport;
     (
-        [
-            vp.world_to_screen(Vec2::new(rect.min.x, rect.min.y)),
-            vp.world_to_screen(Vec2::new(rect.max.x, rect.max.y)),
-        ],
+        [vp.world_to_screen(rect.min), vp.world_to_screen(rect.max)],
         vp.size,
     )
 }
 
-fn assert_whole_sheet(d: &mut Drive, what: &str) {
-    let ([lo, hi], size) = sheet_on_screen(d);
-    // Nothing floats over the bottom of the canvas any more (the tool rail
-    // is a side panel), so a fit uses all of it.
-    let dock = 0.0;
+fn assert_drawing_fills_view(d: &mut Drive, what: &str) {
+    let ([lo, hi], size) = drawing_on_screen(d);
     assert!(
-        lo.x >= 0.0 && lo.y >= 0.0 && hi.x <= size.x && hi.y <= size.y - dock + 1.0,
-        "{what}: sheet {lo:?}..{hi:?} in a canvas of {size:?}"
+        lo.x >= 0.0 && lo.y >= 0.0 && hi.x <= size.x && hi.y <= size.y + 1.0,
+        "{what}: drawing {lo:?}..{hi:?} in a canvas of {size:?}"
     );
-    // And it is the sheet that fills the view, not a corner of a huge zoom.
+    // The drawing, not the empty sheet, fills the view (T6 canvas legibility).
     assert!(
-        (hi.x - lo.x) > size.x * 0.5 || (hi.y - lo.y) > (size.y - dock) * 0.5,
-        "{what}: sheet only {lo:?}..{hi:?} in {size:?}"
+        (hi.x - lo.x) > size.x * 0.5 || (hi.y - lo.y) > size.y * 0.5,
+        "{what}: drawing only {lo:?}..{hi:?} in {size:?}"
     );
 }
 
 #[test]
-fn a_reopened_project_and_home_show_the_whole_sheet() {
+fn a_reopened_project_and_home_show_the_drawing_large() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     let ctx = d.ctx.clone();
@@ -58,7 +53,7 @@ fn a_reopened_project_and_home_show_the_whole_sheet() {
     for _ in 0..6 {
         d.frame();
     }
-    assert_whole_sheet(&mut d, "after reopening");
+    assert_drawing_fills_view(&mut d, "after reopening");
 
     // Zoom in and away, then Home.
     d.app.canvas.schematic().unwrap().canvas.viewport.zoom *= 4.0;
@@ -68,5 +63,5 @@ fn a_reopened_project_and_home_show_the_whole_sheet() {
     for _ in 0..6 {
         d.frame();
     }
-    assert_whole_sheet(&mut d, "after Home");
+    assert_drawing_fills_view(&mut d, "after Home");
 }

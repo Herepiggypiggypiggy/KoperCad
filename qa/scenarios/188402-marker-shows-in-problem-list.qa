@@ -6,7 +6,7 @@ open qa/fixtures/chk-dup-tag.novo
 wait 40
 key F8
 wait 10
-click 338 136
+click 191 168
 wait 10
 expect "Locate"
 expect "Show in list"

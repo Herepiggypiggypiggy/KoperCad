@@ -3,7 +3,7 @@
 @sizes 1366x768
 open_starter_example
 wait 30
-click 353 246
+click 215 307
 wait 40
 drag 1160 130 4 418
 wait 30

@@ -7,7 +7,7 @@ open_starter_example
 wait 30
 click 24 82
 wait 5
-click 358 293
+click 298 330
 wait 15
 expect "Wire ends"
 expect "Sleeve text"
