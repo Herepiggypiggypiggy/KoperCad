@@ -26,8 +26,7 @@ fn starter(supply_ka: f64, icu_f1: f64) -> (Document, novo_tests::MotorStarter) 
         tx.update::<Device>(ms.f2, |d| {
             d.properties
                 .insert("rated_current_a".into(), Value::Float(6.3));
-            d.properties
-                .insert("setting_a".into(), Value::Float(5.0));
+            d.properties.insert("setting_a".into(), Value::Float(5.0));
             d.properties
                 .insert("trip_class".into(), Value::Text("10".into()));
             d.properties
