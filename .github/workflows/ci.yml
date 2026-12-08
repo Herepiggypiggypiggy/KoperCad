@@ -3,7 +3,7 @@ name: CI
 # Sized for the free Actions allowance (2000 minutes a month on a free
 # private repo; Windows minutes count double):
 # - Linux fmt, clippy and tests on every pull request and every push to main,
-#   as parallel jobs (lint, workspace tests, six novo-cfd test shards; the
+#   as parallel jobs (lint, workspace tests, ten novo-cfd test shards; the
 #   shards are skipped on pull requests that cannot affect novo-cfd).
 # - Windows (the slow, double-priced one) only on main pushes, a nightly run
 #   and manual dispatch, never per pull request. The experimental build is
@@ -34,9 +34,9 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  # Line tables keep panic backtraces readable; full debuginfo only costs
-  # compile, link and cache time in CI.
-  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  # No debuginfo: panic messages keep their file and line (they come from the panic location, not
+  # from debuginfo), and linking 419 test binaries without it is much faster, most of all on Windows.
+  CARGO_PROFILE_DEV_DEBUG: 0
   # Incremental compilation never pays off on a fresh checkout and makes the cached target
   # directory bigger.
   CARGO_INCREMENTAL: 0
@@ -73,7 +73,7 @@ jobs:
       - run: cargo check -p novo-editor --all-targets --no-default-features --features art
 
   # Which pull request files matter to the slow novo-cfd physics runs (about
-  # 10 minutes per shard with three shards, now six of about 4). On a pull request they run only when
+  # 10 minutes per shard with three shards, now ten). On a pull request they run only when
   # the diff touches novo-cfd or a crate it builds on (cargo tree -p novo-cfd),
   # the lockfile, toolchain or this workflow; main and manual runs always run
   # them, so nothing escapes. Most PRs are UI work and skip 30 runner minutes.
@@ -141,7 +141,7 @@ jobs:
           # Only main saves the cache (from shard 1; every shard builds the same thing):
           # pull requests restore it, and saving a large cache on every PR push costs
           # minutes at the end of the slowest job.
-          save-if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 1 }}
+          save-if: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') && matrix.shard == 1 }} # TEMP-WARM-MEASURE
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
@@ -161,11 +161,11 @@ jobs:
           echo "workspace test shards: ${{ needs.test.result }}"
           [ "${{ needs.test.result }}" = success ]
 
-  # novo-cfd holds the physics validation runs (minutes each), split in six
+  # novo-cfd holds the physics validation runs (minutes each), split in ten
   # shards cut by test (nextest partitions the list, so a new test is always
   # in exactly one shard). Skipped on pull requests that cannot affect it.
   test-cfd:
-    name: test (cfd ${{ matrix.shard }}/6)
+    name: test (cfd ${{ matrix.shard }}/10)
     needs: changes
     if: needs.changes.outputs.cfd == 'true'
     runs-on: ubuntu-latest
@@ -173,18 +173,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: linux-test
-          save-if: false
+          save-if: true # TEMP-WARM-MEASURE
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
-      - run: cargo nextest run -p novo-cfd --partition count:${{ matrix.shard }}/6 --no-fail-fast
+      - run: cargo nextest run -p novo-cfd --partition count:${{ matrix.shard }}/10 --no-fail-fast
       - if: matrix.shard == 1
         run: cargo test -p novo-cfd --doc
 
@@ -311,7 +311,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: windows-test
-          save-if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 1 }}
+          save-if: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') && matrix.shard == 1 }} # TEMP-WARM-MEASURE
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest

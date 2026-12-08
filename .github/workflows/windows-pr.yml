@@ -34,7 +34,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  CARGO_PROFILE_DEV_DEBUG: 0
   CARGO_INCREMENTAL: 0
 
 jobs:
@@ -51,7 +51,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: windows-clippy
-          save-if: false
+          save-if: true # TEMP-WARM-MEASURE
       # Same command as the Windows clippy job in ci.yml.
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
@@ -74,7 +74,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: windows-test
-          save-if: false
+          save-if: true # TEMP-WARM-MEASURE
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
