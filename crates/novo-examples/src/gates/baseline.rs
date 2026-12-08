@@ -33,7 +33,8 @@ fn rank(word: &str) -> u8 {
 }
 
 /// Cells that are worse now than in `baseline` (`example`, `cell`, from, to). A cell or example the
-/// baseline does not know yet is new, not worse. Text that is not a baseline line is ignored.
+/// baseline does not know yet is new, not worse; one it knows and the reports no longer have is
+/// reported as removed. Text that is not a baseline line is ignored.
 pub fn regressions(baseline: &str, reports: &[ExampleReport]) -> Vec<String> {
     let old: BTreeMap<(&str, &str), &str> = baseline
         .lines()
@@ -51,12 +52,24 @@ pub fn regressions(baseline: &str, reports: &[ExampleReport]) -> Vec<String> {
             out.push(format!("{id}: {cell} was {was}, is now {}", now.word()));
         }
     };
+    let mut now: std::collections::BTreeSet<(&str, String)> = std::collections::BTreeSet::new();
     for r in reports {
         for (g, c) in &r.gates {
             check(r.id, g.name().to_owned(), c.status);
+            now.insert((r.id, g.name().to_owned()));
         }
         for (g, c) in &r.groups {
             check(r.id, g.title().to_owned(), c.status);
+            now.insert((r.id, g.title().to_owned()));
+        }
+    }
+    // A recorded cell that is no longer measured (an example dropped from the registry, a gate or
+    // group renamed) is a regression too: removing one on purpose takes `example baseline --update`.
+    for (id, cell) in old.keys() {
+        if !now.contains(&(*id, (*cell).to_owned())) {
+            out.push(format!(
+                "{id}: {cell} is no longer measured (removed on purpose? run `kopercad-cli example baseline --update`)"
+            ));
         }
     }
     out
