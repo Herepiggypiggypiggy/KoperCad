@@ -34,6 +34,9 @@ pub(in crate::app) mod views;
 pub(in crate::app) mod wire_it;
 pub(in crate::app) mod wires;
 
+/// The label of the dot that shows while the 3D scene is built on a worker.
+pub(in crate::app) const UPDATING_LABEL: &str = "Updating the 3D view";
+
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -582,14 +585,22 @@ impl NovoApp {
             }
         }
         if let Some(job) = &mode.scene_job {
-            // The old scene stays on screen; the dot says a new one is coming.
+            // The old scene stays on screen. The dot (drawn after a moment) says a
+            // new one is coming; its label is there from the start for screen
+            // readers and the QA widget tree.
+            let rect = ui.max_rect();
+            let at = rect.right_top() + egui::vec2(-14.0, 14.0);
+            let spot = ui.interact(
+                egui::Rect::from_center_size(at, egui::vec2(12.0, 12.0)),
+                ui.id().with("scene-updating"),
+                egui::Sense::hover(),
+            );
+            spot.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::WidgetType::Label, true, UPDATING_LABEL)
+            });
             if job.shows_dot() {
-                let rect = ui.max_rect();
-                ui.painter().circle_filled(
-                    rect.right_top() + egui::vec2(-14.0, 14.0),
-                    4.0,
-                    ui.visuals().weak_text_color(),
-                );
+                ui.painter()
+                    .circle_filled(at, 4.0, ui.visuals().weak_text_color());
             } else {
                 ui.ctx()
                     .request_repaint_after(std::time::Duration::from_millis(

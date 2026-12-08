@@ -1,24 +1,32 @@
-@title 3D view of a 600-page project: an edit does not stall the window
+@title 3D view of a 600-page project: an edit builds on a worker and the old picture stays
 @area Scale
 @slow
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 # T15. Needs the generated project (not committed):
-#   scripts/scale-bench.sh --size large --only generate --save-project target/scale600.novo
-# The 3D scene is rebuilt on a worker once a build is slow, so the old picture stays and the
-# window keeps answering. The frame_stats line after the edit is the result: read "UI pass".
+#   mkdir -p target && scripts/scale-bench.sh --size large --only generate --save-project target/scale600.novo
+# The 3D scene is rebuilt on a worker once a build is slow. After an edit the window must keep
+# answering with the old picture on screen, and say (label "Updating the 3D view") that a new one
+# is coming. On a build that rebuilds inside the frame there is no such label: that is the guard.
+# Timings are not judged here; real-GPU numbers come from the Windows runner.
 open target/scale600.novo
 wait 100
 click_text 3D
 wait 60
 shot 3d-before
 check_blank 3d-before
+expect_not Updating the 3D view
 key ctrl+a
 key Delete
-frame_stats edit3d 60
+expect Updating the 3D view
+shot 3d-while-building
+check_blank 3d-while-building
+check_layout
+wait_s 20
+expect_not Updating the 3D view
 shot 3d-after-edit
+check_blank 3d-after-edit
 key ctrl+z
-frame_stats undo3d 60
-wait 100
+wait_s 20
 shot 3d-after-undo
 check_blank 3d-after-undo
 check_layout
