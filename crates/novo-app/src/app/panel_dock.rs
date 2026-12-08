@@ -522,7 +522,11 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     let held = ctx.input(|i| i.pointer.any_down());
     // A strip the person sized stays that size: wider content clips or scrolls in it.
     let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
-    if !held && !sized && need > strip_width + 2.0 && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0) {
+    if !held
+        && !sized
+        && need > strip_width + 2.0
+        && prev.is_none_or(|p| (p.x - used.x).abs() > 1.0)
+    {
         let asked = need.min(most);
         if asked > strip_width + 2.0 {
             ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
