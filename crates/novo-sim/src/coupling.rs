@@ -17,7 +17,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use novo_core::{DeviceId, Endpoint, Netlist, Project, SymbolId, SymbolInstance, Value};
+use novo_core::{
+    DeviceId, Endpoint, Netlist, PotentialId, Project, SymbolId, SymbolInstance, Value,
+};
 
 use crate::{Defects, PoleState, Solution, output_drives, solve_with};
 
@@ -161,7 +163,11 @@ fn rest_of(symbol: &SymbolInstance) -> Option<(Rest, Delay)> {
             return None;
         }
         Rest::Changeover
-    } else if name == "nc" || name.ends_with("_nc") || name == "emergency_stop" {
+    } else if name == "nc"
+        || name.ends_with("_nc")
+        || name == "emergency_stop"
+        || name.starts_with("emergency_stop_")
+    {
         Rest::Closed
     } else {
         Rest::Open
@@ -291,6 +297,16 @@ pub struct Faults {
     /// Poles that stay open (burnt out, tripped).
     pub stuck_open: BTreeSet<(SymbolId, usize)>,
     pub defects: Defects,
+    /// Potentials put on pins from outside the drawing (a device model's driven terminal),
+    /// as `(pin, potential)` sources like an output switched on.
+    pub drives: Vec<(Endpoint, PotentialId)>,
+}
+
+impl Faults {
+    /// Drives `potential` onto `pin` (see [`Faults::drives`]).
+    pub fn defects_drive(&mut self, pin: Endpoint, potential: PotentialId) {
+        self.drives.push((pin, potential));
+    }
 }
 
 /// [`settle_timed`] with injected [`Faults`].
@@ -320,7 +336,8 @@ pub fn settle_faulted(
         .filter(|c| coils.iter().any(|k| k.id == *c) && !faults.coil_open.contains(c))
         .collect();
     // Outputs switched on by hand put their supply on their pin.
-    let drives = output_drives(project, forced);
+    let mut drives = output_drives(project, forced);
+    drives.extend(faults.drives.iter().copied());
     let mut last = None;
     for _ in 0..ROUNDS {
         let (mut poles, _) = poles_for(project, manual, &driven, &coils, &energized, clock);

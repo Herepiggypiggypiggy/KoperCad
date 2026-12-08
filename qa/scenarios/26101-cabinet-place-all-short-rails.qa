@@ -1,0 +1,31 @@
+@title Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate
+@area Cabinet
+@sizes 1366x768 1920x1080
+# T10 of the readiness plan. Where it lives: Cabinet, Place all. A device dropped past the end of a full rail
+# makes it longer (unit tests mount::tests and model.rs; a drag is not scripted here because its pixels differ per size).
+# qa/fixtures/cabinet-unplaced-plate.novo: a cabinet with a plate and devices not placed yet.
+open qa/fixtures/cabinet-unplaced-plate.novo
+wait 20
+click_text Cabinet #1
+wait 30
+shot before
+click_text "Place all" #1
+wait 30
+shot place-all-preview
+check_layout
+key Enter
+wait 20
+shot placed
+check_layout
+key ctrl+k
+wait 4
+text rail and duct cut list
+wait 6
+key Enter
+wait 30
+shot cut-list
+# The cut list names the rail lengths: R1 holds three devices (160 mm) and R2 one (65 mm). On a build where
+# Place all runs every rail the full plate width these read 535 mm.
+expect "R1 160"
+expect "R2 65"
+check_layout

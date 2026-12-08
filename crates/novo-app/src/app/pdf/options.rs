@@ -22,6 +22,8 @@ pub(crate) fn style_of(choice: &PdfChoice) -> novo_canvas::model::ModelStyle {
     match choice.look.as_str() {
         "colour" => novo_canvas::model::ModelStyle {
             corner_half: 0.0,
+            junction_min_px: 0.0,
+            pin_joint_min_px: 0.0,
             ..Default::default()
         },
         _ => novo_pdf::print_style(),
@@ -107,7 +109,22 @@ impl NovoApp {
     /// cannot be worked out. The file name follows the pages: the project's
     /// PDF for all of them, `<project> page <name>.pdf` for the one on
     /// screen, `<project> pages <numbers>.pdf` for a selection.
+    #[cfg(test)]
     pub(in crate::app) fn export_pdf_with_choice(&mut self, choice: &PdfChoice) -> Option<PathBuf> {
+        let (path, set) = self.pdf_choice_target(choice)?;
+        self.export_pdf_choice_to(&path, set, choice)
+    }
+
+    /// [`Self::export_pdf_with_choice`] for the dialog's button: a big
+    /// project is written on a worker thread.
+    pub(in crate::app) fn export_pdf_with_choice_in_background(&mut self, choice: &PdfChoice) {
+        if let Some((path, set)) = self.pdf_choice_target(choice) {
+            self.export_pdf_choice_in_background(&path, set, choice);
+        }
+    }
+
+    /// The file and the page set `choice` stands for; remembers the choice.
+    fn pdf_choice_target(&mut self, choice: &PdfChoice) -> Option<(PathBuf, PageSet)> {
         let (pages, current) = {
             let doc = self.backend.document()?;
             let pages: Vec<PageId> = doc
@@ -147,7 +164,7 @@ impl NovoApp {
                 self.own_pdf_path(&dir.join(file))
             }
         };
-        self.export_pdf_choice_to(&path, set, choice)
+        Some((path, set))
     }
 
     pub(in crate::app) fn pdf_options_window(&mut self, ctx: &egui::Context) {
@@ -303,7 +320,7 @@ impl NovoApp {
         }
         if export {
             let choice = state.choice.clone();
-            self.export_pdf_with_choice(&choice);
+            self.export_pdf_with_choice_in_background(&choice);
             return;
         }
         if open {

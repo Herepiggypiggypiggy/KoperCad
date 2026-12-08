@@ -1,5 +1,6 @@
 @title Machine options: the Option column reaches the generated page, the PDF and Excel Export all
 @area Options
+@env KOPERCAD_MENU_NAMES=1
 # The fixture's Cooling fan devices need the Cooling fan option. With the fan on, the Device list is added as a drawing page
 # (picture shows the Option column on the sheet), then the PDF and Excel Export all are written (the PDF is checked as a file;
 # the Excel file lands next to the opened project copy, so the unit test covers its columns).

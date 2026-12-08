@@ -13,7 +13,7 @@ Items, one PR each, in order:
 2. (PR 2) Pin rings keep a screen size at any zoom, landing pins lit while a wire is in progress, connect flash.
 3. Keyboard flow: W, click, click, Enter finishes; Esc cancels the segment, second Esc leaves the tool; Tab cycles candidate pins. One test per rule.
 >>>>>>> origin/main
-4. End markers: junction dot, connected end and open end clearly different at 57, 100 and 200 % zoom.
+4. (PR 4) End markers: junction dot, connected end and open end clearly different at 57, 100 and 200 % zoom.
 5. Cross-page wires: end marker with target page and column, double-click jumps there and back, "Go to other end" in the wire menu.
 6. Context-aware status bar tips (shared with T7 markers thread; check before starting).
 

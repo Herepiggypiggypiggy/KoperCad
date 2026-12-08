@@ -21,6 +21,10 @@ use novo_workflow::commands::{self, CommandInfo};
 
 use super::NovoApp;
 
+/// The window class of every centre (window framework v2): it replaces the
+/// canvas area, never floats over the drawing, and Escape closes it.
+const CLASS: super::window2::WindowClass = super::window2::WindowClass::Centre;
+
 const TILE_HEIGHT: f32 = 64.0;
 const TILE_MIN_WIDTH: f32 = 250.0;
 const DETAIL_WIDTH: f32 = 280.0;
@@ -86,37 +90,62 @@ pub(super) fn visible(
 impl NovoApp {
     /// Opens a centre with nothing picked.
     pub(super) fn open_centre(&mut self, kind: Centre) {
+        // An export toast ("Open folder") would sit under the window; the
+        // centre's own result line says the same.
+        self.dismiss_toasts();
         self.wb.shell.centre = Some(CentreWindow::new(kind));
     }
 
-    pub(super) fn centre_window(&mut self, ctx: &egui::Context) {
+    /// Draws the open centre in the canvas area, in place of the drawing: a
+    /// back button, its title and `?`, then the tiles (window class
+    /// `Centre`, readiness plan 5.3). `true` when a centre is open and was
+    /// drawn, so the caller skips the canvas. Back and Escape close it.
+    pub(super) fn centre_canvas(&mut self, ui: &mut egui::Ui) -> bool {
         let Some(mut state) = self.wb.shell.centre.take() else {
-            return;
+            return false;
         };
         let mut run: Option<&'static str> = None;
         let mut close = false;
-        let modal = super::panel::modal_fill(
-            ctx,
-            match state.kind {
-                Centre::Export => "export_centre",
-                Centre::Import => "import_centre",
-                Centre::Start => "start_centre",
-                Centre::Project => "project_centre",
-                Centre::Numbering => "numbering_centre",
-                Centre::Parts => "parts_centre",
-            },
-            state.kind.title(),
-            [novo_theme::dialog_width::CENTRE, 640.0],
-            |ui| {
-                self.centre_body(ui, &mut state, &mut run, &mut close);
-            },
-        );
+        let pal = crate::theme::ui_palette();
+        egui::Frame::new()
+            .fill(pal.panel)
+            .inner_margin(egui::Margin::symmetric(24, 12))
+            .show(ui, |ui| {
+                ui.set_min_size(ui.available_size());
+                ui.horizontal(|ui| {
+                    if ui
+                        .add(egui::Button::new(format!("{} Back", icons::ARROW_LEFT)).small())
+                        .on_hover_text("Back to the drawing (Esc)")
+                        .clicked()
+                    {
+                        close = true;
+                    }
+                    ui.add_space(8.0);
+                    ui.label(egui::RichText::new(state.kind.title()).heading());
+                    // The one "?" of the window, from what the body said last frame.
+                    if let Some(help) = super::window_help::text(ui.ctx(), "centre") {
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            super::window_help::mark(ui, &help);
+                        });
+                    }
+                });
+                ui.separator();
+                let ctx = ui.ctx().clone();
+                super::window_help::scope(&ctx, "centre", || {
+                    self.centre_body(ui, &mut state, &mut run, &mut close);
+                });
+            });
+        let ctx = ui.ctx().clone();
+        if CLASS.esc_closes() && !close && !egui::Popup::is_any_open(&ctx) {
+            close = ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        }
         if let Some(id) = run {
             self.settings.remember_action(id);
             self.wb.queued.push(id);
-        } else if !close && !modal.should_close() {
+        } else if !close {
             self.wb.shell.centre = Some(state);
         }
+        true
     }
 
     fn centre_body(
@@ -279,7 +308,7 @@ impl NovoApp {
         let stale = self.output_is_stale(&record);
         if stale {
             ui.label(
-                egui::RichText::new("The project changed after this was written.")
+                egui::RichText::new("Project changed since")
                     .small()
                     .color(pal.warning),
             );

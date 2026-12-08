@@ -1,6 +1,7 @@
 @title Heat: exporting a run that stopped before it settled says it is not converged
 @area Heat
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The ParaView export of a run cancelled part way is written, and the message says the temperatures are not final.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 30

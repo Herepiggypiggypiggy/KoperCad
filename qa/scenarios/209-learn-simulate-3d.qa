@@ -1,5 +1,6 @@
 @title Lesson walk: simulate-3d (3D view, Heat panel, Quick run, verdict, labels)
 @area Learn
+@env KOPERCAD_MENU_NAMES=1
 # The Heat panel keeps clear of the lesson card (a short panel at 1366x768). The lesson from the palette, in the hot cabinet sample. Do it for me only carries out commands, so the Heat button, the Quick choice and the Simulate button are really clicked. The Quick run takes seconds to a minute on a worker thread.
 key ctrl+k
 wait 4

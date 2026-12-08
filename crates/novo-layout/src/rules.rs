@@ -1516,6 +1516,9 @@ fn place_rows<'a>(cx: &Cx, rows: &'a [(Zone, Row)]) -> (Vec<(f64, &'a Row, Zone)
 }
 
 /// The rails, placements, decisions and ducts of the rows that fit.
+/// How far a duct runs past the last device of the rows it serves, mm.
+const DUCT_END_MM: f64 = 20.0;
+
 fn emit(
     cx: &Cx,
     res: &Resolved,
@@ -1554,11 +1557,21 @@ fn emit(
         let rail = first_rail_id + n as u64;
         // The rail runs through the middle of the row, behind its devices,
         // which are centred on it.
+        // The rail is cut to what its devices use plus the end allowance at
+        // both ends (what the cut list would buy), not run the full width of
+        // the plate for two devices. A device dropped past its end makes it
+        // longer (`mount::snap_to_rail_extending`).
+        let used = row
+            .items
+            .iter()
+            .map(|(i, at)| at + specs[*i].size.width)
+            .fold(0.0, f64::max);
+        let length = crate::stock::round_up(used + 2.0 * crate::stock::RAIL_END_MM).min(usable.w);
         plan.rails.push(Rail {
             id: rail,
             x: usable.x,
             y: *y + row.height / 2.0,
-            length: usable.w,
+            length,
             vertical: false,
         });
         for (i, at) in &row.items {
@@ -1595,11 +1608,20 @@ fn emit(
             } else {
                 usable.x
             };
+            // The ducts reach as far as the devices of the two rows they
+            // serve (and a little past), not to the far edge of the plate.
+            let reach = |r: &Row| {
+                r.items
+                    .iter()
+                    .map(|(i, at)| usable.x + at + specs[*i].size.width)
+                    .fold(0.0, f64::max)
+            };
+            let right = (reach(row).max(reach(p)) + DUCT_END_MM).min(usable.x + usable.w);
             plan_ducts(
                 &mut plan.ducts,
                 rules,
                 duct_x,
-                usable.x + usable.w - duct_x,
+                (right - duct_x).max(rules.duct_width),
                 (py + p.height + p.band_out(), p.class),
                 (*y - row.band_out(), row.class),
             );

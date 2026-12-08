@@ -1,6 +1,7 @@
 @title Terminal rows: Draw no longer lists them, the terminal right-click menu does
 @area Terminals
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Lane V4j (docs/design/visual-redesign.md section 6). The seven Draw > Terminals rows (Connect and
 # Disconnect terminals, Toggle PE terminal, Reset PE override, strip number Up, Down and Lowest free)
 # act on the terminals selected on the page. Their home is the right-click menu of a selected terminal,

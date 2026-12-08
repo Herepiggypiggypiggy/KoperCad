@@ -79,6 +79,8 @@ pub enum Role {
 /// parts that are. Exact texts on purpose: a keyword or a description
 /// that merely mentions a UPS does not make a part one.
 const NAMED: &[(&str, &[&str], &[&str])] = &[
+    ("capacitor", &["passive.capacitor"], &["capacitor"]),
+    ("diode", &["passive.diode"], &["diode"]),
     ("surge arrester", &["protection.surge"], &["surge arrester"]),
     ("solar panel", &["source.pv"], &["solar panel"]),
     ("battery bank", &["source.dc.battery"], &["battery bank"]),

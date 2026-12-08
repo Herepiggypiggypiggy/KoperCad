@@ -40,3 +40,55 @@ pub(in crate::standards) fn nameplate(
         );
     }
 }
+
+/// Clause 17.2: the installation information the project can state, and the
+/// main document that lists the others.
+pub(in crate::standards) fn installation_data(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    if !e.project.symbols().any(|x| class_of(x).is_power_load()) {
+        return;
+    }
+    let missing: Vec<&str> = [
+        (
+            keys::SUPPLY_SHORT_CIRCUIT_KA,
+            "short-circuit current of the supply",
+        ),
+        (crate::plant::EARTHING, "system type (earthing system)"),
+    ]
+    .iter()
+    .filter(|(key, _)| e.params.value(key).is_none())
+    .map(|(_, name)| *name)
+    .collect();
+    if missing.is_empty() {
+        s.pass(id);
+    } else {
+        s.fail(
+            id,
+            e.anchor(),
+            format!(
+                "The installation information is incomplete; not stated: {}",
+                missing.join(", ")
+            ),
+        );
+    }
+}
+
+/// Clause 17.2 a): with more than one page there is a main document that
+/// lists the others, here a generated contents page.
+pub(in crate::standards) fn main_document(e: &Env<'_>, s: &mut Sink, id: &'static str) {
+    if e.project.pages().count() < 2 {
+        return;
+    }
+    let has_contents = e.project.pages().any(|p| {
+        matches!(&p.kind, novo_core::PageKind::Generated { generator }
+            if generator == novo_core::CONTENTS_GENERATOR)
+    });
+    if has_contents {
+        s.pass(id);
+    } else {
+        s.fail(
+            id,
+            e.anchor(),
+            "No contents page lists the pages of this project; add one under Reports > Add generated page".to_owned(),
+        );
+    }
+}

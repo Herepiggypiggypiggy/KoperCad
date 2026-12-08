@@ -56,3 +56,25 @@ fn an_open_end_prints_a_ring() {
     let closed = curves(&page_with_wire(false));
     assert_eq!(open, closed, "ring replaces the second dot");
 }
+
+#[test]
+fn the_screen_size_dots_of_the_canvas_never_reach_the_paper() {
+    // Junction and connected-end dots keep a size on screen as canvas handles; the export
+    // draws only the style's own dots, so the file is the same whatever those sizes are.
+    let doc = page_with_wire(false);
+    let export = |junction: f32, pin: f32| {
+        let mut options = PdfOptions::default();
+        options.style.junction_min_px = junction;
+        options.style.pin_joint_min_px = pin;
+        export_pdf(doc.project(), &options).unwrap()
+    };
+    // Same page, same bytes apart from the creation date the writer stamps.
+    let strip = |bytes: Vec<u8>| {
+        let pdf = Pdf::load_mem(&bytes).unwrap();
+        let id = pdf.get_pages()[&1];
+        pdf.get_page_content(id)
+    };
+    assert_eq!(strip(export(0.0, 0.0)), strip(export(5.0, 4.0)));
+    let print = novo_pdf::print_style();
+    assert_eq!((print.junction_min_px, print.pin_joint_min_px), (0.0, 0.0));
+}

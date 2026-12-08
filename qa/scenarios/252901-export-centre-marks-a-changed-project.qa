@@ -1,6 +1,7 @@
 @title Export centre: an output is marked when the project changed after it, Export again
 @area Layout
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # T12 output centre, stale marker. Export, change the project, open File > Export...:
 # the result line and the last output say the project changed since.
 open_starter_example
@@ -28,6 +29,6 @@ check_layout
 click_text "Export PDF"
 wait 6
 shot centre-export-again
-expect "The project changed after this was written."
+expect "Project changed since"
 expect "Export again"
 check_layout
