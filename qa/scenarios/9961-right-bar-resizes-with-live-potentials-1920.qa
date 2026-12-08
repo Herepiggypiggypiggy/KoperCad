@@ -1,0 +1,30 @@
+@title The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1920x1080)
+@area Windows
+@sizes 1920x1080
+open_starter_example
+wait 30
+click 588 326
+wait 40
+expect "Siemens"
+key ctrl+k
+wait 4
+text live potentials
+wait 6
+key Enter
+wait 40
+click 485 90
+wait 40
+wait 40
+expect "Nothing is switched on yet."
+shot both-docked
+check_layout
+drag 1574 300 1000 300 40
+wait 20
+shot wider
+check_layout
+expect_shots_differ both-docked wider 1
+drag 1401 300 1800 300 40
+wait 20
+shot narrower
+check_layout
+expect_shots_differ wider narrower 1

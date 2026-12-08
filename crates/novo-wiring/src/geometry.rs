@@ -424,6 +424,22 @@ pub fn target_at(project: &Project, page: PageId, p: Point, tolerance: f64) -> O
             );
         }
     }
+    // An open end is a place to connect too: a click near one lands on its exact point, and
+    // not on the wire a little inside it (which left a stub of the wire past a junction).
+    for &wid in &contents.wires {
+        let Some(wire) = project.wire(wid) else {
+            continue;
+        };
+        for end in [wire.from, wire.to] {
+            if let Endpoint::Free { at } = end {
+                offer(
+                    &mut best,
+                    at.distance(p),
+                    Target::Endpoint(Endpoint::Free { at }, at),
+                );
+            }
+        }
+    }
     let found_endpoint = best.is_some();
     for &wid in &contents.wires {
         let Some(pts) = wire_points(project, wid) else {

@@ -758,6 +758,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21622-interruption-menu-goes-to-partner-1920 | Right click on an interruption point offers Go to partner | Schematic | 1920x1080 |  | 19 | - |
 | 21631-click-on-a-wire-run-shows-1-wire-in-the-status-bar | Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1366x768 |  | 37 | - |
 | 21632-click-on-a-wire-run-shows-1-wire-in-the-status-bar-1920 | (1920) Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1920x1080 |  | 37 | - |
+| 21651-two-open-ended-halves-of-a-square-join-at-their-corners | Two wires drawn by double click, meeting at their ends, join with no open end left | Schematic | 1366x768 |  | 33 | - |
+| 21652-two-open-ended-halves-of-a-square-join-at-their-corners-1920 | (1920) Two wires drawn by double click, meeting at their ends, join with no open end left | Schematic | 1920x1080 |  | 33 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |
@@ -1441,4 +1443,6 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9946-save-as-macro-command-before-lesson | Ctrl+K "save as macro" lists the command before the lesson | Palette | both |  | 9 | 14 |
 | 9950-navigator-cabinet-chevron-folds-1366 | Navigator (1366x768): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1366x768 | env | 25 | - |
 | 9951-navigator-cabinet-chevron-folds-1920 | Navigator (1920x1080): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1920x1080 | env | 25 | - |
+| 9960-right-bar-resizes-with-live-potentials-1366 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1366x768) | Windows | 1366x768 |  | 29 | - |
+| 9961-right-bar-resizes-with-live-potentials-1920 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1920x1080) | Windows | 1920x1080 |  | 27 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |

@@ -274,8 +274,19 @@ impl Editor {
 
     /// A double click with the Connect tool and no wire in progress starts
     /// a wire open at the pointer, on empty canvas only.
-    pub(super) fn start_free(&mut self) -> bool {
-        let (Tool::Wire(w), Some(at)) = (&mut self.tool, self.cursor) else {
+    pub(super) fn start_free(&mut self, doc: &Document) -> bool {
+        let Some(mut at) = self.cursor else {
+            return false;
+        };
+        // On another wire's open end the new wire starts at exactly that point, so the
+        // two join there.
+        if let Some((page, tolerance)) = self.hovered
+            && let Some((_, _, end)) =
+                self.open_end_at(doc, page, at, tolerance.max(self.grid * 1.1))
+        {
+            at = end;
+        }
+        let Tool::Wire(w) = &mut self.tool else {
             return false;
         };
         if w.start.is_some() || self.target.is_some() {
@@ -306,7 +317,14 @@ impl Editor {
         let end = match target_at(doc.project(), page, last, tolerance) {
             Some(end) => end,
             // A double click on nothing leaves an open end.
-            None if open_ok => Target::Endpoint(Endpoint::Free { at: last }, last),
+            None if open_ok => {
+                // On another wire's open end the wire ends at exactly that point, so
+                // the two join there.
+                let at = self
+                    .open_end_at(doc, page, last, tolerance.max(self.grid * 1.1))
+                    .map_or(last, |(_, _, end)| end);
+                Target::Endpoint(Endpoint::Free { at }, at)
+            }
             None => {
                 self.notice = Some("The last point is not on a pin or a wire".into());
                 return true;
