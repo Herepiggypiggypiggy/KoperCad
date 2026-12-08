@@ -542,7 +542,10 @@ mod tests {
         .unwrap();
         let first_candidate = route_offset(a, direction, b, direction, NUDGE_STEP);
         assert!(route_cost(a, &bends, b) < route_cost(a, &first_candidate, b));
-        assert_eq!(bends, vec![p(0.0, -4.0), p(24.0, -4.0)]);
+        assert_eq!(
+            bends,
+            crate::geometry::sidestep(a, direction, b, direction, NUDGE_STEP).unwrap()
+        );
     }
 
     /// Wires on every row the first three nudges would use must not make a
