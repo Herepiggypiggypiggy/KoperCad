@@ -1,0 +1,14 @@
+# For the built-in "Safety relay, 2-channel" symbol: two input channels, a monitored start on S34.
+[behavior]
+kind = "plc_program"
+program = "safety-relay-2ch.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "external_paths_closed", pairs = [["S11", "S12"]] }
+"%IX0.2" = { sense = "external_paths_closed", pairs = [["S21", "S22"]] }
+"%IX0.3" = { sense = "powered", terminals = ["S34", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["13", "14"], ["23", "24"], ["33", "34"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["41", "42"]], rest = "closed" }

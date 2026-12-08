@@ -101,11 +101,16 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
     }
 
     for cp in &spec.devices.cable_parts {
-        if !articles.contains(cp.article.as_str()) {
-            add(
+        match (&cp.article, &cp.catalog) {
+            (Some(a), None) if !articles.contains(a.as_str()) => add(
                 "devices.toml",
-                format!("cable {} names unknown article {}", cp.tag, cp.article),
-            );
+                format!("cable {} names unknown article {a}", cp.tag),
+            ),
+            (None, None) | (Some(_), Some(_)) => add(
+                "devices.toml",
+                format!("cable {} needs exactly one of article and catalog", cp.tag),
+            ),
+            _ => {}
         }
     }
 
@@ -146,7 +151,8 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
                 format!("a rung is on unknown page {}", r.page),
             );
         }
-        for pot in [&r.from, &r.to] {
+        let from = (!r.from_interruption).then_some(&r.from);
+        for pot in from.into_iter().chain(std::iter::once(&r.to)) {
             if !pots.contains(pot.as_str()) {
                 add(
                     "drawing.toml",

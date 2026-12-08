@@ -1,0 +1,219 @@
+# Parts: real catalog articles (maker and order number from the starter catalogue) where one fits;
+# generic planning articles, each with its reason, for the rest.
+
+[[article]]
+id = "VFD-2K2-400V"
+description = "Frequency drive 2.2 kW, 400 V, built-in EMC filter, 24 V control inputs"
+size = [107.0, 245.0, 150.0]
+loss_w = 60.0
+props = { "rated_power_kw" = 2.2, "rated_current_a" = 5.8 }
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+props = { "rated_current_a" = 6.0, "poles" = 2.0 }
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "SELECTOR-22MM-2POS"
+description = "Selector switch 22 mm, 2 position, 1 NO"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "PT-0-10BAR-420MA"
+description = "Pressure transmitter 0 to 10 bar, 4 to 20 mA, 2 wire"
+size = [30.0, 30.0, 90.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "FLOAT-NC-10M"
+description = "Float switch, break contact, 10 m cable"
+size = [100.0, 100.0, 140.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "CABLE-5G10"
+description = "Power cable 5G10 mm\u00b2"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "CABLE-4G1.5-SCREENED"
+description = "Motor cable 4G1.5 mm\u00b2, screened, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[article]]
+id = "CABLE-2X0.75"
+description = "Sensor cable 2x0.75 mm\u00b2"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[[device]]
+tag = "=PMP+CAB-Q0"
+description = "Main switch"
+catalog = ["Generic", "GEN-MS-3P-25A"]
+
+[[device]]
+tag = "=PMP+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+[[device]]
+tag = "=PMP+CAB-G1"
+description = "24 V DC power supply"
+props = { "output_voltage_v" = 24.0 }
+catalog = ["Phoenix Contact", "2904601"]
+
+[[device]]
+tag = "=PMP+CAB-Q1"
+description = "Pump 1 drive protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PMP+CAB-K1"
+description = "Pump 1 line contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PMP+CAB-U1"
+description = "Pump 1 frequency drive 2.2 kW"
+article = "VFD-2K2-400V"
+
+[[device]]
+tag = "=PMP+FLD-M1"
+description = "Pump 1 2.2 kW"
+props = { "power_kw" = 2.2 }
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PMP+CAB-Q2"
+description = "Pump 2 drive protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PMP+CAB-K2"
+description = "Pump 2 line contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PMP+CAB-U2"
+description = "Pump 2 frequency drive 2.2 kW"
+article = "VFD-2K2-400V"
+
+[[device]]
+tag = "=PMP+FLD-M2"
+description = "Pump 2 2.2 kW"
+props = { "power_kw" = 2.2 }
+catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
+
+[[device]]
+tag = "=PMP+FLD-B1"
+description = "Discharge pressure transmitter"
+article = "PT-0-10BAR-420MA"
+
+[[device]]
+tag = "=PMP+FLD-B2"
+description = "Dry-run protection float switch"
+article = "FLOAT-NC-10M"
+
+[[device]]
+tag = "=PMP+CAB-S11"
+description = "Pump 1 on"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=PMP+CAB-K11"
+description = "Pump 1 run relay"
+catalog = ["Siemens", "3RH2122-1BB40"]
+
+[[device]]
+tag = "=PMP+CAB-H1"
+description = "Pump 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PMP+CAB-S21"
+description = "Pump 2 on"
+article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=PMP+CAB-K21"
+description = "Pump 2 run relay"
+catalog = ["Siemens", "3RH2122-1BB40"]
+
+[[device]]
+tag = "=PMP+CAB-H2"
+description = "Pump 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PMP+CAB-S0"
+description = "Emergency stop"
+article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PMP+CAB-K12"
+description = "Drive 1 fault relay"
+catalog = ["Siemens", "3RH2122-1BB40"]
+
+[[device]]
+tag = "=PMP+CAB-H11"
+description = "Pump 1 drive fault"
+catalog = ["Generic", "GEN-LAMP-22-R"]
+
+[[device]]
+tag = "=PMP+CAB-K22"
+description = "Drive 2 fault relay"
+catalog = ["Siemens", "3RH2122-1BB40"]
+
+[[device]]
+tag = "=PMP+CAB-H21"
+description = "Pump 2 drive fault"
+catalog = ["Generic", "GEN-LAMP-22-R"]
+
+[[cable_part]]
+tag = "=PMP-W0"
+article = "CABLE-5G10"
+
+[[cable_part]]
+tag = "=PMP-W1"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=PMP-W2"
+article = "CABLE-4G1.5-SCREENED"
+
+[[cable_part]]
+tag = "=PMP-W3"
+article = "CABLE-2X0.75"
+
+[[cable_part]]
+tag = "=PMP-W4"
+article = "CABLE-2X0.75"

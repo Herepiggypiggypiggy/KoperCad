@@ -116,6 +116,7 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             .map_err(write_error)?;
             Ok(exit::OK)
         }
+        Example::Export { id, dir } => export_spec(&id, &dir, out),
         Example::Scenario { id, number } => {
             let spec = find(&id)?;
             let label = spec.palette.ok_or_else(|| {
@@ -209,6 +210,46 @@ fn new_spec(id: &str, dir: &std::path::Path, out: &mut dyn Write) -> Result<i32,
         out,
         "Wrote the skeleton of {id} to {}. Fill example.toml, devices.toml, drawing.toml and \
          wiring.toml, then run: kopercad-cli example build {} --output {id}.kopercad",
+        target.display(),
+        target.display()
+    )
+    .map_err(write_error)?;
+    Ok(exit::OK)
+}
+
+/// `example export <id>`: writes the built example as spec files (never over an existing folder).
+fn export_spec(id: &str, dir: &std::path::Path, out: &mut dyn Write) -> Result<i32, Failure> {
+    let spec = find(id)?;
+    let mut doc = Document::new(Project::new(""));
+    (spec.build)(&mut doc).map_err(|e| Failure::new(exit::PROBLEMS, format!("{id}: {e}")))?;
+    let target = dir.join(id);
+    if target.exists() {
+        return Err(Failure::new(
+            exit::WRITE,
+            format!("{} already exists; nothing was written", target.display()),
+        ));
+    }
+    let exported = novo_examples::spec_export::export(doc.project(), id);
+    let fail = |path: &std::path::Path, e: std::io::Error| {
+        Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+    };
+    std::fs::create_dir_all(&target).map_err(|e| fail(&target, e))?;
+    for (name, text) in [
+        ("example.toml", &exported.example),
+        ("devices.toml", &exported.devices),
+        ("drawing.toml", &exported.drawing),
+        ("wiring.toml", &exported.wiring),
+        ("cabinet.toml", &exported.cabinet),
+    ] {
+        let path = target.join(name);
+        std::fs::write(&path, text).map_err(|e| fail(&path, e))?;
+    }
+    for note in &exported.notes {
+        eprintln!("note: {note}");
+    }
+    writeln!(
+        out,
+        "Wrote {id} as spec files to {}. Check it: kopercad-cli example build {} --output {id}.kopercad",
         target.display(),
         target.display()
     )

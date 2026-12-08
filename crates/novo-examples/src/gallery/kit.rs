@@ -554,6 +554,17 @@ impl<'a, 't> Kit<'a, 't> {
         }
     }
 
+    /// Starts a rung at `x` that hangs from the interruption point `name` (a net named by what
+    /// it carries, not a source).
+    pub fn rung_from_interruption(&mut self, name: &str, x: f64) -> Col<'static> {
+        let ip = self.ip(name, (x, 24.0), true);
+        Col {
+            x,
+            y: 40.0,
+            last: End::Idx(ip, 0),
+        }
+    }
+
     /// Hangs the two-pin element `key` of device `device` under the rung and
     /// continues from its second pin.
     pub fn series(&mut self, col: &mut Col<'_>, key: &str, device: &str) -> SymbolId {

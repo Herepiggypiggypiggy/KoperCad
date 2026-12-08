@@ -127,6 +127,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.door.depth`: {ui:cabinet.door.depth} shows **Inside depth**
 - `cabinet.door.apply`: {ui:cabinet.door.apply} shows **Apply**
 - `cabinet.routes_panel`: {ui:cabinet.routes_panel} shows **Routes panel**
+- `cabinet.entries_panel`: {ui:cabinet.entries_panel} shows **Entries panel**
 - `cabinet.wire_rules`: {ui:cabinet.wire_rules} shows **Wire rules**
 - `cabinet.sizing`: {ui:cabinet.sizing} shows **Size enclosure**
 - `cabinet.rails`: {ui:cabinet.rails} shows **Rails**
