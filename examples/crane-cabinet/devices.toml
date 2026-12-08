@@ -1,0 +1,535 @@
+[[article]]
+id = "BRAKE-SPRING-180VDC"
+description = "Spring-applied holding brake, coil 180 V DC"
+size = [150.0, 150.0, 80.0]
+loss_w = 0.0
+generic = true
+reason = "spring brake of the pole-changing hoist motor: the starter catalogue has no brake motor or brake data"
+
+[article.props]
+
+[[article]]
+id = "CABLE-2X1.5"
+description = "Brake cable 2x1.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "brake cable: planning article, the starter catalogue holds only 4G1.5 and 5G1.5 Lapp cables"
+
+[article.props]
+
+[[article]]
+id = "CABLE-4G1.5-SH"
+description = "Screened motor cable 4G1.5 mm² for drives, copper braid screen"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "screened drive cable: no screened motor cable in the starter catalogue"
+
+[article.props]
+
+[[article]]
+id = "CABLE-4G6"
+description = "Power cable 4G6 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "supply cable 4G6: no such cross-section in the starter catalogue"
+
+[article.props]
+
+[[article]]
+id = "CABLE-7G1.5"
+description = "Motor cable 7G1.5 mm² (two speeds and PE)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "two-speed motor cable 7G1.5: no such cable in the starter catalogue"
+
+[article.props]
+
+[[article]]
+id = "CONT-2P-9A-48VAC"
+description = "Contactor 2 pole, AC-3 9 A, coil 48 V AC (brake supply)"
+size = [45.0, 85.0, 93.0]
+loss_w = 2.5
+generic = true
+reason = "brake contactor with a 48 V AC coil: the starter catalogue has 24 V DC and 230 V AC coils only"
+
+[article.props]
+ac3_current_a = 9.0
+poles = 2.0
+
+[[article]]
+id = "CONT-3P-16A-48VAC"
+description = "Contactor 3 pole, AC-3 16 A / 7.5 kW at 400 V, coil 48 V AC"
+size = [45.0, 85.0, 93.0]
+loss_w = 4.0
+generic = true
+reason = "contactor with a 48 V AC coil: the starter catalogue has 24 V DC and 230 V AC coils only"
+
+[article.props]
+ac3_current_a = 16.0
+poles = 3.0
+rated_power_kw = 7.5
+
+[[article]]
+id = "CONT-3P-25A-48VAC"
+description = "Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 48 V AC (main contactor)"
+size = [45.0, 85.0, 93.0]
+loss_w = 5.5
+generic = true
+reason = "main contactor with a 48 V AC coil: the starter catalogue has 24 V DC and 230 V AC coils only"
+
+[article.props]
+ac3_current_a = 25.0
+poles = 3.0
+rated_power_kw = 11.0
+
+[[article]]
+id = "CONT-3P-9A-48VAC"
+description = "Contactor 3 pole, AC-3 9 A / 4 kW at 400 V, coil 48 V AC"
+size = [45.0, 85.0, 93.0]
+loss_w = 3.0
+generic = true
+reason = "contactor with a 48 V AC coil: the starter catalogue has 24 V DC and 230 V AC coils only"
+
+[article.props]
+ac3_current_a = 9.0
+poles = 3.0
+rated_power_kw = 4.0
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "emergency stop with two NC contacts: not in the starter catalogue"
+
+[article.props]
+
+[[article]]
+id = "LIMIT-ROT-1NC"
+description = "Rotary limit switch, 1 NC, for hoist end position"
+size = [60.0, 80.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "rotary limit switch: not in the starter catalogue"
+
+[article.props]
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "two-pole breaker: the starter catalogue has one and three pole breakers only"
+
+[article.props]
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "MOTOR-2SPEED-4/16P"
+description = "Pole-changing motor 4/16 pole, 5.5 / 1.4 kW, with spring brake"
+size = [300.0, 240.0, 460.0]
+loss_w = 0.0
+generic = true
+reason = "pole-changing motor with brake: not in the starter catalogue"
+
+[article.props]
+rated_current_a = 12.0
+rated_power_kw = 5.5
+
+[[article]]
+id = "MOTOR-3KW-4P-IE3"
+description = "Three phase induction motor 3 kW, 4 pole, IE3, for drive operation"
+size = [240.0, 190.0, 330.0]
+loss_w = 0.0
+generic = true
+reason = "3 kW motor: the starter catalogue has 0.75, 1.5, 2.2, 4 and 7.5 kW sizes only"
+
+[article.props]
+rated_current_a = 6.4
+rated_power_kw = 3.0
+
+[[article]]
+id = "MPCB-4-6.3A"
+description = "Motor protection circuit breaker, 4 to 6.3 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 5.0
+generic = true
+reason = "motor protection range 4 to 6.3 A: the starter catalogue has other ranges"
+
+[article.props]
+poles = 3.0
+rated_current_a = 6.3
+
+[[article]]
+id = "MPCB-9-14A"
+description = "Motor protection circuit breaker, 9 to 14 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 8.0
+generic = true
+reason = "motor protection range 9 to 14 A: the starter catalogue has other ranges"
+
+[article.props]
+poles = 3.0
+rated_current_a = 14.0
+
+[[article]]
+id = "RADIO-OUT-48VAC-6R"
+description = "Radio receiver output module, 6 relay outputs, 48 V AC"
+size = [80.0, 110.0, 60.0]
+loss_w = 3.0
+generic = true
+reason = "radio receiver output module: no maker data in the starter catalogue"
+
+[article.props]
+
+[[article]]
+id = "RADIO-RX-48VAC-14R"
+description = "Radio remote receiver, 48 V AC supply, 14 relay outputs"
+size = [160.0, 130.0, 60.0]
+loss_w = 6.0
+generic = true
+reason = "radio receiver: no maker data in the starter catalogue"
+
+[article.props]
+
+[[article]]
+id = "RECT-BRAKE-400V"
+description = "Brake rectifier, 400 V AC to 180 V DC, 1 A"
+size = [25.0, 40.0, 30.0]
+loss_w = 3.0
+generic = true
+reason = "brake rectifier: not in the starter catalogue"
+
+[article.props]
+
+[[article]]
+id = "RELAY-2CO-48VAC"
+description = "Interposing relay 2 changeover, coil 48 V AC, with socket"
+size = [15.5, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "interposing relay with a 48 V AC coil: not in the starter catalogue"
+
+[article.props]
+
+[[article]]
+id = "SD-3P-32A"
+description = "Switch-disconnector 3 pole, 32 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 5.0
+generic = true
+reason = "32 A main switch: the starter catalogue has 25, 40, 63 and 100 A"
+
+[article.props]
+poles = 3.0
+rated_current_a = 32.0
+
+[[article]]
+id = "TRAFO-400-48-400VA"
+description = "Control transformer 400 V / 48 V, 400 VA"
+size = [120.0, 120.0, 110.0]
+loss_w = 25.0
+generic = true
+reason = "control transformer: not in the starter catalogue"
+
+[article.props]
+rated_power_va = 400.0
+
+[[article]]
+id = "VFD-3KW-400V"
+description = "Frequency drive 3 kW, 400 V, 3 phase, built-in brake chopper"
+size = [90.0, 190.0, 160.0]
+loss_w = 60.0
+generic = true
+reason = "3 kW drive: the starter catalogue has 2.2 and 4 kW sizes only"
+
+[article.props]
+rated_current_a = 6.5
+rated_power_kw = 3.0
+
+[[device]]
+tag = "=CRN+CAB-Q0"
+description = "Main switch"
+article = "SD-3P-32A"
+
+
+[[device]]
+tag = "=CRN+CAB-K0"
+description = "Main contactor"
+article = "CONT-3P-25A-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-Q1"
+description = "Control transformer primary breaker"
+article = "MCB-2P-C6"
+
+
+[[device]]
+tag = "=CRN+CAB-T1"
+description = "Control transformer 400/48 V"
+article = "TRAFO-400-48-400VA"
+
+[device.props]
+secondary_voltage_v = 48.0
+
+[[device]]
+tag = "=CRN+CAB-Q2"
+description = "48 V control breaker"
+article = "MCB-2P-C6"
+
+
+[[device]]
+tag = "=CRN+CAB-Q11"
+description = "Hoist motor protection"
+article = "MPCB-9-14A"
+
+
+[[device]]
+tag = "=CRN+CAB-K11"
+description = "Hoist up"
+article = "CONT-3P-16A-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K12"
+description = "Hoist down"
+article = "CONT-3P-16A-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K13"
+description = "Hoist slow speed (many poles)"
+article = "CONT-3P-16A-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K14"
+description = "Hoist fast speed (few poles)"
+article = "CONT-3P-16A-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K15"
+description = "Fast speed star point"
+article = "CONT-3P-16A-48VAC"
+
+
+[[device]]
+tag = "=CRN+FLD-M11"
+description = "Hoist motor 5.5 / 1.4 kW, two speeds"
+article = "MOTOR-2SPEED-4/16P"
+
+[device.props]
+power_kw = 5.5
+
+
+[[device]]
+tag = "=CRN+CAB-Q12"
+description = "Brake supply breaker"
+article = "MCB-2P-C6"
+
+
+[[device]]
+tag = "=CRN+CAB-K16"
+description = "Brake contactor"
+article = "CONT-2P-9A-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-G2"
+description = "Brake rectifier"
+article = "RECT-BRAKE-400V"
+
+
+[[device]]
+tag = "=CRN+FLD-Y11"
+description = "Hoist holding brake"
+article = "BRAKE-SPRING-180VDC"
+
+
+[[device]]
+tag = "=CRN+CAB-Q21"
+description = "Bridge drive protection"
+article = "MPCB-4-6.3A"
+
+
+[[device]]
+tag = "=CRN+CAB-K21"
+description = "Bridge drive line contactor"
+article = "CONT-3P-9A-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-U21"
+description = "Bridge travel drive 3 kW"
+article = "VFD-3KW-400V"
+
+
+[[device]]
+tag = "=CRN+FLD-M21"
+description = "Bridge travel motor 3 kW"
+article = "MOTOR-3KW-4P-IE3"
+
+[device.props]
+power_kw = 3.0
+
+
+[[device]]
+tag = "=CRN+CAB-Q22"
+description = "Crab drive protection"
+article = "MPCB-4-6.3A"
+
+
+[[device]]
+tag = "=CRN+CAB-K22"
+description = "Crab drive line contactor"
+article = "CONT-3P-9A-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-U22"
+description = "Crab travel drive 3 kW"
+article = "VFD-3KW-400V"
+
+
+[[device]]
+tag = "=CRN+FLD-M22"
+description = "Crab travel motor 3 kW"
+article = "MOTOR-3KW-4P-IE3"
+
+[device.props]
+power_kw = 3.0
+
+
+[[device]]
+tag = "=CRN+CAB-A1"
+description = "Radio receiver: hoist outputs, emergency-stop chain and main"
+article = "RADIO-RX-48VAC-14R"
+
+
+[[device]]
+tag = "=CRN+CAB-A2"
+description = "Radio receiver output module: bridge travel"
+article = "RADIO-OUT-48VAC-6R"
+
+
+[[device]]
+tag = "=CRN+CAB-A3"
+description = "Radio receiver output module: crab travel"
+article = "RADIO-OUT-48VAC-6R"
+
+
+[[device]]
+tag = "=CRN+CAB-S0"
+description = "Emergency stop (cabinet)"
+article = "ESTOP-22MM-2NC"
+
+
+[device.text_props]
+mounting_site = "plate"
+
+[[device]]
+tag = "=CRN+CAB-S11"
+description = "Hoist upper limit (drops the fast step)"
+article = "LIMIT-ROT-1NC"
+
+
+[device.text_props]
+mounting_site = "plate"
+
+[[device]]
+tag = "=CRN+CAB-S12"
+description = "Hoist lower limit (drops the fast step)"
+article = "LIMIT-ROT-1NC"
+
+
+[device.text_props]
+mounting_site = "plate"
+
+[[device]]
+tag = "=CRN+CAB-K24"
+description = "Bridge back"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K23"
+description = "Bridge forward"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K27"
+description = "Crab back"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K26"
+description = "Crab forward"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=CRN+FLD-S21"
+description = "Bridge forward end limit (drops the fast step)"
+article = "LIMIT-ROT-1NC"
+
+
+[[device]]
+tag = "=CRN+FLD-S22"
+description = "Bridge back end limit (drops the fast step)"
+article = "LIMIT-ROT-1NC"
+
+
+[[device]]
+tag = "=CRN+CAB-K25"
+description = "Bridge fast"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=CRN+FLD-S23"
+description = "Crab forward end limit (drops the fast step)"
+article = "LIMIT-ROT-1NC"
+
+
+[[device]]
+tag = "=CRN+FLD-S24"
+description = "Crab back end limit (drops the fast step)"
+article = "LIMIT-ROT-1NC"
+
+
+[[device]]
+tag = "=CRN+CAB-K28"
+description = "Crab fast"
+article = "RELAY-2CO-48VAC"
+
+
+[[cable_part]]
+tag = "=CRN-W0"
+article = "CABLE-4G6"
+
+[[cable_part]]
+tag = "=CRN-W11"
+article = "CABLE-7G1.5"
+
+[[cable_part]]
+tag = "=CRN-W12"
+article = "CABLE-2X1.5"
+
+[[cable_part]]
+tag = "=CRN-W21"
+article = "CABLE-4G1.5-SH"
+
+[[cable_part]]
+tag = "=CRN-W22"
+article = "CABLE-4G1.5-SH"

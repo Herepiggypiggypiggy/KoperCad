@@ -38,6 +38,11 @@ pub(super) fn gate(gate: Gate, spec: &ExampleSpec, p: &Project, roots: &Roots) -
         Gate::Build => unreachable!("measured from two builds"),
         Gate::Checks => checks(p),
         Gate::Wiring => wiring(p),
+        // A template carries no parts: the parts the project picks decide its ratings.
+        Gate::Parts if spec.kind == super::Kind::Template => Cell::new(
+            Status::NotApplicable,
+            "a template carries no parts, the project's parts decide the ratings",
+        ),
         Gate::Parts => parts(p),
         Gate::Cabinet => cabinet(spec, p),
         Gate::Heat => heat(spec, p),
@@ -74,7 +79,17 @@ fn wiring(p: &Project) -> Cell {
         .filter(|pg| !matches!(pg.kind, PageKind::Generated { .. }))
         .map(|pg| novo_wiring::overlap::page_overlaps(p, pg.id).len())
         .sum();
-    let open = p.unconnected_pins().len();
+    // A spare point the symbol allows to stay free (`Pin::optional`) is not open, as in the design
+    // checks.
+    let open = p
+        .unconnected_pins()
+        .iter()
+        .filter(|r| {
+            !p.symbol(r.symbol)
+                .and_then(|s| s.pins.get(usize::from(r.pin)))
+                .is_some_and(|pin| pin.optional)
+        })
+        .count();
     let mut numbers: BTreeMap<&str, usize> = BTreeMap::new();
     for w in p.wires() {
         if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {

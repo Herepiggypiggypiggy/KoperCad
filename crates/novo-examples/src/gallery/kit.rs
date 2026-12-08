@@ -76,6 +76,53 @@ impl<'a, 't> Kit<'a, 't> {
         self.place_with(key, at, &options)
     }
 
+    /// A further function of the device `device` (created when missing) with its pins named `names`:
+    /// the library's pins and groups, placed without the main-function rule.
+    pub fn put_child(
+        &mut self,
+        key: &str,
+        at: (f64, f64),
+        device: &str,
+        names: &[String],
+    ) -> SymbolId {
+        let symbol = self
+            .catalog
+            .get(key)
+            .unwrap_or_else(|| panic!("{key} is not in the symbol library"));
+        let device = match self.tx.project().devices_by_tag(&tag(device)).first() {
+            Some(&d) => d,
+            None => self
+                .tx
+                .add_device(tag(device), "")
+                .unwrap_or_else(|e| panic!("device {device}: {e}")),
+        };
+        let (bridges, pass) = novo_editor::catalog::model_groups(symbol);
+        let mut pins = novo_editor::catalog::model_pins(symbol);
+        for (pin, name) in pins.iter_mut().zip(names) {
+            pin.name.clone_from(name);
+        }
+        let id = self
+            .tx
+            .place_symbol(
+                self.page,
+                key,
+                novo_core::Placement::at(Point::new(at.0, at.1)),
+                pins,
+                novo_core::SymbolRole::Device {
+                    device,
+                    main: false,
+                },
+            )
+            .unwrap_or_else(|e| panic!("placing {key} at {at:?}: {e}"));
+        self.tx
+            .update::<novo_core::SymbolInstance>(id, |s| {
+                s.bridges = bridges;
+                s.pass_through = pass;
+            })
+            .unwrap_or_else(|e| panic!("{key}: {e}"));
+        id
+    }
+
     fn place_with(&mut self, key: &str, at: (f64, f64), options: &PlaceOptions) -> SymbolId {
         let symbol = self
             .catalog

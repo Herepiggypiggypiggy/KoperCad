@@ -163,6 +163,15 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         {
             let r = match e {
                 Element::Symbol {
+                    symbol,
+                    at,
+                    tag,
+                    pins,
+                    ..
+                } if !pins.is_empty() => {
+                    Ref::Symbol(kit.put_child(symbol, (at[0], at[1]), tag, pins))
+                }
+                Element::Symbol {
                     symbol, at, tag, ..
                 } => Ref::Symbol(kit.put(symbol, (at[0], at[1]), tag)),
                 Element::Feed {
@@ -282,6 +291,18 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         if !props.is_empty() {
             kit.props(&d.tag, &props);
         }
+        if !d.text_props.is_empty() || !d.flag_props.is_empty() {
+            let device = kit.device(&d.tag);
+            kit.tx.update::<novo_core::Device>(device, |dev| {
+                for (k, v) in &d.text_props {
+                    dev.properties
+                        .insert(k.clone(), novo_core::Value::Text(v.clone()));
+                }
+                for (k, v) in &d.flag_props {
+                    dev.properties.insert(k.clone(), novo_core::Value::Bool(*v));
+                }
+            })?;
+        }
         if let Some(a) = &d.article {
             let part = article_part(kit.tx, &mut parts, a)?;
             kit.tx.assign_part(id, part)?;
@@ -394,6 +415,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
         });
     };
     state_supply(tx, spec)?;
+    state_extras(tx, spec)?;
     if !spec.example.safety_functions.is_empty() {
         novo_checks::standards::set_info_property(
             tx,
@@ -480,6 +502,29 @@ fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
 }
 
 /// Names the project and states its supply.
+/// The further project properties and the add-on blocks of the spec.
+fn state_extras(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let ex = &spec.example;
+    if !ex.properties.is_empty() {
+        tx.set_info(|info| {
+            for (k, v) in &ex.properties {
+                info.properties.insert(k.clone(), v.clone());
+            }
+        })?;
+    }
+    for b in &ex.addon_blocks {
+        tx.set_addon_block(
+            &b.addon,
+            &b.block,
+            novo_core::AddonBlock {
+                format: b.format,
+                text: b.text.clone(),
+            },
+        )?;
+    }
+    Ok(())
+}
+
 fn state_supply(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     let ex = &spec.example;
     tx.set_info(|info| {
