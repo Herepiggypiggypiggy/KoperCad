@@ -181,7 +181,8 @@ fn the_same_script_fails_when_the_cog_is_missing() {
     let mut doc = phase_plant();
     doc.transact("Remove copy", |tx| {
         tx.set_info(|i| {
-            i.properties.remove(&toml_key("phase-monitor-relay.cog.toml"));
+            i.properties
+                .remove(&toml_key("phase-monitor-relay.cog.toml"));
             i.properties.remove(&st_key("phase-monitor-relay.cog.toml"));
         })
     })
@@ -196,7 +197,8 @@ fn a_walkthrough_with_a_lookup_finds_cogs_the_project_does_not_carry() {
     let mut doc = phase_plant();
     doc.transact("Remove copy", |tx| {
         tx.set_info(|i| {
-            i.properties.remove(&toml_key("phase-monitor-relay.cog.toml"));
+            i.properties
+                .remove(&toml_key("phase-monitor-relay.cog.toml"));
             i.properties.remove(&st_key("phase-monitor-relay.cog.toml"));
         })
     })
