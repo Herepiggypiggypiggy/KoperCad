@@ -1,4 +1,4 @@
-@title The right bar drags narrower and wider with the Inspector docked and its fields open (1920x1080)
+@title The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1920x1080)
 @area Windows
 @sizes 1920x1080
 open_starter_example
@@ -8,6 +8,19 @@ wait 40
 click 1863 112
 wait 30
 expect "Siemens"
+key ctrl+k
+wait 4
+text live potentials
+wait 6
+key Enter
+wait 40
+wait 60
+move 450 365
+wait 10
+click 532 365
+wait 40
+wait 40
+expect "Nothing is switched on yet."
 shot both-docked
 check_layout
 drag 1574 300 1000 300 40
