@@ -1,0 +1,105 @@
+//! The bottom tool bar of the Schematic workspace: it is what a new
+//! installation shows, it holds the rail's rows along the bottom edge, it
+//! fits both screen sizes, a click on a tool picks it, and the person can
+//! move the tools to the left edge and back.
+
+use eframe::egui;
+
+use crate::actions::Action;
+use crate::app::gate1_tests::Drive;
+use crate::app::rail::bar;
+
+fn open(size: egui::Vec2) -> (tempfile::TempDir, Drive) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.settings.tools_left = false;
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    for _ in 0..4 {
+        d.frame_sized(size, Vec::new());
+    }
+    (dir, d)
+}
+
+fn click(d: &mut Drive, size: egui::Vec2, at: egui::Pos2) {
+    let ev = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_sized(size, vec![egui::Event::PointerMoved(at)]);
+    d.frame_sized(size, Vec::new());
+    d.frame_sized(size, vec![ev(true)]);
+    d.frame_sized(size, vec![ev(false)]);
+    d.frame_sized(size, Vec::new());
+}
+
+#[test]
+fn the_bottom_bar_is_the_default() {
+    assert!(!crate::settings::Settings::default().tools_left);
+}
+
+#[test]
+fn the_bar_lies_along_the_bottom_and_every_tool_is_inside_it() {
+    for size in [egui::vec2(1366.0, 768.0), egui::vec2(1920.0, 1080.0)] {
+        let (_dir, d) = open(size);
+        assert!(d.app.wb.rail_rect.is_none(), "no left rail beside the bar");
+        for id in ["dock.select", "dock.place", "dock.connect", "dock.cable"] {
+            let at = d.app.learn_anchor(id).unwrap_or_else(|| panic!("{id}"));
+            assert!(at.bottom() <= size.y, "{size:?} {id} {at:?}");
+            assert!(
+                at.height() <= bar::HEIGHT && at.top() > size.y - 80.0,
+                "{size:?} {id} {at:?}"
+            );
+            assert!(at.left() >= 0.0 && at.right() <= size.x, "{id} {at:?}");
+        }
+    }
+}
+
+#[test]
+fn a_click_on_connect_picks_the_wire_tool_and_select_returns() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    let tool = |d: &Drive| d.app.canvas.schematic_ref().unwrap().editor.tool().clone();
+    let connect = d.app.learn_anchor("dock.connect").unwrap();
+    click(&mut d, size, connect.center());
+    assert!(matches!(tool(&d), novo_editor::Tool::Wire(_)));
+    let select = d.app.learn_anchor("dock.select").unwrap();
+    click(&mut d, size, select.center());
+    assert!(matches!(tool(&d), novo_editor::Tool::Select));
+}
+
+#[test]
+fn the_end_button_moves_the_tools_left_and_the_rail_foot_brings_them_back() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    // The last button of the bar is at its right end.
+    let at = egui::pos2(size.x - 8.0 - 17.0, size.y - 22.0 - 24.0);
+    click(&mut d, size, at);
+    assert!(d.app.settings.tools_left, "the end button moves the tools");
+    let rail = d.app.wb.rail_rect.expect("the rail is shown");
+    // The lowest rail entry is the expand button; the one above it moves
+    // the tools back to the bottom edge.
+    let at = egui::pos2(
+        rail.center().x,
+        rail.bottom() - 6.0 - 3.0 * (super::super::ENTRY + 2.0) / 2.0,
+    );
+    click(&mut d, size, at);
+    assert!(!d.app.settings.tools_left, "the rail foot moves them back");
+}
+
+#[test]
+fn the_bar_flyout_opens_above_it() {
+    let size = egui::vec2(1366.0, 768.0);
+    let (_dir, mut d) = open(size);
+    let connect = d.app.learn_anchor("dock.connect").unwrap();
+    // The notch asks for the card.
+    let notch = egui::pos2(connect.left() + 30.0, connect.bottom() - 6.0);
+    click(&mut d, size, notch);
+    let card = d
+        .ctx
+        .memory(|m| m.area_rect(egui::Id::new("rail_flyout_card")))
+        .expect("the flyout card is open");
+    assert!(card.bottom() <= connect.top(), "{card:?} over {connect:?}");
+}

@@ -326,6 +326,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "wire.mode",
     "edit.reset_note",
     "interruption.renumber",
+    "feeds.number",
     "wires.autopilot",
     "wires.number",
     "wires.numbering",

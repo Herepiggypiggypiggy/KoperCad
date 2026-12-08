@@ -3152,6 +3152,7 @@ dependencies = [
  "novo-pdf",
  "novo-plc",
  "novo-reports",
+ "novo-routing",
  "novo-sim",
  "novo-symbols",
  "novo-terminals",

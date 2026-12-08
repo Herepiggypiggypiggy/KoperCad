@@ -658,3 +658,36 @@ fn builtin_symbols_follow_pin_templates() {
     }
     assert!(deviations.is_empty(), "{}", deviations.join("\n"));
 }
+
+#[test]
+fn coil_transformers_are_the_default_basic_transformer() {
+    let lib = novo_symbols::Library::builtin().expect("builtin");
+    // `tr1` is the coil drawing; the circle drawing stays under `tr1c`.
+    assert_eq!(
+        lib.by_alias("tr1").map(|s| s.id.as_str()),
+        Some("iec/transformers/transformer_1ph_coil")
+    );
+    assert_eq!(
+        lib.by_alias("tr1c").map(|s| s.id.as_str()),
+        Some("iec/transformers/transformer_1ph")
+    );
+    for id in [
+        "transformer_1ph_coil",
+        "transformer_1ph_coil_pe",
+        "transformer_1ph_coil_ct",
+        "transformer_1ph_coil_taps",
+    ] {
+        let s = lib.get(&format!("iec/transformers/{id}")).expect(id);
+        assert_eq!(s.behavior.kind, "transformer");
+        // Same functional pins as the circle drawing, so output nets keep their names.
+        for pin in ["1.1", "L+"] {
+            assert!(s.connections.iter().any(|c| c.id == pin), "{id} {pin}");
+        }
+    }
+    let taps = lib
+        .get("iec/transformers/transformer_1ph_coil_taps")
+        .unwrap();
+    for pin in ["380", "1.2", "415", "115", "PE"] {
+        assert!(taps.connections.iter().any(|c| c.id == pin), "{pin}");
+    }
+}

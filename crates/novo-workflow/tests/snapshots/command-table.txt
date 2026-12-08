@@ -146,6 +146,7 @@ CommandInfo { id: "terminal.order_down", label: "Move terminal down in strip", g
 CommandInfo { id: "terminal.style", label: "Terminal strip style", group: "Edit", keywords: ["strip", "symbol", "terminal look", "override"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "terminal.restore_declined", label: "Restore declined terminal proposals", group: "Edit", keywords: ["undo decline", "proposal", "terminals", "declined"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "interruption.renumber", label: "Number interruption points automatically", group: "Edit", keywords: ["jump", "renumber", "continuation", "off page"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "feeds.number", label: "Number feeds automatically", group: "Edit", keywords: ["feed", "potential", "supply", "L1", "L2", "L3", "PE", "N"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "wires.autopilot", label: "Autopilot: complete the wires", group: "Edit", keywords: ["autopilot", "complete", "fill in", "wire size", "cross-section", "colour", "ready to build", "propose"], verbs: ["autopilot", "complete the wires"], arguments: [], needs: Project }
 CommandInfo { id: "wires.number", label: "Number wires", group: "Edit", keywords: ["wire number", "numbering", "potential", "automatic", "fill"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "wires.numbering", label: "Wire numbering", group: "Edit", keywords: ["scheme", "wire number", "numbering", "preview"], verbs: ["wire numbering"], arguments: [], needs: Project }
@@ -427,6 +428,7 @@ Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('W')
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('C') }, scope: Canvas, command: "tool.cable" }
 Binding { chord: Chord { ctrl: false, shift: true, alt: false, key: Letter('T') }, scope: Canvas, command: "draw.text" }
 Binding { chord: Chord { ctrl: false, shift: true, alt: false, key: Letter('W') }, scope: Canvas, command: "wire.mode" }
+Binding { chord: Chord { ctrl: false, shift: true, alt: false, key: Letter('N') }, scope: Canvas, command: "feeds.number" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('R') }, scope: Canvas, command: "edit.rotate" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Letter('X') }, scope: Canvas, command: "edit.mirror" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: Digit(1) }, scope: PlaceFieldEmpty, command: "insert.favourite_1" }
@@ -620,6 +622,7 @@ Aliases { command: "view.fit_sheet", verbs: [], words: ["hele blad tonen", "heel
 Aliases { command: "view.schematic", verbs: [], words: ["schema"] }
 Aliases { command: "view.cabinet", verbs: [], words: ["kast", "kastindeling"] }
 Aliases { command: "interruption.renumber", verbs: [], words: ["onderbrekingspunten nummeren"] }
+Aliases { command: "feeds.number", verbs: [], words: ["voedingen nummeren"] }
 Aliases { command: "wires.number", verbs: [], words: ["draden nummeren", "draadnummers"] }
 Aliases { command: "wires.numbering", verbs: ["draadnummering"], words: ["draadnummers instellen", "nummerschema"] }
 Aliases { command: "wires.renumber", verbs: ["hernummer draden"], words: ["draden opnieuw nummeren"] }

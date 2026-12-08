@@ -167,6 +167,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["jump", "renumber", "continuation", "off page"],
         Needs::Project,
     ),
+    cmd(
+        "feeds.number",
+        "Number feeds automatically",
+        "Edit",
+        &["feed", "potential", "supply", "L1", "L2", "L3", "PE", "N"],
+        Needs::Project,
+    ),
     // Autopilot (novo_reports::autopilot): proposes sizes, colours and wire
     // numbers with a reason each, for review.
     verb(

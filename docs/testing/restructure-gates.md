@@ -9,7 +9,7 @@ paste the last line of each into the PR with the head sha.
 | G1 build and lint | `scripts/gate.sh g1` | every PR |
 | G2 tests | `scripts/gate.sh g2` (changed crates and dependants), once `scripts/gate.sh g2 --workspace` before READY | every PR |
 | G3 public surface | `scripts/gate.sh g3` | crates with a public API |
-| G4 QA gate | `scripts/gate.sh g4 --out /mnt/project-files/qa/<name>` | `novo-app`, `novo-canvas`, `novo-editor`, `novo-view3d`, `novo-theme` |
+| G4 QA gate | `scripts/gate.sh g4 --select --out /mnt/project-files/qa/<name>` (selective, see `selective-gate.md`); without `--select` the full list | `novo-app`, `novo-canvas`, `novo-editor`, `novo-view3d`, `novo-theme` |
 | G5 golden outputs | `scripts/gate.sh g5` | reports, checks, pdf, interop, workflow, parts |
 
 Reading the output:
@@ -26,7 +26,7 @@ Reading the output:
 - G3 and G5 compare, never just print: G3 diffs the base's `pub` list with the head's, G5 runs `golden-outputs.sh --check` against `qa/gates/golden-outputs.sha256`; both exit 1 on a difference. `scripts/gates/test-gates.sh` checks that the gates fail when they should.
 - Evidence (pictures, reports) goes to the project mount, never into `qa/`.
 
-CI runs G3, G4 and G5 too, on demand: add the label `restructure-gate` to the pull request (it re-runs on every push while labelled), or start `.github/workflows/restructure-gate.yml` by hand. The QA part takes about 40 minutes and uploads `gate.md` (with the commit sha), timings and the summary as an artifact for 14 days, never into the repository.
+Per change, G4 runs selectively (`docs/testing/selective-gate.md`): only the areas the change touches plus a core, compared with clean main over the same scenarios (`scripts/qa-compare.sh`). The full list runs nightly on main and on demand. CI runs G3, G4 and G5 too, on demand: add the label `restructure-gate` to the pull request (it re-runs on every push while labelled), or start `.github/workflows/restructure-gate.yml` by hand. The QA part takes about 40 minutes and uploads `gate.md` (with the commit sha), timings and the summary as an artifact for 14 days, never into the repository.
 
 CI already runs the G1 commands (`lint` job in `.github/workflows/ci.yml`) and the full test run, so a green
 Linux CI is the same fact as G1 plus the workspace G2 on that head; the scripts are for running them before

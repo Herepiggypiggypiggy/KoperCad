@@ -1,12 +1,12 @@
 format = 1
 id = "iec/transformers/transformer_1ph_ct"
-name = "Single-phase transformer, centre tap"
+name = "Single-phase transformer, centre tap (circles)"
 description = "Single-phase transformer with a centre-tapped secondary: L+, midpoint M and L-. PE is drawn by the user."
 standard = "IEC 60617"
 category = "transformers"
 function = "transformer.1ph.ct"
 keywords = ["transformer", "centre tap", "center tap", "split secondary", "dual rail", "1 phase"]
-aliases = ["tr1ct"]
+aliases = ["tr1ctc"]
 
 connections = [
   { id = "1.1", at = [0, 0], dir = "up" },
