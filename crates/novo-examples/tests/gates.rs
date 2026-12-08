@@ -25,6 +25,7 @@ fn spec() -> ExampleSpec {
 fn roots(dir: &std::path::Path) -> Roots {
     Roots {
         repo: dir.to_path_buf(),
+        evidence: None,
     }
 }
 

@@ -3157,6 +3157,7 @@ dependencies = [
  "novo-terminals",
  "novo-thermal",
  "novo-wiring",
+ "serde_json",
 ]
 
 [[package]]
