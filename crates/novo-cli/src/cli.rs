@@ -161,6 +161,10 @@ pub(crate) enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// The shipped examples and templates: build one, measure it against the quality gates, count
+    /// what it holds, print the scorecard (docs/examples/PIPELINE.md).
+    #[command(subcommand)]
+    Example(Example),
     /// Judge the circuits of a supply described in a JSON file: cable
     /// rating, voltage drop, breaking capacity, short-circuit withstand,
     /// disconnection and protective conductor, each Pass, Fail or Unknown.
@@ -182,6 +186,68 @@ pub(crate) enum Cmd {
         #[arg(long)]
         json: bool,
     },
+}
+
+#[derive(Debug, Subcommand)]
+pub(crate) enum Example {
+    /// List the example and template ids.
+    List,
+    /// Build one example and save it as a project file.
+    Build {
+        id: String,
+        /// Output `.kopercad` file.
+        #[arg(short, long)]
+        output: PathBuf,
+    },
+    /// Measure one example against every gate. Exits with 1 when a gate is not done, unless
+    /// `--report` is given (report mode never fails).
+    Verify {
+        id: String,
+        #[command(flatten)]
+        opts: ExampleOptions,
+    },
+    /// What one example holds per component group.
+    Inventory {
+        id: String,
+        #[command(flatten)]
+        opts: ExampleOptions,
+    },
+    /// Rewrite `examples/<id>/golden/` from the current build. Only in a pull request that is
+    /// meant to change the example's output.
+    UpdateGolden {
+        id: String,
+        #[command(flatten)]
+        opts: ExampleOptions,
+    },
+    /// Print the QA scenario for an example (open, first page, cabinet, 3D, live view; layout
+    /// checked at each stop). Save it as `qa/scenarios/<number>-gallery-<id>.qa`.
+    Scenario {
+        id: String,
+        /// The scenario number; it must be unique among `qa/scenarios`.
+        #[arg(long)]
+        number: u32,
+    },
+    /// Every example and template against every gate and group, as Markdown (or JSON).
+    Scorecard {
+        #[command(flatten)]
+        opts: ExampleOptions,
+        /// Write to this file instead of standard output.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+}
+
+#[derive(Debug, clap::Args)]
+pub(crate) struct ExampleOptions {
+    /// The repository root, where `examples/<id>/` and `qa/scenarios` live.
+    #[arg(long, default_value = ".")]
+    pub repo: PathBuf,
+    /// Print JSON instead of text.
+    #[arg(long)]
+    pub json: bool,
+    /// Report mode: print the result and exit with 0 whatever the gates say.
+    #[arg(long)]
+    pub report: bool,
 }
 
 #[derive(Debug, Subcommand)]

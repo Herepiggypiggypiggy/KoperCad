@@ -45,6 +45,7 @@ mod enclosure_pick;
 mod eplan;
 mod error_words;
 mod example;
+pub mod example_registry;
 mod faults;
 mod flags;
 mod handover;

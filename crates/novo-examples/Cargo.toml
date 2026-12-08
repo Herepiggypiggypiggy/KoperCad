@@ -1,12 +1,24 @@
 [package]
 name = "novo-examples"
-description = "Shipped example projects (depends on novo-core only)"
+description = "Shipped example projects and the example gate runner and scorecard"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
 novo-core.workspace = true
+# Gate runner (`gates`): measures a built example against the pipeline gates
+# (docs/examples/PIPELINE.md). Pure engines only; no UI, no GPU.
+novo-checks.workspace = true
+novo-layout.workspace = true
+novo-parts.workspace = true
+novo-pdf.workspace = true
+novo-plc.workspace = true
+novo-reports.workspace = true
+novo-sim.workspace = true
+novo-symbols.workspace = true
+novo-thermal.workspace = true
+novo-wiring.workspace = true
 
 [lints]
 workspace = true

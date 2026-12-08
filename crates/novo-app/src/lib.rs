@@ -39,6 +39,7 @@ mod update_check;
 
 pub use actions::{Action, RESERVED_SHORTCUTS};
 pub use app::NovoApp;
+pub use app::example_registry::registry as example_registry;
 pub use backend::{
     BackendError, MemoryBackend, OpenReport, PageRow, ProjectBackend, RecoveryOffer,
     StorageBackend, new_document, page_labels, page_rows,
