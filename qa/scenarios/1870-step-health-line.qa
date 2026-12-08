@@ -17,11 +17,11 @@ expect "Reads cleanly"
 expect "Mounting plate"
 shot clean-plate
 check_layout
-click 275 302
+click_text Help #2
 wait 15
 expect "kopercad-cli parts step-health"
 shot details
-click 275 302
+click_text Help #2
 wait 10
 click_text "Close"
 wait 10
