@@ -1,6 +1,7 @@
 @title Centre class: the Export centre replaces the drawing area, Back returns to it
 @area Layout
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # T12 centre class (window framework v2). A centre is not a window over the drawing: it takes
 # the canvas area with a Back button; Back and Escape return to the drawing.
 open_starter_example
