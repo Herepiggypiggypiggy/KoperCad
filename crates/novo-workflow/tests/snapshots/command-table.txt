@@ -302,6 +302,7 @@ CommandInfo { id: "view.grid", label: "Grid and snap", group: "View", keywords: 
 CommandInfo { id: "cabinet.emc", label: "EMC view on the plate (Cabinet)", group: "View", keywords: ["emc", "interference", "noisy wires", "keep clear", "drive"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.rules", label: "Placement rules (Cabinet)", group: "View", keywords: ["place rules", "where devices go", "zones", "rail rule"], verbs: ["placement rules"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.plate", label: "Plate setup (Cabinet)", group: "View", keywords: ["plate size", "mounting plate", "margin", "fill", "door"], verbs: ["plate setup"], arguments: [], needs: Project }
+CommandInfo { id: "cabinet.entries", label: "Cable entries and glands (Cabinet)", group: "View", keywords: ["entries", "gland", "glands", "cable entry", "gland plate", "kabelinvoer"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.cutlist", label: "Rail and duct cut list (Cabinet)", group: "View", keywords: ["cut list", "bars", "rail length", "duct length", "buy"], verbs: ["rail cut list", "duct cut list"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.rails", label: "Rails and ducts (Cabinet)", group: "View", keywords: ["rails", "rail", "duct", "trunk", "din rail", "add duct", "move duct"], verbs: ["add rail", "add duct"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.arrange_all", label: "Auto-reconfigure (Cabinet)", group: "View", keywords: ["auto reconfigure", "reconfigure", "tidy cabinet", "arrange all", "auto arrange", "clean up layout"], verbs: [], arguments: [], needs: Project }
@@ -830,6 +831,7 @@ Aliases { command: "export.sheets_csv", verbs: ["exporteer csv"], words: ["csv"]
 Aliases { command: "cabinet.place-all", verbs: ["plaats alles", "plaats alle componenten"], words: ["plaat", "indeling", "din-rail"] }
 Aliases { command: "cabinet.rules", verbs: ["plaatsingsregels", "regels voor plaatsing"], words: ["regels", "afstand", "plaatsing"] }
 Aliases { command: "cabinet.plate", verbs: ["plaat instellen", "montageplaat"], words: ["plaat", "montageplaat", "afmetingen"] }
+Aliases { command: "cabinet.entries", verbs: ["kabelinvoeren tonen", "wartels"], words: ["kabelinvoer", "wartel", "wartels", "invoer"] }
 Aliases { command: "cabinet.cutlist", verbs: ["zaaglijst", "knippenlijst"], words: ["zaaglijst", "lengtes", "knippen"] }
 Aliases { command: "cabinet.arrange_all", verbs: ["automatisch herindelen", "ruim de kast op"], words: ["herindelen", "opruimen", "indeling"] }
 Aliases { command: "cabinet.arrange_onto_rail", verbs: ["plaats op rail", "zet op de rail"], words: ["autoplaats", "rail"] }

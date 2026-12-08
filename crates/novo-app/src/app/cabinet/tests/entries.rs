@@ -47,7 +47,9 @@ fn propose_and_assign_are_undoable_steps_and_the_views_still_draw() {
         .find(|s| s.plate.is_some())
         .map(|s| s.id)
         .expect("the example has a cabinet with a plate");
-    let before = novo_layout::entry_project::read(d.doc().project(), s).0.len();
+    let before = novo_layout::entry_project::read(d.doc().project(), s)
+        .0
+        .len();
     d.app.cabinet_ask(Ask::EntryPropose(s), Some(s), None, &[]);
     d.frame();
     let after = novo_layout::entry_project::read(d.doc().project(), s).0;

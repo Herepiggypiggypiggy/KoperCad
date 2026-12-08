@@ -192,7 +192,12 @@ impl GlandMove {
     }
 
     /// The picked-up gland drawn at its landing, in white so it reads on any wall.
-    pub(in crate::app) fn build(&mut self, scene: &Scene, project: &Project, structure: StructureId) {
+    pub(in crate::app) fn build(
+        &mut self,
+        scene: &Scene,
+        project: &Project,
+        structure: StructureId,
+    ) {
         self.shown = self.key();
         self.marks.clear();
         let (Some(name), Some((side, x, y))) = (&self.armed, self.landing) else {
@@ -237,11 +242,7 @@ mod tests {
                         margin: 10.0,
                     }),
                 )?;
-                ep::set_entry(
-                    tx,
-                    cab,
-                    &Entry::parse("e1", "bottom 300 800 M25").unwrap(),
-                )?;
+                ep::set_entry(tx, cab, &Entry::parse("e1", "bottom 300 800 M25").unwrap())?;
                 Ok(cab)
             })
             .unwrap();

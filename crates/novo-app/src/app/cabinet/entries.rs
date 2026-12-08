@@ -117,14 +117,16 @@ pub(in crate::app) fn near_edge(plate: (f64, f64), x: f64, y: f64, band: f64) ->
     let (w, h) = plate;
     let inside_x = (-band..=w + band).contains(&x);
     let inside_y = (-band..=h + band).contains(&y);
-    inside_x
-        && inside_y
-        && (x < band || y < band || w - x < band || h - y < band || x > w || y > h)
+    inside_x && inside_y && (x < band || y < band || w - x < band || h - y < band || x > w || y > h)
 }
 
 impl EntriesState {
     /// The entry as the finished drag leaves it: its wall and place from where it landed.
-    pub(in crate::app) fn drag_result(&self, drag: &EntryDrag, data: &EntriesView) -> Option<Entry> {
+    pub(in crate::app) fn drag_result(
+        &self,
+        drag: &EntryDrag,
+        data: &EntriesView,
+    ) -> Option<Entry> {
         let now = self.drag.as_ref().unwrap_or(drag);
         let mut e = data.entries.iter().find(|e| e.name == drag.name)?.clone();
         let (side, x, y) = edge_point(data.plate, now.at.0, now.at.1);
@@ -208,9 +210,15 @@ pub(in crate::app) fn draw(
             .filter(|d| d.name == e.name)
             .map_or((e.x, e.y), |d| d.at);
         let c = to_screen(x, y);
-        let r = (to_screen(x + e.size.hole_mm() / 2.0, y).x - c.x).abs().max(5.0);
+        let r = (to_screen(x + e.size.hole_mm() / 2.0, y).x - c.x)
+            .abs()
+            .max(5.0);
         let on = state.selected.as_deref() == Some(e.name.as_str());
-        let colour = if e.shield { palette.accent } else { palette.info };
+        let colour = if e.shield {
+            palette.accent
+        } else {
+            palette.info
+        };
         let who = data.cables_of(&e.name);
         painter.circle_filled(c, r, colour.gamma_multiply(if on { 0.35 } else { 0.18 }));
         painter.circle_stroke(c, r, egui::Stroke::new(if on { 2.5 } else { 1.5 }, colour));
@@ -349,10 +357,14 @@ fn entry_row(
         })
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
-                if ui.selectable_label(on, egui::RichText::new(&e.name).strong()).clicked() {
+                if ui
+                    .selectable_label(on, egui::RichText::new(&e.name).strong())
+                    .clicked()
+                {
                     state.selected = Some(e.name.clone());
                 }
-                let walls: Vec<(Side, &str)> = Side::ALL.iter().map(|w| (*w, wall_label(*w))).collect();
+                let walls: Vec<(Side, &str)> =
+                    Side::ALL.iter().map(|w| (*w, wall_label(*w))).collect();
                 novo_theme::kit::dropdown_of_sized(
                     ui,
                     ("entry_wall", &e.name),
@@ -508,7 +520,7 @@ fn cable_row(
 /// open a click on the plate edge adds one, a click on a ring picks it and a drag moves it
 /// (one undo step when the button is let go).
 pub(in crate::app) fn plate(
-cabinet: &mut CabinetState,
+    cabinet: &mut CabinetState,
     ui: &egui::Ui,
     response: &egui::Response,
     project: &Project,
@@ -522,7 +534,9 @@ cabinet: &mut CabinetState,
     }?;
     let rect = response.rect;
     let view = cabinet.view.viewport;
-    let pointer = ui.input(|i| i.pointer.hover_pos()).filter(|_| response.hovered());
+    let pointer = ui
+        .input(|i| i.pointer.hover_pos())
+        .filter(|_| response.hovered());
     let tip = draw(
         &ui.painter_at(rect),
         rect,
@@ -612,10 +626,22 @@ mod tests {
 
     #[test]
     fn a_click_inside_the_plate_snaps_to_the_nearest_wall() {
-        assert_eq!(edge_point((600.0, 800.0), 300.0, 790.0), (Side::Bottom, 300.0, 800.0));
-        assert_eq!(edge_point((600.0, 800.0), 10.0, 400.0), (Side::Left, 0.0, 400.0));
-        assert_eq!(edge_point((600.0, 800.0), 590.0, 400.0), (Side::Right, 600.0, 400.0));
-        assert_eq!(edge_point((600.0, 800.0), 300.0, 5.0), (Side::Top, 300.0, 0.0));
+        assert_eq!(
+            edge_point((600.0, 800.0), 300.0, 790.0),
+            (Side::Bottom, 300.0, 800.0)
+        );
+        assert_eq!(
+            edge_point((600.0, 800.0), 10.0, 400.0),
+            (Side::Left, 0.0, 400.0)
+        );
+        assert_eq!(
+            edge_point((600.0, 800.0), 590.0, 400.0),
+            (Side::Right, 600.0, 400.0)
+        );
+        assert_eq!(
+            edge_point((600.0, 800.0), 300.0, 5.0),
+            (Side::Top, 300.0, 0.0)
+        );
         assert_eq!(edge_point((600.0, 800.0), -50.0, 900.0).0, Side::Bottom);
     }
 

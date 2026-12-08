@@ -29,12 +29,12 @@ use crate::theme;
 pub(in crate::app) mod arrange;
 pub(in crate::app) mod bar;
 pub(in crate::app) mod door;
+pub(in crate::app) mod entries;
 pub(in crate::app) mod flags;
 pub(in crate::app) mod group;
 pub(in crate::app) mod inspector;
 pub(in crate::app) mod maker_plate;
 pub(in crate::app) mod menu;
-pub(in crate::app) mod entries;
 pub(in crate::app) mod openings;
 pub(in crate::app) mod overflow;
 pub(in crate::app) mod panel;
@@ -2274,7 +2274,9 @@ impl NovoApp {
                     if let Some(tip) = opening_tip {
                         out.response.clone().on_hover_text(tip);
                     }
-                    if let Some(a) = self::entries::plate(&mut self.cabinet, ui, &out.response, project, s) {
+                    if let Some(a) =
+                        self::entries::plate(&mut self.cabinet, ui, &out.response, project, s)
+                    {
                         ask = Some(a);
                     }
                     if self.cabinet.rails.hover.is_some() {
@@ -2579,27 +2581,29 @@ impl NovoApp {
                                     .and_then(|v| self::entries::pick(&v, wx, wy, 6.0 / zoom))
                                     .is_some()
                             });
-                        let on_grip = on_entry || structure.is_some_and(|s| {
-                            self::rails::pick_grip(
-                                project,
-                                s,
-                                wx,
-                                wy,
-                                3.0 / zoom,
-                                (14.0 / zoom).max(8.0),
-                            )
-                            .is_some()
-                        }) || self.cabinet.rails.selected.is_some_and(|id| {
-                            self::rail_ends::pick_end(
-                                project,
-                                id,
-                                wx,
-                                wy,
-                                3.0 / zoom,
-                                self::rail_ends::handle_size(zoom),
-                            )
-                            .is_some()
-                        });
+                        let on_grip = on_entry
+                            || structure.is_some_and(|s| {
+                                self::rails::pick_grip(
+                                    project,
+                                    s,
+                                    wx,
+                                    wy,
+                                    3.0 / zoom,
+                                    (14.0 / zoom).max(8.0),
+                                )
+                                .is_some()
+                            })
+                            || self.cabinet.rails.selected.is_some_and(|id| {
+                                self::rail_ends::pick_end(
+                                    project,
+                                    id,
+                                    wx,
+                                    wy,
+                                    3.0 / zoom,
+                                    self::rail_ends::handle_size(zoom),
+                                )
+                                .is_some()
+                            });
                         if !on_grip
                             && let Some(p) = on_plate.placements.iter().rev().find(|p| {
                                 let f = p.footprint();
@@ -3503,7 +3507,10 @@ impl NovoApp {
                     .map(|d| self::entries::needs(d.project(), s))
                     .unwrap_or_default();
                 let list = novo_layout::entry_project::propose_entries(
-                    self.backend.document().map(|d| d.project()).unwrap_or(&Default::default()),
+                    self.backend
+                        .document()
+                        .map(|d| d.project())
+                        .unwrap_or(&Default::default()),
                     s,
                     &needs,
                 );
@@ -4215,8 +4222,8 @@ impl NovoApp {
 #[cfg(test)]
 pub(in crate::app) mod tests {
     mod arrange;
-    mod entries;
     pub(in crate::app) mod cabinet;
+    mod entries;
     mod flags;
     mod group;
     mod overflow;

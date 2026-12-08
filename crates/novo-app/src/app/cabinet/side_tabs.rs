@@ -9,7 +9,8 @@ use novo_core::{MountingPlate, Project, StructureId};
 use novo_layout::sizing::SizingDevice;
 
 use super::{
-    self as cabinet, Ask, CabinetState, bar as cabinet_bar, routes as cabinet_routes, rules as cabinet_rules,
+    self as cabinet, Ask, CabinetState, bar as cabinet_bar, routes as cabinet_routes,
+    rules as cabinet_rules,
 };
 use crate::app::sizing::SizingState;
 
@@ -22,7 +23,12 @@ pub(in crate::app) enum SideTab {
 }
 
 impl SideTab {
-    const ALL: [SideTab; 4] = [SideTab::Routes, SideTab::Size, SideTab::Cut, SideTab::Entries];
+    const ALL: [SideTab; 4] = [
+        SideTab::Routes,
+        SideTab::Size,
+        SideTab::Cut,
+        SideTab::Entries,
+    ];
 
     fn label(self) -> &'static str {
         match self {
@@ -172,12 +178,8 @@ pub(in crate::app) fn show(
                     SideTab::Entries => match structure {
                         Some(s) => {
                             if let Some(view) = cabinet::entries::EntriesView::of(project, s) {
-                                out.ask = cabinet::entries::tab_body(
-                                    ui,
-                                    &view,
-                                    &mut cabinet.entries,
-                                    s,
-                                );
+                                out.ask =
+                                    cabinet::entries::tab_body(ui, &view, &mut cabinet.entries, s);
                             } else {
                                 ui.weak("The enclosure has no mounting plate yet");
                             }
