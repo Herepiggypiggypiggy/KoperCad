@@ -134,17 +134,25 @@ impl NovoApp {
                         ctx.copy_text(markdown.clone());
                     }
                 });
-ui.weak(
+ui.add(
+                    egui::Label::new(egui::RichText::new(
                     "The report assists the engineer: the rules are a subset of the standard, not a certification. IEC 60204-1 clause numbers were read in the 2018 edition; NFPA 79 and UL 508A clause numbers are unverified, and verdicts marked planning value rest on numbers not yet checked against your licensed standard.",
+                    ).weak())
+                    .wrap(),
                 );
                 ui.add_space(6.0);
+                // A scroll area hands its content unlimited width, so the lines
+                // never wrapped and ran off the pane's edge: they get the width
+                // the pane has (less the scroll bar).
+                let wrap_at = (ui.available_width() - 14.0).max(120.0);
                 egui::ScrollArea::vertical().show(ui, |ui| {
+                    ui.set_max_width(wrap_at);
                     for (bold, text) in &lines {
                         if *bold {
                             ui.add_space(4.0);
                             novo_theme::widgets::section_label(ui, text);
                         } else {
-                            ui.label(text);
+                            ui.add(egui::Label::new(text.as_str()).wrap());
                         }
                     }
                 });
