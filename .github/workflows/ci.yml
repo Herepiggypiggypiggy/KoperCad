@@ -139,7 +139,7 @@ jobs:
           # Only main saves the cache (from shard 1; every shard builds the same thing):
           # pull requests restore it, and saving a large cache on every PR push costs
           # minutes at the end of the slowest job.
-          save-if: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') && matrix.shard == 1 }} # TEMP-WARM-MEASURE
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 1 }}
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
@@ -192,7 +192,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: linux-test
-          save-if: true # TEMP-WARM-MEASURE
+          save-if: false
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
@@ -323,7 +323,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: windows-test
-          save-if: ${{ (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') && matrix.shard == 1 }} # TEMP-WARM-MEASURE
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.shard == 1 }}
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest

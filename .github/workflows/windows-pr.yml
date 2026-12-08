@@ -51,7 +51,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: windows-clippy
-          save-if: true # TEMP-WARM-MEASURE
+          save-if: false
       # Same command as the Windows clippy job in ci.yml.
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
@@ -74,7 +74,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           shared-key: windows-test
-          save-if: true # TEMP-WARM-MEASURE
+          save-if: false
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
