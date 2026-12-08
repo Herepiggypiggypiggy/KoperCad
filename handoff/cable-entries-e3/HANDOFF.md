@@ -1,6 +1,6 @@
 # Handoff: cable entries E3
 
-Branch `claude/project-thread-1thsbj` (repo kopercad). Open the PR from it; see PROGRESS.md for the head SHA.
+Branch `claude/project-thread-1thsbj`, PR #2589 (odd: odd lead, Main B), head 42a03042.
 
 Where things are
 - `crates/novo-layout/src/entry_work.rs` (all new logic), tests `crates/novo-layout/tests/entry_work.rs`.
