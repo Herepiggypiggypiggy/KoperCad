@@ -1,0 +1,54 @@
+@title Shift+N numbers four feeds L1 L2 L3 PE and five feeds L1 L2 L3 N PE
+@area Schematic
+# Feeds are placed left to right in an untitled project, selected with Ctrl+A, numbered with Shift+N.
+# Four feeds: no N yet. Five feeds: L1 L2 L3 N PE. The scene dump carries the potential names.
+fresh
+key ctrl+n
+wait 20
+key q
+wait 4
+text feed
+wait 6
+key Enter
+wait 6
+click 700 300
+wait 4
+click 800 300
+wait 4
+click 900 300
+wait 4
+click 1000 300
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 4
+key shift+n
+wait 10
+shot four-feeds-numbered
+expect_scene "feed L1"
+expect_scene "feed L2"
+expect_scene "feed L3"
+expect_scene "feed PE"
+expect_scene_not "feed N"
+expect_scene_not "feed L4"
+key q
+wait 4
+text feed
+wait 6
+key Enter
+wait 6
+click 1100 300
+wait 4
+key Escape
+wait 4
+key ctrl+a
+wait 4
+key shift+n
+wait 10
+shot five-feeds-numbered
+expect_scene "feed N"
+expect_scene "feed PE"
+expect_scene "feed L3"
+expect_scene_not "feed L4"
+check_layout
