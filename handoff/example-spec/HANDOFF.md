@@ -5,7 +5,7 @@ Branch `claude/project-thread-hkzz10`. Design: `docs/examples/PIPELINE.md` (PR 2
 Where things are
 - Spec format and checks: `crates/novo-examples/src/spec.rs`, `spec_validate.rs`; tests `crates/novo-examples/tests/spec.rs`.
 - Builder: `crates/novo-examples/src/build.rs`, on `gallery::kit`, `gallery::blocks` and `gallery::{prepare_cabinet, plan_cabinet}` (P2 moved the Kit down in PR 2585).
-- Door spec: `examples/roller-door/*.toml`, embedded by `novo_examples::spec::embedded::door()`.
+- Door spec: `examples/roller-door/*.toml`, embedded by `novo_examples::spec::embedded::roller_door()`.
 - CLI: `crates/novo-cli/src/commands/example.rs`.
 
 Spec files: example.toml (identity, potentials, pages, strips), devices.toml (generic articles, device data,
@@ -18,3 +18,8 @@ Traps
   the loop steps up until placed and `routes_clean`.
 - `examples/roller-door/*.toml` was generated from the old `door.rs`; edit the TOML now, not the Rust.
 - Door cabinet changed from 500x600 plate to the derived standard size (justified: sizes are derived).
+
+State: P1 is merged (PR 2590). Open follow-up: swap the builder's own step-up loop for the fit API of PR 2592
+(`size_and_place_where`, `candidates()`, `apply()`, `FitReport.accepted`) once it lands; the coordinator says when.
+Known door gaps for other lanes: cabinet fill 25 % against the 35..60 % rule (G-cabinet partial), no cable entries,
+heat limits missing on 3 devices. Windows lesson-replay test is a known flake (own thread).
