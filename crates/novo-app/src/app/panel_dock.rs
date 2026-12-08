@@ -89,7 +89,7 @@ fn list_id() -> egui::Id {
     egui::Id::new("dock_list")
 }
 
-fn list(ctx: &egui::Context) -> Vec<(String, u8)> {
+pub(super) fn list(ctx: &egui::Context) -> Vec<(String, u8)> {
     ctx.data_mut(|d| d.get_persisted(list_id()))
         .unwrap_or_default()
 }
@@ -313,7 +313,7 @@ fn rect_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_rect", slot.code()))
 }
 
-fn slot_rect(ctx: &egui::Context, slot: Slot) -> Option<egui::Rect> {
+pub(super) fn slot_rect(ctx: &egui::Context, slot: Slot) -> Option<egui::Rect> {
     ctx.data(|d| d.get_temp(rect_id(slot)))
 }
 
@@ -435,7 +435,7 @@ fn wanted_id(name: &str) -> egui::Id {
 }
 
 /// The size the body of a pane used last pass (content, not clipped).
-fn wanted(ctx: &egui::Context, name: &str) -> Option<egui::Vec2> {
+pub(super) fn wanted(ctx: &egui::Context, name: &str) -> Option<egui::Vec2> {
     ctx.data(|d| d.get_temp(wanted_id(name)))
 }
 
