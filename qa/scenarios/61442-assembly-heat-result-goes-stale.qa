@@ -17,6 +17,8 @@ click_text "Calculate heat rise"
 wait 10
 expect "heat calculation incomplete"
 expect_not "out of date"
+shot heat-kept
+check_layout
 key ctrl+k
 text Assembly
 wait 5
@@ -42,3 +44,4 @@ click_text "Temperature rise"
 wait 4
 expect "out of date"
 shot heat-stale
+check_layout

@@ -376,21 +376,46 @@ impl Parts {
         tx: &mut Tx<'_>,
         article: &Article,
     ) -> ModelResult<novo_core::PartId> {
+        let props: Vec<(String, f64)> = article
+            .props
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), *v))
+            .collect();
+        self.generic_part_of(
+            tx,
+            article.order,
+            article.description,
+            article.size,
+            article.loss_w,
+            &props,
+        )
+    }
+
+    /// [`Parts::generic_part`] for an article given as owned data (a spec file).
+    pub fn generic_part_of(
+        &mut self,
+        tx: &mut Tx<'_>,
+        order: &str,
+        description: &str,
+        size: (f64, f64, f64),
+        loss_w: f64,
+        props: &[(String, f64)],
+    ) -> ModelResult<novo_core::PartId> {
         let fresh = !self
             .made
-            .contains_key(&("Generic".to_owned(), article.order.to_owned()));
-        let part = self.part(tx, "Generic", article.order)?;
+            .contains_key(&("Generic".to_owned(), order.to_owned()));
+        let part = self.part(tx, "Generic", order)?;
         if fresh {
             tx.update::<novo_core::Part>(part, |p| {
-                p.description = article.description.into();
-                p.type_number = article.order.into();
-                let (w, h, d) = article.size;
+                p.description = description.into();
+                p.type_number = order.into();
+                let (w, h, d) = size;
                 if w > 0.0 {
                     for (key, value) in [("width_mm", w), ("height_mm", h), ("depth_mm", d)] {
                         p.properties.insert(key.into(), Value::Float(value));
                     }
                     p.properties
-                        .insert("power_loss_w".into(), Value::Float(article.loss_w));
+                        .insert("power_loss_w".into(), Value::Float(loss_w));
                     // A planning limit for the heat result: the 60 C most
                     // control gear is rated for in a cabinet.
                     p.properties
@@ -400,8 +425,8 @@ impl Parts {
                         Value::Text("estimated".into()),
                     );
                 }
-                for (key, value) in article.props {
-                    p.properties.insert((*key).into(), Value::Float(*value));
+                for (key, value) in props {
+                    p.properties.insert(key.clone(), Value::Float(*value));
                 }
             })?;
         }

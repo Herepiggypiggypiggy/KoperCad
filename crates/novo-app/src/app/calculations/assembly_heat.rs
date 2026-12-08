@@ -18,6 +18,11 @@ use novo_thermal::assembly::{
 
 use crate::app::model_labels::{Model, badge};
 
+/// Device or part property: temperature rise of the device's terminals at
+/// the rated current at 35 °C, K (maker or test). Re-rates the device above
+/// 35 °C ambient (clause 10.10.3.6).
+pub(in crate::app) const TESTED_RISE_KEY: &str = "tested_rise_k";
+
 /// What the user chooses; devices and sizes come from the project.
 #[derive(Debug, Clone, PartialEq)]
 pub(in crate::app) struct AssemblyForm {
@@ -42,6 +47,8 @@ pub(in crate::app) struct AssemblyForm {
     pub bar_k3: f64,
     pub bar_table_a: f64,
     pub bar_derate: bool,
+    /// Use the power wires the routing engine put in this cabinet's ducts.
+    pub project_wires: bool,
     pub with_wires: bool,
     pub wire_length_m: f64,
     pub wire_section_mm2: f64,
@@ -72,6 +79,7 @@ impl Default for AssemblyForm {
             bar_k3: 0.0,
             bar_table_a: 0.0,
             bar_derate: false,
+            project_wires: true,
             with_wires: false,
             wire_length_m: 20.0,
             wire_section_mm2: 2.5,
@@ -255,6 +263,18 @@ pub(in crate::app) fn devices_of(project: &Project, enclosure: StructureId) -> V
         d.loss_is_estimate = novo_thermal::bridge::device_loss_estimated(project, dev);
         d.rated_current_a = project.rated_current_a(did);
         d.is_breaker = breakers.contains(&id);
+        d.tested_rise_k = [&dev.properties]
+            .into_iter()
+            .chain(
+                dev.parts
+                    .iter()
+                    .filter_map(|p| project.get::<novo_core::Part>(*p).map(|p| &p.properties)),
+            )
+            .find_map(|props| match props.get(TESTED_RISE_KEY) {
+                Some(novo_core::Value::Float(f)) if f.is_finite() && *f > 0.0 => Some(*f),
+                Some(novo_core::Value::Int(i)) if *i > 0 => Some(*i as f64),
+                _ => None,
+            });
         d.max_ambient_c = match dev
             .properties
             .get(novo_thermal::bridge::keys::MAX_AMBIENT_C)
@@ -330,6 +350,10 @@ pub(in crate::app) fn build_input(project: &Project, form: &AssemblyForm) -> Res
             table_current_a: (form.bar_table_a > 0.0).then_some(form.bar_table_a),
             derate_orientation: form.bar_derate,
         });
+    }
+    if form.project_wires {
+        let (runs, _) = crate::app::heat::wires::cabinet_wire_runs(project, id);
+        input.conductors.extend(runs);
     }
     if form.with_wires {
         input.conductors.push(ConductorRun {
@@ -447,6 +471,7 @@ pub(in crate::app) fn tab(
     ui.horizontal(|ui| {
         ui.checkbox(&mut form.touched, "Surface is touched in service");
         ui.checkbox(&mut form.with_bars, "Add busbars");
+        ui.checkbox(&mut form.project_wires, "Wires from the project");
         ui.checkbox(&mut form.with_wires, "Add wiring");
     });
     if form.with_bars {

@@ -1,0 +1,39 @@
+@title Coil on a power feed card: Convert turns the one-pole contacts into one 3-pole device
+@area Schematic
+@sizes 1366x768
+click_text "New project"
+wait 20
+key q
+text m3
+key Return
+click 700 400
+wait 10
+key q
+text nc
+key Return
+drag 704 352 740 352 12
+wait 10
+key Escape
+shot contacts-above-motor
+click 703 383
+click 702 400
+wait 5
+click 720 383
+click 720 400
+wait 5
+click 737 383
+click 737 400
+wait 5
+key Escape
+shot wired
+click 711 348
+wait 10
+shot card
+check_layout
+expect "Convert to 3-pole"
+click_text "Convert to 3-pole"
+wait 10
+shot converted
+check_layout
+expect_scene contactors/main_3p
+expect_scene_not contacts/nc
