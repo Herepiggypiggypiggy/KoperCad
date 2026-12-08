@@ -1,0 +1,6 @@
+# Progress: M2 machine examples
+
+2026-12-08 19:10 UTC thread started; read pipeline, M1 handoff, scorecard (cranes 4/12 gates).
+2026-12-08 20:10 UTC spec extended (pin-named further symbols, properties, add-on blocks, device text props); cranes round trip.
+2026-12-08 20:40 UTC cranes built from spec folders; wiring, sim, golden, outputs, docs green; template README and command.
+2026-12-08 21:00 UTC local commit b883a14 on #2621; trial merge with #2592 gives heat margin 21.6 K. Waiting for both merges.

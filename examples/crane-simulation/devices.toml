@@ -57,6 +57,7 @@ generic = true
 reason = "brake contactor with a 48 V AC coil: the starter catalogue has 24 V DC and 230 V AC coils only"
 
 [article.props]
+max_ambient_c = 60.0
 ac3_current_a = 9.0
 poles = 2.0
 
@@ -69,6 +70,7 @@ generic = true
 reason = "contactor with a 48 V AC coil: the starter catalogue has 24 V DC and 230 V AC coils only"
 
 [article.props]
+max_ambient_c = 60.0
 ac3_current_a = 16.0
 poles = 3.0
 rated_power_kw = 7.5
@@ -82,6 +84,7 @@ generic = true
 reason = "main contactor with a 48 V AC coil: the starter catalogue has 24 V DC and 230 V AC coils only"
 
 [article.props]
+max_ambient_c = 60.0
 ac3_current_a = 25.0
 poles = 3.0
 rated_power_kw = 11.0
@@ -95,6 +98,7 @@ generic = true
 reason = "contactor with a 48 V AC coil: the starter catalogue has 24 V DC and 230 V AC coils only"
 
 [article.props]
+max_ambient_c = 60.0
 ac3_current_a = 9.0
 poles = 3.0
 rated_power_kw = 4.0
@@ -128,6 +132,7 @@ generic = true
 reason = "two-pole breaker: the starter catalogue has one and three pole breakers only"
 
 [article.props]
+max_ambient_c = 60.0
 poles = 2.0
 rated_current_a = 6.0
 
@@ -164,6 +169,7 @@ generic = true
 reason = "motor protection range 4 to 6.3 A: the starter catalogue has other ranges"
 
 [article.props]
+max_ambient_c = 60.0
 poles = 3.0
 rated_current_a = 6.3
 
@@ -176,6 +182,7 @@ generic = true
 reason = "motor protection range 9 to 14 A: the starter catalogue has other ranges"
 
 [article.props]
+max_ambient_c = 60.0
 poles = 3.0
 rated_current_a = 14.0
 
@@ -188,6 +195,7 @@ generic = true
 reason = "radio receiver output module: no maker data in the starter catalogue"
 
 [article.props]
+max_ambient_c = 55.0
 
 [[article]]
 id = "RADIO-RX-48VAC-14R"
@@ -198,6 +206,7 @@ generic = true
 reason = "radio receiver: no maker data in the starter catalogue"
 
 [article.props]
+max_ambient_c = 55.0
 
 [[article]]
 id = "RECT-BRAKE-400V"
@@ -208,6 +217,7 @@ generic = true
 reason = "brake rectifier: not in the starter catalogue"
 
 [article.props]
+max_ambient_c = 55.0
 
 [[article]]
 id = "RELAY-2CO-48VAC"
@@ -218,6 +228,7 @@ generic = true
 reason = "interposing relay with a 48 V AC coil: not in the starter catalogue"
 
 [article.props]
+max_ambient_c = 55.0
 
 [[article]]
 id = "SD-3P-32A"
@@ -228,6 +239,7 @@ generic = true
 reason = "32 A main switch: the starter catalogue has 25, 40, 63 and 100 A"
 
 [article.props]
+max_ambient_c = 60.0
 poles = 3.0
 rated_current_a = 32.0
 
@@ -240,6 +252,7 @@ generic = true
 reason = "control transformer: not in the starter catalogue"
 
 [article.props]
+max_ambient_c = 40.0
 rated_power_va = 400.0
 
 [[article]]
@@ -251,6 +264,7 @@ generic = true
 reason = "3 kW drive: the starter catalogue has 2.2 and 4 kW sizes only"
 
 [article.props]
+max_ambient_c = 50.0
 rated_current_a = 6.5
 rated_power_kw = 3.0
 
