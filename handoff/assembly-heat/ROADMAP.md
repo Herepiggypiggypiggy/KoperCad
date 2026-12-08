@@ -7,7 +7,9 @@ Done
 - Calculations > "Assembly heat" tab reading the project's enclosure, devices, losses, ratings and load factors.
 - QA scenario 614390.
 
-Next (in order)
+Next (in order; status 2026-12-08)
+- DONE: item 1 (lane C stores the verdict as `assembly.heat`, `assembly_doc::keep_heat_result`) and item 2 (wires from the project, #2546), item 5 terminal rise via `tested_rise_k` (#2546).
+- OPEN: item 3 busbars from project objects (no busbar entity exists yet), item 4 licensed-table comparison and the TR 60890 curve route (blocked: the standard is not in the Normen folder), Annex L (not read yet), single-compartment route 10.10.4.2.
 1. Lane C: read `Report` / `report_text` into the verification record (item "temperature rise 10.10") once novo-assembly lands. Keep `Verdict` as the contract.
 2. Conductor losses from real wires: the wire sizing lane knows length and current per wire; feed `ConductorRun` per wire instead of the typed total.
 3. Busbars from project objects when they exist; check Annex K tables in the licensed copy and compare.

@@ -72,6 +72,11 @@ impl CalcWindow {
         &self.assembly
     }
 
+    #[cfg(test)]
+    pub(in crate::app) fn assembly_form_mut(&mut self) -> &mut assembly_heat::AssemblyForm {
+        &mut self.assembly
+    }
+
     /// The sheet last built, for tests.
     #[cfg(test)]
     pub(super) fn sheet(&self) -> Option<&CalcSheet> {

@@ -68,3 +68,155 @@ fn a_record_in_the_project_shows_in_the_design_tab_and_exports() {
     assert!(bytes.starts_with(b"%PDF"), "not a PDF");
     assert!(bytes.len() > 1500);
 }
+
+// ---- the stored heat result goes stale with every input of the calculation ----
+
+mod stale {
+    use super::*;
+    use crate::app::calculations::CalcWindow;
+    use crate::app::calculations::assembly_heat::{self as heat, AssemblyForm};
+    use novo_checks::assembly::heat as stored;
+    use novo_core::{Device, StructureId};
+    use novo_thermal::assembly::Grouping;
+
+    /// A project with a kept heat result computed with bars and wiring typed
+    /// (so their numbers matter), the Calculations window open on that form.
+    fn kept() -> (tempfile::TempDir, Drive) {
+        let (dir, mut d) = drive();
+        let mut win = CalcWindow::default();
+        {
+            let f = win.assembly_form_mut();
+            f.with_bars = true;
+            f.with_wires = true;
+        }
+        d.app.wb.engineering.calculations = Some(win);
+        d.app.keep_heat_result();
+        assert!(
+            stored::read(d.doc().project()).is_some(),
+            "a result is kept"
+        );
+        assert!(!is_stale(&d), "fresh result is not stale");
+        (dir, d)
+    }
+
+    fn is_stale(d: &Drive) -> bool {
+        let project = d.doc().project();
+        let now = super::super::heat_now(d.app.wb.engineering.calculations.as_ref(), project);
+        stored::read(project).unwrap().stale(now.as_deref())
+    }
+
+    fn form_change(name: &str, change: impl FnOnce(&mut AssemblyForm)) {
+        let (_dir, mut d) = kept();
+        change(
+            d.app
+                .wb
+                .engineering
+                .calculations
+                .as_mut()
+                .unwrap()
+                .assembly_form_mut(),
+        );
+        assert!(is_stale(&d), "changing {name} makes the result stale");
+    }
+
+    fn placed(d: &Drive) -> (StructureId, u64) {
+        let project = d.doc().project();
+        let enc = heat::enclosures(project)[0].0;
+        let id = novo_layout::model::load(project, enc).unwrap().placements[0].id;
+        (enc, id)
+    }
+
+    #[test]
+    fn every_form_input_matters() {
+        form_change("ambient", |f| f.ambient_c += 5.0);
+        form_change("diversity", |f| f.diversity = 0.7);
+        form_change("top factor", |f| f.top_factor += 0.1);
+        form_change("assembly rating", |f| f.rated_a = 63.0);
+        form_change("touched surface", |f| f.touched = true);
+        form_change("installation", |f| f.installation = 2);
+        for i in 0..4 {
+            form_change("a statement", move |f| f.stated[i] = true);
+        }
+        form_change("bar width", |f| f.bar_width_mm += 10.0);
+        form_change("bar thickness", |f| f.bar_thickness_mm += 1.0);
+        form_change("bar length", |f| f.bar_length_m += 0.5);
+        form_change("bar current", |f| f.bar_current_a += 50.0);
+        form_change("bar count", |f| f.bar_count += 1.0);
+        form_change("bar k3", |f| f.bar_k3 = 0.9);
+        form_change("bar table current", |f| f.bar_table_a = 500.0);
+        form_change("bar orientation", |f| f.bar_derate = true);
+        form_change("wire length", |f| f.wire_length_m += 5.0);
+        form_change("wire section", |f| f.wire_section_mm2 = 4.0);
+        form_change("wire current", |f| f.wire_current_a += 2.0);
+        form_change("wire count", |f| f.wire_count += 1.0);
+        form_change("wire 30 degree current", |f| f.wire_i30_a = 30.0);
+        form_change("wire grouping", |f| f.wire_grouping = Grouping::Spaced);
+        form_change("bars removed", |f| f.with_bars = false);
+        form_change("wires removed", |f| f.with_wires = false);
+    }
+
+    #[test]
+    fn the_enclosure_size_matters() {
+        let (_dir, mut d) = kept();
+        let (enc, _) = placed(&d);
+        let mut e = novo_layout::model::enclosure_of(d.doc().project(), enc).unwrap();
+        e.width += 100.0;
+        d.app
+            .backend
+            .document_mut()
+            .unwrap()
+            .transact("wider", |tx| novo_layout::model::set_enclosure(tx, enc, &e))
+            .unwrap();
+        assert!(is_stale(&d));
+    }
+
+    #[test]
+    fn a_device_loss_or_load_matters() {
+        for (name, key, value) in [
+            ("device loss", "power_loss_w", 123.0),
+            ("device load factor", "load_factor", 0.4),
+        ] {
+            let (_dir, mut d) = kept();
+            let (_, id) = placed(&d);
+            d.app
+                .backend
+                .document_mut()
+                .unwrap()
+                .transact(name, |tx| {
+                    tx.update::<Device>(novo_core::DeviceId::from(id), |dev| {
+                        dev.properties.insert(key.into(), Value::Float(value));
+                    })
+                })
+                .unwrap();
+            assert!(is_stale(&d), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_result_without_an_enclosure_to_compute_for_is_stale() {
+        let (_dir, mut d) = kept();
+        // Nothing can be built for a missing enclosure: stale, not a pass.
+        let project = d.doc().project();
+        let h = stored::read(project).unwrap();
+        assert!(h.stale(None));
+        d.app.wb.engineering.calculations = None;
+        // Closed window: the form kept with the result is compared, so the
+        // unchanged project is still fresh.
+        assert!(!is_stale(&d));
+    }
+
+    #[test]
+    fn the_kept_form_survives_the_text_round_trip() {
+        let f = AssemblyForm {
+            ambient_c: 41.5,
+            stated: [true, false, true, false],
+            with_bars: true,
+            bar_derate: true,
+            wire_grouping: Grouping::Touching,
+            installation: 1,
+            enclosure: Some(StructureId::from(7)),
+            ..AssemblyForm::default()
+        };
+        assert_eq!(AssemblyForm::from_text(&f.to_text()), f);
+    }
+}

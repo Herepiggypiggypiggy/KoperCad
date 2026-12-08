@@ -297,6 +297,7 @@ pub const MOVED: &[&str] = &[
     "cabinet.rules",
     "cabinet.plate",
     "cabinet.cutlist",
+    "cabinet.entries",
     "cabinet.arrange_all",
     "cabinet.arrange_onto_rail",
     "cabinet.arrange_rails",

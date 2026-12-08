@@ -111,6 +111,23 @@ impl NovoApp {
                 let a = novo_canvas::text_audit::audit(s.scene());
                 json!({
                     "labels": a.labels,
+                    // How often each device tag is drawn, as tokens for `expect_scene` (a
+                    // quote cannot be typed in a scenario): `drawn -K1 x1`.
+                    "tags_drawn": symbols
+                        .iter()
+                        .filter_map(|v| v["tag"].as_str())
+                        .collect::<std::collections::BTreeSet<_>>()
+                        .into_iter()
+                        .map(|tag| {
+                            let n = s
+                                .scene()
+                                .iter()
+                                .flat_map(|(_, it)| it.labels.iter())
+                                .filter(|l| l.text == tag)
+                                .count();
+                            format!("drawn {tag} x{n}")
+                        })
+                        .collect::<Vec<_>>(),
                     "text_on_text": a.text_on_text.len(),
                     "text_on_symbol": a.text_on_ink.len(),
                     "text_on_wire": a.text_on_wire.len(),

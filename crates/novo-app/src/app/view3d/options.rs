@@ -631,7 +631,7 @@ mod tests {
         }
         assert!(!d.app.cabinet.heat.on);
         assert!(!visible(&ctx, "view3d_heat_panel"), "the panel goes");
-        assert!(!visible(&ctx, "view3d_vents"), "the vents panel goes");
+        assert!(!visible(&ctx, "view3d_vents"), "no separate vents panel");
     }
 
     #[test]
