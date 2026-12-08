@@ -393,6 +393,15 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
                 .into(),
         });
     };
+    if let Some(c) = sizes.iter().find(|s| s.name == used) {
+        for e in &spec.cabinet.entries {
+            tx.set_property(
+                cab,
+                novo_layout::entries::key(&e.name),
+                Some(novo_core::Value::Text(e.text(c.plate_width, c.plate_height))),
+            )?;
+        }
+    }
     state_supply(tx, spec)?;
     if !spec.example.safety_functions.is_empty() {
         novo_checks::standards::set_info_property(

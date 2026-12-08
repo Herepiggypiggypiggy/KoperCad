@@ -375,6 +375,58 @@ pub struct CabinetFile {
     /// Distance in front of the cabinet kept free, mm.
     #[serde(default = "default_front")]
     pub front_clearance_mm: f64,
+    /// Named cable entries (glands and holes), placed on the plate edge once the size is derived.
+    #[serde(default, rename = "entry")]
+    pub entries: Vec<EntrySpec>,
+}
+
+/// One cable entry of the enclosure. Its position is a share along the wall, so it follows the
+/// derived plate size.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EntrySpec {
+    /// The entry's name (`e1`); stored as the structure property `entry.<name>`.
+    pub name: String,
+    /// bottom, top, left, right, roof or floor.
+    pub wall: String,
+    /// Position along the wall, 0.0 (left or top end) to 1.0.
+    pub along: f64,
+    /// A gland name (`M32`) or `hole D` for a plain hole of D mm.
+    pub size: String,
+    /// Order number of the gland, for the parts list.
+    #[serde(default)]
+    pub part: Option<String>,
+    /// An EMC gland with 360 degree contact to the cable screen.
+    #[serde(default)]
+    pub shield: bool,
+    /// Cable tags this entry takes; empty lets the assignment choose.
+    #[serde(default)]
+    pub cables: Vec<String>,
+}
+
+impl EntrySpec {
+    /// The property text of the entry for a plate of `width` x `height` mm (the form
+    /// `novo_layout::entries::Entry::parse` reads).
+    pub fn text(&self, width: f64, height: f64) -> String {
+        let a = self.along.clamp(0.0, 1.0);
+        let (x, y) = match self.wall.as_str() {
+            "top" | "roof" => (a * width, 0.0),
+            "left" => (0.0, a * height),
+            "right" => (width, a * height),
+            _ => (a * width, height),
+        };
+        let mut t = format!("{} {:.0} {:.0} {}", self.wall, x, y, self.size);
+        if let Some(p) = &self.part {
+            t += &format!(" part {p}");
+        }
+        if self.shield {
+            t += " shield";
+        }
+        if !self.cables.is_empty() {
+            t += &format!(" cables {}", self.cables.join(","));
+        }
+        t
+    }
 }
 
 fn default_free_space() -> f64 {
@@ -401,6 +453,7 @@ impl Default for CabinetFile {
             ambient_max_c: default_ambient(),
             inside_max_c: default_inside(),
             front_clearance_mm: default_front(),
+            entries: Vec::new(),
         }
     }
 }
@@ -567,5 +620,17 @@ pub mod embedded {
             cabinet: include_str!("../../../examples/pump-station/cabinet.toml"),
         })
         .expect("the embedded pump station spec parses (checked by a test)")
+    }
+
+    /// The motor control centre example.
+    pub fn motor_control_centre() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/motor-control-centre/example.toml"),
+            devices: include_str!("../../../examples/motor-control-centre/devices.toml"),
+            drawing: include_str!("../../../examples/motor-control-centre/drawing.toml"),
+            wiring: include_str!("../../../examples/motor-control-centre/wiring.toml"),
+            cabinet: include_str!("../../../examples/motor-control-centre/cabinet.toml"),
+        })
+        .expect("the embedded motor control centre spec parses (checked by a test)")
     }
 }
