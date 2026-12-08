@@ -3,7 +3,7 @@ name: CI
 # Sized for the free Actions allowance (2000 minutes a month on a free
 # private repo; Windows minutes count double):
 # - Linux fmt, clippy and tests on every pull request and every push to main,
-#   as parallel jobs (lint, workspace tests, five novo-cfd test shards; the
+#   as parallel jobs (lint, workspace tests, seven novo-cfd test shards; the
 #   shards are skipped on pull requests that cannot affect novo-cfd).
 # - Windows (the slow, double-priced one) only on main pushes, a nightly run
 #   and manual dispatch, never per pull request. The experimental build is
@@ -127,12 +127,10 @@ jobs:
       # The workspace test build fills the runner disk ("No space left on
       # device" while linking novo-cli). Remove preinstalled tooling this
       # project never uses before building; it frees about 25 GB.
-      - name: Free disk space
+      - name: Free disk space (in the background, while checkout and the cache restore run)
         run: |
           df -h /
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
-          sudo docker image prune --all --force || true
-          df -h /
+          nohup sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost > /dev/null 2>&1 &
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -145,6 +143,10 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
+      - name: Wait for the disk cleanup
+        run: |
+          while pgrep -x rm > /dev/null; do sleep 2; done
+          df -h /
       - run: cargo nextest run --workspace --exclude novo-cfd --no-fail-fast --partition count:${{ matrix.shard }}/4
       - if: matrix.shard == 1
         run: cargo test --workspace --exclude novo-cfd --doc
@@ -161,7 +163,7 @@ jobs:
           echo "workspace test shards: ${{ needs.test.result }}"
           [ "${{ needs.test.result }}" = success ]
 
-  # novo-cfd holds the physics validation runs (minutes each). Five shards by test binary: the
+  # novo-cfd holds the physics validation runs (minutes each). Seven shards by test binary (the two slowest tests, 7 and 10 minutes, get one each): the
   # heavy validation binaries are grouped by measured time (run 48023847347: the slowest tests are
   # 1 to 5 minutes each) and the last shard runs every other test, so a new test binary is
   # always in exactly one shard. (A round-robin cut by test put four of them in one shard.)
@@ -184,8 +186,12 @@ jobs:
             filter: 'binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented)'
           - name: radiation, transient, fan
             filter: 'binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan)'
+          - name: fan cabinet
+            filter: 'test(fan_cooled_cabinet_steady_agrees_with_the_march)'
+          - name: fan cabinet porous duct
+            filter: 'test(fan_cabinet_with_a_porous_duct_steady_agrees_with_the_march)'
           - name: rest
-            filter: 'not (binary(duct_compare) | binary(flow_heated_cavity) | binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet) | binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented) | binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan))'
+            filter: 'not (test(fan_cooled_cabinet_steady_agrees_with_the_march) | test(fan_cabinet_with_a_porous_duct_steady_agrees_with_the_march) | binary(duct_compare) | binary(flow_heated_cavity) | binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet) | binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented) | binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan))'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -308,6 +314,11 @@ jobs:
 
   windows-test:
     name: windows tests ${{ matrix.shard }}/4
+    env:
+      # CI only (the shipped build keeps the MSVC linker): rust-lld links the 419 test binaries
+      # faster. A target rustflags variable replaces the ones in .cargo/config.toml, so crt-static
+      # is repeated here.
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static -C linker=rust-lld -C linker-flavor=lld-link
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: windows-latest

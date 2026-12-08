@@ -57,6 +57,9 @@ jobs:
 
   tests:
     name: windows tests ${{ matrix.shard }}/3
+    env:
+      # Same as the Windows test jobs in ci.yml (CI only; crt-static repeated from .cargo/config.toml).
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static -C linker=rust-lld -C linker-flavor=lld-link
     runs-on: windows-latest
     timeout-minutes: 60
     strategy:
