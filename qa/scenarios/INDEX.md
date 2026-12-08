@@ -914,6 +914,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2525-standards-conductor-and-terminal-rules | Standards check: the conductor and terminal rules (minimum section, voltage drop, supply and PE terminals) are listed | Check | both |  | 20 | - |
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both | env | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both | env | 28 | - |
+| 252910-centre-replaces-the-canvas-and-back-returns | Centre class: the Export centre replaces the drawing area, Back returns to it | Layout | both | env | 23 | - |
 | 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
 | 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |
 | 2555-standards-list-fills-the-pane-1366 | Standards check: the rule list uses the height of the pane instead of a short strip (1366) | Check | 1366x768 |  | 16 | - |
