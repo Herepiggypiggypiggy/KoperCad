@@ -144,4 +144,47 @@ fn main() {
     let _ = std::fs::remove_file(&path);
     Session::create(&path, doc.project()).expect("project file");
     println!("wrote {}", path.display());
+
+    // A 230 V feed on a drive part made for 3 x 400 V: the input voltage
+    // does not fit (Check > Issues, "Part too small").
+    let mut doc = Document::default();
+    doc.transact("Drive input", |tx| {
+        let mut b = Builder {
+            tx,
+            catalog: &catalog,
+        };
+        let opts = PlaceOptions {
+            parent: DeviceTag::parse("-T1").ok(),
+            ..PlaceOptions::new()
+        };
+        let page = b.page("1")?;
+        b.put(
+            page,
+            "iec/drives/frequency_converter",
+            (100.0, 60.0),
+            (Rotation::R0, false),
+            &opts,
+        );
+        Ok(())
+    })
+    .expect("fixture builds");
+    let t1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string() == "-T1")
+        .expect("-T1")
+        .id;
+    doc.execute(novo_core::Command::SetProperty {
+        target: t1.into(),
+        key: "input_voltage_v".into(),
+        value: Some(Value::Float(230.0)),
+    })
+    .unwrap();
+    let drive = starter.find("Generic", "GEN-VFD-1K5").expect("GEN-VFD-1K5");
+    let command = assign_part(doc.project(), &[t1], drive, AssignMode::Replace).expect("assign");
+    doc.execute(command).unwrap();
+    let path = out.join("drive-input-voltage-too-low.kopercad");
+    let _ = std::fs::remove_file(&path);
+    Session::create(&path, doc.project()).expect("project file");
+    println!("wrote {}", path.display());
 }

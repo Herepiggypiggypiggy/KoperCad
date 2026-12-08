@@ -401,3 +401,12 @@ fn a_reopened_project_runs_its_embedded_cog_without_a_library_and_a_hostile_file
     assert!(d.app.wb.live.cogs.pending.is_empty());
     assert!(d.app.wb.live.cogs.bench_mut().issues().is_empty());
 }
+
+#[cfg(unix)]
+#[test]
+fn a_helper_started_for_the_folder_is_waited_for() {
+    let handle = super::spawn_reaped(std::process::Command::new("true")).unwrap();
+    // The waiting thread ends once the child has been reaped.
+    handle.join().unwrap();
+    assert!(super::spawn_reaped(std::process::Command::new("no-such-helper-kc")).is_err());
+}
