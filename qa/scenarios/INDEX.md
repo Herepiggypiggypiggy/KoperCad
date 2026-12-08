@@ -731,6 +731,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21403-shortcut-sheet-lists-the-favourite-digits | Shortcut sheet lists the favourite digits 1 to 9 and finds them by search | Shell | both |  | 13 | - |
 | 21404-place-ghost-is-dropped-by-escape | Place macro: the circuit on the pointer is dropped by Esc and nothing is placed | Schematic | both |  | 26 | - |
 | 215-whatif-leaves-heat-panel | Cooling what-if: the window leaves the Heat panel and the 3D picture usable | 3D | both |  | 24 | - |
+| 21500-schematic-bottom-tool-bar | Schematic: the tools sit in a bar along the bottom edge, and move left and back | Schematic | both |  | 18 | - |
 | 21501-grid-dots-visible-at-scale-15 | Grid dots stay visible at display scale 1.5: minor dot 2 px, major 3 px wide | Schematic | both | env | 5 | - |
 | 21502-grid-dots-visible-at-scale-20 | Grid dots stay visible at display scale 2: minor dot 2 px, major 4 px wide | Schematic | both | env | 5 | - |
 | 21503-grid-dots-visible-at-scale-30 | Grid dots stay visible at display scale 3: minor dot 4 px, major 6 px wide | Schematic | both | env | 5 | - |
@@ -755,6 +756,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21619-wire-end-markers-keep-a-screen-size-1920 | (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1920x1080 |  | 10 | - |
 | 21621-interruption-menu-goes-to-partner | Right click on an interruption point offers Go to partner | Schematic | 1366x768 |  | 19 | - |
 | 21622-interruption-menu-goes-to-partner-1920 | Right click on an interruption point offers Go to partner | Schematic | 1920x1080 |  | 19 | - |
+| 21631-click-on-a-wire-run-shows-1-wire-in-the-status-bar | Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1366x768 |  | 37 | - |
+| 21632-click-on-a-wire-run-shows-1-wire-in-the-status-bar-1920 | (1920) Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1920x1080 |  | 37 | - |
 | 21651-two-open-ended-halves-of-a-square-join-at-their-corners | Two wires drawn by double click, meeting at their ends, join with no open end left | Schematic | 1366x768 |  | 33 | - |
 | 21652-two-open-ended-halves-of-a-square-join-at-their-corners-1920 | (1920) Two wires drawn by double click, meeting at their ends, join with no open end left | Schematic | 1920x1080 |  | 33 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
@@ -939,6 +942,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
+| 26110-crane-wires-stay-in-ducts | Cabinet: wires run inside the ducts, none is drawn beside them | Cabinet | both |  | 21 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |

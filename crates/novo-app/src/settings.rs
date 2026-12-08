@@ -95,6 +95,9 @@ pub struct Settings {
     /// Words beside the dock icons: `""` (auto: when the canvas has room),
     /// `"always"` or `"never"` (icons only, names stay in the tooltips).
     pub dock_labels: String,
+    /// The Schematic tools sit on the left edge (the rail) instead of the
+    /// bottom edge (the tool bar, the default).
+    pub tools_left: bool,
     /// Whether the tool rail shows icon, name and key (the button at its foot).
     pub rail_expanded: bool,
     /// The interface size in percent: 100 (empty or 0), 125, 150 or 200,
