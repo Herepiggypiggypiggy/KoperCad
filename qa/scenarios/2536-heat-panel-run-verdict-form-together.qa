@@ -1,0 +1,48 @@
+@title 3D Heat panel (2536): Run, the verdict and an opened opening form are on screen together
+@area 3D
+@sizes 1366x768 1920x1080
+# Guard for the one heat panel: Setup is a section of the Heat panel (on main the openings sit in a separate Vents and fans window with its own Undo), and the Run button, the verdict and the opened form of an opening all show at once.
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+# Opening Heat on a small cabinet starts an automatic run, which greys out the Quality row: stop it first.
+click_text Cancel
+wait 10
+# With Auto on a stopped run starts again at once and greys out the Quality row: switch Auto off and stop the run again.
+click_text Auto #1
+wait 10
+wait 30
+try click_text Cancel
+wait 30
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 200
+expect_not "Preliminary"
+move 700 650
+wait 10
+click_text "Cooling selection"
+wait 10
+shot proposal
+expect "Cooling selection proposes"
+check_layout
+click_text "Add the filter fan and a grille to the cabinet"
+wait 20
+shot added
+expect "Already added"
+expect "Setup"
+expect "Display"
+click_text "Filter fan, in the door"
+wait 10
+expect "Simulate"
+expect "Too hot"
+expect "Free area"
+shot run-verdict-and-form
+check_layout
