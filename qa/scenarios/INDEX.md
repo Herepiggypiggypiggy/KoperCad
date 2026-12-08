@@ -909,7 +909,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 25 | - |
 | 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |
 | 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
-| 25100-cabinet-entries-drill-plan | Cable entries: glands and the gland plate are in the hand drilling plan (cabinet with entries) | Cabinet | both |  | 19 | - |
+| 25100-cabinet-entries-drill-plan-1366 | Cable entries: glands and the gland plate are in the hand drilling plan (cabinet with entries, 1366x768) | Cabinet | 1366x768 |  | 18 | - |
+| 25100b-cabinet-entries-drill-plan-1920 | Cable entries: glands and the gland plate are in the hand drilling plan (cabinet with entries, 1920x1080) | Cabinet | 1920x1080 |  | 18 | - |
 | 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
 | 2523-breaker-voltage-too-low-issue | Issues lists "Part too small" for a 230/400 V breaker on a 690 V circuit | Parts | both |  | 11 | - |
 | 2525-standards-conductor-and-terminal-rules | Standards check: the conductor and terminal rules (minimum section, voltage drop, supply and PE terminals) are listed | Check | both |  | 20 | - |

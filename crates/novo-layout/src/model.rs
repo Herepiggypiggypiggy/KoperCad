@@ -327,9 +327,6 @@ pub fn load(project: &Project, id: StructureId) -> Option<CabinetLayout> {
     }
     (layout.openings, layout.opening_problems) = openings_of(project, id);
     (layout.entries, layout.entry_plates, layout.entry_problems) = entries_of(project, id);
-    for p in &layout.entry_plates {
-        layout.surface_sizes.insert(p.sheet(), (p.w, p.h));
-    }
     let known = surface_names(project, id, layout.enclosure.as_ref(), &layout.plate);
     layout
         .opening_problems
@@ -370,6 +367,9 @@ pub fn load(project: &Project, id: StructureId) -> Option<CabinetLayout> {
             .iter()
             .map(|s| (s.name.clone(), (s.width, s.height)))
             .collect();
+    }
+    for p in &layout.entry_plates {
+        layout.surface_sizes.insert(p.sheet(), (p.w, p.h));
     }
     let door_ids = place_off_plate(project, id, &mut layout);
     layout.door_devices = layout

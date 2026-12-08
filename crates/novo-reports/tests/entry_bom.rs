@@ -69,9 +69,15 @@ fn a_stored_project_gives_the_layout_its_entries_and_the_drill_table_their_holes
     let (p, id) = project(&[
         ("entry.g1", "bottom 100 790 M25"),
         ("entry.broken", "sideways 1 2 M25"),
+        ("entryplate.gp", "bottom 80 770 120 60"),
     ]);
     let layout = novo_layout::model::load(&p, id).unwrap();
     assert_eq!(layout.entries.len(), 1);
+    // The gland plate's own drill sheet has the plate's size, not the mounting plate's.
+    assert_eq!(
+        layout.surface_sizes.get("gland plate gp"),
+        Some(&(120.0, 60.0))
+    );
     assert!(
         layout
             .entry_problems
