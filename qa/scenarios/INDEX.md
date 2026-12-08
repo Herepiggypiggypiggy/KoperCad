@@ -615,7 +615,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21077-scale-frames | 600-page project: frame times while panning and zooming | Scale | both | slow | 20 | - |
 | 21078-workshop-pack-files | Workshop pack: every file it writes is kept for inspection | Reports | both |  | 17 | - |
 | 21079-palette-cutout-search | Ctrl+K finds the drilling template and cut-out cards (door, cut-out, drill template) | Reports | both |  | 25 | - |
-| 2108-view-cabinet-route-all | View > Cabinet: Route all wires sits beside Place all | Cabinet | both |  | 9 | - |
+| 2108-view-cabinet-route-all | Cabinet: Route all sits beside Place all (View > Cabinet no longer repeats them, one home per command) | Cabinet | both |  | 8 | - |
 | 21080-workshop-cutout-cards | Workshop pack with door cut-outs: cut-out cards kept for inspection | Reports | both |  | 12 | - |
 | 21081-plate-drawing-files | Plate drawing with its drill table: PDF and DXF kept for inspection | Cabinet | both |  | 21 | - |
 | 21082-wire-test-sheet | Commissioning: Wire test tab lists wires in wiring order, a bad reading becomes a punch item | Commissioning | both |  | 27 | - |
