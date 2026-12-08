@@ -1,0 +1,427 @@
+card = []
+
+[[article]]
+id = "CABLE-3X0.75"
+description = "Sensor cable 3x0.75 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "CABLE-4G1.5"
+description = "Motor cable 4G1.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "CABLE-5G2.5"
+description = "Power cable 5G2.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "CONT-3P-9A-24VDC"
+description = "Contactor 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC"
+size = [45.0, 85.0, 93.0]
+loss_w = 2.5
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+ac3_current_a = 9.0
+poles = 3.0
+rated_power_kw = 4.0
+
+[[article]]
+id = "ESTOP-22MM-2NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "LAMP-22MM-AM-24V"
+description = "Pilot light 22 mm, amber, LED, 24 V"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "LAMP-22MM-GN-24V"
+description = "Pilot light 22 mm, green, LED, 24 V"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "LAMP-22MM-RD-24V"
+description = "Pilot light 22 mm, red, LED, 24 V"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.1
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "MCB-2P-C6"
+description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+size = [36.0, 90.0, 70.0]
+loss_w = 3.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+poles = 2.0
+rated_current_a = 6.0
+
+[[article]]
+id = "MOTOR-1.1KW-4P-IE3"
+description = "Three phase induction motor 1.1 kW, 4 pole, IE3, geared"
+size = [160.0, 140.0, 330.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+rated_current_a = 2.6
+rated_power_kw = 1.1
+
+[[article]]
+id = "MOTOR-2.2KW-4P-IE3"
+description = "Three phase induction motor 2.2 kW, 4 pole, IE3"
+size = [200.0, 160.0, 290.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+rated_current_a = 4.8
+rated_power_kw = 2.2
+
+[[article]]
+id = "MPCB-2.5-4A"
+description = "Motor protection circuit breaker, 2.5 to 4 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 4.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+poles = 3.0
+rated_current_a = 4.0
+
+[[article]]
+id = "MPCB-4-6.3A"
+description = "Motor protection circuit breaker, 4 to 6.3 A, with trip contact"
+size = [45.0, 97.0, 97.0]
+loss_w = 5.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+poles = 3.0
+rated_current_a = 6.3
+
+[[article]]
+id = "PB-22MM-GN-1NO"
+description = "Push button 22 mm, green, 1 NO"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "PB-22MM-RD-1NC"
+description = "Push button 22 mm, red, 1 NC"
+size = [40.0, 60.0, 60.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "PHOTO-RET-PNP-NO"
+description = "Photoelectric sensor, retro-reflective, PNP, 1 NO, 5 m"
+size = [20.0, 50.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "PSU-24V-5A"
+description = "Power supply 24 V DC, 5 A, 230 V AC input, DIN rail"
+size = [45.0, 125.0, 120.0]
+loss_w = 12.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+rated_current_a = 5.0
+
+[[article]]
+id = "RELAY-1CO-24VDC"
+description = "Interface relay 1 changeover, 24 V DC coil"
+size = [15.0, 78.0, 70.0]
+loss_w = 0.5
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "SD-3P-32A"
+description = "Switch-disconnector 3 pole, 32 A, lockable handle"
+size = [54.0, 90.0, 70.0]
+loss_w = 5.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+poles = 3.0
+rated_current_a = 32.0
+
+[[article]]
+id = "TIMER-ON-24VDC"
+description = "Timing relay, on-delay 0.1 to 30 s, 24 V DC"
+size = [22.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[device]]
+tag = "=CNV+CAB-Q0"
+description = "Main switch"
+article = "SD-3P-32A"
+
+
+[[device]]
+tag = "=CNV+CAB-Q10"
+description = "Control supply breaker"
+article = "MCB-2P-C6"
+
+
+[[device]]
+tag = "=CNV+CAB-G1"
+description = "24 V DC power supply"
+article = "PSU-24V-5A"
+
+[device.props]
+output_voltage_v = 24.0
+
+[[device]]
+tag = "=CNV+CAB-Q1"
+description = "Belt 1 (infeed) motor protection"
+article = "MPCB-2.5-4A"
+
+
+[[device]]
+tag = "=CNV+CAB-K1"
+description = "Belt 1 (infeed) contactor"
+article = "CONT-3P-9A-24VDC"
+
+
+[[device]]
+tag = "=CNV+FLD-M1"
+description = "Belt 1 (infeed) 1.1 kW"
+article = "MOTOR-1.1KW-4P-IE3"
+
+[device.props]
+power_kw = 1.1
+
+[[device]]
+tag = "=CNV+CAB-Q2"
+description = "Belt 2 (transfer) motor protection"
+article = "MPCB-2.5-4A"
+
+
+[[device]]
+tag = "=CNV+CAB-K2"
+description = "Belt 2 (transfer) contactor"
+article = "CONT-3P-9A-24VDC"
+
+
+[[device]]
+tag = "=CNV+FLD-M2"
+description = "Belt 2 (transfer) 1.1 kW"
+article = "MOTOR-1.1KW-4P-IE3"
+
+[device.props]
+power_kw = 1.1
+
+[[device]]
+tag = "=CNV+CAB-Q3"
+description = "Belt 3 (discharge) motor protection"
+article = "MPCB-4-6.3A"
+
+
+[[device]]
+tag = "=CNV+CAB-K3"
+description = "Belt 3 (discharge) contactor"
+article = "CONT-3P-9A-24VDC"
+
+
+[[device]]
+tag = "=CNV+FLD-M3"
+description = "Belt 3 (discharge) 2.2 kW"
+article = "MOTOR-2.2KW-4P-IE3"
+
+[device.props]
+power_kw = 2.2
+
+[[device]]
+tag = "=CNV+FLD-B1"
+description = "Belt 1 full"
+article = "PHOTO-RET-PNP-NO"
+
+
+[[device]]
+tag = "=CNV+FLD-B2"
+description = "Transfer occupied"
+article = "PHOTO-RET-PNP-NO"
+
+
+[[device]]
+tag = "=CNV+FLD-B3"
+description = "End of line full"
+article = "PHOTO-RET-PNP-NO"
+
+
+[[device]]
+tag = "=CNV+CAB-S0"
+description = "Emergency stop"
+article = "ESTOP-22MM-2NC"
+
+
+[[device]]
+tag = "=CNV+CAB-S1"
+description = "Line stop"
+article = "PB-22MM-RD-1NC"
+
+
+[[device]]
+tag = "=CNV+CAB-K14"
+description = "Motor protection healthy relay"
+article = "RELAY-1CO-24VDC"
+
+
+[[device]]
+tag = "=CNV+CAB-S2"
+description = "Line start"
+article = "PB-22MM-GN-1NO"
+
+
+[[device]]
+tag = "=CNV+CAB-K10"
+description = "Line run relay"
+article = "RELAY-1CO-24VDC"
+
+
+[[device]]
+tag = "=CNV+CAB-K11"
+description = "Belt 2 start delay"
+article = "TIMER-ON-24VDC"
+
+
+[[device]]
+tag = "=CNV+CAB-K12"
+description = "Belt 1 start delay"
+article = "TIMER-ON-24VDC"
+
+
+[[device]]
+tag = "=CNV+CAB-K13"
+description = "Belt 1 full relay"
+article = "RELAY-1CO-24VDC"
+
+
+[[device]]
+tag = "=CNV+CAB-K15"
+description = "Transfer occupied relay"
+article = "RELAY-1CO-24VDC"
+
+
+[[device]]
+tag = "=CNV+CAB-K16"
+description = "End of line full relay"
+article = "RELAY-1CO-24VDC"
+
+
+[[device]]
+tag = "=CNV+CAB-H1"
+description = "Line running"
+article = "LAMP-22MM-GN-24V"
+
+
+[[device]]
+tag = "=CNV+CAB-H2"
+description = "Belt 1 full"
+article = "LAMP-22MM-AM-24V"
+
+
+[[device]]
+tag = "=CNV+CAB-H3"
+description = "Motor protection tripped"
+article = "LAMP-22MM-RD-24V"
+
+
+[[device]]
+tag = "=CNV+CAB-H4"
+description = "Transfer occupied"
+article = "LAMP-22MM-AM-24V"
+
+
+[[cable_part]]
+tag = "=CNV-W0"
+article = "CABLE-5G2.5"
+
+[[cable_part]]
+tag = "=CNV-W1"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=CNV-W2"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=CNV-W3"
+article = "CABLE-4G1.5"
+
+[[cable_part]]
+tag = "=CNV-W4"
+article = "CABLE-3X0.75"
+
+[[cable_part]]
+tag = "=CNV-W5"
+article = "CABLE-3X0.75"
+
+[[cable_part]]
+tag = "=CNV-W6"
+article = "CABLE-3X0.75"

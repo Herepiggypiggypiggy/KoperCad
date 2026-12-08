@@ -127,6 +127,30 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     for s in &ex.strips {
         strips.insert(s.tag.as_str(), tx.add_terminal_strip(tag(&s.tag))?);
     }
+    // PLC cards come first so their channels can be drawn on the pages.
+    let mut cards: BTreeMap<&str, novo_core::DeviceId> = BTreeMap::new();
+    for c in &spec.devices.cards {
+        let part = crate::gallery::plc::card_part(
+            tx,
+            &c.order,
+            if c.part_description.is_empty() {
+                &c.description
+            } else {
+                &c.part_description
+            },
+            &c.channels,
+            c.loss_w,
+        )?;
+        let device = novo_plc::commands::add_card(
+            tx,
+            tag(&c.tag),
+            &c.description,
+            novo_plc::commands::NewCardLayout::Part(part),
+            &c.station,
+            c.slot,
+        )?;
+        cards.insert(&c.tag, device);
+    }
     let first = ex
         .pages
         .first()
@@ -198,6 +222,22 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     leaves_down,
                     ..
                 } => Ref::Symbol(kit.ip(name, (at[0], at[1]), *leaves_down)),
+                Element::Channel {
+                    card,
+                    channel,
+                    symbol,
+                    at,
+                    rotation,
+                    ..
+                } => Ref::Symbol(crate::gallery::plc::place_card_channel(
+                    kit.tx,
+                    pages[page.name.as_str()],
+                    cards[card.as_str()],
+                    channel,
+                    symbol,
+                    (at[0], at[1]),
+                    *rotation,
+                )?),
             };
             if !e.id().is_empty() {
                 refs.insert(e.id(), r);

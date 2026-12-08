@@ -118,6 +118,31 @@ pub struct DevicesFile {
     /// The article of a cable, by cable tag (also the cables a block draws).
     #[serde(default, rename = "cable_part")]
     pub cable_parts: Vec<CablePartSpec>,
+    /// PLC cards (`[[card]]`): each is a device of kind PLC with its station, slot and addresses
+    /// from the card layout; its channels are `kind = "channel"` elements of `drawing.toml`.
+    #[serde(default, rename = "card")]
+    pub cards: Vec<CardSpec>,
+}
+
+/// A PLC card of the example. The part is a planning article (`Generic`), made here because the
+/// channel layout (`plc.channels`) is part data the editor reads.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CardSpec {
+    pub tag: String,
+    pub description: String,
+    /// The channel layout (`DI16`, `DQ8`, `AI4`, or a mix such as `DI8 DQ8`).
+    pub channels: String,
+    /// The order number of the card's part.
+    pub order: String,
+    #[serde(default)]
+    pub part_description: String,
+    #[serde(default)]
+    pub loss_w: f64,
+    #[serde(default)]
+    pub station: String,
+    #[serde(default)]
+    pub slot: Option<u16>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -239,6 +264,19 @@ pub enum Element {
         #[serde(default)]
         leaves_down: bool,
     },
+    /// A channel symbol of the PLC card `card` (`DI 3`): the pin 0 is at `at`, turned by
+    /// `rotation` degrees. The wire to the signal is an ordinary wire of `wiring.toml`.
+    Channel {
+        page: String,
+        #[serde(default)]
+        id: String,
+        card: String,
+        channel: String,
+        symbol: String,
+        at: [f64; 2],
+        #[serde(default)]
+        rotation: u16,
+    },
 }
 
 fn default_terminal() -> String {
@@ -252,7 +290,8 @@ impl Element {
             | Element::Feed { page, .. }
             | Element::Terminal { page, .. }
             | Element::Junction { page, .. }
-            | Element::Interruption { page, .. } => page,
+            | Element::Interruption { page, .. }
+            | Element::Channel { page, .. } => page,
         }
     }
 
@@ -262,7 +301,8 @@ impl Element {
             | Element::Feed { id, .. }
             | Element::Terminal { id, .. }
             | Element::Junction { id, .. }
-            | Element::Interruption { id, .. } => id,
+            | Element::Interruption { id, .. }
+            | Element::Channel { id, .. } => id,
         }
     }
 }
@@ -567,5 +607,41 @@ pub mod embedded {
             cabinet: include_str!("../../../examples/pump-station/cabinet.toml"),
         })
         .expect("the embedded pump station spec parses (checked by a test)")
+    }
+
+    /// The conveyor line example.
+    pub fn conveyor_line() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/conveyor-line/example.toml"),
+            devices: include_str!("../../../examples/conveyor-line/devices.toml"),
+            drawing: include_str!("../../../examples/conveyor-line/drawing.toml"),
+            wiring: include_str!("../../../examples/conveyor-line/wiring.toml"),
+            cabinet: include_str!("../../../examples/conveyor-line/cabinet.toml"),
+        })
+        .expect("the embedded conveyor line spec parses (checked by a test)")
+    }
+
+    /// The bottle filling line example.
+    pub fn bottle_filling_line() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/bottle-filling-line/example.toml"),
+            devices: include_str!("../../../examples/bottle-filling-line/devices.toml"),
+            drawing: include_str!("../../../examples/bottle-filling-line/drawing.toml"),
+            wiring: include_str!("../../../examples/bottle-filling-line/wiring.toml"),
+            cabinet: include_str!("../../../examples/bottle-filling-line/cabinet.toml"),
+        })
+        .expect("the embedded bottle filling line spec parses (checked by a test)")
+    }
+
+    /// The PLC cabinet example.
+    pub fn plc_cabinet() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/plc-cabinet/example.toml"),
+            devices: include_str!("../../../examples/plc-cabinet/devices.toml"),
+            drawing: include_str!("../../../examples/plc-cabinet/drawing.toml"),
+            wiring: include_str!("../../../examples/plc-cabinet/wiring.toml"),
+            cabinet: include_str!("../../../examples/plc-cabinet/cabinet.toml"),
+        })
+        .expect("the embedded PLC cabinet spec parses (checked by a test)")
     }
 }
