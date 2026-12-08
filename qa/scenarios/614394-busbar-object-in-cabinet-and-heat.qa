@@ -1,0 +1,25 @@
+@title Cabinet: a busbar object is added in Rails and ducts and counted in Assembly heat
+@area Cabinet
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Add busbar in the Rails and ducts pane, set its current, then read it in Check > Calculations > Assembly heat.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 30
+click_text "Rails and ducts"
+wait 10
+click_text "Add busbar"
+wait 10
+shot busbar-added
+expect "Busbar"
+expect "Aluminium"
+click_text Check
+wait 5
+click_text Calculations
+wait 20
+click_text "Assembly heat"
+wait 20
+shot heat-with-busbar
+expect "Busbar B1"
+check_layout

@@ -10,6 +10,7 @@
 //! from `novo-heatview`.
 
 pub(in crate::app) mod arrows;
+pub(in crate::app) mod busbars;
 pub(in crate::app) mod carry;
 pub(in crate::app) mod cloud;
 pub(in crate::app) mod compare;

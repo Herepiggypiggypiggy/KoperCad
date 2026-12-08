@@ -68,6 +68,14 @@ pub const AMBIENT_MAX_C: f64 = 40.0;
 pub const AMBIENT_AVG_MAX_C: f64 = 35.0;
 pub const AMBIENT_RERATE_MAX_C: f64 = 50.0;
 /// Largest assembly rated current the calculation route is meant for, A.
+/// Largest rated current of the single-compartment calculation route (10.10.4.2), A.
+pub const SINGLE_COMPARTMENT_MAX_A: f64 = 630.0;
+/// Exponent of loss against air rise used to scale an enclosure maker's loss
+/// capability to another rise (planning value; natural convection and radiation).
+pub const CAPABILITY_RISE_EXPONENT: f64 = 1.25;
+/// Open share of a horizontal partition the 1600 A route asks for (Annex L.4.3).
+pub const PARTITION_MIN_OPEN: f64 = 0.5;
+
 pub const CALCULATION_MAX_RATED_A: f64 = 1600.0;
 /// Largest share of a device's rating the circuit may carry, for the
 /// calculation route.
@@ -230,6 +238,9 @@ pub struct Statements {
     pub conductors_sized: Option<bool>,
     /// Currents above 200 A are laid out against eddy and hysteresis loss.
     pub large_currents_laid_out: Option<bool>,
+    /// Every horizontal partition inside is at least half open, or there is
+    /// none (the 1600 A route, Annex L.4.3).
+    pub partitions_open: Option<bool>,
 }
 
 /// Everything the verification needs.
@@ -259,6 +270,15 @@ pub struct Input {
     pub conductors: Vec<ConductorRun>,
     pub busbars: Vec<BusbarRun>,
     pub statements: Statements,
+    /// Group rated currents of the incoming circuits, A (Annex L.1.2.3).
+    pub incoming_group_a: Vec<f64>,
+    /// Group rated current of the main busbars, A.
+    pub main_busbar_group_a: Option<f64>,
+    /// What the enclosure maker states for the single-compartment route
+    /// (10.10.4.2): loss in W that it dissipates at the given air rise in K,
+    /// for the installation type of this assembly. `None`: the route is not
+    /// used and the surface-factor method of the other checks applies.
+    pub enclosure_capability: Option<(f64, f64)>,
 }
 
 impl Input {
@@ -279,6 +299,9 @@ impl Input {
             conductors: Vec::new(),
             busbars: Vec::new(),
             statements: Statements::default(),
+            incoming_group_a: Vec::new(),
+            main_busbar_group_a: None,
+            enclosure_capability: None,
         }
     }
 }
@@ -903,6 +926,76 @@ pub fn verify(input: &Input) -> Report {
         detail: format!("Estimated surface rise {surface_rise_k:.1} K, limit {sl:.0} K"),
     });
 
+    if let Some(ina) = assembly_rated_current_a(&input.incoming_group_a, input.main_busbar_group_a)
+    {
+        let over = input.rated_current_a.is_some_and(|a| a > ina + 1.0e-9);
+        checks.push(Check {
+            id: "assembly-rating",
+            label: "Rated current of the assembly from the group currents (Annex L)",
+            status: if over { Status::Fail } else { Status::Pass },
+            detail: format!(
+                "Lower of the incoming groups ({:.0} A) and the main busbars ({}) is {ina:.0} A{}",
+                input.incoming_group_a.iter().sum::<f64>(),
+                input
+                    .main_busbar_group_a
+                    .map_or("not stated".to_owned(), |b| format!("{b:.0} A")),
+                match input.rated_current_a {
+                    Some(a) if over => format!("; the stated {a:.0} A is above it"),
+                    _ => String::new(),
+                }
+            ),
+        });
+    }
+    if input
+        .rated_current_a
+        .is_some_and(|a| a > SINGLE_COMPARTMENT_MAX_A && a <= CALCULATION_MAX_RATED_A)
+    {
+        checks.push(Check {
+            id: "partitions",
+            label: "Horizontal partitions at least half open (Annex L.4.3)",
+            status: match input.statements.partitions_open {
+                Some(true) => Status::Pass,
+                Some(false) => Status::Fail,
+                None => Status::NotStated,
+            },
+            detail: format!(
+                "Above {SINGLE_COMPARTMENT_MAX_A:.0} A the route needs partitions with at least {:.0} % open area, or none",
+                PARTITION_MIN_OPEN * 100.0
+            ),
+        });
+    }
+    if let Some(maker) = input.enclosure_capability {
+        let within = input
+            .rated_current_a
+            .is_some_and(|a| a <= SINGLE_COMPARTMENT_MAX_A);
+        checks.push(Check {
+            id: "single-compartment",
+            label: "Single compartment route (10.10.4.2)",
+            status: match input.rated_current_a {
+                None => Status::NotStated,
+                Some(_) if !within => Status::Fail,
+                Some(_) => {
+                    let permitted = (weakest - input.ambient_c).max(0.0);
+                    if total_w <= capability_at_rise_w(maker, permitted) {
+                        Status::Pass
+                    } else {
+                        Status::Fail
+                    }
+                }
+            },
+            detail: {
+                let permitted = (weakest - input.ambient_c).max(0.0);
+                format!(
+                    "Losses {total_w:.0} W against what the enclosure dissipates at the permitted rise {permitted:.0} K: {:.0} W (maker {:.0} W at {:.0} K, estimate{}); route limit {SINGLE_COMPARTMENT_MAX_A:.0} A",
+                    capability_at_rise_w(maker, permitted),
+                    maker.0,
+                    maker.1,
+                    if permitted > maker.1 { ", not extrapolated above the maker's rise" } else { "" }
+                )
+            },
+        });
+    }
+
     let verdict = if checks.iter().any(|c| c.status == Status::Fail) {
         Verdict::Fails
     } else if checks.iter().any(|c| c.status == Status::NotStated) {
@@ -926,6 +1019,34 @@ pub fn verify(input: &Input) -> Report {
         verdict,
         missing,
     }
+}
+
+/// Rated current of the assembly InA (Annex L.1.2.3): the lower of the sum
+/// of the group rated currents of the incoming circuits and the group rated
+/// current of the main busbars. `None` while neither is stated.
+pub fn assembly_rated_current_a(
+    incoming_group_a: &[f64],
+    main_busbar_group_a: Option<f64>,
+) -> Option<f64> {
+    let sum: f64 = incoming_group_a.iter().filter(|a| **a > 0.0).sum();
+    let incoming = (sum > 0.0).then_some(sum);
+    match (incoming, main_busbar_group_a.filter(|a| *a > 0.0)) {
+        (Some(i), Some(b)) => Some(i.min(b)),
+        (Some(i), None) => Some(i),
+        (None, b) => b,
+    }
+}
+
+/// Loss in W an enclosure dissipates at the permitted air rise `rise_k`,
+/// from the maker's point `(loss_w, rise_k)`: scaled with
+/// [`CAPABILITY_RISE_EXPONENT`] below the maker's rise, never extrapolated
+/// above it.
+pub fn capability_at_rise_w(maker: (f64, f64), rise_k: f64) -> f64 {
+    let (p0, t0) = maker;
+    if t0 <= 0.0 || rise_k <= 0.0 {
+        return 0.0;
+    }
+    p0 * (rise_k / t0).min(1.0).powf(CAPABILITY_RISE_EXPONENT)
 }
 
 /// Plain-text form of a report for pasting or for the verification record.
@@ -1101,6 +1222,7 @@ mod tests {
             air_circulation: Some(true),
             conductors_sized: Some(true),
             large_currents_laid_out: Some(true),
+            partitions_open: None,
         };
         let mut d = Device::new("QF1");
         d.rated_loss_w = Some(40.0);
@@ -1128,6 +1250,7 @@ mod tests {
             air_circulation: Some(true),
             conductors_sized: Some(true),
             large_currents_laid_out: Some(true),
+            partitions_open: None,
         };
         i.rated_current_a = Some(400.0);
         i.surface = Surface::Touched;
@@ -1460,5 +1583,90 @@ mod tests {
         let r = verify(&i);
         let t = report_text(&i, &r);
         assert!(t.contains("Result:") && t.contains("estimate") && t.contains("load"));
+    }
+
+    #[test]
+    fn the_assembly_rating_is_the_lower_of_the_incoming_groups_and_the_busbars() {
+        assert_eq!(assembly_rated_current_a(&[], None), None);
+        assert_eq!(assembly_rated_current_a(&[100.0, 60.0], None), Some(160.0));
+        assert_eq!(
+            assembly_rated_current_a(&[100.0, 60.0], Some(125.0)),
+            Some(125.0)
+        );
+        assert_eq!(assembly_rated_current_a(&[300.0], Some(630.0)), Some(300.0));
+        // A stated rating above the group currents fails.
+        let mut i = Input::new(800.0, 1200.0, 300.0);
+        i.rated_current_a = Some(250.0);
+        i.incoming_group_a = vec![100.0, 60.0];
+        i.main_busbar_group_a = Some(125.0);
+        let r = verify(&i);
+        let c = r.checks.iter().find(|c| c.id == "assembly-rating").unwrap();
+        assert_eq!(c.status, Status::Fail);
+        i.rated_current_a = Some(125.0);
+        let r = verify(&i);
+        assert_eq!(
+            r.checks
+                .iter()
+                .find(|c| c.id == "assembly-rating")
+                .unwrap()
+                .status,
+            Status::Pass
+        );
+    }
+
+    #[test]
+    fn above_630_a_the_route_asks_for_half_open_partitions() {
+        let mut i = Input::new(800.0, 2000.0, 400.0);
+        i.rated_current_a = Some(1000.0);
+        let find = |i: &Input| {
+            verify(i)
+                .checks
+                .into_iter()
+                .find(|c| c.id == "partitions")
+                .map(|c| c.status)
+        };
+        assert_eq!(find(&i), Some(Status::NotStated));
+        i.statements.partitions_open = Some(true);
+        assert_eq!(find(&i), Some(Status::Pass));
+        i.statements.partitions_open = Some(false);
+        assert_eq!(find(&i), Some(Status::Fail));
+        // At or below 630 A the point does not arise.
+        i.rated_current_a = Some(630.0);
+        assert_eq!(find(&i), None);
+    }
+
+    #[test]
+    fn the_single_compartment_route_compares_losses_with_what_the_enclosure_dissipates() {
+        // Maker: 100 W at a 30 K air rise. Weakest device 55 C, ambient 35 C: 20 K allowed.
+        let capability = capability_at_rise_w((100.0, 30.0), 20.0);
+        assert!((capability - 100.0 * (20.0f64 / 30.0).powf(1.25)).abs() < 1e-9);
+        assert!(capability < 100.0 * 20.0 / 30.0, "below the linear value");
+        // Never above the maker's point.
+        assert_eq!(capability_at_rise_w((100.0, 30.0), 50.0), 100.0);
+        assert_eq!(capability_at_rise_w((100.0, 30.0), 0.0), 0.0);
+        let mut i = Input::new(600.0, 800.0, 250.0);
+        i.rated_current_a = Some(100.0);
+        i.enclosure_capability = Some((100.0, 30.0));
+        let mut d = Device::new("K1");
+        d.rated_loss_w = Some(20.0);
+        d.rated_current_a = Some(25.0);
+        d.max_ambient_c = Some(55.0);
+        d.load_share = Some(0.8);
+        i.devices.push(d);
+        let status = |i: &Input| {
+            verify(i)
+                .checks
+                .into_iter()
+                .find(|c| c.id == "single-compartment")
+                .unwrap()
+                .status
+        };
+        assert_eq!(status(&i), Status::Pass);
+        i.devices[0].rated_loss_w = Some(100.0);
+        assert_eq!(status(&i), Status::Fail);
+        // Rated current above the route limit fails whatever the losses.
+        i.devices[0].rated_loss_w = Some(5.0);
+        i.rated_current_a = Some(800.0);
+        assert_eq!(status(&i), Status::Fail);
     }
 }
