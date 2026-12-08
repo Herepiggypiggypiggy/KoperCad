@@ -77,6 +77,40 @@ impl NovoApp {
         }
     }
 
+    /// "Number feeds" (Shift+N, right-click a feed): the selected feeds are
+    /// named L1, L2, L3, then PE, and N before PE when there are five. One
+    /// undo step.
+    pub(super) fn number_feeds(&mut self) {
+        let selection = self.selection();
+        let Some(doc) = self.backend.document() else {
+            return;
+        };
+        let feeds: Vec<SymbolId> = selection
+            .into_iter()
+            .filter_map(|id| match id {
+                AnyId::Symbol(s) => Some(s),
+                _ => None,
+            })
+            .filter(|&s| {
+                doc.project()
+                    .symbol(s)
+                    .is_some_and(|s| matches!(s.role, SymbolRole::PotentialFeed { .. }))
+            })
+            .collect();
+        if feeds.is_empty() {
+            self.refuse(Level::Info, "Select the feeds to number first");
+            return;
+        }
+        let Some(result) = self.with_editor(|editor, doc| editor.number_feeds(doc, &feeds)) else {
+            return;
+        };
+        match result {
+            Ok(0) => self.message(Level::Info, "Feeds are already numbered"),
+            Ok(n) => self.message(Level::Info, format!("Numbered {n} feeds")),
+            Err(e) => self.refuse(Level::Error, format!("Number feeds: {e}")),
+        }
+    }
+
     /// The override diamond on each terminal of `page` whose PE state was
     /// chosen by hand; shown while Shift+O is held (DESIGN.md §5).
     pub(super) fn pe_override_marks(&self, page: PageId) -> Vec<Mark> {

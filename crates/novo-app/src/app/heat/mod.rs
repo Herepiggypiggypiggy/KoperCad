@@ -944,6 +944,13 @@ pub(super) fn toggle(ui: &mut egui::Ui, state: &mut HeatState) -> egui::Response
 /// The layer chips and simulate controls, in the strip under the bar while
 /// Heat is on.
 pub(super) fn strip(ui: &mut egui::Ui, state: &mut HeatState) {
+    display_controls(ui, state);
+    simulate_controls(ui, state);
+}
+
+/// The Display section: what the canvas draws (map, contours, flow lines,
+/// badges). The same chips in the Cabinet strip and the Heat panel.
+pub(in crate::app) fn display_controls(ui: &mut egui::Ui, state: &mut HeatState) {
     let chip = |ui: &mut egui::Ui, on: &mut bool, label: &str| {
         let r = novo_theme::widgets::filter_toggle(ui, label, *on);
         if r.clicked() {
@@ -962,7 +969,6 @@ pub(super) fn strip(ui: &mut egui::Ui, state: &mut HeatState) {
     chips = chips.union(control.response.rect);
     chips = chips.union(chip(ui, &mut state.badges, "Badges"));
     super::cabinet::bar::note_rect_in(ui, "heat.chips", "Heat chips", chips, false);
-    simulate_controls(ui, state);
 }
 
 /// Keep as A, the Δ chip and Clear A.
@@ -1124,7 +1130,36 @@ pub(super) fn simulate_controls(ui: &mut egui::Ui, state: &mut HeatState) {
 /// [`simulate_controls`]; `chip` says whether to add the out of date line
 /// (the 3D panel has its own sentence for it).
 pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, chip: bool) {
+    controls_part(ui, state, chip, Part::All);
+}
+
+/// Which of the run controls a caller wants: the Heat panel keeps the bar
+/// (Simulate, Cancel, progress, Auto) with Run and puts the actions on a
+/// result (advice, what-if, heat-up, compare, ParaView) in Result.
+#[derive(Clone, Copy, PartialEq)]
+pub(in crate::app) enum Part {
+    All,
+    Bar,
+    Extras,
+}
+
+/// The run bar of the Heat panel.
+pub(in crate::app) fn run_bar(ui: &mut egui::Ui, state: &mut HeatState) {
+    controls_part(ui, state, false, Part::Bar);
+}
+
+/// The actions on a result, for the Result section.
+pub(in crate::app) fn result_actions(ui: &mut egui::Ui, state: &mut HeatState) {
+    controls_part(ui, state, false, Part::Extras);
+}
+
+fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Part) {
+    let bar = part != Part::Extras;
+    let extras = part != Part::Bar;
     if state.time.running() {
+        if !bar {
+            return;
+        }
         if ui
             .button("Cancel")
             .on_hover_text("Stop the heat-up and keep the frames so far")
@@ -1145,6 +1180,9 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
                 ),
         );
     } else if state.running() {
+        if !bar {
+            return;
+        }
         let stopping = state.stopping();
         if ui
             .add_enabled(
@@ -1204,77 +1242,84 @@ pub(super) fn simulate_controls_with(ui: &mut egui::Ui, state: &mut HeatState, c
             }
         }
     } else {
-        let simulate = ui
-            .button("Simulate")
-            .on_hover_text("Simulate the heat and airflow of this cabinet");
-        super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
-        if simulate.clicked() {
-            state.request_run();
+        if bar {
+            let simulate = ui
+                .button("Simulate")
+                .on_hover_text("Simulate the heat and airflow of this cabinet");
+            super::cabinet::bar::note_ctx(ui.ctx(), "heat.simulate", "Simulate button", &simulate);
+            if simulate.clicked() {
+                state.request_run();
+            }
         }
-        let advice = ui
+        if extras {
+            let advice = ui
             .add_enabled(!state.advice.running(), egui::Button::new("Cooling advice"))
             .on_hover_text(
                 "Try where a pair of vents or fans goes and how big, and show the best few with before and after temperatures",
             );
-        super::cabinet::bar::note_ctx(
-            ui.ctx(),
-            "heat.cooling_advice",
-            "Cooling advice button",
-            &advice,
-        );
-        if advice.clicked() {
-            state.advice.request();
-        }
-        let cooler = ui
+            super::cabinet::bar::note_ctx(
+                ui.ctx(),
+                "heat.cooling_advice",
+                "Cooling advice button",
+                &advice,
+            );
+            if advice.clicked() {
+                state.advice.request();
+            }
+            let cooler = ui
             .add_enabled(!state.layout.running(), egui::Button::new("Cooler layout"))
             .on_hover_text(
                 "Try moving the hottest devices, and the ones that suffer, to other places on their rails",
             );
-        super::cabinet::bar::note_ctx(
-            ui.ctx(),
-            "heat.cooler_layout",
-            "Cooler layout button",
-            &cooler,
-        );
-        if cooler.clicked() {
-            state.layout.request();
-        }
-        let whatif = ui
+            super::cabinet::bar::note_ctx(
+                ui.ctx(),
+                "heat.cooler_layout",
+                "Cooler layout button",
+                &cooler,
+            );
+            if cooler.clicked() {
+                state.layout.request();
+            }
+            let whatif = ui
             .add_enabled(!state.whatif.running(), egui::Button::new("Cooling what-if"))
             .on_hover_text(
                 "Name the hottest day and the duty, and see the fixes ranked: moving devices, vents, fans, a bigger enclosure, with a before and after table and a 3D preview",
             );
-        super::cabinet::bar::note_ctx(
-            ui.ctx(),
-            "heat.cooling_whatif",
-            "Cooling what-if button",
-            &whatif,
-        );
-        if whatif.clicked() {
-            state.advice.close();
-            state.whatif.request();
-        }
-        heat_up_controls(ui, state);
-        compare_controls(ui, state);
-        if state.solution.is_some() {
-            let export = ui.button("ParaView").on_hover_text(
+            super::cabinet::bar::note_ctx(
+                ui.ctx(),
+                "heat.cooling_whatif",
+                "Cooling what-if button",
+                &whatif,
+            );
+            if whatif.clicked() {
+                state.advice.close();
+                state.whatif.request();
+            }
+            heat_up_controls(ui, state);
+            compare_controls(ui, state);
+            if state.solution.is_some() {
+                let export = ui.button("ParaView").on_hover_text(
                 "Save this result as a ParaView file (.vtr, or .pvd for a heat-up) and open it in ParaView if it is installed. A model result: the file says so",
             );
-            if export.clicked() {
-                state.app_commands.push("heat.open_paraview");
+                if export.clicked() {
+                    state.app_commands.push("heat.open_paraview");
+                }
+            }
+            if let Some(sol) = &state.solution {
+                let p = &sol.snapshot.progress;
+                let validated = sol.snapshot.accuracy.validated;
+                // Own row: wrapped beside the buttons it split in the middle.
+                ui.end_row();
+                ui.label(
+                    egui::RichText::new(status_label(p, validated))
+                        .small()
+                        .color(crate::theme::ui_palette().text_secondary),
+                );
             }
         }
-        if let Some(sol) = &state.solution {
-            let p = &sol.snapshot.progress;
-            let validated = sol.snapshot.accuracy.validated;
-            // Own row: wrapped beside the buttons it split in the middle.
-            ui.end_row();
-            ui.label(
-                egui::RichText::new(status_label(p, validated))
-                    .small()
-                    .color(crate::theme::ui_palette().text_secondary),
-            );
-        }
+    }
+    if !bar {
+        return;
     }
     crate::app::heat::live::controls(ui, state, chip);
     if let Some(n) = &state.notice {

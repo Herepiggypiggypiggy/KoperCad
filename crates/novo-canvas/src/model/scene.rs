@@ -529,7 +529,12 @@ impl PageScene {
             .get(&id)
             .cloned()
             .or_else(part_note)
-            .and_then(|note| self.add_note(id, &mut item, tag.as_ref(), &note, sym));
+            .and_then(|note| {
+                // Poles in a row keep their notes at the same place by their
+                // own ink, not under the one tag the row shows.
+                let tag = tag.as_ref().filter(|_| !in_pole_row(project, sym));
+                self.add_note(id, &mut item, tag, &note, sym)
+            });
         match slot {
             Some(slot) => self.note_slots.insert(id, slot),
             None => self.note_slots.remove(&id),

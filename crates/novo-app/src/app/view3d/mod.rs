@@ -251,6 +251,14 @@ fn flow_scale_cached(cache: &mut Option<(u64, f32)>, sol: &crate::app::heat::run
     }
 }
 
+impl View3dMode {
+    #[cfg(test)]
+    /// Whether a scene build is running on the worker thread.
+    pub(in crate::app) fn building_in_background(&self) -> bool {
+        self.scene_job.is_some()
+    }
+}
+
 impl Default for View3dMode {
     fn default() -> Self {
         View3dMode {
@@ -1506,13 +1514,22 @@ impl NovoApp {
                 mode.controls.wire_it = None;
             }
         }
-        match build_order::strip(
-            ui.ctx(),
-            view_rect,
-            &mut mode.controls.assembly,
-            &mode.assembly_steps,
-            build_stale.as_deref(),
-        ) {
+        // The steps come with the scene: while a worker is still building it
+        // there are none yet, and the strip would claim the cabinet has no
+        // layout. It appears with the first steps.
+        let steps_pending = mode.assembly_steps.is_empty() && mode.scene_job.is_some();
+        let strip = if steps_pending {
+            None
+        } else {
+            build_order::strip(
+                ui.ctx(),
+                view_rect,
+                &mut mode.controls.assembly,
+                &mode.assembly_steps,
+                build_stale.as_deref(),
+            )
+        };
+        match strip {
             Some(build_order::Print::All) => {
                 self.wb.queued.push("export.workpack");
             }
@@ -1658,22 +1675,21 @@ impl NovoApp {
                 .heat
                 .solution()
                 .and_then(|sol| vents::suggestion(&sol, &mut self.cabinet.heat.cooling));
-            vents::show(
+            let shown = vents::Shown {
+                flows: &vent_flows,
+                running: heat_running,
+                stale: stale && has_result,
+                suggestion: suggestion.as_ref(),
+            };
+            if let Some(raw) = heat_view::show(
                 ui.ctx(),
                 view_rect,
-                &mut self.cabinet.heat.settings,
+                &mut self.cabinet.heat,
+                stale,
+                &tag_of,
                 vent_enclosure.as_ref(),
-                &vents::Shown {
-                    flows: &vent_flows,
-                    running: heat_running,
-                    stale: stale && has_result,
-                    whatif_open: self.cabinet.heat.whatif.is_open(),
-                    suggestion: suggestion.as_ref(),
-                },
-            );
-            if let Some(raw) =
-                heat_view::show(ui.ctx(), view_rect, &mut self.cabinet.heat, stale, &tag_of)
-            {
+                &shown,
+            ) {
                 let item = ItemId::new(ItemKind::Device, raw);
                 if scene.get(item).is_some() {
                     mode.view.state.selection = BTreeSet::from([item]);
@@ -1931,7 +1947,7 @@ impl NovoApp {
                     {
                         let to = crate::app::heat::openings::dragged_to(&from, start, now, e);
                         if to != settings.vents[i] {
-                            settings.checkpoint_edit();
+                            settings.begin_edit();
                             settings.vents[i] = to;
                         }
                     }

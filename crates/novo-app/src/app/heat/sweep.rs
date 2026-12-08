@@ -897,7 +897,6 @@ pub(in crate::app) fn specs_of(c: &Candidate) -> [VentSpec; 2] {
 
 /// Adds the pair to the settings as one undo step.
 pub(in crate::app) fn add_pair(settings: &mut HeatSettings, c: &Candidate) {
-    settings.checkpoint();
     settings.vents.extend(specs_of(c));
     settings.selected = Some(settings.vents.len() - 1);
 }
