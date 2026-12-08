@@ -1,0 +1,31 @@
+@title Live: Why? on a coil fed by an output that is off says the output is off
+@area Simulation
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: bottle filling line
+wait 8
+key Enter
+wait 40
+key ctrl+k
+wait 6
+text Digital outputs
+wait 8
+key Enter
+wait 15
+key shift+l
+wait 25
+shot outputs-live
+# The card lists each pin of K2: A1 (fed by output A3, off) and A2 (0 V).
+click_text "Why?"
+wait 5
+click 324 250
+wait 8
+shot why-k2
+expect "PLC output"
+expect "which is off"
+expect_not "carries +24V"
+check_layout
