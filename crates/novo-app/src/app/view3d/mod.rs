@@ -115,6 +115,8 @@ pub(crate) struct View3dMode {
     scene_job: Option<scene_job::SceneJob>,
     /// When the last worker build ended.
     scene_job_ended: Option<std::time::Instant>,
+    /// Whether the last worker build had shown the dot when it ended.
+    scene_job_dotted: bool,
     /// The enclosure and project revision the scene was built for.
     pub(super) built: Option<(StructureId, u64, Arc<Scene>)>,
     /// A standard view or a fit asked for by a command, run on the next frame
@@ -277,6 +279,7 @@ impl Default for View3dMode {
             built_models: 0,
             scene_job: None,
             scene_job_ended: None,
+            scene_job_dotted: false,
             built: None,
             pending: None,
             save_view: false,
@@ -540,11 +543,13 @@ impl NovoApp {
                     if job.key == key {
                         bundle = Some(*b);
                     }
+                    mode.scene_job_dotted = job.shows_dot();
                     mode.scene_job = None;
                     mode.scene_job_ended = Some(std::time::Instant::now());
                 }
                 scene_job::Polled::Failed => {
                     mode.scene_job = None;
+                    mode.scene_job_dotted = false;
                     mode.scene_job_ended = Some(std::time::Instant::now());
                     sync_only = true;
                 }
@@ -610,17 +615,31 @@ impl NovoApp {
             spot.widget_info(|| {
                 egui::WidgetInfo::labeled(egui::WidgetType::Label, true, UPDATING_LABEL)
             });
-            match &mode.scene_job {
+            // On the foreground layer: the 3D widget is drawn after this and would cover it.
+            let dot = egui::Painter::new(
+                ui.ctx().clone(),
+                egui::LayerId::new(egui::Order::Foreground, ui.id().with("scene-updating-dot")),
+                rect,
+            );
+            let wake = match &mode.scene_job {
                 Some(job) if job.shows_dot() => {
-                    ui.painter()
-                        .circle_filled(at, 4.0, ui.visuals().weak_text_color());
+                    dot.circle_filled(at, 4.0, ui.visuals().weak_text_color());
+                    None
                 }
-                Some(_) => ui
-                    .ctx()
-                    .request_repaint_after(std::time::Duration::from_millis(
-                        scene_job::DOT_AFTER_MS as u64,
-                    )),
-                None => ui.ctx().request_repaint_after(scene_job::LABEL_HOLD),
+                Some(_) => Some(std::time::Duration::from_millis(
+                    scene_job::DOT_AFTER_MS as u64,
+                )),
+                // A job long enough to have shown the dot leaves it for a second, so a
+                // quick finish does not make it flash.
+                None => {
+                    if mode.scene_job_dotted {
+                        dot.circle_filled(at, 4.0, ui.visuals().weak_text_color());
+                    }
+                    Some(scene_job::LABEL_HOLD)
+                }
+            };
+            if let Some(after) = wake {
+                ui.ctx().request_repaint_after(after);
             }
         }
         if let Some(mut bundle) = bundle {

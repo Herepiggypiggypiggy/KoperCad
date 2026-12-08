@@ -17,7 +17,7 @@ click_text "Electrical inputs..." #1
 wait 10
 scroll 1650 800 -2500
 wait 6
-click 1750 1003
+click 1750 987
 wait 4
 shot method-dropdown
 click_text "a) earthed, transformer" #1
