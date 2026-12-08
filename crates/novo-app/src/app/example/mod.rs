@@ -11,6 +11,8 @@ pub(in crate::app) mod door;
 pub(in crate::app) mod filling;
 #[cfg(test)]
 pub(in crate::app) mod gallery;
+#[cfg(test)]
+pub(in crate::app) mod gate;
 pub(in crate::app) mod kit;
 pub(in crate::app) mod mcc;
 pub(in crate::app) mod plc;
@@ -481,6 +483,7 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 
 #[cfg(test)]
 mod tests {
+    mod cabinet_gate;
     mod crane_sim;
     mod gallery;
     mod general;
