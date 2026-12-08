@@ -691,3 +691,20 @@ fn coil_transformers_are_the_default_basic_transformer() {
         assert!(taps.connections.iter().any(|c| c.id == pin), "{pin}");
     }
 }
+
+/// The second to fourth safety contacts and the monitoring contact of the two-channel safety relay
+/// may stay unused (the example cranes use one contact): its spare contacts are optional points, so
+/// design checks and the example wiring gate do not count them as open. Supply, channels, start and the
+/// first contact are not optional.
+#[test]
+fn the_spare_contacts_of_the_safety_relay_are_optional() {
+    let lib = builtin();
+    let symbol = lib.get("iec/safety/relay").expect("the safety relay");
+    for c in &symbol.connections {
+        let spare = matches!(c.id.as_str(), "23" | "24" | "33" | "34");
+        assert_eq!(c.optional, spare, "pin {}", c.id);
+    }
+    // The NFPA counterpart agrees (checked by `counterparts_agree_on_everything_but_artwork`).
+    let nfpa = include_str!("../symbols/nfpa/safety/relay.toml");
+    assert_eq!(nfpa.matches("optional = true").count(), 4);
+}
