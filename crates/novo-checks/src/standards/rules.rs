@@ -179,8 +179,8 @@ rules! {
         None;
     IEC_NAMEPLATE = "iec60204.nameplate", Iec60204, "16.4",
         "Equipment marking data", Warning,
-        "The data the equipment nameplate carries is stated: rated voltage, phases, frequency and full-load current.",
-        "The project properties `machine.rated_voltage_v`, `machine.phases`, `machine.frequency_hz`, `machine.full_load_current_a`.",
+        "The data the equipment nameplate carries is stated: the supplier, and the rated voltage, phases, frequency and full-load current. Type, serial number and main document number are entered too and shown on the cover pages.",
+        "The project properties `machine.rated_voltage_v`, `machine.phases`, `machine.frequency_hz`, `machine.full_load_current_a`, and the supplier (`machine.supplier`, Project settings > Project information).",
         None;
 
     IEC_INSTALLATION_DATA = "iec60204.installation-data", Iec60204, "17.2",

@@ -299,7 +299,7 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "16.4",
         &[],
         Checked,
-        "Supplier name, type, serial number, main document number, rated voltage, phases, frequency and full-load current per incoming supply.",
+        "16.4 lists supplier name or trade mark, type, serial number, main document number (IEC 62023) where applicable, and rated voltage, phases, frequency and full-load current per incoming supply. The rule demands the supplier and the electrical data; type, serial number and main document number are entered in Project information and printed on the cover pages, not demanded.",
     ),
     r(
         "iec60204.phase-sequence",

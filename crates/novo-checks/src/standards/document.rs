@@ -299,7 +299,7 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         }
         "iec60204.main-document" => "Add a contents page: Reports > Add generated page > Contents.",
         "iec60204.nameplate" | "nfpa79.nameplate" | "ul508a.nameplate" => {
-            "Fill in the machine data in Check > Electrical inputs: rated voltage, phases, frequency and full-load current."
+            "Fill in the machine data in Check > Electrical inputs (rated voltage, phases, frequency, full-load current) and the supplier in Project settings > Project information."
         }
         "iec60204.conductor-ampacity" => {
             "Select the wire (or its cable) and set the installation method (B1, B2 or C) in the Inspector, or set a default for the whole project in Project settings (`machine.installation_method`). Then increase the wire cross-section or lower the protective device rating (`rated_current_a`), as the finding says."
