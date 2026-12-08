@@ -870,9 +870,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
 | 247601-simulate-motor-start-kit-controls | Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside | Simulate | both |  | 13 | - |
 | 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
-| 24800-cogs-safety-relay | Cogs: safety relay with monitored start | Schematic | 1366x768 | env | 39 | - |
+| 24800-cogs-safety-relay | Cogs: safety relay with monitored start | Schematic | 1366x768 | env | 43 | - |
 | 24801-cogs-assign-to-device | Cogs: add the examples and use one on the selected device | Schematic | 1366x768 | env | 35 | - |
-| 24802-cogs-pnoz-x3p-user-sample | Cogs: the PNOZ X3P sample from the feedback, dual channel, monitored start, status output | Schematic | 1366x768 | env | 24 | - |
+| 24802-cogs-pnoz-x3p-user-sample | Cogs: the PNOZ X3P sample from the feedback, dual channel, monitored start, status output | Schematic | 1366x768 | env | 28 | - |
 | 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
 | 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |
 | 2486-docked-inspector-by-default-1366x768 | The Inspector opens docked in the right strip, its tag field at the top (1366x768) | Windows | 1366x768 |  | 17 | - |
@@ -916,6 +916,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both | env | 28 | - |
 | 252910-centre-replaces-the-canvas-and-back-returns | Centre class: the Export centre replaces the drawing area, Back returns to it | Layout | both | env | 23 | - |
 | 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
+| 2541-3d-edit-on-big-project-keeps-the-window-live | 3D view of a 600-page project: an edit builds on a worker and the old picture stays | Scale | both | slow | 29 | - |
 | 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |
 | 2555-standards-list-fills-the-pane-1366 | Standards check: the rule list uses the height of the pane instead of a short strip (1366) | Check | 1366x768 |  | 16 | - |
 | 2555b-standards-list-fills-the-pane-1920 | Standards check: the rule list uses the height of the pane instead of a short strip (1920) | Check | 1920x1080 |  | 15 | - |
@@ -1099,6 +1100,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 616202b-standards-earth-fault-input-raises-finding-1920 | Wanting earth-fault protection raises the IEC 60204-1 earth-fault finding | Reports | 1920x1080 |  | 27 | - |
 | 616203-standards-insulation-method-a-traces-common | Control insulation method a) finds a common conductor that is not on protective earth | Reports | 1366x768 |  | 21 | - |
 | 616203b-standards-insulation-method-a-traces-common-1920 | Control insulation method a) finds a common conductor that is not on protective earth | Reports | 1920x1080 |  | 21 | - |
+| 616210-standards-installation-info-and-main-document | IEC 60204-1 lists the installation information and main document rules (17.2) and names its basis | Reports | 1366x768 |  | 20 | - |
+| 616210b-standards-installation-info-and-main-document-1920 | IEC 60204-1 lists the installation information and main document rules (17.2) and names its basis | Reports | 1920x1080 |  | 16 | - |
 | 61b-potential-chip-low-1920 | Potential chip menu works with the feed low on the canvas (RM-12) | Schematic | 1920x1080 |  | 20 | - |
 | 61c-text-stress-matrix-1920 | Text stress matrix: every case page, fitted and zoomed (look at the pictures for text on text) | Schematic | 1920x1080 | slow | 578 | - |
 | 62-standards-pill-note | Standards findings are labelled in the Issues list (B-12) | Reports | both |  | 20 | - |

@@ -24,6 +24,7 @@ pub(in crate::app) mod prefs;
 pub(in crate::app) mod rail;
 pub(in crate::app) mod run_checks;
 pub(in crate::app) mod runs;
+pub(in crate::app) mod scene_job;
 pub(in crate::app) mod stats;
 pub(in crate::app) mod surface_devices;
 pub(in crate::app) mod surfaces;
@@ -33,14 +34,16 @@ pub(in crate::app) mod views;
 pub(in crate::app) mod wire_it;
 pub(in crate::app) mod wires;
 
+/// The label of the dot that shows while the 3D scene is built on a worker.
+pub(in crate::app) const UPDATING_LABEL: &str = "Updating the 3D view";
+
 use std::collections::BTreeSet;
 use std::sync::Arc;
-use std::time::Instant;
 
 use eframe::egui;
 use novo_core::{Device, DeviceId, Project, StructureId};
 use novo_layout::model::{candidates, load};
-use novo_view3d::build::{DOOR_HINGE, Options, WireInput, model};
+use novo_view3d::build::{DOOR_HINGE, WireInput, model};
 use novo_view3d::camera::ViewPreset;
 use novo_view3d::door::open_angle;
 use novo_view3d::palette::View3dTheme;
@@ -105,6 +108,10 @@ pub(crate) struct View3dMode {
     /// Maker models of the devices, and the arrival count the scene was built with.
     pub(super) models: models::Models,
     built_models: u64,
+    /// The scene build running on a worker, when the last one was slow.
+    scene_job: Option<scene_job::SceneJob>,
+    /// When the last worker build ended.
+    scene_job_ended: Option<std::time::Instant>,
     /// The enclosure and project revision the scene was built for.
     pub(super) built: Option<(StructureId, u64, Arc<Scene>)>,
     /// A standard view or a fit asked for by a command, run on the next frame
@@ -264,6 +271,8 @@ impl Default for View3dMode {
             pdf_picture: None,
             models: Default::default(),
             built_models: 0,
+            scene_job: None,
+            scene_job_ended: None,
             built: None,
             pending: None,
             save_view: false,
@@ -506,63 +515,122 @@ impl NovoApp {
             || mode.built_wire_it != mode.controls.wire_it
             || mode.built_hidden != mode.controls.hidden
             || mode.built_duct_fill != mode.controls.duct_fill;
-        if stale {
-            let started = Instant::now();
-            let mut routing_ms = None;
-            // Routing is the slow part: it is redone only for a new revision.
-            let want_fill = mode.controls.duct_fill;
-            let fill_stale =
-                !matches!(&mode.duct_fill, Some((s, r, _)) if *s == id && *r == revision);
-            let wires_stale = !matches!(&mode.wires, Some((s, r, _)) if *s == id && *r == revision);
-            if (layers.wires && wires_stale) || (want_fill && fill_stale) {
-                let routed = novo_routing::model::route_project(project);
-                if want_fill {
-                    let fills = routed
-                        .plans
-                        .iter()
-                        .find(|(s, _)| *s == id)
-                        .map(|(_, plan)| super::cabinet::routes::duct_fills(project, id, plan))
-                        .unwrap_or_default();
-                    mode.duct_fill = Some((id, revision, fills));
+        let key = scene_job::Key {
+            id,
+            revision,
+            layers,
+            assembly: mode.controls.assembly,
+            wire_it: mode.controls.wire_it,
+            hidden: mode.controls.hidden.clone(),
+            duct_fill: mode.controls.duct_fill,
+            models: mode.models.revision,
+        };
+        // A worker's finished bundle is taken only for the key still wanted;
+        // an older one is dropped (a newer build is started below).
+        let mut bundle = None;
+        let mut sync_only = false;
+        if let Some(job) = &mode.scene_job {
+            match job.poll() {
+                scene_job::Polled::Waiting => {}
+                scene_job::Polled::Done(b) => {
+                    if job.key == key {
+                        bundle = Some(*b);
+                    }
+                    mode.scene_job = None;
+                    mode.scene_job_ended = Some(std::time::Instant::now());
                 }
-                if layers.wires && wires_stale {
-                    let inputs = model::wires_with(project, id, &routed);
-                    let on_plate = inputs.iter().map(|w| w.id).collect();
-                    let hot = hot_devices(project, id);
-                    mode.wire_facts = Some((
-                        id,
-                        revision,
-                        wires::facts(project, id, &routed, &on_plate, &hot),
-                    ));
-                    mode.wires = Some((id, revision, inputs));
+                scene_job::Polled::Failed => {
+                    mode.scene_job = None;
+                    mode.scene_job_ended = Some(std::time::Instant::now());
+                    sync_only = true;
                 }
-                routing_ms = Some(started.elapsed().as_secs_f32() * 1000.0);
             }
-            let wires = if let (Some(plan), Some(at)) = (&wire_plan, mode.controls.wire_it) {
-                wire_it::inputs(project, plan, id, at)
-            } else if layers.wires {
-                mode.wires.as_ref().map(|w| w.2.clone()).unwrap_or_default()
+        }
+        let stale = stale && bundle.is_none();
+        if stale && mode.scene_job.is_none() {
+            let cached_wires = mode
+                .wires
+                .as_ref()
+                .filter(|(s, r, _)| *s == id && *r == revision)
+                .map(|w| w.2.clone());
+            let cached_fills = mode
+                .duct_fill
+                .as_ref()
+                .filter(|(s, r, _)| *s == id && *r == revision)
+                .map(|w| w.2.clone());
+            let wire_it_wires = match (&wire_plan, mode.controls.wire_it) {
+                (Some(plan), Some(at)) => Some(wire_it::inputs(project, plan, id, at)),
+                _ => None,
+            };
+            let request = scene_job::Request {
+                project: std::borrow::Cow::Borrowed(project),
+                id,
+                layers_wires: layers.wires,
+                want_fill: mode.controls.duct_fill,
+                with_steps: mode.controls.assembly.is_some(),
+                cached_wires,
+                cached_fills,
+                wire_it_wires,
+            };
+            let slow = mode.built.is_some()
+                && mode.stats.build.scene_ms + mode.stats.build.routing_ms.unwrap_or(0.0)
+                    > scene_job::BACKGROUND_FROM_MS;
+            if slow && !sync_only {
+                let owned = scene_job::Request {
+                    project: std::borrow::Cow::Owned(project.clone()),
+                    ..request
+                };
+                mode.scene_job = Some(scene_job::SceneJob::start(
+                    key.clone(),
+                    owned,
+                    ui.ctx().clone(),
+                ));
             } else {
-                Vec::new()
-            };
-            let options = Options {
-                shell: model::shell(project, id),
-                wires,
-            };
-            if let Some(mut built) = model::scene(project, id, &options) {
+                bundle = Some(scene_job::build(&request));
+            }
+        }
+        // The old scene stays on screen. The dot (drawn after a moment) says a new
+        // one is coming. Its label is there from the start of the job and for a
+        // second after it, for screen readers and the QA widget tree.
+        let recently = mode
+            .scene_job_ended
+            .is_some_and(|t| t.elapsed() < scene_job::LABEL_HOLD);
+        if mode.scene_job.is_some() || recently {
+            let rect = ui.max_rect();
+            let at = rect.right_top() + egui::vec2(-14.0, 14.0);
+            let spot = ui.interact(
+                egui::Rect::from_center_size(at, egui::vec2(12.0, 12.0)),
+                ui.id().with("scene-updating"),
+                egui::Sense::hover(),
+            );
+            spot.widget_info(|| {
+                egui::WidgetInfo::labeled(egui::WidgetType::Label, true, UPDATING_LABEL)
+            });
+            match &mode.scene_job {
+                Some(job) if job.shows_dot() => {
+                    ui.painter()
+                        .circle_filled(at, 4.0, ui.visuals().weak_text_color());
+                }
+                Some(_) => ui
+                    .ctx()
+                    .request_repaint_after(std::time::Duration::from_millis(
+                        scene_job::DOT_AFTER_MS as u64,
+                    )),
+                None => ui.ctx().request_repaint_after(scene_job::LABEL_HOLD),
+            }
+        }
+        if let Some(mut bundle) = bundle {
+            if let Some((inputs, facts)) = bundle.wires.take() {
+                mode.wire_facts = Some((id, revision, facts));
+                mode.wires = Some((id, revision, inputs));
+            }
+            if let Some(fills) = bundle.fills.take() {
+                mode.duct_fill = Some((id, revision, fills));
+            }
+            if let Some(mut built) = bundle.scene.take() {
                 mode.models.plan(ui.ctx(), project, id, &built);
                 mode.models.apply(&mut built);
                 mode.built_models = mode.models.revision;
-                // Devices on walls, roof, floor and extra plates.
-                if let (Some(sum), Some(lay)) = (
-                    super::cabinet::surfaces::summarize(project, id),
-                    load(project, id),
-                ) {
-                    surface_devices::push(&mut built, &sum, &lay, &model::inputs(project, id));
-                }
-                if want_fill && let Some((_, _, fills)) = &mode.duct_fill {
-                    duct_fill::tint(&mut built, fills);
-                }
                 // Items deleted from the project are no longer hidden.
                 mode.controls.hidden.retain(|i| built.get(*i).is_some());
                 // The renderer redraws on a new scene revision only: `refresh`
@@ -571,15 +639,10 @@ impl NovoApp {
                 let mut shown =
                     novo_view3d::hide::without(layers.apply(built), &mode.controls.hidden);
                 // Build order: the cabinet as it stands after the chosen step.
-                mode.assembly_steps = if mode.controls.assembly.is_some() {
-                    let mut steps = build_order::sequence(project, id);
-                    if let Some(last) = steps.last_mut() {
-                        last.text = build_order::closing_text(shown.wires.len());
-                    }
-                    steps
-                } else {
-                    Vec::new()
-                };
+                mode.assembly_steps = bundle.steps;
+                if let Some(last) = mode.assembly_steps.last_mut() {
+                    last.text = build_order::closing_text(shown.wires.len());
+                }
                 if let Some(at) = mode.controls.assembly
                     && !mode.assembly_steps.is_empty()
                 {
@@ -598,11 +661,10 @@ impl NovoApp {
                 mode.built_assembly = mode.controls.assembly;
                 mode.built_wire_it = mode.controls.wire_it;
                 mode.built_hidden = mode.controls.hidden.clone();
-                mode.built_duct_fill = want_fill;
-                let total = started.elapsed().as_secs_f32() * 1000.0;
+                mode.built_duct_fill = mode.controls.duct_fill;
                 mode.stats.build = Build {
-                    scene_ms: total - routing_ms.unwrap_or(0.0),
-                    routing_ms,
+                    scene_ms: bundle.total_ms - bundle.routing_ms.unwrap_or(0.0),
+                    routing_ms: bundle.routing_ms,
                 };
             }
         }
@@ -2944,6 +3006,8 @@ mod pins_tests;
 mod rail_tests;
 #[cfg(test)]
 mod runs_tests;
+#[cfg(test)]
+mod scene_job_tests;
 #[cfg(test)]
 mod surface_devices_tests;
 #[cfg(test)]

@@ -23,18 +23,102 @@ pub fn valid_file_name(name: &str) -> bool {
         && validate_path(&format!("{}.st", &name[..name.len() - ".cog.toml".len()])).is_ok()
 }
 
-fn read_capped(path: &Path, cap: usize, what: &str) -> Result<String, CogError> {
-    let meta = std::fs::symlink_metadata(path)
-        .map_err(|e| CogError(format!("{what}: cannot be read ({e})")))?;
-    if !meta.file_type().is_file() {
+/// Opens `path` as a plain file and proves the open handle is that file: not a link, not a second
+/// name for another file (a hard link), and not swapped for something else between the check and
+/// the read. The size and kind are taken from the handle, never from the path.
+fn open_plain(path: &Path, what: &str) -> Result<File, CogError> {
+    let bad = |e: std::io::Error| CogError(format!("{what}: cannot be read ({e})"));
+    let before = std::fs::symlink_metadata(path).map_err(bad)?;
+    if !before.file_type().is_file() {
         return err(format!("{what}: not a plain file"));
     }
-    if meta.len() > cap as u64 {
+    let file = File::open(path).map_err(bad)?;
+    let held = file.metadata().map_err(bad)?;
+    if !held.is_file() {
+        return err(format!("{what}: not a plain file"));
+    }
+    // The path must still name what was opened (a swap for a link or another file shows here).
+    let after = std::fs::symlink_metadata(path).map_err(bad)?;
+    if !after.file_type().is_file() || !same_file(&held, &after) || !same_file(&held, &before) {
+        return err(format!("{what}: changed while it was being read"));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if held.nlink() > 1 {
+            return err(format!("{what}: has more than one name (a hard link)"));
+        }
+    }
+    #[cfg(windows)]
+    {
+        match link_count(&file) {
+            Ok(1) => {}
+            Ok(_) => return err(format!("{what}: has more than one name (a hard link)")),
+            Err(e) => return err(format!("{what}: cannot be checked ({e})")),
+        }
+    }
+    Ok(file)
+}
+
+/// How many names (directory entries) the open file has.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn link_count(file: &File) -> std::io::Result<u32> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::FILETIME;
+    use windows_sys::Win32::Storage::FileSystem::{
+        BY_HANDLE_FILE_INFORMATION, GetFileInformationByHandle,
+    };
+    let zero = FILETIME {
+        dwLowDateTime: 0,
+        dwHighDateTime: 0,
+    };
+    let mut info = BY_HANDLE_FILE_INFORMATION {
+        dwFileAttributes: 0,
+        ftCreationTime: zero,
+        ftLastAccessTime: zero,
+        ftLastWriteTime: zero,
+        dwVolumeSerialNumber: 0,
+        nFileSizeHigh: 0,
+        nFileSizeLow: 0,
+        nNumberOfLinks: 0,
+        nFileIndexHigh: 0,
+        nFileIndexLow: 0,
+    };
+    // SAFETY: the handle comes from a live `File` that outlives the call, and `info` is a valid,
+    // writable BY_HANDLE_FILE_INFORMATION; the call only fills it in.
+    let ok = unsafe { GetFileInformationByHandle(file.as_raw_handle() as _, &mut info) };
+    if ok == 0 {
+        Err(std::io::Error::last_os_error())
+    } else {
+        Ok(info.nNumberOfLinks)
+    }
+}
+
+#[cfg(unix)]
+fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    a.dev() == b.dev() && a.ino() == b.ino()
+}
+
+/// Without file ids in the standard library, size and modification time have to agree.
+#[cfg(not(unix))]
+fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    a.len() == b.len() && a.modified().ok() == b.modified().ok()
+}
+
+fn read_capped(path: &Path, cap: usize, what: &str) -> Result<String, CogError> {
+    let file = open_plain(path, what)?;
+    let len = file
+        .metadata()
+        .map_err(|e| CogError(format!("{what}: cannot be read ({e})")))?
+        .len();
+    if len > cap as u64 {
         return err(format!("{what}: over {cap} bytes"));
     }
     let mut bytes = Vec::new();
-    File::open(path)
-        .and_then(|f| f.take(cap as u64 + 1).read_to_end(&mut bytes))
+    file.take(cap as u64 + 1)
+        .read_to_end(&mut bytes)
         .map_err(|e| CogError(format!("{what}: cannot be read ({e})")))?;
     if bytes.len() > cap {
         return err(format!("{what}: over {cap} bytes"));
