@@ -1,0 +1,33 @@
+@title Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1920x1080)
+@area Schematic
+@sizes 1920x1080
+# The net at Q11 pole 4 carries L2.1 and, through K11 and K12, HV: switched, not a short.
+# Draw refused it as "different potentials". Delete the example wire and draw it again.
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 10
+text crane
+wait 8
+click_text "Open crane cabinet example"
+wait 6
+click_text "Open"
+wait 60
+click 206 278
+wait 20
+click 685 318
+wait 6
+key Delete
+wait 6
+expect "1 warning"
+key w
+wait 3
+click 589 313
+wait 3
+click 781 350
+wait 10
+shot swapped-phase-drawn
+expect "No issues"

@@ -788,6 +788,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2251-3d-heat-wall-behind-plate | 3D heat: the rear wall behind the plate can be switched on, inside and outside, and read from the Faces menu | Heat | both | env | 51 | - |
 | 2252-3d-heat-held-scale-in-project | 3D heat: a held colour scale is kept in the project, so Undo takes it back to Auto | Heat | both | env | 37 | - |
 | 226-kitting-pick-list-wording | Kitting: bought bars say to buy, rows read cleanly, and the pick list numbers are explained | Reports | both | env | 13 | - |
+| 2270-hoist-swapped-phase-wire-draws | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1366x768) | Schematic | 1366x768 | env | 31 | - |
+| 2270b-hoist-swapped-phase-wire-draws-1920 | Hoist page: the swapped phase wire from the breaker to K12 pin 3 can be drawn (1920x1080) | Schematic | 1920x1080 | env | 27 | - |
+| 2271-two-phases-wire-note-offers-merge | Two defined phases on one wire: the note names both feeds and offers Merge (1366x768) | Schematic | 1366x768 | env | 31 | - |
+| 2271b-two-phases-wire-note-offers-merge-1920 | Two defined phases on one wire: the note names both feeds and offers Merge (1920x1080) | Schematic | 1920x1080 | env | 29 | - |
 | 23-learn-challenge-solved-1920 | Challenge lesson repaired by hand ends on Solved (1920x1080) | Learn | 1920x1080 |  | 26 | - |
 | 230-3d-vents-grilles-add-up | 3D vents: several small grilles count together as the way out for the proposed fan | 3D | both | env | 21 | - |
 | 231-3d-vents-at-its-limit-wording | 3D vents: a device within half a kelvin of its limit says so on the label and in the panel line | 3D | both | env | 22 | - |

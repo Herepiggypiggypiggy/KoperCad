@@ -272,6 +272,21 @@ struct RefusalMark {
     at: Vec2,
     reason: String,
     since: Instant,
+    /// Two potentials behind the refusal: the note then stays, wraps, and
+    /// offers the fixes.
+    clash: Option<crate::clash::PotentialClash>,
+}
+
+/// How long a note with fixes stays (a click elsewhere or Escape ends it).
+const CLASH_SHOWN: Duration = Duration::from_secs(20);
+
+/// A fix chosen on the note of a potential clash.
+enum ClashFix {
+    Merge {
+        from: novo_core::PotentialId,
+        into: novo_core::PotentialId,
+    },
+    Show(AnyId),
 }
 
 /// Opacity of the refusal mark `age` after the refusal: full, then a short
@@ -1178,12 +1193,21 @@ impl SchematicView {
                         at: w,
                         reason: reason.to_string(),
                         since: Instant::now(),
+                        clash: self.editor.notice_clash().cloned(),
                     })
                 }
                 _ => None,
             };
         }
-        self.paint_refusal(ui);
+        if let Some(fix) = self.paint_refusal(ui) {
+            self.refusal = None;
+            match fix {
+                ClashFix::Merge { from, into } => {
+                    self.editor.merge_potentials(document, from, into);
+                }
+                ClashFix::Show(id) => self.select_ids(&[id]),
+            }
+        }
         self.paint_snap_label(ui);
         self.paint_connect_flash(ui);
         self.paint_wire_guide(ui);
