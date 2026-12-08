@@ -54,6 +54,13 @@ impl NovoApp {
         super::panel::dialog(ctx, "Standards check", [640.0, 1000.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                // The pane's body can be wider than what shows (the scroll area gives
+                // its content unlimited width), so lines never wrapped and ran off
+                // the edge: everything wraps at the visible width.
+                let wrap_at = (ui.clip_rect().right() - ui.min_rect().left() - 20.0)
+                    .min(ui.available_width())
+                    .max(120.0);
+                                ui.set_max_width(wrap_at);
                 novo_theme::widgets::section_label(ui, "Check against");
                 ui.horizontal(|ui| {
                     for set in StandardSet::ALL {
@@ -81,7 +88,9 @@ impl NovoApp {
                 super::dialog_ui::explained(ui, "Ticked standards", "Each standard you tick adds its findings to the Issues list and to the count in the top bar.");
                 ui.add_space(6.0);
                 novo_theme::widgets::section_label(ui, "Assumptions");
-                ui.horizontal(|ui| {
+                // Wrapped: a row of fixed-width widgets wider than the pane would
+                // stretch the pane's body and every line below it with it.
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Wires with no installation method:");
                     let choices = [
                         (String::new(), "not stated"),
@@ -102,7 +111,7 @@ impl NovoApp {
                     );
                     ambient_done = novo_theme::kit::number_committed(ui, &r);
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     let inputs = ui
                         .button("Electrical inputs...")
                         .on_hover_text("Supply short-circuit current, panel SCCR, machine data and e-stop: the numbers the rules below are unknown without");
@@ -121,7 +130,7 @@ impl NovoApp {
                 if report.sets.is_empty() {
                     super::dialog_ui::explained(ui, "Choose a standard", "Choose a standard to add its clause rules. The saved report lists the design checks (wire sizing, protection, colours, safety functions, heat) either way.");
                 }
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     let pdf = novo_theme::widgets::primary_button(ui, "Save report as PDF");
                     marks.push(("standards.save_pdf", pdf.rect, "Save report as PDF", pdf.clicked()));
                     if pdf.clicked() {
@@ -202,4 +211,5 @@ ui.add(
 #[cfg(test)]
 mod tests {
     mod report;
+    mod wrap;
 }
