@@ -74,6 +74,12 @@ pub struct CabinetLayout {
     pub openings: Vec<Opening>,
     /// Opening properties that could not be read.
     pub opening_problems: Vec<String>,
+    /// Cable entries (`entry.<name>` structure properties).
+    pub entries: Vec<crate::entries::Entry>,
+    /// Gland plates (`entryplate.<name>` structure properties).
+    pub entry_plates: Vec<crate::entry_work::EntryPlate>,
+    /// Entry and gland plate properties that could not be read.
+    pub entry_problems: Vec<String>,
     /// Devices on the inside of the door (door coordinates), swept when the
     /// door opens.
     pub door_devices: Vec<DoorDevice>,
@@ -103,6 +109,9 @@ impl CabinetLayout {
             depths: BTreeMap::new(),
             openings: Vec::new(),
             opening_problems: Vec::new(),
+            entries: Vec::new(),
+            entry_plates: Vec::new(),
+            entry_problems: Vec::new(),
             door_devices: Vec::new(),
             off_plate: BTreeMap::new(),
             surface_sizes: BTreeMap::new(),
