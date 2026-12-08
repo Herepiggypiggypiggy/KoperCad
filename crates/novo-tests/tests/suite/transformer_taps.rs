@@ -336,3 +336,21 @@ fn an_unwired_or_unrated_primary_leaves_the_stated_voltages() {
     let net = netlist.net_of(Endpoint::pin(t, i)).unwrap();
     assert!((a.net(net).magnitude() - 48.0).abs() < 1e-6);
 }
+
+#[test]
+fn a_tap_added_on_the_primary_keeps_the_secondary_potentials_following_their_device() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    // The outputs were declared when the symbol was placed; L+ moves from pin
+    // 2 to pin 3 when a primary tap comes in, and still takes the voltage.
+    let mut taps = b.taps(t);
+    taps.primary.push(Tap::new("380", Some(380.0)));
+    b.set(t, &taps).unwrap();
+    typed(&mut b, t, 230.0);
+    b.doc
+        .transact("refresh", |tx| sources::refresh(tx, &Catalog::builtin()))
+        .unwrap();
+    let load = b.put("iec/loads/load_1ph");
+    let w = b.wire((t, "L+"), (load, "L"));
+    assert_eq!(b.potential_of(w), ("-T1:L+".to_owned(), Some(230.0)));
+}
