@@ -64,6 +64,10 @@ pub struct ExampleFile {
     pub pages: Vec<PageSpec>,
     #[serde(default, rename = "strip")]
     pub strips: Vec<StripSpec>,
+    /// Safety functions stated in the project (ISO 13849-1 or IEC 62061 data), exactly as the
+    /// safety window keeps them.
+    #[serde(default, rename = "safety_function")]
+    pub safety_functions: Vec<novo_checks::safety::SafetyFunction>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -120,7 +124,12 @@ pub struct DevicesFile {
 #[serde(deny_unknown_fields)]
 pub struct CablePartSpec {
     pub tag: String,
-    pub article: String,
+    /// A generic article of this file.
+    #[serde(default)]
+    pub article: Option<String>,
+    /// A starter-catalogue article: `[maker, order number]`.
+    #[serde(default)]
+    pub catalog: Option<[String; 2]>,
 }
 
 /// A generic article with planning values, used where no real catalogue part is named. The spec

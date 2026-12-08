@@ -379,11 +379,12 @@ pub fn export(project: &Project, id: &str) -> Exported {
     let mut cable_parts = Vec::new();
     for c in &cables {
         if let Some(part) = c.part
-            && let Some((Some(a), _)) = article_of(project, part, &mut notes)
+            && let Some((article, catalog)) = article_of(project, part, &mut notes)
         {
             cable_parts.push(CablePartSpec {
                 tag: c.tag.to_string(),
-                article: a,
+                article,
+                catalog,
             });
         }
     }
@@ -409,6 +410,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
         potentials,
         pages,
         strips,
+        safety_functions: novo_checks::safety::functions(project),
     };
     let text =
         |r: Result<String, toml::ser::Error>| tidy(&r.unwrap_or_else(|e| format!("# {e}\n")));

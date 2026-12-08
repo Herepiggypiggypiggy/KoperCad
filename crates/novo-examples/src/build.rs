@@ -305,7 +305,13 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                 reason: format!("the example has no cable {}", cp.tag),
             });
         };
-        let part = article_part(kit.tx, &mut parts, &cp.article)?;
+        let part = match (&cp.article, &cp.catalog) {
+            (Some(a), _) => article_part(kit.tx, &mut parts, a)?,
+            (None, Some([maker, order])) => parts.catalog_part(kit.tx, maker, order)?,
+            (None, None) => {
+                unreachable!("validated: a cable part names an article or a catalog part")
+            }
+        };
         kit.tx
             .update::<novo_core::Cable>(*id, |cb| cb.part = Some(part))?;
     }
@@ -388,6 +394,13 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
         });
     };
     state_supply(tx, spec)?;
+    if !spec.example.safety_functions.is_empty() {
+        novo_checks::standards::set_info_property(
+            tx,
+            novo_checks::safety::FUNCTIONS_KEY,
+            novo_checks::safety::encode(&spec.example.safety_functions),
+        )?;
+    }
     let fill = sizes
         .iter()
         .find(|s| s.name == used)

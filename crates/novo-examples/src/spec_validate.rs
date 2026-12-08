@@ -101,11 +101,16 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
     }
 
     for cp in &spec.devices.cable_parts {
-        if !articles.contains(cp.article.as_str()) {
-            add(
+        match (&cp.article, &cp.catalog) {
+            (Some(a), None) if !articles.contains(a.as_str()) => add(
                 "devices.toml",
-                format!("cable {} names unknown article {}", cp.tag, cp.article),
-            );
+                format!("cable {} names unknown article {a}", cp.tag),
+            ),
+            (None, None) | (Some(_), Some(_)) => add(
+                "devices.toml",
+                format!("cable {} needs exactly one of article and catalog", cp.tag),
+            ),
+            _ => {}
         }
     }
 
