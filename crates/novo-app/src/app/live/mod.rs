@@ -84,6 +84,8 @@ pub(crate) struct LiveView {
     pub(super) ctl: super::controller::live::ControllerLive,
     /// Injected defects, walk-throughs and the recorder (lane F1).
     pub(super) defects: super::defects_card::DefectsLive,
+    /// Devices that behave as a cog says (Simulate > Cogs).
+    pub(super) cogs: super::cogs::CogsLive,
 }
 
 /// A page and the name to show for it.
@@ -148,12 +150,61 @@ pub(super) struct Solved {
     plc_on: BTreeSet<SymbolId>,
     /// The generation of the injected defects this was solved with.
     defects: u64,
+    /// The solution already carries the outputs the cogs set.
+    cogs: bool,
 }
 
 impl LiveView {
     /// The solution for `project` under the current poles, solved again only
     /// when the drawing or the poles changed.
     pub(super) fn solved(&mut self, project: &Project, dt: f64) -> &Solved {
+        self.solved_base(project, dt);
+        self.apply_cogs(project, dt);
+        self.solved.as_ref().expect("solved above")
+    }
+
+    /// Lets the devices that run a cog scan on the solution and puts their
+    /// outputs (contact positions, driven terminals) back into it.
+    fn apply_cogs(&mut self, project: &Project, dt: f64) {
+        if !self.cogs.sync(project) {
+            return;
+        }
+        let Some(solved) = self.solved.as_mut() else {
+            return;
+        };
+        let netlist = solved.netlist.clone();
+        let prepared = self.defects.prepared_for(project);
+        let (base_project, faults) = match prepared {
+            Some(p) => (p.project(project), p.faults().clone()),
+            None => (project, novo_sim::Faults::default()),
+        };
+        let bench = self.cogs.bench_mut();
+        if !solved.cogs {
+            solved.settled = bench.resolve(
+                base_project,
+                &netlist,
+                &solved.poles,
+                &solved.forced,
+                &solved.settled.energized,
+                &mut self.clock,
+                &faults,
+            );
+        }
+        let settled = solved.settled.clone();
+        solved.settled = bench.step_on(
+            base_project,
+            &netlist,
+            settled,
+            &solved.poles,
+            &solved.forced,
+            &mut self.clock,
+            &faults,
+            dt,
+        );
+        solved.cogs = true;
+    }
+
+    fn solved_base(&mut self, project: &Project, dt: f64) -> &Solved {
         // Controller signals first: they set poles the solution below is worked out from.
         self.ctl.drive(project, dt, &mut self.poles, &mut self.plc);
         if self.plc.is_running() {
@@ -177,6 +228,7 @@ impl LiveView {
                     settled,
                     plc_on: self.plc.outputs_on(),
                     defects: self.defects.generation(),
+                    cogs: false,
                 });
                 return self.solved.as_ref().expect("set above");
             }
@@ -254,6 +306,7 @@ impl LiveView {
                 settled,
                 plc_on: BTreeSet::new(),
                 defects: self.defects.generation(),
+                cogs: false,
             });
         }
         self.solved.as_ref().expect("solved above")
@@ -879,6 +932,7 @@ impl NovoApp {
             if let Some(doc) = self.backend.document() {
                 self.wb.live.reset_poles(doc.project());
             }
+            self.wb.live.cogs.reset();
             self.tour_tick("live");
             let (supply, badges) = match (self.current_page, self.backend.document()) {
                 (Some(page), Some(doc)) => {
@@ -2018,6 +2072,7 @@ impl NovoApp {
         if open_controller {
             self.wb.live.ctl.open ^= true;
         }
+        let cogs_running = self.wb.live.cogs.running();
         if leave
             || open_all
             || toggle_why
@@ -2028,6 +2083,7 @@ impl NovoApp {
             || timing.is_some()
             || animating
             || plc_running
+            || cogs_running
         {
             ctx.request_repaint();
         }
@@ -2077,6 +2133,7 @@ impl NovoApp {
             self.wb.live.forced.clear();
             self.wb.live.clock.reset();
             self.wb.live.ctl.reset_state();
+            self.wb.live.cogs.reset();
         }
         if let Some((coil, output)) = coil_clicked {
             self.live_coil_clicked(coil, output);

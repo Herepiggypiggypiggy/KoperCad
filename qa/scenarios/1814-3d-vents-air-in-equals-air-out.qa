@@ -1,6 +1,7 @@
 @title 3D Heat vents: air in and air out balance (solver fluxes) with a fan and a grille
 @area 3D
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # The hot cooling-advice cabinet: a first Quick run, then the Cooling selection adds the filter fan and a grille, and a second run measures both openings. The Vents and fans panel shows per-opening labels and the balance line, in m3/h, with in and out equal.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

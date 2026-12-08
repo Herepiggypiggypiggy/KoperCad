@@ -163,8 +163,9 @@ pub use schema::{
 };
 pub use search::{Matcher, normalize_code};
 pub use sheet::{
-    EditError, Group, INTERNAL_KEY_PREFIXES, PropertySheet, Row, RowKey, RowValue, display_value,
-    is_internal_key, parse_number, parse_value, property_key, property_label, resolve_selection,
+    EditError, Group, INTERNAL_KEY_PREFIXES, LABEL_SYMBOL_KEY, PropertySheet, Row, RowKey,
+    RowValue, STATION_KEY, display_value, is_internal_key, operator_roles, parse_number,
+    parse_value, property_key, property_label, resolve_selection,
 };
 pub use stated::stated_data;
 pub use step::{StepBox, StepError, StepMeasurer, step_box};

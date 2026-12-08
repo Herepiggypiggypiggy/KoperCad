@@ -73,3 +73,22 @@ fn a_small_projects_pdf_is_still_written_before_the_command_returns() {
     assert!(d.app.wb.exports.pdf_job.is_none());
     assert!(d.app.wb.exports.last.is_some());
 }
+
+#[test]
+fn the_options_dialog_button_also_writes_a_big_projects_pdf_in_the_background() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = big_saved_project(dir.path());
+    d.app
+        .export_pdf_with_choice_in_background(&Default::default());
+    assert!(d.app.wb.exports.pdf_job.is_some(), "a worker was started");
+    for _ in 0..600 {
+        d.frame();
+        if d.app.wb.exports.pdf_job.is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert!(d.app.wb.exports.pdf_job.is_none(), "the export finished");
+    let path = d.app.wb.exports.last.clone().expect("its path is reported");
+    assert!(std::fs::read(&path).unwrap().starts_with(b"%PDF"));
+}

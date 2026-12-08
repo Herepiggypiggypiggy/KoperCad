@@ -264,24 +264,64 @@ impl NovoApp {
         }
     }
 
-    /// The File > Export PDF command. A big project is written on a worker
-    /// thread (a 600-page PDF takes over half a second) while the window
-    /// keeps drawing; a small one is written right here as always.
-    pub(super) fn export_pdf_command(&mut self) {
-        if self.wb.exports.pdf_job.is_some() {
-            self.message(Level::Info, "A PDF export is already running");
-            return;
-        }
-        let big = self.backend.document().is_some_and(|d| {
+    /// Whether the project is big enough that a PDF is written on a worker
+    /// thread (a 600-page PDF takes over half a second).
+    fn pdf_in_background(&self) -> bool {
+        self.backend.document().is_some_and(|d| {
             let p = d.project();
             p.symbols().count() + p.wires().count() > BACKGROUND_FROM
-        });
-        if !big {
+        })
+    }
+
+    /// The File > Export PDF command. A big project is written on a worker
+    /// thread while the window keeps drawing; a small one is written right
+    /// here as always.
+    pub(super) fn export_pdf_command(&mut self) {
+        if !self.pdf_in_background() {
             self.export_pdf();
             return;
         }
         let Some(path) = self.pdf_path() else { return };
         let options = self.pdf_options_for(novo_pdf::PageSet::All, &PdfChoice::default(), None);
+        self.start_pdf_export(path, options);
+    }
+
+    /// `export_pdf_choice_to` for the buttons: on a worker thread when the
+    /// project is big, and the answer arrives later as a message.
+    pub(super) fn export_pdf_choice_in_background(
+        &mut self,
+        path: &Path,
+        pages: novo_pdf::PageSet,
+        choice: &PdfChoice,
+    ) {
+        if !self.pdf_in_background() {
+            self.export_pdf_choice_to(path, pages, choice);
+            return;
+        }
+        let options = self.pdf_options_for(pages, choice, None);
+        self.start_pdf_export(path.to_owned(), options);
+    }
+
+    /// `export_options_to` for the buttons: the same on a worker thread when
+    /// the project is big.
+    pub(super) fn export_options_in_background(
+        &mut self,
+        path: &Path,
+        options: novo_pdf::PdfOptions,
+    ) {
+        if !self.pdf_in_background() {
+            self.export_options_to(path, &options);
+            return;
+        }
+        self.start_pdf_export(path.to_owned(), options);
+    }
+
+    /// Starts the worker that writes `options` to `path`.
+    fn start_pdf_export(&mut self, path: PathBuf, options: novo_pdf::PdfOptions) {
+        if self.wb.exports.pdf_job.is_some() {
+            self.message(Level::Info, "A PDF export is already running");
+            return;
+        }
         let summary = Summary::of(self.problems());
         let replaced = path.exists();
         let Some(project) = self.machine().map(|m| (*m).clone()) else {

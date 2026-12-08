@@ -76,6 +76,21 @@ impl DefectsLive {
         all.first().map(|d| (all.len(), d.label()))
     }
 
+    /// The defect set resolved against this drawing, when it is current.
+    pub(super) fn prepared_for(&self, project: &Project) -> Option<&Prepared> {
+        if self.set.is_empty() {
+            return None;
+        }
+        match &self.prepared {
+            Some((rev, generation, p))
+                if *rev == project.revision() && *generation == self.generation =>
+            {
+                Some(p)
+            }
+            _ => None,
+        }
+    }
+
     /// Whether any defect is injected.
     pub(super) fn active(&self) -> bool {
         !self.set.is_empty()

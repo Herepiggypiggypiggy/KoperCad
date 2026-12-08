@@ -360,7 +360,7 @@ fn the_part_tools_centre_replaces_the_library_and_parts_submenus() {
 }
 
 #[test]
-fn the_start_centre_keeps_its_width_while_open() {
+fn a_centre_fills_the_canvas_area_and_escape_takes_it_away() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = drive_with_project(dir.path());
     let ctx = d.ctx.clone();
@@ -368,19 +368,25 @@ fn the_start_centre_keeps_its_width_while_open() {
     assert_eq!(
         d.app.wb.shell.centre.as_ref().map(|c| c.kind),
         Some(Centre::Start),
-        "Open example opens the Templates and examples window"
+        "Open example opens the Templates and examples centre"
     );
-    let width = |ctx: &egui::Context| {
-        ctx.memory(|m| m.area_rect(egui::Id::new(("modal", "start_centre"))))
-            .map(|r| r.width())
-    };
     for _ in 0..4 {
         d.frame();
     }
-    let first = width(&ctx).expect("the window is up");
-    for _ in 0..60 {
-        d.frame();
-    }
-    let later = width(&ctx).unwrap();
-    assert!((first - later).abs() < 0.5, "{first} grew to {later}");
+    // It is not a floating window any more.
+    assert!(
+        ctx.memory(|m| m.area_rect(egui::Id::new(("modal", "start_centre"))))
+            .is_none()
+    );
+    assert!(d.app.wb.shell.centre.is_some(), "still open after frames");
+    d.key(egui::Key::Escape, egui::Modifiers::NONE);
+    d.frame();
+    assert!(d.app.wb.shell.centre.is_none(), "Escape closes it");
+}
+
+#[test]
+fn the_centres_are_the_centre_class_of_the_window_framework() {
+    assert!(!super::CLASS.covers_canvas());
+    assert!(super::CLASS.esc_closes());
+    assert!(!super::CLASS.movable());
 }

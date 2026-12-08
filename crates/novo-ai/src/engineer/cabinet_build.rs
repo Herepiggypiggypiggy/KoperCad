@@ -13,10 +13,9 @@ use super::actions::Env;
 use super::cabinet::enclosure_arg;
 use super::resolve::text_of;
 use novo_core::{DeviceTag, MountingPlate, Project, StructureId, Tx};
-use novo_layout::Rect;
 use novo_layout::model::{self, load};
 use novo_layout::plan::Plan;
-use novo_layout::rules::{Explanation, RuleSet, Spec, place_all_around};
+use novo_layout::rules::{Explanation, RuleSet, Spec};
 use novo_layout::state::CabinetLayout;
 use serde_json::Value;
 
@@ -41,43 +40,23 @@ const RESERVE_FILL: f64 = 0.75;
 
 const DEFAULT_MARGIN_MM: f64 = 10.0;
 
-/// The plan for what is not placed yet: what the Cabinet's Place all does.
+/// The plan for what is not placed yet: what the Cabinet's Place all does (the shared planner
+/// of novo-layout). Devices the surface rules send to the door are not on the plate plan.
 fn plan(
     project: &Project,
     id: StructureId,
     layout: &CabinetLayout,
     rules: &RuleSet,
 ) -> (Plan, Explanation, Vec<Spec>) {
-    let specs: Vec<Spec> = novo_layout::rules::model::specs(project, id)
-        .into_iter()
-        .filter(|s| !layout.placements.iter().any(|p| p.id == s.id))
-        .collect();
     let off = model::off_plate_devices(project, id);
-    let specs: Vec<Spec> = specs.into_iter().filter(|s| !off.contains(&s.id)).collect();
-    let blocked: Vec<Rect> = layout
-        .ducts
-        .iter()
-        .map(|d| d.footprint())
-        .chain(layout.placements.iter().map(|p| p.footprint()))
+    let (mut plan, why) = novo_layout::autoplan::plan(project, id, layout, rules);
+    // A device that cannot be on the plate by nature is neither placed nor "left out".
+    plan.unplaced.retain(|d| !off.contains(d));
+    let specs = novo_layout::autoplan::surface_split(project, id, layout)
+        .plate
+        .into_iter()
+        .filter(|s| !off.contains(&s.id))
         .collect();
-    let (mut plan, mut why) = place_all_around(
-        &layout.plate,
-        &specs,
-        rules,
-        layout.rails.iter().map(|r| r.id + 1).max().unwrap_or(1),
-        0.0,
-        &blocked,
-    );
-    let ducts: Vec<Rect> = layout.ducts.iter().map(|d| d.footprint()).collect();
-    novo_layout::reuse::reuse_empty_rails(
-        &mut plan,
-        &mut why,
-        &layout.rails,
-        &layout.placements,
-        &ducts,
-        layout.plate.usable(),
-        &specs,
-    );
     (plan, why, specs)
 }
 
@@ -630,37 +609,35 @@ fn door_devices(
     layout: &CabinetLayout,
     notes: &mut Vec<String>,
 ) -> Result<usize, String> {
-    use novo_layout::surface_rules::{plan_surface, split};
-    let specs: Vec<Spec> = novo_layout::rules::model::specs(tx.project(), id)
-        .into_iter()
-        .filter(|s| !layout.placements.iter().any(|p| p.id == s.id))
-        .collect();
-    let (rules, problems) = novo_layout::rules::model::surface_rules(tx.project(), id);
-    notes.extend(problems);
+    // The same split the Cabinet window's Place all uses (novo-layout autoplan).
+    let out = novo_layout::autoplan::surface_split(tx.project(), id, layout);
     let Some(enclosure) = layout.enclosure.as_ref() else {
-        let wanting = specs
-            .iter()
-            .filter(|s| {
-                s.surface
-                    .as_deref()
-                    .or_else(|| rules.surface_for(&s.kind))
-                    .is_some_and(|n| n != novo_layout::surfaces::MAIN_PLATE)
-            })
-            .count();
-        if wanting > 0 {
+        // The window's note says "Cabinet, Door"; Claude needs the tool to call instead.
+        let wanting = out.problems.iter().find_map(|p| {
+            p.contains("belong on the door")
+                .then(|| p.split_whitespace().next()?.parse::<usize>().ok())
+                .flatten()
+        });
+        notes.extend(
+            out.problems
+                .iter()
+                .filter(|p| !p.contains("belong on the door"))
+                .cloned(),
+        );
+        if let Some(n) = wanting {
             notes.push(format!(
-                "{wanting} pilot devices (push buttons, lamps) belong on the door; call set_cabinet_interior with the inside size and door_hinge, then build_cabinet again"
+                "{n} pilot devices (push buttons, lamps) belong on the door; call set_cabinet_interior with the inside size and door_hinge, then build_cabinet again"
             ));
         }
         return Ok(0);
     };
+    notes.extend(out.problems.iter().cloned());
     let (surfaces, _) = novo_layout::surfaces::Surfaces::from_enclosure(
         enclosure,
         &layout.plate,
         &model::extra_surfaces(tx.project(), id),
     );
-    let out = split(&specs, &rules, &surfaces);
-    notes.extend(out.problems);
+    use novo_layout::surface_rules::plan_surface;
     let mut placed = 0;
     for (name, specs) in &out.others {
         let Some(plan) = plan_surface(&surfaces, name, specs) else {
@@ -837,6 +814,114 @@ mod tests {
             let (png, _) = crate::engineer::cabinet_picture::cabinet_png(h.draft(), id).unwrap();
             std::fs::write(format!("{dir}/cabinet.png"), png).unwrap();
         }
+    }
+
+    #[test]
+    fn push_buttons_go_to_the_door_like_the_cabinet_windows_place_all() {
+        use crate::consent::DataScope;
+        use crate::engineer::snapshot::snapshot_of;
+        use crate::engineer::{EngineerHost, Resources};
+        let mut h = EngineerHost::new(
+            Project::new("T"),
+            Vec::new(),
+            DataScope::Project,
+            Resources::new(Vec::new()),
+            Box::new(|p| snapshot_of(p, &[], DataScope::Project)),
+        );
+        h.apply("add_page", &json!({"name": "1"})).unwrap();
+        h.apply(
+            "place_macro",
+            &json!({"macro": "Motor starter DOL", "page": "1"}),
+        )
+        .unwrap();
+        h.apply("build_cabinet", &json!({})).unwrap();
+        h.apply(
+            "set_cabinet_interior",
+            &json!({"width": 560, "height": 760, "depth": 250, "door_hinge": "left"}),
+        )
+        .unwrap();
+        let out = h
+            .apply(
+                "build_cabinet",
+                &json!({"rebuild": true, "keep_plate": true}),
+            )
+            .unwrap();
+        // The window's Place all and build_cabinet use one planner: the pilot devices are on
+        // the door.
+        let on_door = h
+            .draft()
+            .all::<novo_core::CabinetPlacement>()
+            .filter(|c| {
+                matches!(c.properties.get(novo_layout::surfaces::SURFACE_PROPERTY),
+                    Some(novo_core::Value::Text(t)) if t != novo_layout::surfaces::MAIN_PLATE)
+            })
+            .count();
+        assert!(on_door > 0, "nothing went to the door: {out}");
+        assert!(out.contains(&format!("{on_door} on the door")), "{out}");
+    }
+
+    #[test]
+    fn without_an_enclosure_interior_the_note_names_set_cabinet_interior() {
+        use crate::consent::DataScope;
+        use crate::engineer::snapshot::snapshot_of;
+        use crate::engineer::{EngineerHost, Resources};
+        let mut h = EngineerHost::new(
+            Project::new("T"),
+            Vec::new(),
+            DataScope::Project,
+            Resources::new(Vec::new()),
+            Box::new(|p| snapshot_of(p, &[], DataScope::Project)),
+        );
+        h.apply("add_page", &json!({"name": "1"})).unwrap();
+        h.apply(
+            "place_macro",
+            &json!({"macro": "Motor starter DOL", "page": "1"}),
+        )
+        .unwrap();
+        // A plate too small for anything leaves the pilot devices unplaced, which is when the
+        // note is given.
+        let out = h
+            .apply("build_cabinet", &json!({"width": 150, "height": 150}))
+            .unwrap();
+        assert!(
+            out.contains("call set_cabinet_interior with the inside size and door_hinge, then build_cabinet again"),
+            "{out}"
+        );
+        // Only the tool-naming note, not the window's "(Cabinet, Door)" wording.
+        assert!(!out.contains("(Cabinet, Door)"), "{out}");
+    }
+
+    #[test]
+    fn the_plate_plan_never_holds_a_device_meant_for_another_surface() {
+        use crate::consent::DataScope;
+        use crate::engineer::snapshot::snapshot_of;
+        use crate::engineer::{EngineerHost, Resources};
+        let mut h = EngineerHost::new(
+            Project::new("T"),
+            Vec::new(),
+            DataScope::Project,
+            Resources::new(Vec::new()),
+            Box::new(|p| snapshot_of(p, &[], DataScope::Project)),
+        );
+        h.apply("add_page", &json!({"name": "1"})).unwrap();
+        h.apply(
+            "place_macro",
+            &json!({"macro": "Motor starter DOL", "page": "1"}),
+        )
+        .unwrap();
+        h.apply("build_cabinet", &json!({})).unwrap();
+        let id = h.draft().structures().find(|s| s.enclosure).unwrap().id;
+        h.apply(
+            "set_cabinet_interior",
+            &json!({"width": 560, "height": 760, "depth": 250, "door_hinge": "left"}),
+        )
+        .unwrap();
+        let layout = novo_layout::model::load(h.draft(), id).unwrap();
+        // The retain on plan.unplaced in plan() is a guard: the shared split already keeps
+        // the devices off_plate_devices names out of the plate specs.
+        let off = novo_layout::model::off_plate_devices(h.draft(), id);
+        let plate = novo_layout::autoplan::surface_split(h.draft(), id, &layout).plate;
+        assert!(plate.iter().all(|s| !off.contains(&s.id)));
     }
 
     #[test]

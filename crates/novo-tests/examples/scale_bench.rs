@@ -49,6 +49,7 @@ const BUDGETS: &[(&str, f64)] = &[
     ("route all", 300.0),
     // All cabinets at once scales with their count (29 at 600 pages, 43 ms each);
     // one cabinet is what the 3D view builds on demand and keeps its 300 ms above.
+    ("3d rebuild after an edit", 400.0),
     ("3d scenes", 2500.0),
     ("3d scene", 300.0),
 ];
@@ -429,6 +430,15 @@ fn cabinet_steps(b: &mut Bench, project: &Project, big: &Big) {
         let s = novo_view3d::build::model::scene(project, cab, &options).expect("plate");
         let note = format!("{} items, {} wires", s.items.len(), options.wires.len());
         ((), note)
+    });
+    // What the 3D view does on the window thread after an edit: route the
+    // whole project again, then build the cabinet shown with its wires.
+    b.time("3d rebuild after an edit (route + one cabinet)", || {
+        let routed = novo_routing::model::route_project(project);
+        let mut options = novo_view3d::build::model::options(project, cab, false);
+        options.wires = novo_view3d::build::model::wires_with(project, cab, &routed);
+        let _ = novo_view3d::build::model::scene(project, cab, &options);
+        ((), String::new())
     });
     b.time("3d scenes (all cabinets, routed)", || {
         let n = big.cabinets.len();

@@ -1,5 +1,6 @@
 @title Lesson card: one close, one list button, Back and Next in one row, Continue after closing
 @area Learn
+@env KOPERCAD_MENU_NAMES=1
 # Start a lesson from the Learn window. The card header has the grip, the title with "n of N", the all-lessons list and the cross. Closing hides the card and the lesson waits; Help > Continue brings it back.
 click_text "Learn…"
 wait 15

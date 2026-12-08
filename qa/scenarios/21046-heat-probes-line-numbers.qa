@@ -1,6 +1,7 @@
 @title 3D Heat: pinned probes, plot along a line and air volume numbers
 @area 3D
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # PR #1866. Probe on, click the air, Pin keeps the point; Line plots temperature along two clicks; the Numbers menu gives litres of air above a level. One file per size: the cabinet is drawn at a different size, so the clicks must land inside it, and clear of the Heat and Vents panels (x 60-375 and 705-1033 at this size).
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20

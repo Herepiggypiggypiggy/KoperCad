@@ -379,7 +379,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.commissioning` | Commissioning | View › Workspace | Ctrl+7 |
 | `view.devices_drawer` | Devices | Tool rail | Ctrl+5 |
 | `view.emc` | EMC view: cable classes, keep-clear zones and hot spots (indicative model) | Tool rail |  |
-| `view.emc_nets` | EMC net classes on the schematic: each wire in the colour of its cable class (indicative) | View |  |
+| `view.emc_nets` | EMC net classes on the schematic (indicative) | View |  |
 | `view.fit` | Zoom to fit | View | Home |
 | `view.fit_sheet` | Fit whole sheet | View |  |
 | `view.focus` | Focus mode | View | Ctrl+Shift+F |

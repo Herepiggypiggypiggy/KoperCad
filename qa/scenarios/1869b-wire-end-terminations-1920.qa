@@ -1,6 +1,7 @@
 @title Wire ends: ring lug and sleeve text on a wire show in the Bench output crimp list
 @area Schematic
 @sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Select a wire, Inspector > Wire ends: End A ring M5 and a sleeve text; Reports > Bench output > Ferrules lists "Lugs to crimp".
 open_starter_example
 wait 30
