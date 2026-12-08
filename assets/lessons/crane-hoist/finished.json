@@ -2523,7 +2523,16 @@
         "symbol": 33,
         "pin": 1
       },
-      "route": [],
+      "route": [
+        {
+          "x": 260.0,
+          "y": 168.0
+        },
+        {
+          "x": 276.0,
+          "y": 168.0
+        }
+      ],
       "number": null,
       "color": null,
       "cross_section_mm2": null,

@@ -10,7 +10,7 @@ use super::kit::End;
 use super::kit::{Finish, Kit, Parts, add_page, style_strip, tag};
 
 /// What the project is called.
-pub(crate) const DOOR_EXAMPLE_NAME: &str = "Roller door (example)";
+pub const DOOR_EXAMPLE_NAME: &str = "Roller door (example)";
 
 const DESCRIPTION: &str = "Roller door, the small example: a 0.75 kW door motor on a reversing \
     starter with mutual interlock, top and bottom position switches and a safety edge in the field, \
@@ -22,7 +22,7 @@ const CAB: &str = "=DOR+CAB";
 const FLD: &str = "=DOR+FLD";
 
 /// Draws the example into a project that has only its empty first page.
-pub(crate) fn build_door_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+pub fn build_door_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
         let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
         for page in empty {

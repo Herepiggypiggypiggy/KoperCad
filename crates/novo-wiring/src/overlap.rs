@@ -27,7 +27,7 @@ pub const MAX_NUDGE_STEPS: u32 = 3;
 pub const WIDE_NUDGE_STEPS: u32 = 12;
 
 /// One snap step in millimetres.
-pub const NUDGE_STEP: f64 = 2.5;
+pub const NUDGE_STEP: f64 = novo_symbols::GRID;
 
 /// Bucket size of the segment index, in millimetres. Large enough that a
 /// typical segment spans a few buckets, small enough that a dense page does
@@ -295,6 +295,12 @@ pub fn plan_route(
     let default = route_through(a, from, corners, b, to);
     let first = check(&default);
     let on_device = |bends: &[Point]| {
+        // Simplifying a detour whose side leg coincides with a pin can
+        // erase its stub. Do not accept a shorter route through that pin's
+        // body as a result.
+        if corners.is_empty() && !valid_exits(a, from, b, to, bends) {
+            return true;
+        }
         !boxes.is_empty() && {
             let mut pts = vec![a];
             pts.extend_from_slice(bends);
@@ -307,7 +313,7 @@ pub fn plan_route(
         if !on_device(&default) {
             return Ok(default);
         }
-        // The plain route runs through another device: take the nearest
+        // The plain route runs through another device: take the shortest
         // route clear of it and of the wires, else keep the plain one.
         return Ok(
             clear_route(a, from, b, to, &default, &check, &on_device, true).unwrap_or(default),
@@ -332,6 +338,7 @@ pub fn plan_route(
         Point::new(a.x.max(b.x) + room, a.y.max(b.y) + room),
     );
     let mut wire_clear: Option<Vec<Point>> = None;
+    let mut best: Option<Vec<Point>> = None;
     for step in 1..=WIDE_NUDGE_STEPS {
         for sign in [1.0, -1.0] {
             let bends = simplify(
@@ -342,22 +349,36 @@ pub fn plan_route(
             let inside = bends.iter().all(|p| {
                 p.x >= lo.x - EPS && p.x <= hi.x + EPS && p.y >= lo.y - EPS && p.y <= hi.y + EPS
             });
-            if inside && bends != default && check(&bends).is_empty() {
+            if inside
+                && bends != default
+                && valid_exits(a, from, b, to, &bends)
+                && check(&bends).is_empty()
+            {
                 if !on_device(&bends) {
-                    return Ok(bends);
+                    if best
+                        .as_ref()
+                        .is_none_or(|old| route_cost(a, &bends, b) < route_cost(a, old, b))
+                    {
+                        best = Some(bends);
+                    }
+                } else {
+                    wire_clear.get_or_insert(bends);
                 }
-                wire_clear.get_or_insert(bends);
             }
         }
     }
-    if let Some(bends) = clear_route(a, from, b, to, &default, &check, &on_device, false) {
-        return Ok(bends);
+    if let Some(bends) = clear_route(a, from, b, to, &default, &check, &on_device, false)
+        && best
+            .as_ref()
+            .is_none_or(|old| route_cost(a, &bends, b) < route_cost(a, old, b))
+    {
+        best = Some(bends);
     }
-    wire_clear.ok_or(refusal)
+    best.or(wire_clear).ok_or(refusal)
 }
 
-/// The first route that goes out of the pins and round by a side leg and
-/// clears both the wires and the devices, nearest side leg first. With
+/// The shortest route that goes out of the pins and round by a side leg and
+/// clears both the wires and the devices. With
 /// `plain`, the pins' own routes with other shifts count too.
 #[allow(clippy::too_many_arguments)]
 fn clear_route(
@@ -370,6 +391,7 @@ fn clear_route(
     on_device: &dyn Fn(&[Point]) -> bool,
     plain: bool,
 ) -> Option<Vec<Point>> {
+    let mut best: Option<Vec<Point>> = None;
     for step in 1..=WIDE_NUDGE_STEPS {
         for sign in [1.0, -1.0] {
             let shift = sign * f64::from(step) * NUDGE_STEP;
@@ -381,13 +403,50 @@ fn clear_route(
                 tries.push(r);
             }
             for bends in tries {
-                if bends != default && check(&bends).is_empty() && !on_device(&bends) {
-                    return Some(bends);
+                if bends != default
+                    && valid_exits(a, from, b, to, &bends)
+                    && check(&bends).is_empty()
+                    && !on_device(&bends)
+                    && best
+                        .as_ref()
+                        .is_none_or(|old| route_cost(a, &bends, b) < route_cost(a, old, b))
+                {
+                    best = Some(bends);
                 }
             }
         }
     }
-    None
+    best
+}
+
+fn route_cost(a: Point, bends: &[Point], b: Point) -> (u64, usize) {
+    let mut previous = a;
+    let mut length = 0.0;
+    for point in bends.iter().copied().chain(std::iter::once(b)) {
+        length += (point.x - previous.x).abs() + (point.y - previous.y).abs();
+        previous = point;
+    }
+    // Quantize below the geometry tolerance so floating point noise cannot
+    // decide between otherwise equal routes. Prefer fewer bends on a tie.
+    ((length / EPS).round() as u64, bends.len())
+}
+
+fn valid_exits(
+    a: Point,
+    from: Option<Direction>,
+    b: Point,
+    to: Option<Direction>,
+    bends: &[Point],
+) -> bool {
+    let leaves = |pin: Point, next: Point, direction: Option<Direction>| {
+        direction.is_none_or(|d| {
+            let v = d.vector();
+            let delta = next - pin;
+            delta.x * v.x + delta.y * v.y > EPS && (delta.x * v.y - delta.y * v.x).abs() < EPS
+        })
+    };
+    leaves(a, bends.first().copied().unwrap_or(b), from)
+        && leaves(b, bends.last().copied().unwrap_or(a), to)
 }
 
 /// How far a device's body is taken to reach beyond its outermost pins
@@ -465,6 +524,30 @@ mod tests {
         assert_eq!(o, (p(2.0, 0.0), p(4.0, 0.0)));
     }
 
+    #[test]
+    fn clear_routes_are_compared_by_length_before_candidate_order() {
+        let (a, b) = (p(0.0, 0.0), p(24.0, 40.0));
+        let direction = Some(Direction::Up);
+        let default = route_offset(a, direction, b, direction, 0.0);
+        let bends = clear_route(
+            a,
+            direction,
+            b,
+            direction,
+            &default,
+            &|_| Vec::new(),
+            &|_| false,
+            true,
+        )
+        .unwrap();
+        let first_candidate = route_offset(a, direction, b, direction, NUDGE_STEP);
+        assert!(route_cost(a, &bends, b) < route_cost(a, &first_candidate, b));
+        assert_eq!(
+            bends,
+            crate::geometry::sidestep(a, direction, b, direction, NUDGE_STEP).unwrap()
+        );
+    }
+
     /// Wires on every row the first three nudges would use must not make a
     /// route impossible: the next free row beyond them is taken.
     #[test]
@@ -473,10 +556,10 @@ mod tests {
         let mut doc = Document::default();
         let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
         doc.transact("rows", |tx| {
-            // The default cross-over is at y 30; rows 2.5 mm apart for three
+            // The default cross-over is at y 32; rows one grid step apart for three
             // steps either way are taken.
             for k in -3..=3 {
-                let y = 30.0 + f64::from(k) * NUDGE_STEP;
+                let y = 32.0 + f64::from(k) * NUDGE_STEP;
                 let a = tx.add_junction(page, p(-10.0, y))?;
                 let b = tx.add_junction(page, p(40.0, y))?;
                 tx.connect(Endpoint::junction(a), Endpoint::junction(b))?;
@@ -484,7 +567,7 @@ mod tests {
             Ok(())
         })
         .unwrap();
-        let (a, b) = (p(0.0, 0.0), p(30.0, 60.0));
+        let (a, b) = (p(0.0, 0.0), p(32.0, 64.0));
         let route = plan_route(
             doc.project(),
             page,
@@ -500,11 +583,11 @@ mod tests {
         .expect("a free row exists beyond the band");
         let y = route[0].y;
         assert!(
-            (y - 30.0).abs() > 3.0 * NUDGE_STEP,
+            (y - 32.0).abs() > 3.0 * NUDGE_STEP,
             "cross-over beyond the busy band, got {y}"
         );
         assert!(
-            (y - 30.0).abs() <= f64::from(WIDE_NUDGE_STEPS) * NUDGE_STEP,
+            (y - 32.0).abs() <= f64::from(WIDE_NUDGE_STEPS) * NUDGE_STEP,
             "and still near"
         );
         // Everything taken out to the wide limit: still a refusal, not a
@@ -512,7 +595,7 @@ mod tests {
         doc.transact("more rows", |tx| {
             for k in -12_i32..=12 {
                 if k.abs() > 3 {
-                    let y = 30.0 + f64::from(k) * NUDGE_STEP;
+                    let y = 32.0 + f64::from(k) * NUDGE_STEP;
                     let a = tx.add_junction(page, p(-10.0, y))?;
                     let b = tx.add_junction(page, p(40.0, y))?;
                     tx.connect(Endpoint::junction(a), Endpoint::junction(b))?;

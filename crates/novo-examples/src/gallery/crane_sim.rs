@@ -28,7 +28,7 @@ use super::crane::{CAB, FLD};
 use super::kit::{Col, End, Finish, Kit, tag};
 
 /// What the project is called.
-pub(crate) const CRANE_SIM_EXAMPLE_NAME: &str = "Overhead crane simulation (example)";
+pub const CRANE_SIM_EXAMPLE_NAME: &str = "Overhead crane simulation (example)";
 
 const DESCRIPTION: &str = "Overhead crane you can run: a radio (Simulate > Controller panel) \
     closes the contacts of three receiver blocks, the drawn relays and contactors answer, the \
@@ -38,10 +38,10 @@ const DESCRIPTION: &str = "Overhead crane you can run: a radio (Simulate > Contr
     function.";
 
 /// The controller instance the project carries.
-pub(crate) const RADIO: &str = "radio-1";
+pub const RADIO: &str = "radio-1";
 
 /// The rails of the control circuit the pages hang from.
-pub(in crate::app) struct Rails {
+pub struct Rails {
     pub p48: PotentialId,
     pub p0: PotentialId,
 }
@@ -189,7 +189,7 @@ fn fast_coil(
 }
 
 /// Pages 4 (receiver and hoist control) and 5 (receivers and travel relays).
-pub(in crate::app) fn control_pages(
+pub fn control_pages(
     kit: &mut Kit<'_, '_>,
     p_hoist: novo_core::PageId,
     p_travel: novo_core::PageId,
@@ -432,14 +432,26 @@ fn machine(tx: &mut Tx<'_>) -> ModelResult<()> {
         }
     }
     // The picture: runway, span, start positions and which axis moves which part.
-    let mut setup = crate::app::crane::setup::CraneSetup::default();
-    setup.layout.runway_m = 24.0;
-    setup.layout.span_m = 12.0;
-    setup.bridge_m = 3.0;
-    setup.trolley_m = 6.0;
-    setup.bridge_axis = Some(format!("{FLD}-M21"));
-    setup.trolley_axis = Some(format!("{FLD}-M22"));
-    tx.set_info(|i| setup.write_properties(&mut i.properties))?;
+    // Written as the app's crane picture setup keeps it (`crane3d.*` in the project info; a test in
+    // novo-app compares this with `CraneSetup::write_properties`).
+    let axis_bridge = format!("{FLD}-M21");
+    let axis_trolley = format!("{FLD}-M22");
+    tx.set_info(|i| {
+        let p = &mut i.properties;
+        for (name, v) in [
+            ("runway_m", 24.0),
+            ("span_m", 12.0),
+            ("rail_m", 8.0),
+            ("hook_start_m", 3.0),
+            ("bridge_m", 3.0),
+            ("trolley_m", 6.0),
+        ] {
+            p.insert(format!("crane3d.{name}"), Value::Float(v));
+        }
+        p.insert("crane3d.load".into(), Value::Bool(true));
+        p.insert("crane3d.bridge_axis".into(), Value::Text(axis_bridge));
+        p.insert("crane3d.trolley_axis".into(), Value::Text(axis_trolley));
+    })?;
     store_controller(tx)
 }
 
@@ -500,7 +512,7 @@ fn store_controller(tx: &mut Tx<'_>) -> ModelResult<()> {
 }
 
 /// Draws the project into a project that has only its empty first page.
-pub(crate) fn build_crane_sim_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+pub fn build_crane_sim_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
         let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
         for page in empty {

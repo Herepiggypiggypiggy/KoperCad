@@ -11,7 +11,7 @@ use novo_core::{
 use super::kit::{Article, End, Finish, Kit, Parts, add_page, style_strip, tag};
 
 /// What the project is called.
-pub(crate) const MCC_EXAMPLE_NAME: &str = "Motor control centre (example)";
+pub const MCC_EXAMPLE_NAME: &str = "Motor control centre (example)";
 
 const DESCRIPTION: &str = "Motor control centre: 63 A incoming switch, three direct-on-line \
     feeders (pump, fan, compressor) and one star-delta feeder (11 kW), 24 V DC control, a laid-out \
@@ -104,7 +104,7 @@ const CABLE_7G25: Article = Article {
 };
 
 /// Draws the example into a project that has only its empty first page.
-pub(crate) fn build_mcc_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+pub fn build_mcc_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
         let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
         for page in empty {
