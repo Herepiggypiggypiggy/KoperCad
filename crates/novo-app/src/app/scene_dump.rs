@@ -362,6 +362,7 @@ impl NovoApp {
             "junctions": junctions,
             "wire_bends": wire_bends,
             "wire_potentials": wire_potentials,
+            "live_coils": self.wb.live.energized_tags(p),
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),
             "saved": !self.backend.is_dirty(),
