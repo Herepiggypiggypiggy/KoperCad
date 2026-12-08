@@ -1,7 +1,7 @@
-@title (1920) Clicking the middle of a wire run selects the wire for the inspector and the status bar
+@title (1920) Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed)
 @area Schematic
 @sizes 1920x1080
-# Readiness plan T5: only the wire number label could be clicked; a click on the stroke picked a run for dragging but nothing showed as selected.
+# Readiness plan T5: a click on the stroke picked a run for dragging but nothing showed as selected; the status bar now says "1 wire". The Inspector does not open for a picked wire.
 click_text "New project"
 wait 20
 key q
