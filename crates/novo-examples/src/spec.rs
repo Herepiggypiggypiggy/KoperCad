@@ -74,6 +74,8 @@ pub enum PotentialKind {
     ProtectiveEarth,
     DcPositive,
     DcNegative,
+    /// A control or signal net named for what it carries (`U1:DI1`).
+    Signal,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -322,6 +324,9 @@ pub struct CableSpec {
     pub mm2: f64,
     pub length_m: f64,
     pub description: String,
+    /// Cores that are the cable's screen, by core name.
+    #[serde(default)]
+    pub shields: Vec<String>,
 }
 
 /// `cabinet.toml`: the intent. The enclosure is not typed; it is the smallest listed size that holds
@@ -523,5 +528,17 @@ pub mod embedded {
             cabinet: include_str!("../../../examples/roller-door/cabinet.toml"),
         })
         .expect("the embedded roller door spec parses (checked by a test)")
+    }
+
+    /// The pump station example.
+    pub fn pump_station() -> Spec {
+        Spec::parse(&SpecSources {
+            example: include_str!("../../../examples/pump-station/example.toml"),
+            devices: include_str!("../../../examples/pump-station/devices.toml"),
+            drawing: include_str!("../../../examples/pump-station/drawing.toml"),
+            wiring: include_str!("../../../examples/pump-station/wiring.toml"),
+            cabinet: include_str!("../../../examples/pump-station/cabinet.toml"),
+        })
+        .expect("the embedded pump station spec parses (checked by a test)")
     }
 }

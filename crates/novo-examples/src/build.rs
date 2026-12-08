@@ -72,6 +72,7 @@ fn kind(k: SpecKind) -> PotentialKind {
         SpecKind::ProtectiveEarth => PotentialKind::ProtectiveEarth,
         SpecKind::DcPositive => PotentialKind::DcPositive,
         SpecKind::DcNegative => PotentialKind::DcNegative,
+        SpecKind::Signal => PotentialKind::Signal,
     }
 }
 
@@ -235,7 +236,14 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     for c in &spec.wiring.cables {
         let cores: Vec<&str> = c.cores.iter().map(String::as_str).collect();
         let wires = cable_wires.remove(c.tag.as_str()).unwrap_or_default();
-        kit.cable(&c.tag, &cores, &wires, c.mm2, c.length_m, &c.description)?;
+        let id = kit.cable(&c.tag, &cores, &wires, c.mm2, c.length_m, &c.description)?;
+        if !c.shields.is_empty() {
+            kit.tx.update::<novo_core::Cable>(id, |cb| {
+                for core in cb.cores.iter_mut().filter(|k| c.shields.contains(&k.name)) {
+                    core.shield = true;
+                }
+            })?;
+        }
     }
     let mut parts = Parts::default();
     let article_part = |tx: &mut Tx<'_>, parts: &mut Parts, id: &str| {
