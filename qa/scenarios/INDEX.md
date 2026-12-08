@@ -1456,4 +1456,5 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9960-right-bar-resizes-with-live-potentials-1366 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1366x768) | Windows | 1366x768 |  | 29 | - |
 | 9961-right-bar-resizes-with-live-potentials-1920 | The right bar drags narrower and wider with the Inspector and Live potentials docked and open (1920x1080) | Windows | 1920x1080 |  | 27 | - |
 | 9962-gallery-door-derived-cabinet | Roller door spec: cabinet size is derived from the parts | Examples | both | env | 18 | - |
+| 9970-lesson-read-an-example-opens-roller-door | Read a shipped example lesson: Start opens the roller door built from its spec | Learning | both |  | 14 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |
