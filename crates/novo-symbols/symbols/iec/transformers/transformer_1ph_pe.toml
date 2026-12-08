@@ -1,6 +1,6 @@
 format = 1
 id = "iec/transformers/transformer_1ph_pe"
-name = "Single-phase transformer with PE"
+name = "Single-phase transformer with PE (circles)"
 description = "Single-phase transformer with two separate windings and a protective earth connection (the earthed core or screen), as a control transformer in a cabinet."
 standard = "IEC 60617"
 category = "transformers"
