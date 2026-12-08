@@ -393,6 +393,33 @@ impl Ctx<'_> {
     /// Runs one step. `Err` stops the scenario (the app is gone or the step
     /// cannot go on); findings are recorded and the run continues.
     pub(crate) fn step(&mut self, words: &[String]) -> Result<(), String> {
+        // `click_sheet X Y`, `move_sheet X Y`, `drag_sheet X1 Y1 X2 Y2`: the same steps with sheet
+        // millimetres for the points, turned into window points from where the sheet is now.
+        if let Some(base) = words[0].strip_suffix("_sheet") {
+            let pairs = if base == "drag" { 2 } else { 1 };
+            let r = self.srv.send(json!({"cmd": "scene"}))?;
+            let v = &r["scene"]["sheet_view"];
+            let (Some(x0), Some(y0), Some(s)) = (
+                v["x0"].as_f64(),
+                v["y0"].as_f64(),
+                v["scale"].as_f64(),
+            ) else {
+                return Err(format!("{}: no sheet is on screen", words[0]));
+            };
+            let mut out = words.to_vec();
+            out[0] = base.to_owned();
+            for p in 0..pairs {
+                for (axis, at) in [(0, x0), (1, y0)] {
+                    let i = 1 + p * 2 + axis;
+                    let mm: f64 = words
+                        .get(i)
+                        .and_then(|w| w.parse().ok())
+                        .ok_or_else(|| format!("{} needs {} numbers", words[0], pairs * 2))?;
+                    out[i] = format!("{:.1}", at + mm * s);
+                }
+            }
+            return self.step(&out);
+        }
         for step in [
             Self::steps_setup,
             Self::steps_capture,

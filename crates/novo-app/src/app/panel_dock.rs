@@ -1009,6 +1009,14 @@ pub(super) fn show_docked<R>(
                         .frame(false),
                     )
                     .on_hover_text(if is_fold { "Unfold" } else { "Fold up" });
+                // Screen readers and the QA harness find the button by this name, not by its arrow.
+                fold.widget_info(|| {
+                    egui::WidgetInfo::labeled(
+                        egui::WidgetType::Button,
+                        true,
+                        if is_fold { "Unfold" } else { "Fold up" },
+                    )
+                });
                 fold_clicked = fold.clicked();
                 let help = super::window_help::text(ctx, name);
                 let title_x = if let Some(help) = &help {

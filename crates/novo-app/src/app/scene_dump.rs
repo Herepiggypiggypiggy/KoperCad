@@ -430,6 +430,21 @@ impl NovoApp {
         if let Some(h) = &self.cabinet.wires_seen.2 {
             dump["wire_picked_now"] = json!(h);
         }
+        // Where the open sheet is on screen, so `click_sheet`, `move_sheet` and `drag_sheet` of the
+        // QA harness can aim at sheet millimetres and survive a moved canvas: window point =
+        // `x0 + mm_x * scale`, `y0 + mm_y * scale`. Present only while a sheet is on screen.
+        if self.workspace == super::workspace::Workspace::Schematic
+            && let (Some(view), Some((_, canvas))) =
+                (self.canvas.schematic_ref(), self.wb.pointer.canvas_area)
+        {
+            let vp = &view.canvas.viewport;
+            let origin = vp.world_to_screen(novo_canvas::Vec2::ZERO);
+            dump["sheet_view"] = json!({
+                "x0": canvas.min.x + origin.x,
+                "y0": canvas.min.y + origin.y,
+                "scale": vp.zoom,
+            });
+        }
         dump
     }
 }
