@@ -14,6 +14,7 @@ pub mod drill;
 pub mod drill_plan;
 pub mod enclosure;
 pub mod entries;
+pub mod entry_project;
 pub mod heat;
 pub mod marks;
 pub mod model;

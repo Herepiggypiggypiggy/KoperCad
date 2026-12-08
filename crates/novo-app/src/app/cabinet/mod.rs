@@ -34,6 +34,7 @@ pub(in crate::app) mod group;
 pub(in crate::app) mod inspector;
 pub(in crate::app) mod maker_plate;
 pub(in crate::app) mod menu;
+pub(in crate::app) mod entries;
 pub(in crate::app) mod openings;
 pub(in crate::app) mod overflow;
 pub(in crate::app) mod panel;
@@ -152,6 +153,9 @@ pub(super) struct CabinetState {
     pub(super) heat: super::heat::HeatState,
     /// The list for adding, moving, resizing and deleting rails and ducts.
     pub(super) rails: self::rails::RailsState,
+    /// The Entries tab of the right panel is open, and what it holds between frames.
+    pub(super) entries_open: bool,
+    pub(super) entries: self::entries::EntriesState,
     /// The right-click menu of the plate, while open.
     pub(super) menu: Option<self::menu::PlateMenu>,
     /// Where the plate canvas was drawn last frame (for tests and menus).
@@ -218,6 +222,8 @@ impl CabinetState {
             rules: cabinet_rules::RulesState::new(),
             heat: super::heat::HeatState::new(),
             rails: Default::default(),
+            entries_open: false,
+            entries: Default::default(),
             menu: None,
             plate_rect: None,
             drill_cue: Default::default(),
@@ -295,6 +301,13 @@ pub(super) enum Ask {
     SetEntryOutside(StructureId, Option<f64>),
     /// Set or clear the wall the gland is in (the way out is drawn through it).
     SetEntryWall(StructureId, Option<novo_routing::entry::Wall>),
+    /// Cable entries (Entries tab): add or change one, take one away, put the proposed
+    /// entries in, write the proposed assignment, give a cable an entry (`None`: the proposal).
+    EntrySet(StructureId, novo_layout::entries::Entry),
+    EntryRemove(StructureId, String),
+    EntryPropose(StructureId),
+    EntryAssign(StructureId),
+    EntryMoveCable(StructureId, String, Option<String>),
     ExportWireProduction,
     OpenBench,
     /// The chips' fixes: the same windows, with the next step said.
@@ -2261,6 +2274,9 @@ impl NovoApp {
                     if let Some(tip) = opening_tip {
                         out.response.clone().on_hover_text(tip);
                     }
+                    if let Some(a) = self::entries::plate(&mut self.cabinet, ui, &out.response, project, s) {
+                        ask = Some(a);
+                    }
                     if self.cabinet.rails.hover.is_some() {
                         out.response
                             .clone()
@@ -2557,7 +2573,13 @@ impl NovoApp {
                             .screen_to_world(vec2(press.x - rect.min.x, press.y - rect.min.y));
                         let (wx, wy) = (f64::from(world.x), f64::from(world.y));
                         let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
-                        let on_grip = structure.is_some_and(|s| {
+                        let on_entry = self.cabinet.entries_open
+                            && structure.is_some_and(|s| {
+                                self::entries::EntriesView::light(project, s)
+                                    .and_then(|v| self::entries::pick(&v, wx, wy, 6.0 / zoom))
+                                    .is_some()
+                            });
+                        let on_grip = on_entry || structure.is_some_and(|s| {
                             self::rails::pick_grip(
                                 project,
                                 s,
@@ -3461,6 +3483,56 @@ impl NovoApp {
             Ask::SetEntryOutside(plate, mm) => {
                 self.cabinet_edit("Wire outside the cabinet entry", move |tx| {
                     novo_routing::entry::set_outside_mm(tx, plate, mm)
+                });
+            }
+            Ask::EntrySet(s, e) => {
+                self.cabinet_edit("Cable entry", move |tx| {
+                    novo_layout::entry_project::set_entry(tx, s, &e)
+                });
+            }
+            Ask::EntryRemove(s, name) => {
+                self.cabinet.entries.selected = None;
+                self.cabinet_edit("Remove cable entry", move |tx| {
+                    novo_layout::entry_project::remove_entry(tx, s, &name)
+                });
+            }
+            Ask::EntryPropose(s) => {
+                let list = novo_layout::entry_project::propose_entries(
+                    self.backend.document().map(|d| d.project()).unwrap_or(&Default::default()),
+                    s,
+                );
+                if list.is_empty() {
+                    self.message(
+                        Level::Info,
+                        "Every cable that leaves the cabinet has an entry, or has no diameter yet",
+                    );
+                } else {
+                    let n = list.len();
+                    if self.cabinet_edit("Propose cable entries", move |tx| {
+                        for e in &list {
+                            novo_layout::entry_project::set_entry(tx, s, e)?;
+                        }
+                        Ok(())
+                    }) {
+                        self.message(Level::Info, format!("{n} cable entries added"));
+                    }
+                }
+            }
+            Ask::EntryAssign(s) => {
+                let mut done = 0;
+                if self.cabinet_edit("Assign cables to entries", |tx| {
+                    let (list, _) = novo_layout::entry_project::read(tx.project(), s);
+                    let needs = novo_layout::entry_project::needs(tx.project(), s);
+                    let a = novo_layout::entries::assign(&list, &needs);
+                    done = novo_layout::entry_project::write_assignment(tx, s, &a)?;
+                    Ok(())
+                }) {
+                    self.message(Level::Info, format!("{done} cables assigned to entries"));
+                }
+            }
+            Ask::EntryMoveCable(s, cable, entry) => {
+                self.cabinet_edit("Cable entry of a cable", move |tx| {
+                    novo_layout::entry_project::move_cable(tx, s, &cable, entry.as_deref())
                 });
             }
             Ask::SetEntryWall(plate, wall) => {
