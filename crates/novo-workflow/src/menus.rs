@@ -181,6 +181,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("sim.defects", at("Simulate")),
     ("sim.why", at("Simulate")),
     ("sim.plc_program", at("Simulate")),
+    ("sim.cogs", at("Simulate")),
     ("simulate.motor-start", at("Simulate")),
     ("sim.faults", at("Simulate")),
     ("sim.hoist", at("Simulate")),
@@ -555,6 +556,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
             "sim.why",
             "simulate.motor-start",
             "sim.plc_program",
+            "sim.cogs",
             "sim.faults",
             "sim.hoist",
             "sim.hoist3d",
@@ -927,7 +929,9 @@ mod tests {
             ("Reports", 18),
             // 25: one Simulate row merged in parallel with the ratchet (#1734) and was
             // counted by no PR; it stays until the rail move lands.
-            ("Simulate", 23),
+            // 24: "Cogs: device behaviour" (custom device models) needs a menu row; no rail or
+            // panel holds it.
+            ("Simulate", 24),
             ("Help", 15),
         ];
         let mut total = 0;
@@ -945,7 +949,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 175, "the menus hold {total} rows");
+        assert!(total <= 176, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

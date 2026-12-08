@@ -51,7 +51,7 @@ impl NovoApp {
         // project is no longer borrowed.
         let mut marks: Vec<(&'static str, egui::Rect, &'static str, bool)> = Vec::new();
         let mut open = true;
-        super::panel::dialog(ctx, "Standards check", [640.0, 520.0])
+        super::panel::dialog(ctx, "Standards check", [640.0, 1000.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 novo_theme::widgets::section_label(ui, "Check against");

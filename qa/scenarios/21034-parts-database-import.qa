@@ -1,6 +1,7 @@
 @title Parts database import (.eod, maker names)
 @area Parts
 @env KOPERCAD_QA_SLOW_READ_MS=4000
+@env KOPERCAD_MENU_NAMES=1
 # An invented article file (no EPLAN data); the native file dialog is answered by the harness.
 open_starter_example
 wait 20

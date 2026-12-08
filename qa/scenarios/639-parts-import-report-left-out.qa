@@ -1,6 +1,7 @@
 @title Parts folder import report names rows left out, bad sizes and an odd order number
 @area Parts
 @sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
 # Hardware test KC-09: the report said nothing about a row without order number, a 50,000 mm width, a negative width or a cut-off order number.
 # The size line now reads "a dimension is zero, negative or absurdly large"; the report wraps so the line is readable.
 open_starter_example

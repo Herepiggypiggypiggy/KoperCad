@@ -1,6 +1,7 @@
 @title 3D Heat panel: Cooler layout opens its window in the 3D view and searches there
 @area Heat
 @sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
 # The button sits in the 3D Heat panel too. It used to do nothing there; now it opens the Cooler layout window in the 3D view and searches there (the suggestions drawn on the plate are in the Cabinet view).
 # Heat starts a Thorough run by itself on this small cabinet: stop it, switch Auto off (else it restarts), run Quick, then open the cooling buttons.
 open qa/fixtures/cabinet-cooler-layout.novo

@@ -1,0 +1,24 @@
+@title Inspector: a push button has an Operator section with a Station field that keeps what is typed (shown again under All properties)
+@area Check
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_text "Pages"
+wait 4
+click 180 278
+wait 8
+key Escape
+wait 4
+click 558 440
+wait 20
+expect "Station"
+shot station-row
+click 1795 340
+wait 4
+text Panel
+wait 3
+key Enter
+wait 10
+expect "station"
+shot station-typed
+check_layout

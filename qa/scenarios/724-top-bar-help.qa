@@ -1,5 +1,6 @@
 @title Top bar: Help button, What's new as an icon, workspace tooltip
 @area Layout
+@env KOPERCAD_MENU_NAMES=1
 # Follow-up of lane V2a (docs/design/visual-redesign.md section 3.1). With the menu
 # words hidden the bar has a Help icon that opens the app menu at Help, and
 # What's new is a sparkle with its count. The pointer rests on the second
