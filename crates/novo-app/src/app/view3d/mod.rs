@@ -251,6 +251,13 @@ fn flow_scale_cached(cache: &mut Option<(u64, f32)>, sol: &crate::app::heat::run
     }
 }
 
+impl View3dMode {
+    /// Whether a scene build is running on the worker thread.
+    pub(in crate::app) fn building_in_background(&self) -> bool {
+        self.scene_job.is_some()
+    }
+}
+
 impl Default for View3dMode {
     fn default() -> Self {
         View3dMode {
@@ -1506,13 +1513,22 @@ impl NovoApp {
                 mode.controls.wire_it = None;
             }
         }
-        match build_order::strip(
-            ui.ctx(),
-            view_rect,
-            &mut mode.controls.assembly,
-            &mode.assembly_steps,
-            build_stale.as_deref(),
-        ) {
+        // The steps come with the scene: while a worker is still building it
+        // there are none yet, and the strip would claim the cabinet has no
+        // layout. It appears with the first steps.
+        let steps_pending = mode.assembly_steps.is_empty() && mode.scene_job.is_some();
+        let strip = if steps_pending {
+            None
+        } else {
+            build_order::strip(
+                ui.ctx(),
+                view_rect,
+                &mut mode.controls.assembly,
+                &mode.assembly_steps,
+                build_stale.as_deref(),
+            )
+        };
+        match strip {
             Some(build_order::Print::All) => {
                 self.wb.queued.push("export.workpack");
             }

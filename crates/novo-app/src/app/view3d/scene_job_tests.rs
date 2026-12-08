@@ -94,3 +94,31 @@ fn a_slow_build_keeps_the_old_scene_and_a_burst_is_one_job() {
         "the newest choice (wires off) is what ends up drawn"
     );
 }
+
+#[test]
+fn the_build_order_strip_waits_for_its_steps_instead_of_claiming_no_layout() {
+    // A slow build goes to the worker; the strip must not show "no layout"
+    // while the steps are on their way, and the Next control must appear once
+    // they land (the lessons click it, on any machine speed).
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    let ctx = d.ctx.clone();
+    d.app.view3d.stats.build.scene_ms = 500.0;
+    d.app.run_command(&ctx, "view.3d_assembly", None);
+    d.frame();
+    assert!(d.app.view3d.scene_job.is_some(), "a worker was started");
+    assert!(
+        d.app.learn_drawn("build_order.show_all").is_none(),
+        "no strip while the steps are pending"
+    );
+    for _ in 0..600 {
+        d.frame();
+        if d.app.view3d.scene_job.is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    d.frame();
+    d.frame();
+    assert!(d.app.learn_drawn("build_order.next").is_some());
+}
