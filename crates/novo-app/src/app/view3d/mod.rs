@@ -1675,22 +1675,21 @@ impl NovoApp {
                 .heat
                 .solution()
                 .and_then(|sol| vents::suggestion(&sol, &mut self.cabinet.heat.cooling));
-            vents::show(
+            let shown = vents::Shown {
+                flows: &vent_flows,
+                running: heat_running,
+                stale: stale && has_result,
+                suggestion: suggestion.as_ref(),
+            };
+            if let Some(raw) = heat_view::show(
                 ui.ctx(),
                 view_rect,
-                &mut self.cabinet.heat.settings,
+                &mut self.cabinet.heat,
+                stale,
+                &tag_of,
                 vent_enclosure.as_ref(),
-                &vents::Shown {
-                    flows: &vent_flows,
-                    running: heat_running,
-                    stale: stale && has_result,
-                    whatif_open: self.cabinet.heat.whatif.is_open(),
-                    suggestion: suggestion.as_ref(),
-                },
-            );
-            if let Some(raw) =
-                heat_view::show(ui.ctx(), view_rect, &mut self.cabinet.heat, stale, &tag_of)
-            {
+                &shown,
+            ) {
                 let item = ItemId::new(ItemKind::Device, raw);
                 if scene.get(item).is_some() {
                     mode.view.state.selection = BTreeSet::from([item]);
@@ -1948,7 +1947,7 @@ impl NovoApp {
                     {
                         let to = crate::app::heat::openings::dragged_to(&from, start, now, e);
                         if to != settings.vents[i] {
-                            settings.checkpoint_edit();
+                            settings.begin_edit();
                             settings.vents[i] = to;
                         }
                     }
