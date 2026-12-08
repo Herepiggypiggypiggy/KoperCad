@@ -1,0 +1,242 @@
+//! Transformer taps edited per device: each secondary tap is a potential of
+//! its own with its voltage, the simulator sees it, and renaming, adding and
+//! removing keep the wires on the pins that stay.
+
+use novo_core::{Document, Endpoint, PageId, Placement, Point, PotentialKind, SymbolId, WireId};
+use novo_editor::Catalog;
+use novo_editor::edit::{self, PlaceOptions};
+use novo_editor::geometry::Target;
+use novo_editor::sources;
+use novo_editor::taps::{self, Tap, Taps};
+use novo_sim::PoleState;
+use novo_sim::network::analyse;
+
+struct Bench {
+    doc: Document,
+    page: PageId,
+    x: f64,
+}
+
+impl Bench {
+    fn new() -> Self {
+        let mut doc = Document::default();
+        let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
+        Bench { doc, page, x: 0.0 }
+    }
+
+    fn put(&mut self, key: &str) -> SymbolId {
+        let lib = novo_symbols::Library::builtin().unwrap();
+        let sym = lib.get(key).unwrap_or_else(|| panic!("{key}")).clone();
+        self.x += 200.0;
+        let (page, at) = (self.page, Point::new(self.x, 100.0));
+        self.doc
+            .transact("place", |tx| {
+                edit::place(tx, page, &sym, Placement::at(at), &PlaceOptions::new())
+            })
+            .unwrap()
+            .0
+    }
+
+    fn end(&self, sym: SymbolId, pin: &str) -> Target {
+        let s = self.doc.project().symbol(sym).unwrap();
+        let i = s.pin_index(pin).unwrap_or_else(|| panic!("no pin {pin}"));
+        let e = Endpoint::pin(sym, i);
+        Target::Endpoint(e, self.doc.project().endpoint_position(e).unwrap())
+    }
+
+    fn wire(&mut self, a: (SymbolId, &str), b: (SymbolId, &str)) -> WireId {
+        let (page, from, to) = (self.page, self.end(a.0, a.1), self.end(b.0, b.1));
+        self.doc
+            .transact("wire", |tx| edit::draw_wire(tx, page, from, &[], to))
+            .unwrap()
+            .0
+    }
+
+    fn device(&self, sym: SymbolId) -> novo_core::DeviceId {
+        match self.doc.project().symbol(sym).unwrap().role {
+            novo_core::SymbolRole::Device { device, .. } => device,
+            _ => unreachable!(),
+        }
+    }
+
+    fn taps(&self, t: SymbolId) -> Taps {
+        let lib = novo_symbols::Library::builtin().unwrap();
+        let key = self.doc.project().symbol(t).unwrap().symbol.0.clone();
+        Taps::of_device(self.doc.project(), self.device(t), lib.get(&key).unwrap())
+    }
+
+    fn set(&mut self, t: SymbolId, taps: &Taps) -> Result<(), String> {
+        let device = self.device(t);
+        self.doc
+            .transact("taps", |tx| {
+                taps::apply(tx, device, taps)?;
+                sources::declare_all(tx, &Catalog::builtin())?;
+                sources::refresh(tx, &Catalog::builtin())?;
+                Ok(())
+            })
+            .map(|_| ())
+            .map_err(|e| e.to_string())
+    }
+
+    fn pin_names(&self, t: SymbolId) -> Vec<String> {
+        let s = self.doc.project().symbol(t).unwrap();
+        s.pins.iter().map(|p| p.name.clone()).collect()
+    }
+
+    fn potential_of(&self, w: WireId) -> (String, Option<f64>) {
+        let p = self.doc.project();
+        let n = p.netlist();
+        let wire = p.wire(w).unwrap();
+        let net = n.net(n.net_of_wire(wire).unwrap());
+        let pot = net.defined.first().and_then(|id| p.potential(*id)).unwrap();
+        (pot.name.clone(), pot.voltage)
+    }
+}
+
+fn typed(b: &mut Bench, t: SymbolId, volts: f64) {
+    let device = b.device(t);
+    b.doc
+        .transact("v", |tx| {
+            tx.set_property(device, sources::SECONDARY_VOLTAGE_V, Some(volts.into()))
+        })
+        .unwrap();
+}
+
+#[test]
+fn an_added_tap_is_a_potential_with_its_voltage() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    typed(&mut b, t, 230.0);
+    let mut taps = b.taps(t);
+    taps.secondary.push(Tap::new("48", Some(48.0)));
+    taps.secondary.push(Tap::new("24", Some(24.0)));
+    b.set(t, &taps).unwrap();
+    assert_eq!(
+        b.pin_names(t),
+        ["1.1", "1.2", "L+", "48", "24", "L-"],
+        "sorted by voltage along the winding"
+    );
+    let load = b.put("iec/loads/load_1ph");
+    let w = b.wire((t, "48"), (load, "L"));
+    let rtn = b.wire((t, "L-"), (load, "N"));
+    assert_eq!(b.potential_of(w), ("-T1:48".to_owned(), Some(48.0)));
+    assert_eq!(b.potential_of(rtn).0, "-T1:L-");
+    // The simulator sees 48 V on the tap.
+    let p = b.doc.project();
+    let netlist = p.netlist();
+    let a = analyse(p, &netlist, &PoleState::all_open());
+    let net = netlist.net_of(Endpoint::pin(t, 3)).unwrap();
+    assert!(
+        (a.net(net).magnitude() - 48.0).abs() < 1e-6,
+        "{:?}",
+        a.net(net)
+    );
+    assert_eq!(
+        p.potentials().find(|q| q.name == "-T1:48").unwrap().kind,
+        PotentialKind::Line
+    );
+}
+
+#[test]
+fn renaming_a_tap_keeps_its_wire_and_renames_the_net() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    typed(&mut b, t, 230.0);
+    let mut taps = b.taps(t);
+    taps.secondary.push(Tap::new("48", Some(48.0)));
+    b.set(t, &taps).unwrap();
+    let load = b.put("iec/loads/load_1ph");
+    let w = b.wire((t, "48"), (load, "L"));
+    let mut taps = b.taps(t);
+    let tap = taps.secondary.iter_mut().find(|x| x.name == "48").unwrap();
+    tap.name = "50".to_owned();
+    tap.voltage = Some(50.0);
+    b.set(t, &taps).unwrap();
+    assert_eq!(b.potential_of(w), ("-T1:50".to_owned(), Some(50.0)));
+    assert!(b.pin_names(t).contains(&"50".to_owned()));
+    assert!(!b.pin_names(t).contains(&"48".to_owned()));
+}
+
+#[test]
+fn removing_a_tap_moves_the_wires_of_the_pins_behind_it() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    typed(&mut b, t, 230.0);
+    let mut taps = b.taps(t);
+    taps.secondary.push(Tap::new("48", Some(48.0)));
+    taps.secondary.push(Tap::new("24", Some(24.0)));
+    b.set(t, &taps).unwrap();
+    let load = b.put("iec/loads/load_1ph");
+    let on_24 = b.wire((t, "24"), (load, "L"));
+    // 48 has no wire: it can go, and 24 and L- move up one pin.
+    let mut taps = b.taps(t);
+    taps.secondary.retain(|x| x.name != "48");
+    b.set(t, &taps).unwrap();
+    assert_eq!(b.pin_names(t), ["1.1", "1.2", "L+", "24", "L-"]);
+    assert_eq!(b.potential_of(on_24), ("-T1:24".to_owned(), Some(24.0)));
+    // 24 has a wire now: it stays.
+    let mut taps = b.taps(t);
+    taps.secondary.clear();
+    let err = b.set(t, &taps).unwrap_err();
+    assert!(err.contains("24"), "{err}");
+    assert!(b.pin_names(t).contains(&"24".to_owned()), "nothing changed");
+}
+
+#[test]
+fn a_bad_tap_is_refused_with_its_name() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    for (name, volts) in [
+        ("L+", Some(5.0)),
+        ("x1", Some(5.0)),
+        ("1.1", None),
+        ("12", Some(-1.0)),
+    ] {
+        let mut taps = b.taps(t);
+        taps.secondary.push(Tap::new(name, volts));
+        assert!(b.set(t, &taps).is_err(), "{name}");
+    }
+    let mut taps = b.taps(t);
+    taps.secondary.push(Tap::new("12", None));
+    taps.secondary.push(Tap::new("12", None));
+    assert!(b.set(t, &taps).unwrap_err().contains("12"));
+}
+
+#[test]
+fn centre_tap_and_screen_are_options_of_the_same_editor() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    typed(&mut b, t, 230.0);
+    let mut taps = b.taps(t);
+    taps.centre = true;
+    taps.pe = true;
+    b.set(t, &taps).unwrap();
+    assert_eq!(b.pin_names(t), ["1.1", "1.2", "L+", "M", "L-", "PE"]);
+    let load = b.put("iec/loads/load_1ph");
+    let m = b.wire((t, "M"), (load, "N"));
+    let up = b.wire((t, "L+"), (load, "L"));
+    assert_eq!(b.potential_of(m).0, "-T1:M");
+    assert_eq!(b.potential_of(up), ("-T1:L+".to_owned(), Some(115.0)));
+}
+
+#[test]
+fn many_taps_do_not_turn_a_single_phase_system_into_three_phase() {
+    let mut b = Bench::new();
+    let t = b.put("iec/transformers/transformer_1ph_coil");
+    let u = b.put("iec/transformers/transformer_1ph_coil");
+    for s in [t, u] {
+        typed(&mut b, s, 230.0);
+        let mut taps = b.taps(s);
+        taps.secondary.push(Tap::new("115", Some(115.0)));
+        b.set(s, &taps).unwrap();
+    }
+    let p = b.doc.project();
+    let netlist = p.netlist();
+    let a = analyse(p, &netlist, &PoleState::all_open());
+    let net = netlist.net_of(Endpoint::pin(t, 3)).unwrap();
+    assert!(
+        (a.net(net).magnitude() - 115.0).abs() < 1e-6,
+        "{:?}",
+        a.net(net)
+    );
+}

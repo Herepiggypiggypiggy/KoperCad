@@ -10,3 +10,6 @@ example gallery, "Roller door (example)".
 
 Limits: illustration only. Sizes and ratings are planning values; the parts are generic articles
 (no maker data) and the safety edge is drawn, not assessed. The enclosure is derived from the parts.
+
+Lesson: Learn, "Read a shipped example" (`assets/lessons/read-an-example`) opens this example. How to
+build one from a spec: `docs/examples/BUILDING.md`.

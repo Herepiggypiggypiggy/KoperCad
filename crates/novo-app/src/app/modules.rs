@@ -56,6 +56,7 @@ mod input_devices;
 #[cfg(windows)]
 mod input_gilrs;
 mod inspector;
+mod inspector_taps;
 mod interop;
 mod kitting;
 mod languages;
