@@ -3,6 +3,10 @@
 //! The app's "Motor starter (example)" and the shared test fixtures in
 //! `novo-tests` use the same builders.
 
+pub mod blocks;
+pub mod build;
+pub mod cabinet;
+pub mod kit;
 pub mod motor_starter;
 pub mod spec;
 pub mod spec_validate;

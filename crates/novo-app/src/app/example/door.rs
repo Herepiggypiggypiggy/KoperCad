@@ -13,7 +13,7 @@ pub(crate) const DOOR_EXAMPLE_NAME: &str = "Roller door (example)";
 /// in `examples/door/`, built by the generic builder; its cabinet is sized from its parts.
 pub(crate) fn build_door_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let spec = novo_examples::spec::embedded::door();
-    super::spec_build::build_spec(doc, &spec)
+    novo_examples::build::build_spec(doc, &spec)
         .map(|built| built.changes)
         .map_err(|e| novo_core::ModelError::Refused {
             what: "Roller door example".into(),

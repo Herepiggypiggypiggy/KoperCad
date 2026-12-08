@@ -264,7 +264,7 @@ fn the_door_spec_builds_the_same_project_every_time() {
     let spec = novo_examples::spec::embedded::door();
     let build = || {
         let mut doc = Document::default();
-        crate::app::example::spec_build::build_spec(&mut doc, &spec).unwrap();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
         doc.project().to_json()
     };
     assert_eq!(build(), build());
@@ -274,7 +274,7 @@ fn the_door_spec_builds_the_same_project_every_time() {
 fn the_door_cabinet_is_the_smallest_standard_size_that_holds_the_parts() {
     let spec = novo_examples::spec::embedded::door();
     let mut doc = Document::default();
-    let built = crate::app::example::spec_build::build_spec(&mut doc, &spec).unwrap();
+    let built = novo_examples::build::build_spec(&mut doc, &spec).unwrap();
     // Not the 500x600 plate the hand-written example typed.
     assert!(built.enclosure.contains("400 x 600"), "{}", built.enclosure);
     let fill = built.fill.unwrap();
@@ -286,7 +286,7 @@ fn a_spec_with_problems_does_not_build() {
     let mut spec = novo_examples::spec::embedded::door();
     spec.wiring.wires[0].from = "ghost:1".into();
     let mut doc = Document::default();
-    let err = crate::app::example::spec_build::build_spec(&mut doc, &spec).unwrap_err();
+    let err = novo_examples::build::build_spec(&mut doc, &spec).unwrap_err();
     assert!(err.to_string().contains("ghost"), "{err}");
     assert_eq!(doc.project().devices().count(), 0);
 }

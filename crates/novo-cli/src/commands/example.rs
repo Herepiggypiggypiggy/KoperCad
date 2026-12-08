@@ -69,7 +69,7 @@ pub(crate) fn build(
         return Ok(exit::PROBLEMS);
     }
     let mut doc = Document::default();
-    let built = novo_app::build_example_spec(&mut doc, &spec)
+    let built = novo_examples::build::build_spec(&mut doc, &spec)
         .map_err(|e| Failure::new(exit::PROBLEMS, e.to_string()))?;
     let p = doc.project();
     print(

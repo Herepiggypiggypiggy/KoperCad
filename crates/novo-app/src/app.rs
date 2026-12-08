@@ -7,11 +7,6 @@
 // feature pull requests no longer conflict on this one.
 include!("app/modules.rs");
 
-// Headless example builder (`kopercad-cli example build`).
-pub use example::spec_build::{
-    BuildError as ExampleBuildError, Built as ExampleBuilt, build_spec as build_example_spec,
-};
-
 #[cfg(test)]
 mod fit_tests;
 #[cfg(test)]

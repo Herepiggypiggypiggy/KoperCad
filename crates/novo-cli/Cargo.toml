@@ -14,7 +14,6 @@ novo-addons.workspace = true
 novo-ai.workspace = true
 novo-commissioning.workspace = true
 novo-core.workspace = true
-novo-app.workspace = true
 novo-examples.workspace = true
 novo-interop.workspace = true
 novo-parts.workspace = true

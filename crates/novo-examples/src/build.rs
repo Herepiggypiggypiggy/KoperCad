@@ -4,22 +4,22 @@
 //! holds the placed parts (`novo_layout::sizing::recommend`).
 //!
 //! Where the user finds a spec-built example: Start centre, the example gallery (the roller door),
-//! and `kopercad-cli example build <folder> <out.kopercad>`.
+//! and `kopercad-cli example build <folder> --output <out.kopercad>`.
 
 use std::collections::BTreeMap;
 
+use crate::spec::{Block, Element, PotentialKind as SpecKind, RungItem, Spec};
+use crate::spec_validate::{split_end, validate};
 use novo_core::{
     Document, MountingPlate, PotentialId, PotentialKind, Result as ModelResult, SymbolId, Tx,
     WireId,
 };
-use novo_examples::spec::{Block, Element, PotentialKind as SpecKind, RungItem, Spec};
-use novo_examples::spec_validate::{split_end, validate};
 use novo_layout::model::{load, set_enclosure, set_plate};
 use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
 use novo_layout::sizing_model::sizing_devices;
 
-use super::blocks::{self as b, Pots};
-use super::kit::{End, Kit, Parts, add_page, enclosure, fill_sections, style_strip, tag};
+use crate::blocks::{self as b, Pots};
+use crate::kit::{End, Kit, Parts, add_page, enclosure, fill_sections, style_strip, tag};
 
 /// Why a spec did not build.
 #[derive(Debug)]
@@ -310,11 +310,11 @@ fn wire_end<'a>(refs: &BTreeMap<&str, Ref>, text: &'a str) -> End<'a> {
 /// The part of the finish that differs from the hand-written examples: the enclosure is the
 /// smallest standard size that holds the parts. Returns its name and the plate fill.
 fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f64>)> {
-    super::kit::settle(tx)?;
+    settle(tx)?;
     // A generous plate to place on while the real size is worked out.
     let (plate, mut enc) = enclosure((1100.0, 1100.0), (1200.0, 1200.0, 400.0));
     enc.front_clearance = Some(spec.cabinet.front_clearance_mm);
-    let cab = super::prepare_cabinet(tx, &spec.example.cabinet, plate, &enc)?;
+    let cab = crate::cabinet::prepare_cabinet(tx, &spec.example.cabinet, plate, &enc)?;
 
     let mut catalog = EnclosureCatalog::new();
     catalog.add_starter();
@@ -356,7 +356,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
         clear_plan(tx, cab)?;
         set_plate(tx, cab, plate)?;
         set_enclosure(tx, cab, &enc)?;
-        super::plan_cabinet(tx, cab)?;
+        crate::cabinet::plan_cabinet(tx, cab)?;
         if unplaced(tx, cab) == 0 && routes_clean(tx) {
             used = Some(candidate.name.clone());
             break;
@@ -369,7 +369,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
                 .into(),
         });
     };
-    super::kit::state_supply(
+    crate::kit::state_supply(
         tx,
         &spec.example.name,
         &spec.example.description,
@@ -441,4 +441,15 @@ fn clear_plan(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
         tx.remove(id)?;
     }
     Ok(())
+}
+
+/// What the app's finishing step does before the cabinet, without filing the pages through the
+/// outline (every spec page names its structure): declares the sources, numbers the wires and gives
+/// the parts their catalog data.
+fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let catalog = novo_editor::Catalog::builtin();
+    novo_editor::sources::declare_all(tx, &catalog)?;
+    novo_editor::sources::refresh(tx, &catalog)?;
+    novo_numbering::number_new_wires(tx)?;
+    crate::cabinet::give_parts_their_data(tx)
 }

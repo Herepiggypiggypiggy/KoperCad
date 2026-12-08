@@ -3049,7 +3049,6 @@ dependencies = [
  "lopdf",
  "novo-addons",
  "novo-ai",
- "novo-app",
  "novo-canvas",
  "novo-checks",
  "novo-commissioning",
@@ -3143,7 +3142,15 @@ dependencies = [
 name = "novo-examples"
 version = "0.1.0"
 dependencies = [
+ "novo-checks",
  "novo-core",
+ "novo-editor",
+ "novo-layout",
+ "novo-numbering",
+ "novo-parts",
+ "novo-routing",
+ "novo-terminals",
+ "novo-thermal",
  "serde",
  "toml",
 ]

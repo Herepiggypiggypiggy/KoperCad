@@ -60,7 +60,14 @@ fn a_new_skeleton_builds_and_an_existing_folder_is_kept() {
     let (code, out, err) = novo(&["example", "new", "pump-line", "--dir", base]);
     assert_eq!(code, 0, "{out}{err}");
     let folder = dir.path().join("pump-line");
-    for f in ["example.toml", "devices.toml", "drawing.toml", "wiring.toml", "cabinet.toml", "README.md"] {
+    for f in [
+        "example.toml",
+        "devices.toml",
+        "drawing.toml",
+        "wiring.toml",
+        "cabinet.toml",
+        "README.md",
+    ] {
         assert!(folder.join(f).exists(), "{f}");
     }
     let (code, out, err) = novo(&["example", "build", folder.to_str().unwrap()]);

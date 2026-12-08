@@ -64,8 +64,16 @@ fn mistakes_are_named_with_their_file() {
     s.wiring.wires[0].from = "ghost:1".into();
     s.devices.articles[0].generic = false;
     let problems: Vec<String> = validate(&s).iter().map(ToString::to_string).collect();
-    assert!(problems.iter().any(|p| p.contains("devices.toml") && p.contains("NOPE")));
-    assert!(problems.iter().any(|p| p.contains("wiring.toml") && p.contains("ghost")));
+    assert!(
+        problems
+            .iter()
+            .any(|p| p.contains("devices.toml") && p.contains("NOPE"))
+    );
+    assert!(
+        problems
+            .iter()
+            .any(|p| p.contains("wiring.toml") && p.contains("ghost"))
+    );
     assert!(problems.iter().any(|p| p.contains("generic = true")));
 }
 
@@ -74,5 +82,8 @@ fn a_cable_needs_one_wire_per_core() {
     let mut s = spec::embedded::door();
     s.wiring.cables[0].cores.pop();
     let problems = validate(&s);
-    assert!(problems.iter().any(|p| p.message.contains("cores")), "{problems:?}");
+    assert!(
+        problems.iter().any(|p| p.message.contains("cores")),
+        "{problems:?}"
+    );
 }

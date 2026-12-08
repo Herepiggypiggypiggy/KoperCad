@@ -4,7 +4,7 @@ Branch `claude/project-thread-hkzz10`. Design: `docs/examples/PIPELINE.md` (PR 2
 
 Where things are
 - Spec format and checks: `crates/novo-examples/src/spec.rs`, `spec_validate.rs`; tests `crates/novo-examples/tests/spec.rs`.
-- Builder: `crates/novo-app/src/app/example/spec_build.rs` (public as `novo_app::build_example_spec`).
+- Builder: `crates/novo-examples/src/build.rs` (headless; Kit in `kit.rs`, supply block in `blocks.rs`, cabinet steps in `cabinet.rs`; novo-app re-exports them in `app/example/kit.rs`).
 - Door spec: `examples/door/*.toml`, embedded by `novo_examples::spec::embedded::door()`.
 - CLI: `crates/novo-cli/src/commands/example.rs`.
 
