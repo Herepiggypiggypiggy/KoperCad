@@ -1,0 +1,31 @@
+@title Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate
+@area Cabinet
+@sizes 1366x768 1920x1080
+# T10 of the readiness plan (duct sizing). Where it lives: Cabinet, Place all, then the Cut list tab.
+# Ducts keep to the width of the rows they serve; level ducts still close the whole plate width for planning (Duct::planning_block), so the zone order holds.
+# qa/fixtures/cabinet-unplaced-plate.novo: a cabinet with a plate and devices not placed yet.
+open qa/fixtures/cabinet-unplaced-plate.novo
+wait 20
+click_text Cabinet #1
+wait 30
+shot before
+click_text "Place all" #1
+wait 30
+shot place-all-preview
+check_layout
+key Enter
+wait 20
+shot placed
+check_layout
+key ctrl+k
+wait 4
+text rail and duct cut list
+wait 6
+key Enter
+wait 30
+shot cut-list
+# The two ducts between the short rows are cut to those rows (167 mm); on a build where Place all runs every
+# duct the full plate width they read 545 mm.
+expect "D2 (wires: D1) 167"
+expect "D3 (wires: D2) 167"
+check_layout

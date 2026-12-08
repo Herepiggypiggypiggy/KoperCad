@@ -248,6 +248,19 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "sim.cogs",
+        &["cogs: apparaatgedrag"],
+        &[
+            "cog",
+            "apparaatmodel",
+            "gedragsmodel",
+            "veiligheidsrelais",
+            "tijdrelais",
+            "faseguard",
+            "storingsuitgang",
+        ],
+    ),
+    nl(
         "sim.defects",
         &["storingen en scenario's"],
         &[

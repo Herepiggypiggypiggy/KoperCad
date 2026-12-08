@@ -615,7 +615,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21077-scale-frames | 600-page project: frame times while panning and zooming | Scale | both | slow | 20 | - |
 | 21078-workshop-pack-files | Workshop pack: every file it writes is kept for inspection | Reports | both | env | 17 | - |
 | 21079-palette-cutout-search | Ctrl+K finds the drilling template and cut-out cards (door, cut-out, drill template) | Reports | both |  | 25 | - |
-| 2108-view-cabinet-route-all | View > Cabinet: Route all wires sits beside Place all | Cabinet | both | env | 9 | - |
+| 2108-view-cabinet-route-all | Cabinet: Route all sits beside Place all (View > Cabinet no longer repeats them, one home per command) | Cabinet | both |  | 8 | - |
 | 21080-workshop-cutout-cards | Workshop pack with door cut-outs: cut-out cards kept for inspection | Reports | both | env | 12 | - |
 | 21081-plate-drawing-files | Plate drawing with its drill table: PDF and DXF kept for inspection | Cabinet | both |  | 21 | - |
 | 21082-wire-test-sheet | Commissioning: Wire test tab lists wires in wiring order, a bad reading becomes a punch item | Commissioning | both | env | 27 | - |
@@ -870,6 +870,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 247600-v3-vents-open-as-model-data | Old (v3) project with Vents and fans set opens with them as model data | Heat | both |  | 14 | - |
 | 247601-simulate-motor-start-kit-controls | Simulate motor start: motor, starter and load are kit dropdowns, the numbers are kit fields with the unit outside | Simulate | both |  | 13 | - |
 | 2480-navigator-lists-cabinet-items-under-locations | Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1366x768 |  | 13 | - |
+| 24800-cogs-safety-relay | Cogs: safety relay with monitored start | Schematic | 1366x768 |  | 39 | - |
+| 24801-cogs-assign-to-device | Cogs: add the examples and use one on the selected device | Schematic | 1366x768 |  | 35 | - |
+| 24802-cogs-pnoz-x3p-user-sample | Cogs: the PNOZ X3P sample from the feedback, dual channel, monitored start, status output | Schematic | 1366x768 |  | 24 | - |
 | 2480b-navigator-lists-cabinet-items-under-locations-1920 | (1920x1080) Navigator lists the cabinet, its plate and surfaces under the location, and a click opens Cabinet | Windows | 1920x1080 |  | 12 | - |
 | 2481-navigator-cabinet-filter-1366 | Navigator: the Cabinet side shows only cabinets, plates, surfaces and rails; Pages shows no cabinet items | Windows | 1366x768 |  | 17 | - |
 | 2486-docked-inspector-by-default-1366x768 | The Inspector opens docked in the right strip, its tag field at the top (1366x768) | Windows | 1366x768 |  | 17 | - |
@@ -912,9 +915,11 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 252900-export-centre-result-line-and-recent | Export centre: result line, recent output and output folder after an export | Layout | both | env | 27 | - |
 | 252901-export-centre-marks-a-changed-project | Export centre: an output is marked when the project changed after it, Export again | Layout | both | env | 28 | - |
 | 2540-pdf-export-big-project-says-when-done | Export PDF of a big project writes the file and says when it is done | Scale | 1366x768 | slow | 12 | - |
+| 2543-motor-voltage-too-low-issue | Issues lists "Part too small" for a 400 V motor part on a 230 V motor | Parts | both |  | 10 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
+| 26102-cabinet-place-all-short-ducts | Cabinet: Place all cuts the ducts to the rows they serve, not to the width of the plate | Cabinet | both |  | 23 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |

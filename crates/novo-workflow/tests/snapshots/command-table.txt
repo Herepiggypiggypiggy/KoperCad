@@ -260,6 +260,7 @@ CommandInfo { id: "sim.controller", label: "Controller panel", group: "View", ke
 CommandInfo { id: "sim.defects", label: "Defects and walk-throughs", group: "View", keywords: ["defect", "fault", "inject", "weld", "welded", "open coil", "broken wire", "lost phase", "earth fault", "scenario", "walk-through", "walkthrough", "rehearsal", "what if", "failure"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.why", label: "Why is this lit or dead?", group: "View", keywords: ["explain", "why", "dead", "lit", "energized", "trace", "path"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.plc_program", label: "Simulate PLC program", group: "View", keywords: ["plc", "ladder", "structured text", "run program", "simulate plc"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "sim.cogs", label: "Cogs: device behaviour", group: "View", keywords: ["cog", "cogs", "device model", "behaviour model", "behavior model", "safety relay", "timed relay", "pnoz", "phase monitor", "ats", "fault output", "assign model"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "sim.faults", label: "Simulate fault scenarios", group: "View", keywords: ["short circuit", "fault", "trip", "breaker", "selectivity", "protection", "waveform", "timing", "overload"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "sim.hoist", label: "Simulate hoist run", group: "View", keywords: ["hoist", "crane", "hook", "lift", "brake", "limit switch", "two speed", "fine coarse", "pole change"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "sim.hoist3d", label: "Hoist in 3D", group: "View", keywords: ["hoist", "crane", "hook", "3d", "girder", "trolley", "rope", "lift"], verbs: [], arguments: [], needs: Project }
@@ -672,6 +673,7 @@ Aliases { command: "simulate.motor-start", verbs: [], words: ["motor starten", "
 Aliases { command: "view.changes", verbs: ["wijzigingen"], words: ["vergelijk", "verschil"] }
 Aliases { command: "view.commissioning", verbs: ["inbedrijfstelling"], words: ["uitvoeren", "afvinken", "restpunten"] }
 Aliases { command: "sim.live", verbs: [], words: ["simuleer live potentialen", "live potentialen tonen", "contacten sluiten", "spanning"] }
+Aliases { command: "sim.cogs", verbs: ["cogs: apparaatgedrag"], words: ["cog", "apparaatmodel", "gedragsmodel", "veiligheidsrelais", "tijdrelais", "faseguard", "storingsuitgang"] }
 Aliases { command: "sim.defects", verbs: ["storingen en scenario's"], words: ["storing", "fout", "defect", "verklevend contact", "draadbreuk", "fasebreuk", "aardsluiting", "scenario"] }
 Aliases { command: "sim.controller", verbs: ["bediening paneel"], words: ["afstandsbediening", "hangkast", "zender", "ontvanger", "kraanbediening"] }
 Aliases { command: "sim.why", verbs: ["waarom"], words: ["waarom brandt dit", "waarom dood", "uitleg", "pad volgen"] }

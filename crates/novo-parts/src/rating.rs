@@ -221,25 +221,68 @@ fn breaks_faults(role: Option<Role>) -> bool {
     matches!(role, Some(Role::Mcb | Role::Mpcb))
 }
 
-/// The highest voltage a rating text covers: `400 V`, `3 x 400 V AC`,
-/// `230/400 V`, `0.6/1 kV`, `100 to 240 V AC`.
-pub fn rated_volts(text: &str) -> Option<f64> {
+/// The lowest and highest voltage a rating text covers: `400 V`,
+/// `3 x 400 V AC`, `230/400 V`, `0.6/1 kV`, `100 to 240 V AC`. Only numbers
+/// tied to a volt unit count: in `400 V 50 Hz` the 50 is a frequency.
+pub fn volt_range(text: &str) -> Option<(f64, f64)> {
     let lower = text.to_lowercase();
-    let tail = lower.rsplit('x').next().unwrap_or(&lower);
-    let kilo = tail.contains("kv");
-    let mut best: Option<f64> = None;
-    let mut digits = String::new();
-    for c in tail.chars().chain(std::iter::once(' ')) {
-        if c.is_ascii_digit() || (c == '.' && !digits.is_empty()) {
-            digits.push(c);
-        } else if !digits.is_empty() {
-            if let Ok(n) = digits.parse::<f64>() {
-                best = Some(best.map_or(n, |b: f64| b.max(n)));
+    let tail = lower.rsplit(" x ").next().unwrap_or(&lower);
+    let chars: Vec<char> = tail.chars().collect();
+    let mut range: Option<(f64, f64)> = None;
+    let mut group: Vec<f64> = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c.is_ascii_digit() {
+            let start = i;
+            while i < chars.len() && (chars[i].is_ascii_digit() || chars[i] == '.') {
+                i += 1;
             }
-            digits.clear();
+            if let Ok(n) = chars[start..i].iter().collect::<String>().parse::<f64>() {
+                group.push(n);
+            }
+            continue;
         }
+        // Separators inside a group: `/`, `-`, `to`, spaces.
+        let rest: String = chars[i..].iter().collect();
+        let rest_trim = rest.trim_start();
+        let is_sep = c == '/' || c == '-' || c == ' ' || rest.starts_with("to ");
+        let unit = rest_trim
+            .strip_prefix("kv")
+            .filter(|r| !r.starts_with('a'))
+            .map(|r| (1000.0, r))
+            .or_else(|| {
+                rest_trim
+                    .strip_prefix('v')
+                    .filter(|r| !r.starts_with('a') && !r.starts_with("ar"))
+                    .map(|r| (1.0, r))
+            });
+        if !group.is_empty()
+            && let Some((k, _)) = unit
+        {
+            // A volt unit closes the group.
+            for n in group.drain(..) {
+                let v = n * k;
+                range = Some(range.map_or((v, v), |(lo, hi)| (lo.min(v), hi.max(v))));
+            }
+            // Skip past the unit letters.
+            while i < chars.len() && (chars[i] == ' ' || chars[i] == 'k' || chars[i] == 'v') {
+                i += 1;
+            }
+            continue;
+        }
+        if !group.is_empty() && !is_sep {
+            // Some other unit (Hz, A, kW): its numbers are not volts.
+            group.clear();
+        }
+        i += if rest.starts_with("to ") { 3 } else { 1 };
     }
-    best.map(|n| if kilo { n * 1000.0 } else { n })
+    range
+}
+
+/// The highest voltage a rating text covers.
+pub fn rated_volts(text: &str) -> Option<f64> {
+    volt_range(text).map(|(_, hi)| hi)
 }
 
 /// " (estimate)" when the part's value for `key` is an estimate, not a
@@ -313,6 +356,69 @@ fn breaking_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Si
     }
 }
 
+/// The roles whose parts are loads: they have to be made for the circuit's
+/// voltage and, where the device states it, the power.
+pub fn is_load(role: Option<Role>) -> bool {
+    matches!(role, Some(Role::Motor | Role::Fan | Role::Lamp))
+}
+
+/// A load's tolerance on its supply voltage (IEC 60034-1 asks for 5 %;
+/// 10 % covers the nominal 230/240 V and 400/415 V pairs).
+const SUPPLY_TOLERANCE: f64 = 1.10;
+
+fn load_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing {
+    if !is_load(role) {
+        return Sizing::Unchecked(String::new());
+    }
+    let stated_voltage = first_number(device, &["voltage_v", "rated_voltage_v"]);
+    let stated_power = first_number(device, &["power_kw", "rated_power_kw", "power_w"]);
+    let stated_current = first_number(device, &["current_a", "load_current_a", "flc_a"]);
+    if stated_voltage.is_none() && stated_power.is_none() && stated_current.is_none() {
+        return Sizing::Unchecked("the device states no voltage or size, not checked".to_owned());
+    }
+    let Some(volts) = stated_voltage else {
+        return Sizing::Unchecked(String::new());
+    };
+    let range = [
+        "rated_voltage_v",
+        "ue_v",
+        "rated_voltage",
+        "supply_voltage_v",
+        "coil_voltage",
+    ]
+    .iter()
+    .find_map(|k| {
+        let r = match part.data.get(*k)? {
+            Value::Text(t) => volt_range(t),
+            v => number(v).map(|n| (n, n)),
+        }?;
+        (r.1 > 0.0).then_some((r, estimate_tag(part, k)))
+    });
+    match range {
+        None => Sizing::Unchecked("the part states no supply voltage, not checked".to_owned()),
+        Some(((lo, hi), est))
+            if volts >= lo / SUPPLY_TOLERANCE && volts <= hi * SUPPLY_TOLERANCE =>
+        {
+            Sizing::Fits(format!(
+                "made for {}{est}, the supply is {volts} V",
+                span(lo, hi)
+            ))
+        }
+        Some(((lo, hi), est)) => Sizing::TooSmall(format!(
+            "made for {}{est}, the supply is {volts} V: the voltage does not fit",
+            span(lo, hi)
+        )),
+    }
+}
+
+fn span(lo: f64, hi: f64) -> String {
+    if (lo - hi).abs() < 1e-9 {
+        format!("{hi} V")
+    } else {
+        format!("{lo} to {hi} V")
+    }
+}
+
 /// How `part` is sized for `device`: current, then voltage rating, then
 /// breaking capacity. One check that fails rules the part out; one that
 /// cannot be made (the part is silent where the device states a value)
@@ -322,6 +428,7 @@ pub fn sizing(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing
         current_sizing(part, device, role),
         voltage_check(part, device, role),
         breaking_check(part, device, role),
+        load_check(part, device, role),
     ];
     let mut fits = Vec::new();
     let mut unchecked = Vec::new();
@@ -355,5 +462,17 @@ mod tests {
         assert_eq!(rated_volts("100 to 240 V AC"), Some(240.0));
         assert_eq!(rated_volts("12 kV"), Some(12000.0));
         assert_eq!(rated_volts("none"), None);
+        assert_eq!(volt_range("230/400 V"), Some((230.0, 400.0)));
+        assert_eq!(volt_range("100 to 240 V AC"), Some((100.0, 240.0)));
+        assert_eq!(volt_range("400 V 50 Hz"), Some((400.0, 400.0)));
+        assert_eq!(volt_range("50 Hz 400 V"), Some((400.0, 400.0)));
+        assert_eq!(volt_range("400V, 50/60 Hz"), Some((400.0, 400.0)));
+        assert_eq!(volt_range("24VDC"), Some((24.0, 24.0)));
+        assert_eq!(volt_range("5 kVA"), None);
+        assert_eq!(volt_range("230 V AC, 50/60 Hz"), Some((230.0, 230.0)));
+        assert_eq!(volt_range("400 V / 50 Hz"), Some((400.0, 400.0)));
+        assert_eq!(volt_range("16 A"), None);
+        assert_eq!(volt_range("24"), None);
+        assert_eq!(rated_volts("3 x 400 V 50 Hz"), Some(400.0));
     }
 }

@@ -209,7 +209,7 @@ pub(in crate::app) fn plan(
     let blocked: Vec<_> = layout
         .ducts
         .iter()
-        .map(|d| d.footprint())
+        .map(|d| d.planning_block(&layout.plate))
         .chain(layout.placements.iter().map(|p| p.footprint()))
         .collect();
     let (mut plan, mut why) = place_all_around(
