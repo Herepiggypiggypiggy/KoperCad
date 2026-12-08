@@ -262,12 +262,7 @@ fn a_gland_plate_is_fixed_with_corner_holes_in_its_wall_by_a_rule() {
     let none = layout(&[], &[("gp", "bottom 180 770 120 60 fix none")]);
     assert!(drill_table(&none, &[]).holes.is_empty());
     let long = EntryPlate::parse("w", "bottom 0 0 400 60").unwrap();
-    assert_eq!(
-        long.fixing_holes().len(),
-        2 * 4 + 0,
-        "{:?}",
-        long.fixing_holes()
-    );
+    assert_eq!(long.fixing_holes().len(), 8, "{:?}", long.fixing_holes());
 }
 
 #[test]
