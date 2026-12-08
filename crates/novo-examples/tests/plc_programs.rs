@@ -1,0 +1,201 @@
+//! The PLC programs shipped with the PLC examples run against the drawn circuit: buttons and
+//! sensors are read through the I/O list's channels, outputs switch the contactors.
+
+use std::collections::BTreeSet;
+
+use novo_core::{Document, Project, SymbolId};
+use novo_plc::PlcIndex;
+use novo_sim::program::{Bench, ClosedLoop, IoMap, Program};
+use novo_sim::{PoleState, rest_state};
+use novo_symbols::{Library, Pack};
+
+struct Rig {
+    doc: Document,
+    sim: ClosedLoop,
+    netlist: std::sync::Arc<novo_core::Netlist>,
+    hand: PoleState,
+    rest: PoleState,
+}
+
+impl Rig {
+    fn new(id: &str) -> Rig {
+        let entry = novo_examples::registry()
+            .into_iter()
+            .find(|s| s.id == id)
+            .unwrap();
+        let mut doc = Document::new(Project::new(""));
+        (entry.build)(&mut doc).unwrap();
+        let path = format!("{}/../../examples/{id}/plc/program.st", env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let program = Program::parse(&text).unwrap_or_else(|e| panic!("{id} program: {e}"));
+        let project = doc.project();
+        let index = PlcIndex::build(project, Library::shared(Pack::Iec));
+        let mut map = IoMap::new();
+        for row in index.io_rows(project) {
+            let (Some(address), Some((_, novo_core::AnyId::Symbol(symbol)))) =
+                (row.address.as_deref(), row.drawn_at)
+            else {
+                continue;
+            };
+            match row.kind {
+                novo_plc::ChannelType::DigitalInput => {
+                    map.add_input(address, symbol);
+                }
+                novo_plc::ChannelType::DigitalOutput | novo_plc::ChannelType::RelayOutput => {
+                    map.add_output(address, symbol);
+                }
+                _ => {}
+            }
+        }
+        let bench = Bench::new(program, map);
+        assert!(bench.unbound().is_empty(), "{id}: {:?}", bench.unbound());
+        let rest = rest_state(project);
+        let netlist = project.netlist();
+        Rig {
+            hand: rest.clone(),
+            rest,
+            sim: ClosedLoop::new(bench),
+            netlist,
+            doc,
+        }
+    }
+
+    fn symbols_of(&self, tag: &str) -> Vec<SymbolId> {
+        let p = self.doc.project();
+        let device = p
+            .devices()
+            .find(|d| d.tag.to_string() == tag)
+            .unwrap_or_else(|| panic!("no device {tag}"))
+            .id;
+        p.symbols()
+            .filter(|s| s.device() == Some(device))
+            .map(|s| s.id)
+            .collect()
+    }
+
+    /// Holds (`true`) or lets go of a hand device: its poles go to the opposite of rest.
+    fn hold(&mut self, tag: &str, operated: bool) {
+        for s in self.symbols_of(tag) {
+            let groups = self.doc.project().symbol(s).map_or(0, |x| x.pass_through.len());
+            for g in 0..groups {
+                let rest = self.rest.is_closed(s, g);
+                self.hand.set(s, g, rest != operated);
+            }
+        }
+    }
+
+    fn run(&mut self, seconds: f64) {
+        for _ in 0..(seconds / 0.05).round() as usize {
+            self.sim.step(
+                self.doc.project(),
+                &self.netlist,
+                &self.hand,
+                &BTreeSet::new(),
+                0.05,
+            );
+        }
+    }
+
+    /// Whether the program drives the output channel at `address` after the last scan.
+    fn out(&self, address: &str) -> bool {
+        let a = novo_sim::program::Address::parse(address).expect("an address");
+        let symbol = self.sim.bench.map().output_symbol(a).expect("a drawn output");
+        self.sim.bench.outputs_on().contains(&symbol)
+    }
+}
+
+#[test]
+fn the_plc_cabinet_program_runs_the_conveyor_and_mixer() {
+    let mut r = Rig::new("plc-cabinet");
+    r.run(0.5);
+    assert!(!r.out("%QX0.0") && !r.out("%QX0.1"), "at rest nothing runs");
+
+    r.hold("=PLC+OP-S1", true);
+    r.run(0.3);
+    r.hold("=PLC+OP-S1", false);
+    r.run(0.5);
+    assert!(r.out("%QX0.0") && r.out("%QX0.1"), "start seals in");
+    assert!(!r.out("%QX0.2"), "the tank is not low: no water");
+
+    r.hold("=PLC+FLD-B4", true);
+    r.run(0.5);
+    assert!(r.out("%QX0.2"), "low level opens the inlet valve");
+    r.hold("=PLC+FLD-B4", false);
+    r.run(0.5);
+    assert!(!r.out("%QX0.2"));
+
+    r.hold("=PLC+OP-S2", true);
+    r.run(0.5);
+    assert!(!r.out("%QX0.0") && !r.out("%QX0.1"), "stop drops both");
+    r.hold("=PLC+OP-S2", false);
+
+    // A mixer motor over-temperature is a fault that needs a reset.
+    r.hold("=PLC+OP-S1", true);
+    r.run(0.3);
+    r.hold("=PLC+OP-S1", false);
+    r.run(0.3);
+    assert!(r.out("%QX0.1"));
+    r.hold("=PLC+FLD-B8", true);
+    r.run(0.5);
+    assert!(!r.out("%QX0.1"), "thermistor trips the line");
+    r.hold("=PLC+FLD-B8", false);
+    r.run(0.5);
+    assert!(!r.out("%QX0.1"), "still latched until reset");
+    r.hold("=PLC+OP-S3", true);
+    r.run(0.3);
+    r.hold("=PLC+OP-S3", false);
+    r.hold("=PLC+OP-S1", true);
+    r.run(0.3);
+    r.hold("=PLC+OP-S1", false);
+    r.run(0.3);
+    assert!(r.out("%QX0.1"), "reset and start run again");
+}
+
+#[test]
+fn the_filling_line_program_runs_the_line_and_the_fill_cycle() {
+    let mut r = Rig::new("bottle-filling-line");
+    // The motor protection breakers are switched on: their auxiliary contacts report "ok".
+    for q in 1..=5 {
+        r.hold(&format!("=FIL+CAB-Q{q}"), true);
+    }
+    r.run(0.5);
+    for a in ["%QX0.0", "%QX0.4", "%QX0.6", "%QX0.7"] {
+        assert!(!r.out(a), "at rest {a} is off");
+    }
+    // Start without the automatic selector does nothing.
+    r.hold("=FIL+OP-S1", true);
+    r.run(0.3);
+    r.hold("=FIL+OP-S1", false);
+    r.run(0.3);
+    assert!(!r.out("%QX0.0"), "automatic is not selected");
+
+    r.hold("=FIL+OP-S4", true);
+    r.hold("=FIL+OP-S1", true);
+    r.run(0.3);
+    r.hold("=FIL+OP-S1", false);
+    r.run(0.5);
+    for a in ["%QX0.0", "%QX0.1", "%QX0.2", "%QX0.3", "%QX0.4", "%QX0.7"] {
+        assert!(r.out(a), "{a} runs");
+    }
+    assert!(!r.out("%QX0.6"), "no bottle at the filler: valve shut");
+
+    r.hold("=FIL+FLD-B2", true);
+    r.run(0.5);
+    assert!(r.out("%QX0.6") && r.out("%QX0.5"), "bottle at the filler: valve and pump run");
+    r.run(4.0);
+    assert!(!r.out("%QX0.6"), "the fill time is over");
+    r.hold("=FIL+FLD-B2", false);
+    r.run(0.3);
+    r.hold("=FIL+FLD-B2", true);
+    r.run(0.3);
+    assert!(r.out("%QX0.6"), "the next bottle fills again");
+    r.hold("=FIL+FLD-B2", false);
+
+    // The emergency stop drops the line and it does not restart by itself.
+    r.hold("=FIL+OP-S0", true);
+    r.run(0.5);
+    assert!(!r.out("%QX0.0") && !r.out("%QX0.4"), "emergency stop");
+    r.hold("=FIL+OP-S0", false);
+    r.run(0.5);
+    assert!(!r.out("%QX0.0"), "released: still stopped until START");
+}
