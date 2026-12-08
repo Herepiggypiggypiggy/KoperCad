@@ -364,7 +364,7 @@ mod tests {
         })
         .unwrap();
         let p = doc.project();
-        let a = analyse(p);
+        let a = analyse(p, None);
         let units = vec![UnitRoutine {
             unit: "7".into(),
             rows: novo_checks::assembly::analysis::routine_rows(p, "7"),

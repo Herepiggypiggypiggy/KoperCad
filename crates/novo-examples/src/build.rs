@@ -72,6 +72,7 @@ fn kind(k: SpecKind) -> PotentialKind {
         SpecKind::ProtectiveEarth => PotentialKind::ProtectiveEarth,
         SpecKind::DcPositive => PotentialKind::DcPositive,
         SpecKind::DcNegative => PotentialKind::DcNegative,
+        SpecKind::Signal => PotentialKind::Signal,
     }
 }
 
@@ -191,13 +192,23 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     (at[0], at[1]),
                 )),
                 Element::Junction { at, .. } => Ref::Junction(kit.junction((at[0], at[1]))),
+                Element::Interruption {
+                    name,
+                    at,
+                    leaves_down,
+                    ..
+                } => Ref::Symbol(kit.ip(name, (at[0], at[1]), *leaves_down)),
             };
             if !e.id().is_empty() {
                 refs.insert(e.id(), r);
             }
         }
         for rung in spec.drawing.rungs.iter().filter(|r| r.page == page.name) {
-            let mut c = kit.rung(pots[rung.from.as_str()], rung.x);
+            let mut c = if rung.from_interruption {
+                kit.rung_from_interruption(&rung.from, rung.x)
+            } else {
+                kit.rung(pots[rung.from.as_str()], rung.x)
+            };
             for item in &rung.items {
                 match item {
                     RungItem::Series { symbol, tag } => {
@@ -235,7 +246,14 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     for c in &spec.wiring.cables {
         let cores: Vec<&str> = c.cores.iter().map(String::as_str).collect();
         let wires = cable_wires.remove(c.tag.as_str()).unwrap_or_default();
-        kit.cable(&c.tag, &cores, &wires, c.mm2, c.length_m, &c.description)?;
+        let id = kit.cable(&c.tag, &cores, &wires, c.mm2, c.length_m, &c.description)?;
+        if !c.shields.is_empty() {
+            kit.tx.update::<novo_core::Cable>(id, |cb| {
+                for core in cb.cores.iter_mut().filter(|k| c.shields.contains(&k.name)) {
+                    core.shield = true;
+                }
+            })?;
+        }
     }
     let mut parts = Parts::default();
     let article_part = |tx: &mut Tx<'_>, parts: &mut Parts, id: &str| {
@@ -287,7 +305,13 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                 reason: format!("the example has no cable {}", cp.tag),
             });
         };
-        let part = article_part(kit.tx, &mut parts, &cp.article)?;
+        let part = match (&cp.article, &cp.catalog) {
+            (Some(a), _) => article_part(kit.tx, &mut parts, a)?,
+            (None, Some([maker, order])) => parts.catalog_part(kit.tx, maker, order)?,
+            (None, None) => {
+                unreachable!("validated: a cable part names an article or a catalog part")
+            }
+        };
         kit.tx
             .update::<novo_core::Cable>(*id, |cb| cb.part = Some(part))?;
     }
@@ -370,6 +394,13 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
         });
     };
     state_supply(tx, spec)?;
+    if !spec.example.safety_functions.is_empty() {
+        novo_checks::standards::set_info_property(
+            tx,
+            novo_checks::safety::FUNCTIONS_KEY,
+            novo_checks::safety::encode(&spec.example.safety_functions),
+        )?;
+    }
     let fill = sizes
         .iter()
         .find(|s| s.name == used)

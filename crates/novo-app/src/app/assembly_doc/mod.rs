@@ -109,7 +109,8 @@ pub(in crate::app) struct AssemblyDocWindow {
     tab: usize,
     bufs: BTreeMap<&'static str, String>,
     loaded_rev: Option<u64>,
-    cache: Option<(u64, Analysis)>,
+    /// Project revision, the heat fingerprint it was computed with, the study.
+    cache: Option<(u64, Option<String>, Analysis)>,
     design_sel: Option<&'static str>,
     routine_sel: Option<&'static str>,
     form: Option<Form>,
@@ -133,8 +134,14 @@ impl NovoApp {
             return;
         };
         let rev = project.revision();
-        if win.cache.as_ref().is_none_or(|(r, _)| *r != rev) {
-            win.cache = Some((rev, analyse(project)));
+        let heat_now = heat_now(self.wb.engineering.calculations.as_ref(), project);
+        if win
+            .cache
+            .as_ref()
+            .is_none_or(|(r, h, _)| *r != rev || *h != heat_now)
+        {
+            let a = analyse(project, heat_now.as_deref());
+            win.cache = Some((rev, heat_now, a));
         }
         if win.loaded_rev != Some(rev) && ctx.memory(|m| m.focused()).is_none() {
             for f in FIELDS {
@@ -159,7 +166,7 @@ impl NovoApp {
         }
         let mut open = true;
         let mut edits: Vec<Edit> = Vec::new();
-        let analysis = win.cache.as_ref().map(|(_, a)| a.clone());
+        let analysis = win.cache.as_ref().map(|(_, _, a)| a.clone());
         let Some(analysis) = analysis else { return };
         super::window_help::scope(ctx, "Assembly (IEC 61439)", || {
             super::panel::dialog(ctx, "Assembly (IEC 61439)", [860.0, 660.0])
@@ -185,6 +192,32 @@ impl NovoApp {
     }
 }
 
+/// The heat calculation form as it stands: the live one of the Calculations
+/// window when it is open, else the one kept with the stored result, else the
+/// defaults.
+fn effective_heat_form(
+    calc: Option<&crate::app::calculations::CalcWindow>,
+    project: &Project,
+) -> crate::app::calculations::assembly_heat::AssemblyForm {
+    use crate::app::calculations::assembly_heat::AssemblyForm;
+    if let Some(c) = calc {
+        return c.assembly_form().clone();
+    }
+    novo_checks::assembly::heat::read(project)
+        .map(|h| AssemblyForm::from_text(&h.form))
+        .unwrap_or_default()
+}
+
+/// Fingerprint of the heat calculation input as it stands now (`None`: no
+/// input can be built), for the stale check of the stored result.
+pub(in crate::app) fn heat_now(
+    calc: Option<&crate::app::calculations::CalcWindow>,
+    project: &Project,
+) -> Option<String> {
+    let form = effective_heat_form(calc, project);
+    crate::app::calculations::assembly_heat::current_hash(project, &form)
+}
+
 impl NovoApp {
     /// Runs the Assembly heat calculation with the form of the Calculations
     /// window (or its defaults) and stores the verdict as `assembly.heat`.
@@ -192,16 +225,10 @@ impl NovoApp {
         use crate::app::calculations::assembly_heat as heat;
         use novo_checks::assembly::heat::{HeatResult, KEY, Verdict as V};
         use novo_thermal::assembly::{self, Verdict};
-        let form = self
-            .wb
-            .engineering
-            .calculations
-            .as_ref()
-            .map(|c| c.assembly_form().clone())
-            .unwrap_or_default();
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
+        let form = effective_heat_form(self.wb.engineering.calculations.as_ref(), project);
         let result = heat::build_input(project, &form).map(|input| {
             let r = assembly::verify(&input);
             let id = form
@@ -221,8 +248,9 @@ impl NovoApp {
                 total_w: r.total_w,
                 rise_top_k: r.rise_top_k,
                 surface_rise_k: r.surface_rise_k,
-                device_loss_w: novo_checks::assembly::analysis::device_loss_w(project),
+                input_hash: heat::input_hash(&input),
                 enclosure,
+                form: form.to_text(),
             }
         });
         match result {

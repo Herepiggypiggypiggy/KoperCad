@@ -18,7 +18,7 @@ use novo_sim::inject::{
     wire_numbers,
 };
 use novo_sim::walkthrough::{
-    Action, Recorder, Report, Verdict, Walkthrough, differences_of, run, run_with_machinery,
+    Action, Recorder, Report, Verdict, Walkthrough, differences_of, run_with_machinery,
 };
 use novo_sim::{Clock, PoleState, Settled, rest_state, settle_timed};
 
@@ -845,8 +845,16 @@ pub(super) fn run_walkthrough(project: &novo_core::Project, w: &Walkthrough) -> 
         !super::drive_run::closed_winches_of(project).0.is_empty(),
         !super::drive_run::closed_pairs_of(project).0.is_empty(),
     );
+    let cogs = super::cogs::walkthrough_cogs(project);
     if !(has_hoists || has_winches || has_pairs) {
-        return run(project, w);
+        return run_with_machinery(
+            project,
+            w,
+            &Machinery {
+                cogs: Some(&cogs),
+                ..Machinery::default()
+            },
+        );
     }
     let make_hoists = || {
         let mut lp = HoistLoop::new(StepConfig::default()).expect("the default step is valid");
@@ -870,6 +878,7 @@ pub(super) fn run_walkthrough(project: &novo_core::Project, w: &Walkthrough) -> 
             hoists: has_hoists.then_some(&make_hoists),
             winches: has_winches.then_some(&make_winches),
             pairs: has_pairs.then_some(&make_pairs),
+            cogs: Some(&cogs),
         },
     )
 }

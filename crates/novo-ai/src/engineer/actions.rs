@@ -141,6 +141,8 @@ fn run_action(
         "unplace_from_cabinet" => super::cabinet::unplace_from_cabinet(tx, args),
         "build_cabinet" => super::cabinet_build::build_cabinet(tx, env, args),
         "place_all_in_cabinet" => super::cabinet::place_all_in_cabinet(tx, args),
+        "set_cabinet_entries" => super::cable_entries::set_cabinet_entries(tx, args),
+        "assign_cable_entries" => super::cable_entries::assign_cable_entries(tx, args),
         "assign_catalog_part" => super::cabinet::assign_catalog_part(tx, env.catalog, args),
         other => Err(format!("unknown action {other:?}")),
     }
@@ -690,6 +692,41 @@ pub fn catalogue() -> Vec<EditAction> {
                           what is there (the Cabinet's Place all). Assign parts first: a device without a part has a \
                           guessed size. Devices without room are named in the answer.",
             schema: json!({"type": "object", "properties": {"enclosure": enclosure}}),
+        },
+        EditAction {
+            name: "set_cabinet_entries",
+            description: "Adds, changes or removes cable entries (glands and holes where cables \
+                          leave the enclosure) like the Cabinet's Entries tab. Each entry has a \
+                          name, a wall (bottom, top, left, right, roof, floor), x and y in plate \
+                          mm (on the plate edge of that wall) and a size: a gland such as M25 or \
+                          PG21 (typical clamping ranges, see the cabinet section's entries) or \
+                          \"hole 22\". Optional emc_gland (360 degree shield contact), part \
+                          (order number) and cables (cable tags the designer assigns). Items \
+                          with an existing name change only the fields you give.",
+            schema: json!({"type": "object", "properties": {
+                "enclosure": enclosure,
+                "entries": {"type": "array", "items": {"type": "object", "properties": {
+                    "name": {"type": "string"}, "wall": {"type": "string"},
+                    "x": {"type": "number"}, "y": {"type": "number"},
+                    "size": {"type": "string"}, "emc_gland": {"type": "boolean"},
+                    "depth": {"type": "number"},
+                    "part": {"type": "string"},
+                    "cables": {"type": "array", "items": {"type": "string"}}},
+                    "required": ["name"]}},
+                "remove": {"type": "array", "items": {"type": "string"}}}}),
+        },
+        EditAction {
+            name: "assign_cable_entries",
+            description: "Writes the proposed entry of every cable that leaves the enclosure into \
+                          the entries (the Entries tab's Assign cables). The proposal prefers the \
+                          wall the cable goes toward, a gland whose range holds the cable, an EMC \
+                          gland for a shielded cable and keeps power and signal cables apart. \
+                          add_entries true first adds one gland per cable that has none, along \
+                          the bottom edge (Propose entries). Cable diameters from the cores are \
+                          estimates; say so.",
+            schema: json!({"type": "object", "properties": {
+                "enclosure": enclosure,
+                "add_entries": {"type": "boolean"}}}),
         },
         EditAction {
             name: "assign_catalog_part",
