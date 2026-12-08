@@ -1,5 +1,6 @@
 @title 3D Heat: vents and fans drawn in the cabinet, airflow coloured by speed
 @area 3D
+@sizes 1366x768
 # Vents and fans panel: add a filter fan low on the door and two grilles; they show on their walls with arrows and labels before any run; a Quick run then shows the airflow from them, coloured by air speed with a legend.
 open_starter_example
 wait 20
@@ -97,12 +98,12 @@ click_text Undo
 wait 10
 expect "Result out of date"
 shot stale-after-edit
-# What it means is behind the "?" in the Vents and fans title bar (painted by hand, so it has no tree node: clicked by position).
-click 317 215
+# What it means is behind the "?" in the Heat panel title bar (painted by hand, so it has no tree node: clicked by position).
+click 975 215
 wait 6
 expect "from before your last change"
 shot stale-help
-click 317 215
+click 975 215
 wait 6
 check_layout
 key ctrl+k

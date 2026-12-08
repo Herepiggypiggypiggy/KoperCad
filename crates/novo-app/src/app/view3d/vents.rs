@@ -38,8 +38,66 @@ pub(in crate::app) fn setup(
         shown.flows,
         shown.running,
         shown.stale,
-        shown.suggestion,
     );
+}
+
+/// The Cooling selection's proposal (a fan or a filter fan) with its Add button; it sits
+/// under the verdict so it stays reachable while Setup is long.
+pub(in crate::app) fn proposal(
+    ui: &mut egui::Ui,
+    settings: &mut HeatSettings,
+    enclosure: Option<&Enclosure>,
+    suggestion: Option<&Suggestion>,
+) {
+    let (Some(e), Some(sg)) = (enclosure, suggestion) else {
+        return;
+    };
+    let pal = crate::theme::ui_palette();
+    let muted = |t: &str| {
+        egui::RichText::new(t.to_owned())
+            .small()
+            .color(pal.text_secondary)
+    };
+    {
+        ui.add_space(4.0);
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            let specs = sg.specs(e);
+            let companion = sg.companion(e, settings);
+            ui.label(muted(&sg.sentence(e, companion.as_ref())));
+            let grilles = settings.vents.iter().filter(|v| v.kind == Kind::Grille).count();
+            if companion.is_some() && grilles > 0 {
+                ui.label(muted(if grilles == 1 {
+                    "The grille already in the cabinet is too small for this flow, so this one comes on top of it."
+                } else {
+                    "The grilles already in the cabinet are too small for this flow together, so this one comes on top of them."
+                }));
+            }
+            let held = settings.vents.iter().filter(|v| v.kind == sg.kind).count();
+            let added = held >= specs.len();
+            ui.add_enabled_ui(!added, |ui| {
+                let label = if added {
+                    "Already added".to_owned()
+                } else {
+                    format!(
+                        "Add {} to the cabinet",
+                        sg.button(specs.len(), companion.is_some())
+                    )
+                };
+                if ui
+                    .button(label)
+                    .on_hover_text(
+                        "From the Cooling selection of the Heat panel. The 3D fan uses the planning \
+                         shut-off pressure (60 Pa) and, for a filter fan, the flow after the mat.",
+                    )
+                    .clicked()
+                {
+                    for spec in specs.into_iter().chain(companion) {
+                        settings.add(spec);
+                    }
+                }
+            });
+        });
+    }
 }
 
 fn body(
@@ -49,7 +107,6 @@ fn body(
     flows: &[Option<f64>],
     running: bool,
     stale: bool,
-    suggestion: Option<&Suggestion>,
 ) {
     // Long notes wrap inside the panel instead of stretching it.
     ui.set_max_width(WIDTH - 24.0);
@@ -104,48 +161,6 @@ fn body(
             .on_hover_text("Grilles and fans in places that work: air in low, out high");
         });
     });
-    // What the last result says about this set-up comes first, under the Add button:
-    // the proposal and the out-of-date note must not sit below the long form.
-    if let Some(sg) = suggestion {
-        ui.add_space(4.0);
-        egui::Frame::group(ui.style()).show(ui, |ui| {
-            let specs = sg.specs(e);
-            let companion = sg.companion(e, settings);
-            ui.label(muted(&sg.sentence(e, companion.as_ref())));
-            let grilles = settings.vents.iter().filter(|v| v.kind == Kind::Grille).count();
-            if companion.is_some() && grilles > 0 {
-                ui.label(muted(if grilles == 1 {
-                    "The grille already in the cabinet is too small for this flow, so this one comes on top of it."
-                } else {
-                    "The grilles already in the cabinet are too small for this flow together, so this one comes on top of them."
-                }));
-            }
-            let held = settings.vents.iter().filter(|v| v.kind == sg.kind).count();
-            let added = held >= specs.len();
-            ui.add_enabled_ui(!added, |ui| {
-                let label = if added {
-                    "Already added".to_owned()
-                } else {
-                    format!(
-                        "Add {} to the cabinet",
-                        sg.button(specs.len(), companion.is_some())
-                    )
-                };
-                if ui
-                    .button(label)
-                    .on_hover_text(
-                        "From the Cooling selection of the Heat panel. The 3D fan uses the planning \
-                         shut-off pressure (60 Pa) and, for a filter fan, the flow after the mat.",
-                    )
-                    .clicked()
-                {
-                    for spec in specs.into_iter().chain(companion) {
-                        settings.add(spec);
-                    }
-                }
-            });
-        });
-    }
     if stale {
         ui.add_space(4.0);
         ui.colored_label(pal.warning, "Result out of date");
@@ -154,7 +169,6 @@ fn body(
             "The result shown is from before your last change: run Simulate again.",
         );
     }
-    seal_row(ui, settings, e);
     if settings.vents.is_empty() {
         ui.add_space(4.0);
         ui.label(muted(if settings.seal.is_some() {
@@ -169,9 +183,6 @@ fn body(
     }
     let mut remove = None;
     settings.hovered = None;
-    if settings.selected.is_none() {
-        ui.data_mut(|d| d.remove::<usize>(egui::Id::new("vents_form_scrolled_to")));
-    }
     for i in 0..settings.vents.len() {
         let spec = settings.vents[i];
         let flow = flows.get(i).copied().flatten();
@@ -209,7 +220,7 @@ fn body(
         });
         if open {
             let mut edited = spec;
-            let form = ui.scope(|ui| {
+            ui.scope(|ui| {
                 egui::Frame::group(ui.style()).show(ui, |ui| {
                     editor(ui, &mut edited, i, e);
                     if ui.button("Remove").clicked() {
@@ -217,13 +228,6 @@ fn body(
                     }
                 });
             });
-            // A newly opened form scrolls into view once, so a short panel
-            // never hides what was just opened.
-            let seen = egui::Id::new("vents_form_scrolled_to");
-            if ui.data(|d| d.get_temp::<usize>(seen)) != Some(i) {
-                ui.scroll_to_rect(form.response.rect, None);
-                ui.data_mut(|d| d.insert_temp(seen, i));
-            }
             if spec.is_thin_fan() {
                 ui.add(
                     egui::Label::new(
@@ -273,6 +277,7 @@ fn body(
             ),
         );
     }
+    seal_row(ui, settings, e);
     if let Some(line) = balance_line(flows, settings, running) {
         ui.add_space(4.0);
         // The numbers stay; the sentence that explains them is behind the "?".

@@ -156,21 +156,24 @@ pub(in crate::app) fn show(
         let mut result_rect = egui::Rect::NOTHING;
         let mut setup_rect = egui::Rect::NOTHING;
         let mut cooling_id = egui::Id::NULL;
+        // Run stays pinned above the scrolling column, so Simulate and Quality are in
+        // reach however far Setup is scrolled.
+        ui.horizontal_wrapped(|ui| heat::run_bar(ui, state));
+        ui.add_enabled_ui(!running, |ui| quality_row(ui, state));
+        // Closed while a run goes: the form below the fold only hid the
+        // Cancel row and could not be used anyway.
+        let mut next = egui::CollapsingHeader::new("Settings for the next run")
+            .id_salt("view3d_heat_settings");
+        if running {
+            next = next.open(Some(false));
+        }
+        next.show(ui, |ui| {
+            ui.add_enabled_ui(!running, |ui| turbulence_row(ui, state));
+        });
+        ui.separator();
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| heat::run_bar(ui, state));
-                ui.add_enabled_ui(!running, |ui| quality_row(ui, state));
-                // Closed while a run goes: the form below the fold only hid the
-                // Cancel row and could not be used anyway.
-                let mut next = egui::CollapsingHeader::new("Settings for the next run")
-                    .id_salt("view3d_heat_settings");
-                if running {
-                    next = next.open(Some(false));
-                }
-                next.show(ui, |ui| {
-                    ui.add_enabled_ui(!running, |ui| turbulence_row(ui, state));
-                });
                 // What the run says stays under Run, as before the panels were one:
                 // the verdict and the Cooling selection are seen while Setup is open.
                 result_rect = ui
@@ -178,6 +181,12 @@ pub(in crate::app) fn show(
                         if let Some(sol) = state.solution() {
                             jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
                             let running = state.running();
+                            crate::app::view3d::vents::proposal(
+                                ui,
+                                &mut state.settings,
+                                enclosure,
+                                shown.suggestion,
+                            );
                             crate::app::heat::cooling::show(
                                 ui,
                                 &sol,
