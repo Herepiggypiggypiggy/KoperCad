@@ -29,6 +29,7 @@ mod pill;
 mod property_row;
 mod sim_section;
 mod switch;
+mod tab_fit;
 
 pub use dropdown::{
     SEARCH_FROM, dropdown, dropdown_of, dropdown_of_sized, dropdown_order, dropdown_sized,
@@ -42,6 +43,7 @@ pub use pill::{Provenance, provenance_pill};
 pub use property_row::{LABEL_WIDTH, PropertyRow};
 pub use sim_section::{SimSection, sim_section};
 pub use switch::switch;
+pub use tab_fit::{TabFit, tab_fit};
 
 /// Runs `add` in a fresh headless frame in the given theme; used by the
 /// component tests.
