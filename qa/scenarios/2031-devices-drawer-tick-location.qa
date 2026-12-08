@@ -6,11 +6,11 @@ open_starter_example
 wait 30
 key ctrl+5
 wait 20
-expect "8 devices"
+expect "9 devices"
 expect "Tick all"
 click_text "Tick all"
 wait 10
-expect "Set location of 8 selected"
+expect "Set location of 9 selected"
 shot all-ticked
 click_text "Tick none"
 wait 10
@@ -21,6 +21,6 @@ click 375 568
 text FIELD
 key Enter
 wait 20
-expect "Location set on 8: +FIELD"
+expect "Location set on 9: +FIELD"
 shot location-set
 check_layout
