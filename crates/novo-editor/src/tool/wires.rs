@@ -142,6 +142,7 @@ impl Editor {
             self.wire_mode
         };
         let replacing = w.replacing;
+        let clash = crate::clash::clash_between(doc.project(), start, end);
         // The wire being replaced goes first and its numbering and colour
         // come back on the new one, all in this one undo step.
         let old = replacing.and_then(|id| doc.project().wire(id).cloned());
@@ -219,7 +220,15 @@ impl Editor {
         } else if w.drag {
             self.tool = Tool::Select;
         }
-        self.finish(result.map(|(_, c)| c), None)
+        let clicked = self.finish(result.map(|(_, c)| c), None);
+        self.clash = clash.filter(|c| {
+            clicked == Clicked::Refused
+                && self
+                    .notice
+                    .as_deref()
+                    .is_some_and(|n| n.ends_with(&c.message()))
+        });
+        clicked
     }
 
     /// Whether the wire in progress may end at `end`, asked of the same

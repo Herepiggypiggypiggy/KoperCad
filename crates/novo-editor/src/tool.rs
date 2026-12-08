@@ -342,6 +342,8 @@ pub struct Editor {
     /// Where the click of the text tool was, until the view takes it.
     text_request: Option<Point>,
     notice: Option<String>,
+    /// The two potentials behind a refused wire, for the fixes the view offers.
+    clash: Option<crate::clash::PotentialClash>,
     wiring_note: Option<String>,
     /// Proposals that were dropped without being accepted or declined, once.
     dropped: Option<String>,
