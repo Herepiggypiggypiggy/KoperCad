@@ -15,16 +15,19 @@ click_text "IEC 60204-1" #1
 wait 10
 click_text "Electrical inputs..." #1
 wait 10
-scroll 1650 800 -2500
+# The pane stacks it under the tall Standards check, so float it (the header button) and scroll inside it.
+click 1875 952
+wait 10
+scroll 500 500 -2500
 wait 6
-click 1720 949
+click 400 689
 wait 4
 shot phase-dropdown
 click_text "yes" #1
 wait 10
 shot phase-risk-yes
 expect "no phase sequence monitor is drawn"
-click 1720 949
+click 400 689
 wait 4
 click_text "no (risk assessment says so)" #1
 wait 10
