@@ -439,6 +439,54 @@ pub(super) fn wanted(ctx: &egui::Context, name: &str) -> Option<egui::Vec2> {
     ctx.data(|d| d.get_temp(wanted_id(name)))
 }
 
+fn edge_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_edge", slot.code()))
+}
+
+/// The slot's inner edge as a strip inside the pane's own area. The panel's resize handle sits
+/// under the pane, so any widget of the pane near the edge (a scroll area, a row of buttons)
+/// took the drag and the slot could not be resized while a pane had content. This strip is
+/// registered after the content and has no content of its own, so it wins; a drag asks
+/// `spacers` for a new size, which clamps it like the panel's own handle does.
+fn edge_grip(ui: &mut egui::Ui, id: egui::Id, slot: Slot, sub: egui::Rect, slot_area: egui::Rect) {
+    let ctx = ui.ctx().clone();
+    let grip = match slot {
+        Slot::Right => {
+            egui::Rect::from_x_y_ranges(sub.left()..=sub.left() + DIVIDER, sub.y_range())
+        }
+        Slot::Left => {
+            egui::Rect::from_x_y_ranges(sub.right() - DIVIDER..=sub.right(), sub.y_range())
+        }
+        Slot::Bottom => egui::Rect::from_x_y_ranges(sub.x_range(), sub.top()..=sub.top() + DIVIDER),
+    }
+    .intersect(slot_area);
+    let response = ui.interact(grip, id.with("edge"), egui::Sense::click_and_drag());
+    if response.hovered() || response.dragged() {
+        ctx.set_cursor_icon(if slot == Slot::Bottom {
+            egui::CursorIcon::ResizeVertical
+        } else {
+            egui::CursorIcon::ResizeHorizontal
+        });
+    }
+    if response.double_clicked() {
+        // The usual size again, as a double click on the panel's own handle gives.
+        ctx.data_mut(|d| {
+            d.remove::<egui::containers::panel::PanelState>(egui::Id::new(slot.name()))
+        });
+        ctx.request_repaint();
+    } else if response.dragged()
+        && let Some(at) = response.interact_pointer_pos()
+    {
+        let size = match slot {
+            Slot::Right => slot_area.right() - at.x,
+            Slot::Left => at.x - slot_area.left(),
+            Slot::Bottom => slot_area.bottom() - at.y,
+        };
+        ctx.data_mut(|d| d.insert_temp(edge_id(slot), size));
+        ctx.request_repaint();
+    }
+}
+
 fn widen_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_widen", slot.code()))
 }
@@ -772,6 +820,23 @@ pub(super) fn spacers(ui: &mut egui::Ui) {
                 ctx.data_mut(|d| d.insert_persisted(id, state));
             }
         }
+        if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(edge_id(slot))) {
+            let asked = if slot == Slot::Bottom {
+                asked.clamp(BOTTOM_MIN, (screen.height() * 0.5).max(BOTTOM_MIN))
+            } else {
+                asked.clamp(SIDE_MIN, side_max)
+            };
+            let id = egui::Id::new(slot.name());
+            if let Some(mut state) = egui::containers::panel::PanelState::load(&ctx, id) {
+                let r = &mut state.outer_rect;
+                match slot {
+                    Slot::Right => r.min.x = r.max.x - asked,
+                    Slot::Left => r.max.x = r.min.x + asked,
+                    Slot::Bottom => r.min.y = r.max.y - asked,
+                }
+                ctx.data_mut(|d| d.insert_persisted(id, state));
+            }
+        }
         let panel = match slot {
             Slot::Left => egui::Panel::left(slot.name())
                 .default_size(SIDE_DEFAULT.min(side_max))
@@ -886,6 +951,9 @@ pub(super) fn show_docked<R>(
         .order(egui::Order::Background)
         .fixed_pos(sub.min)
         .constrain(false)
+        // The area covers the slot's edge; a click sense there would beat the slot's resize
+        // handle underneath it for every drag, so the area only hovers.
+        .sense(egui::Sense::hover())
         .show(ctx, |ui| {
             ui.scope_builder(egui::UiBuilder::new().max_rect(sub), |ui| {
                 ui.set_clip_rect(clip);
@@ -1038,6 +1106,7 @@ pub(super) fn show_docked<R>(
                 } else if !is_fold {
                     resize_handle(ui, id, ctx, name, sub);
                 }
+                edge_grip(ui, id, slot, sub, slot_area);
                 // The wheel over a header scrolls a stack taller than its slot.
                 if overflow > 0.0 && ui.rect_contains_pointer(header.intersect(slot_area)) {
                     let dy = ctx.input(|i| i.smooth_scroll_delta.y);
@@ -1627,6 +1696,41 @@ mod tests {
         panel::splitters_reset(&h.ctx);
         let back = h.settle(ONE).canvas.left();
         assert!((back - SIDE_DEFAULT).abs() < 2.0, "{back}");
+    }
+
+    /// A right pane whose body is taller (and maybe wider) than the pane: the left edge still drags.
+    fn edge_drag_with_body(body: egui::Vec2, grow: bool) -> (f32, f32) {
+        let mut h = Harness::new();
+        h.body = Some(body);
+        h.settle(ONE);
+        set(&h.ctx, "dock_test_a", Some(Slot::Right));
+        let out = h.settle(ONE);
+        let before = out.canvas.right();
+        let edge = egui::pos2(before + 1.0, 300.0);
+        let to = if grow { -80.0 } else { 80.0 };
+        h.drag(ONE, edge, edge + egui::vec2(to, 0.0));
+        (before, h.settle(ONE).canvas.right())
+    }
+
+    #[test]
+    fn the_right_edge_drags_whatever_the_body_holds() {
+        for body in [
+            egui::vec2(100.0, 40.0),
+            egui::vec2(100.0, 3000.0),
+            egui::vec2(260.0, 3000.0),
+            egui::vec2(900.0, 3000.0),
+        ] {
+            let (before, narrow) = edge_drag_with_body(body, false);
+            assert!(
+                narrow > before + 40.0,
+                "{body:?} narrower: {before} -> {narrow}"
+            );
+            // A strip already at its widest (the wide body asked for it) cannot grow.
+            let (before, wide) = edge_drag_with_body(body, true);
+            if before > SCREEN.x - SIDE_MAX + 1.0 {
+                assert!(wide < before - 40.0, "{body:?} wider: {before} -> {wide}");
+            }
+        }
     }
 
     /// Two panes stacked in the right slot and the point on the divider.
