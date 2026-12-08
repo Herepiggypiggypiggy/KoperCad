@@ -50,6 +50,10 @@ use super::selectivity::{Backup, Selectivity, Settings};
 pub const SUPPLY_SHORT_CIRCUIT_KA: &str = "supply.short_circuit_ka";
 
 /// Device property: breaker is a listed current-limiting type.
+/// Device properties: series resistance and reactance in front of the device
+/// (busbar, reactor), milliohm.
+pub const BUSBAR_R_MOHM: &str = "busbar_r_mohm";
+pub const BUSBAR_X_MOHM: &str = "busbar_x_mohm";
 pub const CURRENT_LIMITING: &str = "current_limiting";
 /// Device property: UL fuse class.
 pub const FUSE_CLASS: &str = "fuse_class";
@@ -427,6 +431,27 @@ impl Study {
                     (tag, lookup(project, d, |p| number(p, "sccr_ka")))
                 })
                 .collect();
+        }
+        // A busbar or reactor in front of a device (`busbar_r_mohm`,
+        // `busbar_x_mohm` on the device behind it) adds in series to the
+        // run that feeds it.
+        for u in 0..sorted.len() {
+            for k in 0..sorted[u].downstream.len() {
+                let d = sorted[u].downstream[k];
+                let (r, x) = (
+                    lookup(project, sorted[d].id, |p| number(p, BUSBAR_R_MOHM)),
+                    lookup(project, sorted[d].id, |p| number(p, BUSBAR_X_MOHM)),
+                );
+                if r.is_some() || x.is_some() {
+                    let z = crate::calc::short_circuit::Impedance::new(
+                        r.unwrap_or(0.0) / 1000.0,
+                        x.unwrap_or(0.0) / 1000.0,
+                    );
+                    if let Some(seg) = sorted[u].feeds.get_mut(k) {
+                        *seg = seg.with_series(z);
+                    }
+                }
+            }
         }
         let mut switches: Vec<(String, Option<f64>)> = Vec::new();
         let mut seen_switch: BTreeSet<DeviceId> = BTreeSet::new();

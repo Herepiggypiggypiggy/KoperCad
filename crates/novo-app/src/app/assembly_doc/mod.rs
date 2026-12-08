@@ -637,7 +637,7 @@ fn devices(ui: &mut egui::Ui, a: &Analysis) {
         ui.label("No protective devices with a rated current in the project.");
     }
     egui::Grid::new("assembly_devices")
-        .num_columns(7)
+        .num_columns(8)
         .spacing([14.0, 4.0])
         .show(ui, |ui| {
             for h in [
@@ -667,6 +667,7 @@ fn devices(ui: &mut egui::Ui, a: &Analysis) {
                 ui.label(n(r.ics_ka));
                 ui.label(n(r.ik_ka));
                 ui.label(n(r.ik_min_ka));
+                ui.label(n(r.ik_earth_min_ka));
                 let basis = match r.ik_how.as_str() {
                     "typed" => "typed".to_owned(),
                     "supply" => "at the supply".to_owned(),
