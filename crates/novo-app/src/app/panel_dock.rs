@@ -1009,14 +1009,7 @@ pub(super) fn show_docked<R>(
                         .frame(false),
                     )
                     .on_hover_text(if is_fold { "Unfold" } else { "Fold up" });
-                // Screen readers and the QA harness find the button by this name, not by its arrow.
-                fold.widget_info(|| {
-                    egui::WidgetInfo::labeled(
-                        egui::WidgetType::Button,
-                        true,
-                        if is_fold { "Unfold" } else { "Fold up" },
-                    )
-                });
+                let fold = fold.named(if is_fold { "Unfold" } else { "Fold up" });
                 fold_clicked = fold.clicked();
                 let help = super::window_help::text(ctx, name);
                 let title_x = if let Some(help) = &help {
@@ -1057,6 +1050,7 @@ pub(super) fn show_docked<R>(
                                         .min_size(egui::vec2(BUTTON, BUTTON)),
                                 )
                                 .on_hover_text("Close")
+                                .named("Close")
                                 .clicked()
                         {
                             closed = true;
@@ -1068,6 +1062,7 @@ pub(super) fn show_docked<R>(
                                     .min_size(egui::vec2(BUTTON, BUTTON)),
                             )
                             .on_hover_text(float_tip)
+                            .named(float_tip)
                             .clicked()
                         {
                             ask = Some(Ask::Float);
@@ -1080,6 +1075,7 @@ pub(super) fn show_docked<R>(
                                         .min_size(egui::vec2(BUTTON, BUTTON)),
                                 )
                                 .on_hover_text(to.tip())
+                                .named(to.tip())
                                 .clicked()
                             {
                                 ask = Some(Ask::Move(to));
@@ -2158,5 +2154,17 @@ mod tests {
         };
         dialog_frame(&mut h, &mut open, vec![esc(true), esc(false)]);
         assert!(!open, "Escape closes the docked dialog");
+    }
+}
+
+/// A header button named for screen readers and the QA harness: its glyph alone says nothing.
+trait Named {
+    fn named(self, name: &str) -> Self;
+}
+
+impl Named for egui::Response {
+    fn named(self, name: &str) -> Self {
+        self.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
+        self
     }
 }
