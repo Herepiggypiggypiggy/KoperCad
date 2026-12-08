@@ -252,6 +252,10 @@ pub(crate) struct ExampleOptions {
     /// The repository root, where `examples/<id>/` and `qa/scenarios` live.
     #[arg(long, default_value = ".")]
     pub repo: PathBuf,
+    /// A QA run's folder (or its results.json) from `scripts/qa.sh`, for G-visual: the example's
+    /// scenarios must have passed at both sizes with no blocking finding.
+    #[arg(long)]
+    pub evidence: Option<PathBuf>,
     /// Print JSON instead of text.
     #[arg(long)]
     pub json: bool,

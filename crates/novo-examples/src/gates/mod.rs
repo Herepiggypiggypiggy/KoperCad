@@ -11,6 +11,7 @@ mod measure;
 mod render;
 mod report;
 mod scenario;
+mod visual;
 
 use std::path::PathBuf;
 
@@ -144,6 +145,9 @@ impl Cell {
 pub struct Roots {
     /// The repository root (for `examples/<id>/`, `qa/scenarios`, `docs`).
     pub repo: PathBuf,
+    /// A QA run's folder (or its `results.json`), for G-visual: `scripts/qa.sh` output kept on the
+    /// project mount. Without it the screenshot gate can only say a scenario exists.
+    pub evidence: Option<PathBuf>,
 }
 
 /// Everything measured about one example.
