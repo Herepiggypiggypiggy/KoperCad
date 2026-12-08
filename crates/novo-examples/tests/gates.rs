@@ -136,6 +136,7 @@ fn the_sim_gate_runs_the_walkthroughs_and_fails_a_wrong_expectation() {
         &roots(&std::env::temp_dir().join("novo-examples-sim-none")),
     );
     assert_eq!(none.gate(Gate::Sim).status, Status::Partial);
+}
 
 /// The ratchet CI runs: no gate or component group of any shipped example may be worse than
 /// `examples/baseline.txt`. A change that improves a cell should run
