@@ -6,6 +6,7 @@
 
 pub mod arrange;
 pub mod assembly;
+pub mod autoplan;
 pub mod check;
 pub mod collide;
 pub mod cutout_cards;
