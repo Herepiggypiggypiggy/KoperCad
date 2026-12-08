@@ -310,15 +310,19 @@ pub(in crate::app) fn show(
     settings: &mut CoolingSettings,
     stale: bool,
     running: bool,
+    force_closed: bool,
 ) {
     let pal = crate::theme::ui_palette();
     let small = |text: &str, colour: egui::Color32| egui::RichText::new(text).small().color(colour);
     left_out_line(ui, settings.left_out);
     let summary = fold_summary(sol, settings);
-    let header = egui::CollapsingHeader::new("Cooling selection")
+    let mut fold = egui::CollapsingHeader::new("Cooling selection")
         .id_salt("heat_cooling")
-        .default_open(false)
-        .show(ui, |ui| {
+        .default_open(false);
+    if force_closed {
+        fold = fold.open(Some(false));
+    }
+    let header = fold.show(ui, |ui| {
             let auto_target = lowest_limit_c(sol);
             if let Some(problem) = settings.spec_problem() {
                 ui.label(small(&problem, pal.error));

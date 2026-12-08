@@ -1,7 +1,7 @@
 @title 3D Heat panel (2536): Run, the verdict and an opened opening form are on screen together
 @area 3D
 @sizes 1366x768 1920x1080
-# Guard for the one heat panel: Setup is a section of the Heat panel (on main the openings sit in a separate Vents and fans window with its own Undo), and the Run button, the verdict and the opened form of an opening all show at once.
+# Guard for the one heat panel (the added opening is selected, so its form opens under the verdict): Setup is a section of the Heat panel (on main the openings sit in a separate Vents and fans window with its own Undo), and the Run button, the verdict and the opened form of an opening all show at once.
 open qa/fixtures/cabinet-cooling-advice.novo
 wait 20
 click_text 3D #1
@@ -39,7 +39,6 @@ shot added
 expect "Already added"
 expect "Setup"
 expect "Display"
-click_text "Filter fan, in the door"
 wait 10
 expect "Simulate"
 expect "Too hot"

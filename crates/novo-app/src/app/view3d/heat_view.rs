@@ -154,8 +154,8 @@ pub(in crate::app) fn show(
         // Run comes first: Simulate and Quality are in reach at once, and Setup
         // (long) follows under them.
         let mut result_rect = egui::Rect::NOTHING;
+        let mut proposal_rect = egui::Rect::NOTHING;
         let mut setup_rect = egui::Rect::NOTHING;
-        let mut cooling_id = egui::Id::NULL;
         // Run stays pinned above the scrolling column, so Simulate and Quality are in
         // reach however far Setup is scrolled.
         ui.horizontal_wrapped(|ui| heat::run_bar(ui, state));
@@ -178,23 +178,31 @@ pub(in crate::app) fn show(
                 // the verdict and the Cooling selection are seen while Setup is open.
                 result_rect = ui
                     .scope(|ui| {
-                        // The card's fold lives under this scope's id, so ask for it here.
-                        cooling_id = ui.make_persistent_id("heat_cooling");
                         if let Some(sol) = state.solution() {
                             jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
                             let running = state.running();
-                            crate::app::view3d::vents::proposal(
-                                ui,
-                                &mut state.settings,
-                                enclosure,
-                                shown.suggestion,
-                            );
+                            // An opening's form being open folds the card away, so the
+                            // proposal and the form get the room; a click on the result
+                            // area (below) deselects the opening and the card opens again.
+                            let form_open = state.settings.selected.is_some();
+                            proposal_rect = ui
+                                .scope(|ui| {
+                                    crate::app::view3d::vents::proposal(
+                                        ui,
+                                        &mut state.settings,
+                                        enclosure,
+                                        shown.suggestion,
+                                    )
+                                })
+                                .response
+                                .rect;
                             crate::app::heat::cooling::show(
                                 ui,
                                 &sol,
                                 &mut state.cooling,
                                 stale,
                                 running,
+                                form_open,
                             );
                         } else if let Some(saved) = state.saved.clone() {
                             let out_of_date = state
@@ -277,23 +285,10 @@ pub(in crate::app) fn show(
         if let Some(at) = click
             && panel.contains(at)
             && result_rect.contains(at)
+            && !proposal_rect.contains(at)
             && !crate::app::panel::popup_was_open_at_frame_start(ui.ctx())
         {
             state.settings.selected = None;
-        }
-        // The same the other way: working in Setup folds the Cooling selection
-        // away, so the proposal and the opening's form get the room.
-        if let Some(at) = click
-            && setup_rect.contains(at)
-            && !crate::app::panel::popup_was_open_at_frame_start(ui.ctx())
-        {
-            let mut fold = egui::collapsing_header::CollapsingState::load_with_default_open(
-                ui.ctx(),
-                cooling_id,
-                false,
-            );
-            fold.set_open(false);
-            fold.store(ui.ctx());
         }
         crate::app::window_help::add(ui.ctx(), about(state));
     });
