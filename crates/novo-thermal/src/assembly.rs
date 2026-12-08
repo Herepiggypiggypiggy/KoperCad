@@ -256,12 +256,13 @@ pub struct Input {
     pub ambient_c: f64,
     /// Rated current of the assembly, A (None: not stated).
     pub rated_current_a: Option<f64>,
-    /// Rated diversity factor (5.4): scales the current of every circuit, so
-    /// losses that follow the current scale with its square. It is not a loss
-    /// factor: fixed device losses ([`Device::fixed_loss`]) ignore it.
-    /// The share of every circuit's rating that
-    /// flows at the same time. 1.0 loads everything to its rating.
+    /// Rated diversity factor (5.4): the share of every circuit's rating that
+    /// flows at the same time; 1.0 loads everything to its rating. It scales
+    /// the current of every circuit, so losses that follow the current scale
+    /// with its square. It is not a loss factor: fixed device losses
+    /// ([`Device::fixed_loss`]) ignore it.
     pub diversity: f64,
+    /// Ratio of the air rise at the top of the enclosure to the mean rise.
     pub top_factor: f64,
     pub surface: Surface,
     /// Rated frequency of the assembly, Hz.
@@ -931,7 +932,7 @@ pub fn verify(input: &Input) -> Report {
         let over = input.rated_current_a.is_some_and(|a| a > ina + 1.0e-9);
         checks.push(Check {
             id: "assembly-rating",
-            label: "Rated current of the assembly from the group currents (Annex L)",
+            label: "Rated current of the assembly from the group currents (Annex L, estimate)",
             status: if over { Status::Fail } else { Status::Pass },
             detail: format!(
                 "Lower of the incoming groups ({:.0} A) and the main busbars ({}) is {ina:.0} A{}",

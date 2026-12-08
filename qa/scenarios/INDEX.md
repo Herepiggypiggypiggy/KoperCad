@@ -1121,7 +1121,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 614391-assembly-heat-warm-room | Calculations: Assembly heat in a 45 C room cuts the surface limit | Calculations | 1366x768 | env | 16 | - |
 | 614392-assembly-heat-bar-annex-k | Calculations: Assembly heat checks a bar against the annex K table current | Calculations | 1366x768 | env | 19 | - |
 | 614393-assembly-heat-project-wires | Calculations: Assembly heat can take the cabinet's power wires from the project | Calculations | both | env | 12 | - |
-| 614394-busbar-object-in-cabinet-and-heat | Cabinet: a busbar object is added in Rails and ducts and counted in Assembly heat | Cabinet | both | env | 20 | - |
+| 614394-busbar-object-in-cabinet-and-heat | Cabinet: a busbar object is added in Rails and ducts and counted in Assembly heat | Cabinet | both | env | 21 | - |
 | 61440-assembly-values-and-records | Assembly (IEC 61439): typed ratings fail the short-circuit rating, records are saved and undone, routine record exports | Check | both |  | 62 | - |
 | 61441-assembly-heat-verdict-kept | Assembly (IEC 61439): 10.10 keeps the heat calculation verdict, shows it as an estimate and undo removes it | Check | both |  | 25 | - |
 | 616200-standards-iec-2018-checks | IEC 60204-1 checks follow the 2018 edition and the new inputs | Reports | 1366x768 |  | 27 | - |

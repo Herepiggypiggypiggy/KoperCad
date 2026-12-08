@@ -12,6 +12,7 @@ wait 10
 click_text "Add busbar"
 wait 10
 shot busbar-added
+check_layout
 expect "Busbar"
 expect "Aluminium"
 click_text Check
