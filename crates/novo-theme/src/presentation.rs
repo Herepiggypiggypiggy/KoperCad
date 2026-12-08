@@ -932,6 +932,7 @@ pub const TABLE: &[Presentation] = &[
         "Rail and duct cut list",
     ),
     row("cabinet.rails", d(&drawn::DIN_RAIL), "Rails and ducts"),
+    row("cabinet.entries", p(icons::tool::CABLE), "Cable entries"),
     row(
         "cabinet.arrange_all",
         p(icons::MAGIC_WAND),
