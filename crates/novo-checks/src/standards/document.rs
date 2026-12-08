@@ -294,6 +294,10 @@ pub fn fix_hint(rule_id: &str) -> &'static str {
         "iec60204.control-insulation-fault" => {
             "Choose the control circuit method (a, b, c or d) in Check > Electrical inputs (`machine.control_insulation_method`); for method b draw an insulation monitor and set `insulation_monitor = true` on it."
         }
+        "iec60204.installation-data" => {
+            "State the short-circuit current of the supply and the earthing system in Check > Electrical inputs (`supply.short_circuit_ka`, `plant.earthing`)."
+        }
+        "iec60204.main-document" => "Add a contents page: Reports > Add generated page > Contents.",
         "iec60204.nameplate" | "nfpa79.nameplate" | "ul508a.nameplate" => {
             "Fill in the machine data in Check > Electrical inputs: rated voltage, phases, frequency and full-load current."
         }
