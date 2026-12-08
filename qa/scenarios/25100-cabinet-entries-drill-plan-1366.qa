@@ -18,5 +18,5 @@ expect "Drill plan (hand, PDF)"
 click_text "Drill plan (hand, PDF)"
 wait 20
 shot c-exported
-expect "Exported"
+expect "drill plan.pdf"
 check_layout
