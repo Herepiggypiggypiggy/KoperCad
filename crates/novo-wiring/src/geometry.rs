@@ -178,6 +178,28 @@ pub(crate) fn detour(
     let stub = STUB + shift.abs();
     let a1 = Point::new(a.x + va.x * stub, a.y + va.y * stub);
     let b1 = Point::new(b.x + vb.x * stub, b.y + vb.y * stub);
+    // Pins facing the same way form a loop-back. Keep the long legs on
+    // their pin axes and turn beyond the outermost pin, rather than adding
+    // a side channel halfway between them. This keeps a return from a push
+    // button in line with its terminal, above or below the button.
+    if fa == fb {
+        if is_vertical(fa) && sx != 0 {
+            let y = if va.y < 0.0 {
+                a1.y.min(b1.y)
+            } else {
+                a1.y.max(b1.y)
+            };
+            return Some(vec![Point::new(a.x, y), Point::new(b.x, y)]);
+        }
+        if !is_vertical(fa) && sy != 0 {
+            let x = if va.x < 0.0 {
+                a1.x.min(b1.x)
+            } else {
+                a1.x.max(b1.x)
+            };
+            return Some(vec![Point::new(x, a.y), Point::new(x, b.y)]);
+        }
+    }
     match (is_vertical(fa), is_vertical(fb)) {
         (true, true) => {
             if !(leaves(sy, va.y) || leaves(sy, -vb.y)) {
@@ -544,6 +566,41 @@ mod tests {
                     "{bends:?}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn loopbacks_keep_both_pin_axes_in_all_four_directions() {
+        for (a, b, direction, expected) in [
+            (
+                p(0.0, 0.0),
+                p(8.0, 40.0),
+                Direction::Up,
+                vec![p(0.0, -STUB), p(8.0, -STUB)],
+            ),
+            (
+                p(0.0, 40.0),
+                p(8.0, 0.0),
+                Direction::Down,
+                vec![p(0.0, 40.0 + STUB), p(8.0, 40.0 + STUB)],
+            ),
+            (
+                p(0.0, 0.0),
+                p(40.0, 8.0),
+                Direction::Left,
+                vec![p(-STUB, 0.0), p(-STUB, 8.0)],
+            ),
+            (
+                p(40.0, 0.0),
+                p(0.0, 8.0),
+                Direction::Right,
+                vec![p(40.0 + STUB, 0.0), p(40.0 + STUB, 8.0)],
+            ),
+        ] {
+            assert_eq!(route(a, Some(direction), b, Some(direction)), expected);
+            let mut reversed = expected.clone();
+            reversed.reverse();
+            assert_eq!(route(b, Some(direction), a, Some(direction)), reversed);
         }
     }
 
