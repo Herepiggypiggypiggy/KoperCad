@@ -41,7 +41,7 @@ pub(super) fn gate(gate: Gate, spec: &ExampleSpec, p: &Project, roots: &Roots) -
         Gate::Parts => parts(p),
         Gate::Cabinet => cabinet(spec, p),
         Gate::Heat => heat(spec, p),
-        Gate::Sim => sim(p),
+        Gate::Sim => sim(spec, p, roots),
         Gate::Plc => plc(p),
         Gate::Golden => super::golden::gate(spec, p, roots),
         Gate::Outputs => outputs(spec, p, roots),
@@ -253,16 +253,80 @@ fn heat(spec: &ExampleSpec, p: &Project) -> Cell {
     }
 }
 
-fn sim(p: &Project) -> Cell {
+/// G-sim: every walk-through in `examples/<id>/walkthroughs/*.json` (the engine's own scenario
+/// format, `novo_sim::walkthrough`: operator moves, injected defects and the checks that must hold)
+/// runs on the built example and passes. Without one the best an example can be is `partial`: the
+/// live circuit solves, but nothing states what it must do.
+fn sim(spec: &ExampleSpec, p: &Project, roots: &Roots) -> Cell {
     use novo_sim::PoleState;
     let net = p.netlist();
     let _ = novo_sim::solve(p, &net, &PoleState::all_open());
-    // No example has a scenario spec (`sim.toml`) yet, so the best a measured example can be is
-    // partial: the live circuit solves.
-    Cell::new(
-        Status::Partial,
-        "circuit solves; no scenario spec with end state and invariants",
-    )
+    let dir = roots
+        .repo
+        .join("examples")
+        .join(spec.id)
+        .join("walkthroughs");
+    let mut files: Vec<_> = std::fs::read_dir(&dir)
+        .map(|d| {
+            d.filter_map(Result::ok)
+                .map(|e| e.path())
+                .filter(|f| f.extension().is_some_and(|x| x == "json"))
+                .collect()
+        })
+        .unwrap_or_default();
+    files.sort();
+    if files.is_empty() {
+        return Cell::new(
+            Status::Partial,
+            format!(
+                "circuit solves; no examples/{}/walkthroughs/*.json stating what it must do",
+                spec.id
+            ),
+        );
+    }
+    let (mut checks, mut failed) = (0, Vec::new());
+    for f in &files {
+        let name = f
+            .file_name()
+            .map_or(String::new(), |n| n.to_string_lossy().into_owned());
+        let text = match std::fs::read_to_string(f) {
+            Ok(t) => t,
+            Err(e) => {
+                failed.push(format!("{name}: cannot read ({e})"));
+                continue;
+            }
+        };
+        let walkthrough = match novo_sim::walkthrough::Walkthrough::from_json(&text) {
+            Ok(w) => w,
+            Err(e) => {
+                failed.push(format!("{name}: {e}"));
+                continue;
+            }
+        };
+        let report = novo_sim::walkthrough::run(p, &walkthrough);
+        checks += report.passed;
+        if !report.ok() {
+            let why: Vec<String> = report
+                .steps
+                .iter()
+                .filter(|s| s.verdict == novo_sim::walkthrough::Verdict::Fail)
+                .map(|s| format!("{} ({})", s.label, s.detail))
+                .chain(report.problems.iter().cloned())
+                .collect();
+            failed.push(format!("{name}: {}", why.join("; ")));
+        }
+    }
+    if failed.is_empty() {
+        Cell::new(
+            Status::Done,
+            format!("{} walkthroughs, {checks} checks pass", files.len()),
+        )
+    } else {
+        Cell::new(
+            Status::Missing,
+            format!("walkthrough fails: {}", failed.join(" | ")),
+        )
+    }
 }
 
 fn plc(p: &Project) -> Cell {

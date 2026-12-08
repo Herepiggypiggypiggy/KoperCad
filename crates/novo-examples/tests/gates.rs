@@ -98,3 +98,42 @@ fn the_scenario_names_the_example_and_is_stable() {
         "2600-gallery-starter-test.qa"
     );
 }
+
+fn with_walkthrough(tag: &str, json: &str) -> gates::ExampleReport {
+    let dir = std::env::temp_dir().join(format!("novo-examples-sim-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let walks = dir.join("examples/starter-test/walkthroughs");
+    std::fs::create_dir_all(&walks).unwrap();
+    std::fs::write(walks.join("w.json"), json).unwrap();
+    let r = gates::run(&spec(), &roots(&dir));
+    let _ = std::fs::remove_dir_all(&dir);
+    r
+}
+
+const STARTER_WALK: &str = r#"{"format":1,"name":"w","steps":[
+ {"t":1.0,"do":"operate","device":"-S1","operated":true},
+ {"t":1.2,"do":"operate","device":"-S1","operated":false},
+ {"t":1.5,"do":"expect","check":{"what":"motor","device":"-M1","is":"WANT"}}]}"#;
+
+#[test]
+fn the_sim_gate_runs_the_walkthroughs_and_fails_a_wrong_expectation() {
+    let ok = with_walkthrough("ok", &STARTER_WALK.replace("WANT", "running"));
+    assert_eq!(
+        ok.gate(Gate::Sim).status,
+        Status::Done,
+        "{:?}",
+        ok.gate(Gate::Sim)
+    );
+    let bad = with_walkthrough("bad", &STARTER_WALK.replace("WANT", "stopped"));
+    let cell = bad.gate(Gate::Sim);
+    assert_eq!(cell.status, Status::Missing);
+    assert!(cell.detail.contains("w.json"), "{}", cell.detail);
+    let broken = with_walkthrough("broken", "not json");
+    assert_eq!(broken.gate(Gate::Sim).status, Status::Missing);
+    // Without a walkthrough the gate is partial: the circuit solves, nothing states what it does.
+    let none = gates::run(
+        &spec(),
+        &roots(&std::env::temp_dir().join("novo-examples-sim-none")),
+    );
+    assert_eq!(none.gate(Gate::Sim).status, Status::Partial);
+}
