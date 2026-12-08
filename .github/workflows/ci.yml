@@ -3,7 +3,7 @@ name: CI
 # Sized for the free Actions allowance (2000 minutes a month on a free
 # private repo; Windows minutes count double):
 # - Linux fmt, clippy and tests on every pull request and every push to main,
-#   as parallel jobs (lint, workspace tests, ten novo-cfd test shards; the
+#   as parallel jobs (lint, workspace tests, five novo-cfd test shards; the
 #   shards are skipped on pull requests that cannot affect novo-cfd).
 # - Windows (the slow, double-priced one) only on main pushes, a nightly run
 #   and manual dispatch, never per pull request. The experimental build is
@@ -161,11 +161,13 @@ jobs:
           echo "workspace test shards: ${{ needs.test.result }}"
           [ "${{ needs.test.result }}" = success ]
 
-  # novo-cfd holds the physics validation runs (minutes each), split in ten
-  # shards cut by test (nextest partitions the list, so a new test is always
-  # in exactly one shard). Skipped on pull requests that cannot affect it.
+  # novo-cfd holds the physics validation runs (minutes each). Five shards by test binary: the
+  # heavy validation binaries are grouped by measured time (run 48023847347: the slowest tests are
+  # 1 to 5 minutes each) and the last shard runs every other test, so a new test binary is
+  # always in exactly one shard. (A round-robin cut by test put four of them in one shard.)
+  # Skipped on pull requests that cannot affect novo-cfd.
   test-cfd:
-    name: test (cfd ${{ matrix.shard }}/10)
+    name: test (cfd ${{ matrix.name }})
     needs: changes
     if: needs.changes.outputs.cfd == 'true'
     runs-on: ubuntu-latest
@@ -173,7 +175,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        include:
+          - name: duct and heated cavity
+            filter: 'binary(duct_compare) | binary(flow_heated_cavity)'
+          - name: device, enclosure, cabinet
+            filter: 'binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet)'
+          - name: cavity, plate, chimney, vented
+            filter: 'binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented)'
+          - name: radiation, transient, fan
+            filter: 'binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan)'
+          - name: rest
+            filter: 'not (binary(duct_compare) | binary(flow_heated_cavity) | binary(validation_device) | binary(validation_enclosure) | binary(validation_cabinet) | binary(flow_cavity) | binary(validation_plate) | binary(validation_chimney) | binary(validation_vented) | binary(rad_coupling) | binary(cabinet_transient_radiation) | binary(interior_fan))'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -184,8 +196,8 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: nextest
-      - run: cargo nextest run -p novo-cfd --partition count:${{ matrix.shard }}/10 --no-fail-fast
-      - if: matrix.shard == 1
+      - run: cargo nextest run -p novo-cfd -E '${{ matrix.filter }}' --no-fail-fast
+      - if: matrix.name == 'rest'
         run: cargo test -p novo-cfd --doc
 
   # The controller add-on (lane C3): the engine is built to WebAssembly, packed with
