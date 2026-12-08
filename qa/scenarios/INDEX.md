@@ -62,8 +62,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1152-save-changes-stays-modal | Save changes? is a question: it stays modal with no dock buttons (1366x768) | Windows | 1366x768 |  | 22 | - |
 | 1153-ask-claude-docks-1920 | Ask Claude opens docked in the right strip (1920x1080) | Windows | 1920x1080 |  | 19 | - |
 | 1154-outline-header-narrow | Outline header at the narrowest column: tabs, pin, dock and move buttons never overlap | Windows | both |  | 16 | - |
-| 1155-outline-header-narrow-right-1366 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1366x768 |  | 11 | - |
-| 1155b-outline-header-narrow-right-1920 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1920x1080 |  | 11 | - |
+| 1155-outline-header-narrow-right-1366 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1366x768 |  | 10 | - |
+| 1155b-outline-header-narrow-right-1920 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1920x1080 |  | 10 | - |
 | 11b-ask-claude-build-starter-1920 | (1920) Ask Claude builds a motor starter in a draft, shows plan and checks, Apply is one step | Assistant | 1920x1080 | env | 34 | - |
 | 12-journey-new-project | Journey: new project, place parts by keyboard, check, save, reopen | Journeys | both | env | 42 | 29 |
 | 120-drawing-standard-click-ticks | The Drawing standard lesson ticks on a real click of NFPA | Learn | both |  | 17 | 18 |
@@ -755,6 +755,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21619-wire-end-markers-keep-a-screen-size-1920 | (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1920x1080 |  | 10 | - |
 | 21621-interruption-menu-goes-to-partner | Right click on an interruption point offers Go to partner | Schematic | 1366x768 |  | 19 | - |
 | 21622-interruption-menu-goes-to-partner-1920 | Right click on an interruption point offers Go to partner | Schematic | 1920x1080 |  | 19 | - |
+| 21631-click-on-a-wire-run-shows-1-wire-in-the-status-bar | Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1366x768 |  | 37 | - |
+| 21632-click-on-a-wire-run-shows-1-wire-in-the-status-bar-1920 | (1920) Clicking a wire run shows "1 wire" in the status bar (the Inspector stays closed) | Schematic | 1920x1080 |  | 37 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |

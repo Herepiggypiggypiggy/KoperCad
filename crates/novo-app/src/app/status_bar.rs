@@ -303,7 +303,17 @@ impl NovoApp {
         if self.workspace() != Workspace::Schematic {
             return None;
         }
-        let selection = self.selection();
+        let mut selection = self.selection();
+        // A click on a run or corner of a wire picks that part for dragging and leaves the
+        // canvas selection empty; the wire still counts as the selection here.
+        if selection.is_empty()
+            && let Some(wire) = self
+                .canvas
+                .schematic_ref()
+                .and_then(|view| view.picked_wire_part())
+        {
+            selection.push(AnyId::Wire(wire));
+        }
         match selection.as_slice() {
             [] => None,
             [only] => {
