@@ -11,7 +11,7 @@ use super::blocks::{self as b, Dol, Pots, TERM};
 use super::kit::{Article, Finish, Kit, Parts, add_page, enclosure, style_strip, tag};
 
 /// What the project is called.
-pub(crate) const CONVEYOR_EXAMPLE_NAME: &str = "Conveyor line (example)";
+pub const CONVEYOR_EXAMPLE_NAME: &str = "Conveyor line (example)";
 
 const DESCRIPTION: &str = "Conveyor line, the medium example: three belts (1.1, 1.1 and 2.2 kW) on \
     direct-on-line starters that start one after the other from the discharge end, an emergency \
@@ -23,7 +23,7 @@ const CAB: &str = "=CNV+CAB";
 const FLD: &str = "=CNV+FLD";
 
 /// Draws the example into a project that has only its empty first page.
-pub(crate) fn build_conveyor_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+pub fn build_conveyor_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let ((), changes) = doc.transact("Open example", |tx: &mut Tx<'_>| {
         let empty: Vec<_> = tx.project().pages().map(|p| p.id).collect();
         for page in empty {

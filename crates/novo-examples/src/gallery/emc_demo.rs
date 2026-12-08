@@ -12,17 +12,17 @@ use novo_editor::catalog::Catalog;
 use novo_editor::edit::{PlaceOptions, draw_wire, place};
 use novo_editor::geometry::Target;
 
-use crate::app::example::build_example_named;
+use super::build_example_named;
 
 /// What the project is called.
-pub(crate) const EMC_EXAMPLE_NAME: &str = "Drive and signals (EMC example)";
+pub const EMC_EXAMPLE_NAME: &str = "Drive and signals (EMC example)";
 
 fn tag(text: &str) -> DeviceTag {
     DeviceTag::parse(text).expect("the demo tags are valid")
 }
 
 /// Draws the EMC example into a project that has only its empty first page.
-pub(crate) fn build_emc_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+pub fn build_emc_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
     let catalog = Catalog::builtin();
     build_example_named(doc, EMC_EXAMPLE_NAME, |tx| draw(tx, &catalog))
 }

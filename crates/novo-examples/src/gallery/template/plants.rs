@@ -16,14 +16,14 @@ use super::crane::Circuits;
 
 /// Which plant the template builds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Plant {
+pub enum Plant {
     PumpStation,
     ControlCentre,
 }
 
 impl Plant {
     /// What a project from this template is called until it is renamed.
-    pub(crate) fn project_name(self) -> &'static str {
+    pub fn project_name(self) -> &'static str {
         match self {
             Plant::PumpStation => "New pump station project",
             Plant::ControlCentre => "New motor control centre project",
@@ -31,25 +31,25 @@ impl Plant {
     }
 
     /// The window title and the heading of the count choice.
-    pub(crate) fn window_title(self) -> &'static str {
+    pub fn window_title(self) -> &'static str {
         self.project_name()
     }
 
-    pub(crate) fn count_label(self) -> &'static str {
+    pub fn count_label(self) -> &'static str {
         match self {
             Plant::PumpStation => "Pumps",
             Plant::ControlCentre => "Motor feeders",
         }
     }
 
-    pub(crate) fn max_count(self) -> u8 {
+    pub fn max_count(self) -> u8 {
         match self {
             Plant::PumpStation => 4,
             Plant::ControlCentre => 8,
         }
     }
 
-    pub(crate) fn extra_label(self) -> &'static str {
+    pub fn extra_label(self) -> &'static str {
         match self {
             Plant::PumpStation => "Thermistor relay on each pump motor",
             Plant::ControlCentre => "Reversing feeders (contactor pair)",
@@ -83,7 +83,7 @@ impl Plant {
 
 /// What the New project window asks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct PlantOptions {
+pub struct PlantOptions {
     pub plant: Plant,
     /// Pumps or feeders, 1 to [`Plant::max_count`].
     pub count: u8,
@@ -96,7 +96,7 @@ pub(crate) struct PlantOptions {
 }
 
 impl PlantOptions {
-    pub(crate) fn new(plant: Plant) -> Self {
+    pub fn new(plant: Plant) -> Self {
         PlantOptions {
             plant,
             count: match plant {
@@ -154,7 +154,7 @@ fn nodes(options: PlantOptions) -> Vec<(String, String, bool)> {
 
 /// Builds the template into a project that has only its empty first page.
 /// `today` is the issue date the cover pages start with.
-pub(crate) fn build_plant_template_on(
+pub fn build_plant_template_on(
     doc: &mut Document,
     today: &str,
     options: PlantOptions,
