@@ -28,6 +28,7 @@ use crate::theme;
 
 pub(in crate::app) mod arrange;
 pub(in crate::app) mod bar;
+pub(in crate::app) mod busbar_card;
 pub(in crate::app) mod door;
 pub(in crate::app) mod entries;
 pub(in crate::app) mod flags;
@@ -347,6 +348,22 @@ pub(super) enum Ask {
     CoolerLayout(StructureId, Vec<novo_thermal::placement::Move>),
 }
 
+/// The busbars of a cabinet as strips for the plate drawing.
+fn busbar_views(project: &novo_core::Project, structure: StructureId) -> Vec<DuctView> {
+    project
+        .all::<novo_core::Rail>()
+        .filter(|r| r.structure == structure && r.kind == novo_core::RailKind::Busbar)
+        .map(|r| DuctView {
+            id: r.id.raw(),
+            x: r.x as f32,
+            y: r.y as f32,
+            length: r.length as f32,
+            width: r.width as f32,
+            vertical: r.vertical,
+        })
+        .collect()
+}
+
 /// The Cabinet drawing of a layout, with the layout's problems as box states.
 pub(super) fn cabinet_view(layout: &CabinetLayout, tag_of: &impl Fn(u64) -> String) -> CabinetView {
     let report = layout.report();
@@ -400,6 +417,7 @@ pub(super) fn cabinet_view(layout: &CabinetLayout, tag_of: &impl Fn(u64) -> Stri
                 vertical: d.vertical,
             })
             .collect(),
+        busbars: Vec::new(),
         boxes: layout
             .placements
             .iter()
@@ -1896,7 +1914,10 @@ impl NovoApp {
                     _ => None,
                 };
 
-                let view = cabinet_view(&shown, &tag_of);
+                let mut view = cabinet_view(&shown, &tag_of);
+                if let (Some(doc), Some(structure)) = (self.backend.document(), structure) {
+                    view.busbars = busbar_views(doc.project(), structure);
+                }
                 self.cabinet.scene.set(&view);
                 if self.cabinet.fitted != location {
                     self.cabinet.view.viewport.fit(&view_bounds(&view), 24.0);

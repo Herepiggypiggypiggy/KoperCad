@@ -35,7 +35,14 @@ pub(in crate::app) struct AssemblyForm {
     pub touched: bool,
     /// 0 wall, 1 wall in a row, 2 free standing.
     pub installation: usize,
-    pub stated: [bool; 4],
+    pub stated: [bool; 5],
+    /// Annex L group rated currents: incoming circuits (sum) and main busbars, A; 0 = not stated.
+    pub incoming_a: f64,
+    pub busbar_group_a: f64,
+    /// Enclosure maker's loss capability for the single-compartment route:
+    /// W at K air rise; 0 = route not used.
+    pub cap_loss_w: f64,
+    pub cap_rise_k: f64,
     pub with_bars: bool,
     pub bar_width_mm: f64,
     pub bar_thickness_mm: f64,
@@ -69,7 +76,11 @@ impl Default for AssemblyForm {
             rated_a: 0.0,
             touched: false,
             installation: 0,
-            stated: [false; 4],
+            stated: [false; 5],
+            incoming_a: 0.0,
+            busbar_group_a: 0.0,
+            cap_loss_w: 0.0,
+            cap_rise_k: 30.0,
             with_bars: false,
             bar_width_mm: 50.0,
             bar_thickness_mm: 5.0,
@@ -127,6 +138,11 @@ impl AssemblyForm {
             format!("wire_n={}", self.wire_count),
             format!("wire_i30={}", self.wire_i30_a),
             format!("wire_g={grouping}"),
+            format!("pwires={}", b(self.project_wires)),
+            format!("in_grp={}", self.incoming_a),
+            format!("bar_grp={}", self.busbar_group_a),
+            format!("cap_w={}", self.cap_loss_w),
+            format!("cap_k={}", self.cap_rise_k),
         ]
         .join(";")
     }
@@ -163,8 +179,13 @@ impl AssemblyForm {
                 ("bars", _) => f.with_bars = flag,
                 ("bar_der", _) => f.bar_derate = flag,
                 ("wires", _) => f.with_wires = flag,
+                ("pwires", _) => f.project_wires = flag,
+                ("in_grp", Some(n)) => f.incoming_a = n,
+                ("bar_grp", Some(n)) => f.busbar_group_a = n,
+                ("cap_w", Some(n)) => f.cap_loss_w = n,
+                ("cap_k", Some(n)) => f.cap_rise_k = n,
                 ("stated", _) => {
-                    for (i, c) in v.chars().take(4).enumerate() {
+                    for (i, c) in v.chars().take(f.stated.len()).enumerate() {
                         f.stated[i] = c == '1';
                     }
                 }
@@ -325,6 +346,14 @@ pub(in crate::app) fn build_input(project: &Project, form: &AssemblyForm) -> Res
         .iter()
         .filter_map(|d| d.rated_current_a)
         .fold(0.0_f64, f64::max);
+    input.incoming_group_a = if form.incoming_a > 0.0 {
+        vec![form.incoming_a]
+    } else {
+        Vec::new()
+    };
+    input.main_busbar_group_a = (form.busbar_group_a > 0.0).then_some(form.busbar_group_a);
+    input.enclosure_capability = (form.cap_loss_w > 0.0 && form.cap_rise_k > 0.0)
+        .then_some((form.cap_loss_w, form.cap_rise_k));
     input.rated_current_a = if form.rated_a > 0.0 {
         Some(form.rated_a)
     } else if largest > 0.0 {
@@ -337,6 +366,7 @@ pub(in crate::app) fn build_input(project: &Project, form: &AssemblyForm) -> Res
         air_circulation: form.stated[1].then_some(true),
         conductors_sized: form.stated[2].then_some(true),
         large_currents_laid_out: form.stated[3].then_some(true),
+        partitions_open: form.stated[4].then_some(true),
     };
     if form.with_bars {
         input.busbars.push(BusbarRun {
@@ -351,6 +381,8 @@ pub(in crate::app) fn build_input(project: &Project, form: &AssemblyForm) -> Res
             derate_orientation: form.bar_derate,
         });
     }
+    let (bars, _) = crate::app::heat::busbars::cabinet_busbar_runs(project, id);
+    input.busbars.extend(bars);
     if form.project_wires {
         let (runs, _) = crate::app::heat::wires::cabinet_wire_runs(project, id);
         input.conductors.extend(runs);
@@ -534,6 +566,35 @@ pub(in crate::app) fn tab(
                 ui.end_row();
             });
     }
+    egui::CollapsingHeader::new("Group currents and single compartment route")
+        .id_salt("assembly_heat_annex_l")
+        .default_open(false)
+        .show(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                drag(
+                    ui,
+                    "Incoming groups",
+                    &mut form.incoming_a,
+                    0.0..=10000.0,
+                    " A",
+                );
+                drag(
+                    ui,
+                    "Main bars group",
+                    &mut form.busbar_group_a,
+                    0.0..=10000.0,
+                    " A",
+                );
+                drag(
+                    ui,
+                    "Enclosure dissipates",
+                    &mut form.cap_loss_w,
+                    0.0..=5000.0,
+                    " W",
+                );
+                drag(ui, "at air rise", &mut form.cap_rise_k, 1.0..=60.0, " K");
+            });
+        });
     ui.label("Stated true for this layout:");
     ui.horizontal_wrapped(|ui| {
         for (i, name) in [
@@ -541,6 +602,7 @@ pub(in crate::app) fn tab(
             "Air circulates freely",
             "Conductors sized",
             "Currents above 200 A laid out",
+            "Horizontal partitions half open or none",
         ]
         .into_iter()
         .enumerate()
