@@ -8,3 +8,6 @@ Resume: CARGO_TARGET_DIR=/tmp/kc-target cargo test -p novo-parts.
 
 ## Loads (second PR, branch claude/parts-ratings-loads)
 `rating::load_check` for Motor, Fan, Lamp: device `voltage_v` must lie inside the part's supply range (rated_voltage_v, ue_v, rated_voltage, supply_voltage_v, coil_voltage text or number; 10 % tolerance, `230/400 V` covers both). Outside: ruled out. A device that states no voltage, power or current: "not checked", never Certain. The part-rating finding (Check > Issues) now covers loads too (`rating::is_load`). Audit test: every starter load states a readable supply voltage. Guard scenario 2543, fixture motor-voltage-too-low.kopercad. Still open: PSU and drive input voltage (the device key is ambiguous: voltage_v can mean the output), motor power against `power_w`, airflow for fans.
+
+## Kinds audit (third PR, branch claude/parts-letter-audit)
+`tests/catalog_roles.rs`: every starter part has a kind unless it is a terminal block, a cable or a fuse link. Diodes and capacitors got NAMED kinds. Open: fuse links (device `protection.fuse` is both a holder and a link in the library), cables and terminal blocks stay out of Assign parts on purpose. IEC 81346 letters cannot be checked: no licensed copy in the norms folder.
