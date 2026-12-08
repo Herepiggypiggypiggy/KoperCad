@@ -53,6 +53,8 @@ pub(super) struct DeviceInfo {
     /// operator position it belongs to, and for an emergency stop also the
     /// label symbol (`None` for other operating devices).
     pub operator: Option<OperatorInfo>,
+    /// The taps of a single-phase transformer, for the Taps section.
+    pub taps: Option<novo_editor::taps::Taps>,
 }
 
 /// The operator checks' data of an operating device (ISO 13850 4.4.2, 4.4.6).
@@ -224,6 +226,8 @@ enum InspectorAction {
     SetMech(&'static str, String),
     /// An operator field (`station`, `label_symbol`): property key and the text typed; empty clears it.
     SetOperator(&'static str, String),
+    /// The taps of a transformer edited in the Taps section.
+    SetTaps(novo_editor::taps::Taps),
 }
 
 /// The one device the selection draws, if it draws exactly one.
@@ -366,6 +370,7 @@ pub(super) fn device_info(
             .symbols()
             .filter(|s| s.device() == Some(device))
             .any(|s| s.symbol.0.contains("/protection/")),
+        taps: novo_editor::taps::Taps::of_placed(project, device),
         operator: {
             let (operating, estop) = novo_parts::operator_roles(project, device);
             let text = |key: &str| match d.properties.get(key) {
@@ -620,6 +625,7 @@ impl NovoApp {
                 InspectorAction::SetOperator(key, text) => {
                     self.set_operator_field(device, key, &text)
                 }
+                InspectorAction::SetTaps(taps) => self.set_taps(device, &taps),
             }
         }
     }
@@ -729,6 +735,29 @@ impl NovoApp {
         match doc.transact(label, |tx| tx.set_property(device, key, value)) {
             Ok(((), changes)) => self.changed_outside_canvas(&changes),
             Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
+    /// Saves the taps of a transformer and redraws it: one undo step. The
+    /// output nets follow (`sources`).
+    pub(super) fn set_taps(&mut self, device: DeviceId, taps: &novo_editor::taps::Taps) {
+        let catalog = novo_editor::Catalog::builtin();
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let label = format!("Edit taps of {}", old.tag);
+        let result = doc.transact(label, |tx| {
+            novo_editor::taps::apply(tx, device, taps)?;
+            novo_editor::sources::declare_all(tx, &catalog)?;
+            novo_editor::sources::refresh(tx, &catalog)?;
+            Ok(())
+        });
+        match result {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Warning, format!("Could not change the taps: {e}")),
         }
     }
 
@@ -982,6 +1011,7 @@ fn inspector_body(
     part_row(ui, info, candidates, state, actions);
     relations_section(ui, info, actions);
     operator_section(ui, info, actions);
+    taps_section(ui, info, actions);
     calc_inputs_section(ui, info, actions);
     mech_load_section(ui, info, actions);
     travel_drive_section(ui, info, actions);
@@ -1680,6 +1710,14 @@ fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Insp
     );
 }
 
+fn taps_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
+    if let Some(taps) = &info.taps
+        && let Some(new) = super::inspector_taps::section(ui, info.device, taps)
+    {
+        actions.push(InspectorAction::SetTaps(new));
+    }
+}
+
 fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
     let letter = DeviceTag::parse(&info.tag)
         .map(|t| t.letter_code().to_owned())
@@ -1837,6 +1875,7 @@ mod tests {
                 .collect(),
             protective: false,
             operator: None,
+            taps: None,
         };
         let keys = |info: &DeviceInfo| -> Vec<&str> {
             visible_inputs(info, "KM")
