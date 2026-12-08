@@ -4,6 +4,7 @@
 //! finished result stay in `view3d::heat_controls`.
 
 use eframe::egui;
+use novo_theme::kit::SimSection;
 use novo_theme::tokens as t;
 
 use crate::app::heat::settings::{LEVELS, MODELS};
@@ -101,37 +102,42 @@ pub(in crate::app) fn show(
     state: &mut HeatState,
     stale: bool,
     tag_of: &dyn Fn(u64) -> String,
+    enclosure: Option<&novo_thermal::model::Enclosure>,
+    shown: &crate::app::view3d::vents::Shown,
 ) -> Option<u64> {
     let mut jump = None;
+    // Beside the view cube, from the top of the view: the cube stays free and
+    // the panel gets the room under it too (a short window needs it).
+    // A narrow view has no room beside the cube (the left panels would meet
+    // it): there the panel stays under the cube, as before.
+    // The window's width decides, not the view's: the view narrows and widens with the
+    // docked strip, and flipping between the two placements kept the old size.
+    let roomy = ctx.content_rect().width() >= 1100.0;
+    let beside = if roomy {
+        egui::Rect::from_min_max(
+            view.min,
+            egui::pos2(view.max.x - CUBE_SIZE - 2.0 * CUBE_MARGIN, view.max.y),
+        )
+    } else {
+        view
+    };
     crate::app::panel::Panel::new(
         "view3d_heat_panel",
         "Heat",
-        view,
+        beside,
         crate::app::panel::Side::Right,
         WIDTH,
     )
-    // Starts under the view cube; the person can drag it anywhere in the view.
-    // While a lesson card holds the bottom right corner it starts at the top of
-    // the view instead (over the cube): under the cube it is left a hand's width
-    // tall in a small window, too short to reach Simulate.
-    .top(if crate::app::panel::reserved_bottom_right(ctx) > 0.0 {
+    .top(if roomy {
         CUBE_MARGIN
     } else {
-        // A narrow window wraps the toolbar one row lower (the rail takes
-        // 48 pt of the width): the panel keeps clear of it.
-        CUBE_MARGIN
-            + CUBE_SIZE
-            + GAP
-            + if crate::app::view3d::controls::narrow_window(ctx) {
-                10.0
-            } else {
-                0.0
-            }
+        CUBE_MARGIN + CUBE_SIZE + GAP
     })
-    .height(420.0)
+    // As tall as the view allows (the panel caps it to the canvas).
+    .height(view.height())
     .above_card()
     .dockable()
-    .scroll_bar_always()
+    .own_scroll()
     .show(ctx, |ui| {
         // The same state the Cabinet strip reads: progress, stage, failure.
         let status = state.sim_status();
@@ -144,67 +150,161 @@ pub(in crate::app) fn show(
         ));
         let (text, _) = phase_line(state.running(), state.solution().is_some(), stale);
         crate::app::window_help::add(ui.ctx(), text);
-        if let Some(sol) = state.solution() {
-            jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
-            let running = state.running();
-            crate::app::heat::cooling::show(ui, &sol, &mut state.cooling, stale, running);
-        } else if let Some(saved) = state.saved.clone() {
-            let out_of_date = state
-                .live
-                .current_scenario_key()
-                .is_some_and(|k| k != saved.scenario_key);
-            crate::app::heat::saved::show(ui, &saved, out_of_date);
-        }
-        ui.horizontal_wrapped(|ui| heat::simulate_controls_with(ui, state, false));
         let running = state.running();
-        // Outside the fold: in a short panel beside a lesson card the fold sits
-        // below the scroll, and Quality is the one choice made before most runs.
+        // Run comes first: Simulate and Quality are in reach at once, and Setup
+        // (long) follows under them.
+        let mut result_rect = egui::Rect::NOTHING;
+        let mut proposal_rect = egui::Rect::NOTHING;
+        let mut viewport = egui::Rect::NOTHING;
+        let mut cooling_id = egui::Id::NULL;
+        let mut setup_rect = egui::Rect::NOTHING;
+        // Run stays pinned above the scrolling column, so Simulate and Quality are in
+        // reach however far Setup is scrolled.
+        ui.horizontal_wrapped(|ui| heat::run_bar(ui, state));
         ui.add_enabled_ui(!running, |ui| quality_row(ui, state));
-        // Kept when there is nothing to show, so the feature can be found and
-        // the fold says why it is empty.
-        if let Some(sol) = state.solution() {
-            egui::CollapsingHeader::new("Wire heat in the ducts")
-                .id_salt("view3d_heat_wires")
-                .show(ui, |ui| {
-                    let notes = wire_heat_notes(&sol.wire_notes);
-                    for n in &notes {
-                        ui.label(
-                            egui::RichText::new(n)
-                                .small()
-                                .color(crate::theme::ui_palette().text_secondary),
-                        );
-                    }
-                });
-        }
-        if let Some(sol) = state.solution() {
-            egui::CollapsingHeader::new("Where each device's heat goes")
-                .id_salt("view3d_heat_paths")
-                .show(ui, |ui| {
-                    let rows = crate::app::heat::modes::path_rows(&sol.snapshot);
-                    crate::app::heat::modes::paths_table(ui, &rows, tag_of);
-                });
-        }
-        if let Some((sol, scn)) = state
-            .solution()
-            .and_then(|s| state.live.scenario_for(s.scenario_key).map(|c| (s, c)))
-        {
-            egui::CollapsingHeader::new("Cabinet shell")
-                .id_salt("view3d_heat_shell")
-                .show(ui, |ui| {
-                    let report = novo_cfd::shell_view::shell_report(&scn, &sol.snapshot);
-                    crate::app::heat::shell::result_block(ui, &report);
-                });
-        }
-        // Closed while a run goes: the form below the fold only hid the Cancel
-        // row and could not be used anyway.
-        let mut settings_header = egui::CollapsingHeader::new("Settings for the next run")
+        // Closed while a run goes: the form below the fold only hid the
+        // Cancel row and could not be used anyway.
+        let mut next = egui::CollapsingHeader::new("Settings for the next run")
             .id_salt("view3d_heat_settings");
         if running {
-            settings_header = settings_header.open(Some(false));
+            next = next.open(Some(false));
         }
-        settings_header.show(ui, |ui| {
-            ui.add_enabled_ui(!running, |ui| settings(ui, state));
+        next.show(ui, |ui| {
+            ui.add_enabled_ui(!running, |ui| turbulence_row(ui, state));
         });
+        ui.separator();
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                viewport = ui.clip_rect();
+                // What the run says stays under Run, as before the panels were one:
+                // the verdict and the Cooling selection are seen while Setup is open.
+                result_rect = ui
+                    .scope(|ui| {
+                        // The card's fold lives under this scope's id.
+                        cooling_id = ui.make_persistent_id("heat_cooling");
+                        if let Some(sol) = state.solution() {
+                            jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
+                            let running = state.running();
+                            proposal_rect = ui
+                                .scope(|ui| {
+                                    crate::app::view3d::vents::proposal(
+                                        ui,
+                                        &mut state.settings,
+                                        enclosure,
+                                        shown.suggestion,
+                                    )
+                                })
+                                .response
+                                .rect;
+                            crate::app::heat::cooling::show(
+                                ui,
+                                &sol,
+                                &mut state.cooling,
+                                stale,
+                                running,
+                            );
+                        } else if let Some(saved) = state.saved.clone() {
+                            let out_of_date = state
+                                .live
+                                .current_scenario_key()
+                                .is_some_and(|k| k != saved.scenario_key);
+                            crate::app::heat::saved::show(ui, &saved, out_of_date);
+                        } else {
+                            ui.label(
+                                egui::RichText::new("No result yet")
+                                    .small()
+                                    .color(t::TEXT_MUTED),
+                            );
+                        }
+                    })
+                    .response
+                    .rect;
+                // Then the other sections of the simulation panel contract.
+                sim_section(ui, SimSection::Setup, true, |ui| {
+                    setup_rect = ui
+                        .scope(|ui| {
+                            crate::app::view3d::vents::setup(
+                                ui,
+                                &mut state.settings,
+                                enclosure,
+                                shown,
+                            )
+                        })
+                        .response
+                        .rect;
+                });
+                sim_section(ui, SimSection::Result, true, |ui| {
+                    ui.horizontal_wrapped(|ui| heat::result_actions(ui, state));
+                    if let Some(sol) = state.solution() {
+                        egui::CollapsingHeader::new("Wire heat in the ducts")
+                            .id_salt("view3d_heat_wires")
+                            .show(ui, |ui| {
+                                for n in &wire_heat_notes(&sol.wire_notes) {
+                                    ui.label(
+                                        egui::RichText::new(n)
+                                            .small()
+                                            .color(crate::theme::ui_palette().text_secondary),
+                                    );
+                                }
+                            });
+                        egui::CollapsingHeader::new("Where each device's heat goes")
+                            .id_salt("view3d_heat_paths")
+                            .show(ui, |ui| {
+                                let rows = crate::app::heat::modes::path_rows(&sol.snapshot);
+                                crate::app::heat::modes::paths_table(ui, &rows, tag_of);
+                            });
+                    }
+                    if let Some((sol, scn)) = state
+                        .solution()
+                        .and_then(|s| state.live.scenario_for(s.scenario_key).map(|c| (s, c)))
+                    {
+                        egui::CollapsingHeader::new("Cabinet shell")
+                            .id_salt("view3d_heat_shell")
+                            .show(ui, |ui| {
+                                let report =
+                                    novo_cfd::shell_view::shell_report(&scn, &sol.snapshot);
+                                crate::app::heat::shell::result_block(ui, &report);
+                            });
+                    }
+                });
+                sim_section(ui, SimSection::Display, true, |ui| {
+                    ui.horizontal_wrapped(|ui| heat::display_controls(ui, state));
+                });
+            });
+        // Moving on closes the open opening's form: a click in this panel
+        // on Result (not on a popup) puts the form away, so Result and the
+        // sections below stay within reach.
+        let panel = ui.max_rect();
+        let click = ui.input(|i| {
+            i.pointer
+                .primary_clicked()
+                .then(|| i.pointer.interact_pos())
+                .flatten()
+        });
+        if let Some(at) = click
+            && panel.contains(at)
+            && result_rect.intersect(viewport).contains(at)
+            && !proposal_rect.contains(at)
+            && !crate::app::panel::popup_was_open_at_frame_start(ui.ctx())
+        {
+            state.settings.selected = None;
+        }
+        // Opening an opening's form folds the Cooling selection away, once, so the form gets
+        // the room; the card can be opened again by hand.
+        let seen_id = egui::Id::new("heat_panel_selected_opening");
+        let before: Option<Option<usize>> = ui.ctx().data(|d| d.get_temp(seen_id));
+        let now = state.settings.selected;
+        if now.is_some() && before != Some(now) {
+            let mut fold = egui::collapsing_header::CollapsingState::load_with_default_open(
+                ui.ctx(),
+                cooling_id,
+                false,
+            );
+            fold.set_open(false);
+            fold.store(ui.ctx());
+        }
+        ui.ctx().data_mut(|d| d.insert_temp(seen_id, now));
         crate::app::window_help::add(ui.ctx(), about(state));
     });
     jump
@@ -364,26 +464,24 @@ fn quality_row(ui: &mut egui::Ui, state: &mut HeatState) {
     });
 }
 
-fn settings(ui: &mut egui::Ui, state: &mut HeatState) {
-    let s = &mut state.settings;
-    ui.label("Turbulence");
-    for (model, name, hint) in MODELS {
-        ui.radio_value(&mut s.turbulence, model, name)
-            .on_hover_text(hint);
-    }
-    ui.add_space(4.0);
-    ui.add_space(4.0);
-    let n = s.vents.len();
-    ui.label(
-        egui::RichText::new(if n == 0 {
-            "Vents and fans: none, the enclosure is sealed. Add them in the Vents and fans panel."
-                .to_owned()
-        } else {
-            format!("Vents and fans: {n} set in the Vents and fans panel.")
-        })
-        .small()
-        .color(crate::theme::ui_palette().text_secondary),
-    );
+fn turbulence_row(ui: &mut egui::Ui, state: &mut HeatState) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label("Turbulence");
+        for (model, name, hint) in MODELS {
+            ui.radio_value(&mut state.settings.turbulence, model, name)
+                .on_hover_text(hint);
+        }
+    });
+}
+
+/// One section of the panel under the shared simulation header.
+fn sim_section(
+    ui: &mut egui::Ui,
+    section: SimSection,
+    default_open: bool,
+    body: impl FnOnce(&mut egui::Ui),
+) {
+    novo_theme::kit::sim_section(ui, "view3d_heat", section, default_open, body);
 }
 
 /// What the Heat panel's "?" says: the old "What is this?" fold, as text.

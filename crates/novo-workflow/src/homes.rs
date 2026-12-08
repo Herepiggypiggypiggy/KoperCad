@@ -160,6 +160,7 @@ pub const RELOCATED: &[(&str, Home)] = &[
     ("cabinet.rules", Home::Rail),
     ("cabinet.emc", Home::Rail),
     ("cabinet.cutlist", Home::Rail),
+    ("cabinet.entries", Home::Rail),
     ("cabinet.arrange_all", Home::Rail),
     ("cabinet.arrange_onto_rail", Home::Rail),
     ("cabinet.arrange_rails", Home::Rail),

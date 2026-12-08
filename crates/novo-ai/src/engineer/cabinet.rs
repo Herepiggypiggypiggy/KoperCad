@@ -154,6 +154,7 @@ fn one(p: &Project, s: &novo_core::Structure) -> Value {
         "placed": placed,
         "not_placed_yet": unplaced,
         "layout_problems": problems,
+        "cable_entries": super::cable_entries::section(p, s.id),
         "door_problems": door,
         "interior": interior,
         "door_check": door_check,
