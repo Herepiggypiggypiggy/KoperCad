@@ -138,6 +138,11 @@ impl AssemblyForm {
             format!("wire_n={}", self.wire_count),
             format!("wire_i30={}", self.wire_i30_a),
             format!("wire_g={grouping}"),
+            format!("pwires={}", b(self.project_wires)),
+            format!("in_grp={}", self.incoming_a),
+            format!("bar_grp={}", self.busbar_group_a),
+            format!("cap_w={}", self.cap_loss_w),
+            format!("cap_k={}", self.cap_rise_k),
         ]
         .join(";")
     }
@@ -174,8 +179,13 @@ impl AssemblyForm {
                 ("bars", _) => f.with_bars = flag,
                 ("bar_der", _) => f.bar_derate = flag,
                 ("wires", _) => f.with_wires = flag,
+                ("pwires", _) => f.project_wires = flag,
+                ("in_grp", Some(n)) => f.incoming_a = n,
+                ("bar_grp", Some(n)) => f.busbar_group_a = n,
+                ("cap_w", Some(n)) => f.cap_loss_w = n,
+                ("cap_k", Some(n)) => f.cap_rise_k = n,
                 ("stated", _) => {
-                    for (i, c) in v.chars().take(4).enumerate() {
+                    for (i, c) in v.chars().take(f.stated.len()).enumerate() {
                         f.stated[i] = c == '1';
                     }
                 }
