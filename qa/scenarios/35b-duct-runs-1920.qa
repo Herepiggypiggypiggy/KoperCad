@@ -15,7 +15,7 @@ wait 4
 key Enter
 wait 40
 shot before
-click 1100 420
+click 800 345
 wait 60
 shot duct-picked
 expect "Duct at"
