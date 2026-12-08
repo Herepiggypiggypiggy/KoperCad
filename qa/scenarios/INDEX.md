@@ -931,6 +931,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2555b-standards-list-fills-the-pane-1920 | Standards check: the rule list uses the height of the pane instead of a short strip (1920) | Check | 1920x1080 |  | 15 | - |
 | 2561-assign-diode-gets-diodes-certain | Assign parts to all devices offers diodes for a diode, as Certain | Parts | both |  | 20 | - |
 | 2571-issues-drive-input-voltage-too-low | Issues lists "Part too small" for a 3 x 400 V drive part fed with 230 V | Parts | both |  | 10 | - |
+| 2590-contact-drag-one-device | Dragging four NC contacts places one device with four contacts | Schematic | 1366x768 |  | 22 | - |
+| 2590b-contact-drag-one-device-1920 | (1920) Dragging four NC contacts places one device with four contacts | Schematic | 1920x1080 |  | 22 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
