@@ -1062,7 +1062,7 @@ pub(super) fn show_docked<R>(
                                         .min_size(egui::vec2(BUTTON, BUTTON)),
                                 )
                                 .on_hover_text("Close")
-                                .named("Close")
+                                .named("Close pane")
                                 .clicked()
                         {
                             closed = true;
