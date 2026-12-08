@@ -311,6 +311,18 @@ pub(super) fn navigator_dock_button(ui: &mut egui::Ui, name: &str, what: &str) {
     }
 }
 
+/// A header button named for screen readers and the QA harness: its glyph alone says nothing.
+trait Named {
+    fn named(self, name: &str) -> Self;
+}
+
+impl Named for egui::Response {
+    fn named(self, name: &str) -> Self {
+        self.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
+        self
+    }
+}
+
 /// Where each slot was drawn this frame: the pane areas are laid out in it.
 fn rect_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_rect", slot.code()))
@@ -1009,6 +1021,7 @@ pub(super) fn show_docked<R>(
                         .frame(false),
                     )
                     .on_hover_text(if is_fold { "Unfold" } else { "Fold up" });
+                let fold = fold.named(if is_fold { "Unfold" } else { "Fold up" });
                 fold_clicked = fold.clicked();
                 let help = super::window_help::text(ctx, name);
                 let title_x = if let Some(help) = &help {
@@ -1049,6 +1062,7 @@ pub(super) fn show_docked<R>(
                                         .min_size(egui::vec2(BUTTON, BUTTON)),
                                 )
                                 .on_hover_text("Close")
+                                .named("Close pane")
                                 .clicked()
                         {
                             closed = true;
@@ -1060,6 +1074,7 @@ pub(super) fn show_docked<R>(
                                     .min_size(egui::vec2(BUTTON, BUTTON)),
                             )
                             .on_hover_text(float_tip)
+                            .named(float_tip)
                             .clicked()
                         {
                             ask = Some(Ask::Float);
@@ -1072,6 +1087,7 @@ pub(super) fn show_docked<R>(
                                         .min_size(egui::vec2(BUTTON, BUTTON)),
                                 )
                                 .on_hover_text(to.tip())
+                                .named(to.tip())
                                 .clicked()
                             {
                                 ask = Some(Ask::Move(to));
