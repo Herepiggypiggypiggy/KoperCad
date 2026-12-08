@@ -110,6 +110,8 @@ pub(crate) struct View3dMode {
     built_models: u64,
     /// The scene build running on a worker, when the last one was slow.
     scene_job: Option<scene_job::SceneJob>,
+    /// When the last worker build ended.
+    scene_job_ended: Option<std::time::Instant>,
     /// The enclosure and project revision the scene was built for.
     pub(super) built: Option<(StructureId, u64, Arc<Scene>)>,
     /// A standard view or a fit asked for by a command, run on the next frame
@@ -270,6 +272,7 @@ impl Default for View3dMode {
             models: Default::default(),
             built_models: 0,
             scene_job: None,
+            scene_job_ended: None,
             built: None,
             pending: None,
             save_view: false,
@@ -534,9 +537,11 @@ impl NovoApp {
                         bundle = Some(*b);
                     }
                     mode.scene_job = None;
+                    mode.scene_job_ended = Some(std::time::Instant::now());
                 }
                 scene_job::Polled::Failed => {
                     mode.scene_job = None;
+                    mode.scene_job_ended = Some(std::time::Instant::now());
                     sync_only = true;
                 }
             }
@@ -584,10 +589,13 @@ impl NovoApp {
                 bundle = Some(scene_job::build(&request));
             }
         }
-        if let Some(job) = &mode.scene_job {
-            // The old scene stays on screen. The dot (drawn after a moment) says a
-            // new one is coming; its label is there from the start for screen
-            // readers and the QA widget tree.
+        // The old scene stays on screen. The dot (drawn after a moment) says a new
+        // one is coming. Its label is there from the start of the job and for a
+        // second after it, for screen readers and the QA widget tree.
+        let recently = mode
+            .scene_job_ended
+            .is_some_and(|t| t.elapsed() < scene_job::LABEL_HOLD);
+        if mode.scene_job.is_some() || recently {
             let rect = ui.max_rect();
             let at = rect.right_top() + egui::vec2(-14.0, 14.0);
             let spot = ui.interact(
@@ -598,14 +606,17 @@ impl NovoApp {
             spot.widget_info(|| {
                 egui::WidgetInfo::labeled(egui::WidgetType::Label, true, UPDATING_LABEL)
             });
-            if job.shows_dot() {
-                ui.painter()
-                    .circle_filled(at, 4.0, ui.visuals().weak_text_color());
-            } else {
-                ui.ctx()
+            match &mode.scene_job {
+                Some(job) if job.shows_dot() => {
+                    ui.painter()
+                        .circle_filled(at, 4.0, ui.visuals().weak_text_color());
+                }
+                Some(_) => ui
+                    .ctx()
                     .request_repaint_after(std::time::Duration::from_millis(
                         scene_job::DOT_AFTER_MS as u64,
-                    ));
+                    )),
+                None => ui.ctx().request_repaint_after(scene_job::LABEL_HOLD),
             }
         }
         if let Some(mut bundle) = bundle {

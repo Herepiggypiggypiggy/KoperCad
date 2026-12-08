@@ -26,6 +26,8 @@ use crate::app::cabinet::routes::DuctFill;
 /// small cabinets build faster than a worker can be woken, and every test and
 /// QA scenario that reads the scene right after a frame stays deterministic.
 pub(super) const BACKGROUND_FROM_MS: f32 = 25.0;
+/// The label of the updating dot stays this long after a job ends.
+pub(super) const LABEL_HOLD: std::time::Duration = std::time::Duration::from_secs(1);
 /// A job that runs longer than this shows the "updating" dot.
 pub(super) const DOT_AFTER_MS: u128 = 150;
 
