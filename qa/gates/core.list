@@ -1,0 +1,13 @@
+# The core of the selective QA gate: always run when a change touches the app (scripts/qa-select.sh).
+# About ten scenarios, about 5 minutes: start, workspaces, menus, command search, a golden project,
+# the export journey, save and reopen, hostile resize and an empty project. Names must exist.
+01-start-and-example.qa
+02-workspaces.qa
+03-menus.qa
+04-command-search.qa
+05-fixture-motor-starter.qa
+10-journey-export.qa
+20140-reopen-state.qa
+603-hostile-resize.qa
+604-hostile-empty-project-everything.qa
+20-regressions-critic.qa
