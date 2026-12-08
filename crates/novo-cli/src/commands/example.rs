@@ -44,6 +44,12 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             }
             Ok(exit::OK)
         }
+        Example::New { id, dir } => new_spec(&id, &dir, out),
+        Example::Build { id, output }
+            if std::path::Path::new(&id).join("example.toml").is_file() =>
+        {
+            build_spec_folder(std::path::Path::new(&id), &output, out)
+        }
         Example::Build { id, output } => {
             let spec = find(&id)?;
             let mut doc = Document::new(Project::new(""));
@@ -170,4 +176,94 @@ pub(crate) fn run(command: Example, out: &mut dyn Write) -> Result<i32, Failure>
             Ok(exit::OK)
         }
     }
+}
+
+/// `example new <id>`: writes the skeleton under `<dir>/<id>/`. Never over an existing folder.
+fn new_spec(id: &str, dir: &std::path::Path, out: &mut dyn Write) -> Result<i32, Failure> {
+    let valid = !id.is_empty()
+        && id
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+    if !valid {
+        return Err(Failure::new(
+            exit::USAGE,
+            "the example id is lowercase letters, digits and dashes (door, pump-station)",
+        ));
+    }
+    let target = dir.join(id);
+    if target.exists() {
+        return Err(Failure::new(
+            exit::WRITE,
+            format!("{} already exists; nothing was written", target.display()),
+        ));
+    }
+    let fail = |path: &std::path::Path, e: std::io::Error| {
+        Failure::new(exit::WRITE, format!("cannot write {}: {e}", path.display()))
+    };
+    std::fs::create_dir_all(&target).map_err(|e| fail(&target, e))?;
+    for (name, text) in novo_examples::spec::skeleton(id) {
+        let path = target.join(name);
+        std::fs::write(&path, text).map_err(|e| fail(&path, e))?;
+    }
+    writeln!(
+        out,
+        "Wrote the skeleton of {id} to {}. Fill example.toml, devices.toml, drawing.toml and \
+         wiring.toml, then run: kopercad-cli example build {} --output {id}.kopercad",
+        target.display(),
+        target.display()
+    )
+    .map_err(write_error)?;
+    Ok(exit::OK)
+}
+
+/// `example build <folder> --output file`: checks the spec, builds it and writes a new project file
+/// (never over an existing one).
+fn build_spec_folder(
+    folder: &std::path::Path,
+    output: &std::path::Path,
+    out: &mut dyn Write,
+) -> Result<i32, Failure> {
+    let spec = novo_examples::spec::Spec::load(folder)
+        .map_err(|e| Failure::new(exit::READ, e.to_string()))?;
+    let problems = novo_examples::spec_validate::validate(&spec);
+    if !problems.is_empty() {
+        for p in &problems {
+            writeln!(out, "problem: {p}").map_err(write_error)?;
+        }
+        return Ok(exit::PROBLEMS);
+    }
+    let mut doc = Document::new(Project::new(""));
+    let built = novo_examples::build::build_spec(&mut doc, &spec)
+        .map_err(|e| Failure::new(exit::PROBLEMS, e.to_string()))?;
+    let p = doc.project();
+    writeln!(
+        out,
+        "{}: {} pages, {} devices, {} wires; enclosure {}{}",
+        spec.example.name,
+        p.pages().count(),
+        p.devices().count(),
+        p.wires().count(),
+        built.enclosure,
+        built.fill.map_or(String::new(), |f| format!(
+            ", plate fill {:.0} %",
+            f.max(0.0) * 100.0
+        )),
+    )
+    .map_err(write_error)?;
+    if output.exists() {
+        return Err(Failure::new(
+            exit::WRITE,
+            format!("{} already exists; it was not replaced", output.display()),
+        ));
+    }
+    ProjectFile::create(output, doc.project())
+        .and_then(ProjectFile::close)
+        .map_err(|e| {
+            Failure::new(
+                exit::WRITE,
+                format!("cannot write {}: {e}", output.display()),
+            )
+        })?;
+    writeln!(out, "Wrote {}", output.display()).map_err(write_error)?;
+    Ok(exit::OK)
 }
