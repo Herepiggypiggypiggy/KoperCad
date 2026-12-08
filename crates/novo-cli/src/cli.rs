@@ -228,6 +228,15 @@ pub(crate) enum Example {
         #[command(flatten)]
         opts: ExampleOptions,
     },
+    /// Write a registered example (built by hand-written code) as spec files in `<dir>/<id>/`,
+    /// to edit as data from then on. What the spec cannot hold is listed on stderr. Never over an
+    /// existing folder.
+    Export {
+        id: String,
+        /// The folder the spec folder goes into.
+        #[arg(long, default_value = "examples")]
+        dir: std::path::PathBuf,
+    },
     /// Print the QA scenario for an example (open, first page, cabinet, 3D, live view; layout
     /// checked at each stop). Save it as `qa/scenarios/<number>-gallery-<id>.qa`.
     Scenario {
