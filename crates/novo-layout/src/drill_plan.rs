@@ -50,6 +50,8 @@ pub enum Basis {
     Rule,
     /// An opening the user entered in the project.
     Entered,
+    /// A cable entry of the project (gland hole or gland plate).
+    Entry,
 }
 
 impl Basis {
@@ -61,6 +63,7 @@ impl Basis {
             Basis::PartData => "part data",
             Basis::Rule => "planning rule",
             Basis::Entered => "project opening",
+            Basis::Entry => "project entry",
         }
     }
 
@@ -218,10 +221,12 @@ pub fn plan(
         .map(|o| format!("Opening {}", o.name))
         .collect();
     let basis_of = |source: &str| -> Basis {
-        if rails.iter().any(|r| r == source) {
+        if rails.iter().any(|r| r == source) || source.ends_with(" fixing") {
             Basis::Rule
         } else if openings.iter().any(|o| o == source) {
             Basis::Entered
+        } else if source.starts_with("Entry ") || source.starts_with("Gland plate ") {
+            Basis::Entry
         } else {
             basis.get(source).copied().unwrap_or(Basis::PartData)
         }
