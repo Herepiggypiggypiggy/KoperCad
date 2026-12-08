@@ -5,7 +5,7 @@
 # The circuit lands where the pointer last was, so the pointer is parked first: the coordinates below do not depend on where the start screen's New project button sits.
 click_text "New project"
 wait 20
-move_sheet 21 55
+move 300 200
 key ctrl+k
 text "motor starter dol"
 wait 5
@@ -18,9 +18,9 @@ wait 10
 click_text Place Button
 wait 20
 # egui counts a third click when the click before the pair is under 0.6 s old, so wait real time first.
-click_sheet 208 148
+click 1100 600
 wait_s 1
-click_sheet 159 112 double
+click 514 375 double
 wait 8
 shot double
 expect "Enter renames"
