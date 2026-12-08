@@ -6,11 +6,7 @@ use novo_core::{
     StructureId, SymbolRole, Value, WireId,
 };
 
-fn pin(
-    tx: &mut novo_core::Tx<'_>,
-    page: novo_core::PageId,
-    device: novo_core::DeviceId,
-) -> PinRef {
+fn pin(tx: &mut novo_core::Tx<'_>, page: novo_core::PageId, device: novo_core::DeviceId) -> PinRef {
     let symbol = tx
         .place_symbol(
             page,
@@ -70,11 +66,7 @@ fn project() -> (Project, StructureId, [WireId; 2]) {
 
 fn set_entry(p: &mut Project, cab: StructureId, name: &str, text: &str) {
     p.transact("entry", |tx| {
-        tx.set_property(
-            cab,
-            format!("entry.{name}"),
-            Some(Value::Text(text.into())),
-        )
+        tx.set_property(cab, format!("entry.{name}"), Some(Value::Text(text.into())))
     })
     .unwrap();
 }
@@ -95,7 +87,11 @@ fn a_cable_that_does_not_fit_its_entry_or_fits_none_is_a_problem() {
         .filter(|x| x.kind == ProblemKind::CableEntry)
         .collect();
     assert_eq!(found.len(), 1, "{found:?}");
-    assert!(found[0].message.contains("does not fit"), "{}", found[0].message);
+    assert!(
+        found[0].message.contains("does not fit"),
+        "{}",
+        found[0].message
+    );
 }
 
 #[test]
@@ -108,6 +104,11 @@ fn an_entry_off_the_plate_or_unreadable_is_a_problem() {
         .filter(|x| x.kind == ProblemKind::CableEntry)
         .map(|x| x.message)
         .collect();
-    assert!(texts.iter().any(|t| t.contains("outside the 400 x 400 mm plate")), "{texts:?}");
+    assert!(
+        texts
+            .iter()
+            .any(|t| t.contains("outside the 400 x 400 mm plate")),
+        "{texts:?}"
+    );
     assert!(texts.iter().any(|t| t.contains("entry.bad")), "{texts:?}");
 }
