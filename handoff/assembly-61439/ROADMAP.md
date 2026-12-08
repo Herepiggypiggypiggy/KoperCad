@@ -16,3 +16,5 @@ Scope: assembly documentation and design verification records for IEC 61439-1/-2
 
 ## Open questions
 - Unit serial numbers are free text; whether units should be objects in the model (WS-02) is open.
+
+2. DONE (follow-up 2): staleness covers every heat input (fingerprint), test per input.

@@ -122,6 +122,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("cabinet.door.depth", "Inside depth"),
     ("cabinet.door.apply", "Apply"),
     ("cabinet.routes_panel", "Routes panel"),
+    ("cabinet.entries_panel", "Entries panel"),
     ("cabinet.wire_rules", "Wire rules"),
     ("cabinet.sizing", "Size enclosure"),
     ("cabinet.rails", "Rails"),
