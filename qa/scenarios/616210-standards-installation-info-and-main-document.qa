@@ -18,3 +18,8 @@ shot standards-iec-17-2
 check_layout
 expect "Installation information"
 expect "Main document"
+# The long list scrolls to its last line: the picture shows the end of the report.
+scroll 1100 500 -20000
+wait 6
+shot standards-last-line
+check_layout
