@@ -1122,6 +1122,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 616203b-standards-insulation-method-a-traces-common-1920 | Control insulation method a) finds a common conductor that is not on protective earth | Reports | 1920x1080 |  | 21 | - |
 | 616210-standards-installation-info-and-main-document | IEC 60204-1 lists the installation information and main document rules (17.2) and names its basis | Reports | 1366x768 |  | 20 | - |
 | 616210b-standards-installation-info-and-main-document-1920 | IEC 60204-1 lists the installation information and main document rules (17.2) and names its basis | Reports | 1920x1080 |  | 16 | - |
+| 616220-number-feeds-shift-n-four-and-five | Shift+N numbers four feeds L1 L2 L3 PE and five feeds L1 L2 L3 N PE | Schematic | both |  | 51 | - |
 | 61b-potential-chip-low-1920 | Potential chip menu works with the feed low on the canvas (RM-12) | Schematic | 1920x1080 |  | 20 | - |
 | 61c-text-stress-matrix-1920 | Text stress matrix: every case page, fitted and zoomed (look at the pictures for text on text) | Schematic | 1920x1080 | slow | 578 | - |
 | 62-standards-pill-note | Standards findings are labelled in the Issues list (B-12) | Reports | both |  | 20 | - |
