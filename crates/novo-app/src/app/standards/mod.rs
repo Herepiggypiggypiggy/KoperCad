@@ -60,7 +60,7 @@ impl NovoApp {
                 let wrap_at = (ui.clip_rect().right() - ui.min_rect().left() - 20.0)
                     .min(ui.available_width())
                     .max(120.0);
-                                ui.set_max_width(wrap_at);
+                ui.set_max_width(wrap_at);
                 novo_theme::widgets::section_label(ui, "Check against");
                 ui.horizontal(|ui| {
                     for set in StandardSet::ALL {
@@ -143,9 +143,9 @@ impl NovoApp {
                         ctx.copy_text(markdown.clone());
                     }
                 });
-ui.add(
+                ui.add(
                     egui::Label::new(egui::RichText::new(
-                    "The report assists the engineer: the rules are a subset of the standard, not a certification. IEC 60204-1 clause numbers were read in the 2018 edition; NFPA 79 and UL 508A clause numbers are unverified, and verdicts marked planning value rest on numbers not yet checked against your licensed standard.",
+                        "The report assists the engineer: the rules are a subset of the standard, not a certification. IEC 60204-1 clause numbers were read in the 2018 edition; NFPA 79 and UL 508A clause numbers are unverified, and verdicts marked planning value rest on numbers not yet checked against your licensed standard.",
                     ).weak())
                     .wrap(),
                 );
