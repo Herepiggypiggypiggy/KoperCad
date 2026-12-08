@@ -949,6 +949,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 260001-coil-transformer-is-the-basic-transformer | Transformers: tr1 from the command field places the coil-style transformer | Schematic | both |  | 16 | - |
 | 260002-transformer-taps-edited-in-the-inspector | Transformers: a tap added in the inspector becomes a pin, a net name and a potential | Schematic | 1366x768 |  | 28 | - |
 | 260003-transformer-taps-edited-in-the-inspector-1920 | Transformers (1920x1080): a tap added in the inspector becomes a pin, a net name and a potential | Schematic | 1920x1080 |  | 28 | - |
+| 260020-coil-transformer-shows-part-and-rating-under-the-tag | Transformers: the coil transformer of the control transformer macro shows its voltages and power under the tag | Schematic | both |  | 18 | - |
 | 2606-contact-row-tag-once-1366 | Three contacts of one device in a row show -K1 once | Schematic | 1366x768 |  | 24 | - |
 | 2606b-contact-row-tag-once-1920 | Three contacts of one device in a row show -K1 once | Schematic | 1920x1080 |  | 24 | - |
 | 2607-contact-row-references-1366 | Three contacts of -K1 in a row: one tag, the coil location at one place by each | Schematic | 1366x768 |  | 8 | - |
