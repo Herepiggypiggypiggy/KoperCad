@@ -70,8 +70,10 @@ fn every_example_cabinet_is_laid_out_without_overlapping_ducts() {
         let tag = DeviceTag::parse(entry.cabinet).unwrap();
         let placed: std::collections::BTreeSet<u64> =
             layout.placements.iter().map(|p| p.id).collect();
+        // Pilot lights and operators meant for the door have their place on that surface.
+        let off_plate = novo_layout::model::off_plate_devices(doc.project(), cab);
         for d in doc.project().devices() {
-            if d.tag.location == tag.location {
+            if d.tag.location == tag.location && !off_plate.contains(&d.id.raw()) {
                 assert!(
                     placed.contains(&d.id.raw()),
                     "{}: {} is not placed",
