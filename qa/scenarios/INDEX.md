@@ -752,6 +752,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21619-wire-end-markers-keep-a-screen-size-1920 | (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1920x1080 |  | 10 | - |
 | 21621-interruption-menu-goes-to-partner | Right click on an interruption point offers Go to partner | Schematic | 1366x768 |  | 19 | - |
 | 21622-interruption-menu-goes-to-partner-1920 | Right click on an interruption point offers Go to partner | Schematic | 1920x1080 |  | 19 | - |
+| 21651-two-open-ended-halves-of-a-square-join-at-their-corners | Two wires drawn by double click, meeting at their ends, join with no open end left | Schematic | 1366x768 |  | 33 | - |
+| 21652-two-open-ended-halves-of-a-square-join-at-their-corners-1920 | (1920) Two wires drawn by double click, meeting at their ends, join with no open end left | Schematic | 1920x1080 |  | 33 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |

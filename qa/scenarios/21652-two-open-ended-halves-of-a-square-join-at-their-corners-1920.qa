@@ -1,0 +1,37 @@
+@title (1920) Two wires drawn by double click, meeting at their ends, join with no open end left
+@area Schematic
+@sizes 1920x1080
+# Tadjiro's report: half a square started and ended by double click, then the other half back to the start, left rings and open-end stubs at both corners.
+click_text "New project"
+wait 20
+key w
+wait 6
+move 700 500
+wait 6
+double_click 700 500
+wait 8
+move 800 500
+wait 6
+click 800 500
+wait 8
+move 800 600
+wait 6
+double_click 800 600
+wait 10
+move 800 600
+wait 6
+double_click 800 600
+wait 8
+move 700 600
+wait 6
+click 700 600
+wait 8
+move 700 500
+wait 6
+double_click 700 500
+wait 10
+key Escape
+wait 6
+shot square
+expect_scene "open ends 0"
+check_layout
