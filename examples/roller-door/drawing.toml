@@ -107,6 +107,24 @@ id = "j2"
 at = [56.0, 112.0]
 
 [[element]]
+kind = "junction"
+page = "2"
+id = "jq0"
+at = [40.0, 70.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "jq1"
+at = [48.0, 74.0]
+
+[[element]]
+kind = "junction"
+page = "2"
+id = "jq2"
+at = [56.0, 78.0]
+
+[[element]]
 kind = "feed"
 page = "2"
 id = "fpe"

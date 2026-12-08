@@ -20,41 +20,59 @@ mm2 = 1.5
 [[wire]]
 page = "2"
 from = "q1:2"
+to = "jq0"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "jq0"
 to = "k1:1"
 mm2 = 1.5
 
 [[wire]]
 page = "2"
+from = "jq0"
+to = "k2:5"
+mm2 = 1.5
+via = [[116.0, 70.0]]
+
+[[wire]]
+page = "2"
 from = "q1:4"
+to = "jq1"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "jq1"
 to = "k1:3"
 mm2 = 1.5
 
 [[wire]]
 page = "2"
+from = "jq1"
+to = "k2:3"
+mm2 = 1.5
+via = [[108.0, 74.0]]
+
+[[wire]]
+page = "2"
 from = "q1:6"
+to = "jq2"
+mm2 = 1.5
+
+[[wire]]
+page = "2"
+from = "jq2"
 to = "k1:5"
 mm2 = 1.5
 
 [[wire]]
 page = "2"
-from = "q1:2"
-to = "k2:5"
-mm2 = 1.5
-via = [[40.0, 70.0], [116.0, 70.0]]
-
-[[wire]]
-page = "2"
-from = "q1:4"
-to = "k2:3"
-mm2 = 1.5
-via = [[48.0, 74.0], [108.0, 74.0]]
-
-[[wire]]
-page = "2"
-from = "q1:6"
+from = "jq2"
 to = "k2:1"
 mm2 = 1.5
-via = [[56.0, 78.0], [100.0, 78.0]]
+via = [[100.0, 78.0]]
 
 [[wire]]
 page = "2"
