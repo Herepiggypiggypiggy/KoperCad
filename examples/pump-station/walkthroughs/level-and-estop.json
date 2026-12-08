@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "name": "Pump on, low level, emergency stop",
+  "description": "With the emergency stop released both line contactors are in. The selector starts a pump's run relay, the lamp lights. The float switch opens on low level and drops the run relays; the emergency stop drops the line contactors and with them the run relays.",
+  "tail": 0.5,
+  "steps": [
+    {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": true}, "note": "line contactor 1 is in while the emergency stop is released"},
+    {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K2", "on": true}},
+    {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": false}, "note": "no run request yet"},
+    {"t": 0.5, "do": "expect", "check": {"what": "lamp", "device": "-H1", "lit": false}},
+    {"t": 1.0, "do": "operate", "device": "-S11", "operated": true, "note": "pump 1 selector to ON"},
+    {"t": 1.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": true}},
+    {"t": 1.5, "do": "expect", "check": {"what": "lamp", "device": "-H1", "lit": true}},
+    {"t": 1.5, "do": "expect", "check": {"what": "coil", "device": "-K21", "on": false}, "note": "pump 2 stays off"},
+    {"t": 2.0, "do": "operate", "device": "-B2", "operated": true, "note": "the float drops: low level"},
+    {"t": 2.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": false}},
+    {"t": 2.5, "do": "expect", "check": {"what": "lamp", "device": "-H1", "lit": false}},
+    {"t": 3.0, "do": "operate", "device": "-B2", "operated": false, "note": "level is back"},
+    {"t": 3.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": true}},
+    {"t": 4.0, "do": "operate", "device": "-S0", "operated": true, "note": "emergency stop pressed"},
+    {"t": 4.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": false}},
+    {"t": 4.5, "do": "expect", "check": {"what": "coil", "device": "-K2", "on": false}},
+    {"t": 4.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": false}},
+    {"t": 4.5, "do": "expect", "check": {"what": "lamp", "device": "-H1", "lit": false}}
+  ]
+}
