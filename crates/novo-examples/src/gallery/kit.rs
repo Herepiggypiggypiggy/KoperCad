@@ -494,24 +494,43 @@ pub fn enclosure(plate: (f64, f64), outside: (f64, f64, f64)) -> (MountingPlate,
     )
 }
 
-/// Names the project and states its supply.
-pub fn state_supply(
-    tx: &mut Tx<'_>,
-    name: &str,
-    description: &str,
-    supply_v: f64,
-    short_circuit_ka: f64,
-) -> ModelResult<()> {
+/// What the finishing step of an example needs to know.
+pub struct Finish<'a> {
+    pub name: &'a str,
+    pub description: &'a str,
+    /// The cabinet's location tag (`+CAB`).
+    pub cabinet: &'a str,
+    pub plate: MountingPlate,
+    pub enclosure: Enclosure,
+    pub supply_v: f64,
+    pub short_circuit_ka: f64,
+}
+
+/// What every example does after its pages are drawn, in the order the
+/// motor starter does it: files the pages by their tags, numbers the wires,
+/// copies catalog data into the parts, plans the cabinet (rails, ducts and
+/// places, the same as Place all) and states the supply.
+pub fn finish(tx: &mut Tx<'_>, finish: &Finish<'_>) -> ModelResult<()> {
+    crate::filing::auto_file(tx)?;
+    // Sources the examples did not draw as feeds: PLC output channels carry their card's supply.
+    let catalog = novo_editor::Catalog::builtin();
+    novo_editor::sources::declare_all(tx, &catalog)?;
+    // A supply gives way to the +24V and 0V feeds the example drew on its outputs.
+    novo_editor::sources::refresh(tx, &catalog)?;
+    novo_numbering::number_new_wires(tx)?;
+    super::give_parts_their_data(tx)?;
+    let cab = super::prepare_cabinet(tx, finish.cabinet, finish.plate, &finish.enclosure)?;
+    super::plan_cabinet(tx, cab)?;
     tx.set_info(|info| {
-        info.name = name.into();
-        info.description = description.into();
+        info.name = finish.name.into();
+        info.description = finish.description.into();
         info.properties.insert(
             novo_checks::calc_view::inputs::SUPPLY_VOLTAGE_V.into(),
-            supply_v.into(),
+            finish.supply_v.into(),
         );
         info.properties.insert(
             novo_checks::standards::keys::SUPPLY_SHORT_CIRCUIT_KA.into(),
-            short_circuit_ka.into(),
+            finish.short_circuit_ka.into(),
         );
     })
 }

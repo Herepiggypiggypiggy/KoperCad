@@ -18,8 +18,8 @@ use novo_layout::model::{load, set_enclosure, set_plate};
 use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
 use novo_layout::sizing_model::sizing_devices;
 
-use crate::blocks::{self as b, Pots};
-use crate::kit::{End, Kit, Parts, add_page, enclosure, fill_sections, style_strip, tag};
+use crate::gallery::blocks::{self as b, Pots};
+use crate::gallery::kit::{End, Kit, Parts, add_page, enclosure, fill_sections, style_strip, tag};
 
 /// Why a spec did not build.
 #[derive(Debug)]
@@ -314,7 +314,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
     // A generous plate to place on while the real size is worked out.
     let (plate, mut enc) = enclosure((1100.0, 1100.0), (1200.0, 1200.0, 400.0));
     enc.front_clearance = Some(spec.cabinet.front_clearance_mm);
-    let cab = crate::cabinet::prepare_cabinet(tx, &spec.example.cabinet, plate, &enc)?;
+    let cab = crate::gallery::prepare_cabinet(tx, &spec.example.cabinet, plate, &enc)?;
 
     let mut catalog = EnclosureCatalog::new();
     catalog.add_starter();
@@ -356,7 +356,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
         clear_plan(tx, cab)?;
         set_plate(tx, cab, plate)?;
         set_enclosure(tx, cab, &enc)?;
-        crate::cabinet::plan_cabinet(tx, cab)?;
+        crate::gallery::plan_cabinet(tx, cab)?;
         if unplaced(tx, cab) == 0 && routes_clean(tx) {
             used = Some(candidate.name.clone());
             break;
@@ -369,13 +369,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<(String, Option<f
                 .into(),
         });
     };
-    crate::kit::state_supply(
-        tx,
-        &spec.example.name,
-        &spec.example.description,
-        spec.example.supply_v,
-        spec.example.short_circuit_ka,
-    )?;
+    state_supply(tx, spec)?;
     let fill = sizes
         .iter()
         .find(|s| s.name == used)
@@ -451,5 +445,22 @@ fn settle(tx: &mut Tx<'_>) -> ModelResult<()> {
     novo_editor::sources::declare_all(tx, &catalog)?;
     novo_editor::sources::refresh(tx, &catalog)?;
     novo_numbering::number_new_wires(tx)?;
-    crate::cabinet::give_parts_their_data(tx)
+    crate::gallery::give_parts_their_data(tx)
+}
+
+/// Names the project and states its supply.
+fn state_supply(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let ex = &spec.example;
+    tx.set_info(|info| {
+        info.name = ex.name.clone();
+        info.description = ex.description.clone();
+        info.properties.insert(
+            novo_checks::calc_view::inputs::SUPPLY_VOLTAGE_V.into(),
+            ex.supply_v.into(),
+        );
+        info.properties.insert(
+            novo_checks::standards::keys::SUPPLY_SHORT_CIRCUIT_KA.into(),
+            ex.short_circuit_ka.into(),
+        );
+    })
 }

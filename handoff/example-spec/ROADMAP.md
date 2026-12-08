@@ -6,7 +6,7 @@ Done
 - Spec types, parsing, validation and the `example new` skeleton in `novo-examples` (`spec.rs`, `spec_validate.rs`).
 - Generic builder `novo-examples/src/build.rs` on the `Kit` (moved down from novo-app so the CLI stays headless); enclosure derived from the parts
   (`novo_layout::sizing::recommend`, then the next size up until everything is placed and routed).
-- Roller door ported: `examples/door/` is the source; `door.rs` builds the embedded spec.
+- Roller door ported: `examples/roller-door/` is the source; `door.rs` builds the embedded spec.
 - `kopercad-cli example new <id>` and `example build <folder> [--output file]`.
 
 Next

@@ -514,14 +514,14 @@ pub mod embedded {
     use super::{Spec, SpecSources};
 
     /// The roller door example.
-    pub fn door() -> Spec {
+    pub fn roller_door() -> Spec {
         Spec::parse(&SpecSources {
-            example: include_str!("../../../examples/door/example.toml"),
-            devices: include_str!("../../../examples/door/devices.toml"),
-            drawing: include_str!("../../../examples/door/drawing.toml"),
-            wiring: include_str!("../../../examples/door/wiring.toml"),
-            cabinet: include_str!("../../../examples/door/cabinet.toml"),
+            example: include_str!("../../../examples/roller-door/example.toml"),
+            devices: include_str!("../../../examples/roller-door/devices.toml"),
+            drawing: include_str!("../../../examples/roller-door/drawing.toml"),
+            wiring: include_str!("../../../examples/roller-door/wiring.toml"),
+            cabinet: include_str!("../../../examples/roller-door/cabinet.toml"),
         })
-        .expect("the embedded door spec parses (checked by a test)")
+        .expect("the embedded roller door spec parses (checked by a test)")
     }
 }

@@ -4,7 +4,7 @@ Small example: a 0.75 kW door motor on a reversing starter with mutual interlock
 position switches and a safety edge, 24 V DC control, a laid-out cabinet with heat, drilling and a
 parts list over four pages.
 
-Built from this spec folder (`kopercad-cli example build examples/door out.kopercad`); the app
+Built from this spec folder (`kopercad-cli example build examples/roller-door out.kopercad`); the app
 builds the same spec from the copy embedded in the program. Find it in the app under Start centre,
 example gallery, "Roller door (example)".
 

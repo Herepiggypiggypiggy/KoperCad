@@ -24,7 +24,7 @@ mod parts;
 mod qa;
 mod testuser;
 
-use cli::{Cli, Cmd, Example, Export, Import, Revisions};
+use cli::{Cli, Cmd, Export, Import, Revisions};
 use commands::export::{interchange, pdf, plate, reports};
 use commands::{calc, check, commissioning, example, import, info, manual, query, revisions};
 
@@ -152,10 +152,6 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             to,
             json,
         }) => revisions::diff(file, from, to, json, out),
-        Cmd::Example(Example::New { id, dir }) => example::new(&id, &dir, out),
-        Cmd::Example(Example::Build { folder, output }) => {
-            example::build(&folder, output.as_deref(), out)
-        }
         Cmd::Import(Import::Sheet {
             project,
             sheet,
@@ -207,6 +203,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
             json,
         } => calc::calc(&file, tables.as_deref(), pairs.as_deref(), json, out),
         Cmd::Check { file, json } => check::check(file, json, out),
+        Cmd::Example(command) => example::run(command, out),
     }
 }
 

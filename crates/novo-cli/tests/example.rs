@@ -17,7 +17,7 @@ fn novo(args: &[&str]) -> (i32, String, String) {
 }
 
 fn door_folder() -> std::path::PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/door")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/roller-door")
 }
 
 #[test]
@@ -70,7 +70,14 @@ fn a_new_skeleton_builds_and_an_existing_folder_is_kept() {
     ] {
         assert!(folder.join(f).exists(), "{f}");
     }
-    let (code, out, err) = novo(&["example", "build", folder.to_str().unwrap()]);
+    let built = dir.path().join("pump-line.kopercad");
+    let (code, out, err) = novo(&[
+        "example",
+        "build",
+        folder.to_str().unwrap(),
+        "--output",
+        built.to_str().unwrap(),
+    ]);
     assert_eq!(code, 0, "{out}{err}");
     let (code, _, _) = novo(&["example", "new", "pump-line", "--dir", base]);
     assert_eq!(code, novo_cli::exit::WRITE);
@@ -89,7 +96,14 @@ fn a_spec_with_problems_is_listed_not_built() {
         "[[wire]]\npage = \"9\"\nfrom = \"a:1\"\nto = \"b:1\"\n",
     )
     .unwrap();
-    let (code, out, _) = novo(&["example", "build", folder.to_str().unwrap()]);
+    let file = dir.path().join("bad.kopercad");
+    let (code, out, _) = novo(&[
+        "example",
+        "build",
+        folder.to_str().unwrap(),
+        "--output",
+        file.to_str().unwrap(),
+    ]);
     assert_eq!(code, 1);
     assert!(out.contains("unknown page 9"), "{out}");
 }

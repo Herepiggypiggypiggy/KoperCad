@@ -3143,14 +3143,21 @@ name = "novo-examples"
 version = "0.1.0"
 dependencies = [
  "novo-checks",
+ "novo-controller",
  "novo-core",
  "novo-editor",
  "novo-layout",
  "novo-numbering",
  "novo-parts",
+ "novo-pdf",
+ "novo-plc",
+ "novo-reports",
  "novo-routing",
+ "novo-sim",
+ "novo-symbols",
  "novo-terminals",
  "novo-thermal",
+ "novo-wiring",
  "serde",
  "toml",
 ]

@@ -25,8 +25,8 @@ fn skeleton_spec(id: &str) -> Spec {
 
 #[test]
 fn the_door_spec_parses_and_validates() {
-    let door = spec::embedded::door();
-    assert_eq!(door.example.id, "door");
+    let door = spec::embedded::roller_door();
+    assert_eq!(door.example.id, "roller-door");
     assert_eq!(door.example.pages.len(), 4);
     assert_eq!(validate(&door), vec![]);
 }
@@ -59,7 +59,7 @@ fn unknown_keys_and_other_schemas_are_refused() {
 
 #[test]
 fn mistakes_are_named_with_their_file() {
-    let mut s = spec::embedded::door();
+    let mut s = spec::embedded::roller_door();
     s.devices.devices[0].article = Some("NOPE".into());
     s.wiring.wires[0].from = "ghost:1".into();
     s.devices.articles[0].generic = false;
@@ -79,7 +79,7 @@ fn mistakes_are_named_with_their_file() {
 
 #[test]
 fn a_cable_needs_one_wire_per_core() {
-    let mut s = spec::embedded::door();
+    let mut s = spec::embedded::roller_door();
     s.wiring.cables[0].cores.pop();
     let problems = validate(&s);
     assert!(
