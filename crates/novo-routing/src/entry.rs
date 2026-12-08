@@ -249,6 +249,88 @@ pub fn set_entry_point(
     tx.set_property(structure, ENTRY_Y, Some(Value::Float(point.y)))
 }
 
+// ---- Named entries (docs/design/cable-entries.md) ----
+
+use novo_layout::entries::{CableNeed, Class, Entry, assign};
+
+/// Cable outside diameter of a core count and core section when the cable has no part
+/// figure: a round bundle of insulated cores at about 55% packing. An estimate, and marked so.
+fn estimated_od_mm(cores: usize, section_mm2: Option<f64>) -> Option<f64> {
+    let d = crate::model::wire_diameter_mm(section_mm2)?;
+    let n = cores.max(1) as f64;
+    Some(if cores <= 1 { d } else { d * (n / 0.55).sqrt() })
+}
+
+/// The named entries of an enclosure (`entry.<name>` properties) and what could not be read.
+pub fn entries(project: &Project, structure: StructureId) -> (Vec<Entry>, Vec<String>) {
+    let Some(s) = project.get::<novo_core::Structure>(structure) else {
+        return Default::default();
+    };
+    let props: Vec<(String, String)> = s
+        .properties
+        .iter()
+        .filter_map(|(k, v)| {
+            let name = k.strip_prefix(novo_layout::entries::ENTRY_PREFIX)?;
+            Some((
+                name.to_owned(),
+                match v {
+                    Value::Text(t) => t.clone(),
+                    _ => String::new(),
+                },
+            ))
+        })
+        .collect();
+    novo_layout::entries::parse_all(&props)
+}
+
+/// What an entry assignment needs to know about a cable: its tag, its outside diameter (the
+/// part's `outer_diameter_mm`, else estimated from the cores and marked so), shield and class
+/// (cores of 0.75 mm2 or less are taken as signal, an estimate), and the terminal it starts at.
+pub fn cable_need(project: &Project, cable: novo_core::CableId, near: Point) -> Option<CableNeed> {
+    let c = project.get::<novo_core::Cable>(cable)?;
+    let from_part = c
+        .part
+        .and_then(|p| project.get::<novo_core::Part>(p))
+        .and_then(|p| number(p.properties.get(novo_parts::eng::OUTER_DIAMETER_MM)?));
+    let section = c
+        .cores
+        .iter()
+        .filter_map(|k| k.cross_section_mm2)
+        .fold(None, |m: Option<f64>, s| Some(m.map_or(s, |m| m.max(s))));
+    let od = from_part.or_else(|| estimated_od_mm(c.cores.len(), section));
+    Some(CableNeed {
+        tag: c.tag.to_string(),
+        od_mm: od,
+        od_estimated: from_part.is_none(),
+        shielded: c.cores.iter().any(|k| k.shield),
+        class: if section.is_some_and(|s| s <= 0.75) {
+            Class::Signal
+        } else {
+            Class::Power
+        },
+        toward: None,
+        near: (near.x, near.y),
+    })
+}
+
+/// The cable entries decided for an enclosure: the designer's own, then proposals for the
+/// `cables` given (each with the terminal it starts at).
+pub fn assignment(
+    project: &Project,
+    structure: StructureId,
+    cables: &[(novo_core::CableId, Point)],
+) -> novo_layout::entries::Assignment {
+    let (entries, _) = entries(project, structure);
+    if entries.is_empty() {
+        return Default::default();
+    }
+    let needs: Vec<CableNeed> = cables
+        .iter()
+        .filter_map(|(c, near)| cable_need(project, *c, *near))
+        .collect();
+    assign(&entries, &needs)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
