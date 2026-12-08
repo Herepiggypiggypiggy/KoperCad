@@ -311,6 +311,18 @@ pub(super) fn navigator_dock_button(ui: &mut egui::Ui, name: &str, what: &str) {
     }
 }
 
+/// A header button named for screen readers and the QA harness: its glyph alone says nothing.
+trait Named {
+    fn named(self, name: &str) -> Self;
+}
+
+impl Named for egui::Response {
+    fn named(self, name: &str) -> Self {
+        self.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
+        self
+    }
+}
+
 /// Where each slot was drawn this frame: the pane areas are laid out in it.
 fn rect_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_rect", slot.code()))
@@ -2154,17 +2166,5 @@ mod tests {
         };
         dialog_frame(&mut h, &mut open, vec![esc(true), esc(false)]);
         assert!(!open, "Escape closes the docked dialog");
-    }
-}
-
-/// A header button named for screen readers and the QA harness: its glyph alone says nothing.
-trait Named {
-    fn named(self, name: &str) -> Self;
-}
-
-impl Named for egui::Response {
-    fn named(self, name: &str) -> Self {
-        self.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
-        self
     }
 }

@@ -404,11 +404,9 @@ impl Ctx<'_> {
             for _ in 0..40 {
                 let r = self.srv.send(json!({"cmd": "scene"}))?;
                 let v = &r["scene"]["sheet_view"];
-                let (Some(x0), Some(y0), Some(s)) = (
-                    v["x0"].as_f64(),
-                    v["y0"].as_f64(),
-                    v["scale"].as_f64(),
-                ) else {
+                let (Some(x0), Some(y0), Some(s)) =
+                    (v["x0"].as_f64(), v["y0"].as_f64(), v["scale"].as_f64())
+                else {
                     return Err(format!("{}: no sheet is on screen", words[0]));
                 };
                 now = [x0, y0, s];
