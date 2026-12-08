@@ -750,6 +750,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21617-tab-then-enter-ends-the-wire-on-the-picked-pin-1920 | (1920) Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1920x1080 |  | 33 | - |
 | 21618-wire-end-markers-keep-a-screen-size | Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1366x768 |  | 10 | - |
 | 21619-wire-end-markers-keep-a-screen-size-1920 | (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1920x1080 |  | 10 | - |
+| 21631-click-on-a-wire-run-selects-the-wire | Clicking the middle of a wire run selects the wire for the inspector and the status bar | Schematic | 1366x768 |  | 37 | - |
+| 21632-click-on-a-wire-run-selects-the-wire-1920 | (1920) Clicking the middle of a wire run selects the wire for the inspector and the status bar | Schematic | 1920x1080 |  | 37 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |
