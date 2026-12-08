@@ -860,6 +860,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2440-gallery-door | Example gallery: roller door (small) | Examples | both |  | 57 | - |
 | 2441-gallery-conveyor | Example gallery: conveyor line (medium) | Examples | both |  | 57 | - |
 | 2442-gallery-filling | Example gallery: bottle filling line (large) | Examples | both |  | 57 | - |
+| 2449-junction-wires-routed | Cabinet Routes: wires that end on junctions are routed (the starter's start button and hold-in circuit) | Cabinet | both |  | 19 | - |
 | 2450-door-wire-spec | Door wire lengths follow the enclosure spec | Reports | both |  | 80 | - |
 | 2451-spec-duct-routing | Wires follow the factory duct and cable entry of the enclosure spec | Reports | both |  | 36 | - |
 | 2460-cabinet-ctrl4-cables-drawer | Ctrl+3, Ctrl+4 and Ctrl+5 open the Terminals, Cables and Devices drawers in the Cabinet workspace too | Cables | 1366x768 |  | 16 | 18 |
@@ -1095,6 +1096,7 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 62061-safety-sil-route-and-stop | Safety functions: IEC 62061 route, stop function and reset fields are there and reachable | Check | both |  | 21 | - |
 | 62062-safety-sil-route-banner-and-no-sil-wording | Safety functions: the IEC 62061 route has its own banner and says "no SIL claimed" instead of a bare "met" | Check | both |  | 16 | - |
 | 62063-standards-estop-priority-rule-listed | Standards check: IEC 60204-1 lists the emergency stop priority rule (nothing across the e-stop contact) | Check | both |  | 17 | - |
+| 62064-standards-estop-station-and-label-rules-listed | Standards check: IEC 60204-1 lists the emergency stop station and label rules | Check | both |  | 18 | - |
 | 62065-sheet-station-row-on-operating-device | Inspector: a push button has an Operator section with a Station field that keeps what is typed (shown again under All properties) | Check | 1366x768 |  | 21 | - |
 | 62065b-sheet-station-row-on-operating-device-1920 | Inspector: a push button has an Operator section with a Station field that keeps what is typed (shown again under All properties) | Check | 1920x1080 |  | 21 | - |
 | 621-part-picker-takes-typing | Part picker takes a part number typed straight after Choose | Parts | 1366x768 |  | 24 | - |
