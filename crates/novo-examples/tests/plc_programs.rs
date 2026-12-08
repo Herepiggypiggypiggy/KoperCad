@@ -25,7 +25,10 @@ impl Rig {
             .unwrap();
         let mut doc = Document::new(Project::new(""));
         (entry.build)(&mut doc).unwrap();
-        let path = format!("{}/../../examples/{id}/plc/program.st", env!("CARGO_MANIFEST_DIR"));
+        let path = format!(
+            "{}/../../examples/{id}/plc/program.st",
+            env!("CARGO_MANIFEST_DIR")
+        );
         let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
         let program = Program::parse(&text).unwrap_or_else(|e| panic!("{id} program: {e}"));
         let project = doc.project();
@@ -76,7 +79,11 @@ impl Rig {
     /// Holds (`true`) or lets go of a hand device: its poles go to the opposite of rest.
     fn hold(&mut self, tag: &str, operated: bool) {
         for s in self.symbols_of(tag) {
-            let groups = self.doc.project().symbol(s).map_or(0, |x| x.pass_through.len());
+            let groups = self
+                .doc
+                .project()
+                .symbol(s)
+                .map_or(0, |x| x.pass_through.len());
             for g in 0..groups {
                 let rest = self.rest.is_closed(s, g);
                 self.hand.set(s, g, rest != operated);
@@ -99,7 +106,12 @@ impl Rig {
     /// Whether the program drives the output channel at `address` after the last scan.
     fn out(&self, address: &str) -> bool {
         let a = novo_sim::program::Address::parse(address).expect("an address");
-        let symbol = self.sim.bench.map().output_symbol(a).expect("a drawn output");
+        let symbol = self
+            .sim
+            .bench
+            .map()
+            .output_symbol(a)
+            .expect("a drawn output");
         self.sim.bench.outputs_on().contains(&symbol)
     }
 }
@@ -181,7 +193,10 @@ fn the_filling_line_program_runs_the_line_and_the_fill_cycle() {
 
     r.hold("=FIL+FLD-B2", true);
     r.run(0.5);
-    assert!(r.out("%QX0.6") && r.out("%QX0.5"), "bottle at the filler: valve and pump run");
+    assert!(
+        r.out("%QX0.6") && r.out("%QX0.5"),
+        "bottle at the filler: valve and pump run"
+    );
     r.run(4.0);
     assert!(!r.out("%QX0.6"), "the fill time is over");
     r.hold("=FIL+FLD-B2", false);

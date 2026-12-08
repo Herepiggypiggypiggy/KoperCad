@@ -958,6 +958,10 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both | env | 29 | - |
 | 26200-cabinet-entries-tab | Cabinet entries: the Entries tab proposes glands for the cables that leave, assigns them and shows them on the plate | Cabinet | both |  | 27 | - |
 | 26201-cabinet-entries-3d | Cabinet entries in 3D: the glands the Entries tab made are drawn on the cabinet | 3D | both |  | 17 | - |
+| 26151-gallery-pump-station | Example gate: Pump station (example) | Examples | both |  | 29 | - |
+| 26171-gallery-conveyor-line | Example gate: Conveyor line (example) | Examples | both |  | 29 | - |
+| 26172-gallery-bottle-filling-line | Example gate: Bottle filling line (example) | Examples | both |  | 29 | - |
+| 26173-gallery-plc-cabinet | Example gate: PLC cabinet (example) | Examples | both |  | 29 | - |
 | 270-3d-heat-strip-two-layer-rows-short-window | 3D heat strip: airflow, shell, heat flow and devices on in a short window keep the panels in place | 3D | 1280x688 1366x768 | env | 34 | - |
 | 280-learn-nav-window | Learn window: one way home on every page, no second Home button | Learn | both |  | 27 | - |
 | 281-learn-nav-card | Lesson card: one close, one list button, Back and Next in one row, Continue after closing | Learn | both | env | 33 | 21 |

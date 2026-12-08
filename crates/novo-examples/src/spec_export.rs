@@ -17,9 +17,9 @@ use novo_core::{
 use novo_parts::{Catalog, PartKey};
 
 use crate::spec::{
-    ArticleSpec, CabinetFile, CardSpec, CablePartSpec, CableSpec, DeviceSpec, DevicesFile, DrawingFile,
-    Element, ExampleFile, PageSpec, PotentialKind as SpecKind, PotentialSpec, SCHEMA, StripSpec,
-    WireSpec, WiringFile,
+    ArticleSpec, CabinetFile, CablePartSpec, CableSpec, CardSpec, DeviceSpec, DevicesFile,
+    DrawingFile, Element, ExampleFile, PageSpec, PotentialKind as SpecKind, PotentialSpec, SCHEMA,
+    StripSpec, WireSpec, WiringFile,
 };
 
 /// The five spec files as text, and what could not be written.
@@ -120,7 +120,11 @@ pub fn export(project: &Project, id: &str) -> Exported {
     let mut card_specs = Vec::new();
     let mut card_tags: BTreeMap<novo_core::DeviceId, String> = BTreeMap::new();
     for d in project.devices().filter(|d| d.kind == DeviceKind::Plc) {
-        let Some(part) = d.parts.first().and_then(|p| project.get::<novo_core::Part>(*p)) else {
+        let Some(part) = d
+            .parts
+            .first()
+            .and_then(|p| project.get::<novo_core::Part>(*p))
+        else {
             continue;
         };
         let Some(channels) = part
@@ -148,7 +152,11 @@ pub fn export(project: &Project, id: &str) -> Exported {
             channels,
             order: part.order_number.clone(),
             part_description: part.description.clone(),
-            loss_w: part.properties.get("power_loss_w").and_then(num).unwrap_or(0.0),
+            loss_w: part
+                .properties
+                .get("power_loss_w")
+                .and_then(num)
+                .unwrap_or(0.0),
             station,
             slot,
         });
@@ -227,7 +235,8 @@ pub fn export(project: &Project, id: &str) -> Exported {
                     });
                 }
                 SymbolRole::Device { device, .. }
-                    if card_tags.contains_key(device) && s.properties.contains_key(novo_plc::card::CHANNEL) =>
+                    if card_tags.contains_key(device)
+                        && s.properties.contains_key(novo_plc::card::CHANNEL) =>
                 {
                     let channel = match s.properties.get(novo_plc::card::CHANNEL) {
                         Some(Value::Text(t)) => t.clone(),

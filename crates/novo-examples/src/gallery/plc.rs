@@ -4,8 +4,8 @@
 //!
 //! Its source is the spec folder `examples/plc-cabinet/`, built by the generic builder.
 
-use novo_core::{Document, Result as ModelResult, Rotation, SymbolId, Tx, Value};
 use novo_core::{DeviceId, Placement};
+use novo_core::{Document, Result as ModelResult, Rotation, SymbolId, Tx, Value};
 use novo_symbols::{Library, Pack};
 
 /// What the project is called (the spec's name).
