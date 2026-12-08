@@ -37,10 +37,6 @@ name = "0V"
 kind = "dc_negative"
 
 [[potential]]
-name = "+24V.LVL"
-kind = "dc_positive"
-
-[[potential]]
 name = "U1:AI1"
 kind = "signal"
 

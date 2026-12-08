@@ -472,12 +472,11 @@ name = "B2.2"
 at = [140.0, 130.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "flv"
-potential = "+24V.LVL"
+name = "LVL"
 at = [140.0, 166.0]
-down = true
 
 [[rung]]
 page = "4"
@@ -499,7 +498,8 @@ tag = "=PMP+CAB-K1"
 
 [[rung]]
 page = "4"
-from = "+24V.LVL"
+from = "LVL"
+from_interruption = true
 x = 75.0
 to = "0V"
 [[rung.item]]
@@ -559,7 +559,8 @@ tag = "=PMP+CAB-K2"
 
 [[rung]]
 page = "4"
-from = "+24V.LVL"
+from = "LVL"
+from_interruption = true
 x = 265.0
 to = "0V"
 [[rung.item]]

@@ -218,6 +218,18 @@ pub enum Element {
         id: String,
         at: [f64; 2],
     },
+    /// An interruption point called `name` with its pin at `at`: every point of that name is one
+    /// electrical node and none of them is a source (unlike a feed). `leaves_down` turns it so the
+    /// wire leaves downward (the start of a rung); otherwise the wire arrives from above.
+    Interruption {
+        page: String,
+        #[serde(default)]
+        id: String,
+        name: String,
+        at: [f64; 2],
+        #[serde(default)]
+        leaves_down: bool,
+    },
 }
 
 fn default_terminal() -> String {
@@ -230,7 +242,8 @@ impl Element {
             Element::Symbol { page, .. }
             | Element::Feed { page, .. }
             | Element::Terminal { page, .. }
-            | Element::Junction { page, .. } => page,
+            | Element::Junction { page, .. }
+            | Element::Interruption { page, .. } => page,
         }
     }
 
@@ -239,7 +252,8 @@ impl Element {
             Element::Symbol { id, .. }
             | Element::Feed { id, .. }
             | Element::Terminal { id, .. }
-            | Element::Junction { id, .. } => id,
+            | Element::Junction { id, .. }
+            | Element::Interruption { id, .. } => id,
         }
     }
 }
@@ -249,7 +263,11 @@ impl Element {
 #[serde(deny_unknown_fields)]
 pub struct Rung {
     pub page: String,
+    /// The potential the rung hangs from, or (with `from_interruption`) the interruption point.
     pub from: String,
+    /// Start the rung at an interruption point of that name instead of a potential feed.
+    #[serde(default)]
+    pub from_interruption: bool,
     pub x: f64,
     pub to: String,
     #[serde(rename = "item")]

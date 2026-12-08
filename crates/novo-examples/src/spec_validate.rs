@@ -146,7 +146,8 @@ pub fn validate(spec: &Spec) -> Vec<Problem> {
                 format!("a rung is on unknown page {}", r.page),
             );
         }
-        for pot in [&r.from, &r.to] {
+        let from = (!r.from_interruption).then_some(&r.from);
+        for pot in from.into_iter().chain(std::iter::once(&r.to)) {
             if !pots.contains(pot.as_str()) {
                 add(
                     "drawing.toml",

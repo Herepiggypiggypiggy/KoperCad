@@ -192,13 +192,23 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     (at[0], at[1]),
                 )),
                 Element::Junction { at, .. } => Ref::Junction(kit.junction((at[0], at[1]))),
+                Element::Interruption {
+                    name,
+                    at,
+                    leaves_down,
+                    ..
+                } => Ref::Symbol(kit.ip(name, (at[0], at[1]), *leaves_down)),
             };
             if !e.id().is_empty() {
                 refs.insert(e.id(), r);
             }
         }
         for rung in spec.drawing.rungs.iter().filter(|r| r.page == page.name) {
-            let mut c = kit.rung(pots[rung.from.as_str()], rung.x);
+            let mut c = if rung.from_interruption {
+                kit.rung_from_interruption(&rung.from, rung.x)
+            } else {
+                kit.rung(pots[rung.from.as_str()], rung.x)
+            };
             for item in &rung.items {
                 match item {
                     RungItem::Series { symbol, tag } => {

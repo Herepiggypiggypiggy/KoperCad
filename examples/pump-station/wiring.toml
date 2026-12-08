@@ -252,7 +252,7 @@ page = "2"
 from = "tsh1:2"
 to = "m1:PE"
 mm2 = 1.5
-via = [[104.0, 206.0], [64.0, 206.0]]
+via = [[104.0, 224.0]]
 cable = "=PMP-W1"
 
 [[wire]]
@@ -384,7 +384,7 @@ page = "2"
 from = "tsh2:2"
 to = "m2:PE"
 mm2 = 1.5
-via = [[254.0, 206.0], [214.0, 206.0]]
+via = [[254.0, 224.0]]
 cable = "=PMP-W2"
 
 [[wire]]
@@ -437,7 +437,7 @@ cable = "=PMP-W4"
 [[wire]]
 page = "3"
 from = "td:2"
-to = "flv:1"
+to = "flv:#0"
 mm2 = 0.75
 
 [[cable]]
