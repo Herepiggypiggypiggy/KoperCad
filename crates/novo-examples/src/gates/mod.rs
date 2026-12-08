@@ -4,6 +4,7 @@
 //! Pure: the caller supplies the builder (`ExampleSpec::build`), so this crate needs no editor
 //! and no UI. `kopercad-cli example verify | inventory | scorecard` drives it.
 
+pub mod baseline;
 mod golden;
 mod inventory;
 mod measure;
