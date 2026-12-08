@@ -6,11 +6,7 @@ use novo_core::{
     StructureId, SymbolRole, Value, WireId,
 };
 
-fn pin(
-    tx: &mut novo_core::Tx<'_>,
-    page: novo_core::PageId,
-    device: novo_core::DeviceId,
-) -> PinRef {
+fn pin(tx: &mut novo_core::Tx<'_>, page: novo_core::PageId, device: novo_core::DeviceId) -> PinRef {
     let symbol = tx
         .place_symbol(
             page,
@@ -70,11 +66,7 @@ fn project() -> (Project, StructureId, [WireId; 2]) {
 
 fn set_entry(p: &mut Project, cab: StructureId, name: &str, text: &str) {
     p.transact("entry", |tx| {
-        tx.set_property(
-            cab,
-            format!("entry.{name}"),
-            Some(Value::Text(text.into())),
-        )
+        tx.set_property(cab, format!("entry.{name}"), Some(Value::Text(text.into())))
     })
     .unwrap();
 }
@@ -90,8 +82,14 @@ fn the_wires_of_a_cable_end_at_its_entry() {
         assert_eq!(r.entry_legs.get(&w.raw()), Some(&cab));
     }
     // Both wires use one entry; the one nearest the terminal (100, 100) is the left one.
-    assert_eq!(r.entry_names.get(&wires[0].raw()).map(String::as_str), Some("left"));
-    assert_eq!(r.entry_names.get(&wires[1].raw()).map(String::as_str), Some("left"));
+    assert_eq!(
+        r.entry_names.get(&wires[0].raw()).map(String::as_str),
+        Some("left")
+    );
+    assert_eq!(
+        r.entry_names.get(&wires[1].raw()).map(String::as_str),
+        Some("left")
+    );
     let end = r.routes[&wires[0].raw()].points.last().copied().unwrap();
     assert_eq!((end.x, end.y), (0.0, 100.0));
     let a = &r.entry_assignments[&cab];
@@ -104,7 +102,10 @@ fn a_designers_assignment_wins_over_the_nearest_entry() {
     set_entry(&mut p, cab, "left", "left 0 100 M16");
     set_entry(&mut p, cab, "bottom", "bottom 300 400 M16 cables -W1");
     let r = novo_routing::model::route_project(&p);
-    assert_eq!(r.entry_names.get(&wires[0].raw()).map(String::as_str), Some("bottom"));
+    assert_eq!(
+        r.entry_names.get(&wires[0].raw()).map(String::as_str),
+        Some("bottom")
+    );
     let end = r.routes[&wires[0].raw()].points.last().copied().unwrap();
     assert_eq!((end.x, end.y), (300.0, 400.0));
 }
@@ -116,7 +117,11 @@ fn a_cable_that_fits_no_entry_is_said_and_its_wires_stay_as_before() {
     let r = novo_routing::model::route_project(&p);
     assert!(r.entry_names.is_empty());
     let a = &r.entry_assignments[&cab];
-    assert!(a.problems[0].text.contains("fits no free entry"), "{:?}", a.problems);
+    assert!(
+        a.problems[0].text.contains("fits no free entry"),
+        "{:?}",
+        a.problems
+    );
     // No single entry point is stored either, so the wires stay unrouted as before.
     assert!(!r.entry_legs.contains_key(&wires[0].raw()));
 }
