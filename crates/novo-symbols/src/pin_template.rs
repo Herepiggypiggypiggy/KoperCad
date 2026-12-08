@@ -336,7 +336,8 @@ fn build() -> Vec<PinTemplate> {
                 PinSet::new(
                     "primary 1.1, secondary L+ L-",
                     &["1.1", "1.2", "L+", "L-"],
-                    &["PE"],
+                    // M: centre tap; 380, 415, 115: tap marks of a multi-tap coil drawing.
+                    &["PE", "M", "380", "415", "115"],
                 ),
                 PinSet::new(
                     "primary 1U, secondary L+ L-",

@@ -126,3 +126,127 @@ fn ducted_wires_of_every_shipped_cabinet_lie_in_the_ducts() {
         "{cabinets} cabinets, {wires} wires"
     );
 }
+
+/// The lanes drawn for wires that share a duct stay inside it, so no wire is drawn beside the
+/// duct, outside the plate or across open plate however many wires the duct carries. Every
+/// shipped example with a cabinet (the crane among them) is routed and drawn.
+#[test]
+fn drawn_lanes_of_every_example_cabinet_stay_inside_the_ducts() {
+    let (mut checked, mut crowded) = (0, 0);
+    for spec in novo_examples::registry() {
+        if spec.cabinet.is_none() {
+            continue;
+        }
+        let mut doc = novo_core::Document::default();
+        (spec.build)(&mut doc).unwrap();
+        let project = doc.project();
+        let routed = route_project(project);
+        for (structure, plan) in &routed.plans {
+            let bands = novo_routing::model::duct_bands(project, *structure);
+            if bands.is_empty() {
+                continue;
+            }
+            let rects: Vec<(f64, f64, f64, f64)> =
+                bands.iter().map(|b| (b.x0, b.y0, b.x1, b.y1)).collect();
+            let ducted: Vec<(u64, Vec<(f64, f64)>)> = plan
+                .routes
+                .iter()
+                .filter(|r| r.kind == Kind::Ducted && r.rails.is_empty())
+                .map(|r| (r.job, r.points.iter().map(|p| (p.x, p.y)).collect()))
+                .collect();
+            let width = |_: u64| 3.0;
+            let shifts = novo_routing::look::lane_shifts_in(&ducted, &width, &bands);
+            for (job, pts) in &ducted {
+                let drawn = novo_routing::look::shifted(pts, *job, &shifts);
+                let inside: Vec<bool> = drawn.iter().map(|p| in_a_duct(&rects, p.0, p.1)).collect();
+                let (Some(first), Some(last)) = (
+                    inside.iter().position(|b| *b),
+                    inside.iter().rposition(|b| *b),
+                ) else {
+                    continue;
+                };
+                checked += 1;
+                if (first..=last).any(|i| !inside[i]) {
+                    crowded += 1;
+                    eprintln!("{}: wire {job} drawn outside the ducts", spec.id);
+                }
+            }
+        }
+    }
+    assert!(checked >= 10, "{checked} wires checked");
+    assert_eq!(
+        crowded, 0,
+        "{crowded} of {checked} drawn wires leave the ducts"
+    );
+}
+
+/// The routes themselves, before any lane is drawn, of every example cabinet: inside the ducts
+/// between the two stubs, never through a device, never in free air, no duct over its limit.
+#[test]
+fn example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices() {
+    let mut wires = 0;
+    for spec in novo_examples::registry() {
+        if spec.cabinet.is_none() {
+            continue;
+        }
+        let mut doc = novo_core::Document::default();
+        (spec.build)(&mut doc).unwrap();
+        let project = doc.project();
+        let bodies = device_bodies(project);
+        for (structure, plan) in &route_project(project).plans {
+            let rects: Vec<_> = novo_routing::model::duct_bands(project, *structure)
+                .iter()
+                .map(|b| (b.x0, b.y0, b.x1, b.y1))
+                .collect();
+            for f in &plan.fill {
+                assert!(
+                    f.ratio <= 1.0,
+                    "{}: duct {} is over its limit",
+                    spec.id,
+                    f.duct
+                );
+            }
+            for r in &plan.routes {
+                wires += 1;
+                assert_eq!(
+                    r.kind,
+                    Kind::Ducted,
+                    "{}: wire {} in free air",
+                    spec.id,
+                    r.job
+                );
+                let pts = &r.points;
+                if r.rails.is_empty() {
+                    let ins: Vec<bool> = pts.iter().map(|p| in_a_duct(&rects, p.x, p.y)).collect();
+                    let (Some(f), Some(l)) =
+                        (ins.iter().position(|b| *b), ins.iter().rposition(|b| *b))
+                    else {
+                        panic!("{}: wire {} touches no duct", spec.id, r.job);
+                    };
+                    assert!(
+                        (f..=l).all(|i| ins[i]),
+                        "{}: wire {} leaves the ducts",
+                        spec.id,
+                        r.job
+                    );
+                }
+                if r.blocked {
+                    continue;
+                }
+                for i in 1..pts.len().saturating_sub(2) {
+                    let (a, b) = (&pts[i], &pts[i + 1]);
+                    assert!(
+                        !bodies.iter().any(|(x0, y0, x1, y1)| a.x.max(b.x) > x0 + 1.0
+                            && a.x.min(b.x) < x1 - 1.0
+                            && a.y.max(b.y) > y0 + 1.0
+                            && a.y.min(b.y) < y1 - 1.0),
+                        "{}: wire {} passes through a device",
+                        spec.id,
+                        r.job
+                    );
+                }
+            }
+        }
+    }
+    assert!(wires >= 100, "{wires} wires");
+}

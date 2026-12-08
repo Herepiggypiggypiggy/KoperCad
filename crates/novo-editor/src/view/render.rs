@@ -346,15 +346,18 @@ impl SchematicView {
     /// A thin cross where the last click was refused and the reason beside
     /// it. Quiet on purpose: no motion, and gone after a moment or at the
     /// next click.
-    pub(super) fn paint_refusal(&mut self, ui: &egui::Ui) {
+    pub(super) fn paint_refusal(&mut self, ui: &egui::Ui) -> Option<super::ClashFix> {
+        if self.refusal.as_ref().is_some_and(|m| m.clash.is_some()) {
+            return self.paint_clash(ui);
+        }
         let Some(mark) = &self.refusal else {
-            return;
+            return None;
         };
         let age = mark.since.elapsed();
         let alpha = refusal_alpha(age, self.reduce_motion);
         if alpha <= 0.0 {
             self.refusal = None;
-            return;
+            return None;
         }
         let s = self.canvas.viewport.world_to_screen(mark.at);
         let at = self.rect.min + egui::vec2(s.x, s.y);
@@ -408,6 +411,68 @@ impl SchematicView {
         };
         ui.ctx()
             .request_repaint_after(wait.max(Duration::from_millis(1)));
+        None
+    }
+
+    /// The note of a wire refused for two potentials: the whole text,
+    /// wrapped, with one button per fix. It stays until a click elsewhere.
+    fn paint_clash(&mut self, ui: &egui::Ui) -> Option<super::ClashFix> {
+        let mark = self.refusal.as_ref()?;
+        if mark.since.elapsed() >= super::CLASH_SHOWN {
+            self.refusal = None;
+            return None;
+        }
+        let clash = mark.clash.clone()?;
+        let s = self.canvas.viewport.world_to_screen(mark.at);
+        let at = self.rect.min + egui::vec2(s.x, s.y);
+        let [r, g, b, _] = self.canvas.style.warning.0;
+        let tint = egui::Color32::from_rgb(r, g, b);
+        let reason = mark.reason.clone();
+        let mut fix = None;
+        let mut pos = at + egui::vec2(10.0, 8.0);
+        let width = 340.0_f32.min(self.rect.width() - 8.0);
+        pos.x = pos
+            .x
+            .min(self.rect.right() - width - 12.0)
+            .max(self.rect.left() + 4.0);
+        pos.y = pos
+            .y
+            .min(self.rect.bottom() - 120.0)
+            .max(self.rect.top() + 4.0);
+        egui::Area::new(egui::Id::new("potential_clash_note"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(pos)
+            .show(ui.ctx(), |ui| {
+                egui::Frame::popup(ui.style())
+                    .stroke(egui::Stroke::new(1.0, tint))
+                    .show(ui, |ui| {
+                        ui.set_max_width(width);
+                        ui.add(egui::Label::new(reason).wrap());
+                        ui.add_space(4.0);
+                        ui.horizontal_wrapped(|ui| {
+                            if let Some((from, into)) = clash.merge_direction()
+                                && ui
+                                    .button(format!("Merge {} into {}", from.name, into.name))
+                                    .clicked()
+                            {
+                                fix = Some(super::ClashFix::Merge {
+                                    from: from.potential,
+                                    into: into.potential,
+                                });
+                            }
+                            for side in [&clash.a, &clash.b] {
+                                if let Some(by) = side.by
+                                    && matches!(by, AnyId::Symbol(_) | AnyId::Wire(_))
+                                    && ui.button(format!("Select {} source", side.name)).clicked()
+                                {
+                                    fix = Some(super::ClashFix::Show(by));
+                                }
+                            }
+                        });
+                    });
+            });
+        ui.ctx().request_repaint_after(Duration::from_secs(1));
+        fix
     }
 }
 

@@ -34,6 +34,7 @@ click_text "Record name"
 text A. Tester
 click_text "Record reference"
 text IP report 7
+click_text "Pass"
 click_text "Save record"
 wait 8
 expect "1 recorded or not applicable"
@@ -52,6 +53,7 @@ click_text "Record name"
 text J. Tester
 click_text "Record value"
 text 0.5
+click_text "Pass"
 click_text "Save record"
 wait 8
 expect "1 of 9 items done"

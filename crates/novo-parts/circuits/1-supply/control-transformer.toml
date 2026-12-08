@@ -22,7 +22,7 @@ device = [
 
 symbol = [
   { id = "f1s", key = "iec/protection/fuse_2p", at = [40, 40], device = "f1" },
-  { id = "t1s", key = "iec/transformers/transformer_1ph", at = [40, 72], device = "t1" },
+  { id = "t1s", key = "iec/transformers/transformer_1ph_coil", at = [40, 72], device = "t1" },
   { id = "f2s", key = "iec/protection/mcb_1p", at = [40, 120], device = "f2" },
 ]
 

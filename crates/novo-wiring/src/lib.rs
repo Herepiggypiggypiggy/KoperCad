@@ -15,6 +15,7 @@
 //! `novo_wiring::edit::place` are the same function.
 
 pub mod catalog;
+pub mod clash;
 pub mod edit;
 pub mod feed_name;
 pub mod geometry;

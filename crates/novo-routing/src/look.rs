@@ -158,13 +158,72 @@ struct Piece {
     hi: f64,
 }
 
+/// A duct as drawn on the plate: the rectangle the wires of its lanes must stay inside.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Band {
+    pub x0: f64,
+    pub y0: f64,
+    pub x1: f64,
+    pub y1: f64,
+}
+
+impl Band {
+    fn horizontal(&self) -> bool {
+        self.x1 - self.x0 >= self.y1 - self.y0
+    }
+
+    /// Room across the duct for the lane centres of wires `wire_mm` wide.
+    fn room(&self, p: &Piece, wire_mm: f64) -> Option<f64> {
+        let tol = 1.0;
+        let (across_lo, across_hi, lo, hi) = if p.horizontal {
+            (self.y0, self.y1, self.x0, self.x1)
+        } else {
+            (self.x0, self.x1, self.y0, self.y1)
+        };
+        if self.horizontal() != p.horizontal
+            || p.at < across_lo - tol
+            || p.at > across_hi + tol
+            || p.hi < lo - tol
+            || p.lo > hi + tol
+        {
+            return None;
+        }
+        Some(((across_hi - across_lo) - wire_mm).max(0.0))
+    }
+}
+
+/// Widest the lanes of a stretch outside every duct (the stubs to the terminals, the channels
+/// along a rail) may spread, mm.
+const FREE_SPREAD_MM: f64 = 10.0;
+
+/// [`lane_shifts_in`] without ducts: lanes are as wide as the wires need.
+pub fn lane_shifts(
+    routes: &[(u64, Vec<(f64, f64)>)],
+    width: &dyn Fn(u64) -> f64,
+) -> std::collections::HashMap<(u64, usize), f64> {
+    lane_shifts_bounded(routes, width, None)
+}
+
 /// The sideways shift, in plate mm, of every wire segment that shares a stretch of path with
 /// another, keyed by (wire, segment index). A segment alone on its path has no entry. Wires
 /// are ordered by id so a wire keeps its lane while others come and go elsewhere. `width`
 /// gives a wire's drawn width in mm, so thick wires get wider lanes and never touch.
-pub fn lane_shifts(
+///
+/// The lanes of a stretch that runs along a duct stay inside it: when more wires share it than
+/// fit side by side, the pitch shrinks and the wires lie over one another (the duct's fill
+/// says how full it is). A stretch outside every duct spreads at most [`FREE_SPREAD_MM`].
+pub fn lane_shifts_in(
     routes: &[(u64, Vec<(f64, f64)>)],
     width: &dyn Fn(u64) -> f64,
+    ducts: &[Band],
+) -> std::collections::HashMap<(u64, usize), f64> {
+    lane_shifts_bounded(routes, width, Some(ducts))
+}
+
+fn lane_shifts_bounded(
+    routes: &[(u64, Vec<(f64, f64)>)],
+    width: &dyn Fn(u64) -> f64,
+    ducts: Option<&[Band]>,
 ) -> std::collections::HashMap<(u64, usize), f64> {
     let mut pieces: Vec<Piece> = Vec::new();
     for (wire, pts) in routes {
@@ -207,8 +266,16 @@ pub fn lane_shifts(
         }
         mates.sort_by_key(|q| (q.wire, q.index));
         // One pitch for the whole group, so the lanes are evenly spaced.
-        let pitch = mates.iter().map(|q| width(q.wire)).fold(0.0_f64, f64::max) + LANE_AIR_MM;
-        let pitch = pitch.max(LANE_MIN_MM);
+        let widest = mates.iter().map(|q| width(q.wire)).fold(0.0_f64, f64::max);
+        let mut pitch = (widest + LANE_AIR_MM).max(LANE_MIN_MM);
+        if let Some(ducts) = ducts {
+            let room = ducts
+                .iter()
+                .filter_map(|d| d.room(p, widest))
+                .fold(None, |m: Option<f64>, r| Some(m.map_or(r, |m| m.max(r))))
+                .unwrap_or(FREE_SPREAD_MM);
+            pitch = pitch.min(room / (mates.len() as f64 - 1.0));
+        }
         let rank = mates
             .iter()
             .position(|q| q.wire == p.wire && q.index == p.index)
@@ -306,6 +373,30 @@ mod tests {
         let (a, b) = (s[&(1, 0)], s[&(2, 0)]);
         assert!((b - a - 3.6).abs() < 1e-9, "lanes {a} {b}");
         assert!(!s.contains_key(&(3, 0)));
+    }
+
+    #[test]
+    fn lanes_stay_inside_their_duct() {
+        // 40 wires in a duct 20 mm across, centre line y = 50.
+        let routes: Vec<(u64, Vec<(f64, f64)>)> = (0..40)
+            .map(|w| (w, vec![(0.0, 50.0), (100.0, 50.0)]))
+            .collect();
+        let duct = Band {
+            x0: 0.0,
+            y0: 40.0,
+            x1: 200.0,
+            y1: 60.0,
+        };
+        let free = lane_shifts(&routes, &narrow);
+        assert!(free.values().any(|d| d.abs() > 40.0));
+        let s = lane_shifts_in(&routes, &narrow, &[duct]);
+        assert_eq!(s.len(), 40);
+        for d in s.values() {
+            assert!(d.abs() <= 10.0 - 1.5 + 1e-9, "lane {d} leaves the duct");
+        }
+        // Outside any duct the spread is capped too.
+        let s = lane_shifts_in(&routes, &narrow, &[]);
+        assert!(s.values().all(|d| d.abs() <= 5.0 + 1e-9));
     }
 
     #[test]

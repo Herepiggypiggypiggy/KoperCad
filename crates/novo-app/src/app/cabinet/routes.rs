@@ -226,7 +226,7 @@ pub(in crate::app) fn overlay(project: &Project, structure: StructureId) -> Over
     };
     let rows = rows(project, &routed, plan);
     let chips = chips(project, structure, plan, &routed, &rows);
-    let routes = route_lines(project, plan);
+    let routes = route_lines(project, structure, plan);
     let ducts = duct_fills(project, structure, plan);
     let fullest = plan
         .fill
@@ -252,7 +252,11 @@ pub(in crate::app) fn overlay(project: &Project, structure: StructureId) -> Over
 
 /// The plan's routes as lines: each wire in its own lane where it shares a path, coloured
 /// by its potential and as wide as its cross-section.
-fn route_lines(project: &Project, plan: &novo_routing::Plan) -> Vec<RouteLine> {
+fn route_lines(
+    project: &Project,
+    structure: StructureId,
+    plan: &novo_routing::Plan,
+) -> Vec<RouteLine> {
     let netlist = project.netlist();
     let by_id: std::collections::HashMap<u64, &novo_core::Wire> =
         project.wires().map(|w| (w.id.raw(), w)).collect();
@@ -269,7 +273,11 @@ fn route_lines(project: &Project, plan: &novo_routing::Plan) -> Vec<RouteLine> {
         .filter(|r| r.kind != Kind::FreeAir)
         .map(|r| (r.job, r.points.iter().map(|p| (p.x, p.y)).collect()))
         .collect();
-    let shifts = novo_routing::look::lane_shifts(&ducted, &width);
+    let shifts = novo_routing::look::lane_shifts_in(
+        &ducted,
+        &width,
+        &novo_routing::model::duct_bands(project, structure),
+    );
     plan.routes
         .iter()
         .map(|r| {
@@ -1467,4 +1475,47 @@ mod parse_mm_tests {
         assert_eq!(parse_mm(""), None);
         assert_eq!(parse_mm("—"), None);
     }
+}
+
+/// How many wires the plate draws between its two ducts, and how many of those are drawn with a
+/// stretch outside every duct (their lanes fan out of the duct). Wires along a DIN rail channel
+/// and wires with no duct path are not counted. For the scene dump and QA.
+pub(in crate::app) fn drawn_in_ducts(project: &Project, structure: StructureId) -> (usize, usize) {
+    let bands = novo_routing::model::duct_bands(project, structure);
+    if bands.is_empty() {
+        return (0, 0);
+    }
+    let routed = route_project(project);
+    let Some((_, plan)) = routed.plans.iter().find(|(s, _)| *s == structure) else {
+        return (0, 0);
+    };
+    let inside = |p: (f32, f32)| {
+        bands.iter().any(|b| {
+            f64::from(p.0) >= b.x0 - 0.5
+                && f64::from(p.0) <= b.x1 + 0.5
+                && f64::from(p.1) >= b.y0 - 0.5
+                && f64::from(p.1) <= b.y1 + 0.5
+        })
+    };
+    let (mut drawn, mut strays) = (0, 0);
+    let by_job: std::collections::HashMap<u64, &novo_routing::Route> =
+        plan.routes.iter().map(|r| (r.job, r)).collect();
+    for line in route_lines(project, structure, plan) {
+        let Some(route) = by_job.get(&line.wire) else {
+            continue;
+        };
+        if line.free_air || !route.rails.is_empty() {
+            continue;
+        }
+        let ins: Vec<bool> = line.lane_points.iter().map(|p| inside(*p)).collect();
+        let (Some(first), Some(last)) = (ins.iter().position(|b| *b), ins.iter().rposition(|b| *b))
+        else {
+            continue;
+        };
+        drawn += 1;
+        if (first..=last).any(|i| !ins[i]) {
+            strays += 1;
+        }
+    }
+    (drawn, strays)
 }

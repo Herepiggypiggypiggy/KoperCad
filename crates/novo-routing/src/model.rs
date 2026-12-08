@@ -1503,6 +1503,40 @@ fn settle(out: &mut Routed, extra: Vec<(u64, f64)>) {
     }
 }
 
+/// Width taken for a duct whose catalogue data gives none, when keeping lanes inside it, mm.
+const UNSIZED_DUCT_WIDTH_MM: f64 = 30.0;
+
+/// The ducts of `structure` as rectangles on the plate, for keeping the drawn lanes of shared
+/// wires inside them (see [`crate::look::lane_shifts_in`]).
+pub fn duct_bands(project: &Project, structure: StructureId) -> Vec<crate::look::Band> {
+    project
+        .all::<Rail>()
+        .filter(|r| r.structure == structure && r.kind == RailKind::Duct)
+        .map(|r| {
+            let w = if r.width > 0.0 {
+                r.width
+            } else {
+                UNSIZED_DUCT_WIDTH_MM
+            };
+            if r.vertical {
+                crate::look::Band {
+                    x0: r.x - w / 2.0,
+                    y0: r.y,
+                    x1: r.x + w / 2.0,
+                    y1: r.y + r.length,
+                }
+            } else {
+                crate::look::Band {
+                    x0: r.x,
+                    y0: r.y - w / 2.0,
+                    x1: r.x + r.length,
+                    y1: r.y + w / 2.0,
+                }
+            }
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod category_tests {
     use super::*;

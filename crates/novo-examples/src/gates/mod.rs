@@ -5,6 +5,7 @@
 //! and no UI. `kopercad-cli example verify | inventory | scorecard` drives it.
 
 pub mod baseline;
+pub mod cabinet;
 mod golden;
 mod inventory;
 mod measure;

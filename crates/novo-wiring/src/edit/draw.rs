@@ -30,23 +30,13 @@ pub fn resolve_target(tx: &mut Tx<'_>, page: PageId, target: Target) -> Result<E
     }
 }
 
-/// The potentials the net at `end` carries.
-pub(crate) fn potentials_at(project: &Project, end: Endpoint) -> Vec<PotentialId> {
-    let netlist = project.netlist();
-    netlist
-        .net_of(end)
-        .map(|n| netlist.net(n).potentials.clone())
-        .unwrap_or_default()
-}
-
 /// The motor windings (symbol, winding number) one net reaches.
 type Windings = Vec<(SymbolId, u16)>;
 
-/// What the two nets a new wire joins held before it: their potentials and
-/// the motor windings (`U1`, `V1`, `W1`) on each. `same` is set when both
+/// What the two nets a new wire joins held before it: the motor windings
+/// (`U1`, `V1`, `W1`) on each. `same` is set when both
 /// ends were on one net already, so the wire joins nothing.
 pub(crate) struct NetsBefore {
-    potentials: (Vec<PotentialId>, Vec<PotentialId>),
     windings: (Windings, Windings),
     same: bool,
 }
@@ -55,7 +45,6 @@ impl NetsBefore {
     pub(crate) fn of(project: &Project, from: Endpoint, to: Endpoint) -> NetsBefore {
         let netlist = project.netlist();
         NetsBefore {
-            potentials: (potentials_at(project, from), potentials_at(project, to)),
             windings: (windings_at(project, from), windings_at(project, to)),
             same: netlist
                 .net_of(from)
@@ -126,27 +115,20 @@ pub(crate) fn refuse_mixed_potentials(
             ),
         });
     }
-    let potentials = &before.potentials;
-    if potentials.0.is_empty() || potentials.1.is_empty() {
+    // Only two *defined* potentials on one net are a short. A net that
+    // carries potentials through contacts and breakers (a reversing starter)
+    // is switched, not shorted.
+    let netlist = project.netlist();
+    let Some(net) = netlist.net_of(from) else {
         return Ok(());
-    }
-    let after = potentials_at(project, from);
-    if after.len() < 2 {
-        return Ok(());
-    }
-    let name = |id: &PotentialId| {
-        project
-            .potential(*id)
-            .map_or_else(|| "?".to_owned(), |p| p.name.clone())
     };
-    let names: Vec<String> = after.iter().map(name).collect();
-    Err(ModelError::Refused {
-        what: "Wire".into(),
-        reason: format!(
-            "it would join {}, which are different potentials; change the potential of one side first",
-            names.join(" and ")
-        ),
-    })
+    match crate::clash::clash_in(project, &netlist.net(net).sources) {
+        Some(clash) => Err(ModelError::Refused {
+            what: "Wire".into(),
+            reason: clash.message(),
+        }),
+        None => Ok(()),
+    }
 }
 
 /// The model error a refused route fails with, for callers that cannot use
