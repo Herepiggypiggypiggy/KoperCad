@@ -62,6 +62,9 @@ jobs:
       - run: cargo fmt --all --check
       # cargo fmt does not follow the module list included from app/modules.rs: format every file.
       - run: scripts/fmt.sh --check
+      # The selective QA gate's path map must know every file of the app, and its selector must behave
+      # (docs/testing/selective-gate.md). Plain bash, a second or two.
+      - run: scripts/gates/test-select.sh
       - run: cargo clippy --workspace --all-targets -- -D warnings
       # THIRD_PARTY_NOTICES.txt ships in the installer, the zip and About: it must
       # list every crate in Cargo.lock (INS-294/295). Fix: python3 tools/third-party-notices.py

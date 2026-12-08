@@ -295,8 +295,13 @@ impl Editor {
             .map(|d| d.tag.clone())
             .ok_or("The device no longer exists")?;
         if input.trim().is_empty() {
-            // An emptied tag joins the device on the left.
-            let (mine, partner, other) = join_left_plan(doc.project(), device)?;
+            // An emptied tag joins the device on the left; contacts that
+            // are one device already stay as they are.
+            let (mine, partner, other) = match join_left_plan(doc.project(), device) {
+                Ok(plan) => plan,
+                Err(_) if already_joined(doc.project(), device) => return Ok(()),
+                Err(why) => return Err(why),
+            };
             let tag = doc
                 .project()
                 .device(other)
@@ -433,7 +438,11 @@ impl Editor {
             .map(|d| d.tag.clone())
             .ok_or("The device no longer exists")?;
         if input.trim().is_empty() {
-            let (mine, partner, other) = join_left_plan(doc.project(), device)?;
+            let (mine, partner, other) = match join_left_plan(doc.project(), device) {
+                Ok(plan) => plan,
+                Err(_) if already_joined(doc.project(), device) => return Ok(old),
+                Err(why) => return Err(why),
+            };
             self.check_link(doc.project(), &mine, partner)?;
             return doc
                 .project()
@@ -482,6 +491,31 @@ impl Editor {
         self.run(doc, &label, |tx| {
             potential::set_feed_potential(tx, feeds, spec, &symbols).map(|_| ())
         })
+    }
+
+    /// "Number feeds" (Shift+N, right-click a feed): names the selected
+    /// feeds L1, L2, L3, then PE, and N before PE when there are five. One
+    /// undo step. Returns how many feeds changed, or the refusal text.
+    pub fn number_feeds(
+        &mut self,
+        doc: &mut Document,
+        feeds: &[novo_core::SymbolId],
+    ) -> Result<usize, String> {
+        let symbols = FeedSymbols {
+            line: self.catalog.in_pack(FEED_SYMBOL),
+            earth: self.catalog.in_pack(FEED_PE_SYMBOL),
+        };
+        let mut outcome: Result<usize, String> = Ok(0);
+        let ran = self.run(doc, "Number feeds", |tx| {
+            outcome = potential::number_feeds(tx, feeds, &symbols)?;
+            Ok(())
+        });
+        match (&outcome, ran) {
+            (Ok(0), _) => outcome,
+            (Ok(_), true) => outcome,
+            (Ok(_), false) => Err(self.notice.clone().unwrap_or_else(|| "Refused".into())),
+            (Err(_), _) => outcome,
+        }
     }
 
     /// Right-click wires, Override potential: each wire takes `spec` for

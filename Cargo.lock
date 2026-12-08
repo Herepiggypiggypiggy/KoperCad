@@ -3152,12 +3152,15 @@ dependencies = [
  "novo-pdf",
  "novo-plc",
  "novo-reports",
+ "novo-routing",
  "novo-sim",
  "novo-symbols",
  "novo-terminals",
  "novo-thermal",
  "novo-wiring",
+ "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]

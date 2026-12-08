@@ -260,6 +260,15 @@ pub fn prepare_cabinet(
 /// Lets the rules planner propose rails, ducts and device places for the
 /// devices of the cabinet (what Place all does).
 pub fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()> {
+    plan_cabinet_with(tx, cab, &novo_layout::sizing::SizingRequest::default())
+}
+
+/// [`plan_cabinet`] with the sizing request of a spec (free space, duct allowance, temperatures).
+pub fn plan_cabinet_with(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    request: &novo_layout::sizing::SizingRequest,
+) -> ModelResult<()> {
     // Pilot devices (buttons, lamps) would go to the door, which needs a
     // wiring opening before their wires can be routed; the examples draw
     // every wire, so they stay on the plate.
@@ -303,19 +312,22 @@ pub fn plan_cabinet(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()> {
     // and fans. When no stock size can be cooled the smallest stays and the heat tools say what
     // it needs.
     let mut pair: Option<Vec<HeatOpening>> = None;
-    let mut cooled = |project: &novo_core::Project| match cooling_for(project, cab) {
-        Cooled::Not => true,
-        Cooled::Pair(openings, _) => {
-            pair = Some(openings);
-            true
-        }
-        Cooled::Impossible => false,
+    let mut cooled = |project: &novo_core::Project| {
+        routes_clean(project)
+            && match cooling_for(project, cab) {
+                Cooled::Not => true,
+                Cooled::Pair(openings, _) => {
+                    pair = Some(openings);
+                    true
+                }
+                Cooled::Impossible => false,
+            }
     };
     novo_layout::fit::size_and_place_where(
         tx,
         cab,
         &catalog,
-        &novo_layout::sizing::SizingRequest::default(),
+        request,
         &RuleSet::standard(),
         &template,
         &mut cooled,
@@ -483,4 +495,19 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
         },
     ];
     novo_checks::standards::set_info_property(tx, novo_checks::safety::FUNCTIONS_KEY, encode(&[f]))
+}
+
+/// True when every wire between placed devices has a duct to run in and no duct is overfull or
+/// crosses a device: what Check reports as a wire without duct.
+pub(crate) fn routes_clean(project: &novo_core::Project) -> bool {
+    use novo_routing::Problem as P;
+    let routed = novo_routing::model::route_project(project);
+    routed.plans.iter().all(|(_, plan)| {
+        plan.problems.iter().all(|p| {
+            !matches!(
+                p,
+                P::FreeAir { .. } | P::StubThroughDevice { .. } | P::OverfullDuct { .. }
+            )
+        })
+    })
 }

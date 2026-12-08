@@ -2201,6 +2201,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 
 #[cfg(test)]
 mod tests {
+    mod dock_resize;
     mod hold;
 
     #[test]

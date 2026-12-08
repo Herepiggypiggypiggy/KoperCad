@@ -508,6 +508,125 @@ pub fn renumber_feeds(tx: &mut Tx<'_>, feeds: &[SymbolId]) -> Result<usize> {
     Ok(changed)
 }
 
+/// The names the selected feeds get, in order, for `count` feeds.
+///
+/// AC: one to three feeds are `L1`..`L3`; four are `L1, L2, L3, PE` (no `N`
+/// before there are five); five are `L1, L2, L3, N, PE`; more than five
+/// carry on with `L4`.. before `N` and `PE`. DC (every selected feed is a
+/// DC potential): `L+`; `L+, M`; `L+, M, PE`; `L+, L-, M, PE`. `None` when
+/// there is no such set (five or more DC feeds).
+pub fn feed_set(count: usize, dc: bool) -> Option<Vec<(&'static str, PotentialKind)>> {
+    use PotentialKind::*;
+    if dc {
+        let all = [
+            ("L+", DcPositive),
+            ("L-", DcNegative),
+            ("M", DcNegative),
+            ("PE", ProtectiveEarth),
+        ];
+        let pick: &[usize] = match count {
+            1 => &[0],
+            2 => &[0, 2],
+            3 => &[0, 2, 3],
+            4 => &[0, 1, 2, 3],
+            _ => return None,
+        };
+        return Some(pick.iter().map(|&i| all[i]).collect());
+    }
+    let mut out: Vec<(&'static str, PotentialKind)> = Vec::new();
+    match count {
+        0 => {}
+        1..=3 => out.extend((1..=count).map(|n| (LINE_NAMES[n - 1], Line))),
+        4 => {
+            out.extend(LINE_NAMES[..3].iter().map(|n| (*n, Line)));
+            out.push(("PE", ProtectiveEarth));
+        }
+        _ => {
+            out.extend(
+                (1..=count - 2).map(|n| (LINE_NAMES.get(n - 1).copied().unwrap_or("L"), Line)),
+            );
+            out.push(("N", Neutral));
+            out.push(("PE", ProtectiveEarth));
+        }
+    }
+    Some(out)
+}
+
+const LINE_NAMES: [&str; 8] = ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"];
+
+/// "Number feeds" (keyboard shortcut Shift+N): names the potential feeds in
+/// `feeds` by how many there are (see [`feed_set`]), in drawing order: page
+/// by page, left to right, or top to bottom when the feeds sit in a column.
+/// Feeds that are not potential feeds are skipped. One transaction, so one
+/// undo step. Returns how many feeds got a different potential, or an error
+/// text when there is no such set.
+pub fn number_feeds(
+    tx: &mut Tx<'_>,
+    feeds: &[SymbolId],
+    symbols: &FeedSymbols,
+) -> Result<std::result::Result<usize, String>> {
+    let project = tx.project();
+    let mut picked: Vec<(usize, Point, SymbolId, PotentialKind, Option<f64>)> = Vec::new();
+    for &f in feeds {
+        let Some(sym) = project.symbol(f) else {
+            continue;
+        };
+        let SymbolRole::PotentialFeed { potential } = sym.role else {
+            continue;
+        };
+        let Some(p) = project.potential(potential) else {
+            continue;
+        };
+        let page = project
+            .pages_in_order()
+            .iter()
+            .position(|pg| pg.id == sym.page)
+            .unwrap_or(usize::MAX);
+        picked.push((page, sym.placement.origin, f, p.kind, p.voltage));
+    }
+    if picked.is_empty() {
+        return Ok(Ok(0));
+    }
+    let dc = picked
+        .iter()
+        .all(|(_, _, _, k, _)| matches!(k, PotentialKind::DcPositive | PotentialKind::DcNegative));
+    let Some(set) = feed_set(picked.len(), dc) else {
+        return Ok(Err(format!("No naming for {} DC feeds", picked.len())));
+    };
+    let voltage = picked.iter().find_map(|(_, _, _, k, v)| match k {
+        PotentialKind::Line | PotentialKind::DcPositive => *v,
+        _ => None,
+    });
+    // A column reads top to bottom (y grows downwards), a row left to right.
+    let (min_x, max_x, min_y, max_y) = picked.iter().fold(
+        (f64::MAX, f64::MIN, f64::MAX, f64::MIN),
+        |(a, b, c, d), (_, o, ..)| (a.min(o.x), b.max(o.x), c.min(o.y), d.max(o.y)),
+    );
+    let column = (max_y - min_y) > (max_x - min_x);
+    picked.sort_by(|a, b| {
+        let by_pos = if column {
+            a.1.y.total_cmp(&b.1.y).then(a.1.x.total_cmp(&b.1.x))
+        } else {
+            a.1.x.total_cmp(&b.1.x).then(a.1.y.total_cmp(&b.1.y))
+        };
+        a.0.cmp(&b.0).then(by_pos).then(a.2.cmp(&b.2))
+    });
+    let mut changed = 0;
+    for ((_, _, feed, ..), (name, kind)) in picked.into_iter().zip(set) {
+        let v = match kind {
+            PotentialKind::Line | PotentialKind::DcPositive => voltage,
+            _ => None,
+        };
+        let spec = PotentialSpec::new(name, kind, v);
+        if !set_feed_potential(tx, &[feed], &spec, symbols)?.is_empty() {
+            changed += 1;
+        }
+        // A numbered feed is the person's own now, not a provisional name.
+        tx.set_property(feed, crate::feed_name::PROVISIONAL, None)?;
+    }
+    Ok(Ok(changed))
+}
+
 /// The two symbols a potential feed is drawn with, in the project's pack.
 #[derive(Debug, Clone)]
 pub struct FeedSymbols {
