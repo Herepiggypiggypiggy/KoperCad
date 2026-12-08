@@ -7,6 +7,11 @@ open qa/fixtures/cog-safety-relay.novo
 wait 30
 key shift+l
 wait 30
+# The cog came with the project: the Cogs window asks before it runs.
+shot 0-asked
+expect "Came with this project"
+click_text Allow
+wait 30
 shot 1-rest
 expect "1 lamp lit"
 # The Cogs window shows what the cog senses and does.

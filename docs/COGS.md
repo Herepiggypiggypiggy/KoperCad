@@ -68,7 +68,7 @@ Cog files and programs are shared between people. What protects the person who o
 - The program runs in the built-in interpreter, which has no file, network, clock or process access. There is
   no function to call for any of them.
 - A scan is stopped after 10,000 statements and a loop after 1,000 rounds; a stopped program lets go of its
-  outputs (they return to `rest`) and the window says why. At most 128 cogs run at once.
+  outputs (they return to `rest`) and the window says why. At most 64 cogs run at once.
 - Sizes are capped before anything is parsed: 32 KiB of TOML, 64 KiB of program, 256 variables, 64
   bindings, 16 pairs per binding, nesting and expression size as the interpreter limits them.
 - The TOML is read strictly: unknown keys, kinds, senses, actions, a non-canonical or word address, a
@@ -76,6 +76,13 @@ Cog files and programs are shared between people. What protects the person who o
   bind are all errors, with the reason shown next to the cog.
 - `program=` is a relative path of plain names that stays inside the cog's own folder: no absolute path, no
   `..`, no drive letter or backslash, no hidden or reserved Windows names, `.st` only. Loading also refuses
-  symbolic links on the way and checks what the disk resolves to again.
+  symbolic links on the way and checks what the disk resolves to again. Each file is opened once and judged
+  from the open handle (kind, size), and the path must still name that same file afterwards, so a swap
+  while loading is refused. On Linux and macOS a file with a second name (a hard link) is refused too; on
+  Windows the standard library cannot tell, and a hard link needs local access to the folder.
+- A cog that came inside a project does not run until you press Allow in the Cogs window (it opens by
+  itself). A copy identical to one in your own cogs folder needs no question. Allowing is remembered by the
+  SHA-256 of the two texts in `trusted.txt` in your cogs folder, so a changed copy asks again.
+- Parser nesting is limited to 100 levels, tested on a 1 MiB stack (the Windows main thread).
 
 Engine: `novo_sim::cog`. App: `crates/novo-app/src/app/cogs`.
