@@ -49,7 +49,50 @@ fn open_plain(path: &Path, what: &str) -> Result<File, CogError> {
             return err(format!("{what}: has more than one name (a hard link)"));
         }
     }
+    #[cfg(windows)]
+    {
+        match link_count(&file) {
+            Ok(1) => {}
+            Ok(_) => return err(format!("{what}: has more than one name (a hard link)")),
+            Err(e) => return err(format!("{what}: cannot be checked ({e})")),
+        }
+    }
     Ok(file)
+}
+
+/// How many names (directory entries) the open file has.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn link_count(file: &File) -> std::io::Result<u32> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::FILETIME;
+    use windows_sys::Win32::Storage::FileSystem::{
+        BY_HANDLE_FILE_INFORMATION, GetFileInformationByHandle,
+    };
+    let zero = FILETIME {
+        dwLowDateTime: 0,
+        dwHighDateTime: 0,
+    };
+    let mut info = BY_HANDLE_FILE_INFORMATION {
+        dwFileAttributes: 0,
+        ftCreationTime: zero,
+        ftLastAccessTime: zero,
+        ftLastWriteTime: zero,
+        dwVolumeSerialNumber: 0,
+        nFileSizeHigh: 0,
+        nFileSizeLow: 0,
+        nNumberOfLinks: 0,
+        nFileIndexHigh: 0,
+        nFileIndexLow: 0,
+    };
+    // SAFETY: the handle comes from a live `File` that outlives the call, and `info` is a valid,
+    // writable BY_HANDLE_FILE_INFORMATION; the call only fills it in.
+    let ok = unsafe { GetFileInformationByHandle(file.as_raw_handle() as _, &mut info) };
+    if ok == 0 {
+        Err(std::io::Error::last_os_error())
+    } else {
+        Ok(info.nNumberOfLinks)
+    }
 }
 
 #[cfg(unix)]

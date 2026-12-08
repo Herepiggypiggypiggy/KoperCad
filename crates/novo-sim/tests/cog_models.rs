@@ -537,7 +537,7 @@ fn symbolic_links_are_refused() {
     let _ = std::fs::remove_dir_all(elsewhere);
 }
 
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 #[test]
 fn hard_links_are_refused() {
     let dir = temp("hard");

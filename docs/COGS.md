@@ -78,8 +78,8 @@ Cog files and programs are shared between people. What protects the person who o
   `..`, no drive letter or backslash, no hidden or reserved Windows names, `.st` only. Loading also refuses
   symbolic links on the way and checks what the disk resolves to again. Each file is opened once and judged
   from the open handle (kind, size), and the path must still name that same file afterwards, so a swap
-  while loading is refused. On Linux and macOS a file with a second name (a hard link) is refused too; on
-  Windows the standard library cannot tell, and a hard link needs local access to the folder.
+  while loading is refused. A file with a second name (a hard link) is refused too: the link count of the open file is read
+  (`GetFileInformationByHandle` on Windows, the one `unsafe` call of the feature, in `cog/files.rs`).
 - A cog that came inside a project does not run until you press Allow in the Cogs window (it opens by
   itself). A copy identical to one in your own cogs folder needs no question. Allowing is remembered by the
   SHA-256 of the two texts in `trusted.txt` in your cogs folder, so a changed copy asks again.
