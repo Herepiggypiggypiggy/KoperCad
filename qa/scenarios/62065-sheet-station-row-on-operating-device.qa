@@ -1,5 +1,6 @@
 @title Inspector: a push button has an Operator section with a Station field that keeps what is typed (shown again under All properties)
 @area Check
+@sizes 1366x768
 # Select the start button -S1 on the control circuit: the Inspector shows Operator > Station (the standards check reads it for the emergency stop per station rule). Fails on main: no such section.
 open_starter_example
 wait 20
