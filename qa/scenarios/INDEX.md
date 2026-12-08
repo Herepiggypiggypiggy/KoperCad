@@ -61,6 +61,9 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 1151-four-windows-docked-at-once | Four command windows open at once stack in the right strip and each pane keeps a usable height (1366x768) | Windows | 1366x768 |  | 28 | - |
 | 1152-save-changes-stays-modal | Save changes? is a question: it stays modal with no dock buttons (1366x768) | Windows | 1366x768 |  | 22 | - |
 | 1153-ask-claude-docks-1920 | Ask Claude opens docked in the right strip (1920x1080) | Windows | 1920x1080 |  | 19 | - |
+| 1154-outline-header-narrow | Outline header at the narrowest column: tabs, pin, dock and move buttons never overlap | Windows | both |  | 16 | - |
+| 1155-outline-header-narrow-right-1366 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1366x768 |  | 11 | - |
+| 1155b-outline-header-narrow-right-1920 | Outline header moved to the right side: controls never overlap (the narrow widths are covered by the panel_header_guard unit test) | Windows | 1920x1080 |  | 11 | - |
 | 11b-ask-claude-build-starter-1920 | (1920) Ask Claude builds a motor starter in a draft, shows plan and checks, Apply is one step | Assistant | 1920x1080 | env | 34 | - |
 | 12-journey-new-project | Journey: new project, place parts by keyboard, check, save, reopen | Journeys | both | env | 42 | 29 |
 | 120-drawing-standard-click-ticks | The Drawing standard lesson ticks on a real click of NFPA | Learn | both |  | 17 | 18 |
@@ -751,6 +754,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 21617-tab-then-enter-ends-the-wire-on-the-picked-pin-1920 | (1920) Wire tool: Tab picks a pin of the part under the pointer and Enter ends the wire there | Schematic | 1920x1080 |  | 33 | - |
 | 21618-wire-end-markers-keep-a-screen-size | Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1366x768 |  | 10 | - |
 | 21619-wire-end-markers-keep-a-screen-size-1920 | (1920) Junction dots and connected wire ends keep a readable size on screen at fit zoom and zoomed in | Schematic | 1920x1080 |  | 10 | - |
+| 21621-interruption-menu-goes-to-partner | Right click on an interruption point offers Go to partner | Schematic | 1366x768 |  | 19 | - |
+| 21622-interruption-menu-goes-to-partner-1920 | Right click on an interruption point offers Go to partner | Schematic | 1920x1080 |  | 19 | - |
 | 217-emc-preview-panel-width-1920 | Schematic: the EMC fix preview keeps the net-class panel narrow (1920) | Schematic | 1920x1080 |  | 30 | - |
 | 2170-calc-circuits-need-inputs | Calculations: a circuit without its inputs says what it needs and the header counts it | Calculations | both |  | 12 | - |
 | 2172-routes-chips-one-per-line | Cabinet Routes panel: each chip stays whole on its own line | Cabinet | both |  | 21 | - |
@@ -906,10 +911,14 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2507-tree-schematic-only-project-1366 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1366x768 |  | 9 | - |
 | 2507b-tree-schematic-only-project-1920 | Project tree: a project with pages and no cabinet lists only pages, the Cabinet filter is empty and the landing is Schematic | Windows | 1920x1080 |  | 7 | - |
 | 2508-tree-mixed-project-1366 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1366x768 |  | 14 | - |
+| 250801-start-cards-scale-and-preview | Templates and examples: cards scale with the window and a click previews the first page | Start | both |  | 38 | - |
+| 250802-start-preview-kept-on-disk | Templates and examples: a picked preview is kept in the per-user cache | Start | both |  | 12 | - |
 | 2508b-tree-mixed-project-1920 | Project tree: a project with pages and a cabinet lands in Schematic and lists pages and cabinet items under the location; the filter narrows each way | Windows | 1920x1080 |  | 12 | - |
 | 2509-cabinet-unplaced-and-routes-fold-1366 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1366x768 |  | 25 | - |
 | 2509b-cabinet-unplaced-and-routes-fold-1920 | Cabinet at 1366: the Unplaced list folds to a strip and comes back, the Routes panel has a header with a close button | Windows | 1920x1080 |  | 25 | - |
 | 2510-cabinet-side-panel-tabs-1366 | Cabinet at 1366: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1366x768 |  | 28 | - |
+| 25100-cabinet-entries-drill-plan-1366 | Cable entries: glands and the gland plate are in the hand drilling plan (cabinet with entries, 1366x768) | Cabinet | 1366x768 |  | 18 | - |
+| 25100b-cabinet-entries-drill-plan-1920 | Cable entries: glands and the gland plate are in the hand drilling plan (cabinet with entries, 1920x1080) | Cabinet | 1920x1080 |  | 18 | - |
 | 2510b-cabinet-side-panel-tabs-1920 | Cabinet at 1920: Routes, Size and Cut list are tabs of one right panel with one close button | Windows | 1920x1080 |  | 28 | - |
 | 2523-breaker-voltage-too-low-issue | Issues lists "Part too small" for a 230/400 V breaker on a 690 V circuit | Parts | both |  | 11 | - |
 | 2525-standards-conductor-and-terminal-rules | Standards check: the conductor and terminal rules (minimum section, voltage drop, supply and PE terminals) are listed | Check | both |  | 20 | - |
@@ -923,6 +932,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2555b-standards-list-fills-the-pane-1920 | Standards check: the rule list uses the height of the pane instead of a short strip (1920) | Check | 1920x1080 |  | 15 | - |
 | 2561-assign-diode-gets-diodes-certain | Assign parts to all devices offers diodes for a diode, as Certain | Parts | both |  | 20 | - |
 | 2571-issues-drive-input-voltage-too-low | Issues lists "Part too small" for a 3 x 400 V drive part fed with 230 V | Parts | both |  | 10 | - |
+| 2590-contact-drag-one-device | Dragging four NC contacts places one device with four contacts | Schematic | 1366x768 |  | 22 | - |
+| 2590b-contact-drag-one-device-1920 | (1920) Dragging four NC contacts places one device with four contacts | Schematic | 1920x1080 |  | 22 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
 | 26101-cabinet-place-all-short-rails | Cabinet: Place all cuts the rails to the devices on them, not to the width of the plate | Cabinet | both |  | 23 | - |
@@ -1413,4 +1424,6 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9944-docked-macro-panes-reach-their-buttons | Docked Macros, Place from a list and Edit macro parameters reach their buttons | Windows | both |  | 65 | - |
 | 9945-cables-drawer-part-row-assigns | Cables drawer: a part row clicked in the picker assigns the part at 1366x768 | Cables | both |  | 14 | - |
 | 9946-save-as-macro-command-before-lesson | Ctrl+K "save as macro" lists the command before the lesson | Palette | both |  | 9 | 14 |
+| 9950-navigator-cabinet-chevron-folds-1366 | Navigator (1366x768): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1366x768 | env | 25 | - |
+| 9951-navigator-cabinet-chevron-folds-1920 | Navigator (1920x1080): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1920x1080 | env | 25 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |

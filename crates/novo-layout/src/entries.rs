@@ -166,6 +166,9 @@ pub struct Entry {
     pub shield: bool,
     /// Cable tags assigned to this entry by the designer.
     pub cables: Vec<String>,
+    /// Distance of the hole from the back wall, mm, where the wall has a depth direction (floor,
+    /// roof, left and right wall); `None` is mid-depth, a planning rule.
+    pub depth_mm: Option<f64>,
 }
 
 /// Structure property key of the entry called `name`.
@@ -218,12 +221,13 @@ impl Entry {
             part: None,
             shield: false,
             cables: Vec::new(),
+            depth_mm: None,
         };
         let mut i = 0;
         while i < rest.len() {
             match rest[i].to_ascii_lowercase().as_str() {
                 "shield" => entry.shield = true,
-                "plate" | "part" | "cables" => {
+                "plate" | "part" | "cables" | "depth" => {
                     let word = rest[i].to_ascii_lowercase();
                     let Some(value) = rest.get(i + 1) else {
                         return Err(bad(&format!("\"{word}\" needs a value")));
@@ -232,6 +236,12 @@ impl Entry {
                     match word.as_str() {
                         "plate" => entry.plate = Some(value.to_ascii_lowercase()),
                         "part" => entry.part = Some((*value).to_owned()),
+                        "depth" => {
+                            entry.depth_mm =
+                                Some(num(value).filter(|d| *d >= 0.0).ok_or_else(|| {
+                                    bad("\"depth\" is followed by a distance in mm, 0 or more")
+                                })?);
+                        }
                         _ => {
                             entry.cables = value
                                 .split(',')
@@ -262,6 +272,9 @@ impl Entry {
         }
         if let Some(p) = &self.part {
             t += &format!(" part {p}");
+        }
+        if let Some(d) = self.depth_mm {
+            t += &format!(" depth {d}");
         }
         if self.shield {
             t += " shield";

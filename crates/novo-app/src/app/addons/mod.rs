@@ -893,16 +893,7 @@ fn pick_package() -> Option<PathBuf> {
 
 /// Opens a folder in the file manager of the platform, without elevation.
 fn open_folder(path: &std::path::Path) -> std::io::Result<()> {
-    #[cfg(windows)]
-    let program = "explorer";
-    #[cfg(target_os = "macos")]
-    let program = "open";
-    #[cfg(all(not(windows), not(target_os = "macos")))]
-    let program = "xdg-open";
-    std::process::Command::new(program)
-        .arg(path)
-        .spawn()
-        .map(|_| ())
+    crate::app::system_open::open_path(path)
 }
 
 /// The state shown on a row and in the details: a pill text, a tone and an icon.
