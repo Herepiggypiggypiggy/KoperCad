@@ -173,8 +173,6 @@ impl NovoApp {
                     | workspace::Workspace::Commissioning
             )
         {
-            // The Schematic's bottom bar says how tall it is when it is drawn.
-            panel::reserve_tool_bar(&ctx, 0.0);
             match rail_workspace {
                 workspace::Workspace::Schematic => self.schematic_rail_show(ui),
                 workspace::Workspace::Cabinet => self.cabinet_rail_show(ui),
@@ -186,7 +184,6 @@ impl NovoApp {
             self.wb.rail_rect = None;
             // Dialogs open beside the rail only while there is one.
             ctx.data_mut(|d| d.insert_temp(egui::Id::new("panel_rail_right"), 0.0_f32));
-            panel::reserve_tool_bar(&ctx, 0.0);
             rail::close_flyout(&ctx);
         }
         let reports_docked = reports && panel_dock::reports_docked(&ctx).is_some();

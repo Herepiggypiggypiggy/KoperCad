@@ -969,8 +969,7 @@ fn dialog_window<'a>(
         egui::pos2(screen.min.x, top),
         egui::pos2(
             screen.max.x,
-            (screen.max.y - STATUS_BAR - reserved_tool_bar(ctx))
-                .max(screen.min.y + DIALOG_MIN_HEIGHT),
+            (screen.max.y - STATUS_BAR).max(screen.min.y + DIALOG_MIN_HEIGHT),
         ),
     );
     let window = egui::Window::new(title)
@@ -978,7 +977,7 @@ fn dialog_window<'a>(
         .collapsible(true)
         .min_width(DIALOG_MIN_WIDTH.min(width))
         .min_height(DIALOG_MIN_HEIGHT.min((screen.height() - TOP - BOTTOM).max(MIN_HEIGHT)))
-        .max_height((screen.height() - TOP - BOTTOM - reserved_tool_bar(ctx)).max(MIN_HEIGHT))
+        .max_height((screen.height() - TOP - BOTTOM).max(MIN_HEIGHT))
         // Kept above the status bar (BOTTOM already leaves its room in the
         // height of a window that starts at the top).
         .constrain_to(limits)
@@ -1468,8 +1467,7 @@ fn modal_impl<R: Default>(
     let layer = egui::LayerId::new(egui::Order::Foreground, id);
     let screen = ctx.content_rect();
     let mut full = screen.shrink(MARGIN);
-    full.max.y =
-        (full.max.y - STATUS_BAR - reserved_tool_bar(ctx)).max(full.min.y + DIALOG_MIN_HEIGHT);
+    full.max.y = (full.max.y - STATUS_BAR).max(full.min.y + DIALOG_MIN_HEIGHT);
     let (top_modal, any_popup) = {
         let top = ctx.memory_mut(|m| {
             m.set_modal_layer(layer);
@@ -1664,17 +1662,6 @@ fn reserved_dock(ctx: &egui::Context) -> f32 {
 /// Right edge of the tool rail, as it was drawn last frame (0 without one).
 fn reserved_rail(ctx: &egui::Context) -> f32 {
     ctx.data(|d| d.get_temp::<f32>(egui::Id::new("panel_rail_right")))
-        .unwrap_or(0.0)
-}
-
-/// Tells the dialogs how tall the bottom tool bar is (0 without one): they
-/// stay above it, not over its buttons.
-pub(super) fn reserve_tool_bar(ctx: &egui::Context, height: f32) {
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("panel_tool_bar_height"), height));
-}
-
-fn reserved_tool_bar(ctx: &egui::Context) -> f32 {
-    ctx.data(|d| d.get_temp::<f32>(egui::Id::new("panel_tool_bar_height")))
         .unwrap_or(0.0)
 }
 
@@ -2106,34 +2093,6 @@ mod tests {
         let ctx = egui::Context::default();
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("panel_rail_right"), 48.0_f32));
         assert!(dialog_left(&ctx, 0.0, 0.0) >= 48.0, "clears the rail");
-    }
-
-    #[test]
-    fn a_tall_dialog_stays_above_the_bottom_tool_bar() {
-        let bottom = |bar: f32| {
-            let ctx = egui::Context::default();
-            reserve_tool_bar(&ctx, bar);
-            let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1366.0, 768.0));
-            let mut bottom = 0.0;
-            for _ in 0..4 {
-                let mut out = ctx.run_ui(
-                    egui::RawInput {
-                        screen_rect: Some(screen),
-                        ..Default::default()
-                    },
-                    |ctx| {
-                        let shown = dialog(ctx, "Bar test", [600.0, 2000.0]).show(ctx, |ui| {
-                            ui.label("content");
-                        });
-                        bottom = shown.map_or(0.0, |r| r.response.rect.max.y);
-                    },
-                );
-                out.textures_delta.clear();
-            }
-            bottom
-        };
-        let with = bottom(44.0);
-        assert!(with <= 768.0 - 26.0 - 44.0 + 0.5, "above the bar: {with}");
     }
 
     #[test]
