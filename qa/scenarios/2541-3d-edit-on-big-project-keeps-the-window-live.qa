@@ -1,0 +1,24 @@
+@title 3D view of a 600-page project: an edit does not stall the window
+@area Scale
+@slow
+@sizes 1366x768
+# T15. Needs the generated project (not committed):
+#   scripts/scale-bench.sh --size large --only generate --save-project target/scale600.novo
+# The 3D scene is rebuilt on a worker once a build is slow, so the old picture stays and the
+# window keeps answering. The frame_stats line after the edit is the result: read "UI pass".
+open target/scale600.novo
+wait 100
+click_text 3D
+wait 60
+shot 3d-before
+check_blank 3d-before
+key ctrl+a
+key Delete
+frame_stats edit3d 60
+shot 3d-after-edit
+key ctrl+z
+frame_stats undo3d 60
+wait 100
+shot 3d-after-undo
+check_blank 3d-after-undo
+check_layout
