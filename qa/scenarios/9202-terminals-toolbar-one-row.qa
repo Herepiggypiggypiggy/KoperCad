@@ -11,12 +11,12 @@ text devices
 wait 4
 key Enter
 wait 20
-click 300 200
+click 600 250
 key Home
 wait 20
 shot a-before
-click 275 388
-click 456 376 shift
+click 206 410
+click 411 388 shift
 wait 10
 shot b-two-selected
 expect "Set location of 2 selected"
