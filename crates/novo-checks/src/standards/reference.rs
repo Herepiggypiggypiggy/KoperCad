@@ -351,6 +351,20 @@ pub static IEC_CLAUSES: &[ClauseRef] = &[
         "Table 5 gives the copper floors by kind (single-core flexible or solid, multicore), use (main, control, data) and place (inside or outside an enclosure). Data circuits (0.08 mm²) are not judged.",
     ),
     r(
+        "iec60204.installation-data",
+        "17.2",
+        &["17.1"],
+        Checked,
+        "17.2 c) asks for the short-circuit current at each incoming supply, its voltage, phases, frequency, system type (TT, TN or IT) and full-load current. The voltage, phases, frequency and current are in iec60204.nameplate (16.4); the rule covers the other two. Extra supply requirements, space for servicing, environment and EMC limits are not judged.",
+    ),
+    r(
+        "iec60204.main-document",
+        "17.2",
+        &["Annex I"],
+        Checked,
+        "17.2 a) asks for a main document that lists the other documents when there are several. Annex I points to IEC 62023 for document structure; that standard is not on file, so only the existence of a contents page is checked.",
+    ),
+    r(
         "iec60204.voltage-drop",
         "12.5",
         &[],

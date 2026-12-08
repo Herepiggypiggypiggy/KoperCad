@@ -183,6 +183,17 @@ rules! {
         "The project properties `machine.rated_voltage_v`, `machine.phases`, `machine.frequency_hz`, `machine.full_load_current_a`.",
         None;
 
+    IEC_INSTALLATION_DATA = "iec60204.installation-data", Iec60204, "17.2",
+        "Installation information", Warning,
+        "The documentation states what the installer needs about each incoming supply: its available short-circuit current and the system type (TN-S, TN-C-S, TN-C, TT or IT), next to the voltage, phases, frequency and full-load current of the equipment marking.",
+        "The project properties `supply.short_circuit_ka` and `plant.earthing`, both in Check > Electrical inputs.",
+        None;
+    IEC_MAIN_DOCUMENT = "iec60204.main-document", Iec60204, "17.2",
+        "Main document", Warning,
+        "When the documentation has more than one document, a main document lists the others. KoperCAD's main document is the contents page.",
+        "A generated contents page when the project has two or more pages (Reports > Add generated page > Contents).",
+        None;
+
     IEC_PHASE_SEQUENCE = "iec60204.phase-sequence", Iec60204, "7.8",
         "Phase sequence protection", Warning,
         "Where a wrong phase sequence of the supply can be dangerous or damage the machine, a phase sequence protection is fitted.",

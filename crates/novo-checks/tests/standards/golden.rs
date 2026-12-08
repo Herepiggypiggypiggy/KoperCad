@@ -299,6 +299,7 @@ pub fn golden() -> Golden {
             )?;
             standards::set_info_property(tx, "machine.full_load_current_a", Some(5.0.into()))?;
             standards::set_info_property(tx, "supply.short_circuit_ka", Some(10.0.into()))?;
+            standards::set_info_property(tx, "plant.earthing", Some("TN-S".into()))?;
             standards::set_info_property(tx, "panel.sccr_ka", Some(65.0.into()))?;
             // NFPA 79 has no dc control limit built in: the engineer enters
             // it from their own copy.
