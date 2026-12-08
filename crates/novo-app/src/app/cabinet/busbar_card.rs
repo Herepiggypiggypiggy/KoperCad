@@ -10,9 +10,15 @@ use novo_core::{Project, Rail, RailId, RailKind, Value};
 fn number(ui: &mut egui::Ui, label: &str, v: f64, max: f64, unit: &str) -> Option<f64> {
     let mut x = v;
     ui.label(label);
-    let r = ui.add(egui::DragValue::new(&mut x).range(0.0..=max).suffix(unit));
-    let done = r.drag_stopped() || (r.changed() && !r.dragged() && !r.has_focus());
-    (done || r.lost_focus()).then_some(x).filter(|n| *n != v)
+    let r = ui.add(
+        novo_theme::kit::NumberField::new(&mut x)
+            .range(0.0..=max)
+            .unit(unit)
+            .step(1.0),
+    );
+    let done =
+        r.drag_stopped() || r.lost_focus() || (r.changed() && !r.dragged() && !r.has_focus());
+    done.then_some(x).filter(|n| *n != v)
 }
 
 /// What the user changed on the selected busbar, if anything.
