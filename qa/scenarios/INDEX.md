@@ -1418,4 +1418,5 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 9946-save-as-macro-command-before-lesson | Ctrl+K "save as macro" lists the command before the lesson | Palette | both |  | 9 | 14 |
 | 9950-navigator-cabinet-chevron-folds-1366 | Navigator (1366x768): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1366x768 | env | 25 | - |
 | 9951-navigator-cabinet-chevron-folds-1920 | Navigator (1920x1080): the chevron of the plate and of the Cabinet item folds and unfolds them | Navigator | 1920x1080 | env | 25 | - |
+| 9962-gallery-door-derived-cabinet | Roller door spec: cabinet size is derived from the parts | Examples | both | env | 18 | - |
 | 99b-plc-macro-points-to-card-1920 | Place macro: the PLC input card says it is symbols only and where to get a card (1920x1080) | Schematic | 1920x1080 |  | 23 | - |
