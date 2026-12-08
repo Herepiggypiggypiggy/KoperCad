@@ -779,17 +779,10 @@ pe = true
 kind = "interruption"
 page = "4"
 id = "s306"
-name = "PH_OK"
+name = "RUN_OK"
 at = [30.0, 24.0]
 leaves_down = true
 
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s308"
-symbol = "iec/operators/emergency_stop"
-at = [30.0, 40.0]
-tag = "=CRN+CAB-S0"
 
 [[element]]
 kind = "symbol"
@@ -1833,12 +1826,6 @@ potential = "48V"
 at = [160.0, 102.0]
 down = true
 
-[[element]]
-kind = "interruption"
-page = "1"
-id = "pmok"
-name = "PH_OK"
-at = [176.0, 102.0]
 
 [[element]]
 kind = "symbol"
@@ -1854,4 +1841,81 @@ page = "1"
 id = "pm5"
 potential = "0V48"
 at = [168.0, 136.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sr1"
+potential = "48V"
+at = [230.0, 54.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "sr"
+symbol = "iec/safety/relay"
+at = [230.0, 70.0]
+tag = "=CRN+CAB-K1"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sr2"
+potential = "0V48"
+at = [230.0, 110.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "es"
+symbol = "iec/safety/emergency_stop_2ch"
+at = [320.0, 30.0]
+tag = "=CRN+CAB-S0"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "st1"
+potential = "48V"
+at = [360.0, 30.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "st"
+symbol = "iec/operators/pushbutton_no"
+at = [360.0, 46.0]
+tag = "=CRN+CAB-S1"
+
+[[element]]
+kind = "interruption"
+page = "1"
+id = "runok"
+name = "RUN_OK"
+at = [254.0, 118.0]
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "h2"
+symbol = "iec/signalling/lamp_green"
+at = [302.0, 118.0]
+tag = "=CRN+CAB-H2"
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sr5"
+potential = "0V48"
+at = [302.0, 142.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "1"
+id = "sr6"
+potential = "48V"
+at = [294.0, 110.0]
 down = true

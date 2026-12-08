@@ -1,4 +1,25 @@
 [[article]]
+id = "SAFETY-RELAY-2CH-48VAC"
+description = "Safety relay, two channels, monitored start, 3 safety contacts and 1 monitoring contact, 48 V supply"
+size = [22.5, 100.0, 120.0]
+loss_w = 2.0
+generic = true
+reason = "safety relay: the starter catalogue has none; behaviour from the safety-relay-2ch cog, a simulation aid and not a safety function"
+
+[article.props]
+max_ambient_c = 55.0
+
+[[article]]
+id = "PB-22MM-1NO"
+description = "Push button 22 mm, black, momentary, 1 NO (reset)"
+size = [30.0, 30.0, 50.0]
+loss_w = 0.0
+generic = true
+reason = "reset button: the starter catalogue buttons are coloured green and red"
+
+[article.props]
+
+[[article]]
 id = "PMR-3PH-400V"
 description = "Phase monitoring relay, 3 x 400 V, changeover contact"
 size = [22.5, 90.0, 61.0]
@@ -126,7 +147,7 @@ rated_power_kw = 4.0
 
 [[article]]
 id = "ESTOP-22MM-2NC"
-description = "Emergency stop mushroom 22 mm, twist release, 2 NC"
+description = "Emergency stop mushroom 22 mm, twist release, 2 NC (two channels)"
 size = [40.0, 60.0, 60.0]
 loss_w = 0.0
 generic = true
@@ -629,4 +650,22 @@ article = "PMR-3PH-400V"
 [[device]]
 tag = "=CRN+CAB-H1"
 description = "Phase fault lamp"
+article = "LAMP-22-R-48VAC"
+
+[[device]]
+tag = "=CRN+CAB-K1"
+description = "Safety relay for the emergency stop, monitored reset"
+article = "SAFETY-RELAY-2CH-48VAC"
+
+[device.text_props]
+"sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=CRN+CAB-S1"
+description = "Reset button for the emergency stop"
+article = "PB-22MM-1NO"
+
+[[device]]
+tag = "=CRN+CAB-H2"
+description = "Safety circuit off lamp"
 article = "LAMP-22-R-48VAC"

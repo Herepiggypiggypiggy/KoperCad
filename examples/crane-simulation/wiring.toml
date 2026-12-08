@@ -792,12 +792,6 @@ mm2 = 1.5
 [[wire]]
 page = "4"
 from = "s306:1"
-to = "s308:11"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s308:12"
 to = "s310:E1"
 mm2 = 0.75
 
@@ -1474,7 +1468,7 @@ mm2 = 1.5
 [[wire]]
 page = "1"
 from = "pmr:18"
-to = "pmok:1"
+to = "sr:13"
 mm2 = 1.5
 
 [[wire]]
@@ -1488,6 +1482,78 @@ page = "1"
 from = "pmlamp:X2"
 to = "pm5:1"
 mm2 = 1.5
+
+[[wire]]
+page = "1"
+from = "sr1:1"
+to = "sr:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:A2"
+to = "sr2:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:S11"
+to = "es:11"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "es:12"
+to = "sr:S12"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:S21"
+to = "es:21"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "es:22"
+to = "sr:S22"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "st1:1"
+to = "st:13"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "st:14"
+to = "sr:S34"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:14"
+to = "runok:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr:42"
+to = "h2:X1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "h2:X2"
+to = "sr5:1"
+mm2 = 0.75
+
+[[wire]]
+page = "1"
+from = "sr6:1"
+to = "sr:41"
+mm2 = 0.75
 
 [[cable]]
 tag = "=CRN-W0"

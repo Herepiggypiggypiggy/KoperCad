@@ -8,6 +8,8 @@ contactor, brake feed, limits and overload contact; the bridge `-M21` and the cr
 moving mass and their drive inputs, for Simulate > Drive run. The 3D picture uses the `crane3d.*`
 project properties. 1 t hoist, 24 m runway, 12 m span.
 
+Two devices run Cogs (Simulate > Cogs): the phase monitoring relay `-B1` (it drops the main contactor on a lost phase, back after one second of healthy phases, lamp `-H1`) and the safety relay `-K1` behind the two-channel emergency stop `-S0` (monitored reset with `-S1`, lamp `-H2`). Their contacts gate the main contactor rung through the interruption points `RUN_OK`. The cog files are embedded in the project (`example.toml`, `[properties]`). A simulation aid, not a safety function.
+
 Built from this spec folder (`kopercad-cli example build examples/crane-simulation out.kopercad`); the
 app builds the same spec from the copy embedded in the program. Find it in the app under Start centre,
 example gallery, "Overhead crane simulation (example)". The walk-through `walkthroughs/radio-drive.json`

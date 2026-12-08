@@ -7,6 +7,8 @@ with a slow and a fast step per motion. The emergency-stop chain and the main ke
 in the main contactor rung, so a dropped chain drops every motion. End limits stop the fast step
 only. Six pages: supply, hoist power, travel power, hoist control, travel control, drive commands.
 
+Two devices run Cogs (Simulate > Cogs): the phase monitoring relay `-B1` (it drops the main contactor on a lost phase, back after one second of healthy phases, lamp `-H1`) and the safety relay `-K1` behind the two-channel emergency stop `-S0` (monitored reset with `-S1`, lamp `-H2`). Their contacts gate the main contactor rung through the interruption points `RUN_OK`. The cog files are embedded in the project (`example.toml`, `[properties]`). A simulation aid, not a safety function.
+
 Built from this spec folder (`kopercad-cli example build examples/crane-cabinet out.kopercad`); the app
 builds the same spec from the copy embedded in the program. Find it in the app under Start centre,
 example gallery, "Overhead crane cabinet (example)". The walk-through `walkthroughs/radio-drive.json`

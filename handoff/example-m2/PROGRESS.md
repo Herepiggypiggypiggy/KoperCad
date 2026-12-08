@@ -5,3 +5,4 @@
 2026-12-08 20:40 UTC cranes built from spec folders; wiring, sim, golden, outputs, docs green; template README and command.
 2026-12-08 21:00 UTC local commit b883a14 on #2621; trial merge with #2592 gives heat margin 21.6 K. Waiting for both merges.
 2026-12-08 21:20 UTC merged main (#2626); phase monitoring relay cog (-B1, lamp -H1, PH_OK interruption gates the main contactor rung) in both cranes; walkthrough 18 checks incl. phase loss.
+2026-12-08 22:00 UTC safety relay cog (-K1, two-channel -S0, reset -S1, lamp -H2) in both cranes; walkthrough 22 checks. Spare contacts 23/24/33/34 of iec|nfpa/safety/relay marked optional (spare, as design checks allow).
