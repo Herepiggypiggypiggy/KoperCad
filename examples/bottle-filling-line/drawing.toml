@@ -1865,3 +1865,9 @@ channel = "AI 1"
 symbol = "iec/plc/analog_input"
 at = [164.0, 124.0]
 rotation = 0
+
+[[element]]
+kind = "junction"
+page = "3"
+id = "jpe"
+at = [64.0, 206.0]
