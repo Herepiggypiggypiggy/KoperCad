@@ -940,6 +940,8 @@ Sizes: `both` is 1366x768 and 1920x1080. Steps counts scenario lines that run so
 | 2571-issues-drive-input-voltage-too-low | Issues lists "Part too small" for a 3 x 400 V drive part fed with 230 V | Parts | both |  | 10 | - |
 | 2590-contact-drag-one-device | Dragging four NC contacts places one device with four contacts | Schematic | 1366x768 |  | 22 | - |
 | 2590b-contact-drag-one-device-1920 | (1920) Dragging four NC contacts places one device with four contacts | Schematic | 1920x1080 |  | 22 | - |
+| 2591-convert-contacts-to-3-pole | Coil on a power feed card: Convert turns the one-pole contacts into one 3-pole device | Schematic | 1366x768 |  | 36 | - |
+| 2591b-convert-contacts-to-3-pole-1920 | (1920) Coil on a power feed card: Convert turns the one-pole contacts into one 3-pole device | Schematic | 1920x1080 |  | 36 | - |
 | 260-3d-empty-wire-heat-and-emc-hint | 3D: the wire heat fold stays when no wires are routed and says why, and the EMC button says it is off | 3D | both | env | 25 | - |
 | 260001-coil-transformer-is-the-basic-transformer | Transformers: tr1 from the command field places the coil-style transformer | Schematic | both |  | 16 | - |
 | 26100-cabinet-field-list-and-starter-sizes | Cabinet: devices in the field are listed under Unplaced; a fresh profile offers starter enclosure sizes | Cabinet | both |  | 31 | - |
