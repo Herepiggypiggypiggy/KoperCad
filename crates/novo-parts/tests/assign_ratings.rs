@@ -464,6 +464,7 @@ fn a_supply_is_checked_against_its_explicit_input_voltage_only() {
     let get = |o: &str| found.iter().find(|(n, _)| n == o).map(|(_, c)| *c);
     assert_eq!(get("S400"), None, "{found:?}");
     assert!(get("S230").is_some() && get("SWIDE").is_some(), "{found:?}");
+}
 
 #[test]
 fn a_capacitor_gets_capacitors_and_a_diode_gets_diodes_certain() {
