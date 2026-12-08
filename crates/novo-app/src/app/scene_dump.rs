@@ -93,6 +93,10 @@ impl NovoApp {
                     "rotation": format!("{:?}", s.placement.rotation),
                     "mirrored": s.placement.mirrored,
                     "pins": s.pins.len(),
+                    // Where each pin is on the sheet, for `click_sheet` and `drag_sheet`.
+                    "pins_mm": (0..s.pins.len())
+                        .map(|i| s.pin_position(i as u16).map(|p| [p.x, p.y]))
+                        .collect::<Vec<_>>(),
                 })
             })
             .collect();
@@ -358,6 +362,7 @@ impl NovoApp {
             "junctions": junctions,
             "wire_bends": wire_bends,
             "wire_potentials": wire_potentials,
+            "live_coils": self.wb.live.energized_tags(p),
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),
             "saved": !self.backend.is_dirty(),
@@ -429,6 +434,21 @@ impl NovoApp {
         }
         if let Some(h) = &self.cabinet.wires_seen.2 {
             dump["wire_picked_now"] = json!(h);
+        }
+        // Where the open sheet is on screen, so `click_sheet`, `move_sheet` and `drag_sheet` of the
+        // QA harness can aim at sheet millimetres and survive a moved canvas: window point =
+        // `x0 + mm_x * scale`, `y0 + mm_y * scale`. Present only while a sheet is on screen.
+        if self.workspace == super::workspace::Workspace::Schematic
+            && let (Some(view), Some((_, canvas))) =
+                (self.canvas.schematic_ref(), self.wb.pointer.canvas_area)
+        {
+            let vp = &view.canvas.viewport;
+            let origin = vp.world_to_screen(novo_canvas::Vec2::ZERO);
+            dump["sheet_view"] = json!({
+                "x0": canvas.min.x + origin.x,
+                "y0": canvas.min.y + origin.y,
+                "scale": vp.zoom,
+            });
         }
         dump
     }

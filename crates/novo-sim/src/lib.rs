@@ -200,15 +200,38 @@ pub fn solve_with(
             }
         }
     }
-    let defines: Vec<bool> = netlist
+    // What each net defines right now: a potential that only a digital PLC
+    // output declares (its pin feed) exists while the output is on, not
+    // while it is off.
+    let live: Vec<Vec<PotentialId>> = netlist
         .nets()
         .iter()
-        .map(|n| !n.defined.is_empty())
-        .collect();
-    let mut found: Vec<Vec<PotentialId>> = vec![Vec::new(); count];
-    for (i, net) in netlist.nets().iter().enumerate() {
-        found[i].extend(
+        .map(|net| {
             net.defined
+                .iter()
+                .copied()
+                .filter(|&p| {
+                    net.sources.iter().any(|s| {
+                        s.potential == p
+                            && match s.by {
+                                novo_core::AnyId::Symbol(id) => {
+                                    !project.symbol(id).is_some_and(plc::is_plc_output)
+                                        || drives
+                                            .iter()
+                                            .any(|(pin, _)| *pin == Endpoint::pin(id, 0))
+                                }
+                                _ => true,
+                            }
+                    })
+                })
+                .collect()
+        })
+        .collect();
+    let defines: Vec<bool> = live.iter().map(|d| !d.is_empty()).collect();
+    let mut found: Vec<Vec<PotentialId>> = vec![Vec::new(); count];
+    for (i, defined) in live.iter().enumerate() {
+        found[i].extend(
+            defined
                 .iter()
                 .copied()
                 .filter(|p| !defects.lost.contains(p)),
@@ -217,9 +240,9 @@ pub fn solve_with(
     // One walk per distinct (potential, source net); never enters a net
     // that defines its own potential.
     let mut sources: Vec<(PotentialId, usize)> = Vec::new();
-    for (i, net) in netlist.nets().iter().enumerate() {
+    for (i, defined) in live.iter().enumerate() {
         sources.extend(
-            net.defined
+            defined
                 .iter()
                 .filter(|p| !defects.lost.contains(p))
                 .map(|&p| (p, i)),
