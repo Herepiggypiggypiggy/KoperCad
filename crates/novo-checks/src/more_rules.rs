@@ -386,7 +386,10 @@ pub(crate) fn part_rating(cx: &Context<'_>, out: &mut Vec<Problem>) {
             continue;
         }
         let role = novo_parts::device_role(project, device.id);
-        if !novo_parts::rating::is_rated(role) && !novo_parts::rating::is_load(role) {
+        if !novo_parts::rating::is_rated(role)
+            && !novo_parts::rating::is_load(role)
+            && !novo_parts::rating::takes_input_voltage(role)
+        {
             continue;
         }
         for part in device.parts.iter().filter_map(|p| project.part(*p)) {
